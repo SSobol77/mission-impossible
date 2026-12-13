@@ -26,7 +26,8 @@ Every implementation pass is recorded in `docs/development/implementation_index.
 ./tools/lint.sh                       # gdformat --check + gdlint
 ./tools/run_tests.sh                  # gdUnit4 headless, JUnit in build/reports/
 godot --headless --path . --import    # reimport assets
-godot --headless --path . -s tools/validate_content.gd
+godot --headless --path . -s tools/validate_content.gd   # available from M3-05
+./tools/export_linux.sh               # Linux release export + tar.gz (needs 4.8 templates)
 python3 tools/sync_backlog.py --validate-only
 python3 tools/impl_index.py status      # progress, ready issues
 python3 tools/impl_index.py check       # index integrity + dump in sync
