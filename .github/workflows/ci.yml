@@ -103,6 +103,13 @@ jobs:
       - name: Tests (gdUnit4)
         run: ./tools/run_tests.sh
 
+      - name: Camera jitter probe (30 / 60 / 120 fps render, 60 Hz physics)
+        run: |
+          for fps in 30 60 120; do
+            "$GODOT_BIN" --headless --path . --fixed-fps "$fps" res://tools/probe_camera_jitter.tscn 2>&1 | grep "camera jitter"
+            test "${PIPESTATUS[0]}" -eq 0
+          done
+
       - name: Upload test reports
         if: always()
         uses: actions/upload-artifact@v4
