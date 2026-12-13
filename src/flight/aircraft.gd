@@ -16,6 +16,8 @@ signal band_changed(old_band: AltitudeBand.Band, new_band: AltitudeBand.Band)
 signal band_change_started(from_band: AltitudeBand.Band, to_band: AltitudeBand.Band)
 signal band_request_rejected(direction: int)
 signal flares_released(charges_left: int, missiles_decoyed: int)
+## Emitted once per life when HP reaches 0; the aircraft stops, hides and explodes.
+signal destroyed(killer: Node)
 
 const PROP_ANIMATION: StringName = &"prop_spin"
 const WEAPON_PATH: String = "res://content/weapons/%s.tres"
@@ -52,6 +54,7 @@ var _special_was_down: bool = false
 @onready var health: Health = $Health
 @onready var _model: Node3D = $Model
 @onready var _collision_shape: CollisionShape3D = $Hitbox/CollisionShape3D
+@onready var _explosion: GPUParticles3D = $Explosion
 
 
 func _ready() -> void:
@@ -61,6 +64,7 @@ func _ready() -> void:
 		push_error("Aircraft %s: invalid definition: %s" % [definition.id, ", ".join(errors)])
 	flight = FlightModel.new(definition, band_heights, mission_bounds)
 	health.configure(float(definition.max_hp), float(definition.armor), definition.team)
+	health.died.connect(_on_died)
 	combat_target = CombatTarget.new(health, definition.collision_radius, flight.effective_band(), Vector2.ZERO)
 	primary_gun = _make_gun(definition.primary_weapon_id)
 	missile_launcher = _make_launcher(definition.secondary_weapon_id, definition.secondary_ammo)
@@ -90,7 +94,25 @@ func place(ground_pos: Vector2, heading: float) -> void:
 	reset_physics_interpolation()
 
 
+## Brings a destroyed (or damaged) aircraft back: full HP, full loadout, visible, at the spawn.
+func respawn(ground_pos: Vector2, heading: float) -> void:
+	health.revive()
+	rearm()
+	_model.visible = true
+	_secondary_was_down = false
+	_special_was_down = false
+	input_source.reset()
+	place(ground_pos, heading)
+
+
+func is_destroyed() -> bool:
+	return health.is_dead()
+
+
 func _physics_process(delta: float) -> void:
+	if health.is_dead():
+		# Wreck: no flight, no weapons; the explosion plays at the last position.
+		return
 	var intent: ControlIntent = input_source.poll(tick)
 	flight.step(intent, delta)
 	tick += 1
@@ -117,6 +139,12 @@ func rearm() -> void:
 	if missile_launcher != null:
 		missile_launcher.refill()
 	flare_charges = definition.special_charges if definition.special_ability_id == FLARES_ABILITY else 0
+
+
+func _on_died(killer: Node) -> void:
+	_model.visible = false
+	_explosion.restart()
+	destroyed.emit(killer)
 
 
 func _update_weapons(intent: ControlIntent, delta: float, ground_pos: Vector2) -> void:

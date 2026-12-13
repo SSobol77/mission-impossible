@@ -89,6 +89,11 @@ AI pilots and the replay system implement the **same** interface → AI and test
 - Target: nearest alive hostile aircraft within detection range, kept while within 1.25 × that range. Gun fires when the intercept direction (+ per-decision aim error) is within the fire cone, in range and band; missiles when the launcher is locked on the same target. Evasion: full break turn, band step, flares by seeded roll. All randomness from an injected `Rng` stream.
 - Budget: 12 AI fighters ≤ 2 ms per physics frame on the Linux reference (`tools/probe_ai_cost.tscn`, CI runs it with 2× headroom).
 
+### 4.3.2 Death and respawn
+- `Aircraft` connects to its `Health.died`: on death it stops flight and weapons (`_physics_process` returns early), hides `Model`, restarts the one-shot `Explosion` particles at the last pose and emits `destroyed(killer)`. Its `CombatTarget` reports `is_alive() == false`, so guns, missiles and AI ignore the wreck.
+- `Aircraft.respawn(ground_pos, heading)`: `Health.revive()` + `rearm()` (gun, missiles, flares) + input source reset + `place()` (no interpolation from the wreck).
+- `CombatSession` (`src/mission/combat_session.gd`; owned by the sandbox now, by `MissionDirector` later): `start(player, spawn_pos, heading)` gives `reserve_lives` (default 2). Player death with lives left → `player_died(lives_left)`, respawn after `respawn_delay` (2 s gameplay time, counted in `_physics_process`) → `player_respawned(lives_left)`. Death with 0 lives → `player_died(0)` + `game_over`, no respawn. Every unit registered with `register_unit(unit, health)` reports its death as `kill_recorded(killer_id, victim_id, by_player)`, an `EventLog` `combat` entry and a kill-feed line `killer>victim` (last 5); `player_kills` counts kills credited to the player. Ids are `definition.id` or the node name; `environment` for no killer.
+
 ### 4.4 Mission system
 - `MissionDef` (Resource): id, title key, briefing key, map scene, `mission_seed`, allowed aircraft, objectives[], triggers[], spawn groups[], time limit, rewards.
 - `Objective` (Resource, polymorphic): `DestroyTargets`, `ReconTargets`, `ProtectAsset`, `SurviveFor`, `ReachArea`, `EscortUnit`. State machine: `INACTIVE → ACTIVE → COMPLETED | FAILED`. Transitions are one-way.
