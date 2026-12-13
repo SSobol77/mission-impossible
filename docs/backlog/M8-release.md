@@ -1,0 +1,68 @@
+# M8 — Release Candidate
+milestone: M8 — Release Candidate
+description: Linux packaging (Flatpak + tar.gz), store submissions, legal and privacy, final QA matrix. Exit: v1.0.0-rc builds on all platforms pass the release checklist.
+
+## [M8-01] Flatpak package for Debian and Fedora
+labels: type:tech, area:platform, prio:P0, size:M
+depends: M0-08
+
+**Scope:** Manifest `packaging/flatpak/io.github.ssobol77.SkyClans.yml` per `docs/08-build-release.md` §4, `.desktop`, AppStream metainfo, icons (64–512 px); CI job builds a `.flatpak` bundle.
+
+**Acceptance criteria**
+- [ ] `flatpak install --user sky-clans.flatpak` and run works on Debian 13 and Fedora latest (Wayland and X11), gamepad detected.
+- [ ] `appstreamcli validate` passes.
+
+## [M8-02] Portable Linux tar.gz with user-local installer
+labels: type:tech, area:platform, prio:P1, size:S
+depends: M0-08
+
+**Acceptance criteria**
+- [ ] `install.sh` installs to `~/.local/share/sky-clans` + desktop entry; `uninstall.sh` removes everything it installed.
+
+## [M8-03] Final title, branding and icon
+labels: type:content, area:art, prio:P0, size:M
+depends: —
+
+**Scope:** Resolve decision D-1; trademark search for the chosen name in target markets; app icon set (Android adaptive, iOS, Linux).
+
+**Acceptance criteria**
+- [ ] Title decision recorded in `docs/01-game-design.md`; icons exported in all required sizes.
+
+## [M8-04] Privacy policy, store data-safety and age rating
+labels: type:docs, area:platform, prio:P0, size:S
+depends: —
+
+**Scope:** Privacy policy (no data collection in MVP), Google Play Data safety form, App Store privacy labels, IARC age rating questionnaire (fantasy/stylised war violence).
+
+**Acceptance criteria**
+- [ ] Documents in `docs/store/`; answers consistent with actual app behaviour (no network permissions requested).
+
+## [M8-05] Store listings: Google Play and App Store
+labels: type:content, area:platform, prio:P0, size:M
+depends: M8-03
+
+**Acceptance criteria**
+- [ ] Screenshots for phone and tablet sizes, PL + EN descriptions, feature graphic, trailer (optional).
+
+## [M8-06] Crash and error reporting decision
+labels: type:tech, area:core, prio:P1, size:S
+depends: —
+
+**Scope:** Decide between no remote reporting (local logs only) and an opt-in crash reporter; document as ADR-011; implement if chosen.
+
+**Acceptance criteria**
+- [ ] ADR-011 merged; if opt-in reporter chosen, consent screen and privacy policy updated.
+
+## [M8-07] Release QA matrix pass
+labels: type:test, area:platform, prio:P0, size:L
+depends: M6-06, M7-05, M8-01
+
+**Acceptance criteria**
+- [ ] Device matrix in `docs/09-testing-qa.md` §4 fully executed; results table in `docs/qa/v1.0.0.md`; zero open P0/P1 bugs.
+
+## [M8-08] Tag v1.0.0 and publish
+labels: type:tech, area:ci, prio:P0, size:S
+depends: M8-07, M8-05, M8-04
+
+**Acceptance criteria**
+- [ ] Tag triggers all build workflows; GitHub Release with Linux artifacts; Play production rollout and App Store submission initiated (owner actions).

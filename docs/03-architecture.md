@@ -1,0 +1,118 @@
+# 03 — Runtime Architecture
+
+## 1. Repository layout (target after M0)
+
+```
+project.godot
+addons/                    # third-party editor/runtime addons (gdUnit4), vendored, pinned
+assets/                    # imported art/audio (Git LFS)
+  aircraft/ ground/ env/ fx/ ui/ audio/
+src/
+  core/                    # autoload services, no gameplay knowledge
+    rng.gd  clock.gd  save_service.gd  settings.gd  scene_router.gd  event_log.gd
+  input/                   # ControlIntent producers: touch, gamepad, keyboard
+  flight/                  # FlightModel, AltitudeBand, CameraRig
+  combat/                  # weapons, projectiles, Health, Damage, Targeting, Team
+  ai/                      # behaviour states, utility scorer, pilot/ground controllers
+  mission/                 # MissionDef, Objective*, Trigger*, MissionDirector, Spawner
+  campaign/                # CampaignDef, progression, economy, front line
+  ui/                      # HUD, menus, campaign map, results
+  data/                    # Resource class definitions (AircraftDef, WeaponDef, ...)
+content/
+  aircraft/*.tres  weapons/*.tres  units/*.tres  missions/<id>/{map.tscn,mission.tres}
+  campaign/blue_campaign.tres
+tests/
+  unit/  integration/  mission_smoke/
+tools/                     # sync_backlog.py, validate_content.gd, lint.sh, run_tests.sh, export scripts
+packaging/flatpak/ packaging/linux/
+docs/
+```
+
+## 2. Layering rules (invariants)
+
+1. `core/` depends on nothing in `src/` except other `core/` files.
+2. `data/` contains only `Resource` definitions, no scene-tree logic.
+3. Gameplay modules (`flight`, `combat`, `ai`, `mission`) never read input devices directly;
+   they consume `ControlIntent`.
+4. `ui/` reads gameplay state through signals and read-only query methods; it never mutates
+   gameplay state except via explicit command methods (e.g. `MissionDirector.request_pause()`).
+5. No global `randf()/randi()` in gameplay; use `Rng`.
+6. All gameplay mutation happens in `_physics_process` (fixed tick). `_process` is presentation only.
+
+CI enforces 1, 3 and 5 with a grep-based architecture check (issue M0-07).
+
+## 3. Autoload services (`core/`)
+
+| Autoload | Responsibility | Key API |
+|----------|----------------|---------|
+| `Rng` | Seeded, stream-split RNG | `seed_mission(seed:int)`, `stream(name:StringName) -> RandomNumberGenerator` |
+| `GameClock` | Pause, time scale, mission time | `mission_time_s`, `set_paused(bool)` |
+| `SaveService` | Atomic JSON save/load, migration | `load_slot(i) -> SaveData`, `save_slot(i, data) -> Error` |
+| `Settings` | User settings (`user://settings.cfg`) | `get_value`, `set_value`, `settings_changed` signal |
+| `SceneRouter` | Scene transitions, loading screen, async load | `goto(scene_path, params:Dictionary)` |
+| `EventLog` | Ring buffer of gameplay events for debugging/telemetry (local only) | `log(category, data)` |
+
+## 4. Core gameplay contracts
+
+### 4.1 ControlIntent (input → gameplay)
+```gdscript
+class_name ControlIntent extends RefCounted
+var steer: Vector2          # x: turn (-1..1), y: throttle delta (-1..1)
+var fire_primary: bool
+var fire_secondary: bool
+var altitude_request: int   # -1 down, 0 none, +1 up (edge-triggered)
+var special: bool           # role ability (camera / flares / bomb release)
+```
+Produced once per physics tick by the active `InputSource` (touch, gamepad, keyboard, AI, replay).
+AI pilots and the replay system implement the **same** interface → AI and tests reuse the flight code.
+
+### 4.2 FlightModel
+- Inputs: `AircraftDef`, `ControlIntent`, `delta` (fixed).
+- State: `position: Vector3`, `heading: float`, `speed: float`, `bank: float`, `band: AltitudeBand`, `band_transition: float`.
+- Invariants: `def.min_speed <= speed <= def.max_speed`; `|turn_rate| <= def.max_turn_rate * f(speed)`; band changes only when `band_transition == 0`; aircraft stays inside mission bounds (soft push-back + warning, then hard clamp).
+
+### 4.3 Combat
+- `Team` enum: `BLUE`, `RED`, `NEUTRAL`. Friendly fire off by default (setting per mission).
+- `Health` component: `max_hp`, `armor` (flat reduction), `died(killer)` signal. HP never negative; `died` emitted exactly once.
+- `DamageInfo`: `amount`, `type` (`BULLET`, `EXPLOSIVE`, `MISSILE`), `source_team`, `source_node`.
+- Hit rules: air weapons hit targets in the same band ±0 (guns) or ±1 band (missiles); bombs hit ground only; AA hits `LOW`/`MID` (guns) or any band (SAM).
+- Projectiles are pooled (`ProjectilePool`), no per-shot `instantiate()` in combat.
+
+### 4.4 Mission system
+- `MissionDef` (Resource): id, title key, briefing key, map scene, `mission_seed`, allowed aircraft, objectives[], triggers[], spawn groups[], time limit, rewards.
+- `Objective` (Resource, polymorphic): `DestroyTargets`, `ReconTargets`, `ProtectAsset`, `SurviveFor`, `ReachArea`, `EscortUnit`. State machine: `INACTIVE → ACTIVE → COMPLETED | FAILED`. Transitions are one-way.
+- `Trigger`: condition (time, area enter, objective state, unit count) → actions (spawn group, activate objective, message, weather). Each trigger fires at most `max_fires` times.
+- `MissionDirector` evaluates triggers and objectives once per tick in a defined order: inputs → AI → flight → combat → objectives → triggers → UI signals.
+- Mission result: `MissionResult { outcome, stars, kills, time_s, credits }` → `CampaignState`.
+
+### 4.5 Campaign state
+`CampaignState` (serialised into save): completed missions + stars, credits, unlocked aircraft, upgrade levels, front-line sector ownership, settings version. All mutations through `CampaignService` methods that validate (e.g. cannot spend more credits than owned).
+
+## 5. Scene structure of a mission
+
+```
+MissionRoot (Node3D, mission_root.gd)
+├── World (map.tscn instance: terrain, props, nav lanes, capture points)
+├── Units (spawned aircraft + ground units)
+├── Projectiles (pool)
+├── CameraRig
+├── MissionDirector
+└── HUD (CanvasLayer)
+```
+
+## 6. Failure modes and handling
+
+| Failure | Detection | Handling |
+|---------|-----------|----------|
+| Save file corrupt / partial | JSON parse error, schema check | Load `.bak`, else new save + user notice; never crash |
+| Content error (missing ref in `.tres`) | `validate_content` in CI; runtime `assert` in debug | Fail CI; in release log + skip broken spawn group |
+| Frame-time spike on low-end | Perf overlay, frame-time histogram | Dynamic quality step-down (tier controller) |
+| Vulkan unavailable | Engine fallback | Compatibility renderer; quality tier forced ≤ MEDIUM |
+| App backgrounded mid-mission (mobile) | `NOTIFICATION_APPLICATION_PAUSED` | Auto-pause, autosave of checkpoint if any; audio stop |
+| Thermal throttling | Frame time trend | Optional 30 fps cap, quality step-down |
+
+## 7. Observability
+
+- Debug overlay (F3 / 3-finger tap in debug builds): FPS, frame time p50/p95, draw calls, nodes, physics time, active projectiles, AI count.
+- `EventLog` dump to `user://logs/` on crash/assert in debug builds.
+- No network telemetry in MVP (privacy, store compliance). Crash reporting is a separate decision at M8.
