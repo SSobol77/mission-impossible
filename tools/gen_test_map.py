@@ -270,6 +270,14 @@ M01_MARKERS: list[tuple[str, str, str, int, float, float, float, dict[str, str]]
     ("AaFord4", "spawn", "aa_ford_4", 1, -270.0, -650.0, 180.0, {"spread_radius": "0.0"}),
     ("SpawnWatcher", "spawn", "spawn_watcher", 1, 0.0, 0.0, 180.0, {"spread_radius": "0.0"}),
 ]
+# M02 "Morning Raid" (M3-10): player over the Blue town, Red bombers and escorts from the north edge.
+M02_DIR = "content/missions/m02"
+M02_MARKERS: list[tuple[str, str, str, int, float, float, float, dict[str, str]]] = [
+    ("SpawnBluePlayer", "spawn", "spawn_blue_player", 0, 0.0, 900.0, 0.0, {"spread_radius": "0.0"}),
+    ("SpawnRedBombers", "spawn", "spawn_red_bombers", 1, -100.0, -1800.0, 180.0, {"spread_radius": "120.0"}),
+    ("SpawnRedEscorts", "spawn", "spawn_red_escorts", 1, 200.0, -1850.0, 180.0, {"spread_radius": "80.0"}),
+    ("AreaTown", "area", "area_town", 0, -150.0, 650.0, 0.0, {"radius": "300.0"}),
+]
 # Red convoy road along the east bank (x, z) points.
 LANE_ROAD = [(900.0, -1600.0), (700.0, -800.0), (650.0, 0.0), (800.0, 900.0)]
 
@@ -418,6 +426,7 @@ def outputs() -> dict[str, bytes]:
         out[f"{PROPS_DIR}/{name}.glb"] = build_glb(name, [Part("Mesh", builder())])
     out[f"{MAP_DIR}/map.tscn"] = map_scene(scatter(random.Random(SEED))).encode("utf-8")
     out[f"{M01_DIR}/map.tscn"] = map_scene(scatter(random.Random(SEED)), M01_MARKERS, False, "M01RiverMap").encode("utf-8")
+    out[f"{M02_DIR}/map.tscn"] = map_scene(scatter(random.Random(SEED)), M02_MARKERS, False, "M02RaidMap").encode("utf-8")
     out[f"{M00_DIR}/map.tscn"] = map_scene(scatter(random.Random(SEED)), M00_MARKERS, False, "M00FirstFlightMap").encode("utf-8")
     out[f"{MAP_DIR}/bounds.tres"] = BOUNDS_TRES.encode("utf-8")
     return out

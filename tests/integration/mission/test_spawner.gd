@@ -226,6 +226,43 @@ func test_team_and_area_queries() -> void:
 	assert_int(_spawner.team_alive(Team.Faction.RED)).is_equal(3)
 
 
+func test_group_entered_area_counts_distinct_units_also_after_death() -> void:
+	var fighters: SpawnGroupDef = _group(&"wave", RED_FIGHTER, 3, &"spawn_north")
+	_spawner.prewarm([fighters])
+	_spawner.request(fighters)
+	var units: Array[Node3D] = _spawner.active_units()
+	var outside: Aircraft = units[2] as Aircraft
+	outside.place(Vector2(2000, 2000), 0.0, AltitudeBand.Band.HIGH)
+	# Two units start inside; repeated queries do not count them twice.
+	assert_int(_spawner.group_entered_area(&"wave", &"area_north")).is_equal(2)
+	assert_int(_spawner.group_entered_area(&"wave", &"area_north")).is_equal(2)
+	_kill(units[0])
+	assert_int(_spawner.group_entered_area(&"wave", &"area_north")).is_equal(2)
+	assert_int(_spawner.group_alive_in_area(&"wave", &"area_north")).is_equal(1)
+	# The third unit flies in later.
+	outside.place(Vector2(0, -1000), 0.0, AltitudeBand.Band.HIGH)
+	assert_int(_spawner.group_entered_area(&"wave", &"area_north")).is_equal(3)
+	assert_int(_spawner.group_entered_area(&"aa", &"area_north")).is_equal(0)
+	_spawner.clear()
+	assert_int(_spawner.group_entered_area(&"wave", &"area_north")).is_equal(0)
+
+
+func test_patrol_marker_sets_the_ai_patrol_centre() -> void:
+	var fighters: SpawnGroupDef = _group(&"wave", RED_FIGHTER, 1, &"spawn_north")
+	fighters.patrol_marker = &"aa_site"
+	var plain: SpawnGroupDef = _group(&"plain", RED_FIGHTER, 1, &"spawn_north")
+	_spawner.ai_patrol_center = Vector2(-50, 50)
+	_spawner.prewarm([fighters, plain])
+	_spawner.request(fighters)
+	_spawner.request(plain)
+	var units: Array[Node3D] = _spawner.active_units()
+	var first: AiInputSource = (units[0] as Aircraft).input_source as AiInputSource
+	var second: AiInputSource = (units[1] as Aircraft).input_source as AiInputSource
+	assert_vector(first.patrol_center).is_equal_approx(Vector2(300, -700), Vector2(0.01, 0.01))
+	assert_vector(second.patrol_center).is_equal_approx(Vector2(-50, 50), Vector2(0.01, 0.01))
+	assert_bool(fighters.referenced_markers().has(&"aa_site")).is_true()
+
+
 func test_deaths_are_reported_to_the_combat_session() -> void:
 	var group: SpawnGroupDef = _group(&"aa", RED_AA, 1, &"aa_site")
 	_spawner.prewarm([group])

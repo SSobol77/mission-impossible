@@ -9,6 +9,10 @@ extends ObjectiveDef
 @export var target_group: StringName = &""
 ## How many targets must die; 0 = all of them.
 @export_range(0, 200) var required: int = 0
+## Interception: the objective fails once `fail_count` units of `target_group` have reached this
+## area (e.g. bombers over the town), whether shot down later or not. Empty / 0 = never fails.
+@export var fail_area_marker: StringName = &""
+@export_range(0, 200) var fail_count: int = 0
 
 
 func kind_name() -> String:
@@ -16,7 +20,10 @@ func kind_name() -> String:
 
 
 func referenced_markers() -> Array[StringName]:
-	return target_markers.duplicate()
+	var out: Array[StringName] = target_markers.duplicate()
+	if fail_area_marker != &"":
+		out.append(fail_area_marker)
+	return out
 
 
 func referenced_groups() -> Array[StringName]:
@@ -33,3 +40,5 @@ func _validate_fields(errors: PackedStringArray) -> void:
 		errors.append(_error("required must be >= 0"))
 	if target_group == &"" and required > target_markers.size():
 		errors.append(_error("required %d exceeds %d target markers" % [required, target_markers.size()]))
+	if fail_area_marker != &"" and (target_group == &"" or fail_count <= 0):
+		errors.append(_error("fail_area_marker needs target_group and fail_count > 0"))

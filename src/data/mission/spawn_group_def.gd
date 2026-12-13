@@ -13,6 +13,9 @@ extends Resource
 @export var team: Team.Faction = Team.Faction.RED
 ## AI pilot profile for aircraft; ignored by ground units (their GroundUnitDef holds their tuning).
 @export var ai_profile: AiProfileDef
+## AI aircraft fly to and circle this marker (bomber target zone, escort rendezvous) instead of the
+## mission's default patrol centre; empty = default.
+@export var patrol_marker: StringName = &""
 @export var spawn_at_start: bool = false
 ## Delay after the spawn request before the first unit appears.
 @export_range(0.0, 600.0, 0.5, "suffix:s") var delay_s: float = 0.0
@@ -41,6 +44,8 @@ func referenced_markers() -> Array[StringName]:
 	var out: Array[StringName] = []
 	if spawn_marker != &"":
 		out.append(spawn_marker)
+	if patrol_marker != &"" and not out.has(patrol_marker):
+		out.append(patrol_marker)
 	return out
 
 

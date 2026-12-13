@@ -61,3 +61,12 @@ OBJ_M01_WATCHER,Shoot down the Watcher drone,Zestrzel drona Strażnika
 MSG_M01_START,"Scout, the fords are marked. Hold the camera over each one.","Zwiadowco, brody są oznaczone. Przytrzymaj kamerę nad każdym z nich."
 MSG_M01_WATCHER,Watcher drone spotted over the valley!,Dron Strażnik nad doliną!
 MSG_M01_DONE,"Photos received. Good work, head home.","Zdjęcia odebrane. Dobra robota, wracaj."
+AIRCRAFT_RED_BOMBER_T1,Red Bison bomber,Bombowiec Czerwonych Żubr
+MISSION_M02_TITLE,Morning Raid,Poranny nalot
+MISSION_M02_BRIEFING,"Red bombers are flying south to hit our town at dawn, with fighters as escort. Meet them north of the town and shoot the bombers down. If three bombers reach the town, it burns.","Bombowce Czerwonych lecą o świcie na południe, by zbombardować nasze miasto; osłaniają je myśliwce. Przechwyć je na północ od miasta i zestrzel bombowce. Jeśli trzy bombowce dotrą nad miasto, ono spłonie."
+OBJ_M02_BOMBERS,Shoot down the Red bombers before 3 reach the town,"Zestrzel bombowce, zanim 3 dotrą nad miasto"
+OBJ_M02_ESCORTS,Shoot down the first escort pair,Zestrzel pierwszą parę eskorty
+MSG_M02_START,Bombers inbound from the north! Intercept before the town.,Bombowce nadlatują z północy! Przechwyć je przed miastem.
+MSG_M02_ESCORT,Second escort flight entering the valley.,Druga para eskorty wlatuje do doliny.
+MSG_M02_DONE,All bombers down. The town is safe!,Wszystkie bombowce zestrzelone. Miasto ocalało!
+HUD_BREACHED,%d/%d over target,%d/%d nad celem
