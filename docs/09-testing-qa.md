@@ -8,7 +8,7 @@
 | Content validation | `tools/validate_content.gd` (headless) | All `.tres` in `content/` + translation keys | CI on every push |
 | Unit | gdUnit4 | Pure logic: FlightModel, Health, Objective state machines, economy, save migration, Rng | CI |
 | Integration | gdUnit4 scene runner | Weapon → projectile → Health; MissionDirector with mock units; SaveService round trip on disk | CI |
-| Mission smoke | Headless run with `ReplayInputSource` / autopilot, fixed seed | Every mission loads, runs ≥ 60 s simulated, no errors, objectives reachable | CI (nightly for full set, PR for changed missions) |
+| Mission smoke | `tools/smoke_missions.tscn`: autopilot run, recorded and replayed, mission seed | Every mission loads, runs ≥ 60 s simulated, no errors, replay hash identical | CI on every push (all missions; < 3 min total) |
 | Performance | Benchmark scene on device | Budgets in `07-performance-budgets.md` | Manual per milestone, CSV in `perf/` |
 | Device / platform | Manual checklist | Android, iOS, Linux matrix | Per milestone exit |
 | Playtest | Structured sessions | Fun, difficulty, readability | M3+ every milestone |
@@ -18,6 +18,15 @@
 Same `mission_seed` + same recorded input stream ⇒ identical end state hash (positions rounded to
 1 cm, HP, objective states) after N ticks. Guards against accidental use of unseeded randomness,
 frame-rate-dependent logic, or dictionary-order dependence.
+
+**Implementation (M3-11).** `tools/smoke_missions.tscn` discovers every
+`content/missions/*/mission.tres`, runs it in the real mission scene with the AI autopilot as the
+player's `InputSource` (recording every intent), then reloads the mission with the same seed and
+replays the recording; the state hash after `SMOKE_SECONDS × 60` ticks must match. Any error or
+failed assert logged during either run (captured by a `Logger`) fails the mission. Run headless
+with `--fixed-fps 60`, which simulates as fast as the CPU allows without changing the physics
+step (`Engine.time_scale` would coarsen it). `SMOKE_PERTURB_POLL=<n>` inverts one replayed input
+and must make the check fail (negative test of the hash).
 
 ## 3. Coverage targets
 

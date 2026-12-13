@@ -141,6 +141,12 @@ jobs:
           PROBE_BUDGET_MS=8.0 timeout 600 "$GODOT_BIN" --headless --path . res://tools/probe_spawner.tscn 2>&1 | grep '"spike_ms"'
           test "${PIPESTATUS[0]}" -eq 0
 
+      - name: Mission smoke tests (autopilot 60 s per mission, record + replay determinism hash)
+        run: |
+          SMOKE_BUDGET_S=180 timeout 600 "$GODOT_BIN" --headless --fixed-fps 60 --path . res://tools/smoke_missions.tscn 2>&1 \
+            | grep -E '"mission"|mission smoke'
+          test "${PIPESTATUS[0]}" -eq 0
+
       - name: Mission screen flow probe (menu, briefing, mission, pause, results; keyboard, gamepad, touch)
         run: |
           timeout 600 "$GODOT_BIN" --headless --path . res://tools/probe_mission_flow.tscn 2>&1 | grep -E '"device"|mission flow'
