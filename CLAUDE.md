@@ -28,6 +28,7 @@ Every implementation pass is recorded in `docs/development/implementation_index.
 godot --headless --path . --import    # reimport assets
 godot --headless --path . -s tools/validate_content.gd   # available from M3-05
 ./tools/export_linux.sh               # Linux release export + tar.gz (needs 4.8 templates)
+./tools/export_android.sh             # Android arm64 debug APK (needs JDK 17, SDK build-tools, templates)
 python3 tools/sync_backlog.py --validate-only
 python3 tools/impl_index.py status      # progress, ready issues
 python3 tools/impl_index.py check       # index integrity + dump in sync
