@@ -5,6 +5,10 @@
 class_name CombatTarget
 extends RefCounted
 
+## Emitted when the number of seekers locked on this unit or missiles guiding on it changes
+## (lock / missile warnings for HUD and audio, evasion for AI).
+signal threat_changed(locks: int, incoming_missiles: int)
+
 var health: Health
 var radius: float
 var band: AltitudeBand.Band = AltitudeBand.Band.MID
@@ -14,6 +18,9 @@ var previous_ground_pos: Vector2 = Vector2.ZERO
 var ground_pos: Vector2 = Vector2.ZERO
 ## XZ velocity in m/s reported by the owner (lead computation).
 var velocity: Vector2 = Vector2.ZERO
+## Seekers currently locked on this unit and missiles currently guiding on it (never negative).
+var locks: int = 0
+var incoming_missiles: int = 0
 ## True for ground units (hit by bombs and ground-attack weapons, not by air-to-air rules).
 var is_ground: bool = false
 
@@ -41,6 +48,16 @@ func reset(p_ground_pos: Vector2, p_band: AltitudeBand.Band) -> void:
 	previous_ground_pos = p_ground_pos
 	ground_pos = p_ground_pos
 	band = p_band
+
+
+func change_threat(lock_delta: int, incoming_delta: int) -> void:
+	var new_locks: int = maxi(locks + lock_delta, 0)
+	var new_incoming: int = maxi(incoming_missiles + incoming_delta, 0)
+	if new_locks == locks and new_incoming == incoming_missiles:
+		return
+	locks = new_locks
+	incoming_missiles = new_incoming
+	threat_changed.emit(locks, incoming_missiles)
 
 
 ## Instance id of the unit node that owns the Health (0 if none); lets a projectile skip its shooter.

@@ -15,9 +15,11 @@ signal out_of_bounds_warning(active: bool)
 signal band_changed(old_band: AltitudeBand.Band, new_band: AltitudeBand.Band)
 signal band_change_started(from_band: AltitudeBand.Band, to_band: AltitudeBand.Band)
 signal band_request_rejected(direction: int)
+signal flares_released(charges_left: int, missiles_decoyed: int)
 
 const PROP_ANIMATION: StringName = &"prop_spin"
 const WEAPON_PATH: String = "res://content/weapons/%s.tres"
+const FLARES_ABILITY: StringName = &"flares"
 ## Propeller revolutions per second at cruise speed (presentation only).
 const PROP_REVS_AT_CRUISE: float = 6.0
 
@@ -31,13 +33,21 @@ var flight: FlightModel
 var combat_target: CombatTarget
 ## Set by the scene that owns the pool (sandbox, mission); without it the guns stay silent.
 var projectile_pool: ProjectilePool
+## Set by the scene that owns the missile pool; without it missiles cannot launch.
+var missile_pool: MissilePool
 ## Null when the definition has no primary weapon or its content file is missing.
 var primary_gun: GunController
+## Null unless the secondary weapon is a missile with ammo.
+var missile_launcher: MissileLauncher
+## Remaining flare charges (0 when the special ability is not flares).
+var flare_charges: int = 0
 var input_source: InputSource = NullInputSource.new()
 var tick: int = 0
 
 var _anim: AnimationPlayer
 var _muzzle: MuzzleState = MuzzleState.new()
+var _secondary_was_down: bool = false
+var _special_was_down: bool = false
 
 @onready var health: Health = $Health
 @onready var _model: Node3D = $Model
@@ -53,6 +63,8 @@ func _ready() -> void:
 	health.configure(float(definition.max_hp), float(definition.armor), definition.team)
 	combat_target = CombatTarget.new(health, definition.collision_radius, flight.effective_band(), Vector2.ZERO)
 	primary_gun = _make_gun(definition.primary_weapon_id)
+	missile_launcher = _make_launcher(definition.secondary_weapon_id, definition.secondary_ammo)
+	flare_charges = definition.special_charges if definition.special_ability_id == FLARES_ABILITY else 0
 	_muzzle.team = definition.team
 	_muzzle.shooter = self
 	flight.out_of_bounds_warning.connect(out_of_bounds_warning.emit)
@@ -85,14 +97,10 @@ func _physics_process(delta: float) -> void:
 	var ground_pos: Vector2 = Vector2(flight.position.x, flight.position.z)
 	var velocity: Vector3 = flight.velocity()
 	combat_target.update(ground_pos, flight.effective_band(), Vector2(velocity.x, velocity.z))
-	if primary_gun != null and projectile_pool != null and not health.is_dead():
-		_muzzle.origin = ground_pos
-		_muzzle.velocity = combat_target.velocity
-		_muzzle.forward = Vector2(flight.forward().x, flight.forward().z)
-		_muzzle.band = flight.effective_band()
-		primary_gun.update(
-			delta, intent.fire_primary, _muzzle, projectile_pool.targets(), projectile_pool, Rng.stream(&"weapons")
-		)
+	if not health.is_dead():
+		_update_weapons(intent, delta, ground_pos)
+	_secondary_was_down = intent.fire_secondary
+	_special_was_down = intent.special
 	_apply_state()
 
 
@@ -102,15 +110,55 @@ func _process(_delta: float) -> void:
 		_anim.speed_scale = PROP_REVS_AT_CRUISE * flight.speed / definition.cruise_speed
 
 
-func _make_gun(weapon_id: StringName) -> GunController:
+## Restores weapons and countermeasures to the definition's loadout (respawn, rearm).
+func rearm() -> void:
+	if primary_gun != null:
+		primary_gun.refill()
+	if missile_launcher != null:
+		missile_launcher.refill()
+	flare_charges = definition.special_charges if definition.special_ability_id == FLARES_ABILITY else 0
+
+
+func _update_weapons(intent: ControlIntent, delta: float, ground_pos: Vector2) -> void:
+	_muzzle.origin = ground_pos
+	_muzzle.velocity = combat_target.velocity
+	_muzzle.forward = Vector2(flight.forward().x, flight.forward().z)
+	_muzzle.band = flight.effective_band()
+	if primary_gun != null and projectile_pool != null:
+		primary_gun.update(
+			delta, intent.fire_primary, _muzzle, projectile_pool.targets(), projectile_pool, Rng.stream(&"weapons")
+		)
+	if missile_launcher != null and projectile_pool != null:
+		var pressed: bool = intent.fire_secondary and not _secondary_was_down
+		missile_launcher.update(delta, pressed, _muzzle, projectile_pool.targets(), missile_pool)
+	if intent.special and not _special_was_down and flare_charges > 0:
+		flare_charges -= 1
+		var decoyed: int = 0
+		if missile_pool != null:
+			decoyed = missile_pool.deploy_flares(combat_target, Rng.stream(&"flares"))
+		flares_released.emit(flare_charges, decoyed)
+
+
+func _load_weapon(weapon_id: StringName) -> WeaponDef:
 	if weapon_id == &"":
 		return null
 	var path: String = WEAPON_PATH % weapon_id
 	if not ResourceLoader.exists(path):
 		push_warning("Aircraft %s: weapon '%s' has no content file (%s)" % [definition.id, weapon_id, path])
 		return null
-	var weapon: WeaponDef = load(path)
-	return GunController.new(weapon)
+	return load(path)
+
+
+func _make_gun(weapon_id: StringName) -> GunController:
+	var weapon: WeaponDef = _load_weapon(weapon_id)
+	return GunController.new(weapon) if weapon != null else null
+
+
+func _make_launcher(weapon_id: StringName, ammo: int) -> MissileLauncher:
+	var weapon: WeaponDef = _load_weapon(weapon_id)
+	if weapon == null or weapon.kind != WeaponDef.Kind.MISSILE or ammo <= 0:
+		return null
+	return MissileLauncher.new(weapon, ammo)
 
 
 ## Basis from heading/pitch/bank: yaw = -heading (heading is clockwise from above, forward = -Z),

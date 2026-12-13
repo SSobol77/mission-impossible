@@ -52,7 +52,8 @@ lower fidelity than aircraft: updated at 20 Hz, pooled, LOD'd.
 - Guns: pooled fast projectiles with real travel time (not hitscan), so lead aiming matters and
   tracers are honest. Spread from `WeaponDef.spread_deg`, seeded RNG.
 - Missiles: pooled, proportional-navigation steering in 2D + band match, fuel time, can be
-  decoyed by flares (probability from `WeaponDef.decoy_resistance`).
+  decoyed by flares (per missile, P(decoyed) = 1 − `WeaponDef.decoy_resistance`; IR missile baseline
+  0.3 → 70 % per flare). IR missile v0: 240 m/s, 90°/s max turn, N = 3.5, 5 s motor, 20° seeker.
 - Bombs: ballistic on Y only (band height → ground), impact area damage with falloff.
 - All damage goes through `Health.apply_damage(DamageInfo)`.
 

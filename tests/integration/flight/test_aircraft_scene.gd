@@ -136,3 +136,46 @@ func test_dead_aircraft_does_not_fire() -> void:
 	aircraft.input_source = ReplayInputSource.new(intents)
 	_run(aircraft, 3)
 	assert_int(pool.active_count()).is_equal(0)
+
+
+## Replay: trigger pressed on tick `press_at`, special held on ticks [special_from, special_to).
+func _script(ticks: int, press_at: int, special_from: int, special_to: int) -> ReplayInputSource:
+	var intents: Array[ControlIntent] = []
+	for i: int in ticks:
+		var c: ControlIntent = ControlIntent.new()
+		c.fire_secondary = i == press_at
+		c.special = i >= special_from and i < special_to
+		intents.append(c)
+	return ReplayInputSource.new(intents)
+
+
+func test_missile_launch_and_flares_end_to_end() -> void:
+	var aircraft: Aircraft = _spawn()
+	assert_object(aircraft.missile_launcher).is_not_null()
+	assert_int(aircraft.missile_launcher.ammo_left).is_equal(aircraft.definition.secondary_ammo)
+	assert_int(aircraft.flare_charges).is_equal(aircraft.definition.special_charges)
+	var pool: ProjectilePool = auto_free(ProjectilePool.new())
+	add_child(pool)
+	pool.set_physics_process(false)
+	var missiles: MissilePool = auto_free(MissilePool.new())
+	add_child(missiles)
+	missiles.set_physics_process(false)
+	aircraft.projectile_pool = pool
+	aircraft.missile_pool = missiles
+	aircraft.place(Vector2.ZERO, 0.0)
+	var enemy_health: Health = auto_free(Health.new())
+	enemy_health.configure(100.0, 0.0, Team.Faction.RED)
+	var enemy: CombatTarget = CombatTarget.new(enemy_health, 6.0, AltitudeBand.Band.MID, Vector2(0, -700))
+	pool.register_target(enemy)
+	# 1.5 s of tracking, trigger pressed on the last tick; then special held for 20 ticks.
+	aircraft.input_source = _script(130, 89, 100, 120)
+	_run(aircraft, 90)
+	assert_bool(aircraft.missile_launcher.tracker.is_locked).is_true()
+	assert_int(missiles.active_count()).is_equal(1)
+	assert_int(aircraft.missile_launcher.ammo_left).is_equal(aircraft.definition.secondary_ammo - 1)
+	# Holding special for 20 ticks releases exactly one flare.
+	_run(aircraft, 40)
+	assert_int(aircraft.flare_charges).is_equal(aircraft.definition.special_charges - 1)
+	aircraft.rearm()
+	assert_int(aircraft.flare_charges).is_equal(aircraft.definition.special_charges)
+	assert_int(aircraft.missile_launcher.ammo_left).is_equal(aircraft.definition.secondary_ammo)
