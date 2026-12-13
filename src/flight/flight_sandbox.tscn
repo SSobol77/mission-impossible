@@ -1,9 +1,10 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://src/flight/flight_sandbox.gd" id="1_sandbox"]
 [ext_resource type="PackedScene" path="res://content/missions/test_flight/map.tscn" id="2_map"]
 [ext_resource type="PackedScene" path="res://src/flight/aircraft.tscn" id="3_aircraft"]
 [ext_resource type="PackedScene" path="res://src/flight/camera_rig.tscn" id="4_rig"]
+[ext_resource type="PackedScene" path="res://src/ui/sandbox/sandbox_menu.tscn" id="5_menu"]
 
 [node name="FlightSandbox" type="Node3D"]
 script = ExtResource("1_sandbox")
@@ -12,3 +13,5 @@ map_scene = ExtResource("2_map")
 [node name="Aircraft" parent="." instance=ExtResource("3_aircraft")]
 
 [node name="CameraRig" parent="." instance=ExtResource("4_rig")]
+
+[node name="SandboxMenu" parent="." instance=ExtResource("5_menu")]

@@ -33,3 +33,23 @@ func test_sandbox_applies_map_bounds_to_aircraft() -> void:
 		Vector3(0.0, 120.0, 1200.0), Vector3(1e-3, 1e-3, 1e-3)
 	)
 	assert_object(sandbox.camera_rig.target).is_same(sandbox.aircraft)
+
+
+func test_sandbox_flies_with_keyboard_actions() -> void:
+	var sandbox: FlightSandbox = (load(SANDBOX) as PackedScene).instantiate()
+	add_child(sandbox)
+	auto_free(sandbox)
+	assert_object(sandbox.aircraft.input_source).is_instanceof(DeviceInputSource)
+	sandbox.aircraft.set_physics_process(false)
+	var event: InputEventKey = InputEventKey.new()
+	event.physical_keycode = KEY_D
+	event.pressed = true
+	Input.parse_input_event(event)
+	Input.flush_buffered_events()
+	for i: int in 60:
+		sandbox.aircraft._physics_process(1.0 / 60.0)
+	event.pressed = false
+	Input.parse_input_event(event)
+	Input.flush_buffered_events()
+	# One second of full right turn at cruise speed (110 deg/s) from heading 0.
+	assert_float(sandbox.aircraft.flight.heading).is_between(100.0, 115.0)

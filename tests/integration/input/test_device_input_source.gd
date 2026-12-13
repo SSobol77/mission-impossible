@@ -1,0 +1,103 @@
+# SPDX-License-Identifier: GPL-2.0-only
+extends GdUnitTestSuite
+
+var _src: DeviceInputSource
+
+
+func before_test() -> void:
+	_src = DeviceInputSource.new()
+
+
+func after_test() -> void:
+	for action: StringName in InputActions.all():
+		Input.action_release(action)
+
+
+func test_install_creates_all_actions_idempotently() -> void:
+	InputActions.install()
+	for action: StringName in InputActions.all():
+		assert_bool(InputMap.has_action(action)).is_true()
+		assert_bool(InputMap.action_get_events(action).size() >= 2).is_true()
+	assert_int(InputActions.install()).is_equal(0)
+
+
+func test_default_bindings_match_controls_doc() -> void:
+	assert_bool(_has_key(InputActions.STEER_LEFT, KEY_A)).is_true()
+	assert_bool(_has_key(InputActions.THROTTLE_UP, KEY_W)).is_true()
+	assert_bool(_has_key(InputActions.ALTITUDE_UP, KEY_Q)).is_true()
+	assert_bool(_has_key(InputActions.ALTITUDE_DOWN, KEY_E)).is_true()
+	assert_bool(_has_key(InputActions.FIRE_PRIMARY, KEY_SPACE)).is_true()
+	assert_bool(_has_key(InputActions.FIRE_SECONDARY, KEY_F)).is_true()
+	assert_bool(_has_key(InputActions.SPECIAL, KEY_R)).is_true()
+	assert_bool(_has_key(InputActions.PAUSE, KEY_ESCAPE)).is_true()
+
+
+func test_neutral_without_input() -> void:
+	assert_bool(_src.poll(0).equals(ControlIntent.neutral())).is_true()
+
+
+func test_keys_give_full_deflection_and_buttons() -> void:
+	Input.action_press(InputActions.STEER_LEFT)
+	Input.action_press(InputActions.THROTTLE_UP)
+	Input.action_press(InputActions.FIRE_PRIMARY)
+	var intent: ControlIntent = _src.poll(0)
+	assert_vector(intent.steer).is_equal_approx(Vector2(-1.0, 1.0), Vector2(1e-5, 1e-5))
+	assert_bool(intent.fire_primary).is_true()
+	assert_bool(intent.fire_secondary).is_false()
+
+
+func test_altitude_request_is_edge_triggered() -> void:
+	Input.action_press(InputActions.ALTITUDE_UP)
+	assert_int(_src.poll(0).altitude_request).is_equal(1)
+	assert_int(_src.poll(1).altitude_request).is_equal(0)
+	assert_int(_src.poll(2).altitude_request).is_equal(0)
+	Input.action_release(InputActions.ALTITUDE_UP)
+	assert_int(_src.poll(3).altitude_request).is_equal(0)
+	Input.action_press(InputActions.ALTITUDE_DOWN)
+	assert_int(_src.poll(4).altitude_request).is_equal(-1)
+
+
+func test_analog_stick_uses_dead_zone_and_curve() -> void:
+	Input.action_press(InputActions.STEER_RIGHT, 0.1)
+	assert_vector(_src.poll(0).steer).is_equal(Vector2.ZERO)
+	Input.action_press(InputActions.STEER_RIGHT, 0.6)
+	var expected: float = pow((0.6 - _src.dead_zone) / (1.0 - _src.dead_zone), _src.response_exponent)
+	assert_float(_src.poll(1).steer.x).is_equal_approx(expected, 1e-4)
+
+
+func test_shape_stick_properties() -> void:
+	assert_vector(DeviceInputSource.shape_stick(Vector2(0.1, 0.05), 0.15, 1.5)).is_equal(Vector2.ZERO)
+	assert_vector(DeviceInputSource.shape_stick(Vector2(1.0, 0.0), 0.15, 1.5)).is_equal(Vector2(1.0, 0.0))
+	var diag: Vector2 = DeviceInputSource.shape_stick(Vector2(-1.0, 1.0), 0.15, 1.5)
+	assert_vector(diag).is_equal(Vector2(-1.0, 1.0))
+	# Monotonic along an axis.
+	var prev: float = 0.0
+	for i: int in 21:
+		var v: float = DeviceInputSource.shape_stick(Vector2(i / 20.0, 0.0), 0.15, 1.5).x
+		assert_float(v).is_greater_equal(prev)
+		prev = v
+
+
+func test_settings_drive_dead_zone() -> void:
+	var previous: float = Settings.get_value(&"controls", &"gamepad_dead_zone")
+	Settings.set_value(&"controls", &"gamepad_dead_zone", 0.3)
+	_src.reload_settings()
+	assert_float(_src.dead_zone).is_equal(0.3)
+	Settings.set_value(&"controls", &"gamepad_dead_zone", previous)
+
+
+func test_hot_plug_is_logged_and_signalled() -> void:
+	var seen: Array[PackedInt32Array] = []
+	_src.devices_changed.connect(func(ids: PackedInt32Array) -> void: seen.append(ids))
+	_src._on_joy_connection_changed(3, true)
+	assert_int(seen.size()).is_equal(1)
+	var last: Dictionary = EventLog.entries().back()
+	var category: String = last.get("category", "")
+	assert_str(category).is_equal("input")
+
+
+func _has_key(action: StringName, key: Key) -> bool:
+	for e: InputEvent in InputMap.action_get_events(action):
+		if e is InputEventKey and (e as InputEventKey).physical_keycode == key:
+			return true
+	return false
