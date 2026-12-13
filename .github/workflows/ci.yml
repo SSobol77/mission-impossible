@@ -70,6 +70,12 @@ jobs:
       - name: Implementation index check
         run: python3 tools/impl_index.py check
 
+      - name: Tool unit tests
+        run: python3 -m unittest discover -s tests/tools
+
+      - name: Architecture check
+        run: python3 tools/check_architecture.py
+
       - name: Lint (gdformat + gdlint)
         run: ./tools/lint.sh
 

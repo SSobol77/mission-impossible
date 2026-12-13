@@ -30,6 +30,8 @@ godot --headless --path . -s tools/validate_content.gd
 python3 tools/sync_backlog.py --validate-only
 python3 tools/impl_index.py status      # progress, ready issues
 python3 tools/impl_index.py check       # index integrity + dump in sync
+python3 tools/check_architecture.py     # layering rules R1/R3/R5
+python3 -m unittest discover -s tests/tools   # tests of the Python tools
 ```
 
 ## Definition of Done
