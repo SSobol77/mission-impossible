@@ -40,3 +40,4 @@ An Android debug build is already part of M1 to de-risk touch controls early.
 3. Tests added for logic (unit/integration) or a documented reason why not.
 4. CI green.
 5. Docs updated if a contract, data format or behaviour changed.
+6. Implementation run recorded in `docs/development/implementation_index.sqlite3` (`tools/impl_index.py run-finish`), `tools/impl_index.py check` passes.

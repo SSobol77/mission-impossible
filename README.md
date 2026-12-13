@@ -25,6 +25,7 @@ Target platforms: **Android** (phones, tablets), **iOS / iPadOS**, **Linux deskt
 | [docs/08-build-release.md](docs/08-build-release.md) | Toolchain, CI, Android/iOS/Linux export and packaging |
 | [docs/09-testing-qa.md](docs/09-testing-qa.md) | Test strategy, test levels, device matrix, release gates |
 | [docs/10-roadmap.md](docs/10-roadmap.md) | Milestones M0–M8, exit criteria, dependencies |
+| [docs/development/](docs/development/README.md) | Implementation index (SQLite): runs, changed files, code dependency graph |
 | [docs/backlog/](docs/backlog/) | Source of truth for GitHub issues, one file per milestone |
 | [CLAUDE.md](CLAUDE.md) | Working agreement for AI-assisted implementation |
 

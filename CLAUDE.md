@@ -6,6 +6,13 @@
 - One issue = one branch = one PR. Branch name: `m<milestone>/<issue-id>-<slug>`, e.g. `m1/M1-03-flight-model`.
 - PR title starts with the issue ID: `[M1-03] FlightModel: kinematic arcade flight`; body contains `Closes #<n>`.
 
+## Implementation index (mandatory)
+Every implementation pass is recorded in `docs/development/implementation_index.sqlite3`
+(procedure: `docs/development/README.md`):
+1. `RUN=$(python3 tools/impl_index.py run-start --issue <ID> --branch <branch>)` before coding.
+2. `python3 tools/impl_index.py run-finish --run $RUN --base origin/main --outcome <done|partial|failed|abandoned> --summary "..."` after the last code commit.
+3. Commit `docs/development/implementation_index.*` in the same PR. `tools/impl_index.py check` must pass.
+
 ## Engine and language
 - Godot 4.8.x-stable, standard (non-.NET) build. Do not use APIs newer than the pinned version.
 - Statically typed GDScript only. Every variable, parameter and return value typed. No `randf()/randi()`; use `Rng`.
@@ -21,6 +28,8 @@
 godot --headless --path . --import    # reimport assets
 godot --headless --path . -s tools/validate_content.gd
 python3 tools/sync_backlog.py --validate-only
+python3 tools/impl_index.py status      # progress, ready issues
+python3 tools/impl_index.py check       # index integrity + dump in sync
 ```
 
 ## Definition of Done

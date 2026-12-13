@@ -13,3 +13,4 @@ Closes #
 - [ ] Tests added/updated (or reason given)
 - [ ] CI green
 - [ ] Docs updated if a contract, data format or behaviour changed
+- [ ] Run recorded: `tools/impl_index.py run-finish` + `check` pass, index files committed

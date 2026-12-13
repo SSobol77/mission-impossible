@@ -85,6 +85,7 @@ depends: M0-03, M0-04
 **Acceptance criteria**
 - [ ] CI green on `main`; a failing test makes the workflow red.
 - [ ] Godot download verified by checksum; cache hit on second run.
+- [ ] CI runs `python3 tools/impl_index.py check` and `python3 tools/sync_backlog.py --validate-only`; a stale index dump fails the build.
 
 ## [M0-07] Architecture conformance check
 labels: type:tech, area:ci, prio:P1, size:S
