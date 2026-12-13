@@ -1202,6 +1202,7 @@ INSERT INTO "artifact_changes" VALUES(7,'tests/unit/core/test_game_clock.gd.uid'
 INSERT INTO "artifact_changes" VALUES(7,'tests/unit/core/test_rng.gd','added',NULL,56,0);
 INSERT INTO "artifact_changes" VALUES(7,'tests/unit/core/test_rng.gd.uid','added',NULL,1,0);
 INSERT INTO "artifact_changes" VALUES(7,'tools/impl_index.py','modified',NULL,2,2);
+INSERT INTO "artifact_changes" VALUES(8,'.github/workflows/ci.yml','added',NULL,88,0);
 CREATE TABLE artifact_dependencies (
     from_path TEXT NOT NULL REFERENCES artifacts(path),
     to_path   TEXT NOT NULL,                       -- may point to a not-yet-indexed path
@@ -2438,16 +2439,17 @@ INSERT INTO "artifacts" VALUES('tests/integration/core/test_settings.gd','test',
 INSERT INTO "artifacts" VALUES('tests/unit/core/test_event_log.gd','test','unit','active',7,7);
 INSERT INTO "artifacts" VALUES('tests/unit/core/test_game_clock.gd','test','unit','active',7,7);
 INSERT INTO "artifacts" VALUES('tests/unit/core/test_rng.gd','test','unit','active',7,7);
-INSERT INTO "artifacts" VALUES('src/core/event_log.gd.uid','other','core','active',7,7);
-INSERT INTO "artifacts" VALUES('src/core/game_clock.gd.uid','other','core','active',7,7);
-INSERT INTO "artifacts" VALUES('src/core/rng.gd.uid','other','core','active',7,7);
-INSERT INTO "artifacts" VALUES('src/core/scene_router.gd.uid','other','core','active',7,7);
-INSERT INTO "artifacts" VALUES('src/core/settings.gd.uid','other','core','active',7,7);
-INSERT INTO "artifacts" VALUES('tests/integration/core/test_scene_router.gd.uid','test','integration','active',7,7);
-INSERT INTO "artifacts" VALUES('tests/integration/core/test_settings.gd.uid','test','integration','active',7,7);
-INSERT INTO "artifacts" VALUES('tests/unit/core/test_event_log.gd.uid','test','unit','active',7,7);
-INSERT INTO "artifacts" VALUES('tests/unit/core/test_game_clock.gd.uid','test','unit','active',7,7);
-INSERT INTO "artifacts" VALUES('tests/unit/core/test_rng.gd.uid','test','unit','active',7,7);
+INSERT INTO "artifacts" VALUES('src/core/event_log.gd.uid','other','core','deleted',7,7);
+INSERT INTO "artifacts" VALUES('src/core/game_clock.gd.uid','other','core','deleted',7,7);
+INSERT INTO "artifacts" VALUES('src/core/rng.gd.uid','other','core','deleted',7,7);
+INSERT INTO "artifacts" VALUES('src/core/scene_router.gd.uid','other','core','deleted',7,7);
+INSERT INTO "artifacts" VALUES('src/core/settings.gd.uid','other','core','deleted',7,7);
+INSERT INTO "artifacts" VALUES('tests/integration/core/test_scene_router.gd.uid','test','integration','deleted',7,7);
+INSERT INTO "artifacts" VALUES('tests/integration/core/test_settings.gd.uid','test','integration','deleted',7,7);
+INSERT INTO "artifacts" VALUES('tests/unit/core/test_event_log.gd.uid','test','unit','deleted',7,7);
+INSERT INTO "artifacts" VALUES('tests/unit/core/test_game_clock.gd.uid','test','unit','deleted',7,7);
+INSERT INTO "artifacts" VALUES('tests/unit/core/test_rng.gd.uid','test','unit','deleted',7,7);
+INSERT INTO "artifacts" VALUES('.github/workflows/ci.yml','config','ci','active',8,8);
 CREATE TABLE decisions (
     id       TEXT PRIMARY KEY,                     -- 'ADR-001', 'D-5'
     title    TEXT NOT NULL,
@@ -3634,6 +3636,7 @@ INSERT INTO "issue_artifacts" VALUES('M0-05','tests/unit/core/test_game_clock.gd
 INSERT INTO "issue_artifacts" VALUES('M0-05','tests/unit/core/test_rng.gd',7);
 INSERT INTO "issue_artifacts" VALUES('M0-05','tests/unit/core/test_rng.gd.uid',7);
 INSERT INTO "issue_artifacts" VALUES('M0-05','tools/impl_index.py',7);
+INSERT INTO "issue_artifacts" VALUES('M0-06','.github/workflows/ci.yml',8);
 CREATE TABLE issue_dependencies (
     issue_id      TEXT NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
     depends_on_id TEXT NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
@@ -3771,7 +3774,7 @@ INSERT INTO "issues" VALUES('M0-02','M0','Create Godot 4.8 project skeleton and 
 INSERT INTO "issues" VALUES('M0-03','M0','Lint and format tooling (gdtoolkit)','["area:ci", "prio:P0", "size:S", "type:tech"]',3,'done','2026-12-13T17:30:18+00:00');
 INSERT INTO "issues" VALUES('M0-04','M0','Test framework: gdUnit4 headless','["area:ci", "prio:P0", "size:M", "type:test"]',4,'done','2026-12-13T17:31:25+00:00');
 INSERT INTO "issues" VALUES('M0-05','M0','Core autoloads: Rng, GameClock, Settings, SceneRouter, EventLog','["area:core", "prio:P0", "size:M", "type:feature"]',5,'done','2026-12-13T17:33:35+00:00');
-INSERT INTO "issues" VALUES('M0-06','M0','CI workflow: lint, import, tests','["area:ci", "prio:P0", "size:M", "type:tech"]',6,'planned','2026-12-13T17:09:22+00:00');
+INSERT INTO "issues" VALUES('M0-06','M0','CI workflow: lint, import, tests','["area:ci", "prio:P0", "size:M", "type:tech"]',6,'done','2026-12-13T17:34:09+00:00');
 INSERT INTO "issues" VALUES('M0-07','M0','Architecture conformance check','["area:ci", "prio:P1", "size:S", "type:tech"]',7,'planned','2026-12-13T17:09:22+00:00');
 INSERT INTO "issues" VALUES('M0-08','M0','Linux export preset and CI artifact','["area:platform", "prio:P0", "size:M", "type:tech"]',8,'planned','2026-12-13T17:09:22+00:00');
 INSERT INTO "issues" VALUES('M0-09','M0','Issue templates; keep CLAUDE.md commands in sync','["area:ci", "prio:P1", "size:S", "type:docs"]',9,'planned','2026-12-13T17:09:22+00:00');
@@ -3908,6 +3911,7 @@ INSERT INTO "runs" VALUES(4,'M0-02','implementation','m0/M0-02-project-skeleton'
 INSERT INTO "runs" VALUES(5,'M0-03','implementation','m0/M0-03-lint','origin/m0/M0-02-project-skeleton','7b9fe75fd3c6a9cdae70682da520d64f5f78588925dcb8655c3118cac7c43e14',NULL,'claude','2026-12-13T17:30:00+00:00','2026-12-13T17:30:18+00:00','done','gdtoolkit 4.8.0 pinned, gdlintrc, tools/lint.sh running gdformat --check and gdlint with non-zero exit on problems.',NULL,NULL);
 INSERT INTO "runs" VALUES(6,'M0-04','implementation','m0/M0-04-tests','origin/m0/M0-03-lint','7a4a5bf5740b09dd1c20507b5d76ea5768f2574da0e3e4c7aff39f62edacdd3c',NULL,'claude','2026-12-13T17:30:29+00:00','2026-12-13T17:31:25+00:00','done','gdUnit4 v6.2.3 vendored, tools/run_tests.sh (import + headless run, JUnit/HTML in build/reports), sample unit test and scene test.',3,0);
 INSERT INTO "runs" VALUES(7,'M0-05','implementation','m0/M0-05-core-autoloads','origin/m0/M0-04-tests','f1d1acb2e0432853a20dbbb578dbab14f15566b1ce9dd3a9df28e331350a3a73',NULL,'claude','2026-12-13T17:31:47+00:00','2026-12-13T17:33:35+00:00','done','Seeded stream-split Rng, GameClock (pause, time scale, fixed-tick mission time), Settings (typed defaults, atomic per-key persistence), SceneRouter (threaded loading + overlay), EventLog ring buffer; 19 new tests.',22,0);
+INSERT INTO "runs" VALUES(8,'M0-06','implementation','m0/M0-06-ci','origin/m0/M0-05-core-autoloads','496e737b7bfd7ee40b56f464e19b025172bb32e306f6ae92fb0986d6ddcd1fef',NULL,'claude','2026-12-13T17:33:45+00:00','2026-12-13T17:34:09+00:00','done','GitHub Actions CI on PRs and main: Godot 4.8 download pinned by SHA-512 and cached, backlog validation, implementation index check, lint, headless import, gdUnit4 tests, report artifact.',22,0);
 CREATE TABLE symbols (
     path TEXT NOT NULL REFERENCES artifacts(path),
     name TEXT NOT NULL,
@@ -4074,5 +4078,5 @@ SELECT d.* FROM artifact_dependencies d
 LEFT JOIN artifacts a ON a.path = d.to_path AND a.status = 'active'
 WHERE a.path IS NULL;
 DELETE FROM "sqlite_sequence";
-INSERT INTO "sqlite_sequence" VALUES('runs',7);
+INSERT INTO "sqlite_sequence" VALUES('runs',8);
 COMMIT;
