@@ -56,6 +56,7 @@ func _ready() -> void:
 	combat_fx.band_heights = aircraft.band_heights
 	combat_fx.bind_pools(projectile_pool, missile_pool)
 	combat_fx.watch_aircraft(aircraft)
+	combat_fx.set_listener(aircraft, camera_rig)
 	threat_audio.bind(aircraft)
 	combat_session.player_respawned.connect(_on_player_respawned)
 	camera_rig.target = aircraft

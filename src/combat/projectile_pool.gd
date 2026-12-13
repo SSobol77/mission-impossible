@@ -15,6 +15,8 @@ extends Node3D
 
 ## `at` is the XZ impact point.
 signal projectile_hit(target: CombatTarget, applied: float, weapon: WeaponDef, at: Vector2)
+## A flak round (WeaponDef.Kind.FLAK) reached the end of its range without a hit: time-fused burst.
+signal flak_burst(at: Vector3)
 
 const PHYSICS_PRIORITY: int = 100
 const TRACER_LENGTH: float = 8.0
@@ -188,6 +190,11 @@ func step(delta: float) -> void:
 		_pos[slot] = p1
 		_life[slot] -= delta
 		if _life[slot] <= 0.0:
+			if _weapon[slot].kind == WeaponDef.Kind.FLAK:
+				var height: float = (
+					band_heights.height_of(_band[slot] as AltitudeBand.Band) if band_heights != null else 0.0
+				)
+				flak_burst.emit(Vector3(p1.x, height, p1.y))
 			_release(i)
 			continue
 		i += 1

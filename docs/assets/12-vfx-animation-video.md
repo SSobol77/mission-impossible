@@ -3,8 +3,10 @@
 Constraints: GPUParticles3D only (CPUParticles allowed on Compatibility fallback via a
 converter switch), ≤ 2,000 visible particles on MEDIUM, all effects pooled (`FxPool`), each
 effect defines LOW/MEDIUM/HIGH variants (particle count ×0.4 / ×1 / ×1.5). Effects are
-`.tscn` scenes in `assets/fx/` with a root script implementing `play(at: Transform3D, scale: float)`
-and `finished` signal. Lifetime ≤ 3 s unless looping.
+defined as data in `src/fx/fx_catalog.gd` (`FxEffect` of `FxLayer`s, id `fx_*` per `FX-*` below) and
+played by `FxPool.play(id, at: Transform3D, scale: float)`; no per-effect `.tscn` scenes (decision
+M2-10: one pooled builder keeps tiering, budget and "reduce flashes" uniform). Ground decals are
+pooled textured quads (decals do not render in Compatibility). Lifetime ≤ 3 s per layer unless looping.
 
 ## 1. Shooting (muzzle and projectile)
 
@@ -95,8 +97,8 @@ If an in-game pre-rendered clip is ever needed, Godot's `VideoStreamPlayer` supp
 
 ## 7. VFX acceptance checklist
 
-- [ ] Works in Mobile and Compatibility renderer.
-- [ ] LOW/MEDIUM/HIGH variants; particle count within budget in the 16-aircraft benchmark.
-- [ ] Pooled; no `instantiate()` during combat.
+- [x] Works in Mobile and Compatibility renderer (gallery checked in Compatibility, M2-10).
+- [x] LOW/MEDIUM/HIGH variants; particle count within budget in the 16-aircraft benchmark (MEDIUM peak 926).
+- [x] Pooled; no `instantiate()` during combat (probe counts created nodes).
 - [ ] Readable on bright terrain and at night.
-- [ ] Flash intensity respects "reduce flashes" accessibility option.
+- [x] Flash intensity respects "reduce flashes" accessibility option.

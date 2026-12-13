@@ -1,14 +1,17 @@
 # SPDX-License-Identifier: GPL-2.0-only
-## Particle budget probe (M2-08: <= 2,000 visible particles in a 12-aircraft fight).
+## Particle budget probe (M2-08 / M2-10: <= 2,000 visible particles on MEDIUM in the 16-aircraft
+## benchmark; no node instantiated during combat).
 ##
-## 6 Blue and 6 Red AI fighters (Pilot preset) fight over the arena centre with the full combat FX
-## (hit sparks, missile launches, missile hits, flares, fighter explosions + smoke, missile trails).
+## PROBE_PER_SIDE Blue and Red AI fighters (Pilot preset, default 8 v 8) fight over the arena centre
+## with 4 Red AA guns and the full combat FX (hit sparks, flak bursts, missile launches and hits,
+## flares, explosions, damage smoke/fire, ground explosions, missile trails).
 ## Destroyed fighters respawn after RESPAWN_SECONDS so the fight never runs dry. The simulation is
 ## stepped manually at 60 Hz for SAMPLE_SECONDS; every frame the live particle count is the sum of
 ## all bursts still inside their lifetime (upper bound of what can be visible).
 ## Run: godot --headless --path . res://tools/probe_particles.tscn
-## Env: PROBE_SEED (default 2026), PROBE_SECONDS (default 90). Prints one JSON line; exit 1 if the
-## peak exceeds the budget.
+## Env: PROBE_SEED (2026), PROBE_SECONDS (90), PROBE_PER_SIDE (8), PROBE_TIER (low|medium|high,
+## default medium). Prints one JSON line; exit 1 if the peak exceeds the budget or any node was
+## created after setup.
 extends Node
 
 const AIRCRAFT: String = "res://src/flight/aircraft.tscn"
@@ -16,7 +19,11 @@ const BLUE: String = "res://content/aircraft/blue_fighter_t1.tres"
 const RED: String = "res://content/aircraft/red_fighter_t1.tres"
 const PROFILE: String = "res://content/ai/fighter_pilot.tres"
 const BANDS: String = "res://content/flight/altitude_bands.tres"
-const PER_SIDE: int = 6
+const AA_SCENE: String = "res://src/combat/aa_gun.tscn"
+const AA_DEF: String = "res://content/units/red_aa_gun.tres"
+const AA_SITES: PackedVector3Array = [
+	Vector3(300, 0, -300), Vector3(-300, 0, -300), Vector3(300, 0, 300), Vector3(-300, 0, 300)
+]
 const RESPAWN_SECONDS: float = 3.0
 const PARTICLE_BUDGET: int = 2000
 const DT: float = 1.0 / 60.0
@@ -28,6 +35,8 @@ var _dead_for: PackedFloat32Array = PackedFloat32Array()
 var _pool: ProjectilePool
 var _missiles: MissilePool
 var _fx: CombatFx
+var _guns: Array[AaGun] = []
+var _nodes_created: int = 0
 
 
 func _ready() -> void:
@@ -35,6 +44,8 @@ func _ready() -> void:
 	var seconds: float = 90.0
 	if OS.has_environment("PROBE_SECONDS"):
 		seconds = OS.get_environment("PROBE_SECONDS").to_float()
+	var per_side: int = OS.get_environment("PROBE_PER_SIDE").to_int() if OS.has_environment("PROBE_PER_SIDE") else 8
+	var tier: FxTier.Tier = FxTier.from_setting(StringName(OS.get_environment("PROBE_TIER")))
 	Rng.seed_mission(seed_value)
 	var bands: AltitudeBandsDef = load(BANDS)
 	_pool = ProjectilePool.new()
@@ -51,13 +62,18 @@ func _ready() -> void:
 	_fx.max_particles = PARTICLE_BUDGET
 	_fx.band_heights = bands
 	_fx.audio_enabled = false
+	_fx.follow_settings = false
+	_fx.pool.tier = tier
 	add_child(_fx)
 	_fx.set_process(false)
 	_fx.bind_pools(_pool, _missiles)
 	var profile: AiProfileDef = load(PROFILE)
-	for i: int in PER_SIDE:
+	for i: int in per_side:
 		_spawn(BLUE, Vector2(-600.0 + i * 60.0, 600.0), 0.0, profile, i)
-		_spawn(RED, Vector2(-600.0 + i * 60.0, -600.0), 180.0, profile, PER_SIDE + i)
+		_spawn(RED, Vector2(-600.0 + i * 60.0, -600.0), 180.0, profile, per_side + i)
+	for site: Vector3 in AA_SITES:
+		_spawn_aa(site)
+	get_tree().node_added.connect(func(_n: Node) -> void: _nodes_created += 1)
 	var frames: int = roundi(seconds / DT)
 	var peak: int = 0
 	var total: float = 0.0
@@ -66,6 +82,8 @@ func _ready() -> void:
 	for frame: int in frames:
 		for unit: Aircraft in _units:
 			unit._physics_process(DT)
+		for gun: AaGun in _guns:
+			gun._physics_process(DT)
 		_pool._physics_process(DT)
 		_missiles._physics_process(DT)
 		deaths += _respawn_dead()
@@ -75,17 +93,15 @@ func _ready() -> void:
 		total += live
 		peak_trails = maxi(peak_trails, _emitting_trails())
 	var plays: Dictionary = {}
-	for id: StringName in [
-		FxLibrary.HIT_METAL,
-		FxLibrary.EXP_AIR_S,
-		FxLibrary.EXP_AIR_M,
-		FxLibrary.SMOKE_AIR_M,
-		FxLibrary.MSL_LAUNCH,
-		FxLibrary.FLARE
-	]:
-		plays[String(id)] = _fx.pool(id).plays
+	for id: StringName in _fx.pool.effect_ids():
+		if _fx.pool.plays(id) > 0:
+			plays[String(id)] = _fx.pool.plays(id)
 	var report: Dictionary = {
 		"aircraft": _units.size(),
+		"aa_guns": _guns.size(),
+		"tier": FxTier.name_of(tier),
+		"nodes_created_in_combat": _nodes_created,
+		"particle_emitters": _fx.pool.emitter_count(),
 		"seconds": seconds,
 		"particle_budget": PARTICLE_BUDGET,
 		"peak_particles": peak,
@@ -97,7 +113,8 @@ func _ready() -> void:
 		"godot": Engine.get_version_info().string,
 	}
 	print(JSON.stringify(report))
-	get_tree().quit(1 if peak > PARTICLE_BUDGET else 0)
+	var over_budget: bool = tier != FxTier.Tier.HIGH and peak > PARTICLE_BUDGET
+	get_tree().quit(1 if over_budget or _nodes_created > 0 else 0)
 
 
 func _spawn(def_path: String, pos: Vector2, heading: float, profile: AiProfileDef, index: int) -> void:
@@ -117,6 +134,18 @@ func _spawn(def_path: String, pos: Vector2, heading: float, profile: AiProfileDe
 	_spawns.append(pos)
 	_headings.append(heading)
 	_dead_for.append(-1.0)
+
+
+func _spawn_aa(site: Vector3) -> void:
+	var gun: AaGun = (load(AA_SCENE) as PackedScene).instantiate()
+	gun.definition = load(AA_DEF)
+	gun.position = site
+	add_child(gun)
+	gun.set_physics_process(false)
+	gun.projectile_pool = _pool
+	_pool.register_target(gun.combat_target)
+	_fx.watch_ground_unit(gun)
+	_guns.append(gun)
 
 
 ## Returns the number of aircraft that died this frame; respawns those dead for RESPAWN_SECONDS.
