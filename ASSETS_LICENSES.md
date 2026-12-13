@@ -10,3 +10,9 @@ Allowed licenses: CC0-1.0, CC-BY-4.0 (attribution in credits), OFL-1.1 (fonts).
 
 Original assets of this project are licensed under the project license (GPL-2.0-only) unless a
 separate art license is decided (decision D-5, `docs/01-game-design.md`).
+
+## Third-party code
+
+| Path | Project | Version | License |
+|------|---------|---------|---------|
+| `addons/gdUnit4/` | gdUnit4 (Mike Schulze), https://github.com/MikeSchulze/gdUnit4 | v6.2.3 | MIT (`addons/gdUnit4/LICENSE`) |
