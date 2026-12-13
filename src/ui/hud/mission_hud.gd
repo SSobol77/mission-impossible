@@ -321,8 +321,26 @@ static func tutorial_prompt(runtimes: Array[ObjectiveRuntime]) -> String:
 	return ""
 
 
+## Recon camera progress of the photo closest to done ("" when no photo is being taken).
+static func camera_status(runtimes: Array[ObjectiveRuntime]) -> String:
+	var best: float = 0.0
+	for runtime: ObjectiveRuntime in runtimes:
+		if not runtime.is_active() or not (runtime.def is ReconTargetsDef):
+			continue
+		var recon: ReconTargetsDef = runtime.def
+		for marker: StringName in recon.target_markers:
+			if not runtime.photographed.has(marker):
+				var held: float = runtime.photo_timers.get(marker, 0.0)
+				best = maxf(best, held / recon.photo_time_s)
+	if best <= 0.0:
+		return ""
+	return TranslationServer.translate(&"HUD_CAMERA") % mini(floori(best * 100.0), 99)
+
+
 func _refresh_prompt() -> void:
 	prompt_text = tutorial_prompt(director.objectives())
+	if prompt_text == "":
+		prompt_text = camera_status(director.objectives())
 	_set_text(_prompt, prompt_text)
 	_prompt.visible = prompt_text != ""
 

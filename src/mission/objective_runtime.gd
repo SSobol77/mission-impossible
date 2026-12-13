@@ -136,6 +136,7 @@ func _recon(world: MissionWorld, d: ReconTargetsDef, delta: float) -> ObjectiveD
 		if photographed.has(marker):
 			continue
 		var in_range: bool = alive and at.distance_to(world.marker_position(marker)) <= d.photo_range_m
+		in_range = in_range and (not d.requires_camera or world.player_camera_active())
 		# Leaving the range (or dying) restarts that photo.
 		photo_timers[marker] = photo_timers.get(marker, 0.0) + delta if in_range else 0.0
 		if photo_timers[marker] >= d.photo_time_s:

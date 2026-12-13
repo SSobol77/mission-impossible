@@ -16,6 +16,8 @@ signal mission_ready
 signal mission_finished(result: MissionResult)
 
 const PARAMS_KEY: String = "mission"
+## SceneRouter param with the chosen aircraft (hangar, M4); default: first allowed aircraft.
+const AIRCRAFT_KEY: String = "aircraft"
 const PLAYER_SPAWN_MARKER: StringName = &"spawn_blue_player"
 ## After aircraft (0), AA guns (50) and the pools (100): objectives see this tick's combat.
 const DIRECTOR_PRIORITY: int = 200
@@ -28,16 +30,42 @@ var director: MissionDirector
 var world: SceneMissionWorld
 
 
-func _ready() -> void:
-	sandbox = get_parent() as FlightSandbox
-	if sandbox == null:
-		push_error("MissionController must be a child of a FlightSandbox")
-		return
+## Runs before the sibling Aircraft's `_ready` (the whole subtree enters the tree before any node is
+## ready), so the player's aircraft type can still be chosen here.
+func _enter_tree() -> void:
 	var selected: Variant = SceneRouter.current_params.get(PARAMS_KEY, null)
 	if selected is String and ResourceLoader.exists(str(selected)):
 		mission = load(str(selected))
 	elif selected is MissionDef:
 		mission = selected
+	var player: Aircraft = get_parent().get_node_or_null(^"Aircraft") as Aircraft
+	var aircraft_def: AircraftDef = player_aircraft(mission, SceneRouter.current_params.get(AIRCRAFT_KEY, null))
+	if player != null and aircraft_def != null and not player.is_node_ready():
+		player.definition = aircraft_def
+
+
+## Aircraft the player flies: the requested one (`AIRCRAFT_KEY` param: AircraftDef or its path) when
+## the mission allows it, else the mission's first allowed aircraft; null without a mission.
+static func player_aircraft(def: MissionDef, requested: Variant) -> AircraftDef:
+	if def == null or def.allowed_aircraft.is_empty():
+		return null
+	var wanted: AircraftDef = null
+	if requested is AircraftDef:
+		wanted = requested
+	elif requested is String and ResourceLoader.exists(str(requested)):
+		wanted = load(str(requested)) as AircraftDef
+	if wanted != null:
+		for allowed: AircraftDef in def.allowed_aircraft:
+			if allowed.id == wanted.id:
+				return allowed
+	return def.allowed_aircraft[0]
+
+
+func _ready() -> void:
+	sandbox = get_parent() as FlightSandbox
+	if sandbox == null:
+		push_error("MissionController must be a child of a FlightSandbox")
+		return
 	if mission == null:
 		push_error("MissionController: no mission selected")
 		return

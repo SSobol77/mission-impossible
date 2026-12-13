@@ -51,3 +51,13 @@ TUT_AA,Destroy the Red AA gun from the MID band,Zniszcz działko plot. Czerwonyc
 TUT_WRONG_BAND,Not from that band: attack from %s. The target is back.,Nie z tego pułapu: atakuj z %s. Cel wrócił.
 MSG_M00_WELCOME,"Command here. Follow the yellow prompts, pilot.","Tu dowództwo. Wykonuj żółte polecenia, pilocie."
 MSG_M00_DONE,Training complete. Welcome to the squadron!,Szkolenie ukończone. Witaj w eskadrze!
+HUD_CAMERA,Camera recording… %d%%,Kamera nagrywa… %d%%
+AIRCRAFT_BLUE_SCOUT_T1,Blue Swift scout,Zwiadowca Niebieskich Jerzyk
+DRONE_RED_WATCHER,Red Watcher drone,Dron obserwacyjny Czerwonych Strażnik
+MISSION_M01_TITLE,Eyes on the River,Oczy na rzece
+MISSION_M01_BRIEFING,Red engineers are scouting the river fords for a crossing. Fly the scout up the river and photograph all four ford sites: stay within 250 m and hold the camera. HIGH band keeps you above their light AA. A Watcher drone circles the valley: shoot it down if you can.,"Saperzy Czerwonych szukają brodów na rzece. Przeleć zwiadowcą wzdłuż rzeki i sfotografuj wszystkie cztery brody: trzymaj się w promieniu 250 m i przytrzymaj kamerę. Wysoki pułap chroni przed lekką artylerią plot. Nad doliną krąży dron Strażnik: zestrzel go, jeśli zdołasz."
+OBJ_M01_PHOTOS,Photograph the four river fords,Sfotografuj cztery brody na rzece
+OBJ_M01_WATCHER,Shoot down the Watcher drone,Zestrzel drona Strażnika
+MSG_M01_START,"Scout, the fords are marked. Hold the camera over each one.","Zwiadowco, brody są oznaczone. Przytrzymaj kamerę nad każdym z nich."
+MSG_M01_WATCHER,Watcher drone spotted over the valley!,Dron Strażnik nad doliną!
+MSG_M01_DONE,"Photos received. Good work, head home.","Zdjęcia odebrane. Dobra robota, wracaj."

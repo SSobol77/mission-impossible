@@ -196,6 +196,42 @@ func test_recon_needs_continuous_time_in_range() -> void:
 	assert_int(_director.objective_state(&"p")).is_equal(ObjectiveDef.State.COMPLETED)
 
 
+func test_recon_camera_must_be_held_unless_not_required() -> void:
+	var recon: ReconTargetsDef = _objective(ReconTargetsDef, &"p", ObjectiveDef.Role.PRIMARY)
+	recon.target_markers = [&"t1"]
+	recon.photo_range_m = 100.0
+	recon.photo_time_s = 1.0
+	_world.markers[&"t1"] = Vector2.ZERO
+	_world.camera = false
+	_director.start(_mission(recon), _world)
+	_run(2.0)
+	assert_int(_director.objective_runtime(&"p").progress).is_equal(0)
+	# Releasing the camera restarts the photo.
+	_world.camera = true
+	_run(0.6)
+	_world.camera = false
+	_director.tick(DT)
+	_world.camera = true
+	_run(0.6)
+	assert_int(_director.objective_runtime(&"p").progress).is_equal(0)
+	assert_str(MissionHud.camera_status(_director.objectives())).contains("60%")
+	_run(0.5)
+	assert_int(_director.objective_state(&"p")).is_equal(ObjectiveDef.State.COMPLETED)
+	assert_str(MissionHud.camera_status(_director.objectives())).is_empty()
+
+
+func test_recon_without_camera_requirement_counts_presence() -> void:
+	var recon: ReconTargetsDef = _objective(ReconTargetsDef, &"p", ObjectiveDef.Role.PRIMARY)
+	recon.target_markers = [&"t1"]
+	recon.requires_camera = false
+	recon.photo_time_s = 1.0
+	_world.markers[&"t1"] = Vector2.ZERO
+	_world.camera = false
+	_director.start(_mission(recon), _world)
+	_run(1.1)
+	assert_int(_director.objective_state(&"p")).is_equal(ObjectiveDef.State.COMPLETED)
+
+
 func test_protect_asset_fails_below_minimum_and_completes_after_duration() -> void:
 	var protect: ProtectAssetDef = _objective(ProtectAssetDef, &"p", ObjectiveDef.Role.PRIMARY)
 	protect.asset_markers = [&"hq", &"radar"]

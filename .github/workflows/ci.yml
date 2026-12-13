@@ -147,6 +147,12 @@ jobs:
             | grep -E '"mission"|mission smoke'
           test "${PIPESTATUS[0]}" -eq 0
 
+      - name: M01 route probe (scripted scout at HIGH band photographs all fords, Pilot difficulty)
+        run: |
+          PROBE_MISSION=res://content/missions/m01/mission.tres timeout 600 "$GODOT_BIN" --headless --fixed-fps 60 \
+            --path . res://tools/probe_mission_route.tscn 2>&1 | grep '"mission"'
+          test "${PIPESTATUS[0]}" -eq 0
+
       - name: Mission screen flow probe (menu, briefing, mission, pause, results; keyboard, gamepad, touch)
         run: |
           timeout 600 "$GODOT_BIN" --headless --path . res://tools/probe_mission_flow.tscn 2>&1 | grep -E '"device"|mission flow'

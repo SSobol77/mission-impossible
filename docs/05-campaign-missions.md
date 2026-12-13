@@ -96,3 +96,17 @@ locale column). Error lines are `res://path: message (rule N)`. CLI: `tools/vali
 3. Fill `mission.tres`.
 4. Run `tools/validate_content.gd`.
 5. Add a mission smoke test (scripted autopilot must reach mission end without errors within time budget).
+
+## 6. Implemented missions (M3)
+
+| ID | Content | Notes |
+|----|---------|-------|
+| M00 | `content/missions/m00/` | Tutorial objective (`TutorialDef`, 9 steps), target drone, one AA gun; device-specific prompts. Main menu **Mission** opens it until the campaign map exists. |
+| M01 | `content/missions/m01/` | Scout T1 only. `ReconTargetsDef` on 4 fords (250 m, 1.5 s, `requires_camera`): the photo timer runs only while the scout holds its special (minimal recon camera, `Aircraft.camera_active()`; the full scout kit with progress ring and Mark comes in M4-01). 3 AA guns next to fords 2-4, Watcher drone (bonus: shoot it down; its alert mechanic comes with the drone roster, M4-11). |
+
+The player's aircraft is the mission's first allowed aircraft unless the `aircraft` SceneRouter param
+(hangar, M4) names another allowed one (`MissionController.player_aircraft`, applied before the
+aircraft node is ready). Completability evidence: `tools/probe_mission_route.tscn` flies a scripted,
+skill-free route (`WaypointInputSource`) and must end in success; M01 at the HIGH band succeeds in
+about 24 s with full HP, while the same route at MID or LOW is shot down by the AA (the intended
+HIGH-band trade-off).

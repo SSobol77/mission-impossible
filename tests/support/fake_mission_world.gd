@@ -8,6 +8,7 @@ var alive: bool = true
 var position: Vector2 = Vector2.ZERO
 var band: AltitudeBand.Band = AltitudeBand.Band.MID
 var intent: ControlIntent = ControlIntent.neutral()
+var camera: bool = true
 var losses: int = 0
 var out_of_lives: bool = false
 var kill_count: int = 0
@@ -104,3 +105,7 @@ func kill_group(group_id: StringName, how_many: int) -> void:
 
 func player_intent() -> ControlIntent:
 	return intent
+
+
+func player_camera_active() -> bool:
+	return camera

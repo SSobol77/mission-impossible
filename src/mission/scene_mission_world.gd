@@ -39,6 +39,10 @@ func player_intent() -> ControlIntent:
 	return player.last_intent
 
 
+func player_camera_active() -> bool:
+	return player.camera_active()
+
+
 func player_losses() -> int:
 	return _losses
 

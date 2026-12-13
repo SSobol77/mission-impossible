@@ -25,6 +25,8 @@ const PROP_ANIMATION: StringName = &"prop_spin"
 const MUZZLE_ROLL_STEP: float = 2.39996
 const WEAPON_PATH: String = "res://content/weapons/%s.tres"
 const FLARES_ABILITY: StringName = &"flares"
+## Scout special ability: hold to photograph (M3-09 minimal camera; full scout kit in M4-01).
+const RECON_CAMERA_ABILITY: StringName = &"recon_camera"
 ## Propeller revolutions per second at cruise speed (presentation only).
 const PROP_REVS_AT_CRUISE: float = 6.0
 
@@ -135,6 +137,11 @@ func activate(ground_pos: Vector2, heading: float, start_band: int = -1) -> void
 	active = true
 	respawn(ground_pos, heading, start_band)
 	activation_changed.emit(true)
+
+
+## True while the special input is held on an aircraft whose ability is the recon camera.
+func camera_active() -> bool:
+	return definition.special_ability_id == RECON_CAMERA_ABILITY and last_intent.special and not is_destroyed()
 
 
 func is_destroyed() -> bool:
