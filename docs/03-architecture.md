@@ -113,6 +113,6 @@ MissionRoot (Node3D, mission_root.gd)
 
 ## 7. Observability
 
-- Debug overlay (F3 / 3-finger tap in debug builds): FPS, frame time p50/p95, draw calls, nodes, physics time, active projectiles, AI count.
+- Debug overlay (autoload `DebugOverlay`, `src/ui/debug/`; F3 / 3-finger tap on empty screen, debug builds only — it frees itself without the `debug` feature tag, checked by `tools/export_linux.sh`): FPS, frame time p50/p95 over 300 frames, draw calls, primitives, nodes, physics/process time, player speed/heading/band; active projectiles and AI count join with M2/M4.
 - `EventLog` dump to `user://logs/` on crash/assert in debug builds.
 - No network telemetry in MVP (privacy, store compliance). Crash reporting is a separate decision at M8.

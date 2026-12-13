@@ -5,6 +5,7 @@
 ##     res://tools/capture_screenshot.tscn -- --touch
 ## PROBE_FRAMES (default 90) frames are rendered first. With PROBE_TOUCH_DEMO=1 three fingers are
 ## injected into the touch controls (stick deflected, FIRE and altitude-up held) before capture.
+## With PROBE_DEBUG_OVERLAY=1 the debug overlay (F3) is shown.
 extends Node
 
 var _frames: int = 0
@@ -23,6 +24,10 @@ func _ready() -> void:
 	if scene is FlightSandbox:
 		(scene as FlightSandbox).use_device_input = false
 	add_child(scene)
+	if OS.get_environment("PROBE_DEBUG_OVERLAY") == "1":
+		var overlay: Node = get_tree().root.get_node_or_null("DebugOverlay")
+		if overlay != null:
+			overlay.call("toggle")
 
 
 func _process(_delta: float) -> void:
