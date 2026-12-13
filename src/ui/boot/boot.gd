@@ -7,6 +7,8 @@ const MAIN_MENU_SCENE: String = "res://src/ui/main_menu/main_menu.tscn"
 
 
 func _ready() -> void:
+	# Menus use the pause/back actions before any flight scene creates a DeviceInputSource.
+	InputActions.install()
 	# Defer so the boot scene finishes entering the tree before it is replaced.
 	_go_to_main_menu.call_deferred()
 
