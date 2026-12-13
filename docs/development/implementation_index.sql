@@ -1278,6 +1278,18 @@ INSERT INTO "artifact_changes" VALUES(18,'src/flight/aircraft.tscn','added',NULL
 INSERT INTO "artifact_changes" VALUES(18,'tests/integration/flight/test_aircraft_scene.gd','added',NULL,81,0);
 INSERT INTO "artifact_changes" VALUES(18,'tests/integration/flight/test_aircraft_scene.gd.uid','added',NULL,1,0);
 INSERT INTO "artifact_changes" VALUES(18,'tools/gen_placeholder_models.py','added',NULL,317,0);
+INSERT INTO "artifact_changes" VALUES(19,'.github/workflows/ci.yml','modified',NULL,7,0);
+INSERT INTO "artifact_changes" VALUES(19,'CLAUDE.md','modified',NULL,1,0);
+INSERT INTO "artifact_changes" VALUES(19,'src/flight/camera_rig.gd','added',NULL,189,0);
+INSERT INTO "artifact_changes" VALUES(19,'src/flight/camera_rig.gd.uid','added',NULL,1,0);
+INSERT INTO "artifact_changes" VALUES(19,'src/flight/camera_rig.tscn','added',NULL,14,0);
+INSERT INTO "artifact_changes" VALUES(19,'tests/integration/flight/test_camera_rig_scene.gd','added',NULL,56,0);
+INSERT INTO "artifact_changes" VALUES(19,'tests/integration/flight/test_camera_rig_scene.gd.uid','added',NULL,1,0);
+INSERT INTO "artifact_changes" VALUES(19,'tests/unit/flight/test_camera_rig.gd','added',NULL,44,0);
+INSERT INTO "artifact_changes" VALUES(19,'tests/unit/flight/test_camera_rig.gd.uid','added',NULL,1,0);
+INSERT INTO "artifact_changes" VALUES(19,'tools/probe_camera_jitter.gd','added',NULL,79,0);
+INSERT INTO "artifact_changes" VALUES(19,'tools/probe_camera_jitter.gd.uid','added',NULL,1,0);
+INSERT INTO "artifact_changes" VALUES(19,'tools/probe_camera_jitter.tscn','added',NULL,6,0);
 CREATE TABLE artifact_dependencies (
     from_path TEXT NOT NULL REFERENCES artifacts(path),
     to_path   TEXT NOT NULL,                       -- may point to a not-yet-indexed path
@@ -1322,6 +1334,11 @@ INSERT INTO "artifact_dependencies" VALUES('src/flight/aircraft.tscn','assets/ai
 INSERT INTO "artifact_dependencies" VALUES('src/flight/aircraft.tscn','content/aircraft/blue_fighter_t1.tres','ext_resource');
 INSERT INTO "artifact_dependencies" VALUES('src/flight/aircraft.tscn','content/flight/altitude_bands.tres','ext_resource');
 INSERT INTO "artifact_dependencies" VALUES('src/flight/aircraft.tscn','src/flight/aircraft.gd','ext_resource');
+INSERT INTO "artifact_dependencies" VALUES('src/flight/camera_rig.gd','src/data/altitude_bands_def.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('src/flight/camera_rig.gd','src/flight/aircraft.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('src/flight/camera_rig.gd','src/flight/flight_model.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('src/flight/camera_rig.tscn','content/flight/altitude_bands.tres','ext_resource');
+INSERT INTO "artifact_dependencies" VALUES('src/flight/camera_rig.tscn','src/flight/camera_rig.gd','ext_resource');
 INSERT INTO "artifact_dependencies" VALUES('src/flight/flight_model.gd','src/data/aircraft_def.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('src/flight/flight_model.gd','src/data/altitude_band.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('src/flight/flight_model.gd','src/data/altitude_bands_def.gd','class_ref');
@@ -1345,6 +1362,10 @@ INSERT INTO "artifact_dependencies" VALUES('tests/integration/core/test_settings
 INSERT INTO "artifact_dependencies" VALUES('tests/integration/flight/test_aircraft_scene.gd','src/flight/aircraft.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('tests/integration/flight/test_aircraft_scene.gd','src/input/control_intent.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('tests/integration/flight/test_aircraft_scene.gd','src/input/replay_input_source.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tests/integration/flight/test_camera_rig_scene.gd','src/flight/aircraft.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tests/integration/flight/test_camera_rig_scene.gd','src/flight/aircraft.tscn','load');
+INSERT INTO "artifact_dependencies" VALUES('tests/integration/flight/test_camera_rig_scene.gd','src/flight/camera_rig.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tests/integration/flight/test_camera_rig_scene.gd','src/flight/camera_rig.tscn','load');
 INSERT INTO "artifact_dependencies" VALUES('tests/unit/core/test_event_log.gd','src/core/event_log.gd','preload');
 INSERT INTO "artifact_dependencies" VALUES('tests/unit/core/test_game_clock.gd','src/core/game_clock.gd','preload');
 INSERT INTO "artifact_dependencies" VALUES('tests/unit/core/test_rng.gd','src/core/rng.gd','preload');
@@ -1359,6 +1380,8 @@ INSERT INTO "artifact_dependencies" VALUES('tests/unit/flight/test_altitude_tran
 INSERT INTO "artifact_dependencies" VALUES('tests/unit/flight/test_altitude_transitions.gd','src/data/altitude_bands_def.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('tests/unit/flight/test_altitude_transitions.gd','src/flight/flight_model.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('tests/unit/flight/test_altitude_transitions.gd','src/input/control_intent.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tests/unit/flight/test_camera_rig.gd','src/flight/camera_rig.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tests/unit/flight/test_camera_rig.gd','src/flight/camera_rig.tscn','load');
 INSERT INTO "artifact_dependencies" VALUES('tests/unit/flight/test_flight_model.gd','content/aircraft/blue_fighter_t1.tres','load');
 INSERT INTO "artifact_dependencies" VALUES('tests/unit/flight/test_flight_model.gd','content/flight/altitude_bands.tres','load');
 INSERT INTO "artifact_dependencies" VALUES('tests/unit/flight/test_flight_model.gd','src/data/aircraft_def.gd','class_ref');
@@ -1377,6 +1400,13 @@ INSERT INTO "artifact_dependencies" VALUES('assets/README.md','docs/assets/16-as
 INSERT INTO "artifact_dependencies" VALUES('assets/README.md','docs/assets/README.md','doc_link');
 INSERT INTO "artifact_dependencies" VALUES('assets/palette/pal_neu_material.tres','assets/palette/pal_neu_main.png','ext_resource');
 INSERT INTO "artifact_dependencies" VALUES('tools/impl_index.py','tools/sync_backlog.py','python_import');
+INSERT INTO "artifact_dependencies" VALUES('tools/probe_camera_jitter.gd','src/flight/aircraft.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tools/probe_camera_jitter.gd','src/flight/aircraft.tscn','load');
+INSERT INTO "artifact_dependencies" VALUES('tools/probe_camera_jitter.gd','src/flight/camera_rig.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tools/probe_camera_jitter.gd','src/flight/camera_rig.tscn','load');
+INSERT INTO "artifact_dependencies" VALUES('tools/probe_camera_jitter.gd','src/input/control_intent.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tools/probe_camera_jitter.gd','src/input/replay_input_source.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tools/probe_camera_jitter.tscn','tools/probe_camera_jitter.gd','ext_resource');
 INSERT INTO "artifact_dependencies" VALUES('docs/10-roadmap.md','docs/backlog/M0-foundation.md','doc_link');
 INSERT INTO "artifact_dependencies" VALUES('docs/10-roadmap.md','docs/backlog/M1-flight.md','doc_link');
 INSERT INTO "artifact_dependencies" VALUES('docs/10-roadmap.md','docs/backlog/M2-combat.md','doc_link');
@@ -1402,7 +1432,7 @@ CREATE TABLE artifacts (
     created_run  INTEGER REFERENCES runs(id),
     last_run     INTEGER REFERENCES runs(id)
 );
-INSERT INTO "artifacts" VALUES('CLAUDE.md','doc','root','active',1,18);
+INSERT INTO "artifacts" VALUES('CLAUDE.md','doc','root','active',1,19);
 INSERT INTO "artifacts" VALUES('README.md','doc','root','active',1,3);
 INSERT INTO "artifacts" VALUES('tools/impl_index.py','tool','tools','active',1,7);
 INSERT INTO "artifacts" VALUES('tools/sync_backlog.py','tool','tools','active',1,1);
@@ -2589,7 +2619,7 @@ INSERT INTO "artifacts" VALUES('tests/integration/core/test_settings.gd.uid','te
 INSERT INTO "artifacts" VALUES('tests/unit/core/test_event_log.gd.uid','test','unit','deleted',7,7);
 INSERT INTO "artifacts" VALUES('tests/unit/core/test_game_clock.gd.uid','test','unit','deleted',7,7);
 INSERT INTO "artifacts" VALUES('tests/unit/core/test_rng.gd.uid','test','unit','deleted',7,7);
-INSERT INTO "artifacts" VALUES('.github/workflows/ci.yml','config','ci','active',8,18);
+INSERT INTO "artifacts" VALUES('.github/workflows/ci.yml','config','ci','active',8,19);
 INSERT INTO "artifacts" VALUES('tests/tools/test_check_architecture.py','test','tools','active',10,10);
 INSERT INTO "artifacts" VALUES('tools/check_architecture.py','tool','tools','active',10,10);
 INSERT INTO "artifacts" VALUES('export_presets.cfg','config','root','active',11,11);
@@ -2642,9 +2672,19 @@ INSERT INTO "artifacts" VALUES('tests/integration/flight/test_aircraft_scene.gd'
 INSERT INTO "artifacts" VALUES('assets/aircraft/blue/fighter_t1/ac_blu_fighter_t1.glb','asset','aircraft','active',18,18);
 INSERT INTO "artifacts" VALUES('assets/palette/pal_neu_material.tres','asset','palette','active',18,18);
 INSERT INTO "artifacts" VALUES('tools/gen_placeholder_models.py','tool','tools','active',18,18);
-INSERT INTO "artifacts" VALUES('assets/aircraft/blue/fighter_t1/ac_blu_fighter_t1.glb.import','asset','aircraft','active',18,18);
-INSERT INTO "artifacts" VALUES('src/flight/aircraft.gd.uid','other','flight','active',18,18);
-INSERT INTO "artifacts" VALUES('tests/integration/flight/test_aircraft_scene.gd.uid','test','integration','active',18,18);
+INSERT INTO "artifacts" VALUES('assets/aircraft/blue/fighter_t1/ac_blu_fighter_t1.glb.import','asset','aircraft','deleted',18,18);
+INSERT INTO "artifacts" VALUES('src/flight/aircraft.gd.uid','other','flight','deleted',18,18);
+INSERT INTO "artifacts" VALUES('tests/integration/flight/test_aircraft_scene.gd.uid','test','integration','deleted',18,18);
+INSERT INTO "artifacts" VALUES('src/flight/camera_rig.gd','script','flight','active',19,19);
+INSERT INTO "artifacts" VALUES('src/flight/camera_rig.tscn','scene','flight','active',19,19);
+INSERT INTO "artifacts" VALUES('tests/integration/flight/test_camera_rig_scene.gd','test','integration','active',19,19);
+INSERT INTO "artifacts" VALUES('tests/unit/flight/test_camera_rig.gd','test','unit','active',19,19);
+INSERT INTO "artifacts" VALUES('tools/probe_camera_jitter.gd','tool','tools','active',19,19);
+INSERT INTO "artifacts" VALUES('tools/probe_camera_jitter.tscn','tool','tools','active',19,19);
+INSERT INTO "artifacts" VALUES('src/flight/camera_rig.gd.uid','other','flight','active',19,19);
+INSERT INTO "artifacts" VALUES('tests/integration/flight/test_camera_rig_scene.gd.uid','test','integration','active',19,19);
+INSERT INTO "artifacts" VALUES('tests/unit/flight/test_camera_rig.gd.uid','test','unit','active',19,19);
+INSERT INTO "artifacts" VALUES('tools/probe_camera_jitter.gd.uid','tool','tools','active',19,19);
 CREATE TABLE decisions (
     id       TEXT PRIMARY KEY,                     -- 'ADR-001', 'D-5'
     title    TEXT NOT NULL,
@@ -3907,6 +3947,18 @@ INSERT INTO "issue_artifacts" VALUES('M1-05','src/flight/aircraft.tscn',18);
 INSERT INTO "issue_artifacts" VALUES('M1-05','tests/integration/flight/test_aircraft_scene.gd',18);
 INSERT INTO "issue_artifacts" VALUES('M1-05','tests/integration/flight/test_aircraft_scene.gd.uid',18);
 INSERT INTO "issue_artifacts" VALUES('M1-05','tools/gen_placeholder_models.py',18);
+INSERT INTO "issue_artifacts" VALUES('M1-06','.github/workflows/ci.yml',19);
+INSERT INTO "issue_artifacts" VALUES('M1-06','CLAUDE.md',19);
+INSERT INTO "issue_artifacts" VALUES('M1-06','src/flight/camera_rig.gd',19);
+INSERT INTO "issue_artifacts" VALUES('M1-06','src/flight/camera_rig.gd.uid',19);
+INSERT INTO "issue_artifacts" VALUES('M1-06','src/flight/camera_rig.tscn',19);
+INSERT INTO "issue_artifacts" VALUES('M1-06','tests/integration/flight/test_camera_rig_scene.gd',19);
+INSERT INTO "issue_artifacts" VALUES('M1-06','tests/integration/flight/test_camera_rig_scene.gd.uid',19);
+INSERT INTO "issue_artifacts" VALUES('M1-06','tests/unit/flight/test_camera_rig.gd',19);
+INSERT INTO "issue_artifacts" VALUES('M1-06','tests/unit/flight/test_camera_rig.gd.uid',19);
+INSERT INTO "issue_artifacts" VALUES('M1-06','tools/probe_camera_jitter.gd',19);
+INSERT INTO "issue_artifacts" VALUES('M1-06','tools/probe_camera_jitter.gd.uid',19);
+INSERT INTO "issue_artifacts" VALUES('M1-06','tools/probe_camera_jitter.tscn',19);
 CREATE TABLE issue_dependencies (
     issue_id      TEXT NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
     depends_on_id TEXT NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
@@ -4053,7 +4105,7 @@ INSERT INTO "issues" VALUES('M1-02','M1','ControlIntent and InputSource abstract
 INSERT INTO "issues" VALUES('M1-03','M1','FlightModel: kinematic arcade flight','["area:flight", "prio:P0", "size:L", "type:feature"]',12,'done','2026-12-13T17:53:36+00:00');
 INSERT INTO "issues" VALUES('M1-04','M1','Altitude band transitions','["area:flight", "prio:P0", "size:M", "type:feature"]',13,'done','2026-12-13T17:54:55+00:00');
 INSERT INTO "issues" VALUES('M1-05','M1','Aircraft scene and placeholder model','["area:art", "prio:P0", "size:S", "type:content"]',14,'done','2026-12-13T17:59:19+00:00');
-INSERT INTO "issues" VALUES('M1-06','M1','CameraRig: oblique chase camera','["area:flight", "prio:P0", "size:M", "type:feature"]',15,'planned','2026-12-13T17:09:22+00:00');
+INSERT INTO "issues" VALUES('M1-06','M1','CameraRig: oblique chase camera','["area:flight", "prio:P0", "size:M", "type:feature"]',15,'done','2026-12-13T18:04:48+00:00');
 INSERT INTO "issues" VALUES('M1-07','M1','Test map: terrain, sky, lighting','["area:art", "prio:P1", "size:M", "type:content"]',16,'planned','2026-12-13T17:09:22+00:00');
 INSERT INTO "issues" VALUES('M1-08','M1','Keyboard and gamepad input sources','["area:input", "prio:P0", "size:S", "type:feature"]',17,'planned','2026-12-13T17:09:22+00:00');
 INSERT INTO "issues" VALUES('M1-09','M1','Touch controls: floating stick and buttons','["area:input", "prio:P0", "size:M", "type:feature"]',18,'planned','2026-12-13T17:09:22+00:00');
@@ -4192,6 +4244,7 @@ INSERT INTO "runs" VALUES(15,'M1-02','implementation','m1/M1-02-control-intent',
 INSERT INTO "runs" VALUES(16,'M1-03','implementation','m1/M1-03-flight-model','origin/m1/M1-02-control-intent','d1cc1c0888670c6c435ef0c36b77c8766ce8deac6c7e4596530078571010ba44',NULL,'claude','2026-12-13T17:52:03+00:00','2026-12-13T17:53:36+00:00','done','Kinematic arcade FlightModel with speed/turn/bank integration, MissionBoundsDef soft push-back + hard clamp, out_of_bounds_warning signal, debug invariant asserts, determinism test.',55,0);
 INSERT INTO "runs" VALUES(17,'M1-04','implementation','m1/M1-04-altitude-bands','origin/m1/M1-03-flight-model','41e3c63ca4b38fe1c41acb039652447c3fe290e4ef5ec7ede92bf7fff306bd19',NULL,'claude','2026-12-13T17:54:14+00:00','2026-12-13T17:54:55+00:00','done','Edge-triggered altitude band transitions with eased height, derived pitch, rejection rules, effective band at 50 % and signals.',62,0);
 INSERT INTO "runs" VALUES(18,'M1-05','implementation','m1/M1-05-aircraft-scene','origin/m1/M1-04-altitude-bands','cf3457a0289a30927082b1f2d8f089dfa09eab382fae52406e9c284059475df9',NULL,'claude','2026-12-13T17:55:59+00:00','2026-12-13T17:59:19+00:00','done','Aircraft scene (Model, Hitbox, EngineAudio) driving FlightModel per physics tick; procedural 424-tri Lancer placeholder with palette UVs and prop_spin; shared palette material; 5 integration tests.',67,0);
+INSERT INTO "runs" VALUES(19,'M1-06','implementation','m1/M1-06-camera-rig','origin/m1/M1-05-aircraft-scene','368b36a2500251af017ea20f663f80e549ad775946f4f9064d40b4b7f033e4ca',NULL,'claude','2026-12-13T18:00:05+00:00','2026-12-13T18:04:48+00:00','done','Oblique chase camera: fixed pitch, critically damped yaw spring, distance by band height, look-ahead, accessibility-aware screen shake; interpolated follow verified sub-pixel at 30/60/120 fps by a probe scene in CI.',74,0);
 CREATE TABLE symbols (
     path TEXT NOT NULL REFERENCES artifacts(path),
     name TEXT NOT NULL,
@@ -4335,6 +4388,34 @@ INSERT INTO "symbols" VALUES('src/flight/aircraft.gd','PROP_REVS_AT_CRUISE','con
 INSERT INTO "symbols" VALUES('src/flight/aircraft.gd','definition','export',22);
 INSERT INTO "symbols" VALUES('src/flight/aircraft.gd','band_heights','export',24);
 INSERT INTO "symbols" VALUES('src/flight/aircraft.gd','mission_bounds','export',26);
+INSERT INTO "symbols" VALUES('src/flight/camera_rig.gd','CameraRig','class_name',9);
+INSERT INTO "symbols" VALUES('src/flight/camera_rig.gd','_ready','func',47);
+INSERT INTO "symbols" VALUES('src/flight/camera_rig.gd','add_shake','func',60);
+INSERT INTO "symbols" VALUES('src/flight/camera_rig.gd','snap','func',65);
+INSERT INTO "symbols" VALUES('src/flight/camera_rig.gd','_process','func',76);
+INSERT INTO "symbols" VALUES('src/flight/camera_rig.gd','distance_for_height','func',104);
+INSERT INTO "symbols" VALUES('src/flight/camera_rig.gd','smooth_damp_angle','func',120);
+INSERT INTO "symbols" VALUES('src/flight/camera_rig.gd','smooth_damp','func',128);
+INSERT INTO "symbols" VALUES('src/flight/camera_rig.gd','smooth_damp_vec3','func',141);
+INSERT INTO "symbols" VALUES('src/flight/camera_rig.gd','_place','func',150);
+INSERT INTO "symbols" VALUES('src/flight/camera_rig.gd','_apply_shake_offset','func',162);
+INSERT INTO "symbols" VALUES('src/flight/camera_rig.gd','_flat_forward','func',175);
+INSERT INTO "symbols" VALUES('src/flight/camera_rig.gd','_apply_shake_setting','func',180);
+INSERT INTO "symbols" VALUES('src/flight/camera_rig.gd','_on_settings_changed','func',185);
+INSERT INTO "symbols" VALUES('src/flight/camera_rig.gd','SHAKE_REDUCED_FACTOR','const',11);
+INSERT INTO "symbols" VALUES('src/flight/camera_rig.gd','target','export',15);
+INSERT INTO "symbols" VALUES('src/flight/camera_rig.gd','band_heights','export',17);
+INSERT INTO "symbols" VALUES('src/flight/camera_rig.gd','pitch_deg','export',18);
+INSERT INTO "symbols" VALUES('src/flight/camera_rig.gd','distance_low','export',19);
+INSERT INTO "symbols" VALUES('src/flight/camera_rig.gd','distance_mid','export',20);
+INSERT INTO "symbols" VALUES('src/flight/camera_rig.gd','distance_high','export',21);
+INSERT INTO "symbols" VALUES('src/flight/camera_rig.gd','yaw_smooth_time','export',23);
+INSERT INTO "symbols" VALUES('src/flight/camera_rig.gd','look_ahead','export',25);
+INSERT INTO "symbols" VALUES('src/flight/camera_rig.gd','look_ahead_smooth_time','export',26);
+INSERT INTO "symbols" VALUES('src/flight/camera_rig.gd','reference_speed','export',28);
+INSERT INTO "symbols" VALUES('src/flight/camera_rig.gd','max_shake_offset','export',29);
+INSERT INTO "symbols" VALUES('src/flight/camera_rig.gd','max_shake_roll','export',30);
+INSERT INTO "symbols" VALUES('src/flight/camera_rig.gd','shake_decay','export',32);
 INSERT INTO "symbols" VALUES('src/flight/flight_model.gd','FlightModel','class_name',14);
 INSERT INTO "symbols" VALUES('src/flight/flight_model.gd','_init','func',54);
 INSERT INTO "symbols" VALUES('src/flight/flight_model.gd','reset','func',65);
@@ -4413,6 +4494,10 @@ INSERT INTO "symbols" VALUES('tests/integration/flight/test_aircraft_scene.gd','
 INSERT INTO "symbols" VALUES('tests/integration/flight/test_aircraft_scene.gd','test_climb_pitches_nose_up','func',70);
 INSERT INTO "symbols" VALUES('tests/integration/flight/test_aircraft_scene.gd','SCENE','const',3);
 INSERT INTO "symbols" VALUES('tests/integration/flight/test_aircraft_scene.gd','DT','const',5);
+INSERT INTO "symbols" VALUES('tests/integration/flight/test_camera_rig_scene.gd','_setup','func',3);
+INSERT INTO "symbols" VALUES('tests/integration/flight/test_camera_rig_scene.gd','test_snap_places_camera_behind_and_above_at_pitch','func',16);
+INSERT INTO "symbols" VALUES('tests/integration/flight/test_camera_rig_scene.gd','test_yaw_follows_heading_change','func',31);
+INSERT INTO "symbols" VALUES('tests/integration/flight/test_camera_rig_scene.gd','test_shake_is_reduced_by_accessibility_setting','func',43);
 INSERT INTO "symbols" VALUES('tests/integration/test_main_menu_scene.gd','test_main_menu_shows_version','func',6);
 INSERT INTO "symbols" VALUES('tests/integration/test_main_menu_scene.gd','MAIN_MENU','const',4);
 INSERT INTO "symbols" VALUES('tests/tools/test_check_assets.py','make_glb','func',18);
@@ -4464,6 +4549,10 @@ INSERT INTO "symbols" VALUES('tests/unit/flight/test_altitude_transitions.gd','t
 INSERT INTO "symbols" VALUES('tests/unit/flight/test_altitude_transitions.gd','test_aircraft_band_limits_are_respected','func',98);
 INSERT INTO "symbols" VALUES('tests/unit/flight/test_altitude_transitions.gd','test_held_request_is_not_repeated_by_source_contract','func',106);
 INSERT INTO "symbols" VALUES('tests/unit/flight/test_altitude_transitions.gd','DT','const',3);
+INSERT INTO "symbols" VALUES('tests/unit/flight/test_camera_rig.gd','test_smooth_damp_converges_without_overshoot','func',3);
+INSERT INTO "symbols" VALUES('tests/unit/flight/test_camera_rig.gd','test_smooth_damp_is_frame_rate_independent','func',17);
+INSERT INTO "symbols" VALUES('tests/unit/flight/test_camera_rig.gd','test_smooth_damp_angle_takes_shortest_arc','func',31);
+INSERT INTO "symbols" VALUES('tests/unit/flight/test_camera_rig.gd','test_distance_by_band_is_continuous','func',36);
 INSERT INTO "symbols" VALUES('tests/unit/flight/test_flight_model.gd','before_test','func',8);
 INSERT INTO "symbols" VALUES('tests/unit/flight/test_flight_model.gd','_intent','func',13);
 INSERT INTO "symbols" VALUES('tests/unit/flight/test_flight_model.gd','_bounds','func',19);
@@ -4544,6 +4633,13 @@ INSERT INTO "symbols" VALUES('tools/impl_index.py','main','func',659);
 INSERT INTO "symbols" VALUES('tools/make_placeholder_png.py','png_bytes','func',16);
 INSERT INTO "symbols" VALUES('tools/make_placeholder_png.py','parse_hex','func',29);
 INSERT INTO "symbols" VALUES('tools/make_placeholder_png.py','main','func',39);
+INSERT INTO "symbols" VALUES('tools/probe_camera_jitter.gd','_ready','func',27);
+INSERT INTO "symbols" VALUES('tools/probe_camera_jitter.gd','_process','func',48);
+INSERT INTO "symbols" VALUES('tools/probe_camera_jitter.gd','_max_residual_px','func',67);
+INSERT INTO "symbols" VALUES('tools/probe_camera_jitter.gd','FRAMES','const',15);
+INSERT INTO "symbols" VALUES('tools/probe_camera_jitter.gd','WARMUP','const',17);
+INSERT INTO "symbols" VALUES('tools/probe_camera_jitter.gd','THRESHOLD_PX','const',19);
+INSERT INTO "symbols" VALUES('tools/probe_camera_jitter.gd','SCREEN_HEIGHT_PX','const',20);
 INSERT INTO "symbols" VALUES('tools/sync_backlog.py','_split_csv','func',82);
 INSERT INTO "symbols" VALUES('tools/sync_backlog.py','parse_file','func',89);
 INSERT INTO "symbols" VALUES('tools/sync_backlog.py','load_backlog','func',140);
@@ -4582,5 +4678,5 @@ SELECT d.* FROM artifact_dependencies d
 LEFT JOIN artifacts a ON a.path = d.to_path AND a.status = 'active'
 WHERE a.path IS NULL;
 DELETE FROM "sqlite_sequence";
-INSERT INTO "sqlite_sequence" VALUES('runs',18);
+INSERT INTO "sqlite_sequence" VALUES('runs',19);
 COMMIT;
