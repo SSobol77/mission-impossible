@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://src/flight/flight_sandbox.gd" id="1_sandbox"]
 [ext_resource type="PackedScene" path="res://content/missions/test_flight/map.tscn" id="2_map"]
@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" path="res://src/ui/sandbox/sandbox_menu.tscn" id="5_menu"]
 [ext_resource type="Script" path="res://src/combat/projectile_pool.gd" id="6_pool"]
 [ext_resource type="Script" path="res://src/combat/missile_pool.gd" id="7_missiles"]
+[ext_resource type="Script" path="res://src/mission/combat_session.gd" id="8_session"]
 
 [node name="FlightSandbox" type="Node3D"]
 script = ExtResource("1_sandbox")
@@ -19,6 +20,9 @@ script = ExtResource("6_pool")
 
 [node name="MissilePool" type="Node3D" parent="."]
 script = ExtResource("7_missiles")
+
+[node name="CombatSession" type="Node" parent="."]
+script = ExtResource("8_session")
 
 [node name="CameraRig" parent="." instance=ExtResource("4_rig")]
 

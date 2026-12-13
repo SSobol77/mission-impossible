@@ -1499,6 +1499,15 @@ INSERT INTO "artifact_changes" VALUES(30,'tests/unit/ai/test_ai_profiles.gd','ad
 INSERT INTO "artifact_changes" VALUES(30,'tests/unit/ai/test_ai_profiles.gd.uid','added',NULL,1,0);
 INSERT INTO "artifact_changes" VALUES(30,'tools/probe_ai_cost.gd','added',NULL,112,0);
 INSERT INTO "artifact_changes" VALUES(30,'tools/probe_ai_cost.tscn','added',NULL,6,0);
+INSERT INTO "artifact_changes" VALUES(31,'docs/03-architecture.md','modified',NULL,5,0);
+INSERT INTO "artifact_changes" VALUES(31,'src/flight/aircraft.gd','modified',NULL,28,0);
+INSERT INTO "artifact_changes" VALUES(31,'src/flight/aircraft.tscn','modified',NULL,48,1);
+INSERT INTO "artifact_changes" VALUES(31,'src/flight/flight_sandbox.gd','modified',NULL,7,0);
+INSERT INTO "artifact_changes" VALUES(31,'src/flight/flight_sandbox.tscn','modified',NULL,5,1);
+INSERT INTO "artifact_changes" VALUES(31,'src/mission/combat_session.gd','added',NULL,104,0);
+INSERT INTO "artifact_changes" VALUES(31,'src/mission/combat_session.gd.uid','added',NULL,1,0);
+INSERT INTO "artifact_changes" VALUES(31,'tests/integration/mission/test_combat_session.gd','added',NULL,157,0);
+INSERT INTO "artifact_changes" VALUES(31,'tests/integration/mission/test_combat_session.gd.uid','added',NULL,1,0);
 CREATE TABLE artifact_dependencies (
     from_path TEXT NOT NULL REFERENCES artifacts(path),
     to_path   TEXT NOT NULL,                       -- may point to a not-yet-indexed path
@@ -1658,12 +1667,14 @@ INSERT INTO "artifact_dependencies" VALUES('src/flight/flight_sandbox.gd','src/i
 INSERT INTO "artifact_dependencies" VALUES('src/flight/flight_sandbox.gd','src/input/device_input_source.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('src/flight/flight_sandbox.gd','src/input/input_source.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('src/flight/flight_sandbox.gd','src/input/replay_input_source.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('src/flight/flight_sandbox.gd','src/mission/combat_session.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('src/flight/flight_sandbox.tscn','content/missions/test_flight/map.tscn','ext_resource');
 INSERT INTO "artifact_dependencies" VALUES('src/flight/flight_sandbox.tscn','src/combat/missile_pool.gd','ext_resource');
 INSERT INTO "artifact_dependencies" VALUES('src/flight/flight_sandbox.tscn','src/combat/projectile_pool.gd','ext_resource');
 INSERT INTO "artifact_dependencies" VALUES('src/flight/flight_sandbox.tscn','src/flight/aircraft.tscn','ext_resource');
 INSERT INTO "artifact_dependencies" VALUES('src/flight/flight_sandbox.tscn','src/flight/camera_rig.tscn','ext_resource');
 INSERT INTO "artifact_dependencies" VALUES('src/flight/flight_sandbox.tscn','src/flight/flight_sandbox.gd','ext_resource');
+INSERT INTO "artifact_dependencies" VALUES('src/flight/flight_sandbox.tscn','src/mission/combat_session.gd','ext_resource');
 INSERT INTO "artifact_dependencies" VALUES('src/flight/flight_sandbox.tscn','src/ui/sandbox/sandbox_menu.tscn','ext_resource');
 INSERT INTO "artifact_dependencies" VALUES('src/input/control_intent.gd','src/flight/flight_model.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('src/input/control_intent.gd','src/input/input_source.gd','class_ref');
@@ -1692,6 +1703,8 @@ INSERT INTO "artifact_dependencies" VALUES('src/input/touch_input_source.gd','sr
 INSERT INTO "artifact_dependencies" VALUES('src/input/touch_state.gd','src/input/touch_input_source.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('src/input/touch_state.gd','src/input/touch_layout.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('src/input/touch_state.gd','src/ui/touch/touch_controls.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('src/mission/combat_session.gd','src/combat/health.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('src/mission/combat_session.gd','src/flight/aircraft.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('src/ui/boot/boot.tscn','src/ui/boot/boot.gd','ext_resource');
 INSERT INTO "artifact_dependencies" VALUES('src/ui/debug/debug_overlay.gd','src/data/altitude_band.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('src/ui/debug/debug_overlay.gd','src/flight/aircraft.gd','class_ref');
@@ -1758,6 +1771,12 @@ INSERT INTO "artifact_dependencies" VALUES('tests/integration/flight/test_camera
 INSERT INTO "artifact_dependencies" VALUES('tests/integration/input/test_device_input_source.gd','src/input/control_intent.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('tests/integration/input/test_device_input_source.gd','src/input/device_input_source.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('tests/integration/input/test_device_input_source.gd','src/input/input_actions.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tests/integration/mission/test_combat_session.gd','content/flight/altitude_bands.tres','load');
+INSERT INTO "artifact_dependencies" VALUES('tests/integration/mission/test_combat_session.gd','src/combat/damage_info.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tests/integration/mission/test_combat_session.gd','src/combat/projectile_pool.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tests/integration/mission/test_combat_session.gd','src/data/team.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tests/integration/mission/test_combat_session.gd','src/flight/aircraft.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tests/integration/mission/test_combat_session.gd','src/mission/combat_session.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('tests/integration/mission/test_test_flight_map.gd','src/data/mission_bounds_def.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('tests/integration/mission/test_test_flight_map.gd','src/flight/flight_sandbox.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('tests/integration/mission/test_test_flight_map.gd','src/input/device_input_source.gd','class_ref');
@@ -1929,7 +1948,7 @@ INSERT INTO "artifacts" VALUES('tools/impl_index.py','tool','tools','active',1,7
 INSERT INTO "artifacts" VALUES('tools/sync_backlog.py','tool','tools','active',1,1);
 INSERT INTO "artifacts" VALUES('docs/01-game-design.md','doc','docs','active',1,1);
 INSERT INTO "artifacts" VALUES('docs/02-tech-stack.md','doc','docs','active',1,4);
-INSERT INTO "artifacts" VALUES('docs/03-architecture.md','doc','docs','active',1,30);
+INSERT INTO "artifacts" VALUES('docs/03-architecture.md','doc','docs','active',1,31);
 INSERT INTO "artifacts" VALUES('docs/04-aircraft-units.md','doc','docs','active',1,28);
 INSERT INTO "artifacts" VALUES('docs/05-campaign-missions.md','doc','docs','active',1,1);
 INSERT INTO "artifacts" VALUES('docs/06-controls-ux.md','doc','docs','active',1,22);
@@ -3157,8 +3176,8 @@ INSERT INTO "artifacts" VALUES('src/flight/flight_model.gd.uid','other','flight'
 INSERT INTO "artifacts" VALUES('tests/unit/flight/test_flight_model.gd.uid','test','unit','deleted',16,16);
 INSERT INTO "artifacts" VALUES('tests/unit/flight/test_altitude_transitions.gd','test','unit','active',17,17);
 INSERT INTO "artifacts" VALUES('tests/unit/flight/test_altitude_transitions.gd.uid','test','unit','deleted',17,17);
-INSERT INTO "artifacts" VALUES('src/flight/aircraft.gd','script','flight','active',18,28);
-INSERT INTO "artifacts" VALUES('src/flight/aircraft.tscn','scene','flight','active',18,25);
+INSERT INTO "artifacts" VALUES('src/flight/aircraft.gd','script','flight','active',18,31);
+INSERT INTO "artifacts" VALUES('src/flight/aircraft.tscn','scene','flight','active',18,31);
 INSERT INTO "artifacts" VALUES('tests/integration/flight/test_aircraft_scene.gd','test','integration','active',18,28);
 INSERT INTO "artifacts" VALUES('assets/aircraft/blue/fighter_t1/ac_blu_fighter_t1.glb','asset','aircraft','active',18,18);
 INSERT INTO "artifacts" VALUES('assets/palette/pal_neu_material.tres','asset','palette','active',18,18);
@@ -3176,8 +3195,8 @@ INSERT INTO "artifacts" VALUES('src/flight/camera_rig.gd.uid','other','flight','
 INSERT INTO "artifacts" VALUES('tests/integration/flight/test_camera_rig_scene.gd.uid','test','integration','deleted',19,19);
 INSERT INTO "artifacts" VALUES('tests/unit/flight/test_camera_rig.gd.uid','test','unit','deleted',19,19);
 INSERT INTO "artifacts" VALUES('tools/probe_camera_jitter.gd.uid','tool','tools','deleted',19,19);
-INSERT INTO "artifacts" VALUES('src/flight/flight_sandbox.gd','script','flight','active',20,28);
-INSERT INTO "artifacts" VALUES('src/flight/flight_sandbox.tscn','scene','flight','active',20,28);
+INSERT INTO "artifacts" VALUES('src/flight/flight_sandbox.gd','script','flight','active',20,31);
+INSERT INTO "artifacts" VALUES('src/flight/flight_sandbox.tscn','scene','flight','active',20,31);
 INSERT INTO "artifacts" VALUES('src/mission/prop_scatter.gd','script','mission','active',20,20);
 INSERT INTO "artifacts" VALUES('tests/integration/mission/test_test_flight_map.gd','test','integration','active',20,21);
 INSERT INTO "artifacts" VALUES('tests/tools/test_gen_test_map.py','test','tools','active',20,20);
@@ -3323,10 +3342,14 @@ INSERT INTO "artifacts" VALUES('content/ai/fighter_recruit.tres','resource','ai'
 INSERT INTO "artifacts" VALUES('content/aircraft/red_fighter_t1.tres','resource','aircraft','active',30,30);
 INSERT INTO "artifacts" VALUES('tools/probe_ai_cost.gd','tool','tools','active',30,30);
 INSERT INTO "artifacts" VALUES('tools/probe_ai_cost.tscn','tool','tools','active',30,30);
-INSERT INTO "artifacts" VALUES('src/ai/ai_input_source.gd.uid','other','ai','active',30,30);
-INSERT INTO "artifacts" VALUES('src/data/ai_profile_def.gd.uid','other','data','active',30,30);
-INSERT INTO "artifacts" VALUES('tests/integration/ai/test_ai_pilot.gd.uid','test','integration','active',30,30);
-INSERT INTO "artifacts" VALUES('tests/unit/ai/test_ai_profiles.gd.uid','test','unit','active',30,30);
+INSERT INTO "artifacts" VALUES('src/ai/ai_input_source.gd.uid','other','ai','deleted',30,30);
+INSERT INTO "artifacts" VALUES('src/data/ai_profile_def.gd.uid','other','data','deleted',30,30);
+INSERT INTO "artifacts" VALUES('tests/integration/ai/test_ai_pilot.gd.uid','test','integration','deleted',30,30);
+INSERT INTO "artifacts" VALUES('tests/unit/ai/test_ai_profiles.gd.uid','test','unit','deleted',30,30);
+INSERT INTO "artifacts" VALUES('src/mission/combat_session.gd','script','mission','active',31,31);
+INSERT INTO "artifacts" VALUES('tests/integration/mission/test_combat_session.gd','test','integration','active',31,31);
+INSERT INTO "artifacts" VALUES('src/mission/combat_session.gd.uid','other','mission','active',31,31);
+INSERT INTO "artifacts" VALUES('tests/integration/mission/test_combat_session.gd.uid','test','integration','active',31,31);
 CREATE TABLE decisions (
     id       TEXT PRIMARY KEY,                     -- 'ADR-001', 'D-5'
     title    TEXT NOT NULL,
@@ -4810,6 +4833,15 @@ INSERT INTO "issue_artifacts" VALUES('M2-06','tests/unit/ai/test_ai_profiles.gd'
 INSERT INTO "issue_artifacts" VALUES('M2-06','tests/unit/ai/test_ai_profiles.gd.uid',30);
 INSERT INTO "issue_artifacts" VALUES('M2-06','tools/probe_ai_cost.gd',30);
 INSERT INTO "issue_artifacts" VALUES('M2-06','tools/probe_ai_cost.tscn',30);
+INSERT INTO "issue_artifacts" VALUES('M2-07','docs/03-architecture.md',31);
+INSERT INTO "issue_artifacts" VALUES('M2-07','src/flight/aircraft.gd',31);
+INSERT INTO "issue_artifacts" VALUES('M2-07','src/flight/aircraft.tscn',31);
+INSERT INTO "issue_artifacts" VALUES('M2-07','src/flight/flight_sandbox.gd',31);
+INSERT INTO "issue_artifacts" VALUES('M2-07','src/flight/flight_sandbox.tscn',31);
+INSERT INTO "issue_artifacts" VALUES('M2-07','src/mission/combat_session.gd',31);
+INSERT INTO "issue_artifacts" VALUES('M2-07','src/mission/combat_session.gd.uid',31);
+INSERT INTO "issue_artifacts" VALUES('M2-07','tests/integration/mission/test_combat_session.gd',31);
+INSERT INTO "issue_artifacts" VALUES('M2-07','tests/integration/mission/test_combat_session.gd.uid',31);
 CREATE TABLE issue_dependencies (
     issue_id      TEXT NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
     depends_on_id TEXT NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
@@ -4968,7 +5000,7 @@ INSERT INTO "issues" VALUES('M2-03','M2','Guns and aim assist cone','["area:comb
 INSERT INTO "issues" VALUES('M2-04','M2','IR missiles, lock-on and flares','["area:combat", "prio:P0", "size:M", "type:feature"]',24,'done','2026-12-13T18:53:44+00:00');
 INSERT INTO "issues" VALUES('M2-05','M2','Ground AA gun unit','["area:combat", "prio:P0", "size:M", "type:feature"]',25,'done','2026-12-13T18:59:49+00:00');
 INSERT INTO "issues" VALUES('M2-06','M2','AI pilot: behaviour states and utility scoring','["area:ai", "prio:P0", "size:L", "type:feature"]',26,'done','2026-12-13T19:22:48+00:00');
-INSERT INTO "issues" VALUES('M2-07','M2','Death, explosion and respawn flow in sandbox','["area:combat", "prio:P0", "size:S", "type:feature"]',27,'planned','2026-12-13T17:09:22+00:00');
+INSERT INTO "issues" VALUES('M2-07','M2','Death, explosion and respawn flow in sandbox','["area:combat", "prio:P0", "size:S", "type:feature"]',27,'done','2026-12-13T19:30:09+00:00');
 INSERT INTO "issues" VALUES('M2-08','M2','Combat VFX and SFX baseline','["area:audio", "prio:P1", "size:M", "type:content"]',28,'planned','2026-12-13T17:09:22+00:00');
 INSERT INTO "issues" VALUES('M2-09','M2','Dogfight sandbox scene','["area:combat", "prio:P0", "size:S", "type:feature"]',29,'planned','2026-12-13T17:09:22+00:00');
 INSERT INTO "issues" VALUES('M3-01','M3','MissionDef, ObjectiveDef, TriggerDef, SpawnGroupDef resources','["area:mission", "prio:P0", "size:M", "type:feature"]',30,'planned','2026-12-13T17:09:22+00:00');
@@ -5107,6 +5139,7 @@ INSERT INTO "runs" VALUES(27,'M2-03','implementation','m2/M2-03-guns-aim-assist'
 INSERT INTO "runs" VALUES(28,'M2-04','implementation','m2/M2-04-ir-missiles-flares','origin/main','8ae77774cda469272e52be39a8dbfc779a508f413dd45791c885f710a17ec358',NULL,'claude','2026-12-13T18:50:15+00:00','2026-12-13T18:53:44+00:00','done','IR missile content; LockOnTracker, MissileLauncher, MissilePool (PN guidance, band follow, fuel), seeded flare decoys, threat counters; Aircraft launcher + flares.',180,0);
 INSERT INTO "runs" VALUES(29,'M2-05','implementation','m2/M2-05-ground-aa-gun','origin/main','2691fbadf6f4808571e813529b56726ba38a735f432edb81f07214696c6a2f94',NULL,'claude','2026-12-13T18:57:08+00:00','2026-12-13T18:59:49+00:00','done','GroundUnitDef + Difficulty; flak_gun (LOW/MID) and red_aa_gun content; AaGun scene (traverse, lead + difficulty aim error, rubble/scorch); placeholder AA models.',192,0);
 INSERT INTO "runs" VALUES(30,'M2-06','implementation','m2/M2-06-ai-pilot','origin/main','8901aa232e5b4fe7a6045c87d10f088c9e492a8e5bb71ff489244c7d74497dd5',NULL,'claude','2026-12-13T19:02:57+00:00','2026-12-13T19:22:48+00:00','done','AiInputSource (PATROL/INTERCEPT/ATTACK/EVADE/RTB utility AI on the shared InputSource), AiProfileDef presets, red_fighter_t1, probe_ai_cost (12 AI = 0.52 ms/frame).',200,0);
+INSERT INTO "runs" VALUES(31,'M2-07','implementation','m2/M2-07-death-respawn','origin/main','996e74e208f41ecee75379d36add9c2d7dc4a799c11a3dd3fd3bf56627ea86c5',NULL,'claude','2026-12-13T19:26:48+00:00','2026-12-13T19:30:09+00:00','done','Aircraft death stops flight and weapons, hides the model and plays a one-shot explosion; CombatSession respawns the player after 2 s with full HP and loadout while reserve lives remain, emits game_over at 0 lives, and records kills (player kill count, EventLog, 5-line kill feed).',206,0);
 CREATE TABLE symbols (
     path TEXT NOT NULL REFERENCES artifacts(path),
     name TEXT NOT NULL,
@@ -5463,30 +5496,34 @@ INSERT INTO "symbols" VALUES('src/data/weapon_def.gd','hits_ground','export',64)
 INSERT INTO "symbols" VALUES('src/data/weapon_def.gd','band_reach','export',65);
 INSERT INTO "symbols" VALUES('src/data/weapon_def.gd','target_band_mask','export',66);
 INSERT INTO "symbols" VALUES('src/flight/aircraft.gd','Aircraft','class_name',10);
-INSERT INTO "symbols" VALUES('src/flight/aircraft.gd','_ready','func',55);
-INSERT INTO "symbols" VALUES('src/flight/aircraft.gd','place','func',85);
-INSERT INTO "symbols" VALUES('src/flight/aircraft.gd','_physics_process','func',91);
-INSERT INTO "symbols" VALUES('src/flight/aircraft.gd','_process','func',105);
-INSERT INTO "symbols" VALUES('src/flight/aircraft.gd','rearm','func',114);
-INSERT INTO "symbols" VALUES('src/flight/aircraft.gd','_update_weapons','func',120);
-INSERT INTO "symbols" VALUES('src/flight/aircraft.gd','_load_weapon','func',140);
-INSERT INTO "symbols" VALUES('src/flight/aircraft.gd','_make_gun','func',150);
-INSERT INTO "symbols" VALUES('src/flight/aircraft.gd','_make_launcher','func',155);
-INSERT INTO "symbols" VALUES('src/flight/aircraft.gd','basis_for','func',166);
-INSERT INTO "symbols" VALUES('src/flight/aircraft.gd','_apply_state','func',168);
-INSERT INTO "symbols" VALUES('src/flight/aircraft.gd','_find_animation_player','func',172);
+INSERT INTO "symbols" VALUES('src/flight/aircraft.gd','_ready','func',58);
+INSERT INTO "symbols" VALUES('src/flight/aircraft.gd','place','func',89);
+INSERT INTO "symbols" VALUES('src/flight/aircraft.gd','respawn','func',98);
+INSERT INTO "symbols" VALUES('src/flight/aircraft.gd','is_destroyed','func',106);
+INSERT INTO "symbols" VALUES('src/flight/aircraft.gd','_physics_process','func',110);
+INSERT INTO "symbols" VALUES('src/flight/aircraft.gd','_process','func',127);
+INSERT INTO "symbols" VALUES('src/flight/aircraft.gd','rearm','func',136);
+INSERT INTO "symbols" VALUES('src/flight/aircraft.gd','_on_died','func',142);
+INSERT INTO "symbols" VALUES('src/flight/aircraft.gd','_update_weapons','func',148);
+INSERT INTO "symbols" VALUES('src/flight/aircraft.gd','_load_weapon','func',168);
+INSERT INTO "symbols" VALUES('src/flight/aircraft.gd','_make_gun','func',178);
+INSERT INTO "symbols" VALUES('src/flight/aircraft.gd','_make_launcher','func',183);
+INSERT INTO "symbols" VALUES('src/flight/aircraft.gd','basis_for','func',194);
+INSERT INTO "symbols" VALUES('src/flight/aircraft.gd','_apply_state','func',196);
+INSERT INTO "symbols" VALUES('src/flight/aircraft.gd','_find_animation_player','func',200);
 INSERT INTO "symbols" VALUES('src/flight/aircraft.gd','out_of_bounds_warning','signal',14);
 INSERT INTO "symbols" VALUES('src/flight/aircraft.gd','band_changed','signal',15);
 INSERT INTO "symbols" VALUES('src/flight/aircraft.gd','band_change_started','signal',16);
 INSERT INTO "symbols" VALUES('src/flight/aircraft.gd','band_request_rejected','signal',17);
 INSERT INTO "symbols" VALUES('src/flight/aircraft.gd','flares_released','signal',18);
-INSERT INTO "symbols" VALUES('src/flight/aircraft.gd','PROP_ANIMATION','const',19);
-INSERT INTO "symbols" VALUES('src/flight/aircraft.gd','WEAPON_PATH','const',21);
-INSERT INTO "symbols" VALUES('src/flight/aircraft.gd','FLARES_ABILITY','const',22);
-INSERT INTO "symbols" VALUES('src/flight/aircraft.gd','PROP_REVS_AT_CRUISE','const',24);
-INSERT INTO "symbols" VALUES('src/flight/aircraft.gd','definition','export',25);
-INSERT INTO "symbols" VALUES('src/flight/aircraft.gd','band_heights','export',27);
-INSERT INTO "symbols" VALUES('src/flight/aircraft.gd','mission_bounds','export',29);
+INSERT INTO "symbols" VALUES('src/flight/aircraft.gd','destroyed','signal',20);
+INSERT INTO "symbols" VALUES('src/flight/aircraft.gd','PROP_ANIMATION','const',21);
+INSERT INTO "symbols" VALUES('src/flight/aircraft.gd','WEAPON_PATH','const',23);
+INSERT INTO "symbols" VALUES('src/flight/aircraft.gd','FLARES_ABILITY','const',24);
+INSERT INTO "symbols" VALUES('src/flight/aircraft.gd','PROP_REVS_AT_CRUISE','const',26);
+INSERT INTO "symbols" VALUES('src/flight/aircraft.gd','definition','export',27);
+INSERT INTO "symbols" VALUES('src/flight/aircraft.gd','band_heights','export',29);
+INSERT INTO "symbols" VALUES('src/flight/aircraft.gd','mission_bounds','export',31);
 INSERT INTO "symbols" VALUES('src/flight/camera_rig.gd','CameraRig','class_name',9);
 INSERT INTO "symbols" VALUES('src/flight/camera_rig.gd','_ready','func',48);
 INSERT INTO "symbols" VALUES('src/flight/camera_rig.gd','add_shake','func',61);
@@ -5541,9 +5578,10 @@ INSERT INTO "symbols" VALUES('src/flight/flight_model.gd','PUSH_BACK_GAIN','cons
 INSERT INTO "symbols" VALUES('src/flight/flight_model.gd','INVARIANT_EPSILON','const',28);
 INSERT INTO "symbols" VALUES('src/flight/flight_model.gd','PROGRESS_EPSILON','const',30);
 INSERT INTO "symbols" VALUES('src/flight/flight_sandbox.gd','FlightSandbox','class_name',9);
-INSERT INTO "symbols" VALUES('src/flight/flight_sandbox.gd','_ready','func',28);
-INSERT INTO "symbols" VALUES('src/flight/flight_sandbox.gd','set_input_source','func',54);
-INSERT INTO "symbols" VALUES('src/flight/flight_sandbox.gd','demo_input','func',64);
+INSERT INTO "symbols" VALUES('src/flight/flight_sandbox.gd','_ready','func',29);
+INSERT INTO "symbols" VALUES('src/flight/flight_sandbox.gd','set_input_source','func',57);
+INSERT INTO "symbols" VALUES('src/flight/flight_sandbox.gd','demo_input','func',67);
+INSERT INTO "symbols" VALUES('src/flight/flight_sandbox.gd','_on_player_respawned','func',79);
 INSERT INTO "symbols" VALUES('src/flight/flight_sandbox.gd','DEMO_SECONDS','const',11);
 INSERT INTO "symbols" VALUES('src/flight/flight_sandbox.gd','map_scene','export',13);
 INSERT INTO "symbols" VALUES('src/flight/flight_sandbox.gd','start_position','export',15);
@@ -5642,6 +5680,21 @@ INSERT INTO "symbols" VALUES('src/input/touch_state.gd','_on_drag','func',86);
 INSERT INTO "symbols" VALUES('src/input/touch_state.gd','_update_stick','func',93);
 INSERT INTO "symbols" VALUES('src/input/touch_state.gd','button_pressed','signal',13);
 INSERT INTO "symbols" VALUES('src/input/touch_state.gd','NO_FINGER','const',14);
+INSERT INTO "symbols" VALUES('src/mission/combat_session.gd','CombatSession','class_name',11);
+INSERT INTO "symbols" VALUES('src/mission/combat_session.gd','start','func',34);
+INSERT INTO "symbols" VALUES('src/mission/combat_session.gd','register_unit','func',49);
+INSERT INTO "symbols" VALUES('src/mission/combat_session.gd','is_respawn_pending','func',53);
+INSERT INTO "symbols" VALUES('src/mission/combat_session.gd','_physics_process','func',57);
+INSERT INTO "symbols" VALUES('src/mission/combat_session.gd','unit_id','func',67);
+INSERT INTO "symbols" VALUES('src/mission/combat_session.gd','_on_unit_died','func',79);
+INSERT INTO "symbols" VALUES('src/mission/combat_session.gd','_on_player_died','func',94);
+INSERT INTO "symbols" VALUES('src/mission/combat_session.gd','player_died','signal',13);
+INSERT INTO "symbols" VALUES('src/mission/combat_session.gd','player_respawned','signal',15);
+INSERT INTO "symbols" VALUES('src/mission/combat_session.gd','game_over','signal',16);
+INSERT INTO "symbols" VALUES('src/mission/combat_session.gd','kill_recorded','signal',17);
+INSERT INTO "symbols" VALUES('src/mission/combat_session.gd','KILL_FEED_SIZE','const',18);
+INSERT INTO "symbols" VALUES('src/mission/combat_session.gd','reserve_lives','export',20);
+INSERT INTO "symbols" VALUES('src/mission/combat_session.gd','respawn_delay','export',22);
 INSERT INTO "symbols" VALUES('src/mission/prop_scatter.gd','PropScatter','class_name',7);
 INSERT INTO "symbols" VALUES('src/mission/prop_scatter.gd','_ready','func',14);
 INSERT INTO "symbols" VALUES('src/mission/prop_scatter.gd','rebuild','func',21);
@@ -5802,6 +5855,22 @@ INSERT INTO "symbols" VALUES('tests/integration/input/test_device_input_source.g
 INSERT INTO "symbols" VALUES('tests/integration/input/test_device_input_source.gd','test_settings_drive_dead_zone','func',79);
 INSERT INTO "symbols" VALUES('tests/integration/input/test_device_input_source.gd','test_hot_plug_is_logged_and_signalled','func',87);
 INSERT INTO "symbols" VALUES('tests/integration/input/test_device_input_source.gd','_has_key','func',97);
+INSERT INTO "symbols" VALUES('tests/integration/mission/test_combat_session.gd','before_test','func',13);
+INSERT INTO "symbols" VALUES('tests/integration/mission/test_combat_session.gd','_spawn','func',26);
+INSERT INTO "symbols" VALUES('tests/integration/mission/test_combat_session.gd','_kill','func',42);
+INSERT INTO "symbols" VALUES('tests/integration/mission/test_combat_session.gd','_advance','func',48);
+INSERT INTO "symbols" VALUES('tests/integration/mission/test_combat_session.gd','_deplete_loadout','func',54);
+INSERT INTO "symbols" VALUES('tests/integration/mission/test_combat_session.gd','test_death_hides_aircraft_and_stops_flight','func',60);
+INSERT INTO "symbols" VALUES('tests/integration/mission/test_combat_session.gd','test_respawn_after_delay_restores_hp_loadout_and_position','func',71);
+INSERT INTO "symbols" VALUES('tests/integration/mission/test_combat_session.gd','test_game_over_when_no_lives_left','func',106);
+INSERT INTO "symbols" VALUES('tests/integration/mission/test_combat_session.gd','test_player_kills_are_counted_and_fed','func',123);
+INSERT INTO "symbols" VALUES('tests/integration/mission/test_combat_session.gd','test_kill_feed_keeps_last_five_entries','func',144);
+INSERT INTO "symbols" VALUES('tests/integration/mission/test_combat_session.gd','test_dead_player_is_not_a_valid_target','func',153);
+INSERT INTO "symbols" VALUES('tests/integration/mission/test_combat_session.gd','AIRCRAFT','const',3);
+INSERT INTO "symbols" VALUES('tests/integration/mission/test_combat_session.gd','RED_FIGHTER','const',5);
+INSERT INTO "symbols" VALUES('tests/integration/mission/test_combat_session.gd','DT','const',6);
+INSERT INTO "symbols" VALUES('tests/integration/mission/test_combat_session.gd','SPAWN','const',7);
+INSERT INTO "symbols" VALUES('tests/integration/mission/test_combat_session.gd','SPAWN_HEADING','const',8);
 INSERT INTO "symbols" VALUES('tests/integration/mission/test_test_flight_map.gd','test_map_has_terrain_props_light_and_bounds','func',6);
 INSERT INTO "symbols" VALUES('tests/integration/mission/test_test_flight_map.gd','test_sandbox_applies_map_bounds_to_aircraft','func',25);
 INSERT INTO "symbols" VALUES('tests/integration/mission/test_test_flight_map.gd','test_sandbox_flies_with_keyboard_actions','func',36);
@@ -6145,5 +6214,5 @@ SELECT d.* FROM artifact_dependencies d
 LEFT JOIN artifacts a ON a.path = d.to_path AND a.status = 'active'
 WHERE a.path IS NULL;
 DELETE FROM "sqlite_sequence";
-INSERT INTO "sqlite_sequence" VALUES('runs',30);
+INSERT INTO "sqlite_sequence" VALUES('runs',31);
 COMMIT;

@@ -25,6 +25,7 @@ var _requested_source: InputSource
 @onready var camera_rig: CameraRig = $CameraRig
 @onready var projectile_pool: ProjectilePool = $ProjectilePool
 @onready var missile_pool: MissilePool = $MissilePool
+@onready var combat_session: CombatSession = $CombatSession
 
 
 func _ready() -> void:
@@ -49,6 +50,8 @@ func _ready() -> void:
 		aircraft.input_source = _requested_source
 	else:
 		aircraft.input_source = DeviceInputSource.new() if use_device_input else demo_input()
+	combat_session.start(aircraft, start_position, start_heading)
+	combat_session.player_respawned.connect(_on_player_respawned)
 	camera_rig.target = aircraft
 	camera_rig.snap()
 
@@ -73,3 +76,7 @@ static func demo_input() -> ReplayInputSource:
 			c.altitude_request = 1
 		intents.append(c)
 	return ReplayInputSource.new(intents)
+
+
+func _on_player_respawned(_lives_left: int) -> void:
+	camera_rig.snap()
