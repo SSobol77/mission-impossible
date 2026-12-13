@@ -128,6 +128,13 @@ jobs:
           PROBE_BUDGET_MS=4.0 timeout 600 "$GODOT_BIN" --headless --path . res://tools/probe_ai_cost.tscn 2>&1 | grep '"ai_fighters"'
           test "${PIPESTATUS[0]}" -eq 0
 
+      # Budget is 1 ms on the Android reference device; software GL on shared runners gets 2x headroom.
+      - name: Mission HUD cost probe (template mission, autopilot, software OpenGL under Xvfb)
+        run: |
+          PROBE_BUDGET_MS=2.0 PROBE_SECONDS=15 timeout 600 xvfb-run -a -s "-screen 0 1920x1080x24" "$GODOT_BIN" \
+            --rendering-driver opengl3 --resolution 1920x1080 --path . res://tools/probe_hud.tscn 2>&1 | grep '"hud_mean_ms"'
+          test "${PIPESTATUS[0]}" -eq 0
+
       # Budget is 4 ms on the reference machine; shared CI runners get 2x headroom.
       - name: Spawner probe (30 pooled AA guns in one tick, frame spike <= 4 ms on reference)
         run: |

@@ -143,6 +143,15 @@ MissionRoot (Node3D, mission_root.gd)
 └── HUD (CanvasLayer)
 ```
 
+Implementation (M3-06): `src/mission/mission_sandbox.tscn` inherits the flight sandbox
+(`FlightSandbox`: map, player `Aircraft`, `ProjectilePool`, `MissilePool`, `CombatSession`, `CombatFx`,
+`ThreatAudio`, `CameraRig`) and adds `MissionController` and `MissionHud`. The controller takes the
+mission from `SceneRouter.current_params["mission"]` (path or MissionDef) or its export, swaps in the
+mission's map before the sandbox is ready, creates and prewarms the `Spawner` (units are children of
+the sandbox), places the player on `spawn_blue_player` (marker heading and band), starts the session
+with `player_lives`, and runs a `MissionDirector` (physics priority 200, after units and pools) on a
+`SceneMissionWorld`. Signals: `mission_ready`, `mission_finished(result)`.
+
 ## 6. Failure modes and handling
 
 | Failure | Detection | Handling |

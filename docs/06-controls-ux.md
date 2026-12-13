@@ -46,6 +46,19 @@
 - Lock-on warning: audio + red border pulse; never colour-only (shape icon too).
 - Respect iOS notch / Android cutouts via `DisplayServer.get_display_safe_area()`.
 
+Implementation (M3-06, `src/ui/hud/`): `MissionHud` builds the layout in code (final theme and
+components: M3-12). Objective tracker (state icon ▸/✓/✗, `(2)` secondary, `★` bonus, `n/goal` or the
+time still to hold for SurviveFor; hidden objectives appear when activated), timer (remaining with a
+time limit, else elapsed) with stars preview (the stars a success now would give), HP with bar, band,
+ammo/missiles/flares, heading-up `RadarView` (1.5 km, 10 Hz; enemy red, ally blue, aircraft round,
+ground square, objectives yellow diamonds), `OffscreenIndicators` (enemy aircraft and active
+objective markers: edge arrow + band letter or ◆ + distance quantised to 10 m / 0.1 km, objective
+diamond on screen), `LockWarning` (red border pulse + triangle + LOCK/MISSILE text), radio box
+(`SPEAKER: text`, queued, `duration_s`) and the end banner. Updates: signals for objectives, radio,
+end, HP, band, threats and spawned units; 10 Hz for timer and ammo; per frame only indicator
+placement and the lock pulse. Safe area: `MissionHud.safe_margins(window, safe_rect, viewport)` in
+fullscreen. Cost: `tools/probe_hud.tscn` (HUD self-timing: `_process` + radar/indicator `_draw`).
+
 ## 3. Screen flow
 
 ```

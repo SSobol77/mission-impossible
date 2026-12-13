@@ -1,0 +1,15 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="PackedScene" path="res://src/flight/flight_sandbox.tscn" id="1_sandbox"]
+[ext_resource type="Script" path="res://src/mission/mission_controller.gd" id="2_controller"]
+[ext_resource type="Resource" path="res://content/missions/_template/mission.tres" id="3_mission"]
+[ext_resource type="Script" path="res://src/ui/hud/mission_hud.gd" id="4_hud"]
+
+[node name="MissionSandbox" instance=ExtResource("1_sandbox")]
+
+[node name="MissionController" type="Node" parent="."]
+script = ExtResource("2_controller")
+mission = ExtResource("3_mission")
+
+[node name="MissionHud" type="CanvasLayer" parent="."]
+script = ExtResource("4_hud")
