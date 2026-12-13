@@ -1253,6 +1253,14 @@ INSERT INTO "artifact_changes" VALUES(15,'src/input/replay_input_source.gd','add
 INSERT INTO "artifact_changes" VALUES(15,'src/input/replay_input_source.gd.uid','added',NULL,1,0);
 INSERT INTO "artifact_changes" VALUES(15,'tests/unit/input/test_input_sources.gd','added',NULL,94,0);
 INSERT INTO "artifact_changes" VALUES(15,'tests/unit/input/test_input_sources.gd.uid','added',NULL,1,0);
+INSERT INTO "artifact_changes" VALUES(16,'content/aircraft/blue_fighter_t1.tres','modified',NULL,2,0);
+INSERT INTO "artifact_changes" VALUES(16,'src/data/aircraft_def.gd','modified',NULL,8,0);
+INSERT INTO "artifact_changes" VALUES(16,'src/data/mission_bounds_def.gd','added',NULL,49,0);
+INSERT INTO "artifact_changes" VALUES(16,'src/data/mission_bounds_def.gd.uid','added',NULL,1,0);
+INSERT INTO "artifact_changes" VALUES(16,'src/flight/flight_model.gd','added',NULL,164,0);
+INSERT INTO "artifact_changes" VALUES(16,'src/flight/flight_model.gd.uid','added',NULL,1,0);
+INSERT INTO "artifact_changes" VALUES(16,'tests/unit/flight/test_flight_model.gd','added',NULL,168,0);
+INSERT INTO "artifact_changes" VALUES(16,'tests/unit/flight/test_flight_model.gd.uid','added',NULL,1,0);
 CREATE TABLE artifact_dependencies (
     from_path TEXT NOT NULL REFERENCES artifacts(path),
     to_path   TEXT NOT NULL,                       -- may point to a not-yet-indexed path
@@ -1280,8 +1288,16 @@ INSERT INTO "artifact_dependencies" VALUES('README.md','docs/assets/README.md','
 INSERT INTO "artifact_dependencies" VALUES('README.md','docs/development/README.md','doc_link');
 INSERT INTO "artifact_dependencies" VALUES('src/data/aircraft_def.gd','src/data/altitude_band.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('src/data/aircraft_def.gd','src/data/team.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('src/data/aircraft_def.gd','src/flight/flight_model.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('src/data/altitude_band.gd','src/data/altitude_bands_def.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('src/data/altitude_band.gd','src/flight/flight_model.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('src/data/altitude_bands_def.gd','src/data/altitude_band.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('src/flight/flight_model.gd','src/data/aircraft_def.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('src/flight/flight_model.gd','src/data/altitude_band.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('src/flight/flight_model.gd','src/data/altitude_bands_def.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('src/flight/flight_model.gd','src/data/mission_bounds_def.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('src/flight/flight_model.gd','src/input/control_intent.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('src/input/control_intent.gd','src/flight/flight_model.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('src/input/control_intent.gd','src/input/input_source.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('src/input/input_source.gd','src/input/control_intent.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('src/input/input_source.gd','src/input/null_input_source.gd','class_ref');
@@ -1302,6 +1318,15 @@ INSERT INTO "artifact_dependencies" VALUES('tests/unit/data/test_aircraft_def.gd
 INSERT INTO "artifact_dependencies" VALUES('tests/unit/data/test_aircraft_def.gd','src/data/altitude_band.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('tests/unit/data/test_aircraft_def.gd','src/data/altitude_bands_def.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('tests/unit/data/test_aircraft_def.gd','src/data/team.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tests/unit/flight/test_flight_model.gd','content/aircraft/blue_fighter_t1.tres','load');
+INSERT INTO "artifact_dependencies" VALUES('tests/unit/flight/test_flight_model.gd','content/flight/altitude_bands.tres','load');
+INSERT INTO "artifact_dependencies" VALUES('tests/unit/flight/test_flight_model.gd','src/data/aircraft_def.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tests/unit/flight/test_flight_model.gd','src/data/altitude_band.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tests/unit/flight/test_flight_model.gd','src/data/altitude_bands_def.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tests/unit/flight/test_flight_model.gd','src/data/mission_bounds_def.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tests/unit/flight/test_flight_model.gd','src/flight/flight_model.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tests/unit/flight/test_flight_model.gd','src/input/control_intent.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tests/unit/flight/test_flight_model.gd','src/input/replay_input_source.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('tests/unit/input/test_input_sources.gd','src/input/control_intent.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('tests/unit/input/test_input_sources.gd','src/input/null_input_source.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('tests/unit/input/test_input_sources.gd','src/input/replay_input_source.gd','class_ref');
@@ -2539,12 +2564,12 @@ INSERT INTO "artifacts" VALUES('tools/check_assets.py','tool','tools','active',1
 INSERT INTO "artifacts" VALUES('tools/gen_palette.py','tool','tools','active',13,13);
 INSERT INTO "artifacts" VALUES('assets/palette/.gitkeep','asset','palette','deleted',13,13);
 INSERT INTO "artifacts" VALUES('assets/palette/pal_neu_main.png.import','asset','palette','deleted',13,13);
-INSERT INTO "artifacts" VALUES('src/data/aircraft_def.gd','script','data','active',14,14);
+INSERT INTO "artifacts" VALUES('src/data/aircraft_def.gd','script','data','active',14,16);
 INSERT INTO "artifacts" VALUES('src/data/altitude_band.gd','script','data','active',14,14);
 INSERT INTO "artifacts" VALUES('src/data/altitude_bands_def.gd','script','data','active',14,14);
 INSERT INTO "artifacts" VALUES('src/data/team.gd','script','data','active',14,14);
 INSERT INTO "artifacts" VALUES('tests/unit/data/test_aircraft_def.gd','test','unit','active',14,14);
-INSERT INTO "artifacts" VALUES('content/aircraft/blue_fighter_t1.tres','resource','aircraft','active',14,14);
+INSERT INTO "artifacts" VALUES('content/aircraft/blue_fighter_t1.tres','resource','aircraft','active',14,16);
 INSERT INTO "artifacts" VALUES('content/flight/altitude_bands.tres','resource','flight','active',14,14);
 INSERT INTO "artifacts" VALUES('src/data/aircraft_def.gd.uid','other','data','deleted',14,14);
 INSERT INTO "artifacts" VALUES('src/data/altitude_band.gd.uid','other','data','deleted',14,14);
@@ -2556,11 +2581,17 @@ INSERT INTO "artifacts" VALUES('src/input/input_source.gd','script','input','act
 INSERT INTO "artifacts" VALUES('src/input/null_input_source.gd','script','input','active',15,15);
 INSERT INTO "artifacts" VALUES('src/input/replay_input_source.gd','script','input','active',15,15);
 INSERT INTO "artifacts" VALUES('tests/unit/input/test_input_sources.gd','test','unit','active',15,15);
-INSERT INTO "artifacts" VALUES('src/input/control_intent.gd.uid','other','input','active',15,15);
-INSERT INTO "artifacts" VALUES('src/input/input_source.gd.uid','other','input','active',15,15);
-INSERT INTO "artifacts" VALUES('src/input/null_input_source.gd.uid','other','input','active',15,15);
-INSERT INTO "artifacts" VALUES('src/input/replay_input_source.gd.uid','other','input','active',15,15);
-INSERT INTO "artifacts" VALUES('tests/unit/input/test_input_sources.gd.uid','test','unit','active',15,15);
+INSERT INTO "artifacts" VALUES('src/input/control_intent.gd.uid','other','input','deleted',15,15);
+INSERT INTO "artifacts" VALUES('src/input/input_source.gd.uid','other','input','deleted',15,15);
+INSERT INTO "artifacts" VALUES('src/input/null_input_source.gd.uid','other','input','deleted',15,15);
+INSERT INTO "artifacts" VALUES('src/input/replay_input_source.gd.uid','other','input','deleted',15,15);
+INSERT INTO "artifacts" VALUES('tests/unit/input/test_input_sources.gd.uid','test','unit','deleted',15,15);
+INSERT INTO "artifacts" VALUES('src/data/mission_bounds_def.gd','script','data','active',16,16);
+INSERT INTO "artifacts" VALUES('src/flight/flight_model.gd','script','flight','active',16,16);
+INSERT INTO "artifacts" VALUES('tests/unit/flight/test_flight_model.gd','test','unit','active',16,16);
+INSERT INTO "artifacts" VALUES('src/data/mission_bounds_def.gd.uid','other','data','active',16,16);
+INSERT INTO "artifacts" VALUES('src/flight/flight_model.gd.uid','other','flight','active',16,16);
+INSERT INTO "artifacts" VALUES('tests/unit/flight/test_flight_model.gd.uid','test','unit','active',16,16);
 CREATE TABLE decisions (
     id       TEXT PRIMARY KEY,                     -- 'ADR-001', 'D-5'
     title    TEXT NOT NULL,
@@ -3798,6 +3829,14 @@ INSERT INTO "issue_artifacts" VALUES('M1-02','src/input/replay_input_source.gd',
 INSERT INTO "issue_artifacts" VALUES('M1-02','src/input/replay_input_source.gd.uid',15);
 INSERT INTO "issue_artifacts" VALUES('M1-02','tests/unit/input/test_input_sources.gd',15);
 INSERT INTO "issue_artifacts" VALUES('M1-02','tests/unit/input/test_input_sources.gd.uid',15);
+INSERT INTO "issue_artifacts" VALUES('M1-03','content/aircraft/blue_fighter_t1.tres',16);
+INSERT INTO "issue_artifacts" VALUES('M1-03','src/data/aircraft_def.gd',16);
+INSERT INTO "issue_artifacts" VALUES('M1-03','src/data/mission_bounds_def.gd',16);
+INSERT INTO "issue_artifacts" VALUES('M1-03','src/data/mission_bounds_def.gd.uid',16);
+INSERT INTO "issue_artifacts" VALUES('M1-03','src/flight/flight_model.gd',16);
+INSERT INTO "issue_artifacts" VALUES('M1-03','src/flight/flight_model.gd.uid',16);
+INSERT INTO "issue_artifacts" VALUES('M1-03','tests/unit/flight/test_flight_model.gd',16);
+INSERT INTO "issue_artifacts" VALUES('M1-03','tests/unit/flight/test_flight_model.gd.uid',16);
 CREATE TABLE issue_dependencies (
     issue_id      TEXT NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
     depends_on_id TEXT NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
@@ -3941,7 +3980,7 @@ INSERT INTO "issues" VALUES('M0-08','M0','Linux export preset and CI artifact','
 INSERT INTO "issues" VALUES('M0-09','M0','Issue templates; keep CLAUDE.md commands in sync','["area:ci", "prio:P1", "size:S", "type:docs"]',9,'done','2026-12-13T17:38:56+00:00');
 INSERT INTO "issues" VALUES('M1-01','M1','Data resources: AircraftDef and AltitudeBand','["area:flight", "prio:P0", "size:S", "type:feature"]',10,'done','2026-12-13T17:50:01+00:00');
 INSERT INTO "issues" VALUES('M1-02','M1','ControlIntent and InputSource abstraction','["area:input", "prio:P0", "size:S", "type:feature"]',11,'done','2026-12-13T17:51:26+00:00');
-INSERT INTO "issues" VALUES('M1-03','M1','FlightModel: kinematic arcade flight','["area:flight", "prio:P0", "size:L", "type:feature"]',12,'planned','2026-12-13T17:09:22+00:00');
+INSERT INTO "issues" VALUES('M1-03','M1','FlightModel: kinematic arcade flight','["area:flight", "prio:P0", "size:L", "type:feature"]',12,'done','2026-12-13T17:53:36+00:00');
 INSERT INTO "issues" VALUES('M1-04','M1','Altitude band transitions','["area:flight", "prio:P0", "size:M", "type:feature"]',13,'planned','2026-12-13T17:09:22+00:00');
 INSERT INTO "issues" VALUES('M1-05','M1','Aircraft scene and placeholder model','["area:art", "prio:P0", "size:S", "type:content"]',14,'planned','2026-12-13T17:09:22+00:00');
 INSERT INTO "issues" VALUES('M1-06','M1','CameraRig: oblique chase camera','["area:flight", "prio:P0", "size:M", "type:feature"]',15,'planned','2026-12-13T17:09:22+00:00');
@@ -4080,6 +4119,7 @@ INSERT INTO "runs" VALUES(12,'M0-09','implementation','m0/M0-09-issue-templates'
 INSERT INTO "runs" VALUES(13,'M0-10','implementation','m0/M0-10-asset-pipeline','origin/m0/M0-09-issue-templates','aab6289af46c9628b1e5ed84fc952bb0e706de3cc5c7715afafc9a4dee3d863e',NULL,'claude','2026-12-13T17:39:17+00:00','2026-12-13T17:40:59+00:00','done','Importer defaults for glTF/audio, tools/check_assets.py (naming, provenance, triangle budgets) and tools/gen_palette.py (palette texture generated from the art bible) with unit tests, both in CI.',NULL,NULL);
 INSERT INTO "runs" VALUES(14,'M1-01','implementation','m1/M1-01-aircraft-def','origin/main','c86239b6c1492c9ca2bf7b3f18423263baa4b1f191dd7ff39f6f2ccec83cf09a',NULL,'claude','2026-12-13T17:48:23+00:00','2026-12-13T17:50:01+00:00','done','AircraftDef/AltitudeBand/AltitudeBandsDef/Team data resources with validate(), fighter T1 and band heights content, 12 unit tests.',34,0);
 INSERT INTO "runs" VALUES(15,'M1-02','implementation','m1/M1-02-control-intent','origin/m1/M1-01-aircraft-def','9868e84f6f60e92107ec2bbb052e770f4c98915061cf313078aeadec19958949',NULL,'claude','2026-12-13T17:50:36+00:00','2026-12-13T17:51:26+00:00','done','ControlIntent (docs/03 §4.1) with sanitize/copy/equals/record format, abstract InputSource, NullInputSource and ReplayInputSource with tests.',42,0);
+INSERT INTO "runs" VALUES(16,'M1-03','implementation','m1/M1-03-flight-model','origin/m1/M1-02-control-intent','d1cc1c0888670c6c435ef0c36b77c8766ce8deac6c7e4596530078571010ba44',NULL,'claude','2026-12-13T17:52:03+00:00','2026-12-13T17:53:36+00:00','done','Kinematic arcade FlightModel with speed/turn/bank integration, MissionBoundsDef soft push-back + hard clamp, out_of_bounds_warning signal, debug invariant asserts, determinism test.',55,0);
 CREATE TABLE symbols (
     path TEXT NOT NULL REFERENCES artifacts(path),
     name TEXT NOT NULL,
@@ -4139,12 +4179,12 @@ INSERT INTO "symbols" VALUES('src/core/settings.gd','DEFAULT_PATH','const',9);
 INSERT INTO "symbols" VALUES('src/core/settings.gd','SETTINGS_VERSION','const',11);
 INSERT INTO "symbols" VALUES('src/core/settings.gd','DEFAULTS','const',14);
 INSERT INTO "symbols" VALUES('src/data/aircraft_def.gd','AircraftDef','class_name',7);
-INSERT INTO "symbols" VALUES('src/data/aircraft_def.gd','turn_rate_limit','func',72);
-INSERT INTO "symbols" VALUES('src/data/aircraft_def.gd','turn_factor','func',77);
-INSERT INTO "symbols" VALUES('src/data/aircraft_def.gd','validate','func',93);
-INSERT INTO "symbols" VALUES('src/data/aircraft_def.gd','_validate_speeds','func',115);
-INSERT INTO "symbols" VALUES('src/data/aircraft_def.gd','_validate_turning','func',126);
-INSERT INTO "symbols" VALUES('src/data/aircraft_def.gd','_validate_bands','func',136);
+INSERT INTO "symbols" VALUES('src/data/aircraft_def.gd','turn_rate_limit','func',76);
+INSERT INTO "symbols" VALUES('src/data/aircraft_def.gd','turn_factor','func',81);
+INSERT INTO "symbols" VALUES('src/data/aircraft_def.gd','validate','func',97);
+INSERT INTO "symbols" VALUES('src/data/aircraft_def.gd','_validate_speeds','func',119);
+INSERT INTO "symbols" VALUES('src/data/aircraft_def.gd','_validate_turning','func',132);
+INSERT INTO "symbols" VALUES('src/data/aircraft_def.gd','_validate_bands','func',144);
 INSERT INTO "symbols" VALUES('src/data/aircraft_def.gd','MAX_TIER','const',11);
 INSERT INTO "symbols" VALUES('src/data/aircraft_def.gd','MIN_TURN_FACTOR','const',13);
 INSERT INTO "symbols" VALUES('src/data/aircraft_def.gd','MAX_TURN_FACTOR','const',14);
@@ -4160,23 +4200,25 @@ INSERT INTO "symbols" VALUES('src/data/aircraft_def.gd','cruise_speed','export',
 INSERT INTO "symbols" VALUES('src/data/aircraft_def.gd','max_speed','export',30);
 INSERT INTO "symbols" VALUES('src/data/aircraft_def.gd','acceleration','export',32);
 INSERT INTO "symbols" VALUES('src/data/aircraft_def.gd','deceleration','export',34);
-INSERT INTO "symbols" VALUES('src/data/aircraft_def.gd','max_turn_rate','export',38);
-INSERT INTO "symbols" VALUES('src/data/aircraft_def.gd','turn_factor_at_min_speed','export',40);
-INSERT INTO "symbols" VALUES('src/data/aircraft_def.gd','turn_factor_at_max_speed','export',42);
-INSERT INTO "symbols" VALUES('src/data/aircraft_def.gd','max_bank_angle','export',44);
-INSERT INTO "symbols" VALUES('src/data/aircraft_def.gd','band_change_time','export',47);
-INSERT INTO "symbols" VALUES('src/data/aircraft_def.gd','min_band','export',48);
-INSERT INTO "symbols" VALUES('src/data/aircraft_def.gd','max_band','export',49);
-INSERT INTO "symbols" VALUES('src/data/aircraft_def.gd','start_band','export',50);
-INSERT INTO "symbols" VALUES('src/data/aircraft_def.gd','max_hp','export',53);
-INSERT INTO "symbols" VALUES('src/data/aircraft_def.gd','armor','export',55);
-INSERT INTO "symbols" VALUES('src/data/aircraft_def.gd','collision_radius','export',56);
-INSERT INTO "symbols" VALUES('src/data/aircraft_def.gd','radar_range','export',59);
-INSERT INTO "symbols" VALUES('src/data/aircraft_def.gd','primary_weapon_id','export',61);
-INSERT INTO "symbols" VALUES('src/data/aircraft_def.gd','secondary_weapon_id','export',62);
-INSERT INTO "symbols" VALUES('src/data/aircraft_def.gd','secondary_ammo','export',63);
-INSERT INTO "symbols" VALUES('src/data/aircraft_def.gd','special_ability_id','export',65);
-INSERT INTO "symbols" VALUES('src/data/aircraft_def.gd','special_charges','export',66);
+INSERT INTO "symbols" VALUES('src/data/aircraft_def.gd','speed_return_rate','export',36);
+INSERT INTO "symbols" VALUES('src/data/aircraft_def.gd','max_turn_rate','export',40);
+INSERT INTO "symbols" VALUES('src/data/aircraft_def.gd','turn_factor_at_min_speed','export',42);
+INSERT INTO "symbols" VALUES('src/data/aircraft_def.gd','turn_factor_at_max_speed','export',44);
+INSERT INTO "symbols" VALUES('src/data/aircraft_def.gd','max_bank_angle','export',46);
+INSERT INTO "symbols" VALUES('src/data/aircraft_def.gd','bank_response_time','export',48);
+INSERT INTO "symbols" VALUES('src/data/aircraft_def.gd','band_change_time','export',51);
+INSERT INTO "symbols" VALUES('src/data/aircraft_def.gd','min_band','export',52);
+INSERT INTO "symbols" VALUES('src/data/aircraft_def.gd','max_band','export',53);
+INSERT INTO "symbols" VALUES('src/data/aircraft_def.gd','start_band','export',54);
+INSERT INTO "symbols" VALUES('src/data/aircraft_def.gd','max_hp','export',57);
+INSERT INTO "symbols" VALUES('src/data/aircraft_def.gd','armor','export',59);
+INSERT INTO "symbols" VALUES('src/data/aircraft_def.gd','collision_radius','export',60);
+INSERT INTO "symbols" VALUES('src/data/aircraft_def.gd','radar_range','export',63);
+INSERT INTO "symbols" VALUES('src/data/aircraft_def.gd','primary_weapon_id','export',65);
+INSERT INTO "symbols" VALUES('src/data/aircraft_def.gd','secondary_weapon_id','export',66);
+INSERT INTO "symbols" VALUES('src/data/aircraft_def.gd','secondary_ammo','export',67);
+INSERT INTO "symbols" VALUES('src/data/aircraft_def.gd','special_ability_id','export',69);
+INSERT INTO "symbols" VALUES('src/data/aircraft_def.gd','special_charges','export',70);
 INSERT INTO "symbols" VALUES('src/data/altitude_band.gd','AltitudeBand','class_name',8);
 INSERT INTO "symbols" VALUES('src/data/altitude_band.gd','is_valid','func',19);
 INSERT INTO "symbols" VALUES('src/data/altitude_band.gd','step','func',24);
@@ -4192,9 +4234,35 @@ INSERT INTO "symbols" VALUES('src/data/altitude_bands_def.gd','validate','func',
 INSERT INTO "symbols" VALUES('src/data/altitude_bands_def.gd','low_height','export',6);
 INSERT INTO "symbols" VALUES('src/data/altitude_bands_def.gd','mid_height','export',8);
 INSERT INTO "symbols" VALUES('src/data/altitude_bands_def.gd','high_height','export',9);
+INSERT INTO "symbols" VALUES('src/data/mission_bounds_def.gd','MissionBoundsDef','class_name',6);
+INSERT INTO "symbols" VALUES('src/data/mission_bounds_def.gd','rect','func',17);
+INSERT INTO "symbols" VALUES('src/data/mission_bounds_def.gd','edge_distance','func',22);
+INSERT INTO "symbols" VALUES('src/data/mission_bounds_def.gd','push_back_factor','func',29);
+INSERT INTO "symbols" VALUES('src/data/mission_bounds_def.gd','clamp_point','func',36);
+INSERT INTO "symbols" VALUES('src/data/mission_bounds_def.gd','validate','func',39);
+INSERT INTO "symbols" VALUES('src/data/mission_bounds_def.gd','center','export',10);
+INSERT INTO "symbols" VALUES('src/data/mission_bounds_def.gd','size','export',12);
+INSERT INTO "symbols" VALUES('src/data/mission_bounds_def.gd','soft_margin','export',13);
 INSERT INTO "symbols" VALUES('src/data/team.gd','Team','class_name',3);
 INSERT INTO "symbols" VALUES('src/data/team.gd','is_hostile','func',13);
 INSERT INTO "symbols" VALUES('src/data/team.gd','Faction','enum',7);
+INSERT INTO "symbols" VALUES('src/flight/flight_model.gd','FlightModel','class_name',13);
+INSERT INTO "symbols" VALUES('src/flight/flight_model.gd','_init','func',40);
+INSERT INTO "symbols" VALUES('src/flight/flight_model.gd','reset','func',51);
+INSERT INTO "symbols" VALUES('src/flight/flight_model.gd','step','func',65);
+INSERT INTO "symbols" VALUES('src/flight/flight_model.gd','forward','func',83);
+INSERT INTO "symbols" VALUES('src/flight/flight_model.gd','velocity','func',86);
+INSERT INTO "symbols" VALUES('src/flight/flight_model.gd','heading_of','func',93);
+INSERT INTO "symbols" VALUES('src/flight/flight_model.gd','check_invariants','func',98);
+INSERT INTO "symbols" VALUES('src/flight/flight_model.gd','_integrate_speed','func',107);
+INSERT INTO "symbols" VALUES('src/flight/flight_model.gd','_apply_push_back','func',121);
+INSERT INTO "symbols" VALUES('src/flight/flight_model.gd','_integrate_position','func',135);
+INSERT INTO "symbols" VALUES('src/flight/flight_model.gd','_current_height','func',145);
+INSERT INTO "symbols" VALUES('src/flight/flight_model.gd','_update_bank','func',147);
+INSERT INTO "symbols" VALUES('src/flight/flight_model.gd','_set_warning','func',158);
+INSERT INTO "symbols" VALUES('src/flight/flight_model.gd','out_of_bounds_warning','signal',17);
+INSERT INTO "symbols" VALUES('src/flight/flight_model.gd','PUSH_BACK_GAIN','const',20);
+INSERT INTO "symbols" VALUES('src/flight/flight_model.gd','INVARIANT_EPSILON','const',21);
 INSERT INTO "symbols" VALUES('src/input/control_intent.gd','ControlIntent','class_name',7);
 INSERT INTO "symbols" VALUES('src/input/control_intent.gd','neutral','func',27);
 INSERT INTO "symbols" VALUES('src/input/control_intent.gd','sanitize','func',32);
@@ -4278,6 +4346,23 @@ INSERT INTO "symbols" VALUES('tests/unit/data/test_aircraft_def.gd','test_altitu
 INSERT INTO "symbols" VALUES('tests/unit/data/test_aircraft_def.gd','test_team_hostility','func',109);
 INSERT INTO "symbols" VALUES('tests/unit/data/test_aircraft_def.gd','FIGHTER_PATH','const',3);
 INSERT INTO "symbols" VALUES('tests/unit/data/test_aircraft_def.gd','BANDS_PATH','const',5);
+INSERT INTO "symbols" VALUES('tests/unit/flight/test_flight_model.gd','before_test','func',8);
+INSERT INTO "symbols" VALUES('tests/unit/flight/test_flight_model.gd','_intent','func',13);
+INSERT INTO "symbols" VALUES('tests/unit/flight/test_flight_model.gd','_bounds','func',19);
+INSERT INTO "symbols" VALUES('tests/unit/flight/test_flight_model.gd','test_starts_at_cruise_in_start_band','func',27);
+INSERT INTO "symbols" VALUES('tests/unit/flight/test_flight_model.gd','test_speed_is_clamped_to_def_limits','func',34);
+INSERT INTO "symbols" VALUES('tests/unit/flight/test_flight_model.gd','test_neutral_throttle_returns_to_cruise','func',46);
+INSERT INTO "symbols" VALUES('tests/unit/flight/test_flight_model.gd','test_turn_rate_never_exceeds_limit','func',55);
+INSERT INTO "symbols" VALUES('tests/unit/flight/test_flight_model.gd','test_full_left_for_one_turn_period_returns_heading','func',66);
+INSERT INTO "symbols" VALUES('tests/unit/flight/test_flight_model.gd','test_heading_convention_right_turn_increases_heading','func',77);
+INSERT INTO "symbols" VALUES('tests/unit/flight/test_flight_model.gd','test_bank_follows_turn_rate_and_levels_out','func',89);
+INSERT INTO "symbols" VALUES('tests/unit/flight/test_flight_model.gd','test_determinism_same_intents_same_position','func',99);
+INSERT INTO "symbols" VALUES('tests/unit/flight/test_flight_model.gd','test_soft_zone_warns_and_turns_back','func',117);
+INSERT INTO "symbols" VALUES('tests/unit/flight/test_flight_model.gd','test_hard_clamp_holds_against_pilot','func',135);
+INSERT INTO "symbols" VALUES('tests/unit/flight/test_flight_model.gd','test_reset_clamps_start_into_bounds','func',146);
+INSERT INTO "symbols" VALUES('tests/unit/flight/test_flight_model.gd','test_heading_of_matches_forward','func',153);
+INSERT INTO "symbols" VALUES('tests/unit/flight/test_flight_model.gd','test_mission_bounds_validation','func',162);
+INSERT INTO "symbols" VALUES('tests/unit/flight/test_flight_model.gd','DT','const',3);
 INSERT INTO "symbols" VALUES('tests/unit/input/test_input_sources.gd','_recording','func',6);
 INSERT INTO "symbols" VALUES('tests/unit/input/test_input_sources.gd','test_null_source_is_always_neutral','func',19);
 INSERT INTO "symbols" VALUES('tests/unit/input/test_input_sources.gd','test_replay_yields_identical_intents_per_tick','func',25);
@@ -4367,5 +4452,5 @@ SELECT d.* FROM artifact_dependencies d
 LEFT JOIN artifacts a ON a.path = d.to_path AND a.status = 'active'
 WHERE a.path IS NULL;
 DELETE FROM "sqlite_sequence";
-INSERT INTO "sqlite_sequence" VALUES('runs',15);
+INSERT INTO "sqlite_sequence" VALUES('runs',16);
 COMMIT;
