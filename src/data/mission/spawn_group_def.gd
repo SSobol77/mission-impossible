@@ -1,0 +1,55 @@
+# SPDX-License-Identifier: GPL-2.0-only
+## A group of identical units spawned at a map marker (docs/05-campaign-missions.md §4): unit def,
+## count, marker, team, AI profile, delay and interval. Spawned at mission start
+## (`spawn_at_start`) or by a SpawnGroup trigger action; the Spawner pools instances (M3-04).
+class_name SpawnGroupDef
+extends Resource
+
+@export var id: StringName = &""
+## AircraftDef or GroundUnitDef.
+@export var unit: Resource
+@export_range(1, 64) var count: int = 1
+@export var spawn_marker: StringName = &""
+@export var team: Team.Faction = Team.Faction.RED
+## AI pilot profile for aircraft; ignored by ground units (their GroundUnitDef holds their tuning).
+@export var ai_profile: AiProfileDef
+@export var spawn_at_start: bool = false
+## Delay after the spawn request before the first unit appears.
+@export_range(0.0, 600.0, 0.5, "suffix:s") var delay_s: float = 0.0
+## Time between consecutive units of the group; 0 = all at once (spread around the marker).
+@export_range(0.0, 60.0, 0.1, "suffix:s") var interval_s: float = 0.0
+
+
+func is_aircraft() -> bool:
+	return unit is AircraftDef
+
+
+func is_ground_unit() -> bool:
+	return unit is GroundUnitDef
+
+
+func referenced_markers() -> Array[StringName]:
+	var out: Array[StringName] = []
+	if spawn_marker != &"":
+		out.append(spawn_marker)
+	return out
+
+
+func validate() -> PackedStringArray:
+	var errors: PackedStringArray = PackedStringArray()
+	var label: String = "spawn group '%s'" % id
+	if id == &"":
+		errors.append("spawn group: id must not be empty")
+	if unit == null:
+		errors.append("%s: unit must be set" % label)
+	elif not is_aircraft() and not is_ground_unit():
+		errors.append("%s: unit must be an AircraftDef or GroundUnitDef" % label)
+	if count < 1:
+		errors.append("%s: count must be >= 1" % label)
+	if spawn_marker == &"":
+		errors.append("%s: spawn_marker must not be empty" % label)
+	if is_aircraft() and ai_profile == null:
+		errors.append("%s: aircraft groups need an ai_profile" % label)
+	if delay_s < 0.0 or interval_s < 0.0:
+		errors.append("%s: delay_s and interval_s must be >= 0" % label)
+	return errors
