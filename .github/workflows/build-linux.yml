@@ -1,0 +1,87 @@
+# SPDX-License-Identifier: GPL-2.0-only
+# Linux x86_64 release export -> tar.gz artifact. Runs on main, tags, manual and PRs touching export inputs.
+name: Build Linux
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+    paths:
+      - "export_presets.cfg"
+      - "project.godot"
+      - "tools/export_linux.sh"
+      - ".github/workflows/build-linux.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-linux-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GODOT_VERSION: "4.8-stable"
+  GODOT_SHA512: "3b56f9fe8f0ea24c9af9ed820d6f7897664aef4aa0fba5fa8cfc2ed6022782bba1a7a1ca69b940e680b0e942b3e154c651db1609c9eb9c96f31f2fad8352193b"
+  TEMPLATES_SHA512: "1a9f118018565249d83751c9278940b08c1c00bf5c02951a55741a122cefed497fe7178832ec3818b3887f7adab03b0e4f07b0526080325292d2a08679f7e307"
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      # SHA-256 object-format repository: see ci.yml for why checkout is manual.
+      - name: Checkout (SHA-256 repository, with LFS)
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          git init -q --object-format=sha256 .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          auth=$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)
+          git config http.https://github.com/.extraheader "AUTHORIZATION: basic ${auth}"
+          git fetch -q --depth=1 origin "${GITHUB_SHA}"
+          git checkout -q --detach FETCH_HEAD
+          git lfs install --local
+          git lfs pull
+
+      - name: Cache Godot and Linux export templates
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/godot
+            ~/.local/share/godot/export_templates/4.8.stable
+          key: godot-linux-export-${{ env.GODOT_VERSION }}-${{ env.GODOT_SHA512 }}-${{ env.TEMPLATES_SHA512 }}
+
+      - name: Download and verify Godot + templates
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          base="https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}"
+          mkdir -p ~/godot && cd ~/godot
+          zip="Godot_v${GODOT_VERSION}_linux.x86_64.zip"
+          curl -sSLf -o "$zip" "$base/$zip"
+          echo "${GODOT_SHA512}  ${zip}" | sha512sum -c -
+          unzip -q "$zip" && rm "$zip"
+          mv "Godot_v${GODOT_VERSION}_linux.x86_64" godot && chmod +x godot
+          tpz="Godot_v${GODOT_VERSION}_export_templates.tpz"
+          curl -sSLf -o "/tmp/$tpz" "$base/$tpz"
+          echo "${TEMPLATES_SHA512}  /tmp/${tpz}" | sha512sum -c -
+          dest=~/.local/share/godot/export_templates/4.8.stable
+          mkdir -p "$dest"
+          unzip -q -j "/tmp/$tpz" 'templates/linux_*x86_64' 'templates/version.txt' -d "$dest"
+          rm "/tmp/$tpz"
+
+      - name: Export and package
+        run: GODOT_BIN=~/godot/godot ./tools/export_linux.sh
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: sky-clans-linux-x86_64
+          path: |
+            build/sky-clans-linux-x86_64.tar.gz
+            build/sky-clans-linux-x86_64.tar.gz.sha256
+          if-no-files-found: error
