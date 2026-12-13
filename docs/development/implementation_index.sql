@@ -1396,6 +1396,16 @@ INSERT INTO "artifact_changes" VALUES(24,'docs/08-build-release.md','modified',N
 INSERT INTO "artifact_changes" VALUES(24,'export_presets.cfg','modified',NULL,63,0);
 INSERT INTO "artifact_changes" VALUES(24,'tests/tools/test_export_presets.py','added',NULL,81,0);
 INSERT INTO "artifact_changes" VALUES(24,'tools/export_android.sh','added',NULL,65,0);
+INSERT INTO "artifact_changes" VALUES(25,'docs/03-architecture.md','modified',NULL,2,2);
+INSERT INTO "artifact_changes" VALUES(25,'src/combat/damage_info.gd','added',NULL,48,0);
+INSERT INTO "artifact_changes" VALUES(25,'src/combat/damage_info.gd.uid','added',NULL,1,0);
+INSERT INTO "artifact_changes" VALUES(25,'src/combat/health.gd','added',NULL,105,0);
+INSERT INTO "artifact_changes" VALUES(25,'src/combat/health.gd.uid','added',NULL,1,0);
+INSERT INTO "artifact_changes" VALUES(25,'src/flight/aircraft.gd','modified',NULL,2,0);
+INSERT INTO "artifact_changes" VALUES(25,'src/flight/aircraft.tscn','modified',NULL,5,1);
+INSERT INTO "artifact_changes" VALUES(25,'tests/integration/flight/test_aircraft_scene.gd','modified',NULL,9,0);
+INSERT INTO "artifact_changes" VALUES(25,'tests/unit/combat/test_health.gd','added',NULL,158,0);
+INSERT INTO "artifact_changes" VALUES(25,'tests/unit/combat/test_health.gd.uid','added',NULL,1,0);
 CREATE TABLE artifact_dependencies (
     from_path TEXT NOT NULL REFERENCES artifacts(path),
     to_path   TEXT NOT NULL,                       -- may point to a not-yet-indexed path
@@ -1422,6 +1432,11 @@ INSERT INTO "artifact_dependencies" VALUES('README.md','docs/09-testing-qa.md','
 INSERT INTO "artifact_dependencies" VALUES('README.md','docs/10-roadmap.md','doc_link');
 INSERT INTO "artifact_dependencies" VALUES('README.md','docs/assets/README.md','doc_link');
 INSERT INTO "artifact_dependencies" VALUES('README.md','docs/development/README.md','doc_link');
+INSERT INTO "artifact_dependencies" VALUES('src/combat/damage_info.gd','src/combat/health.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('src/combat/damage_info.gd','src/data/team.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('src/combat/health.gd','src/combat/damage_info.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('src/combat/health.gd','src/data/aircraft_def.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('src/combat/health.gd','src/data/team.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('src/data/aircraft_def.gd','src/data/altitude_band.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('src/data/aircraft_def.gd','src/data/team.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('src/data/aircraft_def.gd','src/flight/flight_model.gd','class_ref');
@@ -1429,6 +1444,7 @@ INSERT INTO "artifact_dependencies" VALUES('src/data/altitude_band.gd','src/data
 INSERT INTO "artifact_dependencies" VALUES('src/data/altitude_band.gd','src/flight/aircraft.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('src/data/altitude_band.gd','src/flight/flight_model.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('src/data/altitude_bands_def.gd','src/data/altitude_band.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('src/flight/aircraft.gd','src/combat/health.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('src/flight/aircraft.gd','src/data/aircraft_def.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('src/flight/aircraft.gd','src/data/altitude_band.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('src/flight/aircraft.gd','src/data/altitude_bands_def.gd','class_ref');
@@ -1440,6 +1456,7 @@ INSERT INTO "artifact_dependencies" VALUES('src/flight/aircraft.gd','src/input/n
 INSERT INTO "artifact_dependencies" VALUES('src/flight/aircraft.tscn','assets/aircraft/blue/fighter_t1/ac_blu_fighter_t1.glb','ext_resource');
 INSERT INTO "artifact_dependencies" VALUES('src/flight/aircraft.tscn','content/aircraft/blue_fighter_t1.tres','ext_resource');
 INSERT INTO "artifact_dependencies" VALUES('src/flight/aircraft.tscn','content/flight/altitude_bands.tres','ext_resource');
+INSERT INTO "artifact_dependencies" VALUES('src/flight/aircraft.tscn','src/combat/health.gd','ext_resource');
 INSERT INTO "artifact_dependencies" VALUES('src/flight/aircraft.tscn','src/flight/aircraft.gd','ext_resource');
 INSERT INTO "artifact_dependencies" VALUES('src/flight/camera_rig.gd','src/data/altitude_bands_def.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('src/flight/camera_rig.gd','src/flight/aircraft.gd','class_ref');
@@ -1524,6 +1541,9 @@ INSERT INTO "artifact_dependencies" VALUES('tests/integration/mission/test_test_
 INSERT INTO "artifact_dependencies" VALUES('tests/integration/ui/test_debug_overlay.gd','src/flight/flight_sandbox.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('tests/integration/ui/test_debug_overlay.gd','src/flight/flight_sandbox.tscn','load');
 INSERT INTO "artifact_dependencies" VALUES('tests/integration/ui/test_debug_overlay.gd','src/ui/debug/debug_overlay.gd','load');
+INSERT INTO "artifact_dependencies" VALUES('tests/unit/combat/test_health.gd','src/combat/damage_info.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tests/unit/combat/test_health.gd','src/combat/health.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tests/unit/combat/test_health.gd','src/data/team.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('tests/unit/core/test_event_log.gd','src/core/event_log.gd','preload');
 INSERT INTO "artifact_dependencies" VALUES('tests/unit/core/test_game_clock.gd','src/core/game_clock.gd','preload');
 INSERT INTO "artifact_dependencies" VALUES('tests/unit/core/test_rng.gd','src/core/rng.gd','preload');
@@ -1628,7 +1648,7 @@ INSERT INTO "artifacts" VALUES('tools/impl_index.py','tool','tools','active',1,7
 INSERT INTO "artifacts" VALUES('tools/sync_backlog.py','tool','tools','active',1,1);
 INSERT INTO "artifacts" VALUES('docs/01-game-design.md','doc','docs','active',1,1);
 INSERT INTO "artifacts" VALUES('docs/02-tech-stack.md','doc','docs','active',1,4);
-INSERT INTO "artifacts" VALUES('docs/03-architecture.md','doc','docs','active',1,23);
+INSERT INTO "artifacts" VALUES('docs/03-architecture.md','doc','docs','active',1,25);
 INSERT INTO "artifacts" VALUES('docs/04-aircraft-units.md','doc','docs','active',1,1);
 INSERT INTO "artifacts" VALUES('docs/05-campaign-missions.md','doc','docs','active',1,1);
 INSERT INTO "artifacts" VALUES('docs/06-controls-ux.md','doc','docs','active',1,22);
@@ -2856,9 +2876,9 @@ INSERT INTO "artifacts" VALUES('src/flight/flight_model.gd.uid','other','flight'
 INSERT INTO "artifacts" VALUES('tests/unit/flight/test_flight_model.gd.uid','test','unit','deleted',16,16);
 INSERT INTO "artifacts" VALUES('tests/unit/flight/test_altitude_transitions.gd','test','unit','active',17,17);
 INSERT INTO "artifacts" VALUES('tests/unit/flight/test_altitude_transitions.gd.uid','test','unit','deleted',17,17);
-INSERT INTO "artifacts" VALUES('src/flight/aircraft.gd','script','flight','active',18,18);
-INSERT INTO "artifacts" VALUES('src/flight/aircraft.tscn','scene','flight','active',18,18);
-INSERT INTO "artifacts" VALUES('tests/integration/flight/test_aircraft_scene.gd','test','integration','active',18,18);
+INSERT INTO "artifacts" VALUES('src/flight/aircraft.gd','script','flight','active',18,25);
+INSERT INTO "artifacts" VALUES('src/flight/aircraft.tscn','scene','flight','active',18,25);
+INSERT INTO "artifacts" VALUES('tests/integration/flight/test_aircraft_scene.gd','test','integration','active',18,25);
 INSERT INTO "artifacts" VALUES('assets/aircraft/blue/fighter_t1/ac_blu_fighter_t1.glb','asset','aircraft','active',18,18);
 INSERT INTO "artifacts" VALUES('assets/palette/pal_neu_material.tres','asset','palette','active',18,18);
 INSERT INTO "artifacts" VALUES('tools/gen_placeholder_models.py','tool','tools','active',18,20);
@@ -2954,6 +2974,12 @@ INSERT INTO "artifacts" VALUES('tests/unit/ui/test_frame_stats.gd.uid','test','u
 INSERT INTO "artifacts" VALUES('tests/tools/test_export_presets.py','test','tools','active',24,24);
 INSERT INTO "artifacts" VALUES('tools/export_android.sh','tool','tools','active',24,24);
 INSERT INTO "artifacts" VALUES('.github/workflows/build-android.yml','config','ci','active',24,24);
+INSERT INTO "artifacts" VALUES('src/combat/damage_info.gd','script','combat','active',25,25);
+INSERT INTO "artifacts" VALUES('src/combat/health.gd','script','combat','active',25,25);
+INSERT INTO "artifacts" VALUES('tests/unit/combat/test_health.gd','test','unit','active',25,25);
+INSERT INTO "artifacts" VALUES('src/combat/damage_info.gd.uid','other','combat','active',25,25);
+INSERT INTO "artifacts" VALUES('src/combat/health.gd.uid','other','combat','active',25,25);
+INSERT INTO "artifacts" VALUES('tests/unit/combat/test_health.gd.uid','test','unit','active',25,25);
 CREATE TABLE decisions (
     id       TEXT PRIMARY KEY,                     -- 'ADR-001', 'D-5'
     title    TEXT NOT NULL,
@@ -4334,6 +4360,16 @@ INSERT INTO "issue_artifacts" VALUES('M1-10','docs/08-build-release.md',24);
 INSERT INTO "issue_artifacts" VALUES('M1-10','export_presets.cfg',24);
 INSERT INTO "issue_artifacts" VALUES('M1-10','tests/tools/test_export_presets.py',24);
 INSERT INTO "issue_artifacts" VALUES('M1-10','tools/export_android.sh',24);
+INSERT INTO "issue_artifacts" VALUES('M2-01','docs/03-architecture.md',25);
+INSERT INTO "issue_artifacts" VALUES('M2-01','src/combat/damage_info.gd',25);
+INSERT INTO "issue_artifacts" VALUES('M2-01','src/combat/damage_info.gd.uid',25);
+INSERT INTO "issue_artifacts" VALUES('M2-01','src/combat/health.gd',25);
+INSERT INTO "issue_artifacts" VALUES('M2-01','src/combat/health.gd.uid',25);
+INSERT INTO "issue_artifacts" VALUES('M2-01','src/flight/aircraft.gd',25);
+INSERT INTO "issue_artifacts" VALUES('M2-01','src/flight/aircraft.tscn',25);
+INSERT INTO "issue_artifacts" VALUES('M2-01','tests/integration/flight/test_aircraft_scene.gd',25);
+INSERT INTO "issue_artifacts" VALUES('M2-01','tests/unit/combat/test_health.gd',25);
+INSERT INTO "issue_artifacts" VALUES('M2-01','tests/unit/combat/test_health.gd.uid',25);
 CREATE TABLE issue_dependencies (
     issue_id      TEXT NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
     depends_on_id TEXT NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
@@ -4486,7 +4522,7 @@ INSERT INTO "issues" VALUES('M1-08','M1','Keyboard and gamepad input sources','[
 INSERT INTO "issues" VALUES('M1-09','M1','Touch controls: floating stick and buttons','["area:input", "prio:P0", "size:M", "type:feature"]',18,'done','2026-12-13T18:19:54+00:00');
 INSERT INTO "issues" VALUES('M1-10','M1','Android debug export on a real device','["area:platform", "prio:P0", "size:M", "type:tech"]',19,'in_progress','2026-12-13T18:31:23+00:00');
 INSERT INTO "issues" VALUES('M1-11','M1','Debug overlay','["area:ui", "prio:P1", "size:S", "type:feature"]',20,'done','2026-12-13T18:22:52+00:00');
-INSERT INTO "issues" VALUES('M2-01','M2','Team, Health and DamageInfo','["area:combat", "prio:P0", "size:S", "type:feature"]',21,'planned','2026-12-13T17:09:22+00:00');
+INSERT INTO "issues" VALUES('M2-01','M2','Team, Health and DamageInfo','["area:combat", "prio:P0", "size:S", "type:feature"]',21,'done','2026-12-13T18:35:59+00:00');
 INSERT INTO "issues" VALUES('M2-02','M2','WeaponDef and projectile pool','["area:combat", "prio:P0", "size:M", "type:feature"]',22,'planned','2026-12-13T17:09:22+00:00');
 INSERT INTO "issues" VALUES('M2-03','M2','Guns and aim assist cone','["area:combat", "prio:P0", "size:M", "type:feature"]',23,'planned','2026-12-13T17:09:22+00:00');
 INSERT INTO "issues" VALUES('M2-04','M2','IR missiles, lock-on and flares','["area:combat", "prio:P0", "size:M", "type:feature"]',24,'planned','2026-12-13T17:09:22+00:00');
@@ -4625,6 +4661,7 @@ INSERT INTO "runs" VALUES(21,'M1-08','implementation','m1/M1-08-keyboard-gamepad
 INSERT INTO "runs" VALUES(22,'M1-09','implementation','m1/M1-09-touch-controls','origin/m1/M1-08-keyboard-gamepad','5881d168f1564ffc44bab273e4c6d37568688c899bca3c0bcec1155856607f7c',NULL,'claude','2026-12-13T18:14:10+00:00','2026-12-13T18:19:54+00:00','done','Multi-touch floating stick + FIRE/2ND/altitude/SPECIAL/pause, safe-area and dp-aware layout with scale, opacity and left-handed mirror; TouchInputSource; desktop mouse preview.',103,0);
 INSERT INTO "runs" VALUES(23,'M1-11','implementation','m1/M1-11-debug-overlay','origin/m1/M1-09-touch-controls','59e146576726d3c8fc1511dee94c1d12685ae666f901e7a429405432405c017c',NULL,'claude','2026-12-13T18:20:22+00:00','2026-12-13T18:22:52+00:00','done','Debug-only overlay autoload (F3 / three-finger tap) with FPS, p50/p95 frame time, draw calls, physics time, speed/heading/band; release export check; camera look-ahead scaled by distance.',111,0);
 INSERT INTO "runs" VALUES(24,'M1-10','implementation','m1/M1-10-android-debug','origin/main','8f14d6c225427cfdb0be865e0566424cb5e253fdd1e7ac9d20bd5944c03b3d0c',NULL,'claude','2026-12-13T18:26:41+00:00','2026-12-13T18:31:23+00:00','partial','Android arm64 debug APK export: preset, tools/export_android.sh, build-android.yml (CI APK 28.6 MB, apksigner v2/v3 verified), docs/08 SDK setup Debian/Fedora + adb. Pending: physical phone test + FPS by owner.',23,0);
+INSERT INTO "runs" VALUES(25,'M2-01','implementation','m2/M2-01-health-damage','origin/main','ef806624d07a35e1d22a09a46c7e4289745ce10ce9bb32a5b0e9daaa91808a9e',NULL,'claude','2026-12-13T18:34:52+00:00','2026-12-13T18:35:59+00:00','done','Health component (flat armor, min 1 damage, friendly-fire rule, died once per life, heal/revive) and DamageInfo with weak shooter ref; wired into Aircraft scene.',127,0);
 CREATE TABLE symbols (
     path TEXT NOT NULL REFERENCES artifacts(path),
     name TEXT NOT NULL,
@@ -4638,6 +4675,28 @@ INSERT INTO "symbols" VALUES('project.godot','Settings','autoload',19);
 INSERT INTO "symbols" VALUES('project.godot','EventLog','autoload',20);
 INSERT INTO "symbols" VALUES('project.godot','SceneRouter','autoload',21);
 INSERT INTO "symbols" VALUES('project.godot','DebugOverlay','autoload',22);
+INSERT INTO "symbols" VALUES('src/combat/damage_info.gd','DamageInfo','class_name',4);
+INSERT INTO "symbols" VALUES('src/combat/damage_info.gd','_init','func',16);
+INSERT INTO "symbols" VALUES('src/combat/damage_info.gd','source_node','func',31);
+INSERT INTO "symbols" VALUES('src/combat/damage_info.gd','type_name','func',38);
+INSERT INTO "symbols" VALUES('src/combat/damage_info.gd','Type','enum',6);
+INSERT INTO "symbols" VALUES('src/combat/health.gd','Health','class_name',12);
+INSERT INTO "symbols" VALUES('src/combat/health.gd','_ready','func',35);
+INSERT INTO "symbols" VALUES('src/combat/health.gd','configure','func',44);
+INSERT INTO "symbols" VALUES('src/combat/health.gd','is_dead','func',52);
+INSERT INTO "symbols" VALUES('src/combat/health.gd','ratio','func',59);
+INSERT INTO "symbols" VALUES('src/combat/health.gd','apply_damage','func',64);
+INSERT INTO "symbols" VALUES('src/combat/health.gd','heal','func',85);
+INSERT INTO "symbols" VALUES('src/combat/health.gd','revive','func',95);
+INSERT INTO "symbols" VALUES('src/combat/health.gd','_current','func',101);
+INSERT INTO "symbols" VALUES('src/combat/health.gd','damaged','signal',16);
+INSERT INTO "symbols" VALUES('src/combat/health.gd','died','signal',18);
+INSERT INTO "symbols" VALUES('src/combat/health.gd','revived','signal',19);
+INSERT INTO "symbols" VALUES('src/combat/health.gd','MIN_DAMAGE','const',20);
+INSERT INTO "symbols" VALUES('src/combat/health.gd','max_hp','export',22);
+INSERT INTO "symbols" VALUES('src/combat/health.gd','armor','export',24);
+INSERT INTO "symbols" VALUES('src/combat/health.gd','team','export',25);
+INSERT INTO "symbols" VALUES('src/combat/health.gd','friendly_fire','export',27);
 INSERT INTO "symbols" VALUES('src/core/event_log.gd','configure','func',16);
 INSERT INTO "symbols" VALUES('src/core/event_log.gd','clear','func',20);
 INSERT INTO "symbols" VALUES('src/core/event_log.gd','record','func',29);
@@ -4753,13 +4812,13 @@ INSERT INTO "symbols" VALUES('src/data/team.gd','Team','class_name',3);
 INSERT INTO "symbols" VALUES('src/data/team.gd','is_hostile','func',13);
 INSERT INTO "symbols" VALUES('src/data/team.gd','Faction','enum',7);
 INSERT INTO "symbols" VALUES('src/flight/aircraft.gd','Aircraft','class_name',10);
-INSERT INTO "symbols" VALUES('src/flight/aircraft.gd','_ready','func',36);
-INSERT INTO "symbols" VALUES('src/flight/aircraft.gd','place','func',59);
-INSERT INTO "symbols" VALUES('src/flight/aircraft.gd','_physics_process','func',64);
-INSERT INTO "symbols" VALUES('src/flight/aircraft.gd','_process','func',71);
-INSERT INTO "symbols" VALUES('src/flight/aircraft.gd','basis_for','func',81);
-INSERT INTO "symbols" VALUES('src/flight/aircraft.gd','_apply_state','func',83);
-INSERT INTO "symbols" VALUES('src/flight/aircraft.gd','_find_animation_player','func',87);
+INSERT INTO "symbols" VALUES('src/flight/aircraft.gd','_ready','func',37);
+INSERT INTO "symbols" VALUES('src/flight/aircraft.gd','place','func',61);
+INSERT INTO "symbols" VALUES('src/flight/aircraft.gd','_physics_process','func',66);
+INSERT INTO "symbols" VALUES('src/flight/aircraft.gd','_process','func',73);
+INSERT INTO "symbols" VALUES('src/flight/aircraft.gd','basis_for','func',83);
+INSERT INTO "symbols" VALUES('src/flight/aircraft.gd','_apply_state','func',85);
+INSERT INTO "symbols" VALUES('src/flight/aircraft.gd','_find_animation_player','func',89);
 INSERT INTO "symbols" VALUES('src/flight/aircraft.gd','out_of_bounds_warning','signal',14);
 INSERT INTO "symbols" VALUES('src/flight/aircraft.gd','band_changed','signal',15);
 INSERT INTO "symbols" VALUES('src/flight/aircraft.gd','band_change_started','signal',16);
@@ -5000,6 +5059,7 @@ INSERT INTO "symbols" VALUES('tests/integration/flight/test_aircraft_scene.gd','
 INSERT INTO "symbols" VALUES('tests/integration/flight/test_aircraft_scene.gd','test_banks_left_wing_down_in_left_turn_and_levels','func',52);
 INSERT INTO "symbols" VALUES('tests/integration/flight/test_aircraft_scene.gd','test_transform_faces_heading','func',61);
 INSERT INTO "symbols" VALUES('tests/integration/flight/test_aircraft_scene.gd','test_climb_pitches_nose_up','func',70);
+INSERT INTO "symbols" VALUES('tests/integration/flight/test_aircraft_scene.gd','test_aircraft_health_is_configured_from_definition','func',82);
 INSERT INTO "symbols" VALUES('tests/integration/flight/test_aircraft_scene.gd','SCENE','const',3);
 INSERT INTO "symbols" VALUES('tests/integration/flight/test_aircraft_scene.gd','DT','const',5);
 INSERT INTO "symbols" VALUES('tests/integration/flight/test_camera_rig_scene.gd','_setup','func',3);
@@ -5034,6 +5094,26 @@ INSERT INTO "symbols" VALUES('tests/integration/ui/test_debug_overlay.gd','test_
 INSERT INTO "symbols" VALUES('tests/tools/test_check_assets.py','make_glb','func',18);
 INSERT INTO "symbols" VALUES('tests/tools/test_export_presets.py','_parse_cfg','func',17);
 INSERT INTO "symbols" VALUES('tests/tools/test_export_presets.py','_unquote','func',35);
+INSERT INTO "symbols" VALUES('tests/unit/combat/test_health.gd','before_test','func',7);
+INSERT INTO "symbols" VALUES('tests/unit/combat/test_health.gd','_health','func',13);
+INSERT INTO "symbols" VALUES('tests/unit/combat/test_health.gd','_on_died','func',21);
+INSERT INTO "symbols" VALUES('tests/unit/combat/test_health.gd','_on_damaged','func',26);
+INSERT INTO "symbols" VALUES('tests/unit/combat/test_health.gd','_hit','func',30);
+INSERT INTO "symbols" VALUES('tests/unit/combat/test_health.gd','test_starts_full_and_unconfigured_defaults_to_max_hp','func',34);
+INSERT INTO "symbols" VALUES('tests/unit/combat/test_health.gd','test_armor_is_flat_reduction','func',41);
+INSERT INTO "symbols" VALUES('tests/unit/combat/test_health.gd','test_armor_never_reduces_a_hit_below_min_damage','func',47);
+INSERT INTO "symbols" VALUES('tests/unit/combat/test_health.gd','test_non_positive_or_nan_damage_is_ignored','func',54);
+INSERT INTO "symbols" VALUES('tests/unit/combat/test_health.gd','test_hp_never_negative_and_applied_is_clamped','func',64);
+INSERT INTO "symbols" VALUES('tests/unit/combat/test_health.gd','test_hp_stays_in_range_under_random_hits','func',73);
+INSERT INTO "symbols" VALUES('tests/unit/combat/test_health.gd','test_died_emitted_exactly_once_with_simultaneous_hits','func',85);
+INSERT INTO "symbols" VALUES('tests/unit/combat/test_health.gd','test_reentrant_hit_from_damaged_handler_does_not_kill_twice','func',94);
+INSERT INTO "symbols" VALUES('tests/unit/combat/test_health.gd','test_friendly_fire_ignored_when_disabled','func',103);
+INSERT INTO "symbols" VALUES('tests/unit/combat/test_health.gd','test_friendly_fire_applies_when_enabled','func',110);
+INSERT INTO "symbols" VALUES('tests/unit/combat/test_health.gd','test_neutral_sources_always_apply','func',116);
+INSERT INTO "symbols" VALUES('tests/unit/combat/test_health.gd','test_killer_is_reported_and_freed_shooter_becomes_null','func',123);
+INSERT INTO "symbols" VALUES('tests/unit/combat/test_health.gd','test_heal_is_clamped_and_ignored_when_dead','func',133);
+INSERT INTO "symbols" VALUES('tests/unit/combat/test_health.gd','test_revive_starts_new_life_and_allows_one_more_death','func',143);
+INSERT INTO "symbols" VALUES('tests/unit/combat/test_health.gd','test_damage_type_names','func',153);
 INSERT INTO "symbols" VALUES('tests/unit/core/test_event_log.gd','before_test','func',7);
 INSERT INTO "symbols" VALUES('tests/unit/core/test_event_log.gd','_seqs','func',12);
 INSERT INTO "symbols" VALUES('tests/unit/core/test_event_log.gd','test_keeps_order_below_capacity','func',20);
@@ -5270,5 +5350,5 @@ SELECT d.* FROM artifact_dependencies d
 LEFT JOIN artifacts a ON a.path = d.to_path AND a.status = 'active'
 WHERE a.path IS NULL;
 DELETE FROM "sqlite_sequence";
-INSERT INTO "sqlite_sequence" VALUES('runs',24);
+INSERT INTO "sqlite_sequence" VALUES('runs',25);
 COMMIT;
