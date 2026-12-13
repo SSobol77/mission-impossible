@@ -2015,6 +2015,14 @@ INSERT INTO "artifact_changes" VALUES(42,'tests/integration/ui/test_mission_flow
 INSERT INTO "artifact_changes" VALUES(42,'tools/probe_mission_flow.gd','added',NULL,252,0);
 INSERT INTO "artifact_changes" VALUES(42,'tools/probe_mission_flow.gd.uid','added',NULL,1,0);
 INSERT INTO "artifact_changes" VALUES(42,'tools/probe_mission_flow.tscn','added',NULL,6,0);
+INSERT INTO "artifact_changes" VALUES(43,'.github/workflows/ci.yml','modified',NULL,6,0);
+INSERT INTO "artifact_changes" VALUES(43,'CLAUDE.md','modified',NULL,1,0);
+INSERT INTO "artifact_changes" VALUES(43,'docs/09-testing-qa.md','modified',NULL,10,1);
+INSERT INTO "artifact_changes" VALUES(43,'tests/integration/mission/test_smoke_harness.gd','added',NULL,104,0);
+INSERT INTO "artifact_changes" VALUES(43,'tests/integration/mission/test_smoke_harness.gd.uid','added',NULL,1,0);
+INSERT INTO "artifact_changes" VALUES(43,'tools/smoke_missions.gd','added',NULL,303,0);
+INSERT INTO "artifact_changes" VALUES(43,'tools/smoke_missions.gd.uid','added',NULL,1,0);
+INSERT INTO "artifact_changes" VALUES(43,'tools/smoke_missions.tscn','added',NULL,6,0);
 CREATE TABLE artifact_dependencies (
     from_path TEXT NOT NULL REFERENCES artifacts(path),
     to_path   TEXT NOT NULL,                       -- may point to a not-yet-indexed path
@@ -2744,6 +2752,12 @@ INSERT INTO "artifact_dependencies" VALUES('tests/integration/mission/test_scrip
 INSERT INTO "artifact_dependencies" VALUES('tests/integration/mission/test_scripted_mission.gd','src/mission/mission_director.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('tests/integration/mission/test_scripted_mission.gd','src/mission/mission_result.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('tests/integration/mission/test_scripted_mission.gd','tests/support/fake_mission_world.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tests/integration/mission/test_smoke_harness.gd','src/flight/flight_sandbox.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tests/integration/mission/test_smoke_harness.gd','src/input/control_intent.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tests/integration/mission/test_smoke_harness.gd','src/input/input_source.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tests/integration/mission/test_smoke_harness.gd','src/input/input_source.gd','extends');
+INSERT INTO "artifact_dependencies" VALUES('tests/integration/mission/test_smoke_harness.gd','src/mission/mission_controller.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tests/integration/mission/test_smoke_harness.gd','tools/smoke_missions.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('tests/integration/mission/test_spawner.gd','src/ai/ai_input_source.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('tests/integration/mission/test_spawner.gd','src/combat/aa_gun.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('tests/integration/mission/test_spawner.gd','src/combat/damage_info.gd','class_ref');
@@ -3070,6 +3084,20 @@ INSERT INTO "artifact_dependencies" VALUES('tools/probe_spawner.gd','src/input/r
 INSERT INTO "artifact_dependencies" VALUES('tools/probe_spawner.gd','src/mission/markers/spawn_marker_3d.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('tools/probe_spawner.gd','src/mission/spawner.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('tools/probe_spawner.tscn','tools/probe_spawner.gd','ext_resource');
+INSERT INTO "artifact_dependencies" VALUES('tools/smoke_missions.gd','src/ai/ai_input_source.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tools/smoke_missions.gd','src/combat/health.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tools/smoke_missions.gd','src/data/ai_profile_def.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tools/smoke_missions.gd','src/flight/aircraft.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tools/smoke_missions.gd','src/flight/flight_model.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tools/smoke_missions.gd','src/flight/flight_sandbox.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tools/smoke_missions.gd','src/input/control_intent.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tools/smoke_missions.gd','src/input/input_source.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tools/smoke_missions.gd','src/input/input_source.gd','extends');
+INSERT INTO "artifact_dependencies" VALUES('tools/smoke_missions.gd','src/mission/mission_controller.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tools/smoke_missions.gd','src/mission/mission_director.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tools/smoke_missions.gd','src/mission/objective_runtime.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tools/smoke_missions.gd','src/ui/mission/results_screen.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tools/smoke_missions.tscn','tools/smoke_missions.gd','ext_resource');
 INSERT INTO "artifact_dependencies" VALUES('tools/validate_content.gd','tools/content_validator.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('docs/10-roadmap.md','docs/backlog/M0-foundation.md','doc_link');
 INSERT INTO "artifact_dependencies" VALUES('docs/10-roadmap.md','docs/backlog/M1-flight.md','doc_link');
@@ -3096,7 +3124,7 @@ CREATE TABLE artifacts (
     created_run  INTEGER REFERENCES runs(id),
     last_run     INTEGER REFERENCES runs(id)
 );
-INSERT INTO "artifacts" VALUES('CLAUDE.md','doc','root','active',1,42);
+INSERT INTO "artifacts" VALUES('CLAUDE.md','doc','root','active',1,43);
 INSERT INTO "artifacts" VALUES('README.md','doc','root','active',1,3);
 INSERT INTO "artifacts" VALUES('tools/impl_index.py','tool','tools','active',1,7);
 INSERT INTO "artifacts" VALUES('tools/sync_backlog.py','tool','tools','active',1,1);
@@ -3108,7 +3136,7 @@ INSERT INTO "artifacts" VALUES('docs/05-campaign-missions.md','doc','docs','acti
 INSERT INTO "artifacts" VALUES('docs/06-controls-ux.md','doc','docs','active',1,42);
 INSERT INTO "artifacts" VALUES('docs/07-performance-budgets.md','doc','docs','active',1,1);
 INSERT INTO "artifacts" VALUES('docs/08-build-release.md','doc','docs','active',1,24);
-INSERT INTO "artifacts" VALUES('docs/09-testing-qa.md','doc','docs','active',1,1);
+INSERT INTO "artifacts" VALUES('docs/09-testing-qa.md','doc','docs','active',1,43);
 INSERT INTO "artifacts" VALUES('docs/10-roadmap.md','doc','docs','active',1,1);
 INSERT INTO "artifacts" VALUES('docs/backlog/M0-foundation.md','doc','docs','active',1,1);
 INSERT INTO "artifacts" VALUES('docs/backlog/M1-flight.md','doc','docs','active',1,1);
@@ -4283,7 +4311,7 @@ INSERT INTO "artifacts" VALUES('tests/integration/core/test_settings.gd.uid','te
 INSERT INTO "artifacts" VALUES('tests/unit/core/test_event_log.gd.uid','test','unit','deleted',7,7);
 INSERT INTO "artifacts" VALUES('tests/unit/core/test_game_clock.gd.uid','test','unit','deleted',7,7);
 INSERT INTO "artifacts" VALUES('tests/unit/core/test_rng.gd.uid','test','unit','deleted',7,7);
-INSERT INTO "artifacts" VALUES('.github/workflows/ci.yml','config','ci','active',8,42);
+INSERT INTO "artifacts" VALUES('.github/workflows/ci.yml','config','ci','active',8,43);
 INSERT INTO "artifacts" VALUES('tests/tools/test_check_architecture.py','test','tools','active',10,10);
 INSERT INTO "artifacts" VALUES('tools/check_architecture.py','tool','tools','active',10,10);
 INSERT INTO "artifacts" VALUES('export_presets.cfg','config','root','active',11,24);
@@ -4894,13 +4922,18 @@ INSERT INTO "artifacts" VALUES('src/ui/ui_kit.gd','script','ui','active',42,42);
 INSERT INTO "artifacts" VALUES('tests/integration/ui/test_mission_flow.gd','test','integration','active',42,42);
 INSERT INTO "artifacts" VALUES('tools/probe_mission_flow.gd','tool','tools','active',42,42);
 INSERT INTO "artifacts" VALUES('tools/probe_mission_flow.tscn','tool','tools','active',42,42);
-INSERT INTO "artifacts" VALUES('src/ui/mission/briefing_screen.gd.uid','other','ui','active',42,42);
-INSERT INTO "artifacts" VALUES('src/ui/mission/map_preview.gd.uid','other','ui','active',42,42);
-INSERT INTO "artifacts" VALUES('src/ui/mission/pause_menu.gd.uid','other','ui','active',42,42);
-INSERT INTO "artifacts" VALUES('src/ui/mission/results_screen.gd.uid','other','ui','active',42,42);
-INSERT INTO "artifacts" VALUES('src/ui/ui_kit.gd.uid','other','ui','active',42,42);
-INSERT INTO "artifacts" VALUES('tests/integration/ui/test_mission_flow.gd.uid','test','integration','active',42,42);
-INSERT INTO "artifacts" VALUES('tools/probe_mission_flow.gd.uid','tool','tools','active',42,42);
+INSERT INTO "artifacts" VALUES('src/ui/mission/briefing_screen.gd.uid','other','ui','deleted',42,42);
+INSERT INTO "artifacts" VALUES('src/ui/mission/map_preview.gd.uid','other','ui','deleted',42,42);
+INSERT INTO "artifacts" VALUES('src/ui/mission/pause_menu.gd.uid','other','ui','deleted',42,42);
+INSERT INTO "artifacts" VALUES('src/ui/mission/results_screen.gd.uid','other','ui','deleted',42,42);
+INSERT INTO "artifacts" VALUES('src/ui/ui_kit.gd.uid','other','ui','deleted',42,42);
+INSERT INTO "artifacts" VALUES('tests/integration/ui/test_mission_flow.gd.uid','test','integration','deleted',42,42);
+INSERT INTO "artifacts" VALUES('tools/probe_mission_flow.gd.uid','tool','tools','deleted',42,42);
+INSERT INTO "artifacts" VALUES('tests/integration/mission/test_smoke_harness.gd','test','integration','active',43,43);
+INSERT INTO "artifacts" VALUES('tools/smoke_missions.gd','tool','tools','active',43,43);
+INSERT INTO "artifacts" VALUES('tools/smoke_missions.tscn','tool','tools','active',43,43);
+INSERT INTO "artifacts" VALUES('tests/integration/mission/test_smoke_harness.gd.uid','test','integration','active',43,43);
+INSERT INTO "artifacts" VALUES('tools/smoke_missions.gd.uid','tool','tools','active',43,43);
 CREATE TABLE decisions (
     id       TEXT PRIMARY KEY,                     -- 'ADR-001', 'D-5'
     title    TEXT NOT NULL,
@@ -6900,6 +6933,14 @@ INSERT INTO "issue_artifacts" VALUES('M3-07','tests/integration/ui/test_mission_
 INSERT INTO "issue_artifacts" VALUES('M3-07','tools/probe_mission_flow.gd',42);
 INSERT INTO "issue_artifacts" VALUES('M3-07','tools/probe_mission_flow.gd.uid',42);
 INSERT INTO "issue_artifacts" VALUES('M3-07','tools/probe_mission_flow.tscn',42);
+INSERT INTO "issue_artifacts" VALUES('M3-11','.github/workflows/ci.yml',43);
+INSERT INTO "issue_artifacts" VALUES('M3-11','CLAUDE.md',43);
+INSERT INTO "issue_artifacts" VALUES('M3-11','docs/09-testing-qa.md',43);
+INSERT INTO "issue_artifacts" VALUES('M3-11','tests/integration/mission/test_smoke_harness.gd',43);
+INSERT INTO "issue_artifacts" VALUES('M3-11','tests/integration/mission/test_smoke_harness.gd.uid',43);
+INSERT INTO "issue_artifacts" VALUES('M3-11','tools/smoke_missions.gd',43);
+INSERT INTO "issue_artifacts" VALUES('M3-11','tools/smoke_missions.gd.uid',43);
+INSERT INTO "issue_artifacts" VALUES('M3-11','tools/smoke_missions.tscn',43);
 CREATE TABLE issue_dependencies (
     issue_id      TEXT NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
     depends_on_id TEXT NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
@@ -7071,7 +7112,7 @@ INSERT INTO "issues" VALUES('M3-07','M3','Briefing, pause and results screens','
 INSERT INTO "issues" VALUES('M3-08','M3','Mission M00 — Tutorial "First Flight"','["area:mission", "prio:P0", "size:M", "type:content"]',37,'planned','2026-12-13T17:09:22+00:00');
 INSERT INTO "issues" VALUES('M3-09','M3','Mission M01 — "Eyes on the River" (recon) using temporary recon camera','["area:mission", "prio:P0", "size:M", "type:content"]',38,'planned','2026-12-13T17:09:22+00:00');
 INSERT INTO "issues" VALUES('M3-10','M3','Mission M02 — "Morning Raid" (intercept)','["area:mission", "prio:P0", "size:M", "type:content"]',39,'planned','2026-12-13T17:09:22+00:00');
-INSERT INTO "issues" VALUES('M3-11','M3','Mission smoke-test harness','["area:ci", "prio:P0", "size:M", "type:test"]',40,'planned','2026-12-13T17:09:22+00:00');
+INSERT INTO "issues" VALUES('M3-11','M3','Mission smoke-test harness','["area:ci", "prio:P0", "size:M", "type:test"]',40,'done','2026-12-13T22:22:25+00:00');
 INSERT INTO "issues" VALUES('M4-01','M4','Scout kit: recon camera, mark, long radar','["area:combat", "prio:P0", "size:M", "type:feature"]',41,'planned','2026-12-13T17:09:22+00:00');
 INSERT INTO "issues" VALUES('M4-02','M4','Bomber kit: bombs, bomb sight, rear turret','["area:combat", "prio:P0", "size:L", "type:feature"]',42,'planned','2026-12-13T17:09:22+00:00');
 INSERT INTO "issues" VALUES('M4-03','M4','Hangar: aircraft and loadout selection','["area:ui", "prio:P0", "size:M", "type:feature"]',43,'planned','2026-12-13T17:09:22+00:00');
@@ -7209,6 +7250,7 @@ INSERT INTO "runs" VALUES(39,'M3-04','implementation','m3/M3-04-spawner','origin
 INSERT INTO "runs" VALUES(40,'M3-05','implementation','m3/M3-05-content-validator','origin/main','50f20aeec25d9d7f522073e7d3203242e899f08d648686e61402fff6259197d9',NULL,'claude','2026-12-13T21:14:54+00:00','2026-12-13T21:23:46+00:00','done','ContentValidator + tools/validate_content.gd in CI: definition validate(), mission rules 1-5 (markers from map scene state, translation keys vs i18n/strings.csv en/pl); one-defect fixtures per rule.',324,0);
 INSERT INTO "runs" VALUES(41,'M3-06','implementation','m3/M3-06-mission-hud','origin/main','d566fdd3785891279c2dac264df76f29f92eeb7314c3dca127e7d99eb5f6bc1e',NULL,'claude','2026-12-13T21:26:35+00:00','2026-12-13T21:40:54+00:00','partial','Mission scene (MissionController in the flight sandbox) and mission HUD: tracker, timer/stars, status, radar, off-screen indicators, lock warning, radio box, banner, safe area. Desktop cost 0.30 ms mean; device budget and notch test pending.',333,0);
 INSERT INTO "runs" VALUES(42,'M3-07','implementation','m3/M3-07-briefing-pause-results','origin/main','352666d7a228026ddbbdc78b60ad2976ee8194d4b0a9e290d5b54cd89eb32b37',NULL,'claude','2026-12-13T21:44:51+00:00','2026-12-13T22:07:32+00:00','done','Briefing, pause menu and results screens complete the Main Menu → Briefing → Mission → Results → Main Menu flow for touch, gamepad and keyboard.',343,0);
+INSERT INTO "runs" VALUES(43,'M3-11','implementation','m3/M3-11-mission-smoke-harness','origin/main','7b8b070f1e75576f8a69ea3eace0644050c5cf43fd4efac8e3344c525ec493bd',NULL,'claude','2026-12-13T22:12:57+00:00','2026-12-13T22:22:25+00:00','done','Headless smoke runner for every mission: autopilot 60 s, record + replay determinism hash, no logged errors, in CI.',349,0);
 CREATE TABLE symbols (
     path TEXT NOT NULL REFERENCES artifacts(path),
     name TEXT NOT NULL,
@@ -8991,6 +9033,17 @@ INSERT INTO "symbols" VALUES('tests/integration/mission/test_scripted_mission.gd
 INSERT INTO "symbols" VALUES('tests/integration/mission/test_scripted_mission.gd','test_director_runs_in_physics_process_and_respects_pause','func',121);
 INSERT INTO "symbols" VALUES('tests/integration/mission/test_scripted_mission.gd','TEMPLATE','const',5);
 INSERT INTO "symbols" VALUES('tests/integration/mission/test_scripted_mission.gd','DT','const',7);
+INSERT INTO "symbols" VALUES('tests/integration/mission/test_smoke_harness.gd','poll','func',15);
+INSERT INTO "symbols" VALUES('tests/integration/mission/test_smoke_harness.gd','after_test','func',21);
+INSERT INTO "symbols" VALUES('tests/integration/mission/test_smoke_harness.gd','_mission','func',25);
+INSERT INTO "symbols" VALUES('tests/integration/mission/test_smoke_harness.gd','test_discovers_every_mission_with_a_mission_resource','func',34);
+INSERT INTO "symbols" VALUES('tests/integration/mission/test_smoke_harness.gd','test_recording_source_keeps_copies_in_poll_order','func',44);
+INSERT INTO "symbols" VALUES('tests/integration/mission/test_smoke_harness.gd','test_sequential_replay_ignores_tick_and_ends_neutral','func',58);
+INSERT INTO "symbols" VALUES('tests/integration/mission/test_smoke_harness.gd','test_sequential_replay_perturbs_only_the_requested_poll','func',70);
+INSERT INTO "symbols" VALUES('tests/integration/mission/test_smoke_harness.gd','test_state_hash_is_stable_and_sensitive_to_gameplay_state','func',82);
+INSERT INTO "symbols" VALUES('tests/integration/mission/test_smoke_harness.gd','test_fresh_missions_with_the_same_seed_hash_equal','func',95);
+INSERT INTO "symbols" VALUES('tests/integration/mission/test_smoke_harness.gd','SCENE','const',6);
+INSERT INTO "symbols" VALUES('tests/integration/mission/test_smoke_harness.gd','TEMPLATE','const',8);
 INSERT INTO "symbols" VALUES('tests/integration/mission/test_spawner.gd','before_test','func',19);
 INSERT INTO "symbols" VALUES('tests/integration/mission/test_spawner.gd','_marker','func',50);
 INSERT INTO "symbols" VALUES('tests/integration/mission/test_spawner.gd','_group','func',58);
@@ -9588,6 +9641,26 @@ INSERT INTO "symbols" VALUES('tools/probe_spawner.gd','SITE','const',20);
 INSERT INTO "symbols" VALUES('tools/probe_spawner.gd','WARMUP_FRAMES','const',21);
 INSERT INTO "symbols" VALUES('tools/probe_spawner.gd','SAMPLE_FRAMES','const',22);
 INSERT INTO "symbols" VALUES('tools/probe_spawner.gd','DT','const',23);
+INSERT INTO "symbols" VALUES('tools/smoke_missions.gd','MissionSmokeHarness','class_name',17);
+INSERT INTO "symbols" VALUES('tools/smoke_missions.gd','_init','func',38);
+INSERT INTO "symbols" VALUES('tools/smoke_missions.gd','poll','func',41);
+INSERT INTO "symbols" VALUES('tools/smoke_missions.gd','_log_error','func',79);
+INSERT INTO "symbols" VALUES('tools/smoke_missions.gd','take','func',96);
+INSERT INTO "symbols" VALUES('tools/smoke_missions.gd','_ready','func',122);
+INSERT INTO "symbols" VALUES('tools/smoke_missions.gd','discover_missions','func',150);
+INSERT INTO "symbols" VALUES('tools/smoke_missions.gd','state_hash','func',162);
+INSERT INTO "symbols" VALUES('tools/smoke_missions.gd','_start_pass','func',191);
+INSERT INTO "symbols" VALUES('tools/smoke_missions.gd','_patrol_point','func',220);
+INSERT INTO "symbols" VALUES('tools/smoke_missions.gd','_physics_process','func',225);
+INSERT INTO "symbols" VALUES('tools/smoke_missions.gd','_end_sandbox','func',280);
+INSERT INTO "symbols" VALUES('tools/smoke_missions.gd','_finish','func',287);
+INSERT INTO "symbols" VALUES('tools/smoke_missions.gd','MISSIONS_DIR','const',21);
+INSERT INTO "symbols" VALUES('tools/smoke_missions.gd','SCENE','const',23);
+INSERT INTO "symbols" VALUES('tools/smoke_missions.gd','PROFILE','const',24);
+INSERT INTO "symbols" VALUES('tools/smoke_missions.gd','HARNESS_PRIORITY','const',26);
+INSERT INTO "symbols" VALUES('tools/smoke_missions.gd','POSITION_STEP','const',28);
+INSERT INTO "symbols" VALUES('tools/smoke_missions.gd','VALUE_STEP','const',29);
+INSERT INTO "symbols" VALUES('tools/smoke_missions.gd','Pass','enum',19);
 INSERT INTO "symbols" VALUES('tools/sync_backlog.py','_split_csv','func',82);
 INSERT INTO "symbols" VALUES('tools/sync_backlog.py','parse_file','func',89);
 INSERT INTO "symbols" VALUES('tools/sync_backlog.py','load_backlog','func',140);
@@ -9628,5 +9701,5 @@ SELECT d.* FROM artifact_dependencies d
 LEFT JOIN artifacts a ON a.path = d.to_path AND a.status = 'active'
 WHERE a.path IS NULL;
 DELETE FROM "sqlite_sequence";
-INSERT INTO "sqlite_sequence" VALUES('runs',42);
+INSERT INTO "sqlite_sequence" VALUES('runs',43);
 COMMIT;
