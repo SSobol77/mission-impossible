@@ -1,0 +1,418 @@
+# SPDX-License-Identifier: GPL-2.0-only
+## Spawns mission units from `SpawnGroupDef`s with pooled instances (M3-04, docs/03-architecture.md §4.4).
+##
+## Contract:
+## - `prewarm()` instantiates every unit a mission can need at load time (pool per unit def, sized
+##   by the sum of group counts). Parked instances are hidden, not processed, silent and not
+##   registered as targets. Combat session and CombatFx watch each instance once, at creation.
+## - `request(group)` schedules a group: first unit after `delay_s`, then one every `interval_s`
+##   (0 = all at once, spread on the spawn marker's slots). Units due at request time spawn
+##   immediately, so `spawn_at_start` groups exist after `MissionDirector.start()`.
+## - `advance(delta)` runs in `_physics_process` (gameplay time). It spawns due units and returns
+##   destroyed aircraft to their pool after `wreck_time_s`. Destroyed ground units stay as rubble.
+## - An empty pool instantiates a new instance (counted in `pool_misses`, warned): content that
+##   triggers this needs a larger prewarm, because instantiation in combat costs frame time.
+## - Counting: `group_spawned` counts every unit ever spawned for a group; alive counts include only
+##   active, living units. Units count for the marker they were spawned at.
+class_name Spawner
+extends Node
+
+signal unit_spawned(unit: Node3D, group_id: StringName)
+signal unit_despawned(unit: Node3D, group_id: StringName)
+## All units of one request have spawned.
+signal group_finished(group_id: StringName)
+
+## Before aircraft (0) and AA guns (50): units spawned this tick move in the same tick.
+const PHYSICS_PRIORITY: int = -10
+const AIRCRAFT_SCENE: PackedScene = preload("res://src/flight/aircraft.tscn")
+const AA_SCENE: PackedScene = preload("res://src/combat/aa_gun.tscn")
+
+## Seconds a destroyed aircraft stays (explosion, debris) before it returns to its pool.
+@export_range(0.0, 30.0, 0.5, "suffix:s") var wreck_time_s: float = 4.0
+
+## Parent of all pooled instances (the mission scene's unit layer).
+var unit_parent: Node3D
+var projectile_pool: ProjectilePool
+var missile_pool: MissilePool
+## Optional: deaths are reported as kills.
+var combat_session: CombatSession
+## Optional: explosions, damage smoke and flak sounds.
+var combat_fx: CombatFx
+## Optional flight bounds of spawned aircraft.
+var bounds: MissionBoundsDef
+var difficulty: Difficulty.Level = Difficulty.Level.PILOT
+## AI patrol centre of spawned aircraft; Vector2.INF = their spawn position.
+var ai_patrol_center: Vector2 = Vector2.INF
+## Gameplay seconds since setup.
+var time_s: float = 0.0
+## Instances created after prewarm because a pool was empty.
+var pool_misses: int = 0
+var instances_created: int = 0
+
+var _markers: Dictionary[StringName, Node] = {}
+## Unit def -> parked instances (Node3D).
+var _pools: Dictionary[Resource, Array] = {}
+## Unit def -> instances ever created (parked + active).
+var _pool_size: Dictionary[Resource, int] = {}
+var _units: Array[SpawnedUnit] = []
+var _by_node: Dictionary[Node3D, SpawnedUnit] = {}
+var _requests: Array[SpawnRequest] = []
+var _group_spawned: Dictionary[StringName, int] = {}
+var _marker_total: Dictionary[StringName, int] = {}
+
+
+## One active unit and the bookkeeping the mission queries need.
+class SpawnedUnit:
+	extends RefCounted
+	var node: Node3D
+	var health: Health
+	var target: CombatTarget
+	var def: Resource
+	var group_id: StringName
+	var marker_id: StringName
+	var team: Team.Faction
+	var is_aircraft: bool
+	var dead_time: float = 0.0
+
+	func is_alive() -> bool:
+		return not health.is_dead()
+
+	func ground_position() -> Vector2:
+		return target.ground_pos
+
+
+## A scheduled group: next unit index and the time it is due.
+class SpawnRequest:
+	extends RefCounted
+	var group: SpawnGroupDef
+	var next_index: int = 0
+	var next_time: float = 0.0
+
+
+func _init() -> void:
+	process_physics_priority = PHYSICS_PRIORITY
+
+
+func _physics_process(delta: float) -> void:
+	advance(delta)
+
+
+## Uses the markers under `map_root` (MapMarkers ids).
+func setup_markers(map_root: Node) -> void:
+	_markers = MapMarkers.by_id(map_root)
+
+
+func set_markers(markers: Dictionary[StringName, Node]) -> void:
+	_markers = markers
+
+
+func marker(marker_id: StringName) -> Node:
+	return _markers.get(marker_id, null)
+
+
+## Instances needed per unit def: the sum of the counts of all groups using it.
+static func pool_sizes(groups: Array[SpawnGroupDef]) -> Dictionary[Resource, int]:
+	var sizes: Dictionary[Resource, int] = {}
+	for group: SpawnGroupDef in groups:
+		if group.unit != null:
+			sizes[group.unit] = sizes.get(group.unit, 0) + group.count
+	return sizes
+
+
+## Creates parked instances until each def's pool can serve all `groups` at once (load time only).
+func prewarm(groups: Array[SpawnGroupDef]) -> void:
+	var sizes: Dictionary[Resource, int] = pool_sizes(groups)
+	for def: Resource in sizes:
+		while _pool_size.get(def, 0) < sizes[def]:
+			var node: Node3D = _create(def)
+			if node == null:
+				break
+			_park(def, node)
+
+
+func prewarm_mission(mission: MissionDef) -> void:
+	prewarm(mission.spawn_groups)
+
+
+## Schedules `group`; false (and an error) when the group or its marker is invalid.
+func request(group: SpawnGroupDef) -> bool:
+	var errors: PackedStringArray = group.validate()
+	if not _markers.has(group.spawn_marker):
+		errors.append("spawn group '%s': marker '%s' not on the map" % [group.id, group.spawn_marker])
+	if not _supports(group.unit):
+		errors.append("spawn group '%s': unit kind is not spawnable yet" % group.id)
+	if not errors.is_empty():
+		push_error("Spawner: %s" % ", ".join(errors))
+		return false
+	var req: SpawnRequest = SpawnRequest.new()
+	req.group = group
+	req.next_time = time_s + group.delay_s
+	_requests.append(req)
+	EventLog.record(&"mission", {"event": "spawn_request", "group": group.id, "count": group.count})
+	_pump(req)
+	if req.next_index >= group.count:
+		_requests.erase(req)
+	return true
+
+
+## One gameplay tick: due spawns, then wrecks back to the pool.
+func advance(delta: float) -> void:
+	time_s += delta
+	var finished: Array[SpawnRequest] = []
+	for req: SpawnRequest in _requests:
+		_pump(req)
+		if req.next_index >= req.group.count:
+			finished.append(req)
+	for req: SpawnRequest in finished:
+		_requests.erase(req)
+	var wrecks: Array[SpawnedUnit] = []
+	for unit: SpawnedUnit in _units:
+		if unit.is_aircraft and not unit.is_alive():
+			unit.dead_time += delta
+			if unit.dead_time >= wreck_time_s:
+				wrecks.append(unit)
+	for unit: SpawnedUnit in wrecks:
+		despawn(unit.node)
+
+
+## Returns an active unit to its pool (no-op for unknown nodes). Counts already spawned remain.
+func despawn(node: Node3D) -> void:
+	var unit: SpawnedUnit = _by_node.get(node, null)
+	if unit == null:
+		return
+	_units.erase(unit)
+	_by_node.erase(node)
+	if projectile_pool != null:
+		projectile_pool.unregister_target(unit.target)
+	_park(unit.def, node)
+	unit_despawned.emit(node, unit.group_id)
+
+
+## Despawns everything and forgets requests and counts (mission restart).
+func clear() -> void:
+	for unit: SpawnedUnit in _units.duplicate():
+		despawn(unit.node)
+	_requests.clear()
+	_group_spawned.clear()
+	_marker_total.clear()
+	time_s = 0.0
+
+
+# --- Queries (MissionWorld) ---
+
+
+func group_spawned(group_id: StringName) -> int:
+	return _group_spawned.get(group_id, 0)
+
+
+func group_alive(group_id: StringName) -> int:
+	var count: int = 0
+	for unit: SpawnedUnit in _units:
+		if unit.group_id == group_id and unit.is_alive():
+			count += 1
+	return count
+
+
+func group_alive_in_area(group_id: StringName, area_id: StringName) -> int:
+	var area: Node = marker(area_id)
+	var count: int = 0
+	for unit: SpawnedUnit in _units:
+		if unit.group_id == group_id and unit.is_alive() and MapMarkers.area_contains(area, unit.ground_position()):
+			count += 1
+	return count
+
+
+func marker_units_total(marker_id: StringName) -> int:
+	return _marker_total.get(marker_id, 0)
+
+
+func marker_units_alive(marker_id: StringName) -> int:
+	var count: int = 0
+	for unit: SpawnedUnit in _units:
+		if unit.marker_id == marker_id and unit.is_alive():
+			count += 1
+	return count
+
+
+## Living spawned units of `team` (of `group_id` only when not empty).
+func team_alive(team: Team.Faction, group_id: StringName = &"") -> int:
+	var count: int = 0
+	for unit: SpawnedUnit in _units:
+		if unit.team == team and unit.is_alive() and (group_id == &"" or unit.group_id == group_id):
+			count += 1
+	return count
+
+
+## Living spawned units inside an area marker; `team` < 0 = any team.
+func units_in_area(area_id: StringName, team: int = -1) -> int:
+	var area: Node = marker(area_id)
+	var count: int = 0
+	for unit: SpawnedUnit in _units:
+		if team >= 0 and unit.team != team:
+			continue
+		if unit.is_alive() and MapMarkers.area_contains(area, unit.ground_position()):
+			count += 1
+	return count
+
+
+func active_units() -> Array[Node3D]:
+	var out: Array[Node3D] = []
+	for unit: SpawnedUnit in _units:
+		out.append(unit.node)
+	return out
+
+
+func active_count() -> int:
+	return _units.size()
+
+
+func group_of(node: Node3D) -> StringName:
+	var unit: SpawnedUnit = _by_node.get(node, null)
+	return unit.group_id if unit != null else &""
+
+
+func pooled_count(def: Resource) -> int:
+	var free: Array = _pools.get(def, [])
+	return free.size()
+
+
+func pending_requests() -> int:
+	return _requests.size()
+
+
+# --- Internals ---
+
+
+func _pump(req: SpawnRequest) -> void:
+	var group: SpawnGroupDef = req.group
+	while req.next_index < group.count and time_s + 1e-6 >= req.next_time:
+		_spawn_one(group, req.next_index)
+		req.next_index += 1
+		req.next_time += group.interval_s
+	if req.next_index >= group.count:
+		group_finished.emit(group.id)
+
+
+func _spawn_one(group: SpawnGroupDef, index: int) -> void:
+	var node: Node3D = _take(group.unit)
+	if node == null:
+		return
+	var at: Node3D = marker(group.spawn_marker) as Node3D
+	var ground_pos: Vector2 = Vector2(at.global_position.x, at.global_position.z)
+	var heading: float = MapMarkers.heading_of(at)
+	var band: AltitudeBand.Band = AltitudeBand.Band.MID
+	var spawn_marker: SpawnMarker3D = at as SpawnMarker3D
+	if spawn_marker != null:
+		ground_pos = spawn_marker.slot_position(index, group.count)
+		band = spawn_marker.band
+	var unit: SpawnedUnit = SpawnedUnit.new()
+	unit.node = node
+	unit.def = group.unit
+	unit.group_id = group.id
+	unit.marker_id = group.spawn_marker
+	unit.team = group.team
+	var aircraft: Aircraft = node as Aircraft
+	if aircraft != null:
+		_activate_aircraft(aircraft, group, index, ground_pos, heading, band)
+		unit.is_aircraft = true
+		unit.health = aircraft.health
+		unit.target = aircraft.combat_target
+	else:
+		var gun: AaGun = node as AaGun
+		gun.activate(Vector3(ground_pos.x, at.global_position.y, ground_pos.y), heading)
+		unit.health = gun.health
+		unit.target = gun.combat_target
+	if projectile_pool != null:
+		projectile_pool.register_target(unit.target)
+	_units.append(unit)
+	_by_node[node] = unit
+	_group_spawned[group.id] = group_spawned(group.id) + 1
+	_marker_total[group.spawn_marker] = marker_units_total(group.spawn_marker) + 1
+	unit_spawned.emit(node, group.id)
+
+
+func _activate_aircraft(
+	aircraft: Aircraft, group: SpawnGroupDef, index: int, ground_pos: Vector2, heading: float, band: int
+) -> void:
+	aircraft.activate(ground_pos, heading, band)
+	var stream: RandomNumberGenerator = Rng.stream(StringName("spawn_%s_%d" % [group.id, index]))
+	var ai: AiInputSource = AiInputSource.new(aircraft, group.ai_profile, stream)
+	ai.set_patrol_area(ground_pos if ai_patrol_center == Vector2.INF else ai_patrol_center)
+	aircraft.input_source = ai
+
+
+func _take(def: Resource) -> Node3D:
+	var free: Array = _pools.get(def, [])
+	if not free.is_empty():
+		var node: Node3D = free.pop_back()
+		return node
+	pool_misses += 1
+	push_warning("Spawner: pool for '%s' is empty; instantiating in play (prewarm too small)" % _def_id(def))
+	return _create(def)
+
+
+func _park(def: Resource, node: Node3D) -> void:
+	var aircraft: Aircraft = node as Aircraft
+	if aircraft != null:
+		aircraft.deactivate()
+	else:
+		(node as AaGun).deactivate()
+	if not _pools.has(def):
+		_pools[def] = []
+	_pools[def].append(node)
+
+
+func _create(def: Resource) -> Node3D:
+	assert(unit_parent != null, "Spawner needs unit_parent")
+	var node: Node3D = null
+	if def is AircraftDef:
+		node = _create_aircraft(def as AircraftDef)
+	elif _supports(def):
+		node = _create_ground(def as GroundUnitDef)
+	else:
+		push_error("Spawner: cannot instantiate '%s'" % _def_id(def))
+		return null
+	instances_created += 1
+	_pool_size[def] = _pool_size.get(def, 0) + 1
+	return node
+
+
+func _create_aircraft(def: AircraftDef) -> Aircraft:
+	var aircraft: Aircraft = AIRCRAFT_SCENE.instantiate()
+	aircraft.definition = def
+	aircraft.mission_bounds = bounds
+	aircraft.name = "%s_%d" % [def.id, instances_created]
+	unit_parent.add_child(aircraft)
+	aircraft.projectile_pool = projectile_pool
+	aircraft.missile_pool = missile_pool
+	if combat_session != null:
+		combat_session.register_unit(aircraft, aircraft.health)
+	if combat_fx != null:
+		combat_fx.watch_aircraft(aircraft)
+	return aircraft
+
+
+func _create_ground(def: GroundUnitDef) -> AaGun:
+	var gun: AaGun = AA_SCENE.instantiate()
+	gun.definition = def
+	gun.difficulty = difficulty
+	gun.name = "%s_%d" % [def.id, instances_created]
+	unit_parent.add_child(gun)
+	gun.projectile_pool = projectile_pool
+	if combat_session != null:
+		combat_session.register_unit(gun, gun.health)
+	if combat_fx != null:
+		combat_fx.watch_ground_unit(gun)
+	return gun
+
+
+## Unit kinds with a runtime scene: aircraft and AA guns (other ground kinds arrive with M4).
+static func _supports(def: Resource) -> bool:
+	if def is AircraftDef:
+		return true
+	return def is GroundUnitDef and (def as GroundUnitDef).kind == GroundUnitDef.Kind.AA_GUN
+
+
+static func _def_id(def: Resource) -> String:
+	var id: Variant = def.get(&"id") if def != null else null
+	return str(id) if id != null else "<null>"

@@ -139,6 +139,28 @@ func test_engine_stops_on_death_and_player_gets_wind_and_priority() -> void:
 	assert_bool(audio.wind_loop().wanted).is_false()
 
 
+func test_parked_aircraft_is_silent_and_hidden() -> void:
+	var aircraft: Aircraft = _aircraft(Vector2.ZERO)
+	var audio: AircraftAudio = aircraft.get_node(^"Audio")
+	audio.set_process(false)
+	audio.update(DT)
+	assert_bool(audio.is_engine_playing()).is_true()
+	var changes: Array[bool] = []
+	aircraft.activation_changed.connect(func(is_active: bool) -> void: changes.append(is_active))
+	aircraft.deactivate()
+	audio.update(DT)
+	assert_bool(audio.is_engine_playing()).is_false()
+	assert_bool(aircraft.visible).is_false()
+	assert_int(aircraft.process_mode).is_equal(Node.PROCESS_MODE_DISABLED)
+	aircraft.activate(Vector2(100, 50), 90.0, AltitudeBand.Band.LOW)
+	audio.update(DT)
+	assert_bool(audio.is_engine_playing()).is_true()
+	assert_bool(aircraft.visible).is_true()
+	assert_int(aircraft.flight.band).is_equal(AltitudeBand.Band.LOW)
+	assert_float(aircraft.flight.heading).is_equal(90.0)
+	assert_array(changes).contains_exactly([false, true])
+
+
 func test_muzzle_flash_shows_one_frame_per_round() -> void:
 	var aircraft: Aircraft = _aircraft(Vector2.ZERO)
 	var flash: MeshInstance3D = aircraft.get_node(^"MuzzleFlash")

@@ -67,6 +67,7 @@ func _bind() -> void:
 		return
 	_aircraft.destroyed.connect(_on_destroyed)
 	_aircraft.health.revived.connect(_on_revived)
+	_aircraft.activation_changed.connect(_on_activation_changed)
 	_engine = SfxBank.loop(SfxBank.engine_id(_aircraft.definition))
 	_engine.follow = self
 	_engine.wanted = true
@@ -84,7 +85,9 @@ func _process(delta: float) -> void:
 
 
 func update(delta: float) -> void:
-	if _aircraft == null or _engine == null or not _aircraft.is_node_ready() or _aircraft.is_destroyed():
+	if _aircraft == null or _engine == null or not _aircraft.is_node_ready():
+		return
+	if _aircraft.is_destroyed() or not _aircraft.active:
 		return
 	var player: bool = _aircraft.is_in_group(PLAYER_GROUP)
 	var priority: int = AudioDirector.Priority.PLAYER if player else AudioDirector.Priority.WORLD
@@ -172,6 +175,14 @@ func _on_destroyed(_killer: Node) -> void:
 	if _gun_loop != null:
 		_gun_loop.wanted = false
 	_firing = false
+
+
+## Pooled aircraft are silent while parked (Spawner, M3-04).
+func _on_activation_changed(is_active: bool) -> void:
+	if not is_active:
+		_on_destroyed(null)
+	elif not _aircraft.is_destroyed():
+		_on_revived()
 
 
 func _on_revived() -> void:

@@ -14,8 +14,7 @@ extends MapMarker3D
 
 ## Heading in degrees (0 = -Z, clockwise from above), FlightModel convention.
 func heading() -> float:
-	var forward: Vector3 = -global_transform.basis.z
-	return wrapf(rad_to_deg(atan2(forward.x, -forward.z)), 0.0, 360.0)
+	return MapMarkers.heading_of(self)
 
 
 ## Ground position of unit `index` of `count`: centre for one unit, else evenly on the circle.

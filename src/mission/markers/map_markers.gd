@@ -25,6 +25,25 @@ static func team_color(team: Team.Faction) -> Color:
 	return TEAM_COLORS[clampi(team, 0, TEAM_COLORS.size() - 1)]
 
 
+## Heading in degrees of a marker's forward (-Z), FlightModel convention (0 = -Z, clockwise from above).
+static func heading_of(marker: Node3D) -> float:
+	var forward: Vector3 = -marker.global_transform.basis.z
+	return wrapf(rad_to_deg(atan2(forward.x, -forward.z)), 0.0, 360.0)
+
+
+## True when `point` (ground plane) lies in an area-like marker: AreaMarker3D, CapturePoint3D, or a
+## SpawnMarker3D's spread circle. Other nodes (null, lanes) contain nothing.
+static func area_contains(marker: Node, point: Vector2) -> bool:
+	if marker is AreaMarker3D:
+		return (marker as AreaMarker3D).contains_ground(point)
+	if marker is CapturePoint3D:
+		return (marker as CapturePoint3D).contains_ground(point)
+	if marker is SpawnMarker3D:
+		var spawn: SpawnMarker3D = marker
+		return spawn.ground_position().distance_to(point) <= spawn.spread_radius
+	return false
+
+
 ## Every marker under `root` (depth-first, `root` included).
 static func collect(root: Node) -> Array[Node]:
 	var out: Array[Node] = []

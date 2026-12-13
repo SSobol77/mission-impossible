@@ -33,6 +33,18 @@ func test_starts_at_cruise_in_start_band() -> void:
 	assert_float(fm.position.y).is_equal(120.0)
 
 
+func test_reset_with_start_band_override_is_clamped_to_allowed_bands() -> void:
+	var fm: FlightModel = FlightModel.new(_def, _bands)
+	fm.reset(Vector2(10, 20), 45.0, AltitudeBand.Band.HIGH)
+	assert_int(fm.band).is_equal(AltitudeBand.Band.HIGH)
+	assert_float(fm.position.y).is_equal(_bands.height_of(AltitudeBand.Band.HIGH))
+	_def.max_band = AltitudeBand.Band.MID
+	fm.reset(Vector2(10, 20), 45.0, AltitudeBand.Band.HIGH)
+	assert_int(fm.band).is_equal(AltitudeBand.Band.MID)
+	fm.reset(Vector2(10, 20), 45.0)
+	assert_int(fm.band).is_equal(_def.start_band)
+
+
 func test_speed_is_clamped_to_def_limits() -> void:
 	var fm: FlightModel = FlightModel.new(_def, _bands)
 	for i: int in 600:

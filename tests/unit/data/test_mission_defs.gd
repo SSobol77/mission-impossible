@@ -208,6 +208,9 @@ func test_spawn_group_rules() -> void:
 	assert_bool(_has_error(g.validate(), "need an ai_profile")).is_true()
 	g.ai_profile = load(AI)
 	assert_array(Array(g.validate())).is_empty()
+	# The group's team must match the unit definition's team (red fighter in a blue group).
+	g.team = Team.Faction.BLUE
+	assert_bool(_has_error(g.validate(), "team must match the unit's team (RED)")).is_true()
 
 
 func test_rewards() -> void:

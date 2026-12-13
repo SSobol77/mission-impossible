@@ -64,8 +64,11 @@ func _init(aircraft: AircraftDef, band_heights: AltitudeBandsDef, mission_bounds
 
 ## Places the aircraft at ground-plane point `ground_pos` (x, z) with `start_heading`, cruise
 ## speed and the definition's start band.
-func reset(ground_pos: Vector2, start_heading: float) -> void:
+## `start_band` < 0 uses the definition's start band; otherwise it is clamped to [min_band, max_band].
+func reset(ground_pos: Vector2, start_heading: float, start_band: int = -1) -> void:
 	band = def.start_band
+	if start_band >= 0:
+		band = clampi(start_band, def.min_band, def.max_band) as AltitudeBand.Band
 	target_band = band
 	band_transition = 0.0
 	pitch = 0.0
