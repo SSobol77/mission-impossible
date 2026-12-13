@@ -1,0 +1,146 @@
+# SPDX-License-Identifier: GPL-2.0-only
+## Static definition of one aircraft type and tier (player, AI and drones share it).
+##
+## Values are balance baseline v0 from docs/04-aircraft-units.md §1 and live in
+## `content/aircraft/*.tres`. FlightModel reads them; nothing here mutates at runtime.
+## Units: metres, seconds, degrees; speeds in m/s, accelerations in m/s², turn rate in deg/s.
+class_name AircraftDef
+extends Resource
+
+enum Role { SCOUT = 0, FIGHTER = 1, BOMBER = 2, DRONE = 3 }
+
+const MAX_TIER: int = 3
+const MIN_TURN_FACTOR: float = 0.05
+const MAX_TURN_FACTOR: float = 1.5
+
+@export_group("Identity")
+## Stable content id, e.g. `blue_fighter_t1`. Used in saves and EventLog.
+@export var id: StringName = &""
+## Translation key of the display name.
+@export var name_key: StringName = &""
+@export var role: Role = Role.FIGHTER
+@export var team: Team.Faction = Team.Faction.BLUE
+@export_range(1, 3) var tier: int = 1
+## Drones have no player control, simplified AI and pooled spawning (docs/04 §5).
+@export var is_drone: bool = false
+
+@export_group("Speed")
+@export_range(0.0, 400.0, 0.5, "suffix:m/s") var min_speed: float = 50.0
+@export_range(0.0, 400.0, 0.5, "suffix:m/s") var cruise_speed: float = 80.0
+@export_range(0.0, 400.0, 0.5, "suffix:m/s") var max_speed: float = 120.0
+## Speed gain at full throttle-up input.
+@export_range(0.0, 200.0, 0.5, "suffix:m/s²") var acceleration: float = 18.0
+## Speed loss at full throttle-down input.
+@export_range(0.0, 200.0, 0.5, "suffix:m/s²") var deceleration: float = 22.0
+
+@export_group("Turning")
+## Maximum turn rate at cruise speed.
+@export_range(0.0, 360.0, 0.5, "suffix:deg/s") var max_turn_rate: float = 110.0
+## Turn-rate multiplier at `min_speed` (linear to 1.0 at cruise).
+@export_range(0.05, 1.5, 0.01) var turn_factor_at_min_speed: float = 0.8
+## Turn-rate multiplier at `max_speed` (linear from 1.0 at cruise).
+@export_range(0.05, 1.5, 0.01) var turn_factor_at_max_speed: float = 0.7
+## Visual bank angle at the maximum turn rate (presentation only).
+@export_range(0.0, 85.0, 0.5, "suffix:deg") var max_bank_angle: float = 60.0
+
+@export_group("Altitude")
+@export_range(0.05, 10.0, 0.05, "suffix:s") var band_change_time: float = 1.1
+@export var min_band: AltitudeBand.Band = AltitudeBand.Band.LOW
+@export var max_band: AltitudeBand.Band = AltitudeBand.Band.HIGH
+@export var start_band: AltitudeBand.Band = AltitudeBand.Band.MID
+
+@export_group("Survivability")
+@export_range(1, 10000) var max_hp: int = 100
+## Flat damage reduction per hit (docs/03 §4.3).
+@export_range(0, 100) var armor: int = 2
+@export_range(0.5, 50.0, 0.1, "suffix:m") var collision_radius: float = 6.0
+
+@export_group("Systems")
+@export_range(0.0, 10000.0, 10.0, "suffix:m") var radar_range: float = 800.0
+## WeaponDef ids (WeaponDef resources arrive with M2); empty = none.
+@export var primary_weapon_id: StringName = &""
+@export var secondary_weapon_id: StringName = &""
+@export_range(0, 64) var secondary_ammo: int = 0
+## Role ability id: `recon_camera`, `flares`, `bomb_sight`, ... Empty = none.
+@export var special_ability_id: StringName = &""
+@export_range(0, 64) var special_charges: int = 0
+
+
+## Turn-rate limit (deg/s) at `speed`, i.e. `max_turn_rate * f(speed)` from docs/03 §4.2.
+## f is piecewise linear: `turn_factor_at_min_speed` at min, 1.0 at cruise, `turn_factor_at_max_speed`
+## at max; speeds outside [min, max] are clamped first.
+func turn_rate_limit(speed: float) -> float:
+	return max_turn_rate * turn_factor(speed)
+
+
+## Dimensionless f(speed) described in `turn_rate_limit`.
+func turn_factor(speed: float) -> float:
+	var s: float = clampf(speed, min_speed, max_speed)
+	if s <= cruise_speed:
+		var span_low: float = cruise_speed - min_speed
+		if span_low <= 0.0:
+			return 1.0
+		return lerpf(turn_factor_at_min_speed, 1.0, (s - min_speed) / span_low)
+	var span_high: float = max_speed - cruise_speed
+	if span_high <= 0.0:
+		return 1.0
+	return lerpf(1.0, turn_factor_at_max_speed, (s - cruise_speed) / span_high)
+
+
+## Returns human-readable errors; empty means the definition is usable.
+## Inspector ranges are editor hints only, so every bound is re-checked here (content may be
+## hand-edited or generated).
+func validate() -> PackedStringArray:
+	var errors: PackedStringArray = PackedStringArray()
+	if id == &"":
+		errors.append("id must not be empty")
+	if tier < 1 or tier > MAX_TIER:
+		errors.append("tier must be 1..%d (got %d)" % [MAX_TIER, tier])
+	_validate_speeds(errors)
+	_validate_turning(errors)
+	_validate_bands(errors)
+	if max_hp <= 0:
+		errors.append("max_hp must be > 0 (got %d)" % max_hp)
+	if armor < 0:
+		errors.append("armor must be >= 0 (got %d)" % armor)
+	if collision_radius <= 0.0:
+		errors.append("collision_radius must be > 0 (got %s)" % collision_radius)
+	if radar_range < 0.0:
+		errors.append("radar_range must be >= 0 (got %s)" % radar_range)
+	if secondary_ammo < 0 or special_charges < 0:
+		errors.append("secondary_ammo and special_charges must be >= 0")
+	if secondary_weapon_id == &"" and secondary_ammo > 0:
+		errors.append("secondary_ammo > 0 without secondary_weapon_id")
+	return errors
+
+
+func _validate_speeds(errors: PackedStringArray) -> void:
+	if min_speed <= 0.0:
+		errors.append("min_speed must be > 0 (got %s)" % min_speed)
+	if min_speed > max_speed:
+		errors.append("min_speed (%s) must be <= max_speed (%s)" % [min_speed, max_speed])
+	if cruise_speed < min_speed or cruise_speed > max_speed:
+		errors.append("cruise_speed (%s) must be within [min_speed, max_speed]" % cruise_speed)
+	if acceleration <= 0.0 or deceleration <= 0.0:
+		errors.append("acceleration and deceleration must be > 0")
+
+
+func _validate_turning(errors: PackedStringArray) -> void:
+	if max_turn_rate <= 0.0:
+		errors.append("max_turn_rate must be > 0 (got %s)" % max_turn_rate)
+	for factor: float in [turn_factor_at_min_speed, turn_factor_at_max_speed]:
+		if factor < MIN_TURN_FACTOR or factor > MAX_TURN_FACTOR:
+			errors.append("turn factors must be within [%s, %s] (got %s)" % [MIN_TURN_FACTOR, MAX_TURN_FACTOR, factor])
+	if max_bank_angle < 0.0 or max_bank_angle >= 90.0:
+		errors.append("max_bank_angle must be within [0, 90) (got %s)" % max_bank_angle)
+
+
+func _validate_bands(errors: PackedStringArray) -> void:
+	if band_change_time <= 0.0:
+		errors.append("band_change_time must be > 0 (got %s)" % band_change_time)
+	if not AltitudeBand.is_valid(min_band) or not AltitudeBand.is_valid(max_band):
+		errors.append("min_band/max_band must be valid AltitudeBand values")
+	elif min_band > max_band:
+		errors.append("min_band must be <= max_band")
+	elif start_band < min_band or start_band > max_band:
+		errors.append("start_band must be within [min_band, max_band]")

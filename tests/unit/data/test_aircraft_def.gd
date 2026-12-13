@@ -1,0 +1,114 @@
+# SPDX-License-Identifier: GPL-2.0-only
+extends GdUnitTestSuite
+
+const FIGHTER_PATH: String = "res://content/aircraft/blue_fighter_t1.tres"
+const BANDS_PATH: String = "res://content/flight/altitude_bands.tres"
+
+
+func _fighter() -> AircraftDef:
+	# Duplicate so tests that mutate fields never touch the cached shared resource.
+	var def: AircraftDef = load(FIGHTER_PATH)
+	return def.duplicate()
+
+
+func test_fighter_resource_loads_and_is_valid() -> void:
+	var def: AircraftDef = load(FIGHTER_PATH)
+	assert_object(def).is_not_null()
+	assert_str(String(def.id)).is_equal("blue_fighter_t1")
+	assert_int(def.role).is_equal(AircraftDef.Role.FIGHTER)
+	assert_float(def.max_speed).is_equal(120.0)
+	assert_float(def.band_change_time).is_equal(1.1)
+	assert_array(Array(def.validate())).is_empty()
+
+
+func test_min_speed_above_max_speed_is_rejected() -> void:
+	var def: AircraftDef = _fighter()
+	def.min_speed = 130.0
+	var errors: PackedStringArray = def.validate()
+	assert_bool(errors.size() > 0).is_true()
+	assert_str(" | ".join(errors)).contains("min_speed")
+
+
+func test_cruise_outside_speed_range_is_rejected() -> void:
+	var def: AircraftDef = _fighter()
+	def.cruise_speed = 200.0
+	assert_str(" | ".join(def.validate())).contains("cruise_speed")
+
+
+func test_non_positive_values_are_rejected() -> void:
+	var def: AircraftDef = _fighter()
+	def.max_turn_rate = 0.0
+	def.max_hp = 0
+	def.band_change_time = 0.0
+	def.id = &""
+	var joined: String = " | ".join(def.validate())
+	assert_str(joined).contains("max_turn_rate")
+	assert_str(joined).contains("max_hp")
+	assert_str(joined).contains("band_change_time")
+	assert_str(joined).contains("id must not be empty")
+
+
+func test_band_limits_are_checked() -> void:
+	var def: AircraftDef = _fighter()
+	def.min_band = AltitudeBand.Band.MID
+	def.start_band = AltitudeBand.Band.LOW
+	assert_str(" | ".join(def.validate())).contains("start_band")
+	def.max_band = AltitudeBand.Band.LOW
+	assert_str(" | ".join(def.validate())).contains("min_band must be <= max_band")
+
+
+func test_ammo_without_weapon_is_rejected() -> void:
+	var def: AircraftDef = _fighter()
+	def.secondary_weapon_id = &""
+	assert_str(" | ".join(def.validate())).contains("secondary_ammo")
+
+
+func test_turn_rate_limit_is_max_at_cruise_and_scaled_elsewhere() -> void:
+	var def: AircraftDef = _fighter()
+	assert_float(def.turn_rate_limit(def.cruise_speed)).is_equal_approx(110.0, 1e-4)
+	assert_float(def.turn_rate_limit(def.min_speed)).is_equal_approx(88.0, 1e-4)
+	assert_float(def.turn_rate_limit(def.max_speed)).is_equal_approx(77.0, 1e-4)
+	# Halfway between cruise and max: 1.0 -> 0.7 => 0.85.
+	assert_float(def.turn_rate_limit(100.0)).is_equal_approx(93.5, 1e-4)
+	# Out-of-range speeds are clamped.
+	assert_float(def.turn_rate_limit(500.0)).is_equal_approx(77.0, 1e-4)
+	assert_float(def.turn_rate_limit(0.0)).is_equal_approx(88.0, 1e-4)
+
+
+func test_turn_factor_degenerate_ranges_do_not_divide_by_zero() -> void:
+	var def: AircraftDef = _fighter()
+	def.min_speed = 80.0
+	def.cruise_speed = 80.0
+	def.max_speed = 80.0
+	assert_float(def.turn_factor(80.0)).is_equal(1.0)
+
+
+func test_altitude_bands_resource() -> void:
+	var bands: AltitudeBandsDef = load(BANDS_PATH)
+	assert_object(bands).is_not_null()
+	assert_array(Array(bands.validate())).is_empty()
+	assert_float(bands.height_of(AltitudeBand.Band.LOW)).is_equal(30.0)
+	assert_float(bands.height_of(AltitudeBand.Band.MID)).is_equal(120.0)
+	assert_float(bands.height_of(AltitudeBand.Band.HIGH)).is_equal(300.0)
+
+
+func test_altitude_bands_order_is_validated() -> void:
+	var bands: AltitudeBandsDef = AltitudeBandsDef.new()
+	bands.mid_height = 20.0
+	assert_str(" | ".join(bands.validate())).contains("mid_height")
+
+
+func test_altitude_band_helpers() -> void:
+	assert_int(AltitudeBand.step(AltitudeBand.Band.LOW, -1)).is_equal(AltitudeBand.Band.LOW)
+	assert_int(AltitudeBand.step(AltitudeBand.Band.LOW, 1)).is_equal(AltitudeBand.Band.MID)
+	assert_int(AltitudeBand.step(AltitudeBand.Band.HIGH, 1)).is_equal(AltitudeBand.Band.HIGH)
+	assert_int(AltitudeBand.step(AltitudeBand.Band.MID, 5)).is_equal(AltitudeBand.Band.HIGH)
+	assert_int(AltitudeBand.distance(AltitudeBand.Band.LOW, AltitudeBand.Band.HIGH)).is_equal(2)
+	assert_str(AltitudeBand.name_of(AltitudeBand.Band.MID)).is_equal("MID")
+	assert_bool(AltitudeBand.is_valid(3)).is_false()
+
+
+func test_team_hostility() -> void:
+	assert_bool(Team.is_hostile(Team.Faction.BLUE, Team.Faction.RED)).is_true()
+	assert_bool(Team.is_hostile(Team.Faction.BLUE, Team.Faction.BLUE)).is_false()
+	assert_bool(Team.is_hostile(Team.Faction.RED, Team.Faction.NEUTRAL)).is_false()
