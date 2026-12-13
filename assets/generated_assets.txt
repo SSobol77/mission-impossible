@@ -18,3 +18,13 @@ assets/env/test/terrain/env_neu_testmap_terrain_20.glb | python3 tools/gen_test_
 assets/env/test/terrain/env_neu_testmap_terrain_21.glb | python3 tools/gen_test_map.py
 assets/env/test/terrain/env_neu_testmap_terrain_22.glb | python3 tools/gen_test_map.py
 assets/env/test/terrain/env_neu_testmap_water.glb | python3 tools/gen_test_map.py
+assets/audio/sfx/combat/sfx_gun_twin_shot.wav | python3 tools/gen_sfx.py
+assets/audio/sfx/combat/sfx_hit_metal_01.wav | python3 tools/gen_sfx.py
+assets/audio/sfx/combat/sfx_exp_air_s_01.wav | python3 tools/gen_sfx.py
+assets/audio/sfx/combat/sfx_exp_air_m_01.wav | python3 tools/gen_sfx.py
+assets/audio/sfx/combat/sfx_msl_launch_01.wav | python3 tools/gen_sfx.py
+assets/audio/sfx/combat/sfx_flare_pop_01.wav | python3 tools/gen_sfx.py
+assets/audio/sfx/combat/sfx_eng_prop_m_loop.wav | python3 tools/gen_sfx.py
+assets/audio/sfx/combat/sfx_lock_tone.wav | python3 tools/gen_sfx.py
+assets/audio/sfx/combat/sfx_lock_warn.wav | python3 tools/gen_sfx.py
+assets/audio/sfx/combat/sfx_msl_warn_loop.wav | python3 tools/gen_sfx.py

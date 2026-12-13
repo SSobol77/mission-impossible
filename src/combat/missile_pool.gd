@@ -9,7 +9,8 @@
 ## flies on unguided until the motor burns out (`fuel_time`).
 ## Flares: `deploy_flares` decoys every missile guiding on the target with probability
 ## 1 - `decoy_resistance`, rolled per missile on a seeded stream.
-## No nodes are created after `_ready`; one MultiMeshInstance3D draws all missiles.
+## No nodes are created after `_ready`; one MultiMeshInstance3D draws all missiles and one
+## pre-allocated `TrailAdapter` per slot draws its smoke trail (FX-MSL-TRAIL).
 class_name MissilePool
 extends Node3D
 
@@ -23,9 +24,14 @@ const CLIMB_RATE: float = 90.0
 const BODY_LENGTH: float = 3.2
 const BODY_WIDTH: float = 0.35
 const HIDDEN: Transform3D = Transform3D(Basis(Vector3.ZERO, Vector3.ZERO, Vector3.ZERO), Vector3.ZERO)
+const TRAIL_SECONDS: float = 2.5
+const TRAIL_WIDTH_HEAD: float = 0.6
+const TRAIL_WIDTH_TAIL: float = 2.5
 
 @export_range(1, 512) var capacity: int = 32
 @export var band_heights: AltitudeBandsDef
+## Smoke trails per missile (off in pure-logic tests and probes that do not render).
+@export var trails_enabled: bool = true
 
 var dropped_count: int = 0
 
@@ -43,6 +49,7 @@ var _shooter_ref: Array[WeakRef] = []
 var _free: PackedInt32Array
 var _active: PackedInt32Array
 var _multimesh: MultiMesh
+var _trails: Array[TrailAdapter] = []
 
 
 func _init() -> void:
@@ -68,13 +75,32 @@ func _ready() -> void:
 		_multimesh.set_instance_transform(slot, HIDDEN)
 	mmi.multimesh = _multimesh
 	add_child(mmi)
+	if trails_enabled:
+		for slot: int in capacity:
+			var trail: TrailAdapter = TrailAdapter.new()
+			trail.name = "Trail%d" % slot
+			trail.top_level = true
+			trail.configure(
+				TRAIL_WIDTH_HEAD, TRAIL_WIDTH_TAIL, TRAIL_SECONDS, Color(1, 1, 1, 0.9), Color(0.55, 0.55, 0.55, 0.0)
+			)
+			add_child(trail)
+			_trails.append(trail)
 
 
 func _physics_process(delta: float) -> void:
 	step(delta)
 	if _multimesh != null:
 		for i: int in _active.size():
-			_multimesh.set_instance_transform(_active[i], _transform_of(_active[i]))
+			var slot: int = _active[i]
+			var xform: Transform3D = _transform_of(slot)
+			_multimesh.set_instance_transform(slot, xform)
+			if not _trails.is_empty():
+				_trails[slot].global_position = xform.origin
+
+
+## The smoke trail of `slot` (null when trails are disabled).
+func trail_of(slot: int) -> TrailAdapter:
+	return _trails[slot] if slot < _trails.size() else null
 
 
 func active_count() -> int:
@@ -115,6 +141,11 @@ func fire(weapon: WeaponDef, muzzle: MuzzleState, target: CombatTarget) -> int:
 	if _multimesh != null:
 		_multimesh.set_instance_transform(slot, _transform_of(slot))
 		_multimesh.reset_instance_physics_interpolation(slot)
+	if not _trails.is_empty():
+		var trail: TrailAdapter = _trails[slot]
+		trail.clear()
+		trail.global_position = _transform_of(slot).origin
+		trail.start()
 	return slot
 
 
@@ -223,6 +254,8 @@ func _release(i: int) -> void:
 	if _multimesh != null:
 		_multimesh.set_instance_transform(slot, HIDDEN)
 		_multimesh.reset_instance_physics_interpolation(slot)
+	if not _trails.is_empty():
+		_trails[slot].stop()
 
 
 func _allocate() -> void:

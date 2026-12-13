@@ -16,10 +16,11 @@ signal band_changed(old_band: AltitudeBand.Band, new_band: AltitudeBand.Band)
 signal band_change_started(from_band: AltitudeBand.Band, to_band: AltitudeBand.Band)
 signal band_request_rejected(direction: int)
 signal flares_released(charges_left: int, missiles_decoyed: int)
-## Emitted once per life when HP reaches 0; the aircraft stops, hides and explodes.
+## Emitted once per life when HP reaches 0; the aircraft stops and hides (CombatFx plays the explosion).
 signal destroyed(killer: Node)
 
 const PROP_ANIMATION: StringName = &"prop_spin"
+const MUZZLE_ROLL_STEP: float = 2.39996
 const WEAPON_PATH: String = "res://content/weapons/%s.tres"
 const FLARES_ABILITY: StringName = &"flares"
 ## Propeller revolutions per second at cruise speed (presentation only).
@@ -50,11 +51,12 @@ var _anim: AnimationPlayer
 var _muzzle: MuzzleState = MuzzleState.new()
 var _secondary_was_down: bool = false
 var _special_was_down: bool = false
+var _flash_rounds: int = 0
 
 @onready var health: Health = $Health
 @onready var _model: Node3D = $Model
 @onready var _collision_shape: CollisionShape3D = $Hitbox/CollisionShape3D
-@onready var _explosion: GPUParticles3D = $Explosion
+@onready var _muzzle_flash: MeshInstance3D = $MuzzleFlash
 
 
 func _ready() -> void:
@@ -130,6 +132,19 @@ func _process(_delta: float) -> void:
 	if _anim != null and definition.cruise_speed > 0.0:
 		# prop_spin is authored at 1 rev/s.
 		_anim.speed_scale = PROP_REVS_AT_CRUISE * flight.speed / definition.cruise_speed
+	_update_muzzle_flash()
+
+
+## FX-MUZZLE-MG: the flash shows for one rendered frame after each fired round, rolled by the
+## golden angle per shot (deterministic, no RNG in presentation).
+func _update_muzzle_flash() -> void:
+	if primary_gun == null or health.is_dead():
+		return
+	var rounds: int = primary_gun.rounds_fired_total
+	_muzzle_flash.visible = rounds != _flash_rounds
+	if rounds != _flash_rounds:
+		_muzzle_flash.rotation.z = fmod(rounds * MUZZLE_ROLL_STEP, TAU)
+	_flash_rounds = rounds
 
 
 ## Restores weapons and countermeasures to the definition's loadout (respawn, rearm).
@@ -143,7 +158,7 @@ func rearm() -> void:
 
 func _on_died(killer: Node) -> void:
 	_model.visible = false
-	_explosion.restart()
+	_muzzle_flash.visible = false
 	destroyed.emit(killer)
 
 

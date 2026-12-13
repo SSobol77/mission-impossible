@@ -1,0 +1,145 @@
+# SPDX-License-Identifier: GPL-2.0-only
+## Particle budget probe (M2-08: <= 2,000 visible particles in a 12-aircraft fight).
+##
+## 6 Blue and 6 Red AI fighters (Pilot preset) fight over the arena centre with the full combat FX
+## (hit sparks, missile launches, missile hits, flares, fighter explosions + smoke, missile trails).
+## Destroyed fighters respawn after RESPAWN_SECONDS so the fight never runs dry. The simulation is
+## stepped manually at 60 Hz for SAMPLE_SECONDS; every frame the live particle count is the sum of
+## all bursts still inside their lifetime (upper bound of what can be visible).
+## Run: godot --headless --path . res://tools/probe_particles.tscn
+## Env: PROBE_SEED (default 2026), PROBE_SECONDS (default 90). Prints one JSON line; exit 1 if the
+## peak exceeds the budget.
+extends Node
+
+const AIRCRAFT: String = "res://src/flight/aircraft.tscn"
+const BLUE: String = "res://content/aircraft/blue_fighter_t1.tres"
+const RED: String = "res://content/aircraft/red_fighter_t1.tres"
+const PROFILE: String = "res://content/ai/fighter_pilot.tres"
+const BANDS: String = "res://content/flight/altitude_bands.tres"
+const PER_SIDE: int = 6
+const RESPAWN_SECONDS: float = 3.0
+const PARTICLE_BUDGET: int = 2000
+const DT: float = 1.0 / 60.0
+
+var _units: Array[Aircraft] = []
+var _spawns: Array[Vector2] = []
+var _headings: PackedFloat32Array = PackedFloat32Array()
+var _dead_for: PackedFloat32Array = PackedFloat32Array()
+var _pool: ProjectilePool
+var _missiles: MissilePool
+var _fx: CombatFx
+
+
+func _ready() -> void:
+	var seed_value: int = OS.get_environment("PROBE_SEED").to_int() if OS.has_environment("PROBE_SEED") else 2026
+	var seconds: float = 90.0
+	if OS.has_environment("PROBE_SECONDS"):
+		seconds = OS.get_environment("PROBE_SECONDS").to_float()
+	Rng.seed_mission(seed_value)
+	var bands: AltitudeBandsDef = load(BANDS)
+	_pool = ProjectilePool.new()
+	_pool.capacity = 1024
+	_pool.band_heights = bands
+	add_child(_pool)
+	_pool.set_physics_process(false)
+	_missiles = MissilePool.new()
+	_missiles.capacity = 64
+	_missiles.band_heights = bands
+	add_child(_missiles)
+	_missiles.set_physics_process(false)
+	_fx = CombatFx.new()
+	_fx.max_particles = PARTICLE_BUDGET
+	_fx.band_heights = bands
+	_fx.audio_enabled = false
+	add_child(_fx)
+	_fx.set_process(false)
+	_fx.bind_pools(_pool, _missiles)
+	var profile: AiProfileDef = load(PROFILE)
+	for i: int in PER_SIDE:
+		_spawn(BLUE, Vector2(-600.0 + i * 60.0, 600.0), 0.0, profile, i)
+		_spawn(RED, Vector2(-600.0 + i * 60.0, -600.0), 180.0, profile, PER_SIDE + i)
+	var frames: int = roundi(seconds / DT)
+	var peak: int = 0
+	var total: float = 0.0
+	var peak_trails: int = 0
+	var deaths: int = 0
+	for frame: int in frames:
+		for unit: Aircraft in _units:
+			unit._physics_process(DT)
+		_pool._physics_process(DT)
+		_missiles._physics_process(DT)
+		deaths += _respawn_dead()
+		_fx.advance(DT)
+		var live: int = _fx.live_particles()
+		peak = maxi(peak, live)
+		total += live
+		peak_trails = maxi(peak_trails, _emitting_trails())
+	var plays: Dictionary = {}
+	for id: StringName in [
+		FxLibrary.HIT_METAL,
+		FxLibrary.EXP_AIR_S,
+		FxLibrary.EXP_AIR_M,
+		FxLibrary.SMOKE_AIR_M,
+		FxLibrary.MSL_LAUNCH,
+		FxLibrary.FLARE
+	]:
+		plays[String(id)] = _fx.pool(id).plays
+	var report: Dictionary = {
+		"aircraft": _units.size(),
+		"seconds": seconds,
+		"particle_budget": PARTICLE_BUDGET,
+		"peak_particles": peak,
+		"mean_particles": snappedf(total / maxf(frames, 1.0), 0.1),
+		"bursts_dropped": _fx.budget.dropped,
+		"bursts_played": plays,
+		"peak_missile_trails": peak_trails,
+		"deaths": deaths,
+		"godot": Engine.get_version_info().string,
+	}
+	print(JSON.stringify(report))
+	get_tree().quit(1 if peak > PARTICLE_BUDGET else 0)
+
+
+func _spawn(def_path: String, pos: Vector2, heading: float, profile: AiProfileDef, index: int) -> void:
+	var aircraft: Aircraft = (load(AIRCRAFT) as PackedScene).instantiate()
+	aircraft.definition = load(def_path)
+	add_child(aircraft)
+	aircraft.set_physics_process(false)
+	aircraft.place(pos, heading)
+	aircraft.projectile_pool = _pool
+	aircraft.missile_pool = _missiles
+	_pool.register_target(aircraft.combat_target)
+	_fx.watch_aircraft(aircraft)
+	var ai: AiInputSource = AiInputSource.new(aircraft, profile, Rng.stream(StringName("ai_%d" % index)))
+	ai.set_patrol_area(Vector2.ZERO)
+	aircraft.input_source = ai
+	_units.append(aircraft)
+	_spawns.append(pos)
+	_headings.append(heading)
+	_dead_for.append(-1.0)
+
+
+## Returns the number of aircraft that died this frame; respawns those dead for RESPAWN_SECONDS.
+func _respawn_dead() -> int:
+	var new_deaths: int = 0
+	for i: int in _units.size():
+		var unit: Aircraft = _units[i]
+		if not unit.is_destroyed():
+			continue
+		if _dead_for[i] < 0.0:
+			_dead_for[i] = 0.0
+			new_deaths += 1
+		_dead_for[i] += DT
+		if _dead_for[i] >= RESPAWN_SECONDS:
+			_dead_for[i] = -1.0
+			unit.respawn(_spawns[i], _headings[i])
+	return new_deaths
+
+
+func _emitting_trails() -> int:
+	var count: int = 0
+	for slot: int in _missiles.capacity:
+		var trail: TrailAdapter = _missiles.trail_of(slot)
+		if trail != null and trail.is_emitting():
+			count += 1
+	return count

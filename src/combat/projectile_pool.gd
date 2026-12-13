@@ -5,7 +5,8 @@
 ## Each tick every live projectile sweeps the segment it travels and is tested against every
 ## registered CombatTarget in the target's frame of reference (relative motion), so neither a
 ## fast round nor a fast target can tunnel through. Hits apply damage via Health.apply_damage.
-## Tracers are drawn by one MultiMeshInstance3D allocated in `_ready`.
+## Tracers are drawn by one MultiMeshInstance3D allocated in `_ready` (FX-TRACER): faction-tinted
+## stretched boxes, only every `TRACER_EVERY`-th round of the pool is visible.
 ##
 ## Tick order: units refresh their CombatTarget during their own physics step; this node runs
 ## after them (process_physics_priority = PHYSICS_PRIORITY).
@@ -16,14 +17,19 @@ extends Node3D
 signal projectile_hit(target: CombatTarget, applied: float, weapon: WeaponDef, at: Vector2)
 
 const PHYSICS_PRIORITY: int = 100
-const TRACER_LENGTH: float = 4.0
-const TRACER_WIDTH: float = 0.18
+const TRACER_LENGTH: float = 8.0
+const TRACER_WIDTH: float = 0.22
+const TRACER_EVERY: int = 3
+const TRACER_COLORS: Dictionary[int, Color] = {
+	Team.Faction.BLUE: Color(0.45, 0.95, 1.0),
+	Team.Faction.RED: Color(1.0, 0.6, 0.15),
+	Team.Faction.NEUTRAL: Color(1.0, 0.9, 0.6),
+}
 const HIDDEN: Transform3D = Transform3D(Basis(Vector3.ZERO, Vector3.ZERO, Vector3.ZERO), Vector3.ZERO)
 
 @export_range(1, 4096) var capacity: int = 512
 ## Heights for drawing tracers; null draws at y = 0 (tests, headless).
 @export var band_heights: AltitudeBandsDef
-@export var tracer_color: Color = Color(1.0, 0.85, 0.4)
 
 ## Rounds that could not be fired because every slot was busy (budget telemetry).
 var dropped_count: int = 0
@@ -42,6 +48,8 @@ var _free: PackedInt32Array
 var _active: PackedInt32Array
 var _multimesh: MultiMesh
 var _tracers: MultiMeshInstance3D
+var _tracer_on: PackedByteArray
+var _rounds_fired: int = 0
 
 
 func _init() -> void:
@@ -55,6 +63,7 @@ func _ready() -> void:
 	_tracers.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_multimesh = MultiMesh.new()
 	_multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	_multimesh.use_colors = true
 	_multimesh.mesh = _tracer_mesh()
 	_multimesh.instance_count = capacity
 	# Instances are indexed by slot; free slots carry a zero-scale transform. This keeps physics
@@ -128,10 +137,30 @@ func fire(
 	_weapon[slot] = weapon
 	_shooter_ref[slot] = weakref(shooter) if shooter != null else null
 	_active.append(slot)
-	if _multimesh != null:
+	_tracer_on[slot] = 1 if _rounds_fired % TRACER_EVERY == 0 else 0
+	_rounds_fired += 1
+	if _multimesh != null and _tracer_on[slot] == 1:
+		_multimesh.set_instance_color(slot, tracer_color(team))
 		_multimesh.set_instance_transform(slot, _tracer_transform(slot))
 		_multimesh.reset_instance_physics_interpolation(slot)
 	return slot
+
+
+static func tracer_color(team: Team.Faction) -> Color:
+	return TRACER_COLORS.get(team, TRACER_COLORS[Team.Faction.NEUTRAL])
+
+
+## True when the round in `slot` draws a tracer.
+func has_tracer(slot: int) -> bool:
+	return _tracer_on[slot] == 1
+
+
+## Rounds whose tracer is drawn now.
+func visible_tracer_count() -> int:
+	var count: int = 0
+	for i: int in _active.size():
+		count += _tracer_on[_active[i]]
+	return count
 
 
 ## Advances every live projectile by `delta` and resolves hits. Public for deterministic tests.
@@ -225,9 +254,10 @@ func _release(i: int) -> void:
 	_weapon[slot] = null
 	_shooter_ref[slot] = null
 	_free.append(slot)
-	if _multimesh != null:
+	if _multimesh != null and _tracer_on[slot] == 1:
 		_multimesh.set_instance_transform(slot, HIDDEN)
 		_multimesh.reset_instance_physics_interpolation(slot)
+	_tracer_on[slot] = 0
 
 
 func _allocate() -> void:
@@ -243,6 +273,8 @@ func _allocate() -> void:
 	_team.resize(capacity)
 	_shooter_id = PackedInt64Array()
 	_shooter_id.resize(capacity)
+	_tracer_on = PackedByteArray()
+	_tracer_on.resize(capacity)
 	_weapon.resize(capacity)
 	_shooter_ref.resize(capacity)
 	_active = PackedInt32Array()
@@ -257,7 +289,8 @@ func _update_tracers() -> void:
 		return
 	for i: int in _active.size():
 		var slot: int = _active[i]
-		_multimesh.set_instance_transform(slot, _tracer_transform(slot))
+		if _tracer_on[slot] == 1:
+			_multimesh.set_instance_transform(slot, _tracer_transform(slot))
 
 
 func _tracer_transform(slot: int) -> Transform3D:
@@ -275,6 +308,6 @@ func _tracer_mesh() -> Mesh:
 	mesh.size = Vector3(TRACER_WIDTH, TRACER_WIDTH, TRACER_LENGTH)
 	var material: StandardMaterial3D = StandardMaterial3D.new()
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.albedo_color = tracer_color
+	material.vertex_color_use_as_albedo = true
 	mesh.material = material
 	return mesh
