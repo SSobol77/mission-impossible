@@ -28,6 +28,8 @@ var player: Aircraft
 var contacts: HudContacts = HudContacts.new()
 ## Lines currently shown, objective id -> text (tests and probes read it).
 var objective_lines: Dictionary[StringName, String] = {}
+## Tutorial prompt shown now ("" when none); follows the active input device.
+var prompt_text: String = ""
 var frames_measured: int = 0
 var cost_usec_total: int = 0
 var cost_usec_max: int = 0
@@ -49,6 +51,7 @@ var _ammo: Label
 var _radio: PanelContainer
 var _radio_label: Label
 var _banner: Label
+var _prompt: Label
 var _radar: RadarView
 var _indicators: OffscreenIndicators
 var _lock: LockWarning
@@ -294,6 +297,34 @@ func _refresh_status() -> void:
 	var clock: String = format_time(limit if not is_inf(limit) else director.time_s)
 	_set_text(_clock, "⏱ %s   %s" % [clock, stars_text(preview_stars(director.objectives()))])
 	_set_text(_ammo, ammo_text(player))
+	_refresh_prompt()
+
+
+func _input(event: InputEvent) -> void:
+	# Device-specific prompts switch as soon as another device is used.
+	if InputDevice.observe(event) and director != null:
+		_refresh_prompt()
+
+
+## Text of the current tutorial step for the active device; "" outside tutorials and between steps.
+static func tutorial_prompt(runtimes: Array[ObjectiveRuntime]) -> String:
+	for runtime: ObjectiveRuntime in runtimes:
+		if not runtime.is_active():
+			continue
+		var step: TutorialStepDef = runtime.current_step()
+		if step == null:
+			continue
+		var text: String = InputDevice.prompt(step.prompt_key)
+		if runtime.step_wrong_band:
+			text += "\n" + TranslationServer.translate(&"TUT_WRONG_BAND") % AltitudeBand.name_of(step.band)
+		return text
+	return ""
+
+
+func _refresh_prompt() -> void:
+	prompt_text = tutorial_prompt(director.objectives())
+	_set_text(_prompt, prompt_text)
+	_prompt.visible = prompt_text != ""
 
 
 ## Assigns only on change: a new text re-shapes the label.
@@ -407,6 +438,14 @@ func _build() -> void:
 	_banner.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_banner.visible = false
 	frame.add_child(_banner)
+	_prompt = _label("", 30)
+	_prompt.name = "TutorialPrompt"
+	_anchor(_prompt, Control.PRESET_CENTER_TOP, Vector2(-520, 110), Vector2(520, 220))
+	_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_prompt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_prompt.add_theme_color_override(&"font_color", Color(0.949, 0.761, 0.188))
+	_prompt.visible = false
+	frame.add_child(_prompt)
 
 
 static func _anchor(control: Control, preset: Control.LayoutPreset, top_left: Vector2, bottom_right: Vector2) -> void:

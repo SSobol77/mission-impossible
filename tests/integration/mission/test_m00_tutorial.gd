@@ -1,0 +1,152 @@
+# SPDX-License-Identifier: GPL-2.0-only
+## Mission M00 "First Flight" (M3-08) in the real mission scene: every step completed in order by
+## the player's intent / band / kills, targets spawned by the steps, HUD prompts per input device.
+## The mission is stepped manually (spawner + director); the player's intent is set directly as the
+## aircraft would record it from its InputSource.
+extends GdUnitTestSuite
+
+const SCENE: String = "res://src/mission/mission_sandbox.tscn"
+const M00: String = "res://content/missions/m00/mission.tres"
+const DT: float = 1.0 / 60.0
+
+var _sandbox: FlightSandbox
+var _controller: MissionController
+var _hud: MissionHud
+var _device_before: InputDevice.Kind
+
+
+func before_test() -> void:
+	TranslationServer.set_locale("en")
+	_device_before = InputDevice.active
+	InputDevice.active = InputDevice.Kind.KEYBOARD_MOUSE
+	SceneRouter.current_params = {MissionController.PARAMS_KEY: M00}
+	_sandbox = (load(SCENE) as PackedScene).instantiate()
+	_sandbox.use_device_input = false
+	add_child(_sandbox)
+	auto_free(_sandbox)
+	_controller = _sandbox.get_node(^"MissionController")
+	_hud = _sandbox.get_node(^"MissionHud")
+	_controller.director.set_physics_process(false)
+	_controller.spawner.set_physics_process(false)
+
+
+func after_test() -> void:
+	InputDevice.active = _device_before
+	SceneRouter.current_params = {}
+	GameClock.set_paused(false)
+
+
+func _tick(seconds: float) -> void:
+	for i: int in maxi(roundi(seconds / DT), 1):
+		_controller.spawner.advance(DT)
+		_controller.director.tick(DT)
+	_hud._process(0.2)
+
+
+func _training() -> ObjectiveRuntime:
+	return _controller.director.objective_runtime(&"training")
+
+
+func _intent(steer: Vector2, fire: bool = false) -> void:
+	var intent: ControlIntent = ControlIntent.neutral()
+	intent.steer = steer
+	intent.fire_primary = fire
+	_sandbox.aircraft.last_intent = intent
+
+
+func _set_band(band: AltitudeBand.Band) -> void:
+	var flight: FlightModel = _sandbox.aircraft.flight
+	flight.band = band
+	flight.target_band = band
+	flight.band_transition = 0.0
+
+
+## Waits out the pause between steps until `step_id` is prompted.
+func _await_step(step_id: StringName) -> void:
+	for i: int in 300:
+		var step: TutorialStepDef = _training().current_step()
+		if step != null and step.id == step_id:
+			return
+		_tick(DT)
+	fail("step %s never started" % step_id)
+
+
+func _kill_group(group_id: StringName) -> void:
+	for node: Node3D in _controller.spawner.active_units():
+		if _controller.spawner.group_of(node) == group_id:
+			var health: Health = node.get(&"health")
+			health.apply_damage(DamageInfo.new(1.0e6, DamageInfo.Type.BULLET, Team.Faction.BLUE, _sandbox.aircraft))
+
+
+func test_m00_starts_with_the_first_prompt_and_no_targets() -> void:
+	_tick(0.1)
+	assert_str(String(_training().current_step().id)).is_equal("steer_left")
+	assert_str(_hud.prompt_text).is_equal("Turn left: hold A")
+	assert_int(_controller.spawner.group_spawned(&"target_drone")).is_equal(0)
+	assert_int(_controller.spawner.group_spawned(&"red_aa_site")).is_equal(0)
+	assert_bool(_hud.objective_lines.has(&"training")).is_true()
+	assert_str(_hud.objective_lines[&"training"]).ends_with("0/9")
+
+
+func test_prompts_follow_the_active_input_device() -> void:
+	_tick(0.1)
+	InputDevice.active = InputDevice.Kind.GAMEPAD
+	_tick(0.1)
+	assert_str(_hud.prompt_text).is_equal("Turn left: hold the left stick left")
+	var touch: InputEventScreenTouch = InputEventScreenTouch.new()
+	touch.pressed = true
+	_hud._input(touch)
+	assert_int(InputDevice.active).is_equal(InputDevice.Kind.TOUCH)
+	assert_str(_hud.prompt_text).is_equal("Turn left: drag the left stick to the left")
+	TranslationServer.set_locale("pl")
+	_tick(0.1)
+	assert_str(_hud.prompt_text).is_equal("Skręć w lewo: przeciągnij lewy drążek w lewo")
+	TranslationServer.set_locale("en")
+
+
+func test_full_tutorial_completes_the_mission() -> void:
+	_tick(0.1)
+	_intent(Vector2(-1.0, 0.0))
+	_tick(1.6)
+	_await_step(&"steer_right")
+	_intent(Vector2(1.0, 0.0))
+	_tick(1.6)
+	_await_step(&"throttle_up")
+	_intent(Vector2(0.0, 1.0))
+	_tick(1.6)
+	_await_step(&"throttle_down")
+	_intent(Vector2(0.0, -1.0))
+	_tick(1.1)
+	_await_step(&"climb")
+	_intent(Vector2.ZERO)
+	_set_band(AltitudeBand.Band.HIGH)
+	_tick(1.1)
+	_await_step(&"descend")
+	_set_band(AltitudeBand.Band.MID)
+	_tick(1.1)
+	_await_step(&"fire")
+	_intent(Vector2.ZERO, true)
+	_tick(1.1)
+	_intent(Vector2.ZERO)
+	_await_step(&"drone")
+	_tick(0.1)
+	assert_int(_controller.spawner.group_alive(&"target_drone")).is_equal(1)
+	assert_str(_hud.prompt_text).contains("target drone")
+	_kill_group(&"target_drone")
+	_tick(0.1)
+	_await_step(&"aa_gun")
+	_tick(0.1)
+	assert_int(_controller.spawner.group_alive(&"red_aa_site")).is_equal(1)
+	# From the HIGH band the kill does not count; the gun comes back and the HUD says why.
+	_set_band(AltitudeBand.Band.HIGH)
+	_kill_group(&"red_aa_site")
+	_tick(0.2)
+	assert_bool(_training().step_wrong_band).is_true()
+	assert_str(_hud.prompt_text).contains("attack from MID")
+	assert_int(_controller.spawner.group_alive(&"red_aa_site")).is_equal(1)
+	_set_band(AltitudeBand.Band.MID)
+	_kill_group(&"red_aa_site")
+	_tick(0.2)
+	assert_int(_controller.director.objective_state(&"training")).is_equal(ObjectiveDef.State.COMPLETED)
+	assert_bool(_controller.is_running()).is_false()
+	assert_str(_hud.prompt_text).is_empty()

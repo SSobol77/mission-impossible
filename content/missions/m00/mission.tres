@@ -1,0 +1,172 @@
+[gd_resource type="Resource" script_class="MissionDef" format=3]
+
+[ext_resource type="Script" path="res://src/data/mission/mission_def.gd" id="1_mission"]
+[ext_resource type="PackedScene" path="res://content/missions/m00/map.tscn" id="2_map"]
+[ext_resource type="Resource" path="res://content/aircraft/blue_fighter_t1.tres" id="3_blue"]
+[ext_resource type="Resource" path="res://content/units/drones/target_drone.tres" id="4_drone"]
+[ext_resource type="Resource" path="res://content/ai/target_drone.tres" id="5_drone_ai"]
+[ext_resource type="Resource" path="res://content/units/red_aa_gun.tres" id="6_aa"]
+[ext_resource type="Script" path="res://src/data/mission/tutorial_def.gd" id="7_tutorial"]
+[ext_resource type="Script" path="res://src/data/mission/tutorial_step_def.gd" id="8_step"]
+[ext_resource type="Script" path="res://src/data/mission/reach_area_def.gd" id="9_reach"]
+[ext_resource type="Script" path="res://src/data/mission/spawn_group_def.gd" id="10_group"]
+[ext_resource type="Script" path="res://src/data/mission/trigger_def.gd" id="11_trigger"]
+[ext_resource type="Script" path="res://src/data/mission/time_condition_def.gd" id="12_time"]
+[ext_resource type="Script" path="res://src/data/mission/objective_state_condition_def.gd" id="13_objstate"]
+[ext_resource type="Script" path="res://src/data/mission/show_message_action_def.gd" id="14_message"]
+[ext_resource type="Script" path="res://src/data/mission/reward_def.gd" id="15_reward"]
+[ext_resource type="Script" path="res://src/data/mission/objective_def.gd" id="16_objective"]
+[ext_resource type="Script" path="res://src/data/mission/trigger_condition_def.gd" id="17_condition"]
+[ext_resource type="Script" path="res://src/data/mission/trigger_action_def.gd" id="18_action"]
+[ext_resource type="Script" path="res://src/data/aircraft_def.gd" id="19_aircraft"]
+
+[sub_resource type="Resource" id="Step_steer_left"]
+script = ExtResource("8_step")
+id = &"steer_left"
+prompt_key = &"TUT_STEER_LEFT"
+check = 0
+hold_s = 1.5
+
+[sub_resource type="Resource" id="Step_steer_right"]
+script = ExtResource("8_step")
+id = &"steer_right"
+prompt_key = &"TUT_STEER_RIGHT"
+check = 1
+hold_s = 1.5
+
+[sub_resource type="Resource" id="Step_throttle_up"]
+script = ExtResource("8_step")
+id = &"throttle_up"
+prompt_key = &"TUT_THROTTLE_UP"
+check = 2
+hold_s = 1.5
+
+[sub_resource type="Resource" id="Step_throttle_down"]
+script = ExtResource("8_step")
+id = &"throttle_down"
+prompt_key = &"TUT_THROTTLE_DOWN"
+check = 3
+hold_s = 1.0
+
+[sub_resource type="Resource" id="Step_climb"]
+script = ExtResource("8_step")
+id = &"climb"
+prompt_key = &"TUT_CLIMB"
+check = 4
+hold_s = 1.0
+band = 2
+
+[sub_resource type="Resource" id="Step_descend"]
+script = ExtResource("8_step")
+id = &"descend"
+prompt_key = &"TUT_DESCEND"
+check = 4
+hold_s = 1.0
+band = 1
+
+[sub_resource type="Resource" id="Step_fire"]
+script = ExtResource("8_step")
+id = &"fire"
+prompt_key = &"TUT_FIRE"
+check = 5
+hold_s = 1.0
+
+[sub_resource type="Resource" id="Step_drone"]
+script = ExtResource("8_step")
+id = &"drone"
+prompt_key = &"TUT_DRONE"
+check = 6
+hold_s = 0.0
+target_group = &"target_drone"
+spawn_group = &"target_drone"
+
+[sub_resource type="Resource" id="Step_aa_gun"]
+script = ExtResource("8_step")
+id = &"aa_gun"
+prompt_key = &"TUT_AA"
+check = 6
+hold_s = 0.0
+any_band = false
+band = 1
+target_group = &"red_aa_site"
+spawn_group = &"red_aa_site"
+
+[sub_resource type="Resource" id="Objective_training"]
+script = ExtResource("7_tutorial")
+steps = Array[ExtResource("8_step")]([SubResource("Step_steer_left"), SubResource("Step_steer_right"), SubResource("Step_throttle_up"), SubResource("Step_throttle_down"), SubResource("Step_climb"), SubResource("Step_descend"), SubResource("Step_fire"), SubResource("Step_drone"), SubResource("Step_aa_gun")])
+step_gap_s = 1.5
+id = &"training"
+title_key = &"OBJ_M00_TRAINING"
+
+[sub_resource type="Resource" id="Objective_low_pass"]
+script = ExtResource("9_reach")
+area_marker = &"area_low_pass"
+any_band = false
+band = 0
+id = &"low_pass"
+role = 2
+title_key = &"OBJ_M00_LOW_PASS"
+
+[sub_resource type="Resource" id="Rewards"]
+script = ExtResource("15_reward")
+base_credits = 100
+per_star_credits = 50
+per_kill_credits = 0
+
+[sub_resource type="Resource" id="Group_drone"]
+script = ExtResource("10_group")
+id = &"target_drone"
+unit = ExtResource("4_drone")
+spawn_marker = &"spawn_target_drone"
+team = 2
+ai_profile = ExtResource("5_drone_ai")
+
+[sub_resource type="Resource" id="Group_aa"]
+script = ExtResource("10_group")
+id = &"red_aa_site"
+unit = ExtResource("6_aa")
+spawn_marker = &"aa_site_east"
+
+[sub_resource type="Resource" id="Act_welcome"]
+script = ExtResource("14_message")
+text_key = &"MSG_M00_WELCOME"
+duration_s = 5.0
+
+[sub_resource type="Resource" id="Cond_start"]
+script = ExtResource("12_time")
+after_s = 0.5
+
+[sub_resource type="Resource" id="Trigger_welcome"]
+script = ExtResource("11_trigger")
+id = &"welcome"
+conditions = Array[ExtResource("17_condition")]([SubResource("Cond_start")])
+actions = Array[ExtResource("18_action")]([SubResource("Act_welcome")])
+
+[sub_resource type="Resource" id="Act_done"]
+script = ExtResource("14_message")
+text_key = &"MSG_M00_DONE"
+duration_s = 4.0
+
+[sub_resource type="Resource" id="Cond_done"]
+script = ExtResource("13_objstate")
+objective_id = &"training"
+
+[sub_resource type="Resource" id="Trigger_done"]
+script = ExtResource("11_trigger")
+id = &"training_done"
+conditions = Array[ExtResource("17_condition")]([SubResource("Cond_done")])
+actions = Array[ExtResource("18_action")]([SubResource("Act_done")])
+
+[resource]
+script = ExtResource("1_mission")
+id = &"m00"
+title_key = &"MISSION_M00_TITLE"
+briefing_key = &"MISSION_M00_BRIEFING"
+map_scene = ExtResource("2_map")
+mission_seed = 20261214
+allowed_aircraft = Array[ExtResource("19_aircraft")]([ExtResource("3_blue")])
+player_lives = 3
+objectives = Array[ExtResource("16_objective")]([SubResource("Objective_training"), SubResource("Objective_low_pass")])
+triggers = Array[ExtResource("11_trigger")]([SubResource("Trigger_welcome"), SubResource("Trigger_done")])
+spawn_groups = Array[ExtResource("10_group")]([SubResource("Group_drone"), SubResource("Group_aa")])
+rewards = SubResource("Rewards")

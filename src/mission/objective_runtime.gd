@@ -17,6 +17,19 @@ var photo_timers: Dictionary[StringName, float] = {}
 var photographed: Dictionary[StringName, bool] = {}
 ## SurviveFor: player losses when the objective became active.
 var losses_at_activation: int = 0
+## Tutorial: index of the current step (== steps done), its accumulated hold time, kills credited
+## to it, destroyed count already seen for its target group, remaining pause before it starts
+## (> 0 between steps), whether its start actions ran, and whether the last kill came from the
+## wrong band (HUD feedback; the target is spawned again).
+var step_index: int = 0
+var step_held_s: float = 0.0
+var step_credited: int = 0
+var step_destroyed_seen: int = 0
+var step_gap_left: float = 0.0
+var step_started: bool = false
+var step_wrong_band: bool = false
+## Spawn group ids the director must spawn after this evaluation (drained by the director).
+var pending_spawns: Array[StringName] = []
 
 
 func _init(p_def: ObjectiveDef) -> void:
@@ -71,7 +84,17 @@ func evaluate(world: MissionWorld, mission: MissionDef, now: float, delta: float
 		next = _reach(world, def as ReachAreaDef)
 	elif def is EscortUnitDef:
 		next = _escort(world, mission, def as EscortUnitDef)
+	elif def is TutorialDef:
+		next = _tutorial(world, def as TutorialDef, delta)
 	return next
+
+
+## Tutorial step shown now; null between steps (pause), when done, or for other objective kinds.
+func current_step() -> TutorialStepDef:
+	if not (def is TutorialDef) or step_gap_left > 0.0:
+		return null
+	var steps: Array[TutorialStepDef] = (def as TutorialDef).steps
+	return steps[step_index] if step_index < steps.size() else null
 
 
 ## State at mission end for an objective still ACTIVE: "hold until the end" objectives complete
@@ -168,3 +191,60 @@ func _escort(world: MissionWorld, mission: MissionDef, d: EscortUnitDef) -> Obje
 	if survivors < d.min_survivors:
 		return ObjectiveDef.State.FAILED
 	return ObjectiveDef.State.COMPLETED if arrived >= d.min_survivors else ObjectiveDef.State.ACTIVE
+
+
+func _tutorial(world: MissionWorld, d: TutorialDef, delta: float) -> ObjectiveDef.State:
+	goal = d.steps.size()
+	progress = step_index
+	if step_index >= d.steps.size():
+		return ObjectiveDef.State.COMPLETED
+	if step_gap_left > 0.0:
+		step_gap_left -= delta
+		if step_gap_left > 0.0:
+			return ObjectiveDef.State.ACTIVE
+		step_gap_left = 0.0
+	var step: TutorialStepDef = d.steps[step_index]
+	if not step_started:
+		step_started = true
+		step_held_s = 0.0
+		step_credited = 0
+		step_wrong_band = false
+		step_destroyed_seen = _group_destroyed(world, step.target_group) if step.target_group != &"" else 0
+		if step.spawn_group != &"":
+			pending_spawns.append(step.spawn_group)
+	if not _step_done(world, step, delta):
+		return ObjectiveDef.State.ACTIVE
+	step_index += 1
+	progress = step_index
+	step_started = false
+	step_gap_left = d.step_gap_s
+	return ObjectiveDef.State.COMPLETED if step_index >= d.steps.size() else ObjectiveDef.State.ACTIVE
+
+
+func _step_done(world: MissionWorld, step: TutorialStepDef, delta: float) -> bool:
+	var alive: bool = world.player_alive()
+	match step.check:
+		TutorialStepDef.Check.REACH_BAND:
+			if not (alive and world.player_band() == step.band):
+				return false
+			step_held_s += delta
+			return step_held_s >= step.hold_s
+		TutorialStepDef.Check.DESTROY_GROUP:
+			var destroyed: int = _group_destroyed(world, step.target_group)
+			var fresh: int = destroyed - step_destroyed_seen
+			if fresh < 0:
+				step_destroyed_seen = destroyed
+			if fresh > 0:
+				step_destroyed_seen = destroyed
+				if step.any_band or (alive and world.player_band() == step.band):
+					step_credited += fresh
+					step_wrong_band = false
+				else:
+					# Destroyed from the wrong band: put the target back and say why.
+					step_wrong_band = true
+					pending_spawns.append(step.target_group)
+			return step_credited >= step.required
+		_:
+			if alive and step.input_held(world.player_intent()):
+				step_held_s += delta
+			return step_held_s >= step.hold_s

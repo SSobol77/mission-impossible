@@ -35,6 +35,10 @@ func player_band() -> AltitudeBand.Band:
 	return player.flight.effective_band()
 
 
+func player_intent() -> ControlIntent:
+	return player.last_intent
+
+
 func player_losses() -> int:
 	return _losses
 

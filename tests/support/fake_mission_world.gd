@@ -7,6 +7,7 @@ extends MissionWorld
 var alive: bool = true
 var position: Vector2 = Vector2.ZERO
 var band: AltitudeBand.Band = AltitudeBand.Band.MID
+var intent: ControlIntent = ControlIntent.neutral()
 var losses: int = 0
 var out_of_lives: bool = false
 var kill_count: int = 0
@@ -91,10 +92,15 @@ func any_in_area(marker_id: StringName, _who: AreaEnterConditionDef.Who) -> bool
 
 func spawn_group(group: SpawnGroupDef) -> void:
 	spawn_log.append(group.id)
-	spawned[group.id] = group.count
-	group_alive_count[group.id] = group.count
+	# Cumulative like the Spawner: a group spawned again adds its units.
+	spawned[group.id] = spawned.get(group.id, 0) + group.count
+	group_alive_count[group.id] = group_alive_count.get(group.id, 0) + group.count
 
 
 func kill_group(group_id: StringName, how_many: int) -> void:
 	group_alive_count[group_id] = maxi(group_alive(group_id) - how_many, 0)
 	kill_count += how_many
+
+
+func player_intent() -> ControlIntent:
+	return intent

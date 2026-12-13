@@ -6,7 +6,8 @@ const FLIGHT_SANDBOX: String = "res://src/flight/flight_sandbox.tscn"
 const DOGFIGHT_SANDBOX: String = "res://src/mission/dogfight_sandbox.tscn"
 const BRIEFING: String = "res://src/ui/mission/briefing.tscn"
 ## Until the campaign map (M5) the menu offers the template mission.
-const DEFAULT_MISSION: String = "res://content/missions/_template/mission.tres"
+## First mission of the campaign (tutorial) until the campaign map exists (M5).
+const DEFAULT_MISSION: String = "res://content/missions/m00/mission.tres"
 
 @onready var _version_label: Label = %VersionLabel
 @onready var _test_flight_button: Button = %TestFlightButton
