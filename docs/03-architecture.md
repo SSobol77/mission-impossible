@@ -73,8 +73,8 @@ AI pilots and the replay system implement the **same** interface → AI and test
 
 ### 4.3 Combat
 - `Team.Faction` enum (`src/data/team.gd`): `BLUE`, `RED`, `NEUTRAL`. Friendly fire off by default (setting per mission).
-- `Health` component: `max_hp`, `armor` (flat reduction), `died(killer)` signal. HP never negative; `died` emitted exactly once.
-- `DamageInfo`: `amount`, `type` (`BULLET`, `EXPLOSIVE`, `MISSILE`), `source_team`, `source_node`.
+- `Health` component (`src/combat/health.gd`, child `Health` of every unit scene; `Aircraft` configures it from `AircraftDef.max_hp/armor/team`): `apply_damage(DamageInfo) -> float` returns HP removed; armor is a flat reduction with a minimum of `MIN_DAMAGE` = 1 per accepted hit; non-positive/NaN damage ignored; friendly fire (same non-NEUTRAL team) ignored unless `friendly_fire` (mission setting); NEUTRAL sources (environment) always apply. Signals `damaged(applied, info)`, `died(killer)`, `revived`. HP stays in [0, max_hp]; `died` emitted exactly once per life (dead flag set before signals, so re-entrant hits are ignored); `revive()` starts a new life (respawn).
+- `DamageInfo` (`src/combat/damage_info.gd`): `amount`, `type` (`BULLET`, `EXPLOSIVE`, `MISSILE`), `source_team`, `source_node()` (weak reference: null once the shooter is freed).
 - Hit rules: air weapons hit targets in the same band ±0 (guns) or ±1 band (missiles); bombs hit ground only; AA hits `LOW`/`MID` (guns) or any band (SAM).
 - Projectiles are pooled (`ProjectilePool`), no per-shot `instantiate()` in combat.
 
