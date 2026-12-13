@@ -24,10 +24,14 @@ Hardware test on Linux: `adb install -r build/android/sky-clans.apk` with USB de
 
 ## 2. CI pipelines (GitHub Actions)
 
+The repository uses Git's **SHA-256 object format**; `actions/checkout` cannot check it out, so every
+workflow initialises the clone manually with `git init --object-format=sha256` (see `ci.yml`).
+
+
 | Workflow | Trigger | Runner | Steps |
 |----------|---------|--------|-------|
 | `ci.yml` | push, PR | ubuntu-latest | checkout (LFS) → cache Godot + templates → `gdformat --check` + `gdlint` → `godot --headless --import` → architecture check → content validation → gdUnit4 tests → JUnit report |
-| `build-linux.yml` | push to `main`, tags | ubuntu-latest | export Linux x86_64 (Release) → `.tar.gz` artifact → Flatpak bundle artifact |
+| `build-linux.yml` | push to `main`, tags, manual, PRs touching export inputs | ubuntu-24.04 | Linux templates (SHA-512 verified, cached) → `tools/export_linux.sh` (export Release, headless smoke run, `.tar.gz` + `.sha256`) → artifact; Flatpak bundle added in M8-01 |
 | `build-android.yml` | tags, manual | ubuntu-latest | JDK 17 + Android SDK → export APK (debug) + AAB (release, signed from secrets) |
 | `build-ios.yml` | tags, manual | macos-latest | export Xcode project → `xcodebuild archive` → IPA (signed from secrets) → optional TestFlight upload |
 

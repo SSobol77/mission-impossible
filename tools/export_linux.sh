@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-2.0-only
+# Export the Linux x86_64 release build and package it as build/sky-clans-linux-x86_64.tar.gz.
+# Requires Godot 4.8 ($GODOT_BIN or `godot`) and installed 4.8.stable Linux export templates.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+GODOT_BIN="${GODOT_BIN:-$(command -v godot || true)}"
+[ -n "$GODOT_BIN" ] || { echo "export_linux: Godot not found (set GODOT_BIN)" >&2; exit 2; }
+
+version=$(sed -n 's/^config\/version="\(.*\)"/\1/p' project.godot)
+out_dir=build/linux
+pkg_dir=build/pkg/sky-clans-${version}-linux-x86_64
+rm -rf "$out_dir" "$pkg_dir"
+mkdir -p "$out_dir" "$pkg_dir"
+
+"$GODOT_BIN" --headless --path . --import >/dev/null
+"$GODOT_BIN" --headless --path . --export-release "Linux" "$out_dir/sky-clans.x86_64"
+[ -x "$out_dir/sky-clans.x86_64" ] || { echo "export_linux: export produced no binary" >&2; exit 1; }
+
+# Smoke run of the exported binary (headless, a few frames).
+"$out_dir/sky-clans.x86_64" --headless --quit-after 30 >/dev/null
+
+cp "$out_dir/sky-clans.x86_64" icon.svg LICENSE "$pkg_dir/"
+cat > "$pkg_dir/README.txt" <<TXT
+Sky Clans ${version} (Linux x86_64)
+Run: ./sky-clans.x86_64
+Requirements: Vulkan or OpenGL 3.3 capable GPU driver (Mesa or vendor driver).
+Source and license: https://github.com/SSobol77/mission-impossible (GPL-2.0-only)
+TXT
+tar -C build/pkg -czf "build/sky-clans-linux-x86_64.tar.gz" "$(basename "$pkg_dir")"
+sha256sum "build/sky-clans-linux-x86_64.tar.gz" | tee "build/sky-clans-linux-x86_64.tar.gz.sha256"
