@@ -230,6 +230,68 @@ def packed(values: list[tuple[float, float, float, float, float]]) -> str:
     return f"PackedFloat32Array({flat})"
 
 
+# Map markers (M3-02): (node name, script, marker_id, team 0 Blue/1 Red/2 neutral, x, z, yaw degrees,
+# extra properties). Yaw follows Godot's rotation.y; heading 180 (facing +Z) is yaw 180.
+MARKERS: list[tuple[str, str, str, int, float, float, float, dict[str, str]]] = [
+    ("SpawnBluePlayer", "spawn", "spawn_blue_player", 0, 0.0, 1200.0, 0.0, {"spread_radius": "0.0"}),
+    ("SpawnRedNorth", "spawn", "spawn_red_north", 1, 0.0, -1200.0, 180.0, {}),
+    ("SpawnRedEast", "spawn", "spawn_red_east", 1, 1200.0, 0.0, 90.0, {}),
+    ("AaSiteNorth", "spawn", "aa_site_north", 1, 300.0, -700.0, 180.0, {"spread_radius": "60.0"}),
+    ("AreaWaypoint", "area", "area_waypoint", 0, -800.0, 400.0, 0.0, {"radius": "200.0"}),
+    ("AreaRedBase", "area", "area_red_base", 1, 0.0, -1500.0, 0.0, {"shape": "1", "size": "Vector2(600, 300)"}),
+    ("CaptureBridge", "capture", "capture_bridge", 2, 0.0, 0.0, 0.0, {"radius": "90.0"}),
+]
+MARKER_SCRIPTS = {
+    "spawn": "res://src/mission/markers/spawn_marker_3d.gd",
+    "area": "res://src/mission/markers/area_marker_3d.gd",
+    "capture": "res://src/mission/markers/capture_point_3d.gd",
+    "lane": "res://src/mission/markers/lane_path_3d.gd",
+}
+# Red convoy road along the east bank (x, z) points.
+LANE_ROAD = [(900.0, -1600.0), (700.0, -800.0), (650.0, 0.0), (800.0, 900.0)]
+
+
+def _yaw_transform(x: float, y: float, z: float, yaw_deg: float) -> str:
+    c = round(math.cos(math.radians(yaw_deg)), 6) + 0.0
+    sn = round(math.sin(math.radians(yaw_deg)), 6) + 0.0
+    return f"Transform3D({c:g}, 0, {-sn + 0.0:g}, 0, 1, 0, {sn:g}, 0, {c:g}, {x:g}, {y:.2f}, {z:g})"
+
+
+def markers_block(ext_res) -> tuple[str, str]:  # type: ignore[no-untyped-def]
+    """Returns (sub_resources, nodes) of the Markers branch."""
+    scripts = {kind: ext_res("Script", path) for kind, path in MARKER_SCRIPTS.items()}
+    nodes = ['[node name="Markers" type="Node3D" parent="."]\n']
+    for name, kind, marker_id, team, x, z, yaw, extra in MARKERS:
+        lines = [
+            f'[node name="{name}" type="Node3D" parent="Markers"]',
+            f"transform = {_yaw_transform(x, height(x, z), z, yaw)}",
+            f'script = ExtResource("{scripts[kind]}")',
+            f'marker_id = &"{marker_id}"',
+            f"team = {team}",
+        ]
+        lines += [f"{k} = {v}" for k, v in extra.items()]
+        nodes.append("\n".join(lines) + "\n")
+    points = []
+    for x, z in LANE_ROAD:
+        points += ["0, 0, 0", "0, 0, 0", f"{x:g}, {height(x, z):.2f}, {z:g}"]
+    sub = (
+        '[sub_resource type="Curve3D" id="lane_road"]\n'
+        "_data = {\n"
+        f'"points": PackedVector3Array({", ".join(points)}),\n'
+        f'"tilts": PackedFloat32Array({", ".join("0" for _ in LANE_ROAD)})\n'
+        "}\n"
+        f"point_count = {len(LANE_ROAD)}\n\n"
+    )
+    nodes.append(
+        '[node name="LaneRedRoad" type="Path3D" parent="Markers"]\n'
+        'curve = SubResource("lane_road")\n'
+        f'script = ExtResource("{scripts["lane"]}")\n'
+        'marker_id = &"lane_red_road"\n'
+        "team = 1\n"
+    )
+    return sub, "\n".join(nodes)
+
+
 def map_scene(instances: dict[str, list[tuple[float, float, float, float, float]]]) -> str:
     ext: list[str] = []
     nodes: list[str] = []
@@ -257,7 +319,8 @@ def map_scene(instances: dict[str, list[tuple[float, float, float, float, float]
             f"instances = {packed(instances[key])}\n"
         )
     bounds = ext_res("Resource", f"res://{MAP_DIR}/bounds.tres")
-    header = f"[gd_scene load_steps={len(ext) + 4} format=3]\n\n" + "\n".join(ext) + "\n\n"
+    marker_sub, marker_nodes = markers_block(ext_res)
+    header = f"[gd_scene load_steps={len(ext) + 5} format=3]\n\n" + "\n".join(ext) + "\n\n"
     sub = (
         '[sub_resource type="ProceduralSkyMaterial" id="sky_mat"]\n'
         'sky_top_color = Color(0.36, 0.56, 0.84, 1)\n'
@@ -280,6 +343,7 @@ def map_scene(instances: dict[str, list[tuple[float, float, float, float, float]
         "fog_depth_begin = 1800.0\n"
         "fog_depth_end = 4200.0\n"
         "fog_sky_affect = 0.0\n\n"
+        + marker_sub
     )
     body = (
         '[node name="TestFlightMap" type="Node3D"]\n'
@@ -296,6 +360,8 @@ def map_scene(instances: dict[str, list[tuple[float, float, float, float, float]
         + "\n".join(nodes[: CHUNKS * CHUNKS + 1])
         + '\n[node name="Props" type="Node3D" parent="."]\n\n'
         + "\n".join(nodes[CHUNKS * CHUNKS + 1:])
+        + "\n"
+        + marker_nodes
     )
     return header + sub + body
 

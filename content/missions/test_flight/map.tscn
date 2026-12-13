@@ -1,4 +1,4 @@
-[gd_scene load_steps=20 format=3]
+[gd_scene load_steps=25 format=3]
 
 [ext_resource type="Script" path="res://src/mission/prop_scatter.gd" id="1_r"]
 [ext_resource type="PackedScene" path="res://assets/env/test/terrain/env_neu_testmap_terrain_00.glb" id="2_r"]
@@ -16,6 +16,10 @@
 [ext_resource type="PackedScene" path="res://assets/env/test/props/env_neu_farmhouse_a.glb" id="14_r"]
 [ext_resource type="PackedScene" path="res://assets/env/test/props/env_neu_bounds_pylon.glb" id="15_r"]
 [ext_resource type="Resource" path="res://content/missions/test_flight/bounds.tres" id="16_r"]
+[ext_resource type="Script" path="res://src/mission/markers/spawn_marker_3d.gd" id="17_r"]
+[ext_resource type="Script" path="res://src/mission/markers/area_marker_3d.gd" id="18_r"]
+[ext_resource type="Script" path="res://src/mission/markers/capture_point_3d.gd" id="19_r"]
+[ext_resource type="Script" path="res://src/mission/markers/lane_path_3d.gd" id="20_r"]
 
 [sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
 sky_top_color = Color(0.36, 0.56, 0.84, 1)
@@ -41,6 +45,13 @@ fog_density = 0.45
 fog_depth_begin = 1800.0
 fog_depth_end = 4200.0
 fog_sky_affect = 0.0
+
+[sub_resource type="Curve3D" id="lane_road"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 900, -4.87, -1600, 0, 0, 0, 0, 0, 0, 700, 5.38, -800, 0, 0, 0, 0, 0, 0, 650, 13.61, 0, 0, 0, 0, 0, 0, 0, 800, 11.45, 900),
+"tilts": PackedFloat32Array(0, 0, 0, 0)
+}
+point_count = 4
 
 [node name="TestFlightMap" type="Node3D"]
 metadata/bounds = ExtResource("16_r")
@@ -97,3 +108,59 @@ instances = PackedFloat32Array(824.19, 11.31, 1242.62, 172.91, 1.00, -380.59, 3.
 script = ExtResource("1_r")
 prop_scene = ExtResource("15_r")
 instances = PackedFloat32Array(-2000.00, 1.00, -2000.00, 0.00, 1.00, 2000.00, 17.83, -2000.00, 0.00, 1.00, 2000.00, 13.50, 2000.00, 0.00, 1.00, -2000.00, 3.51, 2000.00, 0.00, 1.00, -1750.00, 5.99, -2000.00, 0.00, 1.00, 2000.00, 11.67, -1750.00, 0.00, 1.00, 1750.00, 18.22, 2000.00, 0.00, 1.00, -2000.00, 3.45, 1750.00, 0.00, 1.00, -1500.00, 12.76, -2000.00, 0.00, 1.00, 2000.00, 7.76, -1500.00, 0.00, 1.00, 1500.00, 13.56, 2000.00, 0.00, 1.00, -2000.00, 7.41, 1500.00, 0.00, 1.00, -1250.00, 14.62, -2000.00, 0.00, 1.00, 2000.00, 7.92, -1250.00, 0.00, 1.00, 1250.00, 0.45, 2000.00, 0.00, 1.00, -2000.00, 12.55, 1250.00, 0.00, 1.00, -1000.00, 15.36, -2000.00, 0.00, 1.00, 2000.00, 8.07, -1000.00, 0.00, 1.00, 1000.00, -5.32, 2000.00, 0.00, 1.00, -2000.00, 12.41, 1000.00, 0.00, 1.00, -750.00, 14.35, -2000.00, 0.00, 1.00, 2000.00, 5.65, -750.00, 0.00, 1.00, 750.00, 0.01, 2000.00, 0.00, 1.00, -2000.00, 5.72, 750.00, 0.00, 1.00, -500.00, 6.00, -2000.00, 0.00, 1.00, 2000.00, 3.29, -500.00, 0.00, 1.00, 500.00, 3.55, 2000.00, 0.00, 1.00, -2000.00, -0.96, 500.00, 0.00, 1.00, -250.00, -2.93, -2000.00, 0.00, 1.00, 2000.00, 3.63, -250.00, 0.00, 1.00, 250.00, 0.94, 2000.00, 0.00, 1.00, -2000.00, -1.01, 250.00, 0.00, 1.00, 0.00, -2.36, -2000.00, 0.00, 1.00, 2000.00, 4.07, 0.00, 0.00, 1.00, -0.00, 0.40, 2000.00, 0.00, 1.00, -2000.00, 4.31, -0.00, 0.00, 1.00, 250.00, 6.09, -2000.00, 0.00, 1.00, 2000.00, 0.45, 250.00, 0.00, 1.00, -250.00, 3.03, 2000.00, 0.00, 1.00, -2000.00, 8.53, -250.00, 0.00, 1.00, 500.00, 4.13, -2000.00, 0.00, 1.00, 2000.00, -5.48, 500.00, 0.00, 1.00, -500.00, 4.19, 2000.00, 0.00, 1.00, -2000.00, 8.76, -500.00, 0.00, 1.00, 750.00, -2.91, -2000.00, 0.00, 1.00, 2000.00, -6.61, 750.00, 0.00, 1.00, -750.00, 7.98, 2000.00, 0.00, 1.00, -2000.00, 7.94, -750.00, 0.00, 1.00, 1000.00, -2.38, -2000.00, 0.00, 1.00, 2000.00, 0.57, 1000.00, 0.00, 1.00, -1000.00, 17.37, 2000.00, 0.00, 1.00, -2000.00, 8.56, -1000.00, 0.00, 1.00, 1250.00, 4.15, -2000.00, 0.00, 1.00, 2000.00, 10.86, 1250.00, 0.00, 1.00, -1250.00, 21.12, 2000.00, 0.00, 1.00, -2000.00, 8.25, -1250.00, 0.00, 1.00, 1500.00, 8.78, -2000.00, 0.00, 1.00, 2000.00, 16.42, 1500.00, 0.00, 1.00, -1500.00, 12.02, 2000.00, 0.00, 1.00, -2000.00, 4.38, -1500.00, 0.00, 1.00, 1750.00, 13.13, -2000.00, 0.00, 1.00, 2000.00, 15.76, 1750.00, 0.00, 1.00, -1750.00, 2.54, 2000.00, 0.00, 1.00, -2000.00, -0.02, -1750.00, 0.00, 1.00)
+
+[node name="Markers" type="Node3D" parent="."]
+
+[node name="SpawnBluePlayer" type="Node3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.17, 1200)
+script = ExtResource("17_r")
+marker_id = &"spawn_blue_player"
+team = 0
+spread_radius = 0.0
+
+[node name="SpawnRedNorth" type="Node3D" parent="Markers"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 9.02, -1200)
+script = ExtResource("17_r")
+marker_id = &"spawn_red_north"
+team = 1
+
+[node name="SpawnRedEast" type="Node3D" parent="Markers"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 1200, 2.54, 0)
+script = ExtResource("17_r")
+marker_id = &"spawn_red_east"
+team = 1
+
+[node name="AaSiteNorth" type="Node3D" parent="Markers"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 300, 5.34, -700)
+script = ExtResource("17_r")
+marker_id = &"aa_site_north"
+team = 1
+spread_radius = 60.0
+
+[node name="AreaWaypoint" type="Node3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -800, -2.30, 400)
+script = ExtResource("18_r")
+marker_id = &"area_waypoint"
+team = 0
+radius = 200.0
+
+[node name="AreaRedBase" type="Node3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.06, -1500)
+script = ExtResource("18_r")
+marker_id = &"area_red_base"
+team = 1
+shape = 1
+size = Vector2(600, 300)
+
+[node name="CaptureBridge" type="Node3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 13.92, 0)
+script = ExtResource("19_r")
+marker_id = &"capture_bridge"
+team = 2
+radius = 90.0
+
+[node name="LaneRedRoad" type="Path3D" parent="Markers"]
+curve = SubResource("lane_road")
+script = ExtResource("20_r")
+marker_id = &"lane_red_road"
+team = 1
