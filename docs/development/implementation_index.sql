@@ -1390,6 +1390,12 @@ INSERT INTO "artifact_changes" VALUES(23,'tests/unit/ui/test_frame_stats.gd.uid'
 INSERT INTO "artifact_changes" VALUES(23,'tools/capture_screenshot.gd','modified',NULL,5,0);
 INSERT INTO "artifact_changes" VALUES(23,'tools/export_linux.sh','modified',NULL,7,2);
 INSERT INTO "artifact_changes" VALUES(23,'tools/probe_camera_jitter.gd','modified',NULL,3,2);
+INSERT INTO "artifact_changes" VALUES(24,'.github/workflows/build-android.yml','added',NULL,128,0);
+INSERT INTO "artifact_changes" VALUES(24,'CLAUDE.md','modified',NULL,1,0);
+INSERT INTO "artifact_changes" VALUES(24,'docs/08-build-release.md','modified',NULL,46,6);
+INSERT INTO "artifact_changes" VALUES(24,'export_presets.cfg','modified',NULL,63,0);
+INSERT INTO "artifact_changes" VALUES(24,'tests/tools/test_export_presets.py','added',NULL,81,0);
+INSERT INTO "artifact_changes" VALUES(24,'tools/export_android.sh','added',NULL,65,0);
 CREATE TABLE artifact_dependencies (
     from_path TEXT NOT NULL REFERENCES artifacts(path),
     to_path   TEXT NOT NULL,                       -- may point to a not-yet-indexed path
@@ -1616,7 +1622,7 @@ CREATE TABLE artifacts (
     created_run  INTEGER REFERENCES runs(id),
     last_run     INTEGER REFERENCES runs(id)
 );
-INSERT INTO "artifacts" VALUES('CLAUDE.md','doc','root','active',1,22);
+INSERT INTO "artifacts" VALUES('CLAUDE.md','doc','root','active',1,24);
 INSERT INTO "artifacts" VALUES('README.md','doc','root','active',1,3);
 INSERT INTO "artifacts" VALUES('tools/impl_index.py','tool','tools','active',1,7);
 INSERT INTO "artifacts" VALUES('tools/sync_backlog.py','tool','tools','active',1,1);
@@ -1627,7 +1633,7 @@ INSERT INTO "artifacts" VALUES('docs/04-aircraft-units.md','doc','docs','active'
 INSERT INTO "artifacts" VALUES('docs/05-campaign-missions.md','doc','docs','active',1,1);
 INSERT INTO "artifacts" VALUES('docs/06-controls-ux.md','doc','docs','active',1,22);
 INSERT INTO "artifacts" VALUES('docs/07-performance-budgets.md','doc','docs','active',1,1);
-INSERT INTO "artifacts" VALUES('docs/08-build-release.md','doc','docs','active',1,11);
+INSERT INTO "artifacts" VALUES('docs/08-build-release.md','doc','docs','active',1,24);
 INSERT INTO "artifacts" VALUES('docs/09-testing-qa.md','doc','docs','active',1,1);
 INSERT INTO "artifacts" VALUES('docs/10-roadmap.md','doc','docs','active',1,1);
 INSERT INTO "artifacts" VALUES('docs/backlog/M0-foundation.md','doc','docs','active',1,1);
@@ -2806,7 +2812,7 @@ INSERT INTO "artifacts" VALUES('tests/unit/core/test_rng.gd.uid','test','unit','
 INSERT INTO "artifacts" VALUES('.github/workflows/ci.yml','config','ci','active',8,20);
 INSERT INTO "artifacts" VALUES('tests/tools/test_check_architecture.py','test','tools','active',10,10);
 INSERT INTO "artifacts" VALUES('tools/check_architecture.py','tool','tools','active',10,10);
-INSERT INTO "artifacts" VALUES('export_presets.cfg','config','root','active',11,11);
+INSERT INTO "artifacts" VALUES('export_presets.cfg','config','root','active',11,24);
 INSERT INTO "artifacts" VALUES('tools/export_linux.sh','tool','tools','active',11,23);
 INSERT INTO "artifacts" VALUES('.github/workflows/build-linux.yml','config','ci','active',11,11);
 INSERT INTO "artifacts" VALUES('.github/ISSUE_TEMPLATE/bug.md','config','ci','active',12,12);
@@ -2941,10 +2947,13 @@ INSERT INTO "artifacts" VALUES('src/ui/debug/debug_overlay.gd','script','ui','ac
 INSERT INTO "artifacts" VALUES('src/ui/debug/frame_stats.gd','script','ui','active',23,23);
 INSERT INTO "artifacts" VALUES('tests/integration/ui/test_debug_overlay.gd','test','integration','active',23,23);
 INSERT INTO "artifacts" VALUES('tests/unit/ui/test_frame_stats.gd','test','unit','active',23,23);
-INSERT INTO "artifacts" VALUES('src/ui/debug/debug_overlay.gd.uid','other','ui','active',23,23);
-INSERT INTO "artifacts" VALUES('src/ui/debug/frame_stats.gd.uid','other','ui','active',23,23);
-INSERT INTO "artifacts" VALUES('tests/integration/ui/test_debug_overlay.gd.uid','test','integration','active',23,23);
-INSERT INTO "artifacts" VALUES('tests/unit/ui/test_frame_stats.gd.uid','test','unit','active',23,23);
+INSERT INTO "artifacts" VALUES('src/ui/debug/debug_overlay.gd.uid','other','ui','deleted',23,23);
+INSERT INTO "artifacts" VALUES('src/ui/debug/frame_stats.gd.uid','other','ui','deleted',23,23);
+INSERT INTO "artifacts" VALUES('tests/integration/ui/test_debug_overlay.gd.uid','test','integration','deleted',23,23);
+INSERT INTO "artifacts" VALUES('tests/unit/ui/test_frame_stats.gd.uid','test','unit','deleted',23,23);
+INSERT INTO "artifacts" VALUES('tests/tools/test_export_presets.py','test','tools','active',24,24);
+INSERT INTO "artifacts" VALUES('tools/export_android.sh','tool','tools','active',24,24);
+INSERT INTO "artifacts" VALUES('.github/workflows/build-android.yml','config','ci','active',24,24);
 CREATE TABLE decisions (
     id       TEXT PRIMARY KEY,                     -- 'ADR-001', 'D-5'
     title    TEXT NOT NULL,
@@ -4319,6 +4328,12 @@ INSERT INTO "issue_artifacts" VALUES('M1-11','tests/unit/ui/test_frame_stats.gd.
 INSERT INTO "issue_artifacts" VALUES('M1-11','tools/capture_screenshot.gd',23);
 INSERT INTO "issue_artifacts" VALUES('M1-11','tools/export_linux.sh',23);
 INSERT INTO "issue_artifacts" VALUES('M1-11','tools/probe_camera_jitter.gd',23);
+INSERT INTO "issue_artifacts" VALUES('M1-10','.github/workflows/build-android.yml',24);
+INSERT INTO "issue_artifacts" VALUES('M1-10','CLAUDE.md',24);
+INSERT INTO "issue_artifacts" VALUES('M1-10','docs/08-build-release.md',24);
+INSERT INTO "issue_artifacts" VALUES('M1-10','export_presets.cfg',24);
+INSERT INTO "issue_artifacts" VALUES('M1-10','tests/tools/test_export_presets.py',24);
+INSERT INTO "issue_artifacts" VALUES('M1-10','tools/export_android.sh',24);
 CREATE TABLE issue_dependencies (
     issue_id      TEXT NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
     depends_on_id TEXT NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
@@ -4469,7 +4484,7 @@ INSERT INTO "issues" VALUES('M1-06','M1','CameraRig: oblique chase camera','["ar
 INSERT INTO "issues" VALUES('M1-07','M1','Test map: terrain, sky, lighting','["area:art", "prio:P1", "size:M", "type:content"]',16,'done','2026-12-13T18:10:41+00:00');
 INSERT INTO "issues" VALUES('M1-08','M1','Keyboard and gamepad input sources','["area:input", "prio:P0", "size:S", "type:feature"]',17,'done','2026-12-13T18:13:13+00:00');
 INSERT INTO "issues" VALUES('M1-09','M1','Touch controls: floating stick and buttons','["area:input", "prio:P0", "size:M", "type:feature"]',18,'done','2026-12-13T18:19:54+00:00');
-INSERT INTO "issues" VALUES('M1-10','M1','Android debug export on a real device','["area:platform", "prio:P0", "size:M", "type:tech"]',19,'planned','2026-12-13T17:09:22+00:00');
+INSERT INTO "issues" VALUES('M1-10','M1','Android debug export on a real device','["area:platform", "prio:P0", "size:M", "type:tech"]',19,'in_progress','2026-12-13T18:31:23+00:00');
 INSERT INTO "issues" VALUES('M1-11','M1','Debug overlay','["area:ui", "prio:P1", "size:S", "type:feature"]',20,'done','2026-12-13T18:22:52+00:00');
 INSERT INTO "issues" VALUES('M2-01','M2','Team, Health and DamageInfo','["area:combat", "prio:P0", "size:S", "type:feature"]',21,'planned','2026-12-13T17:09:22+00:00');
 INSERT INTO "issues" VALUES('M2-02','M2','WeaponDef and projectile pool','["area:combat", "prio:P0", "size:M", "type:feature"]',22,'planned','2026-12-13T17:09:22+00:00');
@@ -4609,6 +4624,7 @@ INSERT INTO "runs" VALUES(20,'M1-07','implementation','m1/M1-07-test-map','origi
 INSERT INTO "runs" VALUES(21,'M1-08','implementation','m1/M1-08-keyboard-gamepad','origin/m1/M1-07-test-map','b1edd8d383bf4f3ae13755f7ae225855f3381407926c4c81757c2c676b111520',NULL,'claude','2026-12-13T18:11:21+00:00','2026-12-13T18:13:13+00:00','done','InputActions (docs/06 bindings), DeviceInputSource with Settings dead zone/curve, edge-triggered altitude, gamepad hot-plug; sandbox flown with device input, Test flight button in the main menu.',88,0);
 INSERT INTO "runs" VALUES(22,'M1-09','implementation','m1/M1-09-touch-controls','origin/m1/M1-08-keyboard-gamepad','5881d168f1564ffc44bab273e4c6d37568688c899bca3c0bcec1155856607f7c',NULL,'claude','2026-12-13T18:14:10+00:00','2026-12-13T18:19:54+00:00','done','Multi-touch floating stick + FIRE/2ND/altitude/SPECIAL/pause, safe-area and dp-aware layout with scale, opacity and left-handed mirror; TouchInputSource; desktop mouse preview.',103,0);
 INSERT INTO "runs" VALUES(23,'M1-11','implementation','m1/M1-11-debug-overlay','origin/m1/M1-09-touch-controls','59e146576726d3c8fc1511dee94c1d12685ae666f901e7a429405432405c017c',NULL,'claude','2026-12-13T18:20:22+00:00','2026-12-13T18:22:52+00:00','done','Debug-only overlay autoload (F3 / three-finger tap) with FPS, p50/p95 frame time, draw calls, physics time, speed/heading/band; release export check; camera look-ahead scaled by distance.',111,0);
+INSERT INTO "runs" VALUES(24,'M1-10','implementation','m1/M1-10-android-debug','origin/main','8f14d6c225427cfdb0be865e0566424cb5e253fdd1e7ac9d20bd5944c03b3d0c',NULL,'claude','2026-12-13T18:26:41+00:00','2026-12-13T18:31:23+00:00','partial','Android arm64 debug APK export: preset, tools/export_android.sh, build-android.yml (CI APK 28.6 MB, apksigner v2/v3 verified), docs/08 SDK setup Debian/Fedora + adb. Pending: physical phone test + FPS by owner.',23,0);
 CREATE TABLE symbols (
     path TEXT NOT NULL REFERENCES artifacts(path),
     name TEXT NOT NULL,
@@ -5016,6 +5032,8 @@ INSERT INTO "symbols" VALUES('tests/integration/ui/test_debug_overlay.gd','test_
 INSERT INTO "symbols" VALUES('tests/integration/ui/test_debug_overlay.gd','test_three_finger_tap_toggles','func',30);
 INSERT INTO "symbols" VALUES('tests/integration/ui/test_debug_overlay.gd','test_report_lists_frame_render_and_flight_values','func',46);
 INSERT INTO "symbols" VALUES('tests/tools/test_check_assets.py','make_glb','func',18);
+INSERT INTO "symbols" VALUES('tests/tools/test_export_presets.py','_parse_cfg','func',17);
+INSERT INTO "symbols" VALUES('tests/tools/test_export_presets.py','_unquote','func',35);
 INSERT INTO "symbols" VALUES('tests/unit/core/test_event_log.gd','before_test','func',7);
 INSERT INTO "symbols" VALUES('tests/unit/core/test_event_log.gd','_seqs','func',12);
 INSERT INTO "symbols" VALUES('tests/unit/core/test_event_log.gd','test_keeps_order_below_capacity','func',20);
@@ -5252,5 +5270,5 @@ SELECT d.* FROM artifact_dependencies d
 LEFT JOIN artifacts a ON a.path = d.to_path AND a.status = 'active'
 WHERE a.path IS NULL;
 DELETE FROM "sqlite_sequence";
-INSERT INTO "sqlite_sequence" VALUES('runs',23);
+INSERT INTO "sqlite_sequence" VALUES('runs',24);
 COMMIT;
