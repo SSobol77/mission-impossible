@@ -1,0 +1,142 @@
+# SPDX-License-Identifier: GPL-2.0-only
+## Hangar (M4-03): only allowed and unlocked aircraft are selectable, loadouts change the
+## definition, and the choice reaches the mission scene.
+extends GdUnitTestSuite
+
+const HANGAR: String = "res://src/ui/mission/hangar.tscn"
+const MISSION_SCENE: String = "res://src/mission/mission_sandbox.tscn"
+const BRIEFING: String = "res://src/ui/mission/briefing.tscn"
+const TEMPLATE: String = "res://content/missions/_template/mission.tres"
+const FIGHTER: String = "res://content/aircraft/blue_fighter_t1.tres"
+const BOMBER: String = "res://content/aircraft/blue_bomber_t1.tres"
+const SCOUT: String = "res://content/aircraft/blue_scout_t1.tres"
+
+var _navigated: Array[String] = []
+
+
+func before_test() -> void:
+	TranslationServer.set_locale("en")
+	InputActions.install()
+	_navigated = []
+
+
+func after_test() -> void:
+	SceneRouter.current_params = {}
+
+
+## Template mission allowing the fighter, the bomber and a tier-2 fighter (locked by default).
+func _mission() -> MissionDef:
+	var m: MissionDef = (load(TEMPLATE) as MissionDef).duplicate()
+	var t2: AircraftDef = (load(FIGHTER) as AircraftDef).duplicate()
+	t2.id = &"blue_fighter_t2_test"
+	t2.tier = 2
+	m.allowed_aircraft = [load(FIGHTER), load(BOMBER), t2]
+	return m
+
+
+func _hangar(params: Dictionary) -> HangarScreen:
+	SceneRouter.current_params = params
+	var screen: HangarScreen = (load(HANGAR) as PackedScene).instantiate()
+	screen.navigate = false
+	screen.navigation_requested.connect(func(path: String) -> void: _navigated.append(path))
+	add_child(screen)
+	auto_free(screen)
+	return screen
+
+
+func test_only_allowed_and_unlocked_aircraft_are_selectable() -> void:
+	var screen: HangarScreen = _hangar({HangarScreen.PARAMS_KEY: _mission()})
+	assert_int(screen.aircraft_buttons.size()).is_equal(3)
+	assert_bool(screen.aircraft_buttons[&"blue_fighter_t2_test"].disabled).is_true()
+	assert_bool(screen.aircraft_buttons[&"blue_bomber_t1"].disabled).is_false()
+	# First selectable aircraft is preselected.
+	assert_str(String(screen.selected.id)).is_equal("blue_fighter_t1")
+	assert_bool(screen.select_aircraft(&"blue_fighter_t2_test")).is_false()
+	assert_bool(screen.select_aircraft(&"blue_scout_t1")).is_false()
+	assert_str(String(screen.selected.id)).is_equal("blue_fighter_t1")
+	assert_bool(screen.select_aircraft(&"blue_bomber_t1")).is_true()
+	assert_str(String(screen.selected.id)).is_equal("blue_bomber_t1")
+
+
+func test_unlocked_tier_two_becomes_selectable() -> void:
+	var params: Dictionary = {
+		HangarScreen.PARAMS_KEY: _mission(), AircraftUnlocks.UNLOCKS_KEY: ["blue_fighter_t2_test"]
+	}
+	var screen: HangarScreen = _hangar(params)
+	assert_bool(screen.aircraft_buttons[&"blue_fighter_t2_test"].disabled).is_false()
+	assert_bool(screen.select_aircraft(&"blue_fighter_t2_test")).is_true()
+
+
+func test_loadout_changes_the_definition_and_the_stats() -> void:
+	var screen: HangarScreen = _hangar({HangarScreen.PARAMS_KEY: _mission()})
+	screen.select_aircraft(&"blue_bomber_t1")
+	assert_array(screen.loadout_buttons.keys()).contains_exactly([&"bomber_t1_standard", &"bomber_t1_heavy"])
+	assert_str(String(screen.selected_loadout)).is_equal("bomber_t1_standard")
+	var standard: float = screen.stat_bar(&"ordnance").value
+	assert_bool(screen.select_loadout(&"bomber_t1_heavy")).is_true()
+	var def: AircraftDef = screen.effective_definition()
+	assert_int(def.secondary_ammo).is_equal(12)
+	assert_int(def.special_charges).is_equal(0)
+	assert_float(screen.stat_bar(&"ordnance").value).is_greater(standard)
+	assert_str(screen.weapons_text()).contains("×12")
+	# The shared content resource is never modified.
+	assert_int((load(BOMBER) as AircraftDef).secondary_ammo).is_equal(8)
+	assert_bool(screen.select_loadout(&"no_such_loadout")).is_false()
+
+
+func test_selection_is_passed_to_the_mission() -> void:
+	var screen: HangarScreen = _hangar({HangarScreen.PARAMS_KEY: TEMPLATE})
+	# The template only allows the fighter.
+	screen.select_loadout(&"fighter_t1_flares")
+	await await_idle_frame()
+	assert_bool(screen.launch_button.has_focus()).is_true()
+	screen.launch()
+	assert_array(_navigated).contains_exactly([MISSION_SCENE])
+	var params: Dictionary = screen.launch_params()
+	assert_str(str(params[MissionController.AIRCRAFT_KEY])).is_equal(FIGHTER)
+	assert_str(str(params[MissionController.LOADOUT_KEY])).is_equal("fighter_t1_flares")
+	# The mission scene flies exactly that choice.
+	SceneRouter.current_params = params
+	var sandbox: FlightSandbox = (load(MISSION_SCENE) as PackedScene).instantiate()
+	sandbox.use_device_input = false
+	add_child(sandbox)
+	auto_free(sandbox)
+	assert_str(String(sandbox.aircraft.definition.id)).is_equal("blue_fighter_t1")
+	assert_int(sandbox.aircraft.missile_launcher.ammo_left).is_equal(2)
+	assert_int(sandbox.aircraft.flare_charges).is_equal(6)
+
+
+func test_bomber_choice_flies_with_bombs() -> void:
+	var params: Dictionary = {
+		MissionController.PARAMS_KEY: _mission(),
+		MissionController.AIRCRAFT_KEY: BOMBER,
+		MissionController.LOADOUT_KEY: "bomber_t1_heavy",
+	}
+	SceneRouter.current_params = params
+	var sandbox: FlightSandbox = (load(MISSION_SCENE) as PackedScene).instantiate()
+	sandbox.use_device_input = false
+	add_child(sandbox)
+	auto_free(sandbox)
+	assert_str(String(sandbox.aircraft.definition.id)).is_equal("blue_bomber_t1")
+	assert_int(sandbox.aircraft.bomb_bay.ammo_left).is_equal(12)
+	assert_object(sandbox.aircraft.turret).is_not_null()
+	assert_object(sandbox.aircraft.bomb_pool).is_not_null()
+
+
+func test_back_returns_to_the_briefing() -> void:
+	var screen: HangarScreen = _hangar({HangarScreen.PARAMS_KEY: TEMPLATE})
+	screen.propagate_notification(NOTIFICATION_WM_GO_BACK_REQUEST)
+	assert_array(_navigated).contains_exactly([BRIEFING])
+
+
+func test_stat_values_order_the_roles() -> void:
+	var fighter: Dictionary[StringName, float] = HangarScreen.stat_values(load(FIGHTER) as AircraftDef)
+	var bomber: Dictionary[StringName, float] = HangarScreen.stat_values(load(BOMBER) as AircraftDef)
+	var scout: Dictionary[StringName, float] = HangarScreen.stat_values(load(SCOUT) as AircraftDef)
+	assert_float(scout[&"speed"]).is_greater(fighter[&"speed"])
+	assert_float(fighter[&"speed"]).is_greater(bomber[&"speed"])
+	assert_float(bomber[&"armor"]).is_greater(fighter[&"armor"])
+	assert_float(bomber[&"ordnance"]).is_greater(fighter[&"ordnance"])
+	assert_float(scout[&"radar"]).is_greater(bomber[&"radar"])
+	for stat: StringName in HangarScreen.STATS:
+		assert_float(fighter[stat]).is_between(0.0, 1.0)

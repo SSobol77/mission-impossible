@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-2.0-only
-## End-to-end screen flow probe (M3-07 acceptance): Main Menu → Briefing → Mission → (pause,
+## End-to-end screen flow probe (M3-07 acceptance): Main Menu → Briefing → Hangar (M4-03) →
+## Mission → (pause,
 ## resume) → Results → Main Menu, driven only by injected input events, once per device:
 ## keyboard (Enter / Esc), gamepad (A / Start) and touch (taps on the focused button; pause via
 ## the Android back request, because touch has no pause key). Runs the real scenes through
@@ -10,13 +11,16 @@
 ## Prints one JSON line per device pass and a summary; exit 1 on any failed step.
 extends Node
 
-enum Step { MENU, BRIEFING, MISSION, PAUSED, RESUMED, RESULTS, BACK_IN_MENU }
+enum Step { MENU, BRIEFING, HANGAR, MISSION, PAUSED, RESUMED, RESULTS, BACK_IN_MENU }
 
 const BOOT: String = "res://src/ui/boot/boot.tscn"
 const MAIN_MENU: String = "res://src/ui/main_menu/main_menu.tscn"
 const BRIEFING: String = "res://src/ui/mission/briefing.tscn"
+const HANGAR: String = "res://src/ui/mission/hangar.tscn"
 const MISSION: String = "res://src/mission/mission_sandbox.tscn"
-const STEP_NAMES: PackedStringArray = ["menu", "briefing", "mission", "paused", "resumed", "results", "menu_again"]
+const STEP_NAMES: PackedStringArray = [
+	"menu", "briefing", "hangar", "mission", "paused", "resumed", "results", "menu_again"
+]
 
 var _devices: PackedStringArray = ["keyboard", "gamepad", "touch"]
 var _device_index: int = 0
@@ -76,6 +80,8 @@ func _process(delta: float) -> void:
 			_on_menu(scene)
 		Step.BRIEFING:
 			_on_briefing(scene)
+		Step.HANGAR:
+			_on_hangar(scene)
 		Step.MISSION:
 			_on_mission(scene)
 		Step.PAUSED:
@@ -105,6 +111,16 @@ func _on_briefing(scene: Node) -> void:
 	if not briefing.start_button.has_focus() or _wait_frames(5):
 		return
 	_activate(briefing.start_button)
+	_next(Step.HANGAR)
+
+
+func _on_hangar(scene: Node) -> void:
+	if scene.scene_file_path != HANGAR:
+		return
+	var hangar: HangarScreen = scene as HangarScreen
+	if not hangar.launch_button.has_focus() or _wait_frames(5):
+		return
+	_activate(hangar.launch_button)
 	_next(Step.MISSION)
 
 

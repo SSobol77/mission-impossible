@@ -8,6 +8,7 @@ const TEMPLATE: String = "res://content/missions/_template/mission.tres"
 const BRIEFING: String = "res://src/ui/mission/briefing.tscn"
 const MISSION_SCENE: String = "res://src/mission/mission_sandbox.tscn"
 const MAIN_MENU: String = "res://src/ui/main_menu/main_menu.tscn"
+const HANGAR: String = "res://src/ui/mission/hangar.tscn"
 
 var _navigated: Array[String] = []
 
@@ -131,10 +132,10 @@ func test_briefing_start_and_back_navigate() -> void:
 	await await_idle_frame()
 	assert_bool(screen.start_button.has_focus()).is_true()
 	_press(_key(KEY_ENTER))
-	assert_array(_navigated).contains_exactly([MISSION_SCENE])
+	assert_array(_navigated).contains_exactly([HANGAR])
 	_press(_joy(JOY_BUTTON_B))
 	screen.propagate_notification(NOTIFICATION_WM_GO_BACK_REQUEST)
-	assert_array(_navigated).contains_exactly([MISSION_SCENE, MAIN_MENU, MAIN_MENU])
+	assert_array(_navigated).contains_exactly([HANGAR, MAIN_MENU, MAIN_MENU])
 
 
 func test_briefing_start_by_gamepad_and_touch() -> void:
@@ -142,7 +143,7 @@ func test_briefing_start_by_gamepad_and_touch() -> void:
 	await await_idle_frame()
 	_press(_joy(JOY_BUTTON_A))
 	_press(_tap(screen.start_button))
-	assert_array(_navigated).contains_exactly([MISSION_SCENE, MISSION_SCENE])
+	assert_array(_navigated).contains_exactly([HANGAR, HANGAR])
 
 
 func test_pause_opens_resumes_and_freezes_clock() -> void:

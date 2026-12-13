@@ -70,8 +70,14 @@ Boot → Splash → Main Menu ─┬─ Continue / Campaign Map → Mission Brie
 **Implementation (M3-07).** Main Menu → `Mission` → Briefing (`src/ui/mission/briefing.tscn`: map
 preview from the mission's markers, visible objectives, recommended role) → Mission
 (`src/mission/mission_sandbox.tscn`) → Results (shown 2.5 s after the end banner: outcome,
-reason, stars, kills, time, credits; `Continue` / `Retry`) → Main Menu. Hangar and Campaign Map
-follow in M4. Every screen is fully usable with touch, gamepad and keyboard:
+reason, stars, kills, time, credits; `Continue` / `Retry`) → Main Menu. Campaign Map follows in M4.
+
+**Implementation (M4-03).** Briefing `Start` → Hangar (`src/ui/mission/hangar.tscn`): one button per
+aircraft in `MissionDef.allowed_aircraft` (locked ones disabled, shown as "name · locked"; unlock rule in
+`AircraftUnlocks`: tier 1 always, higher tiers from the `unlocked_aircraft` param), a lit turntable
+preview, six stat bars (speed, turn, armour, guns, ordnance, specials) and one toggle per `LoadoutDef`.
+`Launch` passes `aircraft` + `loadout` to the mission scene; `MissionController` applies
+`AircraftDef.with_loadout()`; `Back` returns to the briefing. Every screen is fully usable with touch, gamepad and keyboard:
 
 | Action | Touch | Gamepad | Keyboard |
 |---|---|---|---|

@@ -18,6 +18,8 @@ signal mission_finished(result: MissionResult)
 const PARAMS_KEY: String = "mission"
 ## SceneRouter param with the chosen aircraft (hangar, M4); default: first allowed aircraft.
 const AIRCRAFT_KEY: String = "aircraft"
+## SceneRouter param with the chosen loadout id (hangar, M4-03); default: the base loadout.
+const LOADOUT_KEY: String = "loadout"
 const PLAYER_SPAWN_MARKER: StringName = &"spawn_blue_player"
 ## After aircraft (0), AA guns (50) and the pools (100): objectives see this tick's combat.
 const DIRECTOR_PRIORITY: int = 200
@@ -40,6 +42,8 @@ func _enter_tree() -> void:
 		mission = selected
 	var player: Aircraft = get_parent().get_node_or_null(^"Aircraft") as Aircraft
 	var aircraft_def: AircraftDef = player_aircraft(mission, SceneRouter.current_params.get(AIRCRAFT_KEY, null))
+	if aircraft_def != null:
+		aircraft_def = aircraft_def.with_loadout(StringName(str(SceneRouter.current_params.get(LOADOUT_KEY, ""))))
 	if player != null and aircraft_def != null and not player.is_node_ready():
 		player.definition = aircraft_def
 
