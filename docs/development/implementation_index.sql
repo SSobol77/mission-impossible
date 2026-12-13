@@ -1204,6 +1204,10 @@ INSERT INTO "artifact_changes" VALUES(7,'tests/unit/core/test_rng.gd.uid','added
 INSERT INTO "artifact_changes" VALUES(7,'tools/impl_index.py','modified',NULL,2,2);
 INSERT INTO "artifact_changes" VALUES(8,'.github/workflows/ci.yml','added',NULL,88,0);
 INSERT INTO "artifact_changes" VALUES(9,'.github/workflows/ci.yml','added',NULL,100,0);
+INSERT INTO "artifact_changes" VALUES(10,'.github/workflows/ci.yml','modified',NULL,22,4);
+INSERT INTO "artifact_changes" VALUES(10,'CLAUDE.md','modified',NULL,2,0);
+INSERT INTO "artifact_changes" VALUES(10,'tests/tools/test_check_architecture.py','added',NULL,60,0);
+INSERT INTO "artifact_changes" VALUES(10,'tools/check_architecture.py','added',NULL,116,0);
 CREATE TABLE artifact_dependencies (
     from_path TEXT NOT NULL REFERENCES artifacts(path),
     to_path   TEXT NOT NULL,                       -- may point to a not-yet-indexed path
@@ -1263,7 +1267,7 @@ CREATE TABLE artifacts (
     created_run  INTEGER REFERENCES runs(id),
     last_run     INTEGER REFERENCES runs(id)
 );
-INSERT INTO "artifacts" VALUES('CLAUDE.md','doc','root','active',1,9);
+INSERT INTO "artifacts" VALUES('CLAUDE.md','doc','root','active',1,10);
 INSERT INTO "artifacts" VALUES('README.md','doc','root','active',1,3);
 INSERT INTO "artifacts" VALUES('tools/impl_index.py','tool','tools','active',1,7);
 INSERT INTO "artifacts" VALUES('tools/sync_backlog.py','tool','tools','active',1,1);
@@ -2450,7 +2454,9 @@ INSERT INTO "artifacts" VALUES('tests/integration/core/test_settings.gd.uid','te
 INSERT INTO "artifacts" VALUES('tests/unit/core/test_event_log.gd.uid','test','unit','deleted',7,7);
 INSERT INTO "artifacts" VALUES('tests/unit/core/test_game_clock.gd.uid','test','unit','deleted',7,7);
 INSERT INTO "artifacts" VALUES('tests/unit/core/test_rng.gd.uid','test','unit','deleted',7,7);
-INSERT INTO "artifacts" VALUES('.github/workflows/ci.yml','config','ci','active',8,9);
+INSERT INTO "artifacts" VALUES('.github/workflows/ci.yml','config','ci','active',8,10);
+INSERT INTO "artifacts" VALUES('tests/tools/test_check_architecture.py','test','tools','active',10,10);
+INSERT INTO "artifacts" VALUES('tools/check_architecture.py','tool','tools','active',10,10);
 CREATE TABLE decisions (
     id       TEXT PRIMARY KEY,                     -- 'ADR-001', 'D-5'
     title    TEXT NOT NULL,
@@ -3639,6 +3645,10 @@ INSERT INTO "issue_artifacts" VALUES('M0-05','tests/unit/core/test_rng.gd.uid',7
 INSERT INTO "issue_artifacts" VALUES('M0-05','tools/impl_index.py',7);
 INSERT INTO "issue_artifacts" VALUES('M0-06','.github/workflows/ci.yml',8);
 INSERT INTO "issue_artifacts" VALUES('M0-06','.github/workflows/ci.yml',9);
+INSERT INTO "issue_artifacts" VALUES('M0-07','.github/workflows/ci.yml',10);
+INSERT INTO "issue_artifacts" VALUES('M0-07','CLAUDE.md',10);
+INSERT INTO "issue_artifacts" VALUES('M0-07','tests/tools/test_check_architecture.py',10);
+INSERT INTO "issue_artifacts" VALUES('M0-07','tools/check_architecture.py',10);
 CREATE TABLE issue_dependencies (
     issue_id      TEXT NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
     depends_on_id TEXT NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
@@ -3777,7 +3787,7 @@ INSERT INTO "issues" VALUES('M0-03','M0','Lint and format tooling (gdtoolkit)','
 INSERT INTO "issues" VALUES('M0-04','M0','Test framework: gdUnit4 headless','["area:ci", "prio:P0", "size:M", "type:test"]',4,'done','2026-12-13T17:31:25+00:00');
 INSERT INTO "issues" VALUES('M0-05','M0','Core autoloads: Rng, GameClock, Settings, SceneRouter, EventLog','["area:core", "prio:P0", "size:M", "type:feature"]',5,'done','2026-12-13T17:33:35+00:00');
 INSERT INTO "issues" VALUES('M0-06','M0','CI workflow: lint, import, tests','["area:ci", "prio:P0", "size:M", "type:tech"]',6,'done','2026-12-13T17:36:38+00:00');
-INSERT INTO "issues" VALUES('M0-07','M0','Architecture conformance check','["area:ci", "prio:P1", "size:S", "type:tech"]',7,'planned','2026-12-13T17:09:22+00:00');
+INSERT INTO "issues" VALUES('M0-07','M0','Architecture conformance check','["area:ci", "prio:P1", "size:S", "type:tech"]',7,'done','2026-12-13T17:36:51+00:00');
 INSERT INTO "issues" VALUES('M0-08','M0','Linux export preset and CI artifact','["area:platform", "prio:P0", "size:M", "type:tech"]',8,'planned','2026-12-13T17:09:22+00:00');
 INSERT INTO "issues" VALUES('M0-09','M0','Issue templates; keep CLAUDE.md commands in sync','["area:ci", "prio:P1", "size:S", "type:docs"]',9,'planned','2026-12-13T17:09:22+00:00');
 INSERT INTO "issues" VALUES('M1-01','M1','Data resources: AircraftDef and AltitudeBand','["area:flight", "prio:P0", "size:S", "type:feature"]',10,'planned','2026-12-13T17:09:22+00:00');
@@ -3915,6 +3925,7 @@ INSERT INTO "runs" VALUES(6,'M0-04','implementation','m0/M0-04-tests','origin/m0
 INSERT INTO "runs" VALUES(7,'M0-05','implementation','m0/M0-05-core-autoloads','origin/m0/M0-04-tests','f1d1acb2e0432853a20dbbb578dbab14f15566b1ce9dd3a9df28e331350a3a73',NULL,'claude','2026-12-13T17:31:47+00:00','2026-12-13T17:33:35+00:00','done','Seeded stream-split Rng, GameClock (pause, time scale, fixed-tick mission time), Settings (typed defaults, atomic per-key persistence), SceneRouter (threaded loading + overlay), EventLog ring buffer; 19 new tests.',22,0);
 INSERT INTO "runs" VALUES(8,'M0-06','implementation','m0/M0-06-ci','origin/m0/M0-05-core-autoloads','496e737b7bfd7ee40b56f464e19b025172bb32e306f6ae92fb0986d6ddcd1fef',NULL,'claude','2026-12-13T17:33:45+00:00','2026-12-13T17:34:09+00:00','done','GitHub Actions CI on PRs and main: Godot 4.8 download pinned by SHA-512 and cached, backlog validation, implementation index check, lint, headless import, gdUnit4 tests, report artifact.',22,0);
 INSERT INTO "runs" VALUES(9,'M0-06','fix','m0/M0-06-ci','origin/m0/M0-05-core-autoloads','96760d76a9817f7d902a554932e231607ecdedcdb31e07d3cfcf003b01ad8508',103,'claude','2026-12-13T17:36:37+00:00','2026-12-13T17:36:38+00:00','done','CI checkout rewritten for SHA-256 object format repository; CI green (22 tests)',22,0);
+INSERT INTO "runs" VALUES(10,'M0-07','implementation','m0/M0-07-arch-check','origin/m0/M0-06-ci','8a1716b5bf287757d98f296d08dd6ea25de2fda250dc19ec19e4563679b2ac9c',104,'claude','2026-12-13T17:36:51+00:00','2026-12-13T17:36:51+00:00','done','tools/check_architecture.py enforcing core layering (R1), input confinement (R3) and seeded randomness (R5) with file:line output; Python unit tests; wired into CI. (Re-recorded after merging the M0-06 CI fix.)',NULL,NULL);
 CREATE TABLE symbols (
     path TEXT NOT NULL REFERENCES artifacts(path),
     name TEXT NOT NULL,
@@ -4085,5 +4096,5 @@ SELECT d.* FROM artifact_dependencies d
 LEFT JOIN artifacts a ON a.path = d.to_path AND a.status = 'active'
 WHERE a.path IS NULL;
 DELETE FROM "sqlite_sequence";
-INSERT INTO "sqlite_sequence" VALUES('runs',9);
+INSERT INTO "sqlite_sequence" VALUES('runs',10);
 COMMIT;
