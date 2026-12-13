@@ -366,6 +366,8 @@ def scan_file(rel: str, class_map: dict[str, str]) -> tuple[set[tuple[str, str]]
     elif suffix == ".md":
         for m in RE_MD_LINK.finditer(text):
             target = (path.parent / m.group(1)).resolve()
+            if target.is_dir():
+                continue  # directory links are navigation, not file dependencies
             try:
                 deps.add((target.relative_to(ROOT).as_posix(), "doc_link"))
             except ValueError:
