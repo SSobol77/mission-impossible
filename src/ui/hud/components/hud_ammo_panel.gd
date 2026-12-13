@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-2.0-only
-## UI-HUD-AMMO (M3-12): weapon icons with counts: gun rounds (∞ = unlimited), missiles, flares.
-## Entries the aircraft does not carry are hidden. The special-ability cooldown ring comes with the
-## role kits (M4-01/M4-02).
+## UI-HUD-AMMO (M3-12): weapon icons with counts: gun rounds (∞ = unlimited), missiles, flares,
+## and the scout's Mark with its cooldown radial (M4-01). Entries the aircraft does not carry are
+## hidden.
 class_name HudAmmoPanel
 extends HBoxContainer
 
@@ -10,6 +10,7 @@ const ENTRIES: Array[StringName] = [&"weapon_mg", &"weapon_missile_ir", &"weapon
 
 var _labels: Array[Label] = []
 var _groups: Array[HBoxContainer] = []
+var _mark: HudCooldownIcon
 
 
 func _ready() -> void:
@@ -30,6 +31,12 @@ func _ready() -> void:
 		add_child(group)
 		_groups.append(group)
 		_labels.append(label)
+	_mark = HudCooldownIcon.new()
+	_mark.name = "Mark"
+	_mark.texture = IconSet.texture(&"weapon_mark")
+	_mark.custom_minimum_size = ICON_SIZE
+	_mark.visible = false
+	add_child(_mark)
 
 
 ## Counts as text; an empty string hides that entry.
@@ -39,6 +46,17 @@ func set_counts(gun: String, missiles: String, flares: String) -> void:
 		_groups[i].visible = values[i] != ""
 		if _labels[i].text != values[i]:
 			_labels[i].text = values[i]
+
+
+## Mark cooldown: hidden when the aircraft has no Mark; `ratio` 0 = just used .. 1 = ready.
+func set_mark(carried: bool, ratio: float) -> void:
+	_mark.visible = carried
+	if carried:
+		_mark.set_ratio(ratio)
+
+
+func mark_icon() -> HudCooldownIcon:
+	return _mark
 
 
 ## Counts of an aircraft: gun ("∞" when unlimited), missiles and flares ("" when not carried).

@@ -103,3 +103,44 @@ func test_waypoint_pilot_steers_to_its_waypoints_in_order() -> void:
 	pilot.poll(2)
 	assert_bool(pilot.is_done()).is_true()
 	assert_int(pilot.poll(3).altitude_request).is_equal(0)
+
+
+## Holds the special input every tick (Mark on the first press, then the camera).
+class HoldSpecial:
+	extends InputSource
+
+	func poll(_tick: int) -> ControlIntent:
+		var intent: ControlIntent = ControlIntent.neutral()
+		intent.special = true
+		return intent
+
+
+func test_scout_marks_the_enemy_ahead_and_the_hud_shows_the_kit() -> void:
+	_load(M01)
+	var player: Aircraft = _sandbox.aircraft
+	var hud: MissionHud = _sandbox.get_node(^"MissionHud")
+	assert_object(player.mark_ability).is_not_null()
+	# Radar range comes from the scout's definition (1,200 m).
+	assert_float(hud.radar().range_m).is_equal(1200.0)
+	var enemy: Node3D = null
+	for unit: Node3D in _controller.spawner.active_units():
+		if HudContacts.unit_team(unit) == Team.Faction.RED and HudContacts.unit_alive(unit):
+			enemy = unit
+			break
+	assert_object(enemy).is_not_null()
+	var target: CombatTarget = enemy.get(&"combat_target")
+	# 300 m south of the enemy, heading north (-Z) straight at it.
+	player.place(target.ground_pos + Vector2(0, 300), 0.0, AltitudeBand.Band.HIGH)
+	player.input_source = HoldSpecial.new()
+	player._physics_process(DT)
+	assert_object(player.mark_ability.target).is_same(target)
+	assert_bool(target.health.is_marked()).is_true()
+	assert_bool(hud.contacts.is_marked(enemy)).is_true()
+	hud._process(0.2)
+	assert_bool(hud.camera_ring.visible).is_true()
+	var icon: HudCooldownIcon = _sandbox.get_node(^"MissionHud").find_child("Mark", true, false)
+	assert_bool(icon.visible).is_true()
+	assert_float(icon.ratio).is_less(0.1)
+	# Destroying the scout ends the mark.
+	player.health.apply_damage(DamageInfo.new(1000.0, DamageInfo.Type.BULLET, Team.Faction.NEUTRAL))
+	assert_bool(target.health.is_marked()).is_false()

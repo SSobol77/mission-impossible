@@ -70,6 +70,9 @@ const MAX_TURN_FACTOR: float = 1.5
 ## Role ability id: `recon_camera`, `flares`, `bomb_sight`, ... Empty = none.
 @export var special_ability_id: StringName = &""
 @export_range(0, 64) var special_charges: int = 0
+## Scout Mark ability (pressing special paints a target); null = none. Independent of
+## `special_ability_id`: a scout presses special to mark and keeps holding it to photograph.
+@export var mark: MarkDef
 
 
 ## Turn-rate limit (deg/s) at `speed`, i.e. `max_turn_rate * f(speed)` from docs/03 §4.2.
@@ -117,6 +120,9 @@ func validate() -> PackedStringArray:
 		errors.append("secondary_ammo and special_charges must be >= 0")
 	if secondary_weapon_id == &"" and secondary_ammo > 0:
 		errors.append("secondary_ammo > 0 without secondary_weapon_id")
+	if mark != null:
+		for error: String in mark.validate():
+			errors.append("mark: " + error)
 	return errors
 
 

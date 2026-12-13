@@ -143,6 +143,7 @@ assets/ui/icons/ui_neu_weapon_bomb.svg | python3 tools/gen_icons.py
 assets/ui/icons/ui_neu_weapon_decoy.svg | python3 tools/gen_icons.py
 assets/ui/icons/ui_neu_weapon_flares.svg | python3 tools/gen_icons.py
 assets/ui/icons/ui_neu_weapon_glide_bomb.svg | python3 tools/gen_icons.py
+assets/ui/icons/ui_neu_weapon_mark.svg | python3 tools/gen_icons.py
 assets/ui/icons/ui_neu_weapon_mg.svg | python3 tools/gen_icons.py
 assets/ui/icons/ui_neu_weapon_missile_ir.svg | python3 tools/gen_icons.py
 assets/ui/icons/ui_neu_weapon_missile_radar.svg | python3 tools/gen_icons.py

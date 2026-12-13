@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: GPL-2.0-only
 ## Heading-up radar (M3-06, UI-HUD-RADAR): player at the centre pointing up, living units within
 ## `range_m` as dots (red enemy, blue ally; aircraft round, ground units square), active objective
-## markers as yellow diamonds clamped to the rim. Redrawn at REFRESH_HZ, not every frame.
+## markers as yellow diamonds clamped to the rim; the unit painted by the player's Mark gets a ring.
+## `range_m` comes from the player's AircraftDef.radar_range (M4-01). Redrawn at REFRESH_HZ.
 class_name RadarView
 extends Control
 
@@ -76,6 +77,8 @@ func _draw_content() -> void:
 			draw_circle(at, 4.0, color)
 		else:
 			draw_rect(Rect2(at - Vector2(3.5, 3.5), Vector2(7.0, 7.0)), color)
+		if contacts.is_marked(unit):
+			draw_arc(at, 8.0, 0.0, TAU, 16, HudContacts.COLORS[HudContacts.Kind.OBJECTIVE], 2.0)
 	for marker_id: StringName in contacts.objective_points:
 		var at: Vector2 = centre + to_radar(origin, heading, contacts.objective_points[marker_id], range_m, radius)
 		var d: float = 6.0

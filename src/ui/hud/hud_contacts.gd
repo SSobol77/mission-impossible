@@ -42,5 +42,18 @@ func kind_of(unit: Node3D) -> Kind:
 	return Kind.ALLY if unit_team(unit) == player_team else Kind.ENEMY
 
 
+## The unit the player's Mark currently paints (null when none).
+func marked_target() -> CombatTarget:
+	if player == null or player.mark_ability == null:
+		return null
+	return player.mark_ability.target
+
+
+## True when `unit` is the one the player's Mark paints.
+func is_marked(unit: Node3D) -> bool:
+	var marked: CombatTarget = marked_target()
+	return marked != null and unit.get(&"combat_target") == marked
+
+
 func player_ground() -> Vector2:
 	return Vector2(player.flight.position.x, player.flight.position.z)

@@ -16,6 +16,14 @@ in code. Units: speed m/s (world units = metres), turn rate deg/s, HP abstract.
 | Radar range | 1,200 m | 800 m | 600 m |
 | Band change time | 0.9 s | 1.1 s | 1.6 s |
 
+**Scout kit (M4-01):** *Recon Camera*: hold special; a photo needs the mission's hold time
+(`ReconTargetsDef.photo_time_s`, 1.5 s baseline) continuously within `photo_range_m` (250 m);
+leaving the range, releasing the camera or dying restarts it. *Mark* (`MarkDef`,
+`content/abilities/mark_scout.tres`): the special press paints the hostile closest to the nose
+within ±15° and 700 m (air or ground); it takes ×1.25 raw damage (before armour) from the
+scout's team for 10 s; cooldown 12 s from the press; a press with no candidate spends nothing.
+One mark per scout; it ends early when the target dies or the scout is destroyed.
+
 **Tiers:** T2 = +10 % speed/HP + one new ability; T3 = +20 % and a signature weapon:
 - Scout T3: *Decoy drone* (draws AA fire for 6 s).
 - Fighter T3: *Radar missiles* (longer lock, any band).

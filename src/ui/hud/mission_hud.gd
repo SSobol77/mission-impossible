@@ -37,6 +37,8 @@ var cost_usec_max: int = 0
 var process_usec_total: int = 0
 var radar_usec_total: int = 0
 var indicators_usec_total: int = 0
+## Recon camera viewfinder and progress ring (M4-01).
+var camera_ring: HudCameraRing
 
 var _status_since: float = 0.0
 var _out_of_bounds: bool = false
@@ -83,6 +85,8 @@ func bind(p_controller: MissionController) -> void:
 	contacts.player_team = player.definition.team
 	contacts.bind_spawner(controller.spawner)
 	_radar.contacts = contacts
+	if player.definition.radar_range > 0.0:
+		_radar.range_m = player.definition.radar_range
 	_indicators.contacts = contacts
 	_indicators.camera = controller.sandbox.camera_rig.camera
 	_lock.bind(player.combat_target)
@@ -95,6 +99,11 @@ func bind(p_controller: MissionController) -> void:
 	player.health.died.connect(func(_killer: Node) -> void: _refresh_hp())
 	player.band_changed.connect(func(_old: AltitudeBand.Band, _new: AltitudeBand.Band) -> void: _refresh_band())
 	player.out_of_bounds_warning.connect(func(active: bool) -> void: _out_of_bounds = active)
+	# No sound for a rejected Mark: the same press also starts the recon camera.
+	if player.mark_ability != null:
+		player.mark_ability.marked.connect(func(_target: CombatTarget) -> void: UiSounds.play(UiSounds.CONFIRM))
+	camera_ring.photo_taken.connect(func() -> void: UiSounds.play(UiSounds.CONFIRM))
+	camera_ring.interrupted.connect(func() -> void: UiSounds.play(UiSounds.ERROR))
 	_rebuild_objectives()
 	_refresh_hp()
 	_band.set_band(player.flight.effective_band(), false)
@@ -103,6 +112,11 @@ func bind(p_controller: MissionController) -> void:
 
 func _process(delta: float) -> void:
 	var t0: int = Time.get_ticks_usec()
+	if director != null:
+		var runtimes: Array[ObjectiveRuntime] = director.objectives()
+		camera_ring.set_state(
+			HudCameraRing.progress_of(runtimes), player.camera_active(), HudCameraRing.photos_of(runtimes)
+		)
 	_status_since += delta
 	if _status_since >= 1.0 / STATUS_HZ:
 		_status_since = 0.0
@@ -307,6 +321,8 @@ func _refresh_status() -> void:
 	_timer.set_state(clock, preview_stars(director.objectives()))
 	var counts: PackedStringArray = HudAmmoPanel.counts_of(player)
 	_ammo.set_counts(counts[0], counts[1], counts[2])
+	var mark: MarkAbility = player.mark_ability
+	_ammo.set_mark(mark != null and not player.is_destroyed(), mark.cooldown_ratio() if mark != null else 1.0)
 	_ammo_text = ammo_text(player)
 	var missile: bool = player.combat_target.incoming_missiles > 0
 	_warning.set_warning(HudWarningBanner.most_urgent(missile, _hp.is_low(), _out_of_bounds))
@@ -336,15 +352,7 @@ static func tutorial_prompt(runtimes: Array[ObjectiveRuntime]) -> String:
 
 ## Recon camera progress of the photo closest to done ("" when no photo is being taken).
 static func camera_status(runtimes: Array[ObjectiveRuntime]) -> String:
-	var best: float = 0.0
-	for runtime: ObjectiveRuntime in runtimes:
-		if not runtime.is_active() or not (runtime.def is ReconTargetsDef):
-			continue
-		var recon: ReconTargetsDef = runtime.def
-		for marker: StringName in recon.target_markers:
-			if not runtime.photographed.has(marker):
-				var held: float = runtime.photo_timers.get(marker, 0.0)
-				best = maxf(best, held / recon.photo_time_s)
+	var best: float = HudCameraRing.progress_of(runtimes)
 	if best <= 0.0:
 		return ""
 	return TranslationServer.translate(&"HUD_CAMERA") % mini(floori(best * 100.0), 99)
@@ -420,6 +428,8 @@ func _build() -> void:
 	add_child(_indicators)
 	_lock = _component("hud_lock_warning")
 	add_child(_lock)
+	camera_ring = _component("hud_camera_ring")
+	add_child(camera_ring)
 	_safe = MarginContainer.new()
 	_safe.name = "SafeArea"
 	_safe.set_anchors_preset(Control.PRESET_FULL_RECT)

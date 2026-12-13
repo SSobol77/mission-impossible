@@ -46,6 +46,8 @@ var missile_pool: MissilePool
 var primary_gun: GunController
 ## Null unless the secondary weapon is a missile with ammo.
 var missile_launcher: MissileLauncher
+## Null unless the definition carries a Mark ability (scouts).
+var mark_ability: MarkAbility
 ## Remaining flare charges (0 when the special ability is not flares).
 var flare_charges: int = 0
 var input_source: InputSource = NullInputSource.new()
@@ -79,6 +81,7 @@ func _ready() -> void:
 	primary_gun = _make_gun(definition.primary_weapon_id)
 	missile_launcher = _make_launcher(definition.secondary_weapon_id, definition.secondary_ammo)
 	flare_charges = definition.special_charges if definition.special_ability_id == FLARES_ABILITY else 0
+	mark_ability = MarkAbility.new(definition.mark) if definition.mark != null else null
 	_muzzle.team = definition.team
 	_muzzle.shooter = self
 	flight.out_of_bounds_warning.connect(out_of_bounds_warning.emit)
@@ -192,9 +195,13 @@ func rearm() -> void:
 	if missile_launcher != null:
 		missile_launcher.refill()
 	flare_charges = definition.special_charges if definition.special_ability_id == FLARES_ABILITY else 0
+	if mark_ability != null:
+		mark_ability.cancel(true)
 
 
 func _on_died(killer: Node) -> void:
+	if mark_ability != null:
+		mark_ability.cancel()
 	_model.visible = false
 	_muzzle_flash.visible = false
 	destroyed.emit(killer)
@@ -212,6 +219,11 @@ func _update_weapons(intent: ControlIntent, delta: float, ground_pos: Vector2) -
 	if missile_launcher != null and projectile_pool != null:
 		var pressed: bool = intent.fire_secondary and not _secondary_was_down
 		missile_launcher.update(delta, pressed, _muzzle, projectile_pool.targets(), missile_pool)
+	if mark_ability != null:
+		var mark_targets: Array[CombatTarget] = []
+		if projectile_pool != null:
+			mark_targets = projectile_pool.targets()
+		mark_ability.update(delta, intent.special and not _special_was_down, _muzzle, mark_targets)
 	if intent.special and not _special_was_down and flare_charges > 0:
 		flare_charges -= 1
 		var decoyed: int = 0

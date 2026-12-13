@@ -295,6 +295,19 @@ def w_decoy() -> str:
     return poly(plane) + line([(10, 56), (54, 56)], 2) + "".join(rect(x, 54, 4, 4, 0, INK) for x in (16, 28, 40))
 
 
+def w_mark() -> str:
+    """Scout Mark: reticle with an up chevron (the target takes more damage)."""
+    reticle = ring(28, 36, 17, 3.2) + circle(28, 36, 4)
+    ticks = (
+        line([(28, 12), (28, 22)], 3.2)
+        + line([(28, 50), (28, 60)], 3.2)
+        + line([(4, 36), (14, 36)], 3.2)
+        + line([(42, 36), (52, 36)], 3.2)
+    )
+    chevron = poly([(50, 4), (62, 16), (57, 16), (50, 9), (43, 16), (38, 16)])
+    return reticle + ticks + chevron
+
+
 WEAPONS: dict[str, Callable[[], str]] = {
     "mg": w_mg,
     "missile_ir": w_missile_ir,
@@ -304,6 +317,7 @@ WEAPONS: dict[str, Callable[[], str]] = {
     "glide_bomb": w_glide_bomb,
     "flares": w_flares,
     "decoy": w_decoy,
+    "mark": w_mark,
 }
 
 
