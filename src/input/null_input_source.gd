@@ -1,0 +1,8 @@
+# SPDX-License-Identifier: GPL-2.0-only
+## Input source that never produces input (cutscenes, disconnected controller, headless tests).
+class_name NullInputSource
+extends InputSource
+
+
+func poll(_tick: int) -> ControlIntent:
+	return ControlIntent.neutral()
