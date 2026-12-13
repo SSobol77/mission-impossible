@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="AiProfileDef" format=3]
+
+[ext_resource type="Script" path="res://src/data/ai_profile_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"fighter_ace"
+difficulty = 2
+reaction_time = 0.2
+aim_error_deg = 1.2
+detection_factor = 1.2
+aggression = 0.85
+gun_fire_cone_deg = 7.0
+uses_missiles = true
+turn_effort = 1.0
+flare_chance = 0.9
+evade_duration = 3.0
+break_off_hp_ratio = 0.15
+preferred_band = 1
+patrol_radius = 500.0

@@ -1,0 +1,304 @@
+# SPDX-License-Identifier: GPL-2.0-only
+## AI pilot: an InputSource that flies an Aircraft through the same FlightModel and weapons as the
+## player (docs/03-architecture.md §4.1, docs/04-aircraft-units.md §2).
+##
+## Behaviour states: PATROL, INTERCEPT, ATTACK, EVADE, RTB. A utility scorer re-evaluates them
+## every DECISION_INTERVAL (0.25 s); a state switch takes effect after the profile's reaction
+## time. Each tick the current state is turned into a ControlIntent by steering helpers:
+## - PATROL: circle the patrol centre at the preferred band.
+## - INTERCEPT: pursue the target's lead point at full throttle, match its band.
+## - ATTACK: point the nose at the gun intercept solution (+ per-decision aim error), fire the gun
+##   when the solution is inside the fire cone and in range, fire a missile when locked.
+## - EVADE: hard break turn at full throttle and a band change; optional flares (seeded roll per
+##   missile warning).
+## - RTB: fly back to the home point at the preferred band; no attacks.
+## Randomness comes only from the injected seeded generator, so a mission replays identically.
+class_name AiInputSource
+extends InputSource
+
+signal state_changed(old_state: State, new_state: State)
+
+enum State { PATROL = 0, INTERCEPT = 1, ATTACK = 2, EVADE = 3, RTB = 4 }
+
+const DECISION_INTERVAL: float = 0.25
+## Heading error (deg) that maps to full stick.
+const FULL_STICK_ERROR_DEG: float = 25.0
+## Score bonus of the current state (hysteresis against flip-flopping).
+const HYSTERESIS: float = 0.05
+## ATTACK is preferred within this multiple of the gun range.
+const ATTACK_RANGE_FACTOR: float = 1.6
+## Keeps the current target while it stays within this multiple of the detection range.
+const TARGET_MEMORY_FACTOR: float = 1.25
+## Desired gun distance band while attacking (throttle control).
+const ATTACK_TOO_CLOSE_M: float = 120.0
+const ATTACK_TOO_FAR_M: float = 300.0
+const RTB_ARRIVAL_M: float = 250.0
+
+var profile: AiProfileDef
+var aircraft: Aircraft
+var home: Vector2
+var patrol_center: Vector2
+var state: State = State.PATROL
+var target: CombatTarget
+
+var _rng: RandomNumberGenerator
+var _pending_state: State = State.PATROL
+var _pending_timer: float = 0.0
+var _decision_timer: float = 0.0
+var _aim_error_deg: float = 0.0
+var _evade_timer: float = 0.0
+var _evade_turn: float = 1.0
+var _evade_band_dir: int = 1
+var _last_incoming: int = 0
+var _flare_timer: float = -1.0
+var _secondary_was_pressed: bool = false
+var _patrol_angle: float = 0.0
+
+
+func _init(p_aircraft: Aircraft, p_profile: AiProfileDef, rng: RandomNumberGenerator) -> void:
+	assert(p_aircraft != null and p_profile != null and rng != null, "AiInputSource needs aircraft, profile, rng")
+	aircraft = p_aircraft
+	profile = p_profile
+	_rng = rng
+	var pos: Vector3 = aircraft.flight.position
+	home = Vector2(pos.x, pos.z)
+	patrol_center = home
+	# Spread decisions of many AIs over different ticks.
+	_decision_timer = _rng.randf_range(0.0, DECISION_INTERVAL)
+
+
+## Area the pilot patrols until it detects a target (mission spawn groups set this).
+func set_patrol_area(center: Vector2) -> void:
+	patrol_center = center
+	var rel: Vector2 = aircraft.combat_target.ground_pos - center
+	_patrol_angle = rel.angle() if rel != Vector2.ZERO else 0.0
+
+
+func reset() -> void:
+	target = null
+	_set_state(State.PATROL)
+	_pending_state = State.PATROL
+	_pending_timer = 0.0
+	_evade_timer = 0.0
+	_flare_timer = -1.0
+	_last_incoming = 0
+
+
+func poll(_tick: int) -> ControlIntent:
+	var intent: ControlIntent = ControlIntent.new()
+	if aircraft.health.is_dead():
+		return intent
+	var dt: float = 1.0 / float(Engine.physics_ticks_per_second)
+	_watch_threats(dt)
+	_decision_timer -= dt
+	if _decision_timer <= 0.0:
+		_decision_timer += DECISION_INTERVAL
+		_decide()
+	if _pending_state != state:
+		_pending_timer -= dt
+		if _pending_timer <= 0.0:
+			_set_state(_pending_state)
+	match state:
+		State.PATROL:
+			_fly_patrol(intent, dt)
+		State.INTERCEPT:
+			_fly_intercept(intent)
+		State.ATTACK:
+			_fly_attack(intent)
+		State.EVADE:
+			_fly_evade(intent, dt)
+		State.RTB:
+			_fly_rtb(intent, dt)
+	_secondary_was_pressed = intent.fire_secondary
+	return intent
+
+
+## Utility of each state for the current situation (exposed for tests and the debug overlay).
+func score(candidate: State) -> float:
+	var me: CombatTarget = aircraft.combat_target
+	var value: float = 0.0
+	match candidate:
+		State.EVADE:
+			value = 1.0 if me.incoming_missiles > 0 or _evade_timer > 0.0 else 0.0
+		State.RTB:
+			value = 0.95 if aircraft.health.ratio() < profile.break_off_hp_ratio else 0.0
+		State.ATTACK:
+			value = _attack_score()
+		State.INTERCEPT:
+			value = 0.35 + 0.3 * profile.aggression if target != null else 0.0
+		State.PATROL:
+			value = 0.2
+	return value
+
+
+func _attack_score() -> float:
+	if target == null or aircraft.primary_gun == null:
+		return 0.0
+	var dist: float = target.ground_pos.distance_to(aircraft.combat_target.ground_pos)
+	if dist > aircraft.primary_gun.weapon.range_m * ATTACK_RANGE_FACTOR:
+		return 0.0
+	return 0.5 + 0.4 * profile.aggression
+
+
+func _decide() -> void:
+	target = _select_target()
+	var best: State = state
+	var best_score: float = -INF
+	for candidate: State in [State.PATROL, State.INTERCEPT, State.ATTACK, State.EVADE, State.RTB]:
+		var value: float = score(candidate) + (HYSTERESIS if candidate == state else 0.0)
+		if value > best_score:
+			best_score = value
+			best = candidate
+	if best != _pending_state:
+		_pending_state = best
+		_pending_timer = profile.reaction_time
+	_aim_error_deg = _rng.randf_range(-profile.aim_error_deg, profile.aim_error_deg)
+
+
+func _select_target() -> CombatTarget:
+	var pool: ProjectilePool = aircraft.projectile_pool
+	if pool == null:
+		return null
+	var me: CombatTarget = aircraft.combat_target
+	var origin: Vector2 = me.ground_pos
+	var detection: float = aircraft.definition.radar_range * profile.detection_factor
+	if (
+		target != null
+		and _is_candidate(target)
+		and target.ground_pos.distance_to(origin) <= detection * TARGET_MEMORY_FACTOR
+	):
+		return target
+	var best: CombatTarget = null
+	var best_dist: float = detection
+	for t: CombatTarget in pool.targets():
+		if t == me or not _is_candidate(t):
+			continue
+		var dist: float = t.ground_pos.distance_to(origin)
+		if dist <= best_dist:
+			best_dist = dist
+			best = t
+	return best
+
+
+func _is_candidate(t: CombatTarget) -> bool:
+	return not t.is_ground and t.is_alive() and Team.is_hostile(aircraft.definition.team, t.team())
+
+
+func _watch_threats(dt: float) -> void:
+	var incoming: int = aircraft.combat_target.incoming_missiles
+	if incoming > _last_incoming:
+		# New missile warning: break turn away and maybe flares, both after the reaction time.
+		_evade_timer = profile.evade_duration + profile.reaction_time
+		_evade_turn = 1.0 if _rng.randf() < 0.5 else -1.0
+		_evade_band_dir = 1 if aircraft.flight.effective_band() == AltitudeBand.Band.LOW else -1
+		if aircraft.flare_charges > 0 and _rng.randf() < profile.flare_chance:
+			_flare_timer = profile.reaction_time
+		# Re-decide now so the EVADE switch is scheduled without waiting for the next decision.
+		_decision_timer = 0.0
+	_last_incoming = incoming
+	if _evade_timer > 0.0:
+		_evade_timer = maxf(_evade_timer - dt, 0.0)
+
+
+func _set_state(new_state: State) -> void:
+	_pending_state = new_state
+	if new_state == state:
+		return
+	var old: State = state
+	state = new_state
+	state_changed.emit(old, new_state)
+
+
+func _fly_patrol(intent: ControlIntent, dt: float) -> void:
+	var speed: float = maxf(aircraft.flight.speed, 1.0)
+	_patrol_angle = wrapf(_patrol_angle + speed / profile.patrol_radius * dt, 0.0, TAU)
+	var waypoint: Vector2 = patrol_center + Vector2(cos(_patrol_angle), sin(_patrol_angle)) * profile.patrol_radius
+	_steer_towards(intent, waypoint)
+	_request_band(intent, profile.preferred_band)
+
+
+func _fly_intercept(intent: ControlIntent) -> void:
+	if target == null:
+		return
+	var me: Vector2 = aircraft.combat_target.ground_pos
+	var speed: float = maxf(aircraft.flight.speed, 1.0)
+	var lead: Vector2 = AimSolver.lead_point(
+		me, aircraft.combat_target.velocity, target.ground_pos, target.velocity, speed
+	)
+	_steer_towards(intent, lead)
+	intent.steer.y = 1.0
+	_request_band(intent, target.band)
+
+
+func _fly_attack(intent: ControlIntent) -> void:
+	if target == null or aircraft.primary_gun == null:
+		return
+	var me: CombatTarget = aircraft.combat_target
+	var weapon: WeaponDef = aircraft.primary_gun.weapon
+	var rel: Vector2 = target.ground_pos - me.ground_pos
+	var solution: Vector2 = AimSolver.intercept_direction(rel, target.velocity - me.velocity, weapon.projectile_speed)
+	if solution == Vector2.ZERO:
+		solution = rel.normalized()
+	var aim: Vector2 = solution.rotated(deg_to_rad(_aim_error_deg))
+	_steer_to_heading(intent, FlightModel.heading_of(aim))
+	var dist: float = rel.length()
+	if dist > ATTACK_TOO_FAR_M:
+		intent.steer.y = 1.0
+	elif dist < ATTACK_TOO_CLOSE_M:
+		intent.steer.y = -1.0
+	_request_band(intent, target.band)
+	var nose: Vector2 = Vector2(aircraft.flight.forward().x, aircraft.flight.forward().z)
+	var off_angle: float = AimSolver.angle_between_deg(nose, aim)
+	var same_band: bool = weapon.can_hit_band(aircraft.flight.effective_band(), target.band)
+	intent.fire_primary = same_band and dist <= weapon.range_m and off_angle <= profile.gun_fire_cone_deg
+	var launcher: MissileLauncher = aircraft.missile_launcher
+	if (
+		profile.uses_missiles
+		and launcher != null
+		and launcher.tracker.is_locked
+		and launcher.tracker.candidate == target
+	):
+		# Press (edge) every other tick while locked; the launcher's cadence limits launches.
+		intent.fire_secondary = not _secondary_was_pressed
+
+
+func _fly_evade(intent: ControlIntent, dt: float) -> void:
+	intent.steer = Vector2(_evade_turn, 1.0)
+	var band: AltitudeBand.Band = AltitudeBand.step(aircraft.flight.effective_band(), _evade_band_dir)
+	_request_band(intent, band)
+	if _flare_timer >= 0.0:
+		_flare_timer -= dt
+		if _flare_timer < 0.0:
+			intent.special = true
+
+
+func _fly_rtb(intent: ControlIntent, dt: float) -> void:
+	var me: Vector2 = aircraft.combat_target.ground_pos
+	if me.distance_to(home) <= RTB_ARRIVAL_M:
+		patrol_center = home
+		_fly_patrol(intent, dt)
+		return
+	_steer_towards(intent, home)
+	_request_band(intent, profile.preferred_band)
+
+
+func _steer_towards(intent: ControlIntent, point: Vector2) -> void:
+	var rel: Vector2 = point - aircraft.combat_target.ground_pos
+	if rel.length_squared() < 1.0:
+		return
+	_steer_to_heading(intent, FlightModel.heading_of(rel))
+
+
+func _steer_to_heading(intent: ControlIntent, desired_heading: float) -> void:
+	var err: float = wrapf(desired_heading - aircraft.flight.heading, -180.0, 180.0)
+	intent.steer.x = clampf(err / FULL_STICK_ERROR_DEG, -1.0, 1.0) * profile.turn_effort
+
+
+## Edge-friendly band request: asks for one step toward `band` only when no transition runs.
+func _request_band(intent: ControlIntent, band: AltitudeBand.Band) -> void:
+	var flight: FlightModel = aircraft.flight
+	if flight.is_transitioning():
+		return
+	var current: int = flight.effective_band()
+	if band != current:
+		intent.altitude_request = signi(int(band) - current)

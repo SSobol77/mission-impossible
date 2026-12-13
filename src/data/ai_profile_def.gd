@@ -1,0 +1,59 @@
+# SPDX-License-Identifier: GPL-2.0-only
+## Behaviour tuning of an AI pilot (docs/04-aircraft-units.md §2). One resource per difficulty
+## preset (`content/ai/*_recruit|pilot|ace.tres`); the flight itself comes from the AircraftDef.
+class_name AiProfileDef
+extends Resource
+
+@export_group("Identity")
+@export var id: StringName = &""
+@export var difficulty: Difficulty.Level = Difficulty.Level.PILOT
+
+@export_group("Perception")
+## Delay between a decision and its execution (state switches, evasion start).
+@export_range(0.0, 3.0, 0.01, "suffix:s") var reaction_time: float = 0.4
+## Random heading error applied to gun aiming, re-rolled at every decision.
+@export_range(0.0, 30.0, 0.1, "suffix:deg") var aim_error_deg: float = 3.0
+## Detection range as a fraction of the aircraft radar range.
+@export_range(0.1, 3.0, 0.05) var detection_factor: float = 1.0
+
+@export_group("Attack")
+## 0 = cautious (prefers patrol/intercept), 1 = always presses the attack.
+@export_range(0.0, 1.0, 0.01) var aggression: float = 0.6
+## Fires the gun while the intercept direction is within this angle of the nose (plus aim error).
+@export_range(0.5, 30.0, 0.1, "suffix:deg") var gun_fire_cone_deg: float = 6.0
+## Uses missiles when the launcher has a lock.
+@export var uses_missiles: bool = true
+## Fraction of full stick used for manoeuvring (lower = smoother, slower turns).
+@export_range(0.1, 1.0, 0.01) var turn_effort: float = 0.9
+
+@export_group("Defence")
+## Probability to release flares when a missile is incoming (rolled once per missile warning).
+@export_range(0.0, 1.0, 0.01) var flare_chance: float = 0.6
+## Seconds of hard break turn after a missile warning.
+@export_range(0.0, 10.0, 0.1, "suffix:s") var evade_duration: float = 2.5
+## Returns to base below this HP fraction.
+@export_range(0.0, 1.0, 0.01) var break_off_hp_ratio: float = 0.25
+
+@export_group("Navigation")
+@export var preferred_band: AltitudeBand.Band = AltitudeBand.Band.MID
+@export_range(50.0, 5000.0, 10.0, "suffix:m") var patrol_radius: float = 500.0
+
+
+func validate() -> PackedStringArray:
+	var errors: PackedStringArray = PackedStringArray()
+	if id == &"":
+		errors.append("id must not be empty")
+	if reaction_time < 0.0:
+		errors.append("reaction_time must be >= 0")
+	if aim_error_deg < 0.0:
+		errors.append("aim_error_deg must be >= 0")
+	for value: float in [aggression, flare_chance, break_off_hp_ratio]:
+		if value < 0.0 or value > 1.0:
+			errors.append("aggression, flare_chance and break_off_hp_ratio must be within [0, 1]")
+	if not (turn_effort > 0.0) or turn_effort > 1.0:
+		errors.append("turn_effort must be within (0, 1]")
+	if not (gun_fire_cone_deg > 0.0):
+		errors.append("gun_fire_cone_deg must be > 0")
+	if not (patrol_radius > 0.0) or not (detection_factor > 0.0):
+		errors.append("patrol_radius and detection_factor must be > 0")
+	return errors
