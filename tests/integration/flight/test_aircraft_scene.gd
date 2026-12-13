@@ -79,3 +79,12 @@ func test_climb_pitches_nose_up() -> void:
 	_run(aircraft, 30)
 	var forward: Vector3 = -aircraft.global_transform.basis.z
 	assert_float(forward.y).is_greater(0.05)
+
+
+func test_aircraft_health_is_configured_from_definition() -> void:
+	var aircraft: Aircraft = _spawn()
+	assert_object(aircraft.health).is_not_null()
+	assert_float(aircraft.health.max_hp).is_equal(float(aircraft.definition.max_hp))
+	assert_float(aircraft.health.armor).is_equal(float(aircraft.definition.armor))
+	assert_int(aircraft.health.team).is_equal(aircraft.definition.team)
+	assert_float(aircraft.health.hp).is_equal(aircraft.health.max_hp)

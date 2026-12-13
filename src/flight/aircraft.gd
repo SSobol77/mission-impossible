@@ -31,6 +31,7 @@ var tick: int = 0
 
 var _anim: AnimationPlayer
 
+@onready var health: Health = $Health
 @onready var _model: Node3D = $Model
 @onready var _collision_shape: CollisionShape3D = $Hitbox/CollisionShape3D
 
@@ -41,6 +42,7 @@ func _ready() -> void:
 	if not errors.is_empty():
 		push_error("Aircraft %s: invalid definition: %s" % [definition.id, ", ".join(errors)])
 	flight = FlightModel.new(definition, band_heights, mission_bounds)
+	health.configure(float(definition.max_hp), float(definition.armor), definition.team)
 	flight.out_of_bounds_warning.connect(out_of_bounds_warning.emit)
 	flight.band_changed.connect(band_changed.emit)
 	flight.band_change_started.connect(band_change_started.emit)
