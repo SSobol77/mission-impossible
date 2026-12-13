@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="AltitudeBandsDef" format=3]
+
+[ext_resource type="Script" path="res://src/data/altitude_bands_def.gd" id="1_bands"]
+
+[resource]
+script = ExtResource("1_bands")
+low_height = 30.0
+mid_height = 120.0
+high_height = 300.0

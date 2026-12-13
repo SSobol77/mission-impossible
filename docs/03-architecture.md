@@ -72,7 +72,7 @@ AI pilots and the replay system implement the **same** interface → AI and test
 - Invariants: `def.min_speed <= speed <= def.max_speed`; `|turn_rate| <= def.max_turn_rate * f(speed)`; band changes only when `band_transition == 0`; aircraft stays inside mission bounds (soft push-back + warning, then hard clamp).
 
 ### 4.3 Combat
-- `Team` enum: `BLUE`, `RED`, `NEUTRAL`. Friendly fire off by default (setting per mission).
+- `Team.Faction` enum (`src/data/team.gd`): `BLUE`, `RED`, `NEUTRAL`. Friendly fire off by default (setting per mission).
 - `Health` component: `max_hp`, `armor` (flat reduction), `died(killer)` signal. HP never negative; `died` emitted exactly once.
 - `DamageInfo`: `amount`, `type` (`BULLET`, `EXPLOSIVE`, `MISSILE`), `source_team`, `source_node`.
 - Hit rules: air weapons hit targets in the same band ±0 (guns) or ±1 band (missiles); bombs hit ground only; AA hits `LOW`/`MID` (guns) or any band (SAM).
