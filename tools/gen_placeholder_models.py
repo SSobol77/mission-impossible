@@ -1,0 +1,317 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-2.0-only
+"""Generate low-poly placeholder models as binary glTF (.glb) without Blender.
+
+The models follow the art-bible contract (docs/assets/11-art-bible.md §4, 12 §5):
+  * metres, +Y up, forward = -Z, origin at the centre of mass;
+  * one material, colours come from palette UVs (pal_neu_main.png: base colour i, variant k ->
+    swatch column i % 16, row 2k + i // 16);
+  * flat shading (vertices are not shared between faces);
+  * aircraft carry a separate `Propeller` node and a looping `prop_spin` animation.
+
+Placeholders are replaced by real Blender assets later; the file names and node contract stay.
+
+Usage:
+  gen_placeholder_models.py            write all models
+  gen_placeholder_models.py --check    exit 1 if a committed model differs from the generator
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import struct
+import sys
+from dataclasses import dataclass, field
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+
+# Base colour indices in the palette (order of the art-bible §2 table).
+BLUE_PRIMARY, BLUE_ACCENT, BLUE_DARK = 0, 1, 2
+RED_PRIMARY, RED_ACCENT, RED_DARK = 3, 4, 5
+METAL_LIGHT, METAL_DARK = 6, 7
+GRID = 16
+
+Vec3 = tuple[float, float, float]
+
+
+def palette_uv(colour: int, variant: int = 0) -> tuple[float, float]:
+    col = colour % GRID
+    row = 2 * variant + colour // GRID
+    return ((col + 0.5) / GRID, (row + 0.5) / GRID)
+
+
+def sub(a: Vec3, b: Vec3) -> Vec3:
+    return (a[0] - b[0], a[1] - b[1], a[2] - b[2])
+
+
+def cross(a: Vec3, b: Vec3) -> Vec3:
+    return (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0])
+
+
+def normalize(v: Vec3) -> Vec3:
+    n = math.sqrt(v[0] ** 2 + v[1] ** 2 + v[2] ** 2)
+    return (0.0, 1.0, 0.0) if n < 1e-12 else (v[0] / n, v[1] / n, v[2] / n)
+
+
+@dataclass
+class Mesh:
+    """Flat-shaded triangle soup with per-face palette colour."""
+
+    positions: list[Vec3] = field(default_factory=list)
+    normals: list[Vec3] = field(default_factory=list)
+    uvs: list[tuple[float, float]] = field(default_factory=list)
+
+    def tri(self, a: Vec3, b: Vec3, c: Vec3, colour: int, underside: int | None = None,
+            outward: Vec3 | None = None) -> None:
+        """Triangle, counter-clockwise = front face (glTF). If `outward` is given the winding is
+        flipped when needed so the face normal points along it. `underside` recolours downward faces."""
+        n = normalize(cross(sub(b, a), sub(c, a)))
+        if outward is not None and n[0] * outward[0] + n[1] * outward[1] + n[2] * outward[2] < 0:
+            b, c = c, b
+            n = (-n[0], -n[1], -n[2])
+        if underside is not None and n[1] < -0.35:
+            colour = underside
+        uv = palette_uv(colour)
+        for p in (a, b, c):
+            self.positions.append(p)
+            self.normals.append(n)
+            self.uvs.append(uv)
+
+    def quad(self, a: Vec3, b: Vec3, c: Vec3, d: Vec3, colour: int, underside: int | None = None,
+             outward: Vec3 | None = None) -> None:
+        self.tri(a, b, c, colour, underside, outward)
+        self.tri(a, c, d, colour, underside, outward)
+
+    def triangle_count(self) -> int:
+        return len(self.positions) // 3
+
+
+def ring(z: float, rx: float, ry: float, sides: int, y0: float = 0.0) -> list[Vec3]:
+    # Starts at the top and goes clockwise seen from the front (-Z looking at +Z).
+    return [(rx * math.sin(2 * math.pi * i / sides), y0 + ry * math.cos(2 * math.pi * i / sides), z)
+            for i in range(sides)]
+
+
+def loft(mesh: Mesh, sections: list[list[Vec3]], colour: int, underside: int | None, cap_front: bool = True,
+         cap_back: bool = True) -> None:
+    """Skin consecutive rings (ordered from front, -Z, to back, +Z) and optionally cap the ends."""
+    sides = len(sections[0])
+
+    def centre_of(sec: list[Vec3]) -> Vec3:
+        return (sum(p[0] for p in sec) / sides, sum(p[1] for p in sec) / sides, sum(p[2] for p in sec) / sides)
+
+    for s in range(len(sections) - 1):
+        f, b = sections[s], sections[s + 1]
+        cf, cb = centre_of(f), centre_of(b)
+        axis_mid = ((cf[0] + cb[0]) / 2, (cf[1] + cb[1]) / 2, (cf[2] + cb[2]) / 2)
+        for i in range(sides):
+            j = (i + 1) % sides
+            face_mid = tuple((f[i][k] + b[i][k] + b[j][k] + f[j][k]) / 4 for k in range(3))
+            mesh.quad(f[i], b[i], b[j], f[j], colour, underside, sub(face_mid, axis_mid))
+    if cap_front:
+        centre = centre_of(sections[0])
+        for i in range(sides):
+            mesh.tri(centre, sections[0][i], sections[0][(i + 1) % sides], colour, underside, (0.0, 0.0, -1.0))
+    if cap_back:
+        last = sections[-1]
+        centre = centre_of(last)
+        for i in range(sides):
+            mesh.tri(centre, last[i], last[(i + 1) % sides], colour, underside, (0.0, 0.0, 1.0))
+
+
+def box(mesh: Mesh, lo: Vec3, hi: Vec3, colour: int, underside: int | None = None) -> None:
+    x0, y0, z0 = lo
+    x1, y1, z1 = hi
+    v = [(x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0), (x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1)]
+    mid = ((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2)
+    for a, b, c, d in ((0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (3, 7, 6, 2), (0, 4, 7, 3), (1, 2, 6, 5)):
+        face_mid = tuple((v[a][k] + v[b][k] + v[c][k] + v[d][k]) / 4 for k in range(3))
+        mesh.quad(v[a], v[b], v[c], v[d], colour, underside, sub(face_mid, mid))
+
+
+def panel(mesh: Mesh, root_le: Vec3, root_te: Vec3, tip_le: Vec3, tip_te: Vec3, thickness_root: float,
+          thickness_tip: float, colour: int, underside: int | None, vertical: bool = False) -> None:
+    """Tapered slab between a root chord and a tip chord (wing, stabiliser or fin)."""
+
+    def offset(p: Vec3, t: float) -> tuple[Vec3, Vec3]:
+        if vertical:
+            return (p[0] - t / 2, p[1], p[2]), (p[0] + t / 2, p[1], p[2])
+        return (p[0], p[1] - t / 2, p[2]), (p[0], p[1] + t / 2, p[2])
+
+    rl0, rl1 = offset(root_le, thickness_root)
+    rt0, rt1 = offset(root_te, thickness_root * 0.4)
+    tl0, tl1 = offset(tip_le, thickness_tip)
+    tt0, tt1 = offset(tip_te, thickness_tip * 0.4)
+    faces = [
+        (rl1, tl1, tt1, rt1), (rl0, rt0, tt0, tl0),  # top / bottom (or the two sides)
+        (rl0, tl0, tl1, rl1), (rt0, rt1, tt1, tt0),  # leading / trailing edge
+        (tl0, tt0, tt1, tl1), (rl0, rl1, rt1, rt0),  # tip / root caps
+    ]
+    for a, b, c, d in faces:
+        # Every face points away from the panel's centre, whichever side of the aircraft it is on.
+        centre = tuple((a[k] + b[k] + c[k] + d[k]) / 4 for k in range(3))
+        mid = tuple((root_le[k] + root_te[k] + tip_le[k] + tip_te[k]) / 4 for k in range(3))
+        mesh.quad(a, b, c, d, colour, underside, sub(centre, mid))
+
+
+def build_blue_fighter_t1() -> tuple[Mesh, Mesh, Vec3]:
+    """AC-BLU-FTR-T1 "Lancer": single prop, low wing, rounded Blue shape language, 10 m span."""
+    body = Mesh()
+    sides = 10
+    fuselage = [
+        ring(-3.55, 0.48, 0.52, sides, 0.0),
+        ring(-3.0, 0.62, 0.66, sides, 0.02),
+        ring(-1.6, 0.70, 0.76, sides, 0.05),
+        ring(0.2, 0.62, 0.70, sides, 0.05),
+        ring(2.0, 0.42, 0.50, sides, 0.08),
+        ring(3.6, 0.16, 0.22, sides, 0.15),
+    ]
+    loft(body, fuselage, BLUE_PRIMARY, METAL_LIGHT, cap_front=True, cap_back=True)
+    # Engine cowling ring in dark blue just behind the spinner.
+    loft(body, [ring(-3.62, 0.50, 0.54, sides), ring(-3.45, 0.52, 0.56, sides)], BLUE_DARK, None)
+    # Canopy: small loft on top of the fuselage, accent colour.
+    canopy = [
+        ring(-1.3, 0.05, 0.05, 8, 0.78),
+        ring(-0.9, 0.32, 0.30, 8, 0.72),
+        ring(0.1, 0.30, 0.28, 8, 0.70),
+        ring(0.8, 0.06, 0.06, 8, 0.70),
+    ]
+    loft(body, canopy, BLUE_ACCENT, BLUE_DARK, cap_front=False, cap_back=False)
+    # Low wing with 4 degrees dihedral, slightly swept trailing edge (span 10 m).
+    dihedral = math.tan(math.radians(4.0))
+    for side in (-1.0, 1.0):
+        panel(body, (0.0, -0.38, -1.4), (0.0, -0.38, 0.5), (side * 5.0, -0.38 + 5.0 * dihedral, -0.75),
+              (side * 5.0, -0.38 + 5.0 * dihedral, 0.15), 0.26, 0.10, BLUE_PRIMARY, METAL_LIGHT)
+        # Wing gun pods (dark metal) at 2.2 m.
+        box(body, (side * 2.2 - 0.07, -0.42, -1.9), (side * 2.2 + 0.07, -0.30, -1.2), METAL_DARK)
+        # Horizontal stabiliser.
+        panel(body, (0.0, 0.18, 2.6), (0.0, 0.18, 3.55), (side * 1.8, 0.20, 3.1), (side * 1.8, 0.20, 3.6),
+              0.12, 0.06, BLUE_PRIMARY, METAL_LIGHT)
+    # Vertical fin with dark tip band.
+    panel(body, (0.0, 0.30, 2.3), (0.0, 0.30, 3.6), (0.0, 1.55, 3.15), (0.0, 1.55, 3.65), 0.14, 0.06,
+          BLUE_PRIMARY, None, vertical=True)
+    panel(body, (0.0, 1.55, 3.15), (0.0, 1.55, 3.65), (0.0, 1.75, 3.35), (0.0, 1.75, 3.7), 0.06, 0.04,
+          BLUE_DARK, None, vertical=True)
+    # Fixed landing gear legs (placeholder, no gear animation yet).
+    for side in (-1.0, 1.0):
+        box(body, (side * 1.3 - 0.05, -1.05, -1.1), (side * 1.3 + 0.05, -0.45, -0.95), METAL_DARK)
+        box(body, (side * 1.3 - 0.08, -1.25, -1.25), (side * 1.3 + 0.08, -0.95, -0.8), METAL_DARK)
+
+    # Propeller: spinner + two blades, modelled around its own origin (node placed at the nose).
+    prop = Mesh()
+    spinner = [ring(-0.35, 0.02, 0.02, 8), ring(-0.2, 0.18, 0.18, 8), ring(0.05, 0.24, 0.24, 8)]
+    loft(prop, spinner, BLUE_ACCENT, None, cap_front=True, cap_back=True)
+    for side in (-1.0, 1.0):
+        panel(prop, (0.0, side * 0.15, -0.12), (0.0, side * 0.15, 0.0), (0.0, side * 1.25, -0.08),
+              (0.0, side * 1.25, 0.0), 0.06, 0.03, METAL_DARK, None, vertical=True)
+    prop_origin = (0.0, 0.0, -3.62)
+    return body, prop, prop_origin
+
+
+def quat_z(angle: float) -> tuple[float, float, float, float]:
+    return (0.0, 0.0, math.sin(angle / 2), math.cos(angle / 2))
+
+
+def write_glb(path: Path, name: str, body: Mesh, prop: Mesh, prop_origin: Vec3) -> bytes:
+    buffer = bytearray()
+    views: list[dict] = []
+    accessors: list[dict] = []
+
+    def add_view(data: bytes, target: int | None) -> int:
+        while len(buffer) % 4:
+            buffer.append(0)
+        view = {"buffer": 0, "byteOffset": len(buffer), "byteLength": len(data)}
+        if target is not None:
+            view["target"] = target
+        buffer.extend(data)
+        views.append(view)
+        return len(views) - 1
+
+    def add_accessor(values: list[tuple[float, ...]] | list[float], kind: str, target: int | None,
+                     with_bounds: bool = False) -> int:
+        comps = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4}[kind]
+        flat = [float(c) for v in values for c in (v if isinstance(v, tuple) else (v,))]
+        view = add_view(struct.pack(f"<{len(flat)}f", *flat), target)
+        acc = {"bufferView": view, "componentType": 5126, "count": len(values), "type": kind}
+        if with_bounds:
+            acc["min"] = [min(flat[i::comps]) for i in range(comps)]
+            acc["max"] = [max(flat[i::comps]) for i in range(comps)]
+        accessors.append(acc)
+        return len(accessors) - 1
+
+    def add_mesh(mesh: Mesh) -> dict:
+        pos = add_accessor([tuple(round(c, 5) for c in p) for p in mesh.positions], "VEC3", 34962, True)
+        nrm = add_accessor([tuple(round(c, 5) for c in n) for n in mesh.normals], "VEC3", 34962)
+        uv = add_accessor(mesh.uvs, "VEC2", 34962)
+        count = len(mesh.positions)
+        idx_view = add_view(struct.pack(f"<{count}H", *range(count)), 34963)
+        accessors.append({"bufferView": idx_view, "componentType": 5123, "count": count, "type": "SCALAR"})
+        return {"attributes": {"POSITION": pos, "NORMAL": nrm, "TEXCOORD_0": uv}, "indices": len(accessors) - 1,
+                "material": 0}
+
+    meshes = [{"name": "Body", "primitives": [add_mesh(body)]}, {"name": "Propeller", "primitives": [add_mesh(prop)]}]
+    # prop_spin: one revolution per second around the forward axis, linear quaternion keys every 90 degrees.
+    times = [i * 0.25 for i in range(5)]
+    t_acc = add_accessor(times, "SCALAR", None, True)
+    r_acc = add_accessor([quat_z(-i * math.pi / 2) for i in range(5)], "VEC4", None)
+    doc = {
+        "asset": {"version": "2.0", "generator": "sky-clans tools/gen_placeholder_models.py"},
+        "scene": 0,
+        "scenes": [{"name": name, "nodes": [0]}],
+        "nodes": [
+            {"name": name, "children": [1, 2]},
+            {"name": "Body", "mesh": 0},
+            {"name": "Propeller", "mesh": 1, "translation": list(prop_origin)},
+        ],
+        "meshes": meshes,
+        "materials": [{"name": "mat_palette", "pbrMetallicRoughness": {
+            "baseColorFactor": [1.0, 1.0, 1.0, 1.0], "metallicFactor": 0.0, "roughnessFactor": 0.85}}],
+        "animations": [{"name": "prop_spin",
+                        "samplers": [{"input": t_acc, "output": r_acc, "interpolation": "LINEAR"}],
+                        "channels": [{"sampler": 0, "target": {"node": 2, "path": "rotation"}}]}],
+        "buffers": [{"byteLength": len(buffer)}],
+        "bufferViews": views,
+        "accessors": accessors,
+    }
+    json_bytes = json.dumps(doc, separators=(",", ":"), sort_keys=True).encode("utf-8")
+    json_bytes += b" " * ((4 - len(json_bytes) % 4) % 4)
+    while len(buffer) % 4:
+        buffer.append(0)
+    total = 12 + 8 + len(json_bytes) + 8 + len(buffer)
+    out = struct.pack("<III", 0x46546C67, 2, total)
+    out += struct.pack("<II", len(json_bytes), 0x4E4F534A) + json_bytes
+    out += struct.pack("<II", len(buffer), 0x004E4942) + bytes(buffer)
+    return out
+
+
+MODELS = {
+    "assets/aircraft/blue/fighter_t1/ac_blu_fighter_t1.glb": ("ac_blu_fighter_t1", build_blue_fighter_t1),
+}
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--check", action="store_true", help="fail if committed files differ")
+    args = parser.parse_args()
+    failed = False
+    for rel, (name, builder) in MODELS.items():
+        body, prop, origin = builder()
+        data = write_glb(ROOT / rel, name, body, prop, origin)
+        path = ROOT / rel
+        tris = body.triangle_count() + prop.triangle_count()
+        if args.check:
+            if not path.is_file() or path.read_bytes() != data:
+                print(f"{rel}: differs from generator output (run tools/gen_placeholder_models.py)")
+                failed = True
+            continue
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data)
+        print(f"{rel}: {tris} triangles, {len(data)} bytes")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

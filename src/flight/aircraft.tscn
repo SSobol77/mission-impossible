@@ -1,0 +1,23 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://src/flight/aircraft.gd" id="1_script"]
+[ext_resource type="Resource" path="res://content/aircraft/blue_fighter_t1.tres" id="2_def"]
+[ext_resource type="Resource" path="res://content/flight/altitude_bands.tres" id="3_bands"]
+[ext_resource type="PackedScene" uid="uid://ddx1exatpybss" path="res://assets/aircraft/blue/fighter_t1/ac_blu_fighter_t1.glb" id="4_model"]
+
+[node name="Aircraft" type="Node3D"]
+script = ExtResource("1_script")
+definition = ExtResource("2_def")
+band_heights = ExtResource("3_bands")
+
+[node name="Model" parent="." instance=ExtResource("4_model")]
+
+[node name="Hitbox" type="Area3D" parent="."]
+collision_layer = 2
+collision_mask = 0
+monitoring = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hitbox"]
+
+[node name="EngineAudio" type="AudioStreamPlayer3D" parent="."]
+bus = &"Master"

@@ -92,6 +92,7 @@ jobs:
         run: |
           python3 tools/check_assets.py
           python3 tools/gen_palette.py --check
+          python3 tools/gen_placeholder_models.py --check
 
       - name: Lint (gdformat + gdlint)
         run: ./tools/lint.sh
