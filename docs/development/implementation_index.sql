@@ -371,15 +371,15 @@ INSERT INTO "issues" VALUES('M8-05','M8','Store listings: Google Play and App St
 INSERT INTO "issues" VALUES('M8-06','M8','Crash and error reporting decision','["area:core", "prio:P1", "size:S", "type:tech"]',84,'planned','2026-12-13T17:09:22+00:00');
 INSERT INTO "issues" VALUES('M8-07','M8','Release QA matrix pass','["area:platform", "prio:P0", "size:L", "type:test"]',85,'planned','2026-12-13T17:09:22+00:00');
 INSERT INTO "issues" VALUES('M8-08','M8','Tag v1.0.0 and publish','["area:ci", "prio:P0", "size:S", "type:tech"]',86,'planned','2026-12-13T17:09:22+00:00');
-INSERT INTO "issues" VALUES('M0-10','M0','Asset pipeline: folders, import presets, naming check','["area:art", "prio:P0", "size:M", "type:tech"]',NULL,'planned','2026-12-13T17:20:00+00:00');
-INSERT INTO "issues" VALUES('M2-10','M2','VFX library: combat effects and FxPool','["area:art", "prio:P0", "size:L", "type:content"]',NULL,'planned','2026-12-13T17:20:00+00:00');
-INSERT INTO "issues" VALUES('M2-11','M2','Core SFX library and audio buses','["area:audio", "prio:P0", "size:M", "type:content"]',NULL,'planned','2026-12-13T17:20:00+00:00');
-INSERT INTO "issues" VALUES('M3-12','M3','UI kit: theme, fonts, HUD components, icon set v1, UI sounds','["area:ui", "prio:P0", "size:L", "type:content"]',NULL,'planned','2026-12-13T17:20:00+00:00');
-INSERT INTO "issues" VALUES('M4-10','M4','Blue aircraft roster models T1–T3','["area:art", "prio:P0", "size:L", "type:content"]',NULL,'planned','2026-12-13T17:20:00+00:00');
-INSERT INTO "issues" VALUES('M4-11','M4','Drone models and drone behaviours','["area:ai", "prio:P1", "size:L", "type:feature"]',NULL,'planned','2026-12-13T17:20:00+00:00');
-INSERT INTO "issues" VALUES('M4-12','M4','Weapon and munition models','["area:art", "prio:P1", "size:M", "type:content"]',NULL,'planned','2026-12-13T17:20:00+00:00');
-INSERT INTO "issues" VALUES('M5-11','M5','Border Skies biome kit and Act I maps art pass','["area:art", "prio:P0", "size:L", "type:content"]',NULL,'planned','2026-12-13T17:20:00+00:00');
-INSERT INTO "issues" VALUES('M7-11','M7','Real-time cinematics: intro, act intros/outros, finale; store trailer capture','["area:art", "prio:P1", "size:L", "type:content"]',NULL,'planned','2026-12-13T17:20:00+00:00');
+INSERT INTO "issues" VALUES('M0-10','M0','Asset pipeline: folders, import presets, naming check','["area:art", "prio:P0", "size:M", "type:tech"]',88,'planned','2026-12-13T17:20:00+00:00');
+INSERT INTO "issues" VALUES('M2-10','M2','VFX library: combat effects and FxPool','["area:art", "prio:P0", "size:L", "type:content"]',89,'planned','2026-12-13T17:20:00+00:00');
+INSERT INTO "issues" VALUES('M2-11','M2','Core SFX library and audio buses','["area:audio", "prio:P0", "size:M", "type:content"]',90,'planned','2026-12-13T17:20:00+00:00');
+INSERT INTO "issues" VALUES('M3-12','M3','UI kit: theme, fonts, HUD components, icon set v1, UI sounds','["area:ui", "prio:P0", "size:L", "type:content"]',91,'planned','2026-12-13T17:20:00+00:00');
+INSERT INTO "issues" VALUES('M4-10','M4','Blue aircraft roster models T1–T3','["area:art", "prio:P0", "size:L", "type:content"]',92,'planned','2026-12-13T17:20:00+00:00');
+INSERT INTO "issues" VALUES('M4-11','M4','Drone models and drone behaviours','["area:ai", "prio:P1", "size:L", "type:feature"]',93,'planned','2026-12-13T17:20:00+00:00');
+INSERT INTO "issues" VALUES('M4-12','M4','Weapon and munition models','["area:art", "prio:P1", "size:M", "type:content"]',94,'planned','2026-12-13T17:20:00+00:00');
+INSERT INTO "issues" VALUES('M5-11','M5','Border Skies biome kit and Act I maps art pass','["area:art", "prio:P0", "size:L", "type:content"]',95,'planned','2026-12-13T17:20:00+00:00');
+INSERT INTO "issues" VALUES('M7-11','M7','Real-time cinematics: intro, act intros/outros, finale; store trailer capture','["area:art", "prio:P1", "size:L", "type:content"]',96,'planned','2026-12-13T17:20:00+00:00');
 CREATE TABLE meta (
     key   TEXT PRIMARY KEY,
     value TEXT NOT NULL
