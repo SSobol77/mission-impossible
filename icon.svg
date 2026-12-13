@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- SPDX-License-Identifier: GPL-2.0-only -->
+  <rect width="128" height="128" rx="20" fill="#1B2A4A"/>
+  <circle cx="64" cy="64" r="44" fill="none" stroke="#5FD3F3" stroke-width="6"/>
+  <path d="M24 70 L64 40 L104 70 L64 58 Z" fill="#2D6CDF"/>
+  <path d="M58 58 L64 92 L70 58 Z" fill="#C8312B"/>
+</svg>

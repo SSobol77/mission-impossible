@@ -50,6 +50,35 @@ INSERT INTO "artifact_changes" VALUES(3,'CHANGELOG.md','added',NULL,12,0);
 INSERT INTO "artifact_changes" VALUES(3,'README.md','modified',NULL,2,0);
 INSERT INTO "artifact_changes" VALUES(3,'assets/ui/icons/ui_neu_placeholder.png','added',NULL,3,0);
 INSERT INTO "artifact_changes" VALUES(3,'tools/make_placeholder_png.py','added',NULL,50,0);
+INSERT INTO "artifact_changes" VALUES(4,'assets/ui/icons/ui_neu_placeholder.png.import','added',NULL,43,0);
+INSERT INTO "artifact_changes" VALUES(4,'content/aircraft/.gitkeep','added',NULL,0,0);
+INSERT INTO "artifact_changes" VALUES(4,'content/campaign/.gitkeep','added',NULL,0,0);
+INSERT INTO "artifact_changes" VALUES(4,'content/missions/.gitkeep','added',NULL,0,0);
+INSERT INTO "artifact_changes" VALUES(4,'content/units/.gitkeep','added',NULL,0,0);
+INSERT INTO "artifact_changes" VALUES(4,'content/weapons/.gitkeep','added',NULL,0,0);
+INSERT INTO "artifact_changes" VALUES(4,'docs/02-tech-stack.md','modified',NULL,1,1);
+INSERT INTO "artifact_changes" VALUES(4,'icon.svg','added',NULL,7,0);
+INSERT INTO "artifact_changes" VALUES(4,'icon.svg.import','added',NULL,46,0);
+INSERT INTO "artifact_changes" VALUES(4,'packaging/flatpak/.gitkeep','added',NULL,0,0);
+INSERT INTO "artifact_changes" VALUES(4,'packaging/linux/.gitkeep','added',NULL,0,0);
+INSERT INTO "artifact_changes" VALUES(4,'project.godot','added',NULL,45,0);
+INSERT INTO "artifact_changes" VALUES(4,'src/ai/.gitkeep','added',NULL,0,0);
+INSERT INTO "artifact_changes" VALUES(4,'src/campaign/.gitkeep','added',NULL,0,0);
+INSERT INTO "artifact_changes" VALUES(4,'src/combat/.gitkeep','added',NULL,0,0);
+INSERT INTO "artifact_changes" VALUES(4,'src/core/.gitkeep','added',NULL,0,0);
+INSERT INTO "artifact_changes" VALUES(4,'src/data/.gitkeep','added',NULL,0,0);
+INSERT INTO "artifact_changes" VALUES(4,'src/flight/.gitkeep','added',NULL,0,0);
+INSERT INTO "artifact_changes" VALUES(4,'src/input/.gitkeep','added',NULL,0,0);
+INSERT INTO "artifact_changes" VALUES(4,'src/mission/.gitkeep','added',NULL,0,0);
+INSERT INTO "artifact_changes" VALUES(4,'src/ui/boot/boot.gd','added',NULL,17,0);
+INSERT INTO "artifact_changes" VALUES(4,'src/ui/boot/boot.gd.uid','added',NULL,1,0);
+INSERT INTO "artifact_changes" VALUES(4,'src/ui/boot/boot.tscn','added',NULL,6,0);
+INSERT INTO "artifact_changes" VALUES(4,'src/ui/main_menu/main_menu.gd','added',NULL,10,0);
+INSERT INTO "artifact_changes" VALUES(4,'src/ui/main_menu/main_menu.gd.uid','added',NULL,1,0);
+INSERT INTO "artifact_changes" VALUES(4,'src/ui/main_menu/main_menu.tscn','added',NULL,40,0);
+INSERT INTO "artifact_changes" VALUES(4,'tests/integration/.gitkeep','added',NULL,0,0);
+INSERT INTO "artifact_changes" VALUES(4,'tests/mission_smoke/.gitkeep','added',NULL,0,0);
+INSERT INTO "artifact_changes" VALUES(4,'tests/unit/.gitkeep','added',NULL,0,0);
 CREATE TABLE artifact_dependencies (
     from_path TEXT NOT NULL REFERENCES artifacts(path),
     to_path   TEXT NOT NULL,                       -- may point to a not-yet-indexed path
@@ -70,6 +99,8 @@ INSERT INTO "artifact_dependencies" VALUES('README.md','docs/09-testing-qa.md','
 INSERT INTO "artifact_dependencies" VALUES('README.md','docs/10-roadmap.md','doc_link');
 INSERT INTO "artifact_dependencies" VALUES('README.md','docs/assets/README.md','doc_link');
 INSERT INTO "artifact_dependencies" VALUES('README.md','docs/development/README.md','doc_link');
+INSERT INTO "artifact_dependencies" VALUES('src/ui/boot/boot.tscn','src/ui/boot/boot.gd','ext_resource');
+INSERT INTO "artifact_dependencies" VALUES('src/ui/main_menu/main_menu.tscn','src/ui/main_menu/main_menu.gd','ext_resource');
 INSERT INTO "artifact_dependencies" VALUES('assets/README.md','docs/assets/16-asset-catalog.md','doc_link');
 INSERT INTO "artifact_dependencies" VALUES('assets/README.md','docs/assets/README.md','doc_link');
 INSERT INTO "artifact_dependencies" VALUES('tools/impl_index.py','tools/sync_backlog.py','python_import');
@@ -103,7 +134,7 @@ INSERT INTO "artifacts" VALUES('README.md','doc','root','active',1,3);
 INSERT INTO "artifacts" VALUES('tools/impl_index.py','tool','tools','active',1,1);
 INSERT INTO "artifacts" VALUES('tools/sync_backlog.py','tool','tools','active',1,1);
 INSERT INTO "artifacts" VALUES('docs/01-game-design.md','doc','docs','active',1,1);
-INSERT INTO "artifacts" VALUES('docs/02-tech-stack.md','doc','docs','active',1,1);
+INSERT INTO "artifacts" VALUES('docs/02-tech-stack.md','doc','docs','active',1,4);
 INSERT INTO "artifacts" VALUES('docs/03-architecture.md','doc','docs','active',1,1);
 INSERT INTO "artifacts" VALUES('docs/04-aircraft-units.md','doc','docs','active',1,1);
 INSERT INTO "artifacts" VALUES('docs/05-campaign-missions.md','doc','docs','active',1,1);
@@ -135,10 +166,38 @@ INSERT INTO "artifacts" VALUES('docs/assets/16-asset-catalog.md','doc','docs','a
 INSERT INTO "artifacts" VALUES('docs/assets/README.md','doc','docs','active',2,2);
 INSERT INTO "artifacts" VALUES('assets/ui/icons/ui_neu_placeholder.png','asset','ui','active',3,3);
 INSERT INTO "artifacts" VALUES('tools/make_placeholder_png.py','tool','tools','active',3,3);
-INSERT INTO "artifacts" VALUES('.gitattributes','other','root','active',3,3);
-INSERT INTO "artifacts" VALUES('.gitignore','other','root','active',3,3);
-INSERT INTO "artifacts" VALUES('ASSETS_LICENSES.md','doc','root','active',3,3);
-INSERT INTO "artifacts" VALUES('CHANGELOG.md','doc','root','active',3,3);
+INSERT INTO "artifacts" VALUES('.gitattributes','other','root','deleted',3,3);
+INSERT INTO "artifacts" VALUES('.gitignore','other','root','deleted',3,3);
+INSERT INTO "artifacts" VALUES('ASSETS_LICENSES.md','doc','root','deleted',3,3);
+INSERT INTO "artifacts" VALUES('CHANGELOG.md','doc','root','deleted',3,3);
+INSERT INTO "artifacts" VALUES('project.godot','config','root','active',4,4);
+INSERT INTO "artifacts" VALUES('src/ui/boot/boot.gd','script','ui','active',4,4);
+INSERT INTO "artifacts" VALUES('src/ui/boot/boot.tscn','scene','ui','active',4,4);
+INSERT INTO "artifacts" VALUES('src/ui/main_menu/main_menu.gd','script','ui','active',4,4);
+INSERT INTO "artifacts" VALUES('src/ui/main_menu/main_menu.tscn','scene','ui','active',4,4);
+INSERT INTO "artifacts" VALUES('assets/ui/icons/ui_neu_placeholder.png.import','asset','ui','active',4,4);
+INSERT INTO "artifacts" VALUES('content/aircraft/.gitkeep','other','aircraft','active',4,4);
+INSERT INTO "artifacts" VALUES('content/campaign/.gitkeep','other','campaign','active',4,4);
+INSERT INTO "artifacts" VALUES('content/missions/.gitkeep','other','missions','active',4,4);
+INSERT INTO "artifacts" VALUES('content/units/.gitkeep','other','units','active',4,4);
+INSERT INTO "artifacts" VALUES('content/weapons/.gitkeep','other','weapons','active',4,4);
+INSERT INTO "artifacts" VALUES('icon.svg','other','root','active',4,4);
+INSERT INTO "artifacts" VALUES('icon.svg.import','other','root','active',4,4);
+INSERT INTO "artifacts" VALUES('packaging/flatpak/.gitkeep','config','packaging','active',4,4);
+INSERT INTO "artifacts" VALUES('packaging/linux/.gitkeep','config','packaging','active',4,4);
+INSERT INTO "artifacts" VALUES('src/ai/.gitkeep','other','ai','active',4,4);
+INSERT INTO "artifacts" VALUES('src/campaign/.gitkeep','other','campaign','active',4,4);
+INSERT INTO "artifacts" VALUES('src/combat/.gitkeep','other','combat','active',4,4);
+INSERT INTO "artifacts" VALUES('src/core/.gitkeep','other','core','active',4,4);
+INSERT INTO "artifacts" VALUES('src/data/.gitkeep','other','data','active',4,4);
+INSERT INTO "artifacts" VALUES('src/flight/.gitkeep','other','flight','active',4,4);
+INSERT INTO "artifacts" VALUES('src/input/.gitkeep','other','input','active',4,4);
+INSERT INTO "artifacts" VALUES('src/mission/.gitkeep','other','mission','active',4,4);
+INSERT INTO "artifacts" VALUES('src/ui/boot/boot.gd.uid','other','ui','active',4,4);
+INSERT INTO "artifacts" VALUES('src/ui/main_menu/main_menu.gd.uid','other','ui','active',4,4);
+INSERT INTO "artifacts" VALUES('tests/integration/.gitkeep','test','integration','active',4,4);
+INSERT INTO "artifacts" VALUES('tests/mission_smoke/.gitkeep','test','mission_smoke','active',4,4);
+INSERT INTO "artifacts" VALUES('tests/unit/.gitkeep','test','unit','active',4,4);
 CREATE TABLE decisions (
     id       TEXT PRIMARY KEY,                     -- 'ADR-001', 'D-5'
     title    TEXT NOT NULL,
@@ -173,6 +232,35 @@ INSERT INTO "issue_artifacts" VALUES('M0-01','CHANGELOG.md',3);
 INSERT INTO "issue_artifacts" VALUES('M0-01','README.md',3);
 INSERT INTO "issue_artifacts" VALUES('M0-01','assets/ui/icons/ui_neu_placeholder.png',3);
 INSERT INTO "issue_artifacts" VALUES('M0-01','tools/make_placeholder_png.py',3);
+INSERT INTO "issue_artifacts" VALUES('M0-02','assets/ui/icons/ui_neu_placeholder.png.import',4);
+INSERT INTO "issue_artifacts" VALUES('M0-02','content/aircraft/.gitkeep',4);
+INSERT INTO "issue_artifacts" VALUES('M0-02','content/campaign/.gitkeep',4);
+INSERT INTO "issue_artifacts" VALUES('M0-02','content/missions/.gitkeep',4);
+INSERT INTO "issue_artifacts" VALUES('M0-02','content/units/.gitkeep',4);
+INSERT INTO "issue_artifacts" VALUES('M0-02','content/weapons/.gitkeep',4);
+INSERT INTO "issue_artifacts" VALUES('M0-02','docs/02-tech-stack.md',4);
+INSERT INTO "issue_artifacts" VALUES('M0-02','icon.svg',4);
+INSERT INTO "issue_artifacts" VALUES('M0-02','icon.svg.import',4);
+INSERT INTO "issue_artifacts" VALUES('M0-02','packaging/flatpak/.gitkeep',4);
+INSERT INTO "issue_artifacts" VALUES('M0-02','packaging/linux/.gitkeep',4);
+INSERT INTO "issue_artifacts" VALUES('M0-02','project.godot',4);
+INSERT INTO "issue_artifacts" VALUES('M0-02','src/ai/.gitkeep',4);
+INSERT INTO "issue_artifacts" VALUES('M0-02','src/campaign/.gitkeep',4);
+INSERT INTO "issue_artifacts" VALUES('M0-02','src/combat/.gitkeep',4);
+INSERT INTO "issue_artifacts" VALUES('M0-02','src/core/.gitkeep',4);
+INSERT INTO "issue_artifacts" VALUES('M0-02','src/data/.gitkeep',4);
+INSERT INTO "issue_artifacts" VALUES('M0-02','src/flight/.gitkeep',4);
+INSERT INTO "issue_artifacts" VALUES('M0-02','src/input/.gitkeep',4);
+INSERT INTO "issue_artifacts" VALUES('M0-02','src/mission/.gitkeep',4);
+INSERT INTO "issue_artifacts" VALUES('M0-02','src/ui/boot/boot.gd',4);
+INSERT INTO "issue_artifacts" VALUES('M0-02','src/ui/boot/boot.gd.uid',4);
+INSERT INTO "issue_artifacts" VALUES('M0-02','src/ui/boot/boot.tscn',4);
+INSERT INTO "issue_artifacts" VALUES('M0-02','src/ui/main_menu/main_menu.gd',4);
+INSERT INTO "issue_artifacts" VALUES('M0-02','src/ui/main_menu/main_menu.gd.uid',4);
+INSERT INTO "issue_artifacts" VALUES('M0-02','src/ui/main_menu/main_menu.tscn',4);
+INSERT INTO "issue_artifacts" VALUES('M0-02','tests/integration/.gitkeep',4);
+INSERT INTO "issue_artifacts" VALUES('M0-02','tests/mission_smoke/.gitkeep',4);
+INSERT INTO "issue_artifacts" VALUES('M0-02','tests/unit/.gitkeep',4);
 CREATE TABLE issue_dependencies (
     issue_id      TEXT NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
     depends_on_id TEXT NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
@@ -306,7 +394,7 @@ CREATE TABLE issues (
     updated_at   TEXT NOT NULL
 );
 INSERT INTO "issues" VALUES('M0-01','M0','Repository hygiene: license, .gitignore, .gitattributes, Git LFS','["area:ci", "prio:P0", "size:S", "type:tech"]',1,'done','2026-12-13T17:29:00+00:00');
-INSERT INTO "issues" VALUES('M0-02','M0','Create Godot 4.8 project skeleton and directory layout','["area:core", "prio:P0", "size:S", "type:tech"]',2,'planned','2026-12-13T17:09:22+00:00');
+INSERT INTO "issues" VALUES('M0-02','M0','Create Godot 4.8 project skeleton and directory layout','["area:core", "prio:P0", "size:S", "type:tech"]',2,'done','2026-12-13T17:29:52+00:00');
 INSERT INTO "issues" VALUES('M0-03','M0','Lint and format tooling (gdtoolkit)','["area:ci", "prio:P0", "size:S", "type:tech"]',3,'planned','2026-12-13T17:09:22+00:00');
 INSERT INTO "issues" VALUES('M0-04','M0','Test framework: gdUnit4 headless','["area:ci", "prio:P0", "size:M", "type:test"]',4,'planned','2026-12-13T17:09:22+00:00');
 INSERT INTO "issues" VALUES('M0-05','M0','Core autoloads: Rng, GameClock, Settings, SceneRouter, EventLog','["area:core", "prio:P0", "size:M", "type:feature"]',5,'planned','2026-12-13T17:09:22+00:00');
@@ -443,6 +531,7 @@ CREATE TABLE runs (
 INSERT INTO "runs" VALUES(1,NULL,'planning','docs/game-plan',NULL,'4396a5327c27132d73c6fdbbeee5de918a34c6e3bb0cb60e311edff08eb26e58',87,'claude','2026-12-13T17:10:10+00:00','2026-12-13T17:10:10+00:00','done','Planning baseline: GDD, stack ADRs, architecture, backlog M0-M8 (86 issues), sync and index tooling',NULL,NULL);
 INSERT INTO "runs" VALUES(2,NULL,'planning','docs/asset-specs',NULL,'12fc752358af8c75a4bebf8223b329ea90ed1ff24877d6f9ef72a98212799130',NULL,'claude','2026-12-13T17:20:00+00:00','2026-12-13T17:20:00+00:00','done','Asset specifications: art bible, VFX/animation/video, audio, UI, mission maps, asset catalogue; asset folder tree; 9 asset production issues',NULL,NULL);
 INSERT INTO "runs" VALUES(3,'M0-01','implementation','m0/M0-01-repo-hygiene','origin/docs/asset-specs','96ace1e3d6fee92743318b5329fde70cb5df1c9395831e43c7e4778dabaeb763',NULL,'claude','2026-12-13T17:27:10+00:00','2026-12-13T17:29:00+00:00','done','Git ignore and attributes (LFS for art/audio/video/fonts), ASSETS_LICENSES.md, CHANGELOG.md, SPDX convention, placeholder PNG generator; test PNG stored in LFS.',NULL,NULL);
+INSERT INTO "runs" VALUES(4,'M0-02','implementation','m0/M0-02-project-skeleton','origin/m0/M0-01-repo-hygiene','8783a4028f3967140b01a4cae06c59282d6c632990af820d73bac29792a3d506',NULL,'claude','2026-12-13T17:29:15+00:00','2026-12-13T17:29:52+00:00','done','Godot 4.8 project (Mobile renderer with OpenGL3 fallback, 60 Hz physics, typed warnings as errors), boot scene and placeholder main menu, architecture directory layout.',NULL,NULL);
 CREATE TABLE symbols (
     path TEXT NOT NULL REFERENCES artifacts(path),
     name TEXT NOT NULL,
@@ -450,6 +539,10 @@ CREATE TABLE symbols (
     line INTEGER NOT NULL,
     PRIMARY KEY (path, name, kind)
 );
+INSERT INTO "symbols" VALUES('src/ui/boot/boot.gd','_ready','func',7);
+INSERT INTO "symbols" VALUES('src/ui/boot/boot.gd','_go_to_main_menu','func',12);
+INSERT INTO "symbols" VALUES('src/ui/boot/boot.gd','MAIN_MENU_SCENE','const',5);
+INSERT INTO "symbols" VALUES('src/ui/main_menu/main_menu.gd','_ready','func',6);
 INSERT INTO "symbols" VALUES('tools/impl_index.py','now','func',205);
 INSERT INTO "symbols" VALUES('tools/impl_index.py','git','func',209);
 INSERT INTO "symbols" VALUES('tools/impl_index.py','connect','func',216);
@@ -516,5 +609,5 @@ SELECT d.* FROM artifact_dependencies d
 LEFT JOIN artifacts a ON a.path = d.to_path AND a.status = 'active'
 WHERE a.path IS NULL;
 DELETE FROM "sqlite_sequence";
-INSERT INTO "sqlite_sequence" VALUES('runs',3);
+INSERT INTO "sqlite_sequence" VALUES('runs',4);
 COMMIT;

@@ -4,7 +4,7 @@
 
 | Layer | Choice | Version policy |
 |-------|--------|----------------|
-| Engine | Godot Engine 4.8 (standard build, not .NET) | Pin `4.8.x-stable`; patch upgrades allowed, minor upgrades via ADR |
+| Engine | Godot Engine 4.8 (standard build, not .NET); pinned build `4.8.stable.official.6b1d9928d`, Linux zip SHA-512 `3b56f9fe…352193b` | Pin `4.8.x-stable`; upgrade to the first 4.8 patch release when published (tracked in M0-02 follow-up); minor upgrades via ADR |
 | Language | GDScript, **statically typed** (warnings as errors for untyped declarations) | — |
 | Native code (optional) | GDExtension in C++ (`godot-cpp`) or Rust (`godot-rust/gdext`) | Only after profiling evidence (ADR-006) |
 | Renderer | Mobile renderer (Vulkan / Metal), automatic fallback to Compatibility (OpenGL ES 3 / OpenGL 3.3) | — |
