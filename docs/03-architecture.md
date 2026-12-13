@@ -83,6 +83,12 @@ AI pilots and the replay system implement the **same** interface → AI and test
 - Ground AA: `AaGun` (`src/combat/aa_gun.tscn`, `GroundUnitDef` in `content/units/`): nearest valid hostile aircraft in range and in a band the weapon's `target_band_mask` allows (flak: LOW/MID — HIGH is immune, also enforced per round by the pool), yaw limited by `traverse_speed`, fires within `fire_tolerance_deg` of the lead solution after `reaction_time`, per-round aim error by `Difficulty.Level` (`aim_error_deg[3]`, `Rng.stream(&"aa")`). Death swaps model for pre-built rubble + scorch decal (no instantiation). Physics priority 50: after aircraft, before pools.
 - `WeaponDef` (`src/data/weapon_def.gd`, `content/weapons/*.tres`): damage, damage type, fire rate, range, projectile speed (added to shooter velocity), spread (seeded `Rng` stream), hit radius, ammo (0 = unlimited), band rules.
 
+### 4.3.1 AI pilots
+- `AiInputSource` (`src/ai/ai_input_source.gd`) implements `InputSource`: AI flies the same `FlightModel`, guns and missiles as the player. Tuning in `AiProfileDef` (`content/ai/fighter_recruit|pilot|ace.tres`: reaction time, aim error, detection factor × radar range, aggression, fire cone, missiles on/off, turn effort, flare chance, evade duration, break-off HP, preferred band, patrol radius).
+- States `PATROL`, `INTERCEPT`, `ATTACK`, `EVADE`, `RTB`; utility scores every 0.25 s (EVADE 1.0 on incoming missile, RTB 0.95 below break-off HP, ATTACK 0.5 + 0.4·aggression within 1.6 × gun range, INTERCEPT 0.35 + 0.3·aggression with a detected target, PATROL 0.2; +0.05 hysteresis); a switch takes effect after `reaction_time`.
+- Target: nearest alive hostile aircraft within detection range, kept while within 1.25 × that range. Gun fires when the intercept direction (+ per-decision aim error) is within the fire cone, in range and band; missiles when the launcher is locked on the same target. Evasion: full break turn, band step, flares by seeded roll. All randomness from an injected `Rng` stream.
+- Budget: 12 AI fighters ≤ 2 ms per physics frame on the Linux reference (`tools/probe_ai_cost.tscn`, CI runs it with 2× headroom).
+
 ### 4.4 Mission system
 - `MissionDef` (Resource): id, title key, briefing key, map scene, `mission_seed`, allowed aircraft, objectives[], triggers[], spawn groups[], time limit, rewards.
 - `Objective` (Resource, polymorphic): `DestroyTargets`, `ReconTargets`, `ProtectAsset`, `SurviveFor`, `ReachArea`, `EscortUnit`. State machine: `INACTIVE → ACTIVE → COMPLETED | FAILED`. Transitions are one-way.

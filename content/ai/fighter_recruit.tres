@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="AiProfileDef" format=3]
+
+[ext_resource type="Script" path="res://src/data/ai_profile_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"fighter_recruit"
+difficulty = 0
+reaction_time = 0.9
+aim_error_deg = 7.0
+detection_factor = 0.8
+aggression = 0.35
+gun_fire_cone_deg = 4.0
+uses_missiles = false
+turn_effort = 0.6
+flare_chance = 0.2
+evade_duration = 1.5
+break_off_hp_ratio = 0.35
+preferred_band = 1
+patrol_radius = 500.0

@@ -117,6 +117,12 @@ jobs:
             --path . res://tools/probe_render_stats.tscn 2>&1 | grep "render stats"
           test "${PIPESTATUS[0]}" -eq 0
 
+      # Budget is 2 ms on the Linux reference machine (docs/07); shared CI runners get 2x headroom.
+      - name: AI cost probe (12 AI fighters, budget 2 ms/frame on reference)
+        run: |
+          PROBE_BUDGET_MS=4.0 timeout 600 "$GODOT_BIN" --headless --path . res://tools/probe_ai_cost.tscn 2>&1 | grep '"ai_fighters"'
+          test "${PIPESTATUS[0]}" -eq 0
+
       - name: Upload test reports
         if: always()
         uses: actions/upload-artifact@v4
