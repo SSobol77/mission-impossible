@@ -18,6 +18,11 @@
 - Dead zones and curves configurable per device class; stored in `Settings`
   (`controls/stick_dead_zone` for touch, `controls/gamepad_dead_zone` 0.15 and
   `controls/gamepad_response_exponent` 1.5 for gamepads: radial dead zone, then power curve).
+- Touch: `TouchLayout` (geometry in dp from screen DPI, safe area, `touch_scale`, `left_handed`;
+  every target ≥ 48 dp), `TouchState` (multi-touch, one control per finger, floating stick placed
+  under the finger), `TouchInputSource` (stick dead zone `controls/stick_dead_zone`, edge-triggered
+  altitude) and the UI node `TouchControls`. Left-handed mirrors everything, pause included. On
+  desktop run the game with `-- --touch` to try the touch layout with the mouse (phone-sized preview).
 - Keyboard/gamepad bindings are installed from code by `src/input/input_actions.gd` (physical
   keys, so WASD/QE stay in place on AZERTY/QWERTZ; gamepad events on all devices, so hot-plugged
   pads work). Existing actions are never overwritten, so user rebinding (M5) wins.

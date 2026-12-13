@@ -18,6 +18,9 @@ const DEMO_SECONDS: int = 600
 
 var map: Node3D
 
+## Source handed over before `_ready` (child UI nodes become ready before their parent).
+var _requested_source: InputSource
+
 @onready var aircraft: Aircraft = $Aircraft
 @onready var camera_rig: CameraRig = $CameraRig
 
@@ -31,13 +34,19 @@ func _ready() -> void:
 		if bounds is MissionBoundsDef:
 			aircraft.flight.bounds = bounds
 	aircraft.place(start_position, start_heading)
-	aircraft.input_source = DeviceInputSource.new() if use_device_input else demo_input()
+	if _requested_source != null:
+		aircraft.input_source = _requested_source
+	else:
+		aircraft.input_source = DeviceInputSource.new() if use_device_input else demo_input()
 	camera_rig.target = aircraft
 	camera_rig.snap()
 
 
 func set_input_source(source: InputSource) -> void:
-	aircraft.input_source = source
+	if is_node_ready():
+		aircraft.input_source = source
+	else:
+		_requested_source = source
 
 
 ## Deterministic weaving flight used when no device input is attached.
