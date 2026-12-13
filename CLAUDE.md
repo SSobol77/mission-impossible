@@ -35,6 +35,8 @@ python3 tools/check_architecture.py     # layering rules R1/R3/R5
 python3 tools/check_assets.py           # asset naming, provenance, triangle budgets
 python3 tools/gen_palette.py [--check]  # palette texture from docs/assets/11-art-bible.md
 python3 tools/gen_placeholder_models.py [--check]  # procedural placeholder .glb models
+python3 tools/gen_test_map.py [--check]  # M1 test map (terrain, river, props, map.tscn)
+xvfb-run -a godot --rendering-driver opengl3 --path . res://tools/probe_render_stats.tscn  # draw calls
 godot --headless --path . --fixed-fps 120 res://tools/probe_camera_jitter.tscn  # camera jitter (also 30, 60)
 python3 -m unittest discover -s tests/tools   # tests of the Python tools
 ```

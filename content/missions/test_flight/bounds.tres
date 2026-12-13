@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="MissionBoundsDef" format=3]
+
+[ext_resource type="Script" path="res://src/data/mission_bounds_def.gd" id="1_bounds"]
+
+[resource]
+script = ExtResource("1_bounds")
+center = Vector2(0, 0)
+size = Vector2(4000, 4000)
+soft_margin = 150.0

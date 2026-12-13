@@ -93,6 +93,7 @@ jobs:
           python3 tools/check_assets.py
           python3 tools/gen_palette.py --check
           python3 tools/gen_placeholder_models.py --check
+          python3 tools/gen_test_map.py --check
 
       - name: Lint (gdformat + gdlint)
         run: ./tools/lint.sh
@@ -109,6 +110,12 @@ jobs:
             "$GODOT_BIN" --headless --path . --fixed-fps "$fps" res://tools/probe_camera_jitter.tscn 2>&1 | grep "camera jitter"
             test "${PIPESTATUS[0]}" -eq 0
           done
+
+      - name: Render stats on the test map (software OpenGL under Xvfb, draw-call budget 80)
+        run: |
+          xvfb-run -a -s "-screen 0 1920x1080x24" "$GODOT_BIN" --rendering-driver opengl3 --resolution 1280x720 \
+            --path . res://tools/probe_render_stats.tscn 2>&1 | grep "render stats"
+          test "${PIPESTATUS[0]}" -eq 0
 
       - name: Upload test reports
         if: always()
