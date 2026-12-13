@@ -119,4 +119,5 @@ func report() -> String:
 				)
 			)
 		)
+	lines.append(AudioDirector.report())
 	return "\n".join(lines)

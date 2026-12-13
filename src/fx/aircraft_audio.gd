@@ -1,31 +1,50 @@
 # SPDX-License-Identifier: GPL-2.0-only
-## Engine loop and gun sound of one aircraft (child `Audio` of the aircraft scene).
+## Engine, gun and wind sound of one aircraft (child `Audio` of the aircraft scene).
 ##
-## Presentation only: reads the parent's flight speed and gun counter in `_process`. Engine pitch
-## follows speed 0.8 → 1.3 between the definition's min and max speed (docs/assets/13 §2). The gun
-## plays one short shot per fired round on a 3-voice player (loop-based bursts arrive in M2-11).
+## Presentation only: reads flight state and the gun counter in `_process`; all voices come from
+## `AudioDirector` (loops are virtualised when far or outranked, so 16 aircraft never exceed the
+## 24-voice limit). Engine pitch 0.8–1.3 follows engine load = 70 % speed within min..max speed +
+## 30 % smoothed throttle (docs/assets/13 §2); the engine is 4 dB louder at full throttle than
+## when slowing. Guns are loop based (start transient → loop → tail) to avoid one voice per round.
+## The player's aircraft (group `player_aircraft`) plays at PLAYER priority and adds the wind layer.
 class_name AircraftAudio
 extends Node3D
 
 const PITCH_MIN: float = 0.8
 const PITCH_MAX: float = 1.3
-const MAX_DISTANCE: float = 1200.0
-const UNIT_SIZE: float = 40.0
-const ENGINE_STREAM: AudioStream = preload("res://assets/audio/sfx/combat/sfx_eng_prop_m_loop.wav")
-const GUN_STREAM: AudioStream = preload("res://assets/audio/sfx/combat/sfx_gun_twin_shot.wav")
+const SPEED_WEIGHT: float = 0.7
+## Throttle level smoothing rate (1/s): spool-up/down of the engine sound.
+const THROTTLE_RATE: float = 3.0
+const ENGINE_THROTTLE_DB: float = 4.0
+## A burst ends when no round was fired for this long; then the tail plays.
+const GUN_STOP_DELAY: float = 0.12
+## Rounds per second baked into each gun loop (tools/gen_sfx.py GUNS).
+const GUN_LOOP_RATE: Dictionary[StringName, float] = {
+	&"SFX-GUN-LIGHT": 18.0,
+	&"SFX-GUN-TWIN": 14.0,
+	&"SFX-GUN-TURRET": 10.0,
+}
+const WIND_MIN_DB: float = -30.0
+const WIND_MAX_DB: float = -12.0
+const PLAYER_GROUP: StringName = &"player_aircraft"
 
-var gun_shots_played: int = 0
+var gun_bursts: int = 0
+var gun_tails: int = 0
+## Smoothed throttle level 0..1 (0.5 = hold).
+var throttle_level: float = 0.5
 
 var _aircraft: Aircraft
-var _engine: AudioStreamPlayer3D
-var _gun: AudioStreamPlayer3D
+var _engine: AudioLoop
+var _gun_loop: AudioLoop
+var _wind: AudioLoop
+var _gun_family: StringName = &""
 var _last_rounds: int = 0
+var _since_round: float = 0.0
+var _firing: bool = false
 
 
 func _ready() -> void:
 	_aircraft = get_parent() as Aircraft
-	_engine = _player("Engine", ENGINE_STREAM, -8.0, 1)
-	_gun = _player("Gun", GUN_STREAM, -4.0, 3)
 	if _aircraft == null:
 		return
 	# Children are ready before their parent: bind once the aircraft has built its components.
@@ -35,55 +54,126 @@ func _ready() -> void:
 		_aircraft.ready.connect(_bind, CONNECT_ONE_SHOT)
 
 
+func _exit_tree() -> void:
+	for handle: AudioLoop in [_engine, _gun_loop, _wind]:
+		AudioDirector.release_loop(handle)
+	_engine = null
+	_gun_loop = null
+	_wind = null
+
+
 func _bind() -> void:
+	if not is_inside_tree():
+		return
 	_aircraft.destroyed.connect(_on_destroyed)
 	_aircraft.health.revived.connect(_on_revived)
-	_engine.play()
-
-
-func _process(_delta: float) -> void:
-	if _aircraft == null or not _aircraft.is_node_ready() or _aircraft.is_destroyed():
-		return
-	var def: AircraftDef = _aircraft.definition
-	_engine.pitch_scale = engine_pitch(_aircraft.flight.speed, def.min_speed, def.max_speed)
+	_engine = SfxBank.loop(SfxBank.engine_id(_aircraft.definition))
+	_engine.follow = self
+	_engine.wanted = true
 	if _aircraft.primary_gun != null:
-		var rounds: int = _aircraft.primary_gun.rounds_fired_total
-		if rounds > _last_rounds:
-			_gun.play()
-			gun_shots_played += 1
-		_last_rounds = rounds
+		_gun_family = SfxBank.gun_family(_aircraft.primary_gun.weapon.id)
+		_gun_loop = SfxBank.loop(StringName(String(_gun_family) + "-LOOP"))
+		_gun_loop.follow = self
+		_gun_loop.pitch_scale = gun_loop_pitch(_gun_family, _aircraft.primary_gun.weapon.fire_rate)
+		_last_rounds = _aircraft.primary_gun.rounds_fired_total
+	_wind = SfxBank.loop(SfxBank.WIND_SPEED, false)
+
+
+func _process(delta: float) -> void:
+	update(delta)
+
+
+func update(delta: float) -> void:
+	if _aircraft == null or _engine == null or not _aircraft.is_node_ready() or _aircraft.is_destroyed():
+		return
+	var player: bool = _aircraft.is_in_group(PLAYER_GROUP)
+	var priority: int = AudioDirector.Priority.PLAYER if player else AudioDirector.Priority.WORLD
+	var def: AircraftDef = _aircraft.definition
+	var target: float = (_aircraft.flight.throttle + 1.0) * 0.5
+	throttle_level = move_toward(throttle_level, target, THROTTLE_RATE * delta)
+	_engine.priority = priority
+	_engine.pitch_scale = engine_pitch(_aircraft.flight.speed, def.min_speed, def.max_speed, throttle_level)
+	_engine.volume_db = SfxBank.sound(SfxBank.engine_id(def)).volume_db + (throttle_level - 0.5) * ENGINE_THROTTLE_DB
+	var speed_frac: float = clampf(
+		(_aircraft.flight.speed - def.min_speed) / maxf(def.max_speed - def.min_speed, 0.001), 0.0, 1.0
+	)
+	_wind.wanted = player
+	_wind.volume_db = lerpf(WIND_MIN_DB, WIND_MAX_DB, speed_frac)
+	_update_gun(delta, priority)
+
+
+func _update_gun(delta: float, priority: int) -> void:
+	if _gun_loop == null:
+		return
+	_gun_loop.priority = priority
+	var rounds: int = _aircraft.primary_gun.rounds_fired_total
+	if rounds > _last_rounds:
+		_since_round = 0.0
+		if not _firing:
+			_firing = true
+			gun_bursts += 1
+			SfxBank.play_at(StringName(String(_gun_family) + "-START"), global_position, 0.0, priority)
+			_gun_loop.wanted = true
+	elif _firing:
+		_since_round += delta
+		if _since_round >= GUN_STOP_DELAY:
+			_stop_gun(priority)
+	_last_rounds = rounds
+
+
+func _stop_gun(priority: int) -> void:
+	_firing = false
+	_gun_loop.wanted = false
+	gun_tails += 1
+	SfxBank.play_at(StringName(String(_gun_family) + "-TAIL"), global_position, 0.0, priority)
+
+
+func is_gun_firing() -> bool:
+	return _firing
 
 
 func engine_pitch_scale() -> float:
-	return _engine.pitch_scale
+	return _engine.pitch_scale if _engine != null else 1.0
 
 
 func is_engine_playing() -> bool:
-	return _engine.playing
+	return _engine != null and _engine.wanted
 
 
-static func engine_pitch(speed: float, min_speed: float, max_speed: float) -> float:
+func engine_loop() -> AudioLoop:
+	return _engine
+
+
+func gun_loop() -> AudioLoop:
+	return _gun_loop
+
+
+func wind_loop() -> AudioLoop:
+	return _wind
+
+
+## Pitch from engine load: 70 % speed within [min_speed, max_speed], 30 % throttle level (0..1).
+static func engine_pitch(speed: float, min_speed: float, max_speed: float, p_throttle_level: float = 0.0) -> float:
 	var span: float = maxf(max_speed - min_speed, 0.001)
-	return lerpf(PITCH_MIN, PITCH_MAX, clampf((speed - min_speed) / span, 0.0, 1.0))
+	var speed_frac: float = clampf((speed - min_speed) / span, 0.0, 1.0)
+	var engine_load: float = clampf(SPEED_WEIGHT * speed_frac + (1.0 - SPEED_WEIGHT) * p_throttle_level, 0.0, 1.0)
+	return lerpf(PITCH_MIN, PITCH_MAX, engine_load)
 
 
-func _player(player_name: String, stream: AudioStream, volume_db: float, polyphony: int) -> AudioStreamPlayer3D:
-	var player: AudioStreamPlayer3D = AudioStreamPlayer3D.new()
-	player.name = player_name
-	player.stream = stream
-	player.volume_db = volume_db
-	player.max_polyphony = polyphony
-	player.max_distance = MAX_DISTANCE
-	player.unit_size = UNIT_SIZE
-	player.attenuation_model = AudioStreamPlayer3D.ATTENUATION_INVERSE_SQUARE_DISTANCE
-	add_child(player)
-	return player
+## Plays the loop faster/slower so its baked rate matches the weapon's rate of fire.
+static func gun_loop_pitch(family: StringName, fire_rate: float) -> float:
+	var baked: float = GUN_LOOP_RATE.get(family, 14.0)
+	return clampf(fire_rate / baked, 0.7, 1.4)
 
 
 func _on_destroyed(_killer: Node) -> void:
-	_engine.stop()
+	_engine.wanted = false
+	_wind.wanted = false
+	if _gun_loop != null:
+		_gun_loop.wanted = false
+	_firing = false
 
 
 func _on_revived() -> void:
 	_last_rounds = _aircraft.primary_gun.rounds_fired_total if _aircraft.primary_gun != null else 0
-	_engine.play()
+	_engine.wanted = true

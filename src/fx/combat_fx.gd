@@ -1,9 +1,10 @@
 # SPDX-License-Identifier: GPL-2.0-only
-## Presentation listener for combat events: pooled effects (`FxPool`) and one-shot positional sounds.
+## Presentation listener for combat events: pooled effects (`FxPool`) and positional one-shot
+## sounds from `SfxBank` through `AudioDirector` (shared 24-voice pool, priorities).
 ##
 ## Subscribes to `ProjectilePool`, `MissilePool`, watched `Aircraft` and `AaGun` signals (emitted
 ## during the physics tick) and only spawns presentation: it never changes gameplay state. All
-## emitters, damage-state emitters and audio players are created at load / when a unit is watched
+## emitters and damage-state emitters are created at load / when a unit is watched
 ## (spawn time); nothing is instantiated in combat. Quality follows the `graphics/quality_tier`
 ## and `accessibility/reduce_flashes` settings.
 class_name CombatFx
@@ -11,14 +12,9 @@ extends Node3D
 
 const HIT_SOUND_INTERVAL: float = 0.06
 const GROUND_HIT_HEIGHT: float = 1.5
-const VOICES: int = 8
-const SOUND_MAX_DISTANCE: float = 1200.0
-const SOUND_UNIT_SIZE: float = 60.0
-const SFX_HIT: AudioStream = preload("res://assets/audio/sfx/combat/sfx_hit_metal_01.wav")
-const SFX_EXP_S: AudioStream = preload("res://assets/audio/sfx/combat/sfx_exp_air_s_01.wav")
-const SFX_EXP_M: AudioStream = preload("res://assets/audio/sfx/combat/sfx_exp_air_m_01.wav")
-const SFX_LAUNCH: AudioStream = preload("res://assets/audio/sfx/combat/sfx_msl_launch_01.wav")
-const SFX_FLARE: AudioStream = preload("res://assets/audio/sfx/combat/sfx_flare_pop_01.wav")
+## At most one AA shot sound per gun in this interval (s).
+const AA_SHOT_INTERVAL: float = 0.15
+const PLAYER_GROUP: StringName = &"player_aircraft"
 
 @export_range(100, 10000) var max_particles: int = 2000
 @export var band_heights: AltitudeBandsDef
@@ -27,8 +23,10 @@ const SFX_FLARE: AudioStream = preload("res://assets/audio/sfx/combat/sfx_flare_
 @export var follow_settings: bool = true
 
 var pool: FxPool
-## One-shot sounds started (telemetry for tests and the debug overlay).
+## One-shot sounds requested (telemetry for tests); the director may drop some (`AudioDirector.dropped`).
 var sounds_played: int = 0
+## Sound IDs in request order (last 32; tests).
+var recent_sounds: Array[StringName] = []
 ## Camera that receives distance-scaled shake (optional).
 var camera_rig: CameraRig
 var budget: FxBudget:
@@ -38,10 +36,12 @@ var now: float:
 	get:
 		return pool.now
 
-var _voices: Array[AudioStreamPlayer3D] = []
-var _next_voice: int = 0
 var _last_hit_sound: float = -1.0
 var _damage_fx: Array[DamageFx] = []
+## Watched AA guns: [gun, last rounds counter, last shot sound time].
+var _aa_guns: Array[AaGun] = []
+var _aa_rounds: Dictionary[AaGun, int] = {}
+var _aa_last_sound: Dictionary[AaGun, float] = {}
 
 
 func _init() -> void:
@@ -57,21 +57,13 @@ func _ready() -> void:
 		Settings.settings_changed.connect(_on_settings_changed)
 	add_child(pool)
 	pool.shake_requested.connect(_on_shake_requested)
-	for i: int in VOICES:
-		var voice: AudioStreamPlayer3D = AudioStreamPlayer3D.new()
-		voice.name = "Voice%d" % i
-		voice.top_level = true
-		voice.max_distance = SOUND_MAX_DISTANCE
-		voice.unit_size = SOUND_UNIT_SIZE
-		voice.attenuation_model = AudioStreamPlayer3D.ATTENUATION_INVERSE_SQUARE_DISTANCE
-		add_child(voice)
-		_voices.append(voice)
 
 
 func advance(delta: float) -> void:
 	pool.advance(delta)
 	for damage: DamageFx in _damage_fx:
 		damage.update_state()
+	_update_aa_sounds()
 
 
 func bind_pools(projectiles: ProjectilePool, missiles: MissilePool) -> void:
@@ -80,6 +72,8 @@ func bind_pools(projectiles: ProjectilePool, missiles: MissilePool) -> void:
 		projectiles.flak_burst.connect(_on_flak_burst)
 	if missiles != null and not missiles.missile_hit.is_connected(_on_missile_hit):
 		missiles.missile_hit.connect(_on_missile_hit)
+		missiles.missile_expired.connect(_on_missile_missed)
+		missiles.missile_decoyed.connect(_on_missile_missed)
 
 
 ## Explosion on death, launch flash, flares and damage smoke/fire for `aircraft`.
@@ -97,6 +91,9 @@ func watch_aircraft(aircraft: Aircraft) -> void:
 ## Ground explosion and scorch when an AA gun (or other ground unit) is destroyed.
 func watch_ground_unit(unit: AaGun) -> void:
 	unit.destroyed.connect(_on_ground_unit_destroyed.bind(unit))
+	_aa_guns.append(unit)
+	_aa_rounds[unit] = unit.gun.rounds_fired_total if unit.gun != null else 0
+	_aa_last_sound[unit] = -INF
 
 
 ## Shake from effects near `listener` goes to `rig`.
@@ -125,60 +122,80 @@ func _process(delta: float) -> void:
 	advance(delta)
 
 
-func _sound(stream: AudioStream, at: Vector3, volume_db: float = 0.0) -> void:
+func _sound(id: StringName, at: Vector3, volume_offset_db: float = 0.0) -> void:
 	if not audio_enabled:
 		return
-	var voice: AudioStreamPlayer3D = _voices[_next_voice]
-	_next_voice = (_next_voice + 1) % _voices.size()
-	voice.stream = stream
-	voice.volume_db = volume_db
-	voice.global_position = at
-	if voice.is_inside_tree():
-		voice.play()
 	sounds_played += 1
+	recent_sounds.append(id)
+	if recent_sounds.size() > 32:
+		recent_sounds.remove_at(0)
+	SfxBank.play_at(id, at, volume_offset_db)
 
 
 func _on_projectile_hit(target: CombatTarget, _applied: float, _weapon: WeaponDef, at: Vector2) -> void:
 	var point: Vector3 = world_point(target, at)
 	play(FxCatalog.HIT_METAL, point)
-	if now - _last_hit_sound >= HIT_SOUND_INTERVAL or _last_hit_sound < 0.0:
+	if _is_player(target):
+		# Hits on the player are never rate limited: they are the main damage feedback.
+		_sound(SfxBank.HIT_PLAYER, point)
+	elif now - _last_hit_sound >= HIT_SOUND_INTERVAL or _last_hit_sound < 0.0:
 		_last_hit_sound = now
-		_sound(SFX_HIT, point, -6.0)
+		_sound(SfxBank.HIT_METAL, point)
+
+
+func _update_aa_sounds() -> void:
+	for gun: AaGun in _aa_guns:
+		if not is_instance_valid(gun) or gun.gun == null:
+			continue
+		var rounds: int = gun.gun.rounds_fired_total
+		if rounds > _aa_rounds[gun] and now - _aa_last_sound[gun] >= AA_SHOT_INTERVAL:
+			_aa_last_sound[gun] = now
+			_sound(SfxBank.AA_FLAK_SHOT, gun.global_position + Vector3.UP * 3.0)
+		_aa_rounds[gun] = rounds
 
 
 func _on_flak_burst(at: Vector3) -> void:
 	play(FxCatalog.FLAK_BURST, at)
+	_sound(SfxBank.AA_FLAK_BURST, at)
 
 
 func _on_missile_hit(target: CombatTarget, _applied: float, _weapon: WeaponDef, at: Vector2) -> void:
 	var point: Vector3 = world_point(target, at)
 	play(FxCatalog.EXP_AIR_S, point)
-	_sound(SFX_EXP_S, point)
+	_sound(SfxBank.EXP_AIR_S, point)
+
+
+## Missile that ran out of fuel or chased a flare: flyby whoosh where it ended.
+func _on_missile_missed(at: Vector2) -> void:
+	var height: float = (
+		pool.listener.global_position.y if pool.listener != null and pool.listener.is_inside_tree() else 0.0
+	)
+	_sound(SfxBank.MSL_FLY, Vector3(at.x, height, at.y))
 
 
 func _on_aircraft_destroyed(_killer: Node, aircraft: Aircraft) -> void:
 	var point: Vector3 = aircraft.flight.position
 	var big: bool = aircraft.definition.role == AircraftDef.Role.BOMBER
 	play(FxCatalog.EXP_AIR_L if big else FxCatalog.EXP_AIR_M, point)
-	_sound(SFX_EXP_M, point)
+	_sound(SfxBank.EXP_AIR_L if big else SfxBank.EXP_AIR_M, point)
 
 
 func _on_ground_unit_destroyed(_killer: Node, unit: AaGun) -> void:
 	var point: Vector3 = unit.global_position
 	play(FxCatalog.EXP_GND_S, point)
-	_sound(SFX_EXP_S, point)
+	_sound(SfxBank.EXP_GND_S, point)
 
 
 func _on_missile_launched(_target: CombatTarget, aircraft: Aircraft) -> void:
 	var point: Vector3 = aircraft.flight.position
 	play(FxCatalog.MSL_LAUNCH, point)
-	_sound(SFX_LAUNCH, point, -3.0)
+	_sound(SfxBank.MSL_LAUNCH, point)
 
 
 func _on_flares_released(_charges_left: int, _decoyed: int, aircraft: Aircraft) -> void:
 	var point: Vector3 = aircraft.flight.position
 	play(FxCatalog.FLARE, point)
-	_sound(SFX_FLARE, point, -4.0)
+	_sound(SfxBank.FLARE, point)
 
 
 func _on_shake_requested(amount: float) -> void:
@@ -189,6 +206,11 @@ func _on_shake_requested(amount: float) -> void:
 func _on_settings_changed(section: StringName, key: StringName, _value: Variant) -> void:
 	if section == &"graphics" and key == &"quality_tier" or section == &"accessibility" and key == &"reduce_flashes":
 		pool.set_quality(_setting_tier(), _setting_reduce_flashes())
+
+
+static func _is_player(target: CombatTarget) -> bool:
+	var unit: Node = target.health.get_parent() if is_instance_valid(target.health) else null
+	return unit != null and unit.is_in_group(PLAYER_GROUP)
 
 
 static func _setting_tier() -> FxTier.Tier:

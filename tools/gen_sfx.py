@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-2.0-only
-"""Generate the baseline combat SFX (M2-08) procedurally: WAV 48 kHz, 16-bit, mono.
+"""Generate the core SFX library (M2-11) procedurally: WAV 48 kHz, 16-bit, mono.
 
 Every sound is synthesised from seeded noise and oscillators, so the files are own work
 (no third-party samples, no licence obligations beyond the repository's) and byte-reproducible:
@@ -9,7 +9,10 @@ Every sound is synthesised from seeded noise and oscillators, so the files are o
 Loops carry a RIFF `smpl` chunk with the loop points, so Godot's WAV importer
 ("Detect From WAV" loop mode) imports them as forward loops.
 
-Final, designed sounds replace these in M2-11 (`docs/assets/13-audio.md` §2).
+IDs and variation counts follow `docs/assets/13-audio.md` §2 (SFX-ENG-*, SFX-WIND-SPEED, SFX-GUN-*,
+SFX-AA-FLAK, SFX-MSL-*, SFX-FLARE, SFX-HIT-*, SFX-EXP-AIR/GND-*, warning tones). Files are named
+`sfx_neu_<name>[_<nn>|_loop].wav` (docs/assets/README.md §2) in `assets/audio/sfx/{combat,engines,cockpit}`.
+Gun loops place shots on a circular buffer, so the loop is seamless without a crossfade.
 
 Usage: python3 tools/gen_sfx.py [--check]
 """
@@ -21,11 +24,12 @@ import math
 import random
 import struct
 import sys
+from collections.abc import Callable
 from pathlib import Path
 
 RATE = 48000
 ROOT = Path(__file__).resolve().parent.parent
-OUT_DIR = ROOT / "assets" / "audio" / "sfx" / "combat"
+SFX_DIR = ROOT / "assets" / "audio" / "sfx"
 GENERATED_LIST = ROOT / "assets" / "generated_assets.txt"
 COMMAND = "python3 tools/gen_sfx.py"
 
@@ -45,10 +49,15 @@ def _lowpass(signal: Samples, cutoff_hz: float | list[float]) -> Samples:
     """One-pole low-pass; `cutoff_hz` may be a per-sample list (sweeps)."""
     out: Samples = []
     y = 0.0
-    for i, x in enumerate(signal):
-        fc = cutoff_hz[i] if isinstance(cutoff_hz, list) else cutoff_hz
-        a = 1.0 - math.exp(-2.0 * math.pi * fc / RATE)
-        y += a * (x - y)
+    if not isinstance(cutoff_hz, list):
+        a = 1.0 - math.exp(-2.0 * math.pi * cutoff_hz / RATE)
+        for x in signal:
+            y += a * (x - y)
+            out.append(y)
+        return out
+    k = -2.0 * math.pi / RATE
+    for x, fc in zip(signal, cutoff_hz):
+        y += (1.0 - math.exp(k * fc)) * (x - y)
         out.append(y)
     return out
 
@@ -111,23 +120,20 @@ def _crossfade_loop(signal: Samples, fade_s: float) -> Samples:
     return body
 
 
-# --- Sounds -------------------------------------------------------------------------------------
+# --- Sound building blocks ----------------------------------------------------------------------
 
 
-def gun_twin_shot() -> Samples:
-    count = _n(0.09)
-    crack = _mul(_highpass(_noise(count, 11), 900.0), _env_exp(count, 0.001, 0.012))
-    body = _mul(_lowpass(_noise(count, 12), 2200.0), _env_exp(count, 0.001, 0.025))
-    thump = _mul(_sine(count, 110.0), _env_exp(count, 0.002, 0.02))
-    return _normalize(_mix((0.6, crack), (1.0, body), (0.8, thump)), -3.0)
+def _shot(count: int, seed: int, crack_hz: float, body_hz: float, thump_hz: float, decay_s: float) -> Samples:
+    crack = _mul(_highpass(_noise(count, seed), crack_hz), _env_exp(count, 0.0005, decay_s * 0.45))
+    body = _mul(_lowpass(_noise(count, seed + 1), body_hz), _env_exp(count, 0.001, decay_s))
+    thump = _mul(_sine(count, thump_hz), _env_exp(count, 0.002, decay_s * 0.8))
+    return _mix((0.6, crack), (1.0, body), (0.8, thump))
 
 
-def hit_metal() -> Samples:
-    count = _n(0.16)
-    click = _mul(_highpass(_noise(count, 21), 3000.0), _env_exp(count, 0.0005, 0.006))
-    ring = _mix((0.6, _sine(count, 2310.0)), (0.4, _sine(count, 3720.0, 1.0)), (0.3, _sine(count, 5130.0, 2.0)))
-    ring = _mul(ring, _env_exp(count, 0.001, 0.035))
-    return _normalize(_mix((1.0, click), (0.7, ring)), -4.0)
+def _circular_add(out: Samples, sound: Samples, at: int) -> None:
+    n = len(out)
+    for i, v in enumerate(sound):
+        out[(at + i) % n] += v
 
 
 def _explosion(seconds: float, seed: int, body_hz: float, decay_s: float, sub_hz: float) -> Samples:
@@ -136,43 +142,212 @@ def _explosion(seconds: float, seed: int, body_hz: float, decay_s: float, sub_hz
     sweep = [body_hz * (0.35 + 0.65 * math.exp(-i / (0.25 * RATE))) for i in range(count)]
     rumble = _mul(_lowpass(_lowpass(_noise(count, seed + 1), sweep), sweep), _env_exp(count, 0.004, decay_s))
     sub = _mul(_sine(count, sub_hz), _env_exp(count, 0.003, decay_s * 0.5))
-    return _normalize(_fade(_mix((0.35, crack), (1.6, rumble), (0.6, sub)), 0.0, 0.05), -2.0)
+    return _mix((0.35, crack), (1.6, rumble), (0.6, sub))
 
 
-def exp_air_s() -> Samples:
-    return _explosion(1.2, 31, 1800.0, 0.28, 55.0)
+def _crackle(count: int, seed: int, start_s: float, density: float, decay_s: float) -> Samples:
+    """Sparse debris clicks after `start_s`, density per second, fading with `decay_s`."""
+    rng = random.Random(seed)
+    out = [0.0] * count
+    click = _mul(_highpass(_noise(_n(0.012), seed + 7), 2000.0), _env_exp(_n(0.012), 0.0005, 0.003))
+    t = start_s
+    while True:
+        t += rng.expovariate(density)
+        at = _n(t)
+        if at + len(click) >= count:
+            break
+        gain = rng.uniform(0.3, 1.0) * math.exp(-(t - start_s) / decay_s)
+        for i, v in enumerate(click):
+            out[at + i] += gain * v
+    return out
 
 
-def exp_air_m() -> Samples:
-    return _explosion(2.0, 41, 1200.0, 0.55, 42.0)
+# --- Engines (loops, 1 s) ----------------------------------------------------------------------
 
 
-def msl_launch() -> Samples:
+def eng_prop(blade_hz: float, beat_hz: float, roar_hz: float, seed: int) -> Samples:
+    """Propeller loop: blade-rate harmonics with chop (whole cycles per second) + engine roar."""
+    count = _n(1.0) + _n(0.1)
+    tone = _mix(*[(0.8 / k, _sine(count, blade_hz * k, k * 0.7)) for k in range(1, 7)])
+    if beat_hz > 0.0:
+        # Multi-engine aircraft: a second, slightly detuned blade set beats against the first.
+        tone = _mix((1.0, tone), *[(0.6 / k, _sine(count, beat_hz * k, k * 1.3)) for k in range(1, 5)])
+    chop = [0.75 + 0.25 * math.sin(2.0 * math.pi * blade_hz * i / RATE) for i in range(count)]
+    roar = _lowpass(_lowpass(_noise(count, seed), roar_hz), roar_hz)
+    return _normalize(_crossfade_loop(_mix((1.0, _mul(tone, chop)), (2.5, roar)), 0.1), -6.0)
+
+
+def eng_jet(whine_hz: float, roar_hz: float, seed: int) -> Samples:
+    """Jet loop: broadband roar + separate turbine whine layer (integer Hz, 3 Hz vibrato)."""
+    count = _n(1.0) + _n(0.1)
+    roar = _lowpass(_highpass(_noise(count, seed), 120.0), roar_hz)
+    rumble = _lowpass(_lowpass(_noise(count, seed + 1), 180.0), 180.0)
+    w = 2.0 * math.pi / RATE
+    whine = [math.sin(w * whine_hz * i + 0.6 * math.sin(w * 3.0 * i)) for i in range(count)]
+    return _normalize(_crossfade_loop(_mix((1.0, roar), (3.0, rumble), (0.12, whine)), 0.1), -6.0)
+
+
+def eng_drone(rotor_hz: list[float], seed: int) -> Samples:
+    """Drone buzz: bright rotor harmonics (whole cycles per second) + light hiss."""
+    count = _n(1.0) + _n(0.1)
+    layers: list[tuple[float, Samples]] = []
+    for r in rotor_hz:
+        layers += [(0.7 / k, _sine(count, r * k, k * 0.9 + r)) for k in range(1, 6)]
+    hiss = _lowpass(_highpass(_noise(count, seed), 1500.0), 6000.0)
+    return _normalize(_crossfade_loop(_mix(*layers, (0.6, hiss)), 0.1), -8.0)
+
+
+def wind_speed() -> Samples:
+    """Air rush: band-limited noise with a slow 1 Hz swell (whole cycle per loop)."""
+    count = _n(2.0) + _n(0.2)
+    rush = _lowpass(_highpass(_noise(count, 81), 300.0), 2500.0)
+    swell = [0.8 + 0.2 * math.sin(2.0 * math.pi * 0.5 * i / RATE) for i in range(count)]
+    return _normalize(_crossfade_loop(_mul(rush, swell), 0.2), -8.0)
+
+
+# --- Guns ----------------------------------------------------------------------------------------
+
+GUNS: dict[str, dict[str, float]] = {
+    # rate: rounds per second of the loop (whole shots per 1 s loop).
+    "light": {"rate": 18, "crack": 1400.0, "body": 3000.0, "thump": 150.0, "decay": 0.018, "seed": 100},
+    "twin": {"rate": 14, "crack": 900.0, "body": 2200.0, "thump": 110.0, "decay": 0.025, "seed": 200},
+    "turret": {"rate": 10, "crack": 700.0, "body": 1600.0, "thump": 80.0, "decay": 0.035, "seed": 300},
+}
+
+
+def gun_start(kind: str, variant: int) -> Samples:
+    g = GUNS[kind]
+    seed = int(g["seed"]) + variant * 3
+    count = _n(0.16)
+    shot = _shot(count, seed, g["crack"] * (1.0 + 0.08 * variant), g["body"], g["thump"], g["decay"] * 1.3)
+    return _normalize(_fade(shot, 0.0, 0.02), -2.0)
+
+
+def gun_loop(kind: str) -> Samples:
+    g = GUNS[kind]
+    count = _n(1.0)
+    rate = int(g["rate"])
+    out = [0.0] * count
+    rng = random.Random(int(g["seed"]) + 50)
+    for k in range(rate):
+        shot = _shot(_n(0.12), int(g["seed"]) + 10 + k, g["crack"], g["body"], g["thump"], g["decay"])
+        at = k * count // rate + rng.randint(0, _n(0.004))
+        _circular_add(out, [v * rng.uniform(0.8, 1.0) for v in shot], at)
+    return _normalize(out, -3.0)
+
+
+def gun_tail(kind: str, variant: int) -> Samples:
+    """Last shot plus a short, darker echo of the burst."""
+    g = GUNS[kind]
+    seed = int(g["seed"]) + 30 + variant * 5
+    count = _n(0.6)
+    shot = _shot(count, seed, g["crack"], g["body"], g["thump"], g["decay"])
+    echo = _mul(_lowpass(_noise(count, seed + 2), 900.0 - 150.0 * variant), _env_exp(count, 0.03, 0.15))
+    return _normalize(_fade(_mix((1.0, shot), (0.35, echo)), 0.0, 0.05), -3.0)
+
+
+# --- Flak, missiles, flares ----------------------------------------------------------------------
+
+
+def flak_shot(variant: int) -> Samples:
+    count = _n(0.7)
+    seed = 400 + variant * 3
+    shot = _shot(count, seed, 600.0, 1400.0 - 100.0 * variant, 55.0 + 4.0 * variant, 0.09)
+    boom = _mul(_lowpass(_noise(count, seed + 2), 250.0), _env_exp(count, 0.003, 0.18))
+    return _normalize(_fade(_mix((1.0, shot), (1.5, boom)), 0.0, 0.05), -2.0)
+
+
+def flak_burst(variant: int) -> Samples:
+    """Distant airburst: muffled pop with a short debris crackle."""
     count = _n(0.9)
-    sweep = [400.0 + 5200.0 * min(1.0, i / (0.12 * RATE)) * math.exp(-i / (0.6 * RATE)) for i in range(count)]
-    roar = _lowpass(_noise(count, 51), sweep)
-    env = _env_exp(count, 0.01, 0.35)
-    pop = _mul(_lowpass(_noise(count, 52), 900.0), _env_exp(count, 0.001, 0.03))
-    return _normalize(_fade(_mix((1.0, _mul(roar, env)), (0.6, pop)), 0.0, 0.05), -3.0)
+    seed = 420 + variant * 3
+    pop = _explosion(0.9, seed, 700.0 + 80.0 * variant, 0.14, 60.0)
+    return _normalize(_fade(_mix((1.0, pop), (0.25, _crackle(count, seed, 0.05, 30.0, 0.2))), 0.0, 0.05), -3.0)
 
 
-def flare_pop() -> Samples:
-    count = _n(0.35)
-    pop = _mul(_lowpass(_noise(count, 61), 1800.0), _env_exp(count, 0.001, 0.015))
-    hiss = _mul(_highpass(_noise(count, 62), 4000.0), _env_exp(count, 0.02, 0.12))
+def msl_launch(variant: int) -> Samples:
+    count = _n(0.9 + 0.1 * variant)
+    seed = 500 + variant * 3
+    top = 5200.0 - 600.0 * variant
+    sweep = [400.0 + top * min(1.0, i / (0.12 * RATE)) * math.exp(-i / (0.6 * RATE)) for i in range(count)]
+    roar = _lowpass(_noise(count, seed), sweep)
+    pop = _mul(_lowpass(_noise(count, seed + 1), 900.0), _env_exp(count, 0.001, 0.03))
+    return _normalize(_fade(_mix((1.0, _mul(roar, _env_exp(count, 0.01, 0.35))), (0.6, pop)), 0.0, 0.05), -3.0)
+
+
+def msl_fly(variant: int) -> Samples:
+    """Flyby whoosh: band sweeps up while approaching and down after passing (Doppler-like)."""
+    count = _n(1.4)
+    mid = count * (0.45 + 0.1 * variant)
+    sweep = [600.0 + 3800.0 * math.exp(-(((i - mid) / (0.22 * RATE)) ** 2)) for i in range(count)]
+    noise = _lowpass(_highpass(_noise(count, 520 + variant), 200.0), sweep)
+    env = [math.exp(-(((i - mid) / (0.3 * RATE)) ** 2)) for i in range(count)]
+    return _normalize(_fade(_mul(noise, env), 0.02, 0.05), -4.0)
+
+
+def flare(variant: int) -> Samples:
+    count = _n(0.35 + 0.05 * variant)
+    seed = 600 + variant * 3
+    pop = _mul(_lowpass(_noise(count, seed), 1800.0 + 300.0 * variant), _env_exp(count, 0.001, 0.015))
+    hiss = _mul(_highpass(_noise(count, seed + 1), 4000.0), _env_exp(count, 0.02, 0.12))
     return _normalize(_fade(_mix((1.0, pop), (0.5, hiss)), 0.0, 0.03), -4.0)
 
 
-def eng_prop_m_loop() -> Samples:
-    """1 s loop: 4-blade prop at 45 Hz blade rate (whole cycles) + engine roar."""
-    count = _n(1.0) + _n(0.1)
-    blade = 45.0
-    tone = _mix(*[(0.8 / k, _sine(count, blade * k, k * 0.7)) for k in range(1, 7)])
-    # Blade "chop": amplitude modulation at blade rate, whole cycles per loop.
-    chop = [0.75 + 0.25 * math.sin(2.0 * math.pi * blade * i / RATE) for i in range(count)]
-    roar = _lowpass(_lowpass(_noise(count, 71), 700.0), 700.0)
-    loop = _crossfade_loop(_mix((1.0, _mul(tone, chop)), (2.5, roar)), 0.1)
-    return _normalize(loop, -6.0)
+# --- Hits ------------------------------------------------------------------------------------------
+
+
+def hit_metal(variant: int) -> Samples:
+    count = _n(0.16)
+    seed = 700 + variant * 3
+    f = 1.0 + 0.09 * (variant - 2.5)
+    click = _mul(_highpass(_noise(count, seed), 3000.0), _env_exp(count, 0.0005, 0.006))
+    ring = _mix(
+        (0.6, _sine(count, 2310.0 * f)), (0.4, _sine(count, 3720.0 * f, 1.0)), (0.3, _sine(count, 5130.0 * f, 2.0))
+    )
+    ring = _mul(ring, _env_exp(count, 0.001, 0.03 + 0.004 * variant))
+    return _normalize(_mix((1.0, click), (0.7, ring)), -4.0)
+
+
+def hit_player(variant: int) -> Samples:
+    """Hit on the player: closer and drier, more low end (thud + panel rattle), no long ring."""
+    count = _n(0.14)
+    seed = 750 + variant * 3
+    thud = _mul(_lowpass(_noise(count, seed), 600.0 + 60.0 * variant), _env_exp(count, 0.001, 0.02))
+    knock = _mul(_sine(count, 140.0 + 12.0 * variant), _env_exp(count, 0.001, 0.025))
+    click = _mul(_highpass(_noise(count, seed + 1), 2500.0), _env_exp(count, 0.0005, 0.004))
+    return _normalize(_mix((1.2, thud), (0.8, knock), (0.6, click)), -3.0)
+
+
+# --- Explosions ------------------------------------------------------------------------------------
+
+EXP_AIR = {"s": (1.2, 1800.0, 0.28, 55.0), "m": (2.0, 1200.0, 0.55, 42.0), "l": (2.8, 900.0, 0.85, 34.0)}
+EXP_GND = {"s": (1.4, 1400.0, 0.32, 48.0), "m": (2.2, 1000.0, 0.6, 38.0), "l": (3.0, 750.0, 0.9, 30.0)}
+
+
+def exp_air(size: str, variant: int) -> Samples:
+    seconds, body, decay, sub = EXP_AIR[size]
+    seed = 800 + 20 * "sml".index(size) + variant * 3
+    boom = _explosion(seconds, seed, body * (1.0 + 0.07 * (variant - 1.5)), decay, sub)
+    debris = _crackle(len(boom), seed + 2, 0.15, 12.0, 0.5)
+    return _normalize(_fade(_mix((1.0, boom), (0.15, debris)), 0.0, 0.05), -2.0)
+
+
+def exp_gnd(size: str, variant: int) -> Samples:
+    """Ground blast: lower and dirtier than air, dirt/debris crackle; L has secondary cook-offs."""
+    seconds, body, decay, sub = EXP_GND[size]
+    seed = 900 + 20 * "sml".index(size) + variant * 3
+    boom = _explosion(seconds, seed, body * (1.0 + 0.07 * (variant - 1.5)), decay, sub)
+    dirt = _mul(_lowpass(_noise(len(boom), seed + 2), 450.0), _env_exp(len(boom), 0.01, decay * 0.7))
+    debris = _crackle(len(boom), seed + 3, 0.1, 25.0, 0.7)
+    layers: list[tuple[float, Samples]] = [(1.0, boom), (0.8, dirt), (0.25, debris)]
+    if size == "l":
+        for k, delay in enumerate((0.7 + 0.1 * variant, 1.4 + 0.15 * variant)):
+            cook = [0.0] * _n(delay) + _explosion(seconds - delay, seed + 10 + k, 1600.0, 0.18, 60.0)
+            layers.append((0.45, cook[: len(boom)]))
+    return _normalize(_fade(_mix(*layers), 0.0, 0.05), -2.0)
+
+
+# --- Cockpit warnings ------------------------------------------------------------------------------
 
 
 def lock_tone() -> Samples:
@@ -181,7 +356,7 @@ def lock_tone() -> Samples:
 
 
 def lock_warn() -> Samples:
-    """Being locked: lower, longer 650 Hz pulse with a 5th harmonic edge."""
+    """Being locked: lower, longer 650 Hz pulse with a 3rd harmonic edge."""
     count = _n(0.16)
     tone = _mix((1.0, _sine(count, 650.0)), (0.25, _sine(count, 1950.0)))
     return _normalize(_fade(tone, 0.005, 0.02), -7.0)
@@ -192,24 +367,51 @@ def msl_warn_loop() -> Samples:
     seg = _n(0.1)
     out: Samples = []
     for k in range(4):
-        freq = 1600.0 if k % 2 == 0 else 1150.0
         # Whole cycles per segment keep the joins click-free (160 and 115 cycles).
-        out += _sine(seg, freq)
+        out += _sine(seg, 1600.0 if k % 2 == 0 else 1150.0)
     return _normalize(out, -6.0)
 
 
-SOUNDS: dict[str, tuple[object, bool]] = {
-    "sfx_gun_twin_shot.wav": (gun_twin_shot, False),
-    "sfx_hit_metal_01.wav": (hit_metal, False),
-    "sfx_exp_air_s_01.wav": (exp_air_s, False),
-    "sfx_exp_air_m_01.wav": (exp_air_m, False),
-    "sfx_msl_launch_01.wav": (msl_launch, False),
-    "sfx_flare_pop_01.wav": (flare_pop, False),
-    "sfx_eng_prop_m_loop.wav": (eng_prop_m_loop, True),
-    "sfx_lock_tone.wav": (lock_tone, False),
-    "sfx_lock_warn.wav": (lock_warn, False),
-    "sfx_msl_warn_loop.wav": (msl_warn_loop, True),
-}
+def _catalogue() -> dict[str, Callable[[], Samples]]:
+    """Relative path under assets/audio/sfx -> generator. Loops end in `_loop.wav`."""
+    c: dict[str, Callable[[], Samples]] = {}
+    for size, blade, beat, roar in (("s", 60.0, 0.0, 900.0), ("m", 45.0, 0.0, 700.0), ("l", 30.0, 31.0, 450.0)):
+        c[f"engines/sfx_neu_eng_prop_{size}_loop.wav"] = lambda b=blade, t=beat, r=roar, s=size: eng_prop(
+            b, t, r, 10 + ord(s)
+        )
+    for size, whine, roar in (("s", 3100.0, 3800.0), ("m", 2600.0, 3000.0), ("l", 2100.0, 2400.0)):
+        c[f"engines/sfx_neu_eng_jet_{size}_loop.wav"] = lambda w=whine, r=roar, s=size: eng_jet(w, r, 20 + ord(s))
+    c["engines/sfx_neu_eng_drone_quad_loop.wav"] = lambda: eng_drone([180.0, 183.0, 186.0, 189.0], 31)
+    c["engines/sfx_neu_eng_drone_prop_loop.wav"] = lambda: eng_drone([120.0], 32)
+    c["engines/sfx_neu_wind_speed_loop.wav"] = wind_speed
+    for kind in GUNS:
+        for v in range(3):
+            c[f"combat/sfx_neu_gun_{kind}_start_{v + 1:02d}.wav"] = lambda k=kind, v=v: gun_start(k, v)
+        c[f"combat/sfx_neu_gun_{kind}_loop.wav"] = lambda k=kind: gun_loop(k)
+        for v in range(2):
+            c[f"combat/sfx_neu_gun_{kind}_tail_{v + 1:02d}.wav"] = lambda k=kind, v=v: gun_tail(k, v)
+    for v in range(4):
+        c[f"combat/sfx_neu_aa_flak_shot_{v + 1:02d}.wav"] = lambda v=v: flak_shot(v)
+        c[f"combat/sfx_neu_aa_flak_burst_{v + 1:02d}.wav"] = lambda v=v: flak_burst(v)
+    for v in range(3):
+        c[f"combat/sfx_neu_msl_launch_{v + 1:02d}.wav"] = lambda v=v: msl_launch(v)
+        c[f"combat/sfx_neu_flare_{v + 1:02d}.wav"] = lambda v=v: flare(v)
+    for v in range(2):
+        c[f"combat/sfx_neu_msl_fly_{v + 1:02d}.wav"] = lambda v=v: msl_fly(v)
+    for v in range(6):
+        c[f"combat/sfx_neu_hit_metal_{v + 1:02d}.wav"] = lambda v=v: hit_metal(v)
+        c[f"combat/sfx_neu_hit_player_{v + 1:02d}.wav"] = lambda v=v: hit_player(v)
+    for size, count in (("s", 4), ("m", 4), ("l", 3)):
+        for v in range(count):
+            c[f"combat/sfx_neu_exp_air_{size}_{v + 1:02d}.wav"] = lambda s=size, v=v: exp_air(s, v)
+            c[f"combat/sfx_neu_exp_gnd_{size}_{v + 1:02d}.wav"] = lambda s=size, v=v: exp_gnd(s, v)
+    c["cockpit/sfx_neu_lock_tone.wav"] = lock_tone
+    c["cockpit/sfx_neu_lock_warn.wav"] = lock_warn
+    c["cockpit/sfx_neu_msl_warn_loop.wav"] = msl_warn_loop
+    return c
+
+
+SOUNDS: dict[str, Callable[[], Samples]] = _catalogue()
 
 
 def encode_wav(samples: Samples, loop: bool) -> bytes:
@@ -229,13 +431,13 @@ def encode_wav(samples: Samples, loop: bool) -> bytes:
 
 def build_all() -> dict[Path, bytes]:
     files: dict[Path, bytes] = {}
-    for name, (fn, loop) in SOUNDS.items():
-        files[OUT_DIR / name] = encode_wav(fn(), loop)  # type: ignore[operator]
+    for name, fn in SOUNDS.items():
+        files[SFX_DIR / name] = encode_wav(fn(), name.endswith("_loop.wav"))
     return files
 
 
 def _generated_entries() -> list[str]:
-    return [f"{(OUT_DIR / name).relative_to(ROOT).as_posix()} | {COMMAND}" for name in SOUNDS]
+    return [f"{(SFX_DIR / name).relative_to(ROOT).as_posix()} | {COMMAND}" for name in SOUNDS]
 
 
 def main() -> int:
@@ -244,22 +446,26 @@ def main() -> int:
     args = parser.parse_args()
     files = build_all()
     listed = GENERATED_LIST.read_text(encoding="utf-8").splitlines()
-    missing = [e for e in _generated_entries() if e not in listed]
+    expected = _generated_entries()
+    missing = [e for e in expected if e not in listed]
+    # Entries of this generator that no longer correspond to a sound (renamed/removed files).
+    obsolete = [e for e in listed if e.endswith(f"| {COMMAND}") and e not in expected]
     if args.check:
         stale = [p for p, data in files.items() if not p.exists() or p.read_bytes() != data]
         for p in stale:
             print(f"{p.relative_to(ROOT)}: out of date, run {COMMAND}")
         for e in missing:
             print(f"assets/generated_assets.txt: missing entry '{e}'")
-        return 1 if stale or missing else 0
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
+        for e in obsolete:
+            print(f"assets/generated_assets.txt: obsolete entry '{e}'")
+        return 1 if stale or missing or obsolete else 0
     for path, data in files.items():
+        path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(data)
         print(f"wrote {path.relative_to(ROOT)} ({len(data)} bytes)")
-    if missing:
-        with GENERATED_LIST.open("a", encoding="utf-8") as fh:
-            for e in missing:
-                fh.write(e + "\n")
+    if missing or obsolete:
+        kept = [e for e in listed if e not in obsolete] + missing
+        GENERATED_LIST.write_text("\n".join(kept) + "\n", encoding="utf-8")
     return 0
 
 

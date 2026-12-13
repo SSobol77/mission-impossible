@@ -5,7 +5,8 @@
 ## - own lock in progress: soft 1 kHz beep every 0.30 s; locked: the same beep every 0.10 s;
 ## - being locked: lower 650 Hz pulse every 0.45 s;
 ## - missile incoming: continuous 1600/1150 Hz warble (loop), overrides the lock warning.
-## Own-lock and threat cues use separate players, so both can be heard together.
+## Own-lock and threat cues are separate voices (THREAT priority, non-positional, `SFX` bus so voice
+## ducking never lowers them), so both can be heard together.
 class_name ThreatAudio
 extends Node
 
@@ -15,9 +16,6 @@ enum ThreatCue { NONE, BEING_LOCKED, MISSILE }
 const LOCKING_INTERVAL: float = 0.30
 const LOCKED_INTERVAL: float = 0.10
 const BEING_LOCKED_INTERVAL: float = 0.45
-const LOCK_TONE: AudioStream = preload("res://assets/audio/sfx/combat/sfx_lock_tone.wav")
-const LOCK_WARN: AudioStream = preload("res://assets/audio/sfx/combat/sfx_lock_warn.wav")
-const MISSILE_WARN: AudioStream = preload("res://assets/audio/sfx/combat/sfx_msl_warn_loop.wav")
 
 var aircraft: Aircraft
 var own_cue: OwnCue = OwnCue.NONE
@@ -25,17 +23,18 @@ var threat_cue: ThreatCue = ThreatCue.NONE
 var own_beeps: int = 0
 var warn_pulses: int = 0
 
-var _own: AudioStreamPlayer
-var _warn: AudioStreamPlayer
-var _missile: AudioStreamPlayer
+var _missile: AudioLoop
 var _own_timer: float = 0.0
 var _warn_timer: float = 0.0
 
 
 func _ready() -> void:
-	_own = _player("Own", LOCK_TONE)
-	_warn = _player("Warn", LOCK_WARN)
-	_missile = _player("Missile", MISSILE_WARN)
+	_missile = SfxBank.loop(SfxBank.MSL_WARN, false)
+
+
+func _exit_tree() -> void:
+	AudioDirector.release_loop(_missile)
+	_missile = null
 
 
 func bind(p_aircraft: Aircraft) -> void:
@@ -87,38 +86,21 @@ func _update_own(delta: float) -> void:
 	if _own_timer <= 0.0:
 		_own_timer += LOCKED_INTERVAL if own_cue == OwnCue.LOCKED else LOCKING_INTERVAL
 		_own_timer = maxf(_own_timer, 0.0)
-		_play(_own)
+		SfxBank.play_flat(SfxBank.LOCK_TONE)
 		own_beeps += 1
 
 
 func _update_threat(delta: float) -> void:
-	if threat_cue == ThreatCue.MISSILE:
-		if not _missile.playing:
-			_play(_missile)
-		return
-	if _missile.playing:
-		_missile.stop()
+	if _missile != null:
+		_missile.wanted = threat_cue == ThreatCue.MISSILE
 	if threat_cue != ThreatCue.BEING_LOCKED:
 		return
 	_warn_timer -= delta
 	if _warn_timer <= 0.0:
 		_warn_timer = maxf(_warn_timer + BEING_LOCKED_INTERVAL, 0.0)
-		_play(_warn)
+		SfxBank.play_flat(SfxBank.LOCK_WARN)
 		warn_pulses += 1
 
 
 func is_missile_warning_playing() -> bool:
-	return _missile.playing
-
-
-func _play(player: AudioStreamPlayer) -> void:
-	if player.is_inside_tree():
-		player.play()
-
-
-func _player(player_name: String, stream: AudioStream) -> AudioStreamPlayer:
-	var player: AudioStreamPlayer = AudioStreamPlayer.new()
-	player.name = player_name
-	player.stream = stream
-	add_child(player)
-	return player
+	return _missile != null and _missile.wanted

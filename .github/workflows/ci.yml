@@ -124,7 +124,7 @@ jobs:
           PROBE_BUDGET_MS=4.0 timeout 600 "$GODOT_BIN" --headless --path . res://tools/probe_ai_cost.tscn 2>&1 | grep '"ai_fighters"'
           test "${PIPESTATUS[0]}" -eq 0
 
-      - name: Particle budget probe (16 aircraft + AA, MEDIUM and LOW, <= 2,000 live particles)
+      - name: Combat FX/audio probe (16 aircraft + AA, MEDIUM and LOW, <= 2,000 particles, <= 24 voices)
         run: |
           for tier in medium low; do
             PROBE_TIER=$tier timeout 600 "$GODOT_BIN" --headless --path . res://tools/probe_particles.tscn 2>&1 | grep '"peak_particles"'
