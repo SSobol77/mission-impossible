@@ -39,6 +39,19 @@ window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 window/handheld/orientation=4
 
+[importer_defaults]
+
+scene={
+"animation/import": true,
+"meshes/create_shadow_meshes": true,
+"meshes/generate_lods": true,
+"meshes/light_baking": 1,
+"skins/use_named_skins": true
+}
+oggvorbisstr={
+"loop": false
+}
+
 [physics]
 
 common/physics_ticks_per_second=60

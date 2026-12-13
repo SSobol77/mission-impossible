@@ -88,6 +88,11 @@ jobs:
       - name: Architecture check
         run: python3 tools/check_architecture.py
 
+      - name: Asset checks (naming, provenance, triangle budgets, palette)
+        run: |
+          python3 tools/check_assets.py
+          python3 tools/gen_palette.py --check
+
       - name: Lint (gdformat + gdlint)
         run: ./tools/lint.sh
 
