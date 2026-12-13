@@ -8,6 +8,10 @@ Allowed licenses: CC0-1.0, CC-BY-4.0 (attribution in credits), OFL-1.1 (fonts).
 |---------|--------|------------|---------|-------|
 | — | — | — | — | No third-party assets yet |
 
+Original hand-written resources (no generator, no source file): `assets/palette/pal_neu_material.tres`
+(shared palette material, original work). Script-generated assets are listed in
+`assets/generated_assets.txt` instead.
+
 Original assets of this project are licensed under the project license (GPL-2.0-only) unless a
 separate art license is decided (decision D-5, `docs/01-game-design.md`).
 

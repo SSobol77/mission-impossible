@@ -57,10 +57,11 @@ Asset IDs in the catalogue (e.g. `AC-BLU-FTR-T1`) map 1:1 to these file names.
 | Concept | Krita / Inkscape (sketch, silhouette sheet) | `source_assets/**/concept_*.png` | Silhouette readable at 48 px height in greyscale |
 | Model | Blender 4.x | `.blend` → glTF 2.0 binary (`.glb`, +Y up, metres, applied transforms) | Tri budget, single material, palette UVs |
 | Rig / animate | Blender (actions exported in glTF) | Named actions (see 12 §5) | Names match spec |
-| Import | Godot 4.8 `[importer_defaults]` in `project.godot` (glTF: LODs, shadow meshes, static light baking, animations; textures: lossless, VRAM-compressed automatically when used in 3D; palette kept lossless via its `.import`) | `.import` files committed | `tools/check_assets.py`: naming (A1), provenance (A2), triangle budget (A3) |
+| Import | Godot 4.8 `[importer_defaults]` in `project.godot` (glTF: LODs, shadow meshes, static light baking, animations; textures: lossless, VRAM-compressed automatically when used in 3D; palette kept lossless via its `.import`) | `.import` files committed; each model's `.import` maps its glTF material `mat_palette` to the external `assets/palette/pal_neu_material.tres` (`_subresources` → `use_external`), so all models share one material | `tools/check_assets.py`: naming (A1), provenance (A2), triangle budget (A3) |
 | VFX | Godot GPUParticles3D, 4.8 native trails, shaders | `.tscn` scenes in `assets/fx/` | Works in Mobile + Compatibility renderer |
 | Audio | Reaper / Audacity → WAV 48 kHz 16-bit / OGG Vorbis | `assets/audio/**` | Loudness targets (13 §5) |
 | UI | Inkscape SVG → Godot (SVG import or PNG atlas) | `assets/ui/**` | Scales 1×–3× without blur |
+| Placeholder | `tools/gen_placeholder_models.py` (procedural low-poly `.glb`, same names and node/animation contract as the final asset) | `assets/**.glb` listed in `assets/generated_assets.txt` | `--check` in CI; replaced by the Blender asset later |
 | Review | PR with turntable GIF / screenshot / audio clip | Catalogue status → `approved` | Art bible checklist |
 
 ## 4. Asset status workflow
