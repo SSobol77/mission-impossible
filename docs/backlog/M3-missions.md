@@ -99,3 +99,13 @@ depends: M3-03
 
 **Acceptance criteria**
 - [ ] Runs in CI for M00–M02 in < 3 min total.
+
+## [M3-12] UI kit: theme, fonts, HUD components, icon set v1, UI sounds
+labels: type:content, area:ui, prio:P0, size:L
+depends: M3-06
+
+**Scope:** `theme_main.tres`, fonts per `docs/assets/14-ui.md` §2 (verify Polish glyphs), HUD components UI-HUD-* (§4) as reusable scenes, icon set v1 (§5) as SVG, SFX-UI-* sounds.
+
+**Acceptance criteria**
+- [ ] HUD and menus use only the theme (no per-control overrides except documented).
+- [ ] Icons legible at 32 dp; ally/enemy distinguishable in greyscale.

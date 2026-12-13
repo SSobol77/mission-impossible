@@ -55,3 +55,33 @@ lower fidelity than aircraft: updated at 20 Hz, pooled, LOD'd.
   decoyed by flares (probability from `WeaponDef.decoy_resistance`).
 - Bombs: ballistic on Y only (band height → ground), impact area damage with falloff.
 - All damage goes through `Health.apply_damage(DamageInfo)`.
+
+## 5. Drones (gameplay baseline v0)
+
+Visual specs: `docs/assets/11-art-bible.md` §5. Drones use `AircraftDef` with `is_drone = true`
+(no player control, simplified AI, collision radius scaled), pooled in groups.
+
+| Drone | HP | Speed (m/s) | Bands | Behaviour | Counter |
+|-------|----|-------------|-------|-----------|---------|
+| Target drone (neutral) | 20 | 40 | MID | Fixed circuit | Guns |
+| Watcher (Red recon) | 40 | 55 | HIGH | Orbits, reports player position; within 15 s alerts AA/fighters (+25 % enemy accuracy in area) | Shoot down fast; scout radar shows it early |
+| Hornet (Red kamikaze) | 15 | 90 | LOW, MID | Swarm of 3–6, pursuit; on contact 25 dmg and self-destructs; can also dive on Blue ground units (60 dmg) | Guns with aim assist, flares do nothing, outrun at max speed, change band |
+| Static (Red jammer) | 60 | 35 | MID | Within 300 m: missile lock time ×2, radar shows noise | Guns; priority target |
+| Decoy (Blue, Scout T3 ability) | 10 | 70 | player's band | Lives 6 s, attracts AA, SAM and IR missiles with 80 % probability | — |
+| Recon quad (Blue ally) | 30 | 25 | LOW | Reveals ground units within 400 m on radar | Protect objective in some missions |
+
+## 6. Weapon list (all)
+
+| Weapon | User | Damage | Notes |
+|--------|------|--------|-------|
+| Light MG / Twin MG / Turret MG | Scout / Fighter / Bomber | 6 / 8 / 6 per round | Pooled projectiles |
+| Unguided rockets (pod of 7) | Fighter alt loadout (T2+), CAS | 35 each, 6 m splash | Ground targets, LOW/MID only |
+| IR missile | Fighter | 60 | Lock 1.2 s, ±1 band, flares |
+| Radar missile | Fighter T3 | 70 | Lock 2 s, any band, not decoyed by flares, decoy drone works |
+| Free-fall bomb 250 | Bomber | 120, 25 m radius | LOW/MID only |
+| Guided glide bomb | Bomber T3 | 200, 20 m radius | Steerable after release |
+| Flares | Fighter (3), Bomber (2) | — | Break IR locks |
+| Decoy drone | Scout T3 | — | See §5 |
+| Flak | Ground AA | 10 | LOW/MID |
+| SAM | Ground | 70 | All bands, radar-linked |
+| Tank cannon | Ground | 40 vs ground | — |

@@ -1,0 +1,97 @@
+# 16 — Asset Catalogue
+
+Master list. Status values: `spec`, `placeholder`, `wip`, `review`, `approved`, `final` (see README §4).
+"Needed by" = first milestone where at least a placeholder must exist; "Final by" = milestone where
+final art/audio is required. Issue = backlog item that produces it.
+
+## 1. Aircraft (18 models)
+
+| ID range | Count | Needed by | Final by | Issue | Status |
+|----------|-------|-----------|----------|-------|--------|
+| AC-BLU-FTR-T1 | 1 | M1 | M4 | M1-05 (placeholder), M4-10 (final) | spec |
+| AC-BLU-SCT-T1, AC-BLU-BMR-T1 | 2 | M3 / M4 | M4 | M4-10 | spec |
+| AC-BLU-*-T2, AC-BLU-*-T3 | 6 | M4 | M7 | M4-10 | spec |
+| AC-RED-*-T1..T3 | 9 | M2 (fighter), M3 (bomber) | M4 | M4-07 | spec |
+
+## 2. Drones (6)
+
+| ID | Needed by | Final by | Issue | Status |
+|----|-----------|----------|-------|--------|
+| DR-NEU-TGT | M3 (tutorial) | M5 | M4-11 | spec |
+| DR-RED-RECON (Watcher) | M3 (M01) | M5 | M4-11 | spec |
+| DR-RED-KAMI (Hornet) | M7 (M06) | M7 | M4-11 | spec |
+| DR-RED-JAM (Static) | M7 (M11) | M7 | M4-11 | spec |
+| DR-BLU-DECOY | M4 (Scout T3) | M7 | M4-11 | spec |
+| DR-BLU-RECON | M7 | M7 | M4-11 | spec |
+
+## 3. Ground units and structures (~26)
+
+| ID group | Count | Needed by | Final by | Issue | Status |
+|----------|-------|-----------|----------|-------|--------|
+| GU-RED-AA | 1 | M2 | M4 | M2-05 (placeholder), M4-07 | spec |
+| GU-*-TANK, GU-*-APC, GU-*-TRUCK | 6 | M4 | M5 | M4-07 | spec |
+| GU-RED-SAM, GU-*-RADAR, GU-BLU-AA | 4 | M4 | M7 | M4-07 | spec |
+| GU-NEU-BRIDGE-ROAD/RAIL | 2 | M5 (M05) / M7 (M10) | M7 | M7-01 | spec |
+| GU-*-DEPOT, GU-*-FACTORY, GU-*-AIRFIELD | 6 | M5 | M7 | M5-11, M7-01 | spec |
+| GU-NEU-SHIP-CARGO/PATROL | 2 | M7 | M7 | M7-01 | spec |
+| GU-RED-HQ (Citadel) | 1 | M7 | M7 | M7-01 | spec |
+| Wreck / rubble variants | ~10 | with parent | with parent | parent issue | spec |
+
+## 4. Weapons / munitions (10)
+
+WP-NEU-ROCKET, WP-BLU/RED-MSL-IR, WP-BLU/RED-MSL-RDR, WP-NEU-BOMB-250, WP-BLU-BOMB-GLIDE,
+WP-RED-SAM-MSL (+ tracer/particle-only items). Needed by M2 (missiles), M4 (bombs), M7 (T3).
+Issue: M4-12. Status: spec.
+
+## 5. Environment
+
+| ID | Content | Needed by | Final by | Issue |
+|----|---------|-----------|----------|-------|
+| ENV-TEST | Test map kit | M1 | — | M1-07 |
+| ENV-BORDER | Border Skies kit | M3 | M5 | M5-11 |
+| ENV-IRON, ENV-ASH, ENV-CITADEL | Biome kits | M7 | M7 | M7-01 |
+| ENV-SHARED | Sky presets, clouds, water shader, decals (scorch, crater, foam) | M2 | M6 | M2-10 |
+
+## 6. VFX (~35 effects)
+
+FX-MUZZLE-*, FX-TRACER, FX-MSL-*, FX-FLARE, FX-HIT-*, FX-DMG-*, FX-EXP-AIR-S/M/L, FX-FLAK-BURST,
+FX-EXP-GND-S/M/L, FX-EXP-WATER, FX-EXP-BRIDGE, FX-CRASH, ambient FX (12 §4).
+Core combat set needed by M2 (M2-08 placeholder, M2-10 final library); ambient by M7.
+
+## 7. Audio (~110 SFX files, 7 music tracks × 4 stems, ~300 voice lines PL+EN)
+
+| Group | Needed by | Final by | Issue |
+|-------|-----------|----------|-------|
+| Engines, guns, hits, explosions, warnings | M2 | M6 | M2-08 (placeholder), M2-11 (final) |
+| UI SFX | M3 | M5 | M3-12 |
+| Ambience | M5 | M7 | M7-06 |
+| Music menu + Act I | M5 | M5 | M7-06 (earliest track in M5) |
+| Music Acts II–IV, finale | M7 | M7 | M7-06 |
+| Voice PL + EN | M7 | M7 | M7-07 |
+
+## 8. UI
+
+| Group | Needed by | Final by | Issue |
+|-------|-----------|----------|-------|
+| Theme, fonts, HUD components | M3 | M6 | M3-12 |
+| Icon set (~45 icons) | M3 | M7 | M3-12 |
+| Campaign map art | M5 | M7 | M5-04 |
+| App icons, store art | M8 | M8 | M8-03, M8-05 |
+
+## 9. Cinematics
+
+VID-INTRO, VID-ACT1..4, VID-ACT-END-1..4, VID-FINALE (real-time), VID-TRAILER (pre-rendered).
+Needed by M7, issue M7-11.
+
+## 10. Totals (planning estimate)
+
+| Category | Items |
+|----------|-------|
+| 3D models (aircraft, drones, ground, weapons, landmarks) | ~70 |
+| Environment props | ~70 (4 biomes × 15+, plus shared) |
+| VFX scenes | ~35 |
+| SFX files | ~110 |
+| Music stems | 28 + 4 stingers/menu |
+| Voice lines | ~300 (2 languages) |
+| UI icons / screens | ~45 / 12 |
+| Cinematics | 10 + trailer |

@@ -81,3 +81,12 @@ depends: M5-06, M5-07, M5-08
 
 **Acceptance criteria**
 - [ ] ≥ 3 playtest sessions documented in `docs/playtests/`; balance changes made only in `.tres`.
+
+## [M5-11] Border Skies biome kit and Act I maps art pass
+labels: type:content, area:art, prio:P0, size:L
+depends: M0-10, M5-05
+
+**Scope:** ENV-BORDER kit (terrain material, 15+ props, dam and castle landmarks, roads, river, farms), applied to maps M00–M05 per `docs/assets/15-mission-maps.md` §3; Blue/Red depot, factory, airfield structures (GU-*-DEPOT/FACTORY/AIRFIELD).
+
+**Acceptance criteria**
+- [ ] Map acceptance checklist (15 §5) for all Act I maps; draw-call budget met on MEDIUM device.

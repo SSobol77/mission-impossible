@@ -34,6 +34,15 @@ INSERT INTO "artifact_changes" VALUES(1,'docs/backlog/M8-release.md','added',NUL
 INSERT INTO "artifact_changes" VALUES(1,'docs/development/README.md','added',NULL,NULL,NULL);
 INSERT INTO "artifact_changes" VALUES(1,'docs/development/implementation_index.sqlite3-journal','added',NULL,NULL,NULL);
 INSERT INTO "artifact_changes" VALUES(1,'.github/pull_request_template.md','added',NULL,NULL,NULL);
+INSERT INTO "artifact_changes" VALUES(2,'assets/README.md','added',NULL,NULL,NULL);
+INSERT INTO "artifact_changes" VALUES(2,'source_assets/README.md','added',NULL,NULL,NULL);
+INSERT INTO "artifact_changes" VALUES(2,'docs/assets/11-art-bible.md','added',NULL,NULL,NULL);
+INSERT INTO "artifact_changes" VALUES(2,'docs/assets/12-vfx-animation-video.md','added',NULL,NULL,NULL);
+INSERT INTO "artifact_changes" VALUES(2,'docs/assets/13-audio.md','added',NULL,NULL,NULL);
+INSERT INTO "artifact_changes" VALUES(2,'docs/assets/14-ui.md','added',NULL,NULL,NULL);
+INSERT INTO "artifact_changes" VALUES(2,'docs/assets/15-mission-maps.md','added',NULL,NULL,NULL);
+INSERT INTO "artifact_changes" VALUES(2,'docs/assets/16-asset-catalog.md','added',NULL,NULL,NULL);
+INSERT INTO "artifact_changes" VALUES(2,'docs/assets/README.md','added',NULL,NULL,NULL);
 CREATE TABLE artifact_dependencies (
     from_path TEXT NOT NULL REFERENCES artifacts(path),
     to_path   TEXT NOT NULL,                       -- may point to a not-yet-indexed path
@@ -52,7 +61,10 @@ INSERT INTO "artifact_dependencies" VALUES('README.md','docs/07-performance-budg
 INSERT INTO "artifact_dependencies" VALUES('README.md','docs/08-build-release.md','doc_link');
 INSERT INTO "artifact_dependencies" VALUES('README.md','docs/09-testing-qa.md','doc_link');
 INSERT INTO "artifact_dependencies" VALUES('README.md','docs/10-roadmap.md','doc_link');
+INSERT INTO "artifact_dependencies" VALUES('README.md','docs/assets/README.md','doc_link');
 INSERT INTO "artifact_dependencies" VALUES('README.md','docs/development/README.md','doc_link');
+INSERT INTO "artifact_dependencies" VALUES('assets/README.md','docs/assets/16-asset-catalog.md','doc_link');
+INSERT INTO "artifact_dependencies" VALUES('assets/README.md','docs/assets/README.md','doc_link');
 INSERT INTO "artifact_dependencies" VALUES('tools/impl_index.py','tools/sync_backlog.py','python_import');
 INSERT INTO "artifact_dependencies" VALUES('docs/10-roadmap.md','docs/backlog/M0-foundation.md','doc_link');
 INSERT INTO "artifact_dependencies" VALUES('docs/10-roadmap.md','docs/backlog/M1-flight.md','doc_link');
@@ -63,6 +75,13 @@ INSERT INTO "artifact_dependencies" VALUES('docs/10-roadmap.md','docs/backlog/M5
 INSERT INTO "artifact_dependencies" VALUES('docs/10-roadmap.md','docs/backlog/M6-mobile-perf.md','doc_link');
 INSERT INTO "artifact_dependencies" VALUES('docs/10-roadmap.md','docs/backlog/M7-content.md','doc_link');
 INSERT INTO "artifact_dependencies" VALUES('docs/10-roadmap.md','docs/backlog/M8-release.md','doc_link');
+INSERT INTO "artifact_dependencies" VALUES('docs/assets/11-art-bible.md','docs/assets/15-mission-maps.md','doc_link');
+INSERT INTO "artifact_dependencies" VALUES('docs/assets/README.md','docs/assets/11-art-bible.md','doc_link');
+INSERT INTO "artifact_dependencies" VALUES('docs/assets/README.md','docs/assets/12-vfx-animation-video.md','doc_link');
+INSERT INTO "artifact_dependencies" VALUES('docs/assets/README.md','docs/assets/13-audio.md','doc_link');
+INSERT INTO "artifact_dependencies" VALUES('docs/assets/README.md','docs/assets/14-ui.md','doc_link');
+INSERT INTO "artifact_dependencies" VALUES('docs/assets/README.md','docs/assets/15-mission-maps.md','doc_link');
+INSERT INTO "artifact_dependencies" VALUES('docs/assets/README.md','docs/assets/16-asset-catalog.md','doc_link');
 CREATE TABLE artifacts (
     path         TEXT PRIMARY KEY,                 -- repo-relative POSIX path
     kind         TEXT NOT NULL CHECK (kind IN
@@ -98,6 +117,15 @@ INSERT INTO "artifacts" VALUES('docs/backlog/M8-release.md','doc','docs','active
 INSERT INTO "artifacts" VALUES('docs/development/README.md','doc','docs','active',1,1);
 INSERT INTO "artifacts" VALUES('docs/development/implementation_index.sqlite3-journal','doc','docs','active',1,1);
 INSERT INTO "artifacts" VALUES('.github/pull_request_template.md','config','ci','active',1,1);
+INSERT INTO "artifacts" VALUES('assets/README.md','asset','assets','active',2,2);
+INSERT INTO "artifacts" VALUES('source_assets/README.md','asset','source_assets','active',2,2);
+INSERT INTO "artifacts" VALUES('docs/assets/11-art-bible.md','doc','docs','active',2,2);
+INSERT INTO "artifacts" VALUES('docs/assets/12-vfx-animation-video.md','doc','docs','active',2,2);
+INSERT INTO "artifacts" VALUES('docs/assets/13-audio.md','doc','docs','active',2,2);
+INSERT INTO "artifacts" VALUES('docs/assets/14-ui.md','doc','docs','active',2,2);
+INSERT INTO "artifacts" VALUES('docs/assets/15-mission-maps.md','doc','docs','active',2,2);
+INSERT INTO "artifacts" VALUES('docs/assets/16-asset-catalog.md','doc','docs','active',2,2);
+INSERT INTO "artifacts" VALUES('docs/assets/README.md','doc','docs','active',2,2);
 CREATE TABLE decisions (
     id       TEXT PRIMARY KEY,                     -- 'ADR-001', 'D-5'
     title    TEXT NOT NULL,
@@ -140,6 +168,7 @@ INSERT INTO "issue_dependencies" VALUES('M0-06','M0-04');
 INSERT INTO "issue_dependencies" VALUES('M0-07','M0-06');
 INSERT INTO "issue_dependencies" VALUES('M0-08','M0-06');
 INSERT INTO "issue_dependencies" VALUES('M0-09','M0-01');
+INSERT INTO "issue_dependencies" VALUES('M0-10','M0-02');
 INSERT INTO "issue_dependencies" VALUES('M1-01','M0-05');
 INSERT INTO "issue_dependencies" VALUES('M1-02','M0-05');
 INSERT INTO "issue_dependencies" VALUES('M1-03','M1-01');
@@ -164,6 +193,8 @@ INSERT INTO "issue_dependencies" VALUES('M2-08','M2-03');
 INSERT INTO "issue_dependencies" VALUES('M2-09','M2-05');
 INSERT INTO "issue_dependencies" VALUES('M2-09','M2-06');
 INSERT INTO "issue_dependencies" VALUES('M2-09','M2-07');
+INSERT INTO "issue_dependencies" VALUES('M2-10','M2-08');
+INSERT INTO "issue_dependencies" VALUES('M2-11','M2-08');
 INSERT INTO "issue_dependencies" VALUES('M3-01','M2-01');
 INSERT INTO "issue_dependencies" VALUES('M3-02','M3-01');
 INSERT INTO "issue_dependencies" VALUES('M3-03','M3-01');
@@ -177,6 +208,7 @@ INSERT INTO "issue_dependencies" VALUES('M3-08','M3-07');
 INSERT INTO "issue_dependencies" VALUES('M3-09','M3-08');
 INSERT INTO "issue_dependencies" VALUES('M3-10','M3-08');
 INSERT INTO "issue_dependencies" VALUES('M3-11','M3-03');
+INSERT INTO "issue_dependencies" VALUES('M3-12','M3-06');
 INSERT INTO "issue_dependencies" VALUES('M4-01','M3-09');
 INSERT INTO "issue_dependencies" VALUES('M4-02','M2-02');
 INSERT INTO "issue_dependencies" VALUES('M4-03','M3-07');
@@ -189,6 +221,11 @@ INSERT INTO "issue_dependencies" VALUES('M4-08','M4-01');
 INSERT INTO "issue_dependencies" VALUES('M4-08','M4-02');
 INSERT INTO "issue_dependencies" VALUES('M4-09','M4-03');
 INSERT INTO "issue_dependencies" VALUES('M4-09','M4-04');
+INSERT INTO "issue_dependencies" VALUES('M4-10','M0-10');
+INSERT INTO "issue_dependencies" VALUES('M4-10','M1-05');
+INSERT INTO "issue_dependencies" VALUES('M4-11','M2-06');
+INSERT INTO "issue_dependencies" VALUES('M4-11','M0-10');
+INSERT INTO "issue_dependencies" VALUES('M4-12','M0-10');
 INSERT INTO "issue_dependencies" VALUES('M5-01','M0-05');
 INSERT INTO "issue_dependencies" VALUES('M5-02','M5-01');
 INSERT INTO "issue_dependencies" VALUES('M5-02','M3-03');
@@ -203,6 +240,8 @@ INSERT INTO "issue_dependencies" VALUES('M5-09','M5-01');
 INSERT INTO "issue_dependencies" VALUES('M5-10','M5-06');
 INSERT INTO "issue_dependencies" VALUES('M5-10','M5-07');
 INSERT INTO "issue_dependencies" VALUES('M5-10','M5-08');
+INSERT INTO "issue_dependencies" VALUES('M5-11','M0-10');
+INSERT INTO "issue_dependencies" VALUES('M5-11','M5-05');
 INSERT INTO "issue_dependencies" VALUES('M6-01','M1-10');
 INSERT INTO "issue_dependencies" VALUES('M6-01','M0-06');
 INSERT INTO "issue_dependencies" VALUES('M6-02','M0-06');
@@ -225,6 +264,8 @@ INSERT INTO "issue_dependencies" VALUES('M7-07','M3-06');
 INSERT INTO "issue_dependencies" VALUES('M7-08','M5-09');
 INSERT INTO "issue_dependencies" VALUES('M7-09','M5-09');
 INSERT INTO "issue_dependencies" VALUES('M7-10','M7-05');
+INSERT INTO "issue_dependencies" VALUES('M7-11','M7-05');
+INSERT INTO "issue_dependencies" VALUES('M7-11','M7-06');
 INSERT INTO "issue_dependencies" VALUES('M8-01','M0-08');
 INSERT INTO "issue_dependencies" VALUES('M8-02','M0-08');
 INSERT INTO "issue_dependencies" VALUES('M8-05','M8-03');
@@ -330,6 +371,15 @@ INSERT INTO "issues" VALUES('M8-05','M8','Store listings: Google Play and App St
 INSERT INTO "issues" VALUES('M8-06','M8','Crash and error reporting decision','["area:core", "prio:P1", "size:S", "type:tech"]',84,'planned','2026-12-13T17:09:22+00:00');
 INSERT INTO "issues" VALUES('M8-07','M8','Release QA matrix pass','["area:platform", "prio:P0", "size:L", "type:test"]',85,'planned','2026-12-13T17:09:22+00:00');
 INSERT INTO "issues" VALUES('M8-08','M8','Tag v1.0.0 and publish','["area:ci", "prio:P0", "size:S", "type:tech"]',86,'planned','2026-12-13T17:09:22+00:00');
+INSERT INTO "issues" VALUES('M0-10','M0','Asset pipeline: folders, import presets, naming check','["area:art", "prio:P0", "size:M", "type:tech"]',88,'planned','2026-12-13T17:20:00+00:00');
+INSERT INTO "issues" VALUES('M2-10','M2','VFX library: combat effects and FxPool','["area:art", "prio:P0", "size:L", "type:content"]',89,'planned','2026-12-13T17:20:00+00:00');
+INSERT INTO "issues" VALUES('M2-11','M2','Core SFX library and audio buses','["area:audio", "prio:P0", "size:M", "type:content"]',90,'planned','2026-12-13T17:20:00+00:00');
+INSERT INTO "issues" VALUES('M3-12','M3','UI kit: theme, fonts, HUD components, icon set v1, UI sounds','["area:ui", "prio:P0", "size:L", "type:content"]',91,'planned','2026-12-13T17:20:00+00:00');
+INSERT INTO "issues" VALUES('M4-10','M4','Blue aircraft roster models T1–T3','["area:art", "prio:P0", "size:L", "type:content"]',92,'planned','2026-12-13T17:20:00+00:00');
+INSERT INTO "issues" VALUES('M4-11','M4','Drone models and drone behaviours','["area:ai", "prio:P1", "size:L", "type:feature"]',93,'planned','2026-12-13T17:20:00+00:00');
+INSERT INTO "issues" VALUES('M4-12','M4','Weapon and munition models','["area:art", "prio:P1", "size:M", "type:content"]',94,'planned','2026-12-13T17:20:00+00:00');
+INSERT INTO "issues" VALUES('M5-11','M5','Border Skies biome kit and Act I maps art pass','["area:art", "prio:P0", "size:L", "type:content"]',95,'planned','2026-12-13T17:20:00+00:00');
+INSERT INTO "issues" VALUES('M7-11','M7','Real-time cinematics: intro, act intros/outros, finale; store trailer capture','["area:art", "prio:P1", "size:L", "type:content"]',96,'planned','2026-12-13T17:20:00+00:00');
 CREATE TABLE meta (
     key   TEXT PRIMARY KEY,
     value TEXT NOT NULL
@@ -371,6 +421,7 @@ CREATE TABLE runs (
     CHECK (finished_at IS NULL OR outcome IS NOT NULL)
 );
 INSERT INTO "runs" VALUES(1,NULL,'planning','docs/game-plan',NULL,'4396a5327c27132d73c6fdbbeee5de918a34c6e3bb0cb60e311edff08eb26e58',87,'claude','2026-12-13T17:10:10+00:00','2026-12-13T17:10:10+00:00','done','Planning baseline: GDD, stack ADRs, architecture, backlog M0-M8 (86 issues), sync and index tooling',NULL,NULL);
+INSERT INTO "runs" VALUES(2,NULL,'planning','docs/asset-specs',NULL,'12fc752358af8c75a4bebf8223b329ea90ed1ff24877d6f9ef72a98212799130',NULL,'claude','2026-12-13T17:20:00+00:00','2026-12-13T17:20:00+00:00','done','Asset specifications: art bible, VFX/animation/video, audio, UI, mission maps, asset catalogue; asset folder tree; 9 asset production issues',NULL,NULL);
 CREATE TABLE symbols (
     path TEXT NOT NULL REFERENCES artifacts(path),
     name TEXT NOT NULL,
@@ -378,31 +429,31 @@ CREATE TABLE symbols (
     line INTEGER NOT NULL,
     PRIMARY KEY (path, name, kind)
 );
-INSERT INTO "symbols" VALUES('tools/impl_index.py','now','func',204);
-INSERT INTO "symbols" VALUES('tools/impl_index.py','git','func',208);
-INSERT INTO "symbols" VALUES('tools/impl_index.py','connect','func',215);
-INSERT INTO "symbols" VALUES('tools/impl_index.py','ensure_schema','func',223);
-INSERT INTO "symbols" VALUES('tools/impl_index.py','classify','func',236);
-INSERT INTO "symbols" VALUES('tools/impl_index.py','iter_repo_files','func',269);
-INSERT INTO "symbols" VALUES('tools/impl_index.py','res_to_rel','func',303);
-INSERT INTO "symbols" VALUES('tools/impl_index.py','line_of','func',307);
-INSERT INTO "symbols" VALUES('tools/impl_index.py','build_class_map','func',311);
-INSERT INTO "symbols" VALUES('tools/impl_index.py','scan_file','func',321);
-INSERT INTO "symbols" VALUES('tools/impl_index.py','rescan','func',385);
-INSERT INTO "symbols" VALUES('tools/impl_index.py','cmd_init','func',415);
-INSERT INTO "symbols" VALUES('tools/impl_index.py','cmd_import_backlog','func',420);
-INSERT INTO "symbols" VALUES('tools/impl_index.py','cmd_run_start','func',465);
-INSERT INTO "symbols" VALUES('tools/impl_index.py','git_changes','func',487);
-INSERT INTO "symbols" VALUES('tools/impl_index.py','cmd_run_finish','func',511);
-INSERT INTO "symbols" VALUES('tools/impl_index.py','cmd_record_planning','func',550);
-INSERT INTO "symbols" VALUES('tools/impl_index.py','cmd_scan','func',569);
-INSERT INTO "symbols" VALUES('tools/impl_index.py','cmd_status','func',577);
-INSERT INTO "symbols" VALUES('tools/impl_index.py','cmd_deps','func',591);
-INSERT INTO "symbols" VALUES('tools/impl_index.py','render_dump','func',620);
-INSERT INTO "symbols" VALUES('tools/impl_index.py','write_dump','func',625);
-INSERT INTO "symbols" VALUES('tools/impl_index.py','cmd_dump','func',629);
-INSERT INTO "symbols" VALUES('tools/impl_index.py','cmd_check','func',634);
-INSERT INTO "symbols" VALUES('tools/impl_index.py','main','func',656);
+INSERT INTO "symbols" VALUES('tools/impl_index.py','now','func',205);
+INSERT INTO "symbols" VALUES('tools/impl_index.py','git','func',209);
+INSERT INTO "symbols" VALUES('tools/impl_index.py','connect','func',216);
+INSERT INTO "symbols" VALUES('tools/impl_index.py','ensure_schema','func',224);
+INSERT INTO "symbols" VALUES('tools/impl_index.py','classify','func',237);
+INSERT INTO "symbols" VALUES('tools/impl_index.py','iter_repo_files','func',272);
+INSERT INTO "symbols" VALUES('tools/impl_index.py','res_to_rel','func',306);
+INSERT INTO "symbols" VALUES('tools/impl_index.py','line_of','func',310);
+INSERT INTO "symbols" VALUES('tools/impl_index.py','build_class_map','func',314);
+INSERT INTO "symbols" VALUES('tools/impl_index.py','scan_file','func',324);
+INSERT INTO "symbols" VALUES('tools/impl_index.py','rescan','func',388);
+INSERT INTO "symbols" VALUES('tools/impl_index.py','cmd_init','func',418);
+INSERT INTO "symbols" VALUES('tools/impl_index.py','cmd_import_backlog','func',423);
+INSERT INTO "symbols" VALUES('tools/impl_index.py','cmd_run_start','func',468);
+INSERT INTO "symbols" VALUES('tools/impl_index.py','git_changes','func',490);
+INSERT INTO "symbols" VALUES('tools/impl_index.py','cmd_run_finish','func',514);
+INSERT INTO "symbols" VALUES('tools/impl_index.py','cmd_record_planning','func',553);
+INSERT INTO "symbols" VALUES('tools/impl_index.py','cmd_scan','func',572);
+INSERT INTO "symbols" VALUES('tools/impl_index.py','cmd_status','func',580);
+INSERT INTO "symbols" VALUES('tools/impl_index.py','cmd_deps','func',594);
+INSERT INTO "symbols" VALUES('tools/impl_index.py','render_dump','func',623);
+INSERT INTO "symbols" VALUES('tools/impl_index.py','write_dump','func',628);
+INSERT INTO "symbols" VALUES('tools/impl_index.py','cmd_dump','func',632);
+INSERT INTO "symbols" VALUES('tools/impl_index.py','cmd_check','func',637);
+INSERT INTO "symbols" VALUES('tools/impl_index.py','main','func',659);
 INSERT INTO "symbols" VALUES('tools/sync_backlog.py','_split_csv','func',82);
 INSERT INTO "symbols" VALUES('tools/sync_backlog.py','parse_file','func',89);
 INSERT INTO "symbols" VALUES('tools/sync_backlog.py','load_backlog','func',140);
@@ -441,5 +492,5 @@ SELECT d.* FROM artifact_dependencies d
 LEFT JOIN artifacts a ON a.path = d.to_path AND a.status = 'active'
 WHERE a.path IS NULL;
 DELETE FROM "sqlite_sequence";
-INSERT INTO "sqlite_sequence" VALUES('runs',1);
+INSERT INTO "sqlite_sequence" VALUES('runs',2);
 COMMIT;
