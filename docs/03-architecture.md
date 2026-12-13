@@ -50,7 +50,7 @@ CI enforces 1, 3 and 5 with a grep-based architecture check (issue M0-07).
 | `SaveService` | Atomic JSON save/load, migration | `load_slot(i) -> SaveData`, `save_slot(i, data) -> Error` |
 | `Settings` | User settings (`user://settings.cfg`) | `get_value`, `set_value`, `settings_changed` signal |
 | `SceneRouter` | Scene transitions, loading screen, async load | `goto(scene_path, params:Dictionary)` |
-| `EventLog` | Ring buffer of gameplay events for debugging/telemetry (local only) | `log(category, data)` |
+| `EventLog` | Ring buffer of gameplay events for debugging/telemetry (local only) | `record(category, data)`, `entries()`, `dump_to(path)` (named `record` to avoid shadowing the built-in `log()`) |
 
 ## 4. Core gameplay contracts
 

@@ -12,6 +12,14 @@ run/main_scene="res://src/ui/boot/boot.tscn"
 config/features=PackedStringArray("4.8", "Mobile")
 config/icon="res://icon.svg"
 
+[autoload]
+
+Rng="*res://src/core/rng.gd"
+GameClock="*res://src/core/game_clock.gd"
+Settings="*res://src/core/settings.gd"
+EventLog="*res://src/core/event_log.gd"
+SceneRouter="*res://src/core/scene_router.gd"
+
 [debug]
 
 gdscript/warnings/exclude_addons=true
