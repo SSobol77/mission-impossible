@@ -1,0 +1,93 @@
+# SPDX-License-Identifier: GPL-2.0-only
+## Static definition of one weapon (docs/04-aircraft-units.md §4, §6). Lives in
+## `content/weapons/*.tres`; referenced from AircraftDef / unit definitions by `id`.
+## Units: metres, seconds, degrees; damage in abstract HP.
+##
+## Band rules (docs/03-architecture.md §4.3): a projectile may hit a target only if
+## - the target band is in `target_band_mask` (absolute, e.g. AA flak: LOW|MID), and
+## - the band distance shooter→target is <= `band_reach` (relative; -1 = any band).
+class_name WeaponDef
+extends Resource
+
+enum Kind { GUN = 0, MISSILE = 1, BOMB = 2, ROCKET = 3, FLAK = 4 }
+
+## Bit per AltitudeBand.Band (1 << band).
+const BAND_MASK_LOW: int = 1 << AltitudeBand.Band.LOW
+const BAND_MASK_MID: int = 1 << AltitudeBand.Band.MID
+const BAND_MASK_HIGH: int = 1 << AltitudeBand.Band.HIGH
+const BAND_MASK_ALL: int = BAND_MASK_LOW | BAND_MASK_MID | BAND_MASK_HIGH
+const ANY_BAND: int = -1
+
+@export_group("Identity")
+@export var id: StringName = &""
+@export var name_key: StringName = &""
+@export var kind: Kind = Kind.GUN
+
+@export_group("Damage")
+@export_range(0.0, 10000.0) var damage: float = 8.0
+## Matches DamageInfo.Type ordinals: 0 bullet, 1 explosive, 2 missile.
+@export_range(0, 2) var damage_type: int = 0
+
+@export_group("Ballistics")
+## Rounds per second while the trigger is held.
+@export_range(0.0, 100.0, 0.1, "suffix:rps") var fire_rate: float = 14.0
+@export_range(1.0, 5000.0, 1.0, "suffix:m") var range_m: float = 650.0
+## Muzzle speed relative to the shooter; the shooter's velocity is added at launch.
+@export_range(1.0, 3000.0, 1.0, "suffix:m/s") var projectile_speed: float = 600.0
+## Full cone angle of the random spread (seeded RNG).
+@export_range(0.0, 45.0, 0.05, "suffix:deg") var spread_deg: float = 1.2
+## Hit thickness added to the target radius in the swept test.
+@export_range(0.0, 20.0, 0.05, "suffix:m") var projectile_radius: float = 0.5
+## Rounds per sortie; 0 = unlimited (MG).
+@export_range(0, 10000) var ammo: int = 0
+
+@export_group("Band rules")
+## Air weapons hit aircraft; ground-attack weapons (bombs, rockets) hit ground units.
+@export var hits_air: bool = true
+@export var hits_ground: bool = false
+@export_range(-1, 2) var band_reach: int = 0
+@export_flags("LOW", "MID", "HIGH") var target_band_mask: int = BAND_MASK_ALL
+
+
+## Seconds a projectile lives before it expires harmlessly.
+func lifetime() -> float:
+	return range_m / projectile_speed
+
+
+## Seconds between rounds.
+func fire_interval() -> float:
+	return 1.0 / fire_rate if fire_rate > 0.0 else INF
+
+
+## Band rule check (see class doc).
+func can_hit_band(shooter_band: AltitudeBand.Band, target_band: AltitudeBand.Band) -> bool:
+	if (target_band_mask & (1 << int(target_band))) == 0:
+		return false
+	return band_reach == ANY_BAND or AltitudeBand.distance(shooter_band, target_band) <= band_reach
+
+
+func validate() -> PackedStringArray:
+	var errors: PackedStringArray = PackedStringArray()
+	if id == &"":
+		errors.append("id must not be empty")
+	if not (damage > 0.0):
+		errors.append("damage must be > 0 (got %s)" % damage)
+	if damage_type < 0 or damage_type > 2:
+		errors.append("damage_type must be 0..2 (got %d)" % damage_type)
+	if not (fire_rate > 0.0):
+		errors.append("fire_rate must be > 0 (got %s)" % fire_rate)
+	if not (range_m > 0.0) or not (projectile_speed > 0.0):
+		errors.append("range_m and projectile_speed must be > 0")
+	if spread_deg < 0.0 or spread_deg > 45.0:
+		errors.append("spread_deg must be within [0, 45] (got %s)" % spread_deg)
+	if projectile_radius < 0.0:
+		errors.append("projectile_radius must be >= 0 (got %s)" % projectile_radius)
+	if ammo < 0:
+		errors.append("ammo must be >= 0 (got %d)" % ammo)
+	if band_reach < ANY_BAND or band_reach > AltitudeBand.COUNT - 1:
+		errors.append("band_reach must be -1..%d (got %d)" % [AltitudeBand.COUNT - 1, band_reach])
+	if not hits_air and not hits_ground:
+		errors.append("weapon must hit air, ground or both")
+	if (target_band_mask & BAND_MASK_ALL) == 0 or (target_band_mask & ~BAND_MASK_ALL) != 0:
+		errors.append("target_band_mask must be a non-empty subset of LOW|MID|HIGH (got %d)" % target_band_mask)
+	return errors

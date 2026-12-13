@@ -88,3 +88,16 @@ func test_aircraft_health_is_configured_from_definition() -> void:
 	assert_float(aircraft.health.armor).is_equal(float(aircraft.definition.armor))
 	assert_int(aircraft.health.team).is_equal(aircraft.definition.team)
 	assert_float(aircraft.health.hp).is_equal(aircraft.health.max_hp)
+
+
+func test_combat_target_follows_flight_state() -> void:
+	var aircraft: Aircraft = _spawn()
+	aircraft.place(Vector2(100, -50), 0.0)
+	assert_vector(aircraft.combat_target.ground_pos).is_equal(Vector2(100, -50))
+	assert_vector(aircraft.combat_target.previous_ground_pos).is_equal(Vector2(100, -50))
+	assert_float(aircraft.combat_target.radius).is_equal(aircraft.definition.collision_radius)
+	_run(aircraft, 10)
+	var pos: Vector3 = aircraft.flight.position
+	assert_vector(aircraft.combat_target.ground_pos).is_equal(Vector2(pos.x, pos.z))
+	assert_int(aircraft.combat_target.band).is_equal(aircraft.flight.effective_band())
+	assert_bool(aircraft.combat_target.is_alive()).is_true()

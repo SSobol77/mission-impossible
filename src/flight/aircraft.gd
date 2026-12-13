@@ -26,6 +26,8 @@ const PROP_REVS_AT_CRUISE: float = 6.0
 @export var mission_bounds: MissionBoundsDef
 
 var flight: FlightModel
+## Hit-test record refreshed every tick; missions register it with the ProjectilePool.
+var combat_target: CombatTarget
 var input_source: InputSource = NullInputSource.new()
 var tick: int = 0
 
@@ -43,6 +45,7 @@ func _ready() -> void:
 		push_error("Aircraft %s: invalid definition: %s" % [definition.id, ", ".join(errors)])
 	flight = FlightModel.new(definition, band_heights, mission_bounds)
 	health.configure(float(definition.max_hp), float(definition.armor), definition.team)
+	combat_target = CombatTarget.new(health, definition.collision_radius, flight.effective_band(), Vector2.ZERO)
 	flight.out_of_bounds_warning.connect(out_of_bounds_warning.emit)
 	flight.band_changed.connect(band_changed.emit)
 	flight.band_change_started.connect(band_change_started.emit)
@@ -61,6 +64,7 @@ func _ready() -> void:
 func place(ground_pos: Vector2, heading: float) -> void:
 	flight.reset(ground_pos, heading)
 	tick = 0
+	combat_target.reset(ground_pos, flight.effective_band())
 	_apply_state()
 	reset_physics_interpolation()
 
@@ -69,6 +73,7 @@ func _physics_process(delta: float) -> void:
 	var intent: ControlIntent = input_source.poll(tick)
 	flight.step(intent, delta)
 	tick += 1
+	combat_target.update(Vector2(flight.position.x, flight.position.z), flight.effective_band())
 	_apply_state()
 
 
