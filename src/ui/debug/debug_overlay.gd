@@ -26,10 +26,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_label = Label.new()
 	_label.position = Vector2(16.0, 60.0)
-	_label.add_theme_font_size_override(&"font_size", 20)
-	_label.add_theme_color_override(&"font_color", Color(0.902, 0.933, 0.949))
-	_label.add_theme_color_override(&"font_outline_color", Color(0.0549, 0.0902, 0.149))
-	_label.add_theme_constant_override(&"outline_size", 6)
+	_label.theme_type_variation = UiTheme.MONO
 	_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_label)
 	visible = false

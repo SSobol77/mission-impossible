@@ -6,7 +6,10 @@ Allowed licenses: CC0-1.0, CC-BY-4.0 (attribution in credits), OFL-1.1 (fonts).
 
 | File(s) | Author | Source URL | License | Notes |
 |---------|--------|------------|---------|-------|
-| — | — | — | — | No third-party assets yet |
+| `assets/ui/fonts/ui_neu_font_inter_var.ttf` (Inter 4.001, variable `opsz`/`wght`; licence `ui_neu_font_inter_ofl.txt`) | The Inter Project Authors (Rasmus Andersson) | https://github.com/google/fonts/tree/main/ofl/inter (upstream https://github.com/rsms/inter) | OFL-1.1 | Body and buttons (Regular 400, SemiBold 600 via `FontVariation`). Renamed for the asset naming rule (allowed by OFL; no Reserved Font Name). |
+| `assets/ui/fonts/ui_neu_font_rajdhani_semibold.ttf` (Rajdhani SemiBold 1.201; licence `ui_neu_font_rajdhani_ofl.txt`) | Indian Type Foundry | https://github.com/google/fonts/tree/main/ofl/rajdhani | OFL-1.1 | Headings and HUD numbers. |
+| `assets/ui/fonts/ui_neu_font_jetbrainsmono_regular.ttf` (JetBrains Mono 2.305; licence `ui_neu_font_jetbrainsmono_ofl.txt`) | The JetBrains Mono Project Authors | https://github.com/JetBrains/JetBrainsMono | OFL-1.1 | Debug overlay; fallback for symbols missing in Inter (▸ ⚠). |
+| `assets/ui/fonts/ui_neu_font_inter_ofl.txt`, `ui_neu_font_rajdhani_ofl.txt`, `ui_neu_font_jetbrainsmono_ofl.txt` | (font authors above) | (as above) | OFL-1.1 | Licence texts shipped with the fonts. |
 
 Original hand-written resources (no generator, no source file): `assets/palette/pal_neu_material.tres`
 (shared palette material, original work). Script-generated assets are listed in

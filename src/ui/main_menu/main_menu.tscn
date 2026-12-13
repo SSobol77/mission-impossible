@@ -35,7 +35,7 @@ offset_right = 300.0
 offset_bottom = 40.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_font_sizes/font_size = 48
+theme_type_variation = &"TitleLabel"
 text = "Sky Clans"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -54,7 +54,6 @@ offset_right = -20.0
 offset_bottom = -140.0
 grow_horizontal = 2
 grow_vertical = 0
-theme_override_font_sizes/font_size = 32
 text = "Test flight"
 
 [node name="DogfightButton" type="Button" parent="."]
@@ -71,7 +70,6 @@ offset_right = 340.0
 offset_bottom = -140.0
 grow_horizontal = 2
 grow_vertical = 0
-theme_override_font_sizes/font_size = 32
 text = "Dogfight"
 
 [node name="MissionButton" type="Button" parent="."]
@@ -88,7 +86,6 @@ offset_right = 160.0
 offset_bottom = -250.0
 grow_horizontal = 2
 grow_vertical = 0
-theme_override_font_sizes/font_size = 32
 text = "Mission"
 
 [node name="DogfightSetup" type="PanelContainer" parent="."]

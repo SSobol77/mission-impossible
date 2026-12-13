@@ -19,6 +19,8 @@ const DEFAULT_MISSION: String = "res://content/missions/m00/mission.tres"
 func _ready() -> void:
 	var version: String = str(ProjectSettings.get_setting("application/config/version", "0.0.0"))
 	_version_label.text = "Sky Clans %s" % version
+	for button: Button in [_test_flight_button, _dogfight_button, _mission_button]:
+		button.pressed.connect(UiSounds.play.bind(UiSounds.TAP))
 	_test_flight_button.pressed.connect(_on_test_flight_pressed)
 	_dogfight_button.pressed.connect(_on_dogfight_pressed)
 	_mission_button.pressed.connect(open_briefing)

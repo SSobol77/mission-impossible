@@ -11,7 +11,8 @@ Loops carry a RIFF `smpl` chunk with the loop points, so Godot's WAV importer
 
 IDs and variation counts follow `docs/assets/13-audio.md` §2 (SFX-ENG-*, SFX-WIND-SPEED, SFX-GUN-*,
 SFX-AA-FLAK, SFX-MSL-*, SFX-FLARE, SFX-HIT-*, SFX-EXP-AIR/GND-*, warning tones). Files are named
-`sfx_neu_<name>[_<nn>|_loop].wav` (docs/assets/README.md §2) in `assets/audio/sfx/{combat,engines,cockpit}`.
+`sfx_neu_<name>[_<nn>|_loop].wav` (docs/assets/README.md §2) in `assets/audio/sfx/{combat,engines,cockpit,ui}`
+(UI sounds SFX-UI-*: M3-12).
 Gun loops place shots on a circular buffer, so the loop is seamless without a crossfade.
 
 Usage: python3 tools/gen_sfx.py [--check]
@@ -372,6 +373,90 @@ def msl_warn_loop() -> Samples:
     return _normalize(out, -6.0)
 
 
+# --- UI (M3-12, docs/assets/13-audio.md SFX-UI-*) -----------------------------------------------------
+
+
+def _blip(freq_hz: float, seconds: float, decay_s: float, harmonic: float = 0.0) -> Samples:
+    """Short sine blip with optional 2nd harmonic and an exponential decay."""
+    count = _n(seconds)
+    tone = _mix((1.0, _sine(count, freq_hz)), (harmonic, _sine(count, freq_hz * 2.0)))
+    return _fade(_mul(tone, _env_exp(count, 0.002, decay_s)), 0.001, 0.008)
+
+
+def _sequence(notes: list[tuple[float, float, float]], decay_s: float, harmonic: float = 0.2) -> Samples:
+    """Notes (start s, frequency Hz, length s) mixed on one timeline."""
+    total = max(start + length for start, _, length in notes)
+    out = [0.0] * _n(total)
+    for start, freq, length in notes:
+        note = _blip(freq, length, decay_s, harmonic)
+        at = _n(start)
+        for i, v in enumerate(note):
+            if at + i < len(out):
+                out[at + i] += v
+    return out
+
+
+def ui_tap() -> Samples:
+    """Button press: short soft click-blip at 1.4 kHz with a filtered noise tick."""
+    click = _mul(_highpass(_noise(_n(0.012), 901), 2500.0), _env_exp(_n(0.012), 0.0005, 0.003))
+    return _normalize(_mix((1.0, _blip(1400.0, 0.06, 0.018)), (0.35, click)), -10.0)
+
+
+def ui_back() -> Samples:
+    """Back / cancel: two descending blips."""
+    return _normalize(_sequence([(0.0, 1100.0, 0.06), (0.05, 820.0, 0.08)], 0.02), -11.0)
+
+
+def ui_confirm() -> Samples:
+    """Confirm / start: rising major third."""
+    return _normalize(_sequence([(0.0, 880.0, 0.08), (0.07, 1108.7, 0.14)], 0.04), -9.0)
+
+
+def ui_error() -> Samples:
+    """Error / not allowed: low buzzy double pulse."""
+    count = _n(0.09)
+    buzz = _mix((1.0, _sine(count, 220.0)), (0.5, _sine(count, 330.0)), (0.3, _sine(count, 660.0)))
+    pulse = _fade(_mul(buzz, _env_exp(count, 0.003, 0.05)), 0.002, 0.01)
+    gap = [0.0] * _n(0.04)
+    return _normalize(pulse + gap + pulse, -9.0)
+
+
+def ui_purchase() -> Samples:
+    """Purchase: bright coin-like chime (two high partials)."""
+    return _normalize(_sequence([(0.0, 1975.5, 0.25), (0.06, 2637.0, 0.24)], 0.08, 0.35), -10.0)
+
+
+def ui_star(index: int) -> Samples:
+    """Star earned: sparkle chime; stars 1..3 step up a fifth-based ladder."""
+    base = (1046.5, 1318.5, 1568.0)[index]
+    return _normalize(_sequence([(0.0, base, 0.22), (0.03, base * 2.0, 0.2), (0.06, base * 1.5, 0.22)], 0.07), -9.0)
+
+
+def ui_unlock() -> Samples:
+    """Unlock fanfare (~1 s): rising arpeggio C-E-G-C with a held top note."""
+    notes = [(0.0, 523.25, 0.18), (0.12, 659.25, 0.18), (0.24, 783.99, 0.18), (0.36, 1046.5, 0.65)]
+    held = _sequence(notes, 0.25, 0.3)
+    return _normalize(_fade(held, 0.002, 0.12), -8.0)
+
+
+def ui_toggle() -> Samples:
+    """Toggle / checkbox: crisp two-step click."""
+    return _normalize(_sequence([(0.0, 1800.0, 0.03), (0.025, 2400.0, 0.04)], 0.01, 0.0), -12.0)
+
+
+def ui_tick() -> Samples:
+    """Count-up / slider step: tiny 2.2 kHz tick."""
+    return _normalize(_blip(2200.0, 0.025, 0.006), -14.0)
+
+
+def ui_open() -> Samples:
+    """Panel open: soft upward swoosh (band-limited noise sweep)."""
+    count = _n(0.18)
+    sweep = [600.0 + 3400.0 * (i / count) for i in range(count)]
+    noise = _lowpass(_highpass(_noise(count, 902), 400.0), sweep)
+    return _normalize(_fade(_mul(noise, _env_exp(count, 0.06, 0.05)), 0.01, 0.04), -14.0)
+
+
 def _catalogue() -> dict[str, Callable[[], Samples]]:
     """Relative path under assets/audio/sfx -> generator. Loops end in `_loop.wav`."""
     c: dict[str, Callable[[], Samples]] = {}
@@ -408,6 +493,14 @@ def _catalogue() -> dict[str, Callable[[], Samples]]:
     c["cockpit/sfx_neu_lock_tone.wav"] = lock_tone
     c["cockpit/sfx_neu_lock_warn.wav"] = lock_warn
     c["cockpit/sfx_neu_msl_warn_loop.wav"] = msl_warn_loop
+    for name, fn in (
+        ("tap", ui_tap), ("back", ui_back), ("confirm", ui_confirm), ("error", ui_error),
+        ("purchase", ui_purchase), ("unlock", ui_unlock), ("toggle", ui_toggle), ("tick", ui_tick),
+        ("open", ui_open),
+    ):
+        c[f"ui/sfx_neu_ui_{name}.wav"] = fn
+    for v in range(3):
+        c[f"ui/sfx_neu_ui_star_{v + 1:02d}.wav"] = lambda v=v: ui_star(v)
     return c
 
 
