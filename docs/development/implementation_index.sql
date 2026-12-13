@@ -43,6 +43,13 @@ INSERT INTO "artifact_changes" VALUES(2,'docs/assets/14-ui.md','added',NULL,NULL
 INSERT INTO "artifact_changes" VALUES(2,'docs/assets/15-mission-maps.md','added',NULL,NULL,NULL);
 INSERT INTO "artifact_changes" VALUES(2,'docs/assets/16-asset-catalog.md','added',NULL,NULL,NULL);
 INSERT INTO "artifact_changes" VALUES(2,'docs/assets/README.md','added',NULL,NULL,NULL);
+INSERT INTO "artifact_changes" VALUES(3,'.gitattributes','added',NULL,33,0);
+INSERT INTO "artifact_changes" VALUES(3,'.gitignore','added',NULL,22,0);
+INSERT INTO "artifact_changes" VALUES(3,'ASSETS_LICENSES.md','added',NULL,12,0);
+INSERT INTO "artifact_changes" VALUES(3,'CHANGELOG.md','added',NULL,12,0);
+INSERT INTO "artifact_changes" VALUES(3,'README.md','modified',NULL,2,0);
+INSERT INTO "artifact_changes" VALUES(3,'assets/ui/icons/ui_neu_placeholder.png','added',NULL,3,0);
+INSERT INTO "artifact_changes" VALUES(3,'tools/make_placeholder_png.py','added',NULL,50,0);
 CREATE TABLE artifact_dependencies (
     from_path TEXT NOT NULL REFERENCES artifacts(path),
     to_path   TEXT NOT NULL,                       -- may point to a not-yet-indexed path
@@ -92,7 +99,7 @@ CREATE TABLE artifacts (
     last_run     INTEGER REFERENCES runs(id)
 );
 INSERT INTO "artifacts" VALUES('CLAUDE.md','doc','root','active',1,1);
-INSERT INTO "artifacts" VALUES('README.md','doc','root','active',1,1);
+INSERT INTO "artifacts" VALUES('README.md','doc','root','active',1,3);
 INSERT INTO "artifacts" VALUES('tools/impl_index.py','tool','tools','active',1,1);
 INSERT INTO "artifacts" VALUES('tools/sync_backlog.py','tool','tools','active',1,1);
 INSERT INTO "artifacts" VALUES('docs/01-game-design.md','doc','docs','active',1,1);
@@ -126,6 +133,12 @@ INSERT INTO "artifacts" VALUES('docs/assets/14-ui.md','doc','docs','active',2,2)
 INSERT INTO "artifacts" VALUES('docs/assets/15-mission-maps.md','doc','docs','active',2,2);
 INSERT INTO "artifacts" VALUES('docs/assets/16-asset-catalog.md','doc','docs','active',2,2);
 INSERT INTO "artifacts" VALUES('docs/assets/README.md','doc','docs','active',2,2);
+INSERT INTO "artifacts" VALUES('assets/ui/icons/ui_neu_placeholder.png','asset','ui','active',3,3);
+INSERT INTO "artifacts" VALUES('tools/make_placeholder_png.py','tool','tools','active',3,3);
+INSERT INTO "artifacts" VALUES('.gitattributes','other','root','active',3,3);
+INSERT INTO "artifacts" VALUES('.gitignore','other','root','active',3,3);
+INSERT INTO "artifacts" VALUES('ASSETS_LICENSES.md','doc','root','active',3,3);
+INSERT INTO "artifacts" VALUES('CHANGELOG.md','doc','root','active',3,3);
 CREATE TABLE decisions (
     id       TEXT PRIMARY KEY,                     -- 'ADR-001', 'D-5'
     title    TEXT NOT NULL,
@@ -153,6 +166,13 @@ CREATE TABLE issue_artifacts (
     run_id   INTEGER NOT NULL REFERENCES runs(id),
     PRIMARY KEY (issue_id, path, run_id)
 );
+INSERT INTO "issue_artifacts" VALUES('M0-01','.gitattributes',3);
+INSERT INTO "issue_artifacts" VALUES('M0-01','.gitignore',3);
+INSERT INTO "issue_artifacts" VALUES('M0-01','ASSETS_LICENSES.md',3);
+INSERT INTO "issue_artifacts" VALUES('M0-01','CHANGELOG.md',3);
+INSERT INTO "issue_artifacts" VALUES('M0-01','README.md',3);
+INSERT INTO "issue_artifacts" VALUES('M0-01','assets/ui/icons/ui_neu_placeholder.png',3);
+INSERT INTO "issue_artifacts" VALUES('M0-01','tools/make_placeholder_png.py',3);
 CREATE TABLE issue_dependencies (
     issue_id      TEXT NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
     depends_on_id TEXT NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
@@ -285,7 +305,7 @@ CREATE TABLE issues (
                  CHECK (status IN ('planned','in_progress','done','blocked','dropped')),
     updated_at   TEXT NOT NULL
 );
-INSERT INTO "issues" VALUES('M0-01','M0','Repository hygiene: license, .gitignore, .gitattributes, Git LFS','["area:ci", "prio:P0", "size:S", "type:tech"]',1,'planned','2026-12-13T17:09:22+00:00');
+INSERT INTO "issues" VALUES('M0-01','M0','Repository hygiene: license, .gitignore, .gitattributes, Git LFS','["area:ci", "prio:P0", "size:S", "type:tech"]',1,'done','2026-12-13T17:29:00+00:00');
 INSERT INTO "issues" VALUES('M0-02','M0','Create Godot 4.8 project skeleton and directory layout','["area:core", "prio:P0", "size:S", "type:tech"]',2,'planned','2026-12-13T17:09:22+00:00');
 INSERT INTO "issues" VALUES('M0-03','M0','Lint and format tooling (gdtoolkit)','["area:ci", "prio:P0", "size:S", "type:tech"]',3,'planned','2026-12-13T17:09:22+00:00');
 INSERT INTO "issues" VALUES('M0-04','M0','Test framework: gdUnit4 headless','["area:ci", "prio:P0", "size:M", "type:test"]',4,'planned','2026-12-13T17:09:22+00:00');
@@ -422,6 +442,7 @@ CREATE TABLE runs (
 );
 INSERT INTO "runs" VALUES(1,NULL,'planning','docs/game-plan',NULL,'4396a5327c27132d73c6fdbbeee5de918a34c6e3bb0cb60e311edff08eb26e58',87,'claude','2026-12-13T17:10:10+00:00','2026-12-13T17:10:10+00:00','done','Planning baseline: GDD, stack ADRs, architecture, backlog M0-M8 (86 issues), sync and index tooling',NULL,NULL);
 INSERT INTO "runs" VALUES(2,NULL,'planning','docs/asset-specs',NULL,'12fc752358af8c75a4bebf8223b329ea90ed1ff24877d6f9ef72a98212799130',NULL,'claude','2026-12-13T17:20:00+00:00','2026-12-13T17:20:00+00:00','done','Asset specifications: art bible, VFX/animation/video, audio, UI, mission maps, asset catalogue; asset folder tree; 9 asset production issues',NULL,NULL);
+INSERT INTO "runs" VALUES(3,'M0-01','implementation','m0/M0-01-repo-hygiene','origin/docs/asset-specs','96ace1e3d6fee92743318b5329fde70cb5df1c9395831e43c7e4778dabaeb763',NULL,'claude','2026-12-13T17:27:10+00:00','2026-12-13T17:29:00+00:00','done','Git ignore and attributes (LFS for art/audio/video/fonts), ASSETS_LICENSES.md, CHANGELOG.md, SPDX convention, placeholder PNG generator; test PNG stored in LFS.',NULL,NULL);
 CREATE TABLE symbols (
     path TEXT NOT NULL REFERENCES artifacts(path),
     name TEXT NOT NULL,
@@ -454,6 +475,9 @@ INSERT INTO "symbols" VALUES('tools/impl_index.py','write_dump','func',628);
 INSERT INTO "symbols" VALUES('tools/impl_index.py','cmd_dump','func',632);
 INSERT INTO "symbols" VALUES('tools/impl_index.py','cmd_check','func',637);
 INSERT INTO "symbols" VALUES('tools/impl_index.py','main','func',659);
+INSERT INTO "symbols" VALUES('tools/make_placeholder_png.py','png_bytes','func',16);
+INSERT INTO "symbols" VALUES('tools/make_placeholder_png.py','parse_hex','func',29);
+INSERT INTO "symbols" VALUES('tools/make_placeholder_png.py','main','func',39);
 INSERT INTO "symbols" VALUES('tools/sync_backlog.py','_split_csv','func',82);
 INSERT INTO "symbols" VALUES('tools/sync_backlog.py','parse_file','func',89);
 INSERT INTO "symbols" VALUES('tools/sync_backlog.py','load_backlog','func',140);
@@ -492,5 +516,5 @@ SELECT d.* FROM artifact_dependencies d
 LEFT JOIN artifacts a ON a.path = d.to_path AND a.status = 'active'
 WHERE a.path IS NULL;
 DELETE FROM "sqlite_sequence";
-INSERT INTO "sqlite_sequence" VALUES('runs',2);
+INSERT INTO "sqlite_sequence" VALUES('runs',3);
 COMMIT;
