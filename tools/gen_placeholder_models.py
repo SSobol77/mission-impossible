@@ -215,7 +215,26 @@ def quat_z(angle: float) -> tuple[float, float, float, float]:
     return (0.0, 0.0, math.sin(angle / 2), math.cos(angle / 2))
 
 
-def write_glb(path: Path, name: str, body: Mesh, prop: Mesh, prop_origin: Vec3) -> bytes:
+@dataclass
+class Part:
+    """One child node of the model root: a named mesh at a translation."""
+
+    name: str
+    mesh: Mesh
+    translation: Vec3 = (0.0, 0.0, 0.0)
+
+
+@dataclass
+class SpinAnimation:
+    """Looping rotation about the Z axis of one part (e.g. `prop_spin`), one revolution per second."""
+
+    name: str
+    part: str
+
+
+def build_glb(name: str, parts: list[Part], animations: list[SpinAnimation] | None = None) -> bytes:
+    """Binary glTF with a root node `name`, one child node per part, one shared material
+    `mat_palette` (mapped to the palette material in the .import) and optional spin animations."""
     buffer = bytearray()
     views: list[dict] = []
     accessors: list[dict] = []
@@ -230,8 +249,7 @@ def write_glb(path: Path, name: str, body: Mesh, prop: Mesh, prop_origin: Vec3) 
         views.append(view)
         return len(views) - 1
 
-    def add_accessor(values: list[tuple[float, ...]] | list[float], kind: str, target: int | None,
-                     with_bounds: bool = False) -> int:
+    def add_accessor(values: list, kind: str, target: int | None, with_bounds: bool = False) -> int:
         comps = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4}[kind]
         flat = [float(c) for v in values for c in (v if isinstance(v, tuple) else (v,))]
         view = add_view(struct.pack(f"<{len(flat)}f", *flat), target)
@@ -247,35 +265,47 @@ def write_glb(path: Path, name: str, body: Mesh, prop: Mesh, prop_origin: Vec3) 
         nrm = add_accessor([tuple(round(c, 5) for c in n) for n in mesh.normals], "VEC3", 34962)
         uv = add_accessor(mesh.uvs, "VEC2", 34962)
         count = len(mesh.positions)
-        idx_view = add_view(struct.pack(f"<{count}H", *range(count)), 34963)
-        accessors.append({"bufferView": idx_view, "componentType": 5123, "count": count, "type": "SCALAR"})
+        if count <= 65535:
+            idx_view = add_view(struct.pack(f"<{count}H", *range(count)), 34963)
+            comp = 5123
+        else:
+            idx_view = add_view(struct.pack(f"<{count}I", *range(count)), 34963)
+            comp = 5125
+        accessors.append({"bufferView": idx_view, "componentType": comp, "count": count, "type": "SCALAR"})
         return {"attributes": {"POSITION": pos, "NORMAL": nrm, "TEXCOORD_0": uv}, "indices": len(accessors) - 1,
                 "material": 0}
 
-    meshes = [{"name": "Body", "primitives": [add_mesh(body)]}, {"name": "Propeller", "primitives": [add_mesh(prop)]}]
-    # prop_spin: one revolution per second around the forward axis, linear quaternion keys every 90 degrees.
-    times = [i * 0.25 for i in range(5)]
-    t_acc = add_accessor(times, "SCALAR", None, True)
-    r_acc = add_accessor([quat_z(-i * math.pi / 2) for i in range(5)], "VEC4", None)
-    doc = {
+    meshes = [{"name": part.name, "primitives": [add_mesh(part.mesh)]} for part in parts]
+    nodes: list[dict] = [{"name": name, "children": list(range(1, len(parts) + 1))}]
+    for i, part in enumerate(parts):
+        node = {"name": part.name, "mesh": i}
+        if part.translation != (0.0, 0.0, 0.0):
+            node["translation"] = list(part.translation)
+        nodes.append(node)
+    doc: dict = {
         "asset": {"version": "2.0", "generator": "sky-clans tools/gen_placeholder_models.py"},
         "scene": 0,
         "scenes": [{"name": name, "nodes": [0]}],
-        "nodes": [
-            {"name": name, "children": [1, 2]},
-            {"name": "Body", "mesh": 0},
-            {"name": "Propeller", "mesh": 1, "translation": list(prop_origin)},
-        ],
+        "nodes": nodes,
         "meshes": meshes,
         "materials": [{"name": "mat_palette", "pbrMetallicRoughness": {
             "baseColorFactor": [1.0, 1.0, 1.0, 1.0], "metallicFactor": 0.0, "roughnessFactor": 0.85}}],
-        "animations": [{"name": "prop_spin",
-                        "samplers": [{"input": t_acc, "output": r_acc, "interpolation": "LINEAR"}],
-                        "channels": [{"sampler": 0, "target": {"node": 2, "path": "rotation"}}]}],
-        "buffers": [{"byteLength": len(buffer)}],
-        "bufferViews": views,
-        "accessors": accessors,
     }
+    if animations:
+        names = [part.name for part in parts]
+        doc["animations"] = []
+        for anim in animations:
+            # One revolution per second, linear quaternion keys every 90 degrees.
+            t_acc = add_accessor([i * 0.25 for i in range(5)], "SCALAR", None, True)
+            r_acc = add_accessor([quat_z(-i * math.pi / 2) for i in range(5)], "VEC4", None)
+            doc["animations"].append({
+                "name": anim.name,
+                "samplers": [{"input": t_acc, "output": r_acc, "interpolation": "LINEAR"}],
+                "channels": [{"sampler": 0, "target": {"node": names.index(anim.part) + 1, "path": "rotation"}}],
+            })
+    doc["buffers"] = [{"byteLength": len(buffer)}]
+    doc["bufferViews"] = views
+    doc["accessors"] = accessors
     json_bytes = json.dumps(doc, separators=(",", ":"), sort_keys=True).encode("utf-8")
     json_bytes += b" " * ((4 - len(json_bytes) % 4) % 4)
     while len(buffer) % 4:
@@ -287,8 +317,72 @@ def write_glb(path: Path, name: str, body: Mesh, prop: Mesh, prop_origin: Vec3) 
     return out
 
 
+def blue_fighter_t1_glb() -> bytes:
+    body, prop, origin = build_blue_fighter_t1()
+    return build_glb("ac_blu_fighter_t1", [Part("Body", body), Part("Propeller", prop, origin)],
+                     [SpinAnimation("prop_spin", "Propeller")])
+
+
+PALETTE_MATERIAL = "res://assets/palette/pal_neu_material.tres"
+SUBRESOURCES = (
+    '_subresources={\n"materials": {\n"mat_palette": {\n"use_external/enabled": true,\n'
+    f'"use_external/fallback_path": "{PALETTE_MATERIAL}",\n"use_external/path": "{PALETTE_MATERIAL}"\n}}\n}}\n}}\n'
+)
+MINIMAL_IMPORT = '[remap]\n\nimporter="scene"\nimporter_version=1\ntype="PackedScene"\n\n[params]\n\n' + SUBRESOURCES
+
+
+def palette_import_problem(glb: Path, fix: bool) -> str | None:
+    """Checks (and with `fix`, writes) the .import mapping of glTF material `mat_palette` to the
+    shared palette material. A missing .import is created minimal; Godot fills in the rest."""
+    imp = glb.with_name(glb.name + ".import")
+    if not imp.is_file():
+        if fix:
+            imp.write_text(MINIMAL_IMPORT, encoding="utf-8")
+            return None
+        return f"{imp.relative_to(ROOT)}: missing (run the generator, then godot --import)"
+    text = imp.read_text(encoding="utf-8")
+    if f'"use_external/path": "{PALETTE_MATERIAL}"' in text:
+        return None
+    if not fix:
+        return f"{imp.relative_to(ROOT)}: mat_palette not mapped to {PALETTE_MATERIAL}"
+    start = text.find("_subresources=")
+    if start < 0:
+        text = text.rstrip("\n") + "\n" + SUBRESOURCES
+    else:
+        # The default block is `_subresources={}` (single line); replace through the matching brace.
+        depth, end = 0, start
+        for end in range(text.index("{", start), len(text)):
+            depth += {"{": 1, "}": -1}.get(text[end], 0)
+            if depth == 0:
+                break
+        text = text[:start] + SUBRESOURCES.rstrip("\n") + text[end + 1:]
+    imp.write_text(text, encoding="utf-8")
+    return None
+
+
+def write_outputs(outputs: dict[str, bytes], check: bool) -> int:
+    """Writes (or with `check`, compares) generated files; returns a process exit code."""
+    failed = False
+    for rel, data in outputs.items():
+        path = ROOT / rel
+        if check:
+            if not path.is_file() or path.read_bytes() != data:
+                print(f"{rel}: differs from generator output (regenerate it)")
+                failed = True
+            elif path.suffix == ".glb" and (problem := palette_import_problem(path, fix=False)):
+                print(problem)
+                failed = True
+            continue
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data)
+        if path.suffix == ".glb":
+            palette_import_problem(path, fix=True)
+        print(f"{rel}: {len(data)} bytes")
+    return 1 if failed else 0
+
+
 MODELS = {
-    "assets/aircraft/blue/fighter_t1/ac_blu_fighter_t1.glb": ("ac_blu_fighter_t1", build_blue_fighter_t1),
+    "assets/aircraft/blue/fighter_t1/ac_blu_fighter_t1.glb": blue_fighter_t1_glb,
 }
 
 
@@ -296,21 +390,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--check", action="store_true", help="fail if committed files differ")
     args = parser.parse_args()
-    failed = False
-    for rel, (name, builder) in MODELS.items():
-        body, prop, origin = builder()
-        data = write_glb(ROOT / rel, name, body, prop, origin)
-        path = ROOT / rel
-        tris = body.triangle_count() + prop.triangle_count()
-        if args.check:
-            if not path.is_file() or path.read_bytes() != data:
-                print(f"{rel}: differs from generator output (run tools/gen_placeholder_models.py)")
-                failed = True
-            continue
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(data)
-        print(f"{rel}: {tris} triangles, {len(data)} bytes")
-    return 1 if failed else 0
+    return write_outputs({rel: build() for rel, build in MODELS.items()}, args.check)
 
 
 if __name__ == "__main__":

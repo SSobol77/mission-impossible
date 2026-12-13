@@ -1,0 +1,52 @@
+# SPDX-License-Identifier: GPL-2.0-only
+## Free-flight sandbox: a map, one player aircraft and the chase camera, no mission logic.
+##
+## Used for flight/camera tuning, performance probes and device tests (M1). The map scene may
+## carry its `MissionBoundsDef` in the `bounds` metadata of its root node. Until a device input
+## source is assigned (`set_input_source`), the aircraft flies a gentle scripted weave.
+class_name FlightSandbox
+extends Node3D
+
+const DEMO_SECONDS: int = 600
+
+@export var map_scene: PackedScene
+@export var start_position: Vector2 = Vector2(0.0, 1200.0)
+@export_range(0.0, 360.0) var start_heading: float = 0.0
+
+var map: Node3D
+
+@onready var aircraft: Aircraft = $Aircraft
+@onready var camera_rig: CameraRig = $CameraRig
+
+
+func _ready() -> void:
+	if map_scene != null:
+		map = map_scene.instantiate()
+		add_child(map)
+		move_child(map, 0)
+		var bounds: Variant = map.get_meta(&"bounds", null)
+		if bounds is MissionBoundsDef:
+			aircraft.flight.bounds = bounds
+	aircraft.place(start_position, start_heading)
+	aircraft.input_source = demo_input()
+	camera_rig.target = aircraft
+	camera_rig.snap()
+
+
+func set_input_source(source: InputSource) -> void:
+	aircraft.input_source = source
+
+
+## Deterministic weaving flight used when no device input is attached.
+static func demo_input() -> ReplayInputSource:
+	var intents: Array[ControlIntent] = []
+	for i: int in DEMO_SECONDS * 60:
+		var t: float = i / 60.0
+		var c: ControlIntent = ControlIntent.new()
+		c.steer = Vector2(0.55 * sin(t * 0.35), 0.0)
+		if i % 1200 == 400:
+			c.altitude_request = -1
+		elif i % 1200 == 1000:
+			c.altitude_request = 1
+		intents.append(c)
+	return ReplayInputSource.new(intents)

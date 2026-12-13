@@ -1,0 +1,338 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-2.0-only
+"""Generate the M1 flight test map: terrain chunks, river water, prop meshes and the map scene.
+
+Everything is deterministic (fixed seed), so `--check` can verify in CI that the committed files
+match the generator. Layout (docs/assets/15-mission-maps.md §1):
+  * playable area 4 x 4 km centred on the origin, plus a 1 km decorative ring fading into fog;
+  * terrain in 3 x 3 chunks of 2 x 2 km (40 x 40 cells of 50 m, 3,200 triangles each);
+  * gentle relief inside the playable area (<= ~18 m, below the LOW band at 30 m), higher hills in
+    the decorative ring; a meandering river running north-south with a water strip;
+  * props (poplars, rocks, farmhouses) and boundary pylons placed through `PropScatter` nodes
+    (one MultiMesh, i.e. one draw call, per prop type).
+
+Usage:
+  gen_test_map.py            write all files
+  gen_test_map.py --check    exit 1 if a committed file differs from the generator
+"""
+
+from __future__ import annotations
+
+import argparse
+import math
+import random
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from gen_placeholder_models import (  # noqa: E402  (path set up above)
+    METAL_DARK,
+    Mesh,
+    Part,
+    Vec3,
+    box,
+    build_glb,
+    loft,
+    palette_uv,
+    ring,
+    write_outputs,
+)
+
+SEED = 20261213
+HALF_PLAY = 2000.0  # playable half-extent (m)
+HALF_WORLD = 3000.0  # terrain half-extent incl. decorative ring (m)
+CHUNKS = 3
+CELLS = 40
+CELL = 2 * HALF_WORLD / (CHUNKS * CELLS)  # 50 m
+WATER_Y = -1.0
+PYLON_SPACING = 250.0
+
+GRASS, FIELD, EARTH, ROCK, WATER, OBJECTIVE = 8, 9, 10, 11, 12, 17
+
+TERRAIN_DIR = "assets/env/test/terrain"
+PROPS_DIR = "assets/env/test/props"
+MAP_DIR = "content/missions/test_flight"
+
+
+def smoothstep(e0: float, e1: float, x: float) -> float:
+    t = min(max((x - e0) / (e1 - e0), 0.0), 1.0)
+    return t * t * (3.0 - 2.0 * t)
+
+
+def river_x(z: float) -> float:
+    return 350.0 * math.sin(z / 800.0) + 150.0 * math.sin(z / 310.0 + 1.3)
+
+
+def height(x: float, z: float) -> float:
+    h = 8.0 * math.sin(x / 530.0 + 0.7) * math.cos(z / 610.0 - 0.3)
+    h += 5.0 * math.sin(x / 230.0 + z / 310.0) + 3.0 * math.cos(x / 150.0 - z / 190.0)
+    h += 6.0  # keep the land comfortably above the river
+    outside = max(abs(x), abs(z)) - HALF_PLAY
+    if outside > 0.0:
+        h += 70.0 * smoothstep(0.0, HALF_WORLD - HALF_PLAY, outside) * (0.6 + 0.4 * math.sin(x / 400.0 + z / 500.0))
+    d = abs(x - river_x(z))
+    return -4.0 + (h + 4.0) * smoothstep(35.0, 110.0, d)
+
+
+def cell_colour(i: int, j: int, cx: float, cz: float, normal_y: float, h: float) -> tuple[int, int]:
+    """Palette colour and variant of a terrain face."""
+    if h < WATER_Y + 1.5:
+        return EARTH, 1
+    if normal_y < 0.9:
+        return ROCK, 0
+    if abs(cx - river_x(cz)) < 140.0:
+        return GRASS, 4  # lush, lighter bank
+    patch = (math.floor(i / 4) * 73 + math.floor(j / 4) * 151 + SEED) % 5
+    return (FIELD, 0) if patch == 0 else ((FIELD, 1) if patch == 1 else (GRASS, 0))
+
+
+def terrain_chunk(ci: int, cj: int) -> Mesh:
+    mesh = Mesh()
+    x0 = -HALF_WORLD + ci * CELLS * CELL
+    z0 = -HALF_WORLD + cj * CELLS * CELL
+    for j in range(CELLS):
+        for i in range(CELLS):
+            xa, xb = x0 + i * CELL, x0 + (i + 1) * CELL
+            za, zb = z0 + j * CELL, z0 + (j + 1) * CELL
+            p00 = (xa, height(xa, za), za)
+            p10 = (xb, height(xb, za), za)
+            p01 = (xa, height(xa, zb), zb)
+            p11 = (xb, height(xb, zb), zb)
+            # Alternate the diagonal for a less regular low-poly look.
+            tris = [(p00, p01, p11), (p00, p11, p10)] if (i + j) % 2 == 0 else [(p00, p01, p10), (p10, p01, p11)]
+            for a, b, c in tris:
+                before = len(mesh.positions)
+                mesh.tri(a, b, c, 0, None, (0.0, 1.0, 0.0))
+                n_y = mesh.normals[-1][1]
+                cx, cz = (a[0] + b[0] + c[0]) / 3, (a[2] + b[2] + c[2]) / 3
+                h = (a[1] + b[1] + c[1]) / 3
+                colour, variant = cell_colour(ci * CELLS + i, cj * CELLS + j, cx, cz, n_y, h)
+                uv = palette_uv(colour, variant)
+                for k in range(before, len(mesh.positions)):
+                    mesh.uvs[k] = uv
+    return mesh
+
+
+def water_strip() -> Mesh:
+    mesh = Mesh()
+    step = 50.0
+    z = -HALF_WORLD
+    while z < HALF_WORLD - 1e-6:
+        za, zb = z, z + step
+        a0, a1 = river_x(za) - 55.0, river_x(za) + 55.0
+        b0, b1 = river_x(zb) - 55.0, river_x(zb) + 55.0
+        mesh.quad((a0, WATER_Y, za), (b0, WATER_Y, zb), (b1, WATER_Y, zb), (a1, WATER_Y, za), WATER, None,
+                  (0.0, 1.0, 0.0))
+        z = zb
+    return mesh
+
+
+def poplar() -> Mesh:
+    mesh = Mesh()
+    box(mesh, (-0.35, 0.0, -0.35), (0.35, 2.5, 0.35), EARTH)
+    crown = [ring(0.0, 0.05, 0.05, 6), ring(0.0, 2.4, 2.4, 6), ring(0.0, 0.05, 0.05, 6)]
+    # Rotate the loft rings (built along Z) into a vertical crown along Y: swap y/z.
+    crown = [[(p[0], 2.0 + 0.0 * p[2], p[1]) for p in crown[0]],
+             [(p[0], 4.5, p[1]) for p in crown[1]],
+             [(p[0], 13.0, p[1]) for p in crown[2]]]
+    for k in range(2):
+        lower, upper = crown[k], crown[k + 1]
+        mid = (0.0, (lower[0][1] + upper[0][1]) / 2, 0.0)
+        for i in range(6):
+            j = (i + 1) % 6
+            face_mid = tuple((lower[i][c] + upper[i][c] + upper[j][c] + lower[j][c]) / 4 for c in range(3))
+            outward = (face_mid[0] - mid[0], 0.0, face_mid[2] - mid[2])
+            mesh.quad(lower[i], upper[i], upper[j], lower[j], GRASS, None, outward)
+    # Darker crown: shade variant.
+    shade = palette_uv(GRASS, 2)
+    for k in range(36, len(mesh.uvs)):
+        mesh.uvs[k] = shade
+    return mesh
+
+
+def rock() -> Mesh:
+    mesh = Mesh()
+    top = (0.3, 3.2, -0.2)
+    bottom = (0.0, -0.6, 0.0)
+    rim = [(2.6, 0.6, 0.0), (0.9, 1.1, 2.2), (-1.9, 0.7, 1.6), (-2.3, 0.9, -1.2), (0.4, 0.5, -2.5)]
+    for i in range(len(rim)):
+        a, b = rim[i], rim[(i + 1) % len(rim)]
+        mesh.tri(top, a, b, ROCK, None, ((a[0] + b[0]) / 2, 1.0, (a[2] + b[2]) / 2))
+        mesh.tri(bottom, b, a, ROCK, None, ((a[0] + b[0]) / 2, -1.0, (a[2] + b[2]) / 2))
+    return mesh
+
+
+def farmhouse() -> Mesh:
+    mesh = Mesh()
+    box(mesh, (-5.0, 0.0, -3.5), (5.0, 4.0, 3.5), 14)  # industry grey-beige walls
+    # Gable roof: two slopes + two gable triangles.
+    a, b = (-5.6, 4.0, -4.1), (5.6, 4.0, -4.1)
+    c, d = (5.6, 4.0, 4.1), (-5.6, 4.0, 4.1)
+    r0, r1 = (-5.6, 7.0, 0.0), (5.6, 7.0, 0.0)
+    mesh.quad(a, r0, r1, b, ROCK, None, (0.0, 1.0, -1.0))
+    mesh.quad(d, c, r1, r0, ROCK, None, (0.0, 1.0, 1.0))
+    mesh.tri((-5.0, 4.0, -3.5), (-5.0, 4.0, 3.5), (-5.0, 7.0, 0.0), 14, None, (-1.0, 0.0, 0.0))
+    mesh.tri((5.0, 4.0, -3.5), (5.0, 4.0, 3.5), (5.0, 7.0, 0.0), 14, None, (1.0, 0.0, 0.0))
+    return mesh
+
+
+def pylon() -> Mesh:
+    mesh = Mesh()
+    box(mesh, (-1.0, -2.0, -1.0), (1.0, 22.0, 1.0), METAL_DARK)
+    box(mesh, (-1.3, 22.0, -1.3), (1.3, 26.0, 1.3), OBJECTIVE)
+    return mesh
+
+
+def scatter(rng: random.Random) -> dict[str, list[tuple[float, float, float, float, float]]]:
+    """Instances as (x, y, z, yaw_deg, scale), avoiding the river."""
+
+    def ok(x: float, z: float, clearance: float) -> bool:
+        return abs(x - river_x(z)) > clearance and max(abs(x), abs(z)) < HALF_WORLD - 50.0
+
+    out: dict[str, list[tuple[float, float, float, float, float]]] = {"trees": [], "rocks": [], "houses": []}
+    for _ in range(34):  # tree clusters
+        cx, cz = rng.uniform(-2800, 2800), rng.uniform(-2800, 2800)
+        for _ in range(rng.randint(15, 40)):
+            x, z = cx + rng.gauss(0, 90), cz + rng.gauss(0, 90)
+            if ok(x, z, 90.0):
+                out["trees"].append((x, height(x, z), z, rng.uniform(0, 360), rng.uniform(0.8, 1.3)))
+    for _ in range(12):  # poplar rows along field edges
+        x0, z0 = rng.uniform(-1900, 1900), rng.uniform(-1900, 1900)
+        horizontal = rng.random() < 0.5
+        for k in range(14):
+            x, z = (x0 + k * 18, z0) if horizontal else (x0, z0 + k * 18)
+            if ok(x, z, 90.0):
+                out["trees"].append((x, height(x, z), z, rng.uniform(0, 360), rng.uniform(0.9, 1.1)))
+    while len(out["rocks"]) < 160:
+        x, z = rng.uniform(-2950, 2950), rng.uniform(-2950, 2950)
+        if ok(x, z, 70.0):
+            out["rocks"].append((x, height(x, z), z, rng.uniform(0, 360), rng.uniform(0.6, 2.2)))
+    while len(out["houses"]) < 32:
+        z = rng.uniform(-1900, 1900)
+        side = rng.choice((-1.0, 1.0))
+        x = river_x(z) + side * rng.uniform(160, 600)
+        if ok(x, z, 150.0) and abs(x) < 1950:
+            out["houses"].append((x, height(x, z), z, rng.choice((0.0, 90.0, 180.0, 270.0)) + rng.uniform(-8, 8),
+                                  1.0))
+    pylons: list[tuple[float, float, float, float, float]] = []
+    steps = int(2 * HALF_PLAY / PYLON_SPACING)
+    for k in range(steps):
+        t = -HALF_PLAY + k * PYLON_SPACING
+        for x, z in ((t, -HALF_PLAY), (HALF_PLAY, t), (-t, HALF_PLAY), (-HALF_PLAY, -t)):
+            pylons.append((x, height(x, z), z, 0.0, 1.0))
+    out["pylons"] = pylons
+    return out
+
+
+def packed(values: list[tuple[float, float, float, float, float]]) -> str:
+    flat = ", ".join(f"{v:.2f}" for inst in values for v in inst)
+    return f"PackedFloat32Array({flat})"
+
+
+def map_scene(instances: dict[str, list[tuple[float, float, float, float, float]]]) -> str:
+    ext: list[str] = []
+    nodes: list[str] = []
+
+    def ext_res(kind: str, path: str) -> str:
+        rid = f"{len(ext) + 1}_r"
+        ext.append(f'[ext_resource type="{kind}" path="{path}" id="{rid}"]')
+        return rid
+
+    scatter_script = ext_res("Script", "res://src/mission/prop_scatter.gd")
+    for ci in range(CHUNKS):
+        for cj in range(CHUNKS):
+            rid = ext_res("PackedScene", f"res://{TERRAIN_DIR}/env_neu_testmap_terrain_{ci}{cj}.glb")
+            nodes.append(f'[node name="Terrain{ci}{cj}" parent="Terrain" instance=ExtResource("{rid}")]\n')
+    water = ext_res("PackedScene", f"res://{TERRAIN_DIR}/env_neu_testmap_water.glb")
+    nodes.append(f'[node name="Water" parent="Terrain" instance=ExtResource("{water}")]\n')
+    for key, model in (("trees", "env_neu_tree_poplar"), ("rocks", "env_neu_rock_a"), ("houses", "env_neu_farmhouse_a"),
+                       ("pylons", "env_neu_bounds_pylon")):
+        rid = ext_res("PackedScene", f"res://{PROPS_DIR}/{model}.glb")
+        name = key.capitalize()
+        nodes.append(
+            f'[node name="{name}" type="MultiMeshInstance3D" parent="Props"]\n'
+            f'script = ExtResource("{scatter_script}")\n'
+            f'prop_scene = ExtResource("{rid}")\n'
+            f"instances = {packed(instances[key])}\n"
+        )
+    bounds = ext_res("Resource", f"res://{MAP_DIR}/bounds.tres")
+    header = f"[gd_scene load_steps={len(ext) + 4} format=3]\n\n" + "\n".join(ext) + "\n\n"
+    sub = (
+        '[sub_resource type="ProceduralSkyMaterial" id="sky_mat"]\n'
+        'sky_top_color = Color(0.36, 0.56, 0.84, 1)\n'
+        'sky_horizon_color = Color(0.72, 0.8, 0.88, 1)\n'
+        'ground_horizon_color = Color(0.72, 0.8, 0.88, 1)\n'
+        'ground_bottom_color = Color(0.42, 0.47, 0.38, 1)\n'
+        "sun_angle_max = 20.0\n\n"
+        '[sub_resource type="Sky" id="sky"]\nsky_material = SubResource("sky_mat")\n\n'
+        '[sub_resource type="Environment" id="env"]\n'
+        "background_mode = 2\n"
+        'sky = SubResource("sky")\n'
+        "ambient_light_source = 2\n"
+        'ambient_light_color = Color(0.62, 0.68, 0.78, 1)\n'
+        "ambient_light_energy = 0.55\n"
+        "tonemap_mode = 0\n"
+        "fog_enabled = true\n"
+        "fog_mode = 1\n"
+        'fog_light_color = Color(0.72, 0.8, 0.88, 1)\n'
+        "fog_density = 0.45\n"
+        "fog_depth_begin = 1800.0\n"
+        "fog_depth_end = 4200.0\n"
+        "fog_sky_affect = 0.0\n\n"
+    )
+    body = (
+        '[node name="TestFlightMap" type="Node3D"]\n'
+        f'metadata/bounds = ExtResource("{bounds}")\n\n'
+        '[node name="WorldEnvironment" type="WorldEnvironment" parent="."]\n'
+        'environment = SubResource("env")\n\n'
+        '[node name="Sun" type="DirectionalLight3D" parent="."]\n'
+        "transform = Transform3D(0.866025, -0.383022, 0.321394, 0, 0.642788, 0.766044, -0.5, -0.663414, "
+        "0.556670, 0, 400, 0)\n"
+        "light_energy = 0.9\n"
+        "shadow_enabled = true\n"
+        "directional_shadow_max_distance = 600.0\n\n"
+        '[node name="Terrain" type="Node3D" parent="."]\n\n'
+        + "\n".join(nodes[: CHUNKS * CHUNKS + 1])
+        + '\n[node name="Props" type="Node3D" parent="."]\n\n'
+        + "\n".join(nodes[CHUNKS * CHUNKS + 1:])
+    )
+    return header + sub + body
+
+
+BOUNDS_TRES = """[gd_resource type="Resource" script_class="MissionBoundsDef" format=3]
+
+[ext_resource type="Script" path="res://src/data/mission_bounds_def.gd" id="1_bounds"]
+
+[resource]
+script = ExtResource("1_bounds")
+center = Vector2(0, 0)
+size = Vector2(4000, 4000)
+soft_margin = 150.0
+"""
+
+
+def outputs() -> dict[str, bytes]:
+    out: dict[str, bytes] = {}
+    for ci in range(CHUNKS):
+        for cj in range(CHUNKS):
+            name = f"env_neu_testmap_terrain_{ci}{cj}"
+            out[f"{TERRAIN_DIR}/{name}.glb"] = build_glb(name, [Part("Ground", terrain_chunk(ci, cj))])
+    out[f"{TERRAIN_DIR}/env_neu_testmap_water.glb"] = build_glb("env_neu_testmap_water", [Part("Water", water_strip())])
+    for name, builder in (("env_neu_tree_poplar", poplar), ("env_neu_rock_a", rock), ("env_neu_farmhouse_a", farmhouse),
+                          ("env_neu_bounds_pylon", pylon)):
+        out[f"{PROPS_DIR}/{name}.glb"] = build_glb(name, [Part("Mesh", builder())])
+    out[f"{MAP_DIR}/map.tscn"] = map_scene(scatter(random.Random(SEED))).encode("utf-8")
+    out[f"{MAP_DIR}/bounds.tres"] = BOUNDS_TRES.encode("utf-8")
+    return out
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--check", action="store_true", help="fail if committed files differ")
+    args = parser.parse_args()
+    return write_outputs(outputs(), args.check)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

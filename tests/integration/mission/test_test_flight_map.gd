@@ -1,0 +1,35 @@
+# SPDX-License-Identifier: GPL-2.0-only
+extends GdUnitTestSuite
+
+const MAP: String = "res://content/missions/test_flight/map.tscn"
+const SANDBOX: String = "res://src/flight/flight_sandbox.tscn"
+
+
+func test_map_has_terrain_props_light_and_bounds() -> void:
+	var map: Node3D = (load(MAP) as PackedScene).instantiate()
+	add_child(map)
+	auto_free(map)
+	assert_int(map.get_node("Terrain").get_child_count()).is_equal(10)  # 9 chunks + water
+	var bounds: MissionBoundsDef = map.get_meta(&"bounds")
+	assert_array(Array(bounds.validate())).is_empty()
+	assert_vector(bounds.size).is_equal(Vector2(4000.0, 4000.0))
+	assert_object(map.get_node("Sun")).is_instanceof(DirectionalLight3D)
+	var env: Environment = (map.get_node("WorldEnvironment") as WorldEnvironment).environment
+	assert_bool(env.fog_enabled).is_true()
+	var total: int = 0
+	for scatter: Node in map.get_node("Props").get_children():
+		var count: int = (scatter as PropScatter).multimesh.instance_count
+		assert_int(count).is_greater(0)
+		total += count
+	assert_int(total).is_greater(1000)
+
+
+func test_sandbox_applies_map_bounds_to_aircraft() -> void:
+	var sandbox: FlightSandbox = (load(SANDBOX) as PackedScene).instantiate()
+	add_child(sandbox)
+	auto_free(sandbox)
+	assert_object(sandbox.aircraft.flight.bounds).is_not_null()
+	assert_vector(sandbox.aircraft.global_position).is_equal_approx(
+		Vector3(0.0, 120.0, 1200.0), Vector3(1e-3, 1e-3, 1e-3)
+	)
+	assert_object(sandbox.camera_rig.target).is_same(sandbox.aircraft)
