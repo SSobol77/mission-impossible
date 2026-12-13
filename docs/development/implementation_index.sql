@@ -79,6 +79,9 @@ INSERT INTO "artifact_changes" VALUES(4,'src/ui/main_menu/main_menu.tscn','added
 INSERT INTO "artifact_changes" VALUES(4,'tests/integration/.gitkeep','added',NULL,0,0);
 INSERT INTO "artifact_changes" VALUES(4,'tests/mission_smoke/.gitkeep','added',NULL,0,0);
 INSERT INTO "artifact_changes" VALUES(4,'tests/unit/.gitkeep','added',NULL,0,0);
+INSERT INTO "artifact_changes" VALUES(5,'gdlintrc','added',NULL,53,0);
+INSERT INTO "artifact_changes" VALUES(5,'requirements-dev.txt','added',NULL,3,0);
+INSERT INTO "artifact_changes" VALUES(5,'tools/lint.sh','added',NULL,22,0);
 CREATE TABLE artifact_dependencies (
     from_path TEXT NOT NULL REFERENCES artifacts(path),
     to_path   TEXT NOT NULL,                       -- may point to a not-yet-indexed path
@@ -175,29 +178,32 @@ INSERT INTO "artifacts" VALUES('src/ui/boot/boot.gd','script','ui','active',4,4)
 INSERT INTO "artifacts" VALUES('src/ui/boot/boot.tscn','scene','ui','active',4,4);
 INSERT INTO "artifacts" VALUES('src/ui/main_menu/main_menu.gd','script','ui','active',4,4);
 INSERT INTO "artifacts" VALUES('src/ui/main_menu/main_menu.tscn','scene','ui','active',4,4);
-INSERT INTO "artifacts" VALUES('assets/ui/icons/ui_neu_placeholder.png.import','asset','ui','active',4,4);
-INSERT INTO "artifacts" VALUES('content/aircraft/.gitkeep','other','aircraft','active',4,4);
-INSERT INTO "artifacts" VALUES('content/campaign/.gitkeep','other','campaign','active',4,4);
-INSERT INTO "artifacts" VALUES('content/missions/.gitkeep','other','missions','active',4,4);
-INSERT INTO "artifacts" VALUES('content/units/.gitkeep','other','units','active',4,4);
-INSERT INTO "artifacts" VALUES('content/weapons/.gitkeep','other','weapons','active',4,4);
-INSERT INTO "artifacts" VALUES('icon.svg','other','root','active',4,4);
-INSERT INTO "artifacts" VALUES('icon.svg.import','other','root','active',4,4);
-INSERT INTO "artifacts" VALUES('packaging/flatpak/.gitkeep','config','packaging','active',4,4);
-INSERT INTO "artifacts" VALUES('packaging/linux/.gitkeep','config','packaging','active',4,4);
-INSERT INTO "artifacts" VALUES('src/ai/.gitkeep','other','ai','active',4,4);
-INSERT INTO "artifacts" VALUES('src/campaign/.gitkeep','other','campaign','active',4,4);
-INSERT INTO "artifacts" VALUES('src/combat/.gitkeep','other','combat','active',4,4);
-INSERT INTO "artifacts" VALUES('src/core/.gitkeep','other','core','active',4,4);
-INSERT INTO "artifacts" VALUES('src/data/.gitkeep','other','data','active',4,4);
-INSERT INTO "artifacts" VALUES('src/flight/.gitkeep','other','flight','active',4,4);
-INSERT INTO "artifacts" VALUES('src/input/.gitkeep','other','input','active',4,4);
-INSERT INTO "artifacts" VALUES('src/mission/.gitkeep','other','mission','active',4,4);
-INSERT INTO "artifacts" VALUES('src/ui/boot/boot.gd.uid','other','ui','active',4,4);
-INSERT INTO "artifacts" VALUES('src/ui/main_menu/main_menu.gd.uid','other','ui','active',4,4);
-INSERT INTO "artifacts" VALUES('tests/integration/.gitkeep','test','integration','active',4,4);
-INSERT INTO "artifacts" VALUES('tests/mission_smoke/.gitkeep','test','mission_smoke','active',4,4);
-INSERT INTO "artifacts" VALUES('tests/unit/.gitkeep','test','unit','active',4,4);
+INSERT INTO "artifacts" VALUES('assets/ui/icons/ui_neu_placeholder.png.import','asset','ui','deleted',4,4);
+INSERT INTO "artifacts" VALUES('content/aircraft/.gitkeep','other','aircraft','deleted',4,4);
+INSERT INTO "artifacts" VALUES('content/campaign/.gitkeep','other','campaign','deleted',4,4);
+INSERT INTO "artifacts" VALUES('content/missions/.gitkeep','other','missions','deleted',4,4);
+INSERT INTO "artifacts" VALUES('content/units/.gitkeep','other','units','deleted',4,4);
+INSERT INTO "artifacts" VALUES('content/weapons/.gitkeep','other','weapons','deleted',4,4);
+INSERT INTO "artifacts" VALUES('icon.svg','other','root','deleted',4,4);
+INSERT INTO "artifacts" VALUES('icon.svg.import','other','root','deleted',4,4);
+INSERT INTO "artifacts" VALUES('packaging/flatpak/.gitkeep','config','packaging','deleted',4,4);
+INSERT INTO "artifacts" VALUES('packaging/linux/.gitkeep','config','packaging','deleted',4,4);
+INSERT INTO "artifacts" VALUES('src/ai/.gitkeep','other','ai','deleted',4,4);
+INSERT INTO "artifacts" VALUES('src/campaign/.gitkeep','other','campaign','deleted',4,4);
+INSERT INTO "artifacts" VALUES('src/combat/.gitkeep','other','combat','deleted',4,4);
+INSERT INTO "artifacts" VALUES('src/core/.gitkeep','other','core','deleted',4,4);
+INSERT INTO "artifacts" VALUES('src/data/.gitkeep','other','data','deleted',4,4);
+INSERT INTO "artifacts" VALUES('src/flight/.gitkeep','other','flight','deleted',4,4);
+INSERT INTO "artifacts" VALUES('src/input/.gitkeep','other','input','deleted',4,4);
+INSERT INTO "artifacts" VALUES('src/mission/.gitkeep','other','mission','deleted',4,4);
+INSERT INTO "artifacts" VALUES('src/ui/boot/boot.gd.uid','other','ui','deleted',4,4);
+INSERT INTO "artifacts" VALUES('src/ui/main_menu/main_menu.gd.uid','other','ui','deleted',4,4);
+INSERT INTO "artifacts" VALUES('tests/integration/.gitkeep','test','integration','deleted',4,4);
+INSERT INTO "artifacts" VALUES('tests/mission_smoke/.gitkeep','test','mission_smoke','deleted',4,4);
+INSERT INTO "artifacts" VALUES('tests/unit/.gitkeep','test','unit','deleted',4,4);
+INSERT INTO "artifacts" VALUES('tools/lint.sh','tool','tools','active',5,5);
+INSERT INTO "artifacts" VALUES('gdlintrc','other','root','active',5,5);
+INSERT INTO "artifacts" VALUES('requirements-dev.txt','other','root','active',5,5);
 CREATE TABLE decisions (
     id       TEXT PRIMARY KEY,                     -- 'ADR-001', 'D-5'
     title    TEXT NOT NULL,
@@ -261,6 +267,9 @@ INSERT INTO "issue_artifacts" VALUES('M0-02','src/ui/main_menu/main_menu.tscn',4
 INSERT INTO "issue_artifacts" VALUES('M0-02','tests/integration/.gitkeep',4);
 INSERT INTO "issue_artifacts" VALUES('M0-02','tests/mission_smoke/.gitkeep',4);
 INSERT INTO "issue_artifacts" VALUES('M0-02','tests/unit/.gitkeep',4);
+INSERT INTO "issue_artifacts" VALUES('M0-03','gdlintrc',5);
+INSERT INTO "issue_artifacts" VALUES('M0-03','requirements-dev.txt',5);
+INSERT INTO "issue_artifacts" VALUES('M0-03','tools/lint.sh',5);
 CREATE TABLE issue_dependencies (
     issue_id      TEXT NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
     depends_on_id TEXT NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
@@ -395,7 +404,7 @@ CREATE TABLE issues (
 );
 INSERT INTO "issues" VALUES('M0-01','M0','Repository hygiene: license, .gitignore, .gitattributes, Git LFS','["area:ci", "prio:P0", "size:S", "type:tech"]',1,'done','2026-12-13T17:29:00+00:00');
 INSERT INTO "issues" VALUES('M0-02','M0','Create Godot 4.8 project skeleton and directory layout','["area:core", "prio:P0", "size:S", "type:tech"]',2,'done','2026-12-13T17:29:52+00:00');
-INSERT INTO "issues" VALUES('M0-03','M0','Lint and format tooling (gdtoolkit)','["area:ci", "prio:P0", "size:S", "type:tech"]',3,'planned','2026-12-13T17:09:22+00:00');
+INSERT INTO "issues" VALUES('M0-03','M0','Lint and format tooling (gdtoolkit)','["area:ci", "prio:P0", "size:S", "type:tech"]',3,'done','2026-12-13T17:30:18+00:00');
 INSERT INTO "issues" VALUES('M0-04','M0','Test framework: gdUnit4 headless','["area:ci", "prio:P0", "size:M", "type:test"]',4,'planned','2026-12-13T17:09:22+00:00');
 INSERT INTO "issues" VALUES('M0-05','M0','Core autoloads: Rng, GameClock, Settings, SceneRouter, EventLog','["area:core", "prio:P0", "size:M", "type:feature"]',5,'planned','2026-12-13T17:09:22+00:00');
 INSERT INTO "issues" VALUES('M0-06','M0','CI workflow: lint, import, tests','["area:ci", "prio:P0", "size:M", "type:tech"]',6,'planned','2026-12-13T17:09:22+00:00');
@@ -532,6 +541,7 @@ INSERT INTO "runs" VALUES(1,NULL,'planning','docs/game-plan',NULL,'4396a5327c271
 INSERT INTO "runs" VALUES(2,NULL,'planning','docs/asset-specs',NULL,'12fc752358af8c75a4bebf8223b329ea90ed1ff24877d6f9ef72a98212799130',NULL,'claude','2026-12-13T17:20:00+00:00','2026-12-13T17:20:00+00:00','done','Asset specifications: art bible, VFX/animation/video, audio, UI, mission maps, asset catalogue; asset folder tree; 9 asset production issues',NULL,NULL);
 INSERT INTO "runs" VALUES(3,'M0-01','implementation','m0/M0-01-repo-hygiene','origin/docs/asset-specs','96ace1e3d6fee92743318b5329fde70cb5df1c9395831e43c7e4778dabaeb763',NULL,'claude','2026-12-13T17:27:10+00:00','2026-12-13T17:29:00+00:00','done','Git ignore and attributes (LFS for art/audio/video/fonts), ASSETS_LICENSES.md, CHANGELOG.md, SPDX convention, placeholder PNG generator; test PNG stored in LFS.',NULL,NULL);
 INSERT INTO "runs" VALUES(4,'M0-02','implementation','m0/M0-02-project-skeleton','origin/m0/M0-01-repo-hygiene','8783a4028f3967140b01a4cae06c59282d6c632990af820d73bac29792a3d506',NULL,'claude','2026-12-13T17:29:15+00:00','2026-12-13T17:29:52+00:00','done','Godot 4.8 project (Mobile renderer with OpenGL3 fallback, 60 Hz physics, typed warnings as errors), boot scene and placeholder main menu, architecture directory layout.',NULL,NULL);
+INSERT INTO "runs" VALUES(5,'M0-03','implementation','m0/M0-03-lint','origin/m0/M0-02-project-skeleton','7b9fe75fd3c6a9cdae70682da520d64f5f78588925dcb8655c3118cac7c43e14',NULL,'claude','2026-12-13T17:30:00+00:00','2026-12-13T17:30:18+00:00','done','gdtoolkit 4.8.0 pinned, gdlintrc, tools/lint.sh running gdformat --check and gdlint with non-zero exit on problems.',NULL,NULL);
 CREATE TABLE symbols (
     path TEXT NOT NULL REFERENCES artifacts(path),
     name TEXT NOT NULL,
@@ -609,5 +619,5 @@ SELECT d.* FROM artifact_dependencies d
 LEFT JOIN artifacts a ON a.path = d.to_path AND a.status = 'active'
 WHERE a.path IS NULL;
 DELETE FROM "sqlite_sequence";
-INSERT INTO "sqlite_sequence" VALUES('runs',4);
+INSERT INTO "sqlite_sequence" VALUES('runs',5);
 COMMIT;
