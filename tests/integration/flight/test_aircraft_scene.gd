@@ -101,3 +101,38 @@ func test_combat_target_follows_flight_state() -> void:
 	assert_vector(aircraft.combat_target.ground_pos).is_equal(Vector2(pos.x, pos.z))
 	assert_int(aircraft.combat_target.band).is_equal(aircraft.flight.effective_band())
 	assert_bool(aircraft.combat_target.is_alive()).is_true()
+
+
+func test_primary_gun_fires_into_pool_on_trigger() -> void:
+	var aircraft: Aircraft = _spawn()
+	assert_object(aircraft.primary_gun).is_not_null()
+	assert_str(String(aircraft.primary_gun.weapon.id)).is_equal(String(aircraft.definition.primary_weapon_id))
+	var pool: ProjectilePool = auto_free(ProjectilePool.new())
+	add_child(pool)
+	pool.set_physics_process(false)
+	aircraft.projectile_pool = pool
+	var intents: Array[ControlIntent] = []
+	for i: int in 30:
+		var c: ControlIntent = ControlIntent.new()
+		c.fire_primary = true
+		intents.append(c)
+	aircraft.input_source = ReplayInputSource.new(intents)
+	_run(aircraft, 30)
+	# 0.5 s at 14 rps -> 7 or 8 rounds in flight (none expired yet: lifetime ~1.08 s).
+	assert_int(pool.active_count()).is_between(7, 8)
+	assert_int(aircraft.primary_gun.rounds_fired_total).is_equal(pool.active_count())
+
+
+func test_dead_aircraft_does_not_fire() -> void:
+	var aircraft: Aircraft = _spawn()
+	var pool: ProjectilePool = auto_free(ProjectilePool.new())
+	add_child(pool)
+	pool.set_physics_process(false)
+	aircraft.projectile_pool = pool
+	aircraft.health.apply_damage(DamageInfo.new(10000.0))
+	var c: ControlIntent = ControlIntent.new()
+	c.fire_primary = true
+	var intents: Array[ControlIntent] = [c, c, c]
+	aircraft.input_source = ReplayInputSource.new(intents)
+	_run(aircraft, 3)
+	assert_int(pool.active_count()).is_equal(0)

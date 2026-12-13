@@ -23,6 +23,7 @@ var _requested_source: InputSource
 
 @onready var aircraft: Aircraft = $Aircraft
 @onready var camera_rig: CameraRig = $CameraRig
+@onready var projectile_pool: ProjectilePool = $ProjectilePool
 
 
 func _ready() -> void:
@@ -34,6 +35,12 @@ func _ready() -> void:
 		if bounds is MissionBoundsDef:
 			aircraft.flight.bounds = bounds
 	aircraft.add_to_group(&"player_aircraft")
+	projectile_pool.band_heights = aircraft.band_heights
+	projectile_pool.register_target(aircraft.combat_target)
+	aircraft.projectile_pool = projectile_pool
+	if aircraft.primary_gun != null:
+		aircraft.primary_gun.aim_assist_enabled = Settings.get_value(&"controls", &"aim_assist")
+		aircraft.primary_gun.auto_fire_enabled = Settings.get_value(&"controls", &"auto_fire")
 	aircraft.place(start_position, start_heading)
 	if _requested_source != null:
 		aircraft.input_source = _requested_source

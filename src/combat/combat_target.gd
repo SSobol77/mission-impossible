@@ -12,6 +12,8 @@ var band: AltitudeBand.Band = AltitudeBand.Band.MID
 ## motion so a fast target cannot be skipped between ticks.
 var previous_ground_pos: Vector2 = Vector2.ZERO
 var ground_pos: Vector2 = Vector2.ZERO
+## XZ velocity in m/s reported by the owner (lead computation).
+var velocity: Vector2 = Vector2.ZERO
 ## True for ground units (hit by bombs and ground-attack weapons, not by air-to-air rules).
 var is_ground: bool = false
 
@@ -27,10 +29,11 @@ func _init(p_health: Health, p_radius: float, p_band: AltitudeBand.Band, p_groun
 
 
 ## Call once per physics tick after the unit moved.
-func update(p_ground_pos: Vector2, p_band: AltitudeBand.Band) -> void:
+func update(p_ground_pos: Vector2, p_band: AltitudeBand.Band, p_velocity: Vector2 = Vector2.ZERO) -> void:
 	previous_ground_pos = ground_pos
 	ground_pos = p_ground_pos
 	band = p_band
+	velocity = p_velocity
 
 
 ## Teleport (spawn, respawn): no swept motion from the old position.
