@@ -8,6 +8,8 @@
 ## - Armor is a flat reduction, but any accepted hit deals at least MIN_DAMAGE.
 ## - With friendly fire off, hits whose `source_team` equals `team` are ignored. NEUTRAL sources
 ##   (environment) always apply.
+## - Mark (scout ability, M4-01): while marked, raw damage from `marked_by` is multiplied by
+##   `mark_multiplier` before armour. The marking ability owns the duration and clears the mark.
 ## Called from gameplay code in `_physics_process` only; the node itself has no processing.
 class_name Health
 extends Node
@@ -30,6 +32,10 @@ var hp: float:
 	get:
 		return _current()
 
+## 1.0 = not marked.
+var mark_multiplier: float = 1.0
+var marked_by: Team.Faction = Team.Faction.NEUTRAL
+
 var _hp: float = -1.0
 var _dead: bool = false
 
@@ -49,6 +55,7 @@ func configure(p_max_hp: float, p_armor: float, p_team: Team.Faction) -> void:
 	team = p_team
 	_hp = max_hp
 	_dead = false
+	clear_mark()
 
 
 func is_dead() -> bool:
@@ -67,7 +74,10 @@ func apply_damage(info: DamageInfo) -> float:
 	if not friendly_fire and info.source_team == team and team != Team.Faction.NEUTRAL:
 		return 0.0
 	var current: float = _current()
-	var effective: float = maxf(info.amount - armor, MIN_DAMAGE)
+	var raw: float = info.amount
+	if is_marked() and info.source_team == marked_by:
+		raw *= mark_multiplier
+	var effective: float = maxf(raw - armor, MIN_DAMAGE)
 	var applied: float = minf(effective, current)
 	_hp = current - applied
 	var killed: bool = _hp <= 0.0
@@ -79,6 +89,22 @@ func apply_damage(info: DamageInfo) -> float:
 	if killed:
 		died.emit(info.source_node())
 	return applied
+
+
+## Marks the unit: damage from `by_team` is multiplied by `multiplier` (>= 1) until `clear_mark()`.
+func set_mark(multiplier: float, by_team: Team.Faction) -> void:
+	assert(multiplier >= 1.0, "Health.set_mark: multiplier must be >= 1")
+	mark_multiplier = multiplier
+	marked_by = by_team
+
+
+func clear_mark() -> void:
+	mark_multiplier = 1.0
+	marked_by = Team.Faction.NEUTRAL
+
+
+func is_marked() -> bool:
+	return mark_multiplier > 1.0 and marked_by != Team.Faction.NEUTRAL
 
 
 ## Restores HP (clamped to max_hp); has no effect on a dead unit.
@@ -94,6 +120,7 @@ func heal(amount: float) -> float:
 ## Starts a new life at full HP (respawn, M2-07).
 func revive() -> void:
 	_hp = max_hp
+	clear_mark()
 	var was_dead: bool = _dead
 	_dead = false
 	if was_dead:

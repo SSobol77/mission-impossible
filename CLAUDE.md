@@ -50,7 +50,7 @@ PROBE_PER_SIDE=8 PROBE_TIER=medium godot --headless --path . res://tools/probe_p
 FX_GALLERY_AUTO=1 xvfb-run -a godot --rendering-driver opengl3 --path . res://tools/fx_gallery.tscn  # all VFX, tiers 1/2/3, F = reduce flashes
 CAPTURE_SECONDS=45 xvfb-run -a godot --rendering-driver opengl3 --fixed-fps 30 --write-movie /tmp/dogfight.avi --path . res://tools/capture_dogfight.tscn  # gameplay clip (autopilot)
 python3 tools/gen_sfx.py [--check]      # procedural SFX library, 92 WAVs (assets/audio/sfx/{combat,engines,cockpit,ui})
-python3 tools/gen_icons.py [--check]    # icon set v1, 64 SVGs (assets/ui/icons)
+python3 tools/gen_icons.py [--check]    # icon set v1, 65 SVGs (assets/ui/icons)
 python3 tools/check_ui_theme.py         # no per-control theme overrides (T1, docs/assets/14-ui.md §7)
 godot --headless --path . -s tools/gen_theme.gd [-- --check]   # assets/ui/ui_neu_theme_main.tres from UiTheme.build()
 godot --headless --path . -s tools/icon_sheet.gd -- --size 32 --out /tmp/icons.png   # icon review sheet (colour + greyscale)

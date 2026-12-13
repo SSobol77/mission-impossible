@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="MarkDef" format=3]
+
+[ext_resource type="Script" path="res://src/data/mark_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"mark_scout"
+range_m = 700.0
+cone_deg = 30.0
+cooldown_s = 12.0
+duration_s = 10.0
+damage_multiplier = 1.25
+marks_ground = true

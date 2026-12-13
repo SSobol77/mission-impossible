@@ -3,6 +3,7 @@
 ## markers (yellow) outside the view get an edge arrow with distance; objective markers on screen
 ## get a diamond. Placement follows the camera every frame (presentation only, ThreatMarkers.place).
 ## Shape differs per kind (arrow + letter / diamond), so colour is never the only cue.
+## The unit painted by the player's Mark (M4-01) gets corner brackets while on screen.
 class_name OffscreenIndicators
 extends Control
 
@@ -59,6 +60,7 @@ func _draw_content() -> void:
 			var edge: Vector2 = placed[0]
 			var letter: String = BAND_LETTERS[aircraft.combat_target.band]
 			_arrow(edge, view, font, HudContacts.COLORS[HudContacts.Kind.ENEMY], letter, aircraft.flight.position)
+	_draw_mark(view, height)
 	for marker_id: StringName in contacts.objective_points:
 		var ground: Vector2 = contacts.objective_points[marker_id]
 		var world: Vector3 = Vector3(ground.x, height, ground.y)
@@ -75,6 +77,28 @@ func _draw_content() -> void:
 		else:
 			var edge_point: Vector2 = placed[0]
 			_arrow(edge_point, view, font, color, "◆", world)
+
+
+## Corner brackets around the marked unit when it is on screen.
+func _draw_mark(view: Vector2, height: float) -> void:
+	var marked: CombatTarget = contacts.marked_target()
+	if marked == null or not marked.is_alive():
+		return
+	var unit: Node3D = marked.health.get_parent() as Node3D
+	if unit == null:
+		return
+	var placed: Array = ThreatMarkers.place(camera, view, height, HudContacts.unit_position(unit))
+	if not placed[1]:
+		return
+	var at: Vector2 = placed[0]
+	var color: Color = HudContacts.COLORS[HudContacts.Kind.OBJECTIVE]
+	var d: float = 26.0
+	var arm: float = 10.0
+	for corner: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+		var c: Vector2 = at + corner * d
+		draw_line(c, c - Vector2(corner.x * arm, 0.0), color, 3.0)
+		draw_line(c, c - Vector2(0.0, corner.y * arm), color, 3.0)
+	drawn += 1
 
 
 ## Shaped text for `text`, shaped once and reused across frames.

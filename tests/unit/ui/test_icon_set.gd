@@ -32,6 +32,7 @@ const NEUTRAL: PackedStringArray = [
 	"weapon_glide_bomb",
 	"weapon_flares",
 	"weapon_decoy",
+	"weapon_mark",
 	"objective_destroy",
 	"objective_recon",
 	"objective_protect",
