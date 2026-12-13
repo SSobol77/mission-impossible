@@ -41,6 +41,7 @@ xvfb-run -a godot --rendering-driver opengl3 --path . res://tools/probe_render_s
 godot --headless --path . --fixed-fps 120 res://tools/probe_camera_jitter.tscn  # camera jitter (also 30, 60)
 godot --headless --path . res://tools/probe_ai_cost.tscn   # CPU cost of 12 AI fighters (budget 2 ms/frame)
 godot --headless --path . res://tools/probe_particles.tscn  # live particles in a 12-aircraft fight (<= 2,000)
+CAPTURE_SECONDS=45 xvfb-run -a godot --rendering-driver opengl3 --fixed-fps 30 --write-movie /tmp/dogfight.avi --path . res://tools/capture_dogfight.tscn  # gameplay clip (autopilot)
 python3 tools/gen_sfx.py [--check]      # procedural baseline combat SFX (assets/audio/sfx/combat)
 PROBE_TOUCH_DEMO=1 PROBE_SCREENSHOT=/tmp/s.png xvfb-run -a godot --rendering-driver opengl3 --resolution 2340x1080 --path . res://tools/capture_screenshot.tscn -- --touch
 python3 -m unittest discover -s tests/tools   # tests of the Python tools

@@ -1,0 +1,133 @@
+# SPDX-License-Identifier: GPL-2.0-only
+extends GdUnitTestSuite
+
+const SCENE: String = "res://src/mission/dogfight_sandbox.tscn"
+const DT: float = 1.0 / 60.0
+
+var _sandbox: FlightSandbox
+var _director: DogfightDirector
+
+
+func before_test() -> void:
+	Rng.seed_mission(2026)
+
+
+func after_test() -> void:
+	SceneRouter.current_params = {}
+
+
+func _load(params: Dictionary) -> void:
+	SceneRouter.current_params = {DogfightDirector.PARAMS_KEY: params}
+	_sandbox = (load(SCENE) as PackedScene).instantiate()
+	_sandbox.use_device_input = false
+	add_child(_sandbox)
+	auto_free(_sandbox)
+	_director = _sandbox.get_node(^"DogfightDirector")
+
+
+## Steps the whole fight manually in physics priority order: aircraft (0), AA (50), pools (100).
+func _step(seconds: float) -> void:
+	var aircraft: Array[Aircraft] = [_sandbox.aircraft]
+	aircraft.append_array(_director.enemies)
+	for node: Node in [_sandbox.projectile_pool, _sandbox.missile_pool, _director, _sandbox.combat_session]:
+		node.set_physics_process(false)
+	for unit: Aircraft in aircraft:
+		unit.set_physics_process(false)
+	for gun: AaGun in _director.aa_guns:
+		gun.set_physics_process(false)
+	for frame: int in roundi(seconds / DT):
+		for unit: Aircraft in aircraft:
+			unit._physics_process(DT)
+		for gun: AaGun in _director.aa_guns:
+			gun._physics_process(DT)
+		_sandbox.projectile_pool._physics_process(DT)
+		_sandbox.missile_pool._physics_process(DT)
+		_director._physics_process(DT)
+		_sandbox.combat_session._physics_process(DT)
+
+
+func test_spawns_configured_enemies_and_aa() -> void:
+	_load({"fighters": 2, "aa_guns": 3, "difficulty": Difficulty.Level.ACE})
+	assert_int(_director.enemies.size()).is_equal(2)
+	assert_int(_director.aa_guns.size()).is_equal(3)
+	assert_int(_director.enemies_alive()).is_equal(2)
+	for enemy: Aircraft in _director.enemies:
+		assert_int(enemy.definition.team).is_equal(Team.Faction.RED)
+		var ai: AiInputSource = enemy.input_source as AiInputSource
+		assert_object(ai).is_not_null()
+		assert_int(ai.profile.difficulty).is_equal(Difficulty.Level.ACE)
+		# Red airframe from AircraftDef.model_scene replaces the scene's default (Blue) model.
+		var model: Node3D = enemy.get_node(^"Model")
+		assert_str(model.scene_file_path).ends_with("ac_red_fighter_t1.glb")
+		assert_bool(model.find_children("*", "AnimationPlayer", true, false).is_empty()).is_false()
+	for gun: AaGun in _director.aa_guns:
+		assert_int(gun.difficulty).is_equal(Difficulty.Level.ACE)
+	# Player + 2 fighters + 3 AA guns are hittable.
+	assert_int(_sandbox.projectile_pool.target_count()).is_equal(6)
+
+
+func test_aa_guns_face_the_arena_centre() -> void:
+	_load({"fighters": 1, "aa_guns": 6})
+	for gun: AaGun in _director.aa_guns:
+		var to_center: Vector2 = -Vector2(gun.global_position.x, gun.global_position.z)
+		var heading: float = wrapf(rad_to_deg(atan2(to_center.x, -to_center.y)), 0.0, 360.0)
+		assert_float(absf(wrapf(gun.yaw - heading, -180.0, 180.0))).is_less(0.01)
+
+
+func test_destroyed_enemy_respawns_and_counts_as_player_kill() -> void:
+	_load({"fighters": 1, "aa_guns": 0})
+	var enemy: Aircraft = _director.enemies[0]
+	var player: Aircraft = _sandbox.aircraft
+	enemy.health.apply_damage(DamageInfo.new(1.0e6, DamageInfo.Type.BULLET, Team.Faction.BLUE, player))
+	assert_int(_sandbox.combat_session.player_kills).is_equal(1)
+	assert_int(_director.enemies_alive()).is_equal(0)
+	_step(_director.config.enemy_respawn_delay + 0.1)
+	assert_int(_director.enemies_alive()).is_equal(1)
+	assert_int(_director.enemy_respawns).is_equal(1)
+	assert_float(enemy.health.hp).is_equal(enemy.health.max_hp)
+
+
+func test_autopilot_fight_runs_and_deals_damage() -> void:
+	_load({"fighters": 3, "aa_guns": 2, "difficulty": Difficulty.Level.PILOT, "autopilot": true})
+	assert_object(_sandbox.aircraft.input_source as AiInputSource).is_not_null()
+	_step(40.0)
+	var rounds: int = _sandbox.aircraft.primary_gun.rounds_fired_total
+	var damaged: int = 0
+	for enemy: Aircraft in _director.enemies:
+		rounds += enemy.primary_gun.rounds_fired_total
+		if enemy.health.hp < enemy.health.max_hp or enemy.is_destroyed() or _director.enemy_respawns > 0:
+			damaged += 1
+	assert_int(rounds).is_greater(100)
+	assert_int(damaged + _sandbox.combat_session.player_kills).is_greater(0)
+
+
+func test_hud_shows_status_and_feed() -> void:
+	_load({"fighters": 2, "aa_guns": 1, "difficulty": Difficulty.Level.RECRUIT})
+	var hud: CombatHud = _sandbox.get_node(^"CombatHud")
+	var text: String = hud.status_text()
+	assert_str(text).contains("Lives 2").contains("Kills 0").contains("Enemies 2/2").contains("AA 1/1")
+	assert_str(text).contains("Recruit")
+	assert_str(CombatHud.format_feed_line("blue_fighter_t1>red_fighter_t1", "blue_fighter_t1")).is_equal(
+		"You ✕ red_fighter_t1"
+	)
+	assert_str(CombatHud.format_feed_line("environment>blue_fighter_t1", "blue_fighter_t1")).is_equal(
+		"environment ✕ You"
+	)
+
+
+func test_markers_track_enemies_on_and_off_screen() -> void:
+	_load({"fighters": 2, "aa_guns": 0})
+	var hud: CombatHud = _sandbox.get_node(^"CombatHud")
+	var markers: ThreatMarkers = hud.get_node(^"Markers")
+	assert_int(markers.enemies.size()).is_equal(2)
+	var cam: Camera3D = _sandbox.camera_rig.camera
+	var size: Vector2 = cam.get_viewport().get_visible_rect().size
+	var player_pos: Vector3 = _sandbox.aircraft.flight.position
+	# 1 km away: clamped to the screen edge, never inside the inset rectangle.
+	var far: Array = ThreatMarkers.place(cam, size, player_pos.y, player_pos + Vector3(0, 180, -1000))
+	assert_bool(far[1]).is_false()
+	var at: Vector2 = far[0]
+	assert_bool(Rect2(Vector2.ZERO, size).has_point(at)).is_true()
+	# Right next to the player in the HIGH band: on screen thanks to the ground-plane anchor.
+	var near: Array = ThreatMarkers.place(cam, size, player_pos.y, player_pos + Vector3(5, 180, 0))
+	assert_bool(near[1]).is_true()

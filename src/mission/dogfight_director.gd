@@ -1,0 +1,133 @@
+# SPDX-License-Identifier: GPL-2.0-only
+## Dogfight sandbox (M2-09): spawns the configured enemy fighters and AA guns into the parent
+## `FlightSandbox` and keeps the fight going by respawning destroyed enemy fighters.
+##
+## Configuration: `config` (default `content/missions/test_flight/dogfight.tres`) with scene
+## parameters from the menu applied (`SceneRouter.current_params["dogfight"]`). All units are
+## instantiated during setup (scene load), never in combat. Respawn timers run in
+## `_physics_process` (gameplay time).
+class_name DogfightDirector
+extends Node
+
+signal setup_done
+
+const AIRCRAFT_SCENE: PackedScene = preload("res://src/flight/aircraft.tscn")
+const AA_SCENE: PackedScene = preload("res://src/combat/aa_gun.tscn")
+const PARAMS_KEY: String = "dogfight"
+
+@export var config: DogfightConfig
+
+var sandbox: FlightSandbox
+var enemies: Array[Aircraft] = []
+var aa_guns: Array[AaGun] = []
+var enemy_respawns: int = 0
+
+var _dead_time: PackedFloat32Array = PackedFloat32Array()
+
+
+func _ready() -> void:
+	sandbox = get_parent() as FlightSandbox
+	if sandbox == null:
+		push_error("DogfightDirector must be a child of a FlightSandbox")
+		return
+	var params: Variant = SceneRouter.current_params.get(PARAMS_KEY, {})
+	if params is Dictionary:
+		var overrides: Dictionary = params
+		config = config.with_params(overrides)
+	# The sandbox (parent) becomes ready after its children.
+	if sandbox.is_node_ready():
+		setup()
+	else:
+		sandbox.ready.connect(setup, CONNECT_ONE_SHOT)
+
+
+func setup() -> void:
+	var errors: PackedStringArray = config.validate()
+	if not errors.is_empty():
+		push_error("DogfightDirector: invalid config: %s" % ", ".join(errors))
+		return
+	var profile: AiProfileDef = config.profile()
+	for i: int in config.enemy_fighters:
+		_spawn_enemy(i, profile)
+	for i: int in config.aa_guns:
+		_spawn_aa(i)
+	if config.player_autopilot:
+		var pilot: AiInputSource = AiInputSource.new(sandbox.aircraft, profile, Rng.stream(&"ai_player"))
+		pilot.set_patrol_area(config.arena_center)
+		sandbox.set_input_source(pilot)
+	(
+		EventLog
+		. record(
+			&"mission",
+			{
+				"event": "dogfight_start",
+				"fighters": config.enemy_fighters,
+				"aa_guns": config.aa_guns,
+				"difficulty": Difficulty.name_of(config.difficulty),
+			}
+		)
+	)
+	setup_done.emit()
+
+
+func _physics_process(delta: float) -> void:
+	for i: int in enemies.size():
+		if not enemies[i].is_destroyed():
+			continue
+		_dead_time[i] += delta
+		if config.enemy_respawn_delay > 0.0 and _dead_time[i] >= config.enemy_respawn_delay:
+			_dead_time[i] = 0.0
+			enemies[i].respawn(config.enemy_spawn_point(i), config.enemy_heading)
+			enemy_respawns += 1
+
+
+func enemies_alive() -> int:
+	var count: int = 0
+	for enemy: Aircraft in enemies:
+		if not enemy.is_destroyed():
+			count += 1
+	return count
+
+
+func aa_alive() -> int:
+	var count: int = 0
+	for gun: AaGun in aa_guns:
+		if not gun.health.is_dead():
+			count += 1
+	return count
+
+
+func _spawn_enemy(index: int, profile: AiProfileDef) -> void:
+	var enemy: Aircraft = AIRCRAFT_SCENE.instantiate()
+	enemy.definition = config.enemy_aircraft
+	enemy.name = "Enemy%d" % index
+	sandbox.add_child(enemy)
+	enemy.flight.bounds = sandbox.aircraft.flight.bounds
+	enemy.place(config.enemy_spawn_point(index), config.enemy_heading)
+	enemy.projectile_pool = sandbox.projectile_pool
+	enemy.missile_pool = sandbox.missile_pool
+	sandbox.projectile_pool.register_target(enemy.combat_target)
+	var ai: AiInputSource = AiInputSource.new(enemy, profile, Rng.stream(StringName("ai_%d" % index)))
+	ai.set_patrol_area(config.arena_center)
+	enemy.input_source = ai
+	sandbox.combat_session.register_unit(enemy, enemy.health)
+	sandbox.combat_fx.watch_aircraft(enemy)
+	enemies.append(enemy)
+	_dead_time.append(0.0)
+
+
+func _spawn_aa(index: int) -> void:
+	var gun: AaGun = AA_SCENE.instantiate()
+	gun.definition = config.aa_unit
+	gun.difficulty = config.difficulty
+	gun.name = "AaGun%d" % index
+	var site: Vector3 = config.aa_positions[index]
+	# Face the arena centre (FlightModel yaw convention, read by AaGun._ready).
+	var to_center: Vector2 = config.arena_center - Vector2(site.x, site.z)
+	gun.position = site
+	gun.rotation.y = -atan2(to_center.x, -to_center.y)
+	sandbox.add_child(gun)
+	gun.projectile_pool = sandbox.projectile_pool
+	sandbox.projectile_pool.register_target(gun.combat_target)
+	sandbox.combat_session.register_unit(gun, gun.health)
+	aa_guns.append(gun)
