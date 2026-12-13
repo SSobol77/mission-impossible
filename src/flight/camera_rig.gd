@@ -21,8 +21,9 @@ const SHAKE_REDUCED_FACTOR: float = 0.25
 @export_range(5.0, 300.0, 0.5, "suffix:m") var distance_high: float = 66.0
 ## Smoothing time of the yaw spring (time to cover most of a heading change).
 @export_range(0.01, 2.0, 0.01, "suffix:s") var yaw_smooth_time: float = 0.35
-## Focus point lead along the flight direction at cruise speed.
-@export_range(0.0, 100.0, 0.5, "suffix:m") var look_ahead: float = 14.0
+## Focus point lead along the flight direction at cruise speed, as a share of the follow distance
+## (a fixed lead in metres pushed the aircraft off the bottom of the screen in the close LOW view).
+@export_range(0.0, 0.5, 0.01) var look_ahead_ratio: float = 0.12
 @export_range(0.01, 2.0, 0.01, "suffix:s") var look_ahead_smooth_time: float = 0.4
 ## Reference speed for look-ahead scaling (m/s); typically the aircraft's cruise speed.
 @export_range(1.0, 400.0, 1.0, "suffix:m/s") var reference_speed: float = 80.0
@@ -90,7 +91,7 @@ func _process(delta: float) -> void:
 	var vel: Vector3 = (xf.origin - _last_target_pos) / delta
 	_last_target_pos = xf.origin
 	vel.y = 0.0
-	var lead: Vector3 = vel / reference_speed * look_ahead
+	var lead: Vector3 = vel / reference_speed * look_ahead_ratio * distance_for_height(xf.origin.y)
 	var lead_result: Array[Vector3] = smooth_damp_vec3(_look, lead, _look_velocity, look_ahead_smooth_time, delta)
 	_look = lead_result[0]
 	_look_velocity = lead_result[1]

@@ -18,8 +18,13 @@ mkdir -p "$out_dir" "$pkg_dir"
 "$GODOT_BIN" --headless --path . --export-release "Linux" "$out_dir/sky-clans.x86_64"
 [ -x "$out_dir/sky-clans.x86_64" ] || { echo "export_linux: export produced no binary" >&2; exit 1; }
 
-# Smoke run of the exported binary (headless, a few frames).
-"$out_dir/sky-clans.x86_64" --headless --quit-after 30 >/dev/null
+# Smoke run of the exported binary (headless, a few frames). The release build must not carry
+# the debug overlay (M1-11): it announces its removal in verbose output.
+smoke_log=$("$out_dir/sky-clans.x86_64" --headless --verbose --quit-after 30 2>&1)
+if ! grep -q "DebugOverlay: removed (release build)" <<<"$smoke_log"; then
+	echo "export_linux: debug overlay is active in the release build" >&2
+	exit 1
+fi
 
 cp "$out_dir/sky-clans.x86_64" icon.svg LICENSE "$pkg_dir/"
 cat > "$pkg_dir/README.txt" <<TXT

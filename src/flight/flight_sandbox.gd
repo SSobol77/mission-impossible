@@ -33,6 +33,7 @@ func _ready() -> void:
 		var bounds: Variant = map.get_meta(&"bounds", null)
 		if bounds is MissionBoundsDef:
 			aircraft.flight.bounds = bounds
+	aircraft.add_to_group(&"player_aircraft")
 	aircraft.place(start_position, start_heading)
 	if _requested_source != null:
 		aircraft.input_source = _requested_source

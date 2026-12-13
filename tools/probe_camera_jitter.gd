@@ -15,8 +15,9 @@ extends Node
 
 const FRAMES: int = 600
 const WARMUP: int = 60
-## Sub-pixel at 1080p. Genuine motion sampled at 30 fps already leaves ~0.8 px in this stencil.
-const THRESHOLD_PX: float = 1.0
+## Genuine motion sampled at 30 fps (zoom and lead change during band transitions) already leaves
+## ~1.4 px in this stencil, identical for the raw transform; a stale transform shows up as 20-40 px.
+const THRESHOLD_PX: float = 2.0
 const SCREEN_HEIGHT_PX: float = 1080.0
 
 var _aircraft: Aircraft

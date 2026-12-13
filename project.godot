@@ -19,6 +19,7 @@ GameClock="*res://src/core/game_clock.gd"
 Settings="*res://src/core/settings.gd"
 EventLog="*res://src/core/event_log.gd"
 SceneRouter="*res://src/core/scene_router.gd"
+DebugOverlay="*res://src/ui/debug/debug_overlay.gd"
 
 [debug]
 
