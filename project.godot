@@ -18,6 +18,7 @@ Rng="*res://src/core/rng.gd"
 GameClock="*res://src/core/game_clock.gd"
 Settings="*res://src/core/settings.gd"
 EventLog="*res://src/core/event_log.gd"
+AudioDirector="*res://src/core/audio_director.gd"
 SceneRouter="*res://src/core/scene_router.gd"
 DebugOverlay="*res://src/ui/debug/debug_overlay.gd"
 
@@ -48,6 +49,9 @@ scene={
 "meshes/generate_lods": true,
 "meshes/light_baking": 1,
 "skins/use_named_skins": true
+}
+wav={
+"compress/mode": 0
 }
 oggvorbisstr={
 "loop": false

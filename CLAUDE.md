@@ -40,10 +40,11 @@ python3 tools/gen_test_map.py [--check]  # M1 test map (terrain, river, props, m
 xvfb-run -a godot --rendering-driver opengl3 --path . res://tools/probe_render_stats.tscn  # draw calls
 godot --headless --path . --fixed-fps 120 res://tools/probe_camera_jitter.tscn  # camera jitter (also 30, 60)
 godot --headless --path . res://tools/probe_ai_cost.tscn   # CPU cost of 12 AI fighters (budget 2 ms/frame)
-PROBE_PER_SIDE=8 PROBE_TIER=medium godot --headless --path . res://tools/probe_particles.tscn  # live particles, 16 aircraft + AA (<= 2,000)
+PROBE_PER_SIDE=8 PROBE_TIER=medium godot --headless --path . res://tools/probe_particles.tscn  # particles (<= 2,000) + audio voices (<= 24), 16 aircraft + AA
 FX_GALLERY_AUTO=1 xvfb-run -a godot --rendering-driver opengl3 --path . res://tools/fx_gallery.tscn  # all VFX, tiers 1/2/3, F = reduce flashes
 CAPTURE_SECONDS=45 xvfb-run -a godot --rendering-driver opengl3 --fixed-fps 30 --write-movie /tmp/dogfight.avi --path . res://tools/capture_dogfight.tscn  # gameplay clip (autopilot)
-python3 tools/gen_sfx.py [--check]      # procedural baseline combat SFX (assets/audio/sfx/combat)
+python3 tools/gen_sfx.py [--check]      # procedural SFX library, 80 WAVs (assets/audio/sfx/{combat,engines,cockpit})
+godot --headless --path . -s tools/gen_bus_layout.gd   # default_bus_layout.tres from AudioDirector.ensure_buses()
 PROBE_TOUCH_DEMO=1 PROBE_SCREENSHOT=/tmp/s.png xvfb-run -a godot --rendering-driver opengl3 --resolution 2340x1080 --path . res://tools/capture_screenshot.tscn -- --touch
 python3 -m unittest discover -s tests/tools   # tests of the Python tools
 ```

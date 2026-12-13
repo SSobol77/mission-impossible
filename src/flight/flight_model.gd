@@ -51,6 +51,8 @@ var band_transition: float = 0.0
 var pitch: float = 0.0
 var in_warning_zone: bool = false
 var ticks: int = 0
+## Throttle input of the last step (-1 = slowing down, 0 = hold/cruise, +1 = full); read by audio.
+var throttle: float = 0.0
 
 
 func _init(aircraft: AircraftDef, band_heights: AltitudeBandsDef, mission_bounds: MissionBoundsDef = null) -> void:
@@ -82,7 +84,8 @@ func step(intent: ControlIntent, delta: float) -> void:
 	if delta <= 0.0:
 		return
 	_handle_altitude_request(intent.altitude_request)
-	_integrate_speed(intent.steer.y, delta)
+	throttle = clampf(intent.steer.y, -1.0, 1.0)
+	_integrate_speed(throttle, delta)
 	var limit: float = def.turn_rate_limit(speed)
 	var rate: float = clampf(intent.steer.x, -1.0, 1.0) * limit
 	rate = _apply_push_back(rate, limit)

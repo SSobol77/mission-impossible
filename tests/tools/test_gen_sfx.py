@@ -65,7 +65,34 @@ class GenSfxTest(unittest.TestCase):
 
     def test_names_follow_asset_rules(self) -> None:
         for path in self.files:
-            self.assertRegex(path.name, r"^sfx_[a-z0-9]+_[a-z0-9_]+\.wav$")
+            self.assertRegex(path.name, r"^sfx_neu_[a-z0-9_]+\.wav$")
+            self.assertIn(path.parent.name, ("combat", "engines", "cockpit"))
+
+    def test_catalogue_size_and_variations(self) -> None:
+        names = [p.name for p in self.files]
+        self.assertEqual(len(names), 80)
+        for prefix, count in (
+            ("sfx_neu_hit_metal_", 6),
+            ("sfx_neu_hit_player_", 6),
+            ("sfx_neu_exp_air_s_", 4),
+            ("sfx_neu_exp_gnd_l_", 3),
+            ("sfx_neu_aa_flak_burst_", 4),
+            ("sfx_neu_gun_twin_start_", 3),
+            ("sfx_neu_gun_twin_tail_", 2),
+        ):
+            self.assertEqual(sum(1 for n in names if n.startswith(prefix)), count, prefix)
+
+    def test_gun_loops_carry_whole_shots(self) -> None:
+        # 1 s loops at the baked rate: the envelope has exactly `rate` attacks per loop.
+        for kind, spec in gen_sfx.GUNS.items():
+            path = next(p for p in self.files if p.name == f"sfx_neu_gun_{kind}_loop.wav")
+            samples = [abs(v) for (v,) in struct.iter_unpack("<h", _chunks(self.files[path])[b"data"])]
+            self.assertEqual(len(samples), 48000, kind)
+            window = 480
+            energy = [max(samples[i : i + window]) for i in range(0, len(samples), window)]
+            loud = max(energy) * 0.5
+            onsets = sum(1 for a, b in zip([energy[-1]] + energy, energy) if a < loud <= b)
+            self.assertEqual(onsets, int(spec["rate"]), kind)
 
 
 if __name__ == "__main__":
