@@ -1212,6 +1212,11 @@ INSERT INTO "artifact_changes" VALUES(11,'.github/workflows/build-linux.yml','ad
 INSERT INTO "artifact_changes" VALUES(11,'docs/08-build-release.md','modified',NULL,5,1);
 INSERT INTO "artifact_changes" VALUES(11,'export_presets.cfg','added',NULL,30,0);
 INSERT INTO "artifact_changes" VALUES(11,'tools/export_linux.sh','added',NULL,32,0);
+INSERT INTO "artifact_changes" VALUES(12,'.github/ISSUE_TEMPLATE/bug.md','added',NULL,19,0);
+INSERT INTO "artifact_changes" VALUES(12,'.github/ISSUE_TEMPLATE/config.yml','added',NULL,1,0);
+INSERT INTO "artifact_changes" VALUES(12,'.github/ISSUE_TEMPLATE/content.md','added',NULL,17,0);
+INSERT INTO "artifact_changes" VALUES(12,'.github/ISSUE_TEMPLATE/feature.md','added',NULL,18,0);
+INSERT INTO "artifact_changes" VALUES(12,'CLAUDE.md','modified',NULL,2,1);
 CREATE TABLE artifact_dependencies (
     from_path TEXT NOT NULL REFERENCES artifacts(path),
     to_path   TEXT NOT NULL,                       -- may point to a not-yet-indexed path
@@ -1271,7 +1276,7 @@ CREATE TABLE artifacts (
     created_run  INTEGER REFERENCES runs(id),
     last_run     INTEGER REFERENCES runs(id)
 );
-INSERT INTO "artifacts" VALUES('CLAUDE.md','doc','root','active',1,10);
+INSERT INTO "artifacts" VALUES('CLAUDE.md','doc','root','active',1,12);
 INSERT INTO "artifacts" VALUES('README.md','doc','root','active',1,3);
 INSERT INTO "artifacts" VALUES('tools/impl_index.py','tool','tools','active',1,7);
 INSERT INTO "artifacts" VALUES('tools/sync_backlog.py','tool','tools','active',1,1);
@@ -2464,6 +2469,10 @@ INSERT INTO "artifacts" VALUES('tools/check_architecture.py','tool','tools','act
 INSERT INTO "artifacts" VALUES('export_presets.cfg','config','root','active',11,11);
 INSERT INTO "artifacts" VALUES('tools/export_linux.sh','tool','tools','active',11,11);
 INSERT INTO "artifacts" VALUES('.github/workflows/build-linux.yml','config','ci','active',11,11);
+INSERT INTO "artifacts" VALUES('.github/ISSUE_TEMPLATE/bug.md','config','ci','active',12,12);
+INSERT INTO "artifacts" VALUES('.github/ISSUE_TEMPLATE/config.yml','config','ci','active',12,12);
+INSERT INTO "artifacts" VALUES('.github/ISSUE_TEMPLATE/content.md','config','ci','active',12,12);
+INSERT INTO "artifacts" VALUES('.github/ISSUE_TEMPLATE/feature.md','config','ci','active',12,12);
 CREATE TABLE decisions (
     id       TEXT PRIMARY KEY,                     -- 'ADR-001', 'D-5'
     title    TEXT NOT NULL,
@@ -3660,6 +3669,11 @@ INSERT INTO "issue_artifacts" VALUES('M0-08','.github/workflows/build-linux.yml'
 INSERT INTO "issue_artifacts" VALUES('M0-08','docs/08-build-release.md',11);
 INSERT INTO "issue_artifacts" VALUES('M0-08','export_presets.cfg',11);
 INSERT INTO "issue_artifacts" VALUES('M0-08','tools/export_linux.sh',11);
+INSERT INTO "issue_artifacts" VALUES('M0-09','.github/ISSUE_TEMPLATE/bug.md',12);
+INSERT INTO "issue_artifacts" VALUES('M0-09','.github/ISSUE_TEMPLATE/config.yml',12);
+INSERT INTO "issue_artifacts" VALUES('M0-09','.github/ISSUE_TEMPLATE/content.md',12);
+INSERT INTO "issue_artifacts" VALUES('M0-09','.github/ISSUE_TEMPLATE/feature.md',12);
+INSERT INTO "issue_artifacts" VALUES('M0-09','CLAUDE.md',12);
 CREATE TABLE issue_dependencies (
     issue_id      TEXT NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
     depends_on_id TEXT NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
@@ -3800,7 +3814,7 @@ INSERT INTO "issues" VALUES('M0-05','M0','Core autoloads: Rng, GameClock, Settin
 INSERT INTO "issues" VALUES('M0-06','M0','CI workflow: lint, import, tests','["area:ci", "prio:P0", "size:M", "type:tech"]',6,'done','2026-12-13T17:36:38+00:00');
 INSERT INTO "issues" VALUES('M0-07','M0','Architecture conformance check','["area:ci", "prio:P1", "size:S", "type:tech"]',7,'done','2026-12-13T17:36:51+00:00');
 INSERT INTO "issues" VALUES('M0-08','M0','Linux export preset and CI artifact','["area:platform", "prio:P0", "size:M", "type:tech"]',8,'done','2026-12-13T17:38:31+00:00');
-INSERT INTO "issues" VALUES('M0-09','M0','Issue templates; keep CLAUDE.md commands in sync','["area:ci", "prio:P1", "size:S", "type:docs"]',9,'planned','2026-12-13T17:09:22+00:00');
+INSERT INTO "issues" VALUES('M0-09','M0','Issue templates; keep CLAUDE.md commands in sync','["area:ci", "prio:P1", "size:S", "type:docs"]',9,'done','2026-12-13T17:38:56+00:00');
 INSERT INTO "issues" VALUES('M1-01','M1','Data resources: AircraftDef and AltitudeBand','["area:flight", "prio:P0", "size:S", "type:feature"]',10,'planned','2026-12-13T17:09:22+00:00');
 INSERT INTO "issues" VALUES('M1-02','M1','ControlIntent and InputSource abstraction','["area:input", "prio:P0", "size:S", "type:feature"]',11,'planned','2026-12-13T17:09:22+00:00');
 INSERT INTO "issues" VALUES('M1-03','M1','FlightModel: kinematic arcade flight','["area:flight", "prio:P0", "size:L", "type:feature"]',12,'planned','2026-12-13T17:09:22+00:00');
@@ -3938,6 +3952,7 @@ INSERT INTO "runs" VALUES(8,'M0-06','implementation','m0/M0-06-ci','origin/m0/M0
 INSERT INTO "runs" VALUES(9,'M0-06','fix','m0/M0-06-ci','origin/m0/M0-05-core-autoloads','96760d76a9817f7d902a554932e231607ecdedcdb31e07d3cfcf003b01ad8508',103,'claude','2026-12-13T17:36:37+00:00','2026-12-13T17:36:38+00:00','done','CI checkout rewritten for SHA-256 object format repository; CI green (22 tests)',22,0);
 INSERT INTO "runs" VALUES(10,'M0-07','implementation','m0/M0-07-arch-check','origin/m0/M0-06-ci','8a1716b5bf287757d98f296d08dd6ea25de2fda250dc19ec19e4563679b2ac9c',104,'claude','2026-12-13T17:36:51+00:00','2026-12-13T17:36:51+00:00','done','tools/check_architecture.py enforcing core layering (R1), input confinement (R3) and seeded randomness (R5) with file:line output; Python unit tests; wired into CI. (Re-recorded after merging the M0-06 CI fix.)',NULL,NULL);
 INSERT INTO "runs" VALUES(11,'M0-08','implementation','m0/M0-08-linux-export','origin/m0/M0-07-arch-check','d9e6d47ea6761ea9a75a926c09c8a0e5b997011c826e44da42cb0db0f178bbfe',NULL,'claude','2026-12-13T17:37:44+00:00','2026-12-13T17:38:31+00:00','done','Linux x86_64 export preset (embedded PCK, tests/tools/addons excluded), tools/export_linux.sh with headless smoke run and tar.gz packaging, build-linux workflow with cached verified templates.',NULL,NULL);
+INSERT INTO "runs" VALUES(12,'M0-09','implementation','m0/M0-09-issue-templates','origin/m0/M0-08-linux-export','07c96721df41d729aac1a53c143dc20bef1bcd9fb2c22450f5e61caac38a6e3b',NULL,'claude','2026-12-13T17:38:46+00:00','2026-12-13T17:38:56+00:00','done','Feature, bug and content issue templates; CLAUDE.md command list verified and annotated.',NULL,NULL);
 CREATE TABLE symbols (
     path TEXT NOT NULL REFERENCES artifacts(path),
     name TEXT NOT NULL,
@@ -4108,5 +4123,5 @@ SELECT d.* FROM artifact_dependencies d
 LEFT JOIN artifacts a ON a.path = d.to_path AND a.status = 'active'
 WHERE a.path IS NULL;
 DELETE FROM "sqlite_sequence";
-INSERT INTO "sqlite_sequence" VALUES('runs',11);
+INSERT INTO "sqlite_sequence" VALUES('runs',12);
 COMMIT;
