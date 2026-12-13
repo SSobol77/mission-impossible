@@ -130,4 +130,5 @@ func _spawn_aa(index: int) -> void:
 	gun.projectile_pool = sandbox.projectile_pool
 	sandbox.projectile_pool.register_target(gun.combat_target)
 	sandbox.combat_session.register_unit(gun, gun.health)
+	sandbox.combat_fx.watch_ground_unit(gun)
 	aa_guns.append(gun)

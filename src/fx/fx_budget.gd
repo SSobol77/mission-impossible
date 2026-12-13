@@ -13,6 +13,9 @@ var soft_ratio: float
 var dropped: int = 0
 var peak: int = 0
 
+## Particles of continuous emitters (damage smoke/fire) currently running.
+var held: int = 0
+
 var _ends: PackedFloat64Array = PackedFloat64Array()
 var _amounts: PackedInt32Array = PackedInt32Array()
 
@@ -24,7 +27,7 @@ func _init(p_max_particles: int = 2000, p_soft_ratio: float = 0.75) -> void:
 
 ## Particles of bursts still alive at `now` (seconds).
 func live(now: float) -> int:
-	var total: int = 0
+	var total: int = held
 	var i: int = 0
 	while i < _ends.size():
 		if _ends[i] <= now:
@@ -46,6 +49,22 @@ func try_reserve(amount: int, lifetime: float, now: float, essential: bool) -> b
 	_amounts.append(amount)
 	peak = maxi(peak, current + amount)
 	return true
+
+
+## Reserves `amount` for a continuous emitter until `unhold`; same caps as `try_reserve`.
+func hold(amount: int, now: float, essential: bool) -> bool:
+	var cap: int = max_particles if essential else floori(max_particles * soft_ratio)
+	var current: int = live(now)
+	if current + amount > cap:
+		dropped += 1
+		return false
+	held += amount
+	peak = maxi(peak, current + amount)
+	return true
+
+
+func unhold(amount: int) -> void:
+	held = maxi(held - amount, 0)
 
 
 ## Frees the reservation of a burst that was cut short (its emitter restarted for a new burst).

@@ -23,6 +23,7 @@ func before_test() -> void:
 	_fx = auto_free(CombatFx.new())
 	_fx.band_heights = _projectiles.band_heights
 	_fx.audio_enabled = false
+	_fx.follow_settings = false
 	add_child(_fx)
 	_fx.set_process(false)
 	_fx.bind_pools(_projectiles, _missiles)
@@ -45,53 +46,94 @@ func _count_nodes(root: Node) -> int:
 
 func test_all_emitters_exist_before_combat_and_are_reused() -> void:
 	var before: int = _count_nodes(_fx)
-	var sparks: BurstPool = _fx.pool(FxLibrary.HIT_METAL)
-	for i: int in sparks.size() * 3:
+	var size: int = _fx.pool.pool_size(FxCatalog.HIT_METAL)
+	for i: int in size * 3:
 		_fx.advance(0.02)
-		_fx.play(FxLibrary.HIT_METAL, Vector3(i, 50, 0))
+		_fx.play(FxCatalog.HIT_METAL, Vector3(i, 50, 0))
 	assert_int(_count_nodes(_fx)).is_equal(before)
-	assert_int(sparks.plays).is_equal(sparks.size() * 3)
+	assert_int(_fx.pool.plays(FxCatalog.HIT_METAL)).is_equal(size * 3)
 
 
 func test_bullet_hit_plays_sparks_at_target_band_height() -> void:
 	var target: Aircraft = _aircraft(Vector2(0, -100))
-	var sparks: BurstPool = _fx.pool(FxLibrary.HIT_METAL)
 	_projectiles.projectile_hit.emit(target.combat_target, 8.0, null, Vector2(3, -98))
-	assert_int(sparks.plays).is_equal(1)
+	assert_int(_fx.pool.plays(FxCatalog.HIT_METAL)).is_equal(1)
 	var expected_y: float = _projectiles.band_heights.height_of(target.combat_target.band)
-	assert_vector(sparks.emitter(0).global_position).is_equal_approx(Vector3(3, expected_y, -98), Vector3.ONE * 0.001)
-	assert_bool(sparks.emitter(0).emitting).is_true()
-	assert_int(_fx.live_particles()).is_equal(sparks.amount)
+	assert_vector(_fx.pool.last_position(FxCatalog.HIT_METAL)).is_equal_approx(
+		Vector3(3, expected_y, -98), Vector3.ONE * 0.001
+	)
+	assert_bool(_fx.pool.last_emitters(FxCatalog.HIT_METAL)[0].emitting).is_true()
+	var effect: FxEffect = _fx.pool.effect(FxCatalog.HIT_METAL)
+	assert_int(_fx.live_particles()).is_equal(effect.particle_count(_fx.pool.tier))
 
 
 func test_destroyed_aircraft_explodes_at_its_position() -> void:
 	var victim: Aircraft = _aircraft(Vector2(200, 0))
 	_fx.watch_aircraft(victim)
 	victim.health.apply_damage(DamageInfo.new(1.0e6, DamageInfo.Type.EXPLOSIVE, Team.Faction.NEUTRAL, null))
-	var explosion: BurstPool = _fx.pool(FxLibrary.EXP_AIR_M)
-	assert_int(explosion.plays).is_equal(1)
-	assert_int(_fx.pool(FxLibrary.SMOKE_AIR_M).plays).is_equal(1)
-	assert_vector(explosion.emitter(0).global_position).is_equal_approx(victim.flight.position, Vector3.ONE * 0.001)
+	assert_int(_fx.pool.plays(FxCatalog.EXP_AIR_M)).is_equal(1)
+	assert_vector(_fx.pool.last_position(FxCatalog.EXP_AIR_M)).is_equal_approx(
+		victim.flight.position, Vector3.ONE * 0.001
+	)
 
 
-func test_flares_and_missile_launch_play_effects() -> void:
+func test_flares_missile_launch_and_flak_play_effects() -> void:
 	var unit: Aircraft = _aircraft(Vector2.ZERO)
 	_fx.watch_aircraft(unit)
 	unit.flares_released.emit(2, 0)
 	unit.missile_launcher.launched.emit(null)
-	assert_int(_fx.pool(FxLibrary.FLARE).plays).is_equal(1)
-	assert_int(_fx.pool(FxLibrary.MSL_LAUNCH).plays).is_equal(1)
+	_projectiles.flak_burst.emit(Vector3(10, 120, 10))
+	assert_int(_fx.pool.plays(FxCatalog.FLARE)).is_equal(1)
+	assert_int(_fx.pool.plays(FxCatalog.MSL_LAUNCH)).is_equal(1)
+	assert_int(_fx.pool.plays(FxCatalog.FLAK_BURST)).is_equal(1)
+
+
+func test_flak_round_bursts_at_end_of_range() -> void:
+	var flak: WeaponDef = load("res://content/weapons/flak_gun.tres")
+	var bursts: Array[Vector3] = []
+	_projectiles.flak_burst.connect(func(at: Vector3) -> void: bursts.append(at))
+	_projectiles.fire(
+		flak, Vector2.ZERO, AltitudeBand.Band.MID, Vector2(1, 0), Vector2.ZERO, Team.Faction.RED, null, Rng.stream(&"t")
+	)
+	for i: int in roundi((flak.lifetime() + 0.1) / DT):
+		_projectiles.step(DT)
+	assert_int(bursts.size()).is_equal(1)
+	assert_float(bursts[0].y).is_equal(_projectiles.band_heights.height_of(AltitudeBand.Band.MID))
+	assert_float(bursts[0].x).is_equal_approx(flak.range_m, flak.projectile_speed * DT + 0.01)
+
+
+func test_damage_smoke_and_fire_follow_hp() -> void:
+	var unit: Aircraft = _aircraft(Vector2.ZERO)
+	_fx.watch_aircraft(unit)
+	var damage: DamageFx = unit.get_node(^"DamageFx")
+	_fx.advance(DT)
+	assert_bool(damage.is_smoking()).is_false()
+	var hit: float = unit.health.max_hp * 0.6
+	unit.health.apply_damage(DamageInfo.new(hit, DamageInfo.Type.BULLET, Team.Faction.NEUTRAL, null))
+	_fx.advance(DT)
+	assert_bool(damage.is_smoking()).is_true()
+	assert_bool(damage.is_burning()).is_false()
+	assert_int(_fx.budget.held).is_equal(damage.smoke.amount)
+	unit.health.apply_damage(
+		DamageInfo.new(unit.health.max_hp * 0.2, DamageInfo.Type.BULLET, Team.Faction.NEUTRAL, null)
+	)
+	_fx.advance(DT)
+	assert_bool(damage.is_burning()).is_true()
+	unit.health.apply_damage(DamageInfo.new(1.0e6, DamageInfo.Type.BULLET, Team.Faction.NEUTRAL, null))
+	_fx.advance(DT)
+	assert_bool(damage.is_smoking()).is_false()
+	assert_bool(damage.is_burning()).is_false()
+	assert_int(_fx.budget.held).is_equal(0)
 
 
 func test_budget_never_exceeded_and_sparks_dropped_first() -> void:
-	# Saturate: 6 fighter explosions + smoke + flares and a hail of hits within 0.3 s.
+	# Saturate: fighter explosions, flares and a hail of hits within 0.3 s.
 	for i: int in 200:
 		_fx.advance(0.0015)
-		_fx.play(FxLibrary.HIT_METAL, Vector3(i, 50, 0))
+		_fx.play(FxCatalog.HIT_METAL, Vector3(i, 50, 0))
 		if i % 20 == 0:
-			_fx.play(FxLibrary.EXP_AIR_M, Vector3(i, 50, 0))
-			_fx.play(FxLibrary.SMOKE_AIR_M, Vector3(i, 50, 0))
-			_fx.play(FxLibrary.FLARE, Vector3(i, 50, 0))
+			_fx.play(FxCatalog.EXP_AIR_M, Vector3(i, 50, 0))
+			_fx.play(FxCatalog.FLARE, Vector3(i, 50, 0))
 		assert_int(_fx.live_particles()).is_less_equal(_fx.max_particles)
 	assert_int(_fx.budget.peak).is_less_equal(_fx.max_particles)
 
@@ -100,13 +142,16 @@ func test_small_budget_refuses_cosmetic_burst_but_keeps_explosion() -> void:
 	var fx: CombatFx = auto_free(CombatFx.new())
 	fx.max_particles = 100
 	fx.audio_enabled = false
+	fx.follow_settings = false
 	add_child(fx)
 	fx.set_process(false)
-	assert_bool(fx.play(FxLibrary.SMOKE_AIR_M, Vector3.ZERO)).is_true()  # 24 cosmetic
-	assert_bool(fx.play(FxLibrary.SMOKE_AIR_M, Vector3.ZERO)).is_true()  # 48 cosmetic
-	assert_bool(fx.play(FxLibrary.SMOKE_AIR_M, Vector3.ZERO)).is_true()  # 72 cosmetic
-	assert_bool(fx.play(FxLibrary.HIT_METAL, Vector3.ZERO)).is_false()  # 84 > soft cap 75
-	assert_bool(fx.play(FxLibrary.EXP_AIR_S, Vector3.ZERO)).is_true()  # 100 <= hard cap
+	var flak: int = fx.pool.effect(FxCatalog.FLAK_BURST).particle_count(fx.pool.tier)  # 11, cosmetic
+	var plays: int = 0
+	while fx.play(FxCatalog.FLAK_BURST, Vector3.ZERO):
+		plays += 1
+	assert_int(plays * flak).is_less_equal(75)
+	assert_int((plays + 1) * flak).is_greater(75)
+	assert_bool(fx.play(FxCatalog.EXP_AIR_S, Vector3.ZERO)).is_true()  # essential: hard cap 100
 	assert_int(fx.budget.dropped).is_equal(1)
 
 
