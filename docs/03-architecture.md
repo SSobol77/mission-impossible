@@ -22,9 +22,10 @@ src/
 content/
   aircraft/*.tres  weapons/*.tres  units/*.tres  missions/<id>/{map.tscn,mission.tres}
   campaign/blue_campaign.tres
+i18n/strings.csv           # translation keys (columns: keys, en, pl); checked by validate_content
 tests/
-  unit/  integration/  mission_smoke/
-tools/                     # sync_backlog.py, validate_content.gd, lint.sh, run_tests.sh, export scripts
+  unit/  integration/  mission_smoke/  fixtures/invalid_content/
+tools/                     # sync_backlog.py, validate_content.gd (+ content_validator.gd), lint.sh, run_tests.sh, export scripts
 packaging/flatpak/ packaging/linux/
 docs/
 ```

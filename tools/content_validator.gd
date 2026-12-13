@@ -1,0 +1,160 @@
+# SPDX-License-Identifier: GPL-2.0-only
+## Headless content validation (M3-05; docs/05-campaign-missions.md §4, docs/09-testing-qa.md).
+##
+## Checks every `.tres` under a directory:
+## - Resources with a `validate()` method (AircraftDef, WeaponDef, GroundUnitDef, AiProfileDef,
+##   AltitudeBandsDef, MissionBoundsDef, DogfightConfig, MissionDef, ...) must report no errors.
+##   MissionDef covers rules 1, 3 and 4 (messages carry the rule number).
+## - Rule 2: every marker a MissionDef references exists in its `map_scene` (read from the
+##   PackedScene state, the map is not instantiated).
+## - Rule 5: every non-empty `*_key` property reachable from the resource (sub-resources and
+##   referenced content included) has a non-empty text for every locale of the translation CSV.
+## - A `.tres` that fails to load is an error.
+## Errors are "res://path: message". Used by `tools/validate_content.gd` and the test suite.
+class_name ContentValidator
+extends RefCounted
+
+const DEFAULT_CSV: String = "res://i18n/strings.csv"
+const KEY_SUFFIX: String = "_key"
+
+var errors: PackedStringArray = PackedStringArray()
+var files_checked: int = 0
+## Locale codes from the CSV header (columns after `keys`).
+var locales: PackedStringArray = PackedStringArray()
+
+## key -> texts per locale (same order as `locales`).
+var _texts: Dictionary[String, PackedStringArray] = {}
+
+
+## Reads a Godot translation CSV (`keys,<locale>,...`); false and an error when unreadable.
+func load_translations(csv_path: String = DEFAULT_CSV) -> bool:
+	_texts.clear()
+	locales = PackedStringArray()
+	var file: FileAccess = FileAccess.open(csv_path, FileAccess.READ)
+	if file == null:
+		errors.append("%s: translation CSV cannot be read (rule 5)" % csv_path)
+		return false
+	var header: PackedStringArray = file.get_csv_line()
+	if header.size() < 2 or header[0] != "keys":
+		errors.append("%s: header must be 'keys,<locale>,...' (rule 5)" % csv_path)
+		return false
+	locales = header.slice(1)
+	while not file.eof_reached():
+		var row: PackedStringArray = file.get_csv_line()
+		if row.is_empty() or row[0].strip_edges() == "":
+			continue
+		if _texts.has(row[0]):
+			errors.append("%s: duplicate key '%s' (rule 5)" % [csv_path, row[0]])
+		var texts: PackedStringArray = PackedStringArray()
+		for i: int in locales.size():
+			texts.append(row[i + 1] if i + 1 < row.size() else "")
+		_texts[row[0]] = texts
+	return true
+
+
+func has_text(key: String) -> bool:
+	return _texts.has(key)
+
+
+## Locales in which `key` is missing or empty (all locales when the key is unknown).
+func missing_locales(key: String) -> PackedStringArray:
+	var out: PackedStringArray = PackedStringArray()
+	var texts: PackedStringArray = _texts.get(key, PackedStringArray())
+	for i: int in locales.size():
+		if i >= texts.size() or texts[i].strip_edges() == "":
+			out.append(locales[i])
+	return out
+
+
+## Validates every `.tres` below `dir` (recursive, sorted for stable output).
+func validate_dir(dir: String) -> void:
+	for path: String in list_resources(dir):
+		validate_file(path)
+
+
+func validate_file(path: String) -> void:
+	files_checked += 1
+	if not ResourceLoader.exists(path):
+		errors.append("%s: file does not exist" % path)
+		return
+	var res: Resource = ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_REUSE)
+	if res == null:
+		errors.append("%s: failed to load" % path)
+		return
+	for message: String in validate_resource(res):
+		errors.append("%s: %s" % [path, message])
+
+
+## All findings for one loaded resource (no path prefix).
+func validate_resource(res: Resource) -> PackedStringArray:
+	var out: PackedStringArray = PackedStringArray()
+	if res.has_method(&"validate"):
+		var found: Variant = res.call(&"validate")
+		if found is PackedStringArray:
+			var messages: PackedStringArray = found
+			out.append_array(messages)
+	var mission: MissionDef = res as MissionDef
+	if mission != null and mission.map_scene != null:
+		var ids: Array[StringName] = MapMarkers.ids_in_packed_scene(mission.map_scene)
+		for message: String in mission.validate_markers(ids):
+			out.append("%s (rule 2)" % message)
+	for key: StringName in collect_keys(res):
+		var missing: PackedStringArray = missing_locales(String(key))
+		if not missing.is_empty():
+			out.append("translation key '%s' missing for locale(s) %s (rule 5)" % [key, ", ".join(missing)])
+	return out
+
+
+## Non-empty `*_key` values of `res` and its embedded sub-resources, sorted and unique. Resources
+## saved in their own file are checked when that file is validated, not through every user.
+static func collect_keys(res: Resource) -> Array[StringName]:
+	var found: Dictionary[StringName, bool] = {}
+	var visited: Dictionary[int, bool] = {}
+	_collect(res, found, visited, true)
+	var out: Array[StringName] = found.keys()
+	out.sort_custom(func(a: StringName, b: StringName) -> bool: return String(a) < String(b))
+	return out
+
+
+static func _collect(
+	res: Resource, found: Dictionary[StringName, bool], visited: Dictionary[int, bool], is_root: bool = false
+) -> void:
+	if res == null or visited.has(res.get_instance_id()) or res is PackedScene or res is Script:
+		return
+	if not is_root and res.resource_path != "" and not res.resource_path.contains("::"):
+		return
+	visited[res.get_instance_id()] = true
+	for prop: Dictionary in res.get_property_list():
+		var usage: int = prop["usage"]
+		if usage & PROPERTY_USAGE_STORAGE == 0:
+			continue
+		var prop_name: String = prop["name"]
+		var value: Variant = res.get(prop_name)
+		if prop_name.ends_with(KEY_SUFFIX) and (value is StringName or value is String):
+			var key: String = str(value)
+			if key != "":
+				found[StringName(key)] = true
+		elif value is Resource:
+			var child: Resource = value
+			_collect(child, found, visited)
+		elif value is Array:
+			var items: Array = value
+			for item: Variant in items:
+				if item is Resource:
+					var element: Resource = item
+					_collect(element, found, visited)
+
+
+## `.tres` files below `dir`, recursive, sorted.
+static func list_resources(dir: String) -> PackedStringArray:
+	var out: PackedStringArray = PackedStringArray()
+	var access: DirAccess = DirAccess.open(dir)
+	if access == null:
+		return out
+	for file: String in access.get_files():
+		if file.ends_with(".tres"):
+			out.append(dir.path_join(file))
+	for sub: String in access.get_directories():
+		out.append_array(list_resources(dir.path_join(sub)))
+	out.sort()
+	return out

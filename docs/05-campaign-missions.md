@@ -81,6 +81,14 @@ Validation rules (enforced by `tools/validate_content.gd` in CI):
 4. `allowed_aircraft` non-empty; `mission_seed != 0`.
 5. All `*_key` exist in the translation CSV for every shipped locale.
 
+Implementation (M3-05): `tools/content_validator.gd` (`ContentValidator`) checks every `.tres` under
+`res://content`: each definition's `validate()` (MissionDef covers rules 1, 3, 4), rule 2 against the
+marker ids read from the map's `PackedScene` state, rule 5 against `i18n/strings.csv` (`keys,en,pl`;
+every non-empty `*_key` of the file and its embedded sub-resources needs a non-empty text in every
+locale column). Error lines are `res://path: message (rule N)`. CLI: `tools/validate_content.gd`
+(exit 1 on any error), run in CI. Each rule has a one-defect fixture in
+`tests/fixtures/invalid_content/`, generated from the template by `tools/gen_invalid_fixtures.py`.
+
 ## 5. Mission authoring workflow
 
 1. Copy `content/missions/_template/`.
