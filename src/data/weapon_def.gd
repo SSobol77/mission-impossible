@@ -45,6 +45,19 @@ const ANY_BAND: int = -1
 ## Rounds per sortie; 0 = unlimited (MG).
 @export_range(0, 10000) var ammo: int = 0
 
+@export_group("Guidance (missiles)")
+## Seconds the target must stay inside the seeker cone before launch is allowed.
+@export_range(0.0, 10.0, 0.05, "suffix:s") var lock_time: float = 0.0
+## Half-angle of the seeker cone around the nose while locking, and of the missile seeker in flight.
+@export_range(0.0, 90.0, 0.5, "suffix:deg") var seeker_cone_deg: float = 0.0
+## Proportional-navigation constant N (turn rate = N × line-of-sight rate).
+@export_range(0.0, 8.0, 0.1) var navigation_constant: float = 3.5
+@export_range(0.0, 720.0, 1.0, "suffix:deg/s") var max_turn_rate: float = 0.0
+## Motor burn time; the missile self-destructs harmlessly when it runs out.
+@export_range(0.0, 60.0, 0.1, "suffix:s") var fuel_time: float = 0.0
+## Probability that a missile ignores a flare. P(decoyed) per missile = 1 - decoy_resistance.
+@export_range(0.0, 1.0, 0.01) var decoy_resistance: float = 1.0
+
 @export_group("Band rules")
 ## Air weapons hit aircraft; ground-attack weapons (bombs, rockets) hit ground units.
 @export var hits_air: bool = true
@@ -53,8 +66,10 @@ const ANY_BAND: int = -1
 @export_flags("LOW", "MID", "HIGH") var target_band_mask: int = BAND_MASK_ALL
 
 
-## Seconds a projectile lives before it expires harmlessly.
+## Seconds a projectile lives before it expires harmlessly (missiles: motor burn time).
 func lifetime() -> float:
+	if kind == Kind.MISSILE and fuel_time > 0.0:
+		return fuel_time
 	return range_m / projectile_speed
 
 
@@ -92,6 +107,13 @@ func validate() -> PackedStringArray:
 		errors.append("ammo must be >= 0 (got %d)" % ammo)
 	if band_reach < ANY_BAND or band_reach > AltitudeBand.COUNT - 1:
 		errors.append("band_reach must be -1..%d (got %d)" % [AltitudeBand.COUNT - 1, band_reach])
+	if kind == Kind.MISSILE:
+		if not (lock_time > 0.0) or not (seeker_cone_deg > 0.0):
+			errors.append("missile needs lock_time > 0 and seeker_cone_deg > 0")
+		if not (max_turn_rate > 0.0) or not (fuel_time > 0.0) or not (navigation_constant > 0.0):
+			errors.append("missile needs max_turn_rate, fuel_time and navigation_constant > 0")
+		if decoy_resistance < 0.0 or decoy_resistance > 1.0:
+			errors.append("decoy_resistance must be within [0, 1] (got %s)" % decoy_resistance)
 	if not hits_air and not hits_ground:
 		errors.append("weapon must hit air, ground or both")
 	if (target_band_mask & BAND_MASK_ALL) == 0 or (target_band_mask & ~BAND_MASK_ALL) != 0:

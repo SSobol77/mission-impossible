@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="WeaponDef" format=3]
+
+[ext_resource type="Script" path="res://src/data/weapon_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"ir_missile"
+name_key = &"WEAPON_IR_MISSILE"
+kind = 1
+damage = 60.0
+damage_type = 2
+fire_rate = 1.0
+range_m = 1100.0
+projectile_speed = 240.0
+spread_deg = 0.0
+projectile_radius = 2.0
+aim_assist_cone_deg = 0.0
+ammo = 4
+lock_time = 1.2
+seeker_cone_deg = 20.0
+navigation_constant = 3.5
+max_turn_rate = 90.0
+fuel_time = 5.0
+decoy_resistance = 0.3
+hits_air = true
+hits_ground = false
+band_reach = 1
+target_band_mask = 7
