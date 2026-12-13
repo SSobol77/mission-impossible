@@ -67,6 +67,24 @@ Boot → Splash → Main Menu ─┬─ Continue / Campaign Map → Mission Brie
                            └─ Credits
 ```
 
+**Implementation (M3-07).** Main Menu → `Mission` → Briefing (`src/ui/mission/briefing.tscn`: map
+preview from the mission's markers, visible objectives, recommended role) → Mission
+(`src/mission/mission_sandbox.tscn`) → Results (shown 2.5 s after the end banner: outcome,
+reason, stars, kills, time, credits; `Continue` / `Retry`) → Main Menu. Hangar and Campaign Map
+follow in M4. Every screen is fully usable with touch, gamepad and keyboard:
+
+| Action | Touch | Gamepad | Keyboard |
+|---|---|---|---|
+| Activate focused button | tap | A | Enter / Space |
+| Back / cancel | Android back | B | Esc |
+| Pause in mission | on-screen pause, Android back | Start | Esc |
+
+The pause menu (Resume, Restart, Settings, Quit with confirmation) freezes `GameClock`; Android
+back walks back one level (sub-panel → pause → resume) and never quits the app inside a mission
+(`application/config/quit_on_go_back=false`; only the main menu quits). Quitting aborts the
+mission through `MissionDirector.abort()`. `tools/probe_mission_flow.tscn` drives the whole flow
+with each device in CI.
+
 ## 4. Accessibility (MVP minimum)
 
 - Colour-blind safe palette option (Blue/Red → Blue/Orange with shape markers).

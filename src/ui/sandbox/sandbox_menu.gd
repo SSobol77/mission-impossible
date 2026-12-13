@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-2.0-only
-## Sandbox overlay: controls hint, touch controls in touch mode, return to the main menu on pause.
+## Sandbox overlay: controls hint, touch controls in touch mode, return to the main menu on pause
+## (or open the mission's PauseMenu when the scene has one).
 ## Lives in the UI layer because it reads input devices; it hands the chosen InputSource to the
 ## parent FlightSandbox.
 extends CanvasLayer
@@ -36,5 +37,17 @@ func _unhandled_input(event: InputEvent) -> void:
 		_return_to_menu()
 
 
+## Android back: the mission's PauseMenu handles it itself; sandboxes return to the menu.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST and is_inside_tree():
+		if get_parent().get_node_or_null(^"PauseMenu") == null:
+			_return_to_menu()
+
+
+## Missions have a pause menu (M3-07); the free-flight sandboxes go straight back to the menu.
 func _return_to_menu() -> void:
+	var pause_menu: PauseMenu = get_parent().get_node_or_null(^"PauseMenu") as PauseMenu
+	if pause_menu != null:
+		pause_menu.open()
+		return
 	SceneRouter.goto(MAIN_MENU)

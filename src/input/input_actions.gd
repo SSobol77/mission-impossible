@@ -58,7 +58,17 @@ static func install() -> int:
 	created += _ensure(ALTITUDE_DOWN, DIGITAL_DEADZONE, [_key(KEY_E), _button(JOY_BUTTON_DPAD_DOWN)])
 	created += _ensure(SPECIAL, DIGITAL_DEADZONE, [_key(KEY_R), _button(JOY_BUTTON_A)])
 	created += _ensure(PAUSE, DIGITAL_DEADZONE, [_key(KEY_ESCAPE), _button(JOY_BUTTON_START)])
+	# Godot's built-in UI actions carry no face buttons: menus need A = accept, B = cancel.
+	_ensure_event(&"ui_accept", _button(JOY_BUTTON_A))
+	_ensure_event(&"ui_cancel", _button(JOY_BUTTON_B))
 	return created
+
+
+## Adds `event` to an existing action unless an equal binding is already there.
+static func _ensure_event(action: StringName, event: InputEvent) -> void:
+	if not InputMap.has_action(action) or InputMap.action_has_event(action, event):
+		return
+	InputMap.action_add_event(action, event)
 
 
 static func _ensure(action: StringName, deadzone: float, events: Array[InputEvent]) -> int:

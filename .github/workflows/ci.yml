@@ -141,6 +141,11 @@ jobs:
           PROBE_BUDGET_MS=8.0 timeout 600 "$GODOT_BIN" --headless --path . res://tools/probe_spawner.tscn 2>&1 | grep '"spike_ms"'
           test "${PIPESTATUS[0]}" -eq 0
 
+      - name: Mission screen flow probe (menu, briefing, mission, pause, results; keyboard, gamepad, touch)
+        run: |
+          timeout 600 "$GODOT_BIN" --headless --path . res://tools/probe_mission_flow.tscn 2>&1 | grep -E '"device"|mission flow'
+          test "${PIPESTATUS[0]}" -eq 0
+
       - name: Combat FX/audio probe (16 aircraft + AA, MEDIUM and LOW, <= 2,000 particles, <= 24 voices)
         run: |
           for tier in medium low; do

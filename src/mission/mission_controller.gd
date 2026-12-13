@@ -73,6 +73,7 @@ func setup() -> void:
 	director.process_physics_priority = DIRECTOR_PRIORITY
 	add_child(director)
 	director.mission_finished.connect(_on_mission_finished)
+	GameClock.start_mission()
 	director.start(mission, world)
 	mission_ready.emit()
 

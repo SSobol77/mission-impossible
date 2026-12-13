@@ -10,6 +10,10 @@ extends RefCounted
 
 const TEAM_COLORS: Array[Color] = [Color(0.2, 0.5, 1.0), Color(1.0, 0.3, 0.2), Color(0.95, 0.85, 0.3)]
 const VISUAL_NAME: StringName = &"_EditorVisual"
+## Default radius per marker class for `points_in_packed_scene` (defaults are not saved in scenes).
+const PREVIEW_DEFAULT_RADIUS: Dictionary[String, float] = {
+	"SpawnMarker3D": 40.0, "AreaMarker3D": 150.0, "CapturePoint3D": 80.0
+}
 
 
 static func is_marker(node: Node) -> bool:
@@ -88,6 +92,66 @@ static func ids_in_packed_scene(scene: PackedScene) -> Array[StringName]:
 				if value is StringName and value != &"" and not out.has(value):
 					out.append(value)
 	out.sort_custom(func(a: StringName, b: StringName) -> bool: return String(a) < String(b))
+	return out
+
+
+## Markers of a packed scene for previews, read from its SceneState without instantiating it:
+## one Dictionary per marker with `id` (StringName), `kind` (script class name), `team` (int),
+## `position` (Vector2, ground plane, parent transforms of the scene applied) and `radius` (float,
+## area/capture radius or spawn spread, 0 when none).
+static func points_in_packed_scene(scene: PackedScene) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if scene == null:
+		return out
+	var state: SceneState = scene.get_state()
+	var transforms: Dictionary[String, Transform3D] = {}
+	for i: int in state.get_node_count():
+		var props: Dictionary[StringName, Variant] = {}
+		for p: int in state.get_node_property_count(i):
+			props[state.get_node_property_name(i, p)] = state.get_node_property_value(i, p)
+		var local: Transform3D = Transform3D.IDENTITY
+		var stored: Variant = props.get(&"transform", null)
+		if stored is Transform3D:
+			local = stored
+		var path: String = str(state.get_node_path(i))
+		var parent: String = str(state.get_node_path(i, true))
+		var parent_xf: Transform3D = transforms.get(parent, Transform3D.IDENTITY)
+		var world: Transform3D = parent_xf * local
+		transforms[path] = world
+		var marker_id: Variant = props.get(&"marker_id", null)
+		if not (marker_id is StringName) or marker_id == &"":
+			continue
+		var kind: String = ""
+		var script: Variant = props.get(&"script", null)
+		if script is Script:
+			var script_res: Script = script
+			kind = script_res.get_global_name()
+		# Properties equal to their default are not stored in the scene.
+		var radius: float = PREVIEW_DEFAULT_RADIUS.get(kind, 0.0)
+		for key: StringName in [&"radius", &"spread_radius"]:
+			var value: Variant = props.get(key, null)
+			if value is float:
+				radius = value
+		var box: Variant = props.get(&"size", null)
+		if props.get(&"shape", 0) == 1 and box is Vector2:
+			var box_size: Vector2 = box
+			radius = maxf(box_size.x, box_size.y) * 0.5
+		var team: int = Team.Faction.NEUTRAL
+		var team_value: Variant = props.get(&"team", null)
+		if team_value is int:
+			team = team_value
+		(
+			out
+			. append(
+				{
+					"id": marker_id,
+					"kind": kind,
+					"team": team,
+					"position": Vector2(world.origin.x, world.origin.z),
+					"radius": radius,
+				}
+			)
+		)
 	return out
 
 
