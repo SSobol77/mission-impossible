@@ -323,6 +323,66 @@ def blue_fighter_t1_glb() -> bytes:
                      [SpinAnimation("prop_spin", "Propeller")])
 
 
+def build_red_aa_gun() -> tuple[Mesh, Mesh, Vec3, Mesh]:
+    """GU-RED-AA light AA gun: sandbag ring base, yaw turret with twin barrels (art bible §6).
+
+    Returns (base, turret, turret_origin, rubble). The turret part is the yaw
+    pivot; barrels point along -Z at a fixed 35 degree elevation (pitch is visual only in 2.5D).
+    Rubble is the `destroyed` state mesh shown when the unit dies.
+    """
+    base = Mesh()
+    sides = 10
+    # Octagonal sandbag ring and a concrete pad.
+    box(base, (-2.4, 0.0, -2.4), (2.4, 0.15, 2.4), METAL_LIGHT)
+    for i in range(sides):
+        a0 = 2 * math.pi * i / sides
+        a1 = 2 * math.pi * (i + 1) / sides
+        r_in, r_out, h = 1.9, 2.3, 0.7
+        p = [(math.cos(a) * r, y, math.sin(a) * r) for a in (a0, a1) for r in (r_in, r_out) for y in (0.15, h)]
+        # p: (a0,in,lo) (a0,in,hi) (a0,out,lo) (a0,out,hi) (a1,in,lo) (a1,in,hi) (a1,out,lo) (a1,out,hi)
+        base.quad(p[2], p[6], p[7], p[3], RED_DARK, None, (math.cos((a0 + a1) / 2), 0.0, math.sin((a0 + a1) / 2)))
+        base.quad(p[1], p[3], p[7], p[5], RED_DARK, None, (0.0, 1.0, 0.0))
+        base.quad(p[0], p[1], p[5], p[4], RED_DARK, None, (-math.cos((a0 + a1) / 2), 0.0, -math.sin((a0 + a1) / 2)))
+    turret = Mesh()
+    # Rotating mount, shield and twin barrels around the yaw pivot.
+    loft(turret, [ring(0.0, 0.9, 0.9, sides, 0.0)], RED_PRIMARY, None, cap_front=False, cap_back=False)
+    box(turret, (-0.9, 0.0, -0.9), (0.9, 0.5, 0.9), RED_PRIMARY)
+    box(turret, (-1.0, 0.5, -1.0), (1.0, 1.3, -0.8), RED_ACCENT)
+    box(turret, (-0.35, 0.5, -0.4), (0.35, 1.1, 0.6), METAL_DARK)
+    elev = math.radians(35.0)
+    for side in (-0.22, 0.22):
+        length = 2.6
+        y0, z0 = 0.95, -0.4
+        y1, z1 = y0 + math.sin(elev) * length, z0 - math.cos(elev) * length
+        w = 0.07
+        # Barrel as a thin box sheared along the elevation (quads on four sides).
+        corners0 = [(side - w, y0 - w, z0), (side + w, y0 - w, z0), (side + w, y0 + w, z0), (side - w, y0 + w, z0)]
+        corners1 = [(side - w, y1 - w, z1), (side + w, y1 - w, z1), (side + w, y1 + w, z1), (side - w, y1 + w, z1)]
+        for k in range(4):
+            a, b = corners0[k], corners0[(k + 1) % 4]
+            c, d = corners1[(k + 1) % 4], corners1[k]
+            mid = ((a[0] + c[0]) / 2 - side, (a[1] + c[1]) / 2 - (y0 + y1) / 2, 0.0)
+            turret.quad(a, b, c, d, METAL_DARK, None, mid)
+    turret_origin = (0.0, 0.15, 0.0)
+    rubble = Mesh()
+    # Destroyed state: flattened ring, tilted shield plate and a broken barrel stub.
+    box(rubble, (-2.4, 0.0, -2.4), (2.4, 0.12, 2.4), METAL_DARK)
+    box(rubble, (-1.6, 0.12, -1.2), (0.4, 0.45, 0.6), RED_DARK)
+    box(rubble, (0.2, 0.12, -0.6), (1.4, 0.3, 1.5), METAL_DARK)
+    box(rubble, (-0.6, 0.12, 0.8), (0.3, 0.55, 1.1), RED_DARK)
+    return base, turret, turret_origin, rubble
+
+
+def red_aa_gun_glb() -> bytes:
+    base, turret, origin, _rubble = build_red_aa_gun()
+    return build_glb("gu_red_aa_gun", [Part("Base", base), Part("Turret", turret, origin)])
+
+
+def red_aa_gun_destroyed_glb() -> bytes:
+    _base, _turret, _origin, rubble = build_red_aa_gun()
+    return build_glb("gu_red_aa_gun_destroyed", [Part("Rubble", rubble)])
+
+
 PALETTE_MATERIAL = "res://assets/palette/pal_neu_material.tres"
 SUBRESOURCES = (
     '_subresources={\n"materials": {\n"mat_palette": {\n"use_external/enabled": true,\n'
@@ -383,6 +443,8 @@ def write_outputs(outputs: dict[str, bytes], check: bool) -> int:
 
 MODELS = {
     "assets/aircraft/blue/fighter_t1/ac_blu_fighter_t1.glb": blue_fighter_t1_glb,
+    "assets/ground/red/aa/gu_red_aa_gun.glb": red_aa_gun_glb,
+    "assets/ground/red/aa/gu_red_aa_gun_destroyed.glb": red_aa_gun_destroyed_glb,
 }
 
 

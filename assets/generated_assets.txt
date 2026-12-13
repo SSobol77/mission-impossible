@@ -2,6 +2,8 @@
 assets/palette/pal_neu_main.png | python3 tools/gen_palette.py
 assets/ui/icons/ui_neu_placeholder.png | python3 tools/make_placeholder_png.py assets/ui/icons/ui_neu_placeholder.png 64 64 5B6168FF
 assets/aircraft/blue/fighter_t1/ac_blu_fighter_t1.glb | python3 tools/gen_placeholder_models.py
+assets/ground/red/aa/gu_red_aa_gun.glb | python3 tools/gen_placeholder_models.py
+assets/ground/red/aa/gu_red_aa_gun_destroyed.glb | python3 tools/gen_placeholder_models.py
 assets/env/test/props/env_neu_bounds_pylon.glb | python3 tools/gen_test_map.py
 assets/env/test/props/env_neu_farmhouse_a.glb | python3 tools/gen_test_map.py
 assets/env/test/props/env_neu_rock_a.glb | python3 tools/gen_test_map.py

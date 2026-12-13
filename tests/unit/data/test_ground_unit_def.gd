@@ -1,0 +1,45 @@
+# SPDX-License-Identifier: GPL-2.0-only
+extends GdUnitTestSuite
+
+const AA: String = "res://content/units/red_aa_gun.tres"
+
+
+func _aa() -> GroundUnitDef:
+	return (load(AA) as GroundUnitDef).duplicate()
+
+
+func test_red_aa_gun_matches_balance_sheet() -> void:
+	# docs/04-aircraft-units.md §3: Light AA gun 80 HP, flak 10 dmg, 4 rps, 500 m, LOW/MID.
+	var def: GroundUnitDef = load(AA)
+	assert_array(Array(def.validate())).is_empty()
+	assert_int(def.max_hp).is_equal(80)
+	assert_int(def.team).is_equal(Team.Faction.RED)
+	var flak: WeaponDef = load("res://content/weapons/flak_gun.tres")
+	assert_array(Array(flak.validate())).is_empty()
+	assert_float(flak.damage).is_equal(10.0)
+	assert_float(flak.fire_rate).is_equal(4.0)
+	assert_float(flak.range_m).is_equal(500.0)
+	assert_bool(flak.can_hit_band(AltitudeBand.Band.LOW, AltitudeBand.Band.HIGH)).is_false()
+	assert_bool(flak.can_hit_band(AltitudeBand.Band.LOW, AltitudeBand.Band.MID)).is_true()
+
+
+func test_aim_error_decreases_with_difficulty() -> void:
+	var def: GroundUnitDef = _aa()
+	assert_float(def.aim_error_for(Difficulty.Level.RECRUIT)).is_greater(def.aim_error_for(Difficulty.Level.PILOT))
+	assert_float(def.aim_error_for(Difficulty.Level.PILOT)).is_greater(def.aim_error_for(Difficulty.Level.ACE))
+
+
+func test_validate_rejects_bad_values() -> void:
+	var def: GroundUnitDef = _aa()
+	def.max_hp = 0
+	def.traverse_speed = 0.0
+	def.aim_error_deg = PackedFloat32Array([1.0])
+	def.collision_radius = 0.0
+	var joined: String = " | ".join(def.validate())
+	for needle: String in ["max_hp", "traverse_speed", "aim_error_deg", "collision_radius"]:
+		assert_str(joined).contains(needle)
+
+
+func test_difficulty_names() -> void:
+	assert_str(Difficulty.name_of(Difficulty.Level.ACE)).is_equal("ACE")
+	assert_bool(Difficulty.is_valid(3)).is_false()
