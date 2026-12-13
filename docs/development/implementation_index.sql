@@ -1217,6 +1217,19 @@ INSERT INTO "artifact_changes" VALUES(12,'.github/ISSUE_TEMPLATE/config.yml','ad
 INSERT INTO "artifact_changes" VALUES(12,'.github/ISSUE_TEMPLATE/content.md','added',NULL,17,0);
 INSERT INTO "artifact_changes" VALUES(12,'.github/ISSUE_TEMPLATE/feature.md','added',NULL,18,0);
 INSERT INTO "artifact_changes" VALUES(12,'CLAUDE.md','modified',NULL,2,1);
+INSERT INTO "artifact_changes" VALUES(13,'.github/workflows/ci.yml','modified',NULL,5,0);
+INSERT INTO "artifact_changes" VALUES(13,'CLAUDE.md','modified',NULL,2,0);
+INSERT INTO "artifact_changes" VALUES(13,'assets/generated_assets.txt','added',NULL,3,0);
+INSERT INTO "artifact_changes" VALUES(13,'assets/palette/.gitkeep','deleted',NULL,0,0);
+INSERT INTO "artifact_changes" VALUES(13,'assets/palette/pal_neu_main.png','added',NULL,3,0);
+INSERT INTO "artifact_changes" VALUES(13,'assets/palette/pal_neu_main.png.import','added',NULL,43,0);
+INSERT INTO "artifact_changes" VALUES(13,'docs/assets/11-art-bible.md','modified',NULL,1,1);
+INSERT INTO "artifact_changes" VALUES(13,'docs/assets/14-ui.md','modified',NULL,1,1);
+INSERT INTO "artifact_changes" VALUES(13,'docs/assets/README.md','modified',NULL,2,2);
+INSERT INTO "artifact_changes" VALUES(13,'project.godot','modified',NULL,13,0);
+INSERT INTO "artifact_changes" VALUES(13,'tests/tools/test_check_assets.py','added',NULL,97,0);
+INSERT INTO "artifact_changes" VALUES(13,'tools/check_assets.py','added',NULL,141,0);
+INSERT INTO "artifact_changes" VALUES(13,'tools/gen_palette.py','added',NULL,106,0);
 CREATE TABLE artifact_dependencies (
     from_path TEXT NOT NULL REFERENCES artifacts(path),
     to_path   TEXT NOT NULL,                       -- may point to a not-yet-indexed path
@@ -1276,7 +1289,7 @@ CREATE TABLE artifacts (
     created_run  INTEGER REFERENCES runs(id),
     last_run     INTEGER REFERENCES runs(id)
 );
-INSERT INTO "artifacts" VALUES('CLAUDE.md','doc','root','active',1,12);
+INSERT INTO "artifacts" VALUES('CLAUDE.md','doc','root','active',1,13);
 INSERT INTO "artifacts" VALUES('README.md','doc','root','active',1,3);
 INSERT INTO "artifacts" VALUES('tools/impl_index.py','tool','tools','active',1,7);
 INSERT INTO "artifacts" VALUES('tools/sync_backlog.py','tool','tools','active',1,1);
@@ -1304,20 +1317,20 @@ INSERT INTO "artifacts" VALUES('docs/development/implementation_index.sqlite3-jo
 INSERT INTO "artifacts" VALUES('.github/pull_request_template.md','config','ci','active',1,1);
 INSERT INTO "artifacts" VALUES('assets/README.md','asset','assets','active',2,2);
 INSERT INTO "artifacts" VALUES('source_assets/README.md','asset','source_assets','active',2,2);
-INSERT INTO "artifacts" VALUES('docs/assets/11-art-bible.md','doc','docs','active',2,2);
+INSERT INTO "artifacts" VALUES('docs/assets/11-art-bible.md','doc','docs','active',2,13);
 INSERT INTO "artifacts" VALUES('docs/assets/12-vfx-animation-video.md','doc','docs','active',2,2);
 INSERT INTO "artifacts" VALUES('docs/assets/13-audio.md','doc','docs','active',2,2);
-INSERT INTO "artifacts" VALUES('docs/assets/14-ui.md','doc','docs','active',2,2);
+INSERT INTO "artifacts" VALUES('docs/assets/14-ui.md','doc','docs','active',2,13);
 INSERT INTO "artifacts" VALUES('docs/assets/15-mission-maps.md','doc','docs','active',2,2);
 INSERT INTO "artifacts" VALUES('docs/assets/16-asset-catalog.md','doc','docs','active',2,2);
-INSERT INTO "artifacts" VALUES('docs/assets/README.md','doc','docs','active',2,2);
+INSERT INTO "artifacts" VALUES('docs/assets/README.md','doc','docs','active',2,13);
 INSERT INTO "artifacts" VALUES('assets/ui/icons/ui_neu_placeholder.png','asset','ui','active',3,3);
 INSERT INTO "artifacts" VALUES('tools/make_placeholder_png.py','tool','tools','active',3,3);
 INSERT INTO "artifacts" VALUES('.gitattributes','other','root','deleted',3,3);
 INSERT INTO "artifacts" VALUES('.gitignore','other','root','deleted',3,3);
 INSERT INTO "artifacts" VALUES('ASSETS_LICENSES.md','doc','root','deleted',3,6);
 INSERT INTO "artifacts" VALUES('CHANGELOG.md','doc','root','deleted',3,3);
-INSERT INTO "artifacts" VALUES('project.godot','config','root','active',4,7);
+INSERT INTO "artifacts" VALUES('project.godot','config','root','active',4,13);
 INSERT INTO "artifacts" VALUES('src/ui/boot/boot.gd','script','ui','active',4,4);
 INSERT INTO "artifacts" VALUES('src/ui/boot/boot.tscn','scene','ui','active',4,4);
 INSERT INTO "artifacts" VALUES('src/ui/main_menu/main_menu.gd','script','ui','active',4,4);
@@ -2463,7 +2476,7 @@ INSERT INTO "artifacts" VALUES('tests/integration/core/test_settings.gd.uid','te
 INSERT INTO "artifacts" VALUES('tests/unit/core/test_event_log.gd.uid','test','unit','deleted',7,7);
 INSERT INTO "artifacts" VALUES('tests/unit/core/test_game_clock.gd.uid','test','unit','deleted',7,7);
 INSERT INTO "artifacts" VALUES('tests/unit/core/test_rng.gd.uid','test','unit','deleted',7,7);
-INSERT INTO "artifacts" VALUES('.github/workflows/ci.yml','config','ci','active',8,10);
+INSERT INTO "artifacts" VALUES('.github/workflows/ci.yml','config','ci','active',8,13);
 INSERT INTO "artifacts" VALUES('tests/tools/test_check_architecture.py','test','tools','active',10,10);
 INSERT INTO "artifacts" VALUES('tools/check_architecture.py','tool','tools','active',10,10);
 INSERT INTO "artifacts" VALUES('export_presets.cfg','config','root','active',11,11);
@@ -2473,6 +2486,13 @@ INSERT INTO "artifacts" VALUES('.github/ISSUE_TEMPLATE/bug.md','config','ci','ac
 INSERT INTO "artifacts" VALUES('.github/ISSUE_TEMPLATE/config.yml','config','ci','active',12,12);
 INSERT INTO "artifacts" VALUES('.github/ISSUE_TEMPLATE/content.md','config','ci','active',12,12);
 INSERT INTO "artifacts" VALUES('.github/ISSUE_TEMPLATE/feature.md','config','ci','active',12,12);
+INSERT INTO "artifacts" VALUES('tests/tools/test_check_assets.py','test','tools','active',13,13);
+INSERT INTO "artifacts" VALUES('assets/generated_assets.txt','asset','assets','active',13,13);
+INSERT INTO "artifacts" VALUES('assets/palette/pal_neu_main.png','asset','palette','active',13,13);
+INSERT INTO "artifacts" VALUES('tools/check_assets.py','tool','tools','active',13,13);
+INSERT INTO "artifacts" VALUES('tools/gen_palette.py','tool','tools','active',13,13);
+INSERT INTO "artifacts" VALUES('assets/palette/.gitkeep','asset','palette','deleted',13,13);
+INSERT INTO "artifacts" VALUES('assets/palette/pal_neu_main.png.import','asset','palette','active',13,13);
 CREATE TABLE decisions (
     id       TEXT PRIMARY KEY,                     -- 'ADR-001', 'D-5'
     title    TEXT NOT NULL,
@@ -3674,6 +3694,19 @@ INSERT INTO "issue_artifacts" VALUES('M0-09','.github/ISSUE_TEMPLATE/config.yml'
 INSERT INTO "issue_artifacts" VALUES('M0-09','.github/ISSUE_TEMPLATE/content.md',12);
 INSERT INTO "issue_artifacts" VALUES('M0-09','.github/ISSUE_TEMPLATE/feature.md',12);
 INSERT INTO "issue_artifacts" VALUES('M0-09','CLAUDE.md',12);
+INSERT INTO "issue_artifacts" VALUES('M0-10','.github/workflows/ci.yml',13);
+INSERT INTO "issue_artifacts" VALUES('M0-10','CLAUDE.md',13);
+INSERT INTO "issue_artifacts" VALUES('M0-10','assets/generated_assets.txt',13);
+INSERT INTO "issue_artifacts" VALUES('M0-10','assets/palette/.gitkeep',13);
+INSERT INTO "issue_artifacts" VALUES('M0-10','assets/palette/pal_neu_main.png',13);
+INSERT INTO "issue_artifacts" VALUES('M0-10','assets/palette/pal_neu_main.png.import',13);
+INSERT INTO "issue_artifacts" VALUES('M0-10','docs/assets/11-art-bible.md',13);
+INSERT INTO "issue_artifacts" VALUES('M0-10','docs/assets/14-ui.md',13);
+INSERT INTO "issue_artifacts" VALUES('M0-10','docs/assets/README.md',13);
+INSERT INTO "issue_artifacts" VALUES('M0-10','project.godot',13);
+INSERT INTO "issue_artifacts" VALUES('M0-10','tests/tools/test_check_assets.py',13);
+INSERT INTO "issue_artifacts" VALUES('M0-10','tools/check_assets.py',13);
+INSERT INTO "issue_artifacts" VALUES('M0-10','tools/gen_palette.py',13);
 CREATE TABLE issue_dependencies (
     issue_id      TEXT NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
     depends_on_id TEXT NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
@@ -3892,7 +3925,7 @@ INSERT INTO "issues" VALUES('M8-05','M8','Store listings: Google Play and App St
 INSERT INTO "issues" VALUES('M8-06','M8','Crash and error reporting decision','["area:core", "prio:P1", "size:S", "type:tech"]',84,'planned','2026-12-13T17:09:22+00:00');
 INSERT INTO "issues" VALUES('M8-07','M8','Release QA matrix pass','["area:platform", "prio:P0", "size:L", "type:test"]',85,'planned','2026-12-13T17:09:22+00:00');
 INSERT INTO "issues" VALUES('M8-08','M8','Tag v1.0.0 and publish','["area:ci", "prio:P0", "size:S", "type:tech"]',86,'planned','2026-12-13T17:09:22+00:00');
-INSERT INTO "issues" VALUES('M0-10','M0','Asset pipeline: folders, import presets, naming check','["area:art", "prio:P0", "size:M", "type:tech"]',88,'planned','2026-12-13T17:20:00+00:00');
+INSERT INTO "issues" VALUES('M0-10','M0','Asset pipeline: folders, import presets, naming check','["area:art", "prio:P0", "size:M", "type:tech"]',88,'done','2026-12-13T17:40:59+00:00');
 INSERT INTO "issues" VALUES('M2-10','M2','VFX library: combat effects and FxPool','["area:art", "prio:P0", "size:L", "type:content"]',89,'planned','2026-12-13T17:20:00+00:00');
 INSERT INTO "issues" VALUES('M2-11','M2','Core SFX library and audio buses','["area:audio", "prio:P0", "size:M", "type:content"]',90,'planned','2026-12-13T17:20:00+00:00');
 INSERT INTO "issues" VALUES('M3-12','M3','UI kit: theme, fonts, HUD components, icon set v1, UI sounds','["area:ui", "prio:P0", "size:L", "type:content"]',91,'planned','2026-12-13T17:20:00+00:00');
@@ -3953,6 +3986,7 @@ INSERT INTO "runs" VALUES(9,'M0-06','fix','m0/M0-06-ci','origin/m0/M0-05-core-au
 INSERT INTO "runs" VALUES(10,'M0-07','implementation','m0/M0-07-arch-check','origin/m0/M0-06-ci','8a1716b5bf287757d98f296d08dd6ea25de2fda250dc19ec19e4563679b2ac9c',104,'claude','2026-12-13T17:36:51+00:00','2026-12-13T17:36:51+00:00','done','tools/check_architecture.py enforcing core layering (R1), input confinement (R3) and seeded randomness (R5) with file:line output; Python unit tests; wired into CI. (Re-recorded after merging the M0-06 CI fix.)',NULL,NULL);
 INSERT INTO "runs" VALUES(11,'M0-08','implementation','m0/M0-08-linux-export','origin/m0/M0-07-arch-check','d9e6d47ea6761ea9a75a926c09c8a0e5b997011c826e44da42cb0db0f178bbfe',NULL,'claude','2026-12-13T17:37:44+00:00','2026-12-13T17:38:31+00:00','done','Linux x86_64 export preset (embedded PCK, tests/tools/addons excluded), tools/export_linux.sh with headless smoke run and tar.gz packaging, build-linux workflow with cached verified templates.',NULL,NULL);
 INSERT INTO "runs" VALUES(12,'M0-09','implementation','m0/M0-09-issue-templates','origin/m0/M0-08-linux-export','07c96721df41d729aac1a53c143dc20bef1bcd9fb2c22450f5e61caac38a6e3b',NULL,'claude','2026-12-13T17:38:46+00:00','2026-12-13T17:38:56+00:00','done','Feature, bug and content issue templates; CLAUDE.md command list verified and annotated.',NULL,NULL);
+INSERT INTO "runs" VALUES(13,'M0-10','implementation','m0/M0-10-asset-pipeline','origin/m0/M0-09-issue-templates','aab6289af46c9628b1e5ed84fc952bb0e706de3cc5c7715afafc9a4dee3d863e',NULL,'claude','2026-12-13T17:39:17+00:00','2026-12-13T17:40:59+00:00','done','Importer defaults for glTF/audio, tools/check_assets.py (naming, provenance, triangle budgets) and tools/gen_palette.py (palette texture generated from the art bible) with unit tests, both in CI.',NULL,NULL);
 CREATE TABLE symbols (
     path TEXT NOT NULL REFERENCES artifacts(path),
     name TEXT NOT NULL,
@@ -4029,6 +4063,7 @@ INSERT INTO "symbols" VALUES('tests/integration/core/test_settings.gd','Settings
 INSERT INTO "symbols" VALUES('tests/integration/core/test_settings.gd','TEST_PATH','const',5);
 INSERT INTO "symbols" VALUES('tests/integration/test_main_menu_scene.gd','test_main_menu_shows_version','func',6);
 INSERT INTO "symbols" VALUES('tests/integration/test_main_menu_scene.gd','MAIN_MENU','const',4);
+INSERT INTO "symbols" VALUES('tests/tools/test_check_assets.py','make_glb','func',18);
 INSERT INTO "symbols" VALUES('tests/unit/core/test_event_log.gd','before_test','func',7);
 INSERT INTO "symbols" VALUES('tests/unit/core/test_event_log.gd','_seqs','func',12);
 INSERT INTO "symbols" VALUES('tests/unit/core/test_event_log.gd','test_keeps_order_below_capacity','func',20);
@@ -4057,6 +4092,14 @@ INSERT INTO "symbols" VALUES('tools/check_architecture.py','strip_comment','func
 INSERT INTO "symbols" VALUES('tools/check_architecture.py','gameplay_class_names','func',52);
 INSERT INTO "symbols" VALUES('tools/check_architecture.py','check','func',64);
 INSERT INTO "symbols" VALUES('tools/check_architecture.py','main','func',101);
+INSERT INTO "symbols" VALUES('tools/check_assets.py','glb_triangles','func',47);
+INSERT INTO "symbols" VALUES('tools/check_assets.py','tri_budget','func',72);
+INSERT INTO "symbols" VALUES('tools/check_assets.py','check','func',82);
+INSERT INTO "symbols" VALUES('tools/check_assets.py','main','func',126);
+INSERT INTO "symbols" VALUES('tools/gen_palette.py','doc_colours','func',36);
+INSERT INTO "symbols" VALUES('tools/gen_palette.py','variant','func',56);
+INSERT INTO "symbols" VALUES('tools/gen_palette.py','render','func',68);
+INSERT INTO "symbols" VALUES('tools/gen_palette.py','main','func',88);
 INSERT INTO "symbols" VALUES('tools/impl_index.py','now','func',205);
 INSERT INTO "symbols" VALUES('tools/impl_index.py','git','func',209);
 INSERT INTO "symbols" VALUES('tools/impl_index.py','connect','func',216);
@@ -4123,5 +4166,5 @@ SELECT d.* FROM artifact_dependencies d
 LEFT JOIN artifacts a ON a.path = d.to_path AND a.status = 'active'
 WHERE a.path IS NULL;
 DELETE FROM "sqlite_sequence";
-INSERT INTO "sqlite_sequence" VALUES('runs',12);
+INSERT INTO "sqlite_sequence" VALUES('runs',13);
 COMMIT;

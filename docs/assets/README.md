@@ -26,7 +26,7 @@ assets/                         # imported by Godot (Git LFS for binaries)
   ui/{icons,hud,screens,fonts,map}/
   audio/{sfx/<category>,music/<track>,voice/<lang>,ambience}/
   video/                              # only pre-rendered clips that cannot be real-time (see 12 §6)
-  palette/                            # shared palette textures (single source of colour)
+  palette/                            # pal_neu_main.png, generated from the art bible table (tools/gen_palette.py)
 source_assets/                  # editable sources: .blend, .kra/.psd, DAW projects, .svg; has .gdignore
   aircraft/ drones/ ground/ weapons/ env/ ui/ audio/ video/
 ```
@@ -57,7 +57,7 @@ Asset IDs in the catalogue (e.g. `AC-BLU-FTR-T1`) map 1:1 to these file names.
 | Concept | Krita / Inkscape (sketch, silhouette sheet) | `source_assets/**/concept_*.png` | Silhouette readable at 48 px height in greyscale |
 | Model | Blender 4.x | `.blend` → glTF 2.0 binary (`.glb`, +Y up, metres, applied transforms) | Tri budget, single material, palette UVs |
 | Rig / animate | Blender (actions exported in glTF) | Named actions (see 12 §5) | Names match spec |
-| Import | Godot 4.8 import presets per category | `.glb.import` committed | LODs generated, compression per tier |
+| Import | Godot 4.8 `[importer_defaults]` in `project.godot` (glTF: LODs, shadow meshes, static light baking, animations; textures: lossless, VRAM-compressed automatically when used in 3D; palette kept lossless via its `.import`) | `.import` files committed | `tools/check_assets.py`: naming (A1), provenance (A2), triangle budget (A3) |
 | VFX | Godot GPUParticles3D, 4.8 native trails, shaders | `.tscn` scenes in `assets/fx/` | Works in Mobile + Compatibility renderer |
 | Audio | Reaper / Audacity → WAV 48 kHz 16-bit / OGG Vorbis | `assets/audio/**` | Loudness targets (13 §5) |
 | UI | Inkscape SVG → Godot (SVG import or PNG atlas) | `assets/ui/**` | Scales 1×–3× without blur |

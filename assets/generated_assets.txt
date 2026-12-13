@@ -1,0 +1,3 @@
+# Assets produced by scripts (no file in source_assets/ needed). Format: <path relative to repo> | <command>
+assets/palette/pal_neu_main.png | python3 tools/gen_palette.py
+assets/ui/icons/ui_neu_placeholder.png | python3 tools/make_placeholder_png.py assets/ui/icons/ui_neu_placeholder.png 64 64 5B6168FF
