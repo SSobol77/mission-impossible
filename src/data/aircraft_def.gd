@@ -32,6 +32,8 @@ const MAX_TURN_FACTOR: float = 1.5
 @export_range(0.0, 200.0, 0.5, "suffix:m/s²") var acceleration: float = 18.0
 ## Speed loss at full throttle-down input.
 @export_range(0.0, 200.0, 0.5, "suffix:m/s²") var deceleration: float = 22.0
+## With neutral throttle the speed drifts back to `cruise_speed` at this rate (arcade feel).
+@export_range(0.0, 200.0, 0.5, "suffix:m/s²") var speed_return_rate: float = 8.0
 
 @export_group("Turning")
 ## Maximum turn rate at cruise speed.
@@ -42,6 +44,8 @@ const MAX_TURN_FACTOR: float = 1.5
 @export_range(0.05, 1.5, 0.01) var turn_factor_at_max_speed: float = 0.7
 ## Visual bank angle at the maximum turn rate (presentation only).
 @export_range(0.0, 85.0, 0.5, "suffix:deg") var max_bank_angle: float = 60.0
+## Time constant of the visual bank smoothing (presentation only; 0 = instant).
+@export_range(0.0, 2.0, 0.01, "suffix:s") var bank_response_time: float = 0.15
 
 @export_group("Altitude")
 @export_range(0.05, 10.0, 0.05, "suffix:s") var band_change_time: float = 1.1
@@ -123,6 +127,8 @@ func _validate_speeds(errors: PackedStringArray) -> void:
 		errors.append("cruise_speed (%s) must be within [min_speed, max_speed]" % cruise_speed)
 	if acceleration <= 0.0 or deceleration <= 0.0:
 		errors.append("acceleration and deceleration must be > 0")
+	if speed_return_rate < 0.0:
+		errors.append("speed_return_rate must be >= 0 (got %s)" % speed_return_rate)
 
 
 func _validate_turning(errors: PackedStringArray) -> void:
@@ -133,6 +139,8 @@ func _validate_turning(errors: PackedStringArray) -> void:
 			errors.append("turn factors must be within [%s, %s] (got %s)" % [MIN_TURN_FACTOR, MAX_TURN_FACTOR, factor])
 	if max_bank_angle < 0.0 or max_bank_angle >= 90.0:
 		errors.append("max_bank_angle must be within [0, 90) (got %s)" % max_bank_angle)
+	if bank_response_time < 0.0:
+		errors.append("bank_response_time must be >= 0 (got %s)" % bank_response_time)
 
 
 func _validate_bands(errors: PackedStringArray) -> void:
