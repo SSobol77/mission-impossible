@@ -1,0 +1,275 @@
+# SPDX-License-Identifier: GPL-2.0-only
+## Pre-allocated pool of fast projectiles (docs/03-architecture.md §4.3, docs/04 §4).
+##
+## Simulation is data-only (struct of arrays, no node per round): firing never instantiates.
+## Each tick every live projectile sweeps the segment it travels and is tested against every
+## registered CombatTarget in the target's frame of reference (relative motion), so neither a
+## fast round nor a fast target can tunnel through. Hits apply damage via Health.apply_damage.
+## Tracers are drawn by one MultiMeshInstance3D allocated in `_ready`.
+##
+## Tick order: units refresh their CombatTarget during their own physics step; this node runs
+## after them (process_physics_priority = PHYSICS_PRIORITY).
+class_name ProjectilePool
+extends Node3D
+
+## `at` is the XZ impact point.
+signal projectile_hit(target: CombatTarget, applied: float, weapon: WeaponDef, at: Vector2)
+
+const PHYSICS_PRIORITY: int = 100
+const TRACER_LENGTH: float = 4.0
+const TRACER_WIDTH: float = 0.18
+const HIDDEN: Transform3D = Transform3D(Basis(Vector3.ZERO, Vector3.ZERO, Vector3.ZERO), Vector3.ZERO)
+
+@export_range(1, 4096) var capacity: int = 512
+## Heights for drawing tracers; null draws at y = 0 (tests, headless).
+@export var band_heights: AltitudeBandsDef
+@export var tracer_color: Color = Color(1.0, 0.85, 0.4)
+
+## Rounds that could not be fired because every slot was busy (budget telemetry).
+var dropped_count: int = 0
+
+var _targets: Array[CombatTarget] = []
+# Struct of arrays, indexed by slot.
+var _pos: PackedVector2Array
+var _vel: PackedVector2Array
+var _life: PackedFloat32Array
+var _band: PackedInt32Array
+var _team: PackedInt32Array
+var _shooter_id: PackedInt64Array
+var _weapon: Array[WeaponDef] = []
+var _shooter_ref: Array[WeakRef] = []
+var _free: PackedInt32Array
+var _active: PackedInt32Array
+var _multimesh: MultiMesh
+var _tracers: MultiMeshInstance3D
+
+
+func _init() -> void:
+	process_physics_priority = PHYSICS_PRIORITY
+
+
+func _ready() -> void:
+	_allocate()
+	_tracers = MultiMeshInstance3D.new()
+	_tracers.name = "Tracers"
+	_tracers.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_multimesh = MultiMesh.new()
+	_multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	_multimesh.mesh = _tracer_mesh()
+	_multimesh.instance_count = capacity
+	# Instances are indexed by slot; free slots carry a zero-scale transform. This keeps physics
+	# interpolation per round stable (a dense index would hand an instance to another round).
+	for slot: int in capacity:
+		_multimesh.set_instance_transform(slot, HIDDEN)
+	_tracers.multimesh = _multimesh
+	add_child(_tracers)
+
+
+func _physics_process(delta: float) -> void:
+	step(delta)
+	_update_tracers()
+
+
+func register_target(target: CombatTarget) -> void:
+	if not _targets.has(target):
+		_targets.append(target)
+
+
+func unregister_target(target: CombatTarget) -> void:
+	_targets.erase(target)
+
+
+func target_count() -> int:
+	return _targets.size()
+
+
+func active_count() -> int:
+	return _active.size()
+
+
+## XZ position of the round in `slot` (debug overlay, tests). Undefined for free slots.
+func position_of(slot: int) -> Vector2:
+	return _pos[slot]
+
+
+## Fires one round. `direction` is the unit XZ aim vector, `inherited_velocity` the shooter's XZ
+## velocity. Spread is drawn from `rng` (a seeded Rng stream). Returns the slot or -1 when full.
+func fire(
+	weapon: WeaponDef,
+	origin: Vector2,
+	band: AltitudeBand.Band,
+	direction: Vector2,
+	inherited_velocity: Vector2,
+	team: Team.Faction,
+	shooter: Node,
+	rng: RandomNumberGenerator,
+) -> int:
+	if _pos.is_empty():
+		_allocate()
+	if _free.is_empty():
+		dropped_count += 1
+		return -1
+	var slot: int = _free[_free.size() - 1]
+	_free.resize(_free.size() - 1)
+	var half_spread: float = deg_to_rad(weapon.spread_deg) * 0.5
+	var angle: float = rng.randf_range(-half_spread, half_spread) if half_spread > 0.0 else 0.0
+	var dir: Vector2 = direction.normalized().rotated(angle)
+	_pos[slot] = origin
+	_vel[slot] = dir * weapon.projectile_speed + inherited_velocity
+	_life[slot] = weapon.lifetime()
+	_band[slot] = band
+	_team[slot] = team
+	_shooter_id[slot] = shooter.get_instance_id() if shooter != null else -1
+	_weapon[slot] = weapon
+	_shooter_ref[slot] = weakref(shooter) if shooter != null else null
+	_active.append(slot)
+	if _multimesh != null:
+		_multimesh.set_instance_transform(slot, _tracer_transform(slot))
+		_multimesh.reset_instance_physics_interpolation(slot)
+	return slot
+
+
+## Advances every live projectile by `delta` and resolves hits. Public for deterministic tests.
+func step(delta: float) -> void:
+	var i: int = 0
+	while i < _active.size():
+		var slot: int = _active[i]
+		var p0: Vector2 = _pos[slot]
+		var p1: Vector2 = p0 + _vel[slot] * delta
+		var hit_index: int = -1
+		var hit_s: float = INF
+		for t: int in _targets.size():
+			var target: CombatTarget = _targets[t]
+			if not _can_hit(slot, target):
+				continue
+			var radius: float = target.radius + _weapon[slot].projectile_radius
+			var s: float = swept_circle_hit(p0 - target.previous_ground_pos, p1 - target.ground_pos, radius)
+			if s < hit_s:
+				hit_s = s
+				hit_index = t
+		if hit_index >= 0:
+			_resolve_hit(slot, _targets[hit_index], p0.lerp(p1, hit_s))
+			_release(i)
+			continue
+		_pos[slot] = p1
+		_life[slot] -= delta
+		if _life[slot] <= 0.0:
+			_release(i)
+			continue
+		i += 1
+
+
+## Earliest fraction s in [0, 1] at which the segment a→b (relative to a circle at the origin)
+## is within `radius`, or INF. Starting inside counts as s = 0.
+static func swept_circle_hit(a: Vector2, b: Vector2, radius: float) -> float:
+	var r2: float = radius * radius
+	if a.length_squared() <= r2:
+		return 0.0
+	var d: Vector2 = b - a
+	var dd: float = d.length_squared()
+	if dd <= 0.0:
+		return INF
+	# |a + s d|^2 = r^2  ->  dd s^2 + 2 (a.d) s + (|a|^2 - r^2) = 0
+	var ad: float = a.dot(d)
+	if ad >= 0.0:
+		return INF
+	var c: float = a.length_squared() - r2
+	var disc: float = ad * ad - dd * c
+	if disc < 0.0:
+		return INF
+	var s: float = (-ad - sqrt(disc)) / dd
+	return s if s >= 0.0 and s <= 1.0 else INF
+
+
+func _can_hit(slot: int, target: CombatTarget) -> bool:
+	if not target.is_alive():
+		return false
+	var weapon: WeaponDef = _weapon[slot]
+	if (target.is_ground and not weapon.hits_ground) or (not target.is_ground and not weapon.hits_air):
+		return false
+	if _shooter_id[slot] != -1 and target.owner_id() == _shooter_id[slot]:
+		return false
+	var team: int = _team[slot]
+	if team == target.team() and team != Team.Faction.NEUTRAL and not target.health.friendly_fire:
+		# Rounds pass through friendlies when friendly fire is off.
+		return false
+	return weapon.can_hit_band(_band[slot] as AltitudeBand.Band, target.band)
+
+
+func _resolve_hit(slot: int, target: CombatTarget, at: Vector2) -> void:
+	var weapon: WeaponDef = _weapon[slot]
+	var ref: WeakRef = _shooter_ref[slot]
+	var shooter: Node = null
+	if ref != null:
+		var obj: Object = ref.get_ref()
+		if obj != null and is_instance_valid(obj):
+			shooter = obj as Node
+	var info: DamageInfo = DamageInfo.new(
+		weapon.damage, weapon.damage_type as DamageInfo.Type, _team[slot] as Team.Faction, shooter
+	)
+	var applied: float = target.health.apply_damage(info)
+	projectile_hit.emit(target, applied, weapon, at)
+
+
+## Removes active entry `i` (swap-remove, deterministic) and returns its slot to the free list.
+func _release(i: int) -> void:
+	var slot: int = _active[i]
+	var last: int = _active.size() - 1
+	_active[i] = _active[last]
+	_active.resize(last)
+	_weapon[slot] = null
+	_shooter_ref[slot] = null
+	_free.append(slot)
+	if _multimesh != null:
+		_multimesh.set_instance_transform(slot, HIDDEN)
+		_multimesh.reset_instance_physics_interpolation(slot)
+
+
+func _allocate() -> void:
+	_pos = PackedVector2Array()
+	_pos.resize(capacity)
+	_vel = PackedVector2Array()
+	_vel.resize(capacity)
+	_life = PackedFloat32Array()
+	_life.resize(capacity)
+	_band = PackedInt32Array()
+	_band.resize(capacity)
+	_team = PackedInt32Array()
+	_team.resize(capacity)
+	_shooter_id = PackedInt64Array()
+	_shooter_id.resize(capacity)
+	_weapon.resize(capacity)
+	_shooter_ref.resize(capacity)
+	_active = PackedInt32Array()
+	_free = PackedInt32Array()
+	# Highest slot on top so slot 0 is used first (stable, readable debugging).
+	for slot: int in range(capacity - 1, -1, -1):
+		_free.append(slot)
+
+
+func _update_tracers() -> void:
+	if _multimesh == null:
+		return
+	for i: int in _active.size():
+		var slot: int = _active[i]
+		_multimesh.set_instance_transform(slot, _tracer_transform(slot))
+
+
+func _tracer_transform(slot: int) -> Transform3D:
+	var band: AltitudeBand.Band = _band[slot] as AltitudeBand.Band
+	var height: float = band_heights.height_of(band) if band_heights != null else 0.0
+	var vel: Vector2 = _vel[slot]
+	var forward: Vector3 = Vector3(vel.x, 0.0, vel.y).normalized()
+	var origin: Vector3 = Vector3(_pos[slot].x, height, _pos[slot].y)
+	var basis: Basis = Basis.looking_at(forward, Vector3.UP) if forward != Vector3.ZERO else Basis.IDENTITY
+	return Transform3D(basis, origin)
+
+
+func _tracer_mesh() -> Mesh:
+	var mesh: BoxMesh = BoxMesh.new()
+	mesh.size = Vector3(TRACER_WIDTH, TRACER_WIDTH, TRACER_LENGTH)
+	var material: StandardMaterial3D = StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.albedo_color = tracer_color
+	mesh.material = material
+	return mesh
