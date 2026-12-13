@@ -1,0 +1,86 @@
+# 05 — Campaign and Missions
+
+## 1. Campaign structure (Blue campaign, MVP)
+
+4 acts × 5 missions = **20 missions**, plus 1 tutorial (M00). Each act has its own biome and
+unlocks one aircraft tier. Campaign map shows 12 sectors; each completed mission flips 1–2 sectors.
+
+| Act | Biome | Story beat | Unlocks |
+|-----|-------|-----------|---------|
+| I — Border Skies | Green hills, farmland | Red clan crosses the river; Blue holds the line | Scout T1, Fighter T1, Bomber T1 |
+| II — Iron Valley | Industrial valley, rail | Blue counter-attacks Red supply chain | T2 aircraft |
+| III — Ash Coast | Coastline, cliffs, port | Amphibious push, Red SAM networks | T3 Scout, T3 Fighter |
+| IV — Red Citadel | Mountains, fortress | Final strike on Red HQ | T3 Bomber; ends campaign |
+
+## 2. Mission types (templates)
+
+| Type | Primary objective | Best role | Key mechanic |
+|------|-------------------|-----------|--------------|
+| RECON | Photograph N targets | Scout | Stay in range, avoid AA, HIGH band trade-off |
+| INTERCEPT | Destroy N bombers before they reach zone | Fighter | Time pressure, escorts |
+| ESCORT | Keep allied bombers alive to target | Fighter | Protect asset, threat prioritisation |
+| STRIKE | Destroy static target(s) | Bomber | LOW-band runs vs. AA |
+| CAS (close air support) | Help ground forces capture point | Any | Ground battle shifts |
+| CONVOY HUNT | Destroy trucks before they exit map | Fighter/Bomber | Moving targets |
+| DEFEND | Protect base for T seconds | Fighter | Waves |
+| BRIDGE | Destroy bridge | Bomber | Chokepoint, heavy AA |
+| FINALE | Multi-stage (recon → strike → survive) | Player choice | Mid-mission aircraft swap at airfield |
+
+## 3. Mission list
+
+| ID | Act | Type | Title (working) | Notes |
+|----|-----|------|-----------------|-------|
+| M00 | — | Tutorial | First Flight | Controls, bands, guns, one AA gun, one drone |
+| M01 | I | RECON | Eyes on the River | Scout only |
+| M02 | I | INTERCEPT | Morning Raid | First Red bombers |
+| M03 | I | CAS | Hold the Ford | First ground battle |
+| M04 | I | STRIKE | Fuel Depot | First bomber mission |
+| M05 | I | ESCORT | Bridgehead | Act I finale, AI wingmen |
+| M06 | II | CONVOY HUNT | Rail and Road | |
+| M07 | II | RECON | Factory Lights | Night variant (lighting) |
+| M08 | II | STRIKE | Steel Works | Multiple targets |
+| M09 | II | DEFEND | Airfield Alpha | Waves |
+| M10 | II | BRIDGE | Iron Bridge | Act II finale |
+| M11 | III | RECON | Radar Coast | SAM introduced |
+| M12 | III | CAS | Beach Landing | Large ground battle |
+| M13 | III | INTERCEPT | Storm Front | Weather (wind, reduced visibility) |
+| M14 | III | STRIKE | Harbour | Ships as static targets |
+| M15 | III | ESCORT | Cliffs | Act III finale |
+| M16 | IV | RECON | Citadel Approach | |
+| M17 | IV | CONVOY HUNT | Mountain Pass | |
+| M18 | IV | DEFEND | Last Airfield | |
+| M19 | IV | STRIKE | Air Defence Grid | |
+| M20 | IV | FINALE | Red Citadel | Multi-stage, campaign end |
+
+## 4. Mission data format (`content/missions/<id>/mission.tres`)
+
+```
+MissionDef
+  id: StringName              # "m03"
+  title_key / briefing_key    # translation keys
+  map_scene: PackedScene      # content/missions/m03/map.tscn
+  mission_seed: int
+  allowed_aircraft: Array[AircraftDef]
+  recommended_role: Role
+  time_limit_s: float         # 0 = none
+  player_lives: int           # reserve aircraft, default 1
+  objectives: Array[ObjectiveDef]      # exactly 1 primary, 0..2 secondary, 1 bonus
+  triggers: Array[TriggerDef]
+  spawn_groups: Array[SpawnGroupDef]   # unit def, count, spawn marker, team, ai profile, delay
+  rewards: RewardDef                   # base credits, per-star credits, sectors flipped
+```
+
+Validation rules (enforced by `tools/validate_content.gd` in CI):
+1. Exactly one primary objective; bonus objective exists.
+2. Every `spawn_marker` / `area` path referenced exists in `map_scene`.
+3. Every trigger references existing objectives/spawn groups.
+4. `allowed_aircraft` non-empty; `mission_seed != 0`.
+5. All `*_key` exist in the translation CSV for every shipped locale.
+
+## 5. Mission authoring workflow
+
+1. Copy `content/missions/_template/`.
+2. Build map in editor using prefab markers (`SpawnMarker3D`, `AreaMarker3D`, `LanePath3D`, `CapturePoint3D`).
+3. Fill `mission.tres`.
+4. Run `tools/validate_content.gd`.
+5. Add a mission smoke test (scripted autopilot must reach mission end without errors within time budget).
