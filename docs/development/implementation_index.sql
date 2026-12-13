@@ -285,7 +285,7 @@ CREATE TABLE issues (
                  CHECK (status IN ('planned','in_progress','done','blocked','dropped')),
     updated_at   TEXT NOT NULL
 );
-INSERT INTO "issues" VALUES('M0-01','M0','Repository hygiene: license, .gitignore, .gitattributes, Git LFS','["area:ci", "prio:P0", "size:S", "type:tech"]',1,'planned','2026-12-13T17:09:22+00:00');
+INSERT INTO "issues" VALUES('M0-01','M0','Repository hygiene: license, .gitignore, .gitattributes, Git LFS','["area:ci", "prio:P0", "size:S", "type:tech"]',1,'in_progress','2026-12-13T17:27:10+00:00');
 INSERT INTO "issues" VALUES('M0-02','M0','Create Godot 4.8 project skeleton and directory layout','["area:core", "prio:P0", "size:S", "type:tech"]',2,'planned','2026-12-13T17:09:22+00:00');
 INSERT INTO "issues" VALUES('M0-03','M0','Lint and format tooling (gdtoolkit)','["area:ci", "prio:P0", "size:S", "type:tech"]',3,'planned','2026-12-13T17:09:22+00:00');
 INSERT INTO "issues" VALUES('M0-04','M0','Test framework: gdUnit4 headless','["area:ci", "prio:P0", "size:M", "type:test"]',4,'planned','2026-12-13T17:09:22+00:00');
@@ -422,6 +422,7 @@ CREATE TABLE runs (
 );
 INSERT INTO "runs" VALUES(1,NULL,'planning','docs/game-plan',NULL,'4396a5327c27132d73c6fdbbeee5de918a34c6e3bb0cb60e311edff08eb26e58',87,'claude','2026-12-13T17:10:10+00:00','2026-12-13T17:10:10+00:00','done','Planning baseline: GDD, stack ADRs, architecture, backlog M0-M8 (86 issues), sync and index tooling',NULL,NULL);
 INSERT INTO "runs" VALUES(2,NULL,'planning','docs/asset-specs',NULL,'12fc752358af8c75a4bebf8223b329ea90ed1ff24877d6f9ef72a98212799130',NULL,'claude','2026-12-13T17:20:00+00:00','2026-12-13T17:20:00+00:00','done','Asset specifications: art bible, VFX/animation/video, audio, UI, mission maps, asset catalogue; asset folder tree; 9 asset production issues',NULL,NULL);
+INSERT INTO "runs" VALUES(3,'M0-01','implementation','m0/M0-01-repo-hygiene',NULL,NULL,NULL,'claude','2026-12-13T17:27:10+00:00',NULL,NULL,'',NULL,NULL);
 CREATE TABLE symbols (
     path TEXT NOT NULL REFERENCES artifacts(path),
     name TEXT NOT NULL,
@@ -492,5 +493,5 @@ SELECT d.* FROM artifact_dependencies d
 LEFT JOIN artifacts a ON a.path = d.to_path AND a.status = 'active'
 WHERE a.path IS NULL;
 DELETE FROM "sqlite_sequence";
-INSERT INTO "sqlite_sequence" VALUES('runs',2);
+INSERT INTO "sqlite_sequence" VALUES('runs',3);
 COMMIT;

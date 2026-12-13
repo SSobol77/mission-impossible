@@ -1,0 +1,12 @@
+# Third-party asset licenses
+
+Every file in `assets/` that is not original work of this project must be listed here.
+Allowed licenses: CC0-1.0, CC-BY-4.0 (attribution in credits), OFL-1.1 (fonts).
+`tools/check_assets.py` (M0-10) verifies that third-party files are listed.
+
+| File(s) | Author | Source URL | License | Notes |
+|---------|--------|------------|---------|-------|
+| — | — | — | — | No third-party assets yet |
+
+Original assets of this project are licensed under the project license (GPL-2.0-only) unless a
+separate art license is decided (decision D-5, `docs/01-game-design.md`).

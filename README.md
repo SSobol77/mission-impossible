@@ -55,5 +55,7 @@ godot --path . --headless --import  # import assets (CI does this)
 
 ## License
 
+Every source file starts with an SPDX header, e.g. `# SPDX-License-Identifier: GPL-2.0-only` (GDScript, Python, shell).
+
 Code: GNU GPL v2 (see `LICENSE`). Third-party assets keep their own licenses, tracked in `ASSETS_LICENSES.md`.
 Note the App Store compatibility risk of GPL described in `docs/01-game-design.md` §12 (D-5).
