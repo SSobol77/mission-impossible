@@ -1,0 +1,151 @@
+# SPDX-License-Identifier: GPL-2.0-only
+## Mission HUD (M3-06) on the template mission: tracker, timer/stars, status, radio, lock warning,
+## radar, end banner, safe area. The mission is stepped manually (spawner + director).
+extends GdUnitTestSuite
+
+const SCENE: String = "res://src/mission/mission_sandbox.tscn"
+const DT: float = 1.0 / 60.0
+
+var _sandbox: FlightSandbox
+var _controller: MissionController
+var _hud: MissionHud
+
+
+func before_test() -> void:
+	TranslationServer.set_locale("en")
+	SceneRouter.current_params = {}
+	_sandbox = (load(SCENE) as PackedScene).instantiate()
+	_sandbox.use_device_input = false
+	add_child(_sandbox)
+	auto_free(_sandbox)
+	_controller = _sandbox.get_node(^"MissionController")
+	_hud = _sandbox.get_node(^"MissionHud")
+	_controller.director.set_physics_process(false)
+	_controller.spawner.set_physics_process(false)
+
+
+func _tick(seconds: float) -> void:
+	for i: int in roundi(seconds / DT):
+		_controller.spawner.advance(DT)
+		_controller.director.tick(DT)
+	_hud._process(0.2)
+
+
+func _kill_group(group_id: StringName) -> void:
+	for node: Node3D in _controller.spawner.active_units():
+		if _controller.spawner.group_of(node) == group_id:
+			var health: Health = node.get(&"health")
+			health.apply_damage(DamageInfo.new(1.0e6, DamageInfo.Type.BULLET, Team.Faction.BLUE, _sandbox.aircraft))
+
+
+func test_mission_scene_places_player_and_binds_hud() -> void:
+	assert_object(_hud.director).is_same(_controller.director)
+	var spawn: Node3D = _controller.spawner.marker(MissionController.PLAYER_SPAWN_MARKER) as Node3D
+	var player: Aircraft = _sandbox.aircraft
+	assert_float(player.flight.position.x).is_equal_approx(spawn.global_position.x, 0.01)
+	assert_float(player.flight.position.z).is_equal_approx(spawn.global_position.z, 0.01)
+	assert_int(_sandbox.combat_session.reserve_lives).is_equal(_controller.mission.player_lives)
+	assert_int(_controller.spawner.pool_misses).is_equal(0)
+
+
+func test_objective_tracker_hides_hidden_objectives_and_shows_progress() -> void:
+	_tick(0.1)
+	assert_array(_hud.objective_lines.keys()).contains_exactly_in_any_order([&"destroy_wave", &"no_losses"])
+	assert_str(_hud.objective_lines[&"destroy_wave"]).contains("Destroy the first wave and the AA site")
+	assert_str(_hud.objective_lines[&"no_losses"]).starts_with("▸ ★ ")
+	# SurviveFor shows the time still to hold (180 s).
+	assert_str(_hud.objective_lines[&"no_losses"]).ends_with("03:00")
+	_tick(2.0)
+	_kill_group(&"red_wave_1")
+	_tick(0.1)
+	assert_str(_hud.objective_lines[&"destroy_wave"]).ends_with("2/4")
+	# Wave one down: the hidden secondary appears.
+	_tick(1.0)
+	assert_str(_hud.objective_lines[&"reach_waypoint"]).contains("(2) Reach the western waypoint")
+	# Active objective markers feed radar and indicators.
+	assert_bool(_hud.contacts.objective_points.has(&"aa_site_north")).is_true()
+	assert_bool(_hud.contacts.objective_points.has(&"area_waypoint")).is_true()
+
+
+func test_clock_stars_and_status() -> void:
+	_tick(1.0)
+	# 600 s limit: remaining time; one star while nothing optional is done.
+	assert_str(_hud.clock_text()).is_equal("⏱ 09:59   ★☆☆")
+	assert_str(_hud.band_text()).is_equal("Band MID")
+	assert_str(_hud.hp_text()).is_equal("HP 100%")
+	var player: Aircraft = _sandbox.aircraft
+	player.health.apply_damage(DamageInfo.new(30.0 + player.health.armor, DamageInfo.Type.BULLET, Team.Faction.RED))
+	assert_str(_hud.hp_text()).is_equal("HP 70%")
+	assert_str(_hud.status_ammo_text()).contains("Ammo")
+
+
+func test_radio_messages_queue_and_expire() -> void:
+	var first: ShowMessageActionDef = ShowMessageActionDef.new()
+	first.text_key = &"MSG_TEMPLATE_SECOND_WAVE"
+	first.duration_s = 1.0
+	var second: ShowMessageActionDef = ShowMessageActionDef.new()
+	second.text_key = &"MSG_TEMPLATE_WELL_DONE"
+	second.speaker = ShowMessageActionDef.Speaker.WINGMAN
+	second.duration_s = 1.0
+	_hud.show_message(first)
+	_hud.show_message(second)
+	assert_str(_hud.radio_text()).is_equal("COMMAND: Second wave inbound from the east!")
+	_hud._process(1.1)
+	assert_str(_hud.radio_text()).is_equal("WINGMAN: Target destroyed. Well done, pilot.")
+	_hud._process(1.1)
+	assert_str(_hud.radio_text()).is_empty()
+
+
+func test_lock_warning_follows_threats_with_text_not_only_colour() -> void:
+	var warning: LockWarning = _hud.lock_warning()
+	assert_bool(warning.visible).is_false()
+	var target: CombatTarget = _sandbox.aircraft.combat_target
+	target.change_threat(1, 0)
+	assert_bool(warning.visible).is_true()
+	assert_str(warning.label_text()).is_equal("LOCK")
+	target.change_threat(0, 1)
+	assert_str(warning.label_text()).is_equal("MISSILE")
+	target.change_threat(-1, -1)
+	assert_bool(warning.visible).is_false()
+
+
+func test_end_banner() -> void:
+	_tick(0.5)
+	assert_str(_hud.banner_text()).is_empty()
+	_controller.director.abort()
+	assert_str(_hud.banner_text()).starts_with("MISSION FAILED")
+
+
+func test_safe_margins_scale_screen_pixels_to_viewport() -> void:
+	var m: Vector4 = MissionHud.safe_margins(Vector2i(2340, 1080), Rect2i(90, 0, 2160, 1040), Vector2(1950, 900))
+	assert_float(m.x).is_equal_approx(75.0, 0.01)
+	assert_float(m.y).is_equal(0.0)
+	assert_float(m.z).is_equal_approx(75.0, 0.01)
+	assert_float(m.w).is_equal_approx(33.333, 0.01)
+	assert_that(MissionHud.safe_margins(Vector2i.ZERO, Rect2i(), Vector2(10, 10))).is_equal(Vector4.ZERO)
+	_hud.set_safe_margins(m)
+	assert_float(_hud.safe_area_margins().x).is_equal(float(roundi(75.0 + MissionHud.EDGE_PAD)))
+
+
+func test_radar_is_heading_up_and_clamped() -> void:
+	var origin: Vector2 = Vector2(100, 100)
+	var north: Vector2 = RadarView.to_radar(origin, 0.0, origin + Vector2(0, -750), 1500.0, 100.0)
+	assert_vector(north).is_equal_approx(Vector2(0, -50), Vector2(0.01, 0.01))
+	var east_heading_east: Vector2 = RadarView.to_radar(origin, 90.0, origin + Vector2(750, 0), 1500.0, 100.0)
+	assert_vector(east_heading_east).is_equal_approx(Vector2(0, -50), Vector2(0.01, 0.01))
+	var far: Vector2 = RadarView.to_radar(origin, 0.0, origin + Vector2(0, 9000), 1500.0, 100.0)
+	assert_float(far.length()).is_equal_approx(100.0, 0.01)
+
+
+func test_formatting_helpers() -> void:
+	assert_str(MissionHud.format_time(252.9)).is_equal("04:12")
+	assert_str(MissionHud.format_time(INF)).is_equal("--:--")
+	assert_str(MissionHud.stars_text(2)).is_equal("★★☆")
+	assert_str(OffscreenIndicators.distance_text(734.0)).is_equal("730m")
+	assert_str(OffscreenIndicators.distance_text(1260.0)).is_equal("1.3km")
+	var runtimes: Array[ObjectiveRuntime] = _controller.director.objectives()
+	assert_int(MissionHud.preview_stars(runtimes)).is_equal(1)
+	_controller.director.set_objective_state(&"no_losses", ObjectiveDef.State.COMPLETED)
+	assert_int(MissionHud.preview_stars(runtimes)).is_equal(2)
+	_controller.director.set_objective_state(&"destroy_wave", ObjectiveDef.State.FAILED)
+	assert_int(MissionHud.preview_stars(runtimes)).is_equal(0)

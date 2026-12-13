@@ -1,0 +1,105 @@
+# SPDX-License-Identifier: GPL-2.0-only
+## Runs one `MissionDef` inside the parent `FlightSandbox` (M3-06; docs/03-architecture.md §5).
+##
+## Setup (scene load, before any gameplay tick):
+## - the mission's `map_scene` replaces the sandbox map (set before the sandbox becomes ready),
+## - a `Spawner` is created and prewarmed for every spawn group of the mission,
+## - the player is placed on the `spawn_blue_player` marker (heading and band of the marker), the
+##   CombatSession starts with `player_lives` reserve lives,
+## - a `MissionDirector` runs against a `SceneMissionWorld`, after units and pools each tick.
+## Mission selection: `SceneRouter.current_params["mission"]` (a `res://` path or a MissionDef),
+## else the exported `mission`.
+class_name MissionController
+extends Node
+
+signal mission_ready
+signal mission_finished(result: MissionResult)
+
+const PARAMS_KEY: String = "mission"
+const PLAYER_SPAWN_MARKER: StringName = &"spawn_blue_player"
+## After aircraft (0), AA guns (50) and the pools (100): objectives see this tick's combat.
+const DIRECTOR_PRIORITY: int = 200
+
+@export var mission: MissionDef
+
+var sandbox: FlightSandbox
+var spawner: Spawner
+var director: MissionDirector
+var world: SceneMissionWorld
+
+
+func _ready() -> void:
+	sandbox = get_parent() as FlightSandbox
+	if sandbox == null:
+		push_error("MissionController must be a child of a FlightSandbox")
+		return
+	var selected: Variant = SceneRouter.current_params.get(PARAMS_KEY, null)
+	if selected is String and ResourceLoader.exists(str(selected)):
+		mission = load(str(selected))
+	elif selected is MissionDef:
+		mission = selected
+	if mission == null:
+		push_error("MissionController: no mission selected")
+		return
+	if mission.map_scene != null and not sandbox.is_node_ready():
+		sandbox.map_scene = mission.map_scene
+	if sandbox.is_node_ready():
+		setup()
+	else:
+		sandbox.ready.connect(setup, CONNECT_ONE_SHOT)
+
+
+func setup() -> void:
+	var errors: PackedStringArray = mission.validate()
+	if not errors.is_empty():
+		push_error("MissionController: invalid mission %s: %s" % [mission.id, ", ".join(errors)])
+		return
+	var player: Aircraft = sandbox.aircraft
+	spawner = Spawner.new()
+	spawner.name = "Spawner"
+	spawner.unit_parent = sandbox
+	spawner.projectile_pool = sandbox.projectile_pool
+	spawner.missile_pool = sandbox.missile_pool
+	spawner.combat_session = sandbox.combat_session
+	spawner.combat_fx = sandbox.combat_fx
+	spawner.bounds = player.flight.bounds
+	add_child(spawner)
+	spawner.setup_markers(sandbox.map if sandbox.map != null else sandbox)
+	_place_player(player)
+	spawner.prewarm_mission(mission)
+	world = SceneMissionWorld.new(spawner, player, sandbox.combat_session)
+	director = MissionDirector.new()
+	director.name = "MissionDirector"
+	director.process_physics_priority = DIRECTOR_PRIORITY
+	add_child(director)
+	director.mission_finished.connect(_on_mission_finished)
+	director.start(mission, world)
+	mission_ready.emit()
+
+
+func is_running() -> bool:
+	return director != null and director.phase == MissionDirector.Phase.RUNNING
+
+
+func _place_player(player: Aircraft) -> void:
+	var at: Node3D = spawner.marker(PLAYER_SPAWN_MARKER) as Node3D
+	var pos: Vector2 = sandbox.start_position
+	var heading: float = sandbox.start_heading
+	var band: int = -1
+	if at != null:
+		pos = Vector2(at.global_position.x, at.global_position.z)
+		heading = MapMarkers.heading_of(at)
+		var spawn: SpawnMarker3D = at as SpawnMarker3D
+		if spawn != null:
+			band = spawn.band
+	else:
+		push_warning("MissionController: map has no '%s' marker" % PLAYER_SPAWN_MARKER)
+	player.place(pos, heading, band)
+	spawner.ai_patrol_center = pos
+	sandbox.combat_session.reserve_lives = mission.player_lives
+	sandbox.combat_session.start(player, pos, heading)
+	sandbox.camera_rig.snap()
+
+
+func _on_mission_finished(result: MissionResult) -> void:
+	mission_finished.emit(result)
