@@ -15,6 +15,8 @@ class_name AaGun
 extends Node3D
 
 signal destroyed(killer: Node)
+## Pooled units (Spawner, M3-04): false while parked in the pool (hidden, not processed).
+signal activation_changed(active: bool)
 
 const PHYSICS_PRIORITY: int = 50
 const WEAPON_PATH: String = "res://content/weapons/%s.tres"
@@ -29,6 +31,8 @@ var gun: GunController
 ## Turret heading in degrees (FlightModel convention: 0 = -Z, clockwise from above).
 var yaw: float = 0.0
 var current_target: CombatTarget
+## False while the instance is parked in a Spawner pool.
+var active: bool = true
 
 var _engage_time: float = 0.0
 var _muzzle: MuzzleState = MuzzleState.new()
@@ -65,6 +69,40 @@ func _ready() -> void:
 	_rubble.visible = false
 	_scorch.visible = false
 	_apply_turret()
+
+
+## Parks the gun in a pool: hidden, not processed, no target.
+func deactivate() -> void:
+	if not active:
+		return
+	active = false
+	current_target = null
+	visible = false
+	process_mode = Node.PROCESS_MODE_DISABLED
+	activation_changed.emit(false)
+
+
+## Takes the gun out of a pool as a fresh unit at `site` (world position on the ground) with the
+## turret facing `heading` (degrees, FlightModel convention). The caller registers `combat_target`.
+func activate(site: Vector3, heading: float) -> void:
+	global_position = site
+	var ground_pos: Vector2 = Vector2(site.x, site.z)
+	combat_target.reset(ground_pos, AltitudeBand.Band.LOW)
+	_muzzle.origin = ground_pos
+	yaw = wrapf(heading, 0.0, 360.0)
+	health.revive()
+	gun.refill()
+	current_target = null
+	_engage_time = 0.0
+	_model.visible = true
+	_rubble.visible = false
+	_scorch.visible = false
+	_apply_turret()
+	process_mode = Node.PROCESS_MODE_INHERIT
+	visible = true
+	active = true
+	reset_physics_interpolation()
+	activation_changed.emit(true)
 
 
 func _physics_process(delta: float) -> void:

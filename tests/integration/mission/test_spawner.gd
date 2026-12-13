@@ -1,0 +1,248 @@
+# SPDX-License-Identifier: GPL-2.0-only
+## Spawner (M3-04): pooling, scheduling, placement on markers, despawn, counting queries.
+extends GdUnitTestSuite
+
+const RED_FIGHTER: String = "res://content/aircraft/red_fighter_t1.tres"
+const RED_AA: String = "res://content/units/red_aa_gun.tres"
+const AI_PILOT: String = "res://content/ai/fighter_pilot.tres"
+const DT: float = 1.0 / 60.0
+
+var _root: Node3D
+var _pool: ProjectilePool
+var _session: CombatSession
+var _spawner: Spawner
+var _north: SpawnMarker3D
+var _aa_site: SpawnMarker3D
+var _area: AreaMarker3D
+var _spawned: Array[StringName] = []
+var _finished: Array[StringName] = []
+
+
+func before_test() -> void:
+	Rng.seed_mission(77)
+	_root = auto_free(Node3D.new())
+	add_child(_root)
+	_pool = ProjectilePool.new()
+	_pool.capacity = 64
+	_root.add_child(_pool)
+	_pool.set_physics_process(false)
+	_session = CombatSession.new()
+	_root.add_child(_session)
+	_session.set_physics_process(false)
+	_north = _marker(SpawnMarker3D.new(), &"spawn_north", Vector3(0, 0, -1000), 180.0) as SpawnMarker3D
+	_north.band = AltitudeBand.Band.HIGH
+	_aa_site = _marker(SpawnMarker3D.new(), &"aa_site", Vector3(300, 4, -700), 90.0) as SpawnMarker3D
+	_aa_site.spread_radius = 60.0
+	_area = _marker(AreaMarker3D.new(), &"area_north", Vector3(0, 0, -1000), 0.0) as AreaMarker3D
+	_area.radius = 300.0
+	_spawner = Spawner.new()
+	_spawner.unit_parent = _root
+	_spawner.projectile_pool = _pool
+	_spawner.combat_session = _session
+	_spawner.wreck_time_s = 3.0
+	_root.add_child(_spawner)
+	_spawner.set_physics_process(false)
+	_spawner.setup_markers(_root)
+	_spawned.clear()
+	_finished.clear()
+	_spawner.unit_spawned.connect(func(_unit: Node3D, group_id: StringName) -> void: _spawned.append(group_id))
+	_spawner.group_finished.connect(func(group_id: StringName) -> void: _finished.append(group_id))
+
+
+func _marker(node: MapMarker3D, id: StringName, at: Vector3, yaw_deg: float) -> MapMarker3D:
+	node.marker_id = id
+	node.position = at
+	node.rotation.y = deg_to_rad(yaw_deg)
+	_root.add_child(node)
+	return node
+
+
+func _group(id: StringName, unit_path: String, count: int, marker_id: StringName) -> SpawnGroupDef:
+	var group: SpawnGroupDef = SpawnGroupDef.new()
+	group.id = id
+	group.unit = load(unit_path)
+	group.count = count
+	group.spawn_marker = marker_id
+	group.team = Team.Faction.RED
+	if group.is_aircraft():
+		group.ai_profile = load(AI_PILOT)
+	return group
+
+
+func _kill(node: Node3D) -> void:
+	var health: Health = node.get(&"health")
+	health.apply_damage(DamageInfo.new(100000.0, DamageInfo.Type.EXPLOSIVE, Team.Faction.BLUE, null))
+
+
+func _advance(seconds: float) -> void:
+	for i: int in roundi(seconds / DT):
+		_spawner.advance(DT)
+
+
+func test_prewarm_parks_hidden_silent_instances_sized_by_groups() -> void:
+	var fighters: SpawnGroupDef = _group(&"wave_a", RED_FIGHTER, 2, &"spawn_north")
+	var more: SpawnGroupDef = _group(&"wave_b", RED_FIGHTER, 3, &"spawn_north")
+	var guns: SpawnGroupDef = _group(&"aa", RED_AA, 4, &"aa_site")
+	_spawner.prewarm([fighters, more, guns])
+	assert_int(_spawner.instances_created).is_equal(9)
+	assert_int(_spawner.pooled_count(fighters.unit)).is_equal(5)
+	assert_int(_spawner.pooled_count(guns.unit)).is_equal(4)
+	assert_int(_spawner.active_count()).is_equal(0)
+	assert_int(_pool.target_count()).is_equal(0)
+	for child: Node in _root.get_children():
+		if child is Aircraft or child is AaGun:
+			var unit: Node3D = child
+			assert_bool(unit.visible).is_false()
+			assert_int(unit.process_mode).is_equal(Node.PROCESS_MODE_DISABLED)
+			assert_bool(unit.get(&"active")).is_false()
+	# A second prewarm with the same groups creates nothing new.
+	_spawner.prewarm([fighters, more, guns])
+	assert_int(_spawner.instances_created).is_equal(9)
+
+
+func test_request_without_delay_spawns_all_on_marker_slots() -> void:
+	var group: SpawnGroupDef = _group(&"wave", RED_FIGHTER, 3, &"spawn_north")
+	_spawner.prewarm([group])
+	assert_bool(_spawner.request(group)).is_true()
+	assert_int(_spawner.group_spawned(&"wave")).is_equal(3)
+	assert_int(_spawner.group_alive(&"wave")).is_equal(3)
+	assert_int(_spawner.pending_requests()).is_equal(0)
+	assert_array(_finished).contains_exactly([&"wave"])
+	assert_int(_pool.target_count()).is_equal(3)
+	assert_int(_spawner.pool_misses).is_equal(0)
+	var index: int = 0
+	for node: Node3D in _spawner.active_units():
+		var aircraft: Aircraft = node
+		assert_bool(aircraft.visible).is_true()
+		assert_bool(aircraft.active).is_true()
+		var expected: Vector2 = _north.slot_position(index, 3)
+		assert_vector(Vector2(aircraft.flight.position.x, aircraft.flight.position.z)).is_equal_approx(
+			expected, Vector2(0.01, 0.01)
+		)
+		assert_float(aircraft.flight.heading).is_equal_approx(_north.heading(), 0.01)
+		assert_int(aircraft.flight.band).is_equal(AltitudeBand.Band.HIGH)
+		var ai: AiInputSource = aircraft.input_source as AiInputSource
+		assert_object(ai).is_not_null()
+		assert_object(ai.profile).is_same(group.ai_profile)
+		index += 1
+
+
+func test_delay_and_interval_schedule_units_in_gameplay_time() -> void:
+	var group: SpawnGroupDef = _group(&"late", RED_FIGHTER, 3, &"spawn_north")
+	group.delay_s = 2.0
+	group.interval_s = 1.0
+	_spawner.prewarm([group])
+	_spawner.request(group)
+	assert_int(_spawner.group_spawned(&"late")).is_equal(0)
+	_advance(1.9)
+	assert_int(_spawner.group_spawned(&"late")).is_equal(0)
+	_advance(0.15)
+	assert_int(_spawner.group_spawned(&"late")).is_equal(1)
+	_advance(1.0)
+	assert_int(_spawner.group_spawned(&"late")).is_equal(2)
+	assert_array(_finished).is_empty()
+	_advance(1.0)
+	assert_int(_spawner.group_spawned(&"late")).is_equal(3)
+	assert_array(_finished).contains_exactly([&"late"])
+	assert_array(_spawned).contains_exactly([&"late", &"late", &"late"])
+	_advance(5.0)
+	assert_int(_spawner.group_spawned(&"late")).is_equal(3)
+
+
+func test_destroyed_aircraft_returns_to_pool_and_is_reused_fresh() -> void:
+	var group: SpawnGroupDef = _group(&"wave", RED_FIGHTER, 1, &"spawn_north")
+	_spawner.prewarm([group])
+	_spawner.request(group)
+	var first: Aircraft = _spawner.active_units()[0]
+	first.primary_gun.refill()
+	_kill(first)
+	assert_int(_spawner.group_alive(&"wave")).is_equal(0)
+	assert_int(_spawner.active_count()).is_equal(1)
+	_advance(2.9)
+	assert_int(_spawner.active_count()).is_equal(1)
+	_advance(0.2)
+	# Wreck time over: back in the pool, no longer a target, counts kept.
+	assert_int(_spawner.active_count()).is_equal(0)
+	assert_int(_spawner.pooled_count(group.unit)).is_equal(1)
+	assert_int(_pool.target_count()).is_equal(0)
+	assert_bool(first.visible).is_false()
+	assert_int(_spawner.group_spawned(&"wave")).is_equal(1)
+	# The next request reuses the same instance, alive at full HP.
+	_spawner.request(group)
+	assert_int(_spawner.instances_created).is_equal(1)
+	assert_object(_spawner.active_units()[0]).is_same(first)
+	assert_bool(first.is_destroyed()).is_false()
+	assert_float(first.health.hp).is_equal(first.health.max_hp)
+	assert_int(_spawner.group_spawned(&"wave")).is_equal(2)
+	assert_int(_spawner.group_alive(&"wave")).is_equal(1)
+
+
+func test_destroyed_ground_unit_stays_as_rubble_and_counts_for_its_marker() -> void:
+	var group: SpawnGroupDef = _group(&"aa", RED_AA, 2, &"aa_site")
+	_spawner.prewarm([group])
+	_spawner.request(group)
+	assert_int(_spawner.marker_units_total(&"aa_site")).is_equal(2)
+	assert_int(_spawner.marker_units_alive(&"aa_site")).is_equal(2)
+	var gun: AaGun = _spawner.active_units()[1]
+	assert_vector(gun.global_position).is_equal_approx(
+		Vector3(_aa_site.slot_position(1, 2).x, 4.0, _aa_site.slot_position(1, 2).y), Vector3(0.01, 0.01, 0.01)
+	)
+	assert_float(gun.yaw).is_equal_approx(_aa_site.heading(), 0.01)
+	assert_vector(gun.combat_target.ground_pos).is_equal_approx(_aa_site.slot_position(1, 2), Vector2(0.01, 0.01))
+	_kill(gun)
+	_advance(10.0)
+	assert_int(_spawner.marker_units_total(&"aa_site")).is_equal(2)
+	assert_int(_spawner.marker_units_alive(&"aa_site")).is_equal(1)
+	# Rubble stays: the unit is not despawned.
+	assert_int(_spawner.active_count()).is_equal(2)
+	assert_bool(gun.visible).is_true()
+
+
+func test_empty_pool_instantiates_and_counts_a_miss() -> void:
+	var group: SpawnGroupDef = _group(&"aa", RED_AA, 2, &"aa_site")
+	var small: SpawnGroupDef = _group(&"aa", RED_AA, 1, &"aa_site")
+	_spawner.prewarm([small])
+	_spawner.request(group)
+	assert_int(_spawner.group_spawned(&"aa")).is_equal(2)
+	assert_int(_spawner.pool_misses).is_equal(1)
+	assert_int(_spawner.instances_created).is_equal(2)
+
+
+func test_team_and_area_queries() -> void:
+	var fighters: SpawnGroupDef = _group(&"wave", RED_FIGHTER, 2, &"spawn_north")
+	var guns: SpawnGroupDef = _group(&"aa", RED_AA, 2, &"aa_site")
+	_spawner.prewarm([fighters, guns])
+	_spawner.request(fighters)
+	_spawner.request(guns)
+	assert_int(_spawner.team_alive(Team.Faction.RED)).is_equal(4)
+	assert_int(_spawner.team_alive(Team.Faction.RED, &"aa")).is_equal(2)
+	assert_int(_spawner.team_alive(Team.Faction.BLUE)).is_equal(0)
+	assert_int(_spawner.units_in_area(&"area_north")).is_equal(2)
+	assert_int(_spawner.units_in_area(&"area_north", Team.Faction.BLUE)).is_equal(0)
+	assert_int(_spawner.group_alive_in_area(&"wave", &"area_north")).is_equal(2)
+	assert_int(_spawner.group_alive_in_area(&"aa", &"area_north")).is_equal(0)
+	_kill(_spawner.active_units()[0])
+	assert_int(_spawner.group_alive_in_area(&"wave", &"area_north")).is_equal(1)
+	assert_int(_spawner.team_alive(Team.Faction.RED)).is_equal(3)
+
+
+func test_deaths_are_reported_to_the_combat_session() -> void:
+	var group: SpawnGroupDef = _group(&"aa", RED_AA, 1, &"aa_site")
+	_spawner.prewarm([group])
+	_spawner.request(group)
+	_kill(_spawner.active_units()[0])
+	assert_int(_session.kill_feed.size()).is_equal(1)
+	assert_str(_session.kill_feed[0]).is_equal("environment>red_aa_gun")
+
+
+func test_clear_parks_everything_and_resets_counts() -> void:
+	var group: SpawnGroupDef = _group(&"wave", RED_FIGHTER, 2, &"spawn_north")
+	group.interval_s = 5.0
+	_spawner.prewarm([group])
+	_spawner.request(group)
+	_spawner.clear()
+	assert_int(_spawner.active_count()).is_equal(0)
+	assert_int(_spawner.pending_requests()).is_equal(0)
+	assert_int(_spawner.group_spawned(&"wave")).is_equal(0)
+	assert_int(_spawner.pooled_count(group.unit)).is_equal(2)
+	assert_int(_pool.target_count()).is_equal(0)

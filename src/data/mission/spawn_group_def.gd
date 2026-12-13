@@ -28,6 +28,15 @@ func is_ground_unit() -> bool:
 	return unit is GroundUnitDef
 
 
+## Team of the unit definition (kills and hit tests use it); group and unit team must agree.
+func unit_team() -> Team.Faction:
+	if unit is AircraftDef:
+		return (unit as AircraftDef).team
+	if unit is GroundUnitDef:
+		return (unit as GroundUnitDef).team
+	return team
+
+
 func referenced_markers() -> Array[StringName]:
 	var out: Array[StringName] = []
 	if spawn_marker != &"":
@@ -44,6 +53,8 @@ func validate() -> PackedStringArray:
 		errors.append("%s: unit must be set" % label)
 	elif not is_aircraft() and not is_ground_unit():
 		errors.append("%s: unit must be an AircraftDef or GroundUnitDef" % label)
+	elif unit_team() != team:
+		errors.append("%s: team must match the unit's team (%s)" % [label, Team.Faction.keys()[unit_team()]])
 	if count < 1:
 		errors.append("%s: count must be >= 1" % label)
 	if spawn_marker == &"":

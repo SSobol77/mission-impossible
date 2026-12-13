@@ -18,6 +18,8 @@ signal band_request_rejected(direction: int)
 signal flares_released(charges_left: int, missiles_decoyed: int)
 ## Emitted once per life when HP reaches 0; the aircraft stops and hides (CombatFx plays the explosion).
 signal destroyed(killer: Node)
+## Pooled units (Spawner, M3-04): false while parked in the pool (hidden, not processed, silent).
+signal activation_changed(active: bool)
 
 const PROP_ANIMATION: StringName = &"prop_spin"
 const MUZZLE_ROLL_STEP: float = 2.39996
@@ -46,6 +48,8 @@ var missile_launcher: MissileLauncher
 var flare_charges: int = 0
 var input_source: InputSource = NullInputSource.new()
 var tick: int = 0
+## False while the instance is parked in a Spawner pool.
+var active: bool = true
 
 var _anim: AnimationPlayer
 var _muzzle: MuzzleState = MuzzleState.new()
@@ -89,8 +93,9 @@ func _ready() -> void:
 
 
 ## Teleports the aircraft (mission start, respawn) without interpolating from the old pose.
-func place(ground_pos: Vector2, heading: float) -> void:
-	flight.reset(ground_pos, heading)
+## `start_band` < 0 = the definition's start band.
+func place(ground_pos: Vector2, heading: float, start_band: int = -1) -> void:
+	flight.reset(ground_pos, heading, start_band)
 	tick = 0
 	combat_target.reset(ground_pos, flight.effective_band())
 	_apply_state()
@@ -98,14 +103,36 @@ func place(ground_pos: Vector2, heading: float) -> void:
 
 
 ## Brings a destroyed (or damaged) aircraft back: full HP, full loadout, visible, at the spawn.
-func respawn(ground_pos: Vector2, heading: float) -> void:
+func respawn(ground_pos: Vector2, heading: float, start_band: int = -1) -> void:
 	health.revive()
 	rearm()
 	_model.visible = true
 	_secondary_was_down = false
 	_special_was_down = false
 	input_source.reset()
-	place(ground_pos, heading)
+	place(ground_pos, heading, start_band)
+
+
+## Parks the instance in a pool: hidden, no processing (children inherit), no input, silent.
+func deactivate() -> void:
+	if not active:
+		return
+	active = false
+	input_source = NullInputSource.new()
+	visible = false
+	_muzzle_flash.visible = false
+	process_mode = Node.PROCESS_MODE_DISABLED
+	activation_changed.emit(false)
+
+
+## Takes the instance out of a pool as a fresh unit (full HP and loadout) at the given pose.
+## The caller assigns `input_source` afterwards (an AI built for this life).
+func activate(ground_pos: Vector2, heading: float, start_band: int = -1) -> void:
+	process_mode = Node.PROCESS_MODE_INHERIT
+	visible = true
+	active = true
+	respawn(ground_pos, heading, start_band)
+	activation_changed.emit(true)
 
 
 func is_destroyed() -> bool:

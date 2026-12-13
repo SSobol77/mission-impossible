@@ -48,7 +48,8 @@ func _process(_delta: float) -> void:
 
 
 func update_state() -> void:
-	var dead: bool = aircraft.is_destroyed()
+	# A parked (pooled) aircraft shows no damage state and frees its budget hold.
+	var dead: bool = aircraft.is_destroyed() or not aircraft.active
 	var ratio: float = aircraft.health.ratio()
 	_set_smoke(not dead and ratio < SMOKE_RATIO)
 	_set_fire(not dead and ratio < FIRE_RATIO)

@@ -124,6 +124,12 @@ jobs:
           PROBE_BUDGET_MS=4.0 timeout 600 "$GODOT_BIN" --headless --path . res://tools/probe_ai_cost.tscn 2>&1 | grep '"ai_fighters"'
           test "${PIPESTATUS[0]}" -eq 0
 
+      # Budget is 4 ms on the reference machine; shared CI runners get 2x headroom.
+      - name: Spawner probe (30 pooled AA guns in one tick, frame spike <= 4 ms on reference)
+        run: |
+          PROBE_BUDGET_MS=8.0 timeout 600 "$GODOT_BIN" --headless --path . res://tools/probe_spawner.tscn 2>&1 | grep '"spike_ms"'
+          test "${PIPESTATUS[0]}" -eq 0
+
       - name: Combat FX/audio probe (16 aircraft + AA, MEDIUM and LOW, <= 2,000 particles, <= 24 voices)
         run: |
           for tier in medium low; do
