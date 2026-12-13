@@ -16,11 +16,51 @@ git lfs install
 python3 -m venv .venv && . .venv/bin/activate && pip install -r requirements-dev.txt  # gdtoolkit
 ```
 
-Android SDK: command-line tools + `platform-tools`, `build-tools`, `platforms;android-<target>`,
-NDK version required by Godot 4.8 (check Godot docs "Exporting for Android" at M6; do not guess).
-Configure paths in Editor Settings → Export → Android.
+### Android SDK (debug APK on a phone, M1-10)
 
-Hardware test on Linux: `adb install -r build/android/sky-clans.apk` with USB debugging.
+Godot 4.8 exports a non-Gradle debug APK from the official template; it needs JDK 17, the SDK
+`platform-tools` (adb) and `build-tools` (apksigner). Versions follow Godot 4.8-stable
+`platform/android/java/app/config.gradle`: build-tools **36.1.0**, platform **android-36**, min SDK 24.
+NDK and CMake are only required for Gradle/custom builds (M6-01). Do not use the distribution's
+`android-sdk` package (outdated); install Google's command-line tools into your home directory.
+Since 4.8 the editor can also install the SDK itself (Editor Settings → Export → Android → setup link).
+
+```bash
+# Debian 12/13: sudo apt install openjdk-17-jdk unzip
+# Fedora 40+:   sudo dnf install java-17-openjdk-devel unzip
+export ANDROID_HOME="$HOME/Android/Sdk"
+mkdir -p "$ANDROID_HOME/cmdline-tools"
+# Download "Command line tools only" for Linux from https://developer.android.com/studio#command-tools
+unzip commandlinetools-linux-*_latest.zip -d "$ANDROID_HOME/cmdline-tools"
+mv "$ANDROID_HOME/cmdline-tools/cmdline-tools" "$ANDROID_HOME/cmdline-tools/latest"
+yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses
+"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "build-tools;36.1.0" "platforms;android-36"
+```
+
+Godot editor → Editor Settings → Export → Android: `Android SDK Path` = `$ANDROID_HOME`,
+`Java SDK Path` = `/usr/lib/jvm/java-17-openjdk-amd64` (Debian) or `/usr/lib/jvm/java-17-openjdk` (Fedora).
+Install the 4.8.stable export templates (they contain `android_debug.apk` / `android_release.apk`).
+
+```bash
+./tools/export_android.sh        # -> build/android/sky-clans-<version>-arm64-debug.apk (+ .sha256)
+```
+
+The script checks `version/code` against `project.godot`, signs with `~/.android/debug.keystore`
+(created with `keytool` if missing; override with `GODOT_ANDROID_KEYSTORE_DEBUG_PATH/_USER/_PASSWORD`),
+asserts that the APK holds only the arm64-v8a engine library, and runs `apksigner verify`.
+CI (`build-android.yml`) produces the same APK as the artifact `sky-clans-android-arm64-debug`.
+
+Install on a phone (Settings → About → tap "Build number" 7× → Developer options → USB debugging):
+
+```bash
+"$ANDROID_HOME/platform-tools/adb" devices           # accept the RSA prompt on the phone
+"$ANDROID_HOME/platform-tools/adb" install -r build/android/sky-clans-*-arm64-debug.apk
+"$ANDROID_HOME/platform-tools/adb" logcat -s godot    # engine log; F3 overlay = 3-finger tap
+```
+
+Linux udev: Fedora ships rules in `android-tools`; on Debian `sudo apt install android-sdk-platform-tools-common`
+(udev rules only) and add the user to the `plugdev` group if `adb devices` shows `no permissions`.
+An APK signed by another debug keystore must be uninstalled first (`adb uninstall io.github.ssobol77.skyclans`).
 
 ## 2. CI pipelines (GitHub Actions)
 
@@ -32,7 +72,7 @@ workflow initialises the clone manually with `git init --object-format=sha256` (
 |----------|---------|--------|-------|
 | `ci.yml` | push, PR | ubuntu-latest | checkout (LFS) → cache Godot + templates → `gdformat --check` + `gdlint` → `godot --headless --import` → architecture check → content validation → gdUnit4 tests → JUnit report |
 | `build-linux.yml` | push to `main`, tags, manual, PRs touching export inputs | ubuntu-24.04 | Linux templates (SHA-512 verified, cached) → `tools/export_linux.sh` (export Release, headless smoke run, `.tar.gz` + `.sha256`) → artifact; Flatpak bundle added in M8-01 |
-| `build-android.yml` | tags, manual | ubuntu-latest | JDK 17 + Android SDK → export APK (debug) + AAB (release, signed from secrets) |
+| `build-android.yml` | push to `main`, tags, manual, PRs touching export inputs | ubuntu-24.04 | JDK 17 (Temurin) + SDK build-tools 36.1.0 → Android templates (SHA-512 verified, cached) → `tools/export_android.sh` (arm64 debug APK, content + signature check) → artifact; signed release AAB added in M6-01 |
 | `build-ios.yml` | tags, manual | macos-latest | export Xcode project → `xcodebuild archive` → IPA (signed from secrets) → optional TestFlight upload |
 
 Godot binaries in CI are downloaded from the official `godotengine/godot-builds` GitHub releases
@@ -50,7 +90,7 @@ and verified by SHA-512 checksum pinned in the workflow.
 |--------|-------|
 | `Linux` | x86_64, embed PCK, Release |
 | `Linux arm64` | optional (Raspberry Pi 5 / ARM laptops) |
-| `Android` | arm64-v8a (+ armeabi-v7a only if device data requires), Gradle build, min SDK per Godot 4.8 default, landscape only, immersive mode |
+| `Android` | package `io.github.ssobol77.skyclans` (provisional, tied to the public title decision), arm64-v8a only, non-Gradle template build until M6-01 switches to Gradle/AAB, min/target SDK = Godot 4.8 defaults (24/36), sensor landscape, immersive mode, `version/code` = §5 formula (checked by script and `tests/tools/test_export_presets.py`) |
 | `iOS` | arm64, landscape, iPad multitasking off, `Info.plist` privacy strings only for used sensors (gyro needs none) |
 
 ## 4. Linux packaging
