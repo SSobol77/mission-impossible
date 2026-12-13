@@ -25,6 +25,7 @@ var _requested_source: InputSource
 @onready var camera_rig: CameraRig = $CameraRig
 @onready var projectile_pool: ProjectilePool = $ProjectilePool
 @onready var missile_pool: MissilePool = $MissilePool
+@onready var bomb_pool: BombPool = $BombPool
 @onready var combat_session: CombatSession = $CombatSession
 @onready var combat_fx: CombatFx = $CombatFx
 @onready var threat_audio: ThreatAudio = $ThreatAudio
@@ -44,6 +45,8 @@ func _ready() -> void:
 	aircraft.projectile_pool = projectile_pool
 	missile_pool.band_heights = aircraft.band_heights
 	aircraft.missile_pool = missile_pool
+	bomb_pool.projectile_pool = projectile_pool
+	aircraft.bomb_pool = bomb_pool
 	if aircraft.primary_gun != null:
 		aircraft.primary_gun.aim_assist_enabled = Settings.get_value(&"controls", &"aim_assist")
 		aircraft.primary_gun.auto_fire_enabled = Settings.get_value(&"controls", &"auto_fire")
@@ -55,6 +58,7 @@ func _ready() -> void:
 	combat_session.start(aircraft, start_position, start_heading)
 	combat_fx.band_heights = aircraft.band_heights
 	combat_fx.bind_pools(projectile_pool, missile_pool)
+	combat_fx.bind_bombs(bomb_pool)
 	combat_fx.watch_aircraft(aircraft)
 	combat_fx.set_listener(aircraft, camera_rig)
 	threat_audio.bind(aircraft)

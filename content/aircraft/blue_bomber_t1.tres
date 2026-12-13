@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="AircraftDef" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://src/data/aircraft_def.gd" id="1_def"]
+[ext_resource type="PackedScene" path="res://assets/aircraft/blue/bomber_t1/ac_blu_bomber_t1.glb" id="2_model"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"blue_bomber_t1"
+name_key = &"AIRCRAFT_BLUE_BOMBER_T1"
+role = 2
+team = 0
+tier = 1
+is_drone = false
+model_scene = ExtResource("2_model")
+min_speed = 40.0
+cruise_speed = 60.0
+max_speed = 85.0
+acceleration = 10.0
+deceleration = 12.0
+speed_return_rate = 6.0
+max_turn_rate = 55.0
+turn_factor_at_min_speed = 0.8
+turn_factor_at_max_speed = 0.7
+max_bank_angle = 35.0
+bank_response_time = 0.3
+band_change_time = 1.6
+min_band = 0
+max_band = 2
+start_band = 1
+max_hp = 220
+armor = 5
+collision_radius = 11.0
+radar_range = 600.0
+secondary_weapon_id = &"bomb_250"
+secondary_ammo = 8
+turret_weapon_id = &"turret_mg"
+turret_arc_deg = 120.0
+special_ability_id = &"flares"
+special_charges = 2

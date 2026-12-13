@@ -67,6 +67,10 @@ const MAX_TURN_FACTOR: float = 1.5
 @export var primary_weapon_id: StringName = &""
 @export var secondary_weapon_id: StringName = &""
 @export_range(0, 64) var secondary_ammo: int = 0
+## Automatic rear turret (bombers): WeaponDef id, empty = none; fires within `turret_arc_deg`
+## around the tail.
+@export var turret_weapon_id: StringName = &""
+@export_range(1.0, 360.0, 1.0, "suffix:deg") var turret_arc_deg: float = 120.0
 ## Role ability id: `recon_camera`, `flares`, `bomb_sight`, ... Empty = none.
 @export var special_ability_id: StringName = &""
 @export_range(0, 64) var special_charges: int = 0
@@ -120,6 +124,8 @@ func validate() -> PackedStringArray:
 		errors.append("secondary_ammo and special_charges must be >= 0")
 	if secondary_weapon_id == &"" and secondary_ammo > 0:
 		errors.append("secondary_ammo > 0 without secondary_weapon_id")
+	if turret_weapon_id != &"" and not (turret_arc_deg > 0.0 and turret_arc_deg <= 360.0):
+		errors.append("turret_arc_deg must be within (0, 360] (got %s)" % turret_arc_deg)
 	if mark != null:
 		for error: String in mark.validate():
 			errors.append("mark: " + error)

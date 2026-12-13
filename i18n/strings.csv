@@ -70,3 +70,7 @@ MSG_M02_START,Bombers inbound from the north! Intercept before the town.,Bombowc
 MSG_M02_ESCORT,Second escort flight entering the valley.,Druga para eskorty wlatuje do doliny.
 MSG_M02_DONE,All bombers down. The town is safe!,Wszystkie bombowce zestrzelone. Miasto ocalało!
 HUD_BREACHED,%d/%d over target,%d/%d nad celem
+HUD_BOMBS_BAND,Bombs: LOW/MID only,Bomby: tylko NISKO/ŚREDNIO
+AIRCRAFT_BLUE_BOMBER_T1,Blue Pelican bomber,Bombowiec Niebieskich Pelikan
+WEAPON_BOMB_250,250 kg bomb,Bomba 250 kg
+WEAPON_TURRET_MG,Rear turret machine gun,Tylny karabin maszynowy wieżyczki

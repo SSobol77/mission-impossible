@@ -7,6 +7,7 @@ assets/ground/red/aa/gu_red_aa_gun_destroyed.glb | python3 tools/gen_placeholder
 assets/drones/neutral/target/dr_neu_target_drone.glb | python3 tools/gen_placeholder_models.py
 assets/drones/red/watcher/dr_red_watcher.glb | python3 tools/gen_placeholder_models.py
 assets/aircraft/red/bomber_t1/ac_red_bomber_t1.glb | python3 tools/gen_placeholder_models.py
+assets/aircraft/blue/bomber_t1/ac_blu_bomber_t1.glb | python3 tools/gen_placeholder_models.py
 assets/env/test/props/env_neu_bounds_pylon.glb | python3 tools/gen_test_map.py
 assets/env/test/props/env_neu_farmhouse_a.glb | python3 tools/gen_test_map.py
 assets/env/test/props/env_neu_rock_a.glb | python3 tools/gen_test_map.py

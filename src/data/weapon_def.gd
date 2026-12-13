@@ -58,6 +58,14 @@ const ANY_BAND: int = -1
 ## Probability that a missile ignores a flare. P(decoyed) per missile = 1 - decoy_resistance.
 @export_range(0.0, 1.0, 0.01) var decoy_resistance: float = 1.0
 
+@export_group("Bombs")
+## Blast radius of a bomb; damage falls off linearly from `damage` at the centre to 0 at the rim.
+@export_range(0.0, 200.0, 0.5, "suffix:m") var blast_radius_m: float = 0.0
+## Downward acceleration of a released bomb (arcade value, not 9.81).
+@export_range(0.0, 200.0, 0.5, "suffix:m/s²") var fall_gravity: float = 30.0
+## Bands the carrier may release from (bombs: LOW|MID).
+@export_flags("LOW", "MID", "HIGH") var release_band_mask: int = BAND_MASK_ALL
+
 @export_group("Band rules")
 ## Air weapons hit aircraft; ground-attack weapons (bombs, rockets) hit ground units.
 @export var hits_air: bool = true
@@ -76,6 +84,11 @@ func lifetime() -> float:
 ## Seconds between rounds.
 func fire_interval() -> float:
 	return 1.0 / fire_rate if fire_rate > 0.0 else INF
+
+
+## True when a bomb may be released from `band`.
+func can_release_from(band: AltitudeBand.Band) -> bool:
+	return (release_band_mask & (1 << int(band))) != 0
 
 
 ## Band rule check (see class doc).
@@ -114,6 +127,11 @@ func validate() -> PackedStringArray:
 			errors.append("missile needs max_turn_rate, fuel_time and navigation_constant > 0")
 		if decoy_resistance < 0.0 or decoy_resistance > 1.0:
 			errors.append("decoy_resistance must be within [0, 1] (got %s)" % decoy_resistance)
+	if kind == Kind.BOMB:
+		if not (blast_radius_m > 0.0) or not (fall_gravity > 0.0):
+			errors.append("bomb needs blast_radius_m and fall_gravity > 0")
+		if (release_band_mask & BAND_MASK_ALL) == 0:
+			errors.append("bomb needs a non-empty release_band_mask")
 	if not hits_air and not hits_ground:
 		errors.append("weapon must hit air, ground or both")
 	if (target_band_mask & BAND_MASK_ALL) == 0 or (target_band_mask & ~BAND_MASK_ALL) != 0:

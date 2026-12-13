@@ -454,6 +454,16 @@ def red_bomber_t1_glb() -> bytes:
                      [SpinAnimation("prop_spin", "Propeller")])
 
 
+def blue_bomber_t1_glb() -> bytes:
+    """Placeholder AC-BLU-BMR-T1: the T1 airframe at 2.4x (24 m span) in Blue dark/primary, the
+    player's bomber for the M4-02 kit until the real roster model (M4-10)."""
+    k = 2.4
+    body, prop, origin = build_blue_fighter_t1(BLUE_DARK, BLUE_ACCENT, BLUE_PRIMARY)
+    return build_glb("ac_blu_bomber_t1", [Part("Body", scaled(body, k)),
+                                          Part("Propeller", scaled(prop, k), (origin[0] * k, origin[1] * k, origin[2] * k))],
+                     [SpinAnimation("prop_spin", "Propeller")])
+
+
 def red_watcher_glb() -> bytes:
     body, prop, origin = build_target_drone(RED_PRIMARY, RED_DARK)
     return build_glb("dr_red_watcher", [Part("Body", body), Part("Propeller", prop, origin)],
@@ -526,6 +536,7 @@ MODELS = {
     "assets/drones/neutral/target/dr_neu_target_drone.glb": target_drone_glb,
     "assets/drones/red/watcher/dr_red_watcher.glb": red_watcher_glb,
     "assets/aircraft/red/bomber_t1/ac_red_bomber_t1.glb": red_bomber_t1_glb,
+    "assets/aircraft/blue/bomber_t1/ac_blu_bomber_t1.glb": blue_bomber_t1_glb,
 }
 
 

@@ -16,6 +16,8 @@ signal band_changed(old_band: AltitudeBand.Band, new_band: AltitudeBand.Band)
 signal band_change_started(from_band: AltitudeBand.Band, to_band: AltitudeBand.Band)
 signal band_request_rejected(direction: int)
 signal flares_released(charges_left: int, missiles_decoyed: int)
+## A bomb release was refused (`BombBay.REASON_*`), e.g. pressed in the HIGH band.
+signal bomb_rejected(reason: StringName)
 ## Emitted once per life when HP reaches 0; the aircraft stops and hides (CombatFx plays the explosion).
 signal destroyed(killer: Node)
 ## Pooled units (Spawner, M3-04): false while parked in the pool (hidden, not processed, silent).
@@ -44,8 +46,14 @@ var projectile_pool: ProjectilePool
 var missile_pool: MissilePool
 ## Null when the definition has no primary weapon or its content file is missing.
 var primary_gun: GunController
+## Set by the scene that owns the bomb pool; without it bombs cannot be released.
+var bomb_pool: BombPool
 ## Null unless the secondary weapon is a missile with ammo.
 var missile_launcher: MissileLauncher
+## Null unless the secondary weapon is a bomb with ammo.
+var bomb_bay: BombBay
+## Null unless the definition has a rear turret.
+var turret: TurretController
 ## Null unless the definition carries a Mark ability (scouts).
 var mark_ability: MarkAbility
 ## Remaining flare charges (0 when the special ability is not flares).
@@ -80,6 +88,11 @@ func _ready() -> void:
 	combat_target = CombatTarget.new(health, definition.collision_radius, flight.effective_band(), Vector2.ZERO)
 	primary_gun = _make_gun(definition.primary_weapon_id)
 	missile_launcher = _make_launcher(definition.secondary_weapon_id, definition.secondary_ammo)
+	bomb_bay = _make_bomb_bay(definition.secondary_weapon_id, definition.secondary_ammo)
+	if bomb_bay != null:
+		bomb_bay.rejected.connect(bomb_rejected.emit)
+	var turret_weapon: WeaponDef = _load_weapon(definition.turret_weapon_id)
+	turret = TurretController.new(turret_weapon, definition.turret_arc_deg) if turret_weapon != null else null
 	flare_charges = definition.special_charges if definition.special_ability_id == FLARES_ABILITY else 0
 	mark_ability = MarkAbility.new(definition.mark) if definition.mark != null else null
 	_muzzle.team = definition.team
@@ -194,6 +207,10 @@ func rearm() -> void:
 		primary_gun.refill()
 	if missile_launcher != null:
 		missile_launcher.refill()
+	if bomb_bay != null:
+		bomb_bay.refill()
+	if turret != null:
+		turret.refill()
 	flare_charges = definition.special_charges if definition.special_ability_id == FLARES_ABILITY else 0
 	if mark_ability != null:
 		mark_ability.cancel(true)
@@ -216,9 +233,13 @@ func _update_weapons(intent: ControlIntent, delta: float, ground_pos: Vector2) -
 		primary_gun.update(
 			delta, intent.fire_primary, _muzzle, projectile_pool.targets(), projectile_pool, Rng.stream(&"weapons")
 		)
+	var secondary_pressed: bool = intent.fire_secondary and not _secondary_was_down
 	if missile_launcher != null and projectile_pool != null:
-		var pressed: bool = intent.fire_secondary and not _secondary_was_down
-		missile_launcher.update(delta, pressed, _muzzle, projectile_pool.targets(), missile_pool)
+		missile_launcher.update(delta, secondary_pressed, _muzzle, projectile_pool.targets(), missile_pool)
+	if bomb_bay != null:
+		bomb_bay.update(delta, secondary_pressed, _muzzle, flight.position.y, bomb_pool)
+	if turret != null and projectile_pool != null:
+		turret.update(delta, _muzzle, projectile_pool.targets(), projectile_pool, Rng.stream(&"weapons"))
 	if mark_ability != null:
 		var mark_targets: Array[CombatTarget] = []
 		if projectile_pool != null:
@@ -245,6 +266,33 @@ func _load_weapon(weapon_id: StringName) -> WeaponDef:
 func _make_gun(weapon_id: StringName) -> GunController:
 	var weapon: WeaponDef = _load_weapon(weapon_id)
 	return GunController.new(weapon) if weapon != null else null
+
+
+func _make_bomb_bay(weapon_id: StringName, ammo: int) -> BombBay:
+	var weapon: WeaponDef = _load_weapon(weapon_id)
+	if weapon == null or weapon.kind != WeaponDef.Kind.BOMB or ammo <= 0:
+		return null
+	return BombBay.new(weapon, ammo)
+
+
+## Ground point a bomb released now would hit (HUD bomb sight); Vector2.INF without bombs.
+func bomb_impact_preview() -> Vector2:
+	if bomb_bay == null:
+		return Vector2.INF
+	return bomb_bay.impact_preview(_muzzle_now(), flight.position.y)
+
+
+## Muzzle snapshot of the current state (outside the weapon step, e.g. HUD queries).
+func _muzzle_now() -> MuzzleState:
+	var m: MuzzleState = MuzzleState.new()
+	m.origin = Vector2(flight.position.x, flight.position.z)
+	var v: Vector3 = flight.velocity()
+	m.velocity = Vector2(v.x, v.z)
+	m.forward = Vector2(flight.forward().x, flight.forward().z)
+	m.band = flight.effective_band()
+	m.team = definition.team
+	m.shooter = self
+	return m
 
 
 func _make_launcher(weapon_id: StringName, ammo: int) -> MissileLauncher:
