@@ -1,0 +1,14 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="PackedScene" path="res://src/flight/flight_sandbox.tscn" id="1_sandbox"]
+[ext_resource type="Script" path="res://src/mission/dogfight_director.gd" id="2_director"]
+[ext_resource type="Resource" path="res://content/missions/test_flight/dogfight.tres" id="3_config"]
+[ext_resource type="PackedScene" path="res://src/ui/sandbox/combat_hud.tscn" id="4_hud"]
+
+[node name="DogfightSandbox" instance=ExtResource("1_sandbox")]
+
+[node name="DogfightDirector" type="Node" parent="."]
+script = ExtResource("2_director")
+config = ExtResource("3_config")
+
+[node name="CombatHud" parent="." instance=ExtResource("4_hud")]

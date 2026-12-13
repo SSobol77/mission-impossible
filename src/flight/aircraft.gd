@@ -80,6 +80,7 @@ func _ready() -> void:
 	var sphere: SphereShape3D = SphereShape3D.new()
 	sphere.radius = definition.collision_radius
 	_collision_shape.shape = sphere
+	_apply_model()
 	_anim = _find_animation_player(_model)
 	if _anim != null and _anim.has_animation(PROP_ANIMATION):
 		_anim.get_animation(PROP_ANIMATION).loop_mode = Animation.LOOP_LINEAR
@@ -212,6 +213,23 @@ static func basis_for(heading: float, pitch: float, bank: float) -> Basis:
 
 func _apply_state() -> void:
 	global_transform = Transform3D(basis_for(flight.heading, flight.pitch, flight.bank), flight.position)
+
+
+## Replaces the default `Model` child by the definition's model (spawn time, never in combat).
+func _apply_model() -> void:
+	if definition.model_scene == null:
+		return
+	var replacement: Node3D = definition.model_scene.instantiate() as Node3D
+	if replacement == null:
+		push_error("Aircraft %s: model_scene root is not a Node3D" % definition.id)
+		return
+	var index: int = _model.get_index()
+	remove_child(_model)
+	_model.free()
+	replacement.name = "Model"
+	add_child(replacement)
+	move_child(replacement, index)
+	_model = replacement
 
 
 static func _find_animation_player(root: Node) -> AnimationPlayer:

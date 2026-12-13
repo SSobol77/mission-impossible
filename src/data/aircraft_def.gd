@@ -23,6 +23,8 @@ const MAX_TURN_FACTOR: float = 1.5
 @export_range(1, 3) var tier: int = 1
 ## Drones have no player control, simplified AI and pooled spawning (docs/04 §5).
 @export var is_drone: bool = false
+## Visual model (glTF scene with optional `prop_spin` animation); null keeps the scene's default.
+@export var model_scene: PackedScene
 
 @export_group("Speed")
 @export_range(0.0, 400.0, 0.5, "suffix:m/s") var min_speed: float = 50.0

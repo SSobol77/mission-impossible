@@ -157,8 +157,12 @@ def panel(mesh: Mesh, root_le: Vec3, root_te: Vec3, tip_le: Vec3, tip_te: Vec3, 
         mesh.quad(a, b, c, d, colour, underside, sub(centre, mid))
 
 
-def build_blue_fighter_t1() -> tuple[Mesh, Mesh, Vec3]:
-    """AC-BLU-FTR-T1 "Lancer": single prop, low wing, rounded Blue shape language, 10 m span."""
+def build_blue_fighter_t1(
+    primary: int = BLUE_PRIMARY, accent: int = BLUE_ACCENT, dark: int = BLUE_DARK
+) -> tuple[Mesh, Mesh, Vec3]:
+    """AC-BLU-FTR-T1 "Lancer": single prop, low wing, rounded Blue shape language, 10 m span.
+
+    The colour arguments re-skin the same airframe (placeholder Red fighter until its own model, M7)."""
     body = Mesh()
     sides = 10
     fuselage = [
@@ -169,9 +173,9 @@ def build_blue_fighter_t1() -> tuple[Mesh, Mesh, Vec3]:
         ring(2.0, 0.42, 0.50, sides, 0.08),
         ring(3.6, 0.16, 0.22, sides, 0.15),
     ]
-    loft(body, fuselage, BLUE_PRIMARY, METAL_LIGHT, cap_front=True, cap_back=True)
+    loft(body, fuselage, primary, METAL_LIGHT, cap_front=True, cap_back=True)
     # Engine cowling ring in dark blue just behind the spinner.
-    loft(body, [ring(-3.62, 0.50, 0.54, sides), ring(-3.45, 0.52, 0.56, sides)], BLUE_DARK, None)
+    loft(body, [ring(-3.62, 0.50, 0.54, sides), ring(-3.45, 0.52, 0.56, sides)], dark, None)
     # Canopy: small loft on top of the fuselage, accent colour.
     canopy = [
         ring(-1.3, 0.05, 0.05, 8, 0.78),
@@ -179,22 +183,22 @@ def build_blue_fighter_t1() -> tuple[Mesh, Mesh, Vec3]:
         ring(0.1, 0.30, 0.28, 8, 0.70),
         ring(0.8, 0.06, 0.06, 8, 0.70),
     ]
-    loft(body, canopy, BLUE_ACCENT, BLUE_DARK, cap_front=False, cap_back=False)
+    loft(body, canopy, accent, dark, cap_front=False, cap_back=False)
     # Low wing with 4 degrees dihedral, slightly swept trailing edge (span 10 m).
     dihedral = math.tan(math.radians(4.0))
     for side in (-1.0, 1.0):
         panel(body, (0.0, -0.38, -1.4), (0.0, -0.38, 0.5), (side * 5.0, -0.38 + 5.0 * dihedral, -0.75),
-              (side * 5.0, -0.38 + 5.0 * dihedral, 0.15), 0.26, 0.10, BLUE_PRIMARY, METAL_LIGHT)
+              (side * 5.0, -0.38 + 5.0 * dihedral, 0.15), 0.26, 0.10, primary, METAL_LIGHT)
         # Wing gun pods (dark metal) at 2.2 m.
         box(body, (side * 2.2 - 0.07, -0.42, -1.9), (side * 2.2 + 0.07, -0.30, -1.2), METAL_DARK)
         # Horizontal stabiliser.
         panel(body, (0.0, 0.18, 2.6), (0.0, 0.18, 3.55), (side * 1.8, 0.20, 3.1), (side * 1.8, 0.20, 3.6),
-              0.12, 0.06, BLUE_PRIMARY, METAL_LIGHT)
+              0.12, 0.06, primary, METAL_LIGHT)
     # Vertical fin with dark tip band.
     panel(body, (0.0, 0.30, 2.3), (0.0, 0.30, 3.6), (0.0, 1.55, 3.15), (0.0, 1.55, 3.65), 0.14, 0.06,
-          BLUE_PRIMARY, None, vertical=True)
+          primary, None, vertical=True)
     panel(body, (0.0, 1.55, 3.15), (0.0, 1.55, 3.65), (0.0, 1.75, 3.35), (0.0, 1.75, 3.7), 0.06, 0.04,
-          BLUE_DARK, None, vertical=True)
+          dark, None, vertical=True)
     # Fixed landing gear legs (placeholder, no gear animation yet).
     for side in (-1.0, 1.0):
         box(body, (side * 1.3 - 0.05, -1.05, -1.1), (side * 1.3 + 0.05, -0.45, -0.95), METAL_DARK)
@@ -203,7 +207,7 @@ def build_blue_fighter_t1() -> tuple[Mesh, Mesh, Vec3]:
     # Propeller: spinner + two blades, modelled around its own origin (node placed at the nose).
     prop = Mesh()
     spinner = [ring(-0.35, 0.02, 0.02, 8), ring(-0.2, 0.18, 0.18, 8), ring(0.05, 0.24, 0.24, 8)]
-    loft(prop, spinner, BLUE_ACCENT, None, cap_front=True, cap_back=True)
+    loft(prop, spinner, accent, None, cap_front=True, cap_back=True)
     for side in (-1.0, 1.0):
         panel(prop, (0.0, side * 0.15, -0.12), (0.0, side * 0.15, 0.0), (0.0, side * 1.25, -0.08),
               (0.0, side * 1.25, 0.0), 0.06, 0.03, METAL_DARK, None, vertical=True)
@@ -320,6 +324,12 @@ def build_glb(name: str, parts: list[Part], animations: list[SpinAnimation] | No
 def blue_fighter_t1_glb() -> bytes:
     body, prop, origin = build_blue_fighter_t1()
     return build_glb("ac_blu_fighter_t1", [Part("Body", body), Part("Propeller", prop, origin)],
+                     [SpinAnimation("prop_spin", "Propeller")])
+
+
+def red_fighter_t1_glb() -> bytes:
+    body, prop, origin = build_blue_fighter_t1(RED_PRIMARY, RED_ACCENT, RED_DARK)
+    return build_glb("ac_red_fighter_t1", [Part("Body", body), Part("Propeller", prop, origin)],
                      [SpinAnimation("prop_spin", "Propeller")])
 
 
@@ -443,6 +453,7 @@ def write_outputs(outputs: dict[str, bytes], check: bool) -> int:
 
 MODELS = {
     "assets/aircraft/blue/fighter_t1/ac_blu_fighter_t1.glb": blue_fighter_t1_glb,
+    "assets/aircraft/red/fighter_t1/ac_red_fighter_t1.glb": red_fighter_t1_glb,
     "assets/ground/red/aa/gu_red_aa_gun.glb": red_aa_gun_glb,
     "assets/ground/red/aa/gu_red_aa_gun_destroyed.glb": red_aa_gun_destroyed_glb,
 }
