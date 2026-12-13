@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: GPL-2.0-only
+## Photograph map points: stay within `photo_range_m` of a target for `photo_time_s` (Scout camera).
+class_name ReconTargetsDef
+extends ObjectiveDef
+
+@export var target_markers: Array[StringName] = []
+@export_range(10.0, 2000.0, 5.0, "suffix:m") var photo_range_m: float = 250.0
+@export_range(0.1, 30.0, 0.1, "suffix:s") var photo_time_s: float = 2.0
+## How many photos are needed; 0 = all targets.
+@export_range(0, 50) var required: int = 0
+
+
+func kind_name() -> String:
+	return "ReconTargets"
+
+
+func referenced_markers() -> Array[StringName]:
+	return target_markers.duplicate()
+
+
+func _validate_fields(errors: PackedStringArray) -> void:
+	if target_markers.is_empty():
+		errors.append(_error("needs at least one target marker"))
+	if required < 0 or required > target_markers.size():
+		errors.append(_error("required must be within [0, %d]" % target_markers.size()))
+	if not (photo_range_m > 0.0) or not (photo_time_s > 0.0):
+		errors.append(_error("photo_range_m and photo_time_s must be > 0"))

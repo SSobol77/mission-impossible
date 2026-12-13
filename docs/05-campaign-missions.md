@@ -70,6 +70,10 @@ MissionDef
   rewards: RewardDef                   # base credits, per-star credits, sectors flipped
 ```
 
+Classes: `src/data/mission/` (see `docs/03-architecture.md` §4.4). Objectives reference map places by
+marker id and mission units by spawn group id; triggers combine conditions (time, area enter,
+objective state, unit count) with actions (spawn group, activate objective, message, weather).
+
 Validation rules (enforced by `tools/validate_content.gd` in CI):
 1. Exactly one primary objective; bonus objective exists.
 2. Every `spawn_marker` / `area` path referenced exists in `map_scene`.
