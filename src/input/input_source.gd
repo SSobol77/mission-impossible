@@ -1,0 +1,21 @@
+# SPDX-License-Identifier: GPL-2.0-only
+## Abstract producer of `ControlIntent`, polled exactly once per physics tick.
+##
+## Implementations: NullInputSource, ReplayInputSource, DeviceInputSource (keyboard/gamepad),
+## TouchInputSource, and AI pilot controllers. Because every source implements this interface,
+## AI, replays and tests drive the same flight code as the player.
+## Contract: `poll` returns a fresh, sanitized intent owned by the caller; it must not block and
+## must not mutate gameplay state.
+class_name InputSource
+extends RefCounted
+
+
+## Returns the intent for physics tick `tick` (monotonic, starting at 0 for the mission).
+func poll(_tick: int) -> ControlIntent:
+	push_error("InputSource.poll() is abstract; %s must override it" % get_script().resource_path)
+	return ControlIntent.neutral()
+
+
+## Called when the source becomes inactive (e.g. pause, device switch). Default: nothing.
+func reset() -> void:
+	pass
