@@ -65,7 +65,7 @@ func test_death_hides_aircraft_and_stops_flight() -> void:
 	_kill(_player, null)
 	assert_bool(_player.is_destroyed()).is_true()
 	assert_bool((_player.get_node(^"Model") as Node3D).visible).is_false()
-	assert_bool((_player.get_node(^"Explosion") as GPUParticles3D).emitting).is_true()
+	assert_bool((_player.get_node(^"MuzzleFlash") as Node3D).visible).is_false()
 	_advance(1.0)
 	assert_vector(_player.flight.position).is_equal(wreck_pos)
 

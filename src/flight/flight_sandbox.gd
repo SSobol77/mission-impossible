@@ -26,6 +26,8 @@ var _requested_source: InputSource
 @onready var projectile_pool: ProjectilePool = $ProjectilePool
 @onready var missile_pool: MissilePool = $MissilePool
 @onready var combat_session: CombatSession = $CombatSession
+@onready var combat_fx: CombatFx = $CombatFx
+@onready var threat_audio: ThreatAudio = $ThreatAudio
 
 
 func _ready() -> void:
@@ -51,6 +53,10 @@ func _ready() -> void:
 	else:
 		aircraft.input_source = DeviceInputSource.new() if use_device_input else demo_input()
 	combat_session.start(aircraft, start_position, start_heading)
+	combat_fx.band_heights = aircraft.band_heights
+	combat_fx.bind_pools(projectile_pool, missile_pool)
+	combat_fx.watch_aircraft(aircraft)
+	threat_audio.bind(aircraft)
 	combat_session.player_respawned.connect(_on_player_respawned)
 	camera_rig.target = aircraft
 	camera_rig.snap()

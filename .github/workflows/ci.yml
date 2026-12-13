@@ -94,6 +94,7 @@ jobs:
           python3 tools/gen_palette.py --check
           python3 tools/gen_placeholder_models.py --check
           python3 tools/gen_test_map.py --check
+          python3 tools/gen_sfx.py --check
 
       - name: Lint (gdformat + gdlint)
         run: ./tools/lint.sh
@@ -121,6 +122,11 @@ jobs:
       - name: AI cost probe (12 AI fighters, budget 2 ms/frame on reference)
         run: |
           PROBE_BUDGET_MS=4.0 timeout 600 "$GODOT_BIN" --headless --path . res://tools/probe_ai_cost.tscn 2>&1 | grep '"ai_fighters"'
+          test "${PIPESTATUS[0]}" -eq 0
+
+      - name: Particle budget probe (12-aircraft fight, <= 2,000 live particles)
+        run: |
+          timeout 600 "$GODOT_BIN" --headless --path . res://tools/probe_particles.tscn 2>&1 | grep '"peak_particles"'
           test "${PIPESTATUS[0]}" -eq 0
 
       - name: Upload test reports
