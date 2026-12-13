@@ -34,6 +34,8 @@ const DEFAULTS: Dictionary = {
 		&"touch_opacity": 0.8,
 		&"left_handed": false,
 		&"stick_dead_zone": 0.12,
+		&"gamepad_dead_zone": 0.15,
+		&"gamepad_response_exponent": 1.5,
 	},
 	&"accessibility":
 	{

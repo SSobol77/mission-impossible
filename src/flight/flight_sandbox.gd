@@ -2,8 +2,10 @@
 ## Free-flight sandbox: a map, one player aircraft and the chase camera, no mission logic.
 ##
 ## Used for flight/camera tuning, performance probes and device tests (M1). The map scene may
-## carry its `MissionBoundsDef` in the `bounds` metadata of its root node. Until a device input
-## source is assigned (`set_input_source`), the aircraft flies a gentle scripted weave.
+## carry its `MissionBoundsDef` in the `bounds` metadata of its root node. With `use_device_input`
+## the player flies with keyboard/gamepad (`DeviceInputSource`); otherwise (probes, attract mode)
+## the aircraft flies a scripted weave. Leaving the sandbox (pause action) is handled by the UI
+## child `SandboxMenu`, because gameplay modules must not read input devices.
 class_name FlightSandbox
 extends Node3D
 
@@ -12,6 +14,7 @@ const DEMO_SECONDS: int = 600
 @export var map_scene: PackedScene
 @export var start_position: Vector2 = Vector2(0.0, 1200.0)
 @export_range(0.0, 360.0) var start_heading: float = 0.0
+@export var use_device_input: bool = true
 
 var map: Node3D
 
@@ -28,7 +31,7 @@ func _ready() -> void:
 		if bounds is MissionBoundsDef:
 			aircraft.flight.bounds = bounds
 	aircraft.place(start_position, start_heading)
-	aircraft.input_source = demo_input()
+	aircraft.input_source = DeviceInputSource.new() if use_device_input else demo_input()
 	camera_rig.target = aircraft
 	camera_rig.snap()
 

@@ -16,7 +16,8 @@ var _sum_frame_ms: float = 0.0
 
 
 func _ready() -> void:
-	var sandbox: Node = (load("res://src/flight/flight_sandbox.tscn") as PackedScene).instantiate()
+	var sandbox: FlightSandbox = (load("res://src/flight/flight_sandbox.tscn") as PackedScene).instantiate()
+	sandbox.use_device_input = false
 	add_child(sandbox)
 
 

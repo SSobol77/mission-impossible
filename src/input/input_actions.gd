@@ -1,0 +1,98 @@
+# SPDX-License-Identifier: GPL-2.0-only
+## Default InputMap actions for keyboard/mouse and gamepad (docs/06-controls-ux.md §1).
+##
+## Installed from code rather than project.godot so that the bindings live in one reviewed
+## place and later rebinding (M5) can restore defaults. `install()` is idempotent and never
+## overwrites an action that already exists (user rebinding wins).
+## Gamepad bindings use device -1 (all devices), so hot-plugged pads work without re-binding.
+class_name InputActions
+extends RefCounted
+
+const STEER_LEFT: StringName = &"steer_left"
+const STEER_RIGHT: StringName = &"steer_right"
+const THROTTLE_UP: StringName = &"throttle_up"
+const THROTTLE_DOWN: StringName = &"throttle_down"
+const FIRE_PRIMARY: StringName = &"fire_primary"
+const FIRE_SECONDARY: StringName = &"fire_secondary"
+const ALTITUDE_UP: StringName = &"altitude_up"
+const ALTITUDE_DOWN: StringName = &"altitude_down"
+const SPECIAL: StringName = &"special"
+const PAUSE: StringName = &"pause"
+
+## Analog actions keep their own dead zone at 0; DeviceInputSource applies the radial dead zone
+## and response curve from Settings to the stick vector instead.
+const ANALOG_DEADZONE: float = 0.0
+const DIGITAL_DEADZONE: float = 0.5
+
+
+## All gameplay actions in a stable order (used by tests and the rebinding UI).
+static func all() -> Array[StringName]:
+	return [
+		STEER_LEFT,
+		STEER_RIGHT,
+		THROTTLE_UP,
+		THROTTLE_DOWN,
+		FIRE_PRIMARY,
+		FIRE_SECONDARY,
+		ALTITUDE_UP,
+		ALTITUDE_DOWN,
+		SPECIAL,
+		PAUSE,
+	]
+
+
+## Adds any missing default action. Returns the number of actions created.
+static func install() -> int:
+	var created: int = 0
+	created += _ensure(STEER_LEFT, ANALOG_DEADZONE, [_key(KEY_A), _key(KEY_LEFT), _axis(JOY_AXIS_LEFT_X, -1.0)])
+	created += _ensure(STEER_RIGHT, ANALOG_DEADZONE, [_key(KEY_D), _key(KEY_RIGHT), _axis(JOY_AXIS_LEFT_X, 1.0)])
+	created += _ensure(THROTTLE_UP, ANALOG_DEADZONE, [_key(KEY_W), _key(KEY_UP), _axis(JOY_AXIS_LEFT_Y, -1.0)])
+	created += _ensure(THROTTLE_DOWN, ANALOG_DEADZONE, [_key(KEY_S), _key(KEY_DOWN), _axis(JOY_AXIS_LEFT_Y, 1.0)])
+	created += _ensure(
+		FIRE_PRIMARY, DIGITAL_DEADZONE, [_key(KEY_SPACE), _mouse(MOUSE_BUTTON_LEFT), _axis(JOY_AXIS_TRIGGER_RIGHT, 1.0)]
+	)
+	created += _ensure(
+		FIRE_SECONDARY, DIGITAL_DEADZONE, [_key(KEY_F), _mouse(MOUSE_BUTTON_RIGHT), _button(JOY_BUTTON_RIGHT_SHOULDER)]
+	)
+	created += _ensure(ALTITUDE_UP, DIGITAL_DEADZONE, [_key(KEY_Q), _button(JOY_BUTTON_DPAD_UP)])
+	created += _ensure(ALTITUDE_DOWN, DIGITAL_DEADZONE, [_key(KEY_E), _button(JOY_BUTTON_DPAD_DOWN)])
+	created += _ensure(SPECIAL, DIGITAL_DEADZONE, [_key(KEY_R), _button(JOY_BUTTON_A)])
+	created += _ensure(PAUSE, DIGITAL_DEADZONE, [_key(KEY_ESCAPE), _button(JOY_BUTTON_START)])
+	return created
+
+
+static func _ensure(action: StringName, deadzone: float, events: Array[InputEvent]) -> int:
+	if InputMap.has_action(action):
+		return 0
+	InputMap.add_action(action, deadzone)
+	for event: InputEvent in events:
+		InputMap.action_add_event(action, event)
+	return 1
+
+
+static func _key(keycode: Key) -> InputEvent:
+	var e: InputEventKey = InputEventKey.new()
+	# Physical keys keep WASD/QE in the same place on AZERTY/QWERTZ layouts.
+	e.physical_keycode = keycode
+	return e
+
+
+static func _mouse(button: MouseButton) -> InputEvent:
+	var e: InputEventMouseButton = InputEventMouseButton.new()
+	e.button_index = button
+	return e
+
+
+static func _button(button: JoyButton) -> InputEvent:
+	var e: InputEventJoypadButton = InputEventJoypadButton.new()
+	e.device = -1
+	e.button_index = button
+	return e
+
+
+static func _axis(axis: JoyAxis, direction: float) -> InputEvent:
+	var e: InputEventJoypadMotion = InputEventJoypadMotion.new()
+	e.device = -1
+	e.axis = axis
+	e.axis_value = direction
+	return e

@@ -15,7 +15,12 @@
 - Optional **tilt steering** (gyroscope) replaces stick X; off by default (decision D-4).
 - **Auto-fire assist** (setting): primary fires automatically when a target is inside the aim cone. Default ON on touch, OFF on gamepad/keyboard.
 - All on-screen controls: size scale 80–130 %, opacity 30–100 %, left-handed mirror layout.
-- Dead zones and curves configurable per device class; stored in `Settings`.
+- Dead zones and curves configurable per device class; stored in `Settings`
+  (`controls/stick_dead_zone` for touch, `controls/gamepad_dead_zone` 0.15 and
+  `controls/gamepad_response_exponent` 1.5 for gamepads: radial dead zone, then power curve).
+- Keyboard/gamepad bindings are installed from code by `src/input/input_actions.gd` (physical
+  keys, so WASD/QE stay in place on AZERTY/QWERTZ; gamepad events on all devices, so hot-plugged
+  pads work). Existing actions are never overwritten, so user rebinding (M5) wins.
 
 ## 2. HUD (landscape, safe-area aware)
 
