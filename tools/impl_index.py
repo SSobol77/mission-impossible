@@ -499,8 +499,8 @@ def git_changes(base: str) -> list[tuple[str, str, Optional[str], Optional[int],
     result = []
     for line in git("diff", "--name-status", "-M", merge_base, "HEAD").splitlines():
         fields = line.split("\t")
-        if fields[-1].startswith(INDEX_PREFIX):
-            continue  # the index records itself only implicitly
+        if fields[-1].startswith(INDEX_PREFIX) or set(Path(fields[-1]).parts) & SKIP_PARTS:
+            continue  # the index records itself only implicitly; vendored addons are not mapped
         code = fields[0][0]
         if code == "R":
             old, new = fields[1], fields[2]
