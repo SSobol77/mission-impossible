@@ -88,6 +88,9 @@ jobs:
       - name: Architecture check
         run: python3 tools/check_architecture.py
 
+      - name: UI theme check (no per-control overrides, docs/assets/14-ui.md §7)
+        run: python3 tools/check_ui_theme.py
+
       - name: Asset checks (naming, provenance, triangle budgets, palette)
         run: |
           python3 tools/check_assets.py
@@ -95,6 +98,7 @@ jobs:
           python3 tools/gen_placeholder_models.py --check
           python3 tools/gen_test_map.py --check
           python3 tools/gen_sfx.py --check
+          python3 tools/gen_icons.py --check
           python3 tools/gen_invalid_fixtures.py --check
 
       - name: Lint (gdformat + gdlint)
@@ -102,6 +106,9 @@ jobs:
 
       - name: Import project
         run: godot --headless --path . --import
+
+      - name: UI theme up to date (UiTheme.build() vs assets/ui/ui_neu_theme_main.tres)
+        run: timeout 120 godot --headless --path . -s tools/gen_theme.gd -- --check
 
       - name: Content validation (docs/05 §4 rules 1-5, definition validate())
         run: timeout 300 godot --headless --path . -s tools/validate_content.gd

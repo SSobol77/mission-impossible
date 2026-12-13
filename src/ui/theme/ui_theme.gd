@@ -1,0 +1,190 @@
+# SPDX-License-Identifier: GPL-2.0-only
+## Builder of the main UI theme (M3-12, docs/assets/14-ui.md §1-2). `tools/gen_theme.gd` saves
+## `build()` to `assets/ui/ui_neu_theme_main.tres`, which `project.godot` sets as the project theme
+## (`gui/theme/custom`), so every Control uses it without per-control overrides.
+##
+## Controls pick a look with `theme_type_variation` (constants below); sizes are viewport units at
+## the 1920×1080 base resolution (scaled with the window by `canvas_items` stretch).
+## Fonts: Inter (body, buttons; variable `wght` 400/600), Rajdhani SemiBold (headings, HUD numbers),
+## JetBrains Mono (debug). Every font falls back to Inter and then JetBrains Mono for symbols
+## (▸ ⚠ ✓ ✗ ★ ☆) and diacritics; Polish coverage is tested (tests/unit/ui/test_ui_theme.gd).
+class_name UiTheme
+extends RefCounted
+
+const PATH: String = "res://assets/ui/ui_neu_theme_main.tres"
+const FONT_INTER: String = "res://assets/ui/fonts/ui_neu_font_inter_var.ttf"
+const FONT_RAJDHANI: String = "res://assets/ui/fonts/ui_neu_font_rajdhani_semibold.ttf"
+const FONT_MONO: String = "res://assets/ui/fonts/ui_neu_font_jetbrainsmono_regular.ttf"
+
+# Palette (docs/assets/11-art-bible.md, docs/assets/14-ui.md §1).
+const INK: Color = Color(0.0549, 0.0902, 0.149, 1.0)
+const PANEL: Color = Color(0.0549, 0.0902, 0.149, 0.8)
+const BACKDROP: Color = Color(0.0549, 0.0902, 0.149, 0.82)
+const BORDER: Color = Color(0.373, 0.827, 0.953, 0.4)
+const ACCENT: Color = Color(0.373, 0.827, 0.953, 1.0)
+const TEXT: Color = Color(0.91, 0.933, 0.961, 1.0)
+const TEXT_DIM: Color = Color(0.624, 0.69, 0.765, 1.0)
+const OBJECTIVE: Color = Color(0.949, 0.761, 0.188, 1.0)
+const ALLY: Color = Color(0.176, 0.424, 0.875, 1.0)
+const ENEMY: Color = Color(0.784, 0.192, 0.169, 1.0)
+const DANGER: Color = Color(1.0, 0.353, 0.278, 1.0)
+const BUTTON_FILL: Color = Color(0.086, 0.137, 0.227, 0.92)
+const CORNER: int = 6
+
+# Type variations.
+const TITLE: StringName = &"TitleLabel"
+const HEADING: StringName = &"HeadingLabel"
+const DIM: StringName = &"DimLabel"
+const REWARD: StringName = &"RewardLabel"
+const HUD: StringName = &"HudLabel"
+const HUD_SMALL: StringName = &"HudSmallLabel"
+const HUD_BANNER: StringName = &"HudBannerLabel"
+const HUD_PROMPT: StringName = &"HudPromptLabel"
+const MONO: StringName = &"MonoLabel"
+const STEPPER: StringName = &"StepperButton"
+const HUD_PANEL: StringName = &"HudPanel"
+const MENU_BOX: StringName = &"MenuBox"
+const WIDE_ROW: StringName = &"WideRow"
+const SCREEN_MARGIN: StringName = &"ScreenMargin"
+
+## Label variation -> [font key, size, colour, outline size]. Font keys: body, semibold, heading, mono.
+const LABELS: Dictionary[StringName, Array] = {
+	TITLE: [&"heading", 64, TEXT, 0],
+	HEADING: [&"heading", 40, TEXT, 0],
+	DIM: [&"body", 20, TEXT_DIM, 0],
+	REWARD: [&"heading", 36, OBJECTIVE, 0],
+	HUD: [&"heading", 28, TEXT, 6],
+	HUD_SMALL: [&"body", 21, TEXT, 6],
+	HUD_BANNER: [&"heading", 52, TEXT, 8],
+	HUD_PROMPT: [&"semibold", 30, OBJECTIVE, 6],
+	MONO: [&"mono", 18, TEXT, 5],
+}
+
+const BODY_SIZE: int = 22
+const BUTTON_SIZE: int = 28
+
+
+## Builds the theme. Sub-resources get stable ids so the saved file is reproducible.
+static func build() -> Theme:
+	var theme: Theme = Theme.new()
+	var fonts: Dictionary[StringName, Font] = _fonts()
+	theme.default_font = fonts[&"body"]
+	theme.default_font_size = BODY_SIZE
+	_labels(theme, fonts)
+	_buttons(theme, fonts)
+	_containers(theme)
+	_bars(theme)
+	return theme
+
+
+static func _fonts() -> Dictionary[StringName, Font]:
+	var inter: FontFile = load(FONT_INTER)
+	var rajdhani: FontFile = load(FONT_RAJDHANI)
+	var mono: FontFile = load(FONT_MONO)
+	var wght: int = TextServerManager.get_primary_interface().name_to_tag("wght")
+	var body: FontVariation = _variation(&"font_body", inter, {wght: 400})
+	var semibold: FontVariation = _variation(&"font_semibold", inter, {wght: 600})
+	var heading: FontVariation = _variation(&"font_heading", rajdhani, {})
+	var code: FontVariation = _variation(&"font_mono", mono, {})
+	var symbols: FontVariation = _variation(&"font_symbols", mono, {})
+	body.fallbacks = [symbols]
+	semibold.fallbacks = [symbols]
+	heading.fallbacks = [body, symbols]
+	code.fallbacks = [body]
+	return {&"body": body, &"semibold": semibold, &"heading": heading, &"mono": code}
+
+
+static func _variation(id: StringName, base: Font, opentype: Dictionary) -> FontVariation:
+	var font: FontVariation = FontVariation.new()
+	font.base_font = base
+	font.variation_opentype = opentype
+	font.resource_scene_unique_id = String(id)
+	return font
+
+
+static func _labels(theme: Theme, fonts: Dictionary[StringName, Font]) -> void:
+	theme.set_color(&"font_color", &"Label", TEXT)
+	theme.set_color(&"font_outline_color", &"Label", INK)
+	theme.set_constant(&"outline_size", &"Label", 0)
+	theme.set_constant(&"line_spacing", &"Label", 2)
+	for variation: StringName in LABELS:
+		var spec: Array = LABELS[variation]
+		var font_key: StringName = spec[0]
+		var size: int = spec[1]
+		var color: Color = spec[2]
+		var outline: int = spec[3]
+		theme.set_type_variation(variation, &"Label")
+		theme.set_font(&"font", variation, fonts[font_key])
+		theme.set_font_size(&"font_size", variation, size)
+		theme.set_color(&"font_color", variation, color)
+		theme.set_constant(&"outline_size", variation, outline)
+
+
+static func _buttons(theme: Theme, fonts: Dictionary[StringName, Font]) -> void:
+	for type: StringName in [&"Button", &"CheckButton", &"OptionButton"]:
+		theme.set_font(&"font", type, fonts[&"semibold"])
+		theme.set_font_size(&"font_size", type, BUTTON_SIZE)
+		theme.set_color(&"font_color", type, TEXT)
+		theme.set_color(&"font_hover_color", type, TEXT)
+		theme.set_color(&"font_pressed_color", type, INK)
+		theme.set_color(&"font_focus_color", type, TEXT)
+		theme.set_color(&"font_hover_pressed_color", type, INK)
+		theme.set_color(&"font_disabled_color", type, Color(TEXT_DIM, 0.5))
+		theme.set_constant(&"h_separation", type, 12)
+		var key: String = String(type).to_snake_case()
+		theme.set_stylebox(&"normal", type, _box("%s_normal" % key, BUTTON_FILL, BORDER, 1, 24, 14))
+		theme.set_stylebox(&"hover", type, _box("%s_hover" % key, BUTTON_FILL.lightened(0.08), ACCENT, 1, 24, 14))
+		theme.set_stylebox(&"pressed", type, _box("%s_pressed" % key, ACCENT, ACCENT, 1, 24, 14))
+		theme.set_stylebox(&"hover_pressed", type, _box("%s_hover_pressed" % key, ACCENT, ACCENT, 1, 24, 14))
+		theme.set_stylebox(
+			&"disabled", type, _box("%s_disabled" % key, Color(BUTTON_FILL, 0.5), Color(BORDER, 0.2), 1, 24, 14)
+		)
+		var focus: StyleBoxFlat = _box("%s_focus" % key, Color(0, 0, 0, 0), OBJECTIVE, 3, 24, 14)
+		focus.draw_center = false
+		focus.expand_margin_left = 3
+		focus.expand_margin_right = 3
+		focus.expand_margin_top = 3
+		focus.expand_margin_bottom = 3
+		theme.set_stylebox(&"focus", type, focus)
+	theme.set_type_variation(STEPPER, &"Button")
+	theme.set_font(&"font", STEPPER, fonts[&"heading"])
+	theme.set_font_size(&"font_size", STEPPER, 34)
+
+
+static func _containers(theme: Theme) -> void:
+	theme.set_stylebox(&"panel", &"PanelContainer", _box("panel", PANEL, BORDER, 1, 32, 28))
+	theme.set_stylebox(&"panel", &"Panel", _box("panel_plain", PANEL, BORDER, 1, 0, 0))
+	theme.set_type_variation(HUD_PANEL, &"PanelContainer")
+	theme.set_stylebox(&"panel", HUD_PANEL, _box("hud_panel", Color(INK, 0.7), Color(0, 0, 0, 0), 0, 14, 10))
+	theme.set_constant(&"separation", &"VBoxContainer", 10)
+	theme.set_constant(&"separation", &"HBoxContainer", 12)
+	theme.set_type_variation(MENU_BOX, &"VBoxContainer")
+	theme.set_constant(&"separation", MENU_BOX, 16)
+	theme.set_type_variation(WIDE_ROW, &"HBoxContainer")
+	theme.set_constant(&"separation", WIDE_ROW, 24)
+	theme.set_type_variation(SCREEN_MARGIN, &"MarginContainer")
+	for side: StringName in [&"margin_left", &"margin_right", &"margin_top", &"margin_bottom"]:
+		theme.set_constant(side, SCREEN_MARGIN, 48)
+
+
+static func _bars(theme: Theme) -> void:
+	theme.set_stylebox(&"background", &"ProgressBar", _box("bar_bg", Color(INK, 0.7), BORDER, 1, 0, 0))
+	theme.set_stylebox(&"fill", &"ProgressBar", _box("bar_fill", ACCENT, Color(0, 0, 0, 0), 0, 0, 0))
+	theme.set_color(&"font_color", &"ProgressBar", TEXT)
+
+
+static func _box(
+	id: String, fill: Color, border: Color, border_px: int, margin_h: float, margin_v: float
+) -> StyleBoxFlat:
+	var box: StyleBoxFlat = StyleBoxFlat.new()
+	box.bg_color = fill
+	box.border_color = border
+	box.set_border_width_all(border_px)
+	box.set_corner_radius_all(CORNER)
+	box.content_margin_left = margin_h
+	box.content_margin_right = margin_h
+	box.content_margin_top = margin_v
+	box.content_margin_bottom = margin_v
+	box.anti_aliasing = true
+	box.resource_scene_unique_id = id
+	return box

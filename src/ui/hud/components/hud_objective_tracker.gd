@@ -1,0 +1,99 @@
+# SPDX-License-Identifier: GPL-2.0-only
+## UI-HUD-OBJ (M3-12, docs/assets/14-ui.md §4): objective tracker, top-left, at most `MAX_LINES`
+## lines. Each line: objective icon + "state, role, title, progress" text. Active objectives in
+## Objective yellow, completed ones get a yellow tick, failed ones are dimmed red.
+## Rows are reused (no node churn when progress changes).
+class_name HudObjectiveTracker
+extends VBoxContainer
+
+const MAX_LINES: int = 3
+const ICON_SIZE: Vector2 = Vector2(30, 30)
+const FAILED_TINT: Color = Color(1.0, 0.353, 0.278, 0.75)
+
+
+## One objective as the tracker shows it.
+class Entry:
+	extends RefCounted
+	var id: StringName
+	var objective: ObjectiveDef
+	var state: ObjectiveDef.State
+	var text: String
+
+	func _init(p_objective: ObjectiveDef, p_state: ObjectiveDef.State, p_text: String) -> void:
+		id = p_objective.id
+		objective = p_objective
+		state = p_state
+		text = p_text
+
+
+var _rows: Array[HBoxContainer] = []
+var _shown: Array[StringName] = []
+
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for i: int in MAX_LINES:
+		var row: HBoxContainer = HBoxContainer.new()
+		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var icon: TextureRect = TextureRect.new()
+		icon.custom_minimum_size = ICON_SIZE
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		row.add_child(icon)
+		var label: Label = Label.new()
+		label.theme_type_variation = UiTheme.HUD_SMALL
+		row.add_child(label)
+		row.visible = false
+		add_child(row)
+		_rows.append(row)
+
+
+## Shows the most relevant `MAX_LINES` entries (see `select`); returns their ids in display order.
+func show_entries(entries: Array[Entry]) -> Array[StringName]:
+	var picked: Array[Entry] = select(entries)
+	_shown.clear()
+	for i: int in _rows.size():
+		var row: HBoxContainer = _rows[i]
+		row.visible = i < picked.size()
+		if not row.visible:
+			continue
+		var entry: Entry = picked[i]
+		_shown.append(entry.id)
+		var icon: TextureRect = row.get_child(0)
+		var label: Label = row.get_child(1)
+		icon.texture = IconSet.objective_icon(entry.objective)
+		if label.text != entry.text:
+			label.text = entry.text
+		match entry.state:
+			ObjectiveDef.State.COMPLETED:
+				row.modulate = UiTheme.OBJECTIVE
+				icon.modulate = Color.WHITE
+			ObjectiveDef.State.FAILED:
+				row.modulate = FAILED_TINT
+				icon.modulate = Color.WHITE
+			_:
+				row.modulate = Color.WHITE
+				icon.modulate = UiTheme.OBJECTIVE
+	return _shown.duplicate()
+
+
+func shown_ids() -> Array[StringName]:
+	return _shown.duplicate()
+
+
+## Display order: active before finished, then primary, secondary, bonus; mission order last.
+## At most `MAX_LINES` entries.
+static func select(entries: Array[Entry]) -> Array[Entry]:
+	var order: Array[int] = []
+	for i: int in entries.size():
+		order.append(i)
+	order.sort_custom(func(a: int, b: int) -> bool: return _rank(entries[a], a) < _rank(entries[b], b))
+	var out: Array[Entry] = []
+	for i: int in order.slice(0, MAX_LINES):
+		out.append(entries[i])
+	return out
+
+
+static func _rank(entry: Entry, index: int) -> int:
+	var finished: int = 0 if entry.state == ObjectiveDef.State.ACTIVE else 1
+	return finished * 10000 + int(entry.objective.role) * 100 + index

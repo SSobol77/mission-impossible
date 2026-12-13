@@ -1,0 +1,53 @@
+# SPDX-License-Identifier: GPL-2.0-only
+## UI-HUD-AMMO (M3-12): weapon icons with counts: gun rounds (∞ = unlimited), missiles, flares.
+## Entries the aircraft does not carry are hidden. The special-ability cooldown ring comes with the
+## role kits (M4-01/M4-02).
+class_name HudAmmoPanel
+extends HBoxContainer
+
+const ICON_SIZE: Vector2 = Vector2(30, 30)
+const ENTRIES: Array[StringName] = [&"weapon_mg", &"weapon_missile_ir", &"weapon_flares"]
+
+var _labels: Array[Label] = []
+var _groups: Array[HBoxContainer] = []
+
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	theme_type_variation = UiTheme.WIDE_ROW
+	for icon_name: StringName in ENTRIES:
+		var group: HBoxContainer = HBoxContainer.new()
+		group.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var icon: TextureRect = TextureRect.new()
+		icon.texture = IconSet.texture(icon_name)
+		icon.custom_minimum_size = ICON_SIZE
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		group.add_child(icon)
+		var label: Label = Label.new()
+		label.theme_type_variation = UiTheme.HUD
+		group.add_child(label)
+		add_child(group)
+		_groups.append(group)
+		_labels.append(label)
+
+
+## Counts as text; an empty string hides that entry.
+func set_counts(gun: String, missiles: String, flares: String) -> void:
+	var values: PackedStringArray = [gun, missiles, flares]
+	for i: int in values.size():
+		_groups[i].visible = values[i] != ""
+		if _labels[i].text != values[i]:
+			_labels[i].text = values[i]
+
+
+## Counts of an aircraft: gun ("∞" when unlimited), missiles and flares ("" when not carried).
+static func counts_of(aircraft: Aircraft) -> PackedStringArray:
+	var gun: String = "∞"
+	if aircraft.primary_gun != null and aircraft.primary_gun.weapon.ammo > 0:
+		gun = str(aircraft.primary_gun.ammo_left)
+	var missiles: String = str(aircraft.missile_launcher.ammo_left) if aircraft.missile_launcher != null else ""
+	var flares: String = ""
+	if aircraft.flare_charges > 0 or aircraft.definition.special_charges > 0:
+		flares = str(aircraft.flare_charges)
+	return [gun, missiles, flares]

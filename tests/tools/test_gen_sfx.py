@@ -66,11 +66,11 @@ class GenSfxTest(unittest.TestCase):
     def test_names_follow_asset_rules(self) -> None:
         for path in self.files:
             self.assertRegex(path.name, r"^sfx_neu_[a-z0-9_]+\.wav$")
-            self.assertIn(path.parent.name, ("combat", "engines", "cockpit"))
+            self.assertIn(path.parent.name, ("combat", "engines", "cockpit", "ui"))
 
     def test_catalogue_size_and_variations(self) -> None:
         names = [p.name for p in self.files]
-        self.assertEqual(len(names), 80)
+        self.assertEqual(len(names), 92)
         for prefix, count in (
             ("sfx_neu_hit_metal_", 6),
             ("sfx_neu_hit_player_", 6),
@@ -79,8 +79,21 @@ class GenSfxTest(unittest.TestCase):
             ("sfx_neu_aa_flak_burst_", 4),
             ("sfx_neu_gun_twin_start_", 3),
             ("sfx_neu_gun_twin_tail_", 2),
+            ("sfx_neu_ui_", 12),
+            ("sfx_neu_ui_star_", 3),
         ):
             self.assertEqual(sum(1 for n in names if n.startswith(prefix)), count, prefix)
+
+    def test_ui_sounds_are_short_except_the_fanfare(self) -> None:
+        # docs/assets/13-audio.md SFX-UI-*: < 300 ms, the unlock fanfare may be longer.
+        for path, data in self.files.items():
+            if path.parent.name != "ui":
+                continue
+            seconds = len(_chunks(data)[b"data"]) / 2 / gen_sfx.RATE
+            if path.name == "sfx_neu_ui_unlock.wav":
+                self.assertLess(seconds, 1.5)
+            else:
+                self.assertLessEqual(seconds, 0.3, path.name)
 
     def test_gun_loops_carry_whole_shots(self) -> None:
         # 1 s loops at the baked rate: the envelope has exactly `rate` attacks per loop.

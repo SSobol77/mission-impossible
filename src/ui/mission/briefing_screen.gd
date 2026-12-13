@@ -37,11 +37,35 @@ func _ready() -> void:
 ## Objective lines as shown in the briefing: role mark + title; hidden objectives are skipped.
 static func objective_lines(def: MissionDef) -> PackedStringArray:
 	var out: PackedStringArray = PackedStringArray()
-	for objective: ObjectiveDef in def.objectives:
-		if objective.hidden_until_active and not objective.active_at_start:
-			continue
+	for objective: ObjectiveDef in shown_objectives(def):
 		out.append("%s%s" % [MissionHud.ROLE_PREFIX[objective.role], TranslationServer.translate(objective.title_key)])
 	return out
+
+
+## Objectives the briefing reveals (hidden-until-active ones that start inactive are skipped).
+static func shown_objectives(def: MissionDef) -> Array[ObjectiveDef]:
+	var out: Array[ObjectiveDef] = []
+	for objective: ObjectiveDef in def.objectives:
+		if not (objective.hidden_until_active and not objective.active_at_start):
+			out.append(objective)
+	return out
+
+
+## Objective icon (Objective yellow) + text.
+static func _objective_row(objective: ObjectiveDef, text: String) -> HBoxContainer:
+	var row: HBoxContainer = HBoxContainer.new()
+	var icon: TextureRect = TextureRect.new()
+	icon.texture = IconSet.objective_icon(objective)
+	icon.custom_minimum_size = Vector2(32, 32)
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.modulate = UiTheme.OBJECTIVE
+	row.add_child(icon)
+	var label: Label = UiKit.label(text)
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(label)
+	return row
 
 
 static func aircraft_line(def: MissionDef) -> String:
@@ -77,12 +101,10 @@ func _build() -> void:
 	background.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(background)
 	var margin: MarginContainer = MarginContainer.new()
+	margin.theme_type_variation = UiTheme.SCREEN_MARGIN
 	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
-	for side: StringName in [&"margin_left", &"margin_right", &"margin_top", &"margin_bottom"]:
-		margin.add_theme_constant_override(side, 48)
 	add_child(margin)
-	var columns: HBoxContainer = HBoxContainer.new()
-	columns.add_theme_constant_override(&"separation", 40)
+	var columns: HBoxContainer = UiKit.hbox()
 	margin.add_child(columns)
 	_preview = MapPreview.new()
 	_preview.name = "MapPreview"
@@ -90,25 +112,25 @@ func _build() -> void:
 	_preview.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	columns.add_child(_preview)
 	_preview.set_mission(mission)
-	var text: VBoxContainer = VBoxContainer.new()
+	var text: VBoxContainer = UiKit.vbox()
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	text.add_theme_constant_override(&"separation", 14)
 	columns.add_child(text)
-	text.add_child(UiKit.label(tr(mission.title_key), 44))
-	var briefing: Label = UiKit.label(tr(mission.briefing_key), 24)
+	text.add_child(UiKit.label(tr(mission.title_key), UiTheme.TITLE))
+	var briefing: Label = UiKit.label(tr(mission.briefing_key))
 	briefing.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	briefing.custom_minimum_size = Vector2(600, 0)
 	text.add_child(briefing)
-	text.add_child(UiKit.label("Objectives", 30))
-	for line: String in objective_lines(mission):
-		text.add_child(UiKit.label("▸ " + line, 24))
-	text.add_child(UiKit.label(aircraft_line(mission), 22))
-	var buttons: HBoxContainer = HBoxContainer.new()
-	buttons.add_theme_constant_override(&"separation", 24)
+	text.add_child(UiKit.label("Objectives", UiTheme.HEADING))
+	var lines: PackedStringArray = objective_lines(mission)
+	var shown: Array[ObjectiveDef] = shown_objectives(mission)
+	for i: int in lines.size():
+		text.add_child(_objective_row(shown[i], lines[i]))
+	text.add_child(UiKit.label(aircraft_line(mission), UiTheme.DIM))
+	var buttons: HBoxContainer = UiKit.hbox()
 	text.add_child(buttons)
-	start_button = UiKit.button("Start mission", start_mission)
+	start_button = UiKit.button("Start mission", start_mission, UiSounds.CONFIRM)
 	start_button.name = "StartButton"
-	back_button = UiKit.button("Back", go_back)
+	back_button = UiKit.button("Back", go_back, UiSounds.BACK)
 	back_button.name = "BackButton"
 	buttons.add_child(start_button)
 	buttons.add_child(back_button)

@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: GPL-2.0-only
 ## Mission HUD (M3-06, docs/06-controls-ux.md §2): objective tracker, timer, stars preview, HP,
 ## band, ammo/missiles, radar, off-screen indicators, lock warning, radio box with subtitles and
-## the end banner. Final look (theme, components, icons) comes with M3-12.
+## the end banner, warnings. Built from the reusable HUD component scenes of M3-12
+## (`src/ui/hud/components/`, docs/assets/14-ui.md §4) and styled only by the project theme.
 ##
 ## Update model:
 ## - Signal-driven: objectives (state/progress), radio messages, mission end, HP (damaged/revived),
@@ -16,11 +17,10 @@ extends CanvasLayer
 
 const STATUS_HZ: float = 10.0
 const EDGE_PAD: float = 16.0
-const FONT_SIZE: int = 24
-const OUTLINE: Color = Color(0.0549, 0.0902, 0.149, 1)
 const STATE_ICONS: PackedStringArray = ["·", "▸", "✓", "✗"]
 const ROLE_PREFIX: PackedStringArray = ["", "(2) ", "★ "]
-const SPEAKER_KEYS: PackedStringArray = ["COMMAND", "WINGMAN", "GROUND", "RED"]
+const SPEAKER_KEYS: PackedStringArray = HudRadioBox.SPEAKER_KEYS
+const COMPONENTS: String = "res://src/ui/hud/components/"
 
 var controller: MissionController
 var director: MissionDirector
@@ -39,17 +39,16 @@ var radar_usec_total: int = 0
 var indicators_usec_total: int = 0
 
 var _status_since: float = 0.0
-var _radio_queue: Array[ShowMessageActionDef] = []
-var _radio_left: float = 0.0
+var _out_of_bounds: bool = false
 var _safe: MarginContainer
-var _objectives: VBoxContainer
-var _clock: Label
-var _hp: Label
-var _hp_bar: ProgressBar
-var _band: Label
-var _ammo: Label
-var _radio: PanelContainer
-var _radio_label: Label
+var _objectives: HudObjectiveTracker
+var _timer: HudTimer
+var _hp: HudHealthBar
+var _band: HudBandGauge
+var _ammo: HudAmmoPanel
+var _ammo_text: String = ""
+var _radio: HudRadioBox
+var _warning: HudWarningBanner
 var _banner: Label
 var _prompt: Label
 var _radar: RadarView
@@ -95,9 +94,10 @@ func bind(p_controller: MissionController) -> void:
 	player.health.revived.connect(_refresh_hp)
 	player.health.died.connect(func(_killer: Node) -> void: _refresh_hp())
 	player.band_changed.connect(func(_old: AltitudeBand.Band, _new: AltitudeBand.Band) -> void: _refresh_band())
+	player.out_of_bounds_warning.connect(func(active: bool) -> void: _out_of_bounds = active)
 	_rebuild_objectives()
 	_refresh_hp()
-	_refresh_band()
+	_band.set_band(player.flight.effective_band(), false)
 	_refresh_status()
 
 
@@ -107,10 +107,6 @@ func _process(delta: float) -> void:
 	if _status_since >= 1.0 / STATUS_HZ:
 		_status_since = 0.0
 		_refresh_status()
-	if _radio_left > 0.0:
-		_radio_left -= delta
-		if _radio_left <= 0.0:
-			_next_message()
 	var own: int = Time.get_ticks_usec() - t0
 	var radar_cost: int = _radar.take_draw_usec()
 	var indicator_cost: int = _indicators.take_draw_usec()
@@ -195,15 +191,14 @@ static func safe_margins(window_size: Vector2i, safe: Rect2i, viewport_size: Vec
 	return Vector4(left, top, right, bottom)
 
 
+## Accessibility / test text of the ammo panel: "Ammo n   Msl n   Flr n".
 static func ammo_text(aircraft: Aircraft) -> String:
-	var gun: String = "∞"
-	if aircraft.primary_gun != null and aircraft.primary_gun.weapon.ammo > 0:
-		gun = str(aircraft.primary_gun.ammo_left)
-	var text: String = "Ammo %s" % gun
-	if aircraft.missile_launcher != null:
-		text += "   Msl %d" % aircraft.missile_launcher.ammo_left
-	if aircraft.flare_charges > 0 or aircraft.definition.special_charges > 0:
-		text += "   Flr %d" % aircraft.flare_charges
+	var counts: PackedStringArray = HudAmmoPanel.counts_of(aircraft)
+	var text: String = "Ammo %s" % counts[0]
+	if counts[1] != "":
+		text += "   Msl %s" % counts[1]
+	if counts[2] != "":
+		text += "   Flr %s" % counts[2]
 	return text
 
 
@@ -211,23 +206,47 @@ static func ammo_text(aircraft: Aircraft) -> String:
 
 
 func clock_text() -> String:
-	return _clock.text
+	return _timer.display_text()
 
 
 func hp_text() -> String:
-	return _hp.text
+	return _hp.caption()
 
 
 func band_text() -> String:
-	return _band.text
+	return _band.caption()
 
 
 func status_ammo_text() -> String:
-	return _ammo.text
+	return _ammo_text
 
 
 func radio_text() -> String:
-	return _radio_label.text if _radio.visible else ""
+	return _radio.current_text()
+
+
+func warning_text() -> String:
+	return _warning.current_text()
+
+
+func health_bar() -> HudHealthBar:
+	return _hp
+
+
+func band_gauge() -> HudBandGauge:
+	return _band
+
+
+func radio_box() -> HudRadioBox:
+	return _radio
+
+
+func warning_banner() -> HudWarningBanner:
+	return _warning
+
+
+func objective_tracker() -> HudObjectiveTracker:
+	return _objectives
 
 
 func banner_text() -> String:
@@ -277,20 +296,7 @@ func set_safe_margins(m: Vector4) -> void:
 
 
 func show_message(message: ShowMessageActionDef) -> void:
-	_radio_queue.append(message)
-	if _radio_left <= 0.0:
-		_next_message()
-
-
-func _next_message() -> void:
-	if _radio_queue.is_empty():
-		_radio.visible = false
-		_radio_left = 0.0
-		return
-	var message: ShowMessageActionDef = _radio_queue.pop_front()
-	_radio_label.text = "%s: %s" % [SPEAKER_KEYS[message.speaker], tr(message.text_key)]
-	_radio.visible = true
-	_radio_left = message.duration_s
+	_radio.enqueue(message)
 
 
 func _refresh_status() -> void:
@@ -298,8 +304,12 @@ func _refresh_status() -> void:
 		return
 	var limit: float = director.time_left()
 	var clock: String = format_time(limit if not is_inf(limit) else director.time_s)
-	_set_text(_clock, "⏱ %s   %s" % [clock, stars_text(preview_stars(director.objectives()))])
-	_set_text(_ammo, ammo_text(player))
+	_timer.set_state(clock, preview_stars(director.objectives()))
+	var counts: PackedStringArray = HudAmmoPanel.counts_of(player)
+	_ammo.set_counts(counts[0], counts[1], counts[2])
+	_ammo_text = ammo_text(player)
+	var missile: bool = player.combat_target.incoming_missiles > 0
+	_warning.set_warning(HudWarningBanner.most_urgent(missile, _hp.is_low(), _out_of_bounds))
 	_refresh_prompt()
 
 
@@ -355,31 +365,33 @@ static func _set_text(label: Label, text: String) -> void:
 
 
 func _refresh_hp() -> void:
-	var pct: int = roundi(player.health.ratio() * 100.0)
-	_hp.text = "HP %d%%" % pct
-	_hp_bar.value = pct
+	_hp.set_ratio(player.health.ratio())
 
 
 func _refresh_band() -> void:
-	_band.text = "Band %s" % AltitudeBand.name_of(player.flight.effective_band())
+	_band.set_band(player.flight.effective_band())
 
 
+## Tracker lines (at most `HudObjectiveTracker.MAX_LINES`, most relevant first); `objective_lines`
+## holds the lines shown. Active objectives' markers become radar objective points.
 func _rebuild_objectives() -> void:
 	objective_lines.clear()
 	contacts.objective_points.clear()
-	for child: Node in _objectives.get_children():
-		child.queue_free()
+	var entries: Array[HudObjectiveTracker.Entry] = []
+	var texts: Dictionary[StringName, String] = {}
 	for runtime: ObjectiveRuntime in director.objectives():
 		if not objective_visible(runtime):
 			continue
 		var line: String = objective_line(runtime, tr(runtime.def.title_key))
-		objective_lines[runtime.def.id] = line
-		_objectives.add_child(_label(line, 22))
+		texts[runtime.def.id] = line
+		entries.append(HudObjectiveTracker.Entry.new(runtime.def, runtime.state, line))
 		if runtime.state == ObjectiveDef.State.ACTIVE:
 			for marker_id: StringName in runtime.def.referenced_markers():
 				var pos: Vector2 = director.world.marker_position(marker_id)
 				if pos != Vector2.INF:
 					contacts.objective_points[marker_id] = pos
+	for id: StringName in _objectives.show_entries(entries):
+		objective_lines[id] = texts[id]
 
 
 func _on_objective_state_changed(_id: StringName, _old: ObjectiveDef.State, _new: ObjectiveDef.State) -> void:
@@ -404,11 +416,9 @@ func _on_mission_finished(result: MissionResult) -> void:
 
 
 func _build() -> void:
-	_indicators = OffscreenIndicators.new()
-	_indicators.name = "Indicators"
+	_indicators = _component("hud_offscreen_indicators")
 	add_child(_indicators)
-	_lock = LockWarning.new()
-	_lock.name = "LockWarning"
+	_lock = _component("hud_lock_warning")
 	add_child(_lock)
 	_safe = MarginContainer.new()
 	_safe.name = "SafeArea"
@@ -419,54 +429,51 @@ func _build() -> void:
 	frame.name = "Frame"
 	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_safe.add_child(frame)
-	_objectives = VBoxContainer.new()
-	_objectives.name = "Objectives"
-	_objectives.position = Vector2(110, 0)
+	_objectives = _component("hud_objective_tracker")
+	_anchor(_objectives, Control.PRESET_TOP_LEFT, Vector2(110, 0), Vector2(900, 120))
 	frame.add_child(_objectives)
-	_clock = _label("", FONT_SIZE)
-	_clock.name = "Clock"
-	_anchor(_clock, Control.PRESET_TOP_RIGHT, Vector2(-360, 0), Vector2(0, 40))
-	_clock.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	frame.add_child(_clock)
-	_radar = RadarView.new()
-	_radar.name = "Radar"
+	_timer = _component("hud_timer")
+	_anchor(_timer, Control.PRESET_TOP_RIGHT, Vector2(-420, 0), Vector2(0, 40))
+	frame.add_child(_timer)
+	_radar = _component("hud_radar")
 	_anchor(_radar, Control.PRESET_CENTER_RIGHT, Vector2(-180, -150), Vector2(0, 30))
 	frame.add_child(_radar)
 	var status: VBoxContainer = VBoxContainer.new()
 	status.name = "Status"
-	_anchor(status, Control.PRESET_BOTTOM_RIGHT, Vector2(-640, -150), Vector2(-260, 0))
+	_anchor(status, Control.PRESET_BOTTOM_RIGHT, Vector2(-640, -190), Vector2(-260, 0))
+	status.alignment = BoxContainer.ALIGNMENT_END
 	frame.add_child(status)
-	_hp = _label("", FONT_SIZE)
-	_hp_bar = ProgressBar.new()
-	_hp_bar.show_percentage = false
-	_hp_bar.custom_minimum_size = Vector2(220, 14)
-	_band = _label("", FONT_SIZE)
-	_ammo = _label("", FONT_SIZE)
-	for node: Control in [_hp, _hp_bar, _band, _ammo]:
+	_hp = _component("hud_health_bar")
+	_band = _component("hud_band_gauge")
+	_ammo = _component("hud_ammo_panel")
+	for node: Control in [_hp, _band, _ammo]:
 		status.add_child(node)
-	_radio = PanelContainer.new()
-	_radio.name = "Radio"
-	_anchor(_radio, Control.PRESET_CENTER_BOTTOM, Vector2(-420, -230), Vector2(420, -170))
-	_radio_label = _label("", 22)
-	_radio_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_radio.add_child(_radio_label)
-	_radio.visible = false
+	_radio = _component("hud_radio_box")
+	_anchor(_radio, Control.PRESET_CENTER_BOTTOM, Vector2(-420, -250), Vector2(420, -170))
 	frame.add_child(_radio)
-	_banner = _label("", 44)
+	_warning = _component("hud_warning_banner")
+	_anchor(_warning, Control.PRESET_CENTER_TOP, Vector2(-400, 60), Vector2(400, 104))
+	frame.add_child(_warning)
+	_banner = _label("", UiTheme.HUD_BANNER)
 	_banner.name = "Banner"
 	_anchor(_banner, Control.PRESET_CENTER, Vector2(-520, -170), Vector2(520, -30))
 	_banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_banner.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_banner.visible = false
 	frame.add_child(_banner)
-	_prompt = _label("", 30)
+	_prompt = _label("", UiTheme.HUD_PROMPT)
 	_prompt.name = "TutorialPrompt"
 	_anchor(_prompt, Control.PRESET_CENTER_TOP, Vector2(-520, 110), Vector2(520, 220))
 	_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_prompt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_prompt.add_theme_color_override(&"font_color", Color(0.949, 0.761, 0.188))
 	_prompt.visible = false
 	frame.add_child(_prompt)
+
+
+## Instance of a HUD component scene (`src/ui/hud/components/<file>.tscn`).
+static func _component(file: String) -> Node:
+	var scene: PackedScene = load(COMPONENTS + file + ".tscn")
+	return scene.instantiate()
 
 
 static func _anchor(control: Control, preset: Control.LayoutPreset, top_left: Vector2, bottom_right: Vector2) -> void:
@@ -478,11 +485,9 @@ static func _anchor(control: Control, preset: Control.LayoutPreset, top_left: Ve
 	control.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
-static func _label(text: String, font_size: int) -> Label:
+static func _label(text: String, variation: StringName) -> Label:
 	var label: Label = Label.new()
 	label.text = text
-	label.add_theme_font_size_override(&"font_size", font_size)
-	label.add_theme_color_override(&"font_outline_color", OUTLINE)
-	label.add_theme_constant_override(&"outline_size", 6)
+	label.theme_type_variation = variation
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return label

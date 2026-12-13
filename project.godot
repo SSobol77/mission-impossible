@@ -74,3 +74,7 @@ textures/vram_compression/import_etc2_astc=true
 [internationalization]
 
 locale/translations=PackedStringArray("res://i18n/strings.en.translation", "res://i18n/strings.pl.translation")
+
+[gui]
+
+theme/custom="res://assets/ui/ui_neu_theme_main.tres"

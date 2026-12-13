@@ -1,0 +1,61 @@
+# SPDX-License-Identifier: GPL-2.0-only
+## UI-HUD-BAND (M3-12): altitude band indicator, a 3-step vertical gauge (LOW/MID/HIGH from the
+## bottom) whose highlight slides to the new band (`TRANSITION_S`), plus a "Band X" caption.
+class_name HudBandGauge
+extends HBoxContainer
+
+const CELL: Vector2 = Vector2(30, 20)
+const GAP: float = 3.0
+const TRANSITION_S: float = 0.2
+
+var band: AltitudeBand.Band = AltitudeBand.Band.MID
+## Highlight position in bands (0 = LOW .. 2 = HIGH); animated.
+var highlight: float = 1.0:
+	set(value):
+		highlight = value
+		if _gauge != null:
+			_gauge.queue_redraw()
+
+var _gauge: Control
+var _label: Label
+var _tween: Tween
+
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_gauge = Control.new()
+	_gauge.custom_minimum_size = Vector2(CELL.x, CELL.y * 3 + GAP * 2)
+	_gauge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_gauge.draw.connect(_draw_gauge)
+	add_child(_gauge)
+	_label = Label.new()
+	_label.theme_type_variation = UiTheme.HUD_SMALL
+	_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	add_child(_label)
+	set_band(band, false)
+
+
+func set_band(value: AltitudeBand.Band, animate: bool = true) -> void:
+	band = value
+	_label.text = "Band %s" % AltitudeBand.name_of(band)
+	if _tween != null:
+		_tween.kill()
+	if animate and is_inside_tree():
+		_tween = create_tween().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+		_tween.tween_property(self, ^"highlight", float(band), TRANSITION_S)
+	else:
+		highlight = float(band)
+
+
+func caption() -> String:
+	return _label.text
+
+
+func _draw_gauge() -> void:
+	for i: int in 3:
+		var y: float = (2 - i) * (CELL.y + GAP)
+		var rect: Rect2 = Rect2(Vector2(0, y), CELL)
+		_gauge.draw_rect(rect, Color(UiTheme.INK, 0.65))
+		_gauge.draw_rect(rect, UiTheme.BORDER, false, 1.0)
+	var hy: float = (2.0 - highlight) * (CELL.y + GAP)
+	_gauge.draw_rect(Rect2(Vector2(0, hy), CELL), UiTheme.ACCENT)

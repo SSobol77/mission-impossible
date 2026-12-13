@@ -1,32 +1,60 @@
 # SPDX-License-Identifier: GPL-2.0-only
-## Small builders for code-built placeholder screens (briefing, pause, results) until the UI kit
-## and theme of M3-12 replace them. Buttons are focusable so keyboard and gamepad navigate with the
-## built-in `ui_*` actions; touch presses arrive as emulated mouse clicks.
+## Builders for code-built screens (briefing, pause, results, menus) on top of the project theme
+## (`UiTheme`, M3-12): looks come only from theme type variations, never from per-control
+## overrides. Buttons are focusable so keyboard and gamepad navigate with the built-in `ui_*`
+## actions; touch presses arrive as emulated mouse clicks. Buttons play the UI tap sound
+## (`UiSounds`); "back" buttons play the back sound.
 class_name UiKit
 extends RefCounted
 
-const INK: Color = Color(0.0549, 0.0902, 0.149, 1)
-const BACKDROP: Color = Color(0.0549, 0.0902, 0.149, 0.82)
+const INK: Color = UiTheme.INK
+const BACKDROP: Color = UiTheme.BACKDROP
+## Touch target: ≥ 48 dp everywhere (docs/assets/14-ui.md §6); menu buttons are larger.
 const MIN_BUTTON: Vector2 = Vector2(320, 72)
+const MIN_STEPPER: Vector2 = Vector2(96, 72)
 
 
-static func label(text: String, font_size: int = 24) -> Label:
+## Label with a theme type variation (`UiTheme.TITLE`, `HEADING`, `DIM`, ...; empty = body text).
+static func label(text: String, variation: StringName = &"") -> Label:
 	var l: Label = Label.new()
 	l.text = text
-	l.add_theme_font_size_override(&"font_size", font_size)
-	l.add_theme_color_override(&"font_outline_color", INK)
-	l.add_theme_constant_override(&"outline_size", 4)
+	l.theme_type_variation = variation
 	return l
 
 
-static func button(text: String, on_pressed: Callable, font_size: int = 28) -> Button:
+## Menu button; `sound` is the UI sound played on press (`UiSounds.TAP` or `UiSounds.BACK`).
+static func button(text: String, on_pressed: Callable, sound: StringName = UiSounds.TAP) -> Button:
 	var b: Button = Button.new()
 	b.text = text
 	b.custom_minimum_size = MIN_BUTTON
 	b.focus_mode = Control.FOCUS_ALL
-	b.add_theme_font_size_override(&"font_size", font_size)
+	b.pressed.connect(UiSounds.play.bind(sound))
 	b.pressed.connect(on_pressed)
 	return b
+
+
+## Small square stepper button ("<", ">").
+static func stepper(text: String, on_pressed: Callable) -> Button:
+	var b: Button = Button.new()
+	b.text = text
+	b.custom_minimum_size = MIN_STEPPER
+	b.focus_mode = Control.FOCUS_ALL
+	b.theme_type_variation = UiTheme.STEPPER
+	b.pressed.connect(UiSounds.play.bind(UiSounds.TAP))
+	b.pressed.connect(on_pressed)
+	return b
+
+
+static func vbox(variation: StringName = UiTheme.MENU_BOX) -> VBoxContainer:
+	var box: VBoxContainer = VBoxContainer.new()
+	box.theme_type_variation = variation
+	return box
+
+
+static func hbox(variation: StringName = UiTheme.WIDE_ROW) -> HBoxContainer:
+	var box: HBoxContainer = HBoxContainer.new()
+	box.theme_type_variation = variation
+	return box
 
 
 ## Full-screen dimmed backdrop with a centred panel; returns the panel's VBox for content.
@@ -42,13 +70,8 @@ static func centered_panel(parent: Node, name: String, min_width: float = 640.0)
 	var panel: PanelContainer = PanelContainer.new()
 	panel.custom_minimum_size = Vector2(min_width, 0)
 	center.add_child(panel)
-	var margin: MarginContainer = MarginContainer.new()
-	for side: StringName in [&"margin_left", &"margin_right", &"margin_top", &"margin_bottom"]:
-		margin.add_theme_constant_override(side, 32)
-	panel.add_child(margin)
-	var box: VBoxContainer = VBoxContainer.new()
-	box.add_theme_constant_override(&"separation", 16)
-	margin.add_child(box)
+	var box: VBoxContainer = vbox()
+	panel.add_child(box)
 	return box
 
 

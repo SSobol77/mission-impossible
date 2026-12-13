@@ -118,7 +118,7 @@ func _show_panel(panel: Control) -> void:
 func _build() -> void:
 	var main_box: VBoxContainer = UiKit.centered_panel(self, "Main")
 	_main = get_node(^"Main")
-	main_box.add_child(UiKit.label("Paused", 40))
+	main_box.add_child(UiKit.label("Paused", UiTheme.HEADING))
 	resume_button = UiKit.button("Resume", resume)
 	restart_button = UiKit.button("Restart", restart)
 	settings_button = UiKit.button("Settings", open_settings)
@@ -128,7 +128,7 @@ func _build() -> void:
 	UiKit.focus_chain([resume_button, restart_button, settings_button, quit_button])
 	var settings_box: VBoxContainer = UiKit.centered_panel(self, "Settings")
 	_settings = get_node(^"Settings")
-	settings_box.add_child(UiKit.label("Settings", 36))
+	settings_box.add_child(UiKit.label("Settings", UiTheme.HEADING))
 	var toggles: Array[Button] = []
 	for entry: Array in [
 		[&"controls", &"aim_assist", "Aim assist"],
@@ -142,7 +142,7 @@ func _build() -> void:
 		var toggle: CheckButton = _toggle(section, key, text)
 		settings_box.add_child(toggle)
 		toggles.append(toggle)
-	settings_box.add_child(UiKit.label("Master volume", 24))
+	settings_box.add_child(UiKit.label("Master volume"))
 	var volume: HSlider = HSlider.new()
 	volume.name = "MasterVolume"
 	volume.min_value = 0.0
@@ -153,15 +153,15 @@ func _build() -> void:
 	volume.value = master
 	volume.value_changed.connect(func(v: float) -> void: Settings.set_value(&"audio", &"master", v))
 	settings_box.add_child(volume)
-	settings_back = UiKit.button("Back", back)
+	settings_back = UiKit.button("Back", back, UiSounds.BACK)
 	settings_box.add_child(settings_back)
 	toggles.append(settings_back)
 	UiKit.focus_chain(toggles)
 	var confirm_box: VBoxContainer = UiKit.centered_panel(self, "Confirm")
 	_confirm = get_node(^"Confirm")
-	confirm_box.add_child(UiKit.label("Quit the mission?\nProgress in this mission is lost.", 30))
+	confirm_box.add_child(UiKit.label("Quit the mission?\nProgress in this mission is lost."))
 	confirm_yes = UiKit.button("Quit", quit_mission)
-	confirm_no = UiKit.button("Cancel", back)
+	confirm_no = UiKit.button("Cancel", back, UiSounds.BACK)
 	confirm_box.add_child(confirm_yes)
 	confirm_box.add_child(confirm_no)
 	UiKit.focus_chain([confirm_no, confirm_yes])
@@ -172,7 +172,8 @@ func _toggle(section: StringName, key: StringName, text: String) -> CheckButton:
 	toggle.name = String(key)
 	toggle.text = text
 	toggle.focus_mode = Control.FOCUS_ALL
-	toggle.add_theme_font_size_override(&"font_size", 26)
+	toggle.custom_minimum_size = Vector2(0, 64)
+	toggle.toggled.connect(func(_on: bool) -> void: UiSounds.play(UiSounds.TOGGLE))
 	var on_now: bool = Settings.get_value(section, key)
 	toggle.button_pressed = on_now
 	toggle.toggled.connect(func(on: bool) -> void: Settings.set_value(section, key, on))
