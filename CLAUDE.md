@@ -35,6 +35,7 @@ python3 tools/check_architecture.py     # layering rules R1/R3/R5
 python3 tools/check_assets.py           # asset naming, provenance, triangle budgets
 python3 tools/gen_palette.py [--check]  # palette texture from docs/assets/11-art-bible.md
 python3 tools/gen_placeholder_models.py [--check]  # procedural placeholder .glb models
+godot --headless --path . --fixed-fps 120 res://tools/probe_camera_jitter.tscn  # camera jitter (also 30, 60)
 python3 -m unittest discover -s tests/tools   # tests of the Python tools
 ```
 
