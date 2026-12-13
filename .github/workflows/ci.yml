@@ -95,12 +95,16 @@ jobs:
           python3 tools/gen_placeholder_models.py --check
           python3 tools/gen_test_map.py --check
           python3 tools/gen_sfx.py --check
+          python3 tools/gen_invalid_fixtures.py --check
 
       - name: Lint (gdformat + gdlint)
         run: ./tools/lint.sh
 
       - name: Import project
         run: godot --headless --path . --import
+
+      - name: Content validation (docs/05 §4 rules 1-5, definition validate())
+        run: timeout 300 godot --headless --path . -s tools/validate_content.gd
 
       - name: Tests (gdUnit4)
         run: ./tools/run_tests.sh

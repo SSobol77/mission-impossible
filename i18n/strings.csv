@@ -1,0 +1,15 @@
+keys,en,pl
+AIRCRAFT_BLUE_FIGHTER_T1,Blue Kestrel fighter,Myśliwiec Niebieskich Pustułka
+AIRCRAFT_RED_FIGHTER_T1,Red Talon fighter,Myśliwiec Czerwonych Szpon
+UNIT_RED_AA_GUN,Red light AA gun,Lekkie działko plot. Czerwonych
+WEAPON_LIGHT_MG,Light machine gun,Lekki karabin maszynowy
+WEAPON_TWIN_MG,Twin machine guns,Podwójne karabiny maszynowe
+WEAPON_FLAK_GUN,Flak gun,Działko przeciwlotnicze
+WEAPON_IR_MISSILE,Heat-seeking missile,Pocisk naprowadzany na podczerwień
+MISSION_TEMPLATE_TITLE,Template: Clear the North,Szablon: Oczyść północ
+MISSION_TEMPLATE_BRIEFING,"Red fighters and two AA guns hold the northern ridge. Destroy them, then check the western waypoint.","Czerwone myśliwce i dwa działka plot. trzymają północny grzbiet. Zniszcz je, a potem sprawdź zachodni punkt trasy."
+OBJ_TEMPLATE_DESTROY_WAVE,Destroy the first wave and the AA site,Zniszcz pierwszą falę i stanowisko plot.
+OBJ_TEMPLATE_REACH_WAYPOINT,Reach the western waypoint,Dotrzyj do zachodniego punktu trasy
+OBJ_TEMPLATE_NO_LOSSES,Lose no aircraft for 3 minutes,Nie strać samolotu przez 3 minuty
+MSG_TEMPLATE_SECOND_WAVE,Second wave inbound from the east!,Druga fala nadlatuje od wschodu!
+MSG_TEMPLATE_WELL_DONE,"Target destroyed. Well done, pilot.","Cel zniszczony. Dobra robota, pilocie."
