@@ -394,11 +394,12 @@ def red_aa_gun_destroyed_glb() -> bytes:
     return build_glb("gu_red_aa_gun_destroyed", [Part("Rubble", rubble)])
 
 
-def build_target_drone() -> tuple[Mesh, Mesh, Vec3]:
+def build_target_drone(primary: int = OBJECTIVE_YELLOW, fin: int = RED_ACCENT) -> tuple[Mesh, Mesh, Vec3]:
     """DR-NEU-TGT target drone: bright yellow airframe, orange tail fin, pusher prop (art bible §5).
 
     Physical span 3 m; the art bible's 1.5x readability scale-up for drones is baked into the
-    placeholder (span 4.5 m), so it renders at the intended size without a per-model scale."""
+    placeholder (span 4.5 m), so it renders at the intended size without a per-model scale.
+    The colour arguments re-skin the airframe (placeholder Watcher until its own model, M4-11)."""
     k = 1.5
     body = Mesh()
     sides = 6
@@ -408,16 +409,16 @@ def build_target_drone() -> tuple[Mesh, Mesh, Vec3]:
         ring(0.4 * k, 0.16 * k, 0.16 * k, sides),
         ring(1.0 * k, 0.09 * k, 0.09 * k, sides),
     ]
-    loft(body, fuselage, OBJECTIVE_YELLOW, METAL_LIGHT, cap_front=True, cap_back=True)
+    loft(body, fuselage, primary, METAL_LIGHT, cap_front=True, cap_back=True)
     for side in (-1.0, 1.0):
         # Straight high wing and a small stabiliser.
         panel(body, (0.0, 0.12 * k, -0.45 * k), (0.0, 0.12 * k, 0.05 * k), (side * 1.5 * k, 0.14 * k, -0.35 * k),
-              (side * 1.5 * k, 0.14 * k, 0.0), 0.06 * k, 0.03 * k, OBJECTIVE_YELLOW, METAL_LIGHT)
+              (side * 1.5 * k, 0.14 * k, 0.0), 0.06 * k, 0.03 * k, primary, METAL_LIGHT)
         panel(body, (0.0, 0.05 * k, 0.75 * k), (0.0, 0.05 * k, 1.0 * k), (side * 0.45 * k, 0.05 * k, 0.85 * k),
-              (side * 0.45 * k, 0.05 * k, 1.0 * k), 0.03 * k, 0.02 * k, OBJECTIVE_YELLOW, None)
+              (side * 0.45 * k, 0.05 * k, 1.0 * k), 0.03 * k, 0.02 * k, primary, None)
     # Orange tail fin.
     panel(body, (0.0, 0.1 * k, 0.6 * k), (0.0, 0.1 * k, 1.0 * k), (0.0, 0.5 * k, 0.85 * k), (0.0, 0.5 * k, 1.02 * k),
-          0.04 * k, 0.02 * k, RED_ACCENT, None, vertical=True)
+          0.04 * k, 0.02 * k, fin, None, vertical=True)
     # Pusher propeller behind the tail cone.
     prop = Mesh()
     for side in (-1.0, 1.0):
@@ -431,6 +432,12 @@ def build_target_drone() -> tuple[Mesh, Mesh, Vec3]:
 def target_drone_glb() -> bytes:
     body, prop, origin = build_target_drone()
     return build_glb("dr_neu_target_drone", [Part("Body", body), Part("Propeller", prop, origin)],
+                     [SpinAnimation("prop_spin", "Propeller")])
+
+
+def red_watcher_glb() -> bytes:
+    body, prop, origin = build_target_drone(RED_PRIMARY, RED_DARK)
+    return build_glb("dr_red_watcher", [Part("Body", body), Part("Propeller", prop, origin)],
                      [SpinAnimation("prop_spin", "Propeller")])
 
 
@@ -498,6 +505,7 @@ MODELS = {
     "assets/ground/red/aa/gu_red_aa_gun.glb": red_aa_gun_glb,
     "assets/ground/red/aa/gu_red_aa_gun_destroyed.glb": red_aa_gun_destroyed_glb,
     "assets/drones/neutral/target/dr_neu_target_drone.glb": target_drone_glb,
+    "assets/drones/red/watcher/dr_red_watcher.glb": red_watcher_glb,
 }
 
 

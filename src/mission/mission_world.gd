@@ -54,3 +54,8 @@ extends RefCounted
 ## worlds without a player input (scripted fakes) report neutral input.
 func player_intent() -> ControlIntent:
 	return ControlIntent.neutral()
+
+
+## True while the player's recon camera records (held special of a recon-camera aircraft).
+func player_camera_active() -> bool:
+	return false

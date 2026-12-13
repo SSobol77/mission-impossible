@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="AircraftDef" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://src/data/aircraft_def.gd" id="1_def"]
+[ext_resource type="PackedScene" path="res://assets/drones/red/watcher/dr_red_watcher.glb" id="2_model"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"red_watcher"
+name_key = &"DRONE_RED_WATCHER"
+role = 3
+team = 1
+tier = 1
+is_drone = true
+model_scene = ExtResource("2_model")
+min_speed = 50.0
+cruise_speed = 55.0
+max_speed = 60.0
+acceleration = 6.0
+deceleration = 6.0
+speed_return_rate = 4.0
+max_turn_rate = 35.0
+turn_factor_at_min_speed = 1.0
+turn_factor_at_max_speed = 1.0
+max_bank_angle = 30.0
+bank_response_time = 0.3
+band_change_time = 1.5
+min_band = 2
+max_band = 2
+start_band = 2
+max_hp = 40
+armor = 0
+collision_radius = 5.0
+radar_range = 0.0

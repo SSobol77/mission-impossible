@@ -256,6 +256,20 @@ M00_MARKERS: list[tuple[str, str, str, int, float, float, float, dict[str, str]]
     ("AaSiteEast", "spawn", "aa_site_east", 1, 450.0, -250.0, 180.0, {"spread_radius": "0.0"}),
     ("AreaLowPass", "area", "area_low_pass", 0, -700.0, -300.0, 0.0, {"radius": "200.0"}),
 ]
+# M01 "Eyes on the River" (M3-09): four fords along the river, one AA gun next to fords 2-4, Watcher
+# drone over the valley. Ford markers sit on the river line (river_x) so the photos follow the water.
+M01_DIR = "content/missions/m01"
+M01_MARKERS: list[tuple[str, str, str, int, float, float, float, dict[str, str]]] = [
+    ("SpawnBluePlayer", "spawn", "spawn_blue_player", 0, 100.0, 1500.0, 0.0, {"spread_radius": "0.0"}),
+    ("Ford1", "area", "ford_1", 1, 208.0, 700.0, 0.0, {"radius": "250.0"}),
+    ("Ford2", "area", "ford_2", 1, 237.0, 250.0, 0.0, {"radius": "250.0"}),
+    ("Ford3", "area", "ford_3", 1, 5.0, -200.0, 0.0, {"radius": "250.0"}),
+    ("Ford4", "area", "ford_4", 1, -361.0, -650.0, 0.0, {"radius": "250.0"}),
+    ("AaFord2", "spawn", "aa_ford_2", 1, 330.0, 250.0, 180.0, {"spread_radius": "0.0"}),
+    ("AaFord3", "spawn", "aa_ford_3", 1, 100.0, -200.0, 180.0, {"spread_radius": "0.0"}),
+    ("AaFord4", "spawn", "aa_ford_4", 1, -270.0, -650.0, 180.0, {"spread_radius": "0.0"}),
+    ("SpawnWatcher", "spawn", "spawn_watcher", 1, 0.0, 0.0, 180.0, {"spread_radius": "0.0"}),
+]
 # Red convoy road along the east bank (x, z) points.
 LANE_ROAD = [(900.0, -1600.0), (700.0, -800.0), (650.0, 0.0), (800.0, 900.0)]
 
@@ -403,6 +417,7 @@ def outputs() -> dict[str, bytes]:
                           ("env_neu_bounds_pylon", pylon)):
         out[f"{PROPS_DIR}/{name}.glb"] = build_glb(name, [Part("Mesh", builder())])
     out[f"{MAP_DIR}/map.tscn"] = map_scene(scatter(random.Random(SEED))).encode("utf-8")
+    out[f"{M01_DIR}/map.tscn"] = map_scene(scatter(random.Random(SEED)), M01_MARKERS, False, "M01RiverMap").encode("utf-8")
     out[f"{M00_DIR}/map.tscn"] = map_scene(scatter(random.Random(SEED)), M00_MARKERS, False, "M00FirstFlightMap").encode("utf-8")
     out[f"{MAP_DIR}/bounds.tres"] = BOUNDS_TRES.encode("utf-8")
     return out
