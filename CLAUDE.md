@@ -38,6 +38,7 @@ python3 tools/gen_placeholder_models.py [--check]  # procedural placeholder .glb
 python3 tools/gen_test_map.py [--check]  # M1 test map (terrain, river, props, map.tscn)
 xvfb-run -a godot --rendering-driver opengl3 --path . res://tools/probe_render_stats.tscn  # draw calls
 godot --headless --path . --fixed-fps 120 res://tools/probe_camera_jitter.tscn  # camera jitter (also 30, 60)
+PROBE_TOUCH_DEMO=1 PROBE_SCREENSHOT=/tmp/s.png xvfb-run -a godot --rendering-driver opengl3 --resolution 2340x1080 --path . res://tools/capture_screenshot.tscn -- --touch
 python3 -m unittest discover -s tests/tools   # tests of the Python tools
 ```
 
