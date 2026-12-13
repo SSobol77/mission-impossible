@@ -76,6 +76,12 @@ func bind_pools(projectiles: ProjectilePool, missiles: MissilePool) -> void:
 		missiles.missile_decoyed.connect(_on_missile_missed)
 
 
+## Ground explosion (FX-EXP-GND-M) and sound at every bomb impact.
+func bind_bombs(bombs: BombPool) -> void:
+	if bombs != null and not bombs.bomb_impact.is_connected(_on_bomb_impact):
+		bombs.bomb_impact.connect(_on_bomb_impact)
+
+
 ## Explosion on death, launch flash, flares and damage smoke/fire for `aircraft`.
 func watch_aircraft(aircraft: Aircraft) -> void:
 	aircraft.destroyed.connect(_on_aircraft_destroyed.bind(aircraft))
@@ -184,6 +190,12 @@ func _on_ground_unit_destroyed(_killer: Node, unit: AaGun) -> void:
 	var point: Vector3 = unit.global_position
 	play(FxCatalog.EXP_GND_S, point)
 	_sound(SfxBank.EXP_GND_S, point)
+
+
+func _on_bomb_impact(at: Vector2, _weapon: WeaponDef, _hits: int) -> void:
+	var point: Vector3 = Vector3(at.x, 0.0, at.y)
+	play(FxCatalog.EXP_GND_M, point)
+	_sound(SfxBank.EXP_GND_M, point)
 
 
 func _on_missile_launched(_target: CombatTarget, aircraft: Aircraft) -> void:

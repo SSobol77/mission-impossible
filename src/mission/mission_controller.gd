@@ -88,6 +88,7 @@ func setup() -> void:
 	spawner.unit_parent = sandbox
 	spawner.projectile_pool = sandbox.projectile_pool
 	spawner.missile_pool = sandbox.missile_pool
+	spawner.bomb_pool = sandbox.bomb_pool
 	spawner.combat_session = sandbox.combat_session
 	spawner.combat_fx = sandbox.combat_fx
 	spawner.bounds = player.flight.bounds

@@ -34,6 +34,8 @@ const AA_SCENE: PackedScene = preload("res://src/combat/aa_gun.tscn")
 var unit_parent: Node3D
 var projectile_pool: ProjectilePool
 var missile_pool: MissilePool
+## Optional: AI bombers release into it.
+var bomb_pool: BombPool
 ## Optional: deaths are reported as kills.
 var combat_session: CombatSession
 ## Optional: explosions, damage smoke and flak sounds.
@@ -410,6 +412,7 @@ func _create_aircraft(def: AircraftDef) -> Aircraft:
 	unit_parent.add_child(aircraft)
 	aircraft.projectile_pool = projectile_pool
 	aircraft.missile_pool = missile_pool
+	aircraft.bomb_pool = bomb_pool
 	if combat_session != null:
 		combat_session.register_unit(aircraft, aircraft.health)
 	if combat_fx != null:

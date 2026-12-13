@@ -24,6 +24,15 @@ within ±15° and 700 m (air or ground); it takes ×1.25 raw damage (before armo
 scout's team for 10 s; cooldown 12 s from the press; a press with no candidate spends nothing.
 One mark per scout; it ends early when the target dies or the scout is destroyed.
 
+**Bomber kit (M4-02):** *Bombs* (`bomb_250`, 8 per sortie): one per secondary press, at most 2/s,
+only from LOW/MID (`WeaponDef.release_band_mask`); a press in HIGH is refused with HUD feedback.
+A bomb keeps the bomber's ground velocity and falls with `fall_gravity` 30 m/s² (arcade), so it
+lands after sqrt(2h/g) (1.4 s from LOW, 2.8 s from MID) at release point + v·t. Blast: 120 damage
+at the centre, linear falloff to 0 at 25 m (distance to the target's edge), ground units only,
+friendly units spared. *Bomb sight*: the HUD reticle shows that exact impact point with the blast
+radius. *Rear turret* (`turret_mg`: 6 dmg, 8 rps, 500 m): automatic, engages the best hostile
+aircraft within ±60° of the tail using the AI intercept solution. Bomber special = flares ×2.
+
 **Tiers:** T2 = +10 % speed/HP + one new ability; T3 = +20 % and a signature weapon:
 - Scout T3: *Decoy drone* (draws AA fire for 6 s).
 - Fighter T3: *Radar missiles* (longer lock, any band).

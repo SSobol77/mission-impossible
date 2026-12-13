@@ -39,6 +39,8 @@ var radar_usec_total: int = 0
 var indicators_usec_total: int = 0
 ## Recon camera viewfinder and progress ring (M4-01).
 var camera_ring: HudCameraRing
+## Bomb impact preview (M4-02).
+var bomb_sight: HudBombSight
 
 var _status_since: float = 0.0
 var _out_of_bounds: bool = false
@@ -89,6 +91,7 @@ func bind(p_controller: MissionController) -> void:
 		_radar.range_m = player.definition.radar_range
 	_indicators.contacts = contacts
 	_indicators.camera = controller.sandbox.camera_rig.camera
+	bomb_sight.bind(player, controller.sandbox.camera_rig.camera)
 	_lock.bind(player.combat_target)
 	director.objective_state_changed.connect(_on_objective_state_changed)
 	director.objective_progress_changed.connect(_on_objective_progress)
@@ -213,6 +216,8 @@ static func ammo_text(aircraft: Aircraft) -> String:
 		text += "   Msl %s" % counts[1]
 	if counts[2] != "":
 		text += "   Flr %s" % counts[2]
+	if counts[3] != "":
+		text += "   Bmb %s" % counts[3]
 	return text
 
 
@@ -320,7 +325,7 @@ func _refresh_status() -> void:
 	var clock: String = format_time(limit if not is_inf(limit) else director.time_s)
 	_timer.set_state(clock, preview_stars(director.objectives()))
 	var counts: PackedStringArray = HudAmmoPanel.counts_of(player)
-	_ammo.set_counts(counts[0], counts[1], counts[2])
+	_ammo.set_counts(counts[0], counts[1], counts[2], counts[3])
 	var mark: MarkAbility = player.mark_ability
 	_ammo.set_mark(mark != null and not player.is_destroyed(), mark.cooldown_ratio() if mark != null else 1.0)
 	_ammo_text = ammo_text(player)
@@ -430,6 +435,8 @@ func _build() -> void:
 	add_child(_lock)
 	camera_ring = _component("hud_camera_ring")
 	add_child(camera_ring)
+	bomb_sight = _component("hud_bomb_sight")
+	add_child(bomb_sight)
 	_safe = MarginContainer.new()
 	_safe.name = "SafeArea"
 	_safe.set_anchors_preset(Control.PRESET_FULL_RECT)

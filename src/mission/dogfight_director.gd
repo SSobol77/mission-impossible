@@ -106,6 +106,7 @@ func _spawn_enemy(index: int, profile: AiProfileDef) -> void:
 	enemy.place(config.enemy_spawn_point(index), config.enemy_heading)
 	enemy.projectile_pool = sandbox.projectile_pool
 	enemy.missile_pool = sandbox.missile_pool
+	enemy.bomb_pool = sandbox.bomb_pool
 	sandbox.projectile_pool.register_target(enemy.combat_target)
 	var ai: AiInputSource = AiInputSource.new(enemy, profile, Rng.stream(StringName("ai_%d" % index)))
 	ai.set_patrol_area(config.arena_center)
