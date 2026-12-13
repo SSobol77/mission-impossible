@@ -10,15 +10,24 @@
 ##   def.min_speed <= speed <= def.max_speed
 ##   |turn_rate| <= def.turn_rate_limit(speed) (+ epsilon)
 ##   position stays inside the mission bounds (hard clamp)
+##   a band change starts only when no transition is running (band_transition == 0)
 class_name FlightModel
 extends RefCounted
 
 ## Emitted when the aircraft enters (`true`) or leaves (`false`) the soft out-of-bounds zone.
 signal out_of_bounds_warning(active: bool)
+## Emitted when an accepted altitude request starts a transition.
+signal band_change_started(from_band: AltitudeBand.Band, to_band: AltitudeBand.Band)
+## Emitted at the end of a transition (docs/backlog M1-04), after `band` was updated.
+signal band_changed(old_band: AltitudeBand.Band, new_band: AltitudeBand.Band)
+## Emitted when a request is ignored: already transitioning, or already at the band limit.
+signal band_request_rejected(direction: int)
 
 ## Gain of the automatic turn toward the area centre inside the soft zone (1/s, of heading error).
 const PUSH_BACK_GAIN: float = 4.0
 const INVARIANT_EPSILON: float = 1e-3
+## Tolerance for accumulated transition progress (sums of fixed deltas are not exact in floats).
+const PROGRESS_EPSILON: float = 1e-6
 
 var def: AircraftDef
 var bands: AltitudeBandsDef
@@ -32,9 +41,14 @@ var speed: float = 0.0
 var bank: float = 0.0
 ## Turn rate applied in the last step (deg/s), positive = right.
 var turn_rate: float = 0.0
+## Band the aircraft is in; during a transition this is the *source* band until the end.
 var band: AltitudeBand.Band = AltitudeBand.Band.MID
-## Progress of an altitude band transition in [0, 1); 0 = not transitioning (M1-04).
+## Destination band; equals `band` when not transitioning.
+var target_band: AltitudeBand.Band = AltitudeBand.Band.MID
+## Progress of an altitude band transition in [0, 1); 0 = not transitioning.
 var band_transition: float = 0.0
+## Visual pitch in degrees (positive = nose up), derived from vertical vs. forward speed.
+var pitch: float = 0.0
 var in_warning_zone: bool = false
 var ticks: int = 0
 
@@ -50,7 +64,9 @@ func _init(aircraft: AircraftDef, band_heights: AltitudeBandsDef, mission_bounds
 ## speed and the definition's start band.
 func reset(ground_pos: Vector2, start_heading: float) -> void:
 	band = def.start_band
+	target_band = band
 	band_transition = 0.0
+	pitch = 0.0
 	speed = def.cruise_speed
 	heading = wrapf(start_heading, 0.0, 360.0)
 	bank = 0.0
@@ -65,12 +81,14 @@ func reset(ground_pos: Vector2, start_heading: float) -> void:
 func step(intent: ControlIntent, delta: float) -> void:
 	if delta <= 0.0:
 		return
+	_handle_altitude_request(intent.altitude_request)
 	_integrate_speed(intent.steer.y, delta)
 	var limit: float = def.turn_rate_limit(speed)
 	var rate: float = clampf(intent.steer.x, -1.0, 1.0) * limit
 	rate = _apply_push_back(rate, limit)
 	turn_rate = clampf(rate, -limit, limit)
 	heading = wrapf(heading + turn_rate * delta, 0.0, 360.0)
+	_advance_band_transition(delta)
 	_integrate_position(delta)
 	_update_bank(delta)
 	ticks += 1
@@ -101,6 +119,10 @@ func check_invariants() -> PackedStringArray:
 		errors.append("speed %s outside [%s, %s]" % [speed, def.min_speed, def.max_speed])
 	if absf(turn_rate) > def.turn_rate_limit(speed) + INVARIANT_EPSILON:
 		errors.append("turn rate %s exceeds limit %s" % [turn_rate, def.turn_rate_limit(speed)])
+	if band < def.min_band or band > def.max_band or target_band < def.min_band or target_band > def.max_band:
+		errors.append("band %s/%s outside aircraft limits" % [band, target_band])
+	if band_transition < 0.0 or band_transition >= 1.0:
+		errors.append("band_transition %s outside [0, 1)" % band_transition)
 	if bounds != null and bounds.edge_distance(Vector2(position.x, position.z)) < -INVARIANT_EPSILON:
 		errors.append("position %s outside mission bounds" % position)
 	return errors
@@ -141,9 +163,63 @@ func _integrate_position(delta: float) -> void:
 	position = Vector3(p.x, _current_height(), p.y)
 
 
-## Height of the current band; band transitions (M1-04) override this.
+## True between an accepted altitude request and the end of its transition.
+func is_transitioning() -> bool:
+	return target_band != band
+
+
+## Band used by hit tests: the source band until 50 % of the transition, then the target band.
+func effective_band() -> AltitudeBand.Band:
+	if is_transitioning() and band_transition >= 0.5 - PROGRESS_EPSILON:
+		return target_band
+	return band
+
+
+## Eased height profile: smoothstep between the source and target band heights.
 func _current_height() -> float:
-	return bands.height_of(band)
+	if not is_transitioning():
+		return bands.height_of(band)
+	var t: float = band_transition
+	var eased: float = t * t * (3.0 - 2.0 * t)
+	return lerpf(bands.height_of(band), bands.height_of(target_band), eased)
+
+
+## Edge-triggered: a non-zero request starts a transition only when none is running and the
+## adjacent band exists within the aircraft's [min_band, max_band].
+func _handle_altitude_request(request: int) -> void:
+	var direction: int = signi(request)
+	if direction == 0:
+		return
+	if is_transitioning():
+		band_request_rejected.emit(direction)
+		return
+	var next: AltitudeBand.Band = AltitudeBand.step(band, direction)
+	if next == band or next < def.min_band or next > def.max_band:
+		band_request_rejected.emit(direction)
+		return
+	target_band = next
+	band_transition = 0.0
+	band_change_started.emit(band, target_band)
+
+
+func _advance_band_transition(delta: float) -> void:
+	if not is_transitioning():
+		pitch = 0.0
+		return
+	var duration: float = maxf(def.band_change_time, delta)
+	band_transition += delta / duration
+	if band_transition >= 1.0 - PROGRESS_EPSILON:
+		var old: AltitudeBand.Band = band
+		band = target_band
+		band_transition = 0.0
+		pitch = 0.0
+		band_changed.emit(old, band)
+		return
+	# Vertical speed = d(height)/dt of the smoothstep profile; pitch = its angle to forward speed.
+	var t: float = band_transition
+	var dh: float = bands.height_of(target_band) - bands.height_of(band)
+	var vertical_speed: float = dh * 6.0 * t * (1.0 - t) / duration
+	pitch = rad_to_deg(atan2(vertical_speed, maxf(speed, 1.0)))
 
 
 func _update_bank(delta: float) -> void:
