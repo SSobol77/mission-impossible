@@ -35,9 +35,10 @@ DUMP_PATH = ROOT / "docs" / "development" / "implementation_index.sql"
 SCHEMA_VERSION = 1
 INDEX_PREFIX = "docs/development/implementation_index."
 
-SCAN_DIRS = ("src", "tests", "content", "tools", "docs", "packaging", ".github")
+SCAN_DIRS = ("src", "tests", "content", "assets", "source_assets", "tools", "docs", "packaging", ".github")
 SCAN_FILES = ("project.godot", "export_presets.cfg", "CLAUDE.md", "README.md")
 SKIP_PARTS = {".godot", ".git", "build", ".venv", "__pycache__", "addons"}
+SKIP_NAMES = {".gitkeep", ".gdignore"}
 
 SCHEMA = """
 PRAGMA foreign_keys = ON;
@@ -247,6 +248,8 @@ def classify(path: str) -> tuple[str, str]:
         return "config", "packaging"
     if parts[0] == ".github":
         return "config", "ci"
+    if parts[0] == "source_assets":
+        return "asset", "source_assets"
     if parts[0] == "assets":
         return "asset", parts[1] if len(parts) > 2 else "assets"
     if len(parts) == 1:
@@ -276,7 +279,7 @@ def iter_repo_files() -> Iterable[str]:
             continue
         for p in sorted(base.rglob("*")):
             rel = p.relative_to(ROOT)
-            if p.is_file() and not (set(rel.parts) & SKIP_PARTS) and p.suffix not in (".import", ".uid", ".sqlite3", ".pyc"):
+            if p.is_file() and p.name not in SKIP_NAMES and not (set(rel.parts) & SKIP_PARTS) and p.suffix not in (".import", ".uid", ".sqlite3", ".pyc"):
                 if rel.as_posix() == DUMP_PATH.relative_to(ROOT).as_posix():
                     continue
                 yield rel.as_posix()

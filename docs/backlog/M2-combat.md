@@ -86,3 +86,24 @@ depends: M2-05, M2-06, M2-07
 
 **Acceptance criteria**
 - [ ] Playable on Linux and Android debug build; short gameplay video attached to PR.
+
+## [M2-10] VFX library: combat effects and FxPool
+labels: type:content, area:art, prio:P0, size:L
+depends: M2-08
+
+**Scope:** Final versions of FX-MUZZLE-*, FX-TRACER, FX-MSL-*, FX-FLARE, FX-HIT-*, FX-DMG-*, FX-EXP-AIR-S/M/L, FX-FLAK-BURST, FX-EXP-GND-S/M/L, FX-EXP-WATER, FX-CRASH per `docs/assets/12-vfx-animation-video.md` §1–§3, with LOW/MEDIUM/HIGH variants; `FxPool` with `play(id, transform, scale)`; scorch/crater decal pool (max 40); camera shake by distance; ENV-SHARED decals.
+
+**Acceptance criteria**
+- [ ] Gallery scene showing every effect with tier switcher (video in PR).
+- [ ] 16-aircraft benchmark stays within particle budget; no `instantiate()` during combat.
+- [ ] All effects render in Compatibility renderer.
+
+## [M2-11] Core SFX library and audio buses
+labels: type:content, area:audio, prio:P0, size:M
+depends: M2-08
+
+**Scope:** SFX-ENG-*, SFX-GUN-*, SFX-AA-FLAK, SFX-MSL-*, SFX-FLARE, SFX-HIT-*, SFX-EXP-*, warning tones per `docs/assets/13-audio.md` §2; bus layout and ducking per §5; `AudioDirector` with voice limit 24 and priorities; engine pitch by throttle.
+
+**Acceptance criteria**
+- [ ] Lock/missile warnings distinguishable blind (playtest note).
+- [ ] No clipping in benchmark; voice count never exceeds 24 (debug overlay).

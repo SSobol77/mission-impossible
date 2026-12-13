@@ -118,3 +118,19 @@ depends: M0-01
 **Acceptance criteria**
 - [ ] `.github/ISSUE_TEMPLATE/` has feature, bug and content templates using the backlog structure (Goal, Scope, Acceptance criteria).
 - [ ] Every command listed in `CLAUDE.md` exists and works after M0-03…M0-06.
+
+## [M0-10] Asset pipeline: folders, import presets, naming check
+labels: type:tech, area:art, prio:P0, size:M
+depends: M0-02
+
+**Goal:** Implement `docs/assets/README.md` §1–§3 so asset production can start in parallel with code.
+
+**Scope**
+- Folder tree under `assets/` and `source_assets/` (with `.gdignore`).
+- Godot import presets per category: glTF (LOD generation on, physics off, materials external), textures (VRAM compressed, mipmaps), audio (loop flags for `*_loop`), SVG UI (scale).
+- `tools/check_assets.py` (stdlib): file naming regex per §2, forbids files in `assets/` without a matching source or an `ASSETS_LICENSES.md` entry, reports tri counts of `.glb` (parse glTF JSON accessor counts) against budgets in `docs/assets/11-art-bible.md`.
+- Shared palette texture `assets/palette/palette_main.png` (16×16 swatches per art bible §2) and its source.
+
+**Acceptance criteria**
+- [ ] `check_assets.py` fails on a mis-named file and on an over-budget test `.glb`; passes on clean tree; runs in CI.
+- [ ] Palette PNG generated from a script so hex values in docs and texture cannot drift.

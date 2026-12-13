@@ -81,3 +81,13 @@ depends: M7-05
 
 **Acceptance criteria**
 - [ ] Credits curve allows all T-tier upgrades by end of Act IV only with ≥ 70 % of stars; playtest notes recorded.
+
+## [M7-11] Real-time cinematics: intro, act intros/outros, finale; store trailer capture
+labels: type:content, area:art, prio:P1, size:L
+depends: M7-05, M7-06
+
+**Scope:** VID-INTRO, VID-ACT1..4, VID-ACT-END-1..4, VID-FINALE as AnimationPlayer scenes with subtitles per `docs/assets/12-vfx-animation-video.md` §6; skippable; replay from campaign menu. VID-TRAILER captured with Movie Maker mode and encoded with ffmpeg.
+
+**Acceptance criteria**
+- [ ] Cinematics run at the active quality tier without frame drops below tier target.
+- [ ] All cinematic text localised (PL/EN); skip works with touch, gamepad, keyboard.

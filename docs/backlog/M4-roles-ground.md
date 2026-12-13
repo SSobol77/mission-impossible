@@ -82,3 +82,31 @@ depends: M4-03, M4-04
 
 **Acceptance criteria**
 - [ ] Mission completable with each of the three roles at Pilot difficulty (smoke test with role-specific autopilot or manual playtest notes).
+
+## [M4-10] Blue aircraft roster models T1–T3
+labels: type:content, area:art, prio:P0, size:L
+depends: M0-10, M1-05
+
+**Scope:** 9 Blue aircraft per `docs/assets/11-art-bible.md` §4 with LOD1, wreck chunks, damage states and animation actions per `12-vfx-animation-video.md` §5; replace placeholders.
+
+**Acceptance criteria**
+- [ ] Art review checklist (11 §10) passed per model; `check_assets.py` clean; turntable GIFs in PR.
+
+## [M4-11] Drone models and drone behaviours
+labels: type:feature, area:ai, prio:P1, size:L
+depends: M2-06, M0-10
+
+**Scope:** 6 drone models (art bible §5) and gameplay per `docs/04-aircraft-units.md` §5: Watcher alert mechanic, Hornet swarm pursuit and ground dive, Static jammer aura, Decoy lure logic, Recon quad radar reveal, target drone circuit.
+
+**Acceptance criteria**
+- [ ] Integration tests: Hornet contact damage + self-destruct; jammer doubles lock time in radius only; decoy attracts missiles at configured probability (seeded, 1,000 trials ±5 %).
+- [ ] 6 Hornets ≤ 0.5 ms/frame.
+
+## [M4-12] Weapon and munition models
+labels: type:content, area:art, prio:P1, size:M
+depends: M0-10
+
+**Scope:** WP-* meshes per art bible §7 (rockets + pod, IR/radar missiles per faction, bombs, glide bomb, SAM missile), mounting sockets on aircraft (`pylon_*`, `rail_*`).
+
+**Acceptance criteria**
+- [ ] Loadouts visibly change aircraft in hangar and in flight.
