@@ -1,15 +1,22 @@
 # SPDX-License-Identifier: GPL-2.0-only
-## Route probe (M3-09): flies the player of a recon mission through its primary objective's photo
-## targets with WaypointInputSource (camera held, fixed band) and reports whether the mission
-## succeeds at the mission's AI difficulty, how long it took and the HP left. Shows that the mission
-## is completable with a plain, skill-free flight path.
+## Route probe (M3-09, M3-10): flies the player of a recon mission through its primary objective's
+## photo targets with WaypointInputSource (camera held, fixed band); for an interception mission
+## (DestroyTargets primary with a fail area) the standard AI fighter pilot (Pilot difficulty)
+## waits between that area and the attackers' spawn instead. Reports whether the mission succeeds
+## at the mission's AI difficulty, how long it took, HP left, kills and fail-area breaches. For recon
+## it shows that the mission is completable with a plain, skill-free flight path; for interception
+## it is informational only (an AI pilot does not prioritise the objective like a player does).
 ## Run: PROBE_MISSION=res://content/missions/m01/mission.tres \
 ##      godot --headless --fixed-fps 60 --path . res://tools/probe_mission_route.tscn
-## Env: PROBE_MISSION (required), PROBE_BAND (0 LOW, 1 MID, 2 HIGH; default 2), PROBE_TIMEOUT_S (600).
+## Env: PROBE_MISSION (required), PROBE_BAND (0 LOW, 1 MID, 2 HIGH; default 2), PROBE_TIMEOUT_S (600),
+## PROBE_PILOT ("auto" default; "none" = the player holds neutral input, to check the fail path).
 ## Prints one JSON line; exit 0 only when the mission ended in success.
 extends Node
 
 const SCENE: String = "res://src/mission/mission_sandbox.tscn"
+const DEFENDER_PROFILE: String = "res://content/ai/fighter_pilot.tres"
+## Fraction of the way from the protected area towards the attackers' spawn where the defender waits.
+const INTERCEPT_FRACTION: float = 0.5
 
 var _sandbox: FlightSandbox
 var _controller: MissionController
@@ -41,7 +48,50 @@ func _ready() -> void:
 				waypoints.append(Vector2(node.global_position.x, node.global_position.z))
 	_pilot = WaypointInputSource.new(_sandbox.aircraft, waypoints, band as AltitudeBand.Band)
 	_pilot.hold_special = true
-	_sandbox.set_input_source(_pilot)
+	var defend: Node3D = _defence_marker()
+	if OS.get_environment("PROBE_PILOT") == "none":
+		_pilot = WaypointInputSource.new(_sandbox.aircraft, PackedVector2Array(), band as AltitudeBand.Band)
+		_sandbox.set_input_source(_pilot)
+	elif waypoints.is_empty() and defend != null:
+		# Interception: the standard AI fighter pilot defends the protected area.
+		var profile: AiProfileDef = load(DEFENDER_PROFILE)
+		var ai: AiInputSource = AiInputSource.new(_sandbox.aircraft, profile, Rng.stream(&"probe_defender"))
+		ai.set_patrol_area(_intercept_point(defend))
+		_sandbox.set_input_source(ai)
+	else:
+		_sandbox.set_input_source(_pilot)
+
+
+## Fail area of a DestroyTargets primary (interception missions), or null.
+func _defence_marker() -> Node3D:
+	for objective: ObjectiveDef in _controller.mission.objectives_with_role(ObjectiveDef.Role.PRIMARY):
+		var destroy: DestroyTargetsDef = objective as DestroyTargetsDef
+		if destroy != null and destroy.fail_area_marker != &"":
+			return _controller.spawner.marker(destroy.fail_area_marker) as Node3D
+	return null
+
+
+## Where the defender waits: halfway between the protected area and the attackers' spawn marker,
+## so it meets each wave before the area (a player who reads the briefing flies north).
+func _intercept_point(defend: Node3D) -> Vector2:
+	var area: Vector2 = Vector2(defend.global_position.x, defend.global_position.z)
+	for objective: ObjectiveDef in _controller.mission.objectives_with_role(ObjectiveDef.Role.PRIMARY):
+		var destroy: DestroyTargetsDef = objective as DestroyTargetsDef
+		if destroy == null or destroy.target_group == &"":
+			continue
+		for group: SpawnGroupDef in _controller.mission.spawn_groups:
+			if group.id == destroy.target_group:
+				var spawn: Node3D = _controller.spawner.marker(group.spawn_marker) as Node3D
+				return area.lerp(Vector2(spawn.global_position.x, spawn.global_position.z), INTERCEPT_FRACTION)
+	return area
+
+
+## Targets that reached the fail area of the primary (interception missions), else 0.
+func _breached() -> int:
+	var total: int = 0
+	for objective: ObjectiveDef in _controller.mission.objectives_with_role(ObjectiveDef.Role.PRIMARY):
+		total += _controller.director.objective_runtime(objective.id).breached
+	return total
 
 
 func _physics_process(delta: float) -> void:
@@ -59,6 +109,8 @@ func _physics_process(delta: float) -> void:
 		"waypoints_reached": _pilot.index,
 		"player_hp": snappedf(_sandbox.aircraft.health.hp, 0.1),
 		"player_losses": _controller.world.player_losses(),
+		"kills": _result.kills if _result != null else 0,
+		"breached": _breached(),
 	}
 	print(JSON.stringify(report))
 	get_tree().quit(0 if ok else 1)

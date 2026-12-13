@@ -174,6 +174,40 @@ func test_destroy_targets_counts_markers_and_group() -> void:
 	assert_int(_director.result.kills).is_equal(3)
 
 
+func test_destroy_targets_fails_when_enough_targets_reach_the_fail_area() -> void:
+	var destroy: DestroyTargetsDef = _objective(DestroyTargetsDef, &"p", ObjectiveDef.Role.PRIMARY)
+	destroy.target_group = &"reds"
+	destroy.fail_area_marker = &"town"
+	destroy.fail_count = 2
+	var m: MissionDef = _mission(destroy)
+	m.spawn_groups[0].spawn_at_start = true
+	_director.start(m, _world)
+	_director.tick(DT)
+	var runtime: ObjectiveRuntime = _director.objective_runtime(&"p")
+	_world.group_entered[&"reds"] = 1
+	_director.tick(DT)
+	assert_int(runtime.breached).is_equal(1)
+	assert_int(_director.phase).is_equal(MissionDirector.Phase.RUNNING)
+	# A unit that reached the area counts even if it is shot down afterwards.
+	_world.kill_group(&"reds", 1)
+	_world.group_entered[&"reds"] = 2
+	_director.tick(DT)
+	assert_int(runtime.state).is_equal(ObjectiveDef.State.FAILED)
+	assert_int(_director.phase).is_equal(MissionDirector.Phase.FINISHED)
+	assert_bool(_director.result.succeeded()).is_false()
+
+
+func test_destroy_targets_fail_area_needs_group_and_count() -> void:
+	var destroy: DestroyTargetsDef = _objective(DestroyTargetsDef, &"p", ObjectiveDef.Role.PRIMARY)
+	destroy.target_markers = [&"aa"]
+	destroy.fail_area_marker = &"town"
+	assert_bool(destroy.validate().is_empty()).is_false()
+	destroy.target_group = &"reds"
+	destroy.fail_count = 3
+	assert_bool(destroy.validate().is_empty()).is_true()
+	assert_bool(destroy.referenced_markers().has(&"town")).is_true()
+
+
 func test_recon_needs_continuous_time_in_range() -> void:
 	var recon: ReconTargetsDef = _objective(ReconTargetsDef, &"p", ObjectiveDef.Role.PRIMARY)
 	recon.target_markers = [&"t1", &"t2"]

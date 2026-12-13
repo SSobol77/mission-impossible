@@ -84,6 +84,10 @@ func group_alive_in_area(group_id: StringName, marker_id: StringName) -> int:
 	return spawner.group_alive_in_area(group_id, marker_id)
 
 
+func group_entered_area(group_id: StringName, marker_id: StringName) -> int:
+	return spawner.group_entered_area(group_id, marker_id)
+
+
 func team_alive(team: Team.Faction, group_id: StringName) -> int:
 	var count: int = spawner.team_alive(team, group_id)
 	if group_id == &"" and player.definition.team == team and player_alive():

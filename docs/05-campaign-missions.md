@@ -103,10 +103,15 @@ locale column). Error lines are `res://path: message (rule N)`. CLI: `tools/vali
 |----|---------|-------|
 | M00 | `content/missions/m00/` | Tutorial objective (`TutorialDef`, 9 steps), target drone, one AA gun; device-specific prompts. Main menu **Mission** opens it until the campaign map exists. |
 | M01 | `content/missions/m01/` | Scout T1 only. `ReconTargetsDef` on 4 fords (250 m, 1.5 s, `requires_camera`): the photo timer runs only while the scout holds its special (minimal recon camera, `Aircraft.camera_active()`; the full scout kit with progress ring and Mark comes in M4-01). 3 AA guns next to fords 2-4, Watcher drone (bonus: shoot it down; its alert mechanic comes with the drone roster, M4-11). |
+| M02 | `content/missions/m02/` | Fighter T1, 3 lives, 7 min. Six Red Bison bombers (190 HP, armour 4, no guns, max MID) leave the north edge every 18 s and fly to `area_town` (`SpawnGroupDef.patrol_marker`). Primary `DestroyTargetsDef` on the bomber group with `fail_area_marker = area_town`, `fail_count = 3`: it fails once three distinct bombers have been inside the town area, even if they are shot down there afterwards (`MissionWorld.group_entered_area`, HUD shows `n/3 over target`). Escort pair 1 at start (bonus: shoot both down), pair 2 after 90 s. |
 
 The player's aircraft is the mission's first allowed aircraft unless the `aircraft` SceneRouter param
 (hangar, M4) names another allowed one (`MissionController.player_aircraft`, applied before the
 aircraft node is ready). Completability evidence: `tools/probe_mission_route.tscn` flies a scripted,
 skill-free route (`WaypointInputSource`) and must end in success; M01 at the HIGH band succeeds in
 about 24 s with full HP, while the same route at MID or LOW is shot down by the AA (the intended
-HIGH-band trade-off).
+HIGH-band trade-off). For interception missions the probe is informational: the stock AI fighter
+pilot waits halfway between the town and the bomber spawn and fights whatever it meets first, so in
+M02 it ties itself up with the escorts and the bombers breach the town (`PROBE_PILOT=none` holds
+neutral input). M02's win and fail paths are covered by `tests/integration/mission/test_m02_raid.gd`;
+balance needs a human playtest (bombers take about 48 twin-MG hits, 4 damage each after armour).

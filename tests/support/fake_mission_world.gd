@@ -9,6 +9,8 @@ var position: Vector2 = Vector2.ZERO
 var band: AltitudeBand.Band = AltitudeBand.Band.MID
 var intent: ControlIntent = ControlIntent.neutral()
 var camera: bool = true
+## group id -> units that entered an area (any area; set by tests).
+var group_entered: Dictionary[StringName, int] = {}
 var losses: int = 0
 var out_of_lives: bool = false
 var kill_count: int = 0
@@ -109,3 +111,8 @@ func player_intent() -> ControlIntent:
 
 func player_camera_active() -> bool:
 	return camera
+
+
+func group_entered_area(group_id: StringName, _marker_id: StringName) -> int:
+	var count: int = group_entered.get(group_id, 0)
+	return count

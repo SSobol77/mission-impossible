@@ -59,3 +59,9 @@ func player_intent() -> ControlIntent:
 ## True while the player's recon camera records (held special of a recon-camera aircraft).
 func player_camera_active() -> bool:
 	return false
+
+
+## Distinct units of a group that have ever entered an area (they keep counting after death).
+## Default for worlds that do not track it: the living units inside now.
+func group_entered_area(group_id: StringName, marker_id: StringName) -> int:
+	return group_alive_in_area(group_id, marker_id)

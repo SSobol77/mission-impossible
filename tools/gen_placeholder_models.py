@@ -435,6 +435,25 @@ def target_drone_glb() -> bytes:
                      [SpinAnimation("prop_spin", "Propeller")])
 
 
+def scaled(mesh: Mesh, k: float) -> Mesh:
+    """Uniformly scaled copy (normals are unchanged by a uniform scale)."""
+    out = Mesh()
+    out.positions = [(p[0] * k, p[1] * k, p[2] * k) for p in mesh.positions]
+    out.normals = list(mesh.normals)
+    out.uvs = list(mesh.uvs)
+    return out
+
+
+def red_bomber_t1_glb() -> bytes:
+    """Placeholder AC-RED-BMR-T1 "Bison": the T1 airframe at 2.4x (24 m span) in Red dark/primary,
+    so bombers read as large and distinct from the escorts until the real twin-engine model (M4)."""
+    k = 2.4
+    body, prop, origin = build_blue_fighter_t1(RED_DARK, RED_ACCENT, RED_PRIMARY)
+    return build_glb("ac_red_bomber_t1", [Part("Body", scaled(body, k)),
+                                          Part("Propeller", scaled(prop, k), (origin[0] * k, origin[1] * k, origin[2] * k))],
+                     [SpinAnimation("prop_spin", "Propeller")])
+
+
 def red_watcher_glb() -> bytes:
     body, prop, origin = build_target_drone(RED_PRIMARY, RED_DARK)
     return build_glb("dr_red_watcher", [Part("Body", body), Part("Propeller", prop, origin)],
@@ -506,6 +525,7 @@ MODELS = {
     "assets/ground/red/aa/gu_red_aa_gun_destroyed.glb": red_aa_gun_destroyed_glb,
     "assets/drones/neutral/target/dr_neu_target_drone.glb": target_drone_glb,
     "assets/drones/red/watcher/dr_red_watcher.glb": red_watcher_glb,
+    "assets/aircraft/red/bomber_t1/ac_red_bomber_t1.glb": red_bomber_t1_glb,
 }
 
 

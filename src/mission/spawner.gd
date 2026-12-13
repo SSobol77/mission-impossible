@@ -50,6 +50,8 @@ var pool_misses: int = 0
 var instances_created: int = 0
 
 var _markers: Dictionary[StringName, Node] = {}
+## "group|area" -> units that have entered (group_entered_area).
+var _entered_count: Dictionary[String, int] = {}
 ## Unit def -> parked instances (Node3D).
 var _pools: Dictionary[Resource, Array] = {}
 ## Unit def -> instances ever created (parked + active).
@@ -70,6 +72,8 @@ class SpawnedUnit:
 	var def: Resource
 	var group_id: StringName
 	var marker_id: StringName
+	## Area markers this unit has been inside (for `group_entered_area`).
+	var entered: Dictionary[StringName, bool] = {}
 	var team: Team.Faction
 	var is_aircraft: bool
 	var dead_time: float = 0.0
@@ -195,6 +199,7 @@ func clear() -> void:
 	_requests.clear()
 	_group_spawned.clear()
 	_marker_total.clear()
+	_entered_count.clear()
 	time_s = 0.0
 
 
@@ -219,6 +224,22 @@ func group_alive_in_area(group_id: StringName, area_id: StringName) -> int:
 	for unit: SpawnedUnit in _units:
 		if unit.group_id == group_id and unit.is_alive() and MapMarkers.area_contains(area, unit.ground_position()):
 			count += 1
+	return count
+
+
+## Distinct units of a group that have ever been inside an area (alive when they entered), counted
+## at the moments this is queried: the director queries every tick. Units keep counting after death.
+func group_entered_area(group_id: StringName, area_id: StringName) -> int:
+	var key: String = "%s|%s" % [group_id, area_id]
+	var area: Node = marker(area_id)
+	for unit: SpawnedUnit in _units:
+		if unit.group_id != group_id or unit.entered.has(area_id) or not unit.is_alive():
+			continue
+		if MapMarkers.area_contains(area, unit.ground_position()):
+			unit.entered[area_id] = true
+			var before: int = _entered_count.get(key, 0)
+			_entered_count[key] = before + 1
+	var count: int = _entered_count.get(key, 0)
 	return count
 
 
@@ -337,7 +358,11 @@ func _activate_aircraft(
 	aircraft.activate(ground_pos, heading, band)
 	var stream: RandomNumberGenerator = Rng.stream(StringName("spawn_%s_%d" % [group.id, index]))
 	var ai: AiInputSource = AiInputSource.new(aircraft, group.ai_profile, stream)
-	ai.set_patrol_area(ground_pos if ai_patrol_center == Vector2.INF else ai_patrol_center)
+	var patrol: Node3D = marker(group.patrol_marker) as Node3D if group.patrol_marker != &"" else null
+	if patrol != null:
+		ai.set_patrol_area(Vector2(patrol.global_position.x, patrol.global_position.z))
+	else:
+		ai.set_patrol_area(ground_pos if ai_patrol_center == Vector2.INF else ai_patrol_center)
 	aircraft.input_source = ai
 
 

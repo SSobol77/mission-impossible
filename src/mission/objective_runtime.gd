@@ -28,6 +28,8 @@ var step_destroyed_seen: int = 0
 var step_gap_left: float = 0.0
 var step_started: bool = false
 var step_wrong_band: bool = false
+## DestroyTargets with a fail area: targets that reached it so far (HUD).
+var breached: int = 0
 ## Spawn group ids the director must spawn after this evaluation (drained by the director).
 var pending_spawns: Array[StringName] = []
 
@@ -115,6 +117,10 @@ static func _group_count(mission: MissionDef, group_id: StringName) -> int:
 
 
 func _destroy(world: MissionWorld, mission: MissionDef, d: DestroyTargetsDef) -> ObjectiveDef.State:
+	if d.fail_area_marker != &"" and d.fail_count > 0:
+		breached = world.group_entered_area(d.target_group, d.fail_area_marker)
+		if breached >= d.fail_count:
+			return ObjectiveDef.State.FAILED
 	var total: int = 0
 	var destroyed: int = 0
 	for marker: StringName in d.target_markers:

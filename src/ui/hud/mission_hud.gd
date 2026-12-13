@@ -171,6 +171,9 @@ static func objective_line(runtime: ObjectiveRuntime, title: String) -> String:
 		text += "  %s" % format_time(maxf(runtime.goal - runtime.progress, 0.0))
 	elif runtime.goal > 1:
 		text += "  %d/%d" % [runtime.progress, runtime.goal]
+	var destroy: DestroyTargetsDef = runtime.def as DestroyTargetsDef
+	if destroy != null and destroy.fail_count > 0 and destroy.fail_area_marker != &"":
+		text += "  ⚠ " + TranslationServer.translate(&"HUD_BREACHED") % [runtime.breached, destroy.fail_count]
 	return text
 
 
