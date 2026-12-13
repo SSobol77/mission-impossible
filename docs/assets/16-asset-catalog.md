@@ -17,7 +17,7 @@ final art/audio is required. Issue = backlog item that produces it.
 
 | ID | Needed by | Final by | Issue | Status |
 |----|-----------|----------|-------|--------|
-| DR-NEU-TGT | M3 (tutorial) | M5 | M4-11 | spec |
+| DR-NEU-TGT | M3 (tutorial) | M5 | M4-11 | placeholder (`tools/gen_placeholder_models.py`, M3-08) |
 | DR-RED-RECON (Watcher) | M3 (M01) | M5 | M4-11 | spec |
 | DR-RED-KAMI (Hornet) | M7 (M06) | M7 | M4-11 | spec |
 | DR-RED-JAM (Static) | M7 (M11) | M7 | M4-11 | spec |

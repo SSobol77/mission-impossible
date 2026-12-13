@@ -24,7 +24,9 @@ var _last_total: int = 0
 func _ready() -> void:
 	if OS.has_environment("PROBE_SECONDS"):
 		_seconds = OS.get_environment("PROBE_SECONDS").to_float()
-	TranslationServer.set_locale("en")
+	TranslationServer.set_locale(OS.get_environment("PROBE_LOCALE") if OS.has_environment("PROBE_LOCALE") else "en")
+	if OS.has_environment("PROBE_MISSION"):
+		SceneRouter.current_params = {MissionController.PARAMS_KEY: OS.get_environment("PROBE_MISSION")}
 	_sandbox = (load(SCENE) as PackedScene).instantiate()
 	_sandbox.use_device_input = false
 	add_child(_sandbox)

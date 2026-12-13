@@ -13,3 +13,41 @@ OBJ_TEMPLATE_REACH_WAYPOINT,Reach the western waypoint,Dotrzyj do zachodniego pu
 OBJ_TEMPLATE_NO_LOSSES,Lose no aircraft for 3 minutes,Nie strać samolotu przez 3 minuty
 MSG_TEMPLATE_SECOND_WAVE,Second wave inbound from the east!,Druga fala nadlatuje od wschodu!
 MSG_TEMPLATE_WELL_DONE,"Target destroyed. Well done, pilot.","Cel zniszczony. Dobra robota, pilocie."
+DRONE_TARGET,Target drone,Dron-cel
+MISSION_M00_TITLE,First Flight,Pierwszy lot
+MISSION_M00_BRIEFING,"Welcome to the Blue clan, pilot. Today you learn to fly and fight: turn, throttle, change altitude bands, fire your guns at a target drone, then knock out one Red AA gun from the middle band.","Witaj w klanie Niebieskich, pilocie. Dziś uczysz się latać i walczyć: skręty, ciąg, zmiana pułapu, strzelanie do drona-celu, a na koniec zniszczenie jednego działka plot. Czerwonych ze średniego pułapu."
+OBJ_M00_TRAINING,Complete basic flight training,Ukończ podstawowe szkolenie lotnicze
+OBJ_M00_LOW_PASS,Fly a low pass over the western field,Przeleć nisko nad zachodnim polem
+TUT_STEER_LEFT,Turn left,Skręć w lewo
+TUT_STEER_LEFT_KEY,Turn left: hold A,Skręć w lewo: przytrzymaj A
+TUT_STEER_LEFT_PAD,Turn left: hold the left stick left,Skręć w lewo: wychyl lewą gałkę w lewo
+TUT_STEER_LEFT_TOUCH,Turn left: drag the left stick to the left,Skręć w lewo: przeciągnij lewy drążek w lewo
+TUT_STEER_RIGHT,Turn right,Skręć w prawo
+TUT_STEER_RIGHT_KEY,Turn right: hold D,Skręć w prawo: przytrzymaj D
+TUT_STEER_RIGHT_PAD,Turn right: hold the left stick right,Skręć w prawo: wychyl lewą gałkę w prawo
+TUT_STEER_RIGHT_TOUCH,Turn right: drag the left stick to the right,Skręć w prawo: przeciągnij lewy drążek w prawo
+TUT_THROTTLE_UP,Speed up,Przyspiesz
+TUT_THROTTLE_UP_KEY,Speed up: hold W,Przyspiesz: przytrzymaj W
+TUT_THROTTLE_UP_PAD,Speed up: push the left stick up,Przyspiesz: wychyl lewą gałkę do góry
+TUT_THROTTLE_UP_TOUCH,Speed up: drag the left stick up,Przyspiesz: przeciągnij lewy drążek do góry
+TUT_THROTTLE_DOWN,Slow down,Zwolnij
+TUT_THROTTLE_DOWN_KEY,Slow down: hold S,Zwolnij: przytrzymaj S
+TUT_THROTTLE_DOWN_PAD,Slow down: pull the left stick down,Zwolnij: wychyl lewą gałkę w dół
+TUT_THROTTLE_DOWN_TOUCH,Slow down: drag the left stick down,Zwolnij: przeciągnij lewy drążek w dół
+TUT_CLIMB,Climb to the HIGH band,Wznieś się na wysoki pułap (HIGH)
+TUT_CLIMB_KEY,Climb to the HIGH band: press Q,Wznieś się na pułap HIGH: naciśnij Q
+TUT_CLIMB_PAD,Climb to the HIGH band: press D-pad up,Wznieś się na pułap HIGH: naciśnij krzyżak w górę
+TUT_CLIMB_TOUCH,Climb to the HIGH band: tap the upper altitude button,Wznieś się na pułap HIGH: stuknij górny przycisk wysokości
+TUT_DESCEND,Return to the MID band,Wróć na średni pułap (MID)
+TUT_DESCEND_KEY,Return to the MID band: press E,Wróć na pułap MID: naciśnij E
+TUT_DESCEND_PAD,Return to the MID band: press D-pad down,Wróć na pułap MID: naciśnij krzyżak w dół
+TUT_DESCEND_TOUCH,Return to the MID band: tap the lower altitude button,Wróć na pułap MID: stuknij dolny przycisk wysokości
+TUT_FIRE,Fire your guns,Otwórz ogień z karabinów
+TUT_FIRE_KEY,Fire your guns: hold Space,Otwórz ogień: przytrzymaj spację
+TUT_FIRE_PAD,Fire your guns: hold the right trigger,Otwórz ogień: przytrzymaj prawy spust
+TUT_FIRE_TOUCH,Fire your guns: hold the big button on the right,Otwórz ogień: przytrzymaj duży przycisk po prawej
+TUT_DRONE,Shoot down the yellow target drone (follow the marker),Zestrzel żółtego drona-cel (leć za znacznikiem)
+TUT_AA,Destroy the Red AA gun from the MID band,Zniszcz działko plot. Czerwonych z pułapu MID
+TUT_WRONG_BAND,Not from that band: attack from %s. The target is back.,Nie z tego pułapu: atakuj z %s. Cel wrócił.
+MSG_M00_WELCOME,"Command here. Follow the yellow prompts, pilot.","Tu dowództwo. Wykonuj żółte polecenia, pilocie."
+MSG_M00_DONE,Training complete. Welcome to the squadron!,Szkolenie ukończone. Witaj w eskadrze!

@@ -133,7 +133,8 @@ func _on_resumed(scene: Node) -> void:
 	if pause.is_open() or GameClock.is_paused():
 		return
 	var controller: MissionController = scene.get_node(^"MissionController")
-	controller.director.set_objective_state(&"destroy_wave", ObjectiveDef.State.COMPLETED)
+	var primary: ObjectiveDef = controller.mission.objectives_with_role(ObjectiveDef.Role.PRIMARY)[0]
+	controller.director.set_objective_state(primary.id, ObjectiveDef.State.COMPLETED)
 	_next(Step.RESULTS)
 
 

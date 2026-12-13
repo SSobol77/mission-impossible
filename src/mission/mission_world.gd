@@ -48,3 +48,9 @@ extends RefCounted
 
 ## Starts spawning `group` (its delay and interval apply).
 @abstract func spawn_group(group: SpawnGroupDef) -> void
+
+
+## The player's ControlIntent of the last physics tick (tutorial input checks). Not abstract, so
+## worlds without a player input (scripted fakes) report neutral input.
+func player_intent() -> ControlIntent:
+	return ControlIntent.neutral()

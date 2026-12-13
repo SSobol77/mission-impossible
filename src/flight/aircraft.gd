@@ -48,6 +48,8 @@ var missile_launcher: MissileLauncher
 var flare_charges: int = 0
 var input_source: InputSource = NullInputSource.new()
 var tick: int = 0
+## Intent consumed in the last physics tick (read by missions, e.g. tutorial input checks).
+var last_intent: ControlIntent = ControlIntent.neutral()
 ## False while the instance is parked in a Spawner pool.
 var active: bool = true
 
@@ -144,6 +146,7 @@ func _physics_process(delta: float) -> void:
 		# Wreck: no flight, no weapons; the explosion plays at the last position.
 		return
 	var intent: ControlIntent = input_source.poll(tick)
+	last_intent = intent
 	flight.step(intent, delta)
 	tick += 1
 	var ground_pos: Vector2 = Vector2(flight.position.x, flight.position.z)

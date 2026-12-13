@@ -133,6 +133,7 @@ func _evaluate_objectives(delta: float) -> void:
 		var before: int = runtime.progress
 		var before_goal: int = runtime.goal
 		var next: ObjectiveDef.State = runtime.evaluate(world, mission, time_s, delta)
+		_spawn_pending(runtime)
 		if runtime.progress != before or runtime.goal != before_goal:
 			objective_progress_changed.emit(runtime.def.id, runtime.progress, runtime.goal)
 		if next != ObjectiveDef.State.ACTIVE:
@@ -190,6 +191,15 @@ func _run_action(action: TriggerActionDef) -> void:
 		message_requested.emit(action as ShowMessageActionDef)
 	elif action is SetWeatherActionDef:
 		weather_requested.emit(action as SetWeatherActionDef)
+
+
+## Spawns the groups an objective asked for during its evaluation (tutorial step targets).
+func _spawn_pending(runtime: ObjectiveRuntime) -> void:
+	for group_id: StringName in runtime.pending_spawns:
+		var group: SpawnGroupDef = mission.spawn_group(group_id)
+		if group != null:
+			_spawn(group)
+	runtime.pending_spawns.clear()
 
 
 func _spawn(group: SpawnGroupDef) -> void:

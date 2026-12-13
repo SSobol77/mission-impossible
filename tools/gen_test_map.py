@@ -247,6 +247,15 @@ MARKER_SCRIPTS = {
     "capture": "res://src/mission/markers/capture_point_3d.gd",
     "lane": "res://src/mission/markers/lane_path_3d.gd",
 }
+# M00 "First Flight" (M3-08) reuses this terrain with its own markers (docs/assets/15-mission-maps.md
+# §3; its own 3x3 km map with the dam landmark comes with the Act I map art).
+M00_DIR = "content/missions/m00"
+M00_MARKERS: list[tuple[str, str, str, int, float, float, float, dict[str, str]]] = [
+    ("SpawnBluePlayer", "spawn", "spawn_blue_player", 0, 0.0, 1200.0, 0.0, {"spread_radius": "0.0"}),
+    ("SpawnTargetDrone", "spawn", "spawn_target_drone", 2, -250.0, 500.0, 90.0, {"spread_radius": "0.0"}),
+    ("AaSiteEast", "spawn", "aa_site_east", 1, 450.0, -250.0, 180.0, {"spread_radius": "0.0"}),
+    ("AreaLowPass", "area", "area_low_pass", 0, -700.0, -300.0, 0.0, {"radius": "200.0"}),
+]
 # Red convoy road along the east bank (x, z) points.
 LANE_ROAD = [(900.0, -1600.0), (700.0, -800.0), (650.0, 0.0), (800.0, 900.0)]
 
@@ -257,11 +266,13 @@ def _yaw_transform(x: float, y: float, z: float, yaw_deg: float) -> str:
     return f"Transform3D({c:g}, 0, {-sn + 0.0:g}, 0, 1, 0, {sn:g}, 0, {c:g}, {x:g}, {y:.2f}, {z:g})"
 
 
-def markers_block(ext_res) -> tuple[str, str]:  # type: ignore[no-untyped-def]
-    """Returns (sub_resources, nodes) of the Markers branch."""
-    scripts = {kind: ext_res("Script", path) for kind, path in MARKER_SCRIPTS.items()}
+def markers_block(ext_res, markers=None, lane: bool = True) -> tuple[str, str]:  # type: ignore[no-untyped-def]
+    """Returns (sub_resources, nodes) of the Markers branch (default: the test map's markers)."""
+    markers = MARKERS if markers is None else markers
+    kinds = {m[1] for m in markers} | ({"lane"} if lane else set())
+    scripts = {kind: ext_res("Script", path) for kind, path in MARKER_SCRIPTS.items() if kind in kinds}
     nodes = ['[node name="Markers" type="Node3D" parent="."]\n']
-    for name, kind, marker_id, team, x, z, yaw, extra in MARKERS:
+    for name, kind, marker_id, team, x, z, yaw, extra in markers:
         lines = [
             f'[node name="{name}" type="Node3D" parent="Markers"]',
             f"transform = {_yaw_transform(x, height(x, z), z, yaw)}",
@@ -271,6 +282,8 @@ def markers_block(ext_res) -> tuple[str, str]:  # type: ignore[no-untyped-def]
         ]
         lines += [f"{k} = {v}" for k, v in extra.items()]
         nodes.append("\n".join(lines) + "\n")
+    if not lane:
+        return "", "\n".join(nodes)
     points = []
     for x, z in LANE_ROAD:
         points += ["0, 0, 0", "0, 0, 0", f"{x:g}, {height(x, z):.2f}, {z:g}"]
@@ -292,7 +305,8 @@ def markers_block(ext_res) -> tuple[str, str]:  # type: ignore[no-untyped-def]
     return sub, "\n".join(nodes)
 
 
-def map_scene(instances: dict[str, list[tuple[float, float, float, float, float]]]) -> str:
+def map_scene(instances: dict[str, list[tuple[float, float, float, float, float]]], markers=None,  # type: ignore[no-untyped-def]
+              lane: bool = True, root: str = "TestFlightMap") -> str:
     ext: list[str] = []
     nodes: list[str] = []
 
@@ -319,7 +333,7 @@ def map_scene(instances: dict[str, list[tuple[float, float, float, float, float]
             f"instances = {packed(instances[key])}\n"
         )
     bounds = ext_res("Resource", f"res://{MAP_DIR}/bounds.tres")
-    marker_sub, marker_nodes = markers_block(ext_res)
+    marker_sub, marker_nodes = markers_block(ext_res, markers, lane)
     header = f"[gd_scene load_steps={len(ext) + 5} format=3]\n\n" + "\n".join(ext) + "\n\n"
     sub = (
         '[sub_resource type="ProceduralSkyMaterial" id="sky_mat"]\n'
@@ -346,7 +360,7 @@ def map_scene(instances: dict[str, list[tuple[float, float, float, float, float]
         + marker_sub
     )
     body = (
-        '[node name="TestFlightMap" type="Node3D"]\n'
+        f'[node name="{root}" type="Node3D"]\n'
         f'metadata/bounds = ExtResource("{bounds}")\n\n'
         '[node name="WorldEnvironment" type="WorldEnvironment" parent="."]\n'
         'environment = SubResource("env")\n\n'
@@ -389,6 +403,7 @@ def outputs() -> dict[str, bytes]:
                           ("env_neu_bounds_pylon", pylon)):
         out[f"{PROPS_DIR}/{name}.glb"] = build_glb(name, [Part("Mesh", builder())])
     out[f"{MAP_DIR}/map.tscn"] = map_scene(scatter(random.Random(SEED))).encode("utf-8")
+    out[f"{M00_DIR}/map.tscn"] = map_scene(scatter(random.Random(SEED)), M00_MARKERS, False, "M00FirstFlightMap").encode("utf-8")
     out[f"{MAP_DIR}/bounds.tres"] = BOUNDS_TRES.encode("utf-8")
     return out
 

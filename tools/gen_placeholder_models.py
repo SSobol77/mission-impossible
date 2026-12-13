@@ -32,6 +32,7 @@ ROOT = Path(__file__).resolve().parent.parent
 BLUE_PRIMARY, BLUE_ACCENT, BLUE_DARK = 0, 1, 2
 RED_PRIMARY, RED_ACCENT, RED_DARK = 3, 4, 5
 METAL_LIGHT, METAL_DARK = 6, 7
+OBJECTIVE_YELLOW = 17
 GRID = 16
 
 Vec3 = tuple[float, float, float]
@@ -393,6 +394,46 @@ def red_aa_gun_destroyed_glb() -> bytes:
     return build_glb("gu_red_aa_gun_destroyed", [Part("Rubble", rubble)])
 
 
+def build_target_drone() -> tuple[Mesh, Mesh, Vec3]:
+    """DR-NEU-TGT target drone: bright yellow airframe, orange tail fin, pusher prop (art bible §5).
+
+    Physical span 3 m; the art bible's 1.5x readability scale-up for drones is baked into the
+    placeholder (span 4.5 m), so it renders at the intended size without a per-model scale."""
+    k = 1.5
+    body = Mesh()
+    sides = 6
+    fuselage = [
+        ring(-1.3 * k, 0.05 * k, 0.05 * k, sides),
+        ring(-1.0 * k, 0.16 * k, 0.16 * k, sides),
+        ring(0.4 * k, 0.16 * k, 0.16 * k, sides),
+        ring(1.0 * k, 0.09 * k, 0.09 * k, sides),
+    ]
+    loft(body, fuselage, OBJECTIVE_YELLOW, METAL_LIGHT, cap_front=True, cap_back=True)
+    for side in (-1.0, 1.0):
+        # Straight high wing and a small stabiliser.
+        panel(body, (0.0, 0.12 * k, -0.45 * k), (0.0, 0.12 * k, 0.05 * k), (side * 1.5 * k, 0.14 * k, -0.35 * k),
+              (side * 1.5 * k, 0.14 * k, 0.0), 0.06 * k, 0.03 * k, OBJECTIVE_YELLOW, METAL_LIGHT)
+        panel(body, (0.0, 0.05 * k, 0.75 * k), (0.0, 0.05 * k, 1.0 * k), (side * 0.45 * k, 0.05 * k, 0.85 * k),
+              (side * 0.45 * k, 0.05 * k, 1.0 * k), 0.03 * k, 0.02 * k, OBJECTIVE_YELLOW, None)
+    # Orange tail fin.
+    panel(body, (0.0, 0.1 * k, 0.6 * k), (0.0, 0.1 * k, 1.0 * k), (0.0, 0.5 * k, 0.85 * k), (0.0, 0.5 * k, 1.02 * k),
+          0.04 * k, 0.02 * k, RED_ACCENT, None, vertical=True)
+    # Pusher propeller behind the tail cone.
+    prop = Mesh()
+    for side in (-1.0, 1.0):
+        panel(prop, (0.0, side * 0.04 * k, -0.02 * k), (0.0, side * 0.04 * k, 0.02 * k),
+              (0.0, side * 0.35 * k, -0.01 * k), (0.0, side * 0.35 * k, 0.01 * k), 0.03 * k, 0.015 * k,
+              METAL_DARK, None, vertical=True)
+    prop_origin = (0.0, 0.0, 1.05 * k)
+    return body, prop, prop_origin
+
+
+def target_drone_glb() -> bytes:
+    body, prop, origin = build_target_drone()
+    return build_glb("dr_neu_target_drone", [Part("Body", body), Part("Propeller", prop, origin)],
+                     [SpinAnimation("prop_spin", "Propeller")])
+
+
 PALETTE_MATERIAL = "res://assets/palette/pal_neu_material.tres"
 SUBRESOURCES = (
     '_subresources={\n"materials": {\n"mat_palette": {\n"use_external/enabled": true,\n'
@@ -456,6 +497,7 @@ MODELS = {
     "assets/aircraft/red/fighter_t1/ac_red_fighter_t1.glb": red_fighter_t1_glb,
     "assets/ground/red/aa/gu_red_aa_gun.glb": red_aa_gun_glb,
     "assets/ground/red/aa/gu_red_aa_gun_destroyed.glb": red_aa_gun_destroyed_glb,
+    "assets/drones/neutral/target/dr_neu_target_drone.glb": target_drone_glb,
 }
 
 
