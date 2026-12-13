@@ -38,6 +38,10 @@ const ANY_BAND: int = -1
 @export_range(0.0, 45.0, 0.05, "suffix:deg") var spread_deg: float = 1.2
 ## Hit thickness added to the target radius in the swept test.
 @export_range(0.0, 20.0, 0.05, "suffix:m") var projectile_radius: float = 0.5
+## Half-angle of the aim-assist cone: the muzzle may rotate up to this far toward the intercept
+## direction of a target inside it (Settings controls/aim_assist), and auto-fire needs a target
+## inside it (controls/auto_fire).
+@export_range(0.0, 30.0, 0.1, "suffix:deg") var aim_assist_cone_deg: float = 6.0
 ## Rounds per sortie; 0 = unlimited (MG).
 @export_range(0, 10000) var ammo: int = 0
 
@@ -80,6 +84,8 @@ func validate() -> PackedStringArray:
 		errors.append("range_m and projectile_speed must be > 0")
 	if spread_deg < 0.0 or spread_deg > 45.0:
 		errors.append("spread_deg must be within [0, 45] (got %s)" % spread_deg)
+	if aim_assist_cone_deg < 0.0 or aim_assist_cone_deg > 30.0:
+		errors.append("aim_assist_cone_deg must be within [0, 30] (got %s)" % aim_assist_cone_deg)
 	if projectile_radius < 0.0:
 		errors.append("projectile_radius must be >= 0 (got %s)" % projectile_radius)
 	if ammo < 0:

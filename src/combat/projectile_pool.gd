@@ -79,6 +79,11 @@ func unregister_target(target: CombatTarget) -> void:
 	_targets.erase(target)
 
 
+## Registered targets (shared array; callers must not modify it).
+func targets() -> Array[CombatTarget]:
+	return _targets
+
+
 func target_count() -> int:
 	return _targets.size()
 
