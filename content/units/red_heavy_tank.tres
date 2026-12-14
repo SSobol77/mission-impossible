@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="GroundUnitDef" format=3]
 
 [ext_resource type="Script" path="res://src/data/ground_unit_def.gd" id="1_def"]
+[ext_resource type="PackedScene" path="res://assets/ground/red/tank/gu_red_tank.glb" id="2_model"]
 
 [resource]
 script = ExtResource("1_def")
@@ -18,3 +19,4 @@ ground_range_m = 350.0
 ground_accuracy = 0.7
 capture_weight = 1.0
 reaction_time = 0.8
+model = ExtResource("2_model")

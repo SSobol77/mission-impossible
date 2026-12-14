@@ -231,10 +231,12 @@ class Part:
 
 @dataclass
 class SpinAnimation:
-    """Looping rotation about the Z axis of one part (e.g. `prop_spin`), one revolution per second."""
+    """Looping rotation about the Z axis of one part (e.g. `prop_spin`), one revolution per second.
+    `extra_parts` spin with the same keys (multi-engine aircraft)."""
 
     name: str
     part: str
+    extra_parts: tuple[str, ...] = ()
 
 
 def build_glb(name: str, parts: list[Part], animations: list[SpinAnimation] | None = None) -> bytes:
@@ -306,7 +308,8 @@ def build_glb(name: str, parts: list[Part], animations: list[SpinAnimation] | No
             doc["animations"].append({
                 "name": anim.name,
                 "samplers": [{"input": t_acc, "output": r_acc, "interpolation": "LINEAR"}],
-                "channels": [{"sampler": 0, "target": {"node": names.index(anim.part) + 1, "path": "rotation"}}],
+                "channels": [{"sampler": 0, "target": {"node": names.index(part) + 1, "path": "rotation"}}
+                             for part in (anim.part, *anim.extra_parts)],
             })
     doc["buffers"] = [{"byteLength": len(buffer)}]
     doc["bufferViews"] = views
@@ -325,12 +328,6 @@ def build_glb(name: str, parts: list[Part], animations: list[SpinAnimation] | No
 def blue_fighter_t1_glb() -> bytes:
     body, prop, origin = build_blue_fighter_t1()
     return build_glb("ac_blu_fighter_t1", [Part("Body", body), Part("Propeller", prop, origin)],
-                     [SpinAnimation("prop_spin", "Propeller")])
-
-
-def red_fighter_t1_glb() -> bytes:
-    body, prop, origin = build_blue_fighter_t1(RED_PRIMARY, RED_ACCENT, RED_DARK)
-    return build_glb("ac_red_fighter_t1", [Part("Body", body), Part("Propeller", prop, origin)],
                      [SpinAnimation("prop_spin", "Propeller")])
 
 
@@ -430,7 +427,7 @@ def build_red_sam_site() -> tuple[Mesh, Mesh, Vec3, Mesh]:
 
 
 def red_sam_site_glb() -> bytes:
-    base, launcher, origin, _rubble = build_red_sam_site()
+    base, launcher, origin, _rubble = build_red_sam_launcher()
     return build_glb("gu_red_sam_site", [Part("Base", base), Part("Turret", launcher, origin)])
 
 
@@ -523,16 +520,6 @@ def scaled(mesh: Mesh, k: float) -> Mesh:
     return out
 
 
-def red_bomber_t1_glb() -> bytes:
-    """Placeholder AC-RED-BMR-T1 "Bison": the T1 airframe at 2.4x (24 m span) in Red dark/primary,
-    so bombers read as large and distinct from the escorts until the real twin-engine model (M4)."""
-    k = 2.4
-    body, prop, origin = build_blue_fighter_t1(RED_DARK, RED_ACCENT, RED_PRIMARY)
-    return build_glb("ac_red_bomber_t1", [Part("Body", scaled(body, k)),
-                                          Part("Propeller", scaled(prop, k), (origin[0] * k, origin[1] * k, origin[2] * k))],
-                     [SpinAnimation("prop_spin", "Propeller")])
-
-
 def blue_bomber_t1_glb() -> bytes:
     """Placeholder AC-BLU-BMR-T1: the T1 airframe at 2.4x (24 m span) in Blue dark/primary, the
     player's bomber for the M4-02 kit until the real roster model (M4-10)."""
@@ -547,6 +534,363 @@ def red_watcher_glb() -> bytes:
     body, prop, origin = build_target_drone(RED_PRIMARY, RED_DARK)
     return build_glb("dr_red_watcher", [Part("Body", body), Part("Propeller", prop, origin)],
                      [SpinAnimation("prop_spin", "Propeller")])
+
+
+# --- M4-07: Red faction models (art bible §3: angular plates, boxy intakes, chevrons, tracked heavy
+# vehicles with skirts) and the Blue ground vehicles they are compared with (rounded, light, wheeled,
+# antennas). Every aircraft part keeps the node contract (`Body`, `Propeller`[, `Propeller2`],
+# `prop_spin`); ground vehicles are `Hull` + `Turret` (yaw pivot) with the origin on the ground. ---
+
+
+def translated(mesh: Mesh, offset: Vec3) -> Mesh:
+    """Copy of `mesh` moved by `offset`."""
+    out = Mesh()
+    out.positions = [(p[0] + offset[0], p[1] + offset[1], p[2] + offset[2]) for p in mesh.positions]
+    out.normals = list(mesh.normals)
+    out.uvs = list(mesh.uvs)
+    return out
+
+
+def merge(dst: Mesh, src: Mesh) -> None:
+    dst.positions.extend(src.positions)
+    dst.normals.extend(src.normals)
+    dst.uvs.extend(src.uvs)
+
+
+def angular_section(z: float, half_w: float, half_h: float, y0: float = 0.0, bevel: float = 0.3,
+                    x0: float = 0.0) -> list[Vec3]:
+    """Hexagonal "armour plate" section for `loft`: flat top and bottom, chined sides. `loft` orients
+    every face outward itself, so only the order around the section matters."""
+    bw = half_w * (1.0 - bevel)
+    return [(x0 - bw, y0 + half_h, z), (x0 + bw, y0 + half_h, z), (x0 + half_w, y0, z),
+            (x0 + bw, y0 - half_h, z), (x0 - bw, y0 - half_h, z), (x0 - half_w, y0, z)]
+
+
+def cylinder_x(mesh: Mesh, centre: Vec3, radius: float, width: float, sides: int, colour: int) -> None:
+    """Wheel or drum with its axis along X."""
+    cx, cy, cz = centre
+    pts = [(cy + radius * math.cos(2 * math.pi * i / sides), cz + radius * math.sin(2 * math.pi * i / sides))
+           for i in range(sides)]
+    x0, x1 = cx - width / 2, cx + width / 2
+    for i in range(sides):
+        a, b = pts[i], pts[(i + 1) % sides]
+        out = (0.0, (a[0] + b[0]) / 2 - cy, (a[1] + b[1]) / 2 - cz)
+        mesh.quad((x0, a[0], a[1]), (x1, a[0], a[1]), (x1, b[0], b[1]), (x0, b[0], b[1]), colour, None, out)
+        mesh.tri((x0, cy, cz), (x0, a[0], a[1]), (x0, b[0], b[1]), colour, None, (-1.0, 0.0, 0.0))
+        mesh.tri((x1, cy, cz), (x1, a[0], a[1]), (x1, b[0], b[1]), colour, None, (1.0, 0.0, 0.0))
+
+
+def chevron(mesh: Mesh, x: float, y: float, z: float, size: float, colour: int) -> None:
+    """Flat V marking pointing forward (-Z) on a top surface: the Red faction chevron."""
+    w = size * 0.22
+    for side in (-1.0, 1.0):
+        tip = (x, y, z)
+        end = (x + side * size, y, z + size * 0.8)
+        mesh.quad(tip, end, (end[0], y, end[2] + w), (tip[0], y, tip[2] + w), colour, None, (0.0, 1.0, 0.0))
+
+
+def barrel(mesh: Mesh, x: float, start: Vec3, length: float, elevation_deg: float, half: float,
+           colour: int) -> None:
+    """Square tube from `start` (x replaced by `x`) along -Z, pitched up by `elevation_deg`."""
+    elev = math.radians(elevation_deg)
+    y0, z0 = start[1], start[2]
+    y1, z1 = y0 + math.sin(elev) * length, z0 - math.cos(elev) * length
+    c0 = [(x - half, y0 - half, z0), (x + half, y0 - half, z0), (x + half, y0 + half, z0), (x - half, y0 + half, z0)]
+    c1 = [(x - half, y1 - half, z1), (x + half, y1 - half, z1), (x + half, y1 + half, z1), (x - half, y1 + half, z1)]
+    for k in range(4):
+        a, b = c0[k], c0[(k + 1) % 4]
+        c, d = c1[(k + 1) % 4], c1[k]
+        out = ((a[0] + c[0]) / 2 - x, (a[1] + c[1]) / 2 - (y0 + y1) / 2, 0.0)
+        mesh.quad(a, b, c, d, colour, None, out)
+    mesh.quad(c1[0], c1[1], c1[2], c1[3], colour, None, (0.0, math.sin(elev), -math.cos(elev)))
+
+
+def propeller(radius: float, hub: float, colour_hub: int, blades: int = 2, pusher: bool = False) -> Mesh:
+    """Spinner and `blades` blades in the XY plane around the part origin (spins about Z)."""
+    prop = Mesh()
+    nose = 0.3 * radius / 1.25
+    if pusher:  # cone points aft (+Z)
+        secs = [ring(-nose * 0.2, hub, hub, 6), ring(nose * 0.5, hub * 0.8, hub * 0.8, 6), ring(nose, 0.02, 0.02, 6)]
+    else:
+        secs = [ring(-nose, 0.02, 0.02, 6), ring(-nose * 0.5, hub * 0.8, hub * 0.8, 6), ring(nose * 0.2, hub, hub, 6)]
+    loft(prop, secs, colour_hub, None)
+    for i in range(blades):
+        a = 2 * math.pi * i / blades
+        dx, dy = math.sin(a), math.cos(a)
+        r0, r1 = hub * 0.8, radius
+        panel(prop, (dx * r0, dy * r0, -0.12), (dx * r0, dy * r0, 0.0), (dx * r1, dy * r1, -0.08),
+              (dx * r1, dy * r1, 0.0), 0.07, 0.03, METAL_DARK, None, vertical=abs(dx) < 0.5)
+    return prop
+
+
+def build_red_fighter_t1() -> tuple[Mesh, Mesh, Vec3]:
+    """AC-RED-FTR-T1 "Hammer": single prop, angular fuselage, boxy chin intake, thick swept wing roots
+    (long root chord, short square tips), square tailplane; 10 m span."""
+    body = Mesh()
+    fuselage = [
+        angular_section(-3.5, 0.55, 0.55),
+        angular_section(-2.6, 0.72, 0.72),
+        angular_section(-0.8, 0.80, 0.78, 0.05),
+        angular_section(1.2, 0.60, 0.62, 0.08),
+        angular_section(3.0, 0.30, 0.34, 0.15),
+        angular_section(3.9, 0.12, 0.16, 0.2),
+    ]
+    loft(body, fuselage, RED_PRIMARY, METAL_LIGHT)
+    box(body, (-0.42, -1.05, -2.7), (0.42, -0.55, -1.2), RED_DARK)  # boxy chin intake
+    loft(body, [angular_section(-1.5, 0.05, 0.05, 0.82), angular_section(-1.0, 0.36, 0.26, 0.86),
+                angular_section(0.3, 0.30, 0.22, 0.84), angular_section(0.9, 0.05, 0.05, 0.80)],
+         RED_ACCENT, RED_DARK, cap_front=False, cap_back=False)
+    for side in (-1.0, 1.0):
+        # Root glove from the nose section back past the cockpit: the Hammer's wide "shoulders".
+        panel(body, (side * 0.6, -0.1, -2.6), (side * 0.6, -0.1, 1.4), (side * 5.0, 0.05, -0.1),
+              (side * 5.0, 0.05, 0.6), 0.55, 0.10, RED_PRIMARY, METAL_LIGHT)
+        chevron(body, side * 2.6, 0.2, -1.0, 0.55, RED_DARK)
+        box(body, (side * 1.9 - 0.08, -0.32, -2.3), (side * 1.9 + 0.08, -0.12, -1.4), METAL_DARK)
+        panel(body, (side * 0.2, 0.2, 2.5), (side * 0.2, 0.2, 3.8), (side * 2.1, 0.2, 3.0),
+              (side * 2.1, 0.2, 3.8), 0.14, 0.08, RED_PRIMARY, METAL_LIGHT)
+        box(body, (side * 1.4 - 0.06, -1.1, -1.2), (side * 1.4 + 0.06, -0.4, -1.0), METAL_DARK)
+    panel(body, (0.0, 0.4, 2.2), (0.0, 0.4, 3.9), (0.0, 1.7, 3.4), (0.0, 1.7, 3.95), 0.16, 0.06,
+          RED_PRIMARY, None, vertical=True)
+    panel(body, (0.0, 1.7, 3.4), (0.0, 1.7, 3.95), (0.0, 1.9, 3.7), (0.0, 1.9, 4.0), 0.06, 0.04,
+          RED_DARK, None, vertical=True)
+    return body, propeller(1.3, 0.26, RED_DARK), (0.0, 0.0, -3.58)
+
+
+def red_fighter_t1_glb() -> bytes:
+    body, prop, origin = build_red_fighter_t1()
+    return build_glb("ac_red_fighter_t1", [Part("Body", body), Part("Propeller", prop, origin)],
+                     [SpinAnimation("prop_spin", "Propeller")])
+
+
+def build_red_scout_t1() -> tuple[Mesh, Mesh, Vec3]:
+    """AC-RED-SCT-T1 "Jackal": twin-boom, angular crew pod with a glazed nose and a pusher prop,
+    straight constant-chord high wing (11 m), stabiliser bridging the twin fins."""
+    body = Mesh()
+    pod = [angular_section(-2.8, 0.30, 0.35, 0.1), angular_section(-2.2, 0.62, 0.62),
+           angular_section(0.0, 0.66, 0.64), angular_section(1.3, 0.40, 0.42, 0.05),
+           angular_section(1.7, 0.30, 0.30, 0.05)]
+    loft(body, pod, RED_PRIMARY, METAL_LIGHT)
+    loft(body, [angular_section(-2.6, 0.05, 0.05, 0.45), angular_section(-2.0, 0.42, 0.25, 0.55),
+                angular_section(-0.9, 0.36, 0.22, 0.6)], RED_ACCENT, RED_DARK, cap_front=False)
+    box(body, (-0.25, -0.85, -2.3), (0.25, -0.5, -1.6), METAL_DARK)  # camera box
+    for side in (-1.0, 1.0):
+        panel(body, (side * 0.5, 0.55, -0.9), (side * 0.5, 0.55, 0.5), (side * 5.5, 0.6, -0.75),
+              (side * 5.5, 0.6, 0.35), 0.22, 0.12, RED_PRIMARY, METAL_LIGHT)
+        chevron(body, side * 3.6, 0.72, -0.65, 0.4, RED_DARK)
+        bx = side * 1.6
+        loft(body, [angular_section(-1.4, 0.10, 0.12, 0.45, x0=bx), angular_section(-0.6, 0.18, 0.2, 0.45, x0=bx),
+                    angular_section(0.8, 0.16, 0.18, 0.45, x0=bx), angular_section(4.9, 0.10, 0.12, 0.5, x0=bx)],
+             RED_DARK, None)
+        panel(body, (bx, 0.55, 3.9), (bx, 0.55, 4.9), (bx, 1.65, 4.4), (bx, 1.65, 4.95), 0.12, 0.05,
+              RED_PRIMARY, None, vertical=True)
+    panel(body, (-1.6, 0.62, 4.15), (-1.6, 0.62, 4.9), (1.6, 0.62, 4.15), (1.6, 0.62, 4.9), 0.1, 0.1,
+          RED_PRIMARY, METAL_LIGHT)
+    return body, propeller(1.15, 0.2, RED_DARK, pusher=True), (0.0, 0.05, 1.85)
+
+
+def red_scout_t1_glb() -> bytes:
+    body, prop, origin = build_red_scout_t1()
+    return build_glb("ac_red_scout_t1", [Part("Body", body), Part("Propeller", prop, origin)],
+                     [SpinAnimation("prop_spin", "Propeller")])
+
+
+BISON_ENGINE_X = 4.6
+
+
+def build_red_bomber_t1() -> tuple[Mesh, Mesh, list[Vec3]]:
+    """AC-RED-BMR-T1 "Bison": heavy angular fuselage (18 m), wide straight wing (24 m) with two boxy
+    engine nacelles, dorsal gun turret, square tail. Returns (body, propeller, propeller origins)."""
+    body = Mesh()
+    fuselage = [
+        angular_section(-8.6, 0.6, 0.6, 0.0),
+        angular_section(-7.6, 1.35, 1.3, 0.0),
+        angular_section(-4.0, 1.6, 1.55, 0.0),
+        angular_section(2.5, 1.45, 1.4, 0.1),
+        angular_section(6.5, 0.8, 0.85, 0.35),
+        angular_section(9.0, 0.3, 0.35, 0.6),
+    ]
+    loft(body, fuselage, RED_PRIMARY, METAL_LIGHT)
+    # Glazed bomb-aimer nose and the stepped cockpit.
+    loft(body, [angular_section(-8.7, 0.5, 0.45, -0.25), angular_section(-7.8, 0.9, 0.7, -0.3)], RED_ACCENT, None,
+         cap_back=False)
+    loft(body, [angular_section(-6.8, 0.1, 0.1, 1.55), angular_section(-6.0, 0.8, 0.45, 1.6),
+                angular_section(-4.4, 0.7, 0.4, 1.6), angular_section(-3.8, 0.1, 0.1, 1.5)],
+         RED_ACCENT, RED_DARK, cap_front=False, cap_back=False)
+    # Dorsal turret: angular ring with twin guns pointing aft.
+    loft(body, [angular_section(0.0, 0.7, 0.35, 1.75), angular_section(1.2, 0.7, 0.35, 1.75)], RED_DARK, None)
+    for gx in (-0.18, 0.18):
+        box(body, (gx - 0.06, 1.95, 1.0), (gx + 0.06, 2.07, 2.8), METAL_DARK)
+    for side in (-1.0, 1.0):
+        # Wide straight wing, constant thick chord out to the engines, then tapering.
+        panel(body, (side * 1.4, -0.2, -2.6), (side * 1.4, -0.2, 1.6), (side * BISON_ENGINE_X, -0.1, -2.5),
+              (side * BISON_ENGINE_X, -0.1, 1.5), 0.75, 0.65, RED_PRIMARY, METAL_LIGHT)
+        panel(body, (side * BISON_ENGINE_X, -0.1, -2.5), (side * BISON_ENGINE_X, -0.1, 1.5),
+              (side * 12.0, 0.25, -1.4), (side * 12.0, 0.25, 0.6), 0.65, 0.18, RED_PRIMARY, METAL_LIGHT)
+        chevron(body, side * 8.2, 0.35, -2.0, 1.3, RED_DARK)
+        # Boxy engine nacelle with an intake slab under its nose.
+        ex = side * BISON_ENGINE_X
+        loft(body, [angular_section(-4.8, 0.7, 0.7, -0.1, x0=ex), angular_section(-4.2, 0.95, 0.9, -0.1, x0=ex),
+                    angular_section(1.0, 0.85, 0.8, -0.1, x0=ex), angular_section(3.4, 0.25, 0.3, 0.0, x0=ex)],
+             RED_DARK, METAL_DARK)
+        box(body, (ex - 0.45, -1.25, -4.3), (ex + 0.45, -0.85, -2.6), METAL_DARK)
+        # Square tailplane.
+        panel(body, (side * 0.6, 0.4, 6.0), (side * 0.6, 0.4, 8.6), (side * 5.2, 0.5, 7.0),
+              (side * 5.2, 0.5, 8.6), 0.28, 0.14, RED_PRIMARY, METAL_LIGHT)
+    panel(body, (0.0, 0.6, 5.2), (0.0, 0.6, 9.0), (0.0, 4.2, 7.6), (0.0, 4.2, 9.2), 0.3, 0.12,
+          RED_PRIMARY, None, vertical=True)
+    panel(body, (0.0, 4.2, 7.6), (0.0, 4.2, 9.2), (0.0, 4.6, 8.2), (0.0, 4.6, 9.3), 0.12, 0.08,
+          RED_DARK, None, vertical=True)
+    origins = [(-BISON_ENGINE_X, -0.1, -4.9), (BISON_ENGINE_X, -0.1, -4.9)]
+    return body, propeller(2.0, 0.45, RED_DARK, blades=3), origins
+
+
+def red_bomber_t1_glb() -> bytes:
+    body, prop, origins = build_red_bomber_t1()
+    return build_glb("ac_red_bomber_t1", [Part("Body", body), Part("Propeller", prop, origins[0]),
+                                          Part("Propeller2", prop, origins[1])],
+                     [SpinAnimation("prop_spin", "Propeller", ("Propeller2",))])
+
+
+def build_red_tank() -> tuple[Mesh, Mesh, Vec3, Mesh]:
+    """GU-RED-TANK heavy tank: tracked, slab-sided hull with track skirts and a sloped glacis,
+    angular turret with a long gun and a commander's hatch; chevron on the engine deck.
+    Returns (hull, turret, turret_origin, rubble); origin on the ground, forward = -Z."""
+    hull = Mesh()
+    for side in (-1.0, 1.0):
+        # Track run (dark metal) and the skirt plate covering its upper half.
+        box(hull, (side * 1.75 - 0.45, 0.0, -3.1), (side * 1.75 + 0.45, 0.85, 3.1), METAL_DARK)
+        box(hull, (side * 1.75 - 0.5 + side * 0.08, 0.55, -3.3), (side * 1.75 + 0.5 + side * 0.08, 1.25, 3.2),
+            RED_DARK)
+    loft(hull, [angular_section(-3.4, 1.15, 0.25, 0.75, 0.0), angular_section(-2.4, 1.35, 0.55, 1.0, 0.0),
+                angular_section(3.0, 1.35, 0.55, 1.0, 0.0), angular_section(3.4, 1.3, 0.45, 0.95, 0.0)],
+         RED_PRIMARY, METAL_DARK)
+    chevron(hull, 0.0, 1.56, 1.4, 0.8, RED_DARK)
+    turret = Mesh()
+    loft(turret, [angular_section(-1.6, 0.8, 0.35, 0.4, 0.45), angular_section(-0.9, 1.25, 0.45, 0.45),
+                  angular_section(1.2, 1.2, 0.45, 0.45, 0.2), angular_section(1.7, 0.9, 0.35, 0.45, 0.2)],
+         RED_PRIMARY, RED_DARK)
+    box(turret, (0.35, 0.9, 0.0), (0.85, 1.1, 0.6), RED_DARK)  # commander's hatch
+    barrel(turret, 0.0, (0.0, 0.45, -1.4), 3.6, 2.0, 0.13, METAL_DARK)
+    box(turret, (-0.22, 0.36, -5.2), (0.22, 0.8, -4.8), METAL_DARK)  # muzzle brake
+    rubble = Mesh()
+    box(rubble, (-2.2, 0.0, -3.1), (2.2, 0.6, 3.1), METAL_DARK)
+    box(rubble, (-1.2, 0.6, -2.0), (1.0, 1.1, 2.4), RED_DARK)
+    box(rubble, (-0.4, 0.0, -5.4), (0.0, 0.25, -2.6), METAL_DARK)
+    return hull, turret, (0.0, 1.55, 0.2), rubble
+
+
+def build_blue_tank() -> tuple[Mesh, Mesh, Vec3, Mesh]:
+    """GU-BLU-TANK light tank: six-wheeled, low rounded hull, round turret with a short gun and a
+    whip antenna. Returns (hull, turret, turret_origin, rubble)."""
+    hull = Mesh()
+    for side in (-1.0, 1.0):
+        for z in (-2.0, 0.0, 2.0):
+            cylinder_x(hull, (side * 1.35, 0.55, z), 0.55, 0.45, 8, METAL_DARK)
+    loft(hull, [ring(-3.0, 1.0, 0.3, 8, 0.95), ring(-2.4, 1.4, 0.5, 8, 1.05), ring(2.3, 1.4, 0.5, 8, 1.05),
+                ring(2.9, 1.15, 0.35, 8, 1.0)], BLUE_PRIMARY, METAL_DARK)
+    turret = Mesh()
+    loft(turret, [ring(-0.9, 0.55, 0.25, 10, 0.3), ring(-0.5, 0.95, 0.4, 10, 0.32),
+                  ring(0.8, 0.95, 0.4, 10, 0.32), ring(1.1, 0.6, 0.28, 10, 0.3)], BLUE_PRIMARY, BLUE_DARK)
+    barrel(turret, 0.0, (0.0, 0.35, -0.7), 2.4, 3.0, 0.08, METAL_DARK)
+    box(turret, (0.6, 0.55, 0.6), (0.66, 2.4, 0.66), BLUE_ACCENT)  # whip antenna
+    loft(turret, [ring(-0.2, 0.01, 0.01, 6, 0.72), ring(0.0, 0.28, 0.12, 6, 0.74), ring(0.35, 0.01, 0.01, 6, 0.72)],
+         BLUE_ACCENT, None, cap_front=False, cap_back=False)  # periscope dome
+    rubble = Mesh()
+    box(rubble, (-1.8, 0.0, -2.8), (1.8, 0.55, 2.8), METAL_DARK)
+    box(rubble, (-0.8, 0.55, -1.0), (0.9, 0.9, 1.4), BLUE_DARK)
+    return hull, turret, (0.0, 1.5, 0.3), rubble
+
+
+def build_truck(faction: str) -> tuple[Mesh, Mesh]:
+    """GU-RED-TRUCK / GU-BLU-TRUCK supply truck, canvas cover colour = faction. Red: long (8 m),
+    three axles, narrow angular cab ahead of a wide slab cover (a "T" from above). Blue: compact
+    (5.8 m), two axles, rounded cab as wide as its arched cover, roof antenna. Returns (body, rubble)."""
+    red = faction == "red"
+    primary, dark, accent = (RED_PRIMARY, RED_DARK, RED_ACCENT) if red else (BLUE_PRIMARY, BLUE_DARK, BLUE_ACCENT)
+    body = Mesh()
+    rubble = Mesh()
+    if red:
+        for side in (-1.0, 1.0):
+            for z in (-2.7, 1.6, 3.0):
+                cylinder_x(body, (side * 0.95, 0.5, z), 0.5, 0.4, 8, METAL_DARK)
+        box(body, (-1.0, 0.55, -3.4), (1.0, 0.95, 4.0), METAL_DARK)  # chassis
+        loft(body, [angular_section(-3.9, 0.75, 0.5, 1.5, 0.15), angular_section(-3.3, 0.85, 0.8, 1.75, 0.15),
+                    angular_section(-2.0, 0.85, 0.8, 1.75, 0.15)], dark, METAL_DARK)
+        box(body, (-0.7, 1.0, -4.1), (0.7, 1.5, -3.85), METAL_DARK)  # boxy grille
+        box(body, (-1.45, 0.95, -1.7), (1.45, 2.9, 4.2), primary)  # wide slab canvas cover
+        chevron(body, 0.0, 2.92, -1.1, 0.9, dark)
+        box(rubble, (-1.2, 0.0, -3.8), (1.2, 0.5, 4.0), METAL_DARK)
+        box(rubble, (-1.3, 0.5, -1.4), (1.1, 1.0, 3.6), dark)
+    else:
+        for side in (-1.0, 1.0):
+            for z in (-1.7, 1.6):
+                cylinder_x(body, (side * 1.0, 0.5, z), 0.5, 0.4, 8, METAL_DARK)
+        box(body, (-1.0, 0.55, -2.6), (1.0, 0.95, 2.6), METAL_DARK)  # chassis
+        loft(body, [ring(-2.9, 0.8, 0.45, 10, 1.4), ring(-2.5, 1.1, 0.8, 10, 1.65), ring(-1.1, 1.1, 0.8, 10, 1.65)],
+             dark, METAL_DARK)  # rounded cab
+        loft(body, [ring(-1.0, 0.95, 0.85, 10, 1.9), ring(-0.7, 1.1, 1.0, 10, 1.95), ring(2.6, 1.1, 1.0, 10, 1.95),
+                    ring(2.9, 0.95, 0.85, 10, 1.9)], primary, METAL_DARK)  # arched canvas cover
+        box(body, (0.6, 2.4, -2.0), (0.65, 3.6, -1.95), accent)  # roof antenna
+        box(rubble, (-1.1, 0.0, -2.7), (1.1, 0.5, 2.7), METAL_DARK)
+        box(rubble, (-0.9, 0.5, -0.8), (0.9, 1.0, 2.4), dark)
+    return body, rubble
+
+
+def build_red_sam_launcher() -> tuple[Mesh, Mesh, Vec3, Mesh]:
+    """GU-RED-SAM SAM site: revetment pad, yaw launcher carrying a 4-tube box (2 x 2) elevated 40
+    degrees (art bible §6). Returns (base, launcher, launcher_origin, rubble)."""
+    base, _rails, origin, rubble = build_red_sam_site()
+    launcher = Mesh()
+    box(launcher, (-1.2, 0.0, -1.2), (1.2, 0.6, 1.2), RED_PRIMARY)
+    box(launcher, (-0.35, 0.6, -0.35), (0.35, 1.3, 0.35), METAL_DARK)
+    for row in (0, 1):
+        for x in (-0.42, 0.42):
+            barrel(launcher, x, (0.0, 1.25 + row * 0.62, 1.6 + row * 0.52), 4.4, 40.0, 0.4,
+                   RED_DARK if row == 0 else RED_PRIMARY)
+    # Orange chevron on the launcher deck: the readable Red accent from above.
+    chevron(launcher, 0.0, 0.62, -0.6, 0.9, RED_ACCENT)
+    return base, launcher, origin, rubble
+
+
+def ground_vehicle_glb(name: str, hull: Mesh, turret: Mesh | None, origin: Vec3) -> bytes:
+    parts = [Part("Hull", hull)]
+    if turret is not None:
+        parts.append(Part("Turret", turret, origin))
+    return build_glb(name, parts)
+
+
+def red_tank_glb() -> bytes:
+    hull, turret, origin, _rubble = build_red_tank()
+    return ground_vehicle_glb("gu_red_tank", hull, turret, origin)
+
+
+def red_tank_destroyed_glb() -> bytes:
+    return build_glb("gu_red_tank_destroyed", [Part("Rubble", build_red_tank()[3])])
+
+
+def blue_tank_glb() -> bytes:
+    hull, turret, origin, _rubble = build_blue_tank()
+    return ground_vehicle_glb("gu_blu_tank", hull, turret, origin)
+
+
+def blue_tank_destroyed_glb() -> bytes:
+    return build_glb("gu_blu_tank_destroyed", [Part("Rubble", build_blue_tank()[3])])
+
+
+def red_truck_glb() -> bytes:
+    return ground_vehicle_glb("gu_red_truck", build_truck("red")[0], None, (0.0, 0.0, 0.0))
+
+
+def red_truck_destroyed_glb() -> bytes:
+    return build_glb("gu_red_truck_destroyed", [Part("Rubble", build_truck("red")[1])])
+
+
+def blue_truck_glb() -> bytes:
+    return ground_vehicle_glb("gu_blu_truck", build_truck("blue")[0], None, (0.0, 0.0, 0.0))
+
+
+def blue_truck_destroyed_glb() -> bytes:
+    return build_glb("gu_blu_truck_destroyed", [Part("Rubble", build_truck("blue")[1])])
 
 
 PALETTE_MATERIAL = "res://assets/palette/pal_neu_material.tres"
@@ -620,6 +964,15 @@ MODELS = {
     "assets/drones/red/watcher/dr_red_watcher.glb": red_watcher_glb,
     "assets/aircraft/red/bomber_t1/ac_red_bomber_t1.glb": red_bomber_t1_glb,
     "assets/aircraft/blue/bomber_t1/ac_blu_bomber_t1.glb": blue_bomber_t1_glb,
+    "assets/aircraft/red/scout_t1/ac_red_scout_t1.glb": red_scout_t1_glb,
+    "assets/ground/red/tank/gu_red_tank.glb": red_tank_glb,
+    "assets/ground/red/tank/gu_red_tank_destroyed.glb": red_tank_destroyed_glb,
+    "assets/ground/red/truck/gu_red_truck.glb": red_truck_glb,
+    "assets/ground/red/truck/gu_red_truck_destroyed.glb": red_truck_destroyed_glb,
+    "assets/ground/blue/tank/gu_blu_tank.glb": blue_tank_glb,
+    "assets/ground/blue/tank/gu_blu_tank_destroyed.glb": blue_tank_destroyed_glb,
+    "assets/ground/blue/truck/gu_blu_truck.glb": blue_truck_glb,
+    "assets/ground/blue/truck/gu_blu_truck_destroyed.glb": blue_truck_destroyed_glb,
 }
 
 

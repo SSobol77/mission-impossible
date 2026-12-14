@@ -1,8 +1,10 @@
 # SPDX-License-Identifier: GPL-2.0-only
 ## Presentation of a GroundBattle (M4-04): one MultiMesh per side and unit kind (tank, truck),
 ## positions interpolated between battle ticks, units beyond `GroundBattleDef.draw_distance_m` from
-## the active camera culled (LOD). Placeholder box hulls until the ground unit models land (M7).
-## Reads the battle only through its query methods; never mutates it (`_process` is presentation).
+## the active camera culled (LOD). Each layer draws the `GroundUnitDef.model` of the first unit of
+## that side and kind in the battle's waves, baked into one mesh (M4-07); units without a model fall
+## back to a box hull. Reads the battle only through its query methods; never mutates it
+## (`_process` is presentation).
 class_name GroundBattleView
 extends Node3D
 
@@ -18,20 +20,28 @@ var battle: GroundBattle
 var drawn_count: int = 0
 
 var _layers: Dictionary[int, MultiMeshInstance3D] = {}
+## Height of the instance origin above the unit's ground position, per layer (box hulls are centred).
+var _lift: Dictionary[int, float] = {}
 
 
 ## Builds the MultiMesh layers for `p_battle` (call after `GroundBattle.setup`).
 func bind(p_battle: GroundBattle) -> void:
 	battle = p_battle
 	for child: Node in get_children():
+		# Detach now so the new layers get their plain names (re-binding to another battle).
+		remove_child(child)
 		child.queue_free()
 	_layers.clear()
+	_lift.clear()
 	var capacity: int = battle.definition.max_units_per_side
 	for team: Team.Faction in [Team.Faction.BLUE, Team.Faction.RED]:
 		for kind: GroundUnitDef.Kind in KINDS:
 			var mm: MultiMesh = MultiMesh.new()
 			mm.transform_format = MultiMesh.TRANSFORM_3D
-			mm.mesh = _hull_mesh(kind, team)
+			var model: PackedScene = _model_for(team, kind)
+			var key: int = _layer_key(team, kind)
+			mm.mesh = bake_model(model) if model != null else _hull_mesh(kind, team)
+			_lift[key] = 0.0 if model != null else HULL_SIZE[kind].y * 0.5
 			mm.instance_count = capacity
 			mm.visible_instance_count = 0
 			var layer: MultiMeshInstance3D = MultiMeshInstance3D.new()
@@ -44,7 +54,7 @@ func bind(p_battle: GroundBattle) -> void:
 			)
 			layer.multimesh = mm
 			add_child(layer)
-			_layers[_layer_key(team, kind)] = layer
+			_layers[key] = layer
 
 
 func _process(_delta: float) -> void:
@@ -69,19 +79,58 @@ func refresh(fraction: float, eye: Vector3) -> void:
 		var at: Vector3 = battle.slot_position(slot, fraction)
 		if cull and at.distance_squared_to(eye) > max_d2:
 			continue
-		var size: Vector3 = HULL_SIZE[def.kind]
 		var basis: Basis = Basis.looking_at(battle.slot_forward(slot), Vector3.UP)
 		var mm: MultiMesh = _layers[key].multimesh
 		var index: int = counts[key]
 		if index >= mm.instance_count:
 			continue
-		mm.set_instance_transform(index, Transform3D(basis, at + Vector3.UP * size.y * 0.5))
+		mm.set_instance_transform(index, Transform3D(basis, at + Vector3.UP * _lift[key]))
 		counts[key] = index + 1
 	drawn_count = 0
 	for key: int in _layers:
 		var mm: MultiMesh = _layers[key].multimesh
 		mm.visible_instance_count = counts[key]
 		drawn_count += counts[key]
+
+
+## Height of the instances' origin above the unit position for a layer: 0 for models (origin on
+## the ground), half the hull height for box hulls.
+func layer_lift(team: Team.Faction, kind: GroundUnitDef.Kind) -> float:
+	return _lift.get(_layer_key(team, kind), 0.0)
+
+
+## One mesh from every MeshInstance3D of `scene` (transforms baked, first surface material kept),
+## so a whole vehicle draws as a single MultiMesh instance.
+static func bake_model(scene: PackedScene) -> ArrayMesh:
+	var root: Node = scene.instantiate()
+	var tool: SurfaceTool = SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var material: Material = null
+	for node: Node in root.find_children("*", "MeshInstance3D", true, false):
+		var part: MeshInstance3D = node as MeshInstance3D
+		if part.mesh == null:
+			continue
+		var xform: Transform3D = Transform3D.IDENTITY
+		var walk: Node = part
+		while walk != root and walk != null:
+			if walk is Node3D:
+				xform = (walk as Node3D).transform * xform
+			walk = walk.get_parent()
+		for surface: int in part.mesh.get_surface_count():
+			tool.append_from(part.mesh, surface, xform)
+			if material == null:
+				material = part.get_active_material(surface)
+	root.free()
+	if material != null:
+		tool.set_material(material)
+	return tool.commit()
+
+
+func _model_for(team: Team.Faction, kind: GroundUnitDef.Kind) -> PackedScene:
+	for def: GroundUnitDef in battle.definition.wave_for(team):
+		if def != null and def.kind == kind and def.model != null:
+			return def.model
+	return null
 
 
 func _layer_key(team: Team.Faction, kind: GroundUnitDef.Kind) -> int:

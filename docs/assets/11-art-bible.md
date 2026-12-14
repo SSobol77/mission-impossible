@@ -67,6 +67,12 @@ forward = −Z, wingspan in metres as listed. Mandatory nodes / animations in 12
 | AC-RED-FTR-T1..T3 | Hammer / Hammer-J / Talon | Fighter | 10–12 m | Thick wing roots, chin intakes |
 | AC-RED-BMR-T1..T3 | Bison / Bison-B / Mammoth | Bomber | 24–32 m | Heavy, 2–6 engines, dorsal turret |
 
+**Placeholders (M4-07).** `tools/gen_placeholder_models.py` builds Hammer (angular fuselage, chin
+intake, thick swept wing gloves), Jackal (twin booms, pusher prop) and Bison (24 m, two boxy
+nacelles with `Propeller` + `Propeller2`, one `prop_spin` animation driving both, dorsal turret);
+Red markings are chevrons on the wings. All are ≤ 600 tris at LOD0, i.e. already within the LOD1
+budget; the Godot importer still generates LODs (`meshes/generate_lods=true`).
+
 Each aircraft additionally needs: `_dmg` material state (palette offset to charred swatches, no
 extra mesh), 2–4 wreck chunks (≤ 150 tris each) for break-up, propeller/blur disc or jet exhaust.
 
@@ -141,7 +147,9 @@ palettes: see [15-mission-maps.md](15-mission-maps.md) §2.
 
 ## 10. Art review checklist
 
-- [ ] Greyscale silhouette test passes at 48 px.
+- [ ] Greyscale silhouette test passes at 48 px (`python3 tools/check_silhouettes.py`: top-down mask
+      of each Red model vs its Blue counterpart at one shared scale, IoU < 0.80; `--sheet` writes the
+      review sheet; `tools/silhouette_lineup.tscn` renders the minimum-zoom greyscale screenshot).
 - [ ] Faction readable at minimum zoom; top faces coloured.
 - [ ] Tri budget and single material respected; LOD1 present where required.
 - [ ] Palette UVs only (no stray textures) unless landmark.

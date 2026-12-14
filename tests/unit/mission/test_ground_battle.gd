@@ -244,6 +244,39 @@ func test_view_draws_and_culls_units() -> void:
 	assert_int(view.drawn_count).is_equal(gb.unit_count(Team.Faction.BLUE))
 
 
+func test_view_draws_faction_models_and_falls_back_to_boxes() -> void:
+	var gb: GroundBattle = _battle(load(BATTLE) as GroundBattleDef, 3, false)
+	var view: GroundBattleView = auto_free(GroundBattleView.new())
+	add_child(view)
+	view.set_process(false)
+	view.bind(gb)
+	# Standard content: every layer draws its side's model (M4-07), baked into one mesh, on the ground.
+	for layer_name: String in ["Blue_Tank", "Blue_Truck", "Red_Tank", "Red_Truck"]:
+		var layer: MultiMeshInstance3D = view.get_node(layer_name) as MultiMeshInstance3D
+		assert_object(layer.multimesh.mesh).is_instanceof(ArrayMesh)
+		assert_float(layer.multimesh.mesh.get_aabb().position.y).is_equal_approx(0.0, 0.01)
+	var red_tank: Mesh = (view.get_node("Red_Tank") as MultiMeshInstance3D).multimesh.mesh
+	var blue_tank: Mesh = (view.get_node("Blue_Tank") as MultiMeshInstance3D).multimesh.mesh
+	# Heavy tank with its long gun is longer than the light tank; both keep the palette material.
+	assert_float(red_tank.get_aabb().size.z).is_greater(blue_tank.get_aabb().size.z + 1.0)
+	assert_object(red_tank.surface_get_material(0)).is_not_null()
+	# A unit without a model is drawn as a box hull lifted to stand on the ground.
+	var def: GroundBattleDef = (load(BATTLE) as GroundBattleDef).duplicate()
+	var bare: GroundUnitDef = (load(BLUE_TANK) as GroundUnitDef).duplicate()
+	bare.model = null
+	var bare_wave: Array[GroundUnitDef] = [bare]
+	def.blue_wave = bare_wave
+	var gb2: GroundBattle = _battle(def, 3, false)
+	gb2.start()
+	view.bind(gb2)
+	assert_object((view.get_node("Blue_Tank") as MultiMeshInstance3D).multimesh.mesh).is_instanceof(BoxMesh)
+	# (Instance transforms are not readable under the headless dummy renderer; check the lift.)
+	assert_float(view.layer_lift(Team.Faction.BLUE, GroundUnitDef.Kind.TANK)).is_equal_approx(
+		GroundBattleView.HULL_SIZE[GroundUnitDef.Kind.TANK].y * 0.5, 0.001
+	)
+	assert_float(view.layer_lift(Team.Faction.RED, GroundUnitDef.Kind.TANK)).is_equal(0.0)
+
+
 func test_definitions_validate() -> void:
 	assert_array((load(BATTLE) as GroundBattleDef).validate()).is_empty()
 	for path: String in [BLUE_TANK, RED_TANK, BLUE_TRUCK]:
