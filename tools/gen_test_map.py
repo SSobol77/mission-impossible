@@ -221,6 +221,26 @@ def scatter(rng: random.Random) -> dict[str, list[tuple[float, float, float, flo
         if ok(x, z, 150.0) and abs(x) < 1950:
             out["houses"].append((x, height(x, z), z, rng.choice((0.0, 90.0, 180.0, 270.0)) + rng.uniform(-8, 8),
                                   1.0))
+    # Preserve the mission seed sequence above. Add groves on the two banks
+    # and a few small orchard rows beside the existing farmhouses.
+    for side in (-1, 1):
+        for run in range(32):
+            start = -2800 + run * 175 + rng.uniform(-18, 18)
+            if rng.random() < 0.21:
+                continue
+            for index in range(12):
+                z = start + 8.5 * index + rng.uniform(-2, 2)
+                x = river_x(z) + side * rng.uniform(86, 116)
+                if ok(x, z, 82.0):
+                    out["trees"].append((x, height(x, z), z, rng.uniform(0, 360), rng.uniform(0.7, 1.26)))
+    for hx, _, hz, yaw, _ in out["houses"]:
+        angle = math.radians(yaw)
+        for j in range(6):
+            dx = 7.5 * j - 18.75
+            x = hx + dx * math.cos(angle) + 17 * math.sin(angle)
+            z = hz - dx * math.sin(angle) + 17 * math.cos(angle)
+            if ok(x, z, 115.0):
+                out["trees"].append((x, height(x, z), z, rng.uniform(0, 360), rng.uniform(0.55, 0.91)))
     pylons: list[tuple[float, float, float, float, float]] = []
     steps = int(2 * HALF_PLAY / PYLON_SPACING)
     for k in range(steps):

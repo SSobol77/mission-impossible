@@ -17,6 +17,7 @@ def block(g, mesh, x, y, z, width, height, depth, colour):
 
 def airframe(g, team, role, tier):
     """Build in nominal 10 m coordinates, then scale every part about the same datum."""
+    import math
     red = team == 'red'
     scout, fighter, heavy = (role == r for r in ROLES)
     biplane = scout and not red and tier == 1
@@ -51,6 +52,22 @@ def airframe(g, team, role, tier):
     stations = [(nose, nose_width), (nose+.38, .85), (nose+1, 1), (-.8, 1.04),
                 (.7, .96), (tail-.4, .25), (tail, .095)]
     skin(0, 0, [(z, width*r, width*r*1.14, max(0,z)*.05) for z,r in stations], paint, belly, 16)
+    # Ribbed radial cowling, recessed engine face and a polished rim.
+    if not jet and not heavy and not twin and not compact:
+        radius = width*.94
+        skin(0,0,[(nose-.09,radius*.92,radius*.92,0),(nose,radius,radius,0),
+                  (nose+.38,radius,radius,0)],paint,None,20)
+        skin(0,0,[(nose-.105,radius*.94,radius*.94,0),(nose-.058,radius*.95,radius*.95,0)],6,None,20)
+        for j in range(20):
+            def vent(angle,z,r):
+                return (r*math.cos(angle),r*math.sin(angle),z)
+            a = math.pi*j/10
+            b = a+.17
+            r = radius+.005
+            m.quad(vent(a,nose+.025,r),vent(b,nose+.025,r),vent(b,nose+.295,r),
+                   vent(a,nose+.295,r),TYRE,None,(math.cos(a),math.sin(a),0))
+            m.quad(vent(a,nose-.13,r*.34),vent(b,nose-.13,r*.34),
+                   vent(b,nose-.13,r*.79),vent(a,nose-.13,r*.79),7,None,(0,0,-1))
     # Framed glass, shoulder stripe, portholes and canopy glazing bars.
     cab = nose+1.18
     skin(0, width*.77, [(cab-.53,.21,.08,0),(cab-.13,width*.8,.32,0),
@@ -60,7 +77,7 @@ def airframe(g, team, role, tier):
     cube(0,width*.77+.32,cab+.15,.055,.04,.68,6)
     for sign in (-1,1):
         cube(sign*width*.985,-.105,-1.25,.04,.058,2.52,trim)
-        if not fighter and not compact:
+        if not fighter and not compact and not biplane:
             for j in range(5 if biplane else 3):
                 g.cylinder_x(m,(sign*width*1.016,.12,-1.6+j*.39),.104,.05,8,GLASS)
         if biplane:
@@ -70,6 +87,36 @@ def airframe(g, team, role, tier):
             cube(sign*.51,-.39,-1.23,.36,.1,.1,7)
             cube(sign*3.23,.22,-.82,.065,1.21,.12,IVORY)
             cube(sign*3.23,.22,-1.49,.065,1.21,.12,IVORY)
+            # Crossed tension wires and splayed undercarriage braces.
+            for x1,y1,x2,y2,z,thick in [(.5,-.35,3.23,.82,-1.49,.016),
+                                      (.5,.74,3.23,-.27,-1.49,.016),
+                                      (.36,-.46,.695,-1.07,-1.23,.07)]:
+                for dz in (-thick,thick):
+                    a,b = (sign*x1,y1,z+dz),(sign*x2,y2,z+dz)
+                    m.quad(a,b,(b[0],y2+thick,b[2]),(a[0],y1+thick,a[2]),7,None,(0,0,dz))
+            g.cylinder_x(m,(sign*.69,-1.04,-1.23),.065,.228,8,BRASS)
+            for j in range(5):
+                # Single-sided window inserts avoid hidden caps inside the fuselage.
+                def port(k,r):
+                    a = k*math.pi/5
+                    return (sign*(width*1.04-.17*(.12+r*math.sin(a))+.025),
+                            .12+r*math.sin(a),-1.6+j*.39+r*math.cos(a))
+                for k in range(10):
+                    m.quad(port(k,.122),port(k+1,.122),port(k+1,.097),port(k,.097),6,None,(sign,0,0))
+                    m.tri(port(0,0),port(k,.097),port(k+1,.097),GLASS,None,(sign,0,0))
+            # Small fleet code placed flush to the taper behind the windows.
+            def serial(z,y):
+                return (sign*(width*(.96-(z-.7)*.71/2.55)+.011),y,z)
+            for x0,y0,x1,y1 in [(0,0,.13,.025),(0,.2,.13,.225),(0,0,.025,.225),
+                                  (.105,0,.13,.225),(.18,.2,.31,.225),(.285,0,.31,.215)]:
+                def digit(x,y):
+                    return serial(1.09+sign*x,y+.043)
+                m.quad(digit(x0,y0),digit(x1,y0),digit(x1,y1),digit(x0,y1),IVORY,None,(sign,0,0))
+            cube(sign*.38,.59,-2.16,.038,.09,.63,6)
+            cube(sign*.35,.617,-2.18,.047,.34,.042,6)
+    if biplane:
+        cube(0,-.076,3.02,.079,.32,.086,7)
+        g.cylinder_x(m,(0,-.268,3.02),.135,.12,8,TYRE)
     if scout and not compact:
         skin(0,-width, [(-1.92,.1,.18,0),(-1.69,.23,.25,0),(-1.4,.15,.13,0)],GLASS,None,8)
     # Segmented wing profile, contrasting identification bands and navigation tips.
@@ -127,6 +174,25 @@ def airframe(g, team, role, tier):
             tip = x+side*.36 if fighter and split else x
             g.panel(m,(x,.14,rear-1.2),(x,.14,rear+.2),(tip,1.39,rear-.4),
                     (tip,1.39,rear+.14),.15,.064,paint,belly,True)
+            # Insignia follows the taper and outward cant on each face.
+            if not compact:
+                for face in (-1,1):
+                    def mark(u,v):
+                        y = .903+v
+                        t = (y-.14)/1.25
+                        z = rear-.214+u
+                        chord_fraction = (z-(rear-1.2+.8*t))/(1.4-.86*t)
+                        skin_offset = (.15-.086*t)*(.5-.3*chord_fraction)
+                        return (x+(tip-x)*t+face*(skin_offset+.009),y,z)
+                    def circle(k,r):
+                        return mark(r*math.cos(k*math.pi/10),r*math.sin(k*math.pi/10))
+                    ink = BRASS if red else IVORY
+                    for j in range(20):
+                        m.quad(circle(j,.206),circle(j+1,.206),circle(j+1,.18),circle(j,.18),
+                               ink,None,(face,0,0))
+                    for d in (-1,1):
+                        m.quad(mark(0,-.085),mark(.136*d,.087),mark(.066*d,.067),
+                               mark(0,-.005),ink,None,(face,0,0))
             if tip != x:
                 tip -= side*.026
             cube(tip,1.28,rear-.1,.089,.082,.48,trim if red else IVORY)
@@ -141,13 +207,26 @@ def airframe(g, team, role, tier):
                           (front+1.9,r*.68,r*.68,0)],paint,belly,8)
                 if not compact:
                     skin(x,0,[(front-.02,r*.74,r*.74,0),(front,r*.74,r*.74,0)],TYRE,None,8)
+                if not compact:
+                    # Contrasting intake ring and dark exhaust cap.
+                    for j in range(12):
+                        def lip(k,rad):
+                            return (x+math.cos(k*math.pi/6)*rad, math.sin(k*math.pi/6)*rad,front-.023)
+                        m.quad(lip(j,r*.83),lip(j+1,r*.83),lip(j+1,r*.711),lip(j,r*.711),6,None,(0,0,-1))
+                    if jet:
+                        skin(x,0,[(front+1.9,r*.64,r*.64,0),(front+1.96,r*.59,r*.59,0)],TYRE,None,8)
                 if not jet:
                     fan(x,front-.05,.64 if count==4 else .9)
     elif twin:
         fan(0,tail+.1,1)
     else:
         skin(0,0,[(nose-.04,width*.78,width*.82,0),(nose,width*.78,width*.82,0)],TYRE,None,12)
-        fan(0,nose-.07,.9 if biplane else 1.13)
+        if not compact:
+            skin(0,0,[(nose-.125,width*.78,width*.78,0),(nose-.11,width*.78,width*.78,0)],TYRE,None,16)
+            skin(0,0,[(nose-.31,.045,.045,0),(nose-.19,.143,.143,0),(nose-.123,.14,.14,0)],6,None,12)
+            fan(0,nose-.17,1.10 if biplane else 1.13)
+        else:
+            fan(0,nose-.07,1.13)
     if scout and not red and tier==3:
         cube(0,.84,.04,.22,1,.54,7)
         skin(0,1.38,[(-1.14,.14,.025,0),(-.75,.91,.095,0),(0,1.23,.13,0),
@@ -356,7 +435,12 @@ def finish_ground(g, name, parts):
         for i,(u,v) in enumerate(m.uvs):
             if m.positions[i][2]>=start-.05 and (u,v)==g.palette_uv(0 if not red else 3):
                 m.uvs[i]=g.palette_uv(SLATE if red else CANVAS)
-        box(0,1.86,front,1.43,.57,.45,GLASS)
+        # Continuous cab core, windshield posts, roof and a recessed grille.
+        box(0,1.67,front+.67,2.02,.98,1.48,paint)
+        box(0,1.86,front,1.79,.57,.45,GLASS)
+        for sign in (-1,1):
+            box(sign*.922,1.86,front-.168,.069,.71,.105,paint)
+            box(sign*.943,1.50,front-.12,.15,.076,.24,6)
         box(0,1.87,front-.24,.08,.61,.09,6)
         box(0,1.13,front-.23,1.22,.55,.19,TYRE)
         for j in range(-4,5):
@@ -369,10 +453,20 @@ def finish_ground(g, name, parts):
             for j in range(5):
                 box(side*(1.45 if red else 1.06),1.87,start+j*(end-start)/4,.1,1.51,.1,TIMBER)
         box(0,.78,front-.28,1.97,.19,.26,7)
+        for side in (-1,1):
+            box(side*1.03,1.95,front+.71,.085,.58,.84,GLASS)
+            box(side*1.16,1.76,front+.3,.37,.045,.05,7)
+            box(side*1.33,1.88,front+.3,.09,.24,.14,6)
+            box(side*1.04,1.45,front+1.12,.1,.055,.22,6)
+            box(side*.69,.93,end,.28,.18,.12,4)
+            for j in range(4):
+                box(side*.72,1.27,start+(j+.5)*(end-start)/4,.14,.12,.27,BRASS)
+        box(0,2.23,front+.64,2.18,.145,1.88,paint)
     elif 'tank' in name:
         for side in (-1,1):
             for z in ((-2.45,-1.5,-.5,.5,1.5,2.45) if red else (-2,0,2)):
                 g.cylinder_x(m,(side*(2.21 if red else 1.56),.48,z),.35,.13,10,SLATE)
+                g.cylinder_x(m,(side*(2.31 if red else 1.68),.48,z),.075,.064,6,6)
                 g.cylinder_x(m,(side*(2.25 if red else 1.62),.48,z),.19,.12,8,paint)
             box(side*.81,1.07,-2.97,.25,.15,.22,BRASS)
             box(side*1.25,1.28,0,.18,.18,4.55,trim)

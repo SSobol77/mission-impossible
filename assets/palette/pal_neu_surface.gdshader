@@ -1,0 +1,146 @@
+shader_type spatial;
+render_mode diffuse_burley, specular_schlick_ggx;
+
+uniform sampler2D palette : source_color, filter_nearest, repeat_disable;
+uniform float detail_strength : hint_range(0.0, 1.0) = 1.0;
+varying vec3 rest_position;
+varying vec3 rest_normal;
+
+void vertex() {
+    rest_position = VERTEX;
+    rest_normal = NORMAL;
+}
+
+// All distances are in model metres. Map chunks share the same absolute origin.
+float seed2(vec2 p) {
+    vec3 q = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973));
+    q += dot(q, q.yzx + 33.33);
+    return fract((q.x + q.y) * q.z);
+}
+
+float grain2(vec2 p) {
+    vec2 i = floor(p);
+    vec2 t = fract(p);
+    t = t * t * (3.0 - 2.0 * t);
+    return mix(mix(seed2(i), seed2(i + vec2(1.0,0.0)), t.x),
+               mix(seed2(i + vec2(0.0,1.0)), seed2(i + vec2(1.0)), t.x), t.y);
+}
+
+float stroke(float d, float radius, float px) {
+    return 1.0 - smoothstep(max(0.0, radius - px), radius + px, d);
+}
+
+vec3 farmland(vec3 p, float px) {
+    vec2 xz = p.xz;
+    float river = 350.0 * sin(p.z / 800.0) + 150.0 * sin(p.z / 310.0 + 1.3);
+    float bank = abs(p.x - river);
+    float broad = grain2(xz * 0.008);
+    vec2 field = mat2(vec2(0.94,0.34),vec2(-0.34,0.94)) * xz;
+    field += vec2(63.0 * broad, 42.0 * grain2(xz * 0.005));
+    float lane = abs(fract((field.y+70.0)/515.0)-0.5)*515.0;
+    float row = floor(field.y / 152.0);
+    vec2 size_m = vec2(120.0 + 185.0 * seed2(vec2(row, 3.0)), 152.0);
+    field.x += 174.0 * seed2(vec2(row, 7.0));
+    vec2 id = floor(field / size_m);
+    float kind = seed2(id);
+    vec2 edge = abs(fract(field / size_m + 0.5) - 0.5) * size_m;
+    float margin = min(edge.x, edge.y);
+    vec3 crop = mix(vec3(0.060,0.112,0.034), vec3(0.245,0.292,0.078), smoothstep(0.0,0.54,kind));
+    crop = mix(crop, vec3(0.535,0.333,0.098), smoothstep(0.50,0.82,kind));
+    if (kind > 0.87) { crop = vec3(0.222,0.118,0.055); }
+    float furrow = kind > 0.45 ? field.y : field.x;
+    float stripes = cos(furrow*1.35) * (1.0-smoothstep(0.55,2.4,px));
+    float clump = grain2(xz*0.095);
+    crop *= (0.77+0.38*broad+0.12*stripes+0.10*clump);
+    crop = mix(crop, vec3(0.038,0.069,0.018)*(0.6+clump), stroke(margin,2.3+2.8*clump,px)*0.84);
+    crop = mix(crop, vec3(0.45,0.319,0.171), stroke(lane,3.8,px));
+    float meadow = 1.0-smoothstep(92.0,146.0,bank+34.0*broad);
+    float woods = smoothstep(0.63,0.85,broad + 0.16*clump + 0.15*meadow);
+    crop = mix(crop,vec3(0.14,0.202,0.056)*(0.73+clump*0.47),meadow);
+    crop = mix(crop,vec3(0.024,0.073,0.026)*(0.45+clump),woods);
+    crop = mix(crop,vec3(0.255,0.196,0.103),1.0-smoothstep(44.0,68.0,bank+clump*7.0));
+    return crop * (0.92+0.16*grain2(xz*0.67)*(1.0-smoothstep(0.45,1.3,px)));
+}
+
+// RGB is linear albedo; alpha carries roughness.
+vec4 surface_finish(vec3 p, vec3 n, vec3 base, int slot, int shade, float px, float clock_s, float fresnel) {
+    if (slot==12 || slot==13) {
+        vec2 st = p.xz;
+        float ripples = grain2(st*vec2(0.19,0.65)+vec2(0.0,clock_s*0.46));
+        float waves = grain2(st*vec2(0.052,0.15)-vec2(0.0,clock_s*0.16));
+        vec3 water = mix(vec3(0.017,0.079,0.097),vec3(0.087,0.236,0.265),waves);
+        water += vec3(0.24,0.33,0.38)*(fresnel+smoothstep(0.74,0.94,ripples)*(1.0-smoothstep(0.5,2.5,px)));
+        return vec4(water,0.24+0.18*waves);
+    }
+    if ((slot==8 && shade!=2) || slot==9 || (slot==10 && shade==1) || (slot==11 && n.y>0.85)) {
+        return vec4(farmland(p,px),0.94);
+    }
+    vec3 an = abs(n);
+    vec2 q = an.y>max(an.x,an.z) ? p.xz : (an.x>an.z ? p.zy : p.xy);
+    float near_detail = 1.0-smoothstep(0.02,0.16,px);
+    float grit = grain2(q*3.1);
+    float patina = grain2(q*0.64);
+    float fine = near_detail*(grain2(q*52.0)-0.5);
+    vec3 tint = base * (0.90+0.16*patina+0.09*grit+0.13*fine);
+    float rough = 0.71;
+    if (shade>=6) {
+        tint = mix(tint*0.54,vec3(0.198,0.064,0.024),smoothstep(0.47,0.86,grit*patina+fine*0.21));
+        rough = 0.96;
+    } else if (slot==21) {
+        float glint = smoothstep(0.86,0.99,cos(5.3*q.x+8.1*q.y))*near_detail;
+        tint = mix(vec3(0.012,0.035,0.054),vec3(0.264,0.502,0.658),clamp(0.35+0.52*n.y+fresnel,0.0,1.0));
+        tint += vec3(0.19,0.225,0.26)*glint;
+        rough = 0.13;
+    } else if (slot==8 || slot==31 || slot==11 || slot==10 || slot==29) {
+        tint *= 0.67+grit*0.58+fine*0.32;
+        if (slot==8 || slot==31) {
+            tint = mix(tint,vec3(0.324,0.201,0.028),smoothstep(0.53,0.92,patina)*0.83);
+            tint *= 0.63+0.44*smoothstep(0.0,9.0,p.y);
+        }
+        rough = 0.92;
+    } else if (slot==27 || slot==28 || slot==26) {
+        vec2 unit_m = slot==27 ? vec2(0.31,0.23) : vec2(1.16,0.51);
+        vec2 grid = q/unit_m;
+        grid.x += mod(floor(grid.y),2.0)*0.5;
+        vec2 d = abs(fract(grid+0.5)-0.5)*unit_m;
+        float grout = stroke(min(d.x,d.y),0.016,px);
+        tint *= 0.78+0.41*seed2(floor(grid));
+        tint *= 1.0-0.44*grout*(1.0-smoothstep(0.05,0.34,px));
+        rough = 0.89;
+    } else if (slot==25 || slot==22) {
+        float fold = cos(q.x*(slot==25 ? 13.0 : 85.0));
+        tint *= 0.91 + 0.13*fold*near_detail+0.20*fine;
+        rough = 0.92;
+    } else {
+        if (slot==0 || slot==20) { tint *= vec3(0.72,0.75,0.81); }
+        if (slot==3 || slot==23) { tint *= vec3(0.81,0.65,0.64); }
+        if (slot==1) { tint = mix(tint,vec3(0.79,0.69,0.49),0.88); }
+        vec2 pitch_m = vec2(0.85,0.57);
+        vec2 lattice = q/pitch_m;
+        vec2 d = abs(fract(lattice+0.5)-0.5)*pitch_m;
+        float joint = min(d.x,d.y);
+        float seam = stroke(joint,0.006,px)*near_detail;
+        tint *= 0.928+0.14*seed2(floor(lattice));
+        tint *= 1.0-0.73*seam;
+        float rivet = length(vec2(abs(joint-0.029), (fract((d.x<d.y ? q.y:q.x)*10.0)-0.5)*0.10));
+        float studs = stroke(rivet,0.009,px)*(1.0-smoothstep(0.004,0.031,px));
+        float worn = smoothstep(0.60,0.83,grit+fine*0.46)*stroke(joint,0.018,px)*near_detail;
+        tint = mix(tint,vec3(0.40,0.36,0.285),0.54*worn+0.77*studs);
+        tint += vec3(0.20,0.25,0.31)*fresnel*0.33;
+        rough = 0.36+0.25*grit+0.23*worn;
+    }
+    return vec4(tint,rough);
+}
+
+void fragment() {
+    vec2 cell = floor(UV*16.0);
+    int slot = int(cell.x+16.0*mod(cell.y,2.0));
+    int shade = int(floor(cell.y*0.5));
+    vec3 paint = texture(palette,UV).rgb;
+    float px = max(0.0001,length(fwidth(rest_position))*0.5);
+    float rim = pow(1.0-clamp(dot(NORMAL,VIEW),0.0,1.0),4.0);
+    vec4 result = surface_finish(rest_position, normalize(rest_normal), paint, slot, shade, px, TIME, rim);
+    ALBEDO = mix(paint,result.rgb,detail_strength);
+    ROUGHNESS = mix(0.85,result.a,detail_strength);
+    METALLIC = ((slot==6 || slot==7 || slot==24) ? 0.64 : 0.0)*detail_strength;
+}
