@@ -76,8 +76,23 @@ vec3 farmland(vec3 p, float px) {
     return crop * (0.92+0.16*grain2(xz*0.67)*(1.0-smoothstep(0.45,1.3,px)));
 }
 
+// A shared upward normal keeps light continuous where the two meshes intersect.
+float wet_surface(vec3 p, int slot, int shade) {
+    if (slot==12 || slot==13 || slot==9 || (slot==8 && shade!=2) || (slot==10 && shade==1) || slot==11) {
+        float river_x = 350.0*sin(p.z/800.0) + 150.0*sin(p.z/310.0+1.3);
+        return 1.0-smoothstep(51.0,62.0,abs(p.x-river_x));
+    }
+    return 0.0;
+}
+
 // RGB is linear albedo; alpha carries roughness.
 vec4 surface_finish(vec3 p, vec3 n, vec3 base, int slot, int shade, float px, float clock_s, float fresnel, float phase) {
+    // Spillways are local sloped surfaces, independent of valley coordinates.
+    if ((slot==12 || slot==30) && p.y>=0.0) {
+        float stream = grain2(vec2(p.x*3.2,p.y*0.32+clock_s*1.74));
+        float mist = smoothstep(0.55,0.94,stream+0.38*(1.0-smoothstep(0.0,3.0,p.y)));
+        return vec4(mix(vec3(0.04,0.174,0.235),vec3(0.74,0.84,0.88),mist+0.035),0.29);
+    }
     bool terrain = (slot==8 && shade!=2) || slot==9 || (slot==10 && shade==1) || (slot==11 && n.y>0.85);
     if (terrain || slot==12 || slot==13) {
         // Evaluate both meshes in the same river coordinates, even where
@@ -88,10 +103,10 @@ vec4 surface_finish(vec3 p, vec3 n, vec3 base, int slot, int shade, float px, fl
         if (dist>72.0 && terrain) { return vec4(farmland(p,px),0.94); }
         float bank_noise = grain2(st*0.066);
         float shore = dist-50.0 + (bank_noise-0.5)*5.0;
-        float ripples = grain2(st*vec2(0.19,0.65)+vec2(0.0,clock_s*0.46));
+        float ripples = grain2(st*vec2(0.31,0.93)+vec2(0.0,clock_s*0.46));
         float waves = grain2(st*vec2(0.052,0.15)-vec2(0.0,clock_s*0.16));
-        vec3 water = mix(vec3(0.017,0.079,0.097),vec3(0.087,0.236,0.265),waves);
-        water += vec3(0.20,0.27,0.31)*(fresnel+smoothstep(0.79,0.96,ripples)*(1.0-smoothstep(0.5,2.5,px)));
+        vec3 water = mix(vec3(0.017,0.079,0.097),vec3(0.056,0.174,0.205),waves);
+        water += vec3(0.125,0.16,0.185)*(fresnel+smoothstep(0.79,0.96,ripples)*(1.0-smoothstep(0.5,2.5,px)));
         water = mix(water, vec3(0.094,0.188,0.119),smoothstep(-10.0,0.0,shore)*0.63);
         if (shore < -6.0) { return vec4(water,0.24+0.18*waves); }
         vec3 sand = vec3(0.208,0.153,0.074)*(0.6+0.72*bank_noise);
@@ -177,6 +192,9 @@ void fragment() {
     int shade = int(floor(cell.y*0.5));
     vec3 paint = texture(palette,UV).rgb;
     float px = max(0.0001,length(fwidth(rest_position))*0.5);
+    float wet = wet_surface(rest_position,slot,shade);
+    vec3 surface_up = (VIEW_MATRIX * vec4(0.0,1.0,0.0,0.0)).xyz;
+    NORMAL = normalize(mix(NORMAL,surface_up,wet));
     float rim = pow(1.0-clamp(dot(NORMAL,VIEW),0.0,1.0),4.0);
     vec4 result = surface_finish(rest_position, normalize(rest_normal), paint, slot, shade, px, TIME, rim, tree_phase);
     ALBEDO = mix(paint,result.rgb,detail_strength);

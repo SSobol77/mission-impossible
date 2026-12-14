@@ -317,10 +317,15 @@ def ground(g, name):
                    (x+w/2+.35,ridge,z),(x-w/2-.35,ridge,z),roof,None,(0,1,side))
             end = x+side*w/2
             m.tri((end,h,z-d/2),(end,h,z+d/2),(end,ridge,z),wall,None,(side,0,0))
+            box(x,h-.07,edge,w+.86,.18,.18,TIMBER)
+            box(x,2.78,z+side*(d/2+.24),2.02,.16,.82,SLATE)
+            box(x,.15,z+side*(d/2+.33),2.03,.3,.85,STONE)
             box(x,1.3,z+side*d/2,1.45,2.6,.15,TIMBER)
             for floor in range(max(1,int(h/3))):
                 for i in (-.34,-.19,.19,.34):
                     box(x+i*w,1.96+floor*3,z+side*d/2,1.12,1.27,.14,GLASS)
+                    for du,dv in ((.059,1.29),(1.15,.057)):
+                        box(x+i*w,1.96+floor*3,z+side*(d/2+.08),du,dv,.05,IVORY)
                     box(x+i*w,1.27+floor*3,z+side*d/2,1.29,.13,.28,STONE)
         box(x+w*.27,h+d*.25,z+.4,.94,d*.58,.97,TILE)
 
@@ -332,6 +337,11 @@ def ground(g, name):
                 return x+11*math.cos(t),3+9*math.sin(t),z+depth
             m.quad(arc(a,-13),arc(a,13),arc(b,13),arc(b,-13),
                    colour if j not in (4,7) else STONE,None,(math.cos(a),math.sin(a),0))
+            for station in (-12.9,-6.5,0,6.5,12.9):
+                def rib(t,k):
+                    return x+11.09*math.cos(t),3+9.09*math.sin(t),z+station+k
+                m.quad(rib(a,-.127),rib(a,.127),rib(b,.127),rib(b,-.127),
+                       6,None,(math.cos(a),math.sin(a),0))
             for side in (-1,1):
                 m.tri((x,3,z+side*13),arc(a,side*13),arc(b,side*13),colour,None,(0,0,side))
         box(x,1.5,z,22,3,26,colour)
@@ -340,6 +350,9 @@ def ground(g, name):
             box(x+side*7.7,3.95,z-13.2,.46,7.9,.46,IVORY)
             for j in range(6):
                 box(x+side*11,2,z-10+j*4,.2,1,2.7,GLASS)
+        for j in range(10):
+            box(x-6.75+j*1.5,5.51,z-13.14,1.32,1.06,.08,GLASS)
+            box(x-7.5+j*1.5,3.8,z-13.15,.051,7.5,.072,7)
         box(x,7.8,z-13.2,15.8,.33,.41,IVORY)
         for j in range(5):
             box(x-6+j*3,7.47,z-13.19,.64,.22,.35,BRASS)
@@ -394,6 +407,13 @@ def ground(g, name):
                 vertical(g,m,x,20,z,6.6,2,WINE)
                 for j in range(10):
                     box(x+5*math.sin(j*math.pi/5),22,z+5*math.cos(j*math.pi/5),1.8,2,1.8,STONE)
+        for side in (-1,1):
+            box(0,4.4,side*22.3,9,8.8,.72,TIMBER)
+            for x in range(-4,5):
+                box(x,4.4,side*22.72,.13,8.8,.18,7)
+            for x in (-5.1,5.1):
+                box(x,4.5,side*22.74,1.13,9.0,1.08,STONE)
+            box(0,9.26,side*22.77,11.4,.74,1.05,STONE)
         box(0,35,0,.38,10,.38,7)
         box(3.2,38,0,6.4,3,.18,WINE)
     elif name in ('bridge','dam'):
@@ -402,6 +422,9 @@ def ground(g, name):
         box(0,h,0,80,1,9,SLATE)
         for side in (-1,1):
             box(0,h+.84,side*4.4,80,1,.52,STONE)
+            box(0,h+1.4,side*4.4,80,.18,.71,IVORY)
+            for post in range(-10,11):
+                box(post*3.92,h+1.05,side*4.4,.47,1.32,.81,STONE)
         for i in range(-2,3):
             x = i*16
             box(x,h/2,0,3,h,10,STONE)
@@ -422,6 +445,10 @@ def ground(g, name):
                     a,b=arch(j),arch(j+1)
                     for side in (-1,1):
                         z=side*4
+                        def trim(pt):
+                            return (pt[0]+.085*(pt[0]-x-8),pt[1]+.095*(pt[1]-1.1),z+.04*side)
+                        m.quad((*a,z+.04*side),(*b,z+.04*side),trim(b),trim(a),
+                               IVORY if j%2 else 6,None,(0,0,side))
                         m.quad((*a,z),(*b,z),(b[0],h,z),(a[0],h,z),STONE,None,(0,0,side))
                     m.quad((*a,-4),(*a,4),(*b,4),(*b,-4),7,None,(0,-1,0))
         if dam:
@@ -484,6 +511,16 @@ def finish_ground(g, name, parts):
             box(side*.86,1.02,(start+end)/2,.39,.2,end-start,trim)
             for z in ((-2.7,1.6,3) if red else (-1.7,1.6)):
                 g.cylinder_x(m,(side*1.2,.51,z),.28,.17,10,paint)
+                g.cylinder_x(m,(side*1.295,.51,z),.114,.061,8,6)
+                for k in range(5):
+                    a,b = math.pi*k/5, math.pi*(k+1)/5
+                    def fender(t,dx):
+                        return (side*(1.09+dx),.51+.586*math.sin(t),z+.586*math.cos(t))
+                    m.quad(fender(a,-.17),fender(a,.23),fender(b,.23),fender(b,-.17),
+                           paint,None,(0,1,0))
+                    m.quad(fender(a,.23),fender(b,.23),
+                           tuple(v-.06 if i==1 else v for i,v in enumerate(fender(b,.23))),
+                           tuple(v-.06 if i==1 else v for i,v in enumerate(fender(a,.23))),6,None,(side,0,0))
             for j in range(5):
                 box(side*(1.45 if red else 1.06),1.87,start+j*(end-start)/4,.1,1.51,.1,TIMBER)
         box(0,.78,front-.28,1.97,.19,.26,7)

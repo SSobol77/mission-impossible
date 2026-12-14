@@ -190,6 +190,13 @@ def farmhouse() -> Mesh:
     for side in (-1, 1):
         for x in (-3.6, -1.9, 1.9, 3.6):
             box(mesh, (x-.52, 1.5, side*3.5-.06), (x+.52, 2.8, side*3.5+.06), 21)
+            for w,h in ((.065,1.32),(1.06,.07)):
+                face = side * 3.58
+                mesh.quad((x-w/2,2.15-h/2,face),(x+w/2,2.15-h/2,face),
+                          (x+w/2,2.15+h/2,face),(x-w/2,2.15+h/2,face),28,None,(0,0,side))
+        box(mesh, (-5.7,3.83,side*4.1-.08),(5.7,4.03,side*4.1+.08),29)
+        box(mesh, (-1.12,2.73,side*3.8-.45),(1.12,2.87,side*3.8+.45),26)
+        box(mesh, (-1.1,0,side*3.8-.45),(1.1,.22,side*3.8+.45),28)
         box(mesh, (-.7, 0, side*3.5-.09), (.7, 2.72, side*3.5+.09), 29)
     box(mesh, (2.6, 4.7, -.36), (3.4, 8.2, .45), 27)
     box(mesh, (2.45, 8.2, -.51), (3.55, 8.5, .6), 28)
@@ -414,6 +421,7 @@ def map_scene(instances: dict[str, list[tuple[float, float, float, float, float]
         )
     bounds = ext_res("Resource", f"res://{MAP_DIR}/bounds.tres")
     marker_sub, marker_nodes = markers_block(ext_res, markers, lane, lanes)
+    lighting = ext_res("Script", "res://src/mission/river_light.gd")
     header = f"[gd_scene load_steps={len(ext) + 5} format=3]\n\n" + "\n".join(ext) + "\n\n"
     sub = (
         '[sub_resource type="ProceduralSkyMaterial" id="sky_mat"]\n'
@@ -450,7 +458,8 @@ def map_scene(instances: dict[str, list[tuple[float, float, float, float, float]
         "light_color = Color(1, 0.904, 0.755, 1)\nlight_energy = 1.42\nshadow_bias = 0.047\nshadow_normal_bias = 1.25\n"
         "shadow_enabled = true\n"
         "directional_shadow_max_distance = 600.0\n\n"
-        '[node name="Terrain" type="Node3D" parent="."]\n\n'
+        '[node name="Terrain" type="Node3D" parent="."]\n'
+        f'script = ExtResource("{lighting}")\n\n'
         + "\n".join(nodes[: CHUNKS * CHUNKS + 1])
         + '\n[node name="Props" type="Node3D" parent="."]\n\n'
         + "\n".join(nodes[CHUNKS * CHUNKS + 1:])
