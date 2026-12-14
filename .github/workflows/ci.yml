@@ -147,6 +147,11 @@ jobs:
         run: |
           PROBE_BUDGET_MS=8.0 timeout 600 "$GODOT_BIN" --headless --path . res://tools/probe_spawner.tscn 2>&1 | grep '"spike_ms"'
           test "${PIPESTATUS[0]}" -eq 0
+      # Budget is 1.5 ms on the reference machine; shared CI runners get 2x headroom.
+      - name: Ground battle probe (60 ground units, tick frame <= 1.5 ms on reference)
+        run: |
+          PROBE_BUDGET_MS=3.0 timeout 600 "$GODOT_BIN" --headless --path . res://tools/probe_ground_battle.tscn 2>&1 | grep '"ground_units_min"'
+          test "${PIPESTATUS[0]}" -eq 0
 
       - name: Mission smoke tests (autopilot 60 s per mission, record + replay determinism hash)
         run: |
