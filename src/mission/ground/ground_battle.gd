@@ -55,6 +55,8 @@ var _cp_radius: PackedFloat32Array = PackedFloat32Array()
 var _cp_time: PackedFloat32Array = PackedFloat32Array()
 var _cp_control: PackedFloat32Array = PackedFloat32Array()
 var _cp_owner: PackedInt32Array = PackedInt32Array()
+## Map marker id of each point (&"" for points added without a marker).
+var _cp_marker: Array[StringName] = []
 
 # Unit pool (struct of arrays). `_active` lists the slots in use, in spawn order.
 var _def: Array[GroundUnitDef] = []
@@ -156,6 +158,7 @@ func add_capture_point(at: Vector3, radius: float, capture_time_s: float, owner:
 		control = -CONTROL_FULL
 	_cp_control.append(control)
 	_cp_owner.append(owner)
+	_cp_marker.append(&"")
 	return _cp_pos.size() - 1
 
 
@@ -180,7 +183,8 @@ func bind_markers(root: Node, lane_ids: Array[StringName]) -> int:
 		for l: int in _lane_points.size():
 			gap = minf(gap, _project(l, cp.global_position).y)
 		if gap <= cp.radius + 50.0:
-			add_capture_point(cp.global_position, cp.radius, cp.capture_time_s, cp.team)
+			var index: int = add_capture_point(cp.global_position, cp.radius, cp.capture_time_s, cp.team)
+			_cp_marker[index] = cp.marker_id
 	return added
 
 
@@ -216,6 +220,11 @@ func lane_count() -> int:
 
 func point_count() -> int:
 	return _cp_pos.size()
+
+
+## Index of the capture point bound from the map marker `marker_id` (`bind_markers`), or -1.
+func point_index(marker_id: StringName) -> int:
+	return _cp_marker.find(marker_id) if marker_id != &"" else -1
 
 
 ## Point control in [-100, 100] (+ = Blue).

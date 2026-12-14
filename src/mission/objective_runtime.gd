@@ -28,6 +28,8 @@ var step_destroyed_seen: int = 0
 var step_gap_left: float = 0.0
 var step_started: bool = false
 var step_wrong_band: bool = false
+## HoldPoint: seconds the point has been owned by the objective's team without interruption.
+var held_s: float = 0.0
 ## DestroyTargets with a fail area: targets that reached it so far (HUD).
 var breached: int = 0
 ## Spawn group ids the director must spawn after this evaluation (drained by the director).
@@ -88,6 +90,8 @@ func evaluate(world: MissionWorld, mission: MissionDef, now: float, delta: float
 		next = _escort(world, mission, def as EscortUnitDef)
 	elif def is TutorialDef:
 		next = _tutorial(world, def as TutorialDef, delta)
+	elif def is HoldPointDef:
+		next = _hold(world, def as HoldPointDef, delta)
 	return next
 
 
@@ -198,6 +202,13 @@ func _escort(world: MissionWorld, mission: MissionDef, d: EscortUnitDef) -> Obje
 	if survivors < d.min_survivors:
 		return ObjectiveDef.State.FAILED
 	return ObjectiveDef.State.COMPLETED if arrived >= d.min_survivors else ObjectiveDef.State.ACTIVE
+
+
+func _hold(world: MissionWorld, d: HoldPointDef, delta: float) -> ObjectiveDef.State:
+	held_s = held_s + delta if world.capture_owner(d.capture_marker) == d.team else 0.0
+	goal = ceili(d.hold_s)
+	progress = mini(floori(held_s), goal)
+	return ObjectiveDef.State.COMPLETED if held_s >= d.hold_s else ObjectiveDef.State.ACTIVE
 
 
 func _tutorial(world: MissionWorld, d: TutorialDef, delta: float) -> ObjectiveDef.State:

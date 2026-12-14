@@ -227,6 +227,10 @@ func test_bind_markers_builds_lanes_and_points() -> void:
 	assert_int(gb.point_count()).is_equal(1)
 	assert_float(gb._cp_dist[0]).is_equal_approx(800.0, 1.0)
 	assert_float(gb.lane_length(0)).is_equal_approx(1600.0, 1.0)
+	# Points keep their marker id (HoldPoint objectives, M4-09); unbound or unknown ids give -1.
+	assert_int(gb.point_index(&"cp_mid")).is_equal(0)
+	assert_int(gb.point_index(&"cp_far")).is_equal(-1)
+	assert_int(gb.point_index(&"")).is_equal(-1)
 
 
 func test_view_draws_and_culls_units() -> void:

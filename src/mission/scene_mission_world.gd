@@ -12,6 +12,8 @@ extends MissionWorld
 var spawner: Spawner
 var player: Aircraft
 var session: CombatSession
+## The mission's ground battle (null without one): capture point ownership for HoldPoint.
+var ground_battle: GroundBattle
 
 var _losses: int = 0
 
@@ -41,6 +43,13 @@ func player_intent() -> ControlIntent:
 
 func player_camera_active() -> bool:
 	return player.camera_active()
+
+
+func capture_owner(marker_id: StringName) -> Team.Faction:
+	if ground_battle == null:
+		return Team.Faction.NEUTRAL
+	var index: int = ground_battle.point_index(marker_id)
+	return ground_battle.owner_of(index) if index >= 0 else Team.Faction.NEUTRAL
 
 
 func player_losses() -> int:

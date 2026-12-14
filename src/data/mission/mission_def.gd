@@ -108,6 +108,9 @@ func validate() -> PackedStringArray:
 		errors.append_array(ground_battle.validate())
 		if ground_lanes.is_empty():
 			errors.append("ground_battle needs at least one lane id in ground_lanes")
+	for objective: ObjectiveDef in objectives:
+		if objective is HoldPointDef and ground_battle == null:
+			errors.append("HoldPoint '%s' needs ground_battle" % objective.id)
 	if rewards == null:
 		errors.append("rewards must be set")
 	else:

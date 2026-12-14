@@ -110,6 +110,7 @@ func setup() -> void:
 	spawner.prewarm_mission(mission)
 	_setup_ground_battle()
 	world = SceneMissionWorld.new(spawner, player, sandbox.combat_session)
+	world.ground_battle = ground_battle
 	director = MissionDirector.new()
 	director.name = "MissionDirector"
 	director.process_physics_priority = DIRECTOR_PRIORITY

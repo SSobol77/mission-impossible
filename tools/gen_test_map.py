@@ -278,6 +278,20 @@ M02_MARKERS: list[tuple[str, str, str, int, float, float, float, dict[str, str]]
     ("SpawnRedEscorts", "spawn", "spawn_red_escorts", 1, 200.0, -1850.0, 180.0, {"spread_radius": "80.0"}),
     ("AreaTown", "area", "area_town", 0, -150.0, 650.0, 0.0, {"radius": "300.0"}),
 ]
+# M03 "Hold the Ford" (M4-09): one ground battle lane from the Blue staging area (south-east) across
+# the river ford to the Red rear (west bank, north); the ford capture point starts Red-owned and is
+# guarded by two AA guns on the west bank.
+M03_DIR = "content/missions/m03"
+M03_MARKERS: list[tuple[str, str, str, int, float, float, float, dict[str, str]]] = [
+    ("SpawnBluePlayer", "spawn", "spawn_blue_player", 0, 300.0, 1500.0, 0.0, {"spread_radius": "0.0"}),
+    ("CaptureFord", "capture", "capture_ford", 1, 144.0, 0.0, 0.0, {"radius": "90.0"}),
+    ("AaFord", "spawn", "aa_ford", 1, -250.0, -450.0, 180.0, {"spread_radius": "70.0"}),
+    ("SpawnRedFighters", "spawn", "spawn_red_fighters", 1, -600.0, -1800.0, 180.0, {"spread_radius": "80.0"}),
+    ("AreaFord", "area", "area_ford", 0, 144.0, 0.0, 0.0, {"radius": "500.0"}),
+]
+# Blue start first (GroundBattle lanes run from Blue to Red).
+LANE_FORD = [(650.0, 1000.0), (420.0, 300.0), (144.0, 0.0), (-160.0, -120.0), (-480.0, -500.0)]
+M03_LANES = [("LaneFord", "lane_ford_curve", "lane_ford", 2, LANE_FORD)]
 # Red convoy road along the east bank (x, z) points.
 LANE_ROAD = [(900.0, -1600.0), (700.0, -800.0), (650.0, 0.0), (800.0, 900.0)]
 
@@ -288,10 +302,15 @@ def _yaw_transform(x: float, y: float, z: float, yaw_deg: float) -> str:
     return f"Transform3D({c:g}, 0, {-sn + 0.0:g}, 0, 1, 0, {sn:g}, 0, {c:g}, {x:g}, {y:.2f}, {z:g})"
 
 
-def markers_block(ext_res, markers=None, lane: bool = True) -> tuple[str, str]:  # type: ignore[no-untyped-def]
-    """Returns (sub_resources, nodes) of the Markers branch (default: the test map's markers)."""
+def markers_block(ext_res, markers=None, lane: bool = True, lanes=None) -> tuple[str, str]:  # type: ignore[no-untyped-def]
+    """Returns (sub_resources, nodes) of the Markers branch (default: the test map's markers).
+
+    `lanes`: (node name, curve id, marker_id, team, points) of LanePath3D markers; default (with
+    `lane`) the test map's Red road."""
     markers = MARKERS if markers is None else markers
-    kinds = {m[1] for m in markers} | ({"lane"} if lane else set())
+    if lanes is None:
+        lanes = [("LaneRedRoad", "lane_road", "lane_red_road", 1, LANE_ROAD)] if lane else []
+    kinds = {m[1] for m in markers} | ({"lane"} if lanes else set())
     scripts = {kind: ext_res("Script", path) for kind, path in MARKER_SCRIPTS.items() if kind in kinds}
     nodes = ['[node name="Markers" type="Node3D" parent="."]\n']
     for name, kind, marker_id, team, x, z, yaw, extra in markers:
@@ -304,31 +323,31 @@ def markers_block(ext_res, markers=None, lane: bool = True) -> tuple[str, str]: 
         ]
         lines += [f"{k} = {v}" for k, v in extra.items()]
         nodes.append("\n".join(lines) + "\n")
-    if not lane:
-        return "", "\n".join(nodes)
-    points = []
-    for x, z in LANE_ROAD:
-        points += ["0, 0, 0", "0, 0, 0", f"{x:g}, {height(x, z):.2f}, {z:g}"]
-    sub = (
-        '[sub_resource type="Curve3D" id="lane_road"]\n'
-        "_data = {\n"
-        f'"points": PackedVector3Array({", ".join(points)}),\n'
-        f'"tilts": PackedFloat32Array({", ".join("0" for _ in LANE_ROAD)})\n'
-        "}\n"
-        f"point_count = {len(LANE_ROAD)}\n\n"
-    )
-    nodes.append(
-        '[node name="LaneRedRoad" type="Path3D" parent="Markers"]\n'
-        'curve = SubResource("lane_road")\n'
-        f'script = ExtResource("{scripts["lane"]}")\n'
-        'marker_id = &"lane_red_road"\n'
-        "team = 1\n"
-    )
-    return sub, "\n".join(nodes)
+    subs = []
+    for node_name, curve_id, marker_id, team, lane_points in lanes:
+        points = []
+        for x, z in lane_points:
+            points += ["0, 0, 0", "0, 0, 0", f"{x:g}, {height(x, z):.2f}, {z:g}"]
+        subs.append(
+            f'[sub_resource type="Curve3D" id="{curve_id}"]\n'
+            "_data = {\n"
+            f'"points": PackedVector3Array({", ".join(points)}),\n'
+            f'"tilts": PackedFloat32Array({", ".join("0" for _ in lane_points)})\n'
+            "}\n"
+            f"point_count = {len(lane_points)}\n\n"
+        )
+        nodes.append(
+            f'[node name="{node_name}" type="Path3D" parent="Markers"]\n'
+            f'curve = SubResource("{curve_id}")\n'
+            f'script = ExtResource("{scripts["lane"]}")\n'
+            f'marker_id = &"{marker_id}"\n'
+            f"team = {team}\n"
+        )
+    return "".join(subs), "\n".join(nodes)
 
 
 def map_scene(instances: dict[str, list[tuple[float, float, float, float, float]]], markers=None,  # type: ignore[no-untyped-def]
-              lane: bool = True, root: str = "TestFlightMap") -> str:
+              lane: bool = True, root: str = "TestFlightMap", lanes=None) -> str:
     ext: list[str] = []
     nodes: list[str] = []
 
@@ -355,7 +374,7 @@ def map_scene(instances: dict[str, list[tuple[float, float, float, float, float]
             f"instances = {packed(instances[key])}\n"
         )
     bounds = ext_res("Resource", f"res://{MAP_DIR}/bounds.tres")
-    marker_sub, marker_nodes = markers_block(ext_res, markers, lane)
+    marker_sub, marker_nodes = markers_block(ext_res, markers, lane, lanes)
     header = f"[gd_scene load_steps={len(ext) + 5} format=3]\n\n" + "\n".join(ext) + "\n\n"
     sub = (
         '[sub_resource type="ProceduralSkyMaterial" id="sky_mat"]\n'
@@ -427,6 +446,8 @@ def outputs() -> dict[str, bytes]:
     out[f"{MAP_DIR}/map.tscn"] = map_scene(scatter(random.Random(SEED))).encode("utf-8")
     out[f"{M01_DIR}/map.tscn"] = map_scene(scatter(random.Random(SEED)), M01_MARKERS, False, "M01RiverMap").encode("utf-8")
     out[f"{M02_DIR}/map.tscn"] = map_scene(scatter(random.Random(SEED)), M02_MARKERS, False, "M02RaidMap").encode("utf-8")
+    out[f"{M03_DIR}/map.tscn"] = map_scene(scatter(random.Random(SEED)), M03_MARKERS, False, "M03FordMap",
+                                           M03_LANES).encode("utf-8")
     out[f"{M00_DIR}/map.tscn"] = map_scene(scatter(random.Random(SEED)), M00_MARKERS, False, "M00FirstFlightMap").encode("utf-8")
     out[f"{MAP_DIR}/bounds.tres"] = BOUNDS_TRES.encode("utf-8")
     return out
