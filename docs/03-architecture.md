@@ -134,6 +134,12 @@ AI pilots and the replay system implement the **same** interface → AI and test
 ### 4.5 Campaign state
 `CampaignState` (serialised into save): completed missions + stars, credits, unlocked aircraft, upgrade levels, front-line sector ownership, settings version. All mutations through `CampaignService` methods that validate (e.g. cannot spend more credits than owned).
 
+**Loadouts and unlocks (M4-03).** `AircraftDef.loadouts: Array[LoadoutDef]` (`content/loadouts/*.tres`):
+secondary weapon id + ammo and special charges (`-1` keeps the base value). `AircraftDef.with_loadout(id)` returns a
+duplicated definition with the loadout applied (or the definition itself when the id is empty/unknown), so content
+resources are never mutated. `AircraftUnlocks` (`src/campaign/`) is the pure rule used until `CampaignService`
+exists: tier ≤ 1 is always unlocked, higher tiers come from the `unlocked_aircraft` scene param.
+
 ## 5. Scene structure of a mission
 
 ```

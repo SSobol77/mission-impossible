@@ -1,0 +1,45 @@
+# SPDX-License-Identifier: GPL-2.0-only
+## Which aircraft the player may fly (M4-03 hangar). Rule until the campaign save (M5-01,
+## CampaignState.unlocked aircraft) takes over: every tier-1 aircraft is unlocked, higher tiers only
+## when their id is in `unlocked_ids`. The hangar receives an instance through the
+## `SceneRouter` param `UNLOCKS_KEY` (Array of ids) or uses `defaults()`.
+class_name AircraftUnlocks
+extends RefCounted
+
+const UNLOCKS_KEY: String = "unlocked_aircraft"
+
+var unlocked_ids: Dictionary[StringName, bool] = {}
+
+
+static func defaults() -> AircraftUnlocks:
+	return AircraftUnlocks.new()
+
+
+## From a router param: an Array of ids (String or StringName); anything else = defaults.
+static func from_param(value: Variant) -> AircraftUnlocks:
+	var unlocks: AircraftUnlocks = AircraftUnlocks.new()
+	if value is Array:
+		var ids: Array = value
+		for id: Variant in ids:
+			if id is String or id is StringName:
+				unlocks.unlock(StringName(str(id)))
+	return unlocks
+
+
+func unlock(aircraft_id: StringName) -> void:
+	unlocked_ids[aircraft_id] = true
+
+
+func is_unlocked(def: AircraftDef) -> bool:
+	return def != null and (def.tier <= 1 or unlocked_ids.has(def.id))
+
+
+## Allowed aircraft of `mission` the player may pick, in mission order.
+func selectable(mission: MissionDef) -> Array[AircraftDef]:
+	var out: Array[AircraftDef] = []
+	if mission == null:
+		return out
+	for def: AircraftDef in mission.allowed_aircraft:
+		if is_unlocked(def):
+			out.append(def)
+	return out

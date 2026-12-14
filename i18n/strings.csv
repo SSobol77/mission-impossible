@@ -74,3 +74,19 @@ HUD_BOMBS_BAND,Bombs: LOW/MID only,Bomby: tylko NISKO/ŚREDNIO
 AIRCRAFT_BLUE_BOMBER_T1,Blue Pelican bomber,Bombowiec Niebieskich Pelikan
 WEAPON_BOMB_250,250 kg bomb,Bomba 250 kg
 WEAPON_TURRET_MG,Rear turret machine gun,Tylny karabin maszynowy wieżyczki
+LOADOUT_FIGHTER_STANDARD,Standard: 4 missiles · 3 flares,Standard: 4 pociski · 3 flary
+LOADOUT_FIGHTER_FLARES,Defensive: 2 missiles · 6 flares,Obronny: 2 pociski · 6 flar
+LOADOUT_BOMBER_STANDARD,Standard: 8 bombs · 2 flares,Standard: 8 bomb · 2 flary
+LOADOUT_BOMBER_HEAVY,Heavy: 12 bombs · no flares,Ciężki: 12 bomb · bez flar
+HANGAR_TITLE,Hangar,Hangar
+HANGAR_LOADOUT,Loadout,Uzbrojenie
+HANGAR_LAUNCH,Launch,Start
+HANGAR_BACK,Back,Wstecz
+HANGAR_LOCKED,Locked: unlock in the campaign,Zablokowany: odblokuj w kampanii
+HANGAR_LOCKED_SHORT,locked,zablokowany
+HANGAR_STAT_SPEED,Speed,Prędkość
+HANGAR_STAT_AGILITY,Agility,Zwrotność
+HANGAR_STAT_ARMOR,Armour,Pancerz
+HANGAR_STAT_FIREPOWER,Firepower,Siła ognia
+HANGAR_STAT_ORDNANCE,Ordnance,Ładunek
+HANGAR_STAT_RADAR,Radar,Radar

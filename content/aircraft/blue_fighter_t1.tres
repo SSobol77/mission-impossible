@@ -1,6 +1,8 @@
-[gd_resource type="Resource" script_class="AircraftDef" format=3]
+[gd_resource type="Resource" script_class="AircraftDef" load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://src/data/aircraft_def.gd" id="1_def"]
+[ext_resource type="Resource" path="res://content/loadouts/fighter_t1_standard.tres" id="10_lo"]
+[ext_resource type="Resource" path="res://content/loadouts/fighter_t1_flares.tres" id="11_lo"]
 
 [resource]
 script = ExtResource("1_def")
@@ -34,3 +36,4 @@ secondary_weapon_id = &"ir_missile"
 secondary_ammo = 4
 special_ability_id = &"flares"
 special_charges = 3
+loadouts = Array[Resource]([ExtResource("10_lo"), ExtResource("11_lo")])

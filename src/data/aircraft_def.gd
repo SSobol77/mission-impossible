@@ -74,9 +74,41 @@ const MAX_TURN_FACTOR: float = 1.5
 ## Role ability id: `recon_camera`, `flares`, `bomb_sight`, ... Empty = none.
 @export var special_ability_id: StringName = &""
 @export_range(0, 64) var special_charges: int = 0
+## Hangar loadout variants (M4-03); empty = only the base loadout above. The first entry should
+## describe the base loadout so the hangar can name it.
+@export var loadouts: Array[LoadoutDef] = []
 ## Scout Mark ability (pressing special paints a target); null = none. Independent of
 ## `special_ability_id`: a scout presses special to mark and keeps holding it to photograph.
 @export var mark: MarkDef
+
+
+## Ids of the loadout variants (hangar order).
+func loadout_ids() -> Array[StringName]:
+	var out: Array[StringName] = []
+	for loadout: LoadoutDef in loadouts:
+		out.append(loadout.id)
+	return out
+
+
+func find_loadout(loadout_id: StringName) -> LoadoutDef:
+	for loadout: LoadoutDef in loadouts:
+		if loadout.id == loadout_id:
+			return loadout
+	return null
+
+
+## This aircraft with loadout `loadout_id` applied: a runtime copy (never saved) whose secondary
+## weapon, ammo and flare charges come from the loadout. Unknown or empty id = self, unchanged.
+func with_loadout(loadout_id: StringName) -> AircraftDef:
+	var loadout: LoadoutDef = find_loadout(loadout_id)
+	if loadout == null:
+		return self
+	var copy: AircraftDef = duplicate() as AircraftDef
+	copy.secondary_weapon_id = loadout.secondary_weapon_id
+	copy.secondary_ammo = loadout.secondary_ammo
+	if loadout.special_charges >= 0:
+		copy.special_charges = loadout.special_charges
+	return copy
 
 
 ## Turn-rate limit (deg/s) at `speed`, i.e. `max_turn_rate * f(speed)` from docs/03 §4.2.
@@ -126,6 +158,16 @@ func validate() -> PackedStringArray:
 		errors.append("secondary_ammo > 0 without secondary_weapon_id")
 	if turret_weapon_id != &"" and not (turret_arc_deg > 0.0 and turret_arc_deg <= 360.0):
 		errors.append("turret_arc_deg must be within (0, 360] (got %s)" % turret_arc_deg)
+	var seen: Dictionary[StringName, bool] = {}
+	for loadout: LoadoutDef in loadouts:
+		if loadout == null:
+			errors.append("loadouts must not contain null")
+			continue
+		for error: String in loadout.validate():
+			errors.append("loadout %s: %s" % [loadout.id, error])
+		if seen.has(loadout.id):
+			errors.append("duplicate loadout id %s" % loadout.id)
+		seen[loadout.id] = true
 	if mark != null:
 		for error: String in mark.validate():
 			errors.append("mark: " + error)

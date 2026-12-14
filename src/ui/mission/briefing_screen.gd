@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: GPL-2.0-only
 ## Mission briefing (M3-07, docs/06-controls-ux.md §3): title, briefing text, map preview,
-## objectives (hidden ones are not revealed), recommended role and allowed aircraft; Start loads
-## the mission scene, Back returns to the main menu (also Esc, gamepad B/Start, Android back).
+## objectives (hidden ones are not revealed), recommended role and allowed aircraft; Start opens
+## the hangar (M4-03: aircraft and loadout), which loads the mission scene; Back returns to the
+## main menu (also Esc, gamepad B/Start, Android back).
 ## Mission: `SceneRouter.current_params["mission"]` (res:// path), else the template.
 class_name BriefingScreen
 extends Control
@@ -11,7 +12,7 @@ signal navigation_requested(path: String)
 
 const PARAMS_KEY: String = "mission"
 const DEFAULT_MISSION: String = "res://content/missions/_template/mission.tres"
-const MISSION_SCENE: String = "res://src/mission/mission_sandbox.tscn"
+const HANGAR: String = "res://src/ui/mission/hangar.tscn"
 const MAIN_MENU: String = "res://src/ui/main_menu/main_menu.tscn"
 
 ## False in tests: scene changes are only reported via `navigation_requested`.
@@ -77,7 +78,7 @@ static func aircraft_line(def: MissionDef) -> String:
 
 
 func start_mission() -> void:
-	_go(MISSION_SCENE, {MissionController.PARAMS_KEY: mission_path})
+	_go(HANGAR, {HangarScreen.PARAMS_KEY: mission_path})
 
 
 func go_back() -> void:

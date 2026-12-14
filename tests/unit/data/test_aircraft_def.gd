@@ -112,3 +112,41 @@ func test_team_hostility() -> void:
 	assert_bool(Team.is_hostile(Team.Faction.BLUE, Team.Faction.RED)).is_true()
 	assert_bool(Team.is_hostile(Team.Faction.BLUE, Team.Faction.BLUE)).is_false()
 	assert_bool(Team.is_hostile(Team.Faction.RED, Team.Faction.NEUTRAL)).is_false()
+
+
+func test_loadouts_apply_to_a_copy_and_validate() -> void:
+	var bomber: AircraftDef = load("res://content/aircraft/blue_bomber_t1.tres")
+	assert_array(bomber.loadout_ids()).contains_exactly([&"bomber_t1_standard", &"bomber_t1_heavy"])
+	var heavy: AircraftDef = bomber.with_loadout(&"bomber_t1_heavy")
+	assert_object(heavy).is_not_same(bomber)
+	assert_int(heavy.secondary_ammo).is_equal(12)
+	assert_int(heavy.special_charges).is_equal(0)
+	assert_str(String(heavy.id)).is_equal("blue_bomber_t1")
+	assert_int(bomber.secondary_ammo).is_equal(8)
+	assert_object(bomber.with_loadout(&"")).is_same(bomber)
+	assert_object(bomber.with_loadout(&"unknown")).is_same(bomber)
+	var bad: AircraftDef = bomber.duplicate()
+	var dup: LoadoutDef = LoadoutDef.new()
+	dup.id = &"bomber_t1_heavy"
+	dup.name_key = &"K"
+	var empty: LoadoutDef = LoadoutDef.new()
+	empty.secondary_ammo = 3
+	bad.loadouts = [bomber.loadouts[0], bomber.loadouts[1], dup, empty]
+	var errors: PackedStringArray = bad.validate()
+	assert_bool(" ".join(errors).contains("duplicate loadout id")).is_true()
+	assert_bool(" ".join(errors).contains("id must not be empty")).is_true()
+
+
+func test_unlocks_tier_one_by_default() -> void:
+	var t1: AircraftDef = load("res://content/aircraft/blue_fighter_t1.tres")
+	var t2: AircraftDef = t1.duplicate()
+	t2.id = &"t2"
+	t2.tier = 2
+	var unlocks: AircraftUnlocks = AircraftUnlocks.defaults()
+	assert_bool(unlocks.is_unlocked(t1)).is_true()
+	assert_bool(unlocks.is_unlocked(t2)).is_false()
+	assert_bool(AircraftUnlocks.from_param(["t2"]).is_unlocked(t2)).is_true()
+	assert_bool(AircraftUnlocks.from_param("t2").is_unlocked(t2)).is_false()
+	var mission: MissionDef = MissionDef.new()
+	mission.allowed_aircraft = [t2, t1]
+	assert_array(unlocks.selectable(mission)).contains_exactly([t1])
