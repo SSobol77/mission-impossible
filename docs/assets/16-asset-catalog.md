@@ -29,8 +29,8 @@ final art/audio is required. Issue = backlog item that produces it.
 | ID group | Count | Needed by | Final by | Issue | Status |
 |----------|-------|-----------|----------|-------|--------|
 | GU-RED-AA | 1 | M2 | M4 | M2-05 (placeholder), M4-07 | spec |
-| GU-*-TANK, GU-*-APC, GU-*-TRUCK | 6 | M4 | M5 | M4-07 | spec |
-| GU-RED-SAM, GU-*-RADAR, GU-BLU-AA | 4 | M4 | M7 | M4-07 | spec |
+| GU-*-TANK, GU-*-APC, GU-*-TRUCK | 6 | M4 | M5 | M4-07 | placeholder: Red/Blue tank and truck (+ destroyed) generated, M4-07; APC spec |
+| GU-RED-SAM, GU-*-RADAR, GU-BLU-AA | 4 | M4 | M7 | M4-07 | placeholder: GU-RED-SAM (4-tube box) and GU-RED-RADAR generated; Blue spec |
 | GU-NEU-BRIDGE-ROAD/RAIL | 2 | M5 (M05) / M7 (M10) | M7 | M7-01 | spec |
 | GU-*-DEPOT, GU-*-FACTORY, GU-*-AIRFIELD | 6 | M5 | M7 | M5-11, M7-01 | spec |
 | GU-NEU-SHIP-CARGO/PATROL | 2 | M7 | M7 | M7-01 | spec |

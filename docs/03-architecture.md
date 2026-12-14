@@ -118,7 +118,7 @@ AI pilots and the replay system implement the **same** interface → AI and test
 - Scene `src/mission/dogfight_sandbox.tscn` = `flight_sandbox.tscn` + `DogfightDirector` + `CombatHud`. Main menu → "Dogfight" → setup panel (difficulty, enemy fighters 1–8, AA guns 0–6) → `SceneRouter.goto(scene, {"dogfight": params})`.
 - `DogfightConfig` (`content/missions/test_flight/dogfight.tres`): defaults, enemy aircraft, AA unit, AI profile per difficulty, spawn row, arena centre, AA sites (terrain heights from `tools/gen_test_map.py`), enemy respawn delay 6 s, `player_autopilot` (video capture, soak). `with_params` clamps menu/scene parameters.
 - `DogfightDirector` spawns everything at load (registers targets, `CombatSession`, `CombatFx`), difficulty selects the AI profile and the AA aim error; destroyed enemy fighters re-enter after the delay. AA guns do not respawn.
-- `AircraftDef.model_scene` selects the airframe model (Red fighter: re-coloured placeholder until its own model in M7).
+- `AircraftDef.model_scene` selects the airframe model. Red T1 aircraft (Hammer, Jackal, Bison) have their own placeholder models since M4-07; `GroundUnitDef.model` is the ground unit visual (origin on the ground, `Turret` yaw pivot), baked into one mesh per `GroundBattleView` layer.
 - `CombatHud` (placeholder until M3-07): lives, kills, HP, enemies/AA left, difficulty, kill feed, shot-down/game-over banner; `ThreatMarkers` places enemy markers from their ground position at the player's height (aircraft in HIGH are above the chase camera), edge arrows with band letter and distance when off-screen.
 
 ### 4.4 Mission system

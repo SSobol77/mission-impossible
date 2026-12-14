@@ -103,7 +103,7 @@ a unit holds inside any point of its lane its side does not fully own, else move
 Capture: control in [-100, 100] moves by `100 / capture_time_s × min(weight, max_capture_weight)` per
 second when only one side is present (trucks weigh 2, tanks 1); contested points do not change. A
 destroyed truck delays its side's next wave by `truck_loss_delay_s`. `GroundBattleView` draws one
-MultiMesh per side and kind (placeholder hulls), interpolated between ticks, culled beyond
+MultiMesh per side and kind (the `GroundUnitDef.model` of that side's first unit of the kind, baked into one mesh; box hull without a model), interpolated between ticks, culled beyond
 `draw_distance_m`. Evidence: a symmetric battle (same wave both sides, 2 lanes × 3 points) keeps the
 time-averaged front within 0.5 ± 0.10 for 20 seeds over 5 min (`tests/unit/mission/test_ground_battle.gd`);
 the standard asymmetric content (3 light tanks + truck vs 2 heavy tanks + truck) averages ≈ 0.54

@@ -94,6 +94,7 @@ jobs:
       - name: Asset checks (naming, provenance, triangle budgets, palette)
         run: |
           python3 tools/check_assets.py
+          python3 tools/check_silhouettes.py
           python3 tools/gen_palette.py --check
           python3 tools/gen_placeholder_models.py --check
           python3 tools/gen_test_map.py --check

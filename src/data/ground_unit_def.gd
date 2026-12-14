@@ -53,6 +53,11 @@ enum Kind { AA_GUN = 0, SAM = 1, RADAR = 2, TANK = 3, TRUCK = 4, STRUCTURE = 5 }
 ## Presence weight at capture points (0 = cannot capture).
 @export_range(0.0, 10.0, 0.1) var capture_weight: float = 0.0
 
+@export_group("Presentation")
+## Visual model (glTF scene, origin on the ground, forward = -Z). Lane units are drawn from it in
+## bulk by `GroundBattleView`; null falls back to a box hull.
+@export var model: PackedScene
+
 
 func aim_error_for(level: Difficulty.Level) -> float:
 	return aim_error_deg[level] if level < aim_error_deg.size() else aim_error_deg[aim_error_deg.size() - 1]
