@@ -32,6 +32,9 @@ Rules:
 | Snow / ice | `#E6EEF2` | Act IV peaks |
 | Objective | `#F2C230` | Objective markers (UI + world) |
 | Colour-blind alt enemy | `#E08E0B` | Replaces Red primary when option enabled; enemy markers also change shape |
+| Flight paint | `#EFE2C3` / `#214D95` / `#355970` / `#222730` | Ivory, cobalt, glass, rubber |
+| Equipment | `#A73530` / `#DEAD62` / `#BEA177` / `#485569` | Crimson, brass, canvas, slate |
+| Border Skies | `#AD5436` / `#C7B9A1` / `#74503B` / `#DEF2F2` / `#536B36` | Tile, stone, timber, foam, foliage |
 
 All meshes sample this palette via UV islands (no per-asset textures except landmarks and
 UI). This gives one material per model, batching, tiny memory footprint and global recolouring.
@@ -54,8 +57,8 @@ forward = −Z, wingspan in metres as listed. Mandatory nodes / animations in 12
 
 | ID | Name (working) | Role / tier | Wingspan | Design notes |
 |----|----------------|-------------|----------|--------------|
-| AC-BLU-SCT-T1 | Swift | Scout T1 | 11 m | Single prop, high straight wing, camera pod under nose |
-| AC-BLU-SCT-T2 | Swift Mk2 | Scout T2 | 12 m | Turboprop, wingtip sensor pods |
+| AC-BLU-SCT-T1 | Żubr-2 | Scout T1 | 18 m | Biplane, fixed gear, camera pod |
+| AC-BLU-SCT-T2 | Swift | Scout T2 | 12 m | Turboprop, wingtip sensor pods |
 | AC-BLU-SCT-T3 | Kestrel | Scout T3 | 13 m | Jet, dorsal radar disc, decoy drone bay |
 | AC-BLU-FTR-T1 | Lancer | Fighter T1 | 10 m | Single-prop, low wing, 2 wing MGs |
 | AC-BLU-FTR-T2 | Lancer Jet | Fighter T2 | 10 m | Straight-wing jet, 2 missile rails |
@@ -70,7 +73,7 @@ forward = −Z, wingspan in metres as listed. Mandatory nodes / animations in 12
 **Placeholders (M4-07).** `tools/gen_placeholder_models.py` builds Hammer (angular fuselage, chin
 intake, thick swept wing gloves), Jackal (twin booms, pusher prop) and Bison (24 m, two boxy
 nacelles with `Propeller` + `Propeller2`, one `prop_spin` animation driving both, dorsal turret);
-Red markings are chevrons on the wings. All are ≤ 600 tris at LOD0, i.e. already within the LOD1
+Red markings are chevrons on the wings. Red T1 models are ≤ 600 tris at LOD0, i.e. already within the LOD1
 budget; the Godot importer still generates LODs (`meshes/generate_lods=true`).
 
 Each aircraft additionally needs: `_dmg` material state (palette offset to charred swatches, no
@@ -155,3 +158,13 @@ palettes: see [15-mission-maps.md](15-mission-maps.md) §2.
 - [ ] Palette UVs only (no stray textures) unless landmark.
 - [ ] Pivot, scale (metres), forward axis correct; named nodes/sockets present.
 - [ ] Looks correct in Mobile and Compatibility renderer, `day_clear` and `night`.
+
+## 11. Stylized realism pass (M4-10)
+
+The approved Blue and Red sheets guide original procedural meshes. Run
+`python3 tools/gen_placeholder_models.py` to rebuild from `tools/sky_art.py`.
+All 18 definitions own a scene. Propeller aircraft use synchronized tracks and jets
+have static intakes. The hangar frames the visible geometry independently of hit radius.
+The 48 px test now covers every faction pair and normalized roles within each tier.
+The models are gameplay meshes. Panel wear, dedicated close-up geometry, authored
+damage variants, moving control surfaces and device turntable acceptance remain open.

@@ -31,3 +31,24 @@
 *.ttf filter=lfs diff=lfs merge=lfs -text
 *.otf filter=lfs diff=lfs merge=lfs -text
 *.woff2 filter=lfs diff=lfs merge=lfs -text
+
+# Review snapshot: full generated assets while LFS upload is unavailable.
+assets/aircraft/blue/bomber_t1/ac_blu_bomber_t1.glb -filter binary
+assets/aircraft/blue/bomber_t2/ac_blu_bomber_t2.glb -filter binary
+assets/aircraft/blue/bomber_t3/ac_blu_bomber_t3.glb -filter binary
+assets/aircraft/blue/fighter_t1/ac_blu_fighter_t1.glb -filter binary
+assets/aircraft/blue/fighter_t2/ac_blu_fighter_t2.glb -filter binary
+assets/aircraft/blue/fighter_t3/ac_blu_fighter_t3.glb -filter binary
+assets/aircraft/blue/scout_t1/ac_blu_scout_t1.glb -filter binary
+assets/aircraft/blue/scout_t2/ac_blu_scout_t2.glb -filter binary
+assets/aircraft/blue/scout_t3/ac_blu_scout_t3.glb -filter binary
+assets/aircraft/red/bomber_t1/ac_red_bomber_t1.glb -filter binary
+assets/aircraft/red/bomber_t2/ac_red_bomber_t2.glb -filter binary
+assets/aircraft/red/bomber_t3/ac_red_bomber_t3.glb -filter binary
+assets/aircraft/red/fighter_t1/ac_red_fighter_t1.glb -filter binary
+assets/aircraft/red/fighter_t2/ac_red_fighter_t2.glb -filter binary
+assets/aircraft/red/fighter_t3/ac_red_fighter_t3.glb -filter binary
+assets/aircraft/red/scout_t1/ac_red_scout_t1.glb -filter binary
+assets/aircraft/red/scout_t2/ac_red_scout_t2.glb -filter binary
+assets/aircraft/red/scout_t3/ac_red_scout_t3.glb -filter binary
+assets/palette/pal_neu_main.png -filter binary

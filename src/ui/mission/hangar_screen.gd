@@ -255,7 +255,15 @@ func _show_model(def: AircraftDef) -> void:
 	var scene: PackedScene = def.model_scene if def.model_scene != null else load(DEFAULT_MODEL)
 	_model = scene.instantiate() as Node3D
 	_pivot.add_child(_model)
-	var distance: float = maxf(def.collision_radius, 4.0) * 2.6
+	# Fit the visual model through a complete turn, independently of the gameplay hit radius.
+	var radius: float = 0.0
+	for child: Node in _model.find_children("*", "MeshInstance3D", true, false):
+		var part: MeshInstance3D = child as MeshInstance3D
+		var bounds: AABB = part.get_aabb()
+		for corner: int in 8:
+			var point: Vector3 = _pivot.to_local(part.to_global(bounds.get_endpoint(corner)))
+			radius = maxf(radius, point.length())
+	var distance: float = maxf(radius, 1.0) / sin(deg_to_rad(_camera.fov * 0.5))
 	_camera.position = Vector3(0.0, distance * 0.45, distance)
 	_camera.look_at(Vector3.ZERO)
 

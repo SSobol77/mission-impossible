@@ -984,6 +984,15 @@ MODELS = {
 }
 
 
+def register_art() -> None:
+    import sys
+    import sky_art
+    sky_art.register(sys.modules[__name__], MODELS)
+
+
+register_art()
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--check", action="store_true", help="fail if committed files differ")
