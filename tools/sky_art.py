@@ -172,8 +172,230 @@ def airframe(g, team, role, tier):
 
 
 def register(g, models):
+    def blue_radar():
+        base, dish, origin, _ = g.build_red_radar()
+        return g.build_glb("gu_blu_radar", [g.Part("Base",base),g.Part("Turret",dish,origin)])
+    models["assets/ground/blue/radar/gu_blu_radar.glb"] = blue_radar
+    for name in ('base','bridge','dam','village','factory','airfield','depot','citadel'):
+        biome = {'factory':'iron','citadel':'citadel'}.get(name,'border')
+        models[f'assets/env/{biome}/landmarks/env_neu_{name}.glb'] = lambda n=name: ground(g,n)
     for team in SPANS:
         for role in ROLES:
             for tier in (1,2,3):
                 path = f'assets/aircraft/{team}/{role}_t{tier}/ac_{team[:3]}_{role}_t{tier}.glb'
                 models[path] = lambda t=team,r=role,k=tier: airframe(g,t,r,k)
+
+
+def ground(g, name):
+    """Reusable scenery. Coordinates use a ground-level origin; windows face the street."""
+    import math
+    m = g.Mesh()
+
+    def box(*args):
+        block(g, m, *args)
+
+    def house(x, z, w, h, d, wall, roof):
+        box(x,h/2,z,w,h,d,wall)
+        box(x,.34,z,w+.14,.68,d+.14,SLATE)
+        for side in (-1,1):
+            edge = z+side*(d/2+.39)
+            ridge = h+d*.36
+            m.quad((x-w/2-.35,h,edge),(x+w/2+.35,h,edge),
+                   (x+w/2+.35,ridge,z),(x-w/2-.35,ridge,z),roof,None,(0,1,side))
+            end = x+side*w/2
+            m.tri((end,h,z-d/2),(end,h,z+d/2),(end,ridge,z),wall,None,(side,0,0))
+            box(x,1.3,z+side*d/2,1.45,2.6,.15,TIMBER)
+            for floor in range(max(1,int(h/3))):
+                for i in (-.34,-.19,.19,.34):
+                    box(x+i*w,1.96+floor*3,z+side*d/2,1.12,1.27,.14,GLASS)
+                    box(x+i*w,1.27+floor*3,z+side*d/2,1.29,.13,.28,STONE)
+        box(x+w*.27,h+d*.25,z+.4,.94,d*.58,.97,TILE)
+
+    def shed(x,z,colour):
+        # Barrel-vault roof with raised steel ribs and a recessed opening.
+        for j in range(12):
+            a,b = math.pi*j/12, math.pi*(j+1)/12
+            def arc(t,depth):
+                return x+11*math.cos(t),3+9*math.sin(t),z+depth
+            m.quad(arc(a,-13),arc(a,13),arc(b,13),arc(b,-13),
+                   colour if j not in (4,7) else STONE,None,(math.cos(a),math.sin(a),0))
+            for side in (-1,1):
+                m.tri((x,3,z+side*13),arc(a,side*13),arc(b,side*13),colour,None,(0,0,side))
+        box(x,1.5,z,22,3,26,colour)
+        box(x,3.8,z-13,15,7.6,.23,TYRE)
+        for side in (-1,1):
+            box(x+side*7.7,3.95,z-13.2,.46,7.9,.46,IVORY)
+            for j in range(6):
+                box(x+side*11,2,z-10+j*4,.2,1,2.7,GLASS)
+        box(x,7.8,z-13.2,15.8,.33,.41,IVORY)
+        for j in range(5):
+            box(x-6+j*3,7.47,z-13.19,.64,.22,.35,BRASS)
+
+    if name in ('base','airfield','depot'):
+        box(0,.01,0,70,.14,48,7)
+        shed(-13,3,NAVY if name=='base' else WINE)
+        if name == 'airfield':
+            shed(12,3,WINE)
+            box(29,9,3,5,18,5,STONE)
+            box(29,17,3,8,3,8,GLASS)
+            box(29,19,3,9,1,9,WINE)
+            box(29,22,3,.18,6,.18,7)
+            box(0,.02,-39,164,.18,30,SLATE)
+            for j in range(-7,8):
+                box(j*10,.14,-39,5,.05,.6,IVORY)
+        else:
+            house(8,-6,15,6,9,STONE,SLATE)
+            for j in range(3):
+                box(18+j*3,1,-13,2.6,2,2,TIMBER)
+            if name=='depot':
+                for x in (9,21):
+                    for y,r,h,c in [(4,5,8,STONE),(8.5,5.1,1,WINE),(11,5,4,IVORY)]:
+                        vertical(g,m,x,y,10,r,h,c)
+            else:
+                box(26,7,-4,.28,14,.28,6)
+                box(28,13.4,-4,4,.78,.72,4)
+                box(28,13.4,-4,1,.82,.77,IVORY)
+    elif name == 'village':
+        for x,z,w,h in [(-14,-9,10,4),(1,-7,11,6),(15,6,9,4),(-10,9,13,5)]:
+            house(x,z,w,h,7,IVORY,TILE)
+        for j in range(13):
+            box(j*2-12,.8,17,.19,1.6,.19,TIMBER)
+        for y in (.52,1.24):
+            box(0,y,17,24,.15,.13,TIMBER)
+    elif name == 'factory':
+        for x in (-16,0,16):
+            house(x,0,15,9,16,TILE,SLATE)
+        for x in (-12,12):
+            for i in range(8):
+                vertical(g,m,x,2+i*4,11,2.1-.09*i,4,STONE if i in (5,7) else TILE)
+    elif name == 'citadel':
+        for level in range(3):
+            box(0,5+level*10,0,62-level*16,10,44-level*10,STONE if level==0 else WINE)
+            box(0,10+level*10,0,63-level*16,1,45-level*10,SLATE)
+            for side in (-1,1):
+                for j in range(-5,6):
+                    box(j*(5-level),7+level*10,side*(22-level*5),1.2,2,.4,GLASS)
+        for x in (-27,27):
+            for z in (-17,17):
+                vertical(g,m,x,10,z,6,20,STONE)
+                vertical(g,m,x,20,z,6.6,2,WINE)
+                for j in range(10):
+                    box(x+5*math.sin(j*math.pi/5),22,z+5*math.cos(j*math.pi/5),1.8,2,1.8,STONE)
+        box(0,35,0,.38,10,.38,7)
+        box(3.2,38,0,6.4,3,.18,WINE)
+    elif name in ('bridge','dam'):
+        dam = name=='dam'
+        h = 16 if dam else 8
+        box(0,h,0,80,1,9,SLATE)
+        for side in (-1,1):
+            box(0,h+.84,side*4.4,80,1,.52,STONE)
+        for i in range(-2,3):
+            x = i*16
+            box(x,h/2,0,3,h,10,STONE)
+            box(x,h-.63,0,4,.8,10.5,IVORY)
+            if i==2:
+                break
+            if dam:
+                box(x+8,h/2,0,13,h,8,7)
+                for j in range(9):
+                    u=x+2+j*1.5
+                    m.quad((u,h-3,-4.2),(u+1.48,h-3,-4.2),(u+1.48,0,-12),(u,0,-12),
+                           FOAM if j%3==0 else 12,None,(0,1,-1))
+            else:
+                for j in range(16):
+                    def arch(k):
+                        a=math.pi*k/16
+                        return x+8+6.53*math.cos(a),1.1+5.25*math.sin(a)
+                    a,b=arch(j),arch(j+1)
+                    for side in (-1,1):
+                        z=side*4
+                        m.quad((*a,z),(*b,z),(b[0],h,z),(a[0],h,z),STONE,None,(0,0,side))
+                    m.quad((*a,-4),(*a,4),(*b,4),(*b,-4),7,None,(0,-1,0))
+        if dam:
+            house(40,0,14,18,13,STONE,TILE)
+    else:
+        raise ValueError(name)
+    return g.build_glb('env_neu_'+name,[g.Part('Architecture',m)])
+
+
+def vertical(g, mesh, x, y, z, radius, height, colour):
+    """Rotate a capped loft from the Z axis onto the vertical axis."""
+    part = g.Mesh()
+    g.loft(part,[g.ring(t,radius,radius,16) for t in (-height/2,height/2)],colour,None)
+    part.positions = [(x+a,y+c,z-b) for a,b,c in part.positions]
+    part.normals = [(a,c,-b) for a,b,c in part.normals]
+    g.merge(mesh,part)
+
+
+def finish_ground(g, name, parts):
+    """Apply faction paint, bodywork, scenery and broken silhouettes at export."""
+    import math
+    red = name.startswith('gu_red')
+    paint = WINE if red else NAVY
+    trim = 4 if red else IVORY
+    m = parts[0].mesh
+    def box(*args):
+        block(g,m,*args)
+    if name.endswith('_destroyed'):
+        # Keep each wreck's original footprint; scatter charred, tilted panels on top.
+        for j in range(9):
+            x,z = 1.15*math.sin(j*2.4),1.64*math.cos(j*2.4)
+            h = .46+.19*(j%4)
+            m.tri((x-.62,.17,z-.52),(x+.58,.18,z-.29),(x+.16,h+.48,z+.43),
+                  paint if j%3==0 else TYRE,None,(0,1,0))
+            box(x,h*.5,z,.43,h,.52,SLATE if j%2 else TYRE)
+        if 'truck' in name or 'tank' in name:
+            for side in (-1,1):
+                for z in (-2,0,1.75):
+                    g.cylinder_x(m,(side*1.26,.39,z),.4,.33,9,TYRE)
+            box(0,.81,-1.7,1.74,1.32,1.43,paint)
+            box(0,1.26,-2.43,1.57,.34,.12,TYRE)
+    elif 'truck' in name:
+        front = -3.84 if red else -2.86
+        start,end = (-1.68,4.16) if red else (-.72,2.6)
+        for i,(u,v) in enumerate(m.uvs):
+            if m.positions[i][2]>=start-.05 and (u,v)==g.palette_uv(0 if not red else 3):
+                m.uvs[i]=g.palette_uv(SLATE if red else CANVAS)
+        box(0,1.86,front,1.43,.57,.45,GLASS)
+        box(0,1.87,front-.24,.08,.61,.09,6)
+        box(0,1.13,front-.23,1.22,.55,.19,TYRE)
+        for j in range(-4,5):
+            box(j*.125,1.13,front-.34,.041,.5,.04,6)
+        for side in (-1,1):
+            box(side*.73,1.19,front-.2,.22,.25,.3,BRASS)
+            box(side*.86,1.02,(start+end)/2,.39,.2,end-start,trim)
+            for z in ((-2.7,1.6,3) if red else (-1.7,1.6)):
+                g.cylinder_x(m,(side*1.2,.51,z),.28,.17,10,paint)
+            for j in range(5):
+                box(side*(1.45 if red else 1.06),1.87,start+j*(end-start)/4,.1,1.51,.1,TIMBER)
+        box(0,.78,front-.28,1.97,.19,.26,7)
+    elif 'tank' in name:
+        for side in (-1,1):
+            for z in ((-2.45,-1.5,-.5,.5,1.5,2.45) if red else (-2,0,2)):
+                g.cylinder_x(m,(side*(2.21 if red else 1.56),.48,z),.35,.13,10,SLATE)
+                g.cylinder_x(m,(side*(2.25 if red else 1.62),.48,z),.19,.12,8,paint)
+            box(side*.81,1.07,-2.97,.25,.15,.22,BRASS)
+            box(side*1.25,1.28,0,.18,.18,4.55,trim)
+    elif 'radar' in name:
+        # Concave dish on the existing swivel pivot.
+        dish = g.Mesh()
+        block(g,dish,0,.52,0,.34,1.4,.35,7)
+        for j in range(24):
+            def rim(k):
+                a=k*math.pi/12
+                return 2.1*math.cos(a),1.68+1.8*math.sin(a),-.81+.79*math.sin(a)
+            for sign in (-1,1):
+                dish.tri((0,1.3,0),rim(j),rim(j+1),STONE if sign<0 else paint,None,(0,0,sign))
+        parts[1].mesh=dish
+        for i in range(3):
+            box(-1.78+i*.83,1.41,-1.63,.65,.68,.13,GLASS)
+        box(-.8,2.21,0,3.1,.19,3.57,trim)
+        if not red:
+            m.uvs=[g.palette_uv(NAVY) if uv==g.palette_uv(3) else uv for uv in m.uvs]
+    else:
+        # A low retaining wall and hazard-coloured edging around the existing site.
+        r=2.36 if 'aa' in name else 3.13
+        for side in (-1,1):
+            for j in range(9):
+                box(side*r,.39,(j-4)*r*.225,.24,.63,.183*r,STONE if j%2 else 7)
+            box(0,.22,side*r,2*r,.18,.18,BRASS)

@@ -207,3 +207,12 @@ assets/aircraft/red/fighter_t2/ac_red_fighter_t2.glb | python3 tools/gen_placeho
 assets/aircraft/red/fighter_t3/ac_red_fighter_t3.glb | python3 tools/gen_placeholder_models.py
 assets/aircraft/red/scout_t2/ac_red_scout_t2.glb | python3 tools/gen_placeholder_models.py
 assets/aircraft/red/scout_t3/ac_red_scout_t3.glb | python3 tools/gen_placeholder_models.py
+assets/env/border/landmarks/env_neu_airfield.glb | python3 tools/gen_placeholder_models.py
+assets/env/border/landmarks/env_neu_base.glb | python3 tools/gen_placeholder_models.py
+assets/env/border/landmarks/env_neu_bridge.glb | python3 tools/gen_placeholder_models.py
+assets/env/border/landmarks/env_neu_dam.glb | python3 tools/gen_placeholder_models.py
+assets/env/border/landmarks/env_neu_depot.glb | python3 tools/gen_placeholder_models.py
+assets/env/border/landmarks/env_neu_village.glb | python3 tools/gen_placeholder_models.py
+assets/env/citadel/landmarks/env_neu_citadel.glb | python3 tools/gen_placeholder_models.py
+assets/env/iron/landmarks/env_neu_factory.glb | python3 tools/gen_placeholder_models.py
+assets/ground/blue/radar/gu_blu_radar.glb | python3 tools/gen_placeholder_models.py
