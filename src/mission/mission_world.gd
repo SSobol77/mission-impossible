@@ -65,3 +65,9 @@ func player_camera_active() -> bool:
 ## Default for worlds that do not track it: the living units inside now.
 func group_entered_area(group_id: StringName, marker_id: StringName) -> int:
 	return group_alive_in_area(group_id, marker_id)
+
+
+## Owner of the ground battle capture point bound from `marker_id` (HoldPoint objectives, M4-09).
+## Worlds without a ground battle (or an unknown marker) report NEUTRAL.
+func capture_owner(_marker_id: StringName) -> Team.Faction:
+	return Team.Faction.NEUTRAL

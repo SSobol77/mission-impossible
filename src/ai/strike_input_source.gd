@@ -1,0 +1,178 @@
+# SPDX-License-Identifier: GPL-2.0-only
+## Scripted ground-attack pilot (M4-09): attacks ground targets in passes with the guns (scout,
+## fighter) or the bomb bay (bomber), the way a player flies close air support. Used by the role probe
+## (`tools/probe_mission_roles.tscn`) to show that a CAS mission is completable with every role
+## without player skill. Deterministic: decisions depend only on the aircraft and target state.
+##
+## Behaviour per tick:
+## - Target: the first living entry of `target_provider.call()` (an `Array[CombatTarget]` in priority
+##   order). The provider is asked again when the target dies, every `RETARGET_TICKS`, and when the
+##   current target is no longer in its list (pooled targets are reused for new units).
+## - Attack run: steer at the target in `attack_band`. GUNS leads the target by the round's flight
+##   time and fires while the aim point is inside the target's angular size (at least
+##   `min_fire_cone_deg`) and within `gun_range_m`. BOMBS releases (rising edge of the secondary
+##   input) when the bomb sight's impact point is within `release_radius_m` of where the target will
+##   be when the bomb lands.
+## - Break off: closer than `break_off_m` (or right after a release), fly towards `egress_point`
+##   (straight on when it is Vector2.INF) until `extend_m` away from the target, then turn in for
+##   the next pass.
+## - `mark`: taps the special input (Mark ability) on the attack run, at most every `MARK_TICKS`.
+## - Without targets: circles over `loiter_point`.
+## - Flares: with flare charges left, taps the special input when a missile is inbound (a new
+##   incoming missile since the last tap).
+## - Air threat: while `threat_check.call()` is true and a `defender` is set (e.g. an AiInputSource
+##   with a fighter profile), the defender flies instead (a player turns to fight attacking fighters).
+class_name StrikeInputSource
+extends InputSource
+
+enum Attack { GUNS = 0, BOMBS = 1 }
+
+## Heading error (deg) that maps to full stick.
+const FULL_STICK_ERROR_DEG: float = 25.0
+const RETARGET_TICKS: int = 30
+const MARK_TICKS: int = 120
+
+var aircraft: Aircraft
+var attack: Attack = Attack.GUNS
+var target_provider: Callable
+var attack_band: AltitudeBand.Band = AltitudeBand.Band.LOW
+var loiter_point: Vector2 = Vector2.ZERO
+var min_fire_cone_deg: float = 2.5
+var gun_range_m: float = 550.0
+var projectile_speed: float = 600.0
+var release_radius_m: float = 12.0
+var break_off_m: float = 150.0
+var extend_m: float = 650.0
+## Where to turn after a pass (e.g. the own rear, away from the target's air defence).
+var egress_point: Vector2 = Vector2.INF
+var mark: bool = false
+var defender: InputSource
+var threat_check: Callable
+## Ticks flown by the defender (probe report).
+var defend_ticks: int = 0
+## Current target (null when none); read by probes and tests.
+var target: CombatTarget
+var passes: int = 0
+var releases: int = 0
+var fire_ticks: int = 0
+var flares_used: int = 0
+
+var _extending: bool = false
+var _secondary_down: bool = false
+var _special_down: bool = false
+var _last_mark_tick: int = -MARK_TICKS
+var _incoming_seen: int = 0
+
+
+func _init(p_aircraft: Aircraft, p_attack: Attack, p_provider: Callable) -> void:
+	aircraft = p_aircraft
+	attack = p_attack
+	target_provider = p_provider
+	attack_band = AltitudeBand.Band.LOW if p_attack == Attack.GUNS else AltitudeBand.Band.MID
+
+
+func poll(tick: int) -> ControlIntent:
+	var flare: bool = _flare_needed()
+	if defender != null and threat_check.is_valid() and threat_check.call():
+		defend_ticks += 1
+		_extending = false
+		var defend: ControlIntent = defender.poll(tick)
+		defend.special = defend.special or flare
+		return _finish(defend)
+	var intent: ControlIntent = ControlIntent.neutral()
+	intent.special = flare
+	var flight: FlightModel = aircraft.flight
+	if not flight.is_transitioning() and flight.effective_band() != attack_band:
+		intent.altitude_request = signi(int(attack_band) - int(flight.effective_band()))
+	_update_target(tick)
+	var at: Vector2 = Vector2(flight.position.x, flight.position.z)
+	if target == null:
+		_extending = false
+		_steer_to(intent, loiter_point - at, flight)
+		return _finish(intent)
+	var rel: Vector2 = target.ground_pos - at
+	var dist: float = rel.length()
+	if _extending:
+		if dist >= extend_m:
+			_extending = false
+			passes += 1
+		elif egress_point != Vector2.INF:
+			_steer_to(intent, egress_point - at, flight)
+		return _finish(intent)
+	var aim: Vector2 = rel
+	if attack == Attack.GUNS and projectile_speed > 0.0:
+		aim = rel + target.velocity * (dist / projectile_speed)
+	elif attack == Attack.BOMBS and aircraft.bomb_bay != null:
+		aim = rel + target.velocity * BombPool.fall_time(flight.position.y, aircraft.bomb_bay.weapon.fall_gravity)
+	var err: float = _steer_to(intent, aim, flight)
+	var mark_def: MarkDef = aircraft.definition.mark
+	if mark and mark_def != null and dist <= mark_def.range_m and tick - _last_mark_tick >= MARK_TICKS:
+		if absf(err) <= mark_def.cone_deg * 0.5 and not _special_down:
+			intent.special = true
+			_last_mark_tick = tick
+	if attack == Attack.GUNS:
+		var cone: float = maxf(rad_to_deg(atan2(target.radius + 2.0, maxf(aim.length(), 1.0))), min_fire_cone_deg)
+		intent.fire_primary = absf(err) <= cone and dist <= gun_range_m
+		fire_ticks += int(intent.fire_primary)
+		if dist <= break_off_m:
+			_extending = true
+	else:
+		var impact: Vector2 = aircraft.bomb_impact_preview()
+		if impact != Vector2.INF and impact.distance_to(at + aim) <= release_radius_m:
+			intent.fire_secondary = not _secondary_down
+			if intent.fire_secondary:
+				releases += 1
+				_extending = true
+		elif dist <= break_off_m:
+			_extending = true
+	return _finish(intent)
+
+
+func reset() -> void:
+	_secondary_down = false
+	_special_down = false
+
+
+## True on the tick a flare should be tapped: charges left, a missile inbound that was not answered.
+func _flare_needed() -> bool:
+	var incoming: int = aircraft.combat_target.incoming_missiles
+	if incoming <= _incoming_seen or aircraft.flare_charges <= 0 or _special_down:
+		_incoming_seen = mini(_incoming_seen, incoming)
+		return false
+	_incoming_seen = incoming
+	flares_used += 1
+	return true
+
+
+func _update_target(tick: int) -> void:
+	var dead: bool = target == null or not target.is_alive()
+	if not dead and tick % RETARGET_TICKS != 0:
+		return
+	var provided: Array = target_provider.call()
+	var candidates: Array[CombatTarget] = []
+	candidates.assign(provided)
+	if not dead and candidates.has(target):
+		return
+	var previous: CombatTarget = target
+	target = null
+	for candidate: CombatTarget in candidates:
+		if candidate != null and candidate.is_alive():
+			target = candidate
+			break
+	if target != previous:
+		_extending = false
+
+
+## Steers towards `rel` (ground offset); returns the heading error in degrees.
+func _steer_to(intent: ControlIntent, rel: Vector2, flight: FlightModel) -> float:
+	if rel.length_squared() < 1.0:
+		return 0.0
+	var err: float = wrapf(FlightModel.heading_of(rel) - flight.heading, -180.0, 180.0)
+	intent.steer.x = clampf(err / FULL_STICK_ERROR_DEG, -1.0, 1.0)
+	return err
+
+
+func _finish(intent: ControlIntent) -> ControlIntent:
+	_secondary_down = intent.fire_secondary
+	_special_down = intent.special
+	return intent.sanitize()

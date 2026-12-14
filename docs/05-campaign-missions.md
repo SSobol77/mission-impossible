@@ -97,14 +97,14 @@ locale column). Error lines are `res://path: message (rule N)`. CLI: `tools/vali
 4. Run `tools/validate_content.gd`.
 5. Add a mission smoke test (scripted autopilot must reach mission end without errors within time budget).
 
-## 6. Implemented missions (M3)
+## 6. Implemented missions (M3, M4)
 
 | ID | Content | Notes |
 |----|---------|-------|
 | M00 | `content/missions/m00/` | Tutorial objective (`TutorialDef`, 9 steps), target drone, one AA gun; device-specific prompts. Main menu **Mission** opens it until the campaign map exists. |
 | M01 | `content/missions/m01/` | Scout T1 only. `ReconTargetsDef` on 4 fords (250 m, 1.5 s, `requires_camera`): the photo timer runs only while the scout holds its special (`Aircraft.camera_active()`; since M4-01 the HUD shows the camera progress ring and the scout can Mark the AA guns). 3 AA guns next to fords 2-4, Watcher drone (bonus: shoot it down; its alert mechanic comes with the drone roster, M4-11). |
 | M02 | `content/missions/m02/` | Fighter T1, 3 lives, 7 min. Six Red Bison bombers (190 HP, armour 4, no guns, max MID) leave the north edge every 18 s and fly to `area_town` (`SpawnGroupDef.patrol_marker`). Primary `DestroyTargetsDef` on the bomber group with `fail_area_marker = area_town`, `fail_count = 3`: it fails once three distinct bombers have been inside the town area, even if they are shot down there afterwards (`MissionWorld.group_entered_area`, HUD shows `n/3 over target`). Escort pair 1 at start (bonus: shoot both down), pair 2 after 90 s. |
-
+| M03 | `content/missions/m03/` | CAS, first ground battle (M4-09). Scout, fighter or bomber T1 (hangar choice), 2 AI wingmen, 3 lives, 10 min. One ground battle lane (`lane_ford`, `battle_standard`) from the Blue staging area south-east of the river across the ford to the Red rear on the west bank; the ford capture point starts Red-owned and Red reaches it first. Primary `HoldPointDef`: Blue must own `capture_ford` for 30 s without interruption (the count restarts when the point is lost). Secondary: two AA guns on the west bank 600 m behind the ford (outside flak range of the ford itself). Bonus: two Red fighters (Pilot AI) that arrive after 180 s. Without the player the Red column holds the ford until the time limit. |
 The player's aircraft is the mission's first allowed aircraft unless the `aircraft` SceneRouter param
 (hangar, M4) names another allowed one (`MissionController.player_aircraft`, applied before the
 aircraft node is ready). Completability evidence: `tools/probe_mission_route.tscn` flies a scripted,
@@ -115,3 +115,16 @@ pilot waits halfway between the town and the bomber spawn and fights whatever it
 M02 it ties itself up with the escorts and the bombers breach the town (`PROBE_PILOT=none` holds
 neutral input). M02's win and fail paths are covered by `tests/integration/mission/test_m02_raid.gd`;
 balance needs a human playtest (bombers take about 48 twin-MG hits, 4 damage each after armour).
+
+CAS missions are checked per role by `tools/probe_mission_roles.tscn` (M4-09): each allowed aircraft
+flies the mission with `StrikeInputSource`, a deterministic ground-attack pilot (guns for scout and
+fighter with the default aim assist and auto fire, the scout taps Mark; bombs for the bomber, released
+on the bomb sight with lead). Guns attack the AA first, the bomber the Red tanks near the ford first
+(a head-on bomb run at flak is fatal at Pilot difficulty). After a pass the pilot turns towards the
+own rear; flares answer incoming missiles; while a hostile aircraft is within 1.2 km the stock AI
+fighter pilot flies instead (not for the bomber, which keeps bombing); wingmen are ordered to engage
+ground targets and to cover while fighters are near. Result at Pilot difficulty (mission seed
+20261216): fighter 194 s, scout 200 s (2 aircraft lost), bomber 214 s (2 aircraft lost), all
+successful. Control runs: `PROBE_NO_WEAPONS=1` (same flying, no guns, no auto fire, no bombs) and
+`PROBE_PILOT=none` in the route probe both fail, so the win comes from the player's attacks. The
+margins (2 of 3 reserve lives for scout and bomber) need a human playtest.

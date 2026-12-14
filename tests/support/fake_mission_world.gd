@@ -26,6 +26,8 @@ var group_in_area: Dictionary[StringName, int] = {}
 var team_counts: Dictionary[String, int] = {}
 var units_in_area: Dictionary[StringName, bool] = {}
 var spawn_log: Array[StringName] = []
+## marker_id -> owner of that capture point (HoldPoint); absent = NEUTRAL.
+var capture_owners: Dictionary[StringName, Team.Faction] = {}
 
 
 func player_alive() -> bool:
@@ -116,3 +118,7 @@ func player_camera_active() -> bool:
 func group_entered_area(group_id: StringName, _marker_id: StringName) -> int:
 	var count: int = group_entered.get(group_id, 0)
 	return count
+
+
+func capture_owner(marker_id: StringName) -> Team.Faction:
+	return capture_owners.get(marker_id, Team.Faction.NEUTRAL)

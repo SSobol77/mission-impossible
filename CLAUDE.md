@@ -48,6 +48,7 @@ godot --headless --path . res://tools/probe_ground_battle.tscn   # 60 lane groun
 godot --headless --path . res://tools/probe_mission_flow.tscn  # menu → briefing → mission → pause → results → menu; keyboard, gamepad, touch
 godot --headless --fixed-fps 60 --path . res://tools/smoke_missions.tscn  # every mission: autopilot 60 s, record + replay hash, no errors
 PROBE_MISSION=res://content/missions/m01/mission.tres godot --headless --fixed-fps 60 --path . res://tools/probe_mission_route.tscn  # scripted route through the recon targets; PROBE_BAND=0..2
+godot --headless --fixed-fps 60 --path . res://tools/probe_mission_roles.tscn  # CAS mission M03 per role (StrikeInputSource); PROBE_ROLES=scout,fighter,bomber PROBE_TRACE=1 PROBE_NO_WEAPONS=1
 xvfb-run -a godot --rendering-driver opengl3 --resolution 2340x1080 --path . res://tools/probe_hud.tscn  # mission HUD cost (budget 1 ms on device); PROBE_SCREENSHOT=/tmp/hud.png
 PROBE_PER_SIDE=8 PROBE_TIER=medium godot --headless --path . res://tools/probe_particles.tscn  # particles (<= 2,000) + audio voices (<= 24), 16 aircraft + AA
 FX_GALLERY_AUTO=1 xvfb-run -a godot --rendering-driver opengl3 --path . res://tools/fx_gallery.tscn  # all VFX, tiers 1/2/3, F = reduce flashes

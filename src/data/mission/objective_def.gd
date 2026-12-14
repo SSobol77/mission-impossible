@@ -3,7 +3,7 @@
 ## docs/03-architecture.md §4.4). Data only: the runtime state machine
 ## INACTIVE → ACTIVE → COMPLETED | FAILED lives in the MissionDirector (M3-03).
 ## Subclasses: DestroyTargetsDef, ReconTargetsDef, ProtectAssetDef, SurviveForDef, ReachAreaDef,
-## EscortUnitDef. Map references are marker ids (`marker_id` of the map's markers, M3-02) and spawn
+## EscortUnitDef, HoldPointDef. Map references are marker ids (`marker_id` of the map's markers, M3-02) and spawn
 ## group ids of the same MissionDef.
 @abstract class_name ObjectiveDef
 extends Resource
