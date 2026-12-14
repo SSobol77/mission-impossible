@@ -12,13 +12,23 @@
 ## - EVADE: hard break turn at full throttle and a band change; optional flares (seeded roll per
 ##   missile warning).
 ## - RTB: fly back to the home point at the preferred band; no attacks.
+## Wingman mode (M4-06, `follow()`): PATROL is replaced by FORMATION (hold a slot beside the leader,
+## matching its band and speed) and targets are chosen by the leader's `Command`:
+## - COVER: hostile aircraft within `cover_radius_m` of the leader (else FORMATION),
+## - ATTACK_TARGET: the ordered target (air → INTERCEPT/ATTACK, ground → GROUND_ATTACK); the command
+##   falls back to COVER when the target dies,
+## - ENGAGE_GROUND: GROUND_ATTACK on the nearest hostile ground unit within `ground_search_radius_m`
+##   of the leader: strafing run at LOW, guns fire inside the fire cone and range.
 ## Randomness comes only from the injected seeded generator, so a mission replays identically.
 class_name AiInputSource
 extends InputSource
 
 signal state_changed(old_state: State, new_state: State)
+## Wingman command changed (orders, or ATTACK_TARGET falling back to COVER).
+signal command_changed(command: Command)
 
-enum State { PATROL = 0, INTERCEPT = 1, ATTACK = 2, EVADE = 3, RTB = 4 }
+enum State { PATROL = 0, INTERCEPT = 1, ATTACK = 2, EVADE = 3, RTB = 4, FORMATION = 5, GROUND_ATTACK = 6 }
+enum Command { COVER = 0, ATTACK_TARGET = 1, ENGAGE_GROUND = 2 }
 
 const DECISION_INTERVAL: float = 0.25
 ## Heading error (deg) that maps to full stick.
@@ -33,6 +43,14 @@ const TARGET_MEMORY_FACTOR: float = 1.25
 const ATTACK_TOO_CLOSE_M: float = 120.0
 const ATTACK_TOO_FAR_M: float = 300.0
 const RTB_ARRIVAL_M: float = 250.0
+## Formation: the steering aim point lies this many seconds of leader travel ahead of the slot.
+const FORMATION_LOOKAHEAD_S: float = 1.2
+## Formation: throttle saturates at this speed error (m/s).
+const FORMATION_THROTTLE_RANGE: float = 8.0
+## Formation: the along-track speed correction is clamped to ± this (m/s).
+const FORMATION_MAX_CORRECTION: float = 40.0
+## Ground attack: pull out (climb back) when closer than this to the target.
+const STRAFE_BREAK_M: float = 90.0
 
 var profile: AiProfileDef
 var aircraft: Aircraft
@@ -40,6 +58,13 @@ var home: Vector2
 var patrol_center: Vector2
 var state: State = State.PATROL
 var target: CombatTarget
+## Wingman mode: the aircraft to follow (null = independent pilot).
+var leader: Aircraft
+## Formation slot relative to the leader: x = metres to the right, y = metres behind.
+var formation_offset: Vector2 = Vector2.ZERO
+var command: Command = Command.COVER
+## Target of the ATTACK_TARGET command (air or ground).
+var ordered_target: CombatTarget
 
 var _rng: RandomNumberGenerator
 var _pending_state: State = State.PATROL
@@ -72,6 +97,37 @@ func set_patrol_area(center: Vector2) -> void:
 	patrol_center = center
 	var rel: Vector2 = aircraft.combat_target.ground_pos - center
 	_patrol_angle = rel.angle() if rel != Vector2.ZERO else 0.0
+
+
+## Wingman mode: hold `offset` (x right, y behind, metres) next to `p_leader` and obey `order()`.
+func follow(p_leader: Aircraft, offset: Vector2) -> void:
+	leader = p_leader
+	formation_offset = offset
+	command = Command.COVER
+	ordered_target = null
+	_decision_timer = 0.0
+
+
+## Wingman command; `p_target` is used by ATTACK_TARGET only.
+func order(p_command: Command, p_target: CombatTarget = null) -> void:
+	if p_command == Command.ATTACK_TARGET and (p_target == null or not p_target.is_alive()):
+		p_command = Command.COVER
+	ordered_target = p_target if p_command == Command.ATTACK_TARGET else null
+	command = p_command
+	command_changed.emit(command)
+	# Decide on the next tick so the order is visible within the reaction time.
+	_decision_timer = 0.0
+
+
+## World XZ position of the formation slot now (wingman mode), or the own position without a leader.
+func formation_slot() -> Vector2:
+	if leader == null:
+		return aircraft.combat_target.ground_pos
+	var l: FlightModel = leader.flight
+	var h: float = deg_to_rad(l.heading)
+	var fwd: Vector2 = Vector2(sin(h), -cos(h))
+	var right: Vector2 = Vector2(cos(h), sin(h))
+	return Vector2(l.position.x, l.position.z) + right * formation_offset.x - fwd * formation_offset.y
 
 
 func reset() -> void:
@@ -109,6 +165,10 @@ func poll(_tick: int) -> ControlIntent:
 			_fly_evade(intent, dt)
 		State.RTB:
 			_fly_rtb(intent, dt)
+		State.FORMATION:
+			_fly_formation(intent)
+		State.GROUND_ATTACK:
+			_fly_ground_attack(intent)
 	_secondary_was_pressed = intent.fire_secondary
 	return intent
 
@@ -125,14 +185,22 @@ func score(candidate: State) -> float:
 		State.ATTACK:
 			value = _attack_score()
 		State.INTERCEPT:
-			value = 0.35 + 0.3 * profile.aggression if target != null else 0.0
+			value = 0.35 + 0.3 * profile.aggression if target != null and not target.is_ground else 0.0
 		State.PATROL:
-			value = 0.2
+			value = 0.2 if not _is_wingman() else 0.0
+		State.FORMATION:
+			value = 0.3 if _is_wingman() else 0.0
+		State.GROUND_ATTACK:
+			value = 0.8 if _is_wingman() and target != null and target.is_ground else 0.0
+	if _is_wingman() and command == Command.ATTACK_TARGET and target != null and target == ordered_target:
+		# An order outranks the pilot's own judgement, but not evasion or a damaged retreat.
+		if candidate == State.ATTACK or candidate == State.INTERCEPT:
+			value += 0.25 if value > 0.0 else 0.0
 	return value
 
 
 func _attack_score() -> float:
-	if target == null or aircraft.primary_gun == null:
+	if target == null or target.is_ground or aircraft.primary_gun == null:
 		return 0.0
 	var dist: float = target.ground_pos.distance_to(aircraft.combat_target.ground_pos)
 	if dist > aircraft.primary_gun.weapon.range_m * ATTACK_RANGE_FACTOR:
@@ -141,10 +209,12 @@ func _attack_score() -> float:
 
 
 func _decide() -> void:
-	target = _select_target()
+	if _is_wingman() and command == Command.ATTACK_TARGET and (ordered_target == null or not ordered_target.is_alive()):
+		order(Command.COVER)
+	target = _select_wingman_target() if _is_wingman() else _select_target()
 	var best: State = state
 	var best_score: float = -INF
-	for candidate: State in [State.PATROL, State.INTERCEPT, State.ATTACK, State.EVADE, State.RTB]:
+	for candidate: State in State.values():
 		var value: float = score(candidate) + (HYSTERESIS if candidate == state else 0.0)
 		if value > best_score:
 			best_score = value
@@ -175,6 +245,37 @@ func _select_target() -> CombatTarget:
 			continue
 		var dist: float = t.ground_pos.distance_to(origin)
 		if dist <= _reach(t, detection) and dist <= best_dist:
+			best_dist = dist
+			best = t
+	return best
+
+
+func _is_wingman() -> bool:
+	return leader != null and is_instance_valid(leader) and not leader.health.is_dead()
+
+
+## Wingman target by command (see the class description).
+func _select_wingman_target() -> CombatTarget:
+	var pool: ProjectilePool = aircraft.projectile_pool
+	if pool == null:
+		return null
+	match command:
+		Command.ATTACK_TARGET:
+			return ordered_target
+		Command.ENGAGE_GROUND:
+			return _nearest_to_leader(pool, true, profile.ground_search_radius_m)
+	return _nearest_to_leader(pool, false, profile.cover_radius_m)
+
+
+func _nearest_to_leader(pool: ProjectilePool, ground: bool, radius: float) -> CombatTarget:
+	var centre: Vector2 = leader.combat_target.ground_pos
+	var best: CombatTarget = null
+	var best_dist: float = radius
+	for t: CombatTarget in pool.targets():
+		if t.is_ground != ground or not t.is_alive() or not Team.is_hostile(aircraft.definition.team, t.team()):
+			continue
+		var dist: float = t.ground_pos.distance_to(centre)
+		if dist <= best_dist:
 			best_dist = dist
 			best = t
 	return best
@@ -285,6 +386,49 @@ func _fly_rtb(intent: ControlIntent, dt: float) -> void:
 		return
 	_steer_towards(intent, home)
 	_request_band(intent, profile.preferred_band)
+
+
+## Holds the formation slot: steer at a point ahead of the slot along the leader's track, correct the
+## along-track error with throttle around the leader's speed, match the leader's band.
+func _fly_formation(intent: ControlIntent) -> void:
+	if not _is_wingman():
+		return
+	var l: FlightModel = leader.flight
+	var h: float = deg_to_rad(l.heading)
+	var fwd: Vector2 = Vector2(sin(h), -cos(h))
+	var slot: Vector2 = formation_slot()
+	var me: Vector2 = aircraft.combat_target.ground_pos
+	var aim: Vector2 = slot + fwd * maxf(l.speed * FORMATION_LOOKAHEAD_S, 30.0)
+	_steer_towards(intent, aim)
+	var along: float = (slot - me).dot(fwd)
+	var correction: float = clampf(
+		along * profile.formation_speed_gain, -FORMATION_MAX_CORRECTION, FORMATION_MAX_CORRECTION
+	)
+	var desired_speed: float = l.speed + correction
+	intent.steer.y = clampf((desired_speed - aircraft.flight.speed) / FORMATION_THROTTLE_RANGE, -1.0, 1.0)
+	_request_band(intent, l.effective_band())
+
+
+## Strafing run on a ground target: approach at LOW, guns when the target is inside the fire cone
+## and range, pull through and come around when too close.
+func _fly_ground_attack(intent: ControlIntent) -> void:
+	if target == null or aircraft.primary_gun == null:
+		return
+	var me: CombatTarget = aircraft.combat_target
+	var weapon: WeaponDef = aircraft.primary_gun.weapon
+	var rel: Vector2 = target.ground_pos - me.ground_pos
+	var dist: float = rel.length()
+	_request_band(intent, AltitudeBand.Band.LOW)
+	if dist < STRAFE_BREAK_M:
+		# Overshoot: keep going straight and come around for the next pass.
+		intent.steer.y = 1.0
+		return
+	var aim: Vector2 = rel.normalized().rotated(deg_to_rad(_aim_error_deg))
+	_steer_to_heading(intent, FlightModel.heading_of(aim))
+	var nose: Vector2 = Vector2(aircraft.flight.forward().x, aircraft.flight.forward().z)
+	var off_angle: float = AimSolver.angle_between_deg(nose, aim)
+	var band_ok: bool = weapon.hits_ground and weapon.can_hit_band(aircraft.flight.effective_band(), target.band)
+	intent.fire_primary = band_ok and dist <= weapon.range_m and off_angle <= profile.gun_fire_cone_deg
 
 
 func _steer_towards(intent: ControlIntent, point: Vector2) -> void:

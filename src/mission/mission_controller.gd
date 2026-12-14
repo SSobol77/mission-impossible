@@ -6,6 +6,7 @@
 ## - a `Spawner` is created and prewarmed for every spawn group of the mission,
 ## - the player is placed on the `spawn_blue_player` marker (heading and band of the marker), the
 ##   CombatSession starts with `player_lives` reserve lives,
+## - `MissionDef.wingmen` allied AI wingmen are placed in formation next to the player (M4-06),
 ## - with `MissionDef.ground_battle`, a `GroundBattle` (+ view) runs on the mission's lanes (M4-04),
 ## - a `MissionDirector` runs against a `SceneMissionWorld`, after units and pools each tick.
 ## Mission selection: `SceneRouter.current_params["mission"]` (a `res://` path or a MissionDef),
@@ -34,6 +35,8 @@ var world: SceneMissionWorld
 ## Null when the mission has no ground battle.
 var ground_battle: GroundBattle
 var ground_view: GroundBattleView
+## Null when the mission has no wingmen.
+var wingmen: WingmanSquad
 
 
 ## Runs before the sibling Aircraft's `_ready` (the whole subtree enters the tree before any node is
@@ -103,6 +106,7 @@ func setup() -> void:
 	add_child(spawner)
 	spawner.setup_markers(sandbox.map if sandbox.map != null else sandbox)
 	_place_player(player)
+	_setup_wingmen(player)
 	spawner.prewarm_mission(mission)
 	_setup_ground_battle()
 	world = SceneMissionWorld.new(spawner, player, sandbox.combat_session)
@@ -114,6 +118,17 @@ func setup() -> void:
 	GameClock.start_mission()
 	director.start(mission, world)
 	mission_ready.emit()
+
+
+func _setup_wingmen(player: Aircraft) -> void:
+	if mission.wingmen <= 0:
+		return
+	wingmen = WingmanSquad.new()
+	wingmen.name = "Wingmen"
+	add_child(wingmen)
+	wingmen.setup(
+		player, player.definition, mission.wingman_profile, mission.wingmen, sandbox, Rng.stream(&"wingmen"), sandbox
+	)
 
 
 func _setup_ground_battle() -> void:

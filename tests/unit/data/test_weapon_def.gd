@@ -56,6 +56,7 @@ func test_validate_rejects_bad_values() -> void:
 	w.target_band_mask = 0
 	w.band_reach = 5
 	w.hits_air = false
+	w.hits_ground = false
 	var joined: String = " | ".join(w.validate())
 	for needle: String in ["damage", "fire_rate", "target_band_mask", "band_reach", "air, ground"]:
 		assert_str(joined).contains(needle)

@@ -40,6 +40,16 @@ extends Resource
 @export var preferred_band: AltitudeBand.Band = AltitudeBand.Band.MID
 @export_range(50.0, 5000.0, 10.0, "suffix:m") var patrol_radius: float = 500.0
 
+@export_group("Wingman")
+## Lateral and trailing distance of a wingman's formation slot from its leader (M4-06).
+@export_range(10.0, 300.0, 1.0, "suffix:m") var formation_spacing_m: float = 45.0
+## Cover: hostile aircraft within this distance of the leader are engaged.
+@export_range(100.0, 5000.0, 10.0, "suffix:m") var cover_radius_m: float = 1000.0
+## Engage ground: hostile ground units within this distance of the leader are attacked.
+@export_range(100.0, 5000.0, 10.0, "suffix:m") var ground_search_radius_m: float = 1500.0
+## Formation keeping: speed correction (m/s) per metre of along-track slot error.
+@export_range(0.0, 5.0, 0.01) var formation_speed_gain: float = 0.6
+
 
 func validate() -> PackedStringArray:
 	var errors: PackedStringArray = PackedStringArray()

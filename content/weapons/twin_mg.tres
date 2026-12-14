@@ -17,6 +17,6 @@ projectile_radius = 0.5
 aim_assist_cone_deg = 6.0
 ammo = 0
 hits_air = true
-hits_ground = false
+hits_ground = true
 band_reach = 0
 target_band_mask = 7
