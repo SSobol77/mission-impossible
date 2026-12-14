@@ -53,7 +53,7 @@ time limit, else elapsed) with stars preview (the stars a success now would give
 ammo/missiles/flares, heading-up `RadarView` (1.5 km, 10 Hz; enemy red, ally blue, aircraft round,
 ground square, objectives yellow diamonds), `OffscreenIndicators` (enemy aircraft and active
 objective markers: edge arrow + band letter or ◆ + distance quantised to 10 m / 0.1 km, objective
-diamond on screen), `LockWarning` (red border pulse + triangle + LOCK/MISSILE text), radio box
+diamond on screen), `LockWarning` (red border pulse + triangle + LOCK / SAM LOCK (M4-05) / MISSILE text), radio box
 (`SPEAKER: text`, queued, `duration_s`) and the end banner. Updates: signals for objectives, radio,
 end, HP, band, threats and spawned units; 10 Hz for timer and ammo; per frame only indicator
 placement and the lock pulse. Safe area: `MissionHud.safe_margins(window, safe_rect, viewport)` in

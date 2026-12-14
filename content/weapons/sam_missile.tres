@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="WeaponDef" format=3]
+
+[ext_resource type="Script" path="res://src/data/weapon_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"sam_missile"
+name_key = &"WEAPON_SAM_MISSILE"
+kind = 1
+damage = 70.0
+damage_type = 2
+fire_rate = 0.2
+range_m = 1000.0
+projectile_speed = 230.0
+spread_deg = 0.0
+projectile_radius = 2.5
+aim_assist_cone_deg = 0.0
+ammo = 0
+lock_time = 2.0
+seeker_cone_deg = 30.0
+navigation_constant = 4.0
+max_turn_rate = 80.0
+fuel_time = 6.0
+decoy_resistance = 0.35
+hits_air = true
+hits_ground = false
+band_reach = -1
+target_band_mask = 7

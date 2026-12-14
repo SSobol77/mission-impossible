@@ -29,6 +29,16 @@ enum Kind { AA_GUN = 0, SAM = 1, RADAR = 2, TANK = 3, TRUCK = 4, STRUCTURE = 5 }
 ## Seconds before a newly acquired target is engaged.
 @export_range(0.0, 10.0, 0.05, "suffix:s") var reaction_time: float = 0.6
 
+@export_group("SAM / radar")
+## SAM lock time while a linked radar station of the same team is alive.
+@export_range(0.1, 30.0, 0.05, "suffix:s") var lock_time_s: float = 2.0
+## SAM lock time without a living linked radar station.
+@export_range(0.1, 60.0, 0.05, "suffix:s") var lock_time_without_radar_s: float = 5.0
+## A SAM links to the nearest radar station of its team within this distance.
+@export_range(0.0, 10000.0, 10.0, "suffix:m") var radar_link_range_m: float = 1500.0
+## Radar station: hostile aircraft within this distance are revealed to its team.
+@export_range(0.0, 10000.0, 10.0, "suffix:m") var radar_range_m: float = 0.0
+
 @export_group("Ground battle")
 ## Lane speed of mobile units (tanks, trucks); 0 = static.
 @export_range(0.0, 40.0, 0.1, "suffix:m/s") var move_speed: float = 0.0
@@ -69,6 +79,13 @@ func validate() -> PackedStringArray:
 	if reaction_time < 0.0:
 		errors.append("reaction_time must be >= 0")
 	_validate_ground_battle(errors)
+	if kind == Kind.SAM:
+		if weapon_id == &"":
+			errors.append("SAM needs a weapon_id (missile)")
+		if lock_time_without_radar_s < lock_time_s:
+			errors.append("lock_time_without_radar_s must be >= lock_time_s")
+	if kind == Kind.RADAR and not (radar_range_m > 0.0):
+		errors.append("radar station needs radar_range_m > 0")
 	return errors
 
 

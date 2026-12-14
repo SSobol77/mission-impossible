@@ -1,0 +1,164 @@
+# SPDX-License-Identifier: GPL-2.0-only
+## Static ground site (AA gun, SAM site, radar station; docs/04-aircraft-units.md §3): shared life
+## cycle of the pooled, static ground units the Spawner places on markers.
+##
+## - Health from the GroundUnitDef, a LOW-band ground CombatTarget (registered by the owner).
+## - Optional yaw pivot `Turret` inside `Model` (heading in degrees, FlightModel convention).
+## - Death swaps the model for pre-built rubble + scorch decal (no instantiation in combat).
+## - Pooling: `deactivate()` parks the site hidden and unprocessed, `activate()` revives it at a site.
+## Subclasses add behaviour through `_configure()`, `_on_activated()`, `_on_destroyed()` and their own
+## `_physics_process`; they run after aircraft (which refresh their CombatTarget) and before the pools.
+class_name GroundSite
+extends Node3D
+
+signal destroyed(killer: Node)
+## Pooled units (Spawner, M3-04): false while parked in the pool (hidden, not processed).
+signal activation_changed(active: bool)
+
+const PHYSICS_PRIORITY: int = 50
+const WEAPON_PATH: String = "res://content/weapons/%s.tres"
+
+@export var definition: GroundUnitDef
+@export var difficulty: Difficulty.Level = Difficulty.Level.PILOT
+
+## Set by the owning scene (mission, sandbox): target registry and round pool.
+var projectile_pool: ProjectilePool
+## Set by the owning scene when the site launches missiles (SAM).
+var missile_pool: MissilePool
+var combat_target: CombatTarget
+## Turret heading in degrees (FlightModel convention: 0 = -Z, clockwise from above).
+var yaw: float = 0.0
+## False while the instance is parked in a Spawner pool.
+var active: bool = true
+
+var _muzzle: MuzzleState = MuzzleState.new()
+
+@onready var health: Health = $Health
+@onready var _model: Node3D = $Model
+@onready var _rubble: Node3D = $Rubble
+@onready var _scorch: Decal = $Scorch
+@onready var _turret: Node3D = $Model.find_child("Turret", true, false)
+
+
+func _init() -> void:
+	process_physics_priority = PHYSICS_PRIORITY
+
+
+func _ready() -> void:
+	assert(definition != null, "GroundSite needs a GroundUnitDef")
+	var errors: PackedStringArray = definition.validate()
+	if not errors.is_empty():
+		push_error("%s %s: invalid definition: %s" % [get_class(), definition.id, ", ".join(errors)])
+	health.configure(float(definition.max_hp), float(definition.armor), definition.team)
+	health.died.connect(_on_died)
+	var ground_pos: Vector2 = Vector2(global_position.x, global_position.z)
+	combat_target = CombatTarget.new(health, definition.collision_radius, AltitudeBand.Band.LOW, ground_pos)
+	combat_target.is_ground = true
+	_muzzle.origin = ground_pos
+	_muzzle.team = definition.team
+	_muzzle.shooter = self
+	yaw = wrapf(-rad_to_deg(rotation.y), 0.0, 360.0)
+	rotation.y = 0.0
+	_rubble.visible = false
+	_scorch.visible = false
+	_configure()
+	_apply_turret()
+
+
+## Parks the site in a pool: hidden, not processed, no target.
+func deactivate() -> void:
+	if not active:
+		return
+	active = false
+	_on_deactivated()
+	visible = false
+	process_mode = Node.PROCESS_MODE_DISABLED
+	activation_changed.emit(false)
+
+
+## Takes the site out of a pool as a fresh unit at `site` (world position on the ground) with the
+## turret facing `heading` (degrees, FlightModel convention). The caller registers `combat_target`.
+func activate(site: Vector3, heading: float) -> void:
+	global_position = site
+	var ground_pos: Vector2 = Vector2(site.x, site.z)
+	combat_target.reset(ground_pos, AltitudeBand.Band.LOW)
+	_muzzle.origin = ground_pos
+	yaw = wrapf(heading, 0.0, 360.0)
+	health.revive()
+	_model.visible = true
+	_rubble.visible = false
+	_scorch.visible = false
+	_on_activated()
+	_apply_turret()
+	process_mode = Node.PROCESS_MODE_INHERIT
+	visible = true
+	active = true
+	reset_physics_interpolation()
+	activation_changed.emit(true)
+
+
+## Turns the turret towards `desired` (degrees) at most `traverse_speed`; returns the remaining error.
+func slew_towards(desired: float, delta: float) -> float:
+	var error: float = wrapf(desired - yaw, -180.0, 180.0)
+	var step: float = definition.traverse_speed * delta
+	yaw = wrapf(yaw + clampf(error, -step, step), 0.0, 360.0)
+	_apply_turret()
+	return wrapf(desired - yaw, -180.0, 180.0)
+
+
+## Nearest alive hostile aircraft within `range_m` whose band `weapon` may hit (any band when null).
+func nearest_hostile_aircraft(range_m: float, weapon: WeaponDef) -> CombatTarget:
+	if projectile_pool == null:
+		return null
+	var best: CombatTarget = null
+	var best_dist: float = range_m * range_m
+	for t: CombatTarget in projectile_pool.targets():
+		if not is_hostile_aircraft(t, weapon):
+			continue
+		var dist: float = t.ground_pos.distance_squared_to(_muzzle.origin)
+		if dist <= best_dist:
+			best_dist = dist
+			best = t
+	return best
+
+
+func is_hostile_aircraft(t: CombatTarget, weapon: WeaponDef) -> bool:
+	if t == combat_target or t.is_ground or not t.is_alive():
+		return false
+	if not Team.is_hostile(definition.team, t.team()):
+		return false
+	return weapon == null or weapon.can_hit_band(t.band, t.band)
+
+
+func ground_origin() -> Vector2:
+	return _muzzle.origin
+
+
+## Subclass hooks.
+func _configure() -> void:
+	pass
+
+
+func _on_activated() -> void:
+	pass
+
+
+func _on_deactivated() -> void:
+	pass
+
+
+func _on_destroyed() -> void:
+	pass
+
+
+func _apply_turret() -> void:
+	if _turret != null:
+		_turret.rotation.y = -deg_to_rad(yaw)
+
+
+func _on_died(killer: Node) -> void:
+	_on_destroyed()
+	_model.visible = false
+	_rubble.visible = true
+	_scorch.visible = true
+	destroyed.emit(killer)

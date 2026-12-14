@@ -165,19 +165,24 @@ func _select_target() -> CombatTarget:
 	if (
 		target != null
 		and _is_candidate(target)
-		and target.ground_pos.distance_to(origin) <= detection * TARGET_MEMORY_FACTOR
+		and target.ground_pos.distance_to(origin) <= _reach(target, detection) * TARGET_MEMORY_FACTOR
 	):
 		return target
 	var best: CombatTarget = null
-	var best_dist: float = detection
+	var best_dist: float = INF
 	for t: CombatTarget in pool.targets():
 		if t == me or not _is_candidate(t):
 			continue
 		var dist: float = t.ground_pos.distance_to(origin)
-		if dist <= best_dist:
+		if dist <= _reach(t, detection) and dist <= best_dist:
 			best_dist = dist
 			best = t
 	return best
+
+
+## Detection range against `t`: radar stations of our team reveal targets beyond it (M4-05).
+func _reach(t: CombatTarget, detection: float) -> float:
+	return detection * profile.radar_reveal_factor if t.is_revealed_to(aircraft.definition.team) else detection
 
 
 func _is_candidate(t: CombatTarget) -> bool:
