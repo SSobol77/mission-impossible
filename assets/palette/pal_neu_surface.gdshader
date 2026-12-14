@@ -64,16 +64,26 @@ vec3 farmland(vec3 p, float px) {
 
 // RGB is linear albedo; alpha carries roughness.
 vec4 surface_finish(vec3 p, vec3 n, vec3 base, int slot, int shade, float px, float clock_s, float fresnel) {
-    if (slot==12 || slot==13) {
+    bool terrain = (slot==8 && shade!=2) || slot==9 || (slot==10 && shade==1) || (slot==11 && n.y>0.85);
+    if (terrain || slot==12 || slot==13) {
+        // Evaluate both meshes in the same river coordinates, even where
+        // a coarse shoreline triangle intersects the flat water surface.
         vec2 st = p.xz;
+        float center_x = 350.0*sin(st.y/800.0) + 150.0*sin(st.y/310.0+1.3);
+        float dist = abs(st.x-center_x);
+        if (dist>72.0 && terrain) { return vec4(farmland(p,px),0.94); }
+        float bank_noise = grain2(st*0.066);
+        float shore = dist-50.0 + (bank_noise-0.5)*5.0;
         float ripples = grain2(st*vec2(0.19,0.65)+vec2(0.0,clock_s*0.46));
         float waves = grain2(st*vec2(0.052,0.15)-vec2(0.0,clock_s*0.16));
         vec3 water = mix(vec3(0.017,0.079,0.097),vec3(0.087,0.236,0.265),waves);
-        water += vec3(0.24,0.33,0.38)*(fresnel+smoothstep(0.74,0.94,ripples)*(1.0-smoothstep(0.5,2.5,px)));
-        return vec4(water,0.24+0.18*waves);
-    }
-    if ((slot==8 && shade!=2) || slot==9 || (slot==10 && shade==1) || (slot==11 && n.y>0.85)) {
-        return vec4(farmland(p,px),0.94);
+        water += vec3(0.20,0.27,0.31)*(fresnel+smoothstep(0.79,0.96,ripples)*(1.0-smoothstep(0.5,2.5,px)));
+        water = mix(water, vec3(0.094,0.188,0.119),smoothstep(-10.0,0.0,shore)*0.63);
+        if (shore < -6.0) { return vec4(water,0.24+0.18*waves); }
+        vec3 sand = vec3(0.208,0.153,0.074)*(0.6+0.72*bank_noise);
+        vec3 bank = mix(sand,farmland(p,px),smoothstep(1.0,9.0,shore));
+        float dry = smoothstep(-1.0,1.3,shore);
+        return vec4(mix(water,bank,dry),mix(0.32,0.94,dry));
     }
     vec3 an = abs(n);
     vec2 q = an.y>max(an.x,an.z) ? p.xz : (an.x>an.z ? p.zy : p.xy);
