@@ -10,99 +10,34 @@
 ## - Each round gets a random aim error (half-angle by difficulty, seeded `Rng.stream(&"aa")`).
 ## - On death the model is swapped for rubble and a scorch decal (pre-built hidden children, no
 ##   instantiation in combat) and the gun stops.
-## Runs after aircraft (which refresh their CombatTarget) and before the pools.
+## Life cycle, pooling and rubble swap come from GroundSite.
 class_name AaGun
-extends Node3D
+extends GroundSite
 
-signal destroyed(killer: Node)
-## Pooled units (Spawner, M3-04): false while parked in the pool (hidden, not processed).
-signal activation_changed(active: bool)
-
-const PHYSICS_PRIORITY: int = 50
-const WEAPON_PATH: String = "res://content/weapons/%s.tres"
-
-@export var definition: GroundUnitDef
-@export var difficulty: Difficulty.Level = Difficulty.Level.PILOT
-
-## Set by the owning scene (mission, sandbox); without it the gun only tracks.
-var projectile_pool: ProjectilePool
-var combat_target: CombatTarget
 var gun: GunController
-## Turret heading in degrees (FlightModel convention: 0 = -Z, clockwise from above).
-var yaw: float = 0.0
 var current_target: CombatTarget
-## False while the instance is parked in a Spawner pool.
-var active: bool = true
 
 var _engage_time: float = 0.0
-var _muzzle: MuzzleState = MuzzleState.new()
 var _no_assist_targets: Array[CombatTarget] = []
 
-@onready var health: Health = $Health
-@onready var _model: Node3D = $Model
-@onready var _rubble: Node3D = $Rubble
-@onready var _scorch: Decal = $Scorch
-@onready var _turret: Node3D = $Model.find_child("Turret", true, false)
 
-
-func _init() -> void:
-	process_physics_priority = PHYSICS_PRIORITY
-
-
-func _ready() -> void:
-	assert(definition != null, "AaGun needs a GroundUnitDef")
-	var errors: PackedStringArray = definition.validate()
-	if not errors.is_empty():
-		push_error("AaGun %s: invalid definition: %s" % [definition.id, ", ".join(errors)])
-	health.configure(float(definition.max_hp), float(definition.armor), definition.team)
-	health.died.connect(_on_died)
-	var ground_pos: Vector2 = Vector2(global_position.x, global_position.z)
-	combat_target = CombatTarget.new(health, definition.collision_radius, AltitudeBand.Band.LOW, ground_pos)
-	combat_target.is_ground = true
+func _configure() -> void:
 	var weapon: WeaponDef = load(WEAPON_PATH % definition.weapon_id)
 	gun = GunController.new(weapon)
-	_muzzle.origin = ground_pos
-	_muzzle.team = definition.team
-	_muzzle.shooter = self
-	yaw = wrapf(-rad_to_deg(rotation.y), 0.0, 360.0)
-	rotation.y = 0.0
-	_rubble.visible = false
-	_scorch.visible = false
-	_apply_turret()
 
 
-## Parks the gun in a pool: hidden, not processed, no target.
-func deactivate() -> void:
-	if not active:
-		return
-	active = false
-	current_target = null
-	visible = false
-	process_mode = Node.PROCESS_MODE_DISABLED
-	activation_changed.emit(false)
-
-
-## Takes the gun out of a pool as a fresh unit at `site` (world position on the ground) with the
-## turret facing `heading` (degrees, FlightModel convention). The caller registers `combat_target`.
-func activate(site: Vector3, heading: float) -> void:
-	global_position = site
-	var ground_pos: Vector2 = Vector2(site.x, site.z)
-	combat_target.reset(ground_pos, AltitudeBand.Band.LOW)
-	_muzzle.origin = ground_pos
-	yaw = wrapf(heading, 0.0, 360.0)
-	health.revive()
+func _on_activated() -> void:
 	gun.refill()
 	current_target = null
 	_engage_time = 0.0
-	_model.visible = true
-	_rubble.visible = false
-	_scorch.visible = false
-	_apply_turret()
-	process_mode = Node.PROCESS_MODE_INHERIT
-	visible = true
-	active = true
-	reset_physics_interpolation()
-	activation_changed.emit(true)
+
+
+func _on_deactivated() -> void:
+	current_target = null
+
+
+func _on_destroyed() -> void:
+	current_target = null
 
 
 func _physics_process(delta: float) -> void:
@@ -123,14 +58,8 @@ func _physics_process(delta: float) -> void:
 	if dir == Vector2.ZERO:
 		return
 	var desired: float = FlightModel.heading_of(dir)
-	var error: float = wrapf(desired - yaw, -180.0, 180.0)
-	var step: float = definition.traverse_speed * delta
-	yaw = wrapf(yaw + clampf(error, -step, step), 0.0, 360.0)
-	_apply_turret()
-	var aligned: bool = (
-		absf(wrapf(desired - yaw, -180.0, 180.0)) <= definition.fire_tolerance_deg
-		and _engage_time >= definition.reaction_time
-	)
+	var remaining: float = slew_towards(desired, delta)
+	var aligned: bool = absf(remaining) <= definition.fire_tolerance_deg and _engage_time >= definition.reaction_time
 	var rng: RandomNumberGenerator = Rng.stream(&"aa")
 	var max_error: float = definition.aim_error_for(difficulty)
 	var aim_error: float = rng.randf_range(-max_error, max_error) if max_error > 0.0 else 0.0
@@ -166,16 +95,3 @@ func _is_valid_target(t: CombatTarget) -> bool:
 	if not gun.weapon.can_hit_band(t.band, t.band):
 		return false
 	return t.ground_pos.distance_to(_muzzle.origin) <= gun.weapon.range_m
-
-
-func _apply_turret() -> void:
-	if _turret != null:
-		_turret.rotation.y = -deg_to_rad(yaw)
-
-
-func _on_died(killer: Node) -> void:
-	current_target = null
-	_model.visible = false
-	_rubble.visible = true
-	_scorch.visible = true
-	destroyed.emit(killer)

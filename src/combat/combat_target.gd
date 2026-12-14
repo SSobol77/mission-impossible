@@ -23,6 +23,10 @@ var locks: int = 0
 var incoming_missiles: int = 0
 ## True for ground units (hit by bombs and ground-attack weapons, not by air-to-air rules).
 var is_ground: bool = false
+## SAM sites currently locked on this unit; a subset of `locks` (HUD says "SAM LOCK", M4-05).
+var sam_locks: int = 0
+## Radar stations of each team (index = Team.Faction) currently tracking this unit (M4-05).
+var radar_tracks: PackedInt32Array = PackedInt32Array([0, 0, 0])
 
 
 func _init(p_health: Health, p_radius: float, p_band: AltitudeBand.Band, p_ground_pos: Vector2) -> void:
@@ -58,6 +62,22 @@ func change_threat(lock_delta: int, incoming_delta: int) -> void:
 	locks = new_locks
 	incoming_missiles = new_incoming
 	threat_changed.emit(locks, incoming_missiles)
+
+
+## A SAM lock starts (+1) or ends (-1); also counts as a seeker lock (`threat_changed`).
+func change_sam_lock(delta: int) -> void:
+	sam_locks = maxi(sam_locks + delta, 0)
+	change_threat(delta, 0)
+
+
+## A radar station of `team` starts (+1) or stops (-1) tracking this unit.
+func change_radar_track(team: Team.Faction, delta: int) -> void:
+	radar_tracks[team] = maxi(radar_tracks[team] + delta, 0)
+
+
+## True while at least one radar station of `team` tracks this unit.
+func is_revealed_to(team: Team.Faction) -> bool:
+	return radar_tracks[team] > 0
 
 
 ## Instance id of the unit node that owns the Health (0 if none); lets a projectile skip its shooter.

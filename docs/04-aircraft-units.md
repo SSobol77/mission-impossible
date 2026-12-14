@@ -64,6 +64,18 @@ Ground battle model: capture points with ownership 0..100, lanes between them, s
 rock-paper-scissors (tanks > trucks, AA > low aircraft, aircraft > tanks). Ground units are
 lower fidelity than aircraft: updated at 20 Hz, pooled, LOD'd.
 
+**Implementation (M4-05).** Static ground sites share `GroundSite` (`src/combat/ground_site.gd`: Health,
+LOW ground CombatTarget, pooling, rubble swap, turret slew); `AaGun`, `SamSite` and `RadarStation` extend
+it and the Spawner places all three from spawn groups (`content/units/red_sam_site.tres`,
+`red_radar.tres`, weapon `sam_missile`). `SamSite` locks the nearest hostile aircraft within the
+missile range in any band: `lock_time_s` (2 s) while a living Red `RadarStation` is within
+`radar_link_range_m` (1,500 m), else `lock_time_without_radar_s` (5 s); a lock holds
+`CombatTarget.sam_locks` (HUD "SAM LOCK", lock tone) and missiles launch every `fire_interval()` after
+`reaction_time`. `RadarStation` sweeps every 0.25 s and marks hostile aircraft within `radar_range_m`
+(1,800 m) as revealed to its team (`CombatTarget.radar_tracks`); AI pilots of that team detect revealed
+targets at `AiProfileDef.radar_reveal_factor` (2×) their radar range. Evidence:
+`tests/integration/combat/test_sam_radar.gd` (lock 2 s with radar → 5 s after the radar is destroyed).
+
 **Implementation (M4-04).** `GroundBattle` (`src/mission/ground/ground_battle.gd`) runs the lane battle
 of a mission with `MissionDef.ground_battle` (`content/ground/*.tres`, `GroundBattleDef`) on the lanes
 listed in `MissionDef.ground_lanes`. Blue advances from the lane start, Red from the lane end; waves of

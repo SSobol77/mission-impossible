@@ -26,6 +26,8 @@ signal group_finished(group_id: StringName)
 const PHYSICS_PRIORITY: int = -10
 const AIRCRAFT_SCENE: PackedScene = preload("res://src/flight/aircraft.tscn")
 const AA_SCENE: PackedScene = preload("res://src/combat/aa_gun.tscn")
+const SAM_SCENE: PackedScene = preload("res://src/combat/sam_site.tscn")
+const RADAR_SCENE: PackedScene = preload("res://src/combat/radar_station.tscn")
 
 ## Seconds a destroyed aircraft stays (explosion, debris) before it returns to its pool.
 @export_range(0.0, 30.0, 0.5, "suffix:s") var wreck_time_s: float = 4.0
@@ -341,10 +343,10 @@ func _spawn_one(group: SpawnGroupDef, index: int) -> void:
 		unit.health = aircraft.health
 		unit.target = aircraft.combat_target
 	else:
-		var gun: AaGun = node as AaGun
-		gun.activate(Vector3(ground_pos.x, at.global_position.y, ground_pos.y), heading)
-		unit.health = gun.health
-		unit.target = gun.combat_target
+		var site: GroundSite = node as GroundSite
+		site.activate(Vector3(ground_pos.x, at.global_position.y, ground_pos.y), heading)
+		unit.health = site.health
+		unit.target = site.combat_target
 	if projectile_pool != null:
 		projectile_pool.register_target(unit.target)
 	_units.append(unit)
@@ -383,7 +385,7 @@ func _park(def: Resource, node: Node3D) -> void:
 	if aircraft != null:
 		aircraft.deactivate()
 	else:
-		(node as AaGun).deactivate()
+		(node as GroundSite).deactivate()
 	if not _pools.has(def):
 		_pools[def] = []
 	_pools[def].append(node)
@@ -420,25 +422,35 @@ func _create_aircraft(def: AircraftDef) -> Aircraft:
 	return aircraft
 
 
-func _create_ground(def: GroundUnitDef) -> AaGun:
-	var gun: AaGun = AA_SCENE.instantiate()
-	gun.definition = def
-	gun.difficulty = difficulty
-	gun.name = "%s_%d" % [def.id, instances_created]
-	unit_parent.add_child(gun)
-	gun.projectile_pool = projectile_pool
+func _create_ground(def: GroundUnitDef) -> GroundSite:
+	var scene: PackedScene = AA_SCENE
+	if def.kind == GroundUnitDef.Kind.SAM:
+		scene = SAM_SCENE
+	elif def.kind == GroundUnitDef.Kind.RADAR:
+		scene = RADAR_SCENE
+	var site: GroundSite = scene.instantiate()
+	site.definition = def
+	site.difficulty = difficulty
+	site.name = "%s_%d" % [def.id, instances_created]
+	unit_parent.add_child(site)
+	site.projectile_pool = projectile_pool
+	site.missile_pool = missile_pool
 	if combat_session != null:
-		combat_session.register_unit(gun, gun.health)
+		combat_session.register_unit(site, site.health)
 	if combat_fx != null:
-		combat_fx.watch_ground_unit(gun)
-	return gun
+		combat_fx.watch_ground_unit(site)
+	return site
 
 
-## Unit kinds with a runtime scene: aircraft and AA guns (other ground kinds arrive with M4).
+## Unit kinds with a runtime scene: aircraft and static ground sites (AA gun, SAM site, radar
+## station). Tanks and trucks belong to the lane ground battle (GroundBattle), not to spawn groups.
 static func _supports(def: Resource) -> bool:
 	if def is AircraftDef:
 		return true
-	return def is GroundUnitDef and (def as GroundUnitDef).kind == GroundUnitDef.Kind.AA_GUN
+	if not def is GroundUnitDef:
+		return false
+	var kind: GroundUnitDef.Kind = (def as GroundUnitDef).kind
+	return kind == GroundUnitDef.Kind.AA_GUN or kind == GroundUnitDef.Kind.SAM or kind == GroundUnitDef.Kind.RADAR
 
 
 static func _def_id(def: Resource) -> String:

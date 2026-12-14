@@ -394,6 +394,85 @@ def red_aa_gun_destroyed_glb() -> bytes:
     return build_glb("gu_red_aa_gun_destroyed", [Part("Rubble", rubble)])
 
 
+def build_red_sam_site() -> tuple[Mesh, Mesh, Vec3, Mesh]:
+    """GU-RED-SAM SAM site: revetment pad, yaw launcher with two missile rails (art bible §6).
+
+    Returns (base, launcher, launcher_origin, rubble); the launcher part is the yaw pivot, rails
+    point along -Z at a fixed 40 degree elevation.
+    """
+    base = Mesh()
+    box(base, (-3.2, 0.0, -3.2), (3.2, 0.2, 3.2), METAL_LIGHT)
+    for lo, hi in (((-3.2, 0.2, -3.2), (3.2, 0.9, -2.7)), ((-3.2, 0.2, 2.7), (3.2, 0.9, 3.2)),
+                   ((-3.2, 0.2, -2.7), (-2.7, 0.9, 2.7)), ((2.7, 0.2, -2.7), (3.2, 0.9, 2.7))):
+        box(base, lo, hi, RED_DARK)
+    launcher = Mesh()
+    box(launcher, (-1.0, 0.0, -1.0), (1.0, 0.6, 1.0), RED_PRIMARY)
+    box(launcher, (-0.3, 0.6, -0.3), (0.3, 1.3, 0.3), METAL_DARK)
+    elev = math.radians(40.0)
+    for side in (-0.6, 0.6):
+        length = 4.2
+        y0, z0 = 1.2, 1.2
+        y1, z1 = y0 + math.sin(elev) * length, z0 - math.cos(elev) * length
+        w = 0.18
+        corners0 = [(side - w, y0 - w, z0), (side + w, y0 - w, z0), (side + w, y0 + w, z0), (side - w, y0 + w, z0)]
+        corners1 = [(side - w, y1 - w, z1), (side + w, y1 - w, z1), (side + w, y1 + w, z1), (side - w, y1 + w, z1)]
+        for k in range(4):
+            a, b = corners0[k], corners0[(k + 1) % 4]
+            c, d = corners1[(k + 1) % 4], corners1[k]
+            mid = ((a[0] + c[0]) / 2 - side, (a[1] + c[1]) / 2 - (y0 + y1) / 2, 0.0)
+            launcher.quad(a, b, c, d, METAL_LIGHT if k % 2 else RED_ACCENT, None, mid)
+    launcher_origin = (0.0, 0.2, 0.0)
+    rubble = Mesh()
+    box(rubble, (-3.2, 0.0, -3.2), (3.2, 0.15, 3.2), METAL_DARK)
+    box(rubble, (-1.8, 0.15, -0.8), (0.6, 0.6, 1.4), RED_DARK)
+    box(rubble, (0.4, 0.15, -2.2), (1.2, 0.4, 1.6), METAL_DARK)
+    return base, launcher, launcher_origin, rubble
+
+
+def red_sam_site_glb() -> bytes:
+    base, launcher, origin, _rubble = build_red_sam_site()
+    return build_glb("gu_red_sam_site", [Part("Base", base), Part("Turret", launcher, origin)])
+
+
+def red_sam_site_destroyed_glb() -> bytes:
+    _base, _launcher, _origin, rubble = build_red_sam_site()
+    return build_glb("gu_red_sam_site_destroyed", [Part("Rubble", rubble)])
+
+
+def build_red_radar() -> tuple[Mesh, Mesh, Vec3, Mesh]:
+    """GU-RED-RADAR radar station: cabin and mast, rotating antenna (yaw pivot `Turret`).
+
+    Returns (base, antenna, antenna_origin, rubble). The antenna is spun in code (not an animation:
+    the glTF spin helper rotates about Z).
+    """
+    base = Mesh()
+    box(base, (-2.6, 0.0, -2.0), (2.6, 0.2, 2.0), METAL_LIGHT)
+    box(base, (-2.2, 0.2, -1.6), (0.6, 2.2, 1.6), RED_PRIMARY)
+    box(base, (-2.3, 2.2, -1.7), (0.7, 2.4, 1.7), RED_DARK)
+    box(base, (1.2, 0.2, -0.25), (1.7, 5.0, 0.25), METAL_DARK)
+    antenna = Mesh()
+    box(antenna, (-0.2, 0.0, -0.2), (0.2, 0.5, 0.2), METAL_DARK)
+    # Curved reflector approximated by three tilted slats.
+    for i, (y, tilt) in enumerate(((0.5, -0.35), (1.0, 0.0), (1.5, 0.35))):
+        box(antenna, (-2.2, y, -0.5 + tilt * 0.4), (2.2, y + 0.45, -0.3 + tilt * 0.4), RED_ACCENT if i == 1 else METAL_LIGHT)
+    antenna_origin = (1.45, 5.0, 0.0)
+    rubble = Mesh()
+    box(rubble, (-2.6, 0.0, -2.0), (2.6, 0.15, 2.0), METAL_DARK)
+    box(rubble, (-2.2, 0.15, -1.6), (0.4, 0.9, 1.6), RED_DARK)
+    box(rubble, (-0.5, 0.15, 0.6), (3.8, 0.5, 1.1), METAL_DARK)
+    return base, antenna, antenna_origin, rubble
+
+
+def red_radar_glb() -> bytes:
+    base, antenna, origin, _rubble = build_red_radar()
+    return build_glb("gu_red_radar", [Part("Base", base), Part("Turret", antenna, origin)])
+
+
+def red_radar_destroyed_glb() -> bytes:
+    _base, _antenna, _origin, rubble = build_red_radar()
+    return build_glb("gu_red_radar_destroyed", [Part("Rubble", rubble)])
+
+
 def build_target_drone(primary: int = OBJECTIVE_YELLOW, fin: int = RED_ACCENT) -> tuple[Mesh, Mesh, Vec3]:
     """DR-NEU-TGT target drone: bright yellow airframe, orange tail fin, pusher prop (art bible §5).
 
@@ -533,6 +612,10 @@ MODELS = {
     "assets/aircraft/red/fighter_t1/ac_red_fighter_t1.glb": red_fighter_t1_glb,
     "assets/ground/red/aa/gu_red_aa_gun.glb": red_aa_gun_glb,
     "assets/ground/red/aa/gu_red_aa_gun_destroyed.glb": red_aa_gun_destroyed_glb,
+    "assets/ground/red/sam/gu_red_sam_site.glb": red_sam_site_glb,
+    "assets/ground/red/sam/gu_red_sam_site_destroyed.glb": red_sam_site_destroyed_glb,
+    "assets/ground/red/radar/gu_red_radar.glb": red_radar_glb,
+    "assets/ground/red/radar/gu_red_radar_destroyed.glb": red_radar_destroyed_glb,
     "assets/drones/neutral/target/dr_neu_target_drone.glb": target_drone_glb,
     "assets/drones/red/watcher/dr_red_watcher.glb": red_watcher_glb,
     "assets/aircraft/red/bomber_t1/ac_red_bomber_t1.glb": red_bomber_t1_glb,

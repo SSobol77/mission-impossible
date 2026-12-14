@@ -11,6 +11,10 @@ const BORDER: float = 10.0
 
 var locks: int = 0
 var incoming: int = 0
+## SAM locks among `locks` (read from the bound target on every change).
+var sam_locks: int = 0
+
+var _target: CombatTarget
 
 var _phase: float = 0.0
 
@@ -23,6 +27,7 @@ func _ready() -> void:
 
 
 func bind(target: CombatTarget) -> void:
+	_target = target
 	target.threat_changed.connect(set_threat)
 	set_threat(target.locks, target.incoming_missiles)
 
@@ -30,6 +35,7 @@ func bind(target: CombatTarget) -> void:
 func set_threat(p_locks: int, p_incoming: int) -> void:
 	locks = p_locks
 	incoming = p_incoming
+	sam_locks = _target.sam_locks if _target != null else 0
 	var active: bool = is_active()
 	visible = active
 	set_process(active)
@@ -41,10 +47,12 @@ func is_active() -> bool:
 	return locks > 0 or incoming > 0
 
 
-## "MISSILE" outranks "LOCK".
+## "MISSILE" outranks "SAM LOCK", which outranks "LOCK".
 func label_text() -> String:
 	if incoming > 0:
 		return "MISSILE"
+	if sam_locks > 0:
+		return "SAM LOCK"
 	return "LOCK" if locks > 0 else ""
 
 

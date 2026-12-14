@@ -2,7 +2,7 @@
 ## Presentation listener for combat events: pooled effects (`FxPool`) and positional one-shot
 ## sounds from `SfxBank` through `AudioDirector` (shared 24-voice pool, priorities).
 ##
-## Subscribes to `ProjectilePool`, `MissilePool`, watched `Aircraft` and `AaGun` signals (emitted
+## Subscribes to `ProjectilePool`, `MissilePool`, watched `Aircraft` and `GroundSite` (AA gun, SAM) signals (emitted
 ## during the physics tick) and only spawns presentation: it never changes gameplay state. All
 ## emitters and damage-state emitters are created at load / when a unit is watched
 ## (spawn time); nothing is instantiated in combat. Quality follows the `graphics/quality_tier`
@@ -95,11 +95,17 @@ func watch_aircraft(aircraft: Aircraft) -> void:
 
 
 ## Ground explosion and scorch when an AA gun (or other ground unit) is destroyed.
-func watch_ground_unit(unit: AaGun) -> void:
+func watch_ground_unit(unit: GroundSite) -> void:
 	unit.destroyed.connect(_on_ground_unit_destroyed.bind(unit))
-	_aa_guns.append(unit)
-	_aa_rounds[unit] = unit.gun.rounds_fired_total if unit.gun != null else 0
-	_aa_last_sound[unit] = -INF
+	var sam: SamSite = unit as SamSite
+	if sam != null:
+		sam.launched.connect(_on_sam_launched.bind(sam))
+	var gun: AaGun = unit as AaGun
+	if gun == null:
+		return
+	_aa_guns.append(gun)
+	_aa_rounds[gun] = gun.gun.rounds_fired_total if gun.gun != null else 0
+	_aa_last_sound[gun] = -INF
 
 
 ## Shake from effects near `listener` goes to `rig`.
@@ -186,7 +192,7 @@ func _on_aircraft_destroyed(_killer: Node, aircraft: Aircraft) -> void:
 	_sound(SfxBank.EXP_AIR_L if big else SfxBank.EXP_AIR_M, point)
 
 
-func _on_ground_unit_destroyed(_killer: Node, unit: AaGun) -> void:
+func _on_ground_unit_destroyed(_killer: Node, unit: GroundSite) -> void:
 	var point: Vector3 = unit.global_position
 	play(FxCatalog.EXP_GND_S, point)
 	_sound(SfxBank.EXP_GND_S, point)
@@ -200,6 +206,12 @@ func _on_bomb_impact(at: Vector2, _weapon: WeaponDef, _hits: int) -> void:
 
 func _on_missile_launched(_target: CombatTarget, aircraft: Aircraft) -> void:
 	var point: Vector3 = aircraft.flight.position
+	play(FxCatalog.MSL_LAUNCH, point)
+	_sound(SfxBank.MSL_LAUNCH, point)
+
+
+func _on_sam_launched(_target: CombatTarget, site: SamSite) -> void:
+	var point: Vector3 = site.global_position + Vector3.UP * 3.0
 	play(FxCatalog.MSL_LAUNCH, point)
 	_sound(SfxBank.MSL_LAUNCH, point)
 

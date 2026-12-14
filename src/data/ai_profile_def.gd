@@ -15,6 +15,8 @@ extends Resource
 @export_range(0.0, 30.0, 0.1, "suffix:deg") var aim_error_deg: float = 3.0
 ## Detection range as a fraction of the aircraft radar range.
 @export_range(0.1, 3.0, 0.05) var detection_factor: float = 1.0
+## Detection range multiplier against targets revealed by a radar station of the pilot's team (M4-05).
+@export_range(1.0, 5.0, 0.05) var radar_reveal_factor: float = 2.0
 
 @export_group("Attack")
 ## 0 = cautious (prefers patrol/intercept), 1 = always presses the attack.
@@ -54,6 +56,8 @@ func validate() -> PackedStringArray:
 		errors.append("turn_effort must be within (0, 1]")
 	if not (gun_fire_cone_deg > 0.0):
 		errors.append("gun_fire_cone_deg must be > 0")
+	if radar_reveal_factor < 1.0:
+		errors.append("radar_reveal_factor must be >= 1")
 	if not (patrol_radius > 0.0) or not (detection_factor > 0.0):
 		errors.append("patrol_radius and detection_factor must be > 0")
 	return errors

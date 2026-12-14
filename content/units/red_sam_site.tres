@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="GroundUnitDef" format=3]
+
+[ext_resource type="Script" path="res://src/data/ground_unit_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"red_sam_site"
+name_key = &"UNIT_RED_SAM_SITE"
+kind = 1
+team = 1
+max_hp = 150
+armor = 4
+collision_radius = 4.0
+weapon_id = &"sam_missile"
+traverse_speed = 45.0
+fire_tolerance_deg = 10.0
+aim_error_deg = PackedFloat32Array(0, 0, 0)
+reaction_time = 1.0
+lock_time_s = 2.0
+lock_time_without_radar_s = 5.0
+radar_link_range_m = 1500.0

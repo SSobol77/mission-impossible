@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="GroundUnitDef" format=3]
+
+[ext_resource type="Script" path="res://src/data/ground_unit_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"red_radar"
+name_key = &"UNIT_RED_RADAR"
+kind = 2
+team = 1
+max_hp = 120
+armor = 2
+collision_radius = 4.0
+traverse_speed = 90.0
+radar_range_m = 1800.0

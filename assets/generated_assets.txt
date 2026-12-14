@@ -180,3 +180,7 @@ assets/audio/sfx/ui/sfx_neu_ui_star_01.wav | python3 tools/gen_sfx.py
 assets/audio/sfx/ui/sfx_neu_ui_star_02.wav | python3 tools/gen_sfx.py
 assets/audio/sfx/ui/sfx_neu_ui_star_03.wav | python3 tools/gen_sfx.py
 assets/ui/ui_neu_theme_main.tres | godot --headless --path . -s tools/gen_theme.gd
+assets/ground/red/sam/gu_red_sam_site.glb | python3 tools/gen_placeholder_models.py
+assets/ground/red/sam/gu_red_sam_site_destroyed.glb | python3 tools/gen_placeholder_models.py
+assets/ground/red/radar/gu_red_radar.glb | python3 tools/gen_placeholder_models.py
+assets/ground/red/radar/gu_red_radar_destroyed.glb | python3 tools/gen_placeholder_models.py

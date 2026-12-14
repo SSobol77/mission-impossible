@@ -136,3 +136,17 @@ func _run_duel_position(seed_value: int) -> Vector2:
 	for i: int in 600:
 		_tick()
 	return ai.aircraft.combat_target.ground_pos
+
+
+func test_radar_reveal_extends_ai_detection() -> void:
+	var ai: AiInputSource = _ai(Vector2(0, 0), 0.0)
+	var detection: float = ai.aircraft.definition.radar_range * ai.profile.detection_factor
+	var blue: Aircraft = _spawn("", Vector2(0, -(detection + 300.0)), 180.0)
+	assert_object(ai._select_target()).is_null()
+	# A Red radar station tracks the Blue aircraft (M4-05): beyond own range, within reveal range.
+	blue.combat_target.change_radar_track(Team.Faction.RED, 1)
+	assert_float(detection * ai.profile.radar_reveal_factor).is_greater(detection + 300.0)
+	assert_object(ai._select_target()).is_same(blue.combat_target)
+	blue.combat_target.change_radar_track(Team.Faction.RED, -1)
+	ai.target = null
+	assert_object(ai._select_target()).is_null()

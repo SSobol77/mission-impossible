@@ -6,10 +6,13 @@ UNIT_BLUE_LIGHT_TANK,Blue light tank,Lekki czołg Niebieskich
 UNIT_RED_HEAVY_TANK,Red heavy tank,Ciężki czołg Czerwonych
 UNIT_BLUE_TRUCK,Blue supply truck,Ciężarówka zaopatrzenia Niebieskich
 UNIT_RED_TRUCK,Red supply truck,Ciężarówka zaopatrzenia Czerwonych
+UNIT_RED_SAM_SITE,Red SAM site,Wyrzutnia rakiet plot. Czerwonych
+UNIT_RED_RADAR,Red radar station,Stacja radarowa Czerwonych
 WEAPON_LIGHT_MG,Light machine gun,Lekki karabin maszynowy
 WEAPON_TWIN_MG,Twin machine guns,Podwójne karabiny maszynowe
 WEAPON_FLAK_GUN,Flak gun,Działko przeciwlotnicze
 WEAPON_IR_MISSILE,Heat-seeking missile,Pocisk naprowadzany na podczerwień
+WEAPON_SAM_MISSILE,Surface-to-air missile,Pocisk ziemia-powietrze
 MISSION_TEMPLATE_TITLE,Template: Clear the North,Szablon: Oczyść północ
 MISSION_TEMPLATE_BRIEFING,"Red fighters and two AA guns hold the northern ridge. Destroy them, then check the western waypoint.","Czerwone myśliwce i dwa działka plot. trzymają północny grzbiet. Zniszcz je, a potem sprawdź zachodni punkt trasy."
 OBJ_TEMPLATE_DESTROY_WAVE,Destroy the first wave and the AA site,Zniszcz pierwszą falę i stanowisko plot.
