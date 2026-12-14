@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="AircraftDef" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://src/data/aircraft_def.gd" id="1_def"]
+[ext_resource type="Resource" path="res://content/abilities/mark_scout.tres" id="2_mark"]
+[ext_resource type="Resource" path="res://content/abilities/decoy_scout.tres" id="3_decoy"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"blue_scout_t3"
+name_key = &"AIRCRAFT_BLUE_SCOUT_T3"
+role = 0
+team = 0
+tier = 3
+is_drone = false
+min_speed = 72.0
+cruise_speed = 114.0
+max_speed = 168.0
+acceleration = 20.0
+deceleration = 24.0
+speed_return_rate = 8.0
+max_turn_rate = 95.0
+turn_factor_at_min_speed = 0.8
+turn_factor_at_max_speed = 0.7
+max_bank_angle = 60.0
+bank_response_time = 0.15
+band_change_time = 0.9
+min_band = 0
+max_band = 2
+start_band = 1
+max_hp = 72
+armor = 0
+collision_radius = 6.0
+radar_range = 1200.0
+primary_weapon_id = &"twin_mg"
+special_ability_id = &"recon_camera"
+mark = ExtResource("2_mark")
+decoy = ExtResource("3_decoy")

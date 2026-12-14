@@ -38,6 +38,27 @@ aircraft within ±60° of the tail using the AI intercept solution. Bomber speci
 - Fighter T3: *Radar missiles* (longer lock, any band).
 - Bomber T3: *Guided glide bomb* (steerable after release).
 
+**Roster (M4-08).** `content/aircraft/{blue,red}_{scout,fighter,bomber}_t{1,2,3}.tres` (18). T2/T3
+scale min/cruise/max speed and HP of the faction's T1 by ×1.10 / ×1.20 (turn rate, armour and
+band time unchanged). Red doctrine on T1: faster and tougher, less agile (fighter: +6 % cruise,
++15 % HP, −14 % turn; Jackal scout the same against the Blue scout); every Red/Blue stat pair stays
+within ±15 % (tier rounding of integer HP may add one point). T2 "new ability" in balance v0 is a
+weapon upgrade: scout T2 twin MG (instead of the light MG), fighter T2 6 IR missiles + 4 flares,
+bomber T2 12 bombs ("larger bay") + rear turret; dedicated T2 abilities may replace these later.
+T3 signature weapons:
+- *Decoy drone* (`DecoyDef`, `content/abilities/decoy_scout*.tres`; scouts have no secondary
+  weapon, so the secondary press launches it): 2 per sortie, 1 s cooldown, flies straight on at
+  90 % of the scout's speed in its band for 6 s, 30 HP. Enemy AA guns and SAM sites switch to the
+  nearest decoy in range (`GroundSite.nearest_decoy`) and stay on it while it flies; missiles
+  already guiding keep their target.
+- *Radar missile* (`radar_missile`): lock 2.0 s (IR 1.2 s), `band_reach` any, 1,500 m, 70 damage,
+  flare resistance 0.8.
+- *Guided glide bomb* (`glide_bomb`, `WeaponDef.guided`): 160 damage, 25 m blast, falls at 12 m/s²
+  and may be released from any band; after release the carrier's turn input pushes it sideways
+  (`steer_accel` 25 m/s², up to 30 m/s), about ±190 m from HIGH. The bomb sight shows the
+  unsteered impact.
+Tests: `tests/integration/content/test_aircraft_roster.gd`, `tests/integration/combat/test_t3_signature_weapons.gd`.
+
 **Upgrades** (per aircraft, 3 levels each, data-driven): Engine (+5 % speed/level), Armor
 (+10 % HP/level), Weapons (+8 % damage/level). Costs in `economy.tres`.
 

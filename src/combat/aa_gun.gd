@@ -72,7 +72,12 @@ func _physics_process(delta: float) -> void:
 
 ## Nearest alive hostile aircraft in range whose band the weapon may hit; keeps the current target
 ## while it stays valid to avoid flicking between equidistant targets.
+## A decoy in range (M4-08) takes over from a real aircraft.
 func _select_target(targets: Array[CombatTarget]) -> CombatTarget:
+	if current_target == null or not current_target.is_decoy or not _is_valid_target(current_target):
+		var decoy: CombatTarget = nearest_decoy(gun.weapon.range_m, gun.weapon)
+		if decoy != null:
+			return decoy
 	if current_target != null and _is_valid_target(current_target):
 		return current_target
 	var best: CombatTarget = null

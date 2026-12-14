@@ -122,6 +122,23 @@ func nearest_hostile_aircraft(range_m: float, weapon: WeaponDef) -> CombatTarget
 	return best
 
 
+## Nearest flying hostile decoy (M4-08) within `range_m` whose band `weapon` may hit, else null.
+## Sites switch to it from a real aircraft: decoys draw AA fire.
+func nearest_decoy(range_m: float, weapon: WeaponDef) -> CombatTarget:
+	if projectile_pool == null:
+		return null
+	var best: CombatTarget = null
+	var best_dist: float = range_m * range_m
+	for t: CombatTarget in projectile_pool.targets():
+		if not t.is_decoy or not is_hostile_aircraft(t, weapon):
+			continue
+		var dist: float = t.ground_pos.distance_squared_to(_muzzle.origin)
+		if dist <= best_dist:
+			best_dist = dist
+			best = t
+	return best
+
+
 func is_hostile_aircraft(t: CombatTarget, weapon: WeaponDef) -> bool:
 	if t == combat_target or t.is_ground or not t.is_alive():
 		return false

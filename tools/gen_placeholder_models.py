@@ -530,6 +530,13 @@ def blue_bomber_t1_glb() -> bytes:
                      [SpinAnimation("prop_spin", "Propeller")])
 
 
+def blue_decoy_glb() -> bytes:
+    """DR-BLU-DECOY decoy drone (Scout T3, M4-08): the target-drone airframe in Blue."""
+    body, prop, origin = build_target_drone(BLUE_PRIMARY, BLUE_ACCENT)
+    return build_glb("dr_blu_decoy", [Part("Body", body), Part("Propeller", prop, origin)],
+                     [SpinAnimation("prop_spin", "Propeller")])
+
+
 def red_watcher_glb() -> bytes:
     body, prop, origin = build_target_drone(RED_PRIMARY, RED_DARK)
     return build_glb("dr_red_watcher", [Part("Body", body), Part("Propeller", prop, origin)],
@@ -962,6 +969,7 @@ MODELS = {
     "assets/ground/red/radar/gu_red_radar_destroyed.glb": red_radar_destroyed_glb,
     "assets/drones/neutral/target/dr_neu_target_drone.glb": target_drone_glb,
     "assets/drones/red/watcher/dr_red_watcher.glb": red_watcher_glb,
+    "assets/drones/blue/decoy/dr_blu_decoy.glb": blue_decoy_glb,
     "assets/aircraft/red/bomber_t1/ac_red_bomber_t1.glb": red_bomber_t1_glb,
     "assets/aircraft/blue/bomber_t1/ac_blu_bomber_t1.glb": blue_bomber_t1_glb,
     "assets/aircraft/red/scout_t1/ac_red_scout_t1.glb": red_scout_t1_glb,

@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="AircraftDef" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://src/data/aircraft_def.gd" id="1_def"]
+[ext_resource type="PackedScene" path="res://assets/aircraft/red/fighter_t1/ac_red_fighter_t1.glb" id="2_model"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"red_fighter_t2"
+name_key = &"AIRCRAFT_RED_FIGHTER_T2"
+role = 1
+team = 1
+tier = 2
+is_drone = false
+model_scene = ExtResource("2_model")
+min_speed = 55.0
+cruise_speed = 93.5
+max_speed = 143.0
+acceleration = 18.0
+deceleration = 22.0
+speed_return_rate = 8.0
+max_turn_rate = 95.0
+turn_factor_at_min_speed = 0.8
+turn_factor_at_max_speed = 0.7
+max_bank_angle = 60.0
+bank_response_time = 0.15
+band_change_time = 1.1
+min_band = 0
+max_band = 2
+start_band = 1
+max_hp = 127
+armor = 3
+collision_radius = 6.0
+radar_range = 800.0
+primary_weapon_id = &"twin_mg"
+secondary_weapon_id = &"ir_missile"
+secondary_ammo = 6
+special_ability_id = &"flares"
+special_charges = 4
