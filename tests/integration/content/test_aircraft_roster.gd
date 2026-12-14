@@ -1,0 +1,99 @@
+# SPDX-License-Identifier: GPL-2.0-only
+## Aircraft roster (M4-08, docs/04-aircraft-units.md §1): 2 factions × 3 roles × 3 tiers per the
+## baseline — tiers scale speed and HP (+10 % T2, +20 % T3), Red mirrors Blue within ±15 %, T3
+## carries the role's signature weapon. Each T3 ability's behaviour: test_t3_signature_weapons.gd.
+extends GdUnitTestSuite
+
+const GLIDE_BOMB: String = "res://content/weapons/glide_bomb.tres"
+
+const TEAMS: Array[String] = ["blue", "red"]
+const ROLES: Array[String] = ["scout", "fighter", "bomber"]
+const TIER_FACTOR: Array[float] = [1.0, 1.10, 1.20]
+
+
+func _def(team: String, role: String, tier: int) -> AircraftDef:
+	return load("res://content/aircraft/%s_%s_t%d.tres" % [team, role, tier]) as AircraftDef
+
+
+func test_eighteen_valid_definitions_with_consistent_identity() -> void:
+	var count: int = 0
+	for t: int in TEAMS.size():
+		for r: int in ROLES.size():
+			for tier: int in [1, 2, 3]:
+				var def: AircraftDef = _def(TEAMS[t], ROLES[r], tier)
+				assert_object(def).is_not_null()
+				var label: String = "%s_%s_t%d" % [TEAMS[t], ROLES[r], tier]
+				assert_array(def.validate()).override_failure_message(label).is_empty()
+				assert_str(String(def.id)).is_equal(label)
+				assert_int(def.tier).is_equal(tier)
+				assert_int(def.role).is_equal(r)
+				assert_int(def.team).is_equal(Team.Faction.BLUE if t == 0 else Team.Faction.RED)
+				assert_str(tr(def.name_key)).is_not_equal(String(def.name_key))
+				count += 1
+	assert_int(count).is_equal(18)
+
+
+func test_tiers_scale_speed_and_hp() -> void:
+	for team: String in TEAMS:
+		for role: String in ROLES:
+			var t1: AircraftDef = _def(team, role, 1)
+			for tier: int in [2, 3]:
+				var def: AircraftDef = _def(team, role, tier)
+				var k: float = TIER_FACTOR[tier - 1]
+				var label: String = String(def.id)
+				assert_float(def.cruise_speed).override_failure_message(label).is_equal_approx(t1.cruise_speed * k, 0.5)
+				assert_float(def.max_speed).override_failure_message(label).is_equal_approx(t1.max_speed * k, 0.5)
+				assert_float(def.min_speed).override_failure_message(label).is_equal_approx(t1.min_speed * k, 0.5)
+				assert_int(def.max_hp).override_failure_message(label).is_between(
+					floori(t1.max_hp * k) - 1, ceili(t1.max_hp * k) + 1
+				)
+				assert_float(def.max_turn_rate).is_equal(t1.max_turn_rate)
+
+
+func test_red_mirrors_blue_within_fifteen_percent() -> void:
+	for role: String in ROLES:
+		for tier: int in [1, 2, 3]:
+			var blue: AircraftDef = _def("blue", role, tier)
+			var red: AircraftDef = _def("red", role, tier)
+			var ratios: Array[float] = [
+				red.cruise_speed / blue.cruise_speed,
+				red.max_speed / blue.max_speed,
+				float(red.max_hp) / float(blue.max_hp),
+				red.max_turn_rate / blue.max_turn_rate,
+			]
+			# ±15 % on T1; tier scaling of integer HP may round one point past it (69/60 → 76/66).
+			for ratio: float in ratios:
+				assert_float(ratio).override_failure_message(String(red.id)).is_between(0.84, 1.16)
+
+
+func test_t3_signature_weapons_and_t2_upgrades() -> void:
+	var radar: WeaponDef = load("res://content/weapons/radar_missile.tres")
+	var ir: WeaponDef = load("res://content/weapons/ir_missile.tres")
+	var glide: WeaponDef = load(GLIDE_BOMB)
+	assert_int(radar.band_reach).is_equal(WeaponDef.ANY_BAND)
+	assert_float(radar.lock_time).is_greater(ir.lock_time)
+	assert_bool(glide.guided).is_true()
+	for team: String in TEAMS:
+		assert_object(_def(team, "scout", 3).decoy).is_not_null()
+		assert_object(_def(team, "scout", 2).decoy).is_null()
+		assert_str(String(_def(team, "scout", 2).primary_weapon_id)).is_equal("twin_mg")
+		assert_str(String(_def(team, "fighter", 3).secondary_weapon_id)).is_equal("radar_missile")
+		assert_int(_def(team, "fighter", 2).secondary_ammo).is_greater(_def("blue", "fighter", 1).secondary_ammo)
+		assert_str(String(_def(team, "bomber", 3).secondary_weapon_id)).is_equal("glide_bomb")
+		assert_int(_def(team, "bomber", 2).secondary_ammo).is_greater(_def("blue", "bomber", 1).secondary_ammo)
+
+
+func test_signature_definitions_validate_their_rules() -> void:
+	var decoy: DecoyDef = (load("res://content/abilities/decoy_scout.tres") as DecoyDef).duplicate()
+	assert_array(decoy.validate()).is_empty()
+	decoy.lifetime_s = 0.0
+	assert_str(", ".join(decoy.validate())).contains("lifetime_s")
+	var scout: AircraftDef = _def("blue", "scout", 3).duplicate()
+	scout.secondary_weapon_id = &"ir_missile"
+	assert_str(", ".join(scout.validate())).contains("decoy needs the secondary input")
+	var glide: WeaponDef = (load(GLIDE_BOMB) as WeaponDef).duplicate()
+	glide.steer_accel = 0.0
+	assert_str(", ".join(glide.validate())).contains("guided bomb needs")
+	var gun: WeaponDef = (load("res://content/weapons/twin_mg.tres") as WeaponDef).duplicate()
+	gun.guided = true
+	assert_str(", ".join(gun.validate())).contains("only bombs can be guided")

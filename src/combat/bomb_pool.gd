@@ -9,6 +9,10 @@
 ## `weapon.damage × (1 − d / radius)` (linear falloff, at least Health.MIN_DAMAGE after armour).
 ## Friendly units are spared by Health's friendly-fire rule. Targets come from the bound
 ## ProjectilePool's registry. No nodes are created after `_ready`; one MultiMesh draws the bombs.
+## Guided glide bombs (`weapon.guided`, Bomber T3, M4-08) add a sideways displacement on top of
+## that path: each tick the carrier passes its turn input (`steer_guided`), which accelerates the
+## bomb perpendicular to its release velocity (right = +1) by up to `steer_accel`, the sideways
+## speed capped at `max_steer_speed`. Unguided bombs follow the closed-form path exactly.
 class_name BombPool
 extends Node3D
 
@@ -33,6 +37,10 @@ var _height0: PackedFloat32Array
 var _time: PackedFloat32Array
 var _fall: PackedFloat32Array
 var _team: PackedInt32Array
+## Guided bombs: sideways displacement and velocity (XZ) and this tick's steer input.
+var _steer_offset: PackedVector2Array
+var _steer_vel: PackedVector2Array
+var _steer_input: PackedFloat32Array
 var _weapon: Array[WeaponDef] = []
 var _shooter_ref: Array[WeakRef] = []
 var _free: PackedInt32Array
@@ -101,7 +109,7 @@ func active_count() -> int:
 
 ## Current XZ position of `slot`.
 func position_of(slot: int) -> Vector2:
-	return _origin[slot] + _vel[slot] * _time[slot]
+	return _origin[slot] + _vel[slot] * _time[slot] + _steer_offset[slot]
 
 
 ## Height above ground of `slot`.
@@ -126,6 +134,9 @@ func drop(weapon: WeaponDef, muzzle: MuzzleState, height: float) -> int:
 	_time[slot] = 0.0
 	_fall[slot] = fall_time(height, weapon.fall_gravity)
 	_team[slot] = muzzle.team
+	_steer_offset[slot] = Vector2.ZERO
+	_steer_vel[slot] = Vector2.ZERO
+	_steer_input[slot] = 0.0
 	_weapon[slot] = weapon
 	_shooter_ref[slot] = weakref(muzzle.shooter) if muzzle.shooter != null else null
 	_active.append(slot)
@@ -135,11 +146,37 @@ func drop(weapon: WeaponDef, muzzle: MuzzleState, height: float) -> int:
 	return slot
 
 
+## Steer input (-1 left .. +1 right, relative to each bomb's release direction) for this tick of
+## every guided bomb released by `shooter`. Call before the pool steps (carriers run first).
+func steer_guided(shooter: Node, input: float) -> void:
+	var value: float = clampf(input, -1.0, 1.0)
+	for i: int in _active.size():
+		var slot: int = _active[i]
+		if not _weapon[slot].guided:
+			continue
+		var ref: WeakRef = _shooter_ref[slot]
+		if ref != null and ref.get_ref() == shooter:
+			_steer_input[slot] = value
+
+
+## Number of guided bombs in flight released by `shooter`.
+func guided_in_flight(shooter: Node) -> int:
+	var count: int = 0
+	for i: int in _active.size():
+		var slot: int = _active[i]
+		var ref: WeakRef = _shooter_ref[slot]
+		if _weapon[slot].guided and ref != null and ref.get_ref() == shooter:
+			count += 1
+	return count
+
+
 ## Advances every falling bomb by `delta` and resolves impacts. Public for deterministic tests.
 func step(delta: float) -> void:
 	var i: int = 0
 	while i < _active.size():
 		var slot: int = _active[i]
+		if _weapon[slot].guided:
+			_steer(slot, minf(delta, _fall[slot] - _time[slot]))
 		_time[slot] += delta
 		if _time[slot] >= _fall[slot]:
 			# Land exactly at the ballistic impact point (sub-tick accurate).
@@ -148,6 +185,22 @@ func step(delta: float) -> void:
 			_release(i)
 			continue
 		i += 1
+
+
+func _steer(slot: int, dt: float) -> void:
+	var weapon: WeaponDef = _weapon[slot]
+	var heading: Vector2 = _vel[slot]
+	if heading.length_squared() < 1e-6 or dt <= 0.0:
+		_steer_input[slot] = 0.0
+		return
+	# Right of the release direction in XZ: forward (0, -1) has right (1, 0), i.e. (-v.y, v.x).
+	var right: Vector2 = Vector2(-heading.y, heading.x).normalized()
+	var v: Vector2 = _steer_vel[slot] + right * (_steer_input[slot] * weapon.steer_accel * dt)
+	v = v.limit_length(weapon.max_steer_speed)
+	_steer_vel[slot] = v
+	_steer_offset[slot] += v * dt
+	# The input holds for one tick only: the carrier refreshes it every tick it keeps steering.
+	_steer_input[slot] = 0.0
 
 
 func _impact(slot: int, at: Vector2) -> void:
@@ -204,6 +257,12 @@ func _allocate() -> void:
 	_fall.resize(capacity)
 	_team = PackedInt32Array()
 	_team.resize(capacity)
+	_steer_offset = PackedVector2Array()
+	_steer_offset.resize(capacity)
+	_steer_vel = PackedVector2Array()
+	_steer_vel.resize(capacity)
+	_steer_input = PackedFloat32Array()
+	_steer_input.resize(capacity)
 	_weapon.resize(capacity)
 	_shooter_ref.resize(capacity)
 	_active = PackedInt32Array()
@@ -217,7 +276,7 @@ func _transform_of(slot: int) -> Transform3D:
 	var t: float = _time[slot]
 	var g: float = _weapon[slot].fall_gravity
 	# Nose follows the trajectory: horizontal speed vs falling speed.
-	var forward: Vector3 = Vector3(v.x, -g * t, v.y)
+	var forward: Vector3 = Vector3(v.x + _steer_vel[slot].x, -g * t, v.y + _steer_vel[slot].y)
 	var basis: Basis = Basis.IDENTITY
 	if forward.length_squared() > 1e-6:
 		var up: Vector3 = Vector3.UP if absf(forward.normalized().y) < 0.99 else Vector3.FORWARD

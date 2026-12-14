@@ -80,6 +80,9 @@ const MAX_TURN_FACTOR: float = 1.5
 ## Scout Mark ability (pressing special paints a target); null = none. Independent of
 ## `special_ability_id`: a scout presses special to mark and keeps holding it to photograph.
 @export var mark: MarkDef
+## Decoy drones launched by the secondary input (Scout T3 signature weapon); null = none. Use
+## only on aircraft without a secondary weapon.
+@export var decoy: DecoyDef
 
 
 ## Ids of the loadout variants (hangar order).
@@ -171,6 +174,11 @@ func validate() -> PackedStringArray:
 	if mark != null:
 		for error: String in mark.validate():
 			errors.append("mark: " + error)
+	if decoy != null:
+		for error: String in decoy.validate():
+			errors.append("decoy: " + error)
+		if secondary_weapon_id != &"":
+			errors.append("decoy needs the secondary input: secondary_weapon_id must be empty")
 	return errors
 
 

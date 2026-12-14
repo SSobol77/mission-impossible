@@ -21,7 +21,7 @@ final art/audio is required. Issue = backlog item that produces it.
 | DR-RED-RECON (Watcher) | M3 (M01) | M5 | M4-11 | spec |
 | DR-RED-KAMI (Hornet) | M7 (M06) | M7 | M4-11 | spec |
 | DR-RED-JAM (Static) | M7 (M11) | M7 | M4-11 | spec |
-| DR-BLU-DECOY | M4 (Scout T3) | M7 | M4-11 | spec |
+| DR-BLU-DECOY | M4 (Scout T3) | M7 | M4-11 | placeholder (target-drone airframe in Blue, M4-08); Red decoys reuse the Watcher |
 | DR-BLU-RECON | M7 | M7 | M4-11 | spec |
 
 ## 3. Ground units and structures (~26)

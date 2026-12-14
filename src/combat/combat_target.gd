@@ -27,6 +27,8 @@ var is_ground: bool = false
 var sam_locks: int = 0
 ## Radar stations of each team (index = Team.Faction) currently tracking this unit (M4-05).
 var radar_tracks: PackedInt32Array = PackedInt32Array([0, 0, 0])
+## Decoy drone (M4-08): an air target that AA guns and SAM sites prefer over real aircraft.
+var is_decoy: bool = false
 
 
 func _init(p_health: Health, p_radius: float, p_band: AltitudeBand.Band, p_ground_pos: Vector2) -> void:

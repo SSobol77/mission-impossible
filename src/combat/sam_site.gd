@@ -69,7 +69,10 @@ func _physics_process(delta: float) -> void:
 		return
 	_cooldown = maxf(_cooldown - delta, 0.0)
 	var target: CombatTarget = current_target
-	if target == null or not _is_valid(target):
+	var decoy: CombatTarget = nearest_decoy(weapon.range_m, weapon)
+	if decoy != null and (target == null or not target.is_decoy or not _is_valid(target)):
+		target = decoy
+	elif target == null or not _is_valid(target):
 		target = nearest_hostile_aircraft(weapon.range_m, weapon)
 	if target != current_target:
 		_drop_target()

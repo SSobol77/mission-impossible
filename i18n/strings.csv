@@ -1,6 +1,6 @@
 keys,en,pl
-AIRCRAFT_BLUE_FIGHTER_T1,Blue Kestrel fighter,Myśliwiec Niebieskich Pustułka
-AIRCRAFT_RED_FIGHTER_T1,Red Talon fighter,Myśliwiec Czerwonych Szpon
+AIRCRAFT_BLUE_FIGHTER_T1,Blue Lancer fighter,Myśliwiec Niebieskich Lansjer
+AIRCRAFT_RED_FIGHTER_T1,Red Hammer fighter,Myśliwiec Czerwonych Młot
 UNIT_RED_AA_GUN,Red light AA gun,Lekkie działko plot. Czerwonych
 UNIT_BLUE_LIGHT_TANK,Blue light tank,Lekki czołg Niebieskich
 UNIT_RED_HEAVY_TANK,Red heavy tank,Ciężki czołg Czerwonych
@@ -104,3 +104,18 @@ HANGAR_STAT_ARMOR,Armour,Pancerz
 HANGAR_STAT_FIREPOWER,Firepower,Siła ognia
 HANGAR_STAT_ORDNANCE,Ordnance,Ładunek
 HANGAR_STAT_RADAR,Radar,Radar
+AIRCRAFT_BLUE_SCOUT_T2,Blue Swift Mk2 scout,Zwiadowca Niebieskich Jerzyk Mk2
+AIRCRAFT_BLUE_SCOUT_T3,Blue Kestrel scout,Zwiadowca Niebieskich Pustułka
+AIRCRAFT_BLUE_FIGHTER_T2,Blue Lancer Jet fighter,Myśliwiec Niebieskich Lansjer Jet
+AIRCRAFT_BLUE_FIGHTER_T3,Blue Sabrewing fighter,Myśliwiec Niebieskich Szablokrył
+AIRCRAFT_BLUE_BOMBER_T2,Blue Pelican II bomber,Bombowiec Niebieskich Pelikan II
+AIRCRAFT_BLUE_BOMBER_T3,Blue Albatross bomber,Bombowiec Niebieskich Albatros
+AIRCRAFT_RED_SCOUT_T1,Red Jackal scout,Zwiadowca Czerwonych Szakal
+AIRCRAFT_RED_SCOUT_T2,Red Jackal-M scout,Zwiadowca Czerwonych Szakal-M
+AIRCRAFT_RED_SCOUT_T3,Red Viper scout,Zwiadowca Czerwonych Żmija
+AIRCRAFT_RED_FIGHTER_T2,Red Hammer-J fighter,Myśliwiec Czerwonych Młot-J
+AIRCRAFT_RED_FIGHTER_T3,Red Talon fighter,Myśliwiec Czerwonych Szpon
+AIRCRAFT_RED_BOMBER_T2,Red Bison-B bomber,Bombowiec Czerwonych Żubr-B
+AIRCRAFT_RED_BOMBER_T3,Red Mammoth bomber,Bombowiec Czerwonych Mamut
+WEAPON_RADAR_MISSILE,Radar missile,Pocisk radarowy
+WEAPON_GLIDE_BOMB,Guided glide bomb,Kierowana bomba szybująca

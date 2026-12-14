@@ -52,6 +52,8 @@ var bomb_pool: BombPool
 var missile_launcher: MissileLauncher
 ## Null unless the secondary weapon is a bomb with ammo.
 var bomb_bay: BombBay
+## Null unless the definition carries decoy drones (Scout T3).
+var decoy_launcher: DecoyLauncher
 ## Null unless the definition has a rear turret.
 var turret: TurretController
 ## Null unless the definition carries a Mark ability (scouts).
@@ -95,6 +97,9 @@ func _ready() -> void:
 	turret = TurretController.new(turret_weapon, definition.turret_arc_deg) if turret_weapon != null else null
 	flare_charges = definition.special_charges if definition.special_ability_id == FLARES_ABILITY else 0
 	mark_ability = MarkAbility.new(definition.mark) if definition.mark != null else null
+	if definition.decoy != null:
+		decoy_launcher = DecoyLauncher.new(definition.decoy)
+		decoy_launcher.build(self)
 	_muzzle.team = definition.team
 	_muzzle.shooter = self
 	flight.out_of_bounds_warning.connect(out_of_bounds_warning.emit)
@@ -138,6 +143,8 @@ func deactivate() -> void:
 	if not active:
 		return
 	active = false
+	if decoy_launcher != null:
+		decoy_launcher.refill()
 	input_source = NullInputSource.new()
 	visible = false
 	_muzzle_flash.visible = false
@@ -211,6 +218,8 @@ func rearm() -> void:
 		bomb_bay.refill()
 	if turret != null:
 		turret.refill()
+	if decoy_launcher != null:
+		decoy_launcher.refill()
 	flare_charges = definition.special_charges if definition.special_ability_id == FLARES_ABILITY else 0
 	if mark_ability != null:
 		mark_ability.cancel(true)
@@ -238,6 +247,10 @@ func _update_weapons(intent: ControlIntent, delta: float, ground_pos: Vector2) -
 		missile_launcher.update(delta, secondary_pressed, _muzzle, projectile_pool.targets(), missile_pool)
 	if bomb_bay != null:
 		bomb_bay.update(delta, secondary_pressed, _muzzle, flight.position.y, bomb_pool)
+		if bomb_bay.weapon.guided and bomb_pool != null:
+			bomb_pool.steer_guided(self, intent.steer.x)
+	if decoy_launcher != null:
+		decoy_launcher.update(delta, secondary_pressed, _muzzle, flight.position.y, projectile_pool)
 	if turret != null and projectile_pool != null:
 		turret.update(delta, _muzzle, projectile_pool.targets(), projectile_pool, Rng.stream(&"weapons"))
 	if mark_ability != null:

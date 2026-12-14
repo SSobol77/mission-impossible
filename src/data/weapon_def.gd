@@ -65,6 +65,12 @@ const ANY_BAND: int = -1
 @export_range(0.0, 200.0, 0.5, "suffix:m/s²") var fall_gravity: float = 30.0
 ## Bands the carrier may release from (bombs: LOW|MID).
 @export_flags("LOW", "MID", "HIGH") var release_band_mask: int = BAND_MASK_ALL
+## Guided glide bomb (Bomber T3, M4-08): after release the carrier's turn input steers the bomb
+## sideways (perpendicular to its release velocity) with up to `steer_accel`, the sideways speed
+## capped at `max_steer_speed`.
+@export var guided: bool = false
+@export_range(0.0, 200.0, 0.5, "suffix:m/s²") var steer_accel: float = 0.0
+@export_range(0.0, 200.0, 0.5, "suffix:m/s") var max_steer_speed: float = 0.0
 
 @export_group("Band rules")
 ## Air weapons hit aircraft; ground-attack weapons (bombs, rockets) hit ground units.
@@ -132,6 +138,10 @@ func validate() -> PackedStringArray:
 			errors.append("bomb needs blast_radius_m and fall_gravity > 0")
 		if (release_band_mask & BAND_MASK_ALL) == 0:
 			errors.append("bomb needs a non-empty release_band_mask")
+		if guided and (not (steer_accel > 0.0) or not (max_steer_speed > 0.0)):
+			errors.append("guided bomb needs steer_accel and max_steer_speed > 0")
+	elif guided:
+		errors.append("only bombs can be guided")
 	if not hits_air and not hits_ground:
 		errors.append("weapon must hit air, ground or both")
 	if (target_band_mask & BAND_MASK_ALL) == 0 or (target_band_mask & ~BAND_MASK_ALL) != 0:
