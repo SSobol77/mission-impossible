@@ -15,6 +15,38 @@ def block(g, mesh, x, y, z, width, height, depth, colour):
     g.box(mesh, (x-width/2, y-height/2, z-depth/2), (x+width/2, y+height/2, z+depth/2), colour)
 
 
+def smooth_shell(g, mesh, end):
+    """Average adjacent face normals without crossing sharp collar edges."""
+    by_point = {}
+    for i in range(end):
+        by_point.setdefault(mesh.positions[i], set()).add(mesh.normals[i])
+    for i in range(end):
+        source = mesh.normals[i]
+        faces = [n for n in sorted(by_point[mesh.positions[i]])
+                 if sum(a*b for a,b in zip(n,source)) > .39]
+        mesh.normals[i] = g.normalize(tuple(sum(f[k] for f in faces) for k in range(3)))
+
+
+def wing_shell(g, target, section, cuts, colours, belly, side):
+    """A continuous cambered skin with one end cap and no interior bulkheads."""
+    skin = g.Mesh()
+    profile = ((0.,0.),(.08,.38),(.31,.53),(1.,.04),(.35,-.32),(.075,-.24))
+    def rib(f):
+        front, back, thickness = section(f)
+        return [(front[0],front[1]+h*thickness,front[2]+t*(back[2]-front[2])) for t,h in profile]
+    for a,b,paint in zip(cuts,cuts[1:],colours):
+        left,right = rib(a),rib(b)
+        for j in range(6):
+            k = (j+1)%6
+            skin.quad(left[j],right[j],right[k],left[k],paint if j<3 else belly,
+                      None,(0,1 if j<3 else -1,0))
+    smooth_shell(g,skin,len(skin.positions))
+    tip = rib(1.)
+    for j in range(1,5):
+        skin.tri(tip[0],tip[j],tip[j+1],colours[-1],None,(side,0,0))
+    g.merge(target,skin)
+
+
 def airframe(g, team, role, tier):
     """Build in nominal 10 m coordinates, then scale every part about the same datum."""
     import math
@@ -38,6 +70,8 @@ def airframe(g, team, role, tier):
             sides = min(7, sides)
         shell = g.Mesh()
         g.loft(shell, [g.ring(z, w, h, sides, offset) for z, w, h, offset in sections], colour, bottom)
+        # Average only the swept shell. Caps and separate inserts keep hard edges.
+        smooth_shell(g, shell, len(shell.positions)-6*sides)
         g.merge(m, g.translated(shell, (x, y, 0)))
 
     def fan(x, z, radius):
@@ -51,6 +85,8 @@ def airframe(g, team, role, tier):
     nose_width = .84 if not (jet or heavy or twin) else .18
     stations = [(nose, nose_width), (nose+.38, .85), (nose+1, 1), (-.8, 1.04),
                 (.7, .96), (tail-.4, .25), (tail, .095)]
+    if not compact and not twin:
+        stations.insert(-2, (1.48,.813))
     skin(0, 0, [(z, width*r, width*r*1.14, max(0,z)*.05) for z,r in stations], paint, belly, 16)
     # Ribbed radial cowling, recessed engine face and a polished rim.
     if not jet and not heavy and not twin and not compact:
@@ -139,25 +175,23 @@ def airframe(g, team, role, tier):
             def section(f):
                 x = side*span*f
                 h = y + .14*f
-                z = station + sweep*f + max(0,f-.95)*3.3
-                end = station+chord+(sweep+tip_chord-chord)*f-max(0,f-.95)*2
+                z = station + sweep*f + max(0,f-.95)**2*86
+                end = station+chord+(sweep+tip_chord-chord)*f-max(0,f-.95)**2*61
                 return (x,h,z),(x,h,max(end,z+.13)),.22-.14*f
-            cuts = [0,.37,.64,.70,.73,.81,.95,1]
-            colours = (paint,paint,bright,trim,trim if red else IVORY,paint,dark)
+            cuts = [0,.37,.64,.70,.73,.81,.95,.986,1]
+            colours = (paint,paint,bright,trim,trim if red else IVORY,paint,paint,dark)
             if compact:
                 cuts, colours = [0,.69,.8,1], (paint,trim,paint)
-            for a,b,col in zip(cuts,cuts[1:],colours):
-                u,v,h = section(a)
-                w,q,k = section(b)
-                g.panel(m,u,v,w,q,h,k,col,belly)
-            cube(side*span*.983,y+.155,section(.985)[0][2]+.16,.09,.07,.17,4 if side<0 else 1)
-        if not compact:
-            # Thin upper-wing access strips and contrasting panel seams.
-            for f in (.41,.53,.88):
-                u,v,h = section(f)
-                start = (u[0],u[1]+h*.5+.003,u[2])
-                end = (v[0],v[1]+h*.2+.003,v[2])
-                m.quad(start,end,(end[0]+.021,end[1],end[2]),(start[0]+.021,start[1],start[2]),dark,None,(0,1,0))
+            wing_shell(g,m,section,cuts,colours,belly,side)
+            edge = section(.974)
+            cube(side*span*.974,edge[0][1]+.034,edge[0][2]+.16,.09,.07,.17,4 if side<0 else 1)
+            if not compact:
+                # A continuous narrow seam follows the top surface near the trailing edge.
+                def seam(f,t):
+                    u,v,h = section(f)
+                    return u[0],u[1]+h*(.53-.49*(t-.31)/.69)+.003,u[2]+(v[2]-u[2])*t
+                for a,b in ((.33,.64),(.64,.95)):
+                    m.quad(seam(a,.765),seam(a,.782),seam(b,.782),seam(b,.765),dark,None,(0,1,0))
         if fighter and tier == 3 and not red:
             g.panel(m,(0,0,-2.62),(0,0,-1.78),(side*1.52,0,-1.96),(side*1.52,0,-1.7),.12,.05,bright,belly)
     rear = 3.62 if twin else tail-.25
@@ -236,11 +270,11 @@ def airframe(g, team, role, tier):
         for sign in (-1, 1):
             y = .73 if biplane else .23 if scout else -.13
             f = .58
-            z = station+sweep*f+.34
+            z = station+sweep*f+.45*(chord+(tip_chord-chord)*f)
             def badge(u, v):
                 q = f+sign*u/5
-                dist = z+v-station-sweep*q
-                return (sign*5*f+u, y+.14*q+(.22-.14*q)*(.5-.3*dist/(chord+(tip_chord-chord)*q))+.009,z+v)
+                dist = z+v-station-sweep*f
+                return (sign*5*f+u, y+.14*q+(.22-.14*q)*(.53-.49*(dist/(chord+(tip_chord-chord)*q)-.31)/.69)+.009,z+v+sweep*(q-f))
             for k in range(2):
                 v = .13*k
                 for direction in (-1,1):

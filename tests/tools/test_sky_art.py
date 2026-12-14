@@ -45,3 +45,38 @@ class SkyArtTests(unittest.TestCase):
                 masks.append(silhouettes.pair_masks(tris, tris)[0])
             for a,b in itertools.combinations(masks, 2):
                 self.assertLess(silhouettes.iou(a,b), .8, (team,tier))
+
+    def test_wing_shell_has_one_cap_and_smooth_unit_normals(self):
+        import math
+        import gen_placeholder_models as g
+        from sky_art import wing_shell
+
+        for side in (-1, 1):
+            def section(f):
+                return (side*f, 0, 0), (side*f, 0, 1), .2
+            mesh = g.Mesh()
+            wing_shell(g, mesh, section, [0, .5, 1], [20, 19], 19, side)
+            self.assertEqual(mesh.triangle_count(), 28)
+            for normal in mesh.normals:
+                self.assertAlmostEqual(math.hypot(*normal), 1.0, places=5)
+            self.assertTrue(all(n[0]*side > .99 for n in mesh.normals[-12:]))
+            for i in range(0, len(mesh.positions), 3):
+                xs = [p[0] for p in mesh.positions[i:i+3]]
+                self.assertFalse(all(abs(x) == .5 for x in xs))
+
+    def test_tree_budget_and_material(self):
+        import gen_test_map as terrain
+        import gen_placeholder_models as g
+        tree = terrain.poplar()
+        self.assertLessEqual(tree.triangle_count(), 48)
+        self.assertEqual(set(tree.uvs), {g.palette_uv(29), g.palette_uv(31)})
+        self.assertGreater(max(p[1] for p in tree.positions), 12.0)
+        self.assertLess(min(p[1] for p in tree.positions), 0.0)
+
+    def test_map_lighting_is_consistent_across_missions(self):
+        for mission in ('test_flight', 'm00', 'm01', 'm02', 'm03'):
+            scene = (ROOT / 'content/missions' / mission / 'map.tscn').read_text()
+            self.assertIn('tonemap_mode = 3\n', scene)
+            self.assertIn('light_color = Color(1, 0.904, 0.755, 1)', scene)
+            self.assertIn('shadow_enabled = true', scene)
+            self.assertIn('fog_depth_begin = 640.0', scene)

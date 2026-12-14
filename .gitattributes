@@ -76,3 +76,4 @@ assets/ground/red/tank/gu_red_tank_destroyed.glb -filter binary
 assets/ground/red/truck/gu_red_truck.glb -filter binary
 assets/ground/red/truck/gu_red_truck_destroyed.glb -filter binary
 assets/palette/pal_neu_main.png -filter binary
+assets/env/test/props/env_neu_tree_poplar.glb -filter binary

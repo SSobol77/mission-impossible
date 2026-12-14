@@ -335,10 +335,13 @@ func _build_preview() -> VBoxContainer:
 	environment.environment = Environment.new()
 	environment.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	environment.environment.ambient_light_color = Color(0.75, 0.82, 0.95)
-	environment.environment.ambient_light_energy = 1.2
+	environment.environment.ambient_light_energy = 0.72
+	environment.environment.tonemap_mode = Environment.TONE_MAPPER_ACES
+	environment.environment.tonemap_exposure = 1.08
 	viewport.add_child(environment)
 	var light: DirectionalLight3D = DirectionalLight3D.new()
-	light.light_energy = 1.4
+	light.light_color = Color(1.0, 0.904, 0.755)
+	light.light_energy = 1.62
 	light.rotation_degrees = Vector3(-50.0, 35.0, 0.0)
 	viewport.add_child(light)
 	_pivot = Node3D.new()

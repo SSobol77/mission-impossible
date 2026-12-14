@@ -195,3 +195,18 @@ Review the Blue scout cowling, tail emblems and wing wires close up, then
 check distant field shimmer, water and orchard placement from flight altitude.
 Run the mobile performance pass on target hardware before release. The
 approved sheets are direction references only. No generated image is shipped.
+
+### Curved airframes and daylight
+
+The wing generator sweeps six points per rib and caps only the outer tip.
+Averaged shell normals stop at collar edges and caps. The red tier-one
+aircraft still fit the 600 triangle limit. Inspect the canopy and the
+leading edge while rotating the model under the warm hangar light.
+
+The valley poplar uses 48 triangles, with timber in slot 29 and three
+overlapping foliage lobes in slot 31. Position-derived variation controls
+width, height, colour and breeze phase without extra material instances.
+The five generated maps and the hangar use ACES tone mapping. Flight maps
+use one warm directional light, cool ambient fill and depth fog beginning
+at 640 metres. Confirm performance on mobile hardware with the entire
+valley in view. The poplar is included inline while LFS upload is unavailable.
