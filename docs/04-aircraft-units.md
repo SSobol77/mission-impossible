@@ -46,6 +46,20 @@ aircraft within ±60° of the tail using the AI intercept solution. Bomber speci
 Same `AircraftDef` resources as player aircraft + `AiProfileDef` (reaction time, aim error cone,
 aggression, preferred band). Difficulty presets: Recruit / Pilot / Ace.
 
+**Allied wingmen (M4-06).** `MissionDef.wingmen` (0–2) Blue aircraft of the player's type, flown by
+`AiInputSource` in wingman mode (`follow(leader, offset)`, profile `content/ai/wingman.tres`) and owned by
+`WingmanSquad` (`src/mission/wingman_squad.gd`). FORMATION replaces PATROL: slot right-behind /
+left-behind at `formation_spacing_m` (45 m); steering aims `FORMATION_LOOKAHEAD_S` of leader travel
+ahead of the slot, throttle corrects the along-track error around the leader's speed
+(`formation_speed_gain`), band follows the leader (level flight: worst slot error ≈ 1.3 m in
+`tests/integration/ai/test_wingmen.gd`, budget 50 m). Commands (`WingmanSquad.command_all`):
+COVER (engage hostile aircraft within `cover_radius_m` of the leader), ATTACK_TARGET (the leader's
+missile lock, else the hostile unit nearest the nose within 30° / 1,500 m; air → INTERCEPT/ATTACK,
+ground → GROUND_ATTACK; falls back to COVER when the target dies or none exists) and ENGAGE_GROUND
+(strafing runs at LOW on hostile ground units within `ground_search_radius_m` of the leader). EVADE
+and RTB keep their priority. Aircraft machine guns (`twin_mg`, `light_mg`) hit ground units from LOW
+(`hits_ground`, band reach 0), so HIGH and MID cannot strafe.
+
 ## 3. Ground units
 
 | Unit | HP | Weapon | Hits bands | Notes |
@@ -81,7 +95,7 @@ of a mission with `MissionDef.ground_battle` (`content/ground/*.tres`, `GroundBa
 listed in `MissionDef.ground_lanes`. Blue advances from the lane start, Red from the lane end; waves of
 `blue_wave` / `red_wave` spawn every `wave_interval_s` per lane up to `max_units_per_side` (pooled slots,
 each with a Health and a LOW-band ground CombatTarget registered in the projectile pool, so aircraft
-guns, missiles and bombs hit them). Per 20 Hz tick each unit keeps or re-acquires (staggered,
+guns (from LOW, M4-06) and bombs hit them). Per 20 Hz tick each unit keeps or re-acquires (staggered,
 `retarget_interval_s`) the nearest enemy within `ground_range_m` and fires `ground_damage` every
 `ground_fire_interval_s` with `ground_accuracy`; tanks deal `tank_vs_truck_multiplier` (2×) to trucks;
 damage of a tick is applied after all units chose their shots (no first-mover bias). Without an enemy

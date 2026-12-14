@@ -15,6 +15,8 @@
 class_name MissionHud
 extends CanvasLayer
 
+## Radio acknowledgements per AiInputSource.Command.
+const WING_ACK_KEYS: Array[StringName] = [&"HUD_WING_ACK_COVER", &"HUD_WING_ACK_ATTACK", &"HUD_WING_ACK_GROUND"]
 const STATUS_HZ: float = 10.0
 const EDGE_PAD: float = 16.0
 const STATE_ICONS: PackedStringArray = ["·", "▸", "✓", "✗"]
@@ -41,6 +43,8 @@ var indicators_usec_total: int = 0
 var camera_ring: HudCameraRing
 ## Bomb impact preview (M4-02).
 var bomb_sight: HudBombSight
+## Wingman command radial (M4-06); hidden without wingmen.
+var wingman_radial: HudWingmanRadial
 
 var _status_since: float = 0.0
 var _out_of_bounds: bool = false
@@ -107,6 +111,9 @@ func bind(p_controller: MissionController) -> void:
 		player.mark_ability.marked.connect(func(_target: CombatTarget) -> void: UiSounds.play(UiSounds.CONFIRM))
 	camera_ring.photo_taken.connect(func() -> void: UiSounds.play(UiSounds.CONFIRM))
 	camera_ring.interrupted.connect(func() -> void: UiSounds.play(UiSounds.ERROR))
+	if controller.wingmen != null:
+		wingman_radial.bind(controller.wingmen)
+		wingman_radial.command_selected.connect(_on_wingman_command)
 	_rebuild_objectives()
 	_refresh_hp()
 	_band.set_band(player.flight.effective_band(), false)
@@ -318,6 +325,15 @@ func show_message(message: ShowMessageActionDef) -> void:
 	_radio.enqueue(message)
 
 
+## Radio acknowledgement of a wingman command (the issued one: no target → "covering you").
+func _on_wingman_command(_requested: AiInputSource.Command, issued: AiInputSource.Command) -> void:
+	var ack: ShowMessageActionDef = ShowMessageActionDef.new()
+	ack.speaker = ShowMessageActionDef.Speaker.WINGMAN
+	ack.text_key = WING_ACK_KEYS[issued]
+	ack.duration_s = 2.5
+	show_message(ack)
+
+
 func _refresh_status() -> void:
 	if director == null:
 		return
@@ -485,6 +501,10 @@ func _build() -> void:
 	_prompt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_prompt.visible = false
 	frame.add_child(_prompt)
+	wingman_radial = _component("hud_wingman_radial")
+	wingman_radial.name = "WingmanRadial"
+	_anchor(wingman_radial, Control.PRESET_TOP_RIGHT, Vector2(-300, 70), Vector2(-40, 260))
+	frame.add_child(wingman_radial)
 
 
 ## Instance of a HUD component scene (`src/ui/hud/components/<file>.tscn`).

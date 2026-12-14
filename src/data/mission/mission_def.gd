@@ -24,6 +24,9 @@ const MAX_SECONDARY: int = 2
 @export var recommended_role: AircraftDef.Role = AircraftDef.Role.FIGHTER
 ## Reserve aircraft after the first one.
 @export_range(0, 9) var player_lives: int = 1
+## Allied AI wingmen flying the player's aircraft type (M4-06), 0..2, flown with `wingman_profile`.
+@export_range(0, 2) var wingmen: int = 0
+@export var wingman_profile: AiProfileDef
 ## 0 = no limit.
 @export_range(0.0, 7200.0, 1.0, "suffix:s") var time_limit_s: float = 0.0
 
@@ -137,6 +140,10 @@ func _validate_identity(errors: PackedStringArray) -> void:
 			errors.append("allowed_aircraft has an empty slot")
 		elif def.team != Team.Faction.BLUE:
 			errors.append("allowed aircraft '%s' is not Blue" % def.id)
+	if wingmen < 0 or wingmen > 2:
+		errors.append("wingmen must be 0..2 (got %d)" % wingmen)
+	if wingmen > 0 and wingman_profile == null:
+		errors.append("wingmen need a wingman_profile")
 	if player_lives < 0 or time_limit_s < 0.0:
 		errors.append("player_lives and time_limit_s must be >= 0")
 

@@ -18,6 +18,10 @@ const ALTITUDE_UP: StringName = &"altitude_up"
 const ALTITUDE_DOWN: StringName = &"altitude_down"
 const SPECIAL: StringName = &"special"
 const PAUSE: StringName = &"pause"
+## Wingman commands (M4-06): HUD commands, not part of the ControlIntent.
+const WINGMAN_ATTACK: StringName = &"wingman_attack"
+const WINGMAN_COVER: StringName = &"wingman_cover"
+const WINGMAN_GROUND: StringName = &"wingman_ground"
 
 ## Analog actions keep their own dead zone at 0; DeviceInputSource applies the radial dead zone
 ## and response curve from Settings to the stick vector instead.
@@ -38,6 +42,9 @@ static func all() -> Array[StringName]:
 		ALTITUDE_DOWN,
 		SPECIAL,
 		PAUSE,
+		WINGMAN_ATTACK,
+		WINGMAN_COVER,
+		WINGMAN_GROUND,
 	]
 
 
@@ -58,6 +65,9 @@ static func install() -> int:
 	created += _ensure(ALTITUDE_DOWN, DIGITAL_DEADZONE, [_key(KEY_E), _button(JOY_BUTTON_DPAD_DOWN)])
 	created += _ensure(SPECIAL, DIGITAL_DEADZONE, [_key(KEY_R), _button(JOY_BUTTON_A)])
 	created += _ensure(PAUSE, DIGITAL_DEADZONE, [_key(KEY_ESCAPE), _button(JOY_BUTTON_START)])
+	created += _ensure(WINGMAN_ATTACK, DIGITAL_DEADZONE, [_key(KEY_1), _button(JOY_BUTTON_DPAD_LEFT)])
+	created += _ensure(WINGMAN_COVER, DIGITAL_DEADZONE, [_key(KEY_2), _button(JOY_BUTTON_Y)])
+	created += _ensure(WINGMAN_GROUND, DIGITAL_DEADZONE, [_key(KEY_3), _button(JOY_BUTTON_DPAD_RIGHT)])
 	# Godot's built-in UI actions carry no face buttons: menus need A = accept, B = cancel.
 	_ensure_event(&"ui_accept", _button(JOY_BUTTON_A))
 	_ensure_event(&"ui_cancel", _button(JOY_BUTTON_B))

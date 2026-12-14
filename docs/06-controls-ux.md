@@ -11,6 +11,7 @@
 | Altitude up / down | Two buttons stacked right edge (or vertical swipe zone) | D-pad up/down | Q / E |
 | Special ability | Right ring button | A / Cross | R |
 | Pause | Top-left button | Start | Esc |
+| Wingman: attack my target / cover me / engage ground (M4-06) | Wingman radial (top right): tap, then pick | D-pad left / Y / D-pad right | 1 / 2 / 3 |
 
 - Optional **tilt steering** (gyroscope) replaces stick X; off by default (decision D-4).
 - **Auto-fire assist** (setting): primary fires automatically when a target is inside the aim cone. Default ON on touch, OFF on gamepad/keyboard.
