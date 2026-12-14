@@ -2,6 +2,10 @@ keys,en,pl
 AIRCRAFT_BLUE_FIGHTER_T1,Blue Kestrel fighter,Myśliwiec Niebieskich Pustułka
 AIRCRAFT_RED_FIGHTER_T1,Red Talon fighter,Myśliwiec Czerwonych Szpon
 UNIT_RED_AA_GUN,Red light AA gun,Lekkie działko plot. Czerwonych
+UNIT_BLUE_LIGHT_TANK,Blue light tank,Lekki czołg Niebieskich
+UNIT_RED_HEAVY_TANK,Red heavy tank,Ciężki czołg Czerwonych
+UNIT_BLUE_TRUCK,Blue supply truck,Ciężarówka zaopatrzenia Niebieskich
+UNIT_RED_TRUCK,Red supply truck,Ciężarówka zaopatrzenia Czerwonych
 WEAPON_LIGHT_MG,Light machine gun,Lekki karabin maszynowy
 WEAPON_TWIN_MG,Twin machine guns,Podwójne karabiny maszynowe
 WEAPON_FLAK_GUN,Flak gun,Działko przeciwlotnicze

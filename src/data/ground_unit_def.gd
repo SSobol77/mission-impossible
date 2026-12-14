@@ -29,6 +29,20 @@ enum Kind { AA_GUN = 0, SAM = 1, RADAR = 2, TANK = 3, TRUCK = 4, STRUCTURE = 5 }
 ## Seconds before a newly acquired target is engaged.
 @export_range(0.0, 10.0, 0.05, "suffix:s") var reaction_time: float = 0.6
 
+@export_group("Ground battle")
+## Lane speed of mobile units (tanks, trucks); 0 = static.
+@export_range(0.0, 40.0, 0.1, "suffix:m/s") var move_speed: float = 0.0
+## Damage of one ground shot (before armour); 0 = no ground weapon.
+@export_range(0.0, 1000.0, 0.5) var ground_damage: float = 0.0
+## Seconds between ground shots.
+@export_range(0.1, 30.0, 0.05, "suffix:s") var ground_fire_interval_s: float = 2.5
+## Ground engagement range; unarmed units halt when an enemy is this close.
+@export_range(0.0, 2000.0, 1.0, "suffix:m") var ground_range_m: float = 0.0
+## Probability that one ground shot hits.
+@export_range(0.0, 1.0, 0.01) var ground_accuracy: float = 0.7
+## Presence weight at capture points (0 = cannot capture).
+@export_range(0.0, 10.0, 0.1) var capture_weight: float = 0.0
+
 
 func aim_error_for(level: Difficulty.Level) -> float:
 	return aim_error_deg[level] if level < aim_error_deg.size() else aim_error_deg[aim_error_deg.size() - 1]
@@ -54,4 +68,26 @@ func validate() -> PackedStringArray:
 				errors.append("aim_error_deg values must be within [0, 45] (got %s)" % value)
 	if reaction_time < 0.0:
 		errors.append("reaction_time must be >= 0")
+	_validate_ground_battle(errors)
 	return errors
+
+
+## True for units that take part in the lane battle (tanks, trucks).
+func is_lane_unit() -> bool:
+	return kind == Kind.TANK or kind == Kind.TRUCK
+
+
+func _validate_ground_battle(errors: PackedStringArray) -> void:
+	if move_speed < 0.0 or ground_damage < 0.0 or ground_range_m < 0.0 or capture_weight < 0.0:
+		errors.append("move_speed, ground_damage, ground_range_m and capture_weight must be >= 0")
+	if ground_accuracy < 0.0 or ground_accuracy > 1.0:
+		errors.append("ground_accuracy must be within [0, 1] (got %s)" % ground_accuracy)
+	if not (ground_fire_interval_s > 0.0):
+		errors.append("ground_fire_interval_s must be > 0")
+	if is_lane_unit():
+		if not (move_speed > 0.0):
+			errors.append("lane unit needs move_speed > 0")
+		if not (ground_range_m > 0.0):
+			errors.append("lane unit needs ground_range_m > 0 (engagement / halt distance)")
+	if kind == Kind.TANK and not (ground_damage > 0.0):
+		errors.append("tank needs ground_damage > 0")

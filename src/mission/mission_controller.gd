@@ -6,6 +6,7 @@
 ## - a `Spawner` is created and prewarmed for every spawn group of the mission,
 ## - the player is placed on the `spawn_blue_player` marker (heading and band of the marker), the
 ##   CombatSession starts with `player_lives` reserve lives,
+## - with `MissionDef.ground_battle`, a `GroundBattle` (+ view) runs on the mission's lanes (M4-04),
 ## - a `MissionDirector` runs against a `SceneMissionWorld`, after units and pools each tick.
 ## Mission selection: `SceneRouter.current_params["mission"]` (a `res://` path or a MissionDef),
 ## else the exported `mission`.
@@ -30,6 +31,9 @@ var sandbox: FlightSandbox
 var spawner: Spawner
 var director: MissionDirector
 var world: SceneMissionWorld
+## Null when the mission has no ground battle.
+var ground_battle: GroundBattle
+var ground_view: GroundBattleView
 
 
 ## Runs before the sibling Aircraft's `_ready` (the whole subtree enters the tree before any node is
@@ -100,6 +104,7 @@ func setup() -> void:
 	spawner.setup_markers(sandbox.map if sandbox.map != null else sandbox)
 	_place_player(player)
 	spawner.prewarm_mission(mission)
+	_setup_ground_battle()
 	world = SceneMissionWorld.new(spawner, player, sandbox.combat_session)
 	director = MissionDirector.new()
 	director.name = "MissionDirector"
@@ -109,6 +114,25 @@ func setup() -> void:
 	GameClock.start_mission()
 	director.start(mission, world)
 	mission_ready.emit()
+
+
+func _setup_ground_battle() -> void:
+	if mission.ground_battle == null:
+		return
+	ground_battle = GroundBattle.new()
+	ground_battle.name = "GroundBattle"
+	ground_battle.projectile_pool = sandbox.projectile_pool
+	add_child(ground_battle)
+	ground_battle.setup(mission.ground_battle, mission.mission_seed)
+	if ground_battle.bind_markers(sandbox.map if sandbox.map != null else sandbox, mission.ground_lanes) == 0:
+		push_error("MissionController: ground battle lanes %s not found in the map" % [mission.ground_lanes])
+		return
+	ground_view = GroundBattleView.new()
+	ground_view.name = "GroundBattleView"
+	sandbox.add_child(ground_view)
+	ground_view.bind(ground_battle)
+	ground_battle.autostep = true
+	ground_battle.start()
 
 
 func is_running() -> bool:

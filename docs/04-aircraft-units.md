@@ -64,6 +64,25 @@ Ground battle model: capture points with ownership 0..100, lanes between them, s
 rock-paper-scissors (tanks > trucks, AA > low aircraft, aircraft > tanks). Ground units are
 lower fidelity than aircraft: updated at 20 Hz, pooled, LOD'd.
 
+**Implementation (M4-04).** `GroundBattle` (`src/mission/ground/ground_battle.gd`) runs the lane battle
+of a mission with `MissionDef.ground_battle` (`content/ground/*.tres`, `GroundBattleDef`) on the lanes
+listed in `MissionDef.ground_lanes`. Blue advances from the lane start, Red from the lane end; waves of
+`blue_wave` / `red_wave` spawn every `wave_interval_s` per lane up to `max_units_per_side` (pooled slots,
+each with a Health and a LOW-band ground CombatTarget registered in the projectile pool, so aircraft
+guns, missiles and bombs hit them). Per 20 Hz tick each unit keeps or re-acquires (staggered,
+`retarget_interval_s`) the nearest enemy within `ground_range_m` and fires `ground_damage` every
+`ground_fire_interval_s` with `ground_accuracy`; tanks deal `tank_vs_truck_multiplier` (2×) to trucks;
+damage of a tick is applied after all units chose their shots (no first-mover bias). Without an enemy
+a unit holds inside any point of its lane its side does not fully own, else moves on at `move_speed`.
+Capture: control in [-100, 100] moves by `100 / capture_time_s × min(weight, max_capture_weight)` per
+second when only one side is present (trucks weigh 2, tanks 1); contested points do not change. A
+destroyed truck delays its side's next wave by `truck_loss_delay_s`. `GroundBattleView` draws one
+MultiMesh per side and kind (placeholder hulls), interpolated between ticks, culled beyond
+`draw_distance_m`. Evidence: a symmetric battle (same wave both sides, 2 lanes × 3 points) keeps the
+time-averaged front within 0.5 ± 0.10 for 20 seeds over 5 min (`tests/unit/mission/test_ground_battle.gd`);
+the standard asymmetric content (3 light tanks + truck vs 2 heavy tanks + truck) averages ≈ 0.54
+(slight Blue edge); `tools/probe_ground_battle.tscn`: 60 units, ≈ 0.25 ms per tick frame on the CI Xeon.
+
 ## 4. Weapons implementation rules
 
 - Guns: pooled fast projectiles with real travel time (not hitscan), so lead aiming matters and

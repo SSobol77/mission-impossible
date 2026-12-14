@@ -32,6 +32,9 @@ const MAX_SECONDARY: int = 2
 @export var triggers: Array[TriggerDef] = []
 @export var spawn_groups: Array[SpawnGroupDef] = []
 @export var rewards: RewardDef
+## Optional lane ground battle (M4-04) on the lanes `ground_lanes` (LanePath3D marker ids).
+@export var ground_battle: GroundBattleDef
+@export var ground_lanes: Array[StringName] = []
 
 
 func objective(objective_id: StringName) -> ObjectiveDef:
@@ -83,6 +86,9 @@ func referenced_markers() -> Array[StringName]:
 		if g != null:
 			for m: StringName in g.referenced_markers():
 				found[m] = true
+	if ground_battle != null:
+		for m: StringName in ground_lanes:
+			found[m] = true
 	var out: Array[StringName] = []
 	out.assign(found.keys())
 	out.sort_custom(func(a: StringName, b: StringName) -> bool: return String(a) < String(b))
@@ -95,6 +101,10 @@ func validate() -> PackedStringArray:
 	_validate_objectives(errors)
 	_validate_groups(errors)
 	_validate_triggers(errors)
+	if ground_battle != null:
+		errors.append_array(ground_battle.validate())
+		if ground_lanes.is_empty():
+			errors.append("ground_battle needs at least one lane id in ground_lanes")
 	if rewards == null:
 		errors.append("rewards must be set")
 	else:
