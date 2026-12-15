@@ -1,12 +1,13 @@
 # SPDX-License-Identifier: GPL-2.0-only
 extends GdUnitTestSuite
 
-## Viewport sizes produced by stretch mode canvas_items/expand (base 1920x1080) on
-## 16:9, 19.5:9 and 4:3 screens, with typical safe-area insets (notch / rounded corners).
+## Viewport sizes produced by stretch mode canvas_items/expand on phone and tablet aspect ratios,
+## including landscape, portrait and typical safe-area insets (notch / rounded corners).
 const CASES: Array[Dictionary] = [
 	{"name": "16:9", "size": Vector2(1920, 1080), "safe": Rect2(0, 0, 1920, 1080)},
 	{"name": "19.5:9 notch", "size": Vector2(2340, 1080), "safe": Rect2(96, 0, 2148, 1046)},
 	{"name": "4:3 tablet", "size": Vector2(1920, 1440), "safe": Rect2(0, 0, 1920, 1440)},
+	{"name": "portrait phone", "size": Vector2(1080, 1920), "safe": Rect2(48, 80, 984, 1760)},
 ]
 const DENSITIES: Array[float] = [1.0, 1.6, 2.4]
 const SCALES: Array[float] = [0.8, 1.0, 1.3]
@@ -56,9 +57,22 @@ func test_stick_zone_free_of_buttons_and_large_enough() -> void:
 	for l: TouchLayout in _all_layouts():
 		for button: TouchLayout.TouchButton in l.centers:
 			assert_bool(l.in_stick_zone(l.centers[button])).is_false()
-		# The full stick base fits into the zone at least once.
-		assert_float(l.stick_zone.size.x).is_greater(l.stick_radius * 2.0)
-		assert_float(l.stick_zone.size.y).is_greater(l.stick_radius * 2.0)
+		# The joystick occupies the inner ring of the larger radar control.
+		assert_float(l.radar_radius).is_greater(l.stick_radius)
+		assert_float(l.stick_radius).is_greater(0.0)
+
+
+func test_radar_and_stick_are_concentric_safe_and_clear_of_buttons() -> void:
+	for l: TouchLayout in _all_layouts():
+		var radar_bounds: Rect2 = Rect2(
+			l.radar_center - Vector2.ONE * l.radar_radius, Vector2.ONE * l.radar_radius * 2.0
+		)
+		assert_bool(l.safe_rect.encloses(radar_bounds)).is_true()
+		assert_vector(l.stick_center).is_equal(l.radar_center)
+		assert_float(l.radar_radius).is_greater(l.stick_radius)
+		for button: TouchLayout.TouchButton in l.centers:
+			var clearance: float = l.radar_radius + l.radii[button]
+			assert_float(l.radar_center.distance_to(l.centers[button])).is_greater_equal(clearance)
 
 
 func test_left_handed_mirrors_combat_controls() -> void:
@@ -67,7 +81,8 @@ func test_left_handed_mirrors_combat_controls() -> void:
 	assert_float(left.centers[TouchLayout.TouchButton.FIRE].x).is_equal_approx(
 		1920.0 - right.centers[TouchLayout.TouchButton.FIRE].x, 1e-3
 	)
-	assert_float(left.stick_zone.position.x).is_greater(960.0)
+	assert_float(left.stick_center.x).is_greater(960.0)
+	assert_float(left.stick_center.x).is_equal_approx(1920.0 - right.stick_center.x, 1e-3)
 	assert_float(left.centers[TouchLayout.TouchButton.PAUSE].x).is_greater(960.0)
 	assert_float(right.centers[TouchLayout.TouchButton.PAUSE].x).is_less(960.0)
 

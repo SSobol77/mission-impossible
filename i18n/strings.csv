@@ -59,7 +59,7 @@ TUT_WRONG_BAND,Not from that band: attack from %s. The target is back.,Nie z teg
 MSG_M00_WELCOME,"Command here. Follow the yellow prompts, pilot.","Tu dowództwo. Wykonuj żółte polecenia, pilocie."
 MSG_M00_DONE,Training complete. Welcome to the squadron!,Szkolenie ukończone. Witaj w eskadrze!
 HUD_CAMERA,Camera recording… %d%%,Kamera nagrywa… %d%%
-AIRCRAFT_BLUE_SCOUT_T1,Blue Swift scout,Zwiadowca Niebieskich Jerzyk
+AIRCRAFT_BLUE_SCOUT_T1,Blue Żubr-2 scout,Zwiadowca Niebieskich Żubr-2
 DRONE_RED_WATCHER,Red Watcher drone,Dron obserwacyjny Czerwonych Strażnik
 MISSION_M01_TITLE,Eyes on the River,Oczy na rzece
 MISSION_M01_BRIEFING,Red engineers are scouting the river fords for a crossing. Fly the scout up the river and photograph all four ford sites: stay within 250 m and hold the camera. HIGH band keeps you above their light AA. A Watcher drone circles the valley: shoot it down if you can.,"Saperzy Czerwonych szukają brodów na rzece. Przeleć zwiadowcą wzdłuż rzeki i sfotografuj wszystkie cztery brody: trzymaj się w promieniu 250 m i przytrzymaj kamerę. Wysoki pułap chroni przed lekką artylerią plot. Nad doliną krąży dron Strażnik: zestrzel go, jeśli zdołasz."
@@ -112,7 +112,7 @@ HANGAR_STAT_ARMOR,Armour,Pancerz
 HANGAR_STAT_FIREPOWER,Firepower,Siła ognia
 HANGAR_STAT_ORDNANCE,Ordnance,Ładunek
 HANGAR_STAT_RADAR,Radar,Radar
-AIRCRAFT_BLUE_SCOUT_T2,Blue Swift Mk2 scout,Zwiadowca Niebieskich Jerzyk Mk2
+AIRCRAFT_BLUE_SCOUT_T2,Blue Swift scout,Zwiadowca Niebieskich Jerzyk
 AIRCRAFT_BLUE_SCOUT_T3,Blue Kestrel scout,Zwiadowca Niebieskich Pustułka
 AIRCRAFT_BLUE_FIGHTER_T2,Blue Lancer Jet fighter,Myśliwiec Niebieskich Lansjer Jet
 AIRCRAFT_BLUE_FIGHTER_T3,Blue Sabrewing fighter,Myśliwiec Niebieskich Szablokrył

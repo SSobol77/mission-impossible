@@ -80,3 +80,14 @@ depends: M1-08
 
 **Acceptance criteria**
 - [ ] Bluetooth controller works on Android and iOS; touch UI hides while gamepad active.
+
+## [M6-11] Combine touch joystick and radar
+labels: type:feature, area:ui, prio:P1, size:S
+depends: M1-09
+
+**Scope:** Combine the touch joystick and mission radar as a compact bottom-left control with concentric rings; adapt the layout to safe areas and viewport size.
+
+**Acceptance criteria**
+- [ ] Radar remains readable around the joystick; the joystick accepts touch and does not intercept unrelated HUD interaction.
+- [ ] Combined control stays inside safe areas across phone and tablet aspect ratios, including handedness mirroring.
+- [ ] Tests cover layout bounds, joystick intents and radar refresh/heading updates.

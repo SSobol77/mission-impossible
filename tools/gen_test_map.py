@@ -130,24 +130,37 @@ def water_strip() -> Mesh:
 
 def poplar() -> Mesh:
     mesh = Mesh()
-    box(mesh, (-0.35, 0.0, -0.35), (0.35, 2.5, 0.35), EARTH)
-    crown = [ring(0.0, 0.05, 0.05, 6), ring(0.0, 2.4, 2.4, 6), ring(0.0, 0.05, 0.05, 6)]
-    # Rotate the loft rings (built along Z) into a vertical crown along Y: swap y/z.
-    crown = [[(p[0], 2.0 + 0.0 * p[2], p[1]) for p in crown[0]],
-             [(p[0], 4.5, p[1]) for p in crown[1]],
-             [(p[0], 13.0, p[1]) for p in crown[2]]]
-    for k in range(2):
-        lower, upper = crown[k], crown[k + 1]
-        mid = (0.0, (lower[0][1] + upper[0][1]) / 2, 0.0)
-        for i in range(6):
-            j = (i + 1) % 6
-            face_mid = tuple((lower[i][c] + upper[i][c] + upper[j][c] + lower[j][c]) / 4 for c in range(3))
-            outward = (face_mid[0] - mid[0], 0.0, face_mid[2] - mid[2])
-            mesh.quad(lower[i], upper[i], upper[j], lower[j], GRASS, None, outward)
-    # Darker crown: shade variant.
-    shade = palette_uv(GRASS, 2)
-    for k in range(36, len(mesh.uvs)):
-        mesh.uvs[k] = shade
+    # A tapered open trunk and three offset foliage lobes. The shared mesh
+    # stays below 50 triangles even when every instance is in the frustum.
+    def point(x, y, z, r, angle):
+        return (x + r * math.cos(angle), y, z + r * math.sin(angle))
+
+    for i in range(4):
+        a, b = i * math.pi / 2, (i + 1) * math.pi / 2
+        mesh.quad(point(0, -.45, 0, .48, a), point(.18, 5, 0, .21, a),
+                  point(.18, 5, 0, .21, b), point(0, -.45, 0, .48, b),
+                  29, None, (math.cos(a+.78), 0, math.sin(a+.78)))
+
+    def crown(x, y, z, radius, height_m, angle, tall):
+        top = (x + .21, y + height_m, z - .3)
+        foot = (x - .1, y - .59 * height_m, z)
+        for j in range(5):
+            def rim(k, upper):
+                t = angle + k * math.tau / 5
+                r = radius * (1.0 + .11 * math.sin(3*t)) * (.76 if upper else 1)
+                return point(x, y + (.59 * height_m if upper else 0) + .43 * math.sin(t*2), z, r, t)
+            a, b = rim(j, False), rim(j+1, False)
+            c, d = (rim(j, True), rim(j+1, True)) if tall else (a, b)
+            mid = angle + (j + .5) * math.tau / 5
+            out = (math.cos(mid), 0, math.sin(mid))
+            mesh.tri(foot, b, a, 31, None, out)
+            if tall:
+                mesh.quad(a, b, d, c, 31, None, out)
+            mesh.tri(c, d, top, 31, None, out)
+
+    crown(0, 6.1, 0, 3.15, 7.3, .11, True)
+    crown(-1.93, 5.2, .88, 2.45, 4.5, .61, False)
+    crown(1.82, 5.55, -.62, 2.72, 4.95, 1.81, False)
     return mesh
 
 
@@ -165,15 +178,28 @@ def rock() -> Mesh:
 
 def farmhouse() -> Mesh:
     mesh = Mesh()
-    box(mesh, (-5.0, 0.0, -3.5), (5.0, 4.0, 3.5), 14)  # industry grey-beige walls
+    box(mesh, (-5.0, 0.0, -3.5), (5.0, 4.0, 3.5), 19)  # warm ivory walls
     # Gable roof: two slopes + two gable triangles.
     a, b = (-5.6, 4.0, -4.1), (5.6, 4.0, -4.1)
     c, d = (5.6, 4.0, 4.1), (-5.6, 4.0, 4.1)
     r0, r1 = (-5.6, 7.0, 0.0), (5.6, 7.0, 0.0)
-    mesh.quad(a, r0, r1, b, ROCK, None, (0.0, 1.0, -1.0))
-    mesh.quad(d, c, r1, r0, ROCK, None, (0.0, 1.0, 1.0))
-    mesh.tri((-5.0, 4.0, -3.5), (-5.0, 4.0, 3.5), (-5.0, 7.0, 0.0), 14, None, (-1.0, 0.0, 0.0))
-    mesh.tri((5.0, 4.0, -3.5), (5.0, 4.0, 3.5), (5.0, 7.0, 0.0), 14, None, (1.0, 0.0, 0.0))
+    mesh.quad(a, r0, r1, b, 27, None, (0.0, 1.0, -1.0))
+    mesh.quad(d, c, r1, r0, 27, None, (0.0, 1.0, 1.0))
+    mesh.tri((-5.0, 4.0, -3.5), (-5.0, 4.0, 3.5), (-5.0, 7.0, 0.0), 19, None, (-1.0, 0.0, 0.0))
+    mesh.tri((5.0, 4.0, -3.5), (5.0, 4.0, 3.5), (5.0, 7.0, 0.0), 19, None, (1.0, 0.0, 0.0))
+    for side in (-1, 1):
+        for x in (-3.6, -1.9, 1.9, 3.6):
+            box(mesh, (x-.52, 1.5, side*3.5-.06), (x+.52, 2.8, side*3.5+.06), 21)
+            for w,h in ((.065,1.32),(1.06,.07)):
+                face = side * 3.58
+                mesh.quad((x-w/2,2.15-h/2,face),(x+w/2,2.15-h/2,face),
+                          (x+w/2,2.15+h/2,face),(x-w/2,2.15+h/2,face),28,None,(0,0,side))
+        box(mesh, (-5.7,3.83,side*4.1-.08),(5.7,4.03,side*4.1+.08),29)
+        box(mesh, (-1.12,2.73,side*3.8-.45),(1.12,2.87,side*3.8+.45),26)
+        box(mesh, (-1.1,0,side*3.8-.45),(1.1,.22,side*3.8+.45),28)
+        box(mesh, (-.7, 0, side*3.5-.09), (.7, 2.72, side*3.5+.09), 29)
+    box(mesh, (2.6, 4.7, -.36), (3.4, 8.2, .45), 27)
+    box(mesh, (2.45, 8.2, -.51), (3.55, 8.5, .6), 28)
     return mesh
 
 
@@ -215,6 +241,26 @@ def scatter(rng: random.Random) -> dict[str, list[tuple[float, float, float, flo
         if ok(x, z, 150.0) and abs(x) < 1950:
             out["houses"].append((x, height(x, z), z, rng.choice((0.0, 90.0, 180.0, 270.0)) + rng.uniform(-8, 8),
                                   1.0))
+    # Preserve the mission seed sequence above. Add groves on the two banks
+    # and a few small orchard rows beside the existing farmhouses.
+    for side in (-1, 1):
+        for run in range(32):
+            start = -2800 + run * 175 + rng.uniform(-18, 18)
+            if rng.random() < 0.21:
+                continue
+            for index in range(12):
+                z = start + 8.5 * index + rng.uniform(-2, 2)
+                x = river_x(z) + side * rng.uniform(86, 116)
+                if ok(x, z, 82.0):
+                    out["trees"].append((x, height(x, z), z, rng.uniform(0, 360), rng.uniform(0.7, 1.26)))
+    for hx, _, hz, yaw, _ in out["houses"]:
+        angle = math.radians(yaw)
+        for j in range(6):
+            dx = 7.5 * j - 18.75
+            x = hx + dx * math.cos(angle) + 17 * math.sin(angle)
+            z = hz - dx * math.sin(angle) + 17 * math.cos(angle)
+            if ok(x, z, 115.0):
+                out["trees"].append((x, height(x, z), z, rng.uniform(0, 360), rng.uniform(0.55, 0.91)))
     pylons: list[tuple[float, float, float, float, float]] = []
     steps = int(2 * HALF_PLAY / PYLON_SPACING)
     for k in range(steps):
@@ -375,27 +421,28 @@ def map_scene(instances: dict[str, list[tuple[float, float, float, float, float]
         )
     bounds = ext_res("Resource", f"res://{MAP_DIR}/bounds.tres")
     marker_sub, marker_nodes = markers_block(ext_res, markers, lane, lanes)
+    lighting = ext_res("Script", "res://src/mission/river_light.gd")
     header = f"[gd_scene load_steps={len(ext) + 5} format=3]\n\n" + "\n".join(ext) + "\n\n"
     sub = (
         '[sub_resource type="ProceduralSkyMaterial" id="sky_mat"]\n'
-        'sky_top_color = Color(0.36, 0.56, 0.84, 1)\n'
-        'sky_horizon_color = Color(0.72, 0.8, 0.88, 1)\n'
-        'ground_horizon_color = Color(0.72, 0.8, 0.88, 1)\n'
+        'sky_top_color = Color(0.225, 0.43, 0.731, 1)\n'
+        'sky_horizon_color = Color(0.84, 0.825, 0.775, 1)\n'
+        'ground_horizon_color = Color(0.84, 0.825, 0.775, 1)\n'
         'ground_bottom_color = Color(0.42, 0.47, 0.38, 1)\n'
-        "sun_angle_max = 20.0\n\n"
+        "sun_angle_max = 7.0\n\n"
         '[sub_resource type="Sky" id="sky"]\nsky_material = SubResource("sky_mat")\n\n'
         '[sub_resource type="Environment" id="env"]\n'
         "background_mode = 2\n"
         'sky = SubResource("sky")\n'
         "ambient_light_source = 2\n"
-        'ambient_light_color = Color(0.62, 0.68, 0.78, 1)\n'
-        "ambient_light_energy = 0.55\n"
-        "tonemap_mode = 0\n"
+        'ambient_light_color = Color(0.57, 0.66, 0.81, 1)\n'
+        "ambient_light_energy = 0.63\n"
+        "tonemap_mode = 3\ntonemap_exposure = 1.08\ntonemap_white = 4.0\n"
         "fog_enabled = true\n"
         "fog_mode = 1\n"
-        'fog_light_color = Color(0.72, 0.8, 0.88, 1)\n'
-        "fog_density = 0.45\n"
-        "fog_depth_begin = 1800.0\n"
+        'fog_light_color = Color(0.84, 0.825, 0.775, 1)\n'
+        "fog_density = 0.58\n"
+        "fog_depth_begin = 640.0\n"
         "fog_depth_end = 4200.0\n"
         "fog_sky_affect = 0.0\n\n"
         + marker_sub
@@ -408,10 +455,11 @@ def map_scene(instances: dict[str, list[tuple[float, float, float, float, float]
         '[node name="Sun" type="DirectionalLight3D" parent="."]\n'
         "transform = Transform3D(0.866025, -0.383022, 0.321394, 0, 0.642788, 0.766044, -0.5, -0.663414, "
         "0.556670, 0, 400, 0)\n"
-        "light_energy = 0.9\n"
+        "light_color = Color(1, 0.904, 0.755, 1)\nlight_energy = 1.42\nshadow_bias = 0.047\nshadow_normal_bias = 1.25\n"
         "shadow_enabled = true\n"
         "directional_shadow_max_distance = 600.0\n\n"
-        '[node name="Terrain" type="Node3D" parent="."]\n\n'
+        '[node name="Terrain" type="Node3D" parent="."]\n'
+        f'script = ExtResource("{lighting}")\n\n'
         + "\n".join(nodes[: CHUNKS * CHUNKS + 1])
         + '\n[node name="Props" type="Node3D" parent="."]\n\n'
         + "\n".join(nodes[CHUNKS * CHUNKS + 1:])

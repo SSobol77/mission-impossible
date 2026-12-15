@@ -28,7 +28,7 @@ func _drag(index: int, pos: Vector2) -> bool:
 
 
 func _stick_point() -> Vector2:
-	return _layout.stick_zone.get_center()
+	return _layout.stick_center
 
 
 func test_three_simultaneous_touches_stick_fire_altitude() -> void:
@@ -55,10 +55,10 @@ func test_three_simultaneous_touches_stick_fire_altitude() -> void:
 	assert_int(_state.active_fingers()).is_equal(2)
 
 
-func test_floating_stick_appears_under_finger_and_clamps() -> void:
+func test_stick_uses_radar_center_and_clamps_to_inner_ring() -> void:
 	var p: Vector2 = _stick_point()
 	_touch(0, p, true)
-	assert_vector(_state.stick_origin).is_equal(_layout.clamp_stick_origin(p))
+	assert_vector(_state.stick_origin).is_equal(p)
 	_drag(0, p + Vector2(-_layout.stick_radius * 5.0, 0.0))
 	assert_vector(_state.stick_vector).is_equal_approx(Vector2(-1.0, 0.0), Vector2(1e-5, 1e-5))
 	_touch(0, p, false)
@@ -66,10 +66,9 @@ func test_floating_stick_appears_under_finger_and_clamps() -> void:
 	assert_vector(_state.stick_vector).is_equal(Vector2.ZERO)
 
 
-func test_stick_origin_near_edge_keeps_base_on_screen() -> void:
-	_touch(0, Vector2(2.0, 1078.0), true)
-	assert_float(_state.stick_origin.x).is_greater_equal(_layout.stick_radius)
-	assert_float(_state.stick_origin.y).is_less_equal(1080.0 - _layout.stick_radius)
+func test_stick_ignores_touches_outside_inner_ring() -> void:
+	var outside: Vector2 = _layout.stick_center + Vector2(_layout.stick_radius + 1.0, 0.0)
+	assert_bool(_touch(0, outside, true)).is_false()
 
 
 func test_second_finger_in_stick_zone_is_ignored() -> void:

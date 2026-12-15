@@ -31,12 +31,12 @@ ROOT = Path(__file__).resolve().parent.parent
 SIZE_PX = 48
 MAX_IOU = 0.80
 
-# (Red model, Blue counterpart). The Blue scout model lands with the Blue roster (M4-10); until then
-# the Red scout is compared with the Blue fighter, the only Blue aircraft of similar size.
+# Compare each faction against the same aircraft role and tier.
 PAIRS: list[tuple[str, str]] = [
-    ("assets/aircraft/red/fighter_t1/ac_red_fighter_t1.glb", "assets/aircraft/blue/fighter_t1/ac_blu_fighter_t1.glb"),
-    ("assets/aircraft/red/scout_t1/ac_red_scout_t1.glb", "assets/aircraft/blue/fighter_t1/ac_blu_fighter_t1.glb"),
-    ("assets/aircraft/red/bomber_t1/ac_red_bomber_t1.glb", "assets/aircraft/blue/bomber_t1/ac_blu_bomber_t1.glb"),
+    (f"assets/aircraft/red/{role}_t{tier}/ac_red_{role}_t{tier}.glb",
+     f"assets/aircraft/blue/{role}_t{tier}/ac_blu_{role}_t{tier}.glb")
+    for tier in (1, 2, 3) for role in ("fighter", "scout", "bomber")
+] + [
     ("assets/ground/red/tank/gu_red_tank.glb", "assets/ground/blue/tank/gu_blu_tank.glb"),
     ("assets/ground/red/truck/gu_red_truck.glb", "assets/ground/blue/truck/gu_blu_truck.glb"),
 ]

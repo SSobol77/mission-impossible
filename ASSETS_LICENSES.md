@@ -11,7 +11,7 @@ Allowed licenses: CC0-1.0, CC-BY-4.0 (attribution in credits), OFL-1.1 (fonts).
 | `assets/ui/fonts/ui_neu_font_jetbrainsmono_regular.ttf` (JetBrains Mono 2.305; licence `ui_neu_font_jetbrainsmono_ofl.txt`) | The JetBrains Mono Project Authors | https://github.com/JetBrains/JetBrainsMono | OFL-1.1 | Debug overlay; fallback for symbols missing in Inter (▸ ⚠). |
 | `assets/ui/fonts/ui_neu_font_inter_ofl.txt`, `ui_neu_font_rajdhani_ofl.txt`, `ui_neu_font_jetbrainsmono_ofl.txt` | (font authors above) | (as above) | OFL-1.1 | Licence texts shipped with the fonts. |
 
-Original hand-written resources (no generator, no source file): `assets/palette/pal_neu_material.tres`
+Original hand-written resources (no generator, no source file): `assets/palette/pal_neu_surface.gdshader`, `assets/palette/pal_neu_material.tres`
 (shared palette material, original work). Script-generated assets are listed in
 `assets/generated_assets.txt` instead.
 

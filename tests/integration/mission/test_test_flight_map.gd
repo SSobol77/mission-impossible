@@ -53,3 +53,19 @@ func test_sandbox_flies_with_keyboard_actions() -> void:
 	Input.flush_buffered_events()
 	# One second of full right turn at cruise speed (110 deg/s) from heading 0.
 	assert_float(sandbox.aircraft.flight.heading).is_between(100.0, 115.0)
+
+
+func test_river_receives_shadows_without_casting_the_bed_onto_the_water() -> void:
+	var map: Node3D = (load(MAP) as PackedScene).instantiate()
+	add_child(map)
+	auto_free(map)
+	var receiver_count: int = 0
+	for section: Node in map.get_node("Terrain").get_children():
+		var bank: bool = section.name in [&"Water", &"Terrain10", &"Terrain11", &"Terrain12"]
+		for node: Node in section.find_children("*", "MeshInstance3D", true, false):
+			var mesh := node as MeshInstance3D
+			var disabled: bool = mesh.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			assert_bool(disabled == bank).is_true()
+			if disabled:
+				receiver_count += 1
+	assert_int(receiver_count).is_equal(4)

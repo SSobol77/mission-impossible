@@ -8,10 +8,10 @@ final art/audio is required. Issue = backlog item that produces it.
 
 | ID range | Count | Needed by | Final by | Issue | Status |
 |----------|-------|-----------|----------|-------|--------|
-| AC-BLU-FTR-T1 | 1 | M1 | M4 | M1-05 (placeholder), M4-10 (final) | spec |
-| AC-BLU-SCT-T1, AC-BLU-BMR-T1 | 2 | M3 / M4 | M4 | M4-10 | spec |
-| AC-BLU-*-T2, AC-BLU-*-T3 | 6 | M4 | M7 | M4-10 | spec |
-| AC-RED-*-T1..T3 | 9 | M2 (fighter), M3 (bomber) | M4 | M4-07 | spec |
+| AC-BLU-FTR-T1 | 1 | M1 | M4 | M1-05 (placeholder), M4-10 (final) | review (gameplay geometry) |
+| AC-BLU-SCT-T1, AC-BLU-BMR-T1 | 2 | M3 / M4 | M4 | M4-10 | review (gameplay geometry) |
+| AC-BLU-*-T2, AC-BLU-*-T3 | 6 | M4 | M7 | M4-10 | review (gameplay geometry) |
+| AC-RED-*-T1..T3 | 9 | M2 (fighter), M3 (bomber) | M4 | M4-07 | review (gameplay geometry) |
 
 ## 2. Drones (6)
 

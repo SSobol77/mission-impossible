@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-2.0-only
-## On-screen touch controls (UI-HUD-TOUCH): floating stick, FIRE, 2ND, altitude ▲/▼, SPECIAL, pause.
+## On-screen touch controls (UI-HUD-TOUCH): radar-centered stick, FIRE, 2ND, altitude ▲/▼, SPECIAL, pause.
 ##
 ## UI layer only: receives screen-touch events, feeds them into a TouchState (read by
 ## TouchInputSource each physics tick) and draws the controls. Layout comes from TouchLayout with
@@ -10,6 +10,7 @@ class_name TouchControls
 extends Control
 
 signal pause_requested
+signal layout_changed
 
 const LABELS: Dictionary[TouchLayout.TouchButton, String] = {
 	TouchLayout.TouchButton.FIRE: "FIRE",
@@ -81,6 +82,7 @@ func rebuild_layout() -> void:
 	layout = TouchLayout.new(vp_size, safe_area_in_viewport(vp_size, window_size), density, user_scale, mirror)
 	state.set_layout(layout)
 	queue_redraw()
+	layout_changed.emit()
 
 
 ## Display safe area (notch, cut-outs, rounded corners) converted to viewport coordinates.
@@ -129,17 +131,11 @@ func _draw() -> void:
 
 func _draw_stick() -> void:
 	var alpha: float = opacity * (0.9 if state.is_stick_active() else 0.35)
-	var origin: Vector2 = state.stick_origin if state.is_stick_active() else _stick_hint_position()
-	draw_circle(origin, layout.stick_radius, COLOR_FILL * Color(1, 1, 1, alpha * 0.6))
+	var origin: Vector2 = layout.stick_center
+	draw_circle(origin, layout.stick_radius, COLOR_FILL * Color(1, 1, 1, alpha * 0.18))
 	draw_arc(origin, layout.stick_radius, 0.0, TAU, 64, COLOR_EDGE * Color(1, 1, 1, alpha), 3.0, true)
 	var knob: Vector2 = origin + state.stick_vector * layout.stick_radius
 	draw_circle(knob, layout.stick_radius * 0.42, COLOR_PRESSED * Color(1, 1, 1, alpha))
-
-
-## Where the stick appears when idle: lower part of the stick zone, as a hint for new players.
-func _stick_hint_position() -> Vector2:
-	var zone: Rect2 = layout.stick_zone
-	return layout.clamp_stick_origin(Vector2(zone.get_center().x, zone.end.y - layout.stick_radius * 1.6))
 
 
 func _on_button_pressed(button: TouchLayout.TouchButton) -> void:

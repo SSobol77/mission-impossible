@@ -52,7 +52,7 @@ func _inject_touches() -> void:
 	var layout: TouchLayout = (found[0] as TouchControls).layout
 	# Layout is in viewport units; injected events are in window pixels (stretch mode scales them).
 	_to_window = Vector2(DisplayServer.window_get_size()) / get_viewport().get_visible_rect().size
-	var stick: Vector2 = layout.stick_zone.get_center() + Vector2(0.0, layout.stick_zone.size.y * 0.2)
+	var stick: Vector2 = layout.stick_center
 	_touch(0, stick, true)
 	_drag(0, stick + Vector2(layout.stick_radius * 0.7, -layout.stick_radius * 0.4))
 	_touch(1, layout.centers[TouchLayout.TouchButton.FIRE], true)

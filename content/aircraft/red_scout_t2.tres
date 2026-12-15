@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="AircraftDef" load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://src/data/aircraft_def.gd" id="1_def"]
-[ext_resource type="PackedScene" path="res://assets/aircraft/red/scout_t1/ac_red_scout_t1.glb" id="2_model"]
+[ext_resource type="PackedScene" path="res://assets/aircraft/red/scout_t2/ac_red_scout_t2.glb" id="2_model"]
 [ext_resource type="Resource" path="res://content/abilities/mark_scout.tres" id="3_mark"]
 
 [resource]

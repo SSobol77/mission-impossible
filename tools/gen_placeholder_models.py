@@ -242,6 +242,9 @@ class SpinAnimation:
 def build_glb(name: str, parts: list[Part], animations: list[SpinAnimation] | None = None) -> bytes:
     """Binary glTF with a root node `name`, one child node per part, one shared material
     `mat_palette` (mapped to the palette material in the .import) and optional spin animations."""
+    if name.startswith("gu_"):
+        import sky_art
+        sky_art.finish_ground(sys.modules[__name__], name, parts)
     buffer = bytearray()
     views: list[dict] = []
     accessors: list[dict] = []
@@ -982,6 +985,15 @@ MODELS = {
     "assets/ground/blue/truck/gu_blu_truck.glb": blue_truck_glb,
     "assets/ground/blue/truck/gu_blu_truck_destroyed.glb": blue_truck_destroyed_glb,
 }
+
+
+def register_art() -> None:
+    import sys
+    import sky_art
+    sky_art.register(sys.modules[__name__], MODELS)
+
+
+register_art()
 
 
 def main() -> int:
