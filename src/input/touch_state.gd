@@ -1,11 +1,11 @@
 # SPDX-License-Identifier: GPL-2.0-only
-## Multi-touch state machine of the on-screen controls (floating stick + buttons).
+## Multi-touch state machine of the on-screen controls (radar-anchored stick + buttons).
 ##
 ## Fed with InputEventScreenTouch / InputEventScreenDrag by the UI layer (TouchControls), read
 ## once per physics tick by TouchInputSource. Each finger (event index) is bound at touch-down to
 ## at most one control and keeps it until release, so stick + fire + altitude with three fingers
-## work independently. A touch-down in the stick zone places the stick base under the finger
-## (floating stick); the stick vector is the finger offset divided by the stick radius, length <= 1.
+## work independently. The stick stays centered in the radar; its vector is the finger offset
+## divided by the inner-ring radius, length <= 1.
 class_name TouchState
 extends RefCounted
 
@@ -15,7 +15,7 @@ signal button_pressed(button: TouchLayout.TouchButton)
 const NO_FINGER: int = -1
 
 var layout: TouchLayout
-## Stick base position while a finger holds the stick (viewport px).
+## Fixed stick/radar center (viewport px).
 var stick_origin: Vector2 = Vector2.ZERO
 var stick_finger: int = NO_FINGER
 ## Raw stick vector in screen orientation (x right, y down), length <= 1.
@@ -79,7 +79,7 @@ func _on_touch(index: int, position: Vector2, pressed: bool) -> bool:
 		return true
 	if stick_finger == NO_FINGER and layout.in_stick_zone(position):
 		stick_finger = index
-		stick_origin = layout.clamp_stick_origin(position)
+		stick_origin = layout.stick_center
 		_update_stick(position)
 		return true
 	return false

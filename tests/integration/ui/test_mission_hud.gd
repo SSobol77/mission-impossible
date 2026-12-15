@@ -138,6 +138,32 @@ func test_radar_is_heading_up_and_clamped() -> void:
 	assert_float(far.length()).is_equal_approx(100.0, 0.01)
 
 
+func test_touch_radar_is_concentric_and_refreshes() -> void:
+	var menu: SandboxMenu = _sandbox.get_node(^"SandboxMenu")
+	menu.enable_touch(true)
+	_hud.apply_safe_area()
+	var touch: TouchControls = menu.touch_controls
+	var layout: TouchLayout = touch.layout
+	var radar: RadarView = _hud.radar()
+	assert_bool(radar.compact_mode).is_true()
+	assert_vector(radar.position).is_equal_approx(
+		layout.radar_center - Vector2.ONE * layout.radar_radius, Vector2(0.01, 0.01)
+	)
+	assert_vector(radar.size).is_equal_approx(Vector2.ONE * layout.radar_radius * 2.0, Vector2(0.01, 0.01))
+	assert_float(layout.radar_radius).is_greater(layout.stick_radius)
+	assert_int(touch.mouse_filter).is_equal(Control.MOUSE_FILTER_IGNORE)
+	assert_int(radar.mouse_filter).is_equal(Control.MOUSE_FILTER_IGNORE)
+	var before: int = radar.redraws
+	radar._process(1.0 / RadarView.REFRESH_HZ)
+	await get_tree().process_frame
+	assert_int(radar.redraws).is_equal(before + 1)
+	var origin: Vector2 = _hud.contacts.player_ground()
+	var contact: Vector2 = origin + Vector2(0.0, -750.0)
+	var heading_north: Vector2 = RadarView.to_radar(origin, 0.0, contact, radar.range_m, layout.radar_radius)
+	var heading_east: Vector2 = RadarView.to_radar(origin, 90.0, contact, radar.range_m, layout.radar_radius)
+	assert_float(heading_north.distance_to(heading_east)).is_greater(1.0)
+
+
 func test_formatting_helpers() -> void:
 	assert_str(MissionHud.format_time(252.9)).is_equal("04:12")
 	assert_str(MissionHud.format_time(INF)).is_equal("--:--")

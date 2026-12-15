@@ -14,6 +14,7 @@ const BACKGROUND: Color = Color(0.03, 0.06, 0.1, 0.55)
 
 var contacts: HudContacts
 var redraws: int = 0
+var compact_mode: bool = false
 
 var _since: float = 0.0
 
@@ -59,7 +60,8 @@ func _draw_content() -> void:
 	var centre: Vector2 = size * 0.5
 	draw_circle(centre, radius, BACKGROUND)
 	draw_arc(centre, radius, 0.0, TAU, 48, RIM, 2.0)
-	draw_arc(centre, radius * 0.5, 0.0, TAU, 32, Color(RIM, 0.25), 1.0)
+	if not compact_mode:
+		draw_arc(centre, radius * 0.5, 0.0, TAU, 32, Color(RIM, 0.25), 1.0)
 	if contacts == null or contacts.player == null:
 		return
 	var origin: Vector2 = contacts.player_ground()

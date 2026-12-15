@@ -4,8 +4,8 @@
 
 | Intent | Touch (default) | Gamepad | Keyboard + mouse (Linux) |
 |--------|-----------------|---------|--------------------------|
-| Steer (turn) | Left floating virtual stick, X axis | Left stick X | A / D (or mouse X, optional) |
-| Throttle | Left stick Y | Left stick Y / triggers | W / S |
+| Steer (turn) | Inner joystick ring at the bottom-left radar, X axis | Left stick X | A / D (or mouse X, optional) |
+| Throttle | Inner joystick ring Y axis | Left stick Y / triggers | W / S |
 | Fire primary | Right big button (hold) | RT / R2 | Space / LMB |
 | Fire secondary | Right small button | RB / R1 | F / RMB |
 | Altitude up / down | Two buttons stacked right edge (or vertical swipe zone) | D-pad up/down | Q / E |
@@ -20,10 +20,11 @@
   (`controls/stick_dead_zone` for touch, `controls/gamepad_dead_zone` 0.15 and
   `controls/gamepad_response_exponent` 1.5 for gamepads: radial dead zone, then power curve).
 - Touch: `TouchLayout` (geometry in dp from screen DPI, safe area, `touch_scale`, `left_handed`;
-  every target ≥ 48 dp), `TouchState` (multi-touch, one control per finger, floating stick placed
-  under the finger), `TouchInputSource` (stick dead zone `controls/stick_dead_zone`, edge-triggered
-  altitude) and the UI node `TouchControls`. Left-handed mirrors everything, pause included. On
-  desktop run the game with `-- --touch` to try the touch layout with the mouse (phone-sized preview).
+  every button target ≥ 48 dp), `TouchState` (multi-touch, one control per finger, joystick anchored
+  inside the radar ring), `TouchInputSource` (stick dead zone `controls/stick_dead_zone`,
+  edge-triggered altitude) and the UI node `TouchControls`. Left-handed mirrors the combined
+  cluster and buttons, pause included. On desktop run the game with `-- --touch` to try the touch
+  layout with the mouse (phone-sized preview).
 - Keyboard/gamepad bindings are installed from code by `src/input/input_actions.gd` (physical
   keys, so WASD/QE stay in place on AZERTY/QWERTZ; gamepad events on all devices, so hot-plugged
   pads work). Existing actions are never overwritten, so user rebinding (M5) wins.
@@ -34,15 +35,16 @@
 ┌──────────────────────────────────────────────────────────────┐
 │ [II]  Objective: Destroy fuel tanks 2/4      ⏱ 04:12  ★★☆   │
 │                                                              │
-│                   (world, aim cone, lead marker)       ┌───┐ │
-│                                                        │RAD│ │
-│                                                        └───┘ │
-│  ( stick )                     HP ████░░  Band: MID  [▲]    │
+│                   (world, aim cone, lead marker)             │
+│  (RAD ⭕ / ⊙)                   HP ████░░  Band: MID  [▲]    │
 │                                Ammo ∞  Msl 3          [▼]   │
 │                                              (2nd) (FIRE)    │
 └──────────────────────────────────────────────────────────────┘
 ```
 
+- In touch mode the radar sits at the bottom-left with the joystick drawn as a smaller concentric
+  ring. The radar stays visible beneath the lightly filled stick ring; touches outside the inner
+  ring are not consumed by the stick.
 - Off-screen target indicators at screen edges, colour-coded (red enemy, yellow objective, blue ally).
 - Lock-on warning: audio + red border pulse; never colour-only (shape icon too).
 - Respect iOS notch / Android cutouts via `DisplayServer.get_display_safe_area()`.
@@ -52,7 +54,8 @@ components: M3-12). Objective tracker (state icon ▸/✓/✗, `(2)` secondary, 
 time still to hold for SurviveFor; hidden objectives appear when activated), timer (remaining with a
 time limit, else elapsed) with stars preview (the stars a success now would give), HP with bar, band,
 ammo/missiles/flares, heading-up `RadarView` (1.5 km, 10 Hz; enemy red, ally blue, aircraft round,
-ground square, objectives yellow diamonds), `OffscreenIndicators` (enemy aircraft and active
+ground square, objectives yellow diamonds; in touch mode it shares the joystick center and hides
+its intermediate range ring), `OffscreenIndicators` (enemy aircraft and active
 objective markers: edge arrow + band letter or ◆ + distance quantised to 10 m / 0.1 km, objective
 diamond on screen), `LockWarning` (red border pulse + triangle + LOCK / SAM LOCK (M4-05) / MISSILE text), radio box
 (`SPEAKER: text`, queued, `duration_s`) and the end banner. Updates: signals for objectives, radio,

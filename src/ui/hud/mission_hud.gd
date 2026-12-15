@@ -93,6 +93,7 @@ func bind(p_controller: MissionController) -> void:
 	_radar.contacts = contacts
 	if player.definition.radar_range > 0.0:
 		_radar.range_m = player.definition.radar_range
+	_position_touch_radar()
 	_indicators.contacts = contacts
 	_indicators.camera = controller.sandbox.camera_rig.camera
 	bomb_sight.bind(player, controller.sandbox.camera_rig.camera)
@@ -312,6 +313,24 @@ func apply_safe_area() -> void:
 		if DisplayServer.window_get_mode() != DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN:
 			m = Vector4.ZERO
 	set_safe_margins(m)
+	_position_touch_radar()
+
+
+func _position_touch_radar() -> void:
+	if _radar == null:
+		return
+	var sandbox_menu: SandboxMenu = get_parent().get_node_or_null(^"SandboxMenu") as SandboxMenu
+	if sandbox_menu == null or sandbox_menu.touch_controls == null:
+		return
+	var touch_controls: TouchControls = sandbox_menu.touch_controls
+	if not touch_controls.layout_changed.is_connected(_position_touch_radar):
+		touch_controls.layout_changed.connect(_position_touch_radar)
+	var layout: TouchLayout = touch_controls.layout
+	_radar.compact_mode = true
+	_radar.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	_radar.position = layout.radar_center - Vector2.ONE * layout.radar_radius
+	_radar.size = Vector2.ONE * layout.radar_radius * 2.0
+	_radar.queue_redraw()
 
 
 func set_safe_margins(m: Vector4) -> void:
