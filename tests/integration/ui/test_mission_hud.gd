@@ -138,17 +138,26 @@ func test_radar_is_heading_up_and_clamped() -> void:
 	assert_float(far.length()).is_equal_approx(100.0, 0.01)
 
 
+func test_radar_direction_arrows_follow_aircraft_heading() -> void:
+	var center: Vector2 = Vector2(32.0, 48.0)
+	var north: PackedVector2Array = RadarView.direction_arrow(center, 0.0, 12.0)
+	var east: PackedVector2Array = RadarView.direction_arrow(center, 90.0, 12.0)
+	assert_vector(north[0]).is_equal_approx(center + Vector2.UP * 12.0, Vector2(0.01, 0.01))
+	assert_vector(east[0]).is_equal_approx(center + Vector2.RIGHT * 12.0, Vector2(0.01, 0.01))
+
+
 func test_touch_radar_is_concentric_and_refreshes() -> void:
 	var menu: SandboxMenu = _sandbox.get_node(^"SandboxMenu")
 	menu.enable_touch(true)
-	_hud.apply_safe_area()
+	_hud.set_safe_margins(Vector4(24.0, 18.0, 32.0, 12.0))
+	await get_tree().process_frame
 	var touch: TouchControls = menu.touch_controls
 	var layout: TouchLayout = touch.layout
 	var radar: RadarView = _hud.radar()
 	assert_bool(radar.compact_mode).is_true()
-	assert_vector(radar.position).is_equal_approx(
-		layout.radar_center - Vector2.ONE * layout.radar_radius, Vector2(0.01, 0.01)
-	)
+	var radar_center: Vector2 = radar.get_global_transform_with_canvas() * (radar.size * 0.5)
+	var stick_center: Vector2 = touch.get_global_transform_with_canvas() * layout.stick_center
+	assert_vector(radar_center).is_equal_approx(stick_center, Vector2(0.01, 0.01))
 	assert_vector(radar.size).is_equal_approx(Vector2.ONE * layout.radar_radius * 2.0, Vector2(0.01, 0.01))
 	assert_float(layout.radar_radius).is_greater(layout.stick_radius)
 	assert_int(touch.mouse_filter).is_equal(Control.MOUSE_FILTER_IGNORE)
