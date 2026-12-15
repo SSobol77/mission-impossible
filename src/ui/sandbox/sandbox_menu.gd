@@ -3,6 +3,7 @@
 ## (or open the mission's PauseMenu when the scene has one).
 ## Lives in the UI layer because it reads input devices; it hands the chosen InputSource to the
 ## parent FlightSandbox.
+class_name SandboxMenu
 extends CanvasLayer
 
 const MAIN_MENU: String = "res://src/ui/main_menu/main_menu.tscn"

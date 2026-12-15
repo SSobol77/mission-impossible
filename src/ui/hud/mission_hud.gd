@@ -49,6 +49,7 @@ var wingman_radial: HudWingmanRadial
 var _status_since: float = 0.0
 var _out_of_bounds: bool = false
 var _safe: MarginContainer
+var _frame: Control
 var _objectives: HudObjectiveTracker
 var _timer: HudTimer
 var _hp: HudHealthBar
@@ -93,6 +94,7 @@ func bind(p_controller: MissionController) -> void:
 	_radar.contacts = contacts
 	if player.definition.radar_range > 0.0:
 		_radar.range_m = player.definition.radar_range
+	_position_touch_radar()
 	_indicators.contacts = contacts
 	_indicators.camera = controller.sandbox.camera_rig.camera
 	bomb_sight.bind(player, controller.sandbox.camera_rig.camera)
@@ -312,6 +314,29 @@ func apply_safe_area() -> void:
 		if DisplayServer.window_get_mode() != DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN:
 			m = Vector4.ZERO
 	set_safe_margins(m)
+	_position_touch_radar()
+
+
+func _position_touch_radar() -> void:
+	if _radar == null:
+		return
+	var sandbox_menu: SandboxMenu = get_parent().get_node_or_null(^"SandboxMenu") as SandboxMenu
+	if sandbox_menu == null or sandbox_menu.touch_controls == null:
+		return
+	var touch_controls: TouchControls = sandbox_menu.touch_controls
+	if not touch_controls.layout_changed.is_connected(_position_touch_radar):
+		touch_controls.layout_changed.connect(_position_touch_radar)
+	var layout: TouchLayout = touch_controls.layout
+	var touch_to_frame: Transform2D = (
+		_frame.get_global_transform_with_canvas().affine_inverse() * touch_controls.get_global_transform_with_canvas()
+	)
+	var radar_top_left: Vector2 = touch_to_frame * (layout.radar_center - Vector2.ONE * layout.radar_radius)
+	var radar_bottom_right: Vector2 = touch_to_frame * (layout.radar_center + Vector2.ONE * layout.radar_radius)
+	_radar.compact_mode = true
+	_radar.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	_radar.position = radar_top_left
+	_radar.size = radar_bottom_right - radar_top_left
+	_radar.queue_redraw()
 
 
 func set_safe_margins(m: Vector4) -> void:
@@ -458,24 +483,25 @@ func _build() -> void:
 	_safe.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_safe.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_safe)
-	var frame: Control = Control.new()
-	frame.name = "Frame"
-	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_safe.add_child(frame)
+	_frame = Control.new()
+	_frame.name = "Frame"
+	_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_safe.add_child(_frame)
+	_frame.item_rect_changed.connect(_position_touch_radar)
 	_objectives = _component("hud_objective_tracker")
 	_anchor(_objectives, Control.PRESET_TOP_LEFT, Vector2(110, 0), Vector2(900, 120))
-	frame.add_child(_objectives)
+	_frame.add_child(_objectives)
 	_timer = _component("hud_timer")
 	_anchor(_timer, Control.PRESET_TOP_RIGHT, Vector2(-420, 0), Vector2(0, 40))
-	frame.add_child(_timer)
+	_frame.add_child(_timer)
 	_radar = _component("hud_radar")
 	_anchor(_radar, Control.PRESET_CENTER_RIGHT, Vector2(-180, -150), Vector2(0, 30))
-	frame.add_child(_radar)
+	_frame.add_child(_radar)
 	var status: VBoxContainer = VBoxContainer.new()
 	status.name = "Status"
 	_anchor(status, Control.PRESET_BOTTOM_RIGHT, Vector2(-640, -190), Vector2(-260, 0))
 	status.alignment = BoxContainer.ALIGNMENT_END
-	frame.add_child(status)
+	_frame.add_child(status)
 	_hp = _component("hud_health_bar")
 	_band = _component("hud_band_gauge")
 	_ammo = _component("hud_ammo_panel")
@@ -483,28 +509,28 @@ func _build() -> void:
 		status.add_child(node)
 	_radio = _component("hud_radio_box")
 	_anchor(_radio, Control.PRESET_CENTER_BOTTOM, Vector2(-420, -250), Vector2(420, -170))
-	frame.add_child(_radio)
+	_frame.add_child(_radio)
 	_warning = _component("hud_warning_banner")
 	_anchor(_warning, Control.PRESET_CENTER_TOP, Vector2(-400, 60), Vector2(400, 104))
-	frame.add_child(_warning)
+	_frame.add_child(_warning)
 	_banner = _label("", UiTheme.HUD_BANNER)
 	_banner.name = "Banner"
 	_anchor(_banner, Control.PRESET_CENTER, Vector2(-520, -170), Vector2(520, -30))
 	_banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_banner.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_banner.visible = false
-	frame.add_child(_banner)
+	_frame.add_child(_banner)
 	_prompt = _label("", UiTheme.HUD_PROMPT)
 	_prompt.name = "TutorialPrompt"
 	_anchor(_prompt, Control.PRESET_CENTER_TOP, Vector2(-520, 110), Vector2(520, 220))
 	_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_prompt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_prompt.visible = false
-	frame.add_child(_prompt)
+	_frame.add_child(_prompt)
 	wingman_radial = _component("hud_wingman_radial")
 	wingman_radial.name = "WingmanRadial"
 	_anchor(wingman_radial, Control.PRESET_TOP_RIGHT, Vector2(-300, 70), Vector2(-40, 260))
-	frame.add_child(wingman_radial)
+	_frame.add_child(wingman_radial)
 
 
 ## Instance of a HUD component scene (`src/ui/hud/components/<file>.tscn`).
