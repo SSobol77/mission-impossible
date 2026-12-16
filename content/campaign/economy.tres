@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="EconomyDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/campaign/economy_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+costs = PackedInt32Array(100, 200, 350)
+speed_gain = 5.0
+hp_gain = 15
+power_gain = 0.1
+replay_percent = 50

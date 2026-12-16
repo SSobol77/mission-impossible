@@ -4,6 +4,7 @@ extends RefCounted
 ## A session travels with the campaign scene parameters. Standalone flights have no session.
 
 const PARAM: String = "campaign"
+const ECONOMY: EconomyDef = preload("res://content/campaign/economy.tres")
 var _state: CampaignState = CampaignState.new()
 var _store: SlotStore
 var _slot: int = 0
@@ -81,7 +82,7 @@ func apply_mission_result(result: MissionResult, sectors: Array[StringName] = []
 	var id: String = String(result.mission_id)
 	var previous: int = _state.stars.get(id, 0)
 	# Odd payouts round down. Keep the director's gross reward intact for replay logs.
-	var earned: int = result.credits >> 1 if previous > 0 else result.credits
+	var earned: int = ECONOMY.payout(result.credits, previous > 0)
 	if earned > CampaignState.MAX_CREDITS - _state.credits:
 		return ERR_PARAMETER_RANGE_ERROR
 	var candidate: CampaignState = snapshot()
@@ -94,3 +95,22 @@ func apply_mission_result(result: MissionResult, sectors: Array[StringName] = []
 	if err == OK:
 		result.campaign_credits = earned
 	return err
+
+
+## Debit and level advance are one save transaction.
+func buy_upgrade(aircraft: AircraftDef, track: String) -> Error:
+	if aircraft == null or aircraft.team != Team.Faction.BLUE or not CampaignState.valid_id(String(aircraft.id)):
+		return ERR_INVALID_PARAMETER
+	if aircraft.tier > 1 and not _state.unlocked_aircraft.has(String(aircraft.id)):
+		return ERR_UNAUTHORIZED
+	var cost: int = ECONOMY.price(_state, aircraft.id, track)
+	if cost <= 0 or cost > _state.credits:
+		return ERR_INVALID_PARAMETER
+	var candidate: CampaignState = snapshot()
+	candidate.credits -= cost
+	candidate.upgrades["%s/%s" % [aircraft.id, track]] = ECONOMY.level(_state, aircraft.id, track) + 1
+	return _commit(candidate)
+
+
+func modified_aircraft(base: AircraftDef) -> AircraftDef:
+	return ECONOMY.modified(base, _state)

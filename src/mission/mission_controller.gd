@@ -52,6 +52,10 @@ func _enter_tree() -> void:
 	if aircraft_def != null:
 		aircraft_def = aircraft_def.with_loadout(StringName(str(SceneRouter.current_params.get(LOADOUT_KEY, ""))))
 	if player != null and aircraft_def != null and not player.is_node_ready():
+		var active: Variant = SceneRouter.current_params.get(CampaignService.PARAM)
+		if active is CampaignService:
+			var session: CampaignService = active
+			aircraft_def = session.modified_aircraft(aircraft_def)
 		player.definition = aircraft_def
 
 

@@ -151,6 +151,14 @@ The results screen displays campaign_credits after settlement or reports the sav
 A settled result object cannot pay twice. Balances are capped at 2^53 − 1 for JSON.
 Aircraft IDs are unique. Upgrade levels are integers from 0 to 3 keyed by upgrade ID.
 
+**Economy (M5-03).** Mission RewardDef resources set gross rewards. The shared
+`content/campaign/economy.tres` sets the replay percentage, costs and gains.
+Upgrade keys are `aircraft_id/track`. Each purchase deducts credits and advances
+a level in one transaction. Engine adds 5 m/s to maximum speed, Armor adds 15 HP
+and Weapons adds 10% of baseline game power per level. Prices are 100, 200 and
+350 credits. The hangar and flight apply the same modifiers after loadout selection.
+Only runtime copies change. The debug overlay shows the effective stats.
+
 **Save slots (M5-01).** The SaveService autoload accepts slot numbers 1–3. Pass a nonempty
 JSON-compatible campaign dictionary in SaveData. Version 1 placed campaign fields next to
 `schema_version`. Version 2 nests them under `campaign`. Migration takes place in memory and

@@ -41,6 +41,8 @@ var mission_path: String = DEFAULT_MISSION
 var mission: MissionDef
 var unlocks: AircraftUnlocks
 var selected: AircraftDef
+var campaign: CampaignService
+var upgrade_buttons: Dictionary[String, Button] = {}
 var selected_loadout: StringName = &""
 var launch_button: Button
 var back_button: Button
@@ -49,6 +51,8 @@ var aircraft_buttons: Dictionary[StringName, Button] = {}
 ## Loadout id -> its toggle button (rebuilt for each aircraft).
 var loadout_buttons: Dictionary[StringName, Button] = {}
 
+var _balance: Label
+var _performance: Label
 var _name: Label
 var _role: Label
 var _weapons: Label
@@ -73,6 +77,9 @@ func _ready() -> void:
 			mission_path = str(wanted)
 		mission = load(mission_path)
 	unlocks = AircraftUnlocks.from_param(SceneRouter.current_params.get(AircraftUnlocks.UNLOCKS_KEY, null))
+	var active: Variant = SceneRouter.current_params.get(CampaignService.PARAM)
+	if active is CampaignService:
+		campaign = active
 	_build()
 	var choices: Array[AircraftDef] = unlocks.selectable(mission)
 	if not choices.is_empty():
@@ -102,8 +109,8 @@ static func stat_values(def: AircraftDef) -> Dictionary[StringName, float]:
 		&"speed": def.max_speed,
 		&"agility": def.max_turn_rate,
 		&"armor": def.max_hp + 10.0 * def.armor,
-		&"firepower": dps,
-		&"ordnance": ordnance,
+		&"firepower": dps * def.power_scale,
+		&"ordnance": ordnance * def.power_scale,
 		&"radar": def.radar_range,
 	}
 	var out: Dictionary[StringName, float] = {}
@@ -174,7 +181,10 @@ func select_loadout(loadout_id: StringName) -> bool:
 
 ## The definition the mission will use (selected aircraft with its loadout applied).
 func effective_definition() -> AircraftDef:
-	return selected.with_loadout(selected_loadout) if selected != null else null
+	if selected == null:
+		return null
+	var base: AircraftDef = selected.with_loadout(selected_loadout)
+	return campaign.modified_aircraft(base) if campaign != null else base
 
 
 ## SceneRouter params for the mission scene.
@@ -230,6 +240,16 @@ func weapons_text() -> String:
 
 func _refresh_details() -> void:
 	var def: AircraftDef = effective_definition()
+	if campaign != null:
+		var state: CampaignState = campaign.snapshot()
+		_balance.text = "Credits  %d" % state.credits
+		_performance.text = EconomyDef.summary(def)
+		for track: String in upgrade_buttons:
+			var price: int = CampaignService.ECONOMY.price(state, def.id, track)
+			var level: int = CampaignService.ECONOMY.level(state, def.id, track)
+			var cost: String = "%d cr" % price if price > 0 else "MAX"
+			upgrade_buttons[track].text = "%s   %d/3   ·   %s" % [track.capitalize(), level, cost]
+			upgrade_buttons[track].disabled = price <= 0 or price > state.credits
 	_name.text = tr(def.name_key)
 	var role: String = AircraftDef.Role.keys()[def.role]
 	_role.text = "%s · T%d" % [role.capitalize(), def.tier]
@@ -286,6 +306,9 @@ func _focus() -> void:
 			chain.append(aircraft_buttons[id])
 	for id: StringName in loadout_buttons:
 		chain.append(loadout_buttons[id])
+	for button: Button in upgrade_buttons.values():
+		if not button.disabled:
+			chain.append(button)
 	chain.append(launch_button)
 	chain.append(back_button)
 	UiKit.focus_chain(chain)
@@ -390,6 +413,16 @@ func _build_details() -> VBoxContainer:
 	_loadout_box = UiKit.hbox()
 	_loadout_box.name = "Loadouts"
 	box.add_child(_loadout_box)
+	if campaign != null:
+		_performance = UiKit.label("", UiTheme.DIM)
+		box.add_child(_performance)
+		_balance = UiKit.label("", UiTheme.REWARD)
+		box.add_child(_balance)
+		for track: String in EconomyDef.TRACKS:
+			var upgrade: Button = UiKit.button("", _buy.bind(track))
+			upgrade.disabled = true
+			upgrade_buttons[track] = upgrade
+			box.add_child(upgrade)
 	launch_button = UiKit.button(tr(&"HANGAR_LAUNCH"), launch, UiSounds.CONFIRM)
 	launch_button.name = "LaunchButton"
 	back_button = UiKit.button(tr(&"HANGAR_BACK"), go_back, UiSounds.BACK)
@@ -397,6 +430,15 @@ func _build_details() -> VBoxContainer:
 	box.add_child(launch_button)
 	box.add_child(back_button)
 	return box
+
+
+func _buy(track: String) -> void:
+	var err: Error = campaign.buy_upgrade(selected, track)
+	_refresh_details()
+	if err != OK:
+		_balance.text = error_string(err)
+		UiSounds.play(UiSounds.ERROR)
+	_focus()
 
 
 func _on_aircraft_pressed(aircraft_id: StringName) -> void:

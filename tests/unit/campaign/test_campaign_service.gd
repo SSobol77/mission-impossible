@@ -140,3 +140,18 @@ func test_cap_and_legacy_levels() -> void:
 	assert_int(session.snapshot().credits).is_equal(CampaignState.MAX_CREDITS - 1)
 	assert_that(session.snapshot().upgrades).is_equal({"engine": 3})
 	assert_int(session.snapshot().settings_version).is_equal(2)
+
+
+func test_three_levels_and_invalid_purchases() -> void:
+	var plane: AircraftDef = load("res://content/aircraft/blue_fighter_t1.tres")
+	var other: AircraftDef = load("res://content/aircraft/blue_scout_t1.tres")
+	assert_int(session.buy_upgrade(plane, "engine")).is_equal(ERR_INVALID_PARAMETER)
+	assert_int(session.apply_mission_result(_result(1, 900))).is_equal(OK)
+	assert_int(session.buy_upgrade(plane, "bogus")).is_equal(ERR_INVALID_PARAMETER)
+	for i: int in 3:
+		assert_int(session.buy_upgrade(plane, "engine")).is_equal(OK)
+	assert_int(session.buy_upgrade(plane, "engine")).is_equal(ERR_INVALID_PARAMETER)
+	assert_int(session.open_slot(store, 2)).is_equal(OK)
+	assert_int(session.snapshot().credits).is_equal(250)
+	assert_float(session.modified_aircraft(plane).max_speed).is_equal(plane.max_speed + 15.0)
+	assert_float(session.modified_aircraft(other).max_speed).is_equal(other.max_speed)
