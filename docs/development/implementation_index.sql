@@ -3179,6 +3179,13 @@ INSERT INTO "artifact_changes" VALUES(66,'docs/08-build-release.md','modified',N
 INSERT INTO "artifact_changes" VALUES(66,'docs/Readme_first.md','added',NULL,62,0);
 INSERT INTO "artifact_changes" VALUES(66,'tests/tools/test_launcher.py','added',NULL,113,0);
 INSERT INTO "artifact_changes" VALUES(66,'tools/impl_index.py','modified',NULL,8,1);
+INSERT INTO "artifact_changes" VALUES(67,'README.md','modified',NULL,10,0);
+INSERT INTO "artifact_changes" VALUES(67,'SkyClans.py','modified',NULL,15,1);
+INSERT INTO "artifact_changes" VALUES(67,'docs/08-build-release.md','modified',NULL,19,0);
+INSERT INTO "artifact_changes" VALUES(67,'docs/Readme_first.md','modified',NULL,35,1);
+INSERT INTO "artifact_changes" VALUES(67,'tests/tools/test_android_emulator.py','added',NULL,135,0);
+INSERT INTO "artifact_changes" VALUES(67,'tools/android_emulator.py','added',NULL,287,0);
+INSERT INTO "artifact_changes" VALUES(67,'tools/impl_index.py','modified',NULL,6,0);
 CREATE TABLE artifact_dependencies (
     from_path TEXT NOT NULL REFERENCES artifacts(path),
     to_path   TEXT NOT NULL,                       -- may point to a not-yet-indexed path
@@ -3189,6 +3196,7 @@ CREATE TABLE artifact_dependencies (
 INSERT INTO "artifact_dependencies" VALUES('SkyClans.py','default_bus_layout.tres','ext_resource');
 INSERT INTO "artifact_dependencies" VALUES('SkyClans.py','icon.svg','ext_resource');
 INSERT INTO "artifact_dependencies" VALUES('SkyClans.py','project.godot','ext_resource');
+INSERT INTO "artifact_dependencies" VALUES('SkyClans.py','tools/android_emulator.py','python_import');
 INSERT INTO "artifact_dependencies" VALUES('project.godot','src/core/audio_director.gd','autoload');
 INSERT INTO "artifact_dependencies" VALUES('project.godot','src/core/event_log.gd','autoload');
 INSERT INTO "artifact_dependencies" VALUES('project.godot','src/core/game_clock.gd','autoload');
@@ -4502,6 +4510,8 @@ INSERT INTO "artifact_dependencies" VALUES('tests/support/fake_mission_world.gd'
 INSERT INTO "artifact_dependencies" VALUES('tests/support/fake_mission_world.gd','src/data/mission/spawn_group_def.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('tests/support/fake_mission_world.gd','src/data/team.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('tests/support/fake_mission_world.gd','src/input/control_intent.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tests/tools/test_android_emulator.py','SkyClans.py','python_import');
+INSERT INTO "artifact_dependencies" VALUES('tests/tools/test_android_emulator.py','tools/android_emulator.py','python_import');
 INSERT INTO "artifact_dependencies" VALUES('tests/tools/test_check_architecture.py','tools/check_architecture.py','python_import');
 INSERT INTO "artifact_dependencies" VALUES('tests/tools/test_check_assets.py','tools/check_assets.py','python_import');
 INSERT INTO "artifact_dependencies" VALUES('tests/tools/test_check_assets.py','tools/gen_palette.py','python_import');
@@ -5053,6 +5063,7 @@ INSERT INTO "artifact_dependencies" VALUES('assets/palette/pal_neu_material.tres
 INSERT INTO "artifact_dependencies" VALUES('assets/ui/ui_neu_theme_main.tres','assets/ui/fonts/ui_neu_font_inter_var.ttf','ext_resource');
 INSERT INTO "artifact_dependencies" VALUES('assets/ui/ui_neu_theme_main.tres','assets/ui/fonts/ui_neu_font_jetbrainsmono_regular.ttf','ext_resource');
 INSERT INTO "artifact_dependencies" VALUES('assets/ui/ui_neu_theme_main.tres','assets/ui/fonts/ui_neu_font_rajdhani_semibold.ttf','ext_resource');
+INSERT INTO "artifact_dependencies" VALUES('tools/android_emulator.py','export_presets.cfg','ext_resource');
 INSERT INTO "artifact_dependencies" VALUES('tools/capture_dogfight.gd','src/core/rng.gd','autoload');
 INSERT INTO "artifact_dependencies" VALUES('tools/capture_dogfight.gd','src/core/scene_router.gd','autoload');
 INSERT INTO "artifact_dependencies" VALUES('tools/capture_dogfight.gd','src/flight/flight_sandbox.gd','class_ref');
@@ -5281,8 +5292,8 @@ CREATE TABLE artifacts (
     last_run     INTEGER REFERENCES runs(id)
 );
 INSERT INTO "artifacts" VALUES('CLAUDE.md','doc','root','active',1,56);
-INSERT INTO "artifacts" VALUES('README.md','doc','root','active',1,66);
-INSERT INTO "artifacts" VALUES('tools/impl_index.py','tool','tools','active',1,66);
+INSERT INTO "artifacts" VALUES('README.md','doc','root','active',1,67);
+INSERT INTO "artifacts" VALUES('tools/impl_index.py','tool','tools','active',1,67);
 INSERT INTO "artifacts" VALUES('tools/sync_backlog.py','tool','tools','active',1,1);
 INSERT INTO "artifacts" VALUES('docs/01-game-design.md','doc','docs','active',1,64);
 INSERT INTO "artifacts" VALUES('docs/02-tech-stack.md','doc','docs','active',1,4);
@@ -5291,7 +5302,7 @@ INSERT INTO "artifacts" VALUES('docs/04-aircraft-units.md','doc','docs','active'
 INSERT INTO "artifacts" VALUES('docs/05-campaign-missions.md','doc','docs','active',1,65);
 INSERT INTO "artifacts" VALUES('docs/06-controls-ux.md','doc','docs','active',1,64);
 INSERT INTO "artifacts" VALUES('docs/07-performance-budgets.md','doc','docs','active',1,1);
-INSERT INTO "artifacts" VALUES('docs/08-build-release.md','doc','docs','active',1,66);
+INSERT INTO "artifacts" VALUES('docs/08-build-release.md','doc','docs','active',1,67);
 INSERT INTO "artifacts" VALUES('docs/09-testing-qa.md','doc','docs','active',1,65);
 INSERT INTO "artifacts" VALUES('docs/10-roadmap.md','doc','docs','active',1,65);
 INSERT INTO "artifacts" VALUES('docs/backlog/M0-foundation.md','doc','docs','active',1,1);
@@ -7546,9 +7557,11 @@ INSERT INTO "artifacts" VALUES('src/mission/river_light.gd','script','mission','
 INSERT INTO "artifacts" VALUES('src/mission/river_light.gd.uid','other','mission','deleted',60,63);
 INSERT INTO "artifacts" VALUES('docs/11-android-admob.md','doc','docs','active',64,64);
 INSERT INTO "artifacts" VALUES('tests/tools/test_index_dependencies.py','test','tools','active',65,65);
-INSERT INTO "artifacts" VALUES('SkyClans.py','tool','launcher','active',66,66);
+INSERT INTO "artifacts" VALUES('SkyClans.py','tool','launcher','active',66,67);
 INSERT INTO "artifacts" VALUES('tests/tools/test_launcher.py','test','tools','active',66,66);
-INSERT INTO "artifacts" VALUES('docs/Readme_first.md','doc','docs','active',66,66);
+INSERT INTO "artifacts" VALUES('docs/Readme_first.md','doc','docs','active',66,67);
+INSERT INTO "artifacts" VALUES('tests/tools/test_android_emulator.py','test','tools','active',67,67);
+INSERT INTO "artifacts" VALUES('tools/android_emulator.py','tool','tools','active',67,67);
 CREATE TABLE decisions (
     id       TEXT PRIMARY KEY,                     -- 'ADR-001', 'D-5'
     title    TEXT NOT NULL,
@@ -10889,6 +10902,7 @@ INSERT INTO "runs" VALUES(63,'M6-11','fix','m6/M6-11-combined-radar-joystick','o
 INSERT INTO "runs" VALUES(64,NULL,'maintenance','develop','4a8615623d9e0b3f654544d5a70bae9267b062389466beb3849f85489328635a','494b621ded1255240552a835d178bd4a344c86d5eb93832279c286bd3ee5b428',NULL,'codex','2026-12-16T06:38:46+00:00','2026-12-16T06:46:35+00:00','done','Sky Clans logo and localized Help/Credits, 4 dp touch corner inset, double Linux radar diameter, Android AdMob placement plan only. Godot 4.8 headless 489/489, 59 content files, UI theme, architecture, assets and GDScript checks passed. Device testing pending.',489,0);
 INSERT INTO "runs" VALUES(65,NULL,'maintenance','develop','521b3c0360dee55e0250d293c032e8f65013bcad1220922af66aac5b9527aeac','be52c2e0e076eeb50dcc4d467ed7b149fc9431aadc592ed70a41ce643421422a',NULL,'codex','2026-12-16T06:48:09+00:00','2026-12-16T06:54:06+00:00','done','Mission audit maintenance on M6-11: M00 staged replay, deterministic wingmen, ground timing and capture, hangar navigation, content checks, expanded replay state and dependency graph. M7-08 JSON language selector planned in issue 76. Godot 4.8 headless 496 and Python 51 passed. Five 60-second replay checks matched and intentional perturbation was rejected. Physical Android testing pending.',547,0);
 INSERT INTO "runs" VALUES(66,NULL,'maintenance','develop','f4ea3959962b6e845084124044d0a0f3d1f9060b339e267e057e15ed51ce7ca0','6c6943ccb7d2c02688fb152f1ea66636330ac59f12402e770b33a7271f9e4b72',NULL,'codex','2026-12-16T07:23:54+00:00','2026-12-16T07:28:45+00:00','done','Python Linux launcher, verified per-user Godot 4.8 install, offline mode, isolated asset import, quick start and Polish guide. 60 Python tests passed including 9 launcher tests. Real pinned download, offline ZIP setup, clean and cached Godot 60-frame headless starts passed. GUI and physical Android not tested.',60,0);
+INSERT INTO "runs" VALUES(67,NULL,'maintenance','develop','ce358924b98519d5aad408795c9d52a490be627ca4851b2d620bbd777d428e5b','2f48a8e0a124e57ede055b514b945ee1938defc3ebede7d4fcc16842a4337c5a',NULL,'codex','2026-12-16T11:45:55+00:00','2026-12-16T11:59:48+00:00','done','Python --android launcher, dual ABI debug export, isolated settings, AVD selection/creation, staged ADB install and explicit activity. Python 3.13 tests 74/74 and Linux headless 60 frames. Verified signed APK, ran on prestarted headless x86_64 API 25 software emulator, menu captured. No KVM GUI cold start or gameplay test. SwiftShader SceneShaderGLES3 uniform errors persisted with experimental light limit, removed that override. Earlier API 29 guest system died during streamed install.',74,0);
 CREATE TABLE symbols (
     path TEXT NOT NULL REFERENCES artifacts(path),
     name TEXT NOT NULL,
@@ -14024,6 +14038,18 @@ INSERT INTO "symbols" VALUES('tests/unit/ui/test_ui_theme.gd','test_buttons_meet
 INSERT INTO "symbols" VALUES('tests/unit/ui/test_ui_theme.gd','test_build_matches_the_saved_theme','func',98);
 INSERT INTO "symbols" VALUES('tests/unit/ui/test_ui_theme.gd','POLISH','const',5);
 INSERT INTO "symbols" VALUES('tests/unit/ui/test_ui_theme.gd','SYMBOLS','const',8);
+INSERT INTO "symbols" VALUES('tools/android_emulator.py','checksum','func',25);
+INSERT INTO "symbols" VALUES('tools/android_emulator.py','templates','func',30);
+INSERT INTO "symbols" VALUES('tools/android_emulator.py','toolchain','func',57);
+INSERT INTO "symbols" VALUES('tools/android_emulator.py','debug_key','func',94);
+INSERT INTO "symbols" VALUES('tools/android_emulator.py','emulator_settings','func',113);
+INSERT INTO "symbols" VALUES('tools/android_emulator.py','build','func',121);
+INSERT INTO "symbols" VALUES('tools/android_emulator.py','command','func',168);
+INSERT INTO "symbols" VALUES('tools/android_emulator.py','running','func',183);
+INSERT INTO "symbols" VALUES('tools/android_emulator.py','create_avd','func',194);
+INSERT INTO "symbols" VALUES('tools/android_emulator.py','select','func',219);
+INSERT INTO "symbols" VALUES('tools/android_emulator.py','boot','func',233);
+INSERT INTO "symbols" VALUES('tools/android_emulator.py','deploy','func',269);
 INSERT INTO "symbols" VALUES('tools/capture_dogfight.gd','_ready','func',14);
 INSERT INTO "symbols" VALUES('tools/capture_dogfight.gd','_process','func',31);
 INSERT INTO "symbols" VALUES('tools/capture_dogfight.gd','_env_float','func',37);
@@ -14299,21 +14325,21 @@ INSERT INTO "symbols" VALUES('tools/impl_index.py','line_of','func',312);
 INSERT INTO "symbols" VALUES('tools/impl_index.py','build_class_map','func',316);
 INSERT INTO "symbols" VALUES('tools/impl_index.py','build_autoload_map','func',326);
 INSERT INTO "symbols" VALUES('tools/impl_index.py','scan_file','func',335);
-INSERT INTO "symbols" VALUES('tools/impl_index.py','rescan','func',426);
-INSERT INTO "symbols" VALUES('tools/impl_index.py','cmd_init','func',457);
-INSERT INTO "symbols" VALUES('tools/impl_index.py','cmd_import_backlog','func',462);
-INSERT INTO "symbols" VALUES('tools/impl_index.py','cmd_run_start','func',507);
-INSERT INTO "symbols" VALUES('tools/impl_index.py','git_changes','func',529);
-INSERT INTO "symbols" VALUES('tools/impl_index.py','cmd_run_finish','func',553);
-INSERT INTO "symbols" VALUES('tools/impl_index.py','cmd_record_planning','func',592);
-INSERT INTO "symbols" VALUES('tools/impl_index.py','cmd_scan','func',611);
-INSERT INTO "symbols" VALUES('tools/impl_index.py','cmd_status','func',619);
-INSERT INTO "symbols" VALUES('tools/impl_index.py','cmd_deps','func',633);
-INSERT INTO "symbols" VALUES('tools/impl_index.py','render_dump','func',662);
-INSERT INTO "symbols" VALUES('tools/impl_index.py','write_dump','func',667);
-INSERT INTO "symbols" VALUES('tools/impl_index.py','cmd_dump','func',671);
-INSERT INTO "symbols" VALUES('tools/impl_index.py','cmd_check','func',676);
-INSERT INTO "symbols" VALUES('tools/impl_index.py','main','func',698);
+INSERT INTO "symbols" VALUES('tools/impl_index.py','rescan','func',432);
+INSERT INTO "symbols" VALUES('tools/impl_index.py','cmd_init','func',463);
+INSERT INTO "symbols" VALUES('tools/impl_index.py','cmd_import_backlog','func',468);
+INSERT INTO "symbols" VALUES('tools/impl_index.py','cmd_run_start','func',513);
+INSERT INTO "symbols" VALUES('tools/impl_index.py','git_changes','func',535);
+INSERT INTO "symbols" VALUES('tools/impl_index.py','cmd_run_finish','func',559);
+INSERT INTO "symbols" VALUES('tools/impl_index.py','cmd_record_planning','func',598);
+INSERT INTO "symbols" VALUES('tools/impl_index.py','cmd_scan','func',617);
+INSERT INTO "symbols" VALUES('tools/impl_index.py','cmd_status','func',625);
+INSERT INTO "symbols" VALUES('tools/impl_index.py','cmd_deps','func',639);
+INSERT INTO "symbols" VALUES('tools/impl_index.py','render_dump','func',668);
+INSERT INTO "symbols" VALUES('tools/impl_index.py','write_dump','func',673);
+INSERT INTO "symbols" VALUES('tools/impl_index.py','cmd_dump','func',677);
+INSERT INTO "symbols" VALUES('tools/impl_index.py','cmd_check','func',682);
+INSERT INTO "symbols" VALUES('tools/impl_index.py','main','func',704);
 INSERT INTO "symbols" VALUES('tools/make_placeholder_png.py','png_bytes','func',16);
 INSERT INTO "symbols" VALUES('tools/make_placeholder_png.py','parse_hex','func',29);
 INSERT INTO "symbols" VALUES('tools/make_placeholder_png.py','main','func',39);
@@ -14512,5 +14538,5 @@ SELECT d.* FROM artifact_dependencies d
 LEFT JOIN artifacts a ON a.path = d.to_path AND a.status = 'active'
 WHERE a.path IS NULL;
 DELETE FROM "sqlite_sequence";
-INSERT INTO "sqlite_sequence" VALUES('runs',66);
+INSERT INTO "sqlite_sequence" VALUES('runs',67);
 COMMIT;
