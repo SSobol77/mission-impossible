@@ -19,6 +19,25 @@ git lfs install
 python3 -m venv .venv && . .venv/bin/activate && pip install -r requirements-dev.txt  # gdtoolkit
 ```
 
+### Android Studio emulator on Linux
+
+Run `python3 SkyClans.py --android` with an Android Studio SDK, Command-line Tools (latest),
+Android Emulator, Platform-Tools, Build-Tools 36.1.0, Platform 36 and a 64-bit phone AVD
+(API 24+). See the [first-run guide](Readme_first.md) for SDK Manager options. The launcher
+uses the bundled JBR or Java 17+, checks the local SDK and never accepts licenses.
+If no AVD exists, it can create one using avdmanager and an installed native phone image.
+Choose a device with `--avd NAME` or `SKYCLANS_AVD`. Only emulator serials are eligible.
+
+The launcher copies the imported runtime into a temporary project and enables x86_64 alongside
+arm64-v8a there. The tracked Android preset stays ARM64-only. Use `--opengl` to switch the
+temporary project to GL Compatibility. Private Godot editor settings point to the SDK and JDK.
+Missing templates are extracted from the SHA-512 pinned Godot 4.8 archive into the launcher cache.
+Signing uses the same debug key convention as the phone build. The launcher checks both native
+libraries, the packed project and the APK signature before publishing the APK and SHA-256 file
+under `build/android-emulator/`. It waits for boot and Package Manager, installs with
+`adb install -r`, starts the launcher activity and checks for a live process after four seconds.
+This check does not establish that the main menu renders correctly.
+
 ### Android SDK (debug APK on a phone, M1-10)
 
 Godot 4.8 exports a non-Gradle debug APK from the official template; it needs JDK 17, the SDK

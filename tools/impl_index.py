@@ -391,7 +391,13 @@ def scan_file(rel: str, class_map: dict[str, str], autoloads: Optional[dict[str,
     elif suffix == ".py":
         if rel == "SkyClans.py":
             deps.update((name, "ext_resource") for name in ("project.godot", "icon.svg", "default_bus_layout.tres"))
+        if rel == "tools/android_emulator.py":
+            deps.add(("export_presets.cfg", "ext_resource"))
         for m in RE_PY_IMPORT.finditer(text):
+            module = m.group(1).replace(".", "/") + ".py"
+            if "." in m.group(1) and (ROOT / module).is_file():
+                deps.add((module, "python_import"))
+                continue
             candidate = f"{Path(rel).parent.as_posix()}/{m.group(1).split('.')[0]}.py"
             if (ROOT / candidate).is_file():
                 deps.add((candidate, "python_import"))

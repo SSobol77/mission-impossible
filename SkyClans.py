@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-2.0-only
-"""Sky Clans • Linux. Run python3 SkyClans.py from the project directory."""
+"""Sky Clans • Linux / Android. Run python3 SkyClans.py from the project directory."""
 import argparse
 import http.client
 import hashlib
@@ -250,6 +250,7 @@ def main():
     parser.add_argument("--offline", action="store_true", help="Bez pobierania Godota i zasobów")
     parser.add_argument("--setup", action="store_true", help="Wykonaj test startu przed grą")
     parser.add_argument("--opengl", action="store_true", help="Użyj OpenGL zamiast Vulkan")
+    parser.add_argument("--avd", help="Nazwa emulatora Android Studio dla --android")
     modes = parser.add_mutually_exclusive_group()
     for mode, help_text in {
         "check": "Sprawdź start przez 60 klatek bez okna",
@@ -257,11 +258,19 @@ def main():
         "touch": "Włącz podgląd sterowania dotykowego",
         "export-linux": "Uruchom eksport Linux z repozytorium",
         "export-android": "Uruchom eksport Android z repozytorium",
+        "android": "Zbuduj APK, uruchom emulator Android Studio, zainstaluj i otwórz grę",
         "android-check": "Sprawdź gotowość i ABI urządzenia",
         "install-android": "Zainstaluj istniejące APK i uruchom je",
     }.items():
         modes.add_argument("--" + mode, action="store_true", help=help_text)
     args = parser.parse_args()
+    if args.avd and not args.android:
+        parser.error("--avd wymaga --android")
+    if args.android:
+        import tools.android_emulator as emulator
+        android_env, signer = emulator.toolchain()
+        avd = emulator.select(android_env, args.avd or os.getenv("SKYCLANS_AVD"))
+        print("Wybrany emulator Android Studio", avd, flush=True)
     repo = args.repo.expanduser().resolve()
     if not (repo / "project.godot").is_file():
         raise RuntimeError(f"Brak project.godot w {repo}. Pobierz cały projekt.")
@@ -290,6 +299,11 @@ def main():
     logs = cache / "logs"
     logs.mkdir(parents=True, exist_ok=True)
     project = repo if args.editor else runtime(repo, files, engine, cache, logs)
+    if args.android:
+        apk = emulator.build(repo, project, engine, cache, android_env, signer, args.offline, args.opengl)
+        serial = emulator.boot(android_env, avd, logs / "android-emulator.log")
+        emulator.deploy(android_env, avd, serial, apk)
+        return 0
     if args.setup or args.check:
         log = logs / "boot.log"
         if run_engine(engine, project, ["--headless", "--quit-after", "60"], log):

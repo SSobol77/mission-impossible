@@ -27,6 +27,16 @@ compatibility renderer or `--offline` to skip network requests. No pip packages 
 
 [Instrukcja po polsku — pierwsze uruchomienie, PySH i Android Studio](docs/Readme_first.md)
 
+## Play on the Android Studio emulator from Linux
+
+```text
+python3 SkyClans.py --android
+```
+
+With the [Android SDK and a phone image](docs/08-build-release.md) installed, this builds a
+signed debug APK, starts or reuses an emulator, installs the update and opens Sky Clans.
+Use `--avd Pixel_8` to choose a specific virtual device. This mode skips USB phones.
+
 ## Documentation map
 
 | Doc | Content |

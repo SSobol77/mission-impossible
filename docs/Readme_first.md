@@ -50,7 +50,41 @@ W razie uszkodzenia kopii usuń jej katalog, żeby wymusić nowy import. Nie usu
 - Jeśli widzisz komunikat o braku sesji graficznej, użyj terminala na pulpicie. Sam test `--check` działa również bez ekranu.
 - Do zgłoszenia błędu dołącz polecenie, wersję Pythona i pierwszy komunikat błędu. Usuń dane prywatne.
 
-## Eksport i Android Studio
+## Android Studio na Linuksie
+
+```text
+python3 SkyClans.py --android
+```
+
+Wystarczy PySH i Python 3.11 lub nowszy. Możesz zamknąć okno Android Studio.
+Program buduje i sprawdza podpis APK, uruchamia emulator, czeka na gotowość systemu,
+aktualizuje grę i sprawdza, czy jej proces nadal działa po starcie. Pomija telefony USB.
+
+### Przygotowanie przy pierwszym użyciu
+
+1. W Android Studio otwórz **SDK Manager**. W **SDK Platforms** wybierz **Android SDK Platform 36**.
+2. W **SDK Tools** zainstaluj **Android Emulator**, **Android SDK Platform-Tools**,
+   **Android SDK Build-Tools 36.1.0** i **Android SDK Command-line Tools (latest)**.
+3. W **Device Manager** utwórz telefon z obrazem **x86_64** na komputerze Intel lub AMD.
+   Wymagany jest Android API 24 lub nowszy. Jeśli masz już zainstalowany obraz telefonu
+   i żadnego AVD, launcher spróbuje utworzyć profil `SkyClans_API_XX` z lokalnego obrazu.
+4. Sprawdź, czy emulator startuje w Device Manager. Na Linuksie potrzebny jest działający KVM.
+   Launcher szuka SDK w `~/Android/Sdk`, a Javy w instalacji Android Studio i systemie.
+   Dla innych lokalizacji ustaw `ANDROID_HOME` i `JAVA_HOME` (JDK 17+).
+
+Przy braku szablonów Godota pierwsze uruchomienie pobiera archiwum około 1,3 GiB i sprawdza SHA-512.
+Możesz wcześniej umieścić `Godot_v4.8-stable_export_templates.tpz` w `~/Downloads`
+i uruchomić `python3 SkyClans.py --android --offline` z kompletnymi zasobami i silnikiem.
+
+- Jeśli masz kilka AVD, program wybiera najpierw działające, potem pierwsze alfabetycznie.
+  Aby wskazać konkretne, wpisz np. `python3 SkyClans.py --android --avd Pixel_8`. Użyj nazwy swojego AVD.
+- Przy problemach z Vulkanem spróbuj `python3 SkyClans.py --android --opengl`.
+- Wynik znajdziesz w `build/android-emulator/sky-clans-emulator-debug.apk`.
+  Logi eksportu i startu emulatora są domyślnie w `~/.cache/sky-clans/logs/`.
+- Przy błędzie `INSTALL_FAILED_UPDATE_INCOMPATIBLE` użyj wcześniejszego klucza debug lub innego AVD.
+  Launcher nie odinstalowuje gry i nie kasuje zapisów.
+
+## Pozostałe polecenia eksportu i instalacji
 
 Eksport wymaga szablonów Godota i odpowiednich narzędzi opisanych w [instrukcji budowania](08-build-release.md).
 Poniższe opcje eksportu wywołują istniejące skrypty projektu, które wymagają Basha i odtwarzają katalogi wynikowe.
