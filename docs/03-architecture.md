@@ -137,6 +137,20 @@ AI pilots and the replay system implement the **same** interface → AI and test
 ### 4.5 Campaign state
 `CampaignState` (serialised into save): completed missions + stars, credits, unlocked aircraft, upgrade levels, front-line sector ownership, settings version. All mutations through `CampaignService` methods that validate (e.g. cannot spend more credits than owned).
 
+**Campaign transactions (M5-02).** The main menu opens slot 1 until M5-09 adds slot
+selection. Briefing, hangar and retry pass one CampaignService instance in the scene
+parameters. Standalone missions omit it. A missing slot starts empty. A failed load
+leaves the active session untouched. A mutation writes the candidate to SaveService
+before replacing live state. Callers receive independent snapshots.
+
+The stars dictionary stores the best successful rating by mission ID. On victory the
+reward sectors change to blue. After the first victory all later payouts for that mission
+are halved, rounding down. Failures earn only the director's kill credits and never
+change ownership. MissionResult.credits retains the gross amount for replay logs.
+The results screen displays campaign_credits after settlement or reports the save error.
+A settled result object cannot pay twice. Balances are capped at 2^53 − 1 for JSON.
+Aircraft IDs are unique. Upgrade levels are integers from 0 to 3 keyed by upgrade ID.
+
 **Save slots (M5-01).** The SaveService autoload accepts slot numbers 1–3. Pass a nonempty
 JSON-compatible campaign dictionary in SaveData. Version 1 placed campaign fields next to
 `schema_version`. Version 2 nests them under `campaign`. Migration takes place in memory and
@@ -150,8 +164,7 @@ no explicit fsync, so power-loss durability depends on the platform.
 **Loadouts and unlocks (M4-03).** `AircraftDef.loadouts: Array[LoadoutDef]` (`content/loadouts/*.tres`):
 secondary weapon id + ammo and special charges (`-1` keeps the base value). `AircraftDef.with_loadout(id)` returns a
 duplicated definition with the loadout applied (or the definition itself when the id is empty/unknown), so content
-resources are never mutated. `AircraftUnlocks` (`src/campaign/`) is the pure rule used until `CampaignService`
-exists: tier ≤ 1 is always unlocked, higher tiers come from the `unlocked_aircraft` scene param.
+resources are never mutated. `AircraftUnlocks` (`src/campaign/`) applies the campaign roster: tier ≤ 1 is always unlocked, higher tiers come from the `unlocked_aircraft` scene param.
 
 ## 5. Scene structure of a mission
 

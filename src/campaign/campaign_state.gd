@@ -1,0 +1,75 @@
+# SPDX-License-Identifier: GPL-2.0-only
+class_name CampaignState
+extends RefCounted
+## A completed mission is represented by its best nonzero star count.
+
+const MAX_CREDITS: int = 9007199254740991
+var credits: int = 0
+var stars: Dictionary = {}
+var unlocked_aircraft: Array[String] = []
+var upgrades: Dictionary = {}
+var sectors: Dictionary = {}
+var settings_version: int = 1
+
+
+func to_dict() -> Dictionary:
+	return {
+		"credits": credits,
+		"stars": stars.duplicate(),
+		"unlocked_aircraft": unlocked_aircraft.duplicate(),
+		"upgrades": upgrades.duplicate(),
+		"sectors": sectors.duplicate(),
+		"settings_version": settings_version,
+	}
+
+
+static func valid_id(value: Variant) -> bool:
+	return value is String and not str(value).strip_edges().is_empty() and str(value) == str(value).strip_edges()
+
+
+static func _integer(value: Variant, low: int, high: int) -> bool:
+	if typeof(value) not in [TYPE_INT, TYPE_FLOAT]:
+		return false
+	var number: float = value
+	return is_finite(number) and number >= low and number <= high and number == floorf(number)
+
+
+static func _levels(raw: Variant, target: Dictionary, minimum: int) -> bool:
+	if not raw is Dictionary:
+		return false
+	var values: Dictionary = raw
+	for key: Variant in values:
+		if not valid_id(key) or not _integer(values[key], minimum, 3):
+			return false
+		var level: int = values[key]
+		target[key] = level
+	return true
+
+
+func _read_roster(raw: Variant, owners: Variant) -> bool:
+	if not raw is Array or not owners is Dictionary:
+		return false
+	var ids: Array = raw
+	for id: Variant in ids:
+		if not valid_id(id) or unlocked_aircraft.has(str(id)):
+			return false
+		unlocked_aircraft.append(str(id))
+	var ownership: Dictionary = owners
+	for sector: Variant in ownership:
+		if not valid_id(sector) or ownership[sector] not in ["blue", "red", "neutral"]:
+			return false
+		sectors[sector] = ownership[sector]
+	return true
+
+
+static func from_dict(raw: Dictionary) -> CampaignState:
+	var state: CampaignState = CampaignState.new()
+	if not _integer(raw.get("credits"), 0, MAX_CREDITS) or not _integer(raw.get("settings_version", 1), 1, MAX_CREDITS):
+		return null
+	if not _levels(raw.get("stars", {}), state.stars, 1) or not _levels(raw.get("upgrades", {}), state.upgrades, 0):
+		return null
+	if not state._read_roster(raw.get("unlocked_aircraft", []), raw.get("sectors", {})):
+		return null
+	state.credits = raw["credits"]
+	state.settings_version = raw.get("settings_version", 1)
+	return state

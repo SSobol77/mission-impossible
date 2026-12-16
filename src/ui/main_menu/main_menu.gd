@@ -106,7 +106,19 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func open_briefing() -> void:
-	SceneRouter.goto(BRIEFING, {BriefingScreen.PARAMS_KEY: DEFAULT_MISSION})
+	# Slot selection arrives with the continue screen. Never replace an unreadable save.
+	var campaign: CampaignService = CampaignService.new()
+	var err: Error = campaign.open_slot(SaveService, 1)
+	if err != OK:
+		_show_info(_mission_button)
+		_body.text = "Campaign 1: " + error_string(err)
+		return
+	var params: Dictionary = {
+		BriefingScreen.PARAMS_KEY: DEFAULT_MISSION,
+		CampaignService.PARAM: campaign,
+		AircraftUnlocks.UNLOCKS_KEY: campaign.snapshot().unlocked_aircraft,
+	}
+	SceneRouter.goto(BRIEFING, params)
 
 
 ## Android back on the main menu leaves the game (quit_on_go_back is off for in-game screens).

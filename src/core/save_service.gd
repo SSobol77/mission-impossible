@@ -101,10 +101,7 @@ func _decode(document: Dictionary) -> SaveData:
 		return null
 	if version == 1:
 		document = SaveData.migrate_v1_to_v2(document)
-	if (
-		document.get("schema_version") != SaveData.VERSION
-		or not document.get("campaign") is Dictionary
-	):
+	if document.get("schema_version") != SaveData.VERSION or not document.get("campaign") is Dictionary:
 		return null
 	var state: Dictionary = document["campaign"]
 	if state.is_empty():

@@ -87,6 +87,8 @@ func start_mission() -> void:
 
 func hangar_params() -> Dictionary:
 	var params: Dictionary = {HangarScreen.PARAMS_KEY: mission_path if mission_path != "" else mission}
+	if SceneRouter.current_params.has(CampaignService.PARAM):
+		params[CampaignService.PARAM] = SceneRouter.current_params[CampaignService.PARAM]
 	var ids: Variant = SceneRouter.current_params.get(AircraftUnlocks.UNLOCKS_KEY)
 	if ids is Array:
 		var unlocked: Array = ids

@@ -17,6 +17,9 @@ var stars: int = 0
 var kills: int = 0
 var time_s: float = 0.0
 var credits: int = 0
+## Gross rewards stay in replay logs. A negative value means no campaign transaction.
+var campaign_credits: int = -1
+var campaign_error: Error = OK
 ## Objective id -> final ObjectiveDef.State.
 var objective_states: Dictionary[StringName, ObjectiveDef.State] = {}
 ## Human-readable star reasons for the results screen (translation keys come with M3-07).

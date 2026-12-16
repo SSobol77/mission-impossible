@@ -24,9 +24,7 @@ func _write(text: String, name: String = "slot_1.json") -> void:
 
 func test_round_trip_independent_slots() -> void:
 	for slot: int in range(1, 4):
-		var data: SaveData = SaveData.new(
-			{"credits": slot, "planes": ["żubr"], "stars": {"M00": 3}}
-		)
+		var data: SaveData = SaveData.new({"credits": slot, "planes": ["żubr"], "stars": {"M00": 3}})
 		assert_int(store.save_slot(slot, data)).is_equal(OK)
 	for slot: int in range(1, 4):
 		var loaded: SaveData = store.load_slot(slot)
@@ -39,9 +37,7 @@ func test_empty_and_invalid_slots() -> void:
 	assert_object(store.load_slot(1)).is_null()
 	assert_int(store.last_error).is_equal(ERR_FILE_NOT_FOUND)
 	for slot: int in [-1, 0, 4]:
-		assert_int(store.save_slot(slot, SaveData.new({"credits": 1}))).is_equal(
-			ERR_INVALID_PARAMETER
-		)
+		assert_int(store.save_slot(slot, SaveData.new({"credits": 1}))).is_equal(ERR_INVALID_PARAMETER)
 		assert_object(store.load_slot(slot)).is_null()
 		assert_int(store.last_error).is_equal(ERR_INVALID_PARAMETER)
 
@@ -75,9 +71,7 @@ func test_migrate_without_rewriting_original() -> void:
 	assert_that(data.campaign["stars"]).is_equal({"M01": 2.0})
 	assert_str(FileAccess.get_file_as_string(store.directory + "/slot_1.json")).is_equal(fixture)
 	assert_int(store.save_slot(1, data)).is_equal(OK)
-	assert_str(FileAccess.get_file_as_string(store.directory + "/slot_1.bak.json")).is_equal(
-		fixture
-	)
+	assert_str(FileAccess.get_file_as_string(store.directory + "/slot_1.bak.json")).is_equal(fixture)
 	assert_that(store.load_slot(1).campaign).is_equal(data.campaign)
 
 

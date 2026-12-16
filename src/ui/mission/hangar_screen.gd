@@ -199,6 +199,8 @@ func go_back() -> void:
 
 func briefing_params() -> Dictionary:
 	var params: Dictionary = {PARAMS_KEY: mission_path if mission_path != "" else mission}
+	if SceneRouter.current_params.has(CampaignService.PARAM):
+		params[CampaignService.PARAM] = SceneRouter.current_params[CampaignService.PARAM]
 	if not unlocks.unlocked_ids.is_empty():
 		params[AircraftUnlocks.UNLOCKS_KEY] = unlocks.unlocked_ids.keys()
 	return params
