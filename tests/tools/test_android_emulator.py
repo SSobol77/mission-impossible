@@ -85,7 +85,14 @@ class EmulatorTests(unittest.TestCase):
             for call in cmd.call_args_list:
                 self.assertEqual(call.args[2:4], ("-s", SERIAL))
             self.assertEqual(cmd.call_args_list[0].args[4:], ("install", "--no-streaming", "-r", "game.apk"))
-            self.assertIn(android.PACKAGE, cmd.call_args_list[1].args)
+            self.assertIn(android.PACKAGE + "/com.godot.game.GodotAppLauncher", cmd.call_args_list[1].args)
+            self.assertTrue(cmd.call_args_list[1].kwargs["include_stderr"])
+
+    def test_activity_manager_output_on_stderr(self):
+        with patch.object(android.subprocess, "run") as run:
+            run.return_value = android.subprocess.CompletedProcess([], 0, "", "Status: ok\n")
+            self.assertEqual(android.command(ENV, "adb", "shell", "am", include_stderr=True), "Status: ok")
+            self.assertEqual(android.command(ENV, "adb", "devices"), "")
 
     def test_failures_stop_without_uninstall(self):
         for responses in (["Failure"], ["Success", "Error"], ["Success", "Status: ok", ""]):

@@ -159,7 +159,7 @@ def build(repo, project, engine, cache, env, signer, offline, opengl=False):
     return final
 
 
-def command(env, *args, timeout=15, probe=False):
+def command(env, *args, timeout=15, probe=False, include_stderr=False):
     """Only boot probes may fail transiently while adbd reconnects."""
     try:
         result = subprocess.run(args, env=env, capture_output=True, text=True, errors="replace", timeout=timeout)
@@ -171,7 +171,7 @@ def command(env, *args, timeout=15, probe=False):
         if probe:
             return ""
         raise RuntimeError((result.stderr + result.stdout).strip() or f"Błąd polecenia {args[0]}")
-    return result.stdout.strip()
+    return (result.stdout + "\n" + result.stderr).strip() if include_stderr else result.stdout.strip()
 
 
 def running(env):
@@ -269,8 +269,10 @@ def deploy(env, name, serial, apk):
     installed = command(env, *adb, "install", "--no-streaming", "-r", apk, timeout=300)
     if "Success" not in installed.splitlines():
         raise RuntimeError(f"Instalacja APK nie powiodła się. {installed}")
+    activity = PACKAGE + "/com.godot.game.GodotAppLauncher"
     result = command(env, *adb, "shell", "am", "start", "-W", "-S", "-a", "android.intent.action.MAIN",
-                     "-c", "android.intent.category.LAUNCHER", "-p", PACKAGE, timeout=90)
+                     "-c", "android.intent.category.LAUNCHER", "-n", activity,
+                     timeout=120, include_stderr=True)
     if "Status: ok" not in result.splitlines():
         raise RuntimeError(f"Android nie potwierdził uruchomienia gry. {result}")
     time.sleep(4)
