@@ -140,3 +140,17 @@ func test_stat_values_order_the_roles() -> void:
 	assert_float(scout[&"radar"]).is_greater(bomber[&"radar"])
 	for stat: StringName in HangarScreen.STATS:
 		assert_float(fighter[stat]).is_between(0.0, 1.0)
+
+
+func test_unlocks_survive_briefing_round_trip() -> void:
+	var params: Dictionary = {
+		HangarScreen.PARAMS_KEY: _mission(), AircraftUnlocks.UNLOCKS_KEY: ["blue_fighter_t2_test"]
+	}
+	var screen: HangarScreen = _hangar(params)
+	assert_bool(screen.launch_params().has(AircraftUnlocks.UNLOCKS_KEY)).is_true()
+	SceneRouter.current_params = screen.briefing_params()
+	var briefing: BriefingScreen = (load(BRIEFING) as PackedScene).instantiate()
+	add_child(briefing)
+	auto_free(briefing)
+	var returned: HangarScreen = _hangar(briefing.hangar_params())
+	assert_bool(returned.select_aircraft(&"blue_fighter_t2_test")).is_true()

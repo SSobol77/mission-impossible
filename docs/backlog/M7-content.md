@@ -1,6 +1,6 @@
 # M7 — Content Complete
 milestone: M7 — Content Complete
-description: Acts II–IV (M06–M20), biomes, weather and night, music and voice/radio, localisation PL/EN, accessibility. Exit: full campaign playable, all missions validated and smoke-tested.
+description: Acts II–IV (M06–M20), biomes, weather and night, music and voice/radio, JSON localisation EN/PL/RU/zh-Hans, accessibility. Exit: full campaign playable, all missions validated and smoke-tested.
 
 ## [M7-01] Biome kits: Iron Valley, Ash Coast, Red Citadel
 labels: type:content, area:art, prio:P0, size:L
@@ -57,14 +57,18 @@ depends: M3-06
 **Acceptance criteria**
 - [ ] Every voice line has a subtitle key; subtitles toggle works.
 
-## [M7-08] Localisation PL + EN
+## [M7-08] JSON localisation and main menu language switcher (EN, PL, RU, zh-Hans)
 labels: type:feature, area:ui, prio:P0, size:M
 depends: M5-09
 
-**Scope:** All UI/mission strings through translation keys (CSV); language picker; font with full Polish diacritics; pseudo-localisation test locale for overflow checking.
+**Scope** — Replace the CSV translation source with one UTF-8 JSON file per locale. Cover all interface text, missions, prompts, Help, Credits and radio subtitles. Provide a language selector in the main menu and reuse it in Settings.
 
 **Acceptance criteria**
-- [ ] Validator: no missing keys in PL or EN; no clipped text in pseudo-locale screenshots.
+- [ ] Ship `i18n/en.json`, `i18n/pl.json`, `i18n/ru.json` and `i18n/zh-Hans.json`. Each file contains a locale tag, native display name and a dictionary of shared translation keys.
+- [ ] Show English, Polski, Русский and 简体中文 in the main menu. Support touch, keyboard and gamepad. Refresh visible UI immediately, persist the choice across restarts and use the device locale on first launch with English fallback.
+- [ ] Adding a valid locale file requires no code edits. Discover and package JSON in both Android and Linux exports. Verify by adding a fifth test locale.
+- [ ] Migrate existing PL and EN strings with no loss. Reject malformed or duplicate keys, missing or blank translations and mismatched formatting placeholders in CI. Fall back to English at runtime for missing entries.
+- [ ] Verify Polish diacritics, Cyrillic and Simplified Chinese with licensed fallback fonts. Check text overflow using pseudo-localisation and actual mobile and desktop layouts.
 
 ## [M7-09] Accessibility features
 labels: type:feature, area:ui, prio:P0, size:M
@@ -90,4 +94,4 @@ depends: M7-05, M7-06
 
 **Acceptance criteria**
 - [ ] Cinematics run at the active quality tier without frame drops below tier target.
-- [ ] All cinematic text localised (PL/EN); skip works with touch, gamepad, keyboard.
+- [ ] All cinematic text localised (EN/PL/RU/zh-Hans); skip works with touch, gamepad, keyboard.

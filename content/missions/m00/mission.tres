@@ -87,7 +87,7 @@ prompt_key = &"TUT_AA"
 check = 6
 hold_s = 0.0
 any_band = false
-band = 1
+band = 0
 target_group = &"red_aa_site"
 spawn_group = &"red_aa_site"
 

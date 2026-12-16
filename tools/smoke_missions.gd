@@ -158,7 +158,7 @@ static func discover_missions(dir: String) -> PackedStringArray:
 
 
 ## SHA-256 over the gameplay state (docs/09-testing-qa.md §2): player flight + health, every
-## active unit, director progress. Positions are rounded to 1 cm, angles and HP to 1e-3.
+## active unit and queued simulation work. Never serialize Nodes, instance IDs or render data.
 static func state_hash(sandbox: FlightSandbox, controller: MissionController) -> String:
 	var state: Array = []
 	var player: Aircraft = sandbox.aircraft
@@ -176,18 +176,183 @@ static func state_hash(sandbox: FlightSandbox, controller: MissionController) ->
 			]
 		)
 	)
+	state.append(
+		[flight.bank, flight.turn_rate, flight.target_band, flight.band_transition, flight.pitch, flight.throttle]
+	)
+	var targets: Array[CombatTarget] = sandbox.projectile_pool.targets()
+	if controller.wingmen != null:
+		state.append(controller.wingmen.command)
+		for ally: Aircraft in controller.wingmen.wingmen:
+			_append_aircraft(state, ally, targets)
 	for unit: Node3D in controller.spawner.active_units():
+		if unit is Aircraft:
+			_append_aircraft(state, unit as Aircraft, targets)
 		var health: Health = unit.get(&"health")
 		var hp: float = health.hp if health != null else -1.0
 		state.append([String(unit.name), unit.global_position.snappedf(POSITION_STEP), snappedf(hp, VALUE_STEP)])
 	var director: MissionDirector = controller.director
 	state.append([director.phase, director.ticks, snappedf(director.time_s, VALUE_STEP)])
 	for runtime: ObjectiveRuntime in director.objectives():
-		state.append([runtime.def.id, runtime.state])
+		state.append(
+			[runtime.def.id, runtime.state, runtime.activated_at, runtime.finished_at, runtime.progress, runtime.goal]
+		)
+		state.append(
+			[
+				runtime.photo_timers,
+				runtime.photographed,
+				runtime.losses_at_activation,
+				runtime.held_s,
+				runtime.breached,
+				runtime.pending_spawns
+			]
+		)
+		state.append(
+			[
+				runtime.step_index,
+				runtime.step_held_s,
+				runtime.step_credited,
+				runtime.step_destroyed_seen,
+				runtime.step_gap_left,
+				runtime.step_started,
+				runtime.step_wrong_band
+			]
+		)
+	for trigger: TriggerRuntime in director._triggers:
+		state.append([trigger.def.id, trigger.fires, trigger.armed, trigger.enabled])
+	var spawner: Spawner = controller.spawner
+	state.append([spawner.time_s, spawner._group_spawned, spawner._entered_count])
+	for request: Spawner.SpawnRequest in spawner._requests:
+		state.append([request.group.id, request.next_index, request.next_time])
+	state.append(Rng.get_mission_seed())
+	var streams: Array[StringName] = Rng._streams.keys()
+	streams.sort_custom(func(a: StringName, b: StringName) -> bool: return String(a) < String(b))
+	for stream_name: StringName in streams:
+		# The recording pilot is replaced by stored intents on replay.
+		if stream_name != &"smoke_autopilot":
+			state.append([stream_name, Rng._streams[stream_name].state])
+	if controller.ground_battle != null:
+		_append_ground(state, controller.ground_battle)
+	_append_pools(state, sandbox, targets)
 	var ctx: HashingContext = HashingContext.new()
 	ctx.start(HashingContext.HASH_SHA256)
 	ctx.update(var_to_bytes(state))
 	return ctx.finish().hex_encode()
+
+
+static func _append_aircraft(state: Array, unit: Aircraft, targets: Array[CombatTarget]) -> void:
+	var model: FlightModel = unit.flight
+	state.append(
+		[
+			unit.health.hp,
+			model.position,
+			model.heading,
+			model.speed,
+			model.band,
+			model.target_band,
+			model.band_transition,
+			model.ticks,
+			model.bank,
+			model.turn_rate,
+			model.throttle
+		]
+	)
+	var pilot: AiInputSource = unit.input_source as AiInputSource
+	if pilot == null:
+		return
+	state.append([pilot.state, pilot.command, targets.find(pilot.target), targets.find(pilot.ordered_target)])
+	state.append(
+		[pilot._rng.state, pilot._pending_state, pilot._pending_timer, pilot._decision_timer, pilot._aim_error_deg]
+	)
+	state.append(
+		[
+			pilot._evade_timer,
+			pilot._evade_turn,
+			pilot._evade_band_dir,
+			pilot._last_incoming,
+			pilot._flare_timer,
+			pilot._secondary_was_pressed,
+			pilot._patrol_angle
+		]
+	)
+
+
+static func _append_ground(state: Array, battle: GroundBattle) -> void:
+	state.append(
+		[
+			battle._rng.state,
+			battle.elapsed_s,
+			battle.ticks,
+			battle._accum,
+			battle._started,
+			battle._waves,
+			battle._next_wave_s
+		]
+	)
+	state.append([battle._cp_control, battle._cp_owner, battle._active, battle._free])
+	for slot: int in battle._active:
+		state.append(
+			[
+				battle._def[slot].id,
+				battle._health[slot].hp,
+				battle._team[slot],
+				battle._lane[slot],
+				battle._dist[slot],
+				battle._pos[slot],
+				battle._reload[slot],
+				battle._retarget[slot],
+				battle._enemy[slot]
+			]
+		)
+
+
+static func _append_pools(state: Array, sandbox: FlightSandbox, targets: Array[CombatTarget]) -> void:
+	var projectile: ProjectilePool = sandbox.projectile_pool
+	state.append([projectile._active, projectile._free])
+	for slot: int in projectile._active:
+		state.append(
+			[
+				projectile._weapon[slot].id,
+				projectile._team[slot],
+				projectile._pos[slot],
+				projectile._vel[slot],
+				projectile._life[slot],
+				projectile._band[slot]
+			]
+		)
+	var missile: MissilePool = sandbox.missile_pool
+	state.append([missile._active, missile._free])
+	for slot: int in missile._active:
+		state.append(
+			[
+				missile._weapon[slot].id,
+				missile._team[slot],
+				missile._pos[slot],
+				missile._dir[slot],
+				missile._height[slot],
+				missile._life[slot],
+				missile._band[slot],
+				missile._prev_los[slot],
+				missile._has_prev_los[slot],
+				targets.find(missile._target[slot])
+			]
+		)
+	var bomb: BombPool = sandbox.bomb_pool
+	state.append([bomb._active, bomb._free])
+	for slot: int in bomb._active:
+		state.append(
+			[
+				bomb._weapon[slot].id,
+				bomb._team[slot],
+				bomb._origin[slot],
+				bomb._vel[slot],
+				bomb._height0[slot],
+				bomb._time[slot],
+				bomb._fall[slot],
+				bomb._steer_offset[slot],
+				bomb._steer_vel[slot],
+				bomb._steer_input[slot]
+			]
+		)
 
 
 func _start_pass() -> void:
@@ -300,4 +465,9 @@ func _finish() -> void:
 		)
 	)
 	OS.remove_logger(_errors)
+	# Let the audio mixer release loop playbacks from the final sandbox before shutdown.
+	var deadline: int = Time.get_ticks_msec() + 100
+	while Time.get_ticks_msec() < deadline:
+		OS.delay_msec(5)
+		await get_tree().process_frame
 	get_tree().quit(0 if ok == _reports.size() and in_budget else 1)

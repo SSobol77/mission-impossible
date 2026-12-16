@@ -95,7 +95,7 @@ and RTB keep their priority. Aircraft machine guns (`twin_mg`, `light_mg`) hit g
 | Airfield | 800 | — | — | Spawns enemy fighters until destroyed/disabled |
 | HQ | 1,000 | Light AA | LOW, MID | Act finale targets |
 
-Ground battle model: capture points with ownership 0..100, lanes between them, simple
+Ground battle model: capture points with signed control from -100 (Red) to +100 (Blue), lanes between them, simple
 rock-paper-scissors (tanks > trucks, AA > low aircraft, aircraft > tanks). Ground units are
 lower fidelity than aircraft: updated at 20 Hz, pooled, LOD'd.
 
@@ -121,6 +121,8 @@ guns (from LOW, M4-06) and bombs hit them). Per 20 Hz tick each unit keeps or re
 `ground_fire_interval_s` with `ground_accuracy`; tanks deal `tank_vs_truck_multiplier` (2×) to trucks;
 damage of a tick is applied after all units chose their shots (no first-mover bias). Without an enemy
 a unit holds inside any point of its lane its side does not fully own, else moves on at `move_speed`.
+Binding and capture use the actual XZ radius. Movement stops at the closest lane position
+if one tick would skip a narrow intersection.
 Capture: control in [-100, 100] moves by `100 / capture_time_s × min(weight, max_capture_weight)` per
 second when only one side is present (trucks weigh 2, tanks 1); contested points do not change. A
 destroyed truck delays its side's next wave by `truck_loss_delay_s`. `GroundBattleView` draws one

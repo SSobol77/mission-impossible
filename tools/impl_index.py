@@ -36,7 +36,7 @@ SCHEMA_VERSION = 1
 INDEX_PREFIX = "docs/development/implementation_index."
 
 SCAN_DIRS = ("src", "tests", "content", "assets", "source_assets", "tools", "docs", "packaging", ".github")
-SCAN_FILES = ("project.godot", "export_presets.cfg", "CLAUDE.md", "README.md")
+SCAN_FILES = ("project.godot", "icon.svg", "default_bus_layout.tres", "i18n/strings.csv", "export_presets.cfg", "CLAUDE.md", "README.md")
 SKIP_PARTS = {".godot", ".git", "build", ".venv", "__pycache__", "addons"}
 SKIP_NAMES = {".gitkeep", ".gdignore"}
 
@@ -321,7 +321,16 @@ def build_class_map(files: list[str]) -> dict[str, str]:
     return class_map
 
 
-def scan_file(rel: str, class_map: dict[str, str]) -> tuple[set[tuple[str, str]], list[tuple[str, str, int]]]:
+def build_autoload_map() -> dict[str, str]:
+    """Only starred autoloads expose global GDScript identifiers."""
+    text = (ROOT / "project.godot").read_text(encoding="utf-8")
+    section = re.search(r"^\[autoload\]\s*$(.*?)(?=^\[|\Z)", text, re.M | re.S)
+    if not section:
+        return {}
+    return {m[1]: res_to_rel(m[2]) for m in RE_AUTOLOAD.finditer(section[1]) if '="*' in m[0]}
+
+
+def scan_file(rel: str, class_map: dict[str, str], autoloads: Optional[dict[str, str]] = None) -> tuple[set[tuple[str, str]], list[tuple[str, str, int]]]:
     """Return (dependencies {(to_path, kind)}, symbols [(name, kind, line)])."""
     path = ROOT / rel
     deps: set[tuple[str, str]] = set()
@@ -341,11 +350,29 @@ def scan_file(rel: str, class_map: dict[str, str]) -> tuple[set[tuple[str, str]]
         for m in RE_PRELOAD.finditer(text):
             deps.add((res_to_rel(m.group(1)), "preload"))
         for m in RE_LOAD.finditer(text):
-            deps.add((res_to_rel(m.group(1)), "load"))
-        own = {name for name, target in class_map.items() if target == rel}
-        for name, target in class_map.items():
-            if name not in own and re.search(rf"\b{re.escape(name)}\b", text):
-                deps.add((target, "class_ref"))
+            target = res_to_rel(m[1])
+            # Expand file-name substitutions against actual resources.
+            if "%" not in target:
+                deps.add((target, "load"))
+            elif "%" not in Path(target).parent.as_posix():
+                directory = (ROOT / target).parent
+                pattern = re.escape(Path(target).name).replace("%s", ".+").replace("%d", "[0-9]+")
+                if directory.is_dir() and directory.resolve().is_relative_to(ROOT):
+                    for candidate in directory.iterdir():
+                        if candidate.is_file() and re.fullmatch(pattern, candidate.name):
+                            deps.add((candidate.relative_to(ROOT).as_posix(), "load"))
+        # Match identifiers once, excluding strings and documentation examples.
+        code = re.sub(r""""(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|#[^\n]*""", " ", text)
+        for name in set(re.findall(r"\b[A-Za-z_]\w*\b", code)):
+            if name in class_map and class_map[name] != rel:
+                deps.add((class_map[name], "class_ref"))
+            if autoloads and name in autoloads and autoloads[name] != rel:
+                deps.add((autoloads[name], "autoload"))
+        # Resolve literal paths loaded via constants, including scene router destinations.
+        for m in re.finditer(r'^\s*const\s+\w+[^=\n]*=\s*"res://([^"%]+)"', text, re.M):
+            target = m[1]
+            if (ROOT / target).is_file() and target not in {path for path, _ in deps}:
+                deps.add((target, "ext_resource"))
         for regex, kind in ((RE_CLASS_NAME, "class_name"), (RE_FUNC, "func"), (RE_SIGNAL, "signal"),
                             (RE_CONST, "const"), (RE_ENUM, "enum"), (RE_EXPORT, "export")):
             for m in regex.finditer(text):
@@ -364,6 +391,10 @@ def scan_file(rel: str, class_map: dict[str, str]) -> tuple[set[tuple[str, str]]
             candidate = f"{Path(rel).parent.as_posix()}/{m.group(1).split('.')[0]}.py"
             if (ROOT / candidate).is_file():
                 deps.add((candidate, "python_import"))
+            elif rel.startswith("tests/tools/") and "sys.path.insert" in text:
+                tool = f"tools/{m.group(1).split('.')[0]}.py"
+                if (ROOT / tool).is_file():
+                    deps.add((tool, "python_import"))
         for m in re.finditer(r"^def\s+([A-Za-z_]\w*)", text, re.M):
             syms.append((m.group(1), "func", line_of(text, m.start())))
     elif suffix == ".md":
@@ -390,6 +421,7 @@ def rescan(conn: sqlite3.Connection, run_id: Optional[int]) -> int:
     files = list(iter_repo_files())
     present = set(files)
     class_map = build_class_map(files)
+    autoloads = build_autoload_map()
     for rel in files:
         kind, module = classify(rel)
         conn.execute(
@@ -404,7 +436,7 @@ def rescan(conn: sqlite3.Connection, run_id: Optional[int]) -> int:
     conn.execute("DELETE FROM artifact_dependencies")
     conn.execute("DELETE FROM symbols")
     for rel in files:
-        deps, syms = scan_file(rel, class_map)
+        deps, syms = scan_file(rel, class_map, autoloads)
         conn.executemany("INSERT OR IGNORE INTO artifact_dependencies(from_path, to_path, kind) VALUES (?,?,?)",
                          [(rel, to, kind) for to, kind in sorted(deps) if to != rel])
         conn.executemany("INSERT OR IGNORE INTO symbols(path, name, kind, line) VALUES (?,?,?,?)",

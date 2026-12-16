@@ -106,7 +106,6 @@ func setup() -> void:
 	add_child(spawner)
 	spawner.setup_markers(sandbox.map if sandbox.map != null else sandbox)
 	_place_player(player)
-	_setup_wingmen(player)
 	spawner.prewarm_mission(mission)
 	_setup_ground_battle()
 	world = SceneMissionWorld.new(spawner, player, sandbox.combat_session)
@@ -118,6 +117,8 @@ func setup() -> void:
 	director.mission_finished.connect(_on_mission_finished)
 	GameClock.start_mission()
 	director.start(mission, world)
+	# The director resets all mission streams before pilots retain their RNG.
+	_setup_wingmen(player)
 	mission_ready.emit()
 
 

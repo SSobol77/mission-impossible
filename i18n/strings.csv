@@ -54,7 +54,7 @@ TUT_FIRE_KEY,Fire your guns: hold Space,Otwórz ogień: przytrzymaj spację
 TUT_FIRE_PAD,Fire your guns: hold the right trigger,Otwórz ogień: przytrzymaj prawy spust
 TUT_FIRE_TOUCH,Fire your guns: hold the big button on the right,Otwórz ogień: przytrzymaj duży przycisk po prawej
 TUT_DRONE,Shoot down the yellow target drone (follow the marker),Zestrzel żółtego drona-cel (leć za znacznikiem)
-TUT_AA,Destroy the Red AA gun from the MID band,Zniszcz działko plot. Czerwonych z pułapu MID
+TUT_AA,Destroy the Red AA gun from the LOW band,Zniszcz działko plot. Czerwonych z pułapu LOW
 TUT_WRONG_BAND,Not from that band: attack from %s. The target is back.,Nie z tego pułapu: atakuj z %s. Cel wrócił.
 MSG_M00_WELCOME,"Command here. Follow the yellow prompts, pilot.","Tu dowództwo. Wykonuj żółte polecenia, pilocie."
 MSG_M00_DONE,Training complete. Welcome to the squadron!,Szkolenie ukończone. Witaj w eskadrze!

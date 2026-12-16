@@ -98,8 +98,8 @@ static func ids_in_packed_scene(scene: PackedScene) -> Array[StringName]:
 ## Markers of a packed scene for previews, read from its SceneState without instantiating it:
 ## one Dictionary per marker with `id` (StringName), `kind` (script class name), `team` (int),
 ## `position` (Vector2, ground plane, parent transforms of the scene applied) and `radius` (float,
-## area/capture radius or spawn spread, 0 when none).
-static func points_in_packed_scene(scene: PackedScene) -> Array[Dictionary]:
+## area/capture radius or spawn spread, 0 when none). Optionally bake lane geometry for validation.
+static func points_in_packed_scene(scene: PackedScene, include_lanes: bool = false) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	if scene == null:
 		return out
@@ -140,6 +140,13 @@ static func points_in_packed_scene(scene: PackedScene) -> Array[Dictionary]:
 		var team_value: Variant = props.get(&"team", null)
 		if team_value is int:
 			team = team_value
+		var lane: PackedVector2Array = PackedVector2Array()
+		if include_lanes and kind == "LanePath3D":
+			var curve: Curve3D = props.get(&"curve")
+			if curve != null:
+				for sample: Vector3 in curve.get_baked_points():
+					var at: Vector3 = world * sample
+					lane.append(Vector2(at.x, at.z))
 		(
 			out
 			. append(
@@ -149,6 +156,7 @@ static func points_in_packed_scene(scene: PackedScene) -> Array[Dictionary]:
 					"team": team,
 					"position": Vector2(world.origin.x, world.origin.z),
 					"radius": radius,
+					"lane": lane,
 				}
 			)
 		)

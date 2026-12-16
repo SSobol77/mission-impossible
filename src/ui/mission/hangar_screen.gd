@@ -179,7 +179,7 @@ func effective_definition() -> AircraftDef:
 
 ## SceneRouter params for the mission scene.
 func launch_params() -> Dictionary:
-	var params: Dictionary = {MissionController.PARAMS_KEY: mission_path if mission_path != "" else mission}
+	var params: Dictionary = briefing_params()
 	if selected != null:
 		params[MissionController.AIRCRAFT_KEY] = selected.resource_path if selected.resource_path != "" else selected
 		params[MissionController.LOADOUT_KEY] = String(selected_loadout)
@@ -194,7 +194,14 @@ func launch() -> void:
 
 
 func go_back() -> void:
-	_go(BRIEFING, {PARAMS_KEY: mission_path if mission_path != "" else mission})
+	_go(BRIEFING, briefing_params())
+
+
+func briefing_params() -> Dictionary:
+	var params: Dictionary = {PARAMS_KEY: mission_path if mission_path != "" else mission}
+	if not unlocks.unlocked_ids.is_empty():
+		params[AircraftUnlocks.UNLOCKS_KEY] = unlocks.unlocked_ids.keys()
+	return params
 
 
 func _unhandled_input(event: InputEvent) -> void:

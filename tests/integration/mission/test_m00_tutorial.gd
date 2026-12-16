@@ -71,11 +71,32 @@ func _await_step(step_id: StringName) -> void:
 	fail("step %s never started" % step_id)
 
 
-func _kill_group(group_id: StringName) -> void:
+## Stage the encounter but let the real flight and collision updates supply the outcome.
+func _play_encounter(group_id: StringName, band: AltitudeBand.Band) -> void:
+	var player: Aircraft = _sandbox.aircraft
 	for node: Node3D in _controller.spawner.active_units():
-		if _controller.spawner.group_of(node) == group_id:
-			var health: Health = node.get(&"health")
-			health.apply_damage(DamageInfo.new(1.0e6, DamageInfo.Type.BULLET, Team.Faction.BLUE, _sandbox.aircraft))
+		if _controller.spawner.group_of(node) != group_id:
+			continue
+		var health: Health = node.get(&"health")
+		if health.is_dead():
+			continue
+		var pos: Vector3 = node.global_position
+		player.place(Vector2(pos.x, pos.z + 250.0), 0.0, band)
+		var input: ControlIntent = ControlIntent.neutral()
+		input.fire_primary = true
+		var records: Array[ControlIntent] = []
+		for i: int in 120:
+			records.append(input)
+		player.input_source = ReplayInputSource.new(records)
+		for i: int in records.size():
+			player._physics_process(DT)
+			_sandbox.projectile_pool.step(DT)
+			_tick(DT)
+			if health.is_dead():
+				return
+		fail("Replay did not complete encounter %s" % group_id)
+		return
+	fail("No active encounter for %s" % group_id)
 
 
 func test_m00_starts_with_the_first_prompt_and_no_targets() -> void:
@@ -132,20 +153,14 @@ func test_full_tutorial_completes_the_mission() -> void:
 	_tick(0.1)
 	assert_int(_controller.spawner.group_alive(&"target_drone")).is_equal(1)
 	assert_str(_hud.prompt_text).contains("target drone")
-	_kill_group(&"target_drone")
+	_play_encounter(&"target_drone", AltitudeBand.Band.MID)
 	_tick(0.1)
 	_await_step(&"aa_gun")
 	_tick(0.1)
 	assert_int(_controller.spawner.group_alive(&"red_aa_site")).is_equal(1)
-	# From the HIGH band the kill does not count; the gun comes back and the HUD says why.
-	_set_band(AltitudeBand.Band.HIGH)
-	_kill_group(&"red_aa_site")
-	_tick(0.2)
-	assert_bool(_training().step_wrong_band).is_true()
-	assert_str(_hud.prompt_text).contains("attack from MID")
-	assert_int(_controller.spawner.group_alive(&"red_aa_site")).is_equal(1)
-	_set_band(AltitudeBand.Band.MID)
-	_kill_group(&"red_aa_site")
+	assert_int(_training().current_step().band).is_equal(AltitudeBand.Band.LOW)
+	assert_str(_hud.prompt_text).contains("LOW")
+	_play_encounter(&"red_aa_site", AltitudeBand.Band.LOW)
 	_tick(0.2)
 	assert_int(_controller.director.objective_state(&"training")).is_equal(ObjectiveDef.State.COMPLETED)
 	assert_bool(_controller.is_running()).is_false()
