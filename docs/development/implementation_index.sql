@@ -3186,6 +3186,15 @@ INSERT INTO "artifact_changes" VALUES(67,'docs/Readme_first.md','modified',NULL,
 INSERT INTO "artifact_changes" VALUES(67,'tests/tools/test_android_emulator.py','added',NULL,135,0);
 INSERT INTO "artifact_changes" VALUES(67,'tools/android_emulator.py','added',NULL,287,0);
 INSERT INTO "artifact_changes" VALUES(67,'tools/impl_index.py','modified',NULL,6,0);
+INSERT INTO "artifact_changes" VALUES(68,'docs/03-architecture.md','modified',NULL,10,0);
+INSERT INTO "artifact_changes" VALUES(68,'project.godot','modified',NULL,1,0);
+INSERT INTO "artifact_changes" VALUES(68,'src/core/save_data.gd','added',NULL,23,0);
+INSERT INTO "artifact_changes" VALUES(68,'src/core/save_data.gd.uid','added',NULL,1,0);
+INSERT INTO "artifact_changes" VALUES(68,'src/core/save_service.gd','added',NULL,147,0);
+INSERT INTO "artifact_changes" VALUES(68,'src/core/save_service.gd.uid','added',NULL,1,0);
+INSERT INTO "artifact_changes" VALUES(68,'tests/fixtures/save/v1.json','added',NULL,1,0);
+INSERT INTO "artifact_changes" VALUES(68,'tests/unit/core/test_save_service.gd','added',NULL,99,0);
+INSERT INTO "artifact_changes" VALUES(68,'tests/unit/core/test_save_service.gd.uid','added',NULL,1,0);
 CREATE TABLE artifact_dependencies (
     from_path TEXT NOT NULL REFERENCES artifacts(path),
     to_path   TEXT NOT NULL,                       -- may point to a not-yet-indexed path
@@ -3201,6 +3210,7 @@ INSERT INTO "artifact_dependencies" VALUES('project.godot','src/core/audio_direc
 INSERT INTO "artifact_dependencies" VALUES('project.godot','src/core/event_log.gd','autoload');
 INSERT INTO "artifact_dependencies" VALUES('project.godot','src/core/game_clock.gd','autoload');
 INSERT INTO "artifact_dependencies" VALUES('project.godot','src/core/rng.gd','autoload');
+INSERT INTO "artifact_dependencies" VALUES('project.godot','src/core/save_service.gd','autoload');
 INSERT INTO "artifact_dependencies" VALUES('project.godot','src/core/scene_router.gd','autoload');
 INSERT INTO "artifact_dependencies" VALUES('project.godot','src/core/settings.gd','autoload');
 INSERT INTO "artifact_dependencies" VALUES('project.godot','src/ui/debug/debug_overlay.gd','autoload');
@@ -3365,6 +3375,7 @@ INSERT INTO "artifact_dependencies" VALUES('src/combat/turret_controller.gd','sr
 INSERT INTO "artifact_dependencies" VALUES('src/combat/turret_controller.gd','src/data/weapon_def.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('src/core/audio_director.gd','src/core/audio_loop.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('src/core/audio_director.gd','src/core/settings.gd','autoload');
+INSERT INTO "artifact_dependencies" VALUES('src/core/save_service.gd','src/core/save_data.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('src/data/ai_profile_def.gd','src/data/altitude_band.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('src/data/ai_profile_def.gd','src/data/difficulty.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('src/data/aircraft_def.gd','src/data/altitude_band.gd','class_ref');
@@ -4593,6 +4604,8 @@ INSERT INTO "artifact_dependencies" VALUES('tests/unit/core/test_audio_director.
 INSERT INTO "artifact_dependencies" VALUES('tests/unit/core/test_event_log.gd','src/core/event_log.gd','preload');
 INSERT INTO "artifact_dependencies" VALUES('tests/unit/core/test_game_clock.gd','src/core/game_clock.gd','preload');
 INSERT INTO "artifact_dependencies" VALUES('tests/unit/core/test_rng.gd','src/core/rng.gd','preload');
+INSERT INTO "artifact_dependencies" VALUES('tests/unit/core/test_save_service.gd','src/core/save_data.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tests/unit/core/test_save_service.gd','src/core/save_service.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('tests/unit/data/test_aircraft_def.gd','content/aircraft/blue_bomber_t1.tres','load');
 INSERT INTO "artifact_dependencies" VALUES('tests/unit/data/test_aircraft_def.gd','content/aircraft/blue_fighter_t1.tres','load');
 INSERT INTO "artifact_dependencies" VALUES('tests/unit/data/test_aircraft_def.gd','content/flight/altitude_bands.tres','ext_resource');
@@ -5297,7 +5310,7 @@ INSERT INTO "artifacts" VALUES('tools/impl_index.py','tool','tools','active',1,6
 INSERT INTO "artifacts" VALUES('tools/sync_backlog.py','tool','tools','active',1,1);
 INSERT INTO "artifacts" VALUES('docs/01-game-design.md','doc','docs','active',1,64);
 INSERT INTO "artifacts" VALUES('docs/02-tech-stack.md','doc','docs','active',1,4);
-INSERT INTO "artifacts" VALUES('docs/03-architecture.md','doc','docs','active',1,65);
+INSERT INTO "artifacts" VALUES('docs/03-architecture.md','doc','docs','active',1,68);
 INSERT INTO "artifacts" VALUES('docs/04-aircraft-units.md','doc','docs','active',1,65);
 INSERT INTO "artifacts" VALUES('docs/05-campaign-missions.md','doc','docs','active',1,65);
 INSERT INTO "artifacts" VALUES('docs/06-controls-ux.md','doc','docs','active',1,64);
@@ -5332,7 +5345,7 @@ INSERT INTO "artifacts" VALUES('.gitattributes','other','root','deleted',3,63);
 INSERT INTO "artifacts" VALUES('.gitignore','other','root','deleted',3,3);
 INSERT INTO "artifacts" VALUES('ASSETS_LICENSES.md','doc','root','deleted',3,63);
 INSERT INTO "artifacts" VALUES('CHANGELOG.md','doc','root','deleted',3,3);
-INSERT INTO "artifacts" VALUES('project.godot','config','root','active',4,47);
+INSERT INTO "artifacts" VALUES('project.godot','config','root','active',4,68);
 INSERT INTO "artifacts" VALUES('src/ui/boot/boot.gd','script','ui','active',4,42);
 INSERT INTO "artifacts" VALUES('src/ui/boot/boot.tscn','scene','ui','active',4,4);
 INSERT INTO "artifacts" VALUES('src/ui/main_menu/main_menu.gd','script','ui','active',4,64);
@@ -7562,6 +7575,13 @@ INSERT INTO "artifacts" VALUES('tests/tools/test_launcher.py','test','tools','ac
 INSERT INTO "artifacts" VALUES('docs/Readme_first.md','doc','docs','active',66,67);
 INSERT INTO "artifacts" VALUES('tests/tools/test_android_emulator.py','test','tools','active',67,67);
 INSERT INTO "artifacts" VALUES('tools/android_emulator.py','tool','tools','active',67,67);
+INSERT INTO "artifacts" VALUES('src/core/save_data.gd','script','core','active',68,68);
+INSERT INTO "artifacts" VALUES('src/core/save_service.gd','script','core','active',68,68);
+INSERT INTO "artifacts" VALUES('tests/fixtures/save/v1.json','test','fixtures','active',68,68);
+INSERT INTO "artifacts" VALUES('tests/unit/core/test_save_service.gd','test','unit','active',68,68);
+INSERT INTO "artifacts" VALUES('src/core/save_data.gd.uid','other','core','active',68,68);
+INSERT INTO "artifacts" VALUES('src/core/save_service.gd.uid','other','core','active',68,68);
+INSERT INTO "artifacts" VALUES('tests/unit/core/test_save_service.gd.uid','test','unit','active',68,68);
 CREATE TABLE decisions (
     id       TEXT PRIMARY KEY,                     -- 'ADR-001', 'D-5'
     title    TEXT NOT NULL,
@@ -10567,6 +10587,15 @@ INSERT INTO "issue_artifacts" VALUES('M6-11','tools/gen_placeholder_models.py',6
 INSERT INTO "issue_artifacts" VALUES('M6-11','tools/gen_test_map.py',63);
 INSERT INTO "issue_artifacts" VALUES('M6-11','tools/silhouette_lineup.gd',63);
 INSERT INTO "issue_artifacts" VALUES('M6-11','tools/sky_art.py',63);
+INSERT INTO "issue_artifacts" VALUES('M5-01','docs/03-architecture.md',68);
+INSERT INTO "issue_artifacts" VALUES('M5-01','project.godot',68);
+INSERT INTO "issue_artifacts" VALUES('M5-01','src/core/save_data.gd',68);
+INSERT INTO "issue_artifacts" VALUES('M5-01','src/core/save_data.gd.uid',68);
+INSERT INTO "issue_artifacts" VALUES('M5-01','src/core/save_service.gd',68);
+INSERT INTO "issue_artifacts" VALUES('M5-01','src/core/save_service.gd.uid',68);
+INSERT INTO "issue_artifacts" VALUES('M5-01','tests/fixtures/save/v1.json',68);
+INSERT INTO "issue_artifacts" VALUES('M5-01','tests/unit/core/test_save_service.gd',68);
+INSERT INTO "issue_artifacts" VALUES('M5-01','tests/unit/core/test_save_service.gd.uid',68);
 CREATE TABLE issue_dependencies (
     issue_id      TEXT NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
     depends_on_id TEXT NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
@@ -10749,7 +10778,7 @@ INSERT INTO "issues" VALUES('M4-06','M4','Allied AI wingmen and simple commands'
 INSERT INTO "issues" VALUES('M4-07','M4','Red faction aircraft and ground models','["area:art", "prio:P0", "size:L", "type:content"]',47,'done','2026-12-14T01:05:14+00:00');
 INSERT INTO "issues" VALUES('M4-08','M4','Aircraft T1–T3 data for both factions','["area:combat", "prio:P0", "size:M", "type:content"]',48,'done','2026-12-14T04:01:21+00:00');
 INSERT INTO "issues" VALUES('M4-09','M4','CAS test mission (all roles)','["area:mission", "prio:P0", "size:S", "type:content"]',49,'done','2026-12-14T04:29:49+00:00');
-INSERT INTO "issues" VALUES('M5-01','M5','SaveService: atomic JSON, backups, schema migration','["area:core", "prio:P0", "size:M", "type:feature"]',50,'planned','2026-12-13T17:09:22+00:00');
+INSERT INTO "issues" VALUES('M5-01','M5','SaveService: atomic JSON, backups, schema migration','["area:core", "prio:P0", "size:M", "type:feature"]',50,'done','2026-12-16T12:17:05+00:00');
 INSERT INTO "issues" VALUES('M5-02','M5','CampaignState and CampaignService','["area:campaign", "prio:P0", "size:M", "type:feature"]',51,'planned','2026-12-13T17:09:22+00:00');
 INSERT INTO "issues" VALUES('M5-03','M5','Economy and upgrades','["area:campaign", "prio:P0", "size:M", "type:feature"]',52,'planned','2026-12-13T17:09:22+00:00');
 INSERT INTO "issues" VALUES('M5-04','M5','Campaign map UI and front line','["area:ui", "prio:P0", "size:L", "type:feature"]',53,'planned','2026-12-13T17:09:22+00:00');
@@ -10903,6 +10932,7 @@ INSERT INTO "runs" VALUES(64,NULL,'maintenance','develop','4a8615623d9e0b3f65454
 INSERT INTO "runs" VALUES(65,NULL,'maintenance','develop','521b3c0360dee55e0250d293c032e8f65013bcad1220922af66aac5b9527aeac','be52c2e0e076eeb50dcc4d467ed7b149fc9431aadc592ed70a41ce643421422a',NULL,'codex','2026-12-16T06:48:09+00:00','2026-12-16T06:54:06+00:00','done','Mission audit maintenance on M6-11: M00 staged replay, deterministic wingmen, ground timing and capture, hangar navigation, content checks, expanded replay state and dependency graph. M7-08 JSON language selector planned in issue 76. Godot 4.8 headless 496 and Python 51 passed. Five 60-second replay checks matched and intentional perturbation was rejected. Physical Android testing pending.',547,0);
 INSERT INTO "runs" VALUES(66,NULL,'maintenance','develop','f4ea3959962b6e845084124044d0a0f3d1f9060b339e267e057e15ed51ce7ca0','6c6943ccb7d2c02688fb152f1ea66636330ac59f12402e770b33a7271f9e4b72',NULL,'codex','2026-12-16T07:23:54+00:00','2026-12-16T07:28:45+00:00','done','Python Linux launcher, verified per-user Godot 4.8 install, offline mode, isolated asset import, quick start and Polish guide. 60 Python tests passed including 9 launcher tests. Real pinned download, offline ZIP setup, clean and cached Godot 60-frame headless starts passed. GUI and physical Android not tested.',60,0);
 INSERT INTO "runs" VALUES(67,NULL,'maintenance','develop','ce358924b98519d5aad408795c9d52a490be627ca4851b2d620bbd777d428e5b','2f48a8e0a124e57ede055b514b945ee1938defc3ebede7d4fcc16842a4337c5a',NULL,'codex','2026-12-16T11:45:55+00:00','2026-12-16T11:59:48+00:00','done','Python --android launcher, dual ABI debug export, isolated settings, AVD selection/creation, staged ADB install and explicit activity. Python 3.13 tests 74/74 and Linux headless 60 frames. Verified signed APK, ran on prestarted headless x86_64 API 25 software emulator, menu captured. No KVM GUI cold start or gameplay test. SwiftShader SceneShaderGLES3 uniform errors persisted with experimental light limit, removed that override. Earlier API 29 guest system died during streamed install.',74,0);
+INSERT INTO "runs" VALUES(68,'M5-01','implementation','m5/M5-01-save-service','origin/develop','75d8a75adc9dc9eac704175ea69710f4045f37285be33cb13917df71f534deeb',NULL,'claude','2026-12-16T12:11:31+00:00','2026-12-16T12:17:05+00:00','done','Three JSON slots with staged readback, backup fallback, migration and future-version refusal. Godot 4.8 headless 503/503 after reimport including 7 storage tests. Architecture and changed-script lint passed.',503,0);
 CREATE TABLE symbols (
     path TEXT NOT NULL REFERENCES artifacts(path),
     name TEXT NOT NULL,
@@ -10924,10 +10954,11 @@ INSERT INTO "symbols" VALUES('SkyClans.py','main','func',247);
 INSERT INTO "symbols" VALUES('project.godot','Rng','autoload',18);
 INSERT INTO "symbols" VALUES('project.godot','GameClock','autoload',19);
 INSERT INTO "symbols" VALUES('project.godot','Settings','autoload',20);
-INSERT INTO "symbols" VALUES('project.godot','EventLog','autoload',21);
-INSERT INTO "symbols" VALUES('project.godot','AudioDirector','autoload',22);
-INSERT INTO "symbols" VALUES('project.godot','SceneRouter','autoload',23);
-INSERT INTO "symbols" VALUES('project.godot','DebugOverlay','autoload',24);
+INSERT INTO "symbols" VALUES('project.godot','SaveService','autoload',21);
+INSERT INTO "symbols" VALUES('project.godot','EventLog','autoload',22);
+INSERT INTO "symbols" VALUES('project.godot','AudioDirector','autoload',23);
+INSERT INTO "symbols" VALUES('project.godot','SceneRouter','autoload',24);
+INSERT INTO "symbols" VALUES('project.godot','DebugOverlay','autoload',25);
 INSERT INTO "symbols" VALUES('src/ai/ai_input_source.gd','AiInputSource','class_name',23);
 INSERT INTO "symbols" VALUES('src/ai/ai_input_source.gd','_init','func',81);
 INSERT INTO "symbols" VALUES('src/ai/ai_input_source.gd','set_patrol_area','func',96);
@@ -11346,6 +11377,21 @@ INSERT INTO "symbols" VALUES('src/core/rng.gd','stream','func',33);
 INSERT INTO "symbols" VALUES('src/core/rng.gd','derive_seed','func',43);
 INSERT INTO "symbols" VALUES('src/core/rng.gd','mission_seeded','signal',11);
 INSERT INTO "symbols" VALUES('src/core/rng.gd','SEED_MIX','const',14);
+INSERT INTO "symbols" VALUES('src/core/save_data.gd','SaveData','class_name',2);
+INSERT INTO "symbols" VALUES('src/core/save_data.gd','_init','func',9);
+INSERT INTO "symbols" VALUES('src/core/save_data.gd','encode','func',13);
+INSERT INTO "symbols" VALUES('src/core/save_data.gd','migrate_v1_to_v2','func',17);
+INSERT INTO "symbols" VALUES('src/core/save_data.gd','VERSION','const',5);
+INSERT INTO "symbols" VALUES('src/core/save_service.gd','SlotStore','class_name',2);
+INSERT INTO "symbols" VALUES('src/core/save_service.gd','load_slot','func',9);
+INSERT INTO "symbols" VALUES('src/core/save_service.gd','save_slot','func',25);
+INSERT INTO "symbols" VALUES('src/core/save_service.gd','_save','func',31);
+INSERT INTO "symbols" VALUES('src/core/save_service.gd','_stage','func',62);
+INSERT INTO "symbols" VALUES('src/core/save_service.gd','_read','func',78);
+INSERT INTO "symbols" VALUES('src/core/save_service.gd','_decode','func',93);
+INSERT INTO "symbols" VALUES('src/core/save_service.gd','_matches','func',117);
+INSERT INTO "symbols" VALUES('src/core/save_service.gd','_matches_map','func',130);
+INSERT INTO "symbols" VALUES('src/core/save_service.gd','_matches_array','func',139);
 INSERT INTO "symbols" VALUES('src/core/scene_router.gd','_ready','func',18);
 INSERT INTO "symbols" VALUES('src/core/scene_router.gd','goto','func',28);
 INSERT INTO "symbols" VALUES('src/core/scene_router.gd','is_loading','func',44);
@@ -13786,6 +13832,16 @@ INSERT INTO "symbols" VALUES('tests/unit/core/test_rng.gd','test_streams_are_ind
 INSERT INTO "symbols" VALUES('tests/unit/core/test_rng.gd','test_streams_differ_from_each_other','func',45);
 INSERT INTO "symbols" VALUES('tests/unit/core/test_rng.gd','test_derive_seed_is_pure','func',50);
 INSERT INTO "symbols" VALUES('tests/unit/core/test_rng.gd','RngScript','const',3);
+INSERT INTO "symbols" VALUES('tests/unit/core/test_save_service.gd','before_test','func',5);
+INSERT INTO "symbols" VALUES('tests/unit/core/test_save_service.gd','after_test','func',11);
+INSERT INTO "symbols" VALUES('tests/unit/core/test_save_service.gd','_write','func',17);
+INSERT INTO "symbols" VALUES('tests/unit/core/test_save_service.gd','test_round_trip_independent_slots','func',23);
+INSERT INTO "symbols" VALUES('tests/unit/core/test_save_service.gd','test_empty_and_invalid_slots','func',36);
+INSERT INTO "symbols" VALUES('tests/unit/core/test_save_service.gd','test_recovery_keeps_last_good_backup','func',47);
+INSERT INTO "symbols" VALUES('tests/unit/core/test_save_service.gd','test_future_version_blocks_fallback_and_overwrite','func',58);
+INSERT INTO "symbols" VALUES('tests/unit/core/test_save_service.gd','test_migrate_without_rewriting_original','func',69);
+INSERT INTO "symbols" VALUES('tests/unit/core/test_save_service.gd','test_lossy_integer_does_not_replace_primary','func',82);
+INSERT INTO "symbols" VALUES('tests/unit/core/test_save_service.gd','test_interrupted_write_and_missing_primary','func',90);
 INSERT INTO "symbols" VALUES('tests/unit/data/test_aircraft_def.gd','_fighter','func',6);
 INSERT INTO "symbols" VALUES('tests/unit/data/test_aircraft_def.gd','test_fighter_resource_loads_and_is_valid','func',12);
 INSERT INTO "symbols" VALUES('tests/unit/data/test_aircraft_def.gd','test_min_speed_above_max_speed_is_rejected','func',22);
@@ -14538,5 +14594,5 @@ SELECT d.* FROM artifact_dependencies d
 LEFT JOIN artifacts a ON a.path = d.to_path AND a.status = 'active'
 WHERE a.path IS NULL;
 DELETE FROM "sqlite_sequence";
-INSERT INTO "sqlite_sequence" VALUES('runs',67);
+INSERT INTO "sqlite_sequence" VALUES('runs',68);
 COMMIT;
