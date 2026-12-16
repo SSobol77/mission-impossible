@@ -110,6 +110,14 @@ def debug_key(env):
                GODOT_ANDROID_KEYSTORE_DEBUG_USER="androiddebugkey", GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD="android")
 
 
+def emulator_settings(source, opengl):
+    """Apply renderer overrides only to the private Android export."""
+    if opengl:
+        source = re.sub(r'(?m)^(renderer/rendering_method(?:\.mobile)?)="mobile"$',
+                        r'\1="gl_compatibility"', source)
+    return source
+
+
 def build(repo, project, engine, cache, env, signer, offline, opengl=False):
     source = templates(cache, offline)
     output = repo / "build/android-emulator"
@@ -121,10 +129,8 @@ def build(repo, project, engine, cache, env, signer, offline, opengl=False):
         root = Path(tmp)
         stage = root / "game"
         shutil.copytree(project, stage)
-        if opengl:
-            settings = stage / "project.godot"
-            settings.write_text(re.sub(r'(?m)^(renderer/rendering_method(?:\.mobile)?)="mobile"$',
-                                       r'\1="gl_compatibility"', settings.read_text()))
+        settings = stage / "project.godot"
+        settings.write_text(emulator_settings(settings.read_text(), opengl))
         preset = (repo / "export_presets.cfg").read_text()
         if preset.count("architectures/x86_64=false") != 1 or f'package/unique_name="{PACKAGE}"' not in preset:
             raise RuntimeError("Sprawdź konfigurację presetu Android w export_presets.cfg.")

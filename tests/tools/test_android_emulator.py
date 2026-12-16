@@ -15,6 +15,16 @@ SERIAL = "emulator-5554"
 
 
 class EmulatorTests(unittest.TestCase):
+    def test_emulator_renderer_only_changes_the_export_copy(self):
+        source = (SkyClans.ROOT / "project.godot").read_text()
+        default = android.emulator_settings(source, False)
+        forced = android.emulator_settings(source, True)
+        self.assertIn('renderer/rendering_method.mobile="mobile"', default)
+        self.assertIn('renderer/rendering_method.mobile="gl_compatibility"', forced)
+        self.assertIn('renderer/rendering_method="gl_compatibility"', forced)
+        self.assertEqual(default, source)
+        self.assertEqual(forced, android.emulator_settings(forced, True))
+
     def test_only_query_online_emulators(self):
         with patch.object(android, "command", side_effect=[
             "List of devices attached\nUSB123\tdevice\nemulator-5556\toffline\nemulator-5554\tdevice",
