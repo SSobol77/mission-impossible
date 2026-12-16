@@ -185,3 +185,13 @@ func test_formatting_helpers() -> void:
 	assert_int(MissionHud.preview_stars(runtimes)).is_equal(2)
 	_controller.director.set_objective_state(&"destroy_wave", ObjectiveDef.State.FAILED)
 	assert_int(MissionHud.preview_stars(runtimes)).is_equal(0)
+
+
+func test_desktop_radar_size_and_aircraft_range() -> void:
+	if TouchControls.touch_mode_requested():
+		return
+	var radar: RadarView = _hud.radar()
+	var diameter: float = 360.0 if OS.has_feature("linux") else 180.0
+	assert_vector(radar.size).is_equal(Vector2.ONE * diameter)
+	assert_bool(radar.compact_mode).is_false()
+	assert_float(radar.range_m).is_equal(_sandbox.aircraft.definition.radar_range)

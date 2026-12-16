@@ -42,9 +42,11 @@
 └──────────────────────────────────────────────────────────────┘
 ```
 
-- In touch mode the radar sits at the bottom-left with the joystick drawn as a smaller concentric
+- The touch radar sits 4 dp from the left and bottom safe edges at every scale. The joystick is a concentric
   ring. The radar stays visible beneath the lightly filled stick ring; touches outside the inner
   ring are not consumed by the stick.
+- The Linux desktop mission radar is 360 × 360 layout units, twice the previous diameter.
+  This changes presentation only. Touch mode uses the shared control geometry.
 - Off-screen target indicators at screen edges, colour-coded (red enemy, yellow objective, blue ally).
 - Lock-on warning: audio + red border pulse; never colour-only (shape icon too).
 - Respect iOS notch / Android cutouts via `DisplayServer.get_display_safe_area()`.
@@ -108,3 +110,11 @@ with each device in CI.
 - Mobile: pause on focus loss, no mandatory accounts, works offline, handles back button on Android (pause / back navigation, never exit mid-mission without confirm).
 - Desktop Linux: windowed/fullscreen toggle, resolution scale, vsync, mouse capture only in mission.
 - Tablets: HUD scales by physical size (dp), not pixels.
+
+
+## Main menu
+
+The launcher and main menu use the same project logo (`res://icon.svg`, supplied by the author).
+Help and Credits share a panel with keyboard, gamepad and Android back navigation.
+Back restores the previous button focus. The current build has no ad SDK.
+See the [Android placement plan](11-android-admob.md) for the proposed opt-in build variant.

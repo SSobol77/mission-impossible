@@ -127,3 +127,15 @@ AIRCRAFT_RED_BOMBER_T2,Red Bison-B bomber,Bombowiec Czerwonych Żubr-B
 AIRCRAFT_RED_BOMBER_T3,Red Mammoth bomber,Bombowiec Czerwonych Mamut
 WEAPON_RADAR_MISSILE,Radar missile,Pocisk radarowy
 WEAPON_GLIDE_BOMB,Guided glide bomb,Kierowana bomba szybująca
+MENU_MAIN,MAIN MENU,MENU GŁÓWNE
+MENU_MISSION,Mission,Misja
+MENU_DOGFIGHT,Dogfight,Walka powietrzna
+MENU_FLIGHT,Test flight,Lot próbny
+MENU_HELP,Help,Pomoc
+MENU_CREDITS,Credits,Twórcy
+MENU_AUTHOR,Author,Autor
+HELP_START,Choose Mission to start the tutorial. Use Test flight to practise freely.,Samouczek uruchomisz przyciskiem „Misja”. W trybie „Lot próbny” możesz swobodnie ćwiczyć.
+HELP_TOUCH,Touch • Drag the inner radar stick sideways to turn or vertically to change speed. Use the arrows for altitude.,Dotyk • Przesuń drążek wewnątrz lokatora w bok lub w pionie. Zmienisz kierunek lub prędkość. Strzałkami zmienisz wysokość.
+HELP_KEYS,Keyboard • A/D turn · W/S speed · Q/E altitude · Space/F actions · R special · Esc pause or back.,Klawiatura • A/D skręt · W/S prędkość · Q/E wysokość · Spacja/F akcje · R specjalna · Esc pauza lub powrót.
+HELP_PAD,Gamepad • Left stick for flight · D-pad up/down for altitude · Start to pause.,Pad • Lewy drążek steruje lotem · góra/dół na krzyżaku zmienia wysokość · Start włącza pauzę.
+HELP_RADAR,Radar • Your plane is at the centre. Up is the direction of flight. Arrows show aircraft headings.,Lokator • Twój samolot jest pośrodku. Góra wskazuje kierunek lotu. Strzałki pokazują kursy samolotów.
