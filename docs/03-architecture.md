@@ -137,6 +137,16 @@ AI pilots and the replay system implement the **same** interface → AI and test
 ### 4.5 Campaign state
 `CampaignState` (serialised into save): completed missions + stars, credits, unlocked aircraft, upgrade levels, front-line sector ownership, settings version. All mutations through `CampaignService` methods that validate (e.g. cannot spend more credits than owned).
 
+**Save slots (M5-01).** The SaveService autoload accepts slot numbers 1–3. Pass a nonempty
+JSON-compatible campaign dictionary in SaveData. Version 1 placed campaign fields next to
+`schema_version`. Version 2 nests them under `campaign`. Migration takes place in memory and
+the next explicit save keeps the previous file as the backup. JSON numbers load as floats.
+Callers must validate campaign rules and convert integer fields before applying them.
+A null load exposes `last_error`, including ERR_UNAVAILABLE for newer schemas. Check
+`recovered` after a successful load to detect backup recovery. Writes are synchronous,
+single-writer, with flush, readback and same-directory rename. Godot FileAccess exposes
+no explicit fsync, so power-loss durability depends on the platform.
+
 **Loadouts and unlocks (M4-03).** `AircraftDef.loadouts: Array[LoadoutDef]` (`content/loadouts/*.tres`):
 secondary weapon id + ammo and special charges (`-1` keeps the base value). `AircraftDef.with_loadout(id)` returns a
 duplicated definition with the loadout applied (or the definition itself when the id is empty/unknown), so content
