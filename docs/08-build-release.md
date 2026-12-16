@@ -1,5 +1,8 @@
 # 08 — Build, CI and Release
 
+For local play, run `python3 SkyClans.py` from the repository root.
+See the [launcher guide](Readme_first.md). The export toolchain below is optional for players.
+
 ## 1. Developer workstation (Debian / Fedora)
 
 ```bash

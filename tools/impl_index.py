@@ -36,7 +36,7 @@ SCHEMA_VERSION = 1
 INDEX_PREFIX = "docs/development/implementation_index."
 
 SCAN_DIRS = ("src", "tests", "content", "assets", "source_assets", "tools", "docs", "packaging", ".github")
-SCAN_FILES = ("project.godot", "icon.svg", "default_bus_layout.tres", "i18n/strings.csv", "export_presets.cfg", "CLAUDE.md", "README.md")
+SCAN_FILES = ("SkyClans.py", "project.godot", "icon.svg", "default_bus_layout.tres", "i18n/strings.csv", "export_presets.cfg", "CLAUDE.md", "README.md")
 SKIP_PARTS = {".godot", ".git", "build", ".venv", "__pycache__", "addons"}
 SKIP_NAMES = {".gitkeep", ".gdignore"}
 
@@ -242,6 +242,8 @@ def classify(path: str) -> tuple[str, str]:
         return "doc", "docs"
     if parts[0] == "tests":
         return "test", parts[1] if len(parts) > 2 else "tests"
+    if path == "SkyClans.py":
+        return "tool", "launcher"
     if parts[0] == "tools":
         return "tool", "tools"
     if parts[0] == "packaging":
@@ -387,11 +389,16 @@ def scan_file(rel: str, class_map: dict[str, str], autoloads: Optional[dict[str,
                 deps.add((res_to_rel(m.group(2)), "autoload"))
                 syms.append((m.group(1), "autoload", line_of(text, section.start(1) + m.start())))
     elif suffix == ".py":
+        if rel == "SkyClans.py":
+            deps.update((name, "ext_resource") for name in ("project.godot", "icon.svg", "default_bus_layout.tres"))
         for m in RE_PY_IMPORT.finditer(text):
             candidate = f"{Path(rel).parent.as_posix()}/{m.group(1).split('.')[0]}.py"
             if (ROOT / candidate).is_file():
                 deps.add((candidate, "python_import"))
             elif rel.startswith("tests/tools/") and "sys.path.insert" in text:
+                if m.group(1) == "SkyClans":
+                    deps.add(("SkyClans.py", "python_import"))
+                    continue
                 tool = f"tools/{m.group(1).split('.')[0]}.py"
                 if (ROOT / tool).is_file():
                     deps.add((tool, "python_import"))
