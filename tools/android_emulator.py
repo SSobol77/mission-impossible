@@ -133,6 +133,7 @@ def build(repo, project, engine, cache, env, signer, offline, opengl=False):
         config.mkdir(parents=True)
         (config / "editor_settings-4.8.tres").write_text(
             '[gd_resource type="EditorSettings" format=3]\n\n[resource]\n'
+            'export/android/shutdown_adb_on_exit = false\n'
             f'export/android/android_sdk_path = {json.dumps(env["ANDROID_HOME"], ensure_ascii=False)}\n'
             f'export/android/java_sdk_path = {json.dumps(env["JAVA_HOME"], ensure_ascii=False)}\n')
         directory = root / "data/godot/export_templates/4.8.stable"
@@ -223,7 +224,7 @@ def select(env, requested):
     return next((name for name in names if name in active), names[0])
 
 
-def boot(env, name, log, timeout=300):
+def boot(env, name, log, timeout=600):
     sdk = Path(env["ANDROID_HOME"])
     adb = sdk / "platform-tools/adb"
     process = None
@@ -235,6 +236,7 @@ def boot(env, name, log, timeout=300):
                                        start_new_session=True)
     print("Czekam na gotowość Androida", name, flush=True)
     deadline = time.monotonic() + timeout
+    report = time.monotonic() + 30
     while time.monotonic() < deadline:
         serial = running(env).get(name)
         if serial:
@@ -250,6 +252,10 @@ def boot(env, name, log, timeout=300):
                 return serial
         elif process and process.poll() not in (0, None):
             raise RuntimeError(f"Emulator {name} zakończył pracę. Sprawdź KVM i {log}")
+        if time.monotonic() >= report:
+            print("Czekam na system i menedżera pakietów" if serial else "Czekam na połączenie ADB",
+                  name, flush=True)
+            report = time.monotonic() + 30
         time.sleep(2)
     raise RuntimeError(f"Android {name} nie jest gotowy po {timeout} s. Sprawdź Device Manager i {log}")
 
@@ -259,7 +265,8 @@ def deploy(env, name, serial, apk):
         raise RuntimeError("Wybrany emulator rozłączył się. Ponów polecenie.")
     adb = (Path(env["ANDROID_HOME"]) / "platform-tools/adb", "-s", serial)
     print("Instaluję grę na", name, serial, flush=True)
-    installed = command(env, *adb, "install", "-r", apk, timeout=240)
+    # Stage the whole APK before Package Manager starts on slow emulators.
+    installed = command(env, *adb, "install", "--no-streaming", "-r", apk, timeout=300)
     if "Success" not in installed.splitlines():
         raise RuntimeError(f"Instalacja APK nie powiodła się. {installed}")
     result = command(env, *adb, "shell", "am", "start", "-W", "-S", "-a", "android.intent.action.MAIN",

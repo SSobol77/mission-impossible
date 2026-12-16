@@ -84,7 +84,7 @@ class EmulatorTests(unittest.TestCase):
             android.deploy(ENV, "Pixel", SERIAL, "game.apk")
             for call in cmd.call_args_list:
                 self.assertEqual(call.args[2:4], ("-s", SERIAL))
-            self.assertEqual(cmd.call_args_list[0].args[4:], ("install", "-r", "game.apk"))
+            self.assertEqual(cmd.call_args_list[0].args[4:], ("install", "--no-streaming", "-r", "game.apk"))
             self.assertIn(android.PACKAGE, cmd.call_args_list[1].args)
 
     def test_failures_stop_without_uninstall(self):

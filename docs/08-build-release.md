@@ -34,8 +34,8 @@ temporary project to GL Compatibility. Private Godot editor settings point to th
 Missing templates are extracted from the SHA-512 pinned Godot 4.8 archive into the launcher cache.
 Signing uses the same debug key convention as the phone build. The launcher checks both native
 libraries, the packed project and the APK signature before publishing the APK and SHA-256 file
-under `build/android-emulator/`. It waits for boot and Package Manager, installs with
-`adb install -r`, starts the launcher activity and checks for a live process after four seconds.
+under `build/android-emulator/`. It keeps the ADB server running after export and waits up to ten minutes
+for boot and Package Manager. It stages the APK with `adb install --no-streaming -r`, starts the launcher activity and checks for a live process after four seconds.
 This check does not establish that the main menu renders correctly.
 
 ### Android SDK (debug APK on a phone, M1-10)
