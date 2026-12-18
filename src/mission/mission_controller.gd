@@ -37,6 +37,8 @@ var ground_battle: GroundBattle
 var ground_view: GroundBattleView
 ## Null when the mission has no wingmen.
 var wingmen: WingmanSquad
+## Runtime quality step-down while the mission runs (M6-04).
+var quality_governor: QualityGovernor
 
 
 ## Runs before the sibling Aircraft's `_ready` (the whole subtree enters the tree before any node is
@@ -119,6 +121,9 @@ func setup() -> void:
 	director.process_physics_priority = DIRECTOR_PRIORITY
 	add_child(director)
 	director.mission_finished.connect(_on_mission_finished)
+	quality_governor = QualityGovernor.new()
+	quality_governor.name = "QualityGovernor"
+	add_child(quality_governor)
 	GameClock.start_mission()
 	director.start(mission, world)
 	# The director resets all mission streams before pilots retain their RNG.
@@ -181,6 +186,9 @@ func _place_player(player: Aircraft) -> void:
 
 
 func _on_mission_finished(result: MissionResult) -> void:
+	# Results screen frames are not gameplay frames; the step-down stays until the scene exits.
+	if quality_governor != null:
+		quality_governor.enabled = false
 	var active: Variant = SceneRouter.current_params.get(CampaignService.PARAM)
 	if active is CampaignService:
 		var campaign: CampaignService = active

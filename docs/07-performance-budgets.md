@@ -106,6 +106,22 @@ never steps up during a mission (avoids oscillation). It lowers the tier through
 `Quality.step_down()`, which is never saved, and `Quality.reset_runtime()` clears it when the
 mission ends.
 
+How the controller works (M6-04):
+
+- `TierController` collects frame times in consecutive 3 s windows.
+- When a window's p95 (nearest rank) is above the active profile's `p95_budget_ms`, it signals one
+  step down and starts a new window. The budget is the §1 target plus 10 % for v-sync jitter: LOW
+  36.7 ms, MEDIUM 22 ms, HIGH 18.4 ms.
+- The first 2 s of a mission, and the 2 s after a step (shader recompilation), are ignored.
+- There is no step-up path.
+- `QualityGovernor` is a child of `MissionController`. It measures real frame times in `_process`
+  and skips paused frames, restarting the window after a pause. It stops when the results appear,
+  and resets the step-down when the mission scene exits.
+- Each step is written to `EventLog` (`quality`: new tier and window p95).
+- The governor is off in headless runs.
+- The window length and warm-up are in `content/platform/quality_tiers.tres`
+  (`step_down_window_s`, `step_down_warmup_s`).
+
 ## 7. Measurement procedure
 
 1. Release export; enable the in-game perf recorder with the user argument `-- --perf-record` (parsed from `OS.get_cmdline_user_args()`).
