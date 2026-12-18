@@ -17,7 +17,7 @@ const AIR_RED: Array[String] = [
 	"res://assets/aircraft/red/bomber_t1/ac_red_bomber_t1.glb",
 ]
 const AIR_BLUE: Array[String] = [
-	"res://assets/aircraft/blue/fighter_t1/ac_blu_fighter_t1.glb",
+	"res://assets/aircraft/blue/scout_t1/ac_blu_scout_t1.glb",
 	"res://assets/aircraft/blue/fighter_t1/ac_blu_fighter_t1.glb",
 	"res://assets/aircraft/blue/bomber_t1/ac_blu_bomber_t1.glb",
 ]

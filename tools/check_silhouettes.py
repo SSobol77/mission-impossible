@@ -31,11 +31,10 @@ ROOT = Path(__file__).resolve().parent.parent
 SIZE_PX = 48
 MAX_IOU = 0.80
 
-# (Red model, Blue counterpart). The Blue scout model lands with the Blue roster (M4-10); until then
-# the Red scout is compared with the Blue fighter, the only Blue aircraft of similar size.
+# (Red model, Blue counterpart of the same role and tier).
 PAIRS: list[tuple[str, str]] = [
     ("assets/aircraft/red/fighter_t1/ac_red_fighter_t1.glb", "assets/aircraft/blue/fighter_t1/ac_blu_fighter_t1.glb"),
-    ("assets/aircraft/red/scout_t1/ac_red_scout_t1.glb", "assets/aircraft/blue/fighter_t1/ac_blu_fighter_t1.glb"),
+    ("assets/aircraft/red/scout_t1/ac_red_scout_t1.glb", "assets/aircraft/blue/scout_t1/ac_blu_scout_t1.glb"),
     ("assets/aircraft/red/bomber_t1/ac_red_bomber_t1.glb", "assets/aircraft/blue/bomber_t1/ac_blu_bomber_t1.glb"),
     ("assets/ground/red/tank/gu_red_tank.glb", "assets/ground/blue/tank/gu_blu_tank.glb"),
     ("assets/ground/red/truck/gu_red_truck.glb", "assets/ground/blue/truck/gu_blu_truck.glb"),
@@ -44,9 +43,47 @@ PAIRS: list[tuple[str, str]] = [
 Tri = tuple[tuple[float, float], tuple[float, float], tuple[float, float]]
 
 
+Quat = tuple[float, float, float, float]
+Vec3 = tuple[float, float, float]
+
+
+def quat_mul(a: Quat, b: Quat) -> Quat:
+    ax, ay, az, aw = a
+    bx, by, bz, bw = b
+    return (aw * bx + ax * bw + ay * bz - az * by, aw * by - ax * bz + ay * bw + az * bx,
+            aw * bz + ax * by - ay * bx + az * bw, aw * bw - ax * bx - ay * by - az * bz)
+
+
+def rotate(q: Quat, v: tuple[float, ...]) -> Vec3:
+    """v rotated by the unit quaternion q (x, y, z, w), as in glTF."""
+    x, y, z, w = q
+    # t = 2 * cross(q.xyz, v); v' = v + w * t + cross(q.xyz, t)
+    tx, ty, tz = 2 * (y * v[2] - z * v[1]), 2 * (z * v[0] - x * v[2]), 2 * (x * v[1] - y * v[0])
+    return (v[0] + w * tx + (y * tz - z * ty), v[1] + w * ty + (z * tx - x * tz), v[2] + w * tz + (x * ty - y * tx))
+
+
+def world_transforms(doc: dict) -> dict[int, tuple[Quat, Vec3]]:
+    """Model-space (rotation, translation) of every node reachable from the default scene."""
+    nodes = doc["nodes"]
+    scene = doc.get("scenes", [{"nodes": list(range(len(nodes)))}])[doc.get("scene", 0)]
+    out: dict[int, tuple[Quat, Vec3]] = {}
+    stack: list[tuple[int, Quat, Vec3]] = [(i, (0.0, 0.0, 0.0, 1.0), (0.0, 0.0, 0.0)) for i in scene["nodes"]]
+    while stack:
+        index, parent_rot, parent_t = stack.pop()
+        node = nodes[index]
+        local_t = node.get("translation", [0.0, 0.0, 0.0])
+        local_r = tuple(node.get("rotation", [0.0, 0.0, 0.0, 1.0]))
+        offset = rotate(parent_rot, local_t)
+        t = (parent_t[0] + offset[0], parent_t[1] + offset[1], parent_t[2] + offset[2])
+        rot = quat_mul(parent_rot, local_r)  # type: ignore[arg-type]
+        out[index] = (rot, t)
+        stack.extend((child, rot, t) for child in node.get("children", []))
+    return out
+
+
 def load_footprint(path: Path) -> list[Tri]:
-    """Triangles of every mesh node of a binary glTF projected onto X/Z (node translations applied;
-    the generated models use no node rotation or scale at rest)."""
+    """Triangles of every mesh node of a binary glTF projected onto X/Z, in model space (the rest
+    translation and rotation of each node and its parents applied; the generated models use no scale)."""
     data = path.read_bytes()
     if data[:4] != b"glTF":
         raise ValueError(f"{path}: not a binary glTF file")
@@ -65,12 +102,12 @@ def load_footprint(path: Path) -> list[Tri]:
         return [tuple(flat[i:i + comps]) for i in range(0, len(flat), comps)]
 
     tris: list[Tri] = []
-    for node in doc["nodes"]:
+    for node_index, (rot, t) in world_transforms(doc).items():
+        node = doc["nodes"][node_index]
         if "mesh" not in node:
             continue
-        t = node.get("translation", [0.0, 0.0, 0.0])
         for prim in doc["meshes"][node["mesh"]]["primitives"]:
-            pos = read(prim["attributes"]["POSITION"])
+            pos = [rotate(rot, p) for p in read(prim["attributes"]["POSITION"])]
             idx = [i[0] for i in read(prim["indices"])] if "indices" in prim else list(range(len(pos)))
             for k in range(0, len(idx) - 2, 3):
                 a, b, c = (pos[idx[k + j]] for j in range(3))

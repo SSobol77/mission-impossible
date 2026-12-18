@@ -37,6 +37,8 @@ python3 tools/check_architecture.py     # layering rules R1/R3/R5
 python3 tools/check_assets.py           # asset naming, provenance, triangle budgets
 python3 tools/gen_palette.py [--check]  # palette texture from docs/assets/11-art-bible.md
 python3 tools/gen_placeholder_models.py [--check]  # procedural placeholder .glb models
+python3 tools/gen_blue_aircraft.py [--check]  # Blue roster T1-T3: LOD0, LOD1, wreck chunks (M4-10)
+tools/turntable.sh /tmp/tt assets/aircraft/blue/scout_t1/ac_blu_scout_t1.glb  # turntable GIF for art review; TURNTABLE_ANIM=gear_down
 python3 tools/check_silhouettes.py [--sheet /tmp/s.png]  # Red vs Blue top-down silhouettes at 48 px (IoU < 0.80)
 LINEUP=air xvfb-run -a godot --rendering-driver opengl3 --resolution 2340x1080 --path . res://tools/silhouette_lineup.tscn -- --out /tmp/lineup  # greyscale screenshot at minimum zoom; LINEUP=ground
 python3 tools/gen_test_map.py [--check]  # M1 test map (terrain, river, props, mission markers, map.tscn)

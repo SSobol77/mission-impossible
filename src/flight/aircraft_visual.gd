@@ -1,0 +1,99 @@
+# SPDX-License-Identifier: GPL-2.0-only
+## Presentation of an aircraft model (M4-10, art bible §4, docs/assets/12 §5): the LOD0 model with
+## an optional LOD1 child switched by visibility range (no per-frame code), the engine loop
+## (`prop_spin` or `exhaust_pulse`) at a speed that follows the airspeed, and the charred `_dmg`
+## material state below a HP ratio (a material override on every mesh, no extra mesh).
+##
+## Owned by `Aircraft`; called from `_ready` and `_process` only. It never changes gameplay state.
+class_name AircraftVisual
+extends RefCounted
+
+const PROP_ANIMATION: StringName = &"prop_spin"
+const EXHAUST_ANIMATION: StringName = &"exhaust_pulse"
+## Propeller revolutions per second at cruise speed (`prop_spin` is authored at 1 rev/s).
+const PROP_REVS_AT_CRUISE: float = 6.0
+## Exhaust pulse rate multiplier at cruise speed (`exhaust_pulse` is authored at 2.5 Hz).
+const EXHAUST_RATE_AT_CRUISE: float = 1.0
+const LOD1_NAME: StringName = &"ModelLOD1"
+const DAMAGED_MATERIAL_PATH: String = "res://assets/palette/pal_neu_material_dmg.tres"
+## Hysteresis (m) around the LOD switch so a unit on the boundary does not flicker.
+const LOD_MARGIN: float = 10.0
+
+var model: Node3D
+## Null when the definition has no LOD1 model.
+var lod1: Node3D
+var damaged: bool = false
+
+var _players: Array[AnimationPlayer] = []
+var _engine_rates: Array[float] = []
+var _meshes: Array[MeshInstance3D] = []
+var _damaged_material: Material
+
+
+## Binds the model and, when given, instantiates `lod1_scene` under it: LOD0 meshes draw up to
+## `lod1_distance` from the camera, LOD1 meshes from there on.
+func setup(p_model: Node3D, lod1_scene: PackedScene, lod1_distance: float) -> void:
+	model = p_model
+	_meshes = mesh_instances(model)
+	if lod1_scene != null:
+		lod1 = lod1_scene.instantiate() as Node3D
+		lod1.name = LOD1_NAME
+		for mesh: MeshInstance3D in _meshes:
+			mesh.visibility_range_end = lod1_distance
+			mesh.visibility_range_end_margin = LOD_MARGIN
+		var far: Array[MeshInstance3D] = mesh_instances(lod1)
+		for mesh: MeshInstance3D in far:
+			mesh.visibility_range_begin = lod1_distance
+			mesh.visibility_range_begin_margin = LOD_MARGIN
+		model.add_child(lod1)
+		_meshes.append_array(far)
+	for node: Node in model.find_children("*", "AnimationPlayer", true, false):
+		_start_engine(node as AnimationPlayer)
+
+
+## Engine animation speed for `speed_ratio` = airspeed / cruise speed.
+func set_speed_ratio(speed_ratio: float) -> void:
+	for i: int in _players.size():
+		_players[i].speed_scale = _engine_rates[i] * maxf(speed_ratio, 0.0)
+
+
+## Charred material on (HP below the definition's ratio) or off; no work when unchanged.
+func set_damaged(on: bool) -> void:
+	if on == damaged:
+		return
+	damaged = on
+	if on and _damaged_material == null:
+		_damaged_material = load(DAMAGED_MATERIAL_PATH) as Material
+	for mesh: MeshInstance3D in _meshes:
+		mesh.material_override = _damaged_material if on else null
+
+
+## Animation players that run an engine loop (tests).
+func engine_players() -> Array[AnimationPlayer]:
+	return _players
+
+
+static func mesh_instances(root: Node) -> Array[MeshInstance3D]:
+	var out: Array[MeshInstance3D] = []
+	if root is MeshInstance3D:
+		out.append(root as MeshInstance3D)
+	for node: Node in root.find_children("*", "MeshInstance3D", true, false):
+		out.append(node as MeshInstance3D)
+	return out
+
+
+func _start_engine(player: AnimationPlayer) -> void:
+	var animation: StringName = &""
+	var rate: float = 0.0
+	if player.has_animation(PROP_ANIMATION):
+		animation = PROP_ANIMATION
+		rate = PROP_REVS_AT_CRUISE
+	elif player.has_animation(EXHAUST_ANIMATION):
+		animation = EXHAUST_ANIMATION
+		rate = EXHAUST_RATE_AT_CRUISE
+	else:
+		return
+	player.get_animation(animation).loop_mode = Animation.LOOP_LINEAR
+	player.play(animation)
+	_players.append(player)
+	_engine_rates.append(rate)

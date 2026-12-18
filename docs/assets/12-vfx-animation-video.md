@@ -76,6 +76,11 @@ All in glTF actions; names are contract (code plays them by name).
 Procedural (code-driven, no keyframes): aircraft bank and pitch, band-change climb, camera shake,
 hit flinch (5° roll impulse), wreck tumble.
 
+Authored rates (M4-10 Blue roster): `prop_spin` 1 rev/s (played at 6 rev/s × airspeed / cruise),
+`exhaust_pulse` 0.4 s scale pulse (× airspeed / cruise), `gear_up`/`gear_down` 1.2 s, `flaps` 1.0 s to
+35°, `bay_open`/`bay_close` 0.8 s to 80°. Turrets are the nodes `Turret` (yaw) and `TurretGun` (pitch),
+turned by script rather than by keyframed actions. The LOD1 file carries only the engine loop.
+
 ## 6. Cinematics and video
 
 **Decision:** cinematics are **real-time in-engine** (AnimationPlayer + Camera3D tracks + subtitles),

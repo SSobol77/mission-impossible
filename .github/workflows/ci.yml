@@ -97,6 +97,7 @@ jobs:
           python3 tools/check_silhouettes.py
           python3 tools/gen_palette.py --check
           python3 tools/gen_placeholder_models.py --check
+          python3 tools/gen_blue_aircraft.py --check
           python3 tools/gen_test_map.py --check
           python3 tools/gen_sfx.py --check
           python3 tools/gen_icons.py --check

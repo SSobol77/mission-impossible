@@ -15,14 +15,15 @@ import check_assets  # noqa: E402
 import gen_palette  # noqa: E402
 
 
-def make_glb(path: Path, triangles: int) -> None:
-    """Minimal binary glTF whose JSON declares one indexed triangle primitive."""
-    doc = {
-        "asset": {"version": "2.0"},
-        "accessors": [{"count": triangles * 3, "componentType": 5123, "type": "SCALAR"},
-                      {"count": 3, "componentType": 5126, "type": "VEC3"}],
-        "meshes": [{"primitives": [{"attributes": {"POSITION": 1}, "indices": 0}]}],
-    }
+def make_glb(path: Path, triangles: int | list[int]) -> None:
+    """Minimal binary glTF whose JSON declares one indexed triangle primitive per mesh."""
+    per_mesh = triangles if isinstance(triangles, list) else [triangles]
+    accessors: list[dict] = [{"count": 3, "componentType": 5126, "type": "VEC3"}]
+    meshes: list[dict] = []
+    for tris in per_mesh:
+        accessors.append({"count": tris * 3, "componentType": 5123, "type": "SCALAR"})
+        meshes.append({"primitives": [{"attributes": {"POSITION": 0}, "indices": len(accessors) - 1}]})
+    doc = {"asset": {"version": "2.0"}, "accessors": accessors, "meshes": meshes}
     js = json.dumps(doc).encode("utf-8")
     js += b" " * ((4 - len(js) % 4) % 4)
     body = struct.pack("<II", len(js), 0x4E4F534A) + js
@@ -74,6 +75,25 @@ class CheckAssetsTest(unittest.TestCase):
         make_glb(self.root / "assets/drones/red/hornet/dr_red_hornet.glb", 401)
         problems = check_assets.check(self.root)
         self.assertIn("A3 401 triangles exceed budget 400", " ".join(problems))
+
+    def test_aircraft_lod1_budget(self) -> None:
+        self.assertEqual(check_assets.tri_budget("aircraft/blue/scout_t1/ac_blu_scout_t1_lod1.glb"), 600)
+        self.assertEqual(check_assets.tri_budget("aircraft/blue/scout_t1/ac_blu_scout_t1.glb"), 2500)
+        make_glb(self.root / "assets/aircraft/neutral/ac_neu_cc0_plane_lod1.glb", 601)
+        (self.root / "ASSETS_LICENSES.md").write_text("| ac_neu_cc0_plane_lod1.glb | x | y | CC0-1.0 |\n")
+        self.assertIn("A3 601 triangles exceed budget 600", " ".join(check_assets.check(self.root)))
+
+    def test_wreck_chunks(self) -> None:
+        (self.root / "ASSETS_LICENSES.md").write_text("| ac_neu_cc0_plane_wreck.glb | x | y | CC0-1.0 |\n")
+        wreck = self.root / "assets/aircraft/neutral/ac_neu_cc0_plane_wreck.glb"
+        make_glb(wreck, [150, 120, 40])
+        self.assertEqual(check_assets.check(self.root), [])
+        make_glb(wreck, [151, 20])
+        self.assertIn("A4 chunk 1 has 151 triangles, budget 150", " ".join(check_assets.check(self.root)))
+        make_glb(wreck, [20])
+        self.assertIn("A4 1 wreck chunks, expected 2-4", " ".join(check_assets.check(self.root)))
+        make_glb(wreck, [20] * 5)
+        self.assertIn("A4 5 wreck chunks", " ".join(check_assets.check(self.root)))
 
     def test_landmark_override(self) -> None:
         self.assertEqual(check_assets.tri_budget("env/border_skies/landmarks/env_neu_dam.glb"), 8000)

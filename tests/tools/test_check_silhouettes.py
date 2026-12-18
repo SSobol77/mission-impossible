@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import math
 import sys
 import tempfile
 import unittest
@@ -32,12 +33,26 @@ class TestSilhouettes(unittest.TestCase):
                 self.assertGreater(blue.count(), 60)
 
     def test_reskinned_airframe_fails(self) -> None:
-        # The pre-M4-07 Red fighter was the Blue airframe in Red colours: identical silhouette.
-        blue = footprint_of(gpm.blue_fighter_t1_glb())
-        body, prop, origin = gpm.build_blue_fighter_t1(gpm.RED_PRIMARY, gpm.RED_ACCENT, gpm.RED_DARK)
-        reskin = footprint_of(gpm.build_glb("x", [gpm.Part("Body", body), gpm.Part("Propeller", prop, origin)]))
+        # The pre-M4-07 Red fighter was the Blue airframe in Red colours: the colours (palette UVs) do
+        # not enter the footprint, so a re-skinned airframe is identical.
+        body, prop, origin = gpm.build_red_fighter_t1()
+        blue = footprint_of(gpm.build_glb("x", [gpm.Part("Body", body), gpm.Part("Propeller", prop, origin)]))
+        reskin = footprint_of(gpm.build_glb("y", [gpm.Part("Body", body), gpm.Part("Propeller", prop, origin)]))
         a, b = cs.pair_masks(reskin, blue)
         self.assertEqual(cs.iou(a, b), 1.0)
+
+    def test_node_rotation_and_hierarchy_are_applied(self) -> None:
+        # A 1 x 4 m plank hinged at x = 2 and rotated 90 degrees about Y lies along X, not Z.
+        plank = gpm.Mesh()
+        gpm.box(plank, (-0.5, 0.0, -2.0), (0.5, 0.1, 2.0), gpm.METAL_DARK)
+        half = math.sqrt(0.5)
+        glb = gpm.build_glb("h", [gpm.Part("Root", None, (2.0, 0.0, 0.0)),
+                                  gpm.Part("Plank", plank, (0.0, 0.0, 0.0), parent="Root",
+                                           rotation=(0.0, half, 0.0, half))])
+        x0, z0, x1, z1 = cs.bounds(footprint_of(glb))
+        self.assertAlmostEqual(x0, 0.0, places=4)
+        self.assertAlmostEqual(x1, 4.0, places=4)
+        self.assertAlmostEqual(z1 - z0, 1.0, places=4)
 
     def test_rasterised_box_covers_its_area(self) -> None:
         mesh = gpm.Mesh()

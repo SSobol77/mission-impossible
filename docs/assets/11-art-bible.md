@@ -76,6 +76,23 @@ budget; the Godot importer still generates LODs (`meshes/generate_lods=true`).
 Each aircraft additionally needs: `_dmg` material state (palette offset to charred swatches, no
 extra mesh), 2–4 wreck chunks (≤ 150 tris each) for break-up, propeller/blur disc or jet exhaust.
 
+**Blue roster (M4-10).** `tools/gen_blue_aircraft.py` builds all nine Blue airframes from one
+parametric description each (rounded lofted fuselage, tapered wing with dihedral, falcon-wing
+emblems in circles on the upper wings, cyan accents) into `assets/aircraft/blue/<role>_t<n>/`:
+
+| File | Content | Budget (checked by `check_assets.py`) |
+|------|---------|----------------------------------------|
+| `ac_blu_<key>.glb` | LOD0: `Body`, `Propeller*` or `Exhaust*`, `GearL/R[/N]` (rest pose retracted), `FlapL/R`, bombers `BayDoorL/R`, Pelicans `Turret` > `TurretGun`, sockets `Socket_Muzzle_L/R`, `Socket_Engine*`, `Socket_Camera` (scouts), `Socket_Rail_<n>`, `Socket_Bay`, `Socket_Pylon_<n>`; actions per 12 §5 | A3: 2,500 (actual 526–1,268) |
+| `ac_blu_<key>_lod1.glb` | LOD1: `Body` + engines, same `prop_spin` / `exhaust_pulse` | A3: 600 (actual 206–549) |
+| `ac_blu_<key>_wreck.glb` | `Chunk1..4` (fuselage halves, wing halves) in the charred palette rows, centred on their own origin | A4: 2–4 chunks, ≤ 150 each |
+
+The `_dmg` state is `assets/palette/pal_neu_material_dmg.tres` (the palette material with
+`uv1_offset.y = 0.75`, i.e. row band 6 = charred) set as material override on every mesh below
+`AircraftDef.damaged_hp_ratio` (default 25 %, FX-DMG-FIRE threshold). Runtime: `AircraftVisual`
+(LOD1 by visibility range at `AircraftDef.lod1_distance`, default 250 m, ±10 m hysteresis; engine
+loop speed follows airspeed) and `WreckPool` in `CombatFx` (one pooled wreck per watched aircraft,
+chunks inherit 60 % of the aircraft velocity, scatter 3–9 m/s, tumble, fall for 3 s).
+
 ## 5. Drones
 
 Drones are small, numerous units (pooled). LOD0 ≤ 400 tris, no LOD1, wingspan 1.5–4 m,
@@ -155,3 +172,6 @@ palettes: see [15-mission-maps.md](15-mission-maps.md) §2.
 - [ ] Palette UVs only (no stray textures) unless landmark.
 - [ ] Pivot, scale (metres), forward axis correct; named nodes/sockets present.
 - [ ] Looks correct in Mobile and Compatibility renderer, `day_clear` and `night`.
+- [ ] Turntable GIF reviewed (`tools/turntable.sh OUT_DIR model.glb ...`: xvfb + OpenGL frames,
+      ffmpeg GIF; `TURNTABLE_ANIM=gear_down` plays an action). Review GIFs live in
+      `docs/assets/review/<issue>/`.

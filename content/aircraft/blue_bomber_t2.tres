@@ -1,7 +1,9 @@
-[gd_resource type="Resource" script_class="AircraftDef" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="AircraftDef" load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://src/data/aircraft_def.gd" id="1_def"]
-[ext_resource type="PackedScene" path="res://assets/aircraft/blue/bomber_t1/ac_blu_bomber_t1.glb" id="2_model"]
+[ext_resource type="PackedScene" path="res://assets/aircraft/blue/bomber_t2/ac_blu_bomber_t2.glb" id="2_model"]
+[ext_resource type="PackedScene" path="res://assets/aircraft/blue/bomber_t2/ac_blu_bomber_t2_lod1.glb" id="3_lod1"]
+[ext_resource type="PackedScene" path="res://assets/aircraft/blue/bomber_t2/ac_blu_bomber_t2_wreck.glb" id="4_wreck"]
 
 [resource]
 script = ExtResource("1_def")
@@ -10,8 +12,10 @@ name_key = &"AIRCRAFT_BLUE_BOMBER_T2"
 role = 2
 team = 0
 tier = 2
-is_drone = false
 model_scene = ExtResource("2_model")
+model_lod1 = ExtResource("3_lod1")
+wreck_scene = ExtResource("4_wreck")
+is_drone = false
 min_speed = 44.0
 cruise_speed = 66.0
 max_speed = 93.5

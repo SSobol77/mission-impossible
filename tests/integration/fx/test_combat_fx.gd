@@ -77,6 +77,38 @@ func test_destroyed_aircraft_explodes_at_its_position() -> void:
 	)
 
 
+func test_destroyed_aircraft_throws_its_wreck_chunks() -> void:
+	var victim: Aircraft = _aircraft(Vector2(200, 0))
+	_fx.watch_aircraft(victim)
+	var wreck: PackedScene = victim.definition.wreck_scene
+	assert_object(wreck).is_not_null()
+	assert_int(_fx.wrecks.free_count(wreck)).is_equal(1)
+	victim.health.apply_damage(DamageInfo.new(1.0e6, DamageInfo.Type.EXPLOSIVE, Team.Faction.NEUTRAL, null))
+	assert_int(_fx.wrecks.active_count()).is_equal(1)
+	var root: Node3D = _fx.wrecks.get_child(0) as Node3D
+	assert_vector(root.global_position).is_equal_approx(victim.flight.position, Vector3.ONE * 0.001)
+	for i: int in 200:
+		_fx.advance(DT)
+	assert_int(_fx.wrecks.active_count()).is_equal(0)
+	assert_int(_fx.wrecks.free_count(wreck)).is_equal(1)
+
+
+func test_charred_material_below_fire_threshold_and_reset_on_respawn() -> void:
+	var unit: Aircraft = _aircraft(Vector2.ZERO)
+	unit._process(DT)
+	assert_bool(unit.visual.damaged).is_false()
+	# Small hits (armour applies) until the HP ratio drops below the threshold.
+	while unit.health.ratio() >= unit.definition.damaged_hp_ratio:
+		unit.health.apply_damage(DamageInfo.new(5.0, DamageInfo.Type.BULLET, Team.Faction.NEUTRAL, null))
+		unit._process(DT)
+		assert_bool(unit.visual.damaged).is_equal(unit.health.ratio() < unit.definition.damaged_hp_ratio)
+	assert_bool(unit.health.is_dead()).is_false()
+	assert_bool(unit.visual.damaged).is_true()
+	assert_object(unit.visual.lod1).is_not_null()
+	unit.respawn(Vector2.ZERO, 0.0)
+	assert_bool(unit.visual.damaged).is_false()
+
+
 func test_flares_missile_launch_and_flak_play_effects() -> void:
 	var unit: Aircraft = _aircraft(Vector2.ZERO)
 	_fx.watch_aircraft(unit)

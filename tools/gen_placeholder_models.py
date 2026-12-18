@@ -64,6 +64,8 @@ class Mesh:
     positions: list[Vec3] = field(default_factory=list)
     normals: list[Vec3] = field(default_factory=list)
     uvs: list[tuple[float, float]] = field(default_factory=list)
+    # Palette variant of every face added from now on (0 base, 6/7 charred: wreck chunks).
+    variant: int = 0
 
     def tri(self, a: Vec3, b: Vec3, c: Vec3, colour: int, underside: int | None = None,
             outward: Vec3 | None = None) -> None:
@@ -75,7 +77,7 @@ class Mesh:
             n = (-n[0], -n[1], -n[2])
         if underside is not None and n[1] < -0.35:
             colour = underside
-        uv = palette_uv(colour)
+        uv = palette_uv(colour, self.variant)
         for p in (a, b, c):
             self.positions.append(p)
             self.normals.append(n)
@@ -158,75 +160,38 @@ def panel(mesh: Mesh, root_le: Vec3, root_te: Vec3, tip_le: Vec3, tip_te: Vec3, 
         mesh.quad(a, b, c, d, colour, underside, sub(centre, mid))
 
 
-def build_blue_fighter_t1(
-    primary: int = BLUE_PRIMARY, accent: int = BLUE_ACCENT, dark: int = BLUE_DARK
-) -> tuple[Mesh, Mesh, Vec3]:
-    """AC-BLU-FTR-T1 "Lancer": single prop, low wing, rounded Blue shape language, 10 m span.
-
-    The colour arguments re-skin the same airframe (placeholder Red fighter until its own model, M7)."""
-    body = Mesh()
-    sides = 10
-    fuselage = [
-        ring(-3.55, 0.48, 0.52, sides, 0.0),
-        ring(-3.0, 0.62, 0.66, sides, 0.02),
-        ring(-1.6, 0.70, 0.76, sides, 0.05),
-        ring(0.2, 0.62, 0.70, sides, 0.05),
-        ring(2.0, 0.42, 0.50, sides, 0.08),
-        ring(3.6, 0.16, 0.22, sides, 0.15),
-    ]
-    loft(body, fuselage, primary, METAL_LIGHT, cap_front=True, cap_back=True)
-    # Engine cowling ring in dark blue just behind the spinner.
-    loft(body, [ring(-3.62, 0.50, 0.54, sides), ring(-3.45, 0.52, 0.56, sides)], dark, None)
-    # Canopy: small loft on top of the fuselage, accent colour.
-    canopy = [
-        ring(-1.3, 0.05, 0.05, 8, 0.78),
-        ring(-0.9, 0.32, 0.30, 8, 0.72),
-        ring(0.1, 0.30, 0.28, 8, 0.70),
-        ring(0.8, 0.06, 0.06, 8, 0.70),
-    ]
-    loft(body, canopy, accent, dark, cap_front=False, cap_back=False)
-    # Low wing with 4 degrees dihedral, slightly swept trailing edge (span 10 m).
-    dihedral = math.tan(math.radians(4.0))
-    for side in (-1.0, 1.0):
-        panel(body, (0.0, -0.38, -1.4), (0.0, -0.38, 0.5), (side * 5.0, -0.38 + 5.0 * dihedral, -0.75),
-              (side * 5.0, -0.38 + 5.0 * dihedral, 0.15), 0.26, 0.10, primary, METAL_LIGHT)
-        # Wing gun pods (dark metal) at 2.2 m.
-        box(body, (side * 2.2 - 0.07, -0.42, -1.9), (side * 2.2 + 0.07, -0.30, -1.2), METAL_DARK)
-        # Horizontal stabiliser.
-        panel(body, (0.0, 0.18, 2.6), (0.0, 0.18, 3.55), (side * 1.8, 0.20, 3.1), (side * 1.8, 0.20, 3.6),
-              0.12, 0.06, primary, METAL_LIGHT)
-    # Vertical fin with dark tip band.
-    panel(body, (0.0, 0.30, 2.3), (0.0, 0.30, 3.6), (0.0, 1.55, 3.15), (0.0, 1.55, 3.65), 0.14, 0.06,
-          primary, None, vertical=True)
-    panel(body, (0.0, 1.55, 3.15), (0.0, 1.55, 3.65), (0.0, 1.75, 3.35), (0.0, 1.75, 3.7), 0.06, 0.04,
-          dark, None, vertical=True)
-    # Fixed landing gear legs (placeholder, no gear animation yet).
-    for side in (-1.0, 1.0):
-        box(body, (side * 1.3 - 0.05, -1.05, -1.1), (side * 1.3 + 0.05, -0.45, -0.95), METAL_DARK)
-        box(body, (side * 1.3 - 0.08, -1.25, -1.25), (side * 1.3 + 0.08, -0.95, -0.8), METAL_DARK)
-
-    # Propeller: spinner + two blades, modelled around its own origin (node placed at the nose).
-    prop = Mesh()
-    spinner = [ring(-0.35, 0.02, 0.02, 8), ring(-0.2, 0.18, 0.18, 8), ring(0.05, 0.24, 0.24, 8)]
-    loft(prop, spinner, accent, None, cap_front=True, cap_back=True)
-    for side in (-1.0, 1.0):
-        panel(prop, (0.0, side * 0.15, -0.12), (0.0, side * 0.15, 0.0), (0.0, side * 1.25, -0.08),
-              (0.0, side * 1.25, 0.0), 0.06, 0.03, METAL_DARK, None, vertical=True)
-    prop_origin = (0.0, 0.0, -3.62)
-    return body, prop, prop_origin
-
-
 def quat_z(angle: float) -> tuple[float, float, float, float]:
     return (0.0, 0.0, math.sin(angle / 2), math.cos(angle / 2))
 
 
 @dataclass
 class Part:
-    """One child node of the model root: a named mesh at a translation."""
+    """One node of the model: a named mesh (None = empty node, e.g. a socket) at a translation, child of
+    the root or of the part named `parent` (declared earlier), with an optional rest rotation."""
 
     name: str
-    mesh: Mesh
+    mesh: Mesh | None
     translation: Vec3 = (0.0, 0.0, 0.0)
+    parent: str = ""
+    rotation: tuple[float, float, float, float] | None = None
+
+
+@dataclass
+class Channel:
+    """Keyframes of one node property: `path` is rotation (quaternions), translation or scale."""
+
+    part: str
+    path: str
+    times: list[float]
+    values: list[tuple[float, ...]]
+
+
+@dataclass
+class KeyAnimation:
+    """Named animation of arbitrary node channels (gear, flaps, bay doors, exhaust pulse)."""
+
+    name: str
+    channels: list[Channel]
 
 
 @dataclass
@@ -239,9 +204,10 @@ class SpinAnimation:
     extra_parts: tuple[str, ...] = ()
 
 
-def build_glb(name: str, parts: list[Part], animations: list[SpinAnimation] | None = None) -> bytes:
-    """Binary glTF with a root node `name`, one child node per part, one shared material
-    `mat_palette` (mapped to the palette material in the .import) and optional spin animations."""
+def build_glb(name: str, parts: list[Part], animations: list[SpinAnimation | KeyAnimation] | None = None) -> bytes:
+    """Binary glTF with a root node `name`, one node per part (hierarchy from `Part.parent`), one
+    shared material `mat_palette` (mapped to the palette material in the .import) and optional
+    animations (spins and keyframed channels)."""
     buffer = bytearray()
     views: list[dict] = []
     accessors: list[dict] = []
@@ -282,13 +248,21 @@ def build_glb(name: str, parts: list[Part], animations: list[SpinAnimation] | No
         return {"attributes": {"POSITION": pos, "NORMAL": nrm, "TEXCOORD_0": uv}, "indices": len(accessors) - 1,
                 "material": 0}
 
-    meshes = [{"name": part.name, "primitives": [add_mesh(part.mesh)]} for part in parts]
-    nodes: list[dict] = [{"name": name, "children": list(range(1, len(parts) + 1))}]
-    for i, part in enumerate(parts):
-        node = {"name": part.name, "mesh": i}
+    meshes: list[dict] = []
+    names = [part.name for part in parts]
+    nodes: list[dict] = [{"name": name, "children": []}]
+    for part in parts:
+        node: dict = {"name": part.name}
+        if part.mesh is not None:
+            meshes.append({"name": part.name, "primitives": [add_mesh(part.mesh)]})
+            node["mesh"] = len(meshes) - 1
         if part.translation != (0.0, 0.0, 0.0):
             node["translation"] = list(part.translation)
+        if part.rotation is not None:
+            node["rotation"] = list(part.rotation)
         nodes.append(node)
+        parent = nodes[names.index(part.parent) + 1] if part.parent else nodes[0]
+        parent.setdefault("children", []).append(len(nodes) - 1)
     doc: dict = {
         "asset": {"version": "2.0", "generator": "sky-clans tools/gen_placeholder_models.py"},
         "scene": 0,
@@ -299,9 +273,19 @@ def build_glb(name: str, parts: list[Part], animations: list[SpinAnimation] | No
             "baseColorFactor": [1.0, 1.0, 1.0, 1.0], "metallicFactor": 0.0, "roughnessFactor": 0.85}}],
     }
     if animations:
-        names = [part.name for part in parts]
         doc["animations"] = []
         for anim in animations:
+            if isinstance(anim, KeyAnimation):
+                samplers, channels = [], []
+                for ch in anim.channels:
+                    t_acc = add_accessor(list(ch.times), "SCALAR", None, True)
+                    kind = "VEC4" if ch.path == "rotation" else "VEC3"
+                    v_acc = add_accessor([tuple(float(c) for c in v) for v in ch.values], kind, None)
+                    samplers.append({"input": t_acc, "output": v_acc, "interpolation": "LINEAR"})
+                    channels.append({"sampler": len(samplers) - 1,
+                                     "target": {"node": names.index(ch.part) + 1, "path": ch.path}})
+                doc["animations"].append({"name": anim.name, "samplers": samplers, "channels": channels})
+                continue
             # One revolution per second, linear quaternion keys every 90 degrees.
             t_acc = add_accessor([i * 0.25 for i in range(5)], "SCALAR", None, True)
             r_acc = add_accessor([quat_z(-i * math.pi / 2) for i in range(5)], "VEC4", None)
@@ -323,12 +307,6 @@ def build_glb(name: str, parts: list[Part], animations: list[SpinAnimation] | No
     out += struct.pack("<II", len(json_bytes), 0x4E4F534A) + json_bytes
     out += struct.pack("<II", len(buffer), 0x004E4942) + bytes(buffer)
     return out
-
-
-def blue_fighter_t1_glb() -> bytes:
-    body, prop, origin = build_blue_fighter_t1()
-    return build_glb("ac_blu_fighter_t1", [Part("Body", body), Part("Propeller", prop, origin)],
-                     [SpinAnimation("prop_spin", "Propeller")])
 
 
 def build_red_aa_gun() -> tuple[Mesh, Mesh, Vec3, Mesh]:
@@ -508,25 +486,6 @@ def build_target_drone(primary: int = OBJECTIVE_YELLOW, fin: int = RED_ACCENT) -
 def target_drone_glb() -> bytes:
     body, prop, origin = build_target_drone()
     return build_glb("dr_neu_target_drone", [Part("Body", body), Part("Propeller", prop, origin)],
-                     [SpinAnimation("prop_spin", "Propeller")])
-
-
-def scaled(mesh: Mesh, k: float) -> Mesh:
-    """Uniformly scaled copy (normals are unchanged by a uniform scale)."""
-    out = Mesh()
-    out.positions = [(p[0] * k, p[1] * k, p[2] * k) for p in mesh.positions]
-    out.normals = list(mesh.normals)
-    out.uvs = list(mesh.uvs)
-    return out
-
-
-def blue_bomber_t1_glb() -> bytes:
-    """Placeholder AC-BLU-BMR-T1: the T1 airframe at 2.4x (24 m span) in Blue dark/primary, the
-    player's bomber for the M4-02 kit until the real roster model (M4-10)."""
-    k = 2.4
-    body, prop, origin = build_blue_fighter_t1(BLUE_DARK, BLUE_ACCENT, BLUE_PRIMARY)
-    return build_glb("ac_blu_bomber_t1", [Part("Body", scaled(body, k)),
-                                          Part("Propeller", scaled(prop, k), (origin[0] * k, origin[1] * k, origin[2] * k))],
                      [SpinAnimation("prop_spin", "Propeller")])
 
 
@@ -959,7 +918,6 @@ def write_outputs(outputs: dict[str, bytes], check: bool) -> int:
 
 
 MODELS = {
-    "assets/aircraft/blue/fighter_t1/ac_blu_fighter_t1.glb": blue_fighter_t1_glb,
     "assets/aircraft/red/fighter_t1/ac_red_fighter_t1.glb": red_fighter_t1_glb,
     "assets/ground/red/aa/gu_red_aa_gun.glb": red_aa_gun_glb,
     "assets/ground/red/aa/gu_red_aa_gun_destroyed.glb": red_aa_gun_destroyed_glb,
@@ -971,7 +929,6 @@ MODELS = {
     "assets/drones/red/watcher/dr_red_watcher.glb": red_watcher_glb,
     "assets/drones/blue/decoy/dr_blu_decoy.glb": blue_decoy_glb,
     "assets/aircraft/red/bomber_t1/ac_red_bomber_t1.glb": red_bomber_t1_glb,
-    "assets/aircraft/blue/bomber_t1/ac_blu_bomber_t1.glb": blue_bomber_t1_glb,
     "assets/aircraft/red/scout_t1/ac_red_scout_t1.glb": red_scout_t1_glb,
     "assets/ground/red/tank/gu_red_tank.glb": red_tank_glb,
     "assets/ground/red/tank/gu_red_tank_destroyed.glb": red_tank_destroyed_glb,
