@@ -12,6 +12,14 @@ unlocks one aircraft tier. Campaign map shows 12 sectors; each completed mission
 | III — Ash Coast | Coastline, cliffs, port | Amphibious push, Red SAM networks | T3 Scout, T3 Fighter |
 | IV — Red Citadel | Mountains, fortress | Final strike on Red HQ | T3 Bomber; ends campaign |
 
+**Act I graph and unlock rules (M5-05, `content/campaign/blue_campaign.tres`).** M00 → M01 →
+{M02, M03} → M04 → M05: M02 and M03 open together after M01, M04 needs both, M05 is the act
+finale (`CampaignActDef.finale`). Tier-1 aircraft are always unlocked (`AircraftUnlocks`), so a
+fresh save can fly every Act I mission; the missions introduce the roles in order (fighter in M00
+and M02, scout in M01, all three in M03, bomber recommended in M04). Higher tiers come only from
+`CampaignState.unlocked_aircraft`: the first success of M05 adds the three Blue T2 aircraft
+(`RewardDef.unlocks`) for Act II. Checked by `tests/unit/campaign/test_campaign_def.gd`.
+
 ## 2. Mission types (templates)
 
 | Type | Primary objective | Best role | Key mechanic |

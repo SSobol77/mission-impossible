@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: GPL-2.0-only
-## Which aircraft the player may fly (M4-03 hangar). Rule until the campaign save (M5-01,
-## CampaignState.unlocked aircraft) takes over: every tier-1 aircraft is unlocked, higher tiers only
-## when their id is in `unlocked_ids`. The hangar receives an instance through the
+## Which aircraft the player may fly (M4-03 hangar). Every tier-1 aircraft is unlocked (Act I
+## unlocks the T1 scout, fighter and bomber, docs/05-campaign-missions.md §1); higher tiers only when
+## their id is in `unlocked_ids` (CampaignState.unlocked_aircraft, filled by act finales through
+## `RewardDef.unlocks`, M5-08). The hangar receives an instance through the
 ## `SceneRouter` param `UNLOCKS_KEY` (Array of ids) or uses `defaults()`.
 class_name AircraftUnlocks
 extends RefCounted
