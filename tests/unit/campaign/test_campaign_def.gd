@@ -38,7 +38,7 @@ func test_shipped_campaign_is_valid() -> void:
 	assert_int(campaign.acts.size()).is_equal(4)
 	(
 		assert_array(campaign.missions.map(func(n: CampaignMissionDef) -> StringName: return n.id))
-		. contains_exactly([&"m00", &"m01", &"m02", &"m03"])
+		. contains_exactly([&"m00", &"m01", &"m02", &"m03", &"m04", &"m05"])
 	)
 
 
@@ -61,8 +61,10 @@ func test_status_follows_prerequisites() -> void:
 
 
 func test_next_mission_falls_back_to_last_completed() -> void:
-	var done: CampaignState = _state({"m00": 1, "m01": 1, "m02": 1, "m03": 1})
-	assert_str(String(campaign.next_mission(done).id)).is_equal("m03")
+	var open: CampaignState = _state({"m00": 1, "m01": 1, "m02": 1, "m03": 1})
+	assert_str(String(campaign.next_mission(open).id)).is_equal("m04")
+	var done: CampaignState = _state({"m00": 1, "m01": 1, "m02": 1, "m03": 1, "m04": 1, "m05": 1})
+	assert_str(String(campaign.next_mission(done).id)).is_equal("m05")
 
 
 func test_owners_start_with_home_column_blue_and_follow_save() -> void:
@@ -127,10 +129,7 @@ func test_act_one_ends_with_m05_which_unlocks_tier_two() -> void:
 	assert_object(campaign.act_finished_by(&"m04")).is_null()
 	assert_object(campaign.act_finished_by(&"")).is_null()
 	var finale: MissionDef = load(campaign.mission(&"m05").mission_path)
-	(
-		assert_array(finale.rewards.unlocks)
-		. contains_exactly([&"blue_scout_t2", &"blue_fighter_t2", &"blue_bomber_t2"])
-	)
+	assert_array(finale.rewards.unlocks).contains_exactly([&"blue_scout_t2", &"blue_fighter_t2", &"blue_bomber_t2"])
 
 
 func test_finale_must_be_a_mission_of_its_act() -> void:

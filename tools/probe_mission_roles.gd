@@ -12,6 +12,8 @@
 ## fight attacking fighters (the bomber keeps bombing). Wingmen are ordered to engage ground targets,
 ## and to cover the player while hostile aircraft are near. After each pass the pilot turns towards the
 ## player spawn (own rear) before the next run.
+## Escort missions (EscortUnitDef): the pilot loiters over the first living escorted unit and the
+## threat range also counts around every escorted unit.
 ## Run: godot --headless --fixed-fps 60 --path . res://tools/probe_mission_roles.tscn
 ## Env: PROBE_MISSION (default res://content/missions/m03/mission.tres), PROBE_ROLES (comma list of
 ## scout, fighter, bomber; default all allowed), PROBE_TIMEOUT_S (default: the mission's time limit
@@ -53,6 +55,9 @@ var _no_weapons: bool = OS.get_environment("PROBE_NO_WEAPONS") == "1"
 var _primary_order: String = OS.get_environment("PROBE_PRIMARY")
 ## Spawn groups named by primary DestroyTargets objectives.
 var _primary_groups: Array[StringName] = []
+## Group of the mission's EscortUnit objective (empty without one): the pilot loiters over it and
+## turns to fight hostile aircraft near it, as an escort does.
+var _escort_group: StringName = &""
 
 
 func _ready() -> void:
@@ -71,6 +76,8 @@ func _ready() -> void:
 	for objective: ObjectiveDef in mission.objectives:
 		if objective is HoldPointDef:
 			_hold_marker = (objective as HoldPointDef).capture_marker
+		if objective is EscortUnitDef:
+			_escort_group = (objective as EscortUnitDef).escort_group
 		var destroy: DestroyTargetsDef = objective as DestroyTargetsDef
 		if destroy != null and destroy.role == ObjectiveDef.Role.PRIMARY and destroy.target_group != &"":
 			_primary_groups.append(destroy.target_group)
@@ -145,17 +152,31 @@ func _gun() -> WeaponDef:
 	return load(path) as WeaponDef
 
 
-## True while a hostile aircraft is within `THREAT_RANGE_M` of the player.
+## True while a hostile aircraft is within `THREAT_RANGE_M` of the player or of an escorted unit.
 func _air_threat() -> bool:
 	var a: Aircraft = _sandbox.aircraft
-	var at: Vector2 = Vector2(a.flight.position.x, a.flight.position.z)
+	var guarded: Array[Vector2] = [Vector2(a.flight.position.x, a.flight.position.z)]
+	guarded.append_array(_escort_positions())
 	for node: Node3D in _controller.spawner.active_units():
 		var other: Aircraft = node as Aircraft
 		if other == null or other.is_destroyed() or other.definition.team == a.definition.team:
 			continue
-		if other.combat_target.ground_pos.distance_to(at) <= THREAT_RANGE_M:
-			return true
+		for at: Vector2 in guarded:
+			if other.combat_target.ground_pos.distance_to(at) <= THREAT_RANGE_M:
+				return true
 	return false
+
+
+## Ground positions of the living units of the escort group.
+func _escort_positions() -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	if _escort_group == &"":
+		return out
+	for node: Node3D in _controller.spawner.active_units():
+		var unit: Aircraft = node as Aircraft
+		if unit != null and not unit.is_destroyed() and _controller.spawner.group_of(unit) == _escort_group:
+			out.append(unit.combat_target.ground_pos)
+	return out
 
 
 ## Targets in priority order (see the header).
@@ -223,6 +244,9 @@ func _physics_process(delta: float) -> void:
 	if _sandbox == null:
 		return
 	_elapsed += delta
+	var escorts: Array[Vector2] = _escort_positions()
+	if not escorts.is_empty():
+		_pilot.loiter_point = escorts[0]
 	_command_wingmen()
 	if _trace and Engine.get_physics_frames() % 120 == 0:
 		_print_trace()
@@ -274,5 +298,6 @@ func _print_trace() -> void:
 		"threat": _air_threat(),
 		"red_units": _controller.spawner.team_alive(Team.Faction.RED),
 		"blue": _controller.ground_battle.unit_count(Team.Faction.BLUE) if _controller.ground_battle != null else 0,
+		"escorts": _escort_positions().size(),
 	}
 	print(JSON.stringify(line))

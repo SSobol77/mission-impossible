@@ -35,7 +35,7 @@ unlocks one aircraft tier. Campaign map shows 12 sectors; each completed mission
 | M02 | I | INTERCEPT | Morning Raid | First Red bombers |
 | M03 | I | CAS | Hold the Ford | First ground battle |
 | M04 | I | STRIKE | Fuel Depot | First bomber mission |
-| M05 | I | ESCORT | Bridgehead | Act I finale, AI wingmen |
+| M05 | I | ESCORT | Bridgehead | Act I finale, AI wingmen; first success unlocks the Blue T2 aircraft |
 | M06 | II | CONVOY HUNT | Rail and Road | |
 | M07 | II | RECON | Factory Lights | Night variant (lighting) |
 | M08 | II | STRIKE | Steel Works | Multiple targets |
@@ -109,6 +109,7 @@ locale column). Error lines are `res://path: message (rule N)`. CLI: `tools/vali
 | M02 | `content/missions/m02/` | Fighter T1, 3 lives, 7 min. Six Red Bison bombers (190 HP, armour 4, no guns, max MID) leave the north edge every 18 s and fly to `area_town` (`SpawnGroupDef.patrol_marker`). Primary `DestroyTargetsDef` on the bomber group with `fail_area_marker = area_town`, `fail_count = 3`: it fails once three distinct bombers have been inside the town area, even if they are shot down there afterwards (`MissionWorld.group_entered_area`, HUD shows `n/3 over target`). Escort pair 1 at start (bonus: shoot both down), pair 2 after 90 s. |
 | M03 | `content/missions/m03/` | CAS, first ground battle (M4-09). Scout, fighter or bomber T1 (hangar choice), 2 AI wingmen, 3 lives, 10 min. One ground battle lane (`lane_ford`, `battle_standard`) from the Blue staging area south-east of the river across the ford to the Red rear on the west bank; the ford capture point starts Red-owned and Red reaches it first. Primary `HoldPointDef`: Blue must own `capture_ford` for 30 s without interruption (the count restarts when the point is lost). Secondary: two AA guns on the west bank 600 m behind the ford (outside flak range of the ford itself). Bonus: one Red fighter (Pilot AI) that Red scrambles 120 s after the AA guns are destroyed (M5-06: a fixed arrival at 180 s came after the ford was usually held, so 3 stars were not reachable; the AA kill now opens the bonus). `tools/probe_mission_roles.tscn` reaches 3 stars with the scout run and succeeds with all three roles. Without the player the Red column holds the ford until the time limit. |
 | M04 | `content/missions/m04/` | STRIKE, first bomber mission (M5-07). Bomber T1 (recommended) or fighter T1, 3 lives, 8 min, no wingmen. Five Red fuel tanks (`red_fuel_tank`, a `STRUCTURE` unit: 150 HP, armour 5, unarmed; spawned as `StructureSite`) in the north-west valley on the west bank. Primary `DestroyTargetsDef` on the depot group. Secondary: the AA ring, three flak guns 600 m out from the depot (beyond flak reach of the tanks themselves, covering the approaches). Bonus: the flak line, two guns on the east bank covering the river route. The mission ends with the primary, so 3 stars need both gun groups down first. Intended bomber approach: cross the ring in the HIGH band (out of flak reach) and descend to MID only for the bomb run. Rewards flip `sector_a1`. |
+| M05 | `content/missions/m05/` | ESCORT, Act I finale (M5-08). Fighter T1 (recommended), scout or bomber T1, 2 AI wingmen, 3 lives, 6 min. Three Blue bombers (`blue_bomber_t1`, `red_bomber` AI profile, team Blue) take off 20 s after the start from the southern airfield and fly to `area_bridgehead` (north). Primary `EscortUnitDef`: 2 of 3 bombers reach the bridgehead (fails when two are lost). Secondary: two flak guns at the river crossing, about 370 m west of the bomber track. Bonus: Red wave 1 (2 fighters from the north-east at 20 s); wave 2 (3 fighters from the west at 45 s). Both waves hunt the nearest Blue aircraft (no patrol marker). Rewards flip `sector_b2` and `sector_b3`; the first success unlocks `blue_scout_t2`, `blue_fighter_t2` and `blue_bomber_t2` (`RewardDef.unlocks`) and completes Act I (act-complete screen). |
 The player's aircraft is the mission's first allowed aircraft unless the `aircraft` SceneRouter param
 (hangar, M4) names another allowed one (`MissionController.player_aircraft`, applied before the
 aircraft node is ready). Completability evidence: `tools/probe_mission_route.tscn` flies a scripted,
@@ -142,3 +143,9 @@ stars; `PROBE_PRIMARY=first` bomber 309 s, 1 star (1 lost); `PROBE_PRIMARY=last`
 (`PROBE_PRIMARY=last` bomber times out): the gun groups are the fighter's job or a skilled bomb run.
 M03 (with M5-06) after the transit change: fighter 194 s 2 stars, scout 200 s 3 stars (2 lost), bomber 208 s 1 star (no losses; 2 lost before).
 Bomber margins and the fighter's speed against the depot need a human playtest.
+
+For escort missions (M5-08) the role probe loiters over the first living escorted unit and counts
+hostile aircraft within 1.2 km of any escorted unit as a threat. M05 at Pilot difficulty (seed
+20261219): fighter 73 s 2 stars (1 lost), scout 73 s 3 stars (1 lost), bomber 73 s 2 stars (1 lost),
+all successful. Control `PROBE_NO_WEAPONS=1`: fighter and scout fail (two bombers lost), the bomber
+still succeeds (the Red fighters chase the player's bomber). Escort balance needs a human playtest.

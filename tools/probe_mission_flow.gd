@@ -5,7 +5,8 @@
 ## keyboard (Enter / Esc), gamepad (A / Start) and touch (taps on the focused button; pause via
 ## the Android back request, because touch has no pause key). Runs the real scenes through
 ## SceneRouter from the boot scene. The mission is ended by completing its primary objective via
-## the director's command method once pause/resume has been checked.
+## the director's command method once pause/resume has been checked. An act-complete screen on the
+## map (after an act finale) is closed with its Continue button first.
 ## Run: godot --headless --path . res://tools/probe_mission_flow.tscn
 ## Env: PROBE_DEVICES (comma list, default "keyboard,gamepad,touch"), PROBE_STEP_TIMEOUT_S (20).
 ## Prints one JSON line per device pass and a summary; exit 1 on any failed step.
@@ -128,6 +129,13 @@ func _on_map(scene: Node) -> void:
 	if scene.scene_file_path != CAMPAIGN_MAP:
 		return
 	var map: CampaignMap = scene as CampaignMap
+	if map.act_complete != null:
+		# Act finale completed (M5-08): the act-complete screen has focus on Continue; close it.
+		var cont: Button = map.act_complete.continue_button
+		if cont.has_focus() and not _wait_frames(5):
+			_log.append("act complete: %d" % map.act_complete.act.number)
+			_activate(cont)
+		return
 	var node: Button = map.view.buttons.get(map.selected)
 	if node == null or not node.has_focus() or _wait_frames(5):
 		return

@@ -152,7 +152,9 @@ func test_act_finale_opens_the_act_complete_screen_once() -> void:
 	finale.reason = MissionResult.Reason.PRIMARY_COMPLETED
 	finale.credits = 100
 	var mission: MissionDef = load("res://content/missions/m05/mission.tres")
-	assert_int(session.apply_mission_result(finale, mission.rewards.sectors_flipped, mission.rewards.unlocks)).is_equal(OK)
+	assert_int(session.apply_mission_result(finale, mission.rewards.sectors_flipped, mission.rewards.unlocks)).is_equal(
+		OK
+	)
 	var screen: CampaignMap = _map(session)
 	await await_idle_frame()
 	var panel: ActCompletePanel = screen.act_complete
