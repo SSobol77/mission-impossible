@@ -140,5 +140,5 @@ orders the primary objective's sites before / after every other site. M04 at Pil
 stars; `PROBE_PRIMARY=first` bomber 309 s, 1 star (1 lost); `PROBE_PRIMARY=last` fighter 88 s,
 **3 stars**, no losses. The bomber cannot take the gun groups with bombs inside the time limit
 (`PROBE_PRIMARY=last` bomber times out): the gun groups are the fighter's job or a skilled bomb run.
-Same order rules in M03 with the transit change: fighter 194 s, scout 200 s, bomber 208 s (1 lost).
+M03 (with M5-06) after the transit change: fighter 194 s 2 stars, scout 200 s 3 stars (2 lost), bomber 208 s 1 star (no losses; 2 lost before).
 Bomber margins and the fighter's speed against the depot need a human playtest.
