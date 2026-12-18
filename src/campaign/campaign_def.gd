@@ -39,6 +39,16 @@ func act(number: int) -> CampaignActDef:
 	return null
 
 
+## The act whose finale is `mission_id`, or null.
+func act_finished_by(mission_id: StringName) -> CampaignActDef:
+	if mission_id == &"":
+		return null
+	for def: CampaignActDef in acts:
+		if def != null and def.finale == mission_id:
+			return def
+	return null
+
+
 static func completed(id: StringName, state: CampaignState) -> bool:
 	var stars: int = state.stars.get(String(id), 0)
 	return stars > 0
@@ -171,6 +181,12 @@ func _validate_acts(errors: PackedStringArray) -> void:
 	for node: CampaignMissionDef in missions:
 		if node != null and not numbers.has(node.act):
 			errors.append("campaign: mission %s is in undefined act %d" % [node.id, node.act])
+	for def: CampaignActDef in acts:
+		if def == null or def.finale == &"":
+			continue
+		var finale: CampaignMissionDef = mission(def.finale)
+		if finale == null or finale.act != def.number:
+			errors.append("campaign: act %d finale %s is not a mission of the act" % [def.number, def.finale])
 
 
 func _validate_missions(errors: PackedStringArray, sector_ids: Dictionary) -> void:

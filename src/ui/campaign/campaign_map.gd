@@ -5,6 +5,8 @@
 ## put the panel beside the map, tall ones (tablets) below it.
 ## Session: `SceneRouter.current_params[CampaignService.PARAM]`, else the last played save slot
 ## (`general/last_slot`, slot 1 when none) is opened.
+## After the first completion of an act's finale the act-complete screen (ActCompletePanel) opens over
+## the map once, listing the aircraft the finale unlocked.
 class_name CampaignMap
 extends Control
 
@@ -35,6 +37,8 @@ var view: CampaignMapView
 var fly_button: Button
 var back_button: Button
 var error_text: String = ""
+## Open act-complete screen, or null.
+var act_complete: ActCompletePanel
 
 var _layout: BoxContainer
 var _panel: PanelContainer
@@ -80,6 +84,37 @@ func _ready() -> void:
 	if not flipped.is_empty():
 		UiSounds.play(UiSounds.CONFIRM)
 		create_tween().tween_property(view, ^"flip_progress", 1.0, FLIP_TIME_S)
+	if session != null:
+		var finished: CampaignActDef = campaign.act_finished_by(session.take_first_completion())
+		var unlocked: Array[StringName] = session.take_last_unlocked()
+		if finished != null:
+			show_act_complete(finished, unlocked)
+
+
+## Opens the act-complete screen over the map (modal until Continue).
+func show_act_complete(finished: CampaignActDef, unlocked: Array[StringName]) -> void:
+	var overlay: CenterContainer = CenterContainer.new()
+	overlay.name = "ActCompleteOverlay"
+	overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	var shade: ColorRect = ColorRect.new()
+	shade.color = Color(UiKit.INK, 0.85)
+	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(shade)
+	add_child(overlay)
+	act_complete = ActCompletePanel.new(finished, campaign.act(finished.number + 1), unlocked)
+	act_complete.closed.connect(_close_act_complete.bind(shade, overlay))
+	overlay.add_child(act_complete)
+	act_complete.continue_button.grab_focus()
+
+
+func _close_act_complete(shade: ColorRect, overlay: CenterContainer) -> void:
+	act_complete = null
+	shade.queue_free()
+	overlay.queue_free()
+	if view.buttons.has(selected):
+		view.buttons[selected].grab_focus()
 
 
 func _open_session() -> void:
@@ -149,6 +184,8 @@ func go_back() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if act_complete != null:
+		return
 	if event.is_action_pressed(&"ui_cancel") or event.is_action_pressed(InputActions.PAUSE):
 		get_viewport().set_input_as_handled()
 		go_back()

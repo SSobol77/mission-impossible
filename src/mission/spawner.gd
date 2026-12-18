@@ -28,6 +28,7 @@ const AIRCRAFT_SCENE: PackedScene = preload("res://src/flight/aircraft.tscn")
 const AA_SCENE: PackedScene = preload("res://src/combat/aa_gun.tscn")
 const SAM_SCENE: PackedScene = preload("res://src/combat/sam_site.tscn")
 const RADAR_SCENE: PackedScene = preload("res://src/combat/radar_station.tscn")
+const STRUCTURE_SCENE: PackedScene = preload("res://src/combat/structure_site.tscn")
 
 ## Seconds a destroyed aircraft stays (explosion, debris) before it returns to its pool.
 @export_range(0.0, 30.0, 0.5, "suffix:s") var wreck_time_s: float = 4.0
@@ -428,6 +429,8 @@ func _create_ground(def: GroundUnitDef) -> GroundSite:
 		scene = SAM_SCENE
 	elif def.kind == GroundUnitDef.Kind.RADAR:
 		scene = RADAR_SCENE
+	elif def.kind == GroundUnitDef.Kind.STRUCTURE:
+		scene = STRUCTURE_SCENE
 	var site: GroundSite = scene.instantiate()
 	site.definition = def
 	site.difficulty = difficulty
@@ -443,14 +446,19 @@ func _create_ground(def: GroundUnitDef) -> GroundSite:
 
 
 ## Unit kinds with a runtime scene: aircraft and static ground sites (AA gun, SAM site, radar
-## station). Tanks and trucks belong to the lane ground battle (GroundBattle), not to spawn groups.
+## station, structure). Tanks and trucks belong to the lane ground battle (GroundBattle), not to spawn groups.
 static func _supports(def: Resource) -> bool:
 	if def is AircraftDef:
 		return true
 	if not def is GroundUnitDef:
 		return false
 	var kind: GroundUnitDef.Kind = (def as GroundUnitDef).kind
-	return kind == GroundUnitDef.Kind.AA_GUN or kind == GroundUnitDef.Kind.SAM or kind == GroundUnitDef.Kind.RADAR
+	return (
+		kind == GroundUnitDef.Kind.AA_GUN
+		or kind == GroundUnitDef.Kind.SAM
+		or kind == GroundUnitDef.Kind.RADAR
+		or kind == GroundUnitDef.Kind.STRUCTURE
+	)
 
 
 static func _def_id(def: Resource) -> String:

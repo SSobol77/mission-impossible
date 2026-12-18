@@ -10,6 +10,10 @@ var _store: SlotStore
 var _slot: int = 0
 ## Sectors the last applied mission result turned Blue (not saved): the campaign map animates them once.
 var _last_flipped: Array[StringName] = []
+## Aircraft the last applied result unlocked (not saved): shown once on the act-complete screen.
+var _last_unlocked: Array[StringName] = []
+## Mission the last applied result completed for the first time (not saved), else empty.
+var _last_first_completion: StringName = &""
 
 
 func snapshot() -> CampaignState:
@@ -76,9 +80,16 @@ func _valid_result(result: MissionResult, sectors: Array[StringName]) -> bool:
 	return result.outcome == MissionResult.Outcome.FAILURE and result.stars == 0
 
 
-func apply_mission_result(result: MissionResult, sectors: Array[StringName] = []) -> Error:
+## Applies a finished mission: credits, best stars, flipped sectors and, on the first success, the
+## aircraft in `unlocks` (one save transaction).
+func apply_mission_result(
+	result: MissionResult, sectors: Array[StringName] = [], unlocks: Array[StringName] = []
+) -> Error:
 	if not _valid_result(result, sectors):
 		return ERR_INVALID_PARAMETER
+	for aircraft_id: StringName in unlocks:
+		if not CampaignState.valid_id(String(aircraft_id)):
+			return ERR_INVALID_PARAMETER
 	if result.campaign_credits >= 0:
 		return ERR_ALREADY_EXISTS
 	var id: String = String(result.mission_id)
@@ -90,16 +101,25 @@ func apply_mission_result(result: MissionResult, sectors: Array[StringName] = []
 	var candidate: CampaignState = snapshot()
 	candidate.credits += earned
 	var flipped: Array[StringName] = []
+	var unlocked: Array[StringName] = []
+	var first: bool = result.succeeded() and previous == 0
 	if result.succeeded():
 		candidate.stars[id] = maxi(previous, result.stars)
 		for sector: StringName in sectors:
 			if candidate.sectors.get(String(sector)) != "blue":
 				flipped.append(sector)
 			candidate.sectors[String(sector)] = "blue"
+	if first:
+		for aircraft_id: StringName in unlocks:
+			if not candidate.unlocked_aircraft.has(String(aircraft_id)):
+				candidate.unlocked_aircraft.append(String(aircraft_id))
+				unlocked.append(aircraft_id)
 	var err: Error = _commit(candidate)
 	if err == OK:
 		result.campaign_credits = earned
 		_last_flipped = flipped
+		_last_unlocked = unlocked
+		_last_first_completion = result.mission_id if first else &""
 	return err
 
 
@@ -107,6 +127,20 @@ func apply_mission_result(result: MissionResult, sectors: Array[StringName] = []
 func take_last_flipped() -> Array[StringName]:
 	var out: Array[StringName] = _last_flipped.duplicate()
 	_last_flipped.clear()
+	return out
+
+
+## Aircraft unlocked by the last applied result; cleared by the call.
+func take_last_unlocked() -> Array[StringName]:
+	var out: Array[StringName] = _last_unlocked.duplicate()
+	_last_unlocked.clear()
+	return out
+
+
+## Mission completed for the first time by the last applied result (empty if none); cleared by the call.
+func take_first_completion() -> StringName:
+	var out: StringName = _last_first_completion
+	_last_first_completion = &""
 	return out
 
 

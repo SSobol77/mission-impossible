@@ -185,6 +185,8 @@ assets/ground/red/sam/gu_red_sam_site.glb | python3 tools/gen_placeholder_models
 assets/ground/red/sam/gu_red_sam_site_destroyed.glb | python3 tools/gen_placeholder_models.py
 assets/ground/red/radar/gu_red_radar.glb | python3 tools/gen_placeholder_models.py
 assets/ground/red/radar/gu_red_radar_destroyed.glb | python3 tools/gen_placeholder_models.py
+assets/ground/red/depot/gu_red_fuel_tank.glb | python3 tools/gen_placeholder_models.py
+assets/ground/red/depot/gu_red_fuel_tank_destroyed.glb | python3 tools/gen_placeholder_models.py
 assets/aircraft/red/scout_t1/ac_red_scout_t1.glb | python3 tools/gen_placeholder_models.py
 assets/ground/red/tank/gu_red_tank.glb | python3 tools/gen_placeholder_models.py
 assets/ground/red/tank/gu_red_tank_destroyed.glb | python3 tools/gen_placeholder_models.py

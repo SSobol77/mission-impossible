@@ -1,13 +1,20 @@
 # SPDX-License-Identifier: GPL-2.0-only
 ## Mission rewards (docs/05-campaign-missions.md §4, docs/01-game-design.md): credits for completion,
-## per star and per kill, and the campaign sectors that flip to Blue on success.
+## per star and per kill, the campaign sectors that flip to Blue on success and the aircraft unlocked
+## by the first success (an act finale unlocks the next act's tier, docs/05-campaign-missions.md §1).
 class_name RewardDef
 extends Resource
+
+const AIRCRAFT_PATH: String = "res://content/aircraft/%s.tres"
+## One tier of the three Blue roles.
+const MAX_UNLOCKS: int = 3
 
 @export_range(0, 100000) var base_credits: int = 100
 @export_range(0, 100000) var per_star_credits: int = 50
 @export_range(0, 10000) var per_kill_credits: int = 5
 @export var sectors_flipped: Array[StringName] = []
+## AircraftDef ids (`content/aircraft/<id>.tres`) added to the campaign's unlocked aircraft.
+@export var unlocks: Array[StringName] = []
 
 
 ## Credits for a successful mission with `stars` (0..3) and `kills`.
@@ -21,4 +28,9 @@ func validate() -> PackedStringArray:
 		errors.append("rewards: credits must be >= 0")
 	if sectors_flipped.size() > 2:
 		errors.append("rewards: a mission flips at most 2 sectors (got %d)" % sectors_flipped.size())
+	if unlocks.size() > MAX_UNLOCKS:
+		errors.append("rewards: a mission unlocks at most %d aircraft (got %d)" % [MAX_UNLOCKS, unlocks.size()])
+	for id: StringName in unlocks:
+		if not ResourceLoader.exists(AIRCRAFT_PATH % id):
+			errors.append("rewards: unlocks unknown aircraft %s" % id)
 	return errors

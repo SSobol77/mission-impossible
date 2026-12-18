@@ -38,7 +38,7 @@ func test_shipped_campaign_is_valid() -> void:
 	assert_int(campaign.acts.size()).is_equal(4)
 	(
 		assert_array(campaign.missions.map(func(n: CampaignMissionDef) -> StringName: return n.id))
-		. contains_exactly([&"m00", &"m01", &"m02", &"m03"])
+		. contains_exactly([&"m00", &"m01", &"m02", &"m03", &"m04", &"m05"])
 	)
 
 
@@ -61,8 +61,10 @@ func test_status_follows_prerequisites() -> void:
 
 
 func test_next_mission_falls_back_to_last_completed() -> void:
-	var done: CampaignState = _state({"m00": 1, "m01": 1, "m02": 1, "m03": 1})
-	assert_str(String(campaign.next_mission(done).id)).is_equal("m03")
+	var open: CampaignState = _state({"m00": 1, "m01": 1, "m02": 1, "m03": 1})
+	assert_str(String(campaign.next_mission(open).id)).is_equal("m04")
+	var done: CampaignState = _state({"m00": 1, "m01": 1, "m02": 1, "m03": 1, "m04": 1, "m05": 1})
+	assert_str(String(campaign.next_mission(done).id)).is_equal("m05")
 
 
 func test_owners_start_with_home_column_blue_and_follow_save() -> void:
@@ -118,3 +120,64 @@ func test_validate_requires_matching_mission_ids() -> void:
 	var node: CampaignMissionDef = broken.missions[1]
 	node.mission_path = "res://content/missions/m02/mission.tres"
 	assert_str("\n".join(broken.validate())).contains("ids must match")
+
+
+func test_act_one_ends_with_m05_which_unlocks_tier_two() -> void:
+	var act_one: CampaignActDef = campaign.act_finished_by(&"m05")
+	assert_object(act_one).is_not_null()
+	assert_int(act_one.number).is_equal(1)
+	assert_object(campaign.act_finished_by(&"m04")).is_null()
+	assert_object(campaign.act_finished_by(&"")).is_null()
+	var finale: MissionDef = load(campaign.mission(&"m05").mission_path)
+	assert_array(finale.rewards.unlocks).contains_exactly([&"blue_scout_t2", &"blue_fighter_t2", &"blue_bomber_t2"])
+
+
+func test_finale_must_be_a_mission_of_its_act() -> void:
+	var copy: CampaignDef = campaign.duplicate(true)
+	copy.act(2).finale = &"m01"
+	copy.act(3).finale = &"m99"
+	var joined: String = " | ".join(copy.validate())
+	assert_str(joined).contains("act 2 finale m01")
+	assert_str(joined).contains("act 3 finale m99")
+
+
+## Act I graph (M5-05): M00 → M01 → {M02, M03} → M04 → M05.
+func test_act_one_graph_matches_the_gdd() -> void:
+	var expected: Dictionary = {
+		&"m00": [], &"m01": [&"m00"], &"m02": [&"m01"], &"m03": [&"m01"], &"m04": [&"m02", &"m03"], &"m05": [&"m04"]
+	}
+	for id: StringName in expected:
+		var node: CampaignMissionDef = campaign.mission(id)
+		assert_object(node).is_not_null()
+		assert_int(node.act).is_equal(1)
+		assert_array(node.requires).contains_exactly(expected[id])
+	# M02 and M03 open together after M01; M04 needs both.
+	var after_m01: CampaignState = _state({"m00": 1, "m01": 1})
+	assert_int(campaign.status(&"m02", after_m01)).is_equal(CampaignDef.Status.AVAILABLE)
+	assert_int(campaign.status(&"m03", after_m01)).is_equal(CampaignDef.Status.AVAILABLE)
+	assert_int(campaign.status(&"m04", _state({"m00": 1, "m01": 1, "m02": 1}))).is_equal(CampaignDef.Status.LOCKED)
+
+
+## Act I unlocks (docs/05-campaign-missions.md §1): every Act I mission is flyable with a fresh save
+## (tier-1 Blue aircraft only), the three T1 roles are all introduced, and the T2 tier stays locked
+## until the Act I finale grants it.
+func test_act_one_flies_tier_one_and_introduces_every_role() -> void:
+	var fresh: AircraftUnlocks = AircraftUnlocks.from_param(CampaignState.new().unlocked_aircraft)
+	var roles: Dictionary = {}
+	for node: CampaignMissionDef in campaign.missions:
+		if node.act != 1:
+			continue
+		var mission: MissionDef = load(node.mission_path)
+		var selectable: Array[AircraftDef] = fresh.selectable(mission)
+		assert_int(selectable.size()).is_equal(mission.allowed_aircraft.size())
+		for def: AircraftDef in mission.allowed_aircraft:
+			assert_int(def.tier).is_equal(1)
+			assert_int(def.team).is_equal(Team.Faction.BLUE)
+			roles[def.role] = true
+	assert_array(roles.keys()).contains_exactly_in_any_order(
+		[AircraftDef.Role.SCOUT, AircraftDef.Role.FIGHTER, AircraftDef.Role.BOMBER]
+	)
+	var t2: AircraftDef = load("res://content/aircraft/blue_fighter_t2.tres")
+	assert_bool(fresh.is_unlocked(t2)).is_false()
+	var after_finale: AircraftUnlocks = AircraftUnlocks.from_param(["blue_fighter_t2"])
+	assert_bool(after_finale.is_unlocked(t2)).is_true()

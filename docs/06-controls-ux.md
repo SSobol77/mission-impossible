@@ -96,6 +96,12 @@ Continue return to the map; Back / Esc / gamepad B / Android back on the map ret
 main menu. Screens wider than 1.6:1 (phones) place the panel beside the map, narrower ones
 (4:3 tablets) below it.
 
+**Act-complete screen (M5-08).** The first completion of an act's finale (`CampaignActDef.finale`,
+Act I: M05) opens `ActCompletePanel` once over the dimmed map: "Act complete", the act title,
+"New aircraft in the hangar" with the aircraft the finale's `RewardDef.unlocks` added (Act I: the
+three Blue tier-2 aircraft) and the next act. Continue, Back / Esc / gamepad B / Android back close
+it; focus starts on Continue and returns to the selected node.
+
 **Implementation (M4-03).** Briefing `Start` → Hangar (`src/ui/mission/hangar.tscn`): one button per
 aircraft in `MissionDef.allowed_aircraft` (locked ones disabled, shown as "name · locked"; unlock rule in
 `AircraftUnlocks`: tier 1 always, higher tiers from the `unlocked_aircraft` param), a lit turntable
