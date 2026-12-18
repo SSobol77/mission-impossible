@@ -12445,7 +12445,7 @@ INSERT INTO "issues" VALUES('M6-01','M6','Android release pipeline (AAB + APK) i
 INSERT INTO "issues" VALUES('M6-02','M6','iOS pipeline on macOS runner','["area:platform", "prio:P0", "size:L", "type:tech"]',61,'planned','2026-12-13T17:09:22+00:00');
 INSERT INTO "issues" VALUES('M6-03','M6','Quality tiers and auto-detection','["area:platform", "prio:P0", "size:M", "type:feature"]',62,'done','2026-12-18T22:44:54+00:00');
 INSERT INTO "issues" VALUES('M6-04','M6','Runtime tier controller (dynamic quality step-down)','["area:platform", "prio:P1", "size:S", "type:feature"]',63,'done','2026-12-18T22:54:30+00:00');
-INSERT INTO "issues" VALUES('M6-05','M6','Performance benchmark scene and recording','["area:platform", "prio:P0", "size:M", "type:test"]',64,'planned','2026-12-13T17:09:22+00:00');
+INSERT INTO "issues" VALUES('M6-05','M6','Performance benchmark scene and recording','["area:platform", "prio:P0", "size:M", "type:test"]',64,'in_progress','2026-12-18T23:09:18+00:00');
 INSERT INTO "issues" VALUES('M6-06','M6','Optimisation pass to meet budgets','["area:platform", "prio:P0", "size:L", "type:tech"]',65,'planned','2026-12-13T17:09:22+00:00');
 INSERT INTO "issues" VALUES('M6-07','M6','Mobile lifecycle: pause, audio focus, thermal and battery','["area:platform", "prio:P0", "size:M", "type:feature"]',66,'planned','2026-12-13T17:09:22+00:00');
 INSERT INTO "issues" VALUES('M6-08','M6','Tablet and aspect-ratio layout pass','["area:ui", "prio:P1", "size:M", "type:feature"]',67,'planned','2026-12-13T17:09:22+00:00');
@@ -12600,6 +12600,7 @@ INSERT INTO "runs" VALUES(78,'M5-11','implementation','m5/M5-11-border-skies-art
 INSERT INTO "runs" VALUES(79,'M6-03','implementation','m6/M6-03-quality-tiers','origin/develop','dc37115be1d937e33c83e95b8dedf48de013d7ac7bfe41f776578fb6a2f066da',NULL,'claude','2026-12-18T22:37:32+00:00','2026-12-18T22:44:54+00:00','done','Quality tiers LOW/MEDIUM/HIGH from content/platform/quality_tiers.tres applied by the new Quality autoload (render scale, MSAA, directional shadows, frame cap); first-run detection from renderer, GPU name, memory and a CPU benchmark, persisted per adapter; Compatibility renderer capped at MEDIUM; user override in Settings.',590,0);
 INSERT INTO "runs" VALUES(80,'M6-04','implementation','m6/M6-04-tier-controller','origin/develop','d75cccf169f01c5a2f2834a5d1b0838a5e50362d6f897a75ec4cb52bcf528cee',NULL,'claude','2026-12-18T22:52:20+00:00','2026-12-18T22:54:30+00:00','done','TierController steps quality down after a 3 s window with p95 frame time above the tier budget (never up within a mission); QualityGovernor runs it during missions, skips paused frames and restores the user tier on exit.',601,0);
 INSERT INTO "runs" VALUES(81,'M6-10','implementation','m6/M6-10-emulator-testing','origin/develop','97f8bc2943c16d85d7a0154e9e4177a737c47f0635d4a8e1c3b2985322d505af',NULL,'claude','2026-12-18T22:59:29+00:00','2026-12-18T22:59:39+00:00','partial','Owner decision: tests and measurements formerly on a phone/device run on the Android Studio emulator with reference AVD profiles (docs/09 §6); backlog ACs and docs rewritten; emulator figures are proxies and one physical-device pass stays mandatory before release. M6-10 export preset itself still open.',NULL,NULL);
+INSERT INTO "runs" VALUES(82,'M6-05','implementation','m6/M6-05-benchmark',NULL,NULL,NULL,'claude','2026-12-18T23:09:18+00:00',NULL,NULL,'',NULL,NULL);
 CREATE TABLE symbols (
     path TEXT NOT NULL REFERENCES artifacts(path),
     name TEXT NOT NULL,
@@ -16843,5 +16844,5 @@ SELECT d.* FROM artifact_dependencies d
 LEFT JOIN artifacts a ON a.path = d.to_path AND a.status = 'active'
 WHERE a.path IS NULL;
 DELETE FROM "sqlite_sequence";
-INSERT INTO "sqlite_sequence" VALUES('runs',81);
+INSERT INTO "sqlite_sequence" VALUES('runs',82);
 COMMIT;

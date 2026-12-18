@@ -235,3 +235,7 @@ SET_VALUE_MEDIUM,Medium,Średnia
 SET_VALUE_HIGH,High,Wysoka
 SET_VALUE_EN,English,English
 SET_VALUE_PL,Polski,Polski
+MISSION_BENCHMARK_TITLE,Benchmark,Test wydajności
+MISSION_BENCHMARK_BRIEFING,"Performance benchmark: 16 aircraft, a full ground battle and AA fire over the ford, flown by the autopilot for 120 seconds.","Test wydajności: 16 samolotów, pełna bitwa naziemna i ogień przeciwlotniczy nad brodem; autopilot leci przez 120 sekund."
+OBJ_BENCHMARK,Benchmark run,Przebieg testu
+OBJ_BENCHMARK_BONUS,Destroy the Red fighters,Zniszcz myśliwce Czerwonych

@@ -1,0 +1,2 @@
+label,device,os,adapter,renderer,tier,viewport,engine,frames,duration_s,p50_ms,p95_ms,p99_ms,max_ms,mean_fps,peak_static_mb,peak_video_mb,max_draw_calls,mean_draw_calls,max_primitives,peak_aircraft,peak_ground_units,peak_projectiles,avd,serial,host_cpu,host_gpu,commit
+benchmark,GenericDevice,Linux 24.04,"llvmpipe (LLVM 20.1.2, 256 bits)",gl_compatibility,LOW,1920x1080,4.8-stable (official),2436,120.02,48.62,65.57,74.36,82.21,20.3,91.1,34.9,249,126.3,153303,16,60,122,"none (xvfb, llvmpipe)",,Intel(R) Xeon(R) Processor @ 2.30GHz,llvmpipe (software),c0f07875b878
