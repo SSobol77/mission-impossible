@@ -1,0 +1,152 @@
+[gd_resource type="Resource" script_class="CampaignDef" load_steps=25 format=3]
+
+[ext_resource type="Script" path="res://src/campaign/campaign_def.gd" id="1"]
+[ext_resource type="Script" path="res://src/campaign/campaign_sector_def.gd" id="2"]
+[ext_resource type="Script" path="res://src/campaign/campaign_act_def.gd" id="3"]
+[ext_resource type="Script" path="res://src/campaign/campaign_mission_def.gd" id="4"]
+
+[sub_resource type="Resource" id="sector_h1"]
+script = ExtResource("2")
+id = &"sector_h1"
+name_key = &"SECTOR_H1"
+polygon = PackedVector2Array(0.04, 0.06, 0.165, 0.06, 0.291, 0.06, 0.335, 0.224, 0.301, 0.387, 0.17, 0.407, 0.04, 0.379, 0.04, 0.22)
+initial_owner = 0
+
+[sub_resource type="Resource" id="sector_h2"]
+script = ExtResource("2")
+id = &"sector_h2"
+name_key = &"SECTOR_H2"
+polygon = PackedVector2Array(0.04, 0.379, 0.17, 0.407, 0.301, 0.387, 0.33, 0.507, 0.3, 0.627, 0.17, 0.623, 0.04, 0.677, 0.04, 0.528)
+initial_owner = 0
+
+[sub_resource type="Resource" id="sector_h3"]
+script = ExtResource("2")
+id = &"sector_h3"
+name_key = &"SECTOR_H3"
+polygon = PackedVector2Array(0.04, 0.677, 0.17, 0.623, 0.3, 0.627, 0.267, 0.783, 0.268, 0.94, 0.154, 0.94, 0.04, 0.94, 0.04, 0.808)
+initial_owner = 0
+
+[sub_resource type="Resource" id="sector_a1"]
+script = ExtResource("2")
+id = &"sector_a1"
+name_key = &"SECTOR_A1"
+polygon = PackedVector2Array(0.291, 0.06, 0.411, 0.06, 0.531, 0.06, 0.557, 0.229, 0.51, 0.398, 0.405, 0.402, 0.301, 0.387, 0.335, 0.224)
+initial_owner = 1
+
+[sub_resource type="Resource" id="sector_a2"]
+script = ExtResource("2")
+id = &"sector_a2"
+name_key = &"SECTOR_A2"
+polygon = PackedVector2Array(0.301, 0.387, 0.405, 0.402, 0.51, 0.398, 0.495, 0.528, 0.473, 0.658, 0.386, 0.613, 0.3, 0.627, 0.33, 0.507)
+initial_owner = 1
+
+[sub_resource type="Resource" id="sector_a3"]
+script = ExtResource("2")
+id = &"sector_a3"
+name_key = &"SECTOR_A3"
+polygon = PackedVector2Array(0.3, 0.627, 0.386, 0.613, 0.473, 0.658, 0.492, 0.799, 0.482, 0.94, 0.375, 0.94, 0.268, 0.94, 0.267, 0.783)
+initial_owner = 1
+
+[sub_resource type="Resource" id="sector_b1"]
+script = ExtResource("2")
+id = &"sector_b1"
+name_key = &"SECTOR_B1"
+polygon = PackedVector2Array(0.531, 0.06, 0.632, 0.06, 0.733, 0.06, 0.71, 0.198, 0.735, 0.336, 0.623, 0.327, 0.51, 0.398, 0.557, 0.229)
+initial_owner = 1
+
+[sub_resource type="Resource" id="sector_b2"]
+script = ExtResource("2")
+id = &"sector_b2"
+name_key = &"SECTOR_B2"
+polygon = PackedVector2Array(0.51, 0.398, 0.623, 0.327, 0.735, 0.336, 0.758, 0.491, 0.71, 0.645, 0.591, 0.681, 0.473, 0.658, 0.495, 0.528)
+initial_owner = 1
+
+[sub_resource type="Resource" id="sector_b3"]
+script = ExtResource("2")
+id = &"sector_b3"
+name_key = &"SECTOR_B3"
+polygon = PackedVector2Array(0.473, 0.658, 0.591, 0.681, 0.71, 0.645, 0.75, 0.792, 0.759, 0.94, 0.621, 0.94, 0.482, 0.94, 0.492, 0.799)
+initial_owner = 1
+
+[sub_resource type="Resource" id="sector_c1"]
+script = ExtResource("2")
+id = &"sector_c1"
+name_key = &"SECTOR_C1"
+polygon = PackedVector2Array(0.733, 0.06, 0.847, 0.06, 0.96, 0.06, 0.96, 0.225, 0.96, 0.389, 0.847, 0.339, 0.735, 0.336, 0.71, 0.198)
+initial_owner = 1
+
+[sub_resource type="Resource" id="sector_c2"]
+script = ExtResource("2")
+id = &"sector_c2"
+name_key = &"SECTOR_C2"
+polygon = PackedVector2Array(0.735, 0.336, 0.847, 0.339, 0.96, 0.389, 0.96, 0.512, 0.96, 0.636, 0.835, 0.618, 0.71, 0.645, 0.758, 0.491)
+initial_owner = 1
+
+[sub_resource type="Resource" id="sector_c3"]
+script = ExtResource("2")
+id = &"sector_c3"
+name_key = &"SECTOR_C3"
+polygon = PackedVector2Array(0.71, 0.645, 0.835, 0.618, 0.96, 0.636, 0.96, 0.788, 0.96, 0.94, 0.859, 0.94, 0.759, 0.94, 0.75, 0.792)
+initial_owner = 1
+
+[sub_resource type="Resource" id="act_1"]
+script = ExtResource("3")
+number = 1
+title_key = &"ACT_1_TITLE"
+subtitle_key = &"ACT_1_SUBTITLE"
+
+[sub_resource type="Resource" id="act_2"]
+script = ExtResource("3")
+number = 2
+title_key = &"ACT_2_TITLE"
+subtitle_key = &"ACT_2_SUBTITLE"
+
+[sub_resource type="Resource" id="act_3"]
+script = ExtResource("3")
+number = 3
+title_key = &"ACT_3_TITLE"
+subtitle_key = &"ACT_3_SUBTITLE"
+
+[sub_resource type="Resource" id="act_4"]
+script = ExtResource("3")
+number = 4
+title_key = &"ACT_4_TITLE"
+subtitle_key = &"ACT_4_SUBTITLE"
+
+[sub_resource type="Resource" id="mission_m00"]
+script = ExtResource("4")
+id = &"m00"
+mission_path = "res://content/missions/m00/mission.tres"
+title_key = &"MISSION_M00_TITLE"
+position = Vector2(0.17, 0.518)
+requires = Array[StringName]([])
+
+[sub_resource type="Resource" id="mission_m01"]
+script = ExtResource("4")
+id = &"m01"
+mission_path = "res://content/missions/m01/mission.tres"
+title_key = &"MISSION_M01_TITLE"
+position = Vector2(0.396, 0.518)
+requires = Array[StringName]([&"m00"])
+
+[sub_resource type="Resource" id="mission_m02"]
+script = ExtResource("4")
+id = &"m02"
+mission_path = "res://content/missions/m02/mission.tres"
+title_key = &"MISSION_M02_TITLE"
+position = Vector2(0.627, 0.214)
+requires = Array[StringName]([&"m01"])
+
+[sub_resource type="Resource" id="mission_m03"]
+script = ExtResource("4")
+id = &"m03"
+mission_path = "res://content/missions/m03/mission.tres"
+title_key = &"MISSION_M03_TITLE"
+position = Vector2(0.381, 0.791)
+requires = Array[StringName]([&"m01"])
+
+[resource]
+script = ExtResource("1")
+acts = Array[ExtResource("3")]([SubResource("act_1"), SubResource("act_2"), SubResource("act_3"), SubResource("act_4")])
+sectors = Array[ExtResource("2")]([SubResource("sector_h1"), SubResource("sector_h2"), SubResource("sector_h3"), SubResource("sector_a1"), SubResource("sector_a2"), SubResource("sector_a3"), SubResource("sector_b1"), SubResource("sector_b2"), SubResource("sector_b3"), SubResource("sector_c1"), SubResource("sector_c2"), SubResource("sector_c3")])
+missions = Array[ExtResource("4")]([SubResource("mission_m00"), SubResource("mission_m01"), SubResource("mission_m02"), SubResource("mission_m03")])

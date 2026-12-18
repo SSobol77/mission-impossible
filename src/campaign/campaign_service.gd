@@ -8,6 +8,8 @@ const ECONOMY: EconomyDef = preload("res://content/campaign/economy.tres")
 var _state: CampaignState = CampaignState.new()
 var _store: SlotStore
 var _slot: int = 0
+## Sectors the last applied mission result turned Blue (not saved): the campaign map animates them once.
+var _last_flipped: Array[StringName] = []
 
 
 func snapshot() -> CampaignState:
@@ -87,14 +89,29 @@ func apply_mission_result(result: MissionResult, sectors: Array[StringName] = []
 		return ERR_PARAMETER_RANGE_ERROR
 	var candidate: CampaignState = snapshot()
 	candidate.credits += earned
+	var flipped: Array[StringName] = []
 	if result.succeeded():
 		candidate.stars[id] = maxi(previous, result.stars)
 		for sector: StringName in sectors:
+			if candidate.sectors.get(String(sector)) != "blue":
+				flipped.append(sector)
 			candidate.sectors[String(sector)] = "blue"
 	var err: Error = _commit(candidate)
 	if err == OK:
 		result.campaign_credits = earned
+		_last_flipped = flipped
 	return err
+
+
+## Sectors flipped by the last applied result; cleared by the call (the map animates them once).
+func take_last_flipped() -> Array[StringName]:
+	var out: Array[StringName] = _last_flipped.duplicate()
+	_last_flipped.clear()
+	return out
+
+
+func slot() -> int:
+	return _slot
 
 
 ## Debit and level advance are one save transaction.

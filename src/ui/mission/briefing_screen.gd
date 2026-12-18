@@ -96,8 +96,9 @@ func hangar_params() -> Dictionary:
 	return params
 
 
+## Back to the campaign map inside a campaign, else to the main menu.
 func go_back() -> void:
-	_go(MAIN_MENU)
+	_go(CampaignMap.exit_path(SceneRouter.current_params), CampaignMap.exit_params(SceneRouter.current_params))
 
 
 func _unhandled_input(event: InputEvent) -> void:

@@ -139,3 +139,32 @@ HELP_TOUCH,Touch • Drag the inner radar stick sideways to turn or vertically t
 HELP_KEYS,Keyboard • A/D turn · W/S speed · Q/E altitude · Space/F actions · R special · Esc pause or back.,Klawiatura • A/D skręt · W/S prędkość · Q/E wysokość · Spacja/F akcje · R specjalna · Esc pauza lub powrót.
 HELP_PAD,Gamepad • Left stick for flight · D-pad up/down for altitude · Start to pause.,Pad • Lewy drążek steruje lotem · góra/dół na krzyżaku zmienia wysokość · Start włącza pauzę.
 HELP_RADAR,Radar • Your plane is at the centre. Up is the direction of flight. Arrows show aircraft headings.,Lokator • Twój samolot jest pośrodku. Góra wskazuje kierunek lotu. Strzałki pokazują kursy samolotów.
+ACT_1_TITLE,Act I — Border Skies,Akt I — Granica nieba
+ACT_1_SUBTITLE,Green hills and farmland,Zielone wzgórza i pola
+ACT_2_TITLE,Act II — Iron Valley,Akt II — Żelazna Dolina
+ACT_2_SUBTITLE,Industrial valley and railways,Przemysłowa dolina i koleje
+ACT_3_TITLE,Act III — Ash Coast,Akt III — Popielate Wybrzeże
+ACT_3_SUBTITLE,Coastline, cliffs and port,Wybrzeże, klify i port
+ACT_4_TITLE,Act IV — Red Citadel,Akt IV — Czerwona Cytadela
+ACT_4_SUBTITLE,Mountains and the fortress,Góry i twierdza
+SECTOR_H1,Northfield,Północne Pola
+SECTOR_H2,Blue Haven,Niebieska Przystań
+SECTOR_H3,Southmere,Południowe Jezioro
+SECTOR_A1,Willow Banks,Wierzbowe Brzegi
+SECTOR_A2,River Watch,Strażnica nad Rzeką
+SECTOR_A3,Old Ford,Stary Bród
+SECTOR_B1,Crow Hills,Wronie Wzgórza
+SECTOR_B2,Mill Valley,Dolina Młynów
+SECTOR_B3,Stone Bridge,Kamienny Most
+SECTOR_C1,Red Pass,Czerwona Przełęcz
+SECTOR_C2,Iron Gate,Żelazna Brama
+SECTOR_C3,Ember Ridge,Żarowy Grzbiet
+MENU_CAMPAIGN,Campaign,Kampania
+CAMPAIGN_FLY,Fly mission,Leć na misję
+CAMPAIGN_BACK,Back,Wstecz
+CAMPAIGN_CREDITS,Credits %d,Kredyty %d
+CAMPAIGN_STATUS_LOCKED,Locked,Zablokowana
+CAMPAIGN_STATUS_AVAILABLE,Available,Dostępna
+CAMPAIGN_STATUS_COMPLETED,Completed,Ukończona
+CAMPAIGN_REQUIRES,Complete first: %s,Najpierw ukończ: %s
+CAMPAIGN_SECTORS,Sectors held %d / %d,Kontrolowane sektory %d / %d

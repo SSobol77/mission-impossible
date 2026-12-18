@@ -83,7 +83,7 @@ func quit_mission() -> void:
 	var controller: MissionController = get_parent().get_node_or_null(^"MissionController") as MissionController
 	if controller != null and controller.is_running():
 		controller.director.abort()
-	_go(MAIN_MENU)
+	_go(CampaignMap.exit_path(SceneRouter.current_params), CampaignMap.exit_params(SceneRouter.current_params))
 
 
 ## Back: sub-panel -> main panel; main panel -> resume; closed -> open.

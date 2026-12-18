@@ -4,9 +4,6 @@ extends Control
 
 const FLIGHT_SANDBOX: String = "res://src/flight/flight_sandbox.tscn"
 const DOGFIGHT_SANDBOX: String = "res://src/mission/dogfight_sandbox.tscn"
-const BRIEFING: String = "res://src/ui/mission/briefing.tscn"
-## First mission of the campaign (tutorial) until the campaign map exists (M5).
-const DEFAULT_MISSION: String = "res://content/missions/m00/mission.tres"
 
 var _return_button: Button
 
@@ -33,7 +30,7 @@ func _ready() -> void:
 		button.pressed.connect(UiSounds.play.bind(UiSounds.TAP))
 	_test_flight_button.pressed.connect(_on_test_flight_pressed)
 	_dogfight_button.pressed.connect(_on_dogfight_pressed)
-	_mission_button.pressed.connect(open_briefing)
+	_mission_button.pressed.connect(open_campaign)
 	_dogfight_setup.start_requested.connect(_on_dogfight_start)
 	_dogfight_setup.closed.connect(_on_dogfight_closed)
 	_dogfight_setup.visible = false
@@ -105,20 +102,16 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
-func open_briefing() -> void:
-	# Slot selection arrives with the continue screen. Never replace an unreadable save.
+## Opens the campaign map on save slot 1 (slot selection arrives with M5-09). An unreadable save is
+## reported here and never replaced.
+func open_campaign() -> void:
 	var campaign: CampaignService = CampaignService.new()
-	var err: Error = campaign.open_slot(SaveService, 1)
+	var err: Error = campaign.open_slot(SaveService, CampaignMap.DEFAULT_SLOT)
 	if err != OK:
 		_show_info(_mission_button)
-		_body.text = "Campaign 1: " + error_string(err)
+		_body.text = "Campaign %d: %s" % [CampaignMap.DEFAULT_SLOT, error_string(err)]
 		return
-	var params: Dictionary = {
-		BriefingScreen.PARAMS_KEY: DEFAULT_MISSION,
-		CampaignService.PARAM: campaign,
-		AircraftUnlocks.UNLOCKS_KEY: campaign.snapshot().unlocked_aircraft,
-	}
-	SceneRouter.goto(BRIEFING, params)
+	SceneRouter.goto(CampaignMap.PATH, {CampaignService.PARAM: campaign})
 
 
 ## Android back on the main menu leaves the game (quit_on_go_back is off for in-game screens).

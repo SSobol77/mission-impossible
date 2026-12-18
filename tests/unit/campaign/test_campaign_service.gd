@@ -155,3 +155,13 @@ func test_three_levels_and_invalid_purchases() -> void:
 	assert_int(session.snapshot().credits).is_equal(250)
 	assert_float(session.modified_aircraft(plane).max_speed).is_equal(plane.max_speed + 15.0)
 	assert_float(session.modified_aircraft(other).max_speed).is_equal(other.max_speed)
+
+
+func test_last_flipped_reports_new_blue_sectors_once() -> void:
+	assert_int(session.apply_mission_result(_result(2, 10), [&"sector_a2"])).is_equal(OK)
+	assert_array(session.take_last_flipped()).contains_exactly([&"sector_a2"])
+	assert_array(session.take_last_flipped()).is_empty()
+	# A replay flips nothing new.
+	assert_int(session.apply_mission_result(_result(3, 10), [&"sector_a2"])).is_equal(OK)
+	assert_array(session.take_last_flipped()).is_empty()
+	assert_int(session.slot()).is_equal(2)
