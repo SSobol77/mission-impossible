@@ -11,6 +11,7 @@ msaa = 0
 shadows = false
 shadow_cascades = 1
 shadow_atlas_size = 1024
+p95_budget_ms = 36.7
 max_fps = 30
 
 [sub_resource type="Resource" id="Resource_medium"]
@@ -21,6 +22,7 @@ msaa = 1
 shadows = true
 shadow_cascades = 1
 shadow_atlas_size = 1024
+p95_budget_ms = 22.0
 max_fps = 60
 
 [sub_resource type="Resource" id="Resource_high"]
@@ -31,6 +33,7 @@ msaa = 2
 shadows = true
 shadow_cascades = 2
 shadow_atlas_size = 2048
+p95_budget_ms = 18.4
 max_fps = 120
 
 [resource]
@@ -42,3 +45,5 @@ bench_low_ms = 40.0
 bench_high_ms = 15.0
 low_memory_mb = 3072
 high_memory_mb = 6144
+step_down_window_s = 3.0
+step_down_warmup_s = 2.0
