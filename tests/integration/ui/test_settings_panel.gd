@@ -5,8 +5,10 @@ extends GdUnitTestSuite
 
 const SettingsScript := preload("res://src/core/settings.gd")
 const TEST_PATH: String = "user://test_settings_panel.cfg"
-## Settings that are not user options (shown elsewhere or internal).
-const NOT_IN_PANEL: Array[String] = ["meta/version", "general/last_slot"]
+## Settings that are not user options: shown elsewhere, or internal state (quality detection, M6-03).
+const NOT_IN_PANEL: Array[String] = [
+	"meta/version", "general/last_slot", "graphics/detected_tier", "graphics/detected_adapter"
+]
 
 var _store: Node
 var _locale: String

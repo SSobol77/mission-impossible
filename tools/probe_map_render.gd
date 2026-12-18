@@ -5,7 +5,8 @@
 ## Needs a real renderer: xvfb-run -a godot --rendering-driver opengl3 --resolution 1280x720 --path .
 ## res://tools/probe_map_render.tscn. PROBE_MAPS=res://a/map.tscn,res://b/map.tscn overrides the map list
 ## (default: every content/missions/m0*/map.tscn of Act I). PROBE_SCREENSHOT_DIR=/dir saves every pose
-## as <mission>_<pose>.png for art review. Exit 1 if a map exceeds its budget.
+## as <mission>_<pose>.png for art review. Exit 1 if a map exceeds its budget. The graphics tier is
+## pinned to HIGH (two shadow splits, the worst case) unless PROBE_TIER=low|medium|high says otherwise.
 extends Node
 
 ## The map's share of the scene budget (docs/07 §3: 150 draw calls and 150k triangles on MEDIUM);
@@ -50,6 +51,12 @@ func _ready() -> void:
 	var env_maps: String = OS.get_environment("PROBE_MAPS")
 	if env_maps != "":
 		_maps = env_maps.split(",", false)
+	var tier_name: String = OS.get_environment("PROBE_TIER")
+	var tier: int = QualityProfile.Tier.HIGH
+	if tier_name != "":
+		tier = Quality.SETTING_NAMES.find(StringName(tier_name))
+	Quality.set_session_tier(tier if tier >= 0 else QualityProfile.Tier.HIGH)
+	print("probe_map_render: tier %s" % QualityProfile.Tier.keys()[Quality.current_tier()])
 	_camera = Camera3D.new()
 	_camera.fov = 50.0
 	_camera.near = 1.0

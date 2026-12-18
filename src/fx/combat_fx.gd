@@ -59,6 +59,7 @@ func _ready() -> void:
 		pool.tier = _setting_tier()
 		pool.reduce_flashes = _setting_reduce_flashes()
 		Settings.settings_changed.connect(_on_settings_changed)
+		Quality.tier_changed.connect(_on_quality_tier_changed)
 	add_child(pool)
 	add_child(wrecks)
 	pool.shake_requested.connect(_on_shake_requested)
@@ -237,8 +238,12 @@ func _on_shake_requested(amount: float) -> void:
 
 
 func _on_settings_changed(section: StringName, key: StringName, _value: Variant) -> void:
-	if section == &"graphics" and key == &"quality_tier" or section == &"accessibility" and key == &"reduce_flashes":
+	if section == &"accessibility" and key == &"reduce_flashes":
 		pool.set_quality(_setting_tier(), _setting_reduce_flashes())
+
+
+func _on_quality_tier_changed(_tier: QualityProfile.Tier) -> void:
+	pool.set_quality(_setting_tier(), _setting_reduce_flashes())
 
 
 static func _is_player(target: CombatTarget) -> bool:
@@ -246,9 +251,9 @@ static func _is_player(target: CombatTarget) -> bool:
 	return unit != null and unit.is_in_group(PLAYER_GROUP)
 
 
+## Effect tier of the active graphics tier (`Quality` resolves auto-detection and step-downs).
 static func _setting_tier() -> FxTier.Tier:
-	var value: Variant = Settings.get_value(&"graphics", &"quality_tier")
-	return FxTier.from_setting(StringName(str(value)))
+	return FxTier.from_quality(Quality.current_tier())
 
 
 static func _setting_reduce_flashes() -> bool:

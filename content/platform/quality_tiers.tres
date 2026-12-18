@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="QualityTable" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://src/core/quality_table.gd" id="1_table"]
+[ext_resource type="Script" path="res://src/core/quality_profile.gd" id="2_profile"]
+
+[sub_resource type="Resource" id="Resource_low"]
+script = ExtResource("2_profile")
+tier = 0
+render_scale = 0.7
+msaa = 0
+shadows = false
+shadow_cascades = 1
+shadow_atlas_size = 1024
+max_fps = 30
+
+[sub_resource type="Resource" id="Resource_medium"]
+script = ExtResource("2_profile")
+tier = 1
+render_scale = 0.85
+msaa = 1
+shadows = true
+shadow_cascades = 1
+shadow_atlas_size = 1024
+max_fps = 60
+
+[sub_resource type="Resource" id="Resource_high"]
+script = ExtResource("2_profile")
+tier = 2
+render_scale = 1.0
+msaa = 2
+shadows = true
+shadow_cascades = 2
+shadow_atlas_size = 2048
+max_fps = 120
+
+[resource]
+script = ExtResource("1_table")
+profiles = Array[ExtResource("2_profile")]([SubResource("Resource_low"), SubResource("Resource_medium"), SubResource("Resource_high")])
+low_gpu_patterns = PackedStringArray("llvmpipe", "softpipe", "swiftshader", "mali-4", "mali-t", "mali-g31", "mali-g51", "mali-g52", "adreno (tm) 3", "adreno (tm) 4", "adreno (tm) 50", "adreno (tm) 51", "powervr sgx", "powervr rogue ge", "intel(r) hd graphics 4", "intel(r) hd graphics 5")
+high_gpu_patterns = PackedStringArray("adreno (tm) 73", "adreno (tm) 74", "adreno (tm) 75", "adreno (tm) 8", "apple", "immortalis", "mali-g710", "mali-g715", "mali-g720", "mali-g925", "xclipse", "geforce", "radeon rx", "radeon pro")
+bench_low_ms = 40.0
+bench_high_ms = 15.0
+low_memory_mb = 3072
+high_memory_mb = 6144

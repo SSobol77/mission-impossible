@@ -64,8 +64,47 @@ Budgets are **release gates**, measured on the reference devices in Release expo
 | Trails / particles | reduced | full | full |
 | Frame cap | 30 | 60 | 60/120 |
 
+The numbers live in `content/platform/quality_tiers.tres` (`QualityTable` with one `QualityProfile`
+per tier) and are applied by the `Quality` autoload (M6-03):
+
+- **Where they apply.** Render scale and MSAA go to the root viewport (the 2D HUD always renders at
+  full resolution). Shadows and cascades go to every `DirectionalLight3D` when it enters the tree,
+  so maps are authored for HIGH and rewritten on load. The shadow atlas size goes to
+  `RenderingServer`. The frame cap is `Engine.max_fps = min(graphics/frame_cap, profile max_fps)`.
+- **Choosing the tier.** `graphics/quality_tier` = `low`/`medium`/`high` is the user override in
+  Settings → Graphics. `auto` (the default) uses `graphics/detected_tier`.
+- **The Compatibility renderer** (OpenGL fallback) caps every tier at MEDIUM, including a user
+  override of HIGH.
+- **First-run detection** (`QualityDetector`) runs once per GPU adapter and is persisted with the
+  adapter name (`graphics/detected_adapter`), so a run under a software rasteriser cannot pin a real
+  GPU to LOW. Rules, in order:
+  1. LOW if the GPU name matches a low-end pattern (old Mali/Adreno/PowerVR, llvmpipe, SwiftShader),
+     memory is under 3 GB, or the CPU benchmark (a fixed flight-like script workload) takes more
+     than 40 ms;
+  2. HIGH if the GPU name matches a high-end pattern, memory is at least 6 GB and the benchmark
+     takes 15 ms or less;
+  3. MEDIUM otherwise;
+  4. the Compatibility cap above.
+- **Calibration.** The patterns and thresholds are first estimates: the benchmark takes about 9 ms
+  on a 2.3 GHz desktop core. They must be checked against the reference devices with the M6-05
+  benchmark.
+- **Headless runs** (tests, CI simulations) skip detection, ignore a stored result, and use MEDIUM
+  for `auto`.
+- **Tools pin a tier** with `Quality.set_session_tier()`, which is never saved. The map render probe
+  pins HIGH, the worst case (`PROBE_TIER` changes it).
+
+Act I map cost per tier (`tools/probe_map_render.tscn`, worst of 8 poses, desktop GL):
+
+| Tier | Draw calls | Primitives |
+|------|-----------|------------|
+| HIGH (2 splits) | 40–46 | 57.6k–60.1k |
+| MEDIUM (1 cascade) | 34–40 | 55.4k–58.0k |
+| LOW (no shadows) | 28–34 | 53.3k–55.8k |
+
 A runtime **tier controller** steps quality down after 3 s of p95 frame time above budget and
-never steps up during a mission (avoids oscillation).
+never steps up during a mission (avoids oscillation). It lowers the tier through
+`Quality.step_down()`, which is never saved, and `Quality.reset_runtime()` clears it when the
+mission ends.
 
 ## 7. Measurement procedure
 
