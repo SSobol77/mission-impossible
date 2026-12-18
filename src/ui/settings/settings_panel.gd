@@ -32,6 +32,7 @@ const TABS: Array[Array] = [
 		[
 			[&"graphics", &"quality_tier", "SET_QUALITY", Kind.CHOICE, [&"auto", &"low", &"medium", &"high"]],
 			[&"graphics", &"frame_cap", "SET_FRAME_CAP", Kind.CHOICE, [30, 60, 120]],
+			[&"graphics", &"battery_saver", "SET_BATTERY_SAVER", Kind.TOGGLE, []],
 		],
 	],
 	[

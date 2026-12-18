@@ -1,8 +1,9 @@
 # SPDX-License-Identifier: GPL-2.0-only
 ## In-mission pause menu (M3-07): Resume, Restart, Settings, Quit (with confirmation).
-## Opened by the pause action (Esc / gamepad Start), the touch pause button (via SandboxMenu) and
-## the Android back button. While open the tree is paused through `GameClock`; this layer keeps
-## processing. Back / Esc / gamepad B: leave a sub-panel, else resume.
+## Opened by the pause action (Esc / gamepad Start), the touch pause button (via SandboxMenu), the
+## Android back button, and automatically when the app loses the foreground (M6-07). While open the
+## tree is paused through `GameClock`; this layer keeps processing. Back / Esc / gamepad B: leave a
+## sub-panel, else resume.
 class_name PauseMenu
 extends CanvasLayer
 
@@ -108,6 +109,17 @@ func _unhandled_input(event: InputEvent) -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST and enabled:
 		back()
+	elif what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		auto_pause()
+
+
+## Mobile lifecycle (M6-07): the app left the foreground (incoming call, app switch, notification
+## shade, desktop window lost focus). The mission state stays in memory and the player comes back
+## to this menu, never straight into combat.
+func auto_pause() -> void:
+	if not enabled or is_open() or GameClock.is_paused():
+		return
+	open()
 
 
 func _show_panel(panel: Control) -> void:

@@ -226,7 +226,7 @@ with `player_lives`, and runs a `MissionDirector` (physics priority 200, after u
 | Content error (missing ref in `.tres`) | `validate_content` in CI; runtime `assert` in debug | Fail CI; in release log + skip broken spawn group |
 | Frame-time spike on low-end | Perf overlay, frame-time histogram | Dynamic quality step-down (tier controller) |
 | Vulkan unavailable | Engine fallback | Compatibility renderer; quality tier forced ≤ MEDIUM |
-| App backgrounded mid-mission (mobile) | `NOTIFICATION_APPLICATION_PAUSED` | Auto-pause, autosave of checkpoint if any; audio stop |
+| App backgrounded mid-mission (mobile) | `NOTIFICATION_APPLICATION_PAUSED` / `FOCUS_OUT` | `PauseMenu.auto_pause()` opens the pause menu (GameClock paused, mission state kept in memory; returning lands in the menu, never in combat); `AudioDirector` mutes Master until `NOTIFICATION_APPLICATION_RESUMED`. Campaign progress is only written at mission end (atomic save), so if the OS kills the app in the background, the mission in progress is lost but the campaign file is never corrupted (M6-07) |
 | Thermal throttling | Frame time trend | Optional 30 fps cap, quality step-down |
 
 ## 7. Observability
