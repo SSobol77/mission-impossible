@@ -59,6 +59,29 @@ class ExportPresetsTest(unittest.TestCase):
         self.assertEqual(options["package/signed"], "true")
         self.assertRegex(_unquote(options["package/unique_name"]), r"^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$")
 
+    def test_android_release_preset_keeps_mobile_renderer(self) -> None:
+        preset, _ = self._preset("Android")
+        # The emulator feature tag must not leak into the ARM64 preset (M6-10).
+        self.assertNotIn("emulator", _unquote(preset["custom_features"]).split(","))
+        rendering = self.project["rendering"]
+        self.assertEqual(_unquote(rendering["renderer/rendering_method"]), "mobile")
+        self.assertEqual(_unquote(rendering["renderer/rendering_method.mobile"]), "mobile")
+
+    def test_android_emulator_preset_contract(self) -> None:
+        # M6-10: x86_64 only, Compatibility renderer through the custom feature tag `emulator`.
+        preset, options = self._preset("Android Emulator")
+        _, android = self._preset("Android")
+        self.assertEqual(_unquote(preset["platform"]), "Android")
+        self.assertEqual(_unquote(preset["custom_features"]), "emulator")
+        self.assertEqual(preset["runnable"], "false")
+        self.assertEqual(options["architectures/x86_64"], "true")
+        for abi in ("armeabi-v7a", "arm64-v8a", "x86"):
+            self.assertEqual(options[f"architectures/{abi}"], "false", abi)
+        self.assertEqual(_unquote(self.project["rendering"]["renderer/rendering_method.emulator"]), "gl_compatibility")
+        # Same app identity and version as the device build, so it installs over it on an AVD.
+        for key in ("package/unique_name", "version/code", "version/name", "screen/immersive_mode"):
+            self.assertEqual(options[key], android[key], key)
+
     def test_no_secrets_in_presets(self) -> None:
         for section, values in self.cfg.items():
             for key, value in values.items():

@@ -73,7 +73,10 @@ Reference AVD profiles (create them in Device Manager; names are used in PRs and
 | `sc_tablet_1610` | Tablet layout | 1600 × 2560 (16:10) | 6 GB / 4 | Mobile |
 | `sc_tablet_43` | iPad-like layout | 1536 × 2048 (4:3) | 6 GB / 4 | Mobile |
 
-Use x86_64 system images (the launcher adds x86_64 to a temporary export); a 16:9 check uses
+Use x86_64 system images and the tracked **"Android Emulator"** preset (`tools/export_android_emulator.sh`,
+x86_64, Compatibility renderer, `docs/08-build-release.md`). On the reference host the Mobile renderer
+(Vulkan) crashes the emulator VM, so until that is resolved every AVD above is measured with
+Compatibility and the result says so; a 16:9 check uses
 `sc_medium_phone` at 1080 × 1920 via `adb shell wm size`.
 
 What an emulator result means:
