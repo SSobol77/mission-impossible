@@ -45,8 +45,15 @@ const DEFAULTS: Dictionary = {
 		&"reduce_flashes": false,
 		&"hold_to_toggle": false,
 	},
-	&"general": {&"language": &"auto"},
+	&"general":
+	{
+		&"language": &"auto",
+		## Save slot the main menu's Continue resumes (0 = none yet).
+		&"last_slot": 0,
+	},
 }
+## Languages with a column in i18n/strings.csv; `auto` picks the OS language if listed, else the first.
+const LANGUAGES: PackedStringArray = ["en", "pl"]
 
 ## File path; tests may change it before calling `load_settings()`.
 var settings_path: String = DEFAULT_PATH
@@ -56,6 +63,30 @@ var _config: ConfigFile = ConfigFile.new()
 
 func _ready() -> void:
 	load_settings()
+	apply_language()
+	apply_frame_cap()
+
+
+## Locale for a `general/language` value: an explicit supported code, else the OS language when
+## supported, else English.
+static func resolve_language(value: StringName, os_language: String = OS.get_locale_language()) -> String:
+	if String(value) in LANGUAGES:
+		return String(value)
+	return os_language if os_language in LANGUAGES else LANGUAGES[0]
+
+
+func apply_language() -> void:
+	var value: StringName = get_value(&"general", &"language")
+	TranslationServer.set_locale(resolve_language(value))
+
+
+## `graphics/frame_cap` (frames per second, 0 = uncapped) becomes `Engine.max_fps`. Headless runs
+## (tests, probes, CI simulations) stay uncapped so they finish faster than real time.
+func apply_frame_cap() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	var cap: int = get_value(&"graphics", &"frame_cap")
+	Engine.max_fps = maxi(cap, 0)
 
 
 ## Loads settings from disk; missing or corrupt files fall back to defaults (never fatal).
@@ -93,6 +124,10 @@ func set_value(section: StringName, key: StringName, value: Variant) -> Error:
 	if err != OK:
 		push_error("Settings: cannot save %s (%s)" % [settings_path, error_string(err)])
 	settings_changed.emit(section, key, value)
+	if section == &"general" and key == &"language":
+		apply_language()
+	elif section == &"graphics" and key == &"frame_cap":
+		apply_frame_cap()
 	return err
 
 

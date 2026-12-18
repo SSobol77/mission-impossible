@@ -74,6 +74,8 @@ static func build() -> Theme:
 	_buttons(theme, fonts)
 	_containers(theme)
 	_bars(theme)
+	_tabs(theme, fonts)
+	_sliders(theme)
 	return theme
 
 
@@ -146,6 +148,12 @@ static func _buttons(theme: Theme, fonts: Dictionary[StringName, Font]) -> void:
 		focus.expand_margin_top = 3
 		focus.expand_margin_bottom = 3
 		theme.set_stylebox(&"focus", type, focus)
+	# A switch shows its own state: an "on" CheckButton keeps the normal look (no accent fill).
+	for state: StringName in [&"pressed", &"hover_pressed"]:
+		var source: StringName = &"normal" if state == &"pressed" else &"hover"
+		theme.set_stylebox(state, &"CheckButton", theme.get_stylebox(source, &"CheckButton"))
+	theme.set_color(&"font_pressed_color", &"CheckButton", TEXT)
+	theme.set_color(&"font_hover_pressed_color", &"CheckButton", TEXT)
 	theme.set_type_variation(STEPPER, &"Button")
 	theme.set_font(&"font", STEPPER, fonts[&"heading"])
 	theme.set_font_size(&"font_size", STEPPER, 34)
@@ -171,6 +179,38 @@ static func _bars(theme: Theme) -> void:
 	theme.set_stylebox(&"background", &"ProgressBar", _box("bar_bg", Color(INK, 0.7), BORDER, 1, 0, 0))
 	theme.set_stylebox(&"fill", &"ProgressBar", _box("bar_fill", ACCENT, Color(0, 0, 0, 0), 0, 0, 0))
 	theme.set_color(&"font_color", &"ProgressBar", TEXT)
+
+
+## Settings tabs (M5-09): touch-sized tabs (at least 64 px tall) in the button font.
+static func _tabs(theme: Theme, fonts: Dictionary[StringName, Font]) -> void:
+	var selected: StyleBoxFlat = _box("tab_selected", ACCENT, ACCENT, 1, 22, 18)
+	var unselected: StyleBoxFlat = _box("tab_unselected", BUTTON_FILL, BORDER, 1, 22, 18)
+	var hovered: StyleBoxFlat = _box("tab_hovered", BUTTON_FILL.lightened(0.08), ACCENT, 1, 22, 18)
+	var focus: StyleBoxFlat = _box("tab_focus", Color(0, 0, 0, 0), OBJECTIVE, 3, 22, 18)
+	focus.draw_center = false
+	for type: StringName in [&"TabContainer", &"TabBar"]:
+		theme.set_font(&"font", type, fonts[&"semibold"])
+		theme.set_font_size(&"font_size", type, 24)
+		theme.set_color(&"font_selected_color", type, INK)
+		theme.set_color(&"font_unselected_color", type, TEXT_DIM)
+		theme.set_color(&"font_hovered_color", type, TEXT)
+		theme.set_stylebox(&"tab_selected", type, selected)
+		theme.set_stylebox(&"tab_unselected", type, unselected)
+		theme.set_stylebox(&"tab_hovered", type, hovered)
+		theme.set_stylebox(&"tab_focus", type, focus)
+	theme.set_stylebox(&"panel", &"TabContainer", _box("tab_panel", Color(0, 0, 0, 0), BORDER, 1, 20, 20))
+
+
+## Settings sliders (M5-09): a thick track and accent fill, readable at arm's length.
+static func _sliders(theme: Theme) -> void:
+	theme.set_stylebox(&"slider", &"HSlider", _box("slider_track", Color(INK, 0.9), BORDER, 1, 0, 5))
+	theme.set_stylebox(&"grabber_area", &"HSlider", _box("slider_fill", ACCENT, ACCENT, 0, 0, 5))
+	theme.set_stylebox(
+		&"grabber_area_highlight", &"HSlider", _box("slider_fill_hl", ACCENT.lightened(0.15), ACCENT, 0, 0, 5)
+	)
+	var focus: StyleBoxFlat = _box("slider_focus", Color(0, 0, 0, 0), OBJECTIVE, 3, 0, 0)
+	focus.draw_center = false
+	theme.set_stylebox(&"focus", &"HSlider", focus)
 
 
 static func _box(

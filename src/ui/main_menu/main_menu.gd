@@ -1,9 +1,23 @@
 # SPDX-License-Identifier: GPL-2.0-only
 ## Shared menu for keyboard, gamepad and touch. Only one page owns focus.
+## M5-09: Continue resumes the last played save slot on the campaign map; Campaign opens the slot
+## picker; Settings opens the settings tabs.
+class_name MainMenu
 extends Control
+
+## Emitted before every scene change (tests and probes follow the flow through it).
+signal navigation_requested(path: String)
 
 const FLIGHT_SANDBOX: String = "res://src/flight/flight_sandbox.tscn"
 const DOGFIGHT_SANDBOX: String = "res://src/mission/dogfight_sandbox.tscn"
+
+## False in tests: scene changes are only reported via `navigation_requested`.
+var navigate: bool = true
+## Settings node and slot storage (autoloads by default; tests replace them before `_ready`).
+var settings_store: Node
+var slot_store: SlotStore
+var slot_picker: SlotPicker
+var settings_panel: SettingsPanel
 
 var _return_button: Button
 
@@ -20,17 +34,37 @@ var _return_button: Button
 @onready var _test_flight_button: Button = %TestFlightButton
 @onready var _dogfight_button: Button = %DogfightButton
 @onready var _dogfight_setup: DogfightSetup = %DogfightSetup
-@onready var _mission_button: Button = %MissionButton
+@onready var _campaign_button: Button = %CampaignButton
+@onready var _continue_button: Button = %ContinueButton
+@onready var _settings_button: Button = %SettingsButton
 
 
 func _ready() -> void:
 	var version: String = str(ProjectSettings.get_setting("application/config/version", "0.0.0"))
 	_version_label.text = "Sky Clans %s" % version
-	for button: Button in [_test_flight_button, _dogfight_button, _mission_button, _help, _credits]:
+	if settings_store == null:
+		settings_store = Settings
+	if slot_store == null:
+		slot_store = SaveService
+	var buttons: Array[Button] = [
+		_continue_button, _campaign_button, _test_flight_button, _dogfight_button, _settings_button, _help, _credits
+	]
+	for button: Button in buttons:
 		button.pressed.connect(UiSounds.play.bind(UiSounds.TAP))
 	_test_flight_button.pressed.connect(_on_test_flight_pressed)
 	_dogfight_button.pressed.connect(_on_dogfight_pressed)
-	_mission_button.pressed.connect(open_campaign)
+	_continue_button.pressed.connect(continue_campaign)
+	_campaign_button.pressed.connect(open_slot_picker)
+	_settings_button.pressed.connect(open_settings)
+	slot_picker = SlotPicker.new(slot_store)
+	slot_picker.visible = false
+	slot_picker.slot_chosen.connect(open_campaign)
+	slot_picker.closed.connect(_close_page.bind(_campaign_button))
+	_pages.add_child(slot_picker)
+	settings_panel = SettingsPanel.new(settings_store)
+	settings_panel.visible = false
+	settings_panel.closed.connect(_close_page.bind(_settings_button))
+	_pages.add_child(settings_panel)
 	_dogfight_setup.start_requested.connect(_on_dogfight_start)
 	_dogfight_setup.closed.connect(_on_dogfight_closed)
 	_dogfight_setup.visible = false
@@ -39,7 +73,8 @@ func _ready() -> void:
 	_back.pressed.connect(_close_info)
 	resized.connect(_layout_menu)
 	_layout_menu()
-	_mission_button.grab_focus()
+	_continue_button.visible = continue_slot() != 0
+	(_continue_button if _continue_button.visible else _campaign_button).grab_focus()
 
 
 func _layout_menu() -> void:
@@ -94,6 +129,12 @@ func _back_to_menu() -> bool:
 	if _dogfight_setup.visible:
 		_on_dogfight_closed()
 		return true
+	if slot_picker.visible:
+		_close_page(_campaign_button)
+		return true
+	if settings_panel.visible:
+		_close_page(_settings_button)
+		return true
 	return false
 
 
@@ -102,16 +143,61 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
-## Opens the campaign map on save slot 1 (slot selection arrives with M5-09). An unreadable save is
-## reported here and never replaced.
-func open_campaign() -> void:
+## Slot that Continue resumes: the last played slot when it still holds a readable campaign, else 0.
+func continue_slot() -> int:
+	var slot: int = settings_store.call("get_value", &"general", &"last_slot")
+	if slot < 1 or slot > 3:
+		return 0
+	return slot if slot_store.load_slot(slot) != null else 0
+
+
+func continue_campaign() -> void:
+	var slot: int = continue_slot()
+	if slot != 0:
+		open_campaign(slot)
+
+
+func open_slot_picker() -> void:
+	_actions.hide()
+	slot_picker.refresh()
+	slot_picker.show()
+	slot_picker.focus_first()
+
+
+func open_settings() -> void:
+	_actions.hide()
+	settings_panel.refresh()
+	settings_panel.show()
+	settings_panel.focus_first()
+
+
+func _close_page(return_to: Button) -> void:
+	UiSounds.play(UiSounds.BACK)
+	slot_picker.hide()
+	settings_panel.hide()
+	_actions.show()
+	_continue_button.visible = continue_slot() != 0
+	return_to.grab_focus()
+
+
+## Opens the campaign map on `slot` and remembers it for Continue. An unreadable save is reported
+## here and never replaced.
+func open_campaign(slot: int) -> void:
 	var campaign: CampaignService = CampaignService.new()
-	var err: Error = campaign.open_slot(SaveService, CampaignMap.DEFAULT_SLOT)
+	var err: Error = campaign.open_slot(slot_store, slot)
 	if err != OK:
-		_show_info(_mission_button)
-		_body.text = "Campaign %d: %s" % [CampaignMap.DEFAULT_SLOT, error_string(err)]
+		slot_picker.hide()
+		_show_info(_campaign_button)
+		_body.text = "Campaign %d: %s" % [slot, error_string(err)]
 		return
-	SceneRouter.goto(CampaignMap.PATH, {CampaignService.PARAM: campaign})
+	settings_store.call("set_value", &"general", &"last_slot", slot)
+	_go(CampaignMap.PATH, {CampaignService.PARAM: campaign})
+
+
+func _go(path: String, params: Dictionary = {}) -> void:
+	navigation_requested.emit(path)
+	if navigate:
+		SceneRouter.goto(path, params)
 
 
 ## Android back on the main menu leaves the game (quit_on_go_back is off for in-game screens).

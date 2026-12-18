@@ -102,11 +102,25 @@ func _process(delta: float) -> void:
 func _on_menu(scene: Node) -> void:
 	if scene.scene_file_path != MAIN_MENU or _acted:
 		return
-	var button: Button = scene.get_node(^"%MissionButton")
-	if not button.has_focus():
+	var menu: MainMenu = scene as MainMenu
+	# Continue when a slot was played before; else Campaign, then the first free slot.
+	var button: Button = scene.get_node(^"%ContinueButton")
+	if not button.visible:
+		button = scene.get_node(^"%CampaignButton")
+		if menu.slot_picker.visible:
+			button = get_viewport().gui_get_focus_owner() as Button
+			if button == null or not menu.slot_picker.buttons.has(button) or _wait_frames(5):
+				return
+			_activate(button)
+			_next(Step.MAP)
+			return
+	if not button.has_focus() or _wait_frames(5):
 		return
 	_activate(button)
-	_next(Step.MAP)
+	if button.name != "CampaignButton":
+		_next(Step.MAP)
+	else:
+		_frames_waited = 0
 
 
 ## The next mission's node has focus; pressing it moves focus to Fly.
