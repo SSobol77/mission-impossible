@@ -99,6 +99,7 @@ jobs:
           python3 tools/gen_placeholder_models.py --check
           python3 tools/gen_aircraft_lods.py --check
           python3 tools/gen_test_map.py --check
+          python3 tools/gen_border_kit.py --check
           python3 tools/gen_sfx.py --check
           python3 tools/gen_icons.py --check
           python3 tools/gen_invalid_fixtures.py --check
@@ -129,6 +130,12 @@ jobs:
         run: |
           xvfb-run -a -s "-screen 0 1920x1080x24" "$GODOT_BIN" --rendering-driver opengl3 --resolution 1280x720 \
             --path . res://tools/probe_render_stats.tscn 2>&1 | grep "render stats"
+          test "${PIPESTATUS[0]}" -eq 0
+
+      - name: Act I map render budget (8 camera poses per map, map share 100 draw calls / 100k primitives)
+        run: |
+          timeout 600 xvfb-run -a -s "-screen 0 1920x1080x24" "$GODOT_BIN" --rendering-driver opengl3 --resolution 1280x720 \
+            --path . res://tools/probe_map_render.tscn 2>&1 | grep '"map_render"'
           test "${PIPESTATUS[0]}" -eq 0
 
       # Budget is 2 ms on the Linux reference machine (docs/07); shared CI runners get 2x headroom.
