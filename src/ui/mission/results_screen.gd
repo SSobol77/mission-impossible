@@ -61,7 +61,10 @@ static func result_lines(r: MissionResult) -> PackedStringArray:
 		out.append("★ " + reason.capitalize())
 	out.append("Kills %d" % r.kills)
 	out.append("Time %s" % MissionHud.format_time(r.time_s))
-	out.append("Credits +%d" % r.credits)
+	if r.campaign_error != OK:
+		out.append("Progress not saved: " + error_string(r.campaign_error))
+	else:
+		out.append("Credits +%d" % (r.campaign_credits if r.campaign_credits >= 0 else r.credits))
 	return out
 
 

@@ -13,6 +13,8 @@ enum TouchButton { FIRE = 0, SECONDARY = 1, ALTITUDE_UP = 2, ALTITUDE_DOWN = 3, 
 const MIN_TARGET_DP: float = 48.0
 const MARGIN_DP: float = 20.0
 const GAP_DP: float = 14.0
+## Inset from the usable display edge, independent of the action-button margin.
+const RADAR_INSET_DP: float = 4.0
 const RADAR_RADIUS_DP: float = 92.0
 const STICK_RADIUS_DP: float = 52.0
 ## Base button radii in dp (before the user scale). Diameters are >= MIN_TARGET_DP.
@@ -93,7 +95,8 @@ func _compute() -> void:
 	var side_radius: float = maxf((safe_rect.size.x - 2.0 * m - 2.0 * side_extent - gap) * 0.5, 0.0)
 	radar_radius = minf(_dp(RADAR_RADIUS_DP), minf(available_radius, side_radius))
 	stick_radius = minf(_dp(STICK_RADIUS_DP), radar_radius * 0.65)
-	radar_center = Vector2(safe_rect.position.x + m + radar_radius, safe_rect.end.y - m - radar_radius)
+	var inset: float = RADAR_INSET_DP * px_per_dp
+	radar_center = Vector2(safe_rect.position.x + inset + radar_radius, safe_rect.end.y - inset - radar_radius)
 	stick_center = radar_center
 	var right: float = safe_rect.end.x
 	var bottom: float = safe_rect.end.y

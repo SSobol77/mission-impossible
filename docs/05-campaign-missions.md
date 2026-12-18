@@ -76,14 +76,17 @@ objective state, unit count) with actions (spawn group, activate objective, mess
 
 Validation rules (enforced by `tools/validate_content.gd` in CI):
 1. Exactly one primary objective; bonus objective exists.
-2. Every `spawn_marker` / `area` path referenced exists in `map_scene`.
+2. Every referenced marker exists in `map_scene`. Spawn, area, lane and hold references require
+   compatible marker types. A hold point must intersect a selected baked lane in XZ.
 3. Every trigger references existing objectives/spawn groups.
-4. `allowed_aircraft` non-empty; `mission_seed != 0`.
+4. `allowed_aircraft` is non-empty and `mission_seed != 0`. Camera objectives require camera-capable
+   choices. The validator checks tutorial group counts and base aircraft compatibility for fixed-band
+   ground steps. It does not simulate alternate loadouts or the complete trigger graph.
 5. All `*_key` exist in the translation CSV for every shipped locale.
 
 Implementation (M3-05): `tools/content_validator.gd` (`ContentValidator`) checks every `.tres` under
 `res://content`: each definition's `validate()` (MissionDef covers rules 1, 3, 4), rule 2 against the
-marker ids read from the map's `PackedScene` state, rule 5 against `i18n/strings.csv` (`keys,en,pl`;
+marker ids and geometry read from the map's `PackedScene` state, rule 5 against `i18n/strings.csv` (`keys,en,pl`;
 every non-empty `*_key` of the file and its embedded sub-resources needs a non-empty text in every
 locale column). Error lines are `res://path: message (rule N)`. CLI: `tools/validate_content.gd`
 (exit 1 on any error), run in CI. Each rule has a one-defect fixture in
@@ -101,7 +104,7 @@ locale column). Error lines are `res://path: message (rule N)`. CLI: `tools/vali
 
 | ID | Content | Notes |
 |----|---------|-------|
-| M00 | `content/missions/m00/` | Tutorial objective (`TutorialDef`, 9 steps), target drone, one AA gun; device-specific prompts. Main menu **Mission** opens it until the campaign map exists. |
+| M00 | `content/missions/m00/` | Tutorial objective (`TutorialDef`, 9 steps), target drone, final ground step at LOW, device-specific prompts. Main menu **Mission** opens it until the campaign map exists. |
 | M01 | `content/missions/m01/` | Scout T1 only. `ReconTargetsDef` on 4 fords (250 m, 1.5 s, `requires_camera`): the photo timer runs only while the scout holds its special (`Aircraft.camera_active()`; since M4-01 the HUD shows the camera progress ring and the scout can Mark the AA guns). 3 AA guns next to fords 2-4, Watcher drone (bonus: shoot it down; its alert mechanic comes with the drone roster, M4-11). |
 | M02 | `content/missions/m02/` | Fighter T1, 3 lives, 7 min. Six Red Bison bombers (190 HP, armour 4, no guns, max MID) leave the north edge every 18 s and fly to `area_town` (`SpawnGroupDef.patrol_marker`). Primary `DestroyTargetsDef` on the bomber group with `fail_area_marker = area_town`, `fail_count = 3`: it fails once three distinct bombers have been inside the town area, even if they are shot down there afterwards (`MissionWorld.group_entered_area`, HUD shows `n/3 over target`). Escort pair 1 at start (bonus: shoot both down), pair 2 after 90 s. |
 | M03 | `content/missions/m03/` | CAS, first ground battle (M4-09). Scout, fighter or bomber T1 (hangar choice), 2 AI wingmen, 3 lives, 10 min. One ground battle lane (`lane_ford`, `battle_standard`) from the Blue staging area south-east of the river across the ford to the Red rear on the west bank; the ford capture point starts Red-owned and Red reaches it first. Primary `HoldPointDef`: Blue must own `capture_ford` for 30 s without interruption (the count restarts when the point is lost). Secondary: two AA guns on the west bank 600 m behind the ford (outside flak range of the ford itself). Bonus: two Red fighters (Pilot AI) that arrive after 180 s. Without the player the Red column holds the ford until the time limit. |

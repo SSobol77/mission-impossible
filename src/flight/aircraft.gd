@@ -269,7 +269,12 @@ func _load_weapon(weapon_id: StringName) -> WeaponDef:
 	if not ResourceLoader.exists(path):
 		push_warning("Aircraft %s: weapon '%s' has no content file (%s)" % [definition.id, weapon_id, path])
 		return null
-	return load(path)
+	var base: WeaponDef = load(path)
+	if definition.power_scale == 1.0:
+		return base
+	var runtime: WeaponDef = base.duplicate()
+	runtime.damage *= definition.power_scale
+	return runtime
 
 
 func _make_gun(weapon_id: StringName) -> GunController:

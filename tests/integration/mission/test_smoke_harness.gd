@@ -24,8 +24,8 @@ func after_test() -> void:
 	SceneRouter.current_params = {}
 
 
-func _mission() -> FlightSandbox:
-	SceneRouter.current_params = {MissionController.PARAMS_KEY: TEMPLATE}
+func _mission(path: String = TEMPLATE) -> FlightSandbox:
+	SceneRouter.current_params = {MissionController.PARAMS_KEY: path}
 	var sandbox: FlightSandbox = (load(SCENE) as PackedScene).instantiate()
 	sandbox.use_device_input = false
 	add_child(sandbox)
@@ -102,3 +102,21 @@ func test_fresh_missions_with_the_same_seed_hash_equal() -> void:
 	var two: FlightSandbox = _mission()
 	var two_controller: MissionController = two.get_node(^"MissionController")
 	assert_str(MissionSmokeHarness.state_hash(two, two_controller)).is_equal(hash_one)
+
+
+func test_hash_detects_partial_progress_ground_control_and_random_draws() -> void:
+	var sandbox: FlightSandbox = _mission("res://content/missions/m03/mission.tres")
+	var controller: MissionController = sandbox.get_node(^"MissionController")
+	var first: String = MissionSmokeHarness.state_hash(sandbox, controller)
+	var runtime: ObjectiveRuntime = controller.director.objectives()[0]
+	runtime.held_s += 0.5
+	assert_str(MissionSmokeHarness.state_hash(sandbox, controller)).is_not_equal(first)
+	runtime.held_s -= 0.5
+	controller.ground_battle._cp_control[0] += 0.25
+	assert_str(MissionSmokeHarness.state_hash(sandbox, controller)).is_not_equal(first)
+	controller.ground_battle._cp_control[0] -= 0.25
+	assert_str(MissionSmokeHarness.state_hash(sandbox, controller)).is_equal(first)
+	var stream: RandomNumberGenerator = Rng.stream(&"regression")
+	var before: String = MissionSmokeHarness.state_hash(sandbox, controller)
+	stream.randi()
+	assert_str(MissionSmokeHarness.state_hash(sandbox, controller)).is_not_equal(before)

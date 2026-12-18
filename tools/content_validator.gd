@@ -98,6 +98,9 @@ func validate_resource(res: Resource) -> PackedStringArray:
 		var ids: Array[StringName] = MapMarkers.ids_in_packed_scene(mission.map_scene)
 		for message: String in mission.validate_markers(ids):
 			out.append("%s (rule 2)" % message)
+		_validate_map(mission, out)
+	if mission != null:
+		_validate_aircraft(mission, out)
 	for key: StringName in collect_keys(res):
 		var missing: PackedStringArray = missing_locales(String(key))
 		if not missing.is_empty():
@@ -158,3 +161,93 @@ static func list_resources(dir: String) -> PackedStringArray:
 		out.append_array(list_resources(dir.path_join(sub)))
 	out.sort()
 	return out
+
+
+static func _validate_map(mission: MissionDef, out: PackedStringArray) -> void:
+	var markers: Dictionary[StringName, Dictionary] = {}
+	var lanes: Array[PackedVector2Array] = []
+	for point: Dictionary in MapMarkers.points_in_packed_scene(mission.map_scene, true):
+		var id: StringName = point["id"]
+		markers[id] = point
+		if point["kind"] == "LanePath3D" and (mission.ground_lanes.is_empty() or id in mission.ground_lanes):
+			var lane: PackedVector2Array = point["lane"]
+			if lane.size() >= 2:
+				lanes.append(lane)
+			elif mission.ground_battle != null:
+				out.append("lane '%s' has no usable curve (rule 2)" % id)
+	for id: StringName in mission.ground_lanes:
+		if markers.has(id) and markers[id]["kind"] != "LanePath3D":
+			out.append("marker '%s' must be a LanePath3D (rule 2)" % id)
+	if mission.ground_battle != null and lanes.is_empty():
+		out.append("ground battle needs a usable lane (rule 2)")
+	for group: SpawnGroupDef in mission.spawn_groups:
+		if group != null and markers.has(group.spawn_marker) and markers[group.spawn_marker]["kind"] != "SpawnMarker3D":
+			out.append("marker '%s' must be a SpawnMarker3D (rule 2)" % group.spawn_marker)
+	var areas: Array[StringName] = []
+	for objective: ObjectiveDef in mission.objectives:
+		if objective is HoldPointDef:
+			var id: StringName = (objective as HoldPointDef).capture_marker
+			if not markers.has(id):
+				continue
+			var point: Dictionary = markers[id]
+			if point["kind"] != "CapturePoint3D":
+				out.append("marker '%s' must be a CapturePoint3D (rule 2)" % id)
+			elif not _reachable(point, lanes):
+				out.append("capture point '%s' outside selected lanes (rule 2)" % id)
+		elif objective is ReachAreaDef or objective is EscortUnitDef or objective is DestroyTargetsDef:
+			areas.append_array(objective.referenced_markers())
+	for trigger: TriggerDef in mission.triggers:
+		if trigger != null:
+			areas.append_array(trigger.referenced_markers())
+	for id: StringName in areas:
+		if markers.has(id) and markers[id]["kind"] not in ["AreaMarker3D", "CapturePoint3D", "SpawnMarker3D"]:
+			out.append("marker '%s' cannot define an area (rule 2)" % id)
+
+
+static func _reachable(point: Dictionary, lanes: Array[PackedVector2Array]) -> bool:
+	var center: Vector2 = point["position"]
+	var radius: float = point["radius"]
+	for lane: PackedVector2Array in lanes:
+		for i: int in range(1, lane.size()):
+			var closest: Vector2 = Geometry2D.get_closest_point_to_segment(center, lane[i - 1], lane[i])
+			if center.distance_to(closest) <= radius:
+				return true
+	return false
+
+
+static func _validate_aircraft(mission: MissionDef, out: PackedStringArray) -> void:
+	for objective: ObjectiveDef in mission.objectives:
+		if objective is ReconTargetsDef and (objective as ReconTargetsDef).requires_camera:
+			for plane: AircraftDef in mission.allowed_aircraft:
+				if plane != null and plane.special_ability_id != &"recon_camera":
+					out.append("aircraft '%s' lacks the required camera" % plane.id)
+		if not objective is TutorialDef:
+			continue
+		for step: TutorialStepDef in (objective as TutorialDef).steps:
+			if step == null or step.check != TutorialStepDef.Check.DESTROY_GROUP:
+				continue
+			var group: SpawnGroupDef = mission.spawn_group(step.target_group)
+			if group == null:
+				continue
+			if step.required > group.count and step.spawn_group == group.id:
+				out.append("tutorial step '%s' requires more units than its group supplies" % step.id)
+			if group.is_ground_unit() and not step.any_band:
+				for plane: AircraftDef in mission.allowed_aircraft:
+					if plane != null and not _supports_step(plane, step):
+						out.append(
+							"tutorial step '%s' incompatible with aircraft '%s' at required band" % [step.id, plane.id]
+						)
+
+
+static func _supports_step(plane: AircraftDef, step: TutorialStepDef) -> bool:
+	var ids: Array[StringName] = [plane.primary_weapon_id]
+	if plane.secondary_ammo > 0:
+		ids.append(plane.secondary_weapon_id)
+	for id: StringName in ids:
+		var path: String = "res://content/weapons/%s.tres" % id
+		if id == &"" or not ResourceLoader.exists(path):
+			continue
+		var definition: WeaponDef = load(path) as WeaponDef
+		if definition != null and definition.hits_ground and definition.can_hit_band(step.band, AltitudeBand.Band.LOW):
+			return true
+	return false

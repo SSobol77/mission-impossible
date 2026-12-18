@@ -140,3 +140,52 @@ func test_stat_values_order_the_roles() -> void:
 	assert_float(scout[&"radar"]).is_greater(bomber[&"radar"])
 	for stat: StringName in HangarScreen.STATS:
 		assert_float(fighter[stat]).is_between(0.0, 1.0)
+
+
+func test_unlocks_survive_briefing_round_trip() -> void:
+	var params: Dictionary = {
+		HangarScreen.PARAMS_KEY: _mission(), AircraftUnlocks.UNLOCKS_KEY: ["blue_fighter_t2_test"]
+	}
+	var screen: HangarScreen = _hangar(params)
+	assert_bool(screen.launch_params().has(AircraftUnlocks.UNLOCKS_KEY)).is_true()
+	SceneRouter.current_params = screen.briefing_params()
+	var briefing: BriefingScreen = (load(BRIEFING) as PackedScene).instantiate()
+	add_child(briefing)
+	auto_free(briefing)
+	var returned: HangarScreen = _hangar(briefing.hangar_params())
+	assert_bool(returned.select_aircraft(&"blue_fighter_t2_test")).is_true()
+
+
+func test_campaign_purchases_reach_flight_without_touching_shared_content() -> void:
+	var session: CampaignService = CampaignService.new()
+	var result: MissionResult = MissionResult.new()
+	result.mission_id = &"m00"
+	result.credits = 1000
+	assert_int(session.apply_mission_result(result)).is_equal(OK)
+	var original: AircraftDef = load(FIGHTER)
+	var speed: float = original.max_speed
+	var hp: int = original.max_hp
+	var path: String = HangarScreen.WEAPON_PATH % original.primary_weapon_id
+	var shared: WeaponDef = load(path)
+	var baseline: float = shared.damage
+	var hashes: Array = [FileAccess.get_sha256(FIGHTER), FileAccess.get_sha256(path)]
+	var screen: HangarScreen = _hangar({HangarScreen.PARAMS_KEY: _mission(), CampaignService.PARAM: session})
+	for track: String in EconomyDef.TRACKS:
+		screen.upgrade_buttons[track].pressed.emit()
+	var preview: AircraftDef = screen.effective_definition()
+	assert_float(preview.max_speed).is_greater(speed)
+	assert_int(preview.max_hp).is_greater(hp)
+	assert_int(session.snapshot().credits).is_equal(700)
+	SceneRouter.current_params = screen.launch_params()
+	var sandbox: FlightSandbox = (load(MISSION_SCENE) as PackedScene).instantiate()
+	sandbox.use_device_input = false
+	add_child(sandbox)
+	auto_free(sandbox)
+	assert_float(sandbox.aircraft.definition.max_speed).is_equal(preview.max_speed)
+	assert_int(sandbox.aircraft.definition.max_hp).is_equal(preview.max_hp)
+	assert_float(sandbox.aircraft.primary_gun.weapon.damage).is_greater(baseline)
+	assert_bool(DebugOverlay.report().contains(EconomyDef.summary(preview))).is_true()
+	assert_float(original.max_speed).is_equal(speed)
+	assert_int(original.max_hp).is_equal(hp)
+	assert_float(shared.damage).is_equal(baseline)
+	assert_array([FileAccess.get_sha256(FIGHTER), FileAccess.get_sha256(path)]).is_equal(hashes)

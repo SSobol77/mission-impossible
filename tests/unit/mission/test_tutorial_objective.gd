@@ -207,4 +207,4 @@ func test_m00_content_is_valid_and_teaches_every_control() -> void:
 		assert_array(checks).contains([check])
 	var last: TutorialStepDef = training.steps[training.steps.size() - 1]
 	assert_bool(last.any_band).is_false()
-	assert_int(last.band).is_equal(AltitudeBand.Band.MID)
+	assert_int(last.band).is_equal(AltitudeBand.Band.LOW)

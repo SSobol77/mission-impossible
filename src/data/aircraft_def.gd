@@ -92,6 +92,9 @@ const MAX_TURN_FACTOR: float = 1.5
 ## only on aircraft without a secondary weapon.
 @export var decoy: DecoyDef
 
+## Runtime-only campaign modifier. Shared definitions always start at baseline.
+var power_scale: float = 1.0
+
 
 ## Ids of the loadout variants (hangar order).
 func loadout_ids() -> Array[StringName]:

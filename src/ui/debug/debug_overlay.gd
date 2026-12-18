@@ -97,6 +97,8 @@ func report() -> String:
 	)
 	var player: Aircraft = get_tree().get_first_node_in_group(PLAYER_GROUP) as Aircraft
 	if player != null and player.flight != null:
+		if player.definition != null:
+			lines.append("Max " + EconomyDef.summary(player.definition))
 		var f: FlightModel = player.flight
 		(
 			lines

@@ -295,3 +295,28 @@ func test_definitions_validate() -> void:
 	var errors: String = ", ".join(tank.validate())
 	assert_str(errors).contains("tank needs ground_damage")
 	assert_str(errors).contains("lane unit needs move_speed")
+
+
+func test_external_death_is_reaped_before_any_unit_actions() -> void:
+	var gb: GroundBattle = _battle(_symmetric_def(), 13, false)
+	gb.start(false)
+	var a: int = gb.spawn_unit(load(BLUE_TANK) as GroundUnitDef, Team.Faction.BLUE, 0, 100.0)
+	var b: int = gb.spawn_unit(load(RED_TANK) as GroundUnitDef, Team.Faction.RED, 0, 105.0)
+	gb._reload[a] = 0.0
+	var before: float = gb.slot_health(b).hp
+	gb.slot_health(a).apply_damage(DamageInfo.new(10000.0, DamageInfo.Type.BULLET, Team.Faction.RED))
+	_run(gb, 0.1)
+	assert_float(gb._reload[a]).is_equal(0.0)
+	assert_float(gb.slot_health(b).hp).is_equal(before)
+
+
+func test_offset_and_tangent_points_can_be_captured() -> void:
+	for offset: float in [39.0, 40.0]:
+		var gb: GroundBattle = _battle(_symmetric_def(), 7, false)
+		var lane: int = gb.add_lane(PackedVector3Array([Vector3.ZERO, Vector3(200, 0, 0)]))
+		var point: int = gb.add_capture_point(Vector3(100, 0, offset), 40.0, 1.0, Team.Faction.NEUTRAL, lane)
+		gb.start(false)
+		var start: float = 81.0 if offset < 40.0 else 99.95
+		gb.spawn_unit(load(BLUE_TANK) as GroundUnitDef, Team.Faction.BLUE, lane, start)
+		_run(gb, 5.0)
+		assert_int(gb.owner_of(point)).is_equal(Team.Faction.BLUE)

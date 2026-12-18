@@ -73,3 +73,28 @@ func test_unloadable_file_is_an_error() -> void:
 	var validator: ContentValidator = ContentValidator.new()
 	validator.validate_file("res://content/does_not_exist.tres")
 	assert_str(validator.errors[0]).contains("does not exist")
+
+
+func test_rejects_wrong_lane_marker_and_unreachable_capture() -> void:
+	var mission: MissionDef = (load("res://content/missions/m03/mission.tres") as MissionDef).duplicate()
+	mission.ground_lanes = [&"capture_ford"]
+	var findings: String = "\n".join(_validator().validate_resource(mission))
+	assert_str(findings).contains("must be a LanePath3D").contains("outside selected lanes")
+	var lane: PackedVector2Array = PackedVector2Array([Vector2.ZERO, Vector2(10, 0)])
+	var point: Dictionary = {"position": Vector2(5, 3), "radius": 2.9}
+	assert_bool(ContentValidator._reachable(point, [lane])).is_false()
+	point["radius"] = 3.0
+	assert_bool(ContentValidator._reachable(point, [lane])).is_true()
+
+
+func test_rejects_incompatible_tutorial_and_recon_aircraft() -> void:
+	var mission: MissionDef = (load("res://content/missions/m00/mission.tres") as MissionDef).duplicate(true)
+	var tutorial: TutorialDef = mission.primary_objective() as TutorialDef
+	var step: TutorialStepDef = tutorial.steps[tutorial.steps.size() - 1]
+	step.band = AltitudeBand.Band.MID
+	step.required = 2
+	var findings: String = "\n".join(_validator().validate_resource(mission))
+	assert_str(findings).contains("incompatible with aircraft").contains("requires more units")
+	var recon: MissionDef = (load("res://content/missions/m01/mission.tres") as MissionDef).duplicate()
+	recon.allowed_aircraft = mission.allowed_aircraft.duplicate()
+	assert_str("\n".join(_validator().validate_resource(recon))).contains("lacks the required camera")

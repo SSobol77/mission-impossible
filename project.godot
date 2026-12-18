@@ -18,6 +18,7 @@ config/quit_on_go_back=false
 Rng="*res://src/core/rng.gd"
 GameClock="*res://src/core/game_clock.gd"
 Settings="*res://src/core/settings.gd"
+SaveService="*res://src/core/save_service.gd"
 EventLog="*res://src/core/event_log.gd"
 AudioDirector="*res://src/core/audio_director.gd"
 SceneRouter="*res://src/core/scene_router.gd"

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-2.0-only
-## Scene test: the main menu placeholder loads and shows the project version.
+## Scene test: the main menu loads and shows the project version.
 extends GdUnitTestSuite
 
 const MAIN_MENU: String = "res://src/ui/main_menu/main_menu.tscn"
@@ -12,3 +12,55 @@ func test_main_menu_shows_version() -> void:
 	assert_object(label).is_not_null()
 	var version: String = str(ProjectSettings.get_setting("application/config/version"))
 	assert_str(label.text).contains(version)
+
+
+func test_game_logo_and_info_navigation() -> void:
+	var runner: GdUnitSceneRunner = scene_runner(MAIN_MENU)
+	await runner.simulate_frames(2)
+	var logo: TextureRect = runner.find_child("Logo") as TextureRect
+	assert_str(logo.texture.resource_path).is_equal(str(ProjectSettings.get_setting("application/config/icon")))
+	assert_vector(logo.texture.get_size()).is_equal(Vector2(1024, 1024))
+	var credits: Button = runner.find_child("CreditsButton") as Button
+	var help: Button = runner.find_child("HelpButton") as Button
+	var info: PanelContainer = runner.find_child("Info") as PanelContainer
+	var body: Label = runner.find_child("InfoBody") as Label
+	var back: Button = runner.find_child("BackButton") as Button
+	credits.pressed.emit()
+	assert_bool(info.is_visible_in_tree()).is_true()
+	assert_str(body.text).contains("© 2026 Siergej Sobolewski")
+	assert_bool(credits.is_visible_in_tree()).is_false()
+	back.pressed.emit()
+	assert_bool(info.visible).is_false()
+	assert_bool(credits.has_focus()).is_true()
+	help.pressed.emit()
+	await runner.simulate_frames(2)
+	assert_str(body.text).contains("W/S").contains("Q/E")
+	assert_bool(info.get_viewport_rect().encloses(info.get_global_rect())).is_true()
+	assert_bool(logo.get_global_rect().intersects(info.get_global_rect())).is_false()
+	runner.scene().notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	assert_bool(info.visible).is_false()
+	assert_bool(help.has_focus()).is_true()
+
+
+func test_polish_help_and_credits_return_to_main_actions() -> void:
+	var locale: String = TranslationServer.get_locale()
+	TranslationServer.set_locale("pl")
+	var runner: GdUnitSceneRunner = scene_runner(MAIN_MENU)
+	await runner.simulate_frames(2)
+	var help: Button = runner.find_child("HelpButton") as Button
+	var back: Button = runner.find_child("BackButton") as Button
+	var body: Label = runner.find_child("InfoBody") as Label
+	var credits: Button = runner.find_child("CreditsButton") as Button
+	help.pressed.emit()
+	await runner.simulate_frames(2)
+	var text: String = body.text
+	var fits: bool = back.get_viewport_rect().encloses(back.get_global_rect())
+	back.pressed.emit()
+	credits.pressed.emit()
+	var authors: String = body.text
+	back.pressed.emit()
+	TranslationServer.set_locale(locale)
+	assert_str(text).contains("Lokator").contains("Dotyk")
+	assert_str(authors).contains("Autor").contains("Siergej Sobolewski")
+	assert_bool(fits).is_true()
+	assert_bool(help.is_visible_in_tree()).is_true()
