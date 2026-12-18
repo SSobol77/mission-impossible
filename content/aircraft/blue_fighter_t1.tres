@@ -1,19 +1,23 @@
-[gd_resource type="Resource" script_class="AircraftDef" load_steps=5 format=3]
+[gd_resource type="Resource" script_class="AircraftDef" load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://src/data/aircraft_def.gd" id="1_def"]
 [ext_resource type="Resource" path="res://content/loadouts/fighter_t1_standard.tres" id="10_lo"]
 [ext_resource type="Resource" path="res://content/loadouts/fighter_t1_flares.tres" id="11_lo"]
 
 [ext_resource type="PackedScene" path="res://assets/aircraft/blue/fighter_t1/ac_blu_fighter_t1.glb" id="visual"]
+[ext_resource type="PackedScene" path="res://assets/aircraft/blue/fighter_t1/ac_blu_fighter_t1_lod1.glb" id="lod1_model"]
+[ext_resource type="PackedScene" path="res://assets/aircraft/blue/fighter_t1/ac_blu_fighter_t1_wreck.glb" id="wreck_model"]
 
 [resource]
-model_scene = ExtResource("visual")
 script = ExtResource("1_def")
 id = &"blue_fighter_t1"
 name_key = &"AIRCRAFT_BLUE_FIGHTER_T1"
 role = 1
 team = 0
 tier = 1
+model_scene = ExtResource("visual")
+model_lod1 = ExtResource("lod1_model")
+wreck_scene = ExtResource("wreck_model")
 is_drone = false
 min_speed = 50.0
 cruise_speed = 80.0

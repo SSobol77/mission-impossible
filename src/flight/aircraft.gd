@@ -5,8 +5,8 @@
 ## Gameplay (FlightModel.step) runs only in `_physics_process`; `_process` animates presentation
 ## (propeller speed). The transform written each tick is smoothed by Godot's physics
 ## interpolation, which is enabled project-wide.
-## Contract for the Model child: a `Propeller` node and an AnimationPlayer with `prop_spin`
-## (docs/assets/12-vfx-animation-video.md §5).
+## Contract for the Model child: an AnimationPlayer with `prop_spin` or `exhaust_pulse`
+## (docs/assets/12-vfx-animation-video.md §5); LOD1 and the `_dmg` state come from `AircraftVisual`.
 class_name Aircraft
 extends Node3D
 
@@ -23,14 +23,11 @@ signal destroyed(killer: Node)
 ## Pooled units (Spawner, M3-04): false while parked in the pool (hidden, not processed, silent).
 signal activation_changed(active: bool)
 
-const PROP_ANIMATION: StringName = &"prop_spin"
 const MUZZLE_ROLL_STEP: float = 2.39996
 const WEAPON_PATH: String = "res://content/weapons/%s.tres"
 const FLARES_ABILITY: StringName = &"flares"
 ## Scout special ability: hold to photograph (M3-09 minimal camera; full scout kit in M4-01).
 const RECON_CAMERA_ABILITY: StringName = &"recon_camera"
-## Propeller revolutions per second at cruise speed (presentation only).
-const PROP_REVS_AT_CRUISE: float = 6.0
 
 @export var definition: AircraftDef
 @export var band_heights: AltitudeBandsDef
@@ -67,7 +64,8 @@ var last_intent: ControlIntent = ControlIntent.neutral()
 ## False while the instance is parked in a Spawner pool.
 var active: bool = true
 
-var _anim: AnimationPlayer
+## Presentation of the model: LOD1, engine loop speed, charred material (M4-10).
+var visual: AircraftVisual = AircraftVisual.new()
 var _muzzle: MuzzleState = MuzzleState.new()
 var _secondary_was_down: bool = false
 var _special_was_down: bool = false
@@ -110,10 +108,7 @@ func _ready() -> void:
 	sphere.radius = definition.collision_radius
 	_collision_shape.shape = sphere
 	_apply_model()
-	_anim = _find_animation_player(_model)
-	if _anim != null and _anim.has_animation(PROP_ANIMATION):
-		_anim.get_animation(PROP_ANIMATION).loop_mode = Animation.LOOP_LINEAR
-		_anim.play(PROP_ANIMATION)
+	visual.setup(_model, definition.model_lod1, definition.lod1_distance)
 	place(Vector2(global_position.x, global_position.z), 0.0)
 
 
@@ -132,6 +127,7 @@ func respawn(ground_pos: Vector2, heading: float, start_band: int = -1) -> void:
 	health.revive()
 	rearm()
 	_model.visible = true
+	visual.set_damaged(false)
 	_secondary_was_down = false
 	_special_was_down = false
 	input_source.reset()
@@ -190,9 +186,9 @@ func _physics_process(delta: float) -> void:
 
 
 func _process(_delta: float) -> void:
-	if _anim != null and definition.cruise_speed > 0.0:
-		# prop_spin is authored at 1 rev/s.
-		_anim.speed_scale = PROP_REVS_AT_CRUISE * flight.speed / definition.cruise_speed
+	if definition.cruise_speed > 0.0:
+		visual.set_speed_ratio(flight.speed / definition.cruise_speed)
+	visual.set_damaged(health.ratio() < definition.damaged_hp_ratio and not health.is_dead())
 	_update_muzzle_flash()
 
 
@@ -345,8 +341,3 @@ func _apply_model() -> void:
 	add_child(replacement)
 	move_child(replacement, index)
 	_model = replacement
-
-
-static func _find_animation_player(root: Node) -> AnimationPlayer:
-	var found: Array[Node] = root.find_children("*", "AnimationPlayer", true, false)
-	return found[0] as AnimationPlayer if not found.is_empty() else null

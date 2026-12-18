@@ -23,6 +23,8 @@ const PLAYER_GROUP: StringName = &"player_aircraft"
 @export var follow_settings: bool = true
 
 var pool: FxPool
+## Charred break-up chunks of destroyed aircraft (M4-10).
+var wrecks: WreckPool
 ## One-shot sounds requested (telemetry for tests); the director may drop some (`AudioDirector.dropped`).
 var sounds_played: int = 0
 ## Sound IDs in request order (last 32; tests).
@@ -47,6 +49,8 @@ var _aa_last_sound: Dictionary[AaGun, float] = {}
 func _init() -> void:
 	pool = FxPool.new()
 	pool.name = "FxPool"
+	wrecks = WreckPool.new()
+	wrecks.name = "Wrecks"
 
 
 func _ready() -> void:
@@ -56,11 +60,13 @@ func _ready() -> void:
 		pool.reduce_flashes = _setting_reduce_flashes()
 		Settings.settings_changed.connect(_on_settings_changed)
 	add_child(pool)
+	add_child(wrecks)
 	pool.shake_requested.connect(_on_shake_requested)
 
 
 func advance(delta: float) -> void:
 	pool.advance(delta)
+	wrecks.advance(delta)
 	for damage: DamageFx in _damage_fx:
 		damage.update_state()
 	_update_aa_sounds()
@@ -82,8 +88,9 @@ func bind_bombs(bombs: BombPool) -> void:
 		bombs.bomb_impact.connect(_on_bomb_impact)
 
 
-## Explosion on death, launch flash, flares and damage smoke/fire for `aircraft`.
+## Explosion and wreck chunks on death, launch flash, flares and damage smoke/fire for `aircraft`.
 func watch_aircraft(aircraft: Aircraft) -> void:
+	wrecks.prewarm(aircraft.definition.wreck_scene)
 	aircraft.destroyed.connect(_on_aircraft_destroyed.bind(aircraft))
 	aircraft.flares_released.connect(_on_flares_released.bind(aircraft))
 	if aircraft.missile_launcher != null:
@@ -190,6 +197,8 @@ func _on_aircraft_destroyed(_killer: Node, aircraft: Aircraft) -> void:
 	var big: bool = aircraft.definition.role == AircraftDef.Role.BOMBER
 	play(FxCatalog.EXP_AIR_L if big else FxCatalog.EXP_AIR_M, point)
 	_sound(SfxBank.EXP_AIR_L if big else SfxBank.EXP_AIR_M, point)
+	var pose: Transform3D = Transform3D(aircraft.global_basis, point)
+	wrecks.spawn(aircraft.definition.wreck_scene, pose, aircraft.flight.forward() * aircraft.flight.speed)
 
 
 func _on_ground_unit_destroyed(_killer: Node, unit: GroundSite) -> void:
