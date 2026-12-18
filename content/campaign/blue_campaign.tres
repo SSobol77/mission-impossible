@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="CampaignDef" load_steps=25 format=3]
+[gd_resource type="Resource" script_class="CampaignDef" load_steps=27 format=3]
 
 [ext_resource type="Script" path="res://src/campaign/campaign_def.gd" id="1"]
 [ext_resource type="Script" path="res://src/campaign/campaign_sector_def.gd" id="2"]
@@ -94,6 +94,7 @@ script = ExtResource("3")
 number = 1
 title_key = &"ACT_1_TITLE"
 subtitle_key = &"ACT_1_SUBTITLE"
+finale = &"m05"
 
 [sub_resource type="Resource" id="act_2"]
 script = ExtResource("3")
@@ -145,8 +146,24 @@ title_key = &"MISSION_M03_TITLE"
 position = Vector2(0.381, 0.791)
 requires = Array[StringName]([&"m01"])
 
+[sub_resource type="Resource" id="mission_m04"]
+script = ExtResource("4")
+id = &"m04"
+mission_path = "res://content/missions/m04/mission.tres"
+title_key = &"MISSION_M04_TITLE"
+position = Vector2(0.42, 0.22)
+requires = Array[StringName]([&"m02", &"m03"])
+
+[sub_resource type="Resource" id="mission_m05"]
+script = ExtResource("4")
+id = &"m05"
+mission_path = "res://content/missions/m05/mission.tres"
+title_key = &"MISSION_M05_TITLE"
+position = Vector2(0.62, 0.51)
+requires = Array[StringName]([&"m04"])
+
 [resource]
 script = ExtResource("1")
 acts = Array[ExtResource("3")]([SubResource("act_1"), SubResource("act_2"), SubResource("act_3"), SubResource("act_4")])
 sectors = Array[ExtResource("2")]([SubResource("sector_h1"), SubResource("sector_h2"), SubResource("sector_h3"), SubResource("sector_a1"), SubResource("sector_a2"), SubResource("sector_a3"), SubResource("sector_b1"), SubResource("sector_b2"), SubResource("sector_b3"), SubResource("sector_c1"), SubResource("sector_c2"), SubResource("sector_c3")])
-missions = Array[ExtResource("4")]([SubResource("mission_m00"), SubResource("mission_m01"), SubResource("mission_m02"), SubResource("mission_m03")])
+missions = Array[ExtResource("4")]([SubResource("mission_m00"), SubResource("mission_m01"), SubResource("mission_m02"), SubResource("mission_m03"), SubResource("mission_m04"), SubResource("mission_m05")])

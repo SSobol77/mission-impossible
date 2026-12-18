@@ -93,6 +93,15 @@ OBJ_M04_FLAK,Destroy the flak line on the approach,Zniszcz linię flaku na podej
 MSG_M04_START,Depot is north-west. Watch the flak on the way in!,Skład jest na północnym zachodzie. Uważaj na flak po drodze!
 MSG_M04_FLAK_DOWN,Flak line is down. The approach is clear.,Linia flaku zniszczona. Podejście czyste.
 MSG_M04_RING_DOWN,Depot guns silenced. The tanks are yours.,Działa przy składzie milczą. Zbiorniki są twoje.
+MISSION_M05_TITLE,Bridgehead,Przyczółek
+MISSION_M05_BRIEFING,"Three of our bombers fly north to break the Red bridgehead. Keep them alive until they reach it: at least two must arrive. Two flak guns cover the river crossing on their route, and Red fighters will come in waves. Your wingmen fly with you.","Trzy nasze bombowce lecą na północ rozbić przyczółek Czerwonych. Osłaniaj je, aż dolecą: muszą dotrzeć co najmniej dwa. Dwa działa przeciwlotnicze osłaniają przeprawę na ich trasie, a myśliwce Czerwonych nadlecą falami. Lecą z tobą skrzydłowi."
+OBJ_M05_ESCORT,Get at least 2 bombers to the bridgehead,Doprowadź co najmniej 2 bombowce do przyczółka
+OBJ_M05_AA,Destroy the flak at the river crossing,Zniszcz flak przy przeprawie
+OBJ_M05_WAVE,Shoot down the first Red fighter wave,Zestrzel pierwszą falę myśliwców Czerwonych
+MSG_M05_START,Bombers are rolling. Clear the crossing ahead of them!,Bombowce startują. Oczyść przeprawę przed nimi!
+MSG_M05_WAVE_1,Red fighters from the north-east!,Myśliwce Czerwonych z północnego wschodu!
+MSG_M05_WAVE_2,Second wave from the west! Stay with the bombers!,Druga fala z zachodu! Trzymaj się bombowców!
+MSG_M05_AA_DOWN,Crossing is clear. Bring them home.,Przeprawa czysta. Doprowadź ich do celu.
 HUD_BREACHED,%d/%d over target,%d/%d nad celem
 HUD_BOMBS_BAND,Bombs: LOW/MID only,Bomby: tylko NISKO/ŚREDNIO
 HUD_WING_TITLE,Wingman commands,Rozkazy dla skrzydłowych
@@ -177,6 +186,10 @@ CAMPAIGN_STATUS_AVAILABLE,Available,Dostępna
 CAMPAIGN_STATUS_COMPLETED,Completed,Ukończona
 CAMPAIGN_REQUIRES,Complete first: %s,Najpierw ukończ: %s
 CAMPAIGN_SECTORS,Sectors held %d / %d,Kontrolowane sektory %d / %d
+CAMPAIGN_ACT_COMPLETE,Act complete,Akt ukończony
+CAMPAIGN_UNLOCKED,New aircraft in the hangar,Nowe samoloty w hangarze
+CAMPAIGN_NEXT_ACT,Next: %s,Następny: %s
+CAMPAIGN_CONTINUE,Continue,Dalej
 MENU_CONTINUE,Continue,Kontynuuj
 MENU_SETTINGS,Settings,Ustawienia
 MENU_SLOTS,Choose a save slot,Wybierz zapis

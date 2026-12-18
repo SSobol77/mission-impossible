@@ -181,6 +181,11 @@ jobs:
           test "${PIPESTATUS[0]}" -eq 0
           grep -q '"stars":3' /tmp/m04_last.json
 
+      - name: M05 role probe (escort mission, Act I finale, completed by scripted scout, fighter and bomber)
+        run: |
+          PROBE_MISSION=res://content/missions/m05/mission.tres timeout 600 "$GODOT_BIN" --headless --fixed-fps 60 --path . res://tools/probe_mission_roles.tscn 2>&1 | grep '"mission"'
+          test "${PIPESTATUS[0]}" -eq 0
+
       - name: Mission screen flow probe (menu, briefing, mission, pause, results; keyboard, gamepad, touch)
         run: |
           timeout 600 "$GODOT_BIN" --headless --path . res://tools/probe_mission_flow.tscn 2>&1 | grep -E '"device"|mission flow'

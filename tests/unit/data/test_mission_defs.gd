@@ -236,3 +236,13 @@ func test_round_trip_keeps_polymorphic_types() -> void:
 	assert_object(loaded.triggers[0].actions[0]).is_instanceof(SpawnGroupActionDef)
 	assert_array(Array(loaded.validate())).is_empty()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+
+
+func test_reward_unlocks_must_name_aircraft() -> void:
+	var rewards: RewardDef = RewardDef.new()
+	rewards.unlocks = [&"blue_scout_t2"]
+	assert_array(Array(rewards.validate())).is_empty()
+	rewards.unlocks = [&"blue_scout_t2", &"blue_fighter_t2", &"blue_bomber_t2", &"blue_scout_t3"]
+	assert_str(" | ".join(rewards.validate())).contains("at most 3 aircraft")
+	rewards.unlocks = [&"no_such_aircraft"]
+	assert_str(" | ".join(rewards.validate())).contains("unknown aircraft no_such_aircraft")

@@ -171,6 +171,11 @@ acyclic prerequisites, a first mission without prerequisites, existing missions 
 `MissionDef.id` equals the node id, and reward sectors that exist on the map.
 `CampaignService.take_last_flipped()` returns, once, the sectors the last applied result
 turned Blue; the map blends them from Red to Blue and cross-fades the front line.
+Since M5-08 `apply_mission_result(result, sectors, unlocks)` also adds `RewardDef.unlocks` (AircraftDef
+ids, at most 3) to `unlocked_aircraft` on the first success only, in the same save commit;
+`take_last_unlocked()` and `take_first_completion()` report it once, and the map opens the
+act-complete screen when `CampaignDef.act_finished_by(id)` names an act (`CampaignActDef.finale`,
+validated to be a mission of that act).
 `src/ui/campaign/campaign_map.tscn` reads the session from the scene parameters (else it
 opens `general/last_slot`, slot 1 when none). Briefing Back, pause Quit and results Continue return to the map when a
 session is present (`CampaignMap.exit_path/exit_params`), else to the main menu.

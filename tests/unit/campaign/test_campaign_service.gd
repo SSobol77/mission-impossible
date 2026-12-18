@@ -165,3 +165,32 @@ func test_last_flipped_reports_new_blue_sectors_once() -> void:
 	assert_int(session.apply_mission_result(_result(3, 10), [&"sector_a2"])).is_equal(OK)
 	assert_array(session.take_last_flipped()).is_empty()
 	assert_int(session.slot()).is_equal(2)
+
+
+func test_first_success_unlocks_aircraft_once() -> void:
+	var unlocks: Array[StringName] = [&"blue_scout_t2", &"blue_fighter_t2"]
+	var failed: MissionResult = _result(0, 0)
+	failed.outcome = MissionResult.Outcome.FAILURE
+	assert_int(session.apply_mission_result(failed, [], unlocks)).is_equal(OK)
+	assert_array(session.snapshot().unlocked_aircraft).is_empty()
+	assert_str(String(session.take_first_completion())).is_empty()
+	assert_int(session.apply_mission_result(_result(1, 10), [], unlocks)).is_equal(OK)
+	assert_array(session.snapshot().unlocked_aircraft).contains_exactly(["blue_scout_t2", "blue_fighter_t2"])
+	assert_array(session.take_last_unlocked()).contains_exactly(unlocks)
+	assert_array(session.take_last_unlocked()).is_empty()
+	assert_str(String(session.take_first_completion())).is_equal("M01")
+	assert_str(String(session.take_first_completion())).is_empty()
+	# A replay is not a first completion and unlocks nothing new; the unlocks survive a reload.
+	assert_int(session.apply_mission_result(_result(3, 10), [], unlocks)).is_equal(OK)
+	assert_str(String(session.take_first_completion())).is_empty()
+	assert_array(session.take_last_unlocked()).is_empty()
+	var resumed: CampaignService = CampaignService.new()
+	assert_int(resumed.open_slot(store, 2)).is_equal(OK)
+	assert_array(resumed.snapshot().unlocked_aircraft).contains_exactly(["blue_scout_t2", "blue_fighter_t2"])
+
+
+func test_invalid_unlock_id_rejects_the_whole_result() -> void:
+	var unlocks: Array[StringName] = [&" bad"]
+	assert_int(session.apply_mission_result(_result(1, 10), [], unlocks)).is_equal(ERR_INVALID_PARAMETER)
+	assert_int(session.snapshot().credits).is_equal(0)
+	assert_dict(session.snapshot().stars).is_empty()
