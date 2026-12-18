@@ -3493,6 +3493,9 @@ INSERT INTO "artifact_changes" VALUES(76,'tests/unit/data/test_mission_defs.gd',
 INSERT INTO "artifact_changes" VALUES(76,'tools/gen_test_map.py','modified',NULL,14,0);
 INSERT INTO "artifact_changes" VALUES(76,'tools/probe_mission_flow.gd','modified',NULL,9,1);
 INSERT INTO "artifact_changes" VALUES(76,'tools/probe_mission_roles.gd','modified',NULL,29,4);
+INSERT INTO "artifact_changes" VALUES(77,'docs/05-campaign-missions.md','modified',NULL,8,0);
+INSERT INTO "artifact_changes" VALUES(77,'src/campaign/aircraft_unlocks.gd','modified',NULL,4,3);
+INSERT INTO "artifact_changes" VALUES(77,'tests/unit/campaign/test_campaign_def.gd','modified',NULL,42,0);
 CREATE TABLE artifact_dependencies (
     from_path TEXT NOT NULL REFERENCES artifacts(path),
     to_path   TEXT NOT NULL,                       -- may point to a not-yet-indexed path
@@ -5000,13 +5003,17 @@ INSERT INTO "artifact_dependencies" VALUES('tests/unit/ai/test_ai_profiles.gd','
 INSERT INTO "artifact_dependencies" VALUES('tests/unit/ai/test_ai_profiles.gd','src/data/aircraft_def.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('tests/unit/ai/test_ai_profiles.gd','src/data/difficulty.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('tests/unit/ai/test_ai_profiles.gd','src/data/team.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tests/unit/campaign/test_campaign_def.gd','content/aircraft/blue_fighter_t2.tres','load');
 INSERT INTO "artifact_dependencies" VALUES('tests/unit/campaign/test_campaign_def.gd','content/campaign/blue_campaign.tres','ext_resource');
+INSERT INTO "artifact_dependencies" VALUES('tests/unit/campaign/test_campaign_def.gd','src/campaign/aircraft_unlocks.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('tests/unit/campaign/test_campaign_def.gd','src/campaign/campaign_act_def.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('tests/unit/campaign/test_campaign_def.gd','src/campaign/campaign_def.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('tests/unit/campaign/test_campaign_def.gd','src/campaign/campaign_mission_def.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('tests/unit/campaign/test_campaign_def.gd','src/campaign/campaign_sector_def.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('tests/unit/campaign/test_campaign_def.gd','src/campaign/campaign_state.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tests/unit/campaign/test_campaign_def.gd','src/data/aircraft_def.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('tests/unit/campaign/test_campaign_def.gd','src/data/mission/mission_def.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tests/unit/campaign/test_campaign_def.gd','src/data/team.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('tests/unit/campaign/test_campaign_service.gd','content/aircraft/blue_fighter_t1.tres','load');
 INSERT INTO "artifact_dependencies" VALUES('tests/unit/campaign/test_campaign_service.gd','content/aircraft/blue_scout_t1.tres','load');
 INSERT INTO "artifact_dependencies" VALUES('tests/unit/campaign/test_campaign_service.gd','content/missions/m01/mission.tres','load');
@@ -5928,7 +5935,7 @@ INSERT INTO "artifacts" VALUES('docs/01-game-design.md','doc','docs','active',1,
 INSERT INTO "artifacts" VALUES('docs/02-tech-stack.md','doc','docs','active',1,4);
 INSERT INTO "artifacts" VALUES('docs/03-architecture.md','doc','docs','active',1,76);
 INSERT INTO "artifacts" VALUES('docs/04-aircraft-units.md','doc','docs','active',1,75);
-INSERT INTO "artifacts" VALUES('docs/05-campaign-missions.md','doc','docs','active',1,76);
+INSERT INTO "artifacts" VALUES('docs/05-campaign-missions.md','doc','docs','active',1,77);
 INSERT INTO "artifacts" VALUES('docs/06-controls-ux.md','doc','docs','active',1,76);
 INSERT INTO "artifacts" VALUES('docs/07-performance-budgets.md','doc','docs','active',1,1);
 INSERT INTO "artifacts" VALUES('docs/08-build-release.md','doc','docs','active',1,67);
@@ -8005,7 +8012,7 @@ INSERT INTO "artifacts" VALUES('src/combat/bomb_pool.gd.uid','other','combat','d
 INSERT INTO "artifacts" VALUES('src/combat/turret_controller.gd.uid','other','combat','deleted',49,49);
 INSERT INTO "artifacts" VALUES('src/ui/hud/components/hud_bomb_sight.gd.uid','other','ui','deleted',49,49);
 INSERT INTO "artifacts" VALUES('tests/integration/combat/test_bomber_kit.gd.uid','test','integration','deleted',49,49);
-INSERT INTO "artifacts" VALUES('src/campaign/aircraft_unlocks.gd','script','campaign','active',50,50);
+INSERT INTO "artifacts" VALUES('src/campaign/aircraft_unlocks.gd','script','campaign','active',50,77);
 INSERT INTO "artifacts" VALUES('src/data/loadout_def.gd','script','data','active',50,50);
 INSERT INTO "artifacts" VALUES('src/ui/mission/hangar.tscn','scene','ui','active',50,50);
 INSERT INTO "artifacts" VALUES('src/ui/mission/hangar_screen.gd','script','ui','active',50,71);
@@ -8320,7 +8327,7 @@ INSERT INTO "artifacts" VALUES('src/ui/campaign/campaign_map.gd','script','ui','
 INSERT INTO "artifacts" VALUES('src/ui/campaign/campaign_map.tscn','scene','ui','active',72,72);
 INSERT INTO "artifacts" VALUES('src/ui/campaign/campaign_map_view.gd','script','ui','active',72,72);
 INSERT INTO "artifacts" VALUES('tests/integration/ui/test_campaign_map.gd','test','integration','active',72,76);
-INSERT INTO "artifacts" VALUES('tests/unit/campaign/test_campaign_def.gd','test','unit','active',72,76);
+INSERT INTO "artifacts" VALUES('tests/unit/campaign/test_campaign_def.gd','test','unit','active',72,77);
 INSERT INTO "artifacts" VALUES('content/campaign/blue_campaign.tres','resource','campaign','active',72,76);
 INSERT INTO "artifacts" VALUES('src/campaign/campaign_act_def.gd.uid','other','campaign','deleted',72,72);
 INSERT INTO "artifacts" VALUES('src/campaign/campaign_def.gd.uid','other','campaign','deleted',72,72);
@@ -8354,8 +8361,8 @@ INSERT INTO "artifacts" VALUES('src/ui/campaign/act_complete_panel.gd','script',
 INSERT INTO "artifacts" VALUES('tests/integration/mission/test_m05_bridgehead.gd','test','integration','active',76,76);
 INSERT INTO "artifacts" VALUES('content/missions/m05/map.tscn','scene','missions','active',76,76);
 INSERT INTO "artifacts" VALUES('content/missions/m05/mission.tres','resource','missions','active',76,76);
-INSERT INTO "artifacts" VALUES('src/ui/campaign/act_complete_panel.gd.uid','other','ui','active',76,76);
-INSERT INTO "artifacts" VALUES('tests/integration/mission/test_m05_bridgehead.gd.uid','test','integration','active',76,76);
+INSERT INTO "artifacts" VALUES('src/ui/campaign/act_complete_panel.gd.uid','other','ui','deleted',76,76);
+INSERT INTO "artifacts" VALUES('tests/integration/mission/test_m05_bridgehead.gd.uid','test','integration','deleted',76,76);
 CREATE TABLE decisions (
     id       TEXT PRIMARY KEY,                     -- 'ADR-001', 'D-5'
     title    TEXT NOT NULL,
@@ -11668,6 +11675,9 @@ INSERT INTO "issue_artifacts" VALUES('M5-08','tests/unit/data/test_mission_defs.
 INSERT INTO "issue_artifacts" VALUES('M5-08','tools/gen_test_map.py',76);
 INSERT INTO "issue_artifacts" VALUES('M5-08','tools/probe_mission_flow.gd',76);
 INSERT INTO "issue_artifacts" VALUES('M5-08','tools/probe_mission_roles.gd',76);
+INSERT INTO "issue_artifacts" VALUES('M5-05','docs/05-campaign-missions.md',77);
+INSERT INTO "issue_artifacts" VALUES('M5-05','src/campaign/aircraft_unlocks.gd',77);
+INSERT INTO "issue_artifacts" VALUES('M5-05','tests/unit/campaign/test_campaign_def.gd',77);
 CREATE TABLE issue_dependencies (
     issue_id      TEXT NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
     depends_on_id TEXT NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
@@ -11854,7 +11864,7 @@ INSERT INTO "issues" VALUES('M5-01','M5','SaveService: atomic JSON, backups, sch
 INSERT INTO "issues" VALUES('M5-02','M5','CampaignState and CampaignService','["area:campaign", "prio:P0", "size:M", "type:feature"]',51,'done','2026-12-16T12:24:14+00:00');
 INSERT INTO "issues" VALUES('M5-03','M5','Economy and upgrades','["area:campaign", "prio:P0", "size:M", "type:feature"]',52,'done','2026-12-18T17:30:35+00:00');
 INSERT INTO "issues" VALUES('M5-04','M5','Campaign map UI and front line','["area:ui", "prio:P0", "size:L", "type:feature"]',53,'done','2026-12-18T17:43:17+00:00');
-INSERT INTO "issues" VALUES('M5-05','M5','CampaignDef for Act I and unlock rules','["area:campaign", "prio:P0", "size:S", "type:content"]',54,'planned','2026-12-13T17:09:22+00:00');
+INSERT INTO "issues" VALUES('M5-05','M5','CampaignDef for Act I and unlock rules','["area:campaign", "prio:P0", "size:S", "type:content"]',54,'done','2026-12-18T18:46:03+00:00');
 INSERT INTO "issues" VALUES('M5-06','M5','Mission M03 — "Hold the Ford" (CAS)','["area:mission", "prio:P0", "size:M", "type:content"]',55,'done','2026-12-18T18:08:29+00:00');
 INSERT INTO "issues" VALUES('M5-07','M5','Mission M04 — "Fuel Depot" (strike)','["area:mission", "prio:P0", "size:M", "type:content"]',56,'done','2026-12-18T18:23:32+00:00');
 INSERT INTO "issues" VALUES('M5-08','M5','Mission M05 — "Bridgehead" (escort, Act I finale)','["area:mission", "prio:P0", "size:M", "type:content"]',57,'done','2026-12-18T18:38:30+00:00');
@@ -12013,6 +12023,7 @@ INSERT INTO "runs" VALUES(73,'M5-09','implementation','m5/M5-09-main-menu','orig
 INSERT INTO "runs" VALUES(74,'M5-06','implementation','m5/M5-06-hold-the-ford','origin/develop','077b5e55f9d68ea13e2e06e4e9a71b8ac5161b68958f423e52a61f0001f883dd',NULL,'claude','2026-12-18T18:08:28+00:00','2026-12-18T18:08:29+00:00','done','M03 bonus Red fighter now scrambles 120 s after the AA guns are destroyed (was: two fighters at a fixed 180 s, after the mission usually ended), so 3 stars are reachable; role probe: all roles succeed, scout reaches 3 stars.',549,0);
 INSERT INTO "runs" VALUES(75,'M5-07','implementation','m5/M5-07-fuel-depot','origin/develop','c38a2e6a3a351970ae49caa1266d083ef9045fafdd3d01dfc8161323b51fc760',NULL,'claude','2026-12-18T18:22:19+00:00','2026-12-18T18:23:32+00:00','done','Strike mission M04 with destructible depot structures (StructureSite), AA ring and flak line; 3 stars reachable (fighter guns-first), bomber and fighter complete it in the role probe.',556,0);
 INSERT INTO "runs" VALUES(76,'M5-08','implementation','m5/M5-08-bridgehead','origin/develop','5f1a8b1d00020f83fe51982d6f0df5cfb9182ec6b0da50dd2bad079a678b6c24',NULL,'claude','2026-12-18T18:30:32+00:00','2026-12-18T18:38:30+00:00','done','Act I finale M05 (escort), act-complete screen on the campaign map and tier-2 unlocks granted on the first success.',566,0);
+INSERT INTO "runs" VALUES(77,'M5-05','implementation','m5/M5-05-act-one-graph','origin/develop','958fc4f75b306439cd19aa088a903c58de0860db56da300a33ad7c9237097eaa',NULL,'claude','2026-12-18T18:44:26+00:00','2026-12-18T18:46:03+00:00','done','Act I campaign graph M00 -> M01 -> {M02, M03} -> M04 -> M05 and T1 unlock rules pinned by tests and documented.',568,0);
 CREATE TABLE symbols (
     path TEXT NOT NULL REFERENCES artifacts(path),
     name TEXT NOT NULL,
@@ -12102,13 +12113,13 @@ INSERT INTO "symbols" VALUES('src/ai/waypoint_input_source.gd','is_done','func',
 INSERT INTO "symbols" VALUES('src/ai/waypoint_input_source.gd','poll','func',35);
 INSERT INTO "symbols" VALUES('src/ai/waypoint_input_source.gd','reset','func',57);
 INSERT INTO "symbols" VALUES('src/ai/waypoint_input_source.gd','FULL_STICK_ERROR_DEG','const',10);
-INSERT INTO "symbols" VALUES('src/campaign/aircraft_unlocks.gd','AircraftUnlocks','class_name',6);
-INSERT INTO "symbols" VALUES('src/campaign/aircraft_unlocks.gd','defaults','func',12);
-INSERT INTO "symbols" VALUES('src/campaign/aircraft_unlocks.gd','from_param','func',19);
-INSERT INTO "symbols" VALUES('src/campaign/aircraft_unlocks.gd','unlock','func',27);
-INSERT INTO "symbols" VALUES('src/campaign/aircraft_unlocks.gd','is_unlocked','func',31);
-INSERT INTO "symbols" VALUES('src/campaign/aircraft_unlocks.gd','selectable','func',38);
-INSERT INTO "symbols" VALUES('src/campaign/aircraft_unlocks.gd','UNLOCKS_KEY','const',8);
+INSERT INTO "symbols" VALUES('src/campaign/aircraft_unlocks.gd','AircraftUnlocks','class_name',7);
+INSERT INTO "symbols" VALUES('src/campaign/aircraft_unlocks.gd','defaults','func',13);
+INSERT INTO "symbols" VALUES('src/campaign/aircraft_unlocks.gd','from_param','func',20);
+INSERT INTO "symbols" VALUES('src/campaign/aircraft_unlocks.gd','unlock','func',28);
+INSERT INTO "symbols" VALUES('src/campaign/aircraft_unlocks.gd','is_unlocked','func',32);
+INSERT INTO "symbols" VALUES('src/campaign/aircraft_unlocks.gd','selectable','func',39);
+INSERT INTO "symbols" VALUES('src/campaign/aircraft_unlocks.gd','UNLOCKS_KEY','const',9);
 INSERT INTO "symbols" VALUES('src/campaign/campaign_act_def.gd','CampaignActDef','class_name',5);
 INSERT INTO "symbols" VALUES('src/campaign/campaign_act_def.gd','number','export',7);
 INSERT INTO "symbols" VALUES('src/campaign/campaign_act_def.gd','title_key','export',9);
@@ -15114,6 +15125,8 @@ INSERT INTO "symbols" VALUES('tests/unit/campaign/test_campaign_def.gd','test_va
 INSERT INTO "symbols" VALUES('tests/unit/campaign/test_campaign_def.gd','test_validate_requires_matching_mission_ids','func',116);
 INSERT INTO "symbols" VALUES('tests/unit/campaign/test_campaign_def.gd','test_act_one_ends_with_m05_which_unlocks_tier_two','func',123);
 INSERT INTO "symbols" VALUES('tests/unit/campaign/test_campaign_def.gd','test_finale_must_be_a_mission_of_its_act','func',133);
+INSERT INTO "symbols" VALUES('tests/unit/campaign/test_campaign_def.gd','test_act_one_graph_matches_the_gdd','func',145);
+INSERT INTO "symbols" VALUES('tests/unit/campaign/test_campaign_def.gd','test_act_one_flies_tier_one_and_introduces_every_role','func',164);
 INSERT INTO "symbols" VALUES('tests/unit/campaign/test_campaign_def.gd','CAMPAIGN','const',4);
 INSERT INTO "symbols" VALUES('tests/unit/campaign/test_campaign_service.gd','before_test','func',6);
 INSERT INTO "symbols" VALUES('tests/unit/campaign/test_campaign_service.gd','after_test','func',13);
@@ -16062,5 +16075,5 @@ SELECT d.* FROM artifact_dependencies d
 LEFT JOIN artifacts a ON a.path = d.to_path AND a.status = 'active'
 WHERE a.path IS NULL;
 DELETE FROM "sqlite_sequence";
-INSERT INTO "sqlite_sequence" VALUES('runs',76);
+INSERT INTO "sqlite_sequence" VALUES('runs',77);
 COMMIT;
