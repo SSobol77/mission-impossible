@@ -63,9 +63,11 @@ database refuses to be opened by an older tool.
 
 ### Known limits
 
-- The dependency scanner is regex-based, not a GDScript parser: `class_ref` edges are found by
-  identifier match of known `class_name`s (can include names mentioned only in comments).
-  Dynamic `load()` with computed paths is not detected.
+- The scanner matches GDScript class names and global autoload identifiers after stripping
+  comments and quoted strings. It records literal resource constants, the logo, the translations,
+  the root audio bus layout and test imports from `tools/`. Direct loads with `%s` or `%d` filename
+  substitutions include matching files as possible dependencies. Computed directories, runtime
+  paths and local identifier shadowing still require manual review.
 - The SQLite file is binary in Git; review happens on the `.sql` dump. Concurrent branches that
   both record runs conflict on the binary file: resolve by taking `main`'s database and re-running
   `run-finish` for the branch's run (runs are reproducible from git history).

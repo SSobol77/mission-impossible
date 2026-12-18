@@ -23,8 +23,16 @@ const MAX_TURN_FACTOR: float = 1.5
 @export_range(1, 3) var tier: int = 1
 ## Drones have no player control, simplified AI and pooled spawning (docs/04 §5).
 @export var is_drone: bool = false
-## Visual model (glTF scene with optional `prop_spin` animation); null keeps the scene's default.
+@export_group("Presentation")
+## Visual model, LOD0 (glTF scene with `prop_spin` or `exhaust_pulse`); null keeps the scene's default.
 @export var model_scene: PackedScene
+## Distant model (art bible §4: LOD1 <= 600 tris) shown beyond `lod1_distance`; null = LOD0 at any range.
+@export var model_lod1: PackedScene
+## Charred break-up chunks (`Chunk1..n` meshes) thrown when the aircraft is destroyed; null = none.
+@export var wreck_scene: PackedScene
+@export_range(50.0, 2000.0, 10.0, "suffix:m") var lod1_distance: float = 250.0
+## Below this HP ratio the model switches to the charred `_dmg` material (FX-DMG-FIRE threshold).
+@export_range(0.0, 1.0, 0.05) var damaged_hp_ratio: float = 0.25
 
 @export_group("Speed")
 @export_range(0.0, 400.0, 0.5, "suffix:m/s") var min_speed: float = 50.0
@@ -83,6 +91,9 @@ const MAX_TURN_FACTOR: float = 1.5
 ## Decoy drones launched by the secondary input (Scout T3 signature weapon); null = none. Use
 ## only on aircraft without a secondary weapon.
 @export var decoy: DecoyDef
+
+## Runtime-only campaign modifier. Shared definitions always start at baseline.
+var power_scale: float = 1.0
 
 
 ## Ids of the loadout variants (hangar order).

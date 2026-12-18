@@ -15,9 +15,13 @@
 
 ## 2. Determinism tests
 
-Same `mission_seed` + same recorded input stream ⇒ identical end state hash (positions rounded to
-1 cm, HP, objective states) after N ticks. Guards against accidental use of unseeded randomness,
-frame-rate-dependent logic, or dictionary-order dependence.
+The same `mission_seed` and recorded intent stream must produce the same SHA-256 digest after N ticks.
+The snapshot includes player position rounded to 1 cm, unit health, pending AI decisions, trigger
+and objective progress, queued spawns, lane units, point control, active pool slots and free lists.
+RNG streams are sorted by textual name. The recording-only autopilot stream is excluded because
+replay supplies its stored intents. This is a regression check on one engine build and platform.
+M00 also runs a separate nine-step integration test with staged encounter positions and replayed
+inputs through flight, collision and objective updates. It does not test continuous manual navigation.
 
 **Implementation (M3-11).** `tools/smoke_missions.tscn` discovers every
 `content/missions/*/mission.tres`, runs it in the real mission scene with the AI autopilot as the

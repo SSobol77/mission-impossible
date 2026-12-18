@@ -29,9 +29,13 @@ func _ready() -> void:
 	InputActions.install()
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	var selected: Variant = SceneRouter.current_params.get(PARAMS_KEY, DEFAULT_MISSION)
-	if selected is String and ResourceLoader.exists(str(selected)):
-		mission_path = str(selected)
-	mission = load(mission_path)
+	if selected is MissionDef:
+		mission = selected
+		mission_path = mission.resource_path
+	else:
+		if selected is String and ResourceLoader.exists(str(selected)):
+			mission_path = str(selected)
+		mission = load(mission_path)
 	_build()
 
 
@@ -78,7 +82,18 @@ static func aircraft_line(def: MissionDef) -> String:
 
 
 func start_mission() -> void:
-	_go(HANGAR, {HangarScreen.PARAMS_KEY: mission_path})
+	_go(HANGAR, hangar_params())
+
+
+func hangar_params() -> Dictionary:
+	var params: Dictionary = {HangarScreen.PARAMS_KEY: mission_path if mission_path != "" else mission}
+	if SceneRouter.current_params.has(CampaignService.PARAM):
+		params[CampaignService.PARAM] = SceneRouter.current_params[CampaignService.PARAM]
+	var ids: Variant = SceneRouter.current_params.get(AircraftUnlocks.UNLOCKS_KEY)
+	if ids is Array:
+		var unlocked: Array = ids
+		params[AircraftUnlocks.UNLOCKS_KEY] = unlocked.duplicate()
+	return params
 
 
 func go_back() -> void:

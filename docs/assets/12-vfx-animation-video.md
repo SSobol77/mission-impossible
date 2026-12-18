@@ -76,6 +76,11 @@ All in glTF actions; names are contract (code plays them by name).
 Procedural (code-driven, no keyframes): aircraft bank and pitch, band-change climb, camera shake,
 hit flinch (5° roll impulse), wreck tumble.
 
+M4-10 status: the generated airframes (`tools/sky_art.py`) carry `prop_spin` only; jets have no
+`exhaust_pulse` yet and no airframe has gear, flap, bay or turret actions. `AircraftVisual` plays
+whichever engine loop a model has (`prop_spin` at 6 rev/s × airspeed / cruise, `exhaust_pulse` ×
+airspeed / cruise) on LOD0 and LOD1 and accepts models without one.
+
 ## 6. Cinematics and video
 
 **Decision:** cinematics are **real-time in-engine** (AnimationPlayer + Camera3D tracks + subtitles),

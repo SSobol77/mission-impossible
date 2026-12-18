@@ -164,7 +164,7 @@ func add_capture_point(at: Vector3, radius: float, capture_time_s: float, owner:
 
 ## Builds lanes and capture points from map markers under `root`. Lanes: LanePath3D whose
 ## `marker_id` is in `lane_ids` (all lanes when empty). Capture points: every CapturePoint3D within
-## `radius + 50 m` of a lane. Returns the number of lanes added.
+## `radius` of a lane. Returns the number of lanes added.
 func bind_markers(root: Node, lane_ids: Array[StringName]) -> int:
 	var added: int = 0
 	for node: Node in MapMarkers.collect(root):
@@ -182,7 +182,7 @@ func bind_markers(root: Node, lane_ids: Array[StringName]) -> int:
 		var gap: float = INF
 		for l: int in _lane_points.size():
 			gap = minf(gap, _project(l, cp.global_position).y)
-		if gap <= cp.radius + 50.0:
+		if gap <= cp.radius:
 			var index: int = add_capture_point(cp.global_position, cp.radius, cp.capture_time_s, cp.team)
 			_cp_marker[index] = cp.marker_id
 	return added
@@ -331,6 +331,8 @@ func lane_length(lane: int) -> float:
 func _tick(dt: float) -> void:
 	ticks += 1
 	elapsed_s += dt
+	# External deaths precede decisions. Same-tick hits remain simultaneous.
+	_reap_dead()
 	_hit_slot.clear()
 	_hit_amount.clear()
 	_hit_team.clear()
@@ -370,6 +372,13 @@ func _update_unit(slot: int, dt: float) -> void:
 		d = minf(d, lane_length(_lane[slot]))
 	else:
 		d = maxf(d, 0.0)
+	# A grazing intersection can be narrower than one simulation step.
+	var full: float = CONTROL_FULL if dir > 0.0 else -CONTROL_FULL
+	for i: int in _cp_dist.size():
+		if _cp_lane[i] != _lane[slot] or is_equal_approx(_cp_control[i], full):
+			continue
+		if (_cp_dist[i] - _dist[slot]) * dir > 0.0 and (d - _cp_dist[i]) * dir >= 0.0:
+			d = _cp_dist[i]
 	_dist[slot] = d
 	_pos[slot] = _lane_position(_lane[slot], d)
 
@@ -404,9 +413,14 @@ func _holding_point(slot: int) -> bool:
 	for i: int in _cp_pos.size():
 		if _cp_lane[i] != _lane[slot] or is_equal_approx(_cp_control[i], full):
 			continue
-		if absf(_dist[slot] - _cp_dist[i]) <= _cp_radius[i] * 0.5:
+		if _inside_point(slot, i):
 			return true
 	return false
+
+
+func _inside_point(slot: int, point: int) -> bool:
+	var offset: Vector3 = _pos[slot] - _cp_pos[point]
+	return offset.x * offset.x + offset.z * offset.z <= _cp_radius[point] * _cp_radius[point]
 
 
 func _in_range(slot: int, other: int, range_m: float) -> bool:
@@ -473,13 +487,8 @@ func _update_capture(dt: float) -> void:
 	for i: int in _cp_pos.size():
 		var blue: float = 0.0
 		var red: float = 0.0
-		var centre: Vector3 = _cp_pos[i]
-		var r2: float = _cp_radius[i] * _cp_radius[i]
 		for slot: int in _active:
-			var p: Vector3 = _pos[slot]
-			var dx: float = p.x - centre.x
-			var dz: float = p.z - centre.z
-			if dx * dx + dz * dz > r2:
+			if not _inside_point(slot, i):
 				continue
 			if _team[slot] == Team.Faction.BLUE:
 				blue += _def[slot].capture_weight

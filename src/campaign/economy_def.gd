@@ -1,0 +1,42 @@
+# SPDX-License-Identifier: GPL-2.0-only
+class_name EconomyDef
+extends Resource
+## Mission-specific gross rewards come from RewardDef. Settlement and costs live here.
+
+const TRACKS: Array[String] = ["engine", "armor", "weapons"]
+@export var costs: PackedInt32Array
+@export var speed_gain: float
+@export var hp_gain: int
+@export var power_gain: float
+@export_range(0, 100) var replay_percent: int = 50
+
+
+func payout(gross: int, replay: bool) -> int:
+	if not replay:
+		return gross
+	# Split before multiplying to avoid overflow on large awards.
+	@warning_ignore("integer_division")
+	return (gross / 100) * replay_percent + ((gross % 100) * replay_percent) / 100
+
+
+func level(state: CampaignState, id: StringName, track: String) -> int:
+	return state.upgrades.get("%s/%s" % [id, track], 0)
+
+
+func price(state: CampaignState, id: StringName, track: String) -> int:
+	var current: int = level(state, id, track)
+	if track not in TRACKS or costs.size() != 3 or current < 0 or current >= 3:
+		return -1
+	return costs[current]
+
+
+func modified(base: AircraftDef, state: CampaignState) -> AircraftDef:
+	var copy: AircraftDef = base.duplicate()
+	copy.max_speed += speed_gain * level(state, base.id, "engine")
+	copy.max_hp += hp_gain * level(state, base.id, "armor")
+	copy.power_scale = 1.0 + power_gain * level(state, base.id, "weapons")
+	return copy
+
+
+static func summary(def: AircraftDef) -> String:
+	return "%.1f m/s   ·   %d HP   ·   %d%% power" % [def.max_speed, def.max_hp, roundi(def.power_scale * 100)]

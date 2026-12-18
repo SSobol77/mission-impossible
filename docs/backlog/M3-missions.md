@@ -70,7 +70,7 @@ depends: M3-03
 labels: type:content, area:mission, prio:P0, size:M
 depends: M3-06, M3-07
 
-**Scope:** Step-by-step prompts: steer, throttle, band change, guns on a drone, destroy one AA gun from MID band; prompts adapt to active input device.
+**Scope:** Step-by-step prompts: steer, throttle, band change, guns on a drone, destroy one AA gun from LOW band; prompts adapt to active input device.
 
 **Acceptance criteria**
 - [ ] Completed by a first-time player without external help (1 playtest note in PR).

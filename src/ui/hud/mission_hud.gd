@@ -17,6 +17,7 @@ extends CanvasLayer
 
 ## Radio acknowledgements per AiInputSource.Command.
 const WING_ACK_KEYS: Array[StringName] = [&"HUD_WING_ACK_COVER", &"HUD_WING_ACK_ATTACK", &"HUD_WING_ACK_GROUND"]
+const DESKTOP_RADAR_SIZE: float = 180.0
 const STATUS_HZ: float = 10.0
 const EDGE_PAD: float = 16.0
 const STATE_ICONS: PackedStringArray = ["·", "▸", "✓", "✗"]
@@ -495,7 +496,14 @@ func _build() -> void:
 	_anchor(_timer, Control.PRESET_TOP_RIGHT, Vector2(-420, 0), Vector2(0, 40))
 	_frame.add_child(_timer)
 	_radar = _component("hud_radar")
-	_anchor(_radar, Control.PRESET_CENTER_RIGHT, Vector2(-180, -150), Vector2(0, 30))
+	# Keep the original centre height and right edge. Touch layout takes precedence.
+	var diameter: float = DESKTOP_RADAR_SIZE * (2.0 if OS.has_feature("linux") else 1.0)
+	_anchor(
+		_radar,
+		Control.PRESET_CENTER_RIGHT,
+		Vector2(-diameter, -60.0 - diameter * 0.5),
+		Vector2(0, -60.0 + diameter * 0.5)
+	)
 	_frame.add_child(_radar)
 	var status: VBoxContainer = VBoxContainer.new()
 	status.name = "Status"

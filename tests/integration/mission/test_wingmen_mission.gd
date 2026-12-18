@@ -71,3 +71,13 @@ func test_mission_with_wingmen_needs_a_profile() -> void:
 	var mission: MissionDef = (load(TEMPLATE) as MissionDef).duplicate()
 	mission.wingmen = 1
 	assert_str(", ".join(mission.validate())).contains("wingman_profile")
+
+
+func test_wingman_uses_current_mission_stream_and_hashes_decisions() -> void:
+	Rng.seed_mission(123)
+	_load(1)
+	var pilot: AiInputSource = _controller.wingmen.pilots[0]
+	assert_bool(pilot._rng == Rng.stream(&"wingmen")).is_true()
+	var before: String = MissionSmokeHarness.state_hash(_sandbox, _controller)
+	pilot._pending_timer += 0.125
+	assert_str(MissionSmokeHarness.state_hash(_sandbox, _controller)).is_not_equal(before)

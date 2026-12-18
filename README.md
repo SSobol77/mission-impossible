@@ -11,6 +11,32 @@ Target platforms: **Android** (phones, tablets), **iOS / iPadOS**, **Linux deskt
 > not become the public product name (registered film franchise trademark). Final title: decision D-1 in
 > `docs/01-game-design.md` §12.
 
+## Play on Linux
+
+Open a terminal in the project directory and run one command with Python 3.11 or later.
+
+```text
+python3 SkyClans.py
+```
+
+The launcher finds Godot 4.8.x or installs a checksum-verified official build on Linux x86_64
+in your home directory. First launch may download about 64 MiB for Godot plus any missing Git LFS
+assets. A clone with LFS pointers requires Git LFS. Play uses a private import cache so the editor
+does not rewrite tracked files. Use `--check` for a 60-frame headless check, `--opengl` for the
+compatibility renderer or `--offline` to skip network requests. No pip packages are needed.
+
+[Instrukcja po polsku — pierwsze uruchomienie, PySH i Android Studio](docs/Readme_first.md)
+
+## Play on the Android Studio emulator from Linux
+
+```text
+python3 SkyClans.py --android
+```
+
+With the [Android SDK and a phone image](docs/08-build-release.md) installed, this builds a
+signed debug APK, starts or reuses an emulator, installs the update and opens Sky Clans.
+Use `--avd Pixel_8` to choose a specific virtual device. This mode skips USB phones.
+
 ## Documentation map
 
 | Doc | Content |
@@ -43,7 +69,7 @@ Requires an authenticated `gh` CLI. The script is idempotent: it matches issues 
 ID prefix (e.g. `[M1-03]`) and only creates what is missing, then rewrites dependency IDs into
 issue links.
 
-## Quick start (after M0)
+## Developer tools
 
 ```bash
 # Linux, Godot 4.8 in PATH as `godot`

@@ -52,6 +52,10 @@ func _enter_tree() -> void:
 	if aircraft_def != null:
 		aircraft_def = aircraft_def.with_loadout(StringName(str(SceneRouter.current_params.get(LOADOUT_KEY, ""))))
 	if player != null and aircraft_def != null and not player.is_node_ready():
+		var active: Variant = SceneRouter.current_params.get(CampaignService.PARAM)
+		if active is CampaignService:
+			var session: CampaignService = active
+			aircraft_def = session.modified_aircraft(aircraft_def)
 		player.definition = aircraft_def
 
 
@@ -106,7 +110,6 @@ func setup() -> void:
 	add_child(spawner)
 	spawner.setup_markers(sandbox.map if sandbox.map != null else sandbox)
 	_place_player(player)
-	_setup_wingmen(player)
 	spawner.prewarm_mission(mission)
 	_setup_ground_battle()
 	world = SceneMissionWorld.new(spawner, player, sandbox.combat_session)
@@ -118,6 +121,8 @@ func setup() -> void:
 	director.mission_finished.connect(_on_mission_finished)
 	GameClock.start_mission()
 	director.start(mission, world)
+	# The director resets all mission streams before pilots retain their RNG.
+	_setup_wingmen(player)
 	mission_ready.emit()
 
 
@@ -176,4 +181,8 @@ func _place_player(player: Aircraft) -> void:
 
 
 func _on_mission_finished(result: MissionResult) -> void:
+	var active: Variant = SceneRouter.current_params.get(CampaignService.PARAM)
+	if active is CampaignService:
+		var campaign: CampaignService = active
+		result.campaign_error = campaign.apply_mission_result(result, mission.rewards.sectors_flipped)
 	mission_finished.emit(result)
