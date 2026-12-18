@@ -141,3 +141,34 @@ func test_mission_screens_return_to_the_map_inside_a_campaign() -> void:
 	auto_free(briefing)
 	briefing.go_back()
 	assert_array(_navigated).contains_exactly([CampaignMap.PATH])
+
+
+func test_act_finale_opens_the_act_complete_screen_once() -> void:
+	var session: CampaignService = _session({"m00": 1, "m01": 1, "m02": 1, "m03": 1, "m04": 1})
+	var finale: MissionResult = MissionResult.new()
+	finale.mission_id = &"m05"
+	finale.stars = 2
+	finale.outcome = MissionResult.Outcome.SUCCESS
+	finale.reason = MissionResult.Reason.PRIMARY_COMPLETED
+	finale.credits = 100
+	var mission: MissionDef = load("res://content/missions/m05/mission.tres")
+	assert_int(session.apply_mission_result(finale, mission.rewards.sectors_flipped, mission.rewards.unlocks)).is_equal(OK)
+	var screen: CampaignMap = _map(session)
+	await await_idle_frame()
+	var panel: ActCompletePanel = screen.act_complete
+	assert_object(panel).is_not_null()
+	assert_int(panel.act.number).is_equal(1)
+	assert_int(panel.next_act.number).is_equal(2)
+	assert_int(panel.unlock_labels.size()).is_equal(3)
+	assert_str(panel.unlock_labels[0].text).is_equal(tr(&"AIRCRAFT_BLUE_SCOUT_T2"))
+	assert_object(screen.get_viewport().gui_get_focus_owner()).is_same(panel.continue_button)
+	# Continue closes it; Back on the map works again.
+	panel.continue_button.pressed.emit()
+	await await_idle_frame()
+	assert_object(screen.act_complete).is_null()
+	assert_bool(is_instance_valid(panel)).is_false()
+	assert_array(session.snapshot().unlocked_aircraft).contains(["blue_bomber_t2"])
+	# Opening the map again does not show it twice.
+	var again: CampaignMap = _map(session)
+	await await_idle_frame()
+	assert_object(again.act_complete).is_null()

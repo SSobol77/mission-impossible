@@ -335,6 +335,18 @@ M03_MARKERS: list[tuple[str, str, str, int, float, float, float, dict[str, str]]
     ("SpawnRedFighters", "spawn", "spawn_red_fighters", 1, -600.0, -1800.0, 180.0, {"spread_radius": "80.0"}),
     ("AreaFord", "area", "area_ford", 0, 144.0, 0.0, 0.0, {"radius": "500.0"}),
 ]
+# M05 "Bridgehead" (M5-08, Act I finale): three Blue bombers fly from the southern airfield to the
+# Red bridgehead in the north; two flak guns on the west bank of the river crossing sit about 370 m
+# off their track; Red fighter waves come from the north-east and the west.
+M05_DIR = "content/missions/m05"
+M05_MARKERS: list[tuple[str, str, str, int, float, float, float, dict[str, str]]] = [
+    ("SpawnBluePlayer", "spawn", "spawn_blue_player", 0, 100.0, 1650.0, 0.0, {"spread_radius": "0.0"}),
+    ("SpawnBlueBombers", "spawn", "spawn_blue_bombers", 0, 300.0, 1800.0, 0.0, {"spread_radius": "60.0"}),
+    ("AreaBridgehead", "area", "area_bridgehead", 0, -300.0, -1500.0, 0.0, {"radius": "350.0"}),
+    ("AaCrossing", "spawn", "aa_crossing", 1, -450.0, -350.0, 180.0, {"spread_radius": "60.0"}),
+    ("SpawnRedWave1", "spawn", "spawn_red_wave_1", 1, 1600.0, -1400.0, 225.0, {"spread_radius": "80.0"}),
+    ("SpawnRedWave2", "spawn", "spawn_red_wave_2", 1, -1700.0, -200.0, 90.0, {"spread_radius": "80.0"}),
+]
 # Blue start first (GroundBattle lanes run from Blue to Red).
 LANE_FORD = [(650.0, 1000.0), (420.0, 300.0), (144.0, 0.0), (-160.0, -120.0), (-480.0, -500.0)]
 M03_LANES = [("LaneFord", "lane_ford_curve", "lane_ford", 2, LANE_FORD)]
@@ -496,6 +508,8 @@ def outputs() -> dict[str, bytes]:
     out[f"{M02_DIR}/map.tscn"] = map_scene(scatter(random.Random(SEED)), M02_MARKERS, False, "M02RaidMap").encode("utf-8")
     out[f"{M03_DIR}/map.tscn"] = map_scene(scatter(random.Random(SEED)), M03_MARKERS, False, "M03FordMap",
                                            M03_LANES).encode("utf-8")
+    out[f"{M05_DIR}/map.tscn"] = map_scene(scatter(random.Random(SEED)), M05_MARKERS, False,
+                                           "M05BridgeheadMap").encode("utf-8")
     out[f"{M00_DIR}/map.tscn"] = map_scene(scatter(random.Random(SEED)), M00_MARKERS, False, "M00FirstFlightMap").encode("utf-8")
     out[f"{MAP_DIR}/bounds.tres"] = BOUNDS_TRES.encode("utf-8")
     return out

@@ -184,5 +184,7 @@ func _on_mission_finished(result: MissionResult) -> void:
 	var active: Variant = SceneRouter.current_params.get(CampaignService.PARAM)
 	if active is CampaignService:
 		var campaign: CampaignService = active
-		result.campaign_error = campaign.apply_mission_result(result, mission.rewards.sectors_flipped)
+		result.campaign_error = campaign.apply_mission_result(
+			result, mission.rewards.sectors_flipped, mission.rewards.unlocks
+		)
 	mission_finished.emit(result)
