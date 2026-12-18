@@ -73,6 +73,9 @@ Reference AVD profiles (create them in Device Manager; names are used in PRs and
 | `sc_tablet_1610` | Tablet layout | 1600 × 2560 (16:10) | 6 GB / 4 | Mobile |
 | `sc_tablet_43` | iPad-like layout | 1536 × 2048 (4:3) | 6 GB / 4 | Mobile |
 
+Benchmark run and CSV collection on an AVD: `python3 tools/perf_emulator.py --avd <name>`
+(CSV in `perf/<avd>/`, see `perf/README.md`).
+
 Use x86_64 system images (the launcher adds x86_64 to a temporary export); a 16:9 check uses
 `sc_medium_phone` at 1080 × 1920 via `adb shell wm size`.
 

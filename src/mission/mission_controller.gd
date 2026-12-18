@@ -22,6 +22,12 @@ const PARAMS_KEY: String = "mission"
 const AIRCRAFT_KEY: String = "aircraft"
 ## SceneRouter param with the chosen loadout id (hangar, M4-03); default: the base loadout.
 const LOADOUT_KEY: String = "loadout"
+## SceneRouter param: true = the AI flies the player's aircraft (benchmark, M6-05).
+const AUTOPILOT_KEY: String = "autopilot"
+## SceneRouter param: PerfCapture.Mode (benchmark = record, then quit the app).
+const PERF_KEY: String = "perf"
+## AI profile of the autopilot.
+const AUTOPILOT_PROFILE: String = "res://content/ai/fighter_pilot.tres"
 const PLAYER_SPAWN_MARKER: StringName = &"spawn_blue_player"
 ## After aircraft (0), AA guns (50) and the pools (100): objectives see this tick's combat.
 const DIRECTOR_PRIORITY: int = 200
@@ -42,6 +48,8 @@ var ground_view: GroundBattleView
 var wingmen: WingmanSquad
 ## Runtime quality step-down while the mission runs (M6-04).
 var quality_governor: QualityGovernor
+## Frame statistics recorder (M6-05); null unless requested (`PerfCapture.mode_for()`).
+var perf_capture: PerfCapture
 
 
 ## Runs before the sibling Aircraft's `_ready` (the whole subtree enters the tree before any node is
@@ -132,6 +140,11 @@ func setup() -> void:
 	director.start(mission, world)
 	# The director resets all mission streams before pilots retain their RNG.
 	_setup_wingmen(player)
+	if SceneRouter.current_params.get(AUTOPILOT_KEY, false) == true:
+		_engage_autopilot(player)
+	var perf_mode: PerfCapture.Mode = PerfCapture.mode_for(SceneRouter.current_params.get(PERF_KEY, 0))
+	if perf_mode != PerfCapture.Mode.OFF:
+		_setup_perf_capture(player, perf_mode)
 	mission_ready.emit()
 
 
@@ -176,6 +189,33 @@ func _setup_ground_battle() -> void:
 	ground_battle.start()
 
 
+## The AI flies the player's aircraft, patrolling the first hostile area (else the map centre).
+func _engage_autopilot(player: Aircraft) -> void:
+	var profile: AiProfileDef = load(AUTOPILOT_PROFILE) as AiProfileDef
+	var pilot: AiInputSource = AiInputSource.new(player, profile, Rng.stream(&"autopilot"))
+	var patrol: Vector2 = Vector2.ZERO
+	for marker_id: StringName in [&"area_ford", &"area_red_base"]:
+		var marker: Node3D = spawner.marker(marker_id) as Node3D
+		if marker != null:
+			patrol = Vector2(marker.global_position.x, marker.global_position.z)
+			break
+	pilot.set_patrol_area(patrol)
+	sandbox.set_input_source(pilot)
+
+
+func _setup_perf_capture(player: Aircraft, mode: PerfCapture.Mode) -> void:
+	perf_capture = PerfCapture.new()
+	perf_capture.name = "PerfCapture"
+	perf_capture.label = String(mission.id)
+	perf_capture.quit_when_done = mode == PerfCapture.Mode.BENCHMARK
+	perf_capture.player = player
+	perf_capture.spawner = spawner
+	perf_capture.wingmen = wingmen
+	perf_capture.ground_battle = ground_battle
+	perf_capture.projectile_pool = sandbox.projectile_pool
+	add_child(perf_capture)
+
+
 func is_running() -> bool:
 	return director != null and director.phase == MissionDirector.Phase.RUNNING
 
@@ -204,6 +244,8 @@ func _on_mission_finished(result: MissionResult) -> void:
 	# Results screen frames are not gameplay frames; the step-down stays until the scene exits.
 	if quality_governor != null:
 		quality_governor.enabled = false
+	if perf_capture != null:
+		perf_capture.finish()
 	var active: Variant = SceneRouter.current_params.get(CampaignService.PARAM)
 	if active is CampaignService:
 		var campaign: CampaignService = active
