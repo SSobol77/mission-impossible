@@ -22,6 +22,7 @@
 [ext_resource type="Script" path="res://src/data/mission/trigger_condition_def.gd" id="20_condition"]
 [ext_resource type="Script" path="res://src/data/mission/trigger_action_def.gd" id="21_action"]
 [ext_resource type="Script" path="res://src/data/aircraft_def.gd" id="22_aircraft"]
+[ext_resource type="Script" path="res://src/data/mission/spawn_group_action_def.gd" id="23_spawn"]
 
 [sub_resource type="Resource" id="Objective_ford"]
 script = ExtResource("11_hold")
@@ -64,12 +65,12 @@ spawn_at_start = true
 script = ExtResource("13_group")
 id = &"red_fighters"
 unit = ExtResource("7_red")
-count = 2
+count = 1
 spawn_marker = &"spawn_red_fighters"
 ai_profile = ExtResource("8_ai")
 patrol_marker = &"area_ford"
-spawn_at_start = true
-delay_s = 180.0
+spawn_at_start = false
+delay_s = 120.0
 interval_s = 1.5
 
 [sub_resource type="Resource" id="Act_start"]
@@ -93,15 +94,9 @@ text_key = &"MSG_M03_FIGHTERS"
 speaker = 2
 duration_s = 4.0
 
-[sub_resource type="Resource" id="Cond_fighters"]
-script = ExtResource("15_time")
-after_s = 180.0
-
-[sub_resource type="Resource" id="Trigger_fighters"]
-script = ExtResource("14_trigger")
-id = &"fighters_call"
-conditions = Array[ExtResource("20_condition")]([SubResource("Cond_fighters")])
-actions = Array[ExtResource("21_action")]([SubResource("Act_fighters")])
+[sub_resource type="Resource" id="Act_spawn_fighters"]
+script = ExtResource("23_spawn")
+group_id = &"red_fighters"
 
 [sub_resource type="Resource" id="Act_aa"]
 script = ExtResource("17_message")
@@ -111,6 +106,12 @@ duration_s = 4.0
 [sub_resource type="Resource" id="Cond_aa"]
 script = ExtResource("16_objstate")
 objective_id = &"aa_ford_down"
+
+[sub_resource type="Resource" id="Trigger_fighters"]
+script = ExtResource("14_trigger")
+id = &"fighters_call"
+conditions = Array[ExtResource("20_condition")]([SubResource("Cond_aa")])
+actions = Array[ExtResource("21_action")]([SubResource("Act_fighters"), SubResource("Act_spawn_fighters")])
 
 [sub_resource type="Resource" id="Trigger_aa"]
 script = ExtResource("14_trigger")
