@@ -84,6 +84,20 @@ func test_ford_starts_red_and_holding_it_wins() -> void:
 	assert_bool(finished[0].succeeded()).is_true()
 
 
+## M5-06: the bonus fighter comes only after the AA falls (120 s later), so the ford is not yet held
+## and 3 stars are reachable; a fixed arrival at 180 s came after the usual end of the mission.
+func test_red_fighter_scrambles_after_the_aa_falls() -> void:
+	_load(FIGHTER)
+	_tick(200.0)
+	assert_int(_controller.spawner.group_spawned(&"red_fighters")).is_equal(0)
+	_controller.director.set_objective_state(&"aa_ford_down", ObjectiveDef.State.COMPLETED)
+	_tick(119.0)
+	assert_int(_controller.spawner.group_spawned(&"red_fighters")).is_equal(0)
+	_tick(2.0)
+	assert_int(_controller.spawner.group_spawned(&"red_fighters")).is_equal(1)
+	assert_int(_controller.director.objective_state(&"fighters_down")).is_equal(ObjectiveDef.State.ACTIVE)
+
+
 func test_strike_pilot_fires_guns_only_when_aligned_and_breaks_off() -> void:
 	_load(FIGHTER)
 	var player: Aircraft = _sandbox.aircraft
