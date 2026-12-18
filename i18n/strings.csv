@@ -139,3 +139,71 @@ HELP_TOUCH,Touch • Drag the inner radar stick sideways to turn or vertically t
 HELP_KEYS,Keyboard • A/D turn · W/S speed · Q/E altitude · Space/F actions · R special · Esc pause or back.,Klawiatura • A/D skręt · W/S prędkość · Q/E wysokość · Spacja/F akcje · R specjalna · Esc pauza lub powrót.
 HELP_PAD,Gamepad • Left stick for flight · D-pad up/down for altitude · Start to pause.,Pad • Lewy drążek steruje lotem · góra/dół na krzyżaku zmienia wysokość · Start włącza pauzę.
 HELP_RADAR,Radar • Your plane is at the centre. Up is the direction of flight. Arrows show aircraft headings.,Lokator • Twój samolot jest pośrodku. Góra wskazuje kierunek lotu. Strzałki pokazują kursy samolotów.
+ACT_1_TITLE,Act I — Border Skies,Akt I — Granica nieba
+ACT_1_SUBTITLE,Green hills and farmland,Zielone wzgórza i pola
+ACT_2_TITLE,Act II — Iron Valley,Akt II — Żelazna Dolina
+ACT_2_SUBTITLE,Industrial valley and railways,Przemysłowa dolina i koleje
+ACT_3_TITLE,Act III — Ash Coast,Akt III — Popielate Wybrzeże
+ACT_3_SUBTITLE,Coastline, cliffs and port,Wybrzeże, klify i port
+ACT_4_TITLE,Act IV — Red Citadel,Akt IV — Czerwona Cytadela
+ACT_4_SUBTITLE,Mountains and the fortress,Góry i twierdza
+SECTOR_H1,Northfield,Północne Pola
+SECTOR_H2,Blue Haven,Niebieska Przystań
+SECTOR_H3,Southmere,Południowe Jezioro
+SECTOR_A1,Willow Banks,Wierzbowe Brzegi
+SECTOR_A2,River Watch,Strażnica nad Rzeką
+SECTOR_A3,Old Ford,Stary Bród
+SECTOR_B1,Crow Hills,Wronie Wzgórza
+SECTOR_B2,Mill Valley,Dolina Młynów
+SECTOR_B3,Stone Bridge,Kamienny Most
+SECTOR_C1,Red Pass,Czerwona Przełęcz
+SECTOR_C2,Iron Gate,Żelazna Brama
+SECTOR_C3,Ember Ridge,Żarowy Grzbiet
+MENU_CAMPAIGN,Campaign,Kampania
+CAMPAIGN_FLY,Fly mission,Leć na misję
+CAMPAIGN_BACK,Back,Wstecz
+CAMPAIGN_CREDITS,Credits %d,Kredyty %d
+CAMPAIGN_STATUS_LOCKED,Locked,Zablokowana
+CAMPAIGN_STATUS_AVAILABLE,Available,Dostępna
+CAMPAIGN_STATUS_COMPLETED,Completed,Ukończona
+CAMPAIGN_REQUIRES,Complete first: %s,Najpierw ukończ: %s
+CAMPAIGN_SECTORS,Sectors held %d / %d,Kontrolowane sektory %d / %d
+MENU_CONTINUE,Continue,Kontynuuj
+MENU_SETTINGS,Settings,Ustawienia
+MENU_SLOTS,Choose a save slot,Wybierz zapis
+SLOT_TITLE,Slot %d,Zapis %d
+SLOT_EMPTY,Empty — new campaign,Pusty — nowa kampania
+SLOT_SUMMARY,"%d missions, %d credits, %d sectors","%d misji, %d kredytów, %d sektorów"
+SLOT_ERROR,Unreadable save (%s),Nieczytelny zapis (%s)
+SET_TAB_CONTROLS,Controls,Sterowanie
+SET_TAB_GRAPHICS,Graphics,Grafika
+SET_TAB_AUDIO,Audio,Dźwięk
+SET_TAB_LANGUAGE,Language,Język
+SET_TAB_ACCESSIBILITY,Accessibility,Dostępność
+SET_AUTO_FIRE,Auto fire,Automatyczny ogień
+SET_AIM_ASSIST,Aim assist,Wspomaganie celowania
+SET_TILT_STEERING,Tilt steering,Sterowanie przechyłem
+SET_LEFT_HANDED,Left-handed layout,Układ dla leworęcznych
+SET_TOUCH_SCALE,Touch control size,Rozmiar przycisków dotykowych
+SET_TOUCH_OPACITY,Touch control opacity,Przezroczystość przycisków dotykowych
+SET_STICK_DEAD_ZONE,Touch stick dead zone,Martwa strefa drążka dotykowego
+SET_PAD_DEAD_ZONE,Gamepad dead zone,Martwa strefa pada
+SET_PAD_RESPONSE,Gamepad response curve,Krzywa reakcji pada
+SET_QUALITY,Effects quality,Jakość efektów
+SET_FRAME_CAP,Frame rate limit,Limit klatek
+SET_MASTER,Master volume,Głośność ogólna
+SET_MUSIC,Music volume,Głośność muzyki
+SET_SFX,Effects volume,Głośność efektów
+SET_VOICE,Voice volume,Głośność głosów
+SET_LANGUAGE,Language,Język
+SET_COLORBLIND,Colour-blind friendly colours,Kolory dla daltonistów
+SET_TEXT_SCALE,Text size,Rozmiar tekstu
+SET_REDUCE_SHAKE,Reduce camera shake,Ogranicz drgania kamery
+SET_REDUCE_FLASHES,Reduce flashes,Ogranicz błyski
+SET_HOLD_TO_TOGGLE,Toggle instead of hold,Przełączanie zamiast przytrzymania
+SET_VALUE_AUTO,Automatic,Automatycznie
+SET_VALUE_LOW,Low,Niska
+SET_VALUE_MEDIUM,Medium,Średnia
+SET_VALUE_HIGH,High,Wysoka
+SET_VALUE_EN,English,English
+SET_VALUE_PL,Polski,Polski

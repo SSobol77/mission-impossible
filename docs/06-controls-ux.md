@@ -76,7 +76,25 @@ Boot → Splash → Main Menu ─┬─ Continue / Campaign Map → Mission Brie
 **Implementation (M3-07).** Main Menu → `Mission` → Briefing (`src/ui/mission/briefing.tscn`: map
 preview from the mission's markers, visible objectives, recommended role) → Mission
 (`src/mission/mission_sandbox.tscn`) → Results (shown 2.5 s after the end banner: outcome,
-reason, stars, kills, time, credits; `Continue` / `Retry`) → Main Menu. Campaign Map follows in M4.
+reason, stars, kills, time, credits; `Continue` / `Retry`) → Main Menu.
+
+**Main menu (M5-09).** `Continue` (shown only when the last played slot, `general/last_slot`,
+still holds a readable campaign; it has focus then) opens that slot's campaign map. `Campaign`
+opens the slot picker: three slots with missions completed, credits and sectors held, or
+"Empty — new campaign"; an unreadable slot shows its error and is disabled, so the menu never
+overwrites it. Choosing a slot remembers it for Continue. `Settings` opens five tabs (Controls,
+Graphics, Audio, Language, Accessibility); every control is bound to one `Settings` key and is
+saved on change, so all settings survive a restart. A language change applies at once.
+
+**Campaign map (M5-04).** Main Menu → `Campaign` → slot → Campaign Map
+(`src/ui/campaign/campaign_map.tscn`): act header, credits, sectors held, the paper map with
+the 12 sectors, front line, prerequisite links and one node per mission (lock icon when
+locked, star when completed). Focus or tap selects a node; pressing it moves focus to
+`Fly mission`, which opens the briefing. Locked missions show which missions to complete
+first and Fly stays disabled. Inside a campaign, briefing Back, pause Quit and results
+Continue return to the map; Back / Esc / gamepad B / Android back on the map return to the
+main menu. Screens wider than 1.6:1 (phones) place the panel beside the map, narrower ones
+(4:3 tablets) below it.
 
 **Implementation (M4-03).** Briefing `Start` → Hangar (`src/ui/mission/hangar.tscn`): one button per
 aircraft in `MissionDef.allowed_aircraft` (locked ones disabled, shown as "name · locked"; unlock rule in

@@ -45,11 +45,17 @@ theme_type_variation = &"HeadingLabel"
 text = "MENU_MAIN"
 horizontal_alignment = 1
 
-[node name="MissionButton" type="Button" parent="Pages/Actions"]
+[node name="ContinueButton" type="Button" parent="Pages/Actions"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 94)
 layout_mode = 2
-text = "MENU_MISSION"
+text = "MENU_CONTINUE"
+
+[node name="CampaignButton" type="Button" parent="Pages/Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 86)
+layout_mode = 2
+text = "MENU_CAMPAIGN"
 
 [node name="DogfightButton" type="Button" parent="Pages/Actions"]
 unique_name_in_owner = true
@@ -73,6 +79,13 @@ custom_minimum_size = Vector2(0, 78)
 layout_mode = 2
 size_flags_horizontal = 3
 text = "MENU_HELP"
+
+[node name="SettingsButton" type="Button" parent="Pages/Actions/Links"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 78)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "MENU_SETTINGS"
 
 [node name="CreditsButton" type="Button" parent="Pages/Actions/Links"]
 unique_name_in_owner = true
