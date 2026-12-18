@@ -217,8 +217,9 @@ SET_TOUCH_OPACITY,Touch control opacity,Przezroczystość przycisków dotykowych
 SET_STICK_DEAD_ZONE,Touch stick dead zone,Martwa strefa drążka dotykowego
 SET_PAD_DEAD_ZONE,Gamepad dead zone,Martwa strefa pada
 SET_PAD_RESPONSE,Gamepad response curve,Krzywa reakcji pada
-SET_QUALITY,Effects quality,Jakość efektów
+SET_QUALITY,Graphics quality,Jakość grafiki
 SET_FRAME_CAP,Frame rate limit,Limit klatek
+SET_BATTERY_SAVER,Battery saver (30 fps),Oszczędzanie baterii (30 kl./s)
 SET_MASTER,Master volume,Głośność ogólna
 SET_MUSIC,Music volume,Głośność muzyki
 SET_SFX,Effects volume,Głośność efektów
