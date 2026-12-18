@@ -28,6 +28,13 @@
 - Keyboard/gamepad bindings are installed from code by `src/input/input_actions.gd` (physical
   keys, so WASD/QE stay in place on AZERTY/QWERTZ; gamepad events on all devices, so hot-plugged
   pads work). Existing actions are never overwritten, so user rebinding (M5) wins.
+- Gamepad on mobile (M6-09): with the touch controls on, the aircraft is flown by
+  `HybridInputSource`, which polls `DeviceInputSource` while a gamepad (or keyboard) is the active
+  device (`InputDevice.active`, last meaningful event; stick drift below 0.5 is ignored) and
+  `TouchInputSource` otherwise. On each switch the inactive source is reset. `TouchControls` hide
+  and release every finger while the gamepad is active; the next touch shows them again. The radar
+  stays in the HUD. Verified headless by tests; the controller check on the emulator (host
+  controller forwarded to the AVD, docs/09 §6) belongs to the emulator verification pass.
 
 ## 2. HUD (landscape, safe-area aware)
 
@@ -131,7 +138,7 @@ with each device in CI.
 
 ## 5. Platform UX rules
 
-- Mobile: pause on focus loss, no mandatory accounts, works offline, handles back button on Android (pause / back navigation, never exit mid-mission without confirm).
+- Mobile: a Bluetooth gamepad works next to touch (§1); pause on focus loss, no mandatory accounts, works offline, handles back button on Android (pause / back navigation, never exit mid-mission without confirm).
 - Desktop Linux: windowed/fullscreen toggle, resolution scale, vsync, mouse capture only in mission.
 - Tablets: HUD scales by physical size (dp), not pixels.
 
