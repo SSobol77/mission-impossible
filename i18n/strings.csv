@@ -80,9 +80,9 @@ MISSION_M03_TITLE,Hold the Ford,Utrzymać bród
 MISSION_M03_BRIEFING,"Red holds the river ford and two AA guns cover it. Our tanks are rolling north to take it back. Silence the guns, support the column and keep the ford for 30 seconds. Red fighters are expected later; your wingmen will help.","Czerwoni trzymają bród na rzece, osłaniają go dwa działa przeciwlotnicze. Nasze czołgi jadą na północ, by go odbić. Unieszkodliw działa, wspieraj kolumnę i utrzymaj bród przez 30 sekund. Później spodziewamy się myśliwców Czerwonych; pomogą ci skrzydłowi."
 OBJ_M03_FORD,Hold the ford for 30 s,Utrzymaj bród przez 30 s
 OBJ_M03_AA,Destroy the AA guns at the ford,Zniszcz działa przeciwlotnicze przy brodzie
-OBJ_M03_FIGHTERS,Shoot down the Red fighters,Zestrzel myśliwce Czerwonych
+OBJ_M03_FIGHTERS,Shoot down the Red fighter,Zestrzel myśliwiec Czerwonych
 MSG_M03_START,Our column is moving up. Clear the guns at the ford!,Nasza kolumna rusza. Oczyść bród z dział!
-MSG_M03_FIGHTERS,Red fighters inbound from the north-west!,Myśliwce Czerwonych nadlatują z północnego zachodu!
+MSG_M03_FIGHTERS,"Red scrambled a fighter from the north-west, ETA two minutes!","Czerwoni poderwali myśliwiec z północnego zachodu, będzie za dwie minuty!"
 MSG_M03_AA_DOWN,Ford guns silenced. Keep the tanks covered.,Działa przy brodzie zniszczone. Osłaniaj czołgi.
 HUD_BREACHED,%d/%d over target,%d/%d nad celem
 HUD_BOMBS_BAND,Bombs: LOW/MID only,Bomby: tylko NISKO/ŚREDNIO
