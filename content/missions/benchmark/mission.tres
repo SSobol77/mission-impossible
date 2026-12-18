@@ -1,0 +1,85 @@
+[gd_resource type="Resource" script_class="MissionDef" format=3]
+
+[ext_resource type="Script" path="res://src/data/mission/mission_def.gd" id="1_mission"]
+[ext_resource type="PackedScene" path="res://content/missions/m03/map.tscn" id="2_map"]
+[ext_resource type="Resource" path="res://content/aircraft/blue_fighter_t1.tres" id="3_fighter"]
+[ext_resource type="Resource" path="res://content/units/red_aa_gun.tres" id="4_aa"]
+[ext_resource type="Resource" path="res://content/aircraft/red_fighter_t1.tres" id="5_red"]
+[ext_resource type="Resource" path="res://content/ai/fighter_ace.tres" id="6_ai"]
+[ext_resource type="Resource" path="res://content/ai/wingman.tres" id="7_wingman"]
+[ext_resource type="Resource" path="res://content/ground/battle_benchmark.tres" id="8_battle"]
+[ext_resource type="Script" path="res://src/data/mission/survive_for_def.gd" id="9_survive"]
+[ext_resource type="Script" path="res://src/data/mission/spawn_group_def.gd" id="10_group"]
+[ext_resource type="Script" path="res://src/data/mission/reward_def.gd" id="11_reward"]
+[ext_resource type="Script" path="res://src/data/mission/objective_def.gd" id="12_objective"]
+[ext_resource type="Script" path="res://src/data/aircraft_def.gd" id="13_aircraft"]
+[ext_resource type="Script" path="res://src/data/mission/destroy_targets_def.gd" id="14_destroy"]
+
+[sub_resource type="Resource" id="Objective_survive"]
+script = ExtResource("9_survive")
+duration_s = 130.0
+id = &"benchmark_run"
+title_key = &"OBJ_BENCHMARK"
+
+[sub_resource type="Resource" id="Objective_bonus"]
+script = ExtResource("14_destroy")
+target_group = &"red_fighters"
+id = &"red_fighters_down"
+role = 2
+title_key = &"OBJ_BENCHMARK_BONUS"
+
+[sub_resource type="Resource" id="Rewards"]
+script = ExtResource("11_reward")
+base_credits = 0
+per_star_credits = 0
+per_kill_credits = 0
+
+[sub_resource type="Resource" id="Group_aa"]
+script = ExtResource("10_group")
+id = &"aa_ford"
+unit = ExtResource("4_aa")
+count = 8
+spawn_marker = &"aa_ford"
+spawn_at_start = true
+
+[sub_resource type="Resource" id="Group_blue"]
+script = ExtResource("10_group")
+id = &"blue_flight"
+unit = ExtResource("3_fighter")
+count = 5
+spawn_marker = &"spawn_blue_player"
+team = 0
+ai_profile = ExtResource("6_ai")
+patrol_marker = &"area_ford"
+spawn_at_start = true
+delay_s = 2.0
+interval_s = 1.5
+
+[sub_resource type="Resource" id="Group_red"]
+script = ExtResource("10_group")
+id = &"red_fighters"
+unit = ExtResource("5_red")
+count = 8
+spawn_marker = &"spawn_red_fighters"
+ai_profile = ExtResource("6_ai")
+patrol_marker = &"area_ford"
+spawn_at_start = true
+interval_s = 1.0
+
+[resource]
+script = ExtResource("1_mission")
+id = &"benchmark"
+title_key = &"MISSION_BENCHMARK_TITLE"
+briefing_key = &"MISSION_BENCHMARK_BRIEFING"
+map_scene = ExtResource("2_map")
+mission_seed = 20261218
+allowed_aircraft = Array[ExtResource("13_aircraft")]([ExtResource("3_fighter")])
+recommended_role = 1
+player_lives = 9
+wingmen = 2
+wingman_profile = ExtResource("7_wingman")
+objectives = Array[ExtResource("12_objective")]([SubResource("Objective_survive"), SubResource("Objective_bonus")])
+spawn_groups = Array[ExtResource("10_group")]([SubResource("Group_aa"), SubResource("Group_blue"), SubResource("Group_red")])
+rewards = SubResource("Rewards")
+ground_battle = ExtResource("8_battle")
+ground_lanes = Array[StringName]([&"lane_ford"])
