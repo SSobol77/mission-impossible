@@ -9,6 +9,12 @@ UNIT_RED_TRUCK,Red supply truck,Ciężarówka zaopatrzenia Czerwonych
 UNIT_RED_SAM_SITE,Red SAM site,Wyrzutnia rakiet plot. Czerwonych
 UNIT_RED_RADAR,Red radar station,Stacja radarowa Czerwonych
 UNIT_RED_FUEL_TANK,Red fuel tank,Zbiornik paliwa Czerwonych
+UNIT_BLUE_DEPOT,Blue fuel depot,Skład paliwa Niebieskich
+UNIT_RED_DEPOT,Red fuel depot,Skład paliwa Czerwonych
+UNIT_BLUE_FACTORY,Blue factory,Fabryka Niebieskich
+UNIT_RED_FACTORY,Red factory,Fabryka Czerwonych
+UNIT_BLUE_AIRFIELD,Blue airfield,Lotnisko Niebieskich
+UNIT_RED_AIRFIELD,Red airfield,Lotnisko Czerwonych
 WEAPON_LIGHT_MG,Light machine gun,Lekki karabin maszynowy
 WEAPON_TWIN_MG,Twin machine guns,Podwójne karabiny maszynowe
 WEAPON_FLAK_GUN,Flak gun,Działko przeciwlotnicze

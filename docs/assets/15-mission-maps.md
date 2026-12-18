@@ -30,6 +30,37 @@ metadata holds its `MissionBoundsDef`; `src/flight/flight_sandbox.tscn` flies it
 | Ash Coast | III | Sand, cliffs, dark sea | Harbour cranes, bunkers, lighthouses, piers, ships | Lighthouse cape, port |
 | Red Citadel | IV | Rock, snow, pine | Fortifications, SAM pits, tunnels, radar domes | Citadel fortress on a peak |
 
+### Border Skies kit and Act I maps (M5-11)
+
+`tools/gen_border_kit.py` (deterministic, `--check` in CI) builds the kit under
+`assets/env/border_skies/` and writes the six Act I map scenes `content/missions/m00..m05/map.tscn`:
+
+- **Terrain:** the M1 test terrain chunks and river (`tools/gen_test_map.py`), so every marker,
+  lane and verified objective timing of M00–M05 stays where it was. The Border Skies farmland
+  material (field parcels, furrows, meadows, woods, river banks, cloud shade) is drawn by the shared
+  palette shader on the grass and field slots (M4-10 art pass). All Act I maps share one valley and
+  its 4 × 4 km playable area; the per-mission sizes of the table below (3×3 / 5×5 km) are not used
+  in Act I.
+- **Roads:** one terrain-hugging ribbon (`env_neu_border_roads.glb`): the two valley roads, the ford
+  crossing (M03), the bridgehead crossing over the gated bridge (M05), the western road and the
+  30 m runway of the southern Blue airfield (M00, M05). It receives shadows but casts none.
+- **Props (16, ≤ 300 triangles each):** poplar, oak, bush, orchard tree, rock, farmhouse, barn,
+  windmill, silo, well, cart, crates, fence, telegraph pole, hay bale, haystack. 28 farmsteads (house,
+  barn, silo, well, cart, crates, two haystacks, yard fence, orchard rows, a field of bales),
+  windmills on the highest ground, poles along the valley roads, oak groves, poplar rows along roads
+  and field edges, bushes on the banks. One `PropScatter` per kind (one draw call); only trees and
+  tall buildings cast shadows.
+- **Landmarks:** dam (sky_art, ×1.8, M00), castle hill (M01), church with the Blue town (sky_art
+  village houses, M02), ruined gated bridge beside the ford (M03), gas holder of the Red depot (M04),
+  gated stone bridge at the bridgehead (M05). Bridges are fitted to their crossing: perpendicular to
+  the river, deck 1 m above the higher bank.
+- **Scenery structures:** Blue airfield (M00, M05), Blue factory (M02), Red airfield (M03), Red depot
+  yard around the fuel tanks (M04). Props keep clear of landmarks, structures and ground objective
+  sites.
+- **Lighting:** `day_clear` (M00–M03), `day_overcast` (M04), `dusk` (M05), art bible §9; two
+  shadow splits, 600 m shadow distance; terrain chunks do not cast shadows (`river_light.gd`
+  `terrain_casts_shadows = false`). Map root metadata: `biome`, `lighting`, `landmark_height_m`.
+
 ## 3. Mission layouts
 
 | ID | Size | Light | Player spawn | Primary objective layout | Threats | Landmark |
@@ -37,8 +68,8 @@ metadata holds its `MissionBoundsDef`; `src/flight/flight_sandbox.tscn` flies it
 | M00 | 3×3 km | day_clear | South airfield | Target drones circuit (C–F 3–6), one AA gun at H8 | None hostile except 1 AA | Dam |
 | M01 | 4×4 km | day_clear | South edge | 4 recon targets along the river ford line | 3 AA, 1 Watcher drone | Castle hill |
 | M02 | 4×4 km | day_clear | Centre over Blue town | Red bomber waves from north edge toward town (zone F8) | Bombers + escorts | Town church tower |
-| M03 | 5×5 km | day_clear | South-east of the ford | Capture point at the river ford (Red-owned at start); one ground lane from the Blue staging area (SE) across the ford to the Red rear (W bank). Implemented on the M1 test terrain (M4-09, `M03_MARKERS`/`LANE_FORD` in `tools/gen_test_map.py`); the second lane comes with the Act I map art | Red tanks, 2 AA (W bank, out of flak range of the ford), 1 fighter, 120 s after the AA guns fall | Ford with ruined bridge |
-| M04 | 4×4 km | day_overcast | South | Fuel depot cluster (5 tanks) in the north-west valley (west bank). Implemented on the M1 test terrain (M5-07, `M04_MARKERS` in `tools/gen_test_map.py`): depot at (-850, -950), tanks on a 55 m circle; the dedicated map comes with the Act I map art | AA ring (3 flak guns on a 600 m circle around the depot), flak line (2 guns on the east bank, covering the river route) | Depot tanks |
+| M03 | 5×5 km | day_clear | South-east of the ford | Capture point at the river ford (Red-owned at start); one ground lane from the Blue staging area (SE) across the ford to the Red rear (W bank). Implemented on the M1 test terrain (M4-09, `M03_MARKERS`/`LANE_FORD` in `tools/gen_test_map.py`); Border Skies art M5-11 (the second lane is not part of M5-11) | Red tanks, 2 AA (W bank, out of flak range of the ford), 1 fighter, 120 s after the AA guns fall | Ford with ruined bridge |
+| M04 | 4×4 km | day_overcast | South | Fuel depot cluster (5 tanks) in the north-west valley (west bank). Implemented on the M1 test terrain (M5-07, `M04_MARKERS` in `tools/gen_test_map.py`): depot at (-850, -950), tanks on a 55 m circle; Border Skies art, depot yard and gas holder M5-11 | AA ring (3 flak guns on a 600 m circle around the depot), flak line (2 guns on the east bank, covering the river route) | Depot tanks |
 | M05 | 5×5 km | dusk | Escorting 3 Blue bombers from S | Bombers path to bridgehead at north. Implemented on the M1 test terrain (M5-08, `M05_MARKERS` in `tools/gen_test_map.py`): bombers from (300, 1800) to `area_bridgehead` (-300, -1500, r 350) | Fighter waves (NE at 20 s, W at 45 s), 2 flak guns at the river crossing | Bridgehead |
 | M06 | 5×5 km | day_overcast | East | Convoy routes: rail + road, exits west | Escorts, Hornet swarm | Rail bridge |
 | M07 | 4×4 km | night | South | Photograph 5 lit factory targets | AA with searchlights, Watcher | Steel works chimneys |
@@ -56,7 +87,7 @@ metadata holds its `MissionBoundsDef`; `src/flight/flight_sandbox.tscn` flies it
 | M19 | 6×6 km | night | South | Destroy air defence grid: 4 radars, 6 SAMs | SAM network, Jammers | Radar domes |
 | M20 | 6×6 km | dusk → night | Airfield | Multi-stage: recon → strike HQ parts → survive counter-attack; aircraft swap at airfield | Everything | Red Citadel |
 
-M00 placeholder (M3-08): `content/missions/m00/map.tscn` is generated by `tools/gen_test_map.py` on the M1 test terrain with its own markers (player spawn south, target drone circuit centre, AA site, low-pass area); the dedicated 3×3 km map with the dam comes with the Act I map art.
+M00 (M3-08, art M5-11): markers on the M1 test terrain (player spawn south, target drone circuit centre, AA site, low-pass area); the dam spans the river in the north and the Blue airfield lies south-east. All Act I map scenes are written by `tools/gen_border_kit.py`.
 
 ## 4. Example sketch — M01 "Eyes on the River" (500 m grid)
 
@@ -83,3 +114,16 @@ C1–C2 for cover in LOW.
 - [ ] Landmark visible from HIGH band at any point of the playable area.
 - [ ] Every objective reachable within the time limit by the slowest allowed aircraft.
 - [ ] Smoke test passes.
+
+How each item is checked for a map (Act I results, M5-11, 2026-12-18):
+
+| Item | Check | M00–M05 |
+|------|-------|---------|
+| Validator | `godot --headless --path . -s tools/validate_content.gd` | 0 errors |
+| Draw calls / tris | `tools/probe_map_render.tscn` (CI): the map alone from 8 poses (HIGH over the centre and the four corners, LOW on two diagonals); the map's share is ≤ 100 draw calls and ≤ 100k primitives of the 150 / 150k MEDIUM scene budget (docs/07 §3) | 40–46 draw calls, 58–61k primitives (Compatibility renderer, llvmpipe) |
+| Landmark | `tests/tools/test_gen_border_kit.py`: from the farthest playable corner at the HIGH band (300 m) the landmark top is inside the fog range (`fog_depth_end`) and at least 8 px tall at 1080p with the 50° camera | worst 2.96–4.19 km, 12–21 px |
+| Reachability | role probes (`probe_mission_roles.tscn`: M03, M04, M05 every allowed role), route probe (M01), mission tests | all primary objectives completed |
+| Smoke | `tools/smoke_missions.tscn` | 7/7 |
+
+Open: the draw-call figures come from the desktop Compatibility renderer; a measurement on a MEDIUM
+Android device and a human art review of the maps are still to do.

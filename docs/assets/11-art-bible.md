@@ -154,6 +154,14 @@ crates) as MultiMesh-friendly meshes ≤ 300 tris, 1–3 landmarks, road/rail/ri
 clouds (2 billboard layers + shadow decals), sky gradient preset, fog colour. Biomes and their
 palettes: see [15-mission-maps.md](15-mission-maps.md) §2.
 
+Border Skies (M5-11, `tools/gen_border_kit.py`): 16 props, one road ribbon, five landmarks of its
+own plus the sky_art dam and village, and the GU-*-DEPOT / FACTORY / AIRFIELD structures (Blue:
+ivory walls, cobalt vaulted roofs; Red: slate walls, crimson hip roofs with a chevron; destroyed
+variants use the charred palette rows). The terrain colour work is done by the palette shader, not by
+splat layers. Landmark meshes avoid the grass, field and rock slots, because the shader places its
+river by model-space coordinates. Prop shadows: only trees and tall buildings cast them (each caster
+is drawn once more per shadow split). See [15-mission-maps.md](15-mission-maps.md) §2.
+
 ## 9. Lighting presets
 
 | Preset | Sun | Ambient | Fog | Use |

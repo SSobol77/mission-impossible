@@ -239,10 +239,12 @@ class SpinAnimation:
     extra_parts: tuple[str, ...] = ()
 
 
-def build_glb(name: str, parts: list[Part], animations: list[SpinAnimation] | None = None) -> bytes:
+def build_glb(name: str, parts: list[Part], animations: list[SpinAnimation] | None = None,
+              finish: bool = True) -> bytes:
     """Binary glTF with a root node `name`, one child node per part, one shared material
-    `mat_palette` (mapped to the palette material in the .import) and optional spin animations."""
-    if name.startswith("gu_"):
+    `mat_palette` (mapped to the palette material in the .import) and optional spin animations.
+    `finish=False` skips the sky_art ground finishing pass (structures with their own detailing)."""
+    if finish and name.startswith("gu_"):
         import sky_art
         sky_art.finish_ground(sys.modules[__name__], name, parts)
     buffer = bytearray()

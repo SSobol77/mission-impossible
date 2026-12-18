@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="GroundUnitDef" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://src/data/ground_unit_def.gd" id="1_def"]
+[ext_resource type="PackedScene" path="res://assets/ground/blue/factory/gu_blu_factory.glb" id="2_model"]
+[ext_resource type="PackedScene" path="res://assets/ground/blue/factory/gu_blu_factory_destroyed.glb" id="3_rubble"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"blue_factory"
+name_key = &"UNIT_BLUE_FACTORY"
+kind = 5
+team = 0
+max_hp = 900
+armor = 12
+collision_radius = 25.0
+model = ExtResource("2_model")
+rubble_model = ExtResource("3_rubble")

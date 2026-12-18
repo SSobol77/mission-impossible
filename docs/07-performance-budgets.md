@@ -28,7 +28,7 @@ Budgets are **release gates**, measured on the reference devices in Release expo
 | Active aircraft (incl. player) | 16 |
 | Active ground units | 60 |
 | Active projectiles | 200 (pooled) |
-| Draw calls | ≤ 150 (MEDIUM), ≤ 100 (LOW) |
+| Draw calls | ≤ 150 (MEDIUM), ≤ 100 (LOW); the map alone ≤ 100 (`tools/probe_map_render.tscn`, M5-11) |
 | On-screen triangles | ≤ 150k (MEDIUM), ≤ 70k (LOW) |
 | Lights | 1 directional + ≤ 8 omni (no shadows except directional) |
 | Particles | GPU particles, ≤ 2,000 total visible (MEDIUM) |
