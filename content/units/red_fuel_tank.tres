@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="GroundUnitDef" format=3]
+
+[ext_resource type="Script" path="res://src/data/ground_unit_def.gd" id="1_def"]
+[ext_resource type="PackedScene" path="res://assets/ground/red/depot/gu_red_fuel_tank.glb" id="2_model"]
+[ext_resource type="PackedScene" path="res://assets/ground/red/depot/gu_red_fuel_tank_destroyed.glb" id="3_rubble"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"red_fuel_tank"
+name_key = &"UNIT_RED_FUEL_TANK"
+kind = 5
+team = 1
+max_hp = 150
+armor = 5
+collision_radius = 6.0
+model = ExtResource("2_model")
+rubble_model = ExtResource("3_rubble")

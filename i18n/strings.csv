@@ -8,6 +8,7 @@ UNIT_BLUE_TRUCK,Blue supply truck,Ciężarówka zaopatrzenia Niebieskich
 UNIT_RED_TRUCK,Red supply truck,Ciężarówka zaopatrzenia Czerwonych
 UNIT_RED_SAM_SITE,Red SAM site,Wyrzutnia rakiet plot. Czerwonych
 UNIT_RED_RADAR,Red radar station,Stacja radarowa Czerwonych
+UNIT_RED_FUEL_TANK,Red fuel tank,Zbiornik paliwa Czerwonych
 WEAPON_LIGHT_MG,Light machine gun,Lekki karabin maszynowy
 WEAPON_TWIN_MG,Twin machine guns,Podwójne karabiny maszynowe
 WEAPON_FLAK_GUN,Flak gun,Działko przeciwlotnicze
@@ -84,6 +85,14 @@ OBJ_M03_FIGHTERS,Shoot down the Red fighter,Zestrzel myśliwiec Czerwonych
 MSG_M03_START,Our column is moving up. Clear the guns at the ford!,Nasza kolumna rusza. Oczyść bród z dział!
 MSG_M03_FIGHTERS,"Red scrambled a fighter from the north-west, ETA two minutes!","Czerwoni poderwali myśliwiec z północnego zachodu, będzie za dwie minuty!"
 MSG_M03_AA_DOWN,Ford guns silenced. Keep the tanks covered.,Działa przy brodzie zniszczone. Osłaniaj czołgi.
+MISSION_M04_TITLE,Fuel Depot,Skład paliwa
+MISSION_M04_BRIEFING,"Red fuels its armour from a depot in the valley north-west of the river. Five tanks, three AA guns around them and a flak line on the way in. Destroy the fuel tanks. Silence the guns first if you want to come home with a clean report.","Czerwoni tankują pancerne kolumny ze składu w dolinie na północny zachód od rzeki. Pięć zbiorników, wokół nich trzy działa przeciwlotnicze, a po drodze linia flaku. Zniszcz zbiorniki paliwa. Jeśli chcesz wrócić z czystym raportem, najpierw unieszkodliw działa."
+OBJ_M04_DEPOT,Destroy the fuel tanks,Zniszcz zbiorniki paliwa
+OBJ_M04_RING,Destroy the AA ring around the depot,Zniszcz pierścień przeciwlotniczy wokół składu
+OBJ_M04_FLAK,Destroy the flak line on the approach,Zniszcz linię flaku na podejściu
+MSG_M04_START,Depot is north-west. Watch the flak on the way in!,Skład jest na północnym zachodzie. Uważaj na flak po drodze!
+MSG_M04_FLAK_DOWN,Flak line is down. The approach is clear.,Linia flaku zniszczona. Podejście czyste.
+MSG_M04_RING_DOWN,Depot guns silenced. The tanks are yours.,Działa przy składzie milczą. Zbiorniki są twoje.
 HUD_BREACHED,%d/%d over target,%d/%d nad celem
 HUD_BOMBS_BAND,Bombs: LOW/MID only,Bomby: tylko NISKO/ŚREDNIO
 HUD_WING_TITLE,Wingman commands,Rozkazy dla skrzydłowych

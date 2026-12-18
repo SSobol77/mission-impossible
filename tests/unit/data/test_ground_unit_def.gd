@@ -2,6 +2,7 @@
 extends GdUnitTestSuite
 
 const AA: String = "res://content/units/red_aa_gun.tres"
+const FUEL_TANK: String = "res://content/units/red_fuel_tank.tres"
 
 
 func _aa() -> GroundUnitDef:
@@ -43,3 +44,21 @@ func test_validate_rejects_bad_values() -> void:
 func test_difficulty_names() -> void:
 	assert_str(Difficulty.name_of(Difficulty.Level.ACE)).is_equal("ACE")
 	assert_bool(Difficulty.is_valid(3)).is_false()
+
+
+func test_red_fuel_tank_is_an_unarmed_structure_with_rubble() -> void:
+	var def: GroundUnitDef = load(FUEL_TANK)
+	assert_array(Array(def.validate())).is_empty()
+	assert_int(def.kind).is_equal(GroundUnitDef.Kind.STRUCTURE)
+	assert_str(String(def.weapon_id)).is_empty()
+	assert_object(def.model).is_not_null()
+	assert_object(def.rubble_model).is_not_null()
+
+
+func test_structure_needs_a_model_and_no_weapon() -> void:
+	var def: GroundUnitDef = (load(FUEL_TANK) as GroundUnitDef).duplicate()
+	def.model = null
+	def.weapon_id = &"flak_gun"
+	var joined: String = " | ".join(def.validate())
+	assert_str(joined).contains("structure needs a model")
+	assert_str(joined).contains("structure must be unarmed")

@@ -473,6 +473,38 @@ def red_radar_destroyed_glb() -> bytes:
     return build_glb("gu_red_radar_destroyed", [Part("Rubble", rubble)])
 
 
+def build_red_fuel_tank() -> tuple[Mesh, Mesh]:
+    """GU-RED-DEPOT fuel tank (M5-07): horizontal cylindrical tank on two concrete saddles with a
+    filler dome and a walkway rail; one destructible part of a fuel depot cluster.
+    Returns (tank, rubble); origin on the ground, long axis along Z."""
+    tank = Mesh()
+    for z in (-2.6, 2.6):
+        box(tank, (-1.9, 0.0, z - 0.45), (1.9, 1.0, z + 0.45), METAL_LIGHT)  # saddle
+    loft(tank, [ring(-4.2, 1.2, 1.2, 12, 2.4), ring(-3.8, 2.0, 2.0, 12, 2.4), ring(3.8, 2.0, 2.0, 12, 2.4),
+                ring(4.2, 1.2, 1.2, 12, 2.4)], RED_PRIMARY, RED_DARK)
+    loft(tank, [ring(-1.4, 1.95, 1.95, 12, 2.4), ring(-1.1, 2.05, 2.05, 12, 2.4), ring(-0.9, 2.05, 2.05, 12, 2.4),
+                ring(-0.6, 1.95, 1.95, 12, 2.4)], OBJECTIVE_YELLOW, RED_DARK, False, False)  # hazard band
+    box(tank, (-0.5, 4.3, 0.8), (0.5, 4.8, 1.8), METAL_DARK)  # filler dome
+    box(tank, (0.9, 4.2, -3.4), (1.05, 4.9, 3.4), METAL_DARK)  # walkway rail
+    rubble = Mesh()
+    for z in (-2.6, 2.6):
+        box(rubble, (-1.9, 0.0, z - 0.45), (1.9, 0.6, z + 0.45), METAL_DARK)
+    box(rubble, (-2.1, 0.0, -3.9), (1.6, 1.1, 0.2), RED_DARK)
+    box(rubble, (-1.4, 0.0, 0.6), (2.2, 0.8, 4.3), METAL_DARK)
+    box(rubble, (-0.6, 1.1, -2.6), (0.9, 1.6, -0.8), RED_DARK)
+    return tank, rubble
+
+
+def red_fuel_tank_glb() -> bytes:
+    tank, _rubble = build_red_fuel_tank()
+    return build_glb("gu_red_fuel_tank", [Part("Tank", tank)])
+
+
+def red_fuel_tank_destroyed_glb() -> bytes:
+    _tank, rubble = build_red_fuel_tank()
+    return build_glb("gu_red_fuel_tank_destroyed", [Part("Rubble", rubble)])
+
+
 def build_target_drone(primary: int = OBJECTIVE_YELLOW, fin: int = RED_ACCENT) -> tuple[Mesh, Mesh, Vec3]:
     """DR-NEU-TGT target drone: bright yellow airframe, orange tail fin, pusher prop (art bible §5).
 
@@ -970,6 +1002,8 @@ MODELS = {
     "assets/ground/red/sam/gu_red_sam_site_destroyed.glb": red_sam_site_destroyed_glb,
     "assets/ground/red/radar/gu_red_radar.glb": red_radar_glb,
     "assets/ground/red/radar/gu_red_radar_destroyed.glb": red_radar_destroyed_glb,
+    "assets/ground/red/depot/gu_red_fuel_tank.glb": red_fuel_tank_glb,
+    "assets/ground/red/depot/gu_red_fuel_tank_destroyed.glb": red_fuel_tank_destroyed_glb,
     "assets/drones/neutral/target/dr_neu_target_drone.glb": target_drone_glb,
     "assets/drones/red/watcher/dr_red_watcher.glb": red_watcher_glb,
     "assets/drones/blue/decoy/dr_blu_decoy.glb": blue_decoy_glb,

@@ -16,14 +16,18 @@
 ## Env: PROBE_MISSION (default res://content/missions/m03/mission.tres), PROBE_ROLES (comma list of
 ## scout, fighter, bomber; default all allowed), PROBE_TIMEOUT_S (default: the mission's time limit
 ## + 5 s), PROBE_TRACE=1 (one state line every 2 s), PROBE_NO_WEAPONS=1 (control run: same passes
-## without firing, auto fire or releasing; the mission is expected to fail). Prints one JSON line per
-## role; exit 0 only when every role succeeded.
+## without firing, auto fire or releasing; the mission is expected to fail), PROBE_PRIMARY=first|last
+## (sites of the primary DestroyTargets groups are attacked before / only after every other site; "last"
+## is a player going for all stars, since the mission ends when the primary objective completes). Prints one JSON
+## line per role; exit 0 only when every role succeeded.
 extends Node
 
 const SCENE: String = "res://src/mission/mission_sandbox.tscn"
 const DEFAULT_MISSION: String = "res://content/missions/m03/mission.tres"
 const GROUND_RADIUS_M: float = 1500.0
 const THREAT_RANGE_M: float = 1200.0
+## Bombers descend from the HIGH transit band to the MID bomb band this far from the target.
+const BOMBER_RUN_IN_M: float = 450.0
 const DEFENDER_PROFILE: String = "res://content/ai/fighter_pilot.tres"
 const ROLE_NAMES: Dictionary[int, String] = {
 	AircraftDef.Role.SCOUT: "scout", AircraftDef.Role.FIGHTER: "fighter", AircraftDef.Role.BOMBER: "bomber"
@@ -45,6 +49,10 @@ var _failures: int = 0
 var _wing_command: int = -1
 var _trace: bool = OS.get_environment("PROBE_TRACE") == "1"
 var _no_weapons: bool = OS.get_environment("PROBE_NO_WEAPONS") == "1"
+## "first", "last" or "" (primary sites sorted with the others by distance).
+var _primary_order: String = OS.get_environment("PROBE_PRIMARY")
+## Spawn groups named by primary DestroyTargets objectives.
+var _primary_groups: Array[StringName] = []
 
 
 func _ready() -> void:
@@ -63,6 +71,9 @@ func _ready() -> void:
 	for objective: ObjectiveDef in mission.objectives:
 		if objective is HoldPointDef:
 			_hold_marker = (objective as HoldPointDef).capture_marker
+		var destroy: DestroyTargetsDef = objective as DestroyTargetsDef
+		if destroy != null and destroy.role == ObjectiveDef.Role.PRIMARY and destroy.target_group != &"":
+			_primary_groups.append(destroy.target_group)
 	_start_next()
 
 
@@ -95,6 +106,10 @@ func _start_next() -> void:
 	if spawn != null:
 		_pilot.egress_point = Vector2(spawn.global_position.x, spawn.global_position.z)
 	_pilot.mark = _aircraft.role == AircraftDef.Role.SCOUT
+	if bombs:
+		# Bombers cross flak cover in the HIGH band (out of flak reach) and descend only for the run.
+		_pilot.transit_band = AltitudeBand.Band.HIGH
+		_pilot.run_in_m = BOMBER_RUN_IN_M
 	var gun: WeaponDef = _gun()
 	if gun != null:
 		_pilot.gun_range_m = gun.range_m * 0.9
@@ -147,11 +162,22 @@ func _air_threat() -> bool:
 func _targets() -> Array[CombatTarget]:
 	var from: Vector2 = Vector2(_sandbox.aircraft.flight.position.x, _sandbox.aircraft.flight.position.z)
 	var sites: Array[CombatTarget] = []
+	var primary: Array[CombatTarget] = []
 	for node: Node3D in _controller.spawner.active_units():
 		var site: GroundSite = node as GroundSite
-		if site != null and site.combat_target.is_alive() and site.combat_target.team() == Team.Faction.RED:
+		if site == null or not site.combat_target.is_alive() or site.combat_target.team() != Team.Faction.RED:
+			continue
+		if _primary_order != "" and _primary_groups.has(_controller.spawner.group_of(site)):
+			primary.append(site.combat_target)
+		else:
 			sites.append(site.combat_target)
 	_sort_by_distance(sites, from)
+	_sort_by_distance(primary, from)
+	if _primary_order == "first":
+		primary.append_array(sites)
+		sites = primary
+	else:
+		sites.append_array(primary)
 	var units: Array[CombatTarget] = _battle_targets()
 	if _pilot.attack == StrikeInputSource.Attack.BOMBS:
 		units.append_array(sites)
