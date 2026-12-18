@@ -138,7 +138,15 @@ with each device in CI.
 
 ## 5. Platform UX rules
 
-- Mobile: a Bluetooth gamepad works next to touch (§1); pause on focus loss, no mandatory accounts, works offline, handles back button on Android (pause / back navigation, never exit mid-mission without confirm).
+- Mobile gamepad (M6-09): a Bluetooth gamepad works next to touch (§1).
+- Mobile lifecycle (M6-07):
+  - Focus loss or the app going to the background (call, app switch, notification shade) opens
+    the pause menu. Coming back shows that menu.
+  - Audio is muted while in the background.
+  - The screen is kept on only while a mission scene is open
+    (`display/window/energy_saving/keep_screen_on` is off; `MissionController` turns it on).
+  - Settings → Graphics → Battery saver caps the game at 30 fps.
+- Mobile: no mandatory accounts, works offline, handles back button on Android (pause / back navigation, never exit mid-mission without confirm).
 - Desktop Linux: windowed/fullscreen toggle, resolution scale, vsync, mouse capture only in mission.
 - Tablets: HUD scales by physical size (dp), not pixels.
 
