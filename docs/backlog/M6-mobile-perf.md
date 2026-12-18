@@ -1,6 +1,6 @@
 # M6 — Mobile Platforms & Performance
 milestone: M6 — Mobile Platforms & Performance
-description: Android AAB and iOS IPA pipelines, quality tiers, performance budgets on reference devices, mobile lifecycle handling. Exit: signed builds from CI, budgets met on reference devices.
+description: Android AAB and iOS IPA pipelines, quality tiers, performance budgets measured on the Android Studio emulator reference AVDs, mobile lifecycle handling. Exit: signed builds from CI, budgets met on the reference AVDs.
 
 ## [M6-01] Android release pipeline (AAB + APK) in CI
 labels: type:tech, area:platform, prio:P0, size:M
@@ -46,7 +46,7 @@ depends: M3-11
 **Scope:** Worst-case scripted benchmark (16 aircraft, 60 ground units, 200 projectiles), `--perf-record` user arg writing CSV (p50/p95/p99 frame time, peak memory, draw calls) to `user://perf/`.
 
 **Acceptance criteria**
-- [ ] CSVs for all reference devices committed in `perf/` with device + commit hash.
+- [ ] CSVs for all reference emulator AVDs (`docs/09-testing-qa.md` §6) committed in `perf/` with AVD profile, host + commit hash.
 
 ## [M6-06] Optimisation pass to meet budgets
 labels: type:tech, area:platform, prio:P0, size:L
@@ -55,7 +55,7 @@ depends: M6-05
 **Scope:** Act on benchmark data: MultiMesh for props, LODs, visibility ranges, texture streaming settings, script hot paths. GDExtension only per ADR-006 with profiler evidence.
 
 **Acceptance criteria**
-- [ ] All budgets in `docs/07-performance-budgets.md` met on MEDIUM; LOW at stable 30 fps.
+- [ ] All budgets in `docs/07-performance-budgets.md` met on the MEDIUM phone AVD; LOW phone AVD at stable 30 fps.
 
 ## [M6-07] Mobile lifecycle: pause, audio focus, thermal and battery
 labels: type:feature, area:platform, prio:P0, size:M
@@ -64,22 +64,32 @@ depends: M3-07
 **Scope:** Auto-pause on `NOTIFICATION_APPLICATION_PAUSED` / focus out; resume to pause menu; optional 30 fps battery saver; keep-screen-on only during missions.
 
 **Acceptance criteria**
-- [ ] Incoming call / app switch during mission never loses progress (manual test on Android and iOS).
-- [ ] 30-min thermal test: frame-time drift ≤ 20 %.
+- [ ] Incoming call / app switch during mission never loses progress (manual test on the Android Studio emulator: emulated call via Extended controls, Home/Overview switch; iOS once an Apple device is available).
+- [ ] 30-min endurance run on the emulator: frame-time drift ≤ 20 % (the emulator does not throttle thermally; real thermal drift is part of the pre-release physical device pass).
 
 ## [M6-08] Tablet and aspect-ratio layout pass
 labels: type:feature, area:ui, prio:P1, size:M
 depends: M5-04
 
 **Acceptance criteria**
-- [ ] All screens verified on 4:3 (iPad), 16:10 tablet, 16:9 and 20:9 phones; screenshots in PR.
+- [ ] All screens verified on Android Studio emulator AVDs with 4:3, 16:10 tablet, 16:9 and 20:9 phone screens; screenshots in PR.
 
 ## [M6-09] Gamepad support on mobile
 labels: type:feature, area:input, prio:P2, size:S
 depends: M1-08
 
 **Acceptance criteria**
-- [ ] Bluetooth controller works on Android and iOS; touch UI hides while gamepad active.
+- [ ] Gamepad works on the Android Studio emulator (host controller forwarded to the AVD); touch UI hides while gamepad active.
+
+## [M6-10] Android emulator export with Compatibility renderer
+labels: type:tech, area:platform, prio:P1, size:S
+depends: —
+
+**Scope:** Add an x86_64 Android emulator export preset that selects the Compatibility renderer, without changing the ARM64 Android release/debug preset.
+
+**Acceptance criteria**
+- [ ] Emulator preset exports x86_64 and selects Compatibility; standard Android preset remains ARM64 and Mobile.
+- [ ] APK launches on the API 37 emulator, reaches the main menu, and accepts touch input in a mission.
 
 ## [M6-11] Combine touch joystick and radar
 labels: type:feature, area:ui, prio:P1, size:S
@@ -89,5 +99,5 @@ depends: M1-09
 
 **Acceptance criteria**
 - [ ] Radar remains readable around the joystick; the joystick accepts touch and does not intercept unrelated HUD interaction.
-- [ ] Combined control stays inside safe areas across phone and tablet aspect ratios, including handedness mirroring.
+- [ ] Combined control stays inside safe areas across phone and tablet aspect ratios (emulator AVDs, display cutout on), including handedness mirroring.
 - [ ] Tests cover layout bounds, joystick intents and radar refresh/heading updates.

@@ -89,4 +89,4 @@ depends: M0-10, M5-05
 **Scope:** ENV-BORDER kit (terrain material, 15+ props, dam and castle landmarks, roads, river, farms), applied to maps M00–M05 per `docs/assets/15-mission-maps.md` §3; Blue/Red depot, factory, airfield structures (GU-*-DEPOT/FACTORY/AIRFIELD).
 
 **Acceptance criteria**
-- [ ] Map acceptance checklist (15 §5) for all Act I maps; draw-call budget met on MEDIUM device.
+- [ ] Map acceptance checklist (15 §5) for all Act I maps; draw-call budget met on the Android Studio emulator (MEDIUM phone AVD).

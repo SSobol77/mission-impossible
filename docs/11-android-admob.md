@@ -34,7 +34,8 @@ hangar and results buttons free of ads. Never gate progress, unlocks or retries 
   child-directed settings. Use UMP to refresh consent status and check eligibility before
   requesting ads. Offer privacy options where required.
 - Use Google test units for development. Check offline, no fill, denied consent, backgrounding,
-  rotation, cutouts, rapid navigation and repeated callbacks on an Android device.
+  rotation, cutouts, rapid navigation and repeated callbacks on the Android Studio emulator, then
+  once on a physical Android device before release.
 - Verify zero overlap with every button and no ads during flight on 16:9, wide phones and tablets.
   Confirm the ad-free builds contain no advertising dependency. Review the SDK distribution
   terms against the project licence before shipping.

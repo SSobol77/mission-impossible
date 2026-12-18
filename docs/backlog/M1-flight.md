@@ -1,6 +1,6 @@
 # M1 — Flight Prototype
 milestone: M1 — Flight Prototype
-description: Arcade flight model, altitude bands, camera rig, input sources (touch, gamepad, keyboard) and a first Android debug build. Exit: fighter flyable on test map on Linux and an Android device.
+description: Arcade flight model, altitude bands, camera rig, input sources (touch, gamepad, keyboard) and a first Android debug build. Exit: fighter flyable on test map on Linux and on the Android Studio emulator.
 
 ## [M1-01] Data resources: AircraftDef and AltitudeBand
 labels: type:feature, area:flight, prio:P0, size:S
@@ -91,7 +91,7 @@ depends: M1-02
 - [ ] Simultaneous stick + fire + altitude press works (3 touches).
 - [ ] Layout correct on 16:9, 19.5:9 and 4:3 aspect ratios (screenshots).
 
-## [M1-10] Android debug export on a real device
+## [M1-10] Android debug export tested on the Android emulator
 labels: type:tech, area:platform, prio:P0, size:M
 depends: M1-09
 
@@ -100,7 +100,7 @@ depends: M1-09
 **Scope:** Android export preset (arm64-v8a, landscape, immersive), debug keystore, Android SDK setup documented for Debian/Fedora in `docs/08-build-release.md`; install via `adb`.
 
 **Acceptance criteria**
-- [ ] Test map flyable with touch on at least one physical Android phone; FPS noted in PR.
+- [ ] Test map flyable with touch on the Android Studio emulator (MEDIUM phone AVD, `docs/09-testing-qa.md` §6); FPS noted in PR.
 
 ## [M1-11] Debug overlay
 labels: type:feature, area:ui, prio:P1, size:S

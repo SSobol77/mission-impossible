@@ -31,7 +31,7 @@ import re
 import subprocess
 import sys
 from dataclasses import dataclass, field
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Any
 
 ISSUE_HEADING = re.compile(r"^## \[(?P<id>M\d+-\d{2})\] (?P<title>.+?)\s*$")
@@ -250,7 +250,9 @@ def render_body(issue: Issue, id_to_number: dict[str, int]) -> str:
     else:
         deps = "none"
     header = f"**Milestone:** {issue.milestone} · **Depends on:** {deps}\n\n"
-    marker = f"\n\n<!-- backlog-id: {issue.id} | source: {issue.source.rsplit(':', 1)[0]} -->"
+    # Repository-relative source file, so bodies do not drift with the checkout location.
+    source_file = PurePosixPath(issue.source.rsplit(":", 1)[0]).name
+    marker = f"\n\n<!-- backlog-id: {issue.id} | source: docs/backlog/{source_file} -->"
     return header + issue.body + marker + FOOTER
 
 

@@ -1,10 +1,12 @@
 # 07 — Performance and Content Budgets
 
-Budgets are **release gates**, measured on the reference devices in Release export builds.
+Budgets are **release gates**, measured in Release export builds. During development they are
+measured on the Android Studio emulator reference AVDs (`docs/09-testing-qa.md` §6); before the
+release they are confirmed once on a physical device, because emulator numbers are proxies.
 
 ## 1. Reference devices
 
-| Tier | Example class (to be confirmed with real devices owned) | Target |
+| Tier | Example class (emulator AVD during development, `09` §6; physical device before release) | Target |
 |------|---------------------------------------------------------|--------|
 | LOW | Android, 3–4 GB RAM, Mali-G52 / Adreno 610 class | 30 fps stable, Compatibility or Mobile renderer |
 | MEDIUM | Android, 6 GB RAM, Adreno 6xx/7xx mid-range | 60 fps, p95 frame ≤ 20 ms |
@@ -86,7 +88,7 @@ per tier) and are applied by the `Quality` autoload (M6-03):
   3. MEDIUM otherwise;
   4. the Compatibility cap above.
 - **Calibration.** The patterns and thresholds are first estimates: the benchmark takes about 9 ms
-  on a 2.3 GHz desktop core. They must be checked against the reference devices with the M6-05
+  on a 2.3 GHz desktop core. They must be checked against the reference AVDs with the M6-05
   benchmark.
 - **Headless runs** (tests, CI simulations) skip detection, ignore a stored result, and use MEDIUM
   for `auto`.
@@ -110,5 +112,5 @@ mission ends.
 
 1. Release export; enable the in-game perf recorder with the user argument `-- --perf-record` (parsed from `OS.get_cmdline_user_args()`).
 2. Run `mission_smoke` benchmark scene (scripted flight through worst-case mission, 120 s, fixed seed).
-3. Record p50/p95/p99 frame time, peak RAM; store CSV in `perf/` with device + commit hash.
-4. Thermal test: 30 min continuous play, frame-time drift ≤ 20 %.
+3. Record p50/p95/p99 frame time, peak RAM; store CSV in `perf/` with AVD name (or physical device), host CPU/GPU + commit hash.
+4. Endurance test: 30 min continuous play, frame-time drift ≤ 20 %. On the emulator this checks leaks and drift only; thermal throttling is checked in the pre-release physical device pass.
