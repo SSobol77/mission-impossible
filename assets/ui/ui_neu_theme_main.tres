@@ -1,15 +1,15 @@
 [gd_resource type="Theme" format=3]
 
-[ext_resource type="FontFile" path="res://assets/ui/fonts/ui_neu_font_inter_var.ttf" id="1_o6jfs"]
-[ext_resource type="FontFile" path="res://assets/ui/fonts/ui_neu_font_jetbrainsmono_regular.ttf" id="2_bekpn"]
-[ext_resource type="FontFile" path="res://assets/ui/fonts/ui_neu_font_rajdhani_semibold.ttf" id="3_7g2kj"]
+[ext_resource type="FontFile" path="res://assets/ui/fonts/ui_neu_font_inter_var.ttf" id="1_x1nbl"]
+[ext_resource type="FontFile" path="res://assets/ui/fonts/ui_neu_font_jetbrainsmono_regular.ttf" id="2_yk6yo"]
+[ext_resource type="FontFile" path="res://assets/ui/fonts/ui_neu_font_rajdhani_semibold.ttf" id="3_5sbv6"]
 
 [sub_resource type="FontVariation" id="font_symbols"]
-base_font = ExtResource("2_bekpn")
+base_font = ExtResource("2_yk6yo")
 
 [sub_resource type="FontVariation" id="font_semibold"]
 fallbacks = Array[Font]([SubResource("font_symbols")])
-base_font = ExtResource("1_o6jfs")
+base_font = ExtResource("1_x1nbl")
 variation_opentype = {
 2003265652: 600
 }
@@ -168,22 +168,6 @@ corner_radius_top_right = 6
 corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
 
-[sub_resource type="StyleBoxFlat" id="check_button_hover_pressed"]
-content_margin_left = 24.0
-content_margin_top = 14.0
-content_margin_right = 24.0
-content_margin_bottom = 14.0
-bg_color = Color(0.373, 0.827, 0.953, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.373, 0.827, 0.953, 1)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
-
 [sub_resource type="StyleBoxFlat" id="check_button_normal"]
 content_margin_left = 24.0
 content_margin_top = 14.0
@@ -200,32 +184,73 @@ corner_radius_top_right = 6
 corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
 
-[sub_resource type="StyleBoxFlat" id="check_button_pressed"]
-content_margin_left = 24.0
-content_margin_top = 14.0
-content_margin_right = 24.0
-content_margin_bottom = 14.0
+[sub_resource type="FontVariation" id="font_body"]
+fallbacks = Array[Font]([SubResource("font_symbols")])
+base_font = ExtResource("1_x1nbl")
+variation_opentype = {
+2003265652: 400
+}
+
+[sub_resource type="StyleBoxFlat" id="slider_focus"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+bg_color = Color(0, 0, 0, 0)
+draw_center = false
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.949, 0.761, 0.188, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="slider_fill"]
+content_margin_left = 0.0
+content_margin_top = 5.0
+content_margin_right = 0.0
+content_margin_bottom = 5.0
 bg_color = Color(0.373, 0.827, 0.953, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
 border_color = Color(0.373, 0.827, 0.953, 1)
 corner_radius_top_left = 6
 corner_radius_top_right = 6
 corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
 
-[sub_resource type="FontVariation" id="font_body"]
-fallbacks = Array[Font]([SubResource("font_symbols")])
-base_font = ExtResource("1_o6jfs")
-variation_opentype = {
-2003265652: 400
-}
+[sub_resource type="StyleBoxFlat" id="slider_fill_hl"]
+content_margin_left = 0.0
+content_margin_top = 5.0
+content_margin_right = 0.0
+content_margin_bottom = 5.0
+bg_color = Color(0.46705, 0.85295004, 0.96005, 1)
+border_color = Color(0.373, 0.827, 0.953, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="slider_track"]
+content_margin_left = 0.0
+content_margin_top = 5.0
+content_margin_right = 0.0
+content_margin_bottom = 5.0
+bg_color = Color(0.0549, 0.0902, 0.149, 0.9)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.373, 0.827, 0.953, 0.4)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
 
 [sub_resource type="FontVariation" id="font_heading"]
 fallbacks = Array[Font]([SubResource("font_body"), SubResource("font_symbols")])
-base_font = ExtResource("3_7g2kj")
+base_font = ExtResource("3_5sbv6")
 
 [sub_resource type="StyleBoxFlat" id="hud_panel"]
 content_margin_left = 14.0
@@ -241,7 +266,7 @@ corner_radius_bottom_left = 6
 
 [sub_resource type="FontVariation" id="font_mono"]
 fallbacks = Array[Font]([SubResource("font_body")])
-base_font = ExtResource("2_bekpn")
+base_font = ExtResource("2_yk6yo")
 
 [sub_resource type="StyleBoxFlat" id="option_button_disabled"]
 content_margin_left = 24.0
@@ -404,6 +429,87 @@ corner_radius_top_right = 6
 corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
 
+[sub_resource type="StyleBoxFlat" id="tab_focus"]
+content_margin_left = 22.0
+content_margin_top = 18.0
+content_margin_right = 22.0
+content_margin_bottom = 18.0
+bg_color = Color(0, 0, 0, 0)
+draw_center = false
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.949, 0.761, 0.188, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="tab_hovered"]
+content_margin_left = 22.0
+content_margin_top = 18.0
+content_margin_right = 22.0
+content_margin_bottom = 18.0
+bg_color = Color(0.15912, 0.20604, 0.28884, 0.92)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.373, 0.827, 0.953, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="tab_selected"]
+content_margin_left = 22.0
+content_margin_top = 18.0
+content_margin_right = 22.0
+content_margin_bottom = 18.0
+bg_color = Color(0.373, 0.827, 0.953, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.373, 0.827, 0.953, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="tab_unselected"]
+content_margin_left = 22.0
+content_margin_top = 18.0
+content_margin_right = 22.0
+content_margin_bottom = 18.0
+bg_color = Color(0.086, 0.137, 0.227, 0.92)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.373, 0.827, 0.953, 0.4)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="tab_panel"]
+content_margin_left = 20.0
+content_margin_top = 20.0
+content_margin_right = 20.0
+content_margin_bottom = 20.0
+bg_color = Color(0, 0, 0, 0)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.373, 0.827, 0.953, 0.4)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
 [resource]
 default_font = SubResource("font_body")
 default_font_size = 22
@@ -426,23 +532,27 @@ CheckButton/colors/font_color = Color(0.91, 0.933, 0.961, 1)
 CheckButton/colors/font_disabled_color = Color(0.624, 0.69, 0.765, 0.5)
 CheckButton/colors/font_focus_color = Color(0.91, 0.933, 0.961, 1)
 CheckButton/colors/font_hover_color = Color(0.91, 0.933, 0.961, 1)
-CheckButton/colors/font_hover_pressed_color = Color(0.0549, 0.0902, 0.149, 1)
-CheckButton/colors/font_pressed_color = Color(0.0549, 0.0902, 0.149, 1)
+CheckButton/colors/font_hover_pressed_color = Color(0.91, 0.933, 0.961, 1)
+CheckButton/colors/font_pressed_color = Color(0.91, 0.933, 0.961, 1)
 CheckButton/constants/h_separation = 12
 CheckButton/font_sizes/font_size = 28
 CheckButton/fonts/font = SubResource("font_semibold")
 CheckButton/styles/disabled = SubResource("check_button_disabled")
 CheckButton/styles/focus = SubResource("check_button_focus")
 CheckButton/styles/hover = SubResource("check_button_hover")
-CheckButton/styles/hover_pressed = SubResource("check_button_hover_pressed")
+CheckButton/styles/hover_pressed = SubResource("check_button_hover")
 CheckButton/styles/normal = SubResource("check_button_normal")
-CheckButton/styles/pressed = SubResource("check_button_pressed")
+CheckButton/styles/pressed = SubResource("check_button_normal")
 DimLabel/base_type = &"Label"
 DimLabel/colors/font_color = Color(0.624, 0.69, 0.765, 1)
 DimLabel/constants/outline_size = 0
 DimLabel/font_sizes/font_size = 20
 DimLabel/fonts/font = SubResource("font_body")
 HBoxContainer/constants/separation = 12
+HSlider/styles/focus = SubResource("slider_focus")
+HSlider/styles/grabber_area = SubResource("slider_fill")
+HSlider/styles/grabber_area_highlight = SubResource("slider_fill_hl")
+HSlider/styles/slider = SubResource("slider_track")
 HeadingLabel/base_type = &"Label"
 HeadingLabel/colors/font_color = Color(0.91, 0.933, 0.961, 1)
 HeadingLabel/constants/outline_size = 0
@@ -514,6 +624,25 @@ ScreenMargin/constants/margin_top = 48
 StepperButton/base_type = &"Button"
 StepperButton/font_sizes/font_size = 34
 StepperButton/fonts/font = SubResource("font_heading")
+TabBar/colors/font_hovered_color = Color(0.91, 0.933, 0.961, 1)
+TabBar/colors/font_selected_color = Color(0.0549, 0.0902, 0.149, 1)
+TabBar/colors/font_unselected_color = Color(0.624, 0.69, 0.765, 1)
+TabBar/font_sizes/font_size = 24
+TabBar/fonts/font = SubResource("font_semibold")
+TabBar/styles/tab_focus = SubResource("tab_focus")
+TabBar/styles/tab_hovered = SubResource("tab_hovered")
+TabBar/styles/tab_selected = SubResource("tab_selected")
+TabBar/styles/tab_unselected = SubResource("tab_unselected")
+TabContainer/colors/font_hovered_color = Color(0.91, 0.933, 0.961, 1)
+TabContainer/colors/font_selected_color = Color(0.0549, 0.0902, 0.149, 1)
+TabContainer/colors/font_unselected_color = Color(0.624, 0.69, 0.765, 1)
+TabContainer/font_sizes/font_size = 24
+TabContainer/fonts/font = SubResource("font_semibold")
+TabContainer/styles/panel = SubResource("tab_panel")
+TabContainer/styles/tab_focus = SubResource("tab_focus")
+TabContainer/styles/tab_hovered = SubResource("tab_hovered")
+TabContainer/styles/tab_selected = SubResource("tab_selected")
+TabContainer/styles/tab_unselected = SubResource("tab_unselected")
 TitleLabel/base_type = &"Label"
 TitleLabel/colors/font_color = Color(0.91, 0.933, 0.961, 1)
 TitleLabel/constants/outline_size = 0

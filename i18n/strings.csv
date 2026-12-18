@@ -168,3 +168,42 @@ CAMPAIGN_STATUS_AVAILABLE,Available,Dostępna
 CAMPAIGN_STATUS_COMPLETED,Completed,Ukończona
 CAMPAIGN_REQUIRES,Complete first: %s,Najpierw ukończ: %s
 CAMPAIGN_SECTORS,Sectors held %d / %d,Kontrolowane sektory %d / %d
+MENU_CONTINUE,Continue,Kontynuuj
+MENU_SETTINGS,Settings,Ustawienia
+MENU_SLOTS,Choose a save slot,Wybierz zapis
+SLOT_TITLE,Slot %d,Zapis %d
+SLOT_EMPTY,Empty — new campaign,Pusty — nowa kampania
+SLOT_SUMMARY,"%d missions, %d credits, %d sectors","%d misji, %d kredytów, %d sektorów"
+SLOT_ERROR,Unreadable save (%s),Nieczytelny zapis (%s)
+SET_TAB_CONTROLS,Controls,Sterowanie
+SET_TAB_GRAPHICS,Graphics,Grafika
+SET_TAB_AUDIO,Audio,Dźwięk
+SET_TAB_LANGUAGE,Language,Język
+SET_TAB_ACCESSIBILITY,Accessibility,Dostępność
+SET_AUTO_FIRE,Auto fire,Automatyczny ogień
+SET_AIM_ASSIST,Aim assist,Wspomaganie celowania
+SET_TILT_STEERING,Tilt steering,Sterowanie przechyłem
+SET_LEFT_HANDED,Left-handed layout,Układ dla leworęcznych
+SET_TOUCH_SCALE,Touch control size,Rozmiar przycisków dotykowych
+SET_TOUCH_OPACITY,Touch control opacity,Przezroczystość przycisków dotykowych
+SET_STICK_DEAD_ZONE,Touch stick dead zone,Martwa strefa drążka dotykowego
+SET_PAD_DEAD_ZONE,Gamepad dead zone,Martwa strefa pada
+SET_PAD_RESPONSE,Gamepad response curve,Krzywa reakcji pada
+SET_QUALITY,Effects quality,Jakość efektów
+SET_FRAME_CAP,Frame rate limit,Limit klatek
+SET_MASTER,Master volume,Głośność ogólna
+SET_MUSIC,Music volume,Głośność muzyki
+SET_SFX,Effects volume,Głośność efektów
+SET_VOICE,Voice volume,Głośność głosów
+SET_LANGUAGE,Language,Język
+SET_COLORBLIND,Colour-blind friendly colours,Kolory dla daltonistów
+SET_TEXT_SCALE,Text size,Rozmiar tekstu
+SET_REDUCE_SHAKE,Reduce camera shake,Ogranicz drgania kamery
+SET_REDUCE_FLASHES,Reduce flashes,Ogranicz błyski
+SET_HOLD_TO_TOGGLE,Toggle instead of hold,Przełączanie zamiast przytrzymania
+SET_VALUE_AUTO,Automatic,Automatycznie
+SET_VALUE_LOW,Low,Niska
+SET_VALUE_MEDIUM,Medium,Średnia
+SET_VALUE_HIGH,High,Wysoka
+SET_VALUE_EN,English,English
+SET_VALUE_PL,Polski,Polski

@@ -78,7 +78,15 @@ preview from the mission's markers, visible objectives, recommended role) → Mi
 (`src/mission/mission_sandbox.tscn`) → Results (shown 2.5 s after the end banner: outcome,
 reason, stars, kills, time, credits; `Continue` / `Retry`) → Main Menu.
 
-**Campaign map (M5-04).** Main Menu → `Campaign` → Campaign Map
+**Main menu (M5-09).** `Continue` (shown only when the last played slot, `general/last_slot`,
+still holds a readable campaign; it has focus then) opens that slot's campaign map. `Campaign`
+opens the slot picker: three slots with missions completed, credits and sectors held, or
+"Empty — new campaign"; an unreadable slot shows its error and is disabled, so the menu never
+overwrites it. Choosing a slot remembers it for Continue. `Settings` opens five tabs (Controls,
+Graphics, Audio, Language, Accessibility); every control is bound to one `Settings` key and is
+saved on change, so all settings survive a restart. A language change applies at once.
+
+**Campaign map (M5-04).** Main Menu → `Campaign` → slot → Campaign Map
 (`src/ui/campaign/campaign_map.tscn`): act header, credits, sectors held, the paper map with
 the 12 sectors, front line, prerequisite links and one node per mission (lock icon when
 locked, star when completed). Focus or tap selects a node; pressing it moves focus to

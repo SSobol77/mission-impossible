@@ -3,7 +3,8 @@
 ## the sector map with mission nodes (CampaignMapView) and a panel for the selected mission with
 ## Fly and Back. Mission availability comes from `CampaignDef` prerequisites. Wide screens (phones)
 ## put the panel beside the map, tall ones (tablets) below it.
-## Session: `SceneRouter.current_params[CampaignService.PARAM]`, else save slot 1 is opened.
+## Session: `SceneRouter.current_params[CampaignService.PARAM]`, else the last played save slot
+## (`general/last_slot`, slot 1 when none) is opened.
 class_name CampaignMap
 extends Control
 
@@ -86,13 +87,16 @@ func _open_session() -> void:
 	if active is CampaignService:
 		session = active
 	else:
+		var slot: int = Settings.get_value(&"general", &"last_slot")
+		if slot < 1 or slot > 3:
+			slot = DEFAULT_SLOT
 		var opened: CampaignService = CampaignService.new()
-		var err: Error = opened.open_slot(SaveService, DEFAULT_SLOT)
+		var err: Error = opened.open_slot(SaveService, slot)
 		if err == OK:
 			session = opened
 		else:
 			# Never replace an unreadable save: show the map read-only with the error.
-			error_text = "Campaign %d: %s" % [DEFAULT_SLOT, error_string(err)]
+			error_text = "Campaign %d: %s" % [slot, error_string(err)]
 	state = session.snapshot() if session != null else CampaignState.new()
 
 

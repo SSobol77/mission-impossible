@@ -50,7 +50,7 @@ CI enforces 1, 3 and 5 with a grep-based architecture check (issue M0-07).
 | `Rng` | Seeded, stream-split RNG | `seed_mission(seed:int)`, `stream(name:StringName) -> RandomNumberGenerator` |
 | `GameClock` | Pause, time scale, mission time | `mission_time_s`, `set_paused(bool)` |
 | `SaveService` | Atomic JSON save/load, migration | `load_slot(i) -> SaveData`, `save_slot(i, data) -> Error` |
-| `Settings` | User settings (`user://settings.cfg`) | `get_value`, `set_value`, `settings_changed` signal |
+| `Settings` | User settings (`user://settings.cfg`) | `get_value`, `set_value`, `settings_changed` signal; applies `general/language` (TranslationServer locale; `auto` = OS language if supported, else English) and `graphics/frame_cap` (`Engine.max_fps`, not in headless runs); `general/last_slot` = slot Continue resumes |
 | `SceneRouter` | Scene transitions, loading screen, async load | `goto(scene_path, params:Dictionary)` |
 | `AudioDirector` | Bus layout (docs/assets/13 §5), volume settings, shared pool of 24 voices with priorities and loop virtualisation | `play_3d`, `play_2d`, `create_loop() -> AudioLoop`, `release_loop`, `report()` |
 | `EventLog` | Ring buffer of gameplay events for debugging/telemetry (local only) | `record(category, data)`, `entries()`, `dump_to(path)` (named `record` to avoid shadowing the built-in `log()`) |
@@ -138,8 +138,8 @@ AI pilots and the replay system implement the **same** interface → AI and test
 ### 4.5 Campaign state
 `CampaignState` (serialised into save): completed missions + stars, credits, unlocked aircraft, upgrade levels, front-line sector ownership, settings version. All mutations through `CampaignService` methods that validate (e.g. cannot spend more credits than owned).
 
-**Campaign transactions (M5-02).** The main menu opens slot 1 until M5-09 adds slot
-selection. Briefing, hangar and retry pass one CampaignService instance in the scene
+**Campaign transactions (M5-02).** The main menu opens the slot chosen in the slot picker,
+or the last played slot through Continue (M5-09). Briefing, hangar and retry pass one CampaignService instance in the scene
 parameters. Standalone missions omit it. A missing slot starts empty. A failed load
 leaves the active session untouched. A mutation writes the candidate to SaveService
 before replacing live state. Callers receive independent snapshots.
@@ -172,7 +172,7 @@ acyclic prerequisites, a first mission without prerequisites, existing missions 
 `CampaignService.take_last_flipped()` returns, once, the sectors the last applied result
 turned Blue; the map blends them from Red to Blue and cross-fades the front line.
 `src/ui/campaign/campaign_map.tscn` reads the session from the scene parameters (else it
-opens slot 1). Briefing Back, pause Quit and results Continue return to the map when a
+opens `general/last_slot`, slot 1 when none). Briefing Back, pause Quit and results Continue return to the map when a
 session is present (`CampaignMap.exit_path/exit_params`), else to the main menu.
 Only runtime copies change. The debug overlay shows the effective stats.
 
