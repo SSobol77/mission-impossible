@@ -38,6 +38,8 @@ func test_every_act_one_map_uses_the_border_kit() -> void:
 
 
 func test_every_map_has_one_landmark_and_its_lighting_preset() -> void:
+	# Maps are authored for HIGH; `Quality` rewrites the sun for the active tier when it enters the tree.
+	Quality.set_session_tier(QualityProfile.Tier.HIGH)
 	for mission: String in LIGHTING:
 		var map: Node3D = _map(mission)
 		assert_str(str(map.get_meta(&"lighting"))).override_failure_message(mission).is_equal(LIGHTING[mission])
@@ -50,6 +52,18 @@ func test_every_map_has_one_landmark_and_its_lighting_preset() -> void:
 		var sun: DirectionalLight3D = map.get_node("Sun") as DirectionalLight3D
 		assert_bool(sun.shadow_enabled).is_true()
 		assert_int(sun.directional_shadow_mode).is_equal(DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS)
+	Quality.set_session_tier(-1)
+
+
+func test_map_sun_follows_the_active_quality_tier() -> void:
+	Quality.set_session_tier(QualityProfile.Tier.LOW)
+	var low_sun: DirectionalLight3D = _map("m01").get_node("Sun") as DirectionalLight3D
+	assert_bool(low_sun.shadow_enabled).is_false()
+	Quality.set_session_tier(QualityProfile.Tier.MEDIUM)
+	var medium_sun: DirectionalLight3D = _map("m02").get_node("Sun") as DirectionalLight3D
+	assert_bool(medium_sun.shadow_enabled).is_true()
+	assert_int(medium_sun.directional_shadow_mode).is_equal(DirectionalLight3D.SHADOW_ORTHOGONAL)
+	Quality.set_session_tier(-1)
 
 
 func test_terrain_only_receives_shadows_on_act_one_maps() -> void:

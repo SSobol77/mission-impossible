@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-2.0-only
 ## Effect quality tiers (docs/assets/12 §0): particle count x0.4 / x1 / x1.5. The budget of
-## 2,000 visible particles applies to MEDIUM. Selected by the `graphics/quality_tier` setting
-## ("auto" maps to MEDIUM until device detection lands in M6).
+## 2,000 visible particles applies to MEDIUM. Follows the active graphics tier of the `Quality`
+## autoload (setting, first-run detection, runtime step-down).
 class_name FxTier
 extends RefCounted
 
@@ -22,6 +22,10 @@ static func from_setting(value: StringName) -> Tier:
 			return Tier.HIGH
 		_:
 			return Tier.MEDIUM
+
+
+static func from_quality(tier: QualityProfile.Tier) -> Tier:
+	return clampi(tier, Tier.LOW, Tier.HIGH) as Tier
 
 
 static func name_of(tier: Tier) -> String:
