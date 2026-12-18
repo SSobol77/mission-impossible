@@ -92,6 +92,7 @@ and RTB keep their priority. Aircraft machine guns (`twin_mg`, `light_mg`) hit g
 | Supply truck | 40 | — | — | Convoys; destroying them slows enemy reinforcements |
 | Bridge | 400 | — | — | Destructible chokepoint, bombs only |
 | Factory / Depot | 600 | — | — | Strike targets |
+| Fuel tank (Red depot) | 150, armour 5 | — | — | `STRUCTURE`, strike target of M04 (5 per depot); bombs 115 dmg after armour, twin MG 3 |
 | Airfield | 800 | — | — | Spawns enemy fighters until destroyed/disabled |
 | HQ | 1,000 | Light AA | LOW, MID | Act finale targets |
 

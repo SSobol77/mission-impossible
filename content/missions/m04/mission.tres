@@ -1,0 +1,132 @@
+[gd_resource type="Resource" script_class="MissionDef" format=3]
+
+[ext_resource type="Script" path="res://src/data/mission/mission_def.gd" id="1_mission"]
+[ext_resource type="PackedScene" path="res://content/missions/m04/map.tscn" id="2_map"]
+[ext_resource type="Resource" path="res://content/aircraft/blue_bomber_t1.tres" id="3_bomber"]
+[ext_resource type="Resource" path="res://content/aircraft/blue_fighter_t1.tres" id="4_fighter"]
+[ext_resource type="Resource" path="res://content/units/red_fuel_tank.tres" id="5_tank"]
+[ext_resource type="Resource" path="res://content/units/red_aa_gun.tres" id="6_aa"]
+[ext_resource type="Script" path="res://src/data/mission/destroy_targets_def.gd" id="7_destroy"]
+[ext_resource type="Script" path="res://src/data/mission/spawn_group_def.gd" id="8_group"]
+[ext_resource type="Script" path="res://src/data/mission/trigger_def.gd" id="9_trigger"]
+[ext_resource type="Script" path="res://src/data/mission/time_condition_def.gd" id="10_time"]
+[ext_resource type="Script" path="res://src/data/mission/objective_state_condition_def.gd" id="11_objstate"]
+[ext_resource type="Script" path="res://src/data/mission/show_message_action_def.gd" id="12_message"]
+[ext_resource type="Script" path="res://src/data/mission/reward_def.gd" id="13_reward"]
+[ext_resource type="Script" path="res://src/data/mission/objective_def.gd" id="14_objective"]
+[ext_resource type="Script" path="res://src/data/mission/trigger_condition_def.gd" id="15_condition"]
+[ext_resource type="Script" path="res://src/data/mission/trigger_action_def.gd" id="16_action"]
+[ext_resource type="Script" path="res://src/data/aircraft_def.gd" id="17_aircraft"]
+
+[sub_resource type="Resource" id="Objective_depot"]
+script = ExtResource("7_destroy")
+target_group = &"depot_tanks"
+id = &"depot"
+title_key = &"OBJ_M04_DEPOT"
+
+[sub_resource type="Resource" id="Objective_ring"]
+script = ExtResource("7_destroy")
+target_group = &"aa_ring"
+id = &"aa_ring_down"
+role = 1
+title_key = &"OBJ_M04_RING"
+
+[sub_resource type="Resource" id="Objective_flak"]
+script = ExtResource("7_destroy")
+target_group = &"flak_line"
+id = &"flak_line_down"
+role = 2
+title_key = &"OBJ_M04_FLAK"
+
+[sub_resource type="Resource" id="Rewards"]
+script = ExtResource("13_reward")
+base_credits = 200
+per_star_credits = 80
+per_kill_credits = 5
+sectors_flipped = Array[StringName]([&"sector_a1"])
+
+[sub_resource type="Resource" id="Group_depot"]
+script = ExtResource("8_group")
+id = &"depot_tanks"
+unit = ExtResource("5_tank")
+count = 5
+spawn_marker = &"depot_tanks"
+spawn_at_start = true
+
+[sub_resource type="Resource" id="Group_ring"]
+script = ExtResource("8_group")
+id = &"aa_ring"
+unit = ExtResource("6_aa")
+count = 3
+spawn_marker = &"aa_ring"
+spawn_at_start = true
+
+[sub_resource type="Resource" id="Group_flak"]
+script = ExtResource("8_group")
+id = &"flak_line"
+unit = ExtResource("6_aa")
+count = 2
+spawn_marker = &"flak_line"
+spawn_at_start = true
+
+[sub_resource type="Resource" id="Act_start"]
+script = ExtResource("12_message")
+text_key = &"MSG_M04_START"
+duration_s = 5.0
+
+[sub_resource type="Resource" id="Cond_start"]
+script = ExtResource("10_time")
+after_s = 0.5
+
+[sub_resource type="Resource" id="Trigger_start"]
+script = ExtResource("9_trigger")
+id = &"start"
+conditions = Array[ExtResource("15_condition")]([SubResource("Cond_start")])
+actions = Array[ExtResource("16_action")]([SubResource("Act_start")])
+
+[sub_resource type="Resource" id="Act_flak"]
+script = ExtResource("12_message")
+text_key = &"MSG_M04_FLAK_DOWN"
+speaker = 2
+duration_s = 4.0
+
+[sub_resource type="Resource" id="Cond_flak"]
+script = ExtResource("11_objstate")
+objective_id = &"flak_line_down"
+
+[sub_resource type="Resource" id="Trigger_flak"]
+script = ExtResource("9_trigger")
+id = &"flak_down"
+conditions = Array[ExtResource("15_condition")]([SubResource("Cond_flak")])
+actions = Array[ExtResource("16_action")]([SubResource("Act_flak")])
+
+[sub_resource type="Resource" id="Act_ring"]
+script = ExtResource("12_message")
+text_key = &"MSG_M04_RING_DOWN"
+duration_s = 4.0
+
+[sub_resource type="Resource" id="Cond_ring"]
+script = ExtResource("11_objstate")
+objective_id = &"aa_ring_down"
+
+[sub_resource type="Resource" id="Trigger_ring"]
+script = ExtResource("9_trigger")
+id = &"ring_down"
+conditions = Array[ExtResource("15_condition")]([SubResource("Cond_ring")])
+actions = Array[ExtResource("16_action")]([SubResource("Act_ring")])
+
+[resource]
+script = ExtResource("1_mission")
+id = &"m04"
+title_key = &"MISSION_M04_TITLE"
+briefing_key = &"MISSION_M04_BRIEFING"
+map_scene = ExtResource("2_map")
+mission_seed = 20261218
+allowed_aircraft = Array[ExtResource("17_aircraft")]([ExtResource("3_bomber"), ExtResource("4_fighter")])
+recommended_role = 2
+player_lives = 3
+time_limit_s = 480.0
+objectives = Array[ExtResource("14_objective")]([SubResource("Objective_depot"), SubResource("Objective_ring"), SubResource("Objective_flak")])
+triggers = Array[ExtResource("9_trigger")]([SubResource("Trigger_start"), SubResource("Trigger_flak"), SubResource("Trigger_ring")])
+spawn_groups = Array[ExtResource("8_group")]([SubResource("Group_depot"), SubResource("Group_ring"), SubResource("Group_flak")])
+rewards = SubResource("Rewards")

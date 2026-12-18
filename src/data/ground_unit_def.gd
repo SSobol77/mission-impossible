@@ -57,6 +57,9 @@ enum Kind { AA_GUN = 0, SAM = 1, RADAR = 2, TANK = 3, TRUCK = 4, STRUCTURE = 5 }
 ## Visual model (glTF scene, origin on the ground, forward = -Z). Lane units are drawn from it in
 ## bulk by `GroundBattleView`; null falls back to a box hull.
 @export var model: PackedScene
+## Destroyed state of a structure (glTF scene, same origin as `model`). Used by StructureSite, whose
+## scene builds both from the definition; other ground sites carry their rubble in their own scene.
+@export var rubble_model: PackedScene
 
 
 func aim_error_for(level: Difficulty.Level) -> float:
@@ -91,6 +94,11 @@ func validate() -> PackedStringArray:
 			errors.append("lock_time_without_radar_s must be >= lock_time_s")
 	if kind == Kind.RADAR and not (radar_range_m > 0.0):
 		errors.append("radar station needs radar_range_m > 0")
+	if kind == Kind.STRUCTURE:
+		if model == null:
+			errors.append("structure needs a model")
+		if weapon_id != &"":
+			errors.append("structure must be unarmed (weapon_id must be empty)")
 	return errors
 
 

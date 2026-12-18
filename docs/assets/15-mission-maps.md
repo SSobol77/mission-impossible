@@ -38,7 +38,7 @@ metadata holds its `MissionBoundsDef`; `src/flight/flight_sandbox.tscn` flies it
 | M01 | 4×4 km | day_clear | South edge | 4 recon targets along the river ford line | 3 AA, 1 Watcher drone | Castle hill |
 | M02 | 4×4 km | day_clear | Centre over Blue town | Red bomber waves from north edge toward town (zone F8) | Bombers + escorts | Town church tower |
 | M03 | 5×5 km | day_clear | South-east of the ford | Capture point at the river ford (Red-owned at start); one ground lane from the Blue staging area (SE) across the ford to the Red rear (W bank). Implemented on the M1 test terrain (M4-09, `M03_MARKERS`/`LANE_FORD` in `tools/gen_test_map.py`); the second lane comes with the Act I map art | Red tanks, 2 AA (W bank, out of flak range of the ford), 2 fighters after 180 s | Ford with ruined bridge |
-| M04 | 4×4 km | day_overcast | South | Fuel depot cluster (5 tanks) in valley J3 | AA ring, 1 SAM-less flak line | Depot tanks |
+| M04 | 4×4 km | day_overcast | South | Fuel depot cluster (5 tanks) in the north-west valley (west bank). Implemented on the M1 test terrain (M5-07, `M04_MARKERS` in `tools/gen_test_map.py`): depot at (-850, -950), tanks on a 55 m circle; the dedicated map comes with the Act I map art | AA ring (3 flak guns on a 600 m circle around the depot), flak line (2 guns on the east bank, covering the river route) | Depot tanks |
 | M05 | 5×5 km | dusk | Escorting 3 Blue bombers from S | Bombers path to bridgehead at north | Fighters waves, AA | Bridgehead |
 | M06 | 5×5 km | day_overcast | East | Convoy routes: rail + road, exits west | Escorts, Hornet swarm | Rail bridge |
 | M07 | 4×4 km | night | South | Photograph 5 lit factory targets | AA with searchlights, Watcher | Steel works chimneys |
