@@ -113,7 +113,7 @@ func retry() -> void:
 
 func continue_to_menu() -> void:
 	GameClock.set_paused(false)
-	_go(MAIN_MENU)
+	_go(CampaignMap.exit_path(SceneRouter.current_params), CampaignMap.exit_params(SceneRouter.current_params))
 
 
 func _unhandled_input(event: InputEvent) -> void:

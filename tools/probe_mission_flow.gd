@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-2.0-only
-## End-to-end screen flow probe (M3-07 acceptance): Main Menu → Briefing → Hangar (M4-03) →
-## Mission → (pause,
-## resume) → Results → Main Menu, driven only by injected input events, once per device:
+## End-to-end screen flow probe (M3-07 acceptance): Main Menu → Campaign map (M5-04) → Briefing →
+## Hangar (M4-03) → Mission → (pause, resume) → Results → Campaign map, driven only by injected
+## input events, once per device (later passes start on the campaign map):
 ## keyboard (Enter / Esc), gamepad (A / Start) and touch (taps on the focused button; pause via
 ## the Android back request, because touch has no pause key). Runs the real scenes through
 ## SceneRouter from the boot scene. The mission is ended by completing its primary objective via
@@ -11,15 +11,16 @@
 ## Prints one JSON line per device pass and a summary; exit 1 on any failed step.
 extends Node
 
-enum Step { MENU, BRIEFING, HANGAR, MISSION, PAUSED, RESUMED, RESULTS, BACK_IN_MENU }
+enum Step { MENU, MAP, MAP_FLY, BRIEFING, HANGAR, MISSION, PAUSED, RESUMED, RESULTS, BACK_IN_MAP }
 
 const BOOT: String = "res://src/ui/boot/boot.tscn"
 const MAIN_MENU: String = "res://src/ui/main_menu/main_menu.tscn"
+const CAMPAIGN_MAP: String = "res://src/ui/campaign/campaign_map.tscn"
 const BRIEFING: String = "res://src/ui/mission/briefing.tscn"
 const HANGAR: String = "res://src/ui/mission/hangar.tscn"
 const MISSION: String = "res://src/mission/mission_sandbox.tscn"
 const STEP_NAMES: PackedStringArray = [
-	"menu", "briefing", "hangar", "mission", "paused", "resumed", "results", "menu_again"
+	"menu", "map", "map_fly", "briefing", "hangar", "mission", "paused", "resumed", "results", "map_again"
 ]
 
 var _devices: PackedStringArray = ["keyboard", "gamepad", "touch"]
@@ -78,6 +79,10 @@ func _process(delta: float) -> void:
 	match _step:
 		Step.MENU:
 			_on_menu(scene)
+		Step.MAP:
+			_on_map(scene)
+		Step.MAP_FLY:
+			_on_map_fly(scene)
 		Step.BRIEFING:
 			_on_briefing(scene)
 		Step.HANGAR:
@@ -90,8 +95,8 @@ func _process(delta: float) -> void:
 			_on_resumed(scene)
 		Step.RESULTS:
 			_on_results(scene)
-		Step.BACK_IN_MENU:
-			_on_back_in_menu(scene)
+		Step.BACK_IN_MAP:
+			_on_back_in_map(scene)
 
 
 func _on_menu(scene: Node) -> void:
@@ -101,6 +106,27 @@ func _on_menu(scene: Node) -> void:
 	if not button.has_focus():
 		return
 	_activate(button)
+	_next(Step.MAP)
+
+
+## The next mission's node has focus; pressing it moves focus to Fly.
+func _on_map(scene: Node) -> void:
+	if scene.scene_file_path != CAMPAIGN_MAP:
+		return
+	var map: CampaignMap = scene as CampaignMap
+	var node: Button = map.view.buttons.get(map.selected)
+	if node == null or not node.has_focus() or _wait_frames(5):
+		return
+	_log.append("mission: %s" % map.selected)
+	_activate(node)
+	_next(Step.MAP_FLY)
+
+
+func _on_map_fly(scene: Node) -> void:
+	var map: CampaignMap = scene as CampaignMap
+	if map == null or not map.fly_button.has_focus() or _wait_frames(5):
+		return
+	_activate(map.fly_button)
 	_next(Step.BRIEFING)
 
 
@@ -160,18 +186,18 @@ func _on_results(scene: Node) -> void:
 		return
 	_log.append("result: %s" % " | ".join(results.lines))
 	_activate(results.continue_button)
-	_next(Step.BACK_IN_MENU)
+	_next(Step.BACK_IN_MAP)
 
 
-func _on_back_in_menu(scene: Node) -> void:
-	if scene.scene_file_path != MAIN_MENU:
+func _on_back_in_map(scene: Node) -> void:
+	if scene.scene_file_path != CAMPAIGN_MAP:
 		return
 	var report: Dictionary = {"device": _devices[_device_index], "ok": true, "steps": _log}
 	print(JSON.stringify(report))
 	_passes.append(report)
 	_device_index += 1
 	_log = []
-	_step = Step.MENU
+	_step = Step.MAP
 	_step_time = 0.0
 	_acted = false
 	if _device_index >= _devices.size():

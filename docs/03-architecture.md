@@ -158,6 +158,22 @@ Upgrade keys are `aircraft_id/track`. Each purchase deducts credits and advances
 a level in one transaction. Engine adds 5 m/s to maximum speed, Armor adds 15 HP
 and Weapons adds 10% of baseline game power per level. Prices are 100, 200 and
 350 credits. The hangar and flight apply the same modifiers after loadout selection.
+
+**Campaign map (M5-04).** `content/campaign/blue_campaign.tres` is a `CampaignDef`
+(`src/campaign/`): four `CampaignActDef`s, twelve `CampaignSectorDef` polygons in map
+space (0..1, north up; neighbours share corner points exactly) with their initial owner,
+and `CampaignMissionDef` nodes (mission id, `mission_path`, act, map position,
+`requires`). A mission is COMPLETED when `CampaignState.stars` has it, AVAILABLE when
+every prerequisite is completed, else LOCKED. Sector owner = saved `sectors` entry, else
+the initial owner. The front line is every polygon edge shared by two sectors of
+different owners (`front_edges`). `validate()` checks 12 unique sectors, known and
+acyclic prerequisites, a first mission without prerequisites, existing missions whose
+`MissionDef.id` equals the node id, and reward sectors that exist on the map.
+`CampaignService.take_last_flipped()` returns, once, the sectors the last applied result
+turned Blue; the map blends them from Red to Blue and cross-fades the front line.
+`src/ui/campaign/campaign_map.tscn` reads the session from the scene parameters (else it
+opens slot 1). Briefing Back, pause Quit and results Continue return to the map when a
+session is present (`CampaignMap.exit_path/exit_params`), else to the main menu.
 Only runtime copies change. The debug overlay shows the effective stats.
 
 **Save slots (M5-01).** The SaveService autoload accepts slot numbers 1–3. Pass a nonempty
