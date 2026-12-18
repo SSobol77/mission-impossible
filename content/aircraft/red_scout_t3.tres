@@ -1,7 +1,9 @@
-[gd_resource type="Resource" script_class="AircraftDef" load_steps=5 format=3]
+[gd_resource type="Resource" script_class="AircraftDef" load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://src/data/aircraft_def.gd" id="1_def"]
 [ext_resource type="PackedScene" path="res://assets/aircraft/red/scout_t3/ac_red_scout_t3.glb" id="2_model"]
+[ext_resource type="PackedScene" path="res://assets/aircraft/red/scout_t3/ac_red_scout_t3_lod1.glb" id="lod1_model"]
+[ext_resource type="PackedScene" path="res://assets/aircraft/red/scout_t3/ac_red_scout_t3_wreck.glb" id="wreck_model"]
 [ext_resource type="Resource" path="res://content/abilities/mark_scout.tres" id="3_mark"]
 [ext_resource type="Resource" path="res://content/abilities/decoy_scout_red.tres" id="4_decoy"]
 
@@ -14,6 +16,8 @@ team = 1
 tier = 3
 is_drone = false
 model_scene = ExtResource("2_model")
+model_lod1 = ExtResource("lod1_model")
+wreck_scene = ExtResource("wreck_model")
 min_speed = 75.5
 cruise_speed = 120.0
 max_speed = 177.5

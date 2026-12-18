@@ -8,7 +8,9 @@ Rules
       Categories ac dr gu wp env fx ui pal use faction blu|red|neu; sfx mus vo vid amb take any token.
   A2  Provenance: a source in source_assets/ with the same relative path and stem (any extension),
       or an entry in ASSETS_LICENSES.md, or an entry in assets/generated_assets.txt.
-  A3  Triangle budget of .glb files by folder (LOD0 as exported; Godot generates further LODs).
+  A3  Triangle budget of .glb files by folder (LOD0 as exported; Godot generates further LODs);
+      an explicit aircraft LOD1 (`*_lod1.glb`) has its own budget of 600.
+  A4  Wreck chunks (`*_wreck.glb`): 2-4 meshes, each within 150 triangles (art bible §4).
 
 Exit 1 with `path: An message` lines on any violation.
 """
@@ -42,10 +44,13 @@ TRI_BUDGETS: list[tuple[str, int]] = [
     ("env/", 300),  # props; landmarks and terrain overridden below
 ]
 TRI_OVERRIDES: list[tuple[str, int]] = [("/landmarks/", 8000), ("/terrain/", 8000)]
+LOD1_BUDGET = 600
+WRECK_CHUNKS = (2, 4)
+WRECK_CHUNK_BUDGET = 150
 
 
-def glb_triangles(path: Path) -> int:
-    """Count triangles of all mesh primitives in a binary glTF (reads only the JSON chunk)."""
+def glb_mesh_triangles(path: Path) -> list[int]:
+    """Triangles of each mesh of a binary glTF (reads only the JSON chunk)."""
     data = path.read_bytes()
     if len(data) < 20 or data[:4] != b"glTF":
         raise ValueError("not a binary glTF file")
@@ -54,8 +59,9 @@ def glb_triangles(path: Path) -> int:
         raise ValueError("first chunk is not JSON")
     doc = json.loads(data[20:20 + chunk_len].decode("utf-8"))
     accessors = doc.get("accessors", [])
-    total = 0
+    counts: list[int] = []
     for mesh in doc.get("meshes", []):
+        total = 0
         for prim in mesh.get("primitives", []):
             mode = prim.get("mode", 4)
             if "indices" in prim:
@@ -66,10 +72,18 @@ def glb_triangles(path: Path) -> int:
                 total += count // 3
             elif mode in (5, 6):  # strip / fan
                 total += max(0, count - 2)
-    return total
+        counts.append(total)
+    return counts
+
+
+def glb_triangles(path: Path) -> int:
+    """Count triangles of all mesh primitives in a binary glTF."""
+    return sum(glb_mesh_triangles(path))
 
 
 def tri_budget(rel_in_assets: str) -> int | None:
+    if rel_in_assets.startswith("aircraft/") and rel_in_assets.endswith("_lod1.glb"):
+        return LOD1_BUDGET
     for marker, budget in TRI_OVERRIDES:
         if marker in "/" + rel_in_assets:
             return budget
@@ -77,6 +91,17 @@ def tri_budget(rel_in_assets: str) -> int | None:
         if rel_in_assets.startswith(prefix):
             return budget
     return None
+
+
+def wreck_problems(rel: str, per_mesh: list[int]) -> list[str]:
+    lo, hi = WRECK_CHUNKS
+    problems: list[str] = []
+    if not lo <= len(per_mesh) <= hi:
+        problems.append(f"{rel}: A4 {len(per_mesh)} wreck chunks, expected {lo}-{hi}")
+    for k, tris in enumerate(per_mesh):
+        if tris > WRECK_CHUNK_BUDGET:
+            problems.append(f"{rel}: A4 chunk {k + 1} has {tris} triangles, budget {WRECK_CHUNK_BUDGET}")
+    return problems
 
 
 def check(root: Path) -> list[str]:
@@ -114,11 +139,14 @@ def check(root: Path) -> list[str]:
         if path.suffix == ".glb":
             budget = tri_budget(rel_in_assets)
             try:
-                tris = glb_triangles(path)
+                per_mesh = glb_mesh_triangles(path)
             except (ValueError, KeyError, IndexError, json.JSONDecodeError) as exc:
                 problems.append(f"{rel}: A3 cannot read glTF ({exc})")
                 continue
-            if budget is not None and tris > budget:
+            tris = sum(per_mesh)
+            if path.stem.endswith("_wreck"):
+                problems += wreck_problems(rel, per_mesh)
+            elif budget is not None and tris > budget:
                 problems.append(f"{rel}: A3 {tris} triangles exceed budget {budget}")
     return problems
 

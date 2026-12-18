@@ -1,7 +1,9 @@
-[gd_resource type="Resource" script_class="AircraftDef" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="AircraftDef" load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://src/data/aircraft_def.gd" id="1_def"]
 [ext_resource type="PackedScene" path="res://assets/aircraft/red/fighter_t3/ac_red_fighter_t3.glb" id="2_model"]
+[ext_resource type="PackedScene" path="res://assets/aircraft/red/fighter_t3/ac_red_fighter_t3_lod1.glb" id="lod1_model"]
+[ext_resource type="PackedScene" path="res://assets/aircraft/red/fighter_t3/ac_red_fighter_t3_wreck.glb" id="wreck_model"]
 
 [resource]
 script = ExtResource("1_def")
@@ -12,6 +14,8 @@ team = 1
 tier = 3
 is_drone = false
 model_scene = ExtResource("2_model")
+model_lod1 = ExtResource("lod1_model")
+wreck_scene = ExtResource("wreck_model")
 min_speed = 60.0
 cruise_speed = 102.0
 max_speed = 156.0

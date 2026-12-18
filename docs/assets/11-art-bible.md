@@ -79,6 +79,22 @@ budget; the Godot importer still generates LODs (`meshes/generate_lods=true`).
 Each aircraft additionally needs: `_dmg` material state (palette offset to charred swatches, no
 extra mesh), 2–4 wreck chunks (≤ 150 tris each) for break-up, propeller/blur disc or jet exhaust.
 
+**LOD1, wrecks and damage state (M4-10).** `tools/gen_aircraft_lods.py` derives two files from
+each committed LOD0 (all 18 airframes, Blue and Red) by vertex clustering (grid cell found by
+binary search, collapsed faces dropped, palette colour per face kept, flat normals):
+
+| File | Content | Budget (`check_assets.py`) |
+|------|---------|----------------------------|
+| `ac_<tm>_<role>_t<n>_lod1.glb` | `Body` + the same `Propeller*` nodes and `prop_spin` | A3: 600 (actual 394–600) |
+| `ac_<tm>_<role>_t<n>_wreck.glb` | `Chunk1..4` (forward fuselage, rear fuselage, left wing, right wing), charred palette rows (variant 6), each centred on its own node | A4: 2–4 chunks, ≤ 150 each |
+
+The `_dmg` state is `assets/palette/pal_neu_material_dmg.tres` (the palette material with
+`uv1_offset.y = 0.75`: rows of variant 0 map onto the charred variant 6), set as material override
+on every mesh while HP < `AircraftDef.damaged_hp_ratio` (default 25 %, the FX-DMG-FIRE threshold).
+Runtime: `AircraftVisual` shows LOD1 beyond `AircraftDef.lod1_distance` (default 250 m, ±10 m
+hysteresis) through visibility ranges; `WreckPool` in `CombatFx` throws the wreck chunks (one pooled
+copy per watched aircraft; 60 % of the aircraft velocity, 3–9 m/s scatter, tumble, 3 s).
+
 ## 5. Drones
 
 Drones are small, numerous units (pooled). LOD0 ≤ 400 tris, no LOD1, wingspan 1.5–4 m,
@@ -158,6 +174,8 @@ palettes: see [15-mission-maps.md](15-mission-maps.md) §2.
 - [ ] Palette UVs only (no stray textures) unless landmark.
 - [ ] Pivot, scale (metres), forward axis correct; named nodes/sockets present.
 - [ ] Looks correct in Mobile and Compatibility renderer, `day_clear` and `night`.
+- [ ] Turntable GIF reviewed (`tools/turntable.sh OUT_DIR model.glb ...`: xvfb + OpenGL frames, ffmpeg
+      GIF; `TURNTABLE_ANIM=<action>` plays an action). Review GIFs live in `docs/assets/review/<issue>/`.
 
 ## 11. Stylized realism pass (M4-10)
 
