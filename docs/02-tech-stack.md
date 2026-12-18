@@ -61,7 +61,7 @@ Risks accepted: x.0 release is fresh → pin 4.8.x, upgrade to the first patch r
 - **Consequences:** No SDFGI/volumetric fog; lighting = 1 directional light + baked/ambient. Validated per quality tier.
 
 ### ADR-006 — GDExtension only with evidence
-- **Decision:** Native code is introduced only when a profiler capture on the reference device shows a script hot path > 2 ms/frame that cannot be fixed algorithmically.
+- **Decision:** Native code is introduced only when a profiler capture on the MEDIUM reference AVD (or a physical device) shows a script hot path > 2 ms/frame that cannot be fixed algorithmically.
 - **Consequences:** Keeps CI simple (no per-ABI native builds) until needed.
 
 ### ADR-007 — Linux distribution via Flatpak

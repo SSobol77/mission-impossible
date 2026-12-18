@@ -125,5 +125,6 @@ How each item is checked for a map (Act I results, M5-11, 2026-12-18):
 | Reachability | role probes (`probe_mission_roles.tscn`: M03, M04, M05 every allowed role), route probe (M01), mission tests | all primary objectives completed |
 | Smoke | `tools/smoke_missions.tscn` | 7/7 |
 
-Open: the draw-call figures come from the desktop Compatibility renderer; a measurement on a MEDIUM
-Android device and a human art review of the maps are still to do.
+Open: the draw-call figures come from the desktop Compatibility renderer; a measurement on the
+MEDIUM phone AVD of the Android Studio emulator (`docs/09-testing-qa.md` §6) and a human art review
+of the maps are still to do.

@@ -3631,6 +3631,21 @@ INSERT INTO "artifact_changes" VALUES(80,'tests/integration/mission/test_quality
 INSERT INTO "artifact_changes" VALUES(80,'tests/integration/mission/test_quality_governor.gd.uid','added',NULL,1,0);
 INSERT INTO "artifact_changes" VALUES(80,'tests/unit/core/test_tier_controller.gd','added',NULL,75,0);
 INSERT INTO "artifact_changes" VALUES(80,'tests/unit/core/test_tier_controller.gd.uid','added',NULL,1,0);
+INSERT INTO "artifact_changes" VALUES(81,'docs/02-tech-stack.md','modified',NULL,1,1);
+INSERT INTO "artifact_changes" VALUES(81,'docs/07-performance-budgets.md','modified',NULL,7,5);
+INSERT INTO "artifact_changes" VALUES(81,'docs/08-build-release.md','modified',NULL,5,2);
+INSERT INTO "artifact_changes" VALUES(81,'docs/09-testing-qa.md','modified',NULL,38,4);
+INSERT INTO "artifact_changes" VALUES(81,'docs/10-roadmap.md','modified',NULL,2,2);
+INSERT INTO "artifact_changes" VALUES(81,'docs/11-android-admob.md','modified',NULL,2,1);
+INSERT INTO "artifact_changes" VALUES(81,'docs/assets/13-audio.md','modified',NULL,1,1);
+INSERT INTO "artifact_changes" VALUES(81,'docs/assets/14-ui.md','modified',NULL,2,2);
+INSERT INTO "artifact_changes" VALUES(81,'docs/assets/15-mission-maps.md','modified',NULL,3,2);
+INSERT INTO "artifact_changes" VALUES(81,'docs/backlog/M1-flight.md','modified',NULL,3,3);
+INSERT INTO "artifact_changes" VALUES(81,'docs/backlog/M3-missions.md','modified',NULL,1,1);
+INSERT INTO "artifact_changes" VALUES(81,'docs/backlog/M5-campaign.md','modified',NULL,1,1);
+INSERT INTO "artifact_changes" VALUES(81,'docs/backlog/M6-mobile-perf.md','modified',NULL,18,8);
+INSERT INTO "artifact_changes" VALUES(81,'docs/backlog/M8-release.md','modified',NULL,1,1);
+INSERT INTO "artifact_changes" VALUES(81,'tools/sync_backlog.py','modified',NULL,4,2);
 CREATE TABLE artifact_dependencies (
     from_path TEXT NOT NULL REFERENCES artifacts(path),
     to_path   TEXT NOT NULL,                       -- may point to a not-yet-indexed path
@@ -6233,26 +6248,26 @@ CREATE TABLE artifacts (
 INSERT INTO "artifacts" VALUES('CLAUDE.md','doc','root','active',1,79);
 INSERT INTO "artifacts" VALUES('README.md','doc','root','active',1,67);
 INSERT INTO "artifacts" VALUES('tools/impl_index.py','tool','tools','active',1,67);
-INSERT INTO "artifacts" VALUES('tools/sync_backlog.py','tool','tools','active',1,1);
+INSERT INTO "artifacts" VALUES('tools/sync_backlog.py','tool','tools','active',1,81);
 INSERT INTO "artifacts" VALUES('docs/01-game-design.md','doc','docs','active',1,64);
-INSERT INTO "artifacts" VALUES('docs/02-tech-stack.md','doc','docs','active',1,4);
+INSERT INTO "artifacts" VALUES('docs/02-tech-stack.md','doc','docs','active',1,81);
 INSERT INTO "artifacts" VALUES('docs/03-architecture.md','doc','docs','active',1,79);
 INSERT INTO "artifacts" VALUES('docs/04-aircraft-units.md','doc','docs','active',1,75);
 INSERT INTO "artifacts" VALUES('docs/05-campaign-missions.md','doc','docs','active',1,77);
 INSERT INTO "artifacts" VALUES('docs/06-controls-ux.md','doc','docs','active',1,76);
-INSERT INTO "artifacts" VALUES('docs/07-performance-budgets.md','doc','docs','active',1,80);
-INSERT INTO "artifacts" VALUES('docs/08-build-release.md','doc','docs','active',1,67);
-INSERT INTO "artifacts" VALUES('docs/09-testing-qa.md','doc','docs','active',1,65);
-INSERT INTO "artifacts" VALUES('docs/10-roadmap.md','doc','docs','active',1,65);
+INSERT INTO "artifacts" VALUES('docs/07-performance-budgets.md','doc','docs','active',1,81);
+INSERT INTO "artifacts" VALUES('docs/08-build-release.md','doc','docs','active',1,81);
+INSERT INTO "artifacts" VALUES('docs/09-testing-qa.md','doc','docs','active',1,81);
+INSERT INTO "artifacts" VALUES('docs/10-roadmap.md','doc','docs','active',1,81);
 INSERT INTO "artifacts" VALUES('docs/backlog/M0-foundation.md','doc','docs','active',1,1);
-INSERT INTO "artifacts" VALUES('docs/backlog/M1-flight.md','doc','docs','active',1,1);
+INSERT INTO "artifacts" VALUES('docs/backlog/M1-flight.md','doc','docs','active',1,81);
 INSERT INTO "artifacts" VALUES('docs/backlog/M2-combat.md','doc','docs','active',1,1);
-INSERT INTO "artifacts" VALUES('docs/backlog/M3-missions.md','doc','docs','active',1,65);
+INSERT INTO "artifacts" VALUES('docs/backlog/M3-missions.md','doc','docs','active',1,81);
 INSERT INTO "artifacts" VALUES('docs/backlog/M4-roles-ground.md','doc','docs','active',1,1);
-INSERT INTO "artifacts" VALUES('docs/backlog/M5-campaign.md','doc','docs','active',1,1);
-INSERT INTO "artifacts" VALUES('docs/backlog/M6-mobile-perf.md','doc','docs','active',1,63);
+INSERT INTO "artifacts" VALUES('docs/backlog/M5-campaign.md','doc','docs','active',1,81);
+INSERT INTO "artifacts" VALUES('docs/backlog/M6-mobile-perf.md','doc','docs','active',1,81);
 INSERT INTO "artifacts" VALUES('docs/backlog/M7-content.md','doc','docs','active',1,65);
-INSERT INTO "artifacts" VALUES('docs/backlog/M8-release.md','doc','docs','active',1,1);
+INSERT INTO "artifacts" VALUES('docs/backlog/M8-release.md','doc','docs','active',1,81);
 INSERT INTO "artifacts" VALUES('docs/development/README.md','doc','docs','active',1,65);
 INSERT INTO "artifacts" VALUES('docs/development/implementation_index.sqlite3-journal','doc','docs','active',1,1);
 INSERT INTO "artifacts" VALUES('.github/pull_request_template.md','config','ci','active',1,1);
@@ -6260,9 +6275,9 @@ INSERT INTO "artifacts" VALUES('assets/README.md','asset','assets','active',2,2)
 INSERT INTO "artifacts" VALUES('source_assets/README.md','asset','source_assets','active',2,2);
 INSERT INTO "artifacts" VALUES('docs/assets/11-art-bible.md','doc','docs','active',2,78);
 INSERT INTO "artifacts" VALUES('docs/assets/12-vfx-animation-video.md','doc','docs','active',2,70);
-INSERT INTO "artifacts" VALUES('docs/assets/13-audio.md','doc','docs','active',2,35);
-INSERT INTO "artifacts" VALUES('docs/assets/14-ui.md','doc','docs','active',2,73);
-INSERT INTO "artifacts" VALUES('docs/assets/15-mission-maps.md','doc','docs','active',2,78);
+INSERT INTO "artifacts" VALUES('docs/assets/13-audio.md','doc','docs','active',2,81);
+INSERT INTO "artifacts" VALUES('docs/assets/14-ui.md','doc','docs','active',2,81);
+INSERT INTO "artifacts" VALUES('docs/assets/15-mission-maps.md','doc','docs','active',2,81);
 INSERT INTO "artifacts" VALUES('docs/assets/16-asset-catalog.md','doc','docs','active',2,78);
 INSERT INTO "artifacts" VALUES('docs/assets/README.md','doc','docs','active',2,70);
 INSERT INTO "artifacts" VALUES('assets/ui/icons/ui_neu_placeholder.png','asset','ui','deleted',3,47);
@@ -8494,7 +8509,7 @@ INSERT INTO "artifacts" VALUES('assets/palette/pal_neu_surface.gdshader','asset'
 INSERT INTO "artifacts" VALUES('assets/palette/pal_neu_surface.gdshader.uid','asset','palette','deleted',59,63);
 INSERT INTO "artifacts" VALUES('src/mission/river_light.gd','script','mission','active',60,78);
 INSERT INTO "artifacts" VALUES('src/mission/river_light.gd.uid','other','mission','deleted',60,63);
-INSERT INTO "artifacts" VALUES('docs/11-android-admob.md','doc','docs','active',64,64);
+INSERT INTO "artifacts" VALUES('docs/11-android-admob.md','doc','docs','active',64,81);
 INSERT INTO "artifacts" VALUES('tests/tools/test_index_dependencies.py','test','tools','active',65,65);
 INSERT INTO "artifacts" VALUES('SkyClans.py','tool','launcher','active',66,67);
 INSERT INTO "artifacts" VALUES('tests/tools/test_launcher.py','test','tools','active',66,66);
@@ -8765,10 +8780,10 @@ INSERT INTO "artifacts" VALUES('src/core/tier_controller.gd','script','core','ac
 INSERT INTO "artifacts" VALUES('src/mission/quality_governor.gd','script','mission','active',80,80);
 INSERT INTO "artifacts" VALUES('tests/integration/mission/test_quality_governor.gd','test','integration','active',80,80);
 INSERT INTO "artifacts" VALUES('tests/unit/core/test_tier_controller.gd','test','unit','active',80,80);
-INSERT INTO "artifacts" VALUES('src/core/tier_controller.gd.uid','other','core','active',80,80);
-INSERT INTO "artifacts" VALUES('src/mission/quality_governor.gd.uid','other','mission','active',80,80);
-INSERT INTO "artifacts" VALUES('tests/integration/mission/test_quality_governor.gd.uid','test','integration','active',80,80);
-INSERT INTO "artifacts" VALUES('tests/unit/core/test_tier_controller.gd.uid','test','unit','active',80,80);
+INSERT INTO "artifacts" VALUES('src/core/tier_controller.gd.uid','other','core','deleted',80,80);
+INSERT INTO "artifacts" VALUES('src/mission/quality_governor.gd.uid','other','mission','deleted',80,80);
+INSERT INTO "artifacts" VALUES('tests/integration/mission/test_quality_governor.gd.uid','test','integration','deleted',80,80);
+INSERT INTO "artifacts" VALUES('tests/unit/core/test_tier_controller.gd.uid','test','unit','deleted',80,80);
 CREATE TABLE decisions (
     id       TEXT PRIMARY KEY,                     -- 'ADR-001', 'D-5'
     title    TEXT NOT NULL,
@@ -12219,6 +12234,21 @@ INSERT INTO "issue_artifacts" VALUES('M6-04','tests/integration/mission/test_qua
 INSERT INTO "issue_artifacts" VALUES('M6-04','tests/integration/mission/test_quality_governor.gd.uid',80);
 INSERT INTO "issue_artifacts" VALUES('M6-04','tests/unit/core/test_tier_controller.gd',80);
 INSERT INTO "issue_artifacts" VALUES('M6-04','tests/unit/core/test_tier_controller.gd.uid',80);
+INSERT INTO "issue_artifacts" VALUES('M6-10','docs/02-tech-stack.md',81);
+INSERT INTO "issue_artifacts" VALUES('M6-10','docs/07-performance-budgets.md',81);
+INSERT INTO "issue_artifacts" VALUES('M6-10','docs/08-build-release.md',81);
+INSERT INTO "issue_artifacts" VALUES('M6-10','docs/09-testing-qa.md',81);
+INSERT INTO "issue_artifacts" VALUES('M6-10','docs/10-roadmap.md',81);
+INSERT INTO "issue_artifacts" VALUES('M6-10','docs/11-android-admob.md',81);
+INSERT INTO "issue_artifacts" VALUES('M6-10','docs/assets/13-audio.md',81);
+INSERT INTO "issue_artifacts" VALUES('M6-10','docs/assets/14-ui.md',81);
+INSERT INTO "issue_artifacts" VALUES('M6-10','docs/assets/15-mission-maps.md',81);
+INSERT INTO "issue_artifacts" VALUES('M6-10','docs/backlog/M1-flight.md',81);
+INSERT INTO "issue_artifacts" VALUES('M6-10','docs/backlog/M3-missions.md',81);
+INSERT INTO "issue_artifacts" VALUES('M6-10','docs/backlog/M5-campaign.md',81);
+INSERT INTO "issue_artifacts" VALUES('M6-10','docs/backlog/M6-mobile-perf.md',81);
+INSERT INTO "issue_artifacts" VALUES('M6-10','docs/backlog/M8-release.md',81);
+INSERT INTO "issue_artifacts" VALUES('M6-10','tools/sync_backlog.py',81);
 CREATE TABLE issue_dependencies (
     issue_id      TEXT NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
     depends_on_id TEXT NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
@@ -12370,7 +12400,7 @@ INSERT INTO "issues" VALUES('M1-06','M1','CameraRig: oblique chase camera','["ar
 INSERT INTO "issues" VALUES('M1-07','M1','Test map: terrain, sky, lighting','["area:art", "prio:P1", "size:M", "type:content"]',16,'done','2026-12-13T18:10:41+00:00');
 INSERT INTO "issues" VALUES('M1-08','M1','Keyboard and gamepad input sources','["area:input", "prio:P0", "size:S", "type:feature"]',17,'done','2026-12-13T18:13:13+00:00');
 INSERT INTO "issues" VALUES('M1-09','M1','Touch controls: floating stick and buttons','["area:input", "prio:P0", "size:M", "type:feature"]',18,'done','2026-12-13T18:19:54+00:00');
-INSERT INTO "issues" VALUES('M1-10','M1','Android debug export on a real device','["area:platform", "prio:P0", "size:M", "type:tech"]',19,'in_progress','2026-12-13T18:31:23+00:00');
+INSERT INTO "issues" VALUES('M1-10','M1','Android debug export tested on the Android emulator','["area:platform", "prio:P0", "size:M", "type:tech"]',19,'in_progress','2026-12-13T18:31:23+00:00');
 INSERT INTO "issues" VALUES('M1-11','M1','Debug overlay','["area:ui", "prio:P1", "size:S", "type:feature"]',20,'done','2026-12-13T18:22:52+00:00');
 INSERT INTO "issues" VALUES('M2-01','M2','Team, Health and DamageInfo','["area:combat", "prio:P0", "size:S", "type:feature"]',21,'done','2026-12-13T18:35:59+00:00');
 INSERT INTO "issues" VALUES('M2-02','M2','WeaponDef and projectile pool','["area:combat", "prio:P0", "size:M", "type:feature"]',22,'done','2026-12-13T18:41:50+00:00');
@@ -12448,6 +12478,7 @@ INSERT INTO "issues" VALUES('M4-12','M4','Weapon and munition models','["area:ar
 INSERT INTO "issues" VALUES('M5-11','M5','Border Skies biome kit and Act I maps art pass','["area:art", "prio:P0", "size:L", "type:content"]',95,'in_progress','2026-12-18T22:29:09+00:00');
 INSERT INTO "issues" VALUES('M7-11','M7','Real-time cinematics: intro, act intros/outros, finale; store trailer capture','["area:art", "prio:P1", "size:L", "type:content"]',96,'planned','2026-12-13T17:20:00+00:00');
 INSERT INTO "issues" VALUES('M6-11','M6','Combine touch joystick and radar','["area:ui", "prio:P1", "size:S", "type:feature"]',NULL,'done','2026-12-15T18:42:33+00:00');
+INSERT INTO "issues" VALUES('M6-10','M6','Android emulator export with Compatibility renderer','["area:platform", "prio:P1", "size:S", "type:tech"]',NULL,'in_progress','2026-12-18T22:59:39+00:00');
 CREATE TABLE meta (
     key   TEXT PRIMARY KEY,
     value TEXT NOT NULL
@@ -12462,12 +12493,12 @@ CREATE TABLE milestones (
     gh_number   INTEGER
 );
 INSERT INTO "milestones" VALUES('M0','M0 — Foundation','Godot 4.8 project skeleton, repository hygiene, lint, tests, CI and Linux export. Exit: CI green, Linux artifact produced.',1);
-INSERT INTO "milestones" VALUES('M1','M1 — Flight Prototype','Arcade flight model, altitude bands, camera rig, input sources (touch, gamepad, keyboard) and a first Android debug build. Exit: fighter flyable on test map on Linux and an Android device.',2);
+INSERT INTO "milestones" VALUES('M1','M1 — Flight Prototype','Arcade flight model, altitude bands, camera rig, input sources (touch, gamepad, keyboard) and a first Android debug build. Exit: fighter flyable on test map on Linux and on the Android Studio emulator.',2);
 INSERT INTO "milestones" VALUES('M2','M2 — Combat Core','Teams, health and damage, guns, missiles, AA, enemy fighter AI, death and respawn in a sandbox. Exit: dogfight sandbox playable.',3);
 INSERT INTO "milestones" VALUES('M3','M3 — Missions & Vertical Slice','Mission data model, objectives, triggers, spawner, HUD, briefing and results, content validator. Exit: tutorial + M01 + M02 playable start to results on Linux and Android.',4);
 INSERT INTO "milestones" VALUES('M4','M4 — Roles & Ground War','Full scout, fighter and bomber kits, ground battle simulation with capture points, allied AI wingmen, Red faction aircraft. Exit: all three roles playable in a CAS test mission.',5);
 INSERT INTO "milestones" VALUES('M5','M5 — Campaign & Progression (Act I)','Save system, campaign state, economy, upgrades, unlocks, campaign map, and the complete Act I (M00–M05). Exit: Act I playable end to end with persistent progress.',6);
-INSERT INTO "milestones" VALUES('M6','M6 — Mobile Platforms & Performance','Android AAB and iOS IPA pipelines, quality tiers, performance budgets on reference devices, mobile lifecycle handling. Exit: signed builds from CI, budgets met on reference devices.',7);
+INSERT INTO "milestones" VALUES('M6','M6 — Mobile Platforms & Performance','Android AAB and iOS IPA pipelines, quality tiers, performance budgets measured on the Android Studio emulator reference AVDs, mobile lifecycle handling. Exit: signed builds from CI, budgets met on the reference AVDs.',7);
 INSERT INTO "milestones" VALUES('M7','M7 — Content Complete','Acts II–IV (M06–M20), biomes, weather and night, music and voice/radio, JSON localisation EN/PL/RU/zh-Hans, accessibility. Exit: full campaign playable, all missions validated and smoke-tested.',8);
 INSERT INTO "milestones" VALUES('M8','M8 — Release Candidate','Linux packaging (Flatpak + tar.gz), store submissions, legal and privacy, final QA matrix. Exit: v1.0.0-rc builds on all platforms pass the release checklist.',9);
 CREATE TABLE runs (
@@ -12568,6 +12599,7 @@ INSERT INTO "runs" VALUES(77,'M5-05','implementation','m5/M5-05-act-one-graph','
 INSERT INTO "runs" VALUES(78,'M5-11','implementation','m5/M5-11-border-skies-art','origin/develop','8a35a45cf6f8ff07d7ef630e4c0a8800b2fa10a3cbdb101d006dca753753bed1',NULL,'claude','2026-12-18T19:01:22+00:00','2026-12-18T22:29:09+00:00','partial','Border Skies kit (16 props, roads, 5 landmarks + sky_art dam/village, GU depot/factory/airfield for both clans) applied to M00-M05 with per-mission lighting; map render probe in CI (40-46 draw calls, 58-61k primitives per map). Open: MEDIUM device measurement and human art review.',573,0);
 INSERT INTO "runs" VALUES(79,'M6-03','implementation','m6/M6-03-quality-tiers','origin/develop','dc37115be1d937e33c83e95b8dedf48de013d7ac7bfe41f776578fb6a2f066da',NULL,'claude','2026-12-18T22:37:32+00:00','2026-12-18T22:44:54+00:00','done','Quality tiers LOW/MEDIUM/HIGH from content/platform/quality_tiers.tres applied by the new Quality autoload (render scale, MSAA, directional shadows, frame cap); first-run detection from renderer, GPU name, memory and a CPU benchmark, persisted per adapter; Compatibility renderer capped at MEDIUM; user override in Settings.',590,0);
 INSERT INTO "runs" VALUES(80,'M6-04','implementation','m6/M6-04-tier-controller','origin/develop','d75cccf169f01c5a2f2834a5d1b0838a5e50362d6f897a75ec4cb52bcf528cee',NULL,'claude','2026-12-18T22:52:20+00:00','2026-12-18T22:54:30+00:00','done','TierController steps quality down after a 3 s window with p95 frame time above the tier budget (never up within a mission); QualityGovernor runs it during missions, skips paused frames and restores the user tier on exit.',601,0);
+INSERT INTO "runs" VALUES(81,'M6-10','implementation','m6/M6-10-emulator-testing','origin/develop','97f8bc2943c16d85d7a0154e9e4177a737c47f0635d4a8e1c3b2985322d505af',NULL,'claude','2026-12-18T22:59:29+00:00','2026-12-18T22:59:39+00:00','partial','Owner decision: tests and measurements formerly on a phone/device run on the Android Studio emulator with reference AVD profiles (docs/09 §6); backlog ACs and docs rewritten; emulator figures are proxies and one physical-device pass stays mandatory before release. M6-10 export preset itself still open.',NULL,NULL);
 CREATE TABLE symbols (
     path TEXT NOT NULL REFERENCES artifacts(path),
     name TEXT NOT NULL,
@@ -16769,8 +16801,8 @@ INSERT INTO "symbols" VALUES('tools/sync_backlog.py','load_backlog','func',140);
 INSERT INTO "symbols" VALUES('tools/sync_backlog.py','validate','func',149);
 INSERT INTO "symbols" VALUES('tools/sync_backlog.py','label_color','func',195);
 INSERT INTO "symbols" VALUES('tools/sync_backlog.py','render_body','func',247);
-INSERT INTO "symbols" VALUES('tools/sync_backlog.py','sync','func',257);
-INSERT INTO "symbols" VALUES('tools/sync_backlog.py','main','func',327);
+INSERT INTO "symbols" VALUES('tools/sync_backlog.py','sync','func',259);
+INSERT INTO "symbols" VALUES('tools/sync_backlog.py','main','func',329);
 INSERT INTO "symbols" VALUES('tools/turntable.gd','_ready','func',20);
 INSERT INTO "symbols" VALUES('tools/turntable.gd','_arg','func',46);
 INSERT INTO "symbols" VALUES('tools/turntable.gd','_play_animations','func',51);
@@ -16811,5 +16843,5 @@ SELECT d.* FROM artifact_dependencies d
 LEFT JOIN artifacts a ON a.path = d.to_path AND a.status = 'active'
 WHERE a.path IS NULL;
 DELETE FROM "sqlite_sequence";
-INSERT INTO "sqlite_sequence" VALUES('runs',80);
+INSERT INTO "sqlite_sequence" VALUES('runs',81);
 COMMIT;
