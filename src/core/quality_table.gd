@@ -16,6 +16,9 @@ extends Resource
 ## Physical memory below which the device is LOW, and from which HIGH is allowed.
 @export var low_memory_mb: int = 3072
 @export var high_memory_mb: int = 6144
+## Runtime tier controller (M6-04): length of one p95 window and the ignored start of a mission.
+@export var step_down_window_s: float = 3.0
+@export var step_down_warmup_s: float = 2.0
 
 
 func profile(tier: QualityProfile.Tier) -> QualityProfile:
@@ -40,6 +43,8 @@ func validate() -> PackedStringArray:
 		errors.append("bench_high_ms must be > 0 and < bench_low_ms")
 	if low_memory_mb <= 0 or low_memory_mb >= high_memory_mb:
 		errors.append("low_memory_mb must be > 0 and < high_memory_mb")
+	if step_down_window_s < 1.0 or step_down_warmup_s < 0.0:
+		errors.append("step_down_window_s must be >= 1 s and step_down_warmup_s >= 0")
 	for pattern: String in low_gpu_patterns + high_gpu_patterns:
 		if pattern != pattern.to_lower() or pattern.strip_edges().is_empty():
 			errors.append("GPU pattern '%s' must be non-empty lower case" % pattern)
