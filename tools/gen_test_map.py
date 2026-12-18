@@ -335,6 +335,18 @@ M03_MARKERS: list[tuple[str, str, str, int, float, float, float, dict[str, str]]
     ("SpawnRedFighters", "spawn", "spawn_red_fighters", 1, -600.0, -1800.0, 180.0, {"spread_radius": "80.0"}),
     ("AreaFord", "area", "area_ford", 0, 144.0, 0.0, 0.0, {"radius": "500.0"}),
 ]
+# M04 "Fuel Depot" (M5-07): Red fuel depot (5 tanks) in the north-west valley on the west bank, a ring
+# of three AA guns 600 m out (beyond flak reach of the tanks, covering the approaches) and a flak line
+# of two guns on the east bank covering the river route. A bomber crossing HIGH (out of flak reach)
+# and descending for the run is the intended approach.
+M04_DIR = "content/missions/m04"
+M04_MARKERS: list[tuple[str, str, str, int, float, float, float, dict[str, str]]] = [
+    ("SpawnBluePlayer", "spawn", "spawn_blue_player", 0, 0.0, 1500.0, 0.0, {"spread_radius": "0.0"}),
+    ("DepotTanks", "spawn", "depot_tanks", 1, -850.0, -950.0, 180.0, {"spread_radius": "55.0"}),
+    ("AaRing", "spawn", "aa_ring", 1, -850.0, -950.0, 180.0, {"spread_radius": "600.0"}),
+    ("FlakLine", "spawn", "flak_line", 1, 150.0, -350.0, 180.0, {"spread_radius": "140.0"}),
+    ("AreaDepot", "area", "area_depot", 1, -850.0, -950.0, 0.0, {"radius": "450.0"}),
+]
 # M05 "Bridgehead" (M5-08, Act I finale): three Blue bombers fly from the southern airfield to the
 # Red bridgehead in the north; two flak guns on the west bank of the river crossing sit about 370 m
 # off their track; Red fighter waves come from the north-east and the west.
@@ -508,6 +520,7 @@ def outputs() -> dict[str, bytes]:
     out[f"{M02_DIR}/map.tscn"] = map_scene(scatter(random.Random(SEED)), M02_MARKERS, False, "M02RaidMap").encode("utf-8")
     out[f"{M03_DIR}/map.tscn"] = map_scene(scatter(random.Random(SEED)), M03_MARKERS, False, "M03FordMap",
                                            M03_LANES).encode("utf-8")
+    out[f"{M04_DIR}/map.tscn"] = map_scene(scatter(random.Random(SEED)), M04_MARKERS, False, "M04DepotMap").encode("utf-8")
     out[f"{M05_DIR}/map.tscn"] = map_scene(scatter(random.Random(SEED)), M05_MARKERS, False,
                                            "M05BridgeheadMap").encode("utf-8")
     out[f"{M00_DIR}/map.tscn"] = map_scene(scatter(random.Random(SEED)), M00_MARKERS, False, "M00FirstFlightMap").encode("utf-8")

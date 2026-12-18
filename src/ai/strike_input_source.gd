@@ -17,6 +17,8 @@
 ##   (straight on when it is Vector2.INF) until `extend_m` away from the target, then turn in for
 ##   the next pass.
 ## - `mark`: taps the special input (Mark ability) on the attack run, at most every `MARK_TICKS`.
+## - Transit: with `transit_band` set (>= 0), flies in that band except on the attack run within
+##   `run_in_m` of the target (e.g. a bomber crosses flak cover high and descends only to bomb).
 ## - Without targets: circles over `loiter_point`.
 ## - Flares: with flare charges left, taps the special input when a missile is inbound (a new
 ##   incoming missile since the last tap).
@@ -42,6 +44,10 @@ var gun_range_m: float = 550.0
 var projectile_speed: float = 600.0
 var release_radius_m: float = 12.0
 var break_off_m: float = 150.0
+## Band flown outside the attack run (-1 = always `attack_band`).
+var transit_band: int = -1
+## Distance to the target at which the attack run (descent to `attack_band`) starts.
+var run_in_m: float = 1000.0
 var extend_m: float = 650.0
 ## Where to turn after a pass (e.g. the own rear, away from the target's air defence).
 var egress_point: Vector2 = Vector2.INF
@@ -82,10 +88,13 @@ func poll(tick: int) -> ControlIntent:
 	var intent: ControlIntent = ControlIntent.neutral()
 	intent.special = flare
 	var flight: FlightModel = aircraft.flight
-	if not flight.is_transitioning() and flight.effective_band() != attack_band:
-		intent.altitude_request = signi(int(attack_band) - int(flight.effective_band()))
 	_update_target(tick)
 	var at: Vector2 = Vector2(flight.position.x, flight.position.z)
+	var band: int = int(attack_band)
+	if transit_band >= 0 and (target == null or _extending or target.ground_pos.distance_to(at) > run_in_m):
+		band = transit_band
+	if not flight.is_transitioning() and int(flight.effective_band()) != band:
+		intent.altitude_request = signi(band - int(flight.effective_band()))
 	if target == null:
 		_extending = false
 		_steer_to(intent, loiter_point - at, flight)
