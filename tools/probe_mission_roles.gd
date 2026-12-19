@@ -19,9 +19,9 @@
 ## scout, fighter, bomber; default all allowed), PROBE_AIRCRAFT (comma list of AircraftDef ids, e.g.
 ## blue_bomber_t2; default all allowed), PROBE_TIMEOUT_S (default: the mission's time limit
 ## + 5 s), PROBE_TRACE=1 (one state line every 2 s), PROBE_NO_WEAPONS=1 (control run: same passes
-## without firing, auto fire or releasing; the mission is expected to fail), PROBE_PRIMARY=first|last
-## (sites of the primary DestroyTargets groups, extra groups and target markers are attacked before / only
-## after every other site; "last"
+## without firing, auto fire, releasing or wingman orders; the mission is expected to fail),
+## PROBE_PRIMARY=first|last (sites of the primary DestroyTargets groups, extra groups and target
+## markers are attacked before / only after every other site; "last"
 ## is a player going for all stars, since the mission ends when the primary objective completes). Prints one JSON
 ## line per role; exit 0 only when every role succeeded.
 extends Node
@@ -148,7 +148,7 @@ func _start_next() -> void:
 
 ## Wingmen orders a player gives with the HUD radial: engage ground targets, cover when fighters come.
 func _command_wingmen() -> void:
-	if _controller.wingmen == null:
+	if _controller.wingmen == null or _no_weapons:
 		return
 	var wanted: AiInputSource.Command = AiInputSource.Command.ENGAGE_GROUND
 	if _air_threat():

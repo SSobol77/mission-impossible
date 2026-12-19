@@ -33,6 +33,7 @@ import random
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Callable
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -355,6 +356,22 @@ class MapSpec:
     landmark_height_m: float = 62.0
 
 
+@dataclass
+class Site:
+    """What a map scene needs from its terrain generator (shared by the Act II-IV map tools)."""
+    biome: str  # kit key, e.g. "iron_valley"
+    prop_prefix: str  # props are `<kit>/props/env_neu_<prefix>_<key>.glb`
+    kit: str
+    chunk_path: Callable[[int, int], str]
+    extra_terrain: list[tuple[str, str]]  # (node name, glb path) drawn with the ground, e.g. roads
+    ground_material: str
+    lighting: dict[str, gb.Lighting]
+    height: Callable[[float, float], float]  # terrain surface
+    bed: Callable[[float, float], float]  # surface lane vehicles drive on (road bed, sea level)
+    prop_keys: list[str]
+    shadow_keys: set[str]
+
+
 def steel_works() -> gb.Scenery:
     return gb.Scenery("SteelWorks", STEEL_WORKS_GLB, STEEL[0], STEEL[1], 200.0, 1.4, None, 170.0)
 
@@ -565,13 +582,15 @@ def map_instances(spec: MapSpec, world: dict[str, list[bk.Instance]]) -> dict[st
 # --- Scene writer ----------------------------------------------------------------------------------
 
 
-def markers_block(ext_res, markers: list[Marker], lanes: list[Lane]) -> tuple[str, str]:  # type: ignore[no-untyped-def]
+def markers_block(ext_res, markers: list[Marker], lanes: list[Lane],  # type: ignore[no-untyped-def]
+                  site: Site | None = None) -> tuple[str, str]:
+    site = site or iron_site()
     kinds = {m[1] for m in markers} | ({"lane"} if lanes else set())
     scripts = {kind: ext_res("Script", path) for kind, path in tm.MARKER_SCRIPTS.items() if kind in kinds}
     nodes = ['[node name="Markers" type="Node3D" parent="."]\n']
     for name, kind, marker_id, team, x, z, yaw, extra in markers:
         props = dict(extra)
-        y = float(props.pop("_y")) if "_y" in props else height(x, z)
+        y = float(props.pop("_y")) if "_y" in props else site.height(x, z)
         c = round(math.cos(math.radians(yaw)), 6) + 0.0
         s = round(math.sin(math.radians(yaw)), 6) + 0.0
         lines = [
@@ -588,7 +607,7 @@ def markers_block(ext_res, markers: list[Marker], lanes: list[Lane]) -> tuple[st
         dense = gb.polyline_points(points, 50.0)
         values = []
         for x, z in dense:
-            values += ["0, 0, 0", "0, 0, 0", f"{x:.1f}, {max(height(x, z), corridor(x, z)):.2f}, {z:.1f}"]
+            values += ["0, 0, 0", "0, 0, 0", f"{x:.1f}, {site.bed(x, z):.2f}, {z:.1f}"]
         subs.append(
             f'[sub_resource type="Curve3D" id="{curve_id}"]\n'
             "_data = {\n"
@@ -615,7 +634,13 @@ def chunk_path(ci: int, cj: int) -> str:
     return f"{TERRAIN_DIR}/env_neu_iron_valley_terrain_{ci}{cj}.glb"
 
 
-def map_scene(spec: MapSpec, instances: dict[str, list[bk.Instance]]) -> str:
+def iron_site() -> Site:
+    return Site("iron_valley", "iron", KIT, chunk_path, [("Roads", ROADS_GLB)], GROUND_MATERIAL, LIGHTING, height,
+                lambda x, z: max(height(x, z), corridor(x, z)), PROP_KEYS, SHADOW_KEYS)
+
+
+def map_scene(spec: MapSpec, instances: dict[str, list[bk.Instance]], site: Site | None = None) -> str:
+    site = site or iron_site()
     ext: list[str] = []
     ids: dict[str, str] = {}
 
@@ -628,28 +653,29 @@ def map_scene(spec: MapSpec, instances: dict[str, list[bk.Instance]]) -> str:
     scatter_script = ext_res("Script", "res://src/mission/prop_scatter.gd")
     terrain_script = ext_res("Script", "res://src/mission/river_light.gd")
     bounds = ext_res("Resource", f"res://{gb.BOUNDS_TRES}")
-    ground_material = ext_res("Material", f"res://{GROUND_MATERIAL}")
+    ground_material = ext_res("Material", f"res://{site.ground_material}")
     terrain_nodes = []
     for ci in range(CHUNKS):
         for cj in range(CHUNKS):
-            rid = ext_res("PackedScene", f"res://{chunk_path(ci, cj)}")
+            rid = ext_res("PackedScene", f"res://{site.chunk_path(ci, cj)}")
             terrain_nodes.append(f'[node name="Terrain{ci}{cj}" parent="Terrain" instance=ExtResource("{rid}")]\n')
-    roads = ext_res("PackedScene", f"res://{ROADS_GLB}")
-    terrain_nodes.append(f'[node name="Roads" parent="Terrain" instance=ExtResource("{roads}")]\n')
+    for node_name, path in site.extra_terrain:
+        rid = ext_res("PackedScene", f"res://{path}")
+        terrain_nodes.append(f'[node name="{node_name}" parent="Terrain" instance=ExtResource("{rid}")]\n')
     prop_nodes = []
-    for key in PROP_KEYS:
-        rid = ext_res("PackedScene", f"res://{KIT}/props/env_neu_iron_{key}.glb")
+    for key in site.prop_keys:
+        rid = ext_res("PackedScene", f"res://{site.kit}/props/env_neu_{site.prop_prefix}_{key}.glb")
         node = "".join(part.capitalize() for part in key.split("_"))
         prop_nodes.append(
             f'[node name="{node}" type="MultiMeshInstance3D" parent="Props"]\n'
             f'script = ExtResource("{scatter_script}")\n'
             f'prop_scene = ExtResource("{rid}")\n'
-            f"instances = {bk.packed(instances.get(key, []))}\n" + ("" if key in SHADOW_KEYS else "cast_shadow = 0\n")
+            f"instances = {bk.packed(instances.get(key, []))}\n" + ("" if key in site.shadow_keys else "cast_shadow = 0\n")
         )
     scenery_nodes = []
     for item in spec.scenery:
         rid = ext_res("PackedScene", f"res://{item.path}")
-        y = height(item.x, item.z) if item.y is None else item.y
+        y = site.height(item.x, item.z) if item.y is None else item.y
         scenery_nodes.append(
             f'[node name="{item.node}" parent="Scenery" instance=ExtResource("{rid}")]\n'
             f"transform = {gb._transform(item.x, y, item.z, item.yaw_deg, item.scale)}\n"
@@ -659,12 +685,12 @@ def map_scene(spec: MapSpec, instances: dict[str, list[bk.Instance]]) -> str:
         light_nodes.append(
             f'[node name="{light.node}" type="OmniLight3D" parent="Lights"]\n'
             f"transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, {light.x:g}, "
-            f"{height(light.x, light.z) + light.lift:.2f}, {light.z:g})\n"
+            f"{site.height(light.x, light.z) + light.lift:.2f}, {light.z:g})\n"
             f"light_color = {light.color}\nlight_energy = {light.energy}\n"
             f"omni_range = {light.range_m}\nomni_attenuation = 1.4\n"
         )
-    marker_sub, marker_nodes = markers_block(ext_res, spec.markers, spec.lanes)
-    light = LIGHTING[spec.lighting]
+    marker_sub, marker_nodes = markers_block(ext_res, spec.markers, spec.lanes, site)
+    light = site.lighting[spec.lighting]
     header = f"[gd_scene load_steps={len(ext) + 5 + len(spec.lanes)} format=3]\n\n" + "\n".join(ext) + "\n\n"
     sub = (
         '[sub_resource type="ProceduralSkyMaterial" id="sky_mat"]\n'
@@ -693,7 +719,7 @@ def map_scene(spec: MapSpec, instances: dict[str, list[bk.Instance]]) -> str:
     body = (
         f'[node name="{spec.root}" type="Node3D"]\n'
         f'metadata/bounds = ExtResource("{bounds}")\n'
-        'metadata/biome = "iron_valley"\n'
+        f'metadata/biome = "{site.biome}"\n'
         f'metadata/lighting = "{spec.lighting}"\n'
         f"metadata/landmark_height_m = {spec.landmark_height_m:.1f}\n\n"
         '[node name="WorldEnvironment" type="WorldEnvironment" parent="."]\n'

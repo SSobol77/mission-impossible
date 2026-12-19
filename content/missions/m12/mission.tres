@@ -1,0 +1,159 @@
+[gd_resource type="Resource" script_class="MissionDef" format=3]
+
+[ext_resource type="Script" path="res://src/data/mission/mission_def.gd" id="1_mission_def"]
+[ext_resource type="PackedScene" path="res://content/missions/m12/map.tscn" id="2_map"]
+[ext_resource type="Resource" path="res://content/aircraft/blue_fighter_t3.tres" id="3_blue_fighter_t3"]
+[ext_resource type="Resource" path="res://content/aircraft/blue_bomber_t2.tres" id="4_blue_bomber_t2"]
+[ext_resource type="Resource" path="res://content/aircraft/blue_scout_t3.tres" id="5_blue_scout_t3"]
+[ext_resource type="Resource" path="res://content/aircraft/blue_fighter_t2.tres" id="6_blue_fighter_t2"]
+[ext_resource type="Script" path="res://src/data/mission/hold_point_def.gd" id="7_hold_point_def"]
+[ext_resource type="Script" path="res://src/data/mission/destroy_targets_def.gd" id="8_destroy_targets_def"]
+[ext_resource type="Script" path="res://src/data/mission/reward_def.gd" id="9_reward_def"]
+[ext_resource type="Script" path="res://src/data/mission/spawn_group_def.gd" id="10_spawn_group_def"]
+[ext_resource type="Resource" path="res://content/units/red_coastal_bunker.tres" id="11_red_coastal_bunker"]
+[ext_resource type="Resource" path="res://content/units/red_aa_gun.tres" id="12_red_aa_gun"]
+[ext_resource type="Resource" path="res://content/aircraft/red_fighter_t2.tres" id="13_red_fighter_t2"]
+[ext_resource type="Resource" path="res://content/ai/fighter_pilot.tres" id="14_fighter_pilot"]
+[ext_resource type="Script" path="res://src/data/mission/show_message_action_def.gd" id="15_show_message_action_def"]
+[ext_resource type="Script" path="res://src/data/mission/time_condition_def.gd" id="16_time_condition_def"]
+[ext_resource type="Script" path="res://src/data/mission/trigger_def.gd" id="17_trigger_def"]
+[ext_resource type="Script" path="res://src/data/mission/trigger_condition_def.gd" id="18_trigger_condition_def"]
+[ext_resource type="Script" path="res://src/data/mission/trigger_action_def.gd" id="19_trigger_action_def"]
+[ext_resource type="Script" path="res://src/data/mission/objective_state_condition_def.gd" id="20_objective_state_condition_def"]
+[ext_resource type="Script" path="res://src/data/aircraft_def.gd" id="21_aircraft_def"]
+[ext_resource type="Resource" path="res://content/ai/wingman.tres" id="22_wingman"]
+[ext_resource type="Script" path="res://src/data/mission/objective_def.gd" id="23_objective_def"]
+[ext_resource type="Resource" path="res://content/ground/battle_beach.tres" id="24_battle_beach"]
+
+[sub_resource type="Resource" id="Objective_hold_exit"]
+script = ExtResource("7_hold_point_def")
+capture_marker = &"capture_beach_exit"
+team = 0
+hold_s = 40.0
+id = &"hold_exit"
+title_key = &"OBJ_M12_EXIT"
+
+[sub_resource type="Resource" id="Objective_hold_dunes"]
+script = ExtResource("7_hold_point_def")
+capture_marker = &"capture_dunes"
+team = 0
+hold_s = 20.0
+id = &"hold_dunes"
+role = 1
+title_key = &"OBJ_M12_DUNES"
+
+[sub_resource type="Resource" id="Objective_bunkers_down"]
+script = ExtResource("8_destroy_targets_def")
+target_group = &"bunkers"
+id = &"bunkers_down"
+role = 2
+title_key = &"OBJ_M12_BUNKERS"
+
+[sub_resource type="Resource" id="Rewards"]
+script = ExtResource("9_reward_def")
+base_credits = 260
+per_star_credits = 100
+per_kill_credits = 6
+sectors_flipped = Array[StringName]([&"sector_c1"])
+
+[sub_resource type="Resource" id="Group_bunkers"]
+script = ExtResource("10_spawn_group_def")
+id = &"bunkers"
+unit = ExtResource("11_red_coastal_bunker")
+count = 3
+spawn_marker = &"bunkers"
+spawn_at_start = true
+
+[sub_resource type="Resource" id="Group_aa_inland_north"]
+script = ExtResource("10_spawn_group_def")
+id = &"aa_inland_north"
+unit = ExtResource("12_red_aa_gun")
+count = 2
+spawn_marker = &"aa_inland_north"
+spawn_at_start = true
+
+[sub_resource type="Resource" id="Group_aa_inland_south"]
+script = ExtResource("10_spawn_group_def")
+id = &"aa_inland_south"
+unit = ExtResource("12_red_aa_gun")
+count = 2
+spawn_marker = &"aa_inland_south"
+spawn_at_start = true
+
+[sub_resource type="Resource" id="Group_red_fighters"]
+script = ExtResource("10_spawn_group_def")
+id = &"red_fighters"
+unit = ExtResource("13_red_fighter_t2")
+count = 2
+spawn_marker = &"spawn_red_fighters"
+ai_profile = ExtResource("14_fighter_pilot")
+patrol_marker = &"area_beach"
+spawn_at_start = true
+delay_s = 150.0
+interval_s = 1.5
+
+[sub_resource type="Resource" id="Act_start"]
+script = ExtResource("15_show_message_action_def")
+text_key = &"MSG_M12_START"
+duration_s = 6.0
+
+[sub_resource type="Resource" id="Cond_start"]
+script = ExtResource("16_time_condition_def")
+after_s = 0.5
+
+[sub_resource type="Resource" id="Trigger_start"]
+script = ExtResource("17_trigger_def")
+id = &"start"
+conditions = Array[ExtResource("18_trigger_condition_def")]([SubResource("Cond_start")])
+actions = Array[ExtResource("19_trigger_action_def")]([SubResource("Act_start")])
+
+[sub_resource type="Resource" id="Act_fighters"]
+script = ExtResource("15_show_message_action_def")
+text_key = &"MSG_M12_FIGHTERS"
+speaker = 2
+duration_s = 4.0
+
+[sub_resource type="Resource" id="Cond_fighters"]
+script = ExtResource("16_time_condition_def")
+after_s = 150.0
+
+[sub_resource type="Resource" id="Trigger_fighters"]
+script = ExtResource("17_trigger_def")
+id = &"fighters"
+conditions = Array[ExtResource("18_trigger_condition_def")]([SubResource("Cond_fighters")])
+actions = Array[ExtResource("19_trigger_action_def")]([SubResource("Act_fighters")])
+
+[sub_resource type="Resource" id="Act_dunes"]
+script = ExtResource("15_show_message_action_def")
+text_key = &"MSG_M12_DUNES_HELD"
+duration_s = 4.0
+
+[sub_resource type="Resource" id="Cond_dunes"]
+script = ExtResource("20_objective_state_condition_def")
+objective_id = &"hold_dunes"
+
+[sub_resource type="Resource" id="Trigger_dunes"]
+script = ExtResource("17_trigger_def")
+id = &"dunes"
+conditions = Array[ExtResource("18_trigger_condition_def")]([SubResource("Cond_dunes")])
+actions = Array[ExtResource("19_trigger_action_def")]([SubResource("Act_dunes")])
+
+[resource]
+script = ExtResource("1_mission_def")
+id = &"m12"
+title_key = &"MISSION_M12_TITLE"
+briefing_key = &"MISSION_M12_BRIEFING"
+map_scene = ExtResource("2_map")
+mission_seed = 20261231
+allowed_aircraft = Array[ExtResource("21_aircraft_def")]([ExtResource("3_blue_fighter_t3"), ExtResource("4_blue_bomber_t2"), ExtResource("5_blue_scout_t3"), ExtResource("6_blue_fighter_t2")])
+recommended_role = 1
+player_lives = 3
+wingmen = 2
+wingman_profile = ExtResource("22_wingman")
+time_limit_s = 600.0
+objectives = Array[ExtResource("23_objective_def")]([SubResource("Objective_hold_exit"), SubResource("Objective_hold_dunes"), SubResource("Objective_bunkers_down")])
+triggers = Array[ExtResource("17_trigger_def")]([SubResource("Trigger_start"), SubResource("Trigger_fighters"), SubResource("Trigger_dunes")])
+spawn_groups = Array[ExtResource("10_spawn_group_def")]([SubResource("Group_bunkers"), SubResource("Group_aa_inland_north"), SubResource("Group_aa_inland_south"), SubResource("Group_red_fighters")])
+rewards = SubResource("Rewards")
+ground_battle = ExtResource("24_battle_beach")
+ground_lanes = Array[StringName]([&"lane_beach_north", &"lane_beach_south"])

@@ -26,6 +26,20 @@ and M09 and is the act finale. Act II missions offer T1 and T2 aircraft; the bom
 balanced for the T2 bomber that M05 unlocks (the T1 bomber can fail them, see §6). The first
 success of M10 unlocks `blue_scout_t3` and `blue_fighter_t3` for Act III.
 
+**Act III graph and unlock rules (M7-04).** M10 → M11 (coastal recon, the SAM lesson) → two
+branches: M12 (beach landing) → M13 (storm interception), and M14 (harbour strike); M15 (cliffs
+escort) needs M13 and M14 and is the act finale. Act III offers the T3 scout and fighter that M10
+unlocks plus the T2 bomber; the first success of M15 unlocks `blue_bomber_t3` for Act IV. On the
+campaign map the 16 mission nodes sit on a 5 × 5 grid (columns 0.1-0.9, rows 0.12-0.88 of the map)
+so that the 112 × 80 node buttons never overlap on any of the six audited screen shapes
+(`tools/probe_layout.sh`, 60/60 clean).
+
+**SAM introduction (M11).** M11 is the first mission with a SAM site: a radar-linked SAM locks in
+2 s, without a living radar within 1.5 km in 5 s (`SamSite.current_lock_time`). The photo targets
+sit on the cliff edge 150 m seaward of each radar; the SAMs stand about 1 km inland, so the recon
+pass along the coast stays at the edge of their 1 km reach. The secondary objective is the cape
+radar: a radio call explains the radar link 12 s in, another when the radar is down.
+
 ## 2. Mission types (templates)
 
 | Type | Primary objective | Best role | Key mechanic |
@@ -151,6 +165,11 @@ locale column). Error lines are `res://path: message (rule N)`. CLI: `tools/vali
 | M08 | `content/missions/m08/` | STRIKE (M7-03). Bomber T2 (recommended), bomber T1 or fighter T2, 3 lives, 9 min, overcast with wind. Primary: three `red_production_hall`s (420 HP, armour 8) in the steel works. Secondary: the `red_cooling_tower` (300 HP). Bonus: the SAM site north of the works (radar-linked). AA ring of three gun pairs 760 m out. Bomb runs must allow for wind drift (the scripted bomber crabs into the wind, `StrikeInputSource.wind_corrected_heading`). |
 | M09 | `content/missions/m09/` | DEFEND (M7-03). Fighter T2 (recommended) or T1, 2 AI wingmen, 3 lives, 7 min. Three raid waves (3 bombers each; north at 15 s, east at 110 s, west with T2 bombers at 205 s), each with a 2-fighter escort, fly to `area_airfield`; the Blue airfield is a team-0 unit. Primary on `raid_north` + `raid_east` + `raid_west`, fails when 3 bombers have been over the airfield. Bonus: all escorts down. |
 | M10 | `content/missions/m10/` | BRIDGE, Act II finale (M7-03), dusk. Bomber T2 (recommended), fighter T2, bomber or fighter T1, 2 AI wingmen, 3 lives, 9 min. The iron rail bridge over the ravine is three `red_bridge_span` units (360 HP, armour 10) on `bridge_span_1..3`; primary `DestroyTargetsDef` with `target_markers`, 2 of 3 spans. Secondary: the approach AA pair; bonus: Red wave 1 (2 fighters at 60 s); wave 2 (T2 fighters) at 150 s; flak pairs on both banks and at the depot. Rewards flip `sector_c2`; the first success unlocks the Blue T3 scout and fighter and completes Act II. |
+| M11 | `content/missions/m11/` | RECON, Act III opener (M7-04), Ash Coast, clear day. Scout T3 (recommended) or T2, 2 lives, 9 min. Primary `ReconTargetsDef` on four cliff-edge targets (250 m, 1.5 s) in front of the cape, south, harbour and north radar sites. Secondary: the cape radar (`radar_down`), which slows the cape SAM's lock from 2 s to 5 s. SAMs at the cape and harbour stand 1 km inland; flak pairs south and north. Bonus: the Watcher drone. |
+| M12 | `content/missions/m12/` | CAS, beach landing (M7-04). Fighter T3 (recommended), bomber T2, scout T3 or fighter T2, 2 AI wingmen, 3 lives, 10 min. Ground battle `battle_beach` on two lanes from the beach inland (Blue: 3 light tanks + truck per wave; Red: 2 heavy tanks + truck). Primary `HoldPointDef`: hold `capture_beach_exit` for 40 s. Secondary: hold `capture_dunes` for 20 s. Bonus: the three coastal bunkers (`red_coastal_bunker`, 260 HP, armour 12). Both points sit mid-lane, where the Red column wins without air support. Red T2 fighters arrive at 150 s. Rewards flip `sector_c1`. |
+| M13 | `content/missions/m13/` | DEFEND in a storm (M7-04), overcast, `storm` weather (wind, short visibility). Fighter T3 or T2, 2 AI wingmen, 3 lives, 7 min. Three raids of 3 Red T2 bombers (north at 15 s, east at 110 s, south at 205 s), each with a 2-fighter escort (T3 in the south raid), fly to the Blue beachhead depot (team 0). Primary on all three raid groups, fails when 4 bombers have been over `area_beachhead`. Bonus: all escorts down. |
+| M14 | `content/missions/m14/` | STRIKE on shipping (M7-04), dusk. Bomber T2 only (guns cannot hurt the ships' armour), 3 lives, 9 min. Four `red_cargo_ship`s (220 HP, armour 8, ships as static targets at sea level) at the harbour berths; primary `DestroyTargetsDef` with `target_markers` `ship_1..4`. Secondary: the two harbour cranes. Bonus: two `red_patrol_boat`s (`ConvoyVehicle`s on the sea lane `lane_patrol`, from 20 s). The harbour SAM covers the berths from 800-900 m inland (radar-linked); the flak pairs stand more than 500 m from every berth, so a bomber that crosses HIGH and descends only for the run is out of their reach. |
+| M15 | `content/missions/m15/` | ESCORT, Act III finale (M7-04), overcast. Fighter T3 (recommended), fighter T2 or scout T3, 2 AI wingmen, 3 lives, 7 min. Three Blue T2 bombers take off at 20 s in the south-west and fly along the coast to `area_fortress` in the north; primary `EscortUnitDef`, 2 of 3 must arrive. Secondary: the cape SAM at the start of the track; the harbour SAM covers its end from inland. Bonus: Red wave 1 (3 T2 fighters from the west at 15 s); wave 2 (3 T3 fighters from the north-east at 40 s). Rewards flip `sector_b1`; the first success unlocks `blue_bomber_t3` and completes Act III. |
 The player's aircraft is the mission's first allowed aircraft unless the `aircraft` SceneRouter param
 (hangar, M4) names another allowed one (`MissionController.player_aircraft`, applied before the
 aircraft node is ready). Completability evidence: `tools/probe_mission_route.tscn` flies a scripted,
@@ -201,3 +220,16 @@ and `probe_mission_route.tscn`; the T2 runs are CI steps):**
 | M08 | Bomber T2 and T1 (`first`): success, 12 releases, 1-2 losses. Fighter T2 (default order, AA first): success, 2 stars. Fighter T2 straight at the halls dies in the AA ring. | Wind drift: the scripted bomber crabs into the wind; check that a human reads the bomb-sight preview in wind. |
 | M09 | Informational only (as M02): the stock AI fighter defends itself instead of chasing bombers, so the raids get through. | Needs a human run: 9 bombers in three waves, 3 may reach the airfield; tune `fail_count` or wave intervals after the playtest. |
 | M10 | Bomber T2 (`first`): success, 8 releases, 3 losses. Fighter T2: success, 3 stars. Bomber T1 runs out of lives. | The finale is hard by design (4 flak pairs, 2 fighter waves); check that 2 wingmen make the T2 bomber run survivable for a human. |
+
+**Act III probe results and playtest notes (M7-04, Pilot difficulty; the M11 route and the M12,
+M14 and M15 runs listed as CI are CI steps).** Since M7-04 a control run (`PROBE_NO_WEAPONS=1`)
+also gives the wingmen no orders, so it measures a player who contributes nothing; before, the
+wingmen still attacked the probe's targets on command.
+
+| Mission | Scripted result | Control (no player) | Playtest notes (human check still open) |
+|---------|-----------------|---------------------|-----------------------------------------|
+| M11 | Scripted route in the HIGH band (CI): success in 50 s, 2 stars, no loss; MID band: success in 40 s, 1 loss. | - | Check that the SAM lock warning and the radar radio call teach the radar link before the first SAM shot. |
+| M12 | Fighter T3 (CI) 225 s 3 stars; bomber T2 (CI) 222 s 2 stars; fighter T2 217 s 3 stars; scout T3 427 s 3 stars. | Fails: Red holds both points until the time limit (front 0.0). | Check that the two lanes are readable and that a human can split time between them. |
+| M13 | Informational only (as M02 and M09): fails in role and control runs. | Fails. | Needs a human run: 9 bombers in three storm raids, 4 may reach the beachhead; tune after the playtest. |
+| M14 | Bomber T2 (CI, `PROBE_PRIMARY=first`): success in 147 s, 1 star, 1 loss; default order: 212 s, 2 stars. | Fails (out of lives, nothing sunk). | Check the bomb-sight over water and whether the SAM is avoidable for a human. |
+| M15 | Fighter T3 (CI): success in 92 s, 3 stars, 8 kills. Fighter T2 and scout T3 fail (two bombers lost about 60 s in). | Fails with every aircraft (two bombers lost at about 59 s). | The scripted escort is weak; check with a human that the T2 fighter and the scout can win it, otherwise ease wave 2. |

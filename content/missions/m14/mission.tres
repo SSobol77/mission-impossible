@@ -1,0 +1,186 @@
+[gd_resource type="Resource" script_class="MissionDef" format=3]
+
+[ext_resource type="Script" path="res://src/data/mission/mission_def.gd" id="1_mission_def"]
+[ext_resource type="PackedScene" path="res://content/missions/m14/map.tscn" id="2_map"]
+[ext_resource type="Resource" path="res://content/aircraft/blue_bomber_t2.tres" id="3_blue_bomber_t2"]
+[ext_resource type="Script" path="res://src/data/mission/destroy_targets_def.gd" id="4_destroy_targets_def"]
+[ext_resource type="Script" path="res://src/data/mission/reward_def.gd" id="5_reward_def"]
+[ext_resource type="Script" path="res://src/data/mission/spawn_group_def.gd" id="6_spawn_group_def"]
+[ext_resource type="Resource" path="res://content/units/red_cargo_ship.tres" id="7_red_cargo_ship"]
+[ext_resource type="Resource" path="res://content/units/red_harbour_crane.tres" id="8_red_harbour_crane"]
+[ext_resource type="Resource" path="res://content/units/red_patrol_boat.tres" id="9_red_patrol_boat"]
+[ext_resource type="Resource" path="res://content/units/red_sam_site.tres" id="10_red_sam_site"]
+[ext_resource type="Resource" path="res://content/units/red_radar.tres" id="11_red_radar"]
+[ext_resource type="Resource" path="res://content/units/red_aa_gun.tres" id="12_red_aa_gun"]
+[ext_resource type="Script" path="res://src/data/mission/show_message_action_def.gd" id="13_show_message_action_def"]
+[ext_resource type="Script" path="res://src/data/mission/time_condition_def.gd" id="14_time_condition_def"]
+[ext_resource type="Script" path="res://src/data/mission/trigger_def.gd" id="15_trigger_def"]
+[ext_resource type="Script" path="res://src/data/mission/trigger_condition_def.gd" id="16_trigger_condition_def"]
+[ext_resource type="Script" path="res://src/data/mission/trigger_action_def.gd" id="17_trigger_action_def"]
+[ext_resource type="Script" path="res://src/data/mission/objective_state_condition_def.gd" id="18_objective_state_condition_def"]
+[ext_resource type="Script" path="res://src/data/aircraft_def.gd" id="19_aircraft_def"]
+[ext_resource type="Script" path="res://src/data/mission/objective_def.gd" id="20_objective_def"]
+
+[sub_resource type="Resource" id="Objective_ships"]
+script = ExtResource("4_destroy_targets_def")
+target_markers = Array[StringName]([&"ship_1", &"ship_2", &"ship_3", &"ship_4"])
+id = &"ships"
+title_key = &"OBJ_M14_SHIPS"
+
+[sub_resource type="Resource" id="Objective_cranes_down"]
+script = ExtResource("4_destroy_targets_def")
+target_group = &"cranes"
+id = &"cranes_down"
+role = 1
+title_key = &"OBJ_M14_CRANES"
+
+[sub_resource type="Resource" id="Objective_boats_down"]
+script = ExtResource("4_destroy_targets_def")
+target_group = &"patrol_boats"
+id = &"boats_down"
+role = 2
+title_key = &"OBJ_M14_BOATS"
+
+[sub_resource type="Resource" id="Rewards"]
+script = ExtResource("5_reward_def")
+base_credits = 270
+per_star_credits = 100
+per_kill_credits = 6
+sectors_flipped = Array[StringName]([])
+
+[sub_resource type="Resource" id="Group_ship_1"]
+script = ExtResource("6_spawn_group_def")
+id = &"ship_1"
+unit = ExtResource("7_red_cargo_ship")
+spawn_marker = &"ship_1"
+spawn_at_start = true
+
+[sub_resource type="Resource" id="Group_ship_2"]
+script = ExtResource("6_spawn_group_def")
+id = &"ship_2"
+unit = ExtResource("7_red_cargo_ship")
+spawn_marker = &"ship_2"
+spawn_at_start = true
+
+[sub_resource type="Resource" id="Group_ship_3"]
+script = ExtResource("6_spawn_group_def")
+id = &"ship_3"
+unit = ExtResource("7_red_cargo_ship")
+spawn_marker = &"ship_3"
+spawn_at_start = true
+
+[sub_resource type="Resource" id="Group_ship_4"]
+script = ExtResource("6_spawn_group_def")
+id = &"ship_4"
+unit = ExtResource("7_red_cargo_ship")
+spawn_marker = &"ship_4"
+spawn_at_start = true
+
+[sub_resource type="Resource" id="Group_cranes"]
+script = ExtResource("6_spawn_group_def")
+id = &"cranes"
+unit = ExtResource("8_red_harbour_crane")
+count = 2
+spawn_marker = &"cranes"
+spawn_at_start = true
+
+[sub_resource type="Resource" id="Group_patrol_boats"]
+script = ExtResource("6_spawn_group_def")
+id = &"patrol_boats"
+unit = ExtResource("9_red_patrol_boat")
+count = 2
+spawn_marker = &"patrol_start"
+patrol_marker = &"lane_patrol"
+spawn_at_start = true
+delay_s = 20.0
+interval_s = 6.0
+
+[sub_resource type="Resource" id="Group_sam_harbour"]
+script = ExtResource("6_spawn_group_def")
+id = &"sam_harbour"
+unit = ExtResource("10_red_sam_site")
+spawn_marker = &"sam_harbour"
+spawn_at_start = true
+
+[sub_resource type="Resource" id="Group_radar_harbour"]
+script = ExtResource("6_spawn_group_def")
+id = &"radar_harbour"
+unit = ExtResource("11_red_radar")
+spawn_marker = &"radar_harbour"
+spawn_at_start = true
+
+[sub_resource type="Resource" id="Group_aa_quay"]
+script = ExtResource("6_spawn_group_def")
+id = &"aa_quay"
+unit = ExtResource("12_red_aa_gun")
+spawn_marker = &"aa_quay"
+spawn_at_start = true
+
+[sub_resource type="Resource" id="Group_aa_mole"]
+script = ExtResource("6_spawn_group_def")
+id = &"aa_mole"
+unit = ExtResource("12_red_aa_gun")
+spawn_marker = &"aa_mole"
+spawn_at_start = true
+
+[sub_resource type="Resource" id="Act_start"]
+script = ExtResource("13_show_message_action_def")
+text_key = &"MSG_M14_START"
+duration_s = 6.0
+
+[sub_resource type="Resource" id="Cond_start"]
+script = ExtResource("14_time_condition_def")
+after_s = 0.5
+
+[sub_resource type="Resource" id="Trigger_start"]
+script = ExtResource("15_trigger_def")
+id = &"start"
+conditions = Array[ExtResource("16_trigger_condition_def")]([SubResource("Cond_start")])
+actions = Array[ExtResource("17_trigger_action_def")]([SubResource("Act_start")])
+
+[sub_resource type="Resource" id="Act_boats"]
+script = ExtResource("13_show_message_action_def")
+text_key = &"MSG_M14_BOATS"
+speaker = 2
+duration_s = 4.0
+
+[sub_resource type="Resource" id="Cond_boats"]
+script = ExtResource("14_time_condition_def")
+after_s = 20.0
+
+[sub_resource type="Resource" id="Trigger_boats"]
+script = ExtResource("15_trigger_def")
+id = &"boats"
+conditions = Array[ExtResource("16_trigger_condition_def")]([SubResource("Cond_boats")])
+actions = Array[ExtResource("17_trigger_action_def")]([SubResource("Act_boats")])
+
+[sub_resource type="Resource" id="Act_cranes_done"]
+script = ExtResource("13_show_message_action_def")
+text_key = &"MSG_M14_CRANES_DOWN"
+duration_s = 4.0
+
+[sub_resource type="Resource" id="Cond_cranes_done"]
+script = ExtResource("18_objective_state_condition_def")
+objective_id = &"cranes_down"
+
+[sub_resource type="Resource" id="Trigger_cranes_done"]
+script = ExtResource("15_trigger_def")
+id = &"cranes_done"
+conditions = Array[ExtResource("16_trigger_condition_def")]([SubResource("Cond_cranes_done")])
+actions = Array[ExtResource("17_trigger_action_def")]([SubResource("Act_cranes_done")])
+
+[resource]
+script = ExtResource("1_mission_def")
+id = &"m14"
+title_key = &"MISSION_M14_TITLE"
+briefing_key = &"MISSION_M14_BRIEFING"
+map_scene = ExtResource("2_map")
+mission_seed = 20261233
+allowed_aircraft = Array[ExtResource("19_aircraft_def")]([ExtResource("3_blue_bomber_t2")])
+recommended_role = 2
+player_lives = 3
+time_limit_s = 540.0
+objectives = Array[ExtResource("20_objective_def")]([SubResource("Objective_ships"), SubResource("Objective_cranes_down"), SubResource("Objective_boats_down")])
+triggers = Array[ExtResource("15_trigger_def")]([SubResource("Trigger_start"), SubResource("Trigger_boats"), SubResource("Trigger_cranes_done")])
+spawn_groups = Array[ExtResource("6_spawn_group_def")]([SubResource("Group_ship_1"), SubResource("Group_ship_2"), SubResource("Group_ship_3"), SubResource("Group_ship_4"), SubResource("Group_cranes"), SubResource("Group_patrol_boats"), SubResource("Group_sam_harbour"), SubResource("Group_radar_harbour"), SubResource("Group_aa_quay"), SubResource("Group_aa_mole")])
+rewards = SubResource("Rewards")

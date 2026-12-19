@@ -96,6 +96,10 @@ and RTB keep their priority. Aircraft machine guns (`twin_mg`, `light_mg`) hit g
 | Supply wagon (Red train) | 70, armour 2 | — | — | `TRUCK` convoy unit of M06 (train of 8 on the rail lane, 13 m/s), M7-03 |
 | Bridge span (Red, M10) | 360, armour 10 | — | — | `STRUCTURE`, one of 3 through-truss spans of the iron rail bridge; 2 must fall |
 | Production hall / cooling tower (Red steel works, M08) | 420, armour 8 / 300, armour 5 | — | — | `STRUCTURE` strike targets (3 halls primary, tower secondary) |
+| Cargo ship (Red harbour, M14) | 220, armour 8 | — | — | `STRUCTURE` at sea level, 66 m; twin MG does the minimum damage, bombs 112: a bomber target (4 per harbour) |
+| Patrol boat (Red, M14) | 90, armour 3 | — | — | `TRUCK` convoy unit on a sea lane (9 m/s, `ConvoyVehicle`) |
+| Harbour crane (Red, M14) | 220, armour 4 | — | — | `STRUCTURE`, secondary strike target |
+| Coastal bunker (Red, M12) | 260, armour 12 | — | — | `STRUCTURE` on the beach dunes; bombs or the T3 fighter's radar missiles |
 | Airfield | 800 | — | — | Spawns enemy fighters until destroyed/disabled |
 | HQ | 1,000 | Light AA | LOW, MID | Act finale targets |
 
