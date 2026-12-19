@@ -83,6 +83,15 @@ jobs:
           unzip -q -j "/tmp/$tpz" 'templates/ios.zip' 'templates/version.txt' -d "$dest"
           rm "/tmp/$tpz"
 
+      # Godot 4.8's iOS template links against the iOS 26 SDK (Metal tensors, CADynamicRange):
+      # Xcode 16 fails at link time, so the newest Xcode 26 on the image is selected.
+      - name: Select Xcode 26
+        run: |
+          set -euo pipefail
+          xcode=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -n 1 || true)
+          [ -n "$xcode" ] || { echo "No Xcode 26 on this runner image" >&2; ls -d /Applications/Xcode*.app; exit 1; }
+          sudo xcode-select -s "$xcode/Contents/Developer"
+
       - name: Locate Godot
         run: |
           set -euo pipefail

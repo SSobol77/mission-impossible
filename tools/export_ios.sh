@@ -91,7 +91,12 @@ if [ "$unsigned" = true ]; then
 		-configuration Release -destination "generic/platform=iOS" \
 		-archivePath "$out_dir/sky-clans.xcarchive" \
 		CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" DEVELOPMENT_TEAM="" \
-		archive | tail -n 20
+		archive >"$out_dir/xcodebuild.log" 2>&1 || {
+		grep -E "error:|Undefined symbols|referenced from|\*\* ARCHIVE" "$out_dir/xcodebuild.log" | head -n 40 >&2
+		echo "export_ios: xcodebuild archive failed (full log: $out_dir/xcodebuild.log)" >&2
+		exit 1
+	}
+	tail -n 3 "$out_dir/xcodebuild.log"
 	app=$(find "$out_dir/sky-clans.xcarchive/Products/Applications" -maxdepth 1 -name "*.app" | head -n 1)
 	[ -n "$app" ] || { echo "export_ios: archive contains no .app" >&2; exit 1; }
 	binary="$app/$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$app/Info.plist")"
