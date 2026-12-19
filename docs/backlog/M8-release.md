@@ -74,6 +74,10 @@ depends: M6-06, M7-05, M8-01
 **Acceptance criteria**
 - [ ] Device matrix in `docs/09-testing-qa.md` §4 fully executed: all emulator AVD profiles plus the pre-release physical device pass (§6, emulator results do not replace it); results table in `docs/qa/v1.0.0.md`; zero open P0/P1 bugs.
 
+_Status (M8-07, partial): `docs/qa/v1.0.0.md` holds the results table: automated rows PASS (CI, sandbox), emulator,
+physical-device, Linux-desktop and playtest rows open for the owner; zero open bugs; M4-11/M4-12 listed as missing
+content. Issue stays open until the open rows pass._
+
 ## [M8-08] Tag v1.0.0 and publish
 labels: type:tech, area:ci, prio:P0, size:S
 depends: M8-07, M8-05, M8-04
