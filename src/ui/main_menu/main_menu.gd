@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-2.0-only
 ## Shared menu for keyboard, gamepad and touch. Only one page owns focus.
 ## M5-09: Continue resumes the last played save slot on the campaign map; Campaign opens the slot
-## picker; Settings opens the settings tabs.
+## picker; Settings opens the settings tabs. M7-08: language buttons (native names) under the actions.
 class_name MainMenu
 extends Control
 
@@ -18,6 +18,8 @@ var settings_store: Node
 var slot_store: SlotStore
 var slot_picker: SlotPicker
 var settings_panel: SettingsPanel
+## Native-name language buttons under the menu actions (M7-08).
+var language_picker: LanguagePicker
 
 var _return_button: Button
 
@@ -67,6 +69,11 @@ func _ready() -> void:
 	settings_panel.visible = false
 	settings_panel.closed.connect(_close_page.bind(_settings_button))
 	_pages.add_child(settings_panel)
+	language_picker = LanguagePicker.new(settings_store)
+	_actions.add_child(language_picker)
+	_actions.move_child(language_picker, _version_label.get_index())
+	# The settings tab shows the same choice: keep both in step.
+	language_picker.language_chosen.connect(func(_tag: String) -> void: settings_panel.refresh())
 	_dogfight_setup.start_requested.connect(_on_dogfight_start)
 	_dogfight_setup.closed.connect(_on_dogfight_closed)
 	_dogfight_setup.visible = false
@@ -179,6 +186,7 @@ func _close_page(return_to: Button) -> void:
 	slot_picker.hide()
 	settings_panel.hide()
 	_actions.show()
+	language_picker.refresh()
 	_continue_button.visible = continue_slot() != 0
 	return_to.grab_focus()
 

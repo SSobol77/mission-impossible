@@ -91,6 +91,11 @@ jobs:
       - name: UI theme check (no per-control overrides, docs/assets/14-ui.md §7)
         run: python3 tools/check_ui_theme.py
 
+      - name: Language files (i18n/*.json, M7-08) and CJK font coverage
+        run: |
+          python3 tools/check_i18n.py
+          python3 tools/gen_cjk_font.py --check
+
       - name: Asset checks (naming, provenance, triangle budgets, palette)
         run: |
           python3 tools/check_assets.py

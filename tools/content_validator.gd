@@ -8,47 +8,54 @@
 ## - Rule 2: every marker a MissionDef references exists in its `map_scene` (read from the
 ##   PackedScene state, the map is not instantiated).
 ## - Rule 5: every non-empty `*_key` property reachable from the resource (sub-resources and
-##   referenced content included) has a non-empty text for every locale of the translation CSV.
+##   referenced content included) has a non-empty text in every language file of res://i18n (M7-08).
 ## - A `.tres` that fails to load is an error.
 ## Errors are "res://path: message". Used by `tools/validate_content.gd` and the test suite.
 class_name ContentValidator
 extends RefCounted
 
-const DEFAULT_CSV: String = "res://i18n/strings.csv"
+const DEFAULT_I18N_DIR: String = Localization.DEFAULT_DIR
 const KEY_SUFFIX: String = "_key"
 
 var errors: PackedStringArray = PackedStringArray()
 var files_checked: int = 0
-## Locale codes from the CSV header (columns after `keys`).
+## Language tags of the loaded `<tag>.json` files, sorted.
 var locales: PackedStringArray = PackedStringArray()
 
 ## key -> texts per locale (same order as `locales`).
 var _texts: Dictionary[String, PackedStringArray] = {}
 
 
-## Reads a Godot translation CSV (`keys,<locale>,...`); false and an error when unreadable.
-func load_translations(csv_path: String = DEFAULT_CSV) -> bool:
+## Reads every language file `<dir>/<tag>.json` (format: Localization). False and an error when the
+## directory has no valid language file. `tools/check_i18n.py` checks the files more strictly in CI.
+func load_translations(dir: String = DEFAULT_I18N_DIR) -> bool:
 	_texts.clear()
 	locales = PackedStringArray()
-	var file: FileAccess = FileAccess.open(csv_path, FileAccess.READ)
-	if file == null:
-		errors.append("%s: translation CSV cannot be read (rule 5)" % csv_path)
-		return false
-	var header: PackedStringArray = file.get_csv_line()
-	if header.size() < 2 or header[0] != "keys":
-		errors.append("%s: header must be 'keys,<locale>,...' (rule 5)" % csv_path)
-		return false
-	locales = header.slice(1)
-	while not file.eof_reached():
-		var row: PackedStringArray = file.get_csv_line()
-		if row.is_empty() or row[0].strip_edges() == "":
+	var files: PackedStringArray = []
+	for file: String in DirAccess.get_files_at(dir):
+		if file.get_extension() == "json":
+			files.append(file)
+	files.sort()
+	var per_locale: Array[Dictionary] = []
+	for file: String in files:
+		var root: Dictionary = Localization.parse_file(dir.path_join(file))
+		if root.is_empty():
+			errors.append("%s: invalid language file (rule 5)" % dir.path_join(file))
 			continue
-		if _texts.has(row[0]):
-			errors.append("%s: duplicate key '%s' (rule 5)" % [csv_path, row[0]])
-		var texts: PackedStringArray = PackedStringArray()
-		for i: int in locales.size():
-			texts.append(row[i + 1] if i + 1 < row.size() else "")
-		_texts[row[0]] = texts
+		locales.append(str(root["locale"]))
+		per_locale.append(root["strings"])
+	if locales.is_empty():
+		errors.append("%s: no language file <tag>.json found (rule 5)" % dir)
+		return false
+	for i: int in per_locale.size():
+		for key: Variant in per_locale[i]:
+			var name: String = str(key)
+			if not _texts.has(name):
+				var empty: PackedStringArray = PackedStringArray()
+				empty.resize(locales.size())
+				_texts[name] = empty
+			var value: Variant = per_locale[i][key]
+			_texts[name][i] = str(value) if value is String else ""
 	return true
 
 
@@ -102,7 +109,7 @@ func validate_resource(res: Resource) -> PackedStringArray:
 	if mission != null:
 		_validate_aircraft(mission, out)
 	for key: StringName in collect_keys(res):
-		var missing: PackedStringArray = missing_locales(String(key))
+		var missing: PackedStringArray = missing_locales(str(key))
 		if not missing.is_empty():
 			out.append("translation key '%s' missing for locale(s) %s (rule 5)" % [key, ", ".join(missing)])
 	return out

@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-2.0-only
-## UI theme (M3-12): the project uses the generated theme; fonts cover Polish and every symbol the
-## UI renders (with fallbacks); every type variation in `UiTheme` exists.
+## UI theme (M3-12): the project uses the generated theme; fonts cover Polish, every character of
+## every language file (Cyrillic, CJK via the Noto Sans SC subset, M7-08) and every symbol the UI
+## renders (with fallbacks); every type variation in `UiTheme` exists.
 extends GdUnitTestSuite
 
 const POLISH: String = "ąćęłńóśźżĄĆĘŁŃÓŚŹŻ"
@@ -36,14 +37,13 @@ static func missing(font: Font, text: String) -> String:
 
 
 func _translated_chars() -> String:
-	var csv: FileAccess = FileAccess.open("res://i18n/strings.csv", FileAccess.READ)
 	var chars: Dictionary[String, bool] = {}
-	csv.get_csv_line()
-	while not csv.eof_reached():
-		var row: PackedStringArray = csv.get_csv_line()
-		for col: int in range(1, row.size()):
-			for i: int in row[col].length():
-				chars[row[col][i]] = true
+	for tag: String in Localization.locales():
+		var strings: Dictionary = Localization.strings_of(tag)
+		for key: Variant in strings:
+			var text: String = str(strings[key])
+			for i: int in text.length():
+				chars[text[i]] = true
 	var out: String = ""
 	for c: String in chars:
 		if c.unicode_at(0) > 32:

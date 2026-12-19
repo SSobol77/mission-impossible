@@ -22,7 +22,7 @@ src/
 content/
   aircraft/*.tres  weapons/*.tres  units/*.tres  missions/<id>/{map.tscn,mission.tres}
   campaign/blue_campaign.tres
-i18n/strings.csv           # translation keys (columns: keys, en, pl); checked by validate_content
+i18n/<tag>.json            # one language per file (en, pl, ru, zh-Hans; M7-08), loaded by Localization; tools/check_i18n.py + validate_content
 tests/
   unit/  integration/  mission_smoke/  fixtures/invalid_content/
 tools/                     # sync_backlog.py, validate_content.gd (+ content_validator.gd), lint.sh, run_tests.sh, export scripts
@@ -50,7 +50,8 @@ CI enforces 1, 3 and 5 with a grep-based architecture check (issue M0-07).
 | `Rng` | Seeded, stream-split RNG | `seed_mission(seed:int)`, `stream(name:StringName) -> RandomNumberGenerator` |
 | `GameClock` | Pause, time scale, mission time | `mission_time_s`, `set_paused(bool)` |
 | `SaveService` | Atomic JSON save/load, migration | `load_slot(i) -> SaveData`, `save_slot(i, data) -> Error` |
-| `Settings` | User settings (`user://settings.cfg`) | `get_value`, `set_value`, `settings_changed` signal; applies `general/language` (TranslationServer locale; `auto` = OS language if supported, else English); `general/last_slot` = slot Continue resumes |
+| `Settings` | User settings (`user://settings.cfg`) | `get_value`, `set_value`, `settings_changed` signal; applies `general/language` (a language tag or `auto`: `Localization.resolve` matches the OS locale, else English); `general/last_slot` = slot Continue resumes |
+| `Localization` (static class, M7-08) | Language files `res://i18n/<tag>.json` | `locales()` (English first), `display_name(tag)` (native name), `resolve(value, os_locale)` (exact tag, then same language with a compatible script; zh_TW/HK/MO do not get Simplified Chinese), `ensure_loaded(dir)` builds one `Translation` per file with English text for keys a file lacks |
 | `Quality` | Graphics quality tier (docs/07 §6): first-run detection, user override, Compatibility cap at MEDIUM; applies render scale, MSAA, directional shadows and the frame cap (`min(graphics/frame_cap, tier cap)`, not in headless runs) | `current_tier()`, `current_profile()`, `tier_changed` signal, `step_down()` / `reset_runtime()` (runtime controller), `set_session_tier()` (tools) |
 | `SceneRouter` | Scene transitions, loading screen, async load | `goto(scene_path, params:Dictionary)` |
 | `Music` | Adaptive music (M7-06, docs/assets/13 §3): stem decks on the Music bus, bar-quantised intensity levels, track crossfades, stingers | `play_menu`, `play_briefing`, `play_mission(track)`, `set_intensity(0..1)`, `play_stinger(win)` |

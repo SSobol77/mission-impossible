@@ -29,6 +29,8 @@ static func button(text: String, on_pressed: Callable, sound: StringName = UiSou
 	var b: Button = Button.new()
 	b.text = text
 	b.custom_minimum_size = MIN_BUTTON
+	# Long translations (Russian, pseudolocalised +35 %) wrap instead of widening the screen (M7-08).
+	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	b.focus_mode = Control.FOCUS_ALL
 	b.pressed.connect(UiSounds.play.bind(sound))
 	b.pressed.connect(on_pressed)

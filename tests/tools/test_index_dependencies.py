@@ -26,5 +26,5 @@ class IndexDependencies(unittest.TestCase):
         self.assertFalse(any("%" in path for path, _ in deps))
         self.assertNotIn(("content/ai/wingman.tres", "load"), deps)
         self.assertIn("default_bus_layout.tres", impl_index.iter_repo_files())
-        self.assertIn("i18n/strings.csv", impl_index.iter_repo_files())
+        self.assertIn("i18n/en.json", impl_index.iter_repo_files())
         self.assertIn("icon.svg", impl_index.iter_repo_files())
