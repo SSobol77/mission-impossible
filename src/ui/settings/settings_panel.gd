@@ -46,7 +46,8 @@ const TABS: Array[Array] = [
 	],
 	[
 		"SET_TAB_LANGUAGE",
-		[[&"general", &"language", "SET_LANGUAGE", Kind.CHOICE, [&"auto", &"en", &"pl"]]],
+		# Options come from the language files at runtime (see `language_options()`).
+		[[&"general", &"language", "SET_LANGUAGE", Kind.CHOICE, []]],
 	],
 	[
 		"SET_TAB_ACCESSIBILITY",
@@ -56,6 +57,7 @@ const TABS: Array[Array] = [
 			[&"accessibility", &"reduce_shake", "SET_REDUCE_SHAKE", Kind.TOGGLE, []],
 			[&"accessibility", &"reduce_flashes", "SET_REDUCE_FLASHES", Kind.TOGGLE, []],
 			[&"accessibility", &"hold_to_toggle", "SET_HOLD_TO_TOGGLE", Kind.TOGGLE, []],
+			[&"accessibility", &"subtitles", "SET_SUBTITLES", Kind.TOGGLE, []],
 		],
 	],
 ]
@@ -65,8 +67,6 @@ const CHOICE_TEXT: Dictionary = {
 	&"low": "SET_VALUE_LOW",
 	&"medium": "SET_VALUE_MEDIUM",
 	&"high": "SET_VALUE_HIGH",
-	&"en": "SET_VALUE_EN",
-	&"pl": "SET_VALUE_PL",
 }
 const ROW_HEIGHT: float = UiKit.TOUCH_TARGET
 
@@ -96,7 +96,21 @@ static func all_rows() -> Array[Array]:
 	for tab: Array in TABS:
 		var rows: Array = tab[1]
 		for row: Array in rows:
-			out.append(row)
+			if row[0] == &"general" and row[1] == &"language":
+				var filled: Array = row.duplicate()
+				filled[4] = language_options()
+				out.append(filled)
+			else:
+				out.append(row)
+	return out
+
+
+## `auto` followed by every language tag of res://i18n/*.json (M7-08): a new language file adds
+## an entry here without a code change.
+static func language_options() -> Array:
+	var out: Array = [&"auto"]
+	for tag: String in Localization.locales():
+		out.append(StringName(tag))
 	return out
 
 
@@ -155,11 +169,19 @@ func _build() -> void:
 		tabs.set_tab_title(tabs.get_tab_count() - 1, title)
 		var rows: Array = tab[1]
 		for row: Array in rows:
-			page.add_child(_row(row))
+			page.add_child(_row(_filled(row)))
 	back_button = UiKit.button("CAMPAIGN_BACK", close, UiSounds.BACK)
 	back_button.name = "BackButton"
 	box.add_child(back_button)
 	refresh()
+
+
+## The row as `all_rows()` returns it (runtime language options filled in).
+static func _filled(row: Array) -> Array:
+	for candidate: Array in all_rows():
+		if candidate[0] == row[0] and candidate[1] == row[1]:
+			return candidate
+	return row
 
 
 func _row(row: Array) -> Control:
@@ -212,8 +234,14 @@ func _slider(section: StringName, key: StringName, range_def: Array) -> HSlider:
 func _choice(section: StringName, key: StringName, options: Array) -> OptionButton:
 	var choice: OptionButton = OptionButton.new()
 	for option: Variant in options:
-		var item: String = CHOICE_TEXT.get(option, str(option))
-		choice.add_item(item)
+		var tag: String = str(option)
+		if section == &"general" and key == &"language" and Localization.has_locale(tag):
+			# A language is always shown by its native name, never translated.
+			choice.add_item(Localization.display_name(tag))
+			choice.set_item_auto_translate_mode(choice.item_count - 1, Node.AUTO_TRANSLATE_MODE_DISABLED)
+		else:
+			var item: String = CHOICE_TEXT.get(option, tag)
+			choice.add_item(item)
 	choice.item_selected.connect(func(index: int) -> void: _write(section, key, options[index]))
 	return choice
 

@@ -16,21 +16,21 @@ depends: M3-01
 **Scope:** Wind (lateral drift force in FlightModel, affects bombs), reduced visibility (fog + radar range reduction), night preset (lighting + tracer emphasis). Controlled by `MissionDef` / triggers.
 
 **Acceptance criteria**
-- [ ] Wind affects bomb impact consistently with bomb-sight preview (integration test).
+- [x] Wind affects bomb impact consistently with bomb-sight preview (integration test).
 
 ## [M7-03] Act II missions M06–M10
 labels: type:content, area:mission, prio:P0, size:L
 depends: M5-05, M7-01
 
 **Acceptance criteria**
-- [ ] 5 missions per `docs/05-campaign-missions.md` §3, validated, smoke tests, playtest notes.
+- [x] 5 missions per `docs/05-campaign-missions.md` §3, validated, smoke tests, playtest notes.
 
 ## [M7-04] Act III missions M11–M15
 labels: type:content, area:mission, prio:P0, size:L
 depends: M7-03, M4-05
 
 **Acceptance criteria**
-- [ ] 5 missions validated, smoke-tested; SAM introduction mission teaches radar dependency.
+- [x] 5 missions validated, smoke-tested; SAM introduction mission teaches radar dependency.
 
 ## [M7-05] Act IV missions M16–M20 incl. multi-stage finale
 labels: type:content, area:mission, prio:P0, size:L
@@ -39,7 +39,7 @@ depends: M7-04
 **Scope:** Finale supports mid-mission aircraft swap at a friendly airfield (land → hangar overlay → take off).
 
 **Acceptance criteria**
-- [ ] Campaign end sequence and credits; finale smoke test covers all stages.
+- [x] Campaign end sequence and credits; finale smoke test covers all stages.
 
 ## [M7-06] Music system and soundtrack
 labels: type:content, area:audio, prio:P1, size:M
@@ -48,14 +48,14 @@ depends: M3-06
 **Scope:** Stem-based music with intensity parameter (combat proximity, locks, objective urgency); menu theme; act themes. Licensed or commissioned tracks recorded in `ASSETS_LICENSES.md`.
 
 **Acceptance criteria**
-- [ ] No audible gaps on stem crossfade; audio buses: Master, Music, SFX, Voice with settings sliders.
+- [x] No audible gaps on stem crossfade; audio buses: Master, Music, SFX, Voice with settings sliders.
 
 ## [M7-07] Radio chatter and subtitles
 labels: type:content, area:audio, prio:P2, size:M
 depends: M3-06
 
 **Acceptance criteria**
-- [ ] Every voice line has a subtitle key; subtitles toggle works.
+- [x] Every voice line has a subtitle key; subtitles toggle works.
 
 ## [M7-08] JSON localisation and main menu language switcher (EN, PL, RU, zh-Hans)
 labels: type:feature, area:ui, prio:P0, size:M
@@ -64,11 +64,11 @@ depends: M5-09
 **Scope** — Replace the CSV translation source with one UTF-8 JSON file per locale. Cover all interface text, missions, prompts, Help, Credits and radio subtitles. Provide a language selector in the main menu and reuse it in Settings.
 
 **Acceptance criteria**
-- [ ] Ship `i18n/en.json`, `i18n/pl.json`, `i18n/ru.json` and `i18n/zh-Hans.json`. Each file contains a locale tag, native display name and a dictionary of shared translation keys.
-- [ ] Show English, Polski, Русский and 简体中文 in the main menu. Support touch, keyboard and gamepad. Refresh visible UI immediately, persist the choice across restarts and use the device locale on first launch with English fallback.
-- [ ] Adding a valid locale file requires no code edits. Discover and package JSON in both Android and Linux exports. Verify by adding a fifth test locale.
-- [ ] Migrate existing PL and EN strings with no loss. Reject malformed or duplicate keys, missing or blank translations and mismatched formatting placeholders in CI. Fall back to English at runtime for missing entries.
-- [ ] Verify Polish diacritics, Cyrillic and Simplified Chinese with licensed fallback fonts. Check text overflow using pseudo-localisation and actual mobile and desktop layouts.
+- [x] Ship `i18n/en.json`, `i18n/pl.json`, `i18n/ru.json` and `i18n/zh-Hans.json`. Each file contains a locale tag, native display name and a dictionary of shared translation keys.
+- [x] Show English, Polski, Русский and 简体中文 in the main menu. Support touch, keyboard and gamepad. Refresh visible UI immediately, persist the choice across restarts and use the device locale on first launch with English fallback.
+- [x] Adding a valid locale file requires no code edits. Discover and package JSON in both Android and Linux exports. Verify by adding a fifth test locale.
+- [x] Migrate existing PL and EN strings with no loss. Reject malformed or duplicate keys, missing or blank translations and mismatched formatting placeholders in CI. Fall back to English at runtime for missing entries.
+- [x] Verify Polish diacritics, Cyrillic and Simplified Chinese with licensed fallback fonts. Check text overflow using pseudo-localisation and actual mobile and desktop layouts.
 
 ## [M7-09] Accessibility features
 labels: type:feature, area:ui, prio:P0, size:M
@@ -77,7 +77,7 @@ depends: M5-09
 **Scope:** Per `docs/06-controls-ux.md` §4: colour-blind palette, text scale, reduced shake/flashes, hold-to-toggle.
 
 **Acceptance criteria**
-- [ ] Every item togglable and persisted; colour-blind mode verified with a simulator screenshot.
+- [x] Every item togglable and persisted; colour-blind mode verified with a simulator screenshot.
 
 ## [M7-10] Full-campaign balance pass
 labels: type:test, area:campaign, prio:P1, size:M
@@ -85,6 +85,9 @@ depends: M7-05
 
 **Acceptance criteria**
 - [ ] Credits curve allows all T-tier upgrades by end of Act IV only with ≥ 70 % of stars; playtest notes recorded.
+
+_Status (M7-10, run 98): credit curve done and tested (`EconomyCurve`, break-even 0.70); autopilot notes in
+`docs/development/playtest_notes_m7.md`. Open: human playtest of M09, M13, M15, M18, M19 and M20._
 
 ## [M7-11] Real-time cinematics: intro, act intros/outros, finale; store trailer capture
 labels: type:content, area:art, prio:P1, size:L
@@ -94,4 +97,8 @@ depends: M7-05, M7-06
 
 **Acceptance criteria**
 - [ ] Cinematics run at the active quality tier without frame drops below tier target.
-- [ ] All cinematic text localised (EN/PL/RU/zh-Hans); skip works with touch, gamepad, keyboard.
+- [x] All cinematic text localised (EN/PL/RU/zh-Hans); skip works with touch, gamepad, keyboard.
+
+_Status (M7-11, run 99): 11 real-time cinematics (`content/cinematics/`, `CinematicPlayer`, `CinematicScreen`),
+campaign hooks and replay list, trailer capture (`tools/capture_trailer.sh`). Open: frame times on the Android
+emulator AVDs with `tools/probe_cinematics.tscn` (software rendering only shows that every cinematic finishes)._

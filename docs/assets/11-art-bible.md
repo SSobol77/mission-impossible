@@ -162,6 +162,18 @@ splat layers. Landmark meshes avoid the grass, field and rock slots, because the
 river by model-space coordinates. Prop shadows: only trees and tall buildings cast them (each caster
 is drawn once more per shadow split). See [15-mission-maps.md](15-mission-maps.md) §2.
 
+Iron Valley, Ash Coast and Red Citadel (M7-01, `tools/gen_biome_kits.py`): 16 props each, own
+landmarks (iron rail bridge; lighthouse cape and port mole; mountain radar station) plus the sky_art
+steel works and citadel, and a terrain material set per biome. Unlike Border Skies, these biomes draw
+their ground with the shared four-layer splat shader `assets/env/shared/terrain/env_neu_biome_ground.gdshader`
+(base, patch, slope with optional strata, cap above or below a height line, and a sea below a water
+line), one ShaderMaterial per biome, assigned to the `Terrain*` sections through `river_light.gd`
+`ground_material`; there are no splat textures, the layers come from height, slope and noise. Props
+keep the palette material and must not use the palette cells the palette shader paints as terrain or
+water (grass except shade 2, field, earth shade 1, rock, both water slots, foam): pine needles use grass
+shade 2, boulders and cliffs use stone. Review: `tools/probe_biome_kits.tscn` and
+`docs/assets/review/m7-01/`.
+
 ## 9. Lighting presets
 
 | Preset | Sun | Ambient | Fog | Use |
@@ -169,7 +181,7 @@ is drawn once more per shadow split). See [15-mission-maps.md](15-mission-maps.m
 | `day_clear` | Warm white, 50° elevation | Sky blue | Light, far | Default |
 | `day_overcast` | Dim, diffuse | Grey | Medium | Act II |
 | `dusk` | Orange, 15° | Purple | Medium | Act III selected |
-| `night` | Moon blue, low intensity | Dark blue | Dense near | M07; tracers and fires become key light sources (omni ≤ 8) |
+| `night` | Moon blue, low intensity | Dark blue | Dense near | M07; tracers and fires become key light sources (omni ≤ 8). M7-02: `content/weather/night.tres` overrides the map's sun (energy 0.35), ambient, fog and sky at runtime; tracers 2.5x wider |
 | `storm` | Dim | Dark grey | Dense + rain particles | M13 |
 
 ## 10. Art review checklist

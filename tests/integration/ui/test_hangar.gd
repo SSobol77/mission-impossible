@@ -175,7 +175,8 @@ func test_campaign_purchases_reach_flight_without_touching_shared_content() -> v
 	var preview: AircraftDef = screen.effective_definition()
 	assert_float(preview.max_speed).is_greater(speed)
 	assert_int(preview.max_hp).is_greater(hp)
-	assert_int(session.snapshot().credits).is_equal(700)
+	# Three level-1 upgrades at 70 credits each (economy.tres, M7-10).
+	assert_int(session.snapshot().credits).is_equal(790)
 	SceneRouter.current_params = screen.launch_params()
 	var sandbox: FlightSandbox = (load(MISSION_SCENE) as PackedScene).instantiate()
 	sandbox.use_device_input = false

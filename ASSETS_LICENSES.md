@@ -9,11 +9,13 @@ Allowed licenses: CC0-1.0, CC-BY-4.0 (attribution in credits), OFL-1.1 (fonts).
 | `assets/ui/fonts/ui_neu_font_inter_var.ttf` (Inter 4.001, variable `opsz`/`wght`; licence `ui_neu_font_inter_ofl.txt`) | The Inter Project Authors (Rasmus Andersson) | https://github.com/google/fonts/tree/main/ofl/inter (upstream https://github.com/rsms/inter) | OFL-1.1 | Body and buttons (Regular 400, SemiBold 600 via `FontVariation`). Renamed for the asset naming rule (allowed by OFL; no Reserved Font Name). |
 | `assets/ui/fonts/ui_neu_font_rajdhani_semibold.ttf` (Rajdhani SemiBold 1.201; licence `ui_neu_font_rajdhani_ofl.txt`) | Indian Type Foundry | https://github.com/google/fonts/tree/main/ofl/rajdhani | OFL-1.1 | Headings and HUD numbers. |
 | `assets/ui/fonts/ui_neu_font_jetbrainsmono_regular.ttf` (JetBrains Mono 2.305; licence `ui_neu_font_jetbrainsmono_ofl.txt`) | The JetBrains Mono Project Authors | https://github.com/JetBrains/JetBrainsMono | OFL-1.1 | Debug overlay; fallback for symbols missing in Inter (▸ ⚠). |
-| `assets/ui/fonts/ui_neu_font_inter_ofl.txt`, `ui_neu_font_rajdhani_ofl.txt`, `ui_neu_font_jetbrainsmono_ofl.txt` | (font authors above) | (as above) | OFL-1.1 | Licence texts shipped with the fonts. |
+| `assets/ui/fonts/ui_neu_font_notosanssc_subset.ttf` (Noto Sans SC 2.004, static wght 400 subset made by `tools/gen_cjk_font.py` from `NotoSansSC[wght].ttf`, SHA-256 a3041811…af0da; licence `ui_neu_font_notosanssc_ofl.txt`) | Adobe / Google (Noto Sans CJK / Source Han Sans) | https://github.com/google/fonts/tree/main/ofl/notosanssc | OFL-1.1 | Simplified Chinese fallback (M7-08). Subset = modified version; it keeps the name Noto Sans SC, which is not the Reserved Font Name ("Source"). |
+| `assets/ui/fonts/ui_neu_font_inter_ofl.txt`, `ui_neu_font_rajdhani_ofl.txt`, `ui_neu_font_jetbrainsmono_ofl.txt`, `ui_neu_font_notosanssc_ofl.txt` | (font authors above) | (as above) | OFL-1.1 | Licence texts shipped with the fonts. |
 
 Original hand-written resources (no generator, no source file): `assets/palette/pal_neu_surface.gdshader`, `assets/palette/pal_neu_material.tres`
 (shared palette material, original work), `assets/palette/pal_neu_material_dmg.tres` (the same material with
-the UVs offset to the charred palette rows: aircraft `_dmg` state). Script-generated assets are listed in
+the UVs offset to the charred palette rows: aircraft `_dmg` state), `assets/env/shared/terrain/env_neu_biome_ground.gdshader`
+(four-layer biome ground shader of the Act II-IV kits, M7-01). Script-generated assets (including the soundtrack, `tools/gen_music.py`) are listed in
 `assets/generated_assets.txt` instead.
 
 Original assets of this project are licensed under the project license (GPL-2.0-only) unless a

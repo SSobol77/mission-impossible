@@ -96,6 +96,13 @@ class ExportPresetsTest(unittest.TestCase):
         ):
             self.assertEqual(_unquote(options[key]), "", f"{key} must stay empty (injected by tools/export_ios.sh)")
 
+    def test_every_preset_ships_the_language_files(self) -> None:
+        # i18n/*.json are not Godot resources: without the include filter they are left out of the pack.
+        for section, values in self.cfg.items():
+            if section.endswith(".options") or "include_filter" not in values:
+                continue
+            self.assertIn("i18n/*.json", _unquote(values["include_filter"]), section)
+
     def test_no_secrets_in_presets(self) -> None:
         for section, values in self.cfg.items():
             for key, value in values.items():

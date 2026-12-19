@@ -11,6 +11,9 @@
 ##   |turn_rate| <= def.turn_rate_limit(speed) (+ epsilon)
 ##   position stays inside the mission bounds (hard clamp)
 ##   a band change starts only when no transition is running (band_transition == 0)
+## Wind (M7-02): `wind` (m/s on the ground plane, set by the owner each tick from WeatherState)
+## moves the aircraft over the ground on top of its airspeed: ground velocity = forward·speed + wind.
+## Heading, airspeed and turn limits are unaffected, so the pilot crabs to hold a track.
 class_name FlightModel
 extends RefCounted
 
@@ -53,6 +56,8 @@ var in_warning_zone: bool = false
 var ticks: int = 0
 ## Throttle input of the last step (-1 = slowing down, 0 = hold/cruise, +1 = full); read by audio.
 var throttle: float = 0.0
+## Air-mass velocity over the ground (x, z), m/s.
+var wind: Vector2 = Vector2.ZERO
 
 
 func _init(aircraft: AircraftDef, band_heights: AltitudeBandsDef, mission_bounds: MissionBoundsDef = null) -> void:
@@ -109,8 +114,9 @@ func forward() -> Vector3:
 	return Vector3(sin(h), 0.0, -cos(h))
 
 
+## Ground velocity: airspeed along the heading plus the wind.
 func velocity() -> Vector3:
-	return forward() * speed
+	return forward() * speed + Vector3(wind.x, 0.0, wind.y)
 
 
 ## Heading (degrees, same convention as `heading`) of the ground-plane direction `dir` (x, z).
@@ -163,7 +169,8 @@ func _apply_push_back(pilot_rate: float, limit: float) -> float:
 
 
 func _integrate_position(delta: float) -> void:
-	var p: Vector2 = Vector2(position.x, position.z) + Vector2(forward().x, forward().z) * speed * delta
+	var ground: Vector2 = Vector2(forward().x, forward().z) * speed + wind
+	var p: Vector2 = Vector2(position.x, position.z) + ground * delta
 	if bounds != null:
 		p = bounds.clamp_point(p)
 	position = Vector3(p.x, _current_height(), p.y)

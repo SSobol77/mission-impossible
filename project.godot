@@ -22,6 +22,7 @@ SaveService="*res://src/core/save_service.gd"
 EventLog="*res://src/core/event_log.gd"
 Quality="*res://src/core/quality.gd"
 AudioDirector="*res://src/core/audio_director.gd"
+Music="*res://src/core/music_director.gd"
 SceneRouter="*res://src/core/scene_router.gd"
 DebugOverlay="*res://src/ui/debug/debug_overlay.gd"
 UiScale="*res://src/ui/ui_scale.gd"
@@ -74,10 +75,6 @@ renderer/rendering_method="mobile"
 renderer/rendering_method.mobile="mobile"
 rendering_device/fallback_to_opengl3=true
 textures/vram_compression/import_etc2_astc=true
-
-[internationalization]
-
-locale/translations=PackedStringArray("res://i18n/strings.en.translation", "res://i18n/strings.pl.translation")
 
 [gui]
 

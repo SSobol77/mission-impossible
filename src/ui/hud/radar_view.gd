@@ -3,6 +3,7 @@
 ## `range_m` as dots (red enemy, blue ally; aircraft round, ground units square), active objective
 ## markers as yellow diamonds clamped to the rim; the unit painted by the player's Mark gets a ring.
 ## `range_m` comes from the player's AircraftDef.radar_range (M4-01). Redrawn at REFRESH_HZ.
+## Bad weather (M7-02) hides contacts beyond `range_m × WeatherState.radar_factor()` (a ring shows it).
 class_name RadarView
 extends Control
 
@@ -57,6 +58,11 @@ static func direction_arrow(center: Vector2, heading_delta: float, length: float
 
 
 ## CPU time spent in `_draw` since the last call (HUD budget accounting).
+## Upward triangle centred on `at` (enemy ground units in colour-blind mode).
+static func enemy_triangle(at: Vector2, half: float) -> PackedVector2Array:
+	return [at + Vector2(0.0, -half * 1.2), at + Vector2(half, half * 0.8), at + Vector2(-half, half * 0.8)]
+
+
 func take_draw_usec() -> int:
 	var spent: int = _draw_usec
 	_draw_usec = 0
@@ -83,22 +89,34 @@ func _draw_content() -> void:
 	if contacts != null and contacts.player != null:
 		var origin: Vector2 = contacts.player_ground()
 		var heading: float = contacts.player.flight.heading
+		# Weather (M7-02) shortens what the radar sees; the scale stays, a ring marks the reach.
+		var reach: float = range_m * WeatherState.radar_factor()
+		if reach < range_m:
+			_batch.add_ring(centre, radius * reach / range_m, 1.5, 40, Color(RIM, 0.6))
 		for unit: Node3D in contacts.units:
 			if not HudContacts.unit_alive(unit):
 				continue
 			var pos: Vector3 = HudContacts.unit_position(unit)
 			var ground: Vector2 = Vector2(pos.x, pos.z)
-			if origin.distance_to(ground) > range_m:
+			if origin.distance_to(ground) > reach:
 				continue
 			var at: Vector2 = centre + to_radar(origin, heading, ground, range_m, radius)
-			var color: Color = HudContacts.COLORS[contacts.kind_of(unit)]
+			var kind: HudContacts.Kind = contacts.kind_of(unit)
+			var color: Color = HudContacts.color(kind)
+			# Colour-blind mode (M7-09) adds shapes: enemy ground units are triangles, enemy aircraft
+			# carry a ring, so friend and foe differ without colour.
+			var shapes: bool = Accessibility.shapes_enabled() and kind == HudContacts.Kind.ENEMY
 			var aircraft: Aircraft = unit as Aircraft
 			if aircraft != null:
 				_add_arrow(at, aircraft.flight.heading - heading, radius * 0.075, color)
+				if shapes:
+					_batch.add_ring(at, radius * 0.1, 1.5, 12, color)
+			elif shapes:
+				_batch.add_polygon(enemy_triangle(at, 5.0), color)
 			else:
 				_batch.add_rect(Rect2(at - Vector2(3.5, 3.5), Vector2(7.0, 7.0)), color)
 			if contacts.is_marked(unit):
-				_batch.add_ring(at, 8.0, 2.0, 16, HudContacts.COLORS[HudContacts.Kind.OBJECTIVE])
+				_batch.add_ring(at, 8.0, 2.0, 16, HudContacts.color(HudContacts.Kind.OBJECTIVE))
 		for marker_id: StringName in contacts.objective_points:
 			var point: Vector2 = contacts.objective_points[marker_id]
 			var at: Vector2 = centre + to_radar(origin, heading, point, range_m, radius)
@@ -106,7 +124,7 @@ func _draw_content() -> void:
 			var diamond: PackedVector2Array = [
 				at + Vector2(0, -d), at + Vector2(d, 0), at + Vector2(0, d), at + Vector2(-d, 0)
 			]
-			_batch.add_polygon(diamond, HudContacts.COLORS[HudContacts.Kind.OBJECTIVE])
+			_batch.add_polygon(diamond, HudContacts.color(HudContacts.Kind.OBJECTIVE))
 	# Keep the flight direction visible at the shared joystick center.
 	_add_arrow(centre, 0.0, radius * 0.1, Color.WHITE)
 	_batch.submit(self)

@@ -1,0 +1,100 @@
+[gd_resource type="Resource" script_class="CinematicDef" format=3]
+
+[ext_resource type="Script" path="res://src/data/cinematic/cinematic_def.gd" id="1_def"]
+[ext_resource type="Script" path="res://src/data/cinematic/cinematic_shot_def.gd" id="2_shot"]
+[ext_resource type="Script" path="res://src/data/cinematic/cinematic_actor_def.gd" id="3_actor"]
+[ext_resource type="Script" path="res://src/data/cinematic/cinematic_line_def.gd" id="4_line"]
+[ext_resource type="Script" path="res://src/data/cinematic/cinematic_event_def.gd" id="5_event"]
+[ext_resource type="PackedScene" path="res://content/missions/m10/map.tscn" id="6_map"]
+[ext_resource type="Resource" path="res://content/audio/music/act2.tres" id="7_music"]
+[ext_resource type="PackedScene" path="res://assets/aircraft/blue/bomber_t2/ac_blu_bomber_t2.glb" id="10_blue_bomber"]
+
+[sub_resource type="Resource" id="Shot_0"]
+script = ExtResource("2_shot")
+start_s = 0
+duration_s = 15
+from_marker = &"area_bridge"
+from_offset = Vector3(-450, 200, 300)
+to_marker = &"area_bridge"
+to_offset = Vector3(380, 180, 260)
+look_marker = &"area_bridge"
+look_offset = Vector3(0, 20, 0)
+look_to_marker = &"area_bridge"
+look_to_offset = Vector3(0, 20, 0)
+fov = 55
+
+[sub_resource type="Resource" id="Actor_0"]
+script = ExtResource("3_actor")
+model = ExtResource("10_blue_bomber")
+markers = Array[StringName]([&"area_bridge", &"area_bridge"])
+offsets = PackedVector3Array(0, 260, 1100, 0, 260, -900)
+start_s = 0
+duration_s = 11
+count = 3
+formation = Vector3(40, 0, 40)
+
+[sub_resource type="Resource" id="Line_0"]
+script = ExtResource("4_line")
+start_s = 7
+duration_s = 7.5
+text_key = &"CIN_ACT_END_2_L1"
+
+[sub_resource type="Resource" id="Event_0"]
+script = ExtResource("5_event")
+time_s = 4.5
+effect = &"fx_exp_gnd_l"
+marker = &"bridge_span_1"
+offset = Vector3(0, 0, 0)
+scale = 1.4
+
+[sub_resource type="Resource" id="Event_1"]
+script = ExtResource("5_event")
+time_s = 5
+effect = &"fx_exp_gnd_l"
+marker = &"bridge_span_1"
+offset = Vector3(14, 0, -8.4)
+scale = 1.4
+
+[sub_resource type="Resource" id="Event_2"]
+script = ExtResource("5_event")
+time_s = 5.6
+effect = &"fx_exp_gnd_l"
+marker = &"bridge_span_2"
+offset = Vector3(0, 0, 0)
+scale = 1.4
+
+[sub_resource type="Resource" id="Event_3"]
+script = ExtResource("5_event")
+time_s = 6.1
+effect = &"fx_exp_gnd_l"
+marker = &"bridge_span_2"
+offset = Vector3(14, 0, -8.4)
+scale = 1.4
+
+[sub_resource type="Resource" id="Event_4"]
+script = ExtResource("5_event")
+time_s = 6.7
+effect = &"fx_exp_gnd_l"
+marker = &"bridge_span_3"
+offset = Vector3(0, 0, 0)
+scale = 1.4
+
+[sub_resource type="Resource" id="Event_5"]
+script = ExtResource("5_event")
+time_s = 7.2
+effect = &"fx_exp_gnd_l"
+marker = &"bridge_span_3"
+offset = Vector3(14, 0, -8.4)
+scale = 1.4
+
+[resource]
+script = ExtResource("1_def")
+id = &"act_end_2"
+title_key = &"CIN_ACT_END_2_TITLE"
+map_scene = ExtResource("6_map")
+music = ExtResource("7_music")
+length_s = 15
+shots = Array[ExtResource("2_shot")]([SubResource("Shot_0")])
+actors = Array[ExtResource("3_actor")]([SubResource("Actor_0")])
+lines = Array[ExtResource("4_line")]([SubResource("Line_0")])
+events = Array[ExtResource("5_event")]([SubResource("Event_0"), SubResource("Event_1"), SubResource("Event_2"), SubResource("Event_3"), SubResource("Event_4"), SubResource("Event_5")])

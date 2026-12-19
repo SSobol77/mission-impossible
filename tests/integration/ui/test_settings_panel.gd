@@ -111,10 +111,17 @@ func test_language_choice_switches_locale_and_persists() -> void:
 
 
 func test_resolve_language() -> void:
-	assert_str(SettingsScript.resolve_language(&"pl", "de")).is_equal("pl")
+	assert_str(SettingsScript.resolve_language(&"pl", "de_DE")).is_equal("pl")
+	assert_str(SettingsScript.resolve_language(&"auto", "pl_PL")).is_equal("pl")
 	assert_str(SettingsScript.resolve_language(&"auto", "pl")).is_equal("pl")
-	assert_str(SettingsScript.resolve_language(&"auto", "de")).is_equal("en")
+	assert_str(SettingsScript.resolve_language(&"auto", "ru_RU")).is_equal("ru")
+	assert_str(SettingsScript.resolve_language(&"auto", "zh_CN")).is_equal("zh-Hans")
+	assert_str(SettingsScript.resolve_language(&"auto", "zh_Hans_SG")).is_equal("zh-Hans")
+	# Traditional Chinese regions do not get Simplified text.
+	assert_str(SettingsScript.resolve_language(&"auto", "zh_TW")).is_equal("en")
+	assert_str(SettingsScript.resolve_language(&"auto", "de_DE")).is_equal("en")
 	assert_str(SettingsScript.resolve_language(&"xx", "de")).is_equal("en")
+	assert_str(SettingsScript.resolve_language(&"zh-Hans", "en_US")).is_equal("zh-Hans")
 
 
 func test_panel_fits_phone_and_tablet() -> void:

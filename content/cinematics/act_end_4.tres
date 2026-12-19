@@ -1,0 +1,94 @@
+[gd_resource type="Resource" script_class="CinematicDef" format=3]
+
+[ext_resource type="Script" path="res://src/data/cinematic/cinematic_def.gd" id="1_def"]
+[ext_resource type="Script" path="res://src/data/cinematic/cinematic_shot_def.gd" id="2_shot"]
+[ext_resource type="Script" path="res://src/data/cinematic/cinematic_actor_def.gd" id="3_actor"]
+[ext_resource type="Script" path="res://src/data/cinematic/cinematic_line_def.gd" id="4_line"]
+[ext_resource type="Script" path="res://src/data/cinematic/cinematic_event_def.gd" id="5_event"]
+[ext_resource type="PackedScene" path="res://content/missions/m19/map.tscn" id="6_map"]
+[ext_resource type="Resource" path="res://content/audio/music/act4.tres" id="7_music"]
+[ext_resource type="Resource" path="res://content/weather/night.tres" id="8_weather"]
+[ext_resource type="PackedScene" path="res://assets/aircraft/blue/fighter_t3/ac_blu_fighter_t3.glb" id="10_blue_fighter_t3"]
+
+[sub_resource type="Resource" id="Shot_0"]
+script = ExtResource("2_shot")
+start_s = 0
+duration_s = 15
+from_marker = &"radar_citadel"
+from_offset = Vector3(-420, 200, 360)
+to_marker = &"radar_citadel"
+to_offset = Vector3(300, 220, 420)
+look_marker = &"radar_citadel"
+look_offset = Vector3(0, 0, 0)
+look_to_marker = &"radar_citadel"
+look_to_offset = Vector3(0, 0, 0)
+fov = 55
+
+[sub_resource type="Resource" id="Actor_0"]
+script = ExtResource("3_actor")
+model = ExtResource("10_blue_fighter_t3")
+markers = Array[StringName]([&"radar_citadel", &"radar_citadel"])
+offsets = PackedVector3Array(-800, 120, 700, 700, 160, -700)
+start_s = 0
+duration_s = 10
+count = 2
+formation = Vector3(30, 0, 30)
+
+[sub_resource type="Resource" id="Line_0"]
+script = ExtResource("4_line")
+start_s = 7
+duration_s = 7.5
+text_key = &"CIN_ACT_END_4_L1"
+
+[sub_resource type="Resource" id="Event_0"]
+script = ExtResource("5_event")
+time_s = 3.5
+effect = &"fx_exp_gnd_l"
+marker = &"radar_citadel"
+offset = Vector3(0, 0, 0)
+scale = 1.2
+
+[sub_resource type="Resource" id="Event_1"]
+script = ExtResource("5_event")
+time_s = 4.2
+effect = &"fx_exp_gnd_l"
+marker = &"radar_citadel"
+offset = Vector3(15, 0, -9)
+scale = 1.2
+
+[sub_resource type="Resource" id="Event_2"]
+script = ExtResource("5_event")
+time_s = 4.9
+effect = &"fx_exp_gnd_l"
+marker = &"radar_citadel"
+offset = Vector3(-15, 0, 7.5)
+scale = 1.2
+
+[sub_resource type="Resource" id="Event_3"]
+script = ExtResource("5_event")
+time_s = 5.5
+effect = &"fx_exp_gnd_l"
+marker = &"sam_citadel"
+offset = Vector3(0, 0, 0)
+scale = 1.2
+
+[sub_resource type="Resource" id="Event_4"]
+script = ExtResource("5_event")
+time_s = 6.1
+effect = &"fx_exp_gnd_l"
+marker = &"sam_citadel"
+offset = Vector3(12, 0, -7.2)
+scale = 1.2
+
+[resource]
+script = ExtResource("1_def")
+id = &"act_end_4"
+title_key = &"CIN_ACT_END_4_TITLE"
+map_scene = ExtResource("6_map")
+weather = ExtResource("8_weather")
+music = ExtResource("7_music")
+length_s = 15
+shots = Array[ExtResource("2_shot")]([SubResource("Shot_0")])
+actors = Array[ExtResource("3_actor")]([SubResource("Actor_0")])
+lines = Array[ExtResource("4_line")]([SubResource("Line_0")])
+events = Array[ExtResource("5_event")]([SubResource("Event_0"), SubResource("Event_1"), SubResource("Event_2"), SubResource("Event_3"), SubResource("Event_4")])

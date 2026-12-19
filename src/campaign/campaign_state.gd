@@ -9,6 +9,8 @@ var stars: Dictionary = {}
 var unlocked_aircraft: Array[String] = []
 var upgrades: Dictionary = {}
 var sectors: Dictionary = {}
+## Cinematic ids the player has seen (M7-11): they play once and can be replayed from the map.
+var cinematics: Array[String] = []
 var settings_version: int = 1
 
 
@@ -19,6 +21,7 @@ func to_dict() -> Dictionary:
 		"unlocked_aircraft": unlocked_aircraft.duplicate(),
 		"upgrades": upgrades.duplicate(),
 		"sectors": sectors.duplicate(),
+		"cinematics": cinematics.duplicate(),
 		"settings_version": settings_version,
 	}
 
@@ -62,6 +65,18 @@ func _read_roster(raw: Variant, owners: Variant) -> bool:
 	return true
 
 
+## Seen cinematic ids (saves from before M7-11 have none).
+func _read_cinematics(raw: Variant) -> bool:
+	if not raw is Array:
+		return false
+	var ids: Array = raw
+	for id: Variant in ids:
+		if not valid_id(id) or cinematics.has(str(id)):
+			return false
+		cinematics.append(str(id))
+	return true
+
+
 static func from_dict(raw: Dictionary) -> CampaignState:
 	var state: CampaignState = CampaignState.new()
 	if not _integer(raw.get("credits"), 0, MAX_CREDITS) or not _integer(raw.get("settings_version", 1), 1, MAX_CREDITS):
@@ -69,6 +84,8 @@ static func from_dict(raw: Dictionary) -> CampaignState:
 	if not _levels(raw.get("stars", {}), state.stars, 1) or not _levels(raw.get("upgrades", {}), state.upgrades, 0):
 		return null
 	if not state._read_roster(raw.get("unlocked_aircraft", []), raw.get("sectors", {})):
+		return null
+	if not state._read_cinematics(raw.get("cinematics", [])):
 		return null
 	state.credits = raw["credits"]
 	state.settings_version = raw.get("settings_version", 1)
