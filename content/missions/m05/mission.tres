@@ -22,6 +22,7 @@
 [ext_resource type="Script" path="res://src/data/mission/trigger_condition_def.gd" id="20_condition"]
 [ext_resource type="Script" path="res://src/data/mission/trigger_action_def.gd" id="21_action"]
 [ext_resource type="Script" path="res://src/data/aircraft_def.gd" id="22_aircraft"]
+[ext_resource type="Resource" path="res://content/audio/music/act1.tres" id="music_track"]
 
 [sub_resource type="Resource" id="Objective_escort"]
 script = ExtResource("11_escort")
@@ -160,6 +161,7 @@ actions = Array[ExtResource("21_action")]([SubResource("Act_aa")])
 
 [resource]
 script = ExtResource("1_mission")
+music = ExtResource("music_track")
 id = &"m05"
 title_key = &"MISSION_M05_TITLE"
 briefing_key = &"MISSION_M05_BRIEFING"

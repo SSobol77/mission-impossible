@@ -25,6 +25,7 @@
 [ext_resource type="Resource" path="res://content/ai/wingman.tres" id="23_wingman"]
 [ext_resource type="Script" path="res://src/data/mission/objective_def.gd" id="24_objective_def"]
 [ext_resource type="Resource" path="res://content/weather/night.tres" id="25_night"]
+[ext_resource type="Resource" path="res://content/audio/music/act4.tres" id="music_track"]
 
 [sub_resource type="Resource" id="Objective_radars"]
 script = ExtResource("6_destroy_targets_def")
@@ -208,6 +209,7 @@ actions = Array[ExtResource("20_trigger_action_def")]([SubResource("Act_radars_d
 
 [resource]
 script = ExtResource("1_mission_def")
+music = ExtResource("music_track")
 id = &"m19"
 title_key = &"MISSION_M19_TITLE"
 briefing_key = &"MISSION_M19_BRIEFING"

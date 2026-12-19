@@ -48,7 +48,7 @@ depends: M3-06
 **Scope:** Stem-based music with intensity parameter (combat proximity, locks, objective urgency); menu theme; act themes. Licensed or commissioned tracks recorded in `ASSETS_LICENSES.md`.
 
 **Acceptance criteria**
-- [ ] No audible gaps on stem crossfade; audio buses: Master, Music, SFX, Voice with settings sliders.
+- [x] No audible gaps on stem crossfade; audio buses: Master, Music, SFX, Voice with settings sliders.
 
 ## [M7-07] Radio chatter and subtitles
 labels: type:content, area:audio, prio:P2, size:M

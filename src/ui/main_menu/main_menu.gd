@@ -41,6 +41,7 @@ var _return_button: Button
 
 
 func _ready() -> void:
+	Music.play_menu()
 	var version: String = str(ProjectSettings.get_setting("application/config/version", "0.0.0"))
 	_version_label.text = "Sky Clans %s" % version
 	if settings_store == null:

@@ -284,6 +284,16 @@ func units_in_area(area_id: StringName, team: int = -1) -> int:
 	return count
 
 
+## Distance from `point` to the nearest living spawned unit that is not on `team` (INF if none).
+func nearest_enemy_distance(team: Team.Faction, point: Vector2) -> float:
+	var best_sq: float = INF
+	for unit: SpawnedUnit in _units:
+		if unit.team == team or not unit.is_alive():
+			continue
+		best_sq = minf(best_sq, unit.ground_position().distance_squared_to(point))
+	return sqrt(best_sq) if best_sq < INF else INF
+
+
 func active_units() -> Array[Node3D]:
 	var out: Array[Node3D] = []
 	for unit: SpawnedUnit in _units:

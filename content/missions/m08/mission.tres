@@ -22,6 +22,7 @@
 [ext_resource type="Script" path="res://src/data/aircraft_def.gd" id="20_aircraft_def"]
 [ext_resource type="Script" path="res://src/data/mission/objective_def.gd" id="21_objective_def"]
 [ext_resource type="Resource" path="res://content/weather/overcast.tres" id="22_overcast"]
+[ext_resource type="Resource" path="res://content/audio/music/act2.tres" id="music_track"]
 
 [sub_resource type="Resource" id="Objective_halls"]
 script = ExtResource("6_destroy_targets_def")
@@ -151,6 +152,7 @@ actions = Array[ExtResource("18_trigger_action_def")]([SubResource("Act_tower_do
 
 [resource]
 script = ExtResource("1_mission_def")
+music = ExtResource("music_track")
 id = &"m08"
 title_key = &"MISSION_M08_TITLE"
 briefing_key = &"MISSION_M08_BRIEFING"

@@ -69,6 +69,7 @@ static func exit_params(params: Dictionary) -> Dictionary:
 
 func _ready() -> void:
 	InputActions.install()
+	Music.play_menu()
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	campaign = load(CAMPAIGN)
 	_open_session()
