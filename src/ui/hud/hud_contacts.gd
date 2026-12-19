@@ -8,6 +8,8 @@ extends RefCounted
 enum Kind { ENEMY = 0, ALLY = 1, OBJECTIVE = 2 }
 
 const COLORS: Array[Color] = [Color(1.0, 0.36, 0.24), Color(0.36, 0.62, 1.0), Color(1.0, 0.84, 0.25)]
+## Accessibility role of each Kind (colour-blind palette, M7-09).
+const ROLES: Array[Accessibility.Role] = [Accessibility.Role.RED, Accessibility.Role.BLUE, Accessibility.Role.OBJECTIVE]
 
 var player: Aircraft
 var player_team: Team.Faction = Team.Faction.BLUE
@@ -20,6 +22,11 @@ func bind_spawner(spawner: Spawner) -> void:
 	units = spawner.active_units()
 	spawner.unit_spawned.connect(func(unit: Node3D, _group: StringName) -> void: units.append(unit))
 	spawner.unit_despawned.connect(func(unit: Node3D, _group: StringName) -> void: units.erase(unit))
+
+
+## Display colour of a contact kind; follows the colour-blind palette.
+static func color(kind: Kind) -> Color:
+	return Accessibility.pick(COLORS[kind], ROLES[kind])
 
 
 static func unit_alive(unit: Node3D) -> bool:

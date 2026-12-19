@@ -8,6 +8,8 @@ class_name TouchInputSource
 extends InputSource
 
 var state: TouchState
+## Hold-to-toggle latch for fire and special (M7-09).
+var hold_toggle: HoldToggle = HoldToggle.new()
 var dead_zone: float = 0.12
 
 var _up_was_pressed: bool = false
@@ -31,6 +33,8 @@ func poll(_tick: int) -> ControlIntent:
 	intent.fire_primary = state.is_pressed(TouchLayout.TouchButton.FIRE)
 	intent.fire_secondary = state.is_pressed(TouchLayout.TouchButton.SECONDARY)
 	intent.special = state.is_pressed(TouchLayout.TouchButton.SPECIAL)
+	hold_toggle.sync_setting()
+	hold_toggle.apply(intent)
 	var up: bool = state.is_pressed(TouchLayout.TouchButton.ALTITUDE_UP)
 	var down: bool = state.is_pressed(TouchLayout.TouchButton.ALTITUDE_DOWN)
 	if up and not _up_was_pressed and not down:
@@ -46,3 +50,4 @@ func reset() -> void:
 	_up_was_pressed = false
 	_down_was_pressed = false
 	state.release_all()
+	hold_toggle.reset()

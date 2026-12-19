@@ -77,7 +77,7 @@ depends: M5-09
 **Scope:** Per `docs/06-controls-ux.md` §4: colour-blind palette, text scale, reduced shake/flashes, hold-to-toggle.
 
 **Acceptance criteria**
-- [ ] Every item togglable and persisted; colour-blind mode verified with a simulator screenshot.
+- [x] Every item togglable and persisted; colour-blind mode verified with a simulator screenshot.
 
 ## [M7-10] Full-campaign balance pass
 labels: type:test, area:campaign, prio:P1, size:M

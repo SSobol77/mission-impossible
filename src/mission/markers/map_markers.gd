@@ -26,7 +26,9 @@ static func id_of(node: Node) -> StringName:
 
 
 static func team_color(team: Team.Faction) -> Color:
-	return TEAM_COLORS[clampi(team, 0, TEAM_COLORS.size() - 1)]
+	var index: int = clampi(team, 0, TEAM_COLORS.size() - 1)
+	# Faction order BLUE, RED, NEUTRAL matches Accessibility roles BLUE, RED, OBJECTIVE.
+	return Accessibility.pick(TEAM_COLORS[index], index as Accessibility.Role)
 
 
 ## Heading in degrees of a marker's forward (-Z), FlightModel convention (0 = -Z, clockwise from above).

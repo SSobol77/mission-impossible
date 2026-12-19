@@ -12,7 +12,8 @@
 ##      PROBE_CUTOUT_PX ("left,top,right,bottom" window pixels: simulated display cutout),
 ##      PROBE_SHOTS (comma list to run a subset), PROBE_SCREENSHOT_DIR (no screenshots when unset),
 ##      PROBE_LOCALE (M7-08: a language tag of res://i18n such as "ru" or "zh-Hans", or "pseudo" for
-##      Godot's pseudolocalisation of English: accents plus 35 % longer texts in [brackets]).
+##      Godot's pseudolocalisation of English: accents plus 35 % longer texts in [brackets]),
+##      PROBE_TEXT_SCALE (M7-09 accessibility text scale, 0.8-1.5).
 ## Prints one JSON line per screen and a summary; exit 1 when any screen has a layout issue.
 extends Node
 
@@ -63,6 +64,8 @@ func _ready() -> void:
 		_dp_height = OS.get_environment("PROBE_DP_HEIGHT").to_float()
 	UiScale.emulate(_dp_height)
 	_apply_locale(OS.get_environment("PROBE_LOCALE"))
+	if OS.get_environment("PROBE_TEXT_SCALE").is_valid_float():
+		Accessibility.set_text_scale(OS.get_environment("PROBE_TEXT_SCALE").to_float())
 	_dir = OS.get_environment("PROBE_SCREENSHOT_DIR")
 	if _dir != "":
 		DirAccess.make_dir_recursive_absolute(_dir)
@@ -227,6 +230,7 @@ func _report(shot: Shot, report: LayoutAudit.Report, error: String) -> void:
 func _finish() -> void:
 	print("probe_layout %s (%s): %d screens, %d with issues" % [_label, _locale, _shots.size(), _failures])
 	TranslationServer.pseudolocalization_enabled = false
+	Accessibility.set_text_scale(1.0)
 	GameClock.set_paused(false)
 	SafeArea.simulate(Vector4.ZERO)
 	UiScale.emulate(0.0)

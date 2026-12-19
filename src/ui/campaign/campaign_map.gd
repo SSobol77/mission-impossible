@@ -257,7 +257,7 @@ func _build() -> void:
 	_status = UiKit.label("")
 	_stars = UiKit.label("", UiTheme.REWARD)
 	_requires = UiKit.label("", UiTheme.DIM)
-	for wrapped: Label in [_act_title, _act_subtitle, _mission_title, _status, _requires]:
+	for wrapped: Label in [_act_title, _act_subtitle, _credits, _sectors, _mission_title, _status, _stars, _requires]:
 		wrapped.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	for label: Label in [_act_title, _act_subtitle, _credits, _sectors, _mission_title, _status, _stars, _requires]:
 		box.add_child(label)

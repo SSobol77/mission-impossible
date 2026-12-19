@@ -53,7 +53,7 @@ python3 tools/gen_ash_coast_maps.py [--check]  # M7-04 Ash Coast terrain (6 km, 
 python3 tools/gen_red_citadel_maps.py [--check]  # M7-05 Red Citadel terrain (6 km valley, ridges with passes, citadel plateau), Act IV maps M16-M20 (convoy lane, SAM grid, finale with hangar stop), HQ parts + tunnel gate models
 PROBE_SCREENSHOT_DIR=/tmp/kits xvfb-run -a godot --rendering-driver opengl3 --resolution 1280x720 --path . res://tools/probe_biome_kits.tscn  # biome kit draw calls/primitives + screenshots + prop line-up; PROBE_KITS=ash_coast PROBE_TIER=low
 xvfb-run -a godot --rendering-driver opengl3 --resolution 1280x720 --path . res://tools/probe_map_render.tscn  # Act I map draw calls/primitives from 8 poses (tier HIGH); PROBE_TIER=low|medium|high, PROBE_MAPS=res://..., PROBE_SCREENSHOT_DIR=/tmp/maps
-[LOCALES="en ru zh-Hans pseudo"] tools/probe_layout.sh /tmp/layout   # M6-08 layout audit of 10 screens x 6 screen shapes (dp, cutout) per language (M7-08; pseudo = +35 % pseudolocalised text), screenshots + layout.jsonl
+[TEXT_SCALE=1.5] [LOCALES="en ru zh-Hans pseudo"] tools/probe_layout.sh /tmp/layout   # M6-08 layout audit of 10 screens x 6 screen shapes (dp, cutout) per language (M7-08; pseudo = +35 % pseudolocalised text), screenshots + layout.jsonl
 xvfb-run -a godot --rendering-driver opengl3 --path . res://tools/probe_render_stats.tscn  # draw calls
 godot --headless --path . --fixed-fps 120 res://tools/probe_camera_jitter.tscn  # camera jitter (also 30, 60)
 godot --headless --path . res://tools/probe_ai_cost.tscn   # CPU cost of 12 AI fighters (budget 2 ms/frame)
@@ -66,7 +66,8 @@ python3 tools/perf_emulator.py --avd sc_medium_phone   # benchmark on the Androi
 godot --headless --fixed-fps 60 --path . res://tools/smoke_missions.tscn  # every mission: autopilot 60 s, record + replay hash, no errors
 PROBE_MISSION=res://content/missions/m01/mission.tres godot --headless --fixed-fps 60 --path . res://tools/probe_mission_route.tscn  # scripted route through the recon targets; PROBE_BAND=0..2
 godot --headless --fixed-fps 60 --path . res://tools/probe_mission_roles.tscn  # CAS/strike/escort missions per role (StrikeInputSource, default M03); PROBE_MISSION=res://content/missions/m04/mission.tres PROBE_ROLES=scout,fighter,bomber PROBE_AIRCRAFT=blue_bomber_t2 PROBE_PRIMARY=first|last PROBE_TRACE=1 PROBE_NO_WEAPONS=1 (control: no fire, no wingman orders)
-xvfb-run -a godot --rendering-driver opengl3 --resolution 2340x1080 --path . res://tools/probe_hud.tscn  # mission HUD cost (budget 1 ms on device); PROBE_SCREENSHOT=/tmp/hud.png
+xvfb-run -a godot --rendering-driver opengl3 --resolution 2340x1080 --path . res://tools/probe_hud.tscn  # mission HUD cost (budget 1 ms on device); PROBE_SCREENSHOT=/tmp/hud.png PROBE_COLORBLIND=1 PROBE_TEXT_SCALE=1.5
+python3 tools/cvd_sim.py --check | --image hud.png --out sheet.png   # M7-09 colour-blind palette ΔE under protan/deutan/tritan simulation; 2x2 simulator sheet (Pillow)
 PROBE_PER_SIDE=8 PROBE_TIER=medium godot --headless --path . res://tools/probe_particles.tscn  # particles (<= 2,000) + audio voices (<= 24), 16 aircraft + AA
 FX_GALLERY_AUTO=1 xvfb-run -a godot --rendering-driver opengl3 --path . res://tools/fx_gallery.tscn  # all VFX, tiers 1/2/3, F = reduce flashes
 CAPTURE_SECONDS=45 xvfb-run -a godot --rendering-driver opengl3 --fixed-fps 30 --write-movie /tmp/dogfight.avi --path . res://tools/capture_dogfight.tscn  # gameplay clip (autopilot)

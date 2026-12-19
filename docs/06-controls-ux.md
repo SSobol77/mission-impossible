@@ -143,10 +143,19 @@ with each device in CI.
 
 ## 4. Accessibility (MVP minimum)
 
-- Colour-blind safe palette option (Blue/Red → Blue/Orange with shape markers).
+- Colour-blind safe palette option (Blue/Red → Blue/Orange with shape markers). M7-09: `Accessibility.pick()`
+  swaps team colours by role to the Okabe-Ito palette (sky blue, vermillion-orange, yellow) on the radar,
+  off-screen indicators, briefing map, campaign map, map markers and ground-battle hulls; the radar adds
+  shapes (enemy ground units are triangles instead of squares, enemy aircraft carry a ring). CI
+  (`tools/cvd_sim.py --check`) requires ΔE ≥ 20 between enemy, ally and objective colours under simulated
+  protanopia, deuteranopia and tritanopia (Machado 2009); review shots in `docs/assets/review/m7-09/`.
 - Subtitles for all radio chatter (toggle: Settings → Accessibility → Radio subtitles, default on; M7-07); text scale 100/125/150 %.
+  M7-09: the slider (80–150 %) multiplies every font size of the project theme at once; titles and headings
+  above 48 px and campaign-map node labels keep their size. Layout pass at 150 %: `TEXT_SCALE=1.5 tools/probe_layout.sh`.
 - Reduce camera shake and flashes toggle.
-- Hold-to-toggle options for all hold actions.
+- Hold-to-toggle options for all hold actions. M7-09 (`HoldToggle` in device and touch input): primary fire,
+  secondary fire and special latch on one press and release on the next; altitude steps are unchanged. A scout's
+  special keeps its meaning (switching on = Mark, the camera records until the next press).
 - Difficulty selectable per mission restart.
 
 ## 5. Platform UX rules

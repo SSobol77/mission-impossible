@@ -70,6 +70,7 @@ var _config: ConfigFile = ConfigFile.new()
 func _ready() -> void:
 	load_settings()
 	apply_language()
+	apply_accessibility()
 
 
 ## Language tag for a `general/language` value (`auto` or a tag of res://i18n/*.json): an explicit
@@ -81,6 +82,15 @@ static func resolve_language(value: StringName, os_locale: String = OS.get_local
 func apply_language() -> void:
 	var value: StringName = get_value(&"general", &"language")
 	TranslationServer.set_locale(Localization.godot_locale(resolve_language(value)))
+
+
+## Pushes the presentation options (colour-blind palette, text scale) to Accessibility (M7-09).
+func apply_accessibility() -> void:
+	var values: Dictionary = {
+		&"colorblind_mode": get_value(&"accessibility", &"colorblind_mode"),
+		&"text_scale": get_value(&"accessibility", &"text_scale"),
+	}
+	Accessibility.apply(values)
 
 
 ## Loads settings from disk; missing or corrupt files fall back to defaults (never fatal).
@@ -120,6 +130,8 @@ func set_value(section: StringName, key: StringName, value: Variant) -> Error:
 	settings_changed.emit(section, key, value)
 	if section == &"general" and key == &"language":
 		apply_language()
+	if section == &"accessibility":
+		apply_accessibility()
 	return err
 
 

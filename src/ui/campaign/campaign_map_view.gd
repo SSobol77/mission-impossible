@@ -86,7 +86,9 @@ func owner_colour(sector_id: StringName) -> Color:
 
 
 static func _team_colour(owner: String) -> Color:
-	return UiTheme.ALLY if owner == CampaignDef.BLUE else UiTheme.ENEMY
+	if owner == CampaignDef.BLUE:
+		return Accessibility.pick(UiTheme.ALLY, Accessibility.Role.BLUE)
+	return Accessibility.pick(UiTheme.ENEMY, Accessibility.Role.RED)
 
 
 func _build_buttons() -> void:
