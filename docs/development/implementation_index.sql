@@ -4524,6 +4524,15 @@ INSERT INTO "artifact_changes" VALUES(99,'tools/gen_cinematics.py','added',NULL,
 INSERT INTO "artifact_changes" VALUES(99,'tools/probe_cinematics.gd','added',NULL,111,0);
 INSERT INTO "artifact_changes" VALUES(99,'tools/probe_cinematics.gd.uid','added',NULL,1,0);
 INSERT INTO "artifact_changes" VALUES(99,'tools/probe_cinematics.tscn','added',NULL,6,0);
+INSERT INTO "artifact_changes" VALUES(100,'.github/workflows/build-linux.yml','modified',NULL,1,0);
+INSERT INTO "artifact_changes" VALUES(100,'CLAUDE.md','modified',NULL,2,1);
+INSERT INTO "artifact_changes" VALUES(100,'docs/08-build-release.md','modified',NULL,12,1);
+INSERT INTO "artifact_changes" VALUES(100,'docs/backlog/M8-release.md','modified',NULL,6,1);
+INSERT INTO "artifact_changes" VALUES(100,'packaging/linux/install.sh','added',NULL,66,0);
+INSERT INTO "artifact_changes" VALUES(100,'packaging/linux/sky-clans.desktop','added',NULL,13,0);
+INSERT INTO "artifact_changes" VALUES(100,'packaging/linux/uninstall.sh','added',NULL,48,0);
+INSERT INTO "artifact_changes" VALUES(100,'tests/tools/test_linux_installer.py','added',NULL,124,0);
+INSERT INTO "artifact_changes" VALUES(100,'tools/export_linux.sh','modified',NULL,7,1);
 CREATE TABLE artifact_dependencies (
     from_path TEXT NOT NULL REFERENCES artifacts(path),
     to_path   TEXT NOT NULL,                       -- may point to a not-yet-indexed path
@@ -8891,7 +8900,7 @@ CREATE TABLE artifacts (
     created_run  INTEGER REFERENCES runs(id),
     last_run     INTEGER REFERENCES runs(id)
 );
-INSERT INTO "artifacts" VALUES('CLAUDE.md','doc','root','active',1,99);
+INSERT INTO "artifacts" VALUES('CLAUDE.md','doc','root','active',1,100);
 INSERT INTO "artifacts" VALUES('README.md','doc','root','active',1,67);
 INSERT INTO "artifacts" VALUES('tools/impl_index.py','tool','tools','active',1,96);
 INSERT INTO "artifacts" VALUES('tools/sync_backlog.py','tool','tools','active',1,81);
@@ -8902,7 +8911,7 @@ INSERT INTO "artifacts" VALUES('docs/04-aircraft-units.md','doc','docs','active'
 INSERT INTO "artifacts" VALUES('docs/05-campaign-missions.md','doc','docs','active',1,99);
 INSERT INTO "artifacts" VALUES('docs/06-controls-ux.md','doc','docs','active',1,99);
 INSERT INTO "artifacts" VALUES('docs/07-performance-budgets.md','doc','docs','active',1,86);
-INSERT INTO "artifacts" VALUES('docs/08-build-release.md','doc','docs','active',1,88);
+INSERT INTO "artifacts" VALUES('docs/08-build-release.md','doc','docs','active',1,100);
 INSERT INTO "artifacts" VALUES('docs/09-testing-qa.md','doc','docs','active',1,85);
 INSERT INTO "artifacts" VALUES('docs/10-roadmap.md','doc','docs','active',1,81);
 INSERT INTO "artifacts" VALUES('docs/backlog/M0-foundation.md','doc','docs','active',1,1);
@@ -8913,7 +8922,7 @@ INSERT INTO "artifacts" VALUES('docs/backlog/M4-roles-ground.md','doc','docs','a
 INSERT INTO "artifacts" VALUES('docs/backlog/M5-campaign.md','doc','docs','active',1,81);
 INSERT INTO "artifacts" VALUES('docs/backlog/M6-mobile-perf.md','doc','docs','active',1,81);
 INSERT INTO "artifacts" VALUES('docs/backlog/M7-content.md','doc','docs','active',1,99);
-INSERT INTO "artifacts" VALUES('docs/backlog/M8-release.md','doc','docs','active',1,81);
+INSERT INTO "artifacts" VALUES('docs/backlog/M8-release.md','doc','docs','active',1,100);
 INSERT INTO "artifacts" VALUES('docs/development/README.md','doc','docs','active',1,65);
 INSERT INTO "artifacts" VALUES('docs/development/implementation_index.sqlite3-journal','doc','docs','active',1,1);
 INSERT INTO "artifacts" VALUES('.github/pull_request_template.md','config','ci','active',1,1);
@@ -10082,8 +10091,8 @@ INSERT INTO "artifacts" VALUES('.github/workflows/ci.yml','config','ci','active'
 INSERT INTO "artifacts" VALUES('tests/tools/test_check_architecture.py','test','tools','active',10,10);
 INSERT INTO "artifacts" VALUES('tools/check_architecture.py','tool','tools','active',10,10);
 INSERT INTO "artifacts" VALUES('export_presets.cfg','config','root','active',11,96);
-INSERT INTO "artifacts" VALUES('tools/export_linux.sh','tool','tools','active',11,23);
-INSERT INTO "artifacts" VALUES('.github/workflows/build-linux.yml','config','ci','active',11,11);
+INSERT INTO "artifacts" VALUES('tools/export_linux.sh','tool','tools','active',11,100);
+INSERT INTO "artifacts" VALUES('.github/workflows/build-linux.yml','config','ci','active',11,100);
 INSERT INTO "artifacts" VALUES('.github/ISSUE_TEMPLATE/bug.md','config','ci','active',12,12);
 INSERT INTO "artifacts" VALUES('.github/ISSUE_TEMPLATE/config.yml','config','ci','active',12,12);
 INSERT INTO "artifacts" VALUES('.github/ISSUE_TEMPLATE/content.md','config','ci','active',12,12);
@@ -12002,20 +12011,24 @@ INSERT INTO "artifacts" VALUES('tools/probe_cinematics.gd','tool','tools','activ
 INSERT INTO "artifacts" VALUES('tools/probe_cinematics.tscn','tool','tools','active',99,99);
 INSERT INTO "artifacts" VALUES('docs/assets/review/m7-11/cinematics_contact_sheet.png','doc','docs','active',99,99);
 INSERT INTO "artifacts" VALUES('docs/assets/review/m7-11/trailer_stills.png','doc','docs','active',99,99);
-INSERT INTO "artifacts" VALUES('src/campaign/cinematic_schedule.gd.uid','other','campaign','active',99,99);
-INSERT INTO "artifacts" VALUES('src/data/cinematic/cinematic_actor_def.gd.uid','other','data','active',99,99);
-INSERT INTO "artifacts" VALUES('src/data/cinematic/cinematic_def.gd.uid','other','data','active',99,99);
-INSERT INTO "artifacts" VALUES('src/data/cinematic/cinematic_event_def.gd.uid','other','data','active',99,99);
-INSERT INTO "artifacts" VALUES('src/data/cinematic/cinematic_line_def.gd.uid','other','data','active',99,99);
-INSERT INTO "artifacts" VALUES('src/data/cinematic/cinematic_shot_def.gd.uid','other','data','active',99,99);
-INSERT INTO "artifacts" VALUES('src/mission/cinematic/cinematic_player.gd.uid','other','mission','active',99,99);
-INSERT INTO "artifacts" VALUES('src/ui/cinematic/cinematic_gallery.gd.uid','other','ui','active',99,99);
-INSERT INTO "artifacts" VALUES('src/ui/cinematic/cinematic_screen.gd.uid','other','ui','active',99,99);
-INSERT INTO "artifacts" VALUES('tests/integration/cinematic/test_cinematic_screen.gd.uid','test','integration','active',99,99);
-INSERT INTO "artifacts" VALUES('tests/integration/cinematic/test_cinematics.gd.uid','test','integration','active',99,99);
-INSERT INTO "artifacts" VALUES('tests/unit/campaign/test_cinematic_schedule.gd.uid','test','unit','active',99,99);
-INSERT INTO "artifacts" VALUES('tools/capture_cinematic.gd.uid','tool','tools','active',99,99);
-INSERT INTO "artifacts" VALUES('tools/probe_cinematics.gd.uid','tool','tools','active',99,99);
+INSERT INTO "artifacts" VALUES('src/campaign/cinematic_schedule.gd.uid','other','campaign','deleted',99,99);
+INSERT INTO "artifacts" VALUES('src/data/cinematic/cinematic_actor_def.gd.uid','other','data','deleted',99,99);
+INSERT INTO "artifacts" VALUES('src/data/cinematic/cinematic_def.gd.uid','other','data','deleted',99,99);
+INSERT INTO "artifacts" VALUES('src/data/cinematic/cinematic_event_def.gd.uid','other','data','deleted',99,99);
+INSERT INTO "artifacts" VALUES('src/data/cinematic/cinematic_line_def.gd.uid','other','data','deleted',99,99);
+INSERT INTO "artifacts" VALUES('src/data/cinematic/cinematic_shot_def.gd.uid','other','data','deleted',99,99);
+INSERT INTO "artifacts" VALUES('src/mission/cinematic/cinematic_player.gd.uid','other','mission','deleted',99,99);
+INSERT INTO "artifacts" VALUES('src/ui/cinematic/cinematic_gallery.gd.uid','other','ui','deleted',99,99);
+INSERT INTO "artifacts" VALUES('src/ui/cinematic/cinematic_screen.gd.uid','other','ui','deleted',99,99);
+INSERT INTO "artifacts" VALUES('tests/integration/cinematic/test_cinematic_screen.gd.uid','test','integration','deleted',99,99);
+INSERT INTO "artifacts" VALUES('tests/integration/cinematic/test_cinematics.gd.uid','test','integration','deleted',99,99);
+INSERT INTO "artifacts" VALUES('tests/unit/campaign/test_cinematic_schedule.gd.uid','test','unit','deleted',99,99);
+INSERT INTO "artifacts" VALUES('tools/capture_cinematic.gd.uid','tool','tools','deleted',99,99);
+INSERT INTO "artifacts" VALUES('tools/probe_cinematics.gd.uid','tool','tools','deleted',99,99);
+INSERT INTO "artifacts" VALUES('tests/tools/test_linux_installer.py','test','tools','active',100,100);
+INSERT INTO "artifacts" VALUES('packaging/linux/install.sh','config','packaging','active',100,100);
+INSERT INTO "artifacts" VALUES('packaging/linux/sky-clans.desktop','config','packaging','active',100,100);
+INSERT INTO "artifacts" VALUES('packaging/linux/uninstall.sh','config','packaging','active',100,100);
 CREATE TABLE decisions (
     id       TEXT PRIMARY KEY,                     -- 'ADR-001', 'D-5'
     title    TEXT NOT NULL,
@@ -16359,6 +16372,15 @@ INSERT INTO "issue_artifacts" VALUES('M7-11','tools/gen_cinematics.py',99);
 INSERT INTO "issue_artifacts" VALUES('M7-11','tools/probe_cinematics.gd',99);
 INSERT INTO "issue_artifacts" VALUES('M7-11','tools/probe_cinematics.gd.uid',99);
 INSERT INTO "issue_artifacts" VALUES('M7-11','tools/probe_cinematics.tscn',99);
+INSERT INTO "issue_artifacts" VALUES('M8-02','.github/workflows/build-linux.yml',100);
+INSERT INTO "issue_artifacts" VALUES('M8-02','CLAUDE.md',100);
+INSERT INTO "issue_artifacts" VALUES('M8-02','docs/08-build-release.md',100);
+INSERT INTO "issue_artifacts" VALUES('M8-02','docs/backlog/M8-release.md',100);
+INSERT INTO "issue_artifacts" VALUES('M8-02','packaging/linux/install.sh',100);
+INSERT INTO "issue_artifacts" VALUES('M8-02','packaging/linux/sky-clans.desktop',100);
+INSERT INTO "issue_artifacts" VALUES('M8-02','packaging/linux/uninstall.sh',100);
+INSERT INTO "issue_artifacts" VALUES('M8-02','tests/tools/test_linux_installer.py',100);
+INSERT INTO "issue_artifacts" VALUES('M8-02','tools/export_linux.sh',100);
 CREATE TABLE issue_dependencies (
     issue_id      TEXT NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
     depends_on_id TEXT NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
@@ -16571,7 +16593,7 @@ INSERT INTO "issues" VALUES('M7-08','M7','JSON localisation and main menu langua
 INSERT INTO "issues" VALUES('M7-09','M7','Accessibility features','["area:ui", "prio:P0", "size:M", "type:feature"]',77,'done','2026-12-19T15:29:45+00:00');
 INSERT INTO "issues" VALUES('M7-10','M7','Full-campaign balance pass','["area:campaign", "prio:P1", "size:M", "type:test"]',78,'in_progress','2026-12-19T15:42:04+00:00');
 INSERT INTO "issues" VALUES('M8-01','M8','Flatpak package for Debian and Fedora','["area:platform", "prio:P0", "size:M", "type:tech"]',79,'planned','2026-12-13T17:09:22+00:00');
-INSERT INTO "issues" VALUES('M8-02','M8','Portable Linux tar.gz with user-local installer','["area:platform", "prio:P1", "size:S", "type:tech"]',80,'planned','2026-12-13T17:09:22+00:00');
+INSERT INTO "issues" VALUES('M8-02','M8','Portable Linux tar.gz with user-local installer','["area:platform", "prio:P1", "size:S", "type:tech"]',80,'done','2026-12-19T18:54:55+00:00');
 INSERT INTO "issues" VALUES('M8-03','M8','Final title, branding and icon','["area:art", "prio:P0", "size:M", "type:content"]',81,'planned','2026-12-13T17:09:22+00:00');
 INSERT INTO "issues" VALUES('M8-04','M8','Privacy policy, store data-safety and age rating','["area:platform", "prio:P0", "size:S", "type:docs"]',82,'planned','2026-12-13T17:09:22+00:00');
 INSERT INTO "issues" VALUES('M8-05','M8','Store listings: Google Play and App Store','["area:platform", "prio:P0", "size:M", "type:content"]',83,'planned','2026-12-13T17:09:22+00:00');
@@ -16728,6 +16750,7 @@ INSERT INTO "runs" VALUES(96,'M7-08','implementation','m7/M7-08-json-l10n','orig
 INSERT INTO "runs" VALUES(97,'M7-09','implementation','m7/M7-09-accessibility','origin/develop','4a68eec987b3ae9411af50efb4abc0e886cd328ee622a150e0666e728747d615',NULL,'claude','2026-12-19T14:59:22+00:00','2026-12-19T15:29:45+00:00','done','Colour-blind palette (Okabe-Ito) with radar shape markers, verified by a CVD simulator in CI and review sheets; live theme text scale 80-150 % with layout fixes (150 % pass clean); hold-to-toggle latch for fire and special in device and touch input.',763,0);
 INSERT INTO "runs" VALUES(98,'M7-10','implementation','m7/M7-10-balance','origin/develop','1edc08bfeedf8c4031c1689e3ced94cf213895e15edd2582adfa3d3add5af1e3',NULL,'claude','2026-12-19T15:30:26+00:00','2026-12-19T15:42:04+00:00','partial','Credit curve model (EconomyCurve + tools/economy_report.gd + test): upgrade prices 70/120/200, all upgrades of the 9 Blue airframes affordable by end of Act IV at >= 70 % of stars (break-even 0.70). M19 loses the two citadel-gate SAMs (base credits 320 -> 330). Autopilot playtest notes for M09/M13/M15/M18/M19/M20 in docs/development/playtest_notes_m7.md; human playtest still open.',768,0);
 INSERT INTO "runs" VALUES(99,'M7-11','implementation','m7/M7-11-cinematics','origin/develop','0890b2981e7c5457da86da41f5343f8a4a3d629dfe20bbe7f34b5deb8e905ff7',NULL,'claude','2026-12-19T15:42:31+00:00','2026-12-19T18:29:19+00:00','partial','11 real-time cinematics (CinematicDef generated by tools/gen_cinematics.py, CinematicPlayer bakes one AnimationPlayer animation, CinematicScreen with subtitles and 1 s hold-to-skip on touch/gamepad/keyboard), CinematicSchedule campaign hooks with per-slot seen list and replay from the map, texts in EN/PL/RU/zh-Hans, probe_cinematics frame-time probe, capture_trailer.sh Movie Maker + ffmpeg H.264. Emulator frame-time run still open.',785,0);
+INSERT INTO "runs" VALUES(100,'M8-02','implementation','m8/M8-02-portable-tarball','origin/develop','18d0d5084e2949ff2a6f051fcb4e7f64c1e6c88f744e97d538dcc85a881559d2',NULL,'claude','2026-12-19T18:51:11+00:00','2026-12-19T18:54:55+00:00','done','User-local install.sh/uninstall.sh (manifest-based, saves kept unless --purge) shipped in the Linux tarball, with installer contract tests.',183,0);
 CREATE TABLE symbols (
     path TEXT NOT NULL REFERENCES artifacts(path),
     name TEXT NOT NULL,
@@ -20692,6 +20715,7 @@ INSERT INTO "symbols" VALUES('tests/tools/test_gen_biome_kits.py','cells','func'
 INSERT INTO "symbols" VALUES('tests/tools/test_gen_cinematics.py','_map_markers','func',23);
 INSERT INTO "symbols" VALUES('tests/tools/test_gen_red_citadel_maps.py','_marker','func',26);
 INSERT INTO "symbols" VALUES('tests/tools/test_gen_sfx.py','_chunks','func',15);
+INSERT INTO "symbols" VALUES('tests/tools/test_linux_installer.py','_tree','func',21);
 INSERT INTO "symbols" VALUES('tests/unit/ai/test_ai_profiles.gd','_profile','func',3);
 INSERT INTO "symbols" VALUES('tests/unit/ai/test_ai_profiles.gd','test_presets_are_valid_and_ordered_by_skill','func',7);
 INSERT INTO "symbols" VALUES('tests/unit/ai/test_ai_profiles.gd','test_red_fighter_is_mirrored_within_15_percent','func',22);
@@ -22258,5 +22282,5 @@ SELECT d.* FROM artifact_dependencies d
 LEFT JOIN artifacts a ON a.path = d.to_path AND a.status = 'active'
 WHERE a.path IS NULL;
 DELETE FROM "sqlite_sequence";
-INSERT INTO "sqlite_sequence" VALUES('runs',99);
+INSERT INTO "sqlite_sequence" VALUES('runs',100);
 COMMIT;
