@@ -1,0 +1,118 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-2.0-only
+# iOS build on macOS (M6-02): Godot exports the Xcode project (preset "iOS"), then
+#   --unsigned  xcodebuild archives it without code signing: proves that the project compiles for
+#               arm64 iPhone/iPad; the .xcarchive cannot be installed.
+#   (default)   Godot archives and exports a signed IPA (App Store method) with the identity and
+#               provisioning profile already installed in the keychain (see build-ios.yml).
+# Environment:
+#   IOS_TEAM_ID                     Apple Developer team ID (required for signed builds)
+#   IOS_PROVISIONING_PROFILE_UUID   UUID of the installed App Store profile (signed builds)
+#   GODOT_BIN                       Godot 4.8 editor binary (default: `godot`)
+# The team ID and profile UUID are written into export_presets.cfg for the export only; the file is
+# restored on exit, so they never end up in a commit.
+# Output: build/ios/sky-clans.xcarchive.zip (unsigned) or build/ios/sky-clans.ipa (signed) + .sha256
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+unsigned=false
+for arg in "$@"; do
+	case "$arg" in
+	--unsigned) unsigned=true ;;
+	*)
+		echo "export_ios: unknown argument $arg" >&2
+		exit 2
+		;;
+	esac
+done
+
+[ "$(uname -s)" = Darwin ] || { echo "export_ios: needs macOS with Xcode" >&2; exit 2; }
+command -v xcodebuild >/dev/null || { echo "export_ios: xcodebuild not found (install Xcode)" >&2; exit 2; }
+GODOT_BIN="${GODOT_BIN:-$(command -v godot || true)}"
+[ -n "$GODOT_BIN" ] || { echo "export_ios: Godot not found (set GODOT_BIN)" >&2; exit 2; }
+
+if [ "$unsigned" = true ]; then
+	# Any well-formed ID lets Godot write the project; nothing is signed with it.
+	team_id="${IOS_TEAM_ID:-0000000000}"
+	profile_uuid=""
+else
+	team_id="${IOS_TEAM_ID:-}"
+	profile_uuid="${IOS_PROVISIONING_PROFILE_UUID:-}"
+	[ -n "$team_id" ] && [ -n "$profile_uuid" ] ||
+		{ echo "export_ios: IOS_TEAM_ID and IOS_PROVISIONING_PROFILE_UUID are required (or pass --unsigned)" >&2; exit 2; }
+fi
+[[ "$team_id" =~ ^[A-Z0-9]{10}$ ]] || { echo "export_ios: IOS_TEAM_ID must be 10 upper-case letters/digits" >&2; exit 2; }
+
+backup=$(mktemp)
+cp export_presets.cfg "$backup"
+restore() { cp "$backup" export_presets.cfg && rm -f "$backup"; }
+trap restore EXIT
+
+# Patch only the options section of the preset named "iOS".
+python3 - "$team_id" "$profile_uuid" "$unsigned" <<'PY'
+import re
+import sys
+from pathlib import Path
+
+team_id, profile_uuid, unsigned = sys.argv[1], sys.argv[2], sys.argv[3] == "true"
+path = Path("export_presets.cfg")
+text = path.read_text(encoding="utf-8")
+sections = re.split(r"(?m)^(?=\[preset\.)", text)
+number = next(
+    re.match(r"\[preset\.(\d+)\]", s).group(1)
+    for s in sections
+    if re.match(r"\[preset\.\d+\]", s) and re.search(r'(?m)^name="iOS"$', s)
+)
+values = {"application/app_store_team_id": f'"{team_id}"'}
+if not unsigned:
+    values["application/provisioning_profile_uuid_release"] = f'"{profile_uuid}"'
+    values["application/export_project_only"] = "false"
+for index, section in enumerate(sections):
+    if section.startswith(f"[preset.{number}.options]"):
+        for key, value in values.items():
+            section, count = re.subn(rf"(?m)^{re.escape(key)}=.*$", f"{key}={value}", section)
+            if count != 1:
+                sys.exit(f"export_ios: option {key} missing in the iOS preset")
+        sections[index] = section
+path.write_text("".join(sections), encoding="utf-8")
+PY
+
+version=$(sed -n 's/^config\/version="\(.*\)"/\1/p' project.godot)
+out_dir=build/ios
+rm -rf "$out_dir"
+mkdir -p "$out_dir"
+
+"$GODOT_BIN" --headless --path . --import >/dev/null
+"$GODOT_BIN" --headless --path . --export-release "iOS" "$out_dir/sky-clans.ipa"
+
+if [ "$unsigned" = true ]; then
+	[ -d "$out_dir/sky-clans.xcodeproj" ] || { echo "export_ios: Godot wrote no Xcode project" >&2; exit 1; }
+	xcodebuild -project "$out_dir/sky-clans.xcodeproj" -scheme sky-clans -sdk iphoneos \
+		-configuration Release -destination "generic/platform=iOS" \
+		-archivePath "$out_dir/sky-clans.xcarchive" \
+		CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" DEVELOPMENT_TEAM="" \
+		archive | tail -n 20
+	app=$(find "$out_dir/sky-clans.xcarchive/Products/Applications" -maxdepth 1 -name "*.app" | head -n 1)
+	[ -n "$app" ] || { echo "export_ios: archive contains no .app" >&2; exit 1; }
+	binary="$app/$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$app/Info.plist")"
+	lipo -archs "$binary" | grep -q arm64 || { echo "export_ios: executable is not arm64" >&2; exit 1; }
+	ls "$app"/*.pck >/dev/null 2>&1 || { echo "export_ios: no game data (.pck) in the app" >&2; exit 1; }
+	echo "bundle id: $(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Info.plist")," \
+		"version $(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Info.plist")," \
+		"minimum iOS $(/usr/libexec/PlistBuddy -c 'Print :MinimumOSVersion' "$app/Info.plist")"
+	(cd "$out_dir" && ditto -c -k --keepParent sky-clans.xcarchive "sky-clans-${version}-unsigned.xcarchive.zip")
+	artifact="$out_dir/sky-clans-${version}-unsigned.xcarchive.zip"
+	echo "Unsigned archive: it proves the build, it cannot be installed or uploaded." >"$artifact.unsigned"
+else
+	ipa=$(find "$out_dir" -maxdepth 2 -name "*.ipa" | head -n 1)
+	[ -n "$ipa" ] || { echo "export_ios: Godot produced no IPA" >&2; exit 1; }
+	artifact="$out_dir/sky-clans-${version}.ipa"
+	[ "$ipa" = "$artifact" ] || mv "$ipa" "$artifact"
+	# Signature check of the app inside the IPA; prints only the authority chain, no secrets.
+	check=$(mktemp -d)
+	ditto -x -k "$artifact" "$check"
+	codesign --verify --deep --strict "$check"/Payload/*.app
+	codesign -dv "$check"/Payload/*.app 2>&1 | grep -E "^(Authority|TeamIdentifier)=" || true
+	rm -rf "$check"
+fi
+shasum -a 256 "$artifact" | tee "$artifact.sha256"

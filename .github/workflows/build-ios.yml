@@ -1,0 +1,180 @@
+# SPDX-License-Identifier: GPL-2.0-only
+# iOS build on a macOS runner (M6-02). Godot exports the Xcode project (preset "iOS").
+# - Pull requests, and runs without signing secrets: unsigned xcodebuild archive (compile proof).
+# - Tags / manual runs with secrets: certificate and profile go into a temporary keychain, Godot
+#   archives and exports a signed App Store IPA, optional TestFlight upload; the keychain and all
+#   key files are deleted in always() steps. Setup: docs/08-build-release.md §7.
+name: Build iOS
+
+on:
+  push:
+    tags: ["v*"]
+  pull_request:
+    paths:
+      - "export_presets.cfg"
+      - "project.godot"
+      - "tools/export_ios.sh"
+      - ".github/workflows/build-ios.yml"
+  workflow_dispatch:
+    inputs:
+      testflight:
+        description: "Upload the signed IPA to TestFlight"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-ios-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GODOT_VERSION: "4.8-stable"
+  # SHA-512 from the release's SHA512-SUMS.txt (godotengine/godot-builds).
+  GODOT_MACOS_SHA512: "3df1db4f3b3ecfaf9d759166e3129881a3cf88e3c2ad9190cbd6d7831c42826aa13aa468e71d83c27368c6fabd0f5689b6902ce3ce350e60a04ac081ae8991b5"
+  TEMPLATES_SHA512: "1a9f118018565249d83751c9278940b08c1c00bf5c02951a55741a122cefed497fe7178832ec3818b3887f7adab03b0e4f07b0526080325292d2a08679f7e307"
+
+jobs:
+  ios:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      # SHA-256 object-format repository: see ci.yml for why checkout is manual.
+      - name: Checkout (SHA-256 repository, with LFS)
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          git init -q --object-format=sha256 .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          auth=$(printf 'x-access-token:%s' "$TOKEN" | base64)
+          git config http.https://github.com/.extraheader "AUTHORIZATION: basic ${auth}"
+          git fetch -q --depth=1 origin "${GITHUB_SHA}"
+          git checkout -q --detach FETCH_HEAD
+          git lfs install --local
+          git lfs pull
+
+      - name: Cache Godot and iOS export template
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/godot
+            ~/Library/Application Support/Godot/export_templates/4.8.stable
+          key: godot-ios-${{ env.GODOT_VERSION }}-${{ env.GODOT_MACOS_SHA512 }}-${{ env.TEMPLATES_SHA512 }}
+
+      - name: Download and verify Godot + iOS template
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          base="https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}"
+          mkdir -p ~/godot && cd ~/godot
+          zip="Godot_v${GODOT_VERSION}_macos.arm64.zip"
+          curl -sSLf -o "$zip" "$base/$zip"
+          echo "${GODOT_MACOS_SHA512}  ${zip}" | shasum -a 512 -c -
+          ditto -x -k "$zip" . && rm "$zip"
+          ls -d ~/godot/*.app
+          tpz="Godot_v${GODOT_VERSION}_export_templates.tpz"
+          curl -sSLf -o "/tmp/$tpz" "$base/$tpz"
+          echo "${TEMPLATES_SHA512}  /tmp/${tpz}" | shasum -a 512 -c -
+          dest="$HOME/Library/Application Support/Godot/export_templates/4.8.stable"
+          mkdir -p "$dest"
+          unzip -q -j "/tmp/$tpz" 'templates/ios.zip' 'templates/version.txt' -d "$dest"
+          rm "/tmp/$tpz"
+
+      - name: Locate Godot
+        run: |
+          set -euo pipefail
+          app=$(ls -d ~/godot/*.app | head -n 1)
+          bin="$app/Contents/MacOS/$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$app/Contents/Info.plist")"
+          "$bin" --version
+          echo "GODOT_BIN=$bin" >> "$GITHUB_ENV"
+          xcodebuild -version
+
+      # Signing material only outside pull requests, and only when every secret is present.
+      - name: Install signing certificate and profile
+        id: signing
+        if: github.event_name != 'pull_request'
+        env:
+          P12_B64: ${{ secrets.IOS_P12_B64 }}
+          P12_PASS: ${{ secrets.IOS_P12_PASS }}
+          PROFILE_B64: ${{ secrets.IOS_PROVISION_PROFILE_B64 }}
+          TEAM_ID: ${{ secrets.IOS_TEAM_ID }}
+        run: |
+          set -euo pipefail
+          if [ -z "$P12_B64" ] || [ -z "$P12_PASS" ] || [ -z "$PROFILE_B64" ] || [ -z "$TEAM_ID" ]; then
+            echo "Signing secrets incomplete: building an unsigned archive."
+            exit 0
+          fi
+          umask 077
+          keychain="$RUNNER_TEMP/signing.keychain-db"
+          keychain_pass=$(openssl rand -hex 24)
+          printf '%s' "$P12_B64" | base64 --decode > "$RUNNER_TEMP/cert.p12"
+          printf '%s' "$PROFILE_B64" | base64 --decode > "$RUNNER_TEMP/profile.mobileprovision"
+          security create-keychain -p "$keychain_pass" "$keychain"
+          security set-keychain-settings -lut 3600 "$keychain"
+          security unlock-keychain -p "$keychain_pass" "$keychain"
+          security import "$RUNNER_TEMP/cert.p12" -P "$P12_PASS" -A -t cert -f pkcs12 -k "$keychain"
+          security set-key-partition-list -S apple-tool:,apple: -k "$keychain_pass" "$keychain" >/dev/null
+          security list-keychain -d user -s "$keychain" $(security list-keychains -d user | tr -d '"')
+          rm -f "$RUNNER_TEMP/cert.p12"
+          security cms -D -i "$RUNNER_TEMP/profile.mobileprovision" > "$RUNNER_TEMP/profile.plist"
+          uuid=$(/usr/libexec/PlistBuddy -c 'Print :UUID' "$RUNNER_TEMP/profile.plist")
+          mkdir -p ~/Library/MobileDevice/Provisioning\ Profiles
+          cp "$RUNNER_TEMP/profile.mobileprovision" ~/Library/MobileDevice/Provisioning\ Profiles/"$uuid".mobileprovision
+          rm -f "$RUNNER_TEMP/profile.plist" "$RUNNER_TEMP/profile.mobileprovision"
+          echo "profile_uuid=$uuid" >> "$GITHUB_OUTPUT"
+          echo "keychain=$keychain" >> "$GITHUB_OUTPUT"
+
+      - name: Export and build
+        env:
+          IOS_TEAM_ID: ${{ steps.signing.outputs.profile_uuid && secrets.IOS_TEAM_ID || '' }}
+          IOS_PROVISIONING_PROFILE_UUID: ${{ steps.signing.outputs.profile_uuid }}
+        run: |
+          set -euo pipefail
+          if [ -n "$IOS_PROVISIONING_PROFILE_UUID" ]; then
+            ./tools/export_ios.sh
+          else
+            unset IOS_TEAM_ID IOS_PROVISIONING_PROFILE_UUID
+            ./tools/export_ios.sh --unsigned
+          fi
+
+      - name: Upload to TestFlight
+        if: steps.signing.outputs.profile_uuid != '' && (startsWith(github.ref, 'refs/tags/v') || inputs.testflight)
+        env:
+          API_KEY_ID: ${{ secrets.APPSTORE_API_KEY_ID }}
+          API_ISSUER: ${{ secrets.APPSTORE_API_ISSUER_ID }}
+          API_KEY_P8: ${{ secrets.APPSTORE_API_KEY_P8 }}
+        run: |
+          set -euo pipefail
+          if [ -z "$API_KEY_ID" ] || [ -z "$API_ISSUER" ] || [ -z "$API_KEY_P8" ]; then
+            echo "No App Store Connect API key: skipping the TestFlight upload."
+            exit 0
+          fi
+          umask 077
+          mkdir -p ~/.appstoreconnect/private_keys
+          printf '%s' "$API_KEY_P8" > ~/.appstoreconnect/private_keys/AuthKey_"$API_KEY_ID".p8
+          xcrun altool --upload-app --type ios --file "$(ls build/ios/*.ipa | head -n 1)" \
+            --apiKey "$API_KEY_ID" --apiIssuer "$API_ISSUER"
+
+      - name: Delete keychain, profile and API key
+        if: always()
+        run: |
+          if [ -f "$RUNNER_TEMP/signing.keychain-db" ]; then
+            security delete-keychain "$RUNNER_TEMP/signing.keychain-db" || true
+          fi
+          rm -f ~/Library/MobileDevice/Provisioning\ Profiles/*.mobileprovision
+          rm -rf ~/.appstoreconnect/private_keys
+          rm -f "$RUNNER_TEMP"/cert.p12 "$RUNNER_TEMP"/profile.*
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: sky-clans-ios
+          path: |
+            build/ios/*.ipa
+            build/ios/*.zip
+            build/ios/*.sha256
+            build/ios/*.unsigned
+          if-no-files-found: error
