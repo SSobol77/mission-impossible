@@ -1,0 +1,27 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://assets/env/shared/terrain/env_neu_biome_ground.gdshader" id="1_ground"]
+
+[resource]
+resource_name = "env_neu_ash_coast_ground"
+shader = ExtResource("1_ground")
+shader_parameter/base_color = Color(0.52, 0.48, 0.4, 1)
+shader_parameter/patch_color = Color(0.33, 0.36, 0.24, 1)
+shader_parameter/slope_color = Color(0.43, 0.41, 0.39, 1)
+shader_parameter/cap_color = Color(0.4, 0.36, 0.29, 1)
+shader_parameter/layer_roughness = Vector4(0.9, 0.92, 0.82, 0.55)
+shader_parameter/patch_scale_m = 55.0
+shader_parameter/patch_cover = 0.55
+shader_parameter/slope_start = 0.86
+shader_parameter/slope_full = 0.66
+shader_parameter/strata_m = 4.5
+shader_parameter/cap_mode = -1
+shader_parameter/cap_height_m = 1.2
+shader_parameter/cap_blend_m = 1.6
+shader_parameter/cap_min_normal_y = 0.0
+shader_parameter/sea_level_m = 0.0
+shader_parameter/sea_shallow = Color(0.16, 0.33, 0.38, 1)
+shader_parameter/sea_deep = Color(0.05, 0.13, 0.2, 1)
+shader_parameter/sea_depth_m = 6.0
+shader_parameter/macro_strength = 0.16
+shader_parameter/detail_strength = 1.0

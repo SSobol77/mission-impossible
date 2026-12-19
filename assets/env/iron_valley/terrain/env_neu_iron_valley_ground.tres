@@ -1,0 +1,27 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://assets/env/shared/terrain/env_neu_biome_ground.gdshader" id="1_ground"]
+
+[resource]
+resource_name = "env_neu_iron_valley_ground"
+shader = ExtResource("1_ground")
+shader_parameter/base_color = Color(0.3, 0.27, 0.23, 1)
+shader_parameter/patch_color = Color(0.33, 0.33, 0.24, 1)
+shader_parameter/slope_color = Color(0.34, 0.31, 0.29, 1)
+shader_parameter/cap_color = Color(0.36, 0.36, 0.25, 1)
+shader_parameter/layer_roughness = Vector4(0.95, 0.92, 0.88, 0.9)
+shader_parameter/patch_scale_m = 70.0
+shader_parameter/patch_cover = 0.35
+shader_parameter/slope_start = 0.93
+shader_parameter/slope_full = 0.8
+shader_parameter/strata_m = 0.0
+shader_parameter/cap_mode = 1
+shader_parameter/cap_height_m = 12.0
+shader_parameter/cap_blend_m = 6.0
+shader_parameter/cap_min_normal_y = 0.9
+shader_parameter/sea_level_m = -7.0
+shader_parameter/sea_shallow = Color(0.17, 0.21, 0.19, 1)
+shader_parameter/sea_deep = Color(0.08, 0.11, 0.1, 1)
+shader_parameter/sea_depth_m = 6.0
+shader_parameter/macro_strength = 0.22
+shader_parameter/detail_strength = 1.0
