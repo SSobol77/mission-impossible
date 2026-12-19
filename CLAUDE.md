@@ -30,6 +30,8 @@ godot --headless --path . -s tools/validate_content.gd   # content rules 1-5 + v
 python3 tools/gen_invalid_fixtures.py [--check]  # one-defect fixtures for the validator (tests/fixtures/invalid_content)
 ./tools/export_linux.sh               # Linux release export + tar.gz (needs 4.8 templates)
 ./tools/export_android.sh             # Android arm64 debug APK (needs JDK 17, SDK build-tools, templates)
+./tools/export_android_release.sh [--ci-test-key]  # signed Android App Bundle (Gradle, preset "Android Release"); key from GODOT_ANDROID_KEYSTORE_RELEASE_*, docs/08 §6
+./tools/export_ios.sh [--unsigned]   # macOS only: Xcode project (preset "iOS") -> unsigned archive or signed IPA (IOS_TEAM_ID, IOS_PROVISIONING_PROFILE_UUID), docs/08 §7
 python3 tools/sync_backlog.py --validate-only
 python3 tools/impl_index.py status      # progress, ready issues
 python3 tools/impl_index.py check       # index integrity + dump in sync

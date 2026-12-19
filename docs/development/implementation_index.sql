@@ -3760,6 +3760,21 @@ INSERT INTO "artifact_changes" VALUES(86,'tests/unit/ui/test_triangle_batch.gd.u
 INSERT INTO "artifact_changes" VALUES(86,'tools/probe_draw_breakdown.gd','added',NULL,165,0);
 INSERT INTO "artifact_changes" VALUES(86,'tools/probe_draw_breakdown.gd.uid','added',NULL,1,0);
 INSERT INTO "artifact_changes" VALUES(86,'tools/probe_draw_breakdown.tscn','added',NULL,6,0);
+INSERT INTO "artifact_changes" VALUES(87,'.github/workflows/build-android-release.yml','added',NULL,164,0);
+INSERT INTO "artifact_changes" VALUES(87,'.gitignore','modified',NULL,2,0);
+INSERT INTO "artifact_changes" VALUES(87,'CLAUDE.md','modified',NULL,1,0);
+INSERT INTO "artifact_changes" VALUES(87,'docs/08-build-release.md','modified',NULL,42,3);
+INSERT INTO "artifact_changes" VALUES(87,'export_presets.cfg','modified',NULL,63,0);
+INSERT INTO "artifact_changes" VALUES(87,'tests/tools/test_android_emulator.py','modified',NULL,13,0);
+INSERT INTO "artifact_changes" VALUES(87,'tests/tools/test_export_presets.py','modified',NULL,21,2);
+INSERT INTO "artifact_changes" VALUES(87,'tools/android_emulator.py','modified',NULL,27,3);
+INSERT INTO "artifact_changes" VALUES(87,'tools/export_android_release.sh','added',NULL,102,0);
+INSERT INTO "artifact_changes" VALUES(88,'.github/workflows/build-ios.yml','added',NULL,180,0);
+INSERT INTO "artifact_changes" VALUES(88,'CLAUDE.md','modified',NULL,1,0);
+INSERT INTO "artifact_changes" VALUES(88,'docs/08-build-release.md','modified',NULL,45,3);
+INSERT INTO "artifact_changes" VALUES(88,'export_presets.cfg','modified',NULL,66,0);
+INSERT INTO "artifact_changes" VALUES(88,'tests/tools/test_export_presets.py','modified',NULL,19,0);
+INSERT INTO "artifact_changes" VALUES(88,'tools/export_ios.sh','added',NULL,118,0);
 CREATE TABLE artifact_dependencies (
     from_path TEXT NOT NULL REFERENCES artifacts(path),
     to_path   TEXT NOT NULL,                       -- may point to a not-yet-indexed path
@@ -6482,7 +6497,7 @@ CREATE TABLE artifacts (
     created_run  INTEGER REFERENCES runs(id),
     last_run     INTEGER REFERENCES runs(id)
 );
-INSERT INTO "artifacts" VALUES('CLAUDE.md','doc','root','active',1,86);
+INSERT INTO "artifacts" VALUES('CLAUDE.md','doc','root','active',1,88);
 INSERT INTO "artifacts" VALUES('README.md','doc','root','active',1,67);
 INSERT INTO "artifacts" VALUES('tools/impl_index.py','tool','tools','active',1,67);
 INSERT INTO "artifacts" VALUES('tools/sync_backlog.py','tool','tools','active',1,81);
@@ -6493,7 +6508,7 @@ INSERT INTO "artifacts" VALUES('docs/04-aircraft-units.md','doc','docs','active'
 INSERT INTO "artifacts" VALUES('docs/05-campaign-missions.md','doc','docs','active',1,77);
 INSERT INTO "artifacts" VALUES('docs/06-controls-ux.md','doc','docs','active',1,84);
 INSERT INTO "artifacts" VALUES('docs/07-performance-budgets.md','doc','docs','active',1,86);
-INSERT INTO "artifacts" VALUES('docs/08-build-release.md','doc','docs','active',1,81);
+INSERT INTO "artifacts" VALUES('docs/08-build-release.md','doc','docs','active',1,88);
 INSERT INTO "artifacts" VALUES('docs/09-testing-qa.md','doc','docs','active',1,85);
 INSERT INTO "artifacts" VALUES('docs/10-roadmap.md','doc','docs','active',1,81);
 INSERT INTO "artifacts" VALUES('docs/backlog/M0-foundation.md','doc','docs','active',1,1);
@@ -6520,7 +6535,7 @@ INSERT INTO "artifacts" VALUES('docs/assets/README.md','doc','docs','active',2,7
 INSERT INTO "artifacts" VALUES('assets/ui/icons/ui_neu_placeholder.png','asset','ui','deleted',3,47);
 INSERT INTO "artifacts" VALUES('tools/make_placeholder_png.py','tool','tools','active',3,3);
 INSERT INTO "artifacts" VALUES('.gitattributes','other','root','deleted',3,70);
-INSERT INTO "artifacts" VALUES('.gitignore','other','root','deleted',3,3);
+INSERT INTO "artifacts" VALUES('.gitignore','other','root','deleted',3,87);
 INSERT INTO "artifacts" VALUES('ASSETS_LICENSES.md','doc','root','deleted',3,70);
 INSERT INTO "artifacts" VALUES('CHANGELOG.md','doc','root','deleted',3,3);
 INSERT INTO "artifacts" VALUES('project.godot','config','root','active',4,85);
@@ -7672,7 +7687,7 @@ INSERT INTO "artifacts" VALUES('tests/unit/core/test_rng.gd.uid','test','unit','
 INSERT INTO "artifacts" VALUES('.github/workflows/ci.yml','config','ci','active',8,78);
 INSERT INTO "artifacts" VALUES('tests/tools/test_check_architecture.py','test','tools','active',10,10);
 INSERT INTO "artifacts" VALUES('tools/check_architecture.py','tool','tools','active',10,10);
-INSERT INTO "artifacts" VALUES('export_presets.cfg','config','root','active',11,24);
+INSERT INTO "artifacts" VALUES('export_presets.cfg','config','root','active',11,88);
 INSERT INTO "artifacts" VALUES('tools/export_linux.sh','tool','tools','active',11,23);
 INSERT INTO "artifacts" VALUES('.github/workflows/build-linux.yml','config','ci','active',11,11);
 INSERT INTO "artifacts" VALUES('.github/ISSUE_TEMPLATE/bug.md','config','ci','active',12,12);
@@ -7811,7 +7826,7 @@ INSERT INTO "artifacts" VALUES('src/ui/debug/debug_overlay.gd.uid','other','ui',
 INSERT INTO "artifacts" VALUES('src/ui/debug/frame_stats.gd.uid','other','ui','deleted',23,23);
 INSERT INTO "artifacts" VALUES('tests/integration/ui/test_debug_overlay.gd.uid','test','integration','deleted',23,23);
 INSERT INTO "artifacts" VALUES('tests/unit/ui/test_frame_stats.gd.uid','test','unit','deleted',23,23);
-INSERT INTO "artifacts" VALUES('tests/tools/test_export_presets.py','test','tools','active',24,24);
+INSERT INTO "artifacts" VALUES('tests/tools/test_export_presets.py','test','tools','active',24,88);
 INSERT INTO "artifacts" VALUES('tools/export_android.sh','tool','tools','active',24,24);
 INSERT INTO "artifacts" VALUES('.github/workflows/build-android.yml','config','ci','active',24,24);
 INSERT INTO "artifacts" VALUES('src/combat/damage_info.gd','script','combat','active',25,25);
@@ -8751,8 +8766,8 @@ INSERT INTO "artifacts" VALUES('tests/tools/test_index_dependencies.py','test','
 INSERT INTO "artifacts" VALUES('SkyClans.py','tool','launcher','active',66,67);
 INSERT INTO "artifacts" VALUES('tests/tools/test_launcher.py','test','tools','active',66,66);
 INSERT INTO "artifacts" VALUES('docs/Readme_first.md','doc','docs','active',66,67);
-INSERT INTO "artifacts" VALUES('tests/tools/test_android_emulator.py','test','tools','active',67,67);
-INSERT INTO "artifacts" VALUES('tools/android_emulator.py','tool','tools','active',67,67);
+INSERT INTO "artifacts" VALUES('tests/tools/test_android_emulator.py','test','tools','active',67,87);
+INSERT INTO "artifacts" VALUES('tools/android_emulator.py','tool','tools','active',67,87);
 INSERT INTO "artifacts" VALUES('src/core/save_data.gd','script','core','active',68,68);
 INSERT INTO "artifacts" VALUES('src/core/save_service.gd','script','core','active',68,69);
 INSERT INTO "artifacts" VALUES('tests/fixtures/save/v1.json','test','fixtures','active',68,68);
@@ -9072,10 +9087,14 @@ INSERT INTO "artifacts" VALUES('src/ui/hud/triangle_batch.gd','script','ui','act
 INSERT INTO "artifacts" VALUES('tests/unit/ui/test_triangle_batch.gd','test','unit','active',86,86);
 INSERT INTO "artifacts" VALUES('tools/probe_draw_breakdown.gd','tool','tools','active',86,86);
 INSERT INTO "artifacts" VALUES('tools/probe_draw_breakdown.tscn','tool','tools','active',86,86);
-INSERT INTO "artifacts" VALUES('perf/desktop_llvmpipe/benchmark_20261219-041448.csv','other','perf','active',86,86);
-INSERT INTO "artifacts" VALUES('src/ui/hud/triangle_batch.gd.uid','other','ui','active',86,86);
-INSERT INTO "artifacts" VALUES('tests/unit/ui/test_triangle_batch.gd.uid','test','unit','active',86,86);
-INSERT INTO "artifacts" VALUES('tools/probe_draw_breakdown.gd.uid','tool','tools','active',86,86);
+INSERT INTO "artifacts" VALUES('perf/desktop_llvmpipe/benchmark_20261219-041448.csv','other','perf','deleted',86,86);
+INSERT INTO "artifacts" VALUES('src/ui/hud/triangle_batch.gd.uid','other','ui','deleted',86,86);
+INSERT INTO "artifacts" VALUES('tests/unit/ui/test_triangle_batch.gd.uid','test','unit','deleted',86,86);
+INSERT INTO "artifacts" VALUES('tools/probe_draw_breakdown.gd.uid','tool','tools','deleted',86,86);
+INSERT INTO "artifacts" VALUES('tools/export_android_release.sh','tool','tools','active',87,87);
+INSERT INTO "artifacts" VALUES('.github/workflows/build-android-release.yml','config','ci','active',87,87);
+INSERT INTO "artifacts" VALUES('tools/export_ios.sh','tool','tools','active',88,88);
+INSERT INTO "artifacts" VALUES('.github/workflows/build-ios.yml','config','ci','active',88,88);
 CREATE TABLE decisions (
     id       TEXT PRIMARY KEY,                     -- 'ADR-001', 'D-5'
     title    TEXT NOT NULL,
@@ -12655,6 +12674,21 @@ INSERT INTO "issue_artifacts" VALUES('M6-06','tests/unit/ui/test_triangle_batch.
 INSERT INTO "issue_artifacts" VALUES('M6-06','tools/probe_draw_breakdown.gd',86);
 INSERT INTO "issue_artifacts" VALUES('M6-06','tools/probe_draw_breakdown.gd.uid',86);
 INSERT INTO "issue_artifacts" VALUES('M6-06','tools/probe_draw_breakdown.tscn',86);
+INSERT INTO "issue_artifacts" VALUES('M6-01','.github/workflows/build-android-release.yml',87);
+INSERT INTO "issue_artifacts" VALUES('M6-01','.gitignore',87);
+INSERT INTO "issue_artifacts" VALUES('M6-01','CLAUDE.md',87);
+INSERT INTO "issue_artifacts" VALUES('M6-01','docs/08-build-release.md',87);
+INSERT INTO "issue_artifacts" VALUES('M6-01','export_presets.cfg',87);
+INSERT INTO "issue_artifacts" VALUES('M6-01','tests/tools/test_android_emulator.py',87);
+INSERT INTO "issue_artifacts" VALUES('M6-01','tests/tools/test_export_presets.py',87);
+INSERT INTO "issue_artifacts" VALUES('M6-01','tools/android_emulator.py',87);
+INSERT INTO "issue_artifacts" VALUES('M6-01','tools/export_android_release.sh',87);
+INSERT INTO "issue_artifacts" VALUES('M6-02','.github/workflows/build-ios.yml',88);
+INSERT INTO "issue_artifacts" VALUES('M6-02','CLAUDE.md',88);
+INSERT INTO "issue_artifacts" VALUES('M6-02','docs/08-build-release.md',88);
+INSERT INTO "issue_artifacts" VALUES('M6-02','export_presets.cfg',88);
+INSERT INTO "issue_artifacts" VALUES('M6-02','tests/tools/test_export_presets.py',88);
+INSERT INTO "issue_artifacts" VALUES('M6-02','tools/export_ios.sh',88);
 CREATE TABLE issue_dependencies (
     issue_id      TEXT NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
     depends_on_id TEXT NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
@@ -12847,8 +12881,8 @@ INSERT INTO "issues" VALUES('M5-07','M5','Mission M04 — "Fuel Depot" (strike)'
 INSERT INTO "issues" VALUES('M5-08','M5','Mission M05 — "Bridgehead" (escort, Act I finale)','["area:mission", "prio:P0", "size:M", "type:content"]',57,'done','2026-12-18T18:38:30+00:00');
 INSERT INTO "issues" VALUES('M5-09','M5','Main menu, settings screen and continue flow','["area:ui", "prio:P0", "size:M", "type:feature"]',58,'done','2026-12-18T17:55:45+00:00');
 INSERT INTO "issues" VALUES('M5-10','M5','Act I playtest and balance pass','["area:mission", "prio:P1", "size:M", "type:test"]',59,'planned','2026-12-13T17:09:22+00:00');
-INSERT INTO "issues" VALUES('M6-01','M6','Android release pipeline (AAB + APK) in CI','["area:platform", "prio:P0", "size:M", "type:tech"]',60,'planned','2026-12-13T17:09:22+00:00');
-INSERT INTO "issues" VALUES('M6-02','M6','iOS pipeline on macOS runner','["area:platform", "prio:P0", "size:L", "type:tech"]',61,'planned','2026-12-13T17:09:22+00:00');
+INSERT INTO "issues" VALUES('M6-01','M6','Android release pipeline (AAB + APK) in CI','["area:platform", "prio:P0", "size:M", "type:tech"]',60,'in_progress','2026-12-19T04:38:27+00:00');
+INSERT INTO "issues" VALUES('M6-02','M6','iOS pipeline on macOS runner','["area:platform", "prio:P0", "size:L", "type:tech"]',61,'in_progress','2026-12-19T04:51:23+00:00');
 INSERT INTO "issues" VALUES('M6-03','M6','Quality tiers and auto-detection','["area:platform", "prio:P0", "size:M", "type:feature"]',62,'done','2026-12-18T22:44:54+00:00');
 INSERT INTO "issues" VALUES('M6-04','M6','Runtime tier controller (dynamic quality step-down)','["area:platform", "prio:P1", "size:S", "type:feature"]',63,'done','2026-12-18T22:54:30+00:00');
 INSERT INTO "issues" VALUES('M6-05','M6','Performance benchmark scene and recording','["area:platform", "prio:P0", "size:M", "type:test"]',64,'in_progress','2026-12-18T23:14:17+00:00');
@@ -13011,6 +13045,8 @@ INSERT INTO "runs" VALUES(83,'M6-07','implementation','m6/M6-07-lifecycle','orig
 INSERT INTO "runs" VALUES(84,'M6-09','implementation','m6/M6-09-gamepad-mobile','origin/develop','735e41e181227fbbe20cee02b66528bb90c0cd20bbecd7dd0bf96ff1171e14f0',NULL,'claude','2026-12-18T23:31:51+00:00','2026-12-18T23:32:11+00:00','partial','HybridInputSource picks gamepad or touch by InputDevice.active; TouchControls hide while gamepad active; perf/.gdignore. Emulator controller check pending.',617,0);
 INSERT INTO "runs" VALUES(85,'M6-08','implementation','m6/M6-08-layout-pass','origin/develop','b85db7f50e9450248438ef14e5b1ec246ba56c5f385bb942d3a2ca3094020303',NULL,'claude','2026-12-19T03:15:25+00:00','2026-12-19T03:15:49+00:00','partial','UiScale autoload, SafeArea/SafeAreaMargin, scroll areas, 80-unit touch target, LayoutAudit + probe_layout (60/60 clean on 6 AVD shapes). Emulator confirmation pending.',631,0);
 INSERT INTO "runs" VALUES(86,'M6-06','implementation','m6/M6-06-optimisation','origin/develop','7cde022b8c9ba166c6fd4f8c9ccc341e223aab7e0db021f7075dd2b709db535f',NULL,'claude','2026-12-19T04:19:01+00:00','2026-12-19T04:19:11+00:00','partial','Draw-call pass on the benchmark: TriangleBatch for HUD widgets, idle FX/trail/damage emitters hidden, per-tier max_fx_emitters and max_missile_trails, ground marks as MultiMesh, probe_draw_breakdown. LOW benchmark max draw calls 249 -> 98 (xvfb llvmpipe); MEDIUM probe max 125. Emulator AVD budgets still to be measured.',641,0);
+INSERT INTO "runs" VALUES(87,'M6-01','implementation','m6/M6-01-android-release','origin/develop','6d1a80ca2f332489f278a80b1c0491f01b58578bf883e1601d811bf5c8eeef64',NULL,'claude','2026-12-19T04:35:46+00:00','2026-12-19T04:38:27+00:00','partial','Android Release preset (Gradle, AAB, arm64, target SDK 36), tools/export_android_release.sh with content and signature checks, build-android-release.yml with upload key from secrets (never on PRs, deleted after use, throwaway key otherwise), docs/08 §6 Play Console steps. Play upload needs the owner''s account and secrets.',100,0);
+INSERT INTO "runs" VALUES(88,'M6-02','implementation','m6/M6-02-ios-pipeline','origin/develop','dab2575f3a28e3c708c806c13adda3b6758f1d563de7d48eb18b78623516da6f',NULL,'claude','2026-12-19T04:49:12+00:00','2026-12-19T04:51:23+00:00','partial','iOS preset (App Store, iOS 15, iPhone & iPad, project-only export), tools/export_ios.sh (unsigned xcodebuild archive with arm64/.pck checks, or signed IPA via Godot + codesign verify), build-ios.yml on macos-15 with temporary keychain, optional TestFlight upload, cleanup in always() steps. Signed build and TestFlight need the owner''s Apple Developer account.',101,0);
 CREATE TABLE symbols (
     path TEXT NOT NULL REFERENCES artifacts(path),
     name TEXT NOT NULL,
@@ -16851,13 +16887,14 @@ INSERT INTO "symbols" VALUES('tools/android_emulator.py','templates','func',30);
 INSERT INTO "symbols" VALUES('tools/android_emulator.py','toolchain','func',57);
 INSERT INTO "symbols" VALUES('tools/android_emulator.py','debug_key','func',94);
 INSERT INTO "symbols" VALUES('tools/android_emulator.py','emulator_settings','func',113);
-INSERT INTO "symbols" VALUES('tools/android_emulator.py','build','func',121);
-INSERT INTO "symbols" VALUES('tools/android_emulator.py','command','func',168);
-INSERT INTO "symbols" VALUES('tools/android_emulator.py','running','func',183);
-INSERT INTO "symbols" VALUES('tools/android_emulator.py','create_avd','func',194);
-INSERT INTO "symbols" VALUES('tools/android_emulator.py','select','func',219);
-INSERT INTO "symbols" VALUES('tools/android_emulator.py','boot','func',233);
-INSERT INTO "symbols" VALUES('tools/android_emulator.py','deploy','func',269);
+INSERT INTO "symbols" VALUES('tools/android_emulator.py','emulator_presets','func',121);
+INSERT INTO "symbols" VALUES('tools/android_emulator.py','build','func',145);
+INSERT INTO "symbols" VALUES('tools/android_emulator.py','command','func',192);
+INSERT INTO "symbols" VALUES('tools/android_emulator.py','running','func',207);
+INSERT INTO "symbols" VALUES('tools/android_emulator.py','create_avd','func',218);
+INSERT INTO "symbols" VALUES('tools/android_emulator.py','select','func',243);
+INSERT INTO "symbols" VALUES('tools/android_emulator.py','boot','func',257);
+INSERT INTO "symbols" VALUES('tools/android_emulator.py','deploy','func',293);
 INSERT INTO "symbols" VALUES('tools/capture_dogfight.gd','_ready','func',14);
 INSERT INTO "symbols" VALUES('tools/capture_dogfight.gd','_process','func',31);
 INSERT INTO "symbols" VALUES('tools/capture_dogfight.gd','_env_float','func',37);
@@ -17490,5 +17527,5 @@ SELECT d.* FROM artifact_dependencies d
 LEFT JOIN artifacts a ON a.path = d.to_path AND a.status = 'active'
 WHERE a.path IS NULL;
 DELETE FROM "sqlite_sequence";
-INSERT INTO "sqlite_sequence" VALUES('runs',86);
+INSERT INTO "sqlite_sequence" VALUES('runs',88);
 COMMIT;
