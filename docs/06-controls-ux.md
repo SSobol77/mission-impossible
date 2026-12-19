@@ -92,6 +92,9 @@ opens the slot picker: three slots with missions completed, credits and sectors 
 overwrites it. Choosing a slot remembers it for Continue. `Settings` opens five tabs (Controls,
 Graphics, Audio, Language, Accessibility); every control is bound to one `Settings` key and is
 saved on change, so all settings survive a restart. A language change applies at once.
+Under the tabs, next to Back, **Copy diagnostic info** (M8-06, ADR-011) copies a local diagnostic report
+(build, device, renderer, quality tier, language, last log lines) to the clipboard for bug reports; a note
+confirms the copy. Nothing is sent anywhere.
 
 **Cinematics (M7-11).** Cinematics show subtitles (speaker name above the line) and title cards in
 the active language. Skip: hold for 1 s anywhere on the touch screen, a mouse button, gamepad

@@ -211,6 +211,8 @@
   "SET_TAB_AUDIO": "音频",
   "SET_TAB_LANGUAGE": "语言",
   "SET_TAB_ACCESSIBILITY": "辅助功能",
+  "SET_COPY_DIAGNOSTICS": "复制诊断信息",
+  "SET_DIAGNOSTICS_COPIED": "诊断信息已复制。请粘贴到错误报告中。",
   "SET_AUTO_FIRE": "自动开火",
   "SET_AIM_ASSIST": "辅助瞄准",
   "SET_TILT_STEERING": "体感转向",
