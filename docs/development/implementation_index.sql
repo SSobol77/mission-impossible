@@ -4739,6 +4739,48 @@ INSERT INTO "artifact_changes" VALUES(107,'tools/gen_drone_models.py','added',NU
 INSERT INTO "artifact_changes" VALUES(107,'tools/probe_hornets.gd','added',NULL,120,0);
 INSERT INTO "artifact_changes" VALUES(107,'tools/probe_hornets.gd.uid','added',NULL,1,0);
 INSERT INTO "artifact_changes" VALUES(107,'tools/probe_hornets.tscn','added',NULL,6,0);
+INSERT INTO "artifact_changes" VALUES(108,'.github/workflows/ci.yml','modified',NULL,2,0);
+INSERT INTO "artifact_changes" VALUES(108,'.gitignore','modified',NULL,1,1);
+INSERT INTO "artifact_changes" VALUES(108,'CLAUDE.md','modified',NULL,3,1);
+INSERT INTO "artifact_changes" VALUES(108,'assets/branding/android/ui_neu_appicon_192.png','added',NULL,3,0);
+INSERT INTO "artifact_changes" VALUES(108,'assets/branding/android/ui_neu_appicon_192.png.import','added',NULL,43,0);
+INSERT INTO "artifact_changes" VALUES(108,'assets/branding/android/ui_neu_appicon_adaptive_bg_432.png','added',NULL,3,0);
+INSERT INTO "artifact_changes" VALUES(108,'assets/branding/android/ui_neu_appicon_adaptive_bg_432.png.import','added',NULL,43,0);
+INSERT INTO "artifact_changes" VALUES(108,'assets/branding/android/ui_neu_appicon_adaptive_fg_432.png','added',NULL,3,0);
+INSERT INTO "artifact_changes" VALUES(108,'assets/branding/android/ui_neu_appicon_adaptive_fg_432.png.import','added',NULL,43,0);
+INSERT INTO "artifact_changes" VALUES(108,'assets/branding/android/ui_neu_appicon_adaptive_mono_432.png','added',NULL,3,0);
+INSERT INTO "artifact_changes" VALUES(108,'assets/branding/android/ui_neu_appicon_adaptive_mono_432.png.import','added',NULL,43,0);
+INSERT INTO "artifact_changes" VALUES(108,'assets/branding/ios/ui_neu_appicon_1024.png','added',NULL,3,0);
+INSERT INTO "artifact_changes" VALUES(108,'assets/branding/ios/ui_neu_appicon_1024.png.import','added',NULL,43,0);
+INSERT INTO "artifact_changes" VALUES(108,'assets/branding/linux/ui_neu_appicon_128.png','added',NULL,3,0);
+INSERT INTO "artifact_changes" VALUES(108,'assets/branding/linux/ui_neu_appicon_128.png.import','added',NULL,43,0);
+INSERT INTO "artifact_changes" VALUES(108,'assets/branding/linux/ui_neu_appicon_256.png','added',NULL,3,0);
+INSERT INTO "artifact_changes" VALUES(108,'assets/branding/linux/ui_neu_appicon_256.png.import','added',NULL,43,0);
+INSERT INTO "artifact_changes" VALUES(108,'assets/branding/linux/ui_neu_appicon_512.png','added',NULL,3,0);
+INSERT INTO "artifact_changes" VALUES(108,'assets/branding/linux/ui_neu_appicon_512.png.import','added',NULL,43,0);
+INSERT INTO "artifact_changes" VALUES(108,'assets/branding/linux/ui_neu_appicon_64.png','added',NULL,3,0);
+INSERT INTO "artifact_changes" VALUES(108,'assets/branding/linux/ui_neu_appicon_64.png.import','added',NULL,43,0);
+INSERT INTO "artifact_changes" VALUES(108,'assets/branding/store/ui_neu_appicon_play_512.png','added',NULL,3,0);
+INSERT INTO "artifact_changes" VALUES(108,'assets/branding/store/ui_neu_appicon_play_512.png.import','added',NULL,43,0);
+INSERT INTO "artifact_changes" VALUES(108,'assets/generated_assets.txt','modified',NULL,10,0);
+INSERT INTO "artifact_changes" VALUES(108,'docs/01-game-design.md','modified',NULL,1,1);
+INSERT INTO "artifact_changes" VALUES(108,'docs/backlog/M8-release.md','modified',NULL,17,2);
+INSERT INTO "artifact_changes" VALUES(108,'docs/store/README.md','modified',NULL,3,0);
+INSERT INTO "artifact_changes" VALUES(108,'docs/store/listing-en.md','added',NULL,57,0);
+INSERT INTO "artifact_changes" VALUES(108,'docs/store/listing-pl.md','added',NULL,57,0);
+INSERT INTO "artifact_changes" VALUES(108,'export_presets.cfg','modified',NULL,9,1);
+INSERT INTO "artifact_changes" VALUES(108,'requirements-dev.txt','modified',NULL,1,0);
+INSERT INTO "artifact_changes" VALUES(108,'tests/tools/test_app_icons.py','added',NULL,81,0);
+INSERT INTO "artifact_changes" VALUES(108,'tests/tools/test_store_listing.py','added',NULL,99,0);
+INSERT INTO "artifact_changes" VALUES(108,'tools/build_flatpak.sh','modified',NULL,4,3);
+INSERT INTO "artifact_changes" VALUES(108,'tools/capture_cinematic.gd','modified',NULL,14,1);
+INSERT INTO "artifact_changes" VALUES(108,'tools/capture_dogfight.gd','modified',NULL,8,2);
+INSERT INTO "artifact_changes" VALUES(108,'tools/capture_store_screenshots.sh','added',NULL,44,0);
+INSERT INTO "artifact_changes" VALUES(108,'tools/gen_app_icons.py','added',NULL,159,0);
+INSERT INTO "artifact_changes" VALUES(108,'tools/gen_app_icons_manifest.json','added',NULL,4,0);
+INSERT INTO "artifact_changes" VALUES(108,'tools/still_capture.gd','added',NULL,44,0);
+INSERT INTO "artifact_changes" VALUES(108,'tools/still_capture.gd.uid','added',NULL,1,0);
+INSERT INTO "artifact_changes" VALUES(108,'tools/store_assets.py','added',NULL,231,0);
 CREATE TABLE artifact_dependencies (
     from_path TEXT NOT NULL REFERENCES artifacts(path),
     to_path   TEXT NOT NULL,                       -- may point to a not-yet-indexed path
@@ -6799,6 +6841,7 @@ INSERT INTO "artifact_dependencies" VALUES('tests/tools/test_sky_art.py','tools/
 INSERT INTO "artifact_dependencies" VALUES('tests/tools/test_sky_art.py','tools/gen_placeholder_models.py','python_import');
 INSERT INTO "artifact_dependencies" VALUES('tests/tools/test_sky_art.py','tools/gen_test_map.py','python_import');
 INSERT INTO "artifact_dependencies" VALUES('tests/tools/test_sky_art.py','tools/sky_art.py','python_import');
+INSERT INTO "artifact_dependencies" VALUES('tests/tools/test_store_listing.py','tools/store_assets.py','python_import');
 INSERT INTO "artifact_dependencies" VALUES('tests/unit/ai/test_ai_profiles.gd','content/ai/fighter_ace.tres','load');
 INSERT INTO "artifact_dependencies" VALUES('tests/unit/ai/test_ai_profiles.gd','content/ai/fighter_pilot.tres','load');
 INSERT INTO "artifact_dependencies" VALUES('tests/unit/ai/test_ai_profiles.gd','content/ai/fighter_recruit.tres','load');
@@ -8913,12 +8956,15 @@ INSERT INTO "artifact_dependencies" VALUES('tools/capture_cinematic.gd','src/cor
 INSERT INTO "artifact_dependencies" VALUES('tools/capture_cinematic.gd','src/core/quality_profile.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('tools/capture_cinematic.gd','src/core/scene_router.gd','autoload');
 INSERT INTO "artifact_dependencies" VALUES('tools/capture_cinematic.gd','src/ui/cinematic/cinematic_screen.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tools/capture_cinematic.gd','tools/still_capture.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('tools/capture_cinematic.tscn','tools/capture_cinematic.gd','ext_resource');
+INSERT INTO "artifact_dependencies" VALUES('tools/capture_dogfight.gd','src/core/localization.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('tools/capture_dogfight.gd','src/core/rng.gd','autoload');
 INSERT INTO "artifact_dependencies" VALUES('tools/capture_dogfight.gd','src/core/scene_router.gd','autoload');
 INSERT INTO "artifact_dependencies" VALUES('tools/capture_dogfight.gd','src/flight/flight_sandbox.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('tools/capture_dogfight.gd','src/mission/dogfight_director.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('tools/capture_dogfight.gd','src/mission/dogfight_sandbox.tscn','ext_resource');
+INSERT INTO "artifact_dependencies" VALUES('tools/capture_dogfight.gd','tools/still_capture.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('tools/capture_dogfight.tscn','tools/capture_dogfight.gd','ext_resource');
 INSERT INTO "artifact_dependencies" VALUES('tools/capture_screenshot.gd','src/flight/flight_sandbox.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('tools/capture_screenshot.gd','src/input/touch_layout.gd','class_ref');
@@ -9227,6 +9273,8 @@ INSERT INTO "artifact_dependencies" VALUES('docs/assets/README.md','docs/assets/
 INSERT INTO "artifact_dependencies" VALUES('docs/store/README.md','docs/11-android-admob.md','doc_link');
 INSERT INTO "artifact_dependencies" VALUES('docs/store/README.md','docs/store/age-rating.md','doc_link');
 INSERT INTO "artifact_dependencies" VALUES('docs/store/README.md','docs/store/app-store-privacy.md','doc_link');
+INSERT INTO "artifact_dependencies" VALUES('docs/store/README.md','docs/store/listing-en.md','doc_link');
+INSERT INTO "artifact_dependencies" VALUES('docs/store/README.md','docs/store/listing-pl.md','doc_link');
 INSERT INTO "artifact_dependencies" VALUES('docs/store/README.md','docs/store/play-data-safety.md','doc_link');
 INSERT INTO "artifact_dependencies" VALUES('docs/store/README.md','docs/store/privacy-policy.md','doc_link');
 INSERT INTO "artifact_dependencies" VALUES('docs/store/age-rating.md','docs/store/play-data-safety.md','doc_link');
@@ -9244,11 +9292,11 @@ CREATE TABLE artifacts (
     created_run  INTEGER REFERENCES runs(id),
     last_run     INTEGER REFERENCES runs(id)
 );
-INSERT INTO "artifacts" VALUES('CLAUDE.md','doc','root','active',1,107);
+INSERT INTO "artifacts" VALUES('CLAUDE.md','doc','root','active',1,108);
 INSERT INTO "artifacts" VALUES('README.md','doc','root','active',1,67);
 INSERT INTO "artifacts" VALUES('tools/impl_index.py','tool','tools','active',1,102);
 INSERT INTO "artifacts" VALUES('tools/sync_backlog.py','tool','tools','active',1,81);
-INSERT INTO "artifacts" VALUES('docs/01-game-design.md','doc','docs','active',1,107);
+INSERT INTO "artifacts" VALUES('docs/01-game-design.md','doc','docs','active',1,108);
 INSERT INTO "artifacts" VALUES('docs/02-tech-stack.md','doc','docs','active',1,102);
 INSERT INTO "artifacts" VALUES('docs/03-architecture.md','doc','docs','active',1,102);
 INSERT INTO "artifacts" VALUES('docs/04-aircraft-units.md','doc','docs','active',1,107);
@@ -9266,7 +9314,7 @@ INSERT INTO "artifacts" VALUES('docs/backlog/M4-roles-ground.md','doc','docs','a
 INSERT INTO "artifacts" VALUES('docs/backlog/M5-campaign.md','doc','docs','active',1,81);
 INSERT INTO "artifacts" VALUES('docs/backlog/M6-mobile-perf.md','doc','docs','active',1,81);
 INSERT INTO "artifacts" VALUES('docs/backlog/M7-content.md','doc','docs','active',1,99);
-INSERT INTO "artifacts" VALUES('docs/backlog/M8-release.md','doc','docs','active',1,107);
+INSERT INTO "artifacts" VALUES('docs/backlog/M8-release.md','doc','docs','active',1,108);
 INSERT INTO "artifacts" VALUES('docs/development/README.md','doc','docs','active',1,65);
 INSERT INTO "artifacts" VALUES('docs/development/implementation_index.sqlite3-journal','doc','docs','active',1,1);
 INSERT INTO "artifacts" VALUES('.github/pull_request_template.md','config','ci','active',1,1);
@@ -9282,7 +9330,7 @@ INSERT INTO "artifacts" VALUES('docs/assets/README.md','doc','docs','active',2,7
 INSERT INTO "artifacts" VALUES('assets/ui/icons/ui_neu_placeholder.png','asset','ui','deleted',3,47);
 INSERT INTO "artifacts" VALUES('tools/make_placeholder_png.py','tool','tools','active',3,3);
 INSERT INTO "artifacts" VALUES('.gitattributes','other','root','deleted',3,70);
-INSERT INTO "artifacts" VALUES('.gitignore','other','root','deleted',3,87);
+INSERT INTO "artifacts" VALUES('.gitignore','other','root','deleted',3,108);
 INSERT INTO "artifacts" VALUES('ASSETS_LICENSES.md','doc','root','deleted',3,96);
 INSERT INTO "artifacts" VALUES('CHANGELOG.md','doc','root','deleted',3,3);
 INSERT INTO "artifacts" VALUES('project.godot','config','root','active',4,102);
@@ -9315,7 +9363,7 @@ INSERT INTO "artifacts" VALUES('tests/mission_smoke/.gitkeep','test','mission_sm
 INSERT INTO "artifacts" VALUES('tests/unit/.gitkeep','test','unit','deleted',4,4);
 INSERT INTO "artifacts" VALUES('tools/lint.sh','tool','tools','active',5,5);
 INSERT INTO "artifacts" VALUES('gdlintrc','other','root','deleted',5,5);
-INSERT INTO "artifacts" VALUES('requirements-dev.txt','other','root','deleted',5,101);
+INSERT INTO "artifacts" VALUES('requirements-dev.txt','other','root','deleted',5,108);
 INSERT INTO "artifacts" VALUES('tests/integration/test_main_menu_scene.gd','test','integration','active',6,64);
 INSERT INTO "artifacts" VALUES('tests/unit/test_sanity.gd','test','unit','active',6,6);
 INSERT INTO "artifacts" VALUES('tools/run_tests.sh','tool','tools','active',6,6);
@@ -10431,10 +10479,10 @@ INSERT INTO "artifacts" VALUES('tests/integration/core/test_settings.gd.uid','te
 INSERT INTO "artifacts" VALUES('tests/unit/core/test_event_log.gd.uid','test','unit','deleted',7,7);
 INSERT INTO "artifacts" VALUES('tests/unit/core/test_game_clock.gd.uid','test','unit','deleted',7,7);
 INSERT INTO "artifacts" VALUES('tests/unit/core/test_rng.gd.uid','test','unit','deleted',7,7);
-INSERT INTO "artifacts" VALUES('.github/workflows/ci.yml','config','ci','active',8,107);
+INSERT INTO "artifacts" VALUES('.github/workflows/ci.yml','config','ci','active',8,108);
 INSERT INTO "artifacts" VALUES('tests/tools/test_check_architecture.py','test','tools','active',10,10);
 INSERT INTO "artifacts" VALUES('tools/check_architecture.py','tool','tools','active',10,10);
-INSERT INTO "artifacts" VALUES('export_presets.cfg','config','root','active',11,107);
+INSERT INTO "artifacts" VALUES('export_presets.cfg','config','root','active',11,108);
 INSERT INTO "artifacts" VALUES('tools/export_linux.sh','tool','tools','active',11,100);
 INSERT INTO "artifacts" VALUES('.github/workflows/build-linux.yml','config','ci','active',11,101);
 INSERT INTO "artifacts" VALUES('.github/ISSUE_TEMPLATE/bug.md','config','ci','active',12,12);
@@ -10442,7 +10490,7 @@ INSERT INTO "artifacts" VALUES('.github/ISSUE_TEMPLATE/config.yml','config','ci'
 INSERT INTO "artifacts" VALUES('.github/ISSUE_TEMPLATE/content.md','config','ci','active',12,12);
 INSERT INTO "artifacts" VALUES('.github/ISSUE_TEMPLATE/feature.md','config','ci','active',12,12);
 INSERT INTO "artifacts" VALUES('tests/tools/test_check_assets.py','test','tools','active',13,70);
-INSERT INTO "artifacts" VALUES('assets/generated_assets.txt','asset','assets','active',13,107);
+INSERT INTO "artifacts" VALUES('assets/generated_assets.txt','asset','assets','active',13,108);
 INSERT INTO "artifacts" VALUES('assets/palette/pal_neu_main.png','asset','palette','active',13,63);
 INSERT INTO "artifacts" VALUES('tools/check_assets.py','tool','tools','active',13,70);
 INSERT INTO "artifacts" VALUES('tools/gen_palette.py','tool','tools','active',13,13);
@@ -10709,7 +10757,7 @@ INSERT INTO "artifacts" VALUES('tests/integration/ui/test_dogfight_setup.gd','te
 INSERT INTO "artifacts" VALUES('tests/unit/data/test_dogfight_config.gd','test','unit','active',33,33);
 INSERT INTO "artifacts" VALUES('content/missions/test_flight/dogfight.tres','resource','missions','active',33,33);
 INSERT INTO "artifacts" VALUES('assets/aircraft/red/fighter_t1/ac_red_fighter_t1.glb','asset','aircraft','active',33,63);
-INSERT INTO "artifacts" VALUES('tools/capture_dogfight.gd','tool','tools','active',33,33);
+INSERT INTO "artifacts" VALUES('tools/capture_dogfight.gd','tool','tools','active',33,108);
 INSERT INTO "artifacts" VALUES('tools/capture_dogfight.tscn','tool','tools','active',33,33);
 INSERT INTO "artifacts" VALUES('assets/aircraft/red/fighter_t1/ac_red_fighter_t1.glb.import','asset','aircraft','deleted',33,33);
 INSERT INTO "artifacts" VALUES('src/data/dogfight_config.gd.uid','other','data','deleted',33,33);
@@ -12347,7 +12395,7 @@ INSERT INTO "artifacts" VALUES('content/cinematics/act_end_4.tres','resource','c
 INSERT INTO "artifacts" VALUES('content/cinematics/finale.tres','resource','cinematics','active',99,99);
 INSERT INTO "artifacts" VALUES('content/cinematics/intro.tres','resource','cinematics','active',99,99);
 INSERT INTO "artifacts" VALUES('content/cinematics/trailer.tres','resource','cinematics','active',99,99);
-INSERT INTO "artifacts" VALUES('tools/capture_cinematic.gd','tool','tools','active',99,99);
+INSERT INTO "artifacts" VALUES('tools/capture_cinematic.gd','tool','tools','active',99,108);
 INSERT INTO "artifacts" VALUES('tools/capture_cinematic.tscn','tool','tools','active',99,99);
 INSERT INTO "artifacts" VALUES('tools/capture_trailer.sh','tool','tools','active',99,99);
 INSERT INTO "artifacts" VALUES('tools/gen_cinematics.py','tool','tools','active',99,99);
@@ -12374,7 +12422,7 @@ INSERT INTO "artifacts" VALUES('packaging/linux/install.sh','config','packaging'
 INSERT INTO "artifacts" VALUES('packaging/linux/sky-clans.desktop','config','packaging','active',100,100);
 INSERT INTO "artifacts" VALUES('packaging/linux/uninstall.sh','config','packaging','active',100,100);
 INSERT INTO "artifacts" VALUES('tests/tools/test_flatpak_manifest.py','test','tools','active',101,101);
-INSERT INTO "artifacts" VALUES('tools/build_flatpak.sh','tool','tools','active',101,107);
+INSERT INTO "artifacts" VALUES('tools/build_flatpak.sh','tool','tools','active',101,108);
 INSERT INTO "artifacts" VALUES('packaging/flatpak/io.github.ssobol77.SkyClans.desktop','config','packaging','active',101,101);
 INSERT INTO "artifacts" VALUES('packaging/flatpak/io.github.ssobol77.SkyClans.metainfo.xml','config','packaging','active',101,101);
 INSERT INTO "artifacts" VALUES('packaging/flatpak/io.github.ssobol77.SkyClans.yml','config','packaging','active',101,101);
@@ -12384,7 +12432,7 @@ INSERT INTO "artifacts" VALUES('tests/unit/core/test_diagnostics.gd','test','uni
 INSERT INTO "artifacts" VALUES('src/core/diagnostics.gd.uid','other','core','deleted',102,102);
 INSERT INTO "artifacts" VALUES('tests/unit/core/test_diagnostics.gd.uid','test','unit','deleted',102,102);
 INSERT INTO "artifacts" VALUES('tests/tools/test_store_privacy.py','test','tools','active',103,103);
-INSERT INTO "artifacts" VALUES('docs/store/README.md','doc','docs','active',103,107);
+INSERT INTO "artifacts" VALUES('docs/store/README.md','doc','docs','active',103,108);
 INSERT INTO "artifacts" VALUES('docs/store/age-rating.md','doc','docs','active',103,103);
 INSERT INTO "artifacts" VALUES('docs/store/app-store-privacy.md','doc','docs','active',103,103);
 INSERT INTO "artifacts" VALUES('docs/store/play-data-safety.md','doc','docs','active',103,103);
@@ -12440,25 +12488,36 @@ INSERT INTO "artifacts" VALUES('src/combat/drone_effects.gd.uid','other','combat
 INSERT INTO "artifacts" VALUES('src/data/drone_def.gd.uid','other','data','deleted',106,107);
 INSERT INTO "artifacts" VALUES('tests/integration/combat/test_drones.gd.uid','test','integration','deleted',106,107);
 INSERT INTO "artifacts" VALUES('tools/probe_hornets.gd.uid','tool','tools','deleted',106,107);
-INSERT INTO "artifacts" VALUES('tests/tools/test_app_icons.py','test','tools','active',107,107);
-INSERT INTO "artifacts" VALUES('assets/branding/android/ui_neu_appicon_192.png','asset','branding','active',107,107);
-INSERT INTO "artifacts" VALUES('assets/branding/android/ui_neu_appicon_adaptive_bg_432.png','asset','branding','active',107,107);
-INSERT INTO "artifacts" VALUES('assets/branding/android/ui_neu_appicon_adaptive_fg_432.png','asset','branding','active',107,107);
-INSERT INTO "artifacts" VALUES('assets/branding/android/ui_neu_appicon_adaptive_mono_432.png','asset','branding','active',107,107);
-INSERT INTO "artifacts" VALUES('assets/branding/ios/ui_neu_appicon_1024.png','asset','branding','active',107,107);
-INSERT INTO "artifacts" VALUES('assets/branding/linux/ui_neu_appicon_128.png','asset','branding','active',107,107);
-INSERT INTO "artifacts" VALUES('assets/branding/linux/ui_neu_appicon_256.png','asset','branding','active',107,107);
-INSERT INTO "artifacts" VALUES('assets/branding/linux/ui_neu_appicon_512.png','asset','branding','active',107,107);
-INSERT INTO "artifacts" VALUES('assets/branding/linux/ui_neu_appicon_64.png','asset','branding','active',107,107);
-INSERT INTO "artifacts" VALUES('assets/branding/store/ui_neu_appicon_play_512.png','asset','branding','active',107,107);
-INSERT INTO "artifacts" VALUES('tools/gen_app_icons.py','tool','tools','active',107,107);
-INSERT INTO "artifacts" VALUES('tools/gen_app_icons_manifest.json','tool','tools','active',107,107);
-INSERT INTO "artifacts" VALUES('assets/branding/ios/ui_neu_appicon_1024.png.import','asset','branding','active',107,107);
-INSERT INTO "artifacts" VALUES('assets/branding/linux/ui_neu_appicon_128.png.import','asset','branding','active',107,107);
-INSERT INTO "artifacts" VALUES('assets/branding/linux/ui_neu_appicon_256.png.import','asset','branding','active',107,107);
-INSERT INTO "artifacts" VALUES('assets/branding/linux/ui_neu_appicon_512.png.import','asset','branding','active',107,107);
-INSERT INTO "artifacts" VALUES('assets/branding/linux/ui_neu_appicon_64.png.import','asset','branding','active',107,107);
-INSERT INTO "artifacts" VALUES('assets/branding/store/ui_neu_appicon_play_512.png.import','asset','branding','active',107,107);
+INSERT INTO "artifacts" VALUES('tests/tools/test_app_icons.py','test','tools','active',107,108);
+INSERT INTO "artifacts" VALUES('assets/branding/android/ui_neu_appicon_192.png','asset','branding','active',107,108);
+INSERT INTO "artifacts" VALUES('assets/branding/android/ui_neu_appicon_adaptive_bg_432.png','asset','branding','active',107,108);
+INSERT INTO "artifacts" VALUES('assets/branding/android/ui_neu_appicon_adaptive_fg_432.png','asset','branding','active',107,108);
+INSERT INTO "artifacts" VALUES('assets/branding/android/ui_neu_appicon_adaptive_mono_432.png','asset','branding','active',107,108);
+INSERT INTO "artifacts" VALUES('assets/branding/ios/ui_neu_appicon_1024.png','asset','branding','active',107,108);
+INSERT INTO "artifacts" VALUES('assets/branding/linux/ui_neu_appicon_128.png','asset','branding','active',107,108);
+INSERT INTO "artifacts" VALUES('assets/branding/linux/ui_neu_appicon_256.png','asset','branding','active',107,108);
+INSERT INTO "artifacts" VALUES('assets/branding/linux/ui_neu_appicon_512.png','asset','branding','active',107,108);
+INSERT INTO "artifacts" VALUES('assets/branding/linux/ui_neu_appicon_64.png','asset','branding','active',107,108);
+INSERT INTO "artifacts" VALUES('assets/branding/store/ui_neu_appicon_play_512.png','asset','branding','active',107,108);
+INSERT INTO "artifacts" VALUES('tools/gen_app_icons.py','tool','tools','active',107,108);
+INSERT INTO "artifacts" VALUES('tools/gen_app_icons_manifest.json','tool','tools','active',107,108);
+INSERT INTO "artifacts" VALUES('assets/branding/ios/ui_neu_appicon_1024.png.import','asset','branding','deleted',107,108);
+INSERT INTO "artifacts" VALUES('assets/branding/linux/ui_neu_appicon_128.png.import','asset','branding','deleted',107,108);
+INSERT INTO "artifacts" VALUES('assets/branding/linux/ui_neu_appicon_256.png.import','asset','branding','deleted',107,108);
+INSERT INTO "artifacts" VALUES('assets/branding/linux/ui_neu_appicon_512.png.import','asset','branding','deleted',107,108);
+INSERT INTO "artifacts" VALUES('assets/branding/linux/ui_neu_appicon_64.png.import','asset','branding','deleted',107,108);
+INSERT INTO "artifacts" VALUES('assets/branding/store/ui_neu_appicon_play_512.png.import','asset','branding','deleted',107,108);
+INSERT INTO "artifacts" VALUES('tests/tools/test_store_listing.py','test','tools','active',108,108);
+INSERT INTO "artifacts" VALUES('tools/capture_store_screenshots.sh','tool','tools','active',108,108);
+INSERT INTO "artifacts" VALUES('tools/still_capture.gd','tool','tools','active',108,108);
+INSERT INTO "artifacts" VALUES('tools/store_assets.py','tool','tools','active',108,108);
+INSERT INTO "artifacts" VALUES('docs/store/listing-en.md','doc','docs','active',108,108);
+INSERT INTO "artifacts" VALUES('docs/store/listing-pl.md','doc','docs','active',108,108);
+INSERT INTO "artifacts" VALUES('assets/branding/android/ui_neu_appicon_192.png.import','asset','branding','active',108,108);
+INSERT INTO "artifacts" VALUES('assets/branding/android/ui_neu_appicon_adaptive_bg_432.png.import','asset','branding','active',108,108);
+INSERT INTO "artifacts" VALUES('assets/branding/android/ui_neu_appicon_adaptive_fg_432.png.import','asset','branding','active',108,108);
+INSERT INTO "artifacts" VALUES('assets/branding/android/ui_neu_appicon_adaptive_mono_432.png.import','asset','branding','active',108,108);
+INSERT INTO "artifacts" VALUES('tools/still_capture.gd.uid','tool','tools','active',108,108);
 CREATE TABLE decisions (
     id       TEXT PRIMARY KEY,                     -- 'ADR-001', 'D-5'
     title    TEXT NOT NULL,
@@ -17018,6 +17077,48 @@ INSERT INTO "issue_artifacts" VALUES('M8-03','tools/gen_drone_models.py',107);
 INSERT INTO "issue_artifacts" VALUES('M8-03','tools/probe_hornets.gd',107);
 INSERT INTO "issue_artifacts" VALUES('M8-03','tools/probe_hornets.gd.uid',107);
 INSERT INTO "issue_artifacts" VALUES('M8-03','tools/probe_hornets.tscn',107);
+INSERT INTO "issue_artifacts" VALUES('M8-05','.github/workflows/ci.yml',108);
+INSERT INTO "issue_artifacts" VALUES('M8-05','.gitignore',108);
+INSERT INTO "issue_artifacts" VALUES('M8-05','CLAUDE.md',108);
+INSERT INTO "issue_artifacts" VALUES('M8-05','assets/branding/android/ui_neu_appicon_192.png',108);
+INSERT INTO "issue_artifacts" VALUES('M8-05','assets/branding/android/ui_neu_appicon_192.png.import',108);
+INSERT INTO "issue_artifacts" VALUES('M8-05','assets/branding/android/ui_neu_appicon_adaptive_bg_432.png',108);
+INSERT INTO "issue_artifacts" VALUES('M8-05','assets/branding/android/ui_neu_appicon_adaptive_bg_432.png.import',108);
+INSERT INTO "issue_artifacts" VALUES('M8-05','assets/branding/android/ui_neu_appicon_adaptive_fg_432.png',108);
+INSERT INTO "issue_artifacts" VALUES('M8-05','assets/branding/android/ui_neu_appicon_adaptive_fg_432.png.import',108);
+INSERT INTO "issue_artifacts" VALUES('M8-05','assets/branding/android/ui_neu_appicon_adaptive_mono_432.png',108);
+INSERT INTO "issue_artifacts" VALUES('M8-05','assets/branding/android/ui_neu_appicon_adaptive_mono_432.png.import',108);
+INSERT INTO "issue_artifacts" VALUES('M8-05','assets/branding/ios/ui_neu_appicon_1024.png',108);
+INSERT INTO "issue_artifacts" VALUES('M8-05','assets/branding/ios/ui_neu_appicon_1024.png.import',108);
+INSERT INTO "issue_artifacts" VALUES('M8-05','assets/branding/linux/ui_neu_appicon_128.png',108);
+INSERT INTO "issue_artifacts" VALUES('M8-05','assets/branding/linux/ui_neu_appicon_128.png.import',108);
+INSERT INTO "issue_artifacts" VALUES('M8-05','assets/branding/linux/ui_neu_appicon_256.png',108);
+INSERT INTO "issue_artifacts" VALUES('M8-05','assets/branding/linux/ui_neu_appicon_256.png.import',108);
+INSERT INTO "issue_artifacts" VALUES('M8-05','assets/branding/linux/ui_neu_appicon_512.png',108);
+INSERT INTO "issue_artifacts" VALUES('M8-05','assets/branding/linux/ui_neu_appicon_512.png.import',108);
+INSERT INTO "issue_artifacts" VALUES('M8-05','assets/branding/linux/ui_neu_appicon_64.png',108);
+INSERT INTO "issue_artifacts" VALUES('M8-05','assets/branding/linux/ui_neu_appicon_64.png.import',108);
+INSERT INTO "issue_artifacts" VALUES('M8-05','assets/branding/store/ui_neu_appicon_play_512.png',108);
+INSERT INTO "issue_artifacts" VALUES('M8-05','assets/branding/store/ui_neu_appicon_play_512.png.import',108);
+INSERT INTO "issue_artifacts" VALUES('M8-05','assets/generated_assets.txt',108);
+INSERT INTO "issue_artifacts" VALUES('M8-05','docs/01-game-design.md',108);
+INSERT INTO "issue_artifacts" VALUES('M8-05','docs/backlog/M8-release.md',108);
+INSERT INTO "issue_artifacts" VALUES('M8-05','docs/store/README.md',108);
+INSERT INTO "issue_artifacts" VALUES('M8-05','docs/store/listing-en.md',108);
+INSERT INTO "issue_artifacts" VALUES('M8-05','docs/store/listing-pl.md',108);
+INSERT INTO "issue_artifacts" VALUES('M8-05','export_presets.cfg',108);
+INSERT INTO "issue_artifacts" VALUES('M8-05','requirements-dev.txt',108);
+INSERT INTO "issue_artifacts" VALUES('M8-05','tests/tools/test_app_icons.py',108);
+INSERT INTO "issue_artifacts" VALUES('M8-05','tests/tools/test_store_listing.py',108);
+INSERT INTO "issue_artifacts" VALUES('M8-05','tools/build_flatpak.sh',108);
+INSERT INTO "issue_artifacts" VALUES('M8-05','tools/capture_cinematic.gd',108);
+INSERT INTO "issue_artifacts" VALUES('M8-05','tools/capture_dogfight.gd',108);
+INSERT INTO "issue_artifacts" VALUES('M8-05','tools/capture_store_screenshots.sh',108);
+INSERT INTO "issue_artifacts" VALUES('M8-05','tools/gen_app_icons.py',108);
+INSERT INTO "issue_artifacts" VALUES('M8-05','tools/gen_app_icons_manifest.json',108);
+INSERT INTO "issue_artifacts" VALUES('M8-05','tools/still_capture.gd',108);
+INSERT INTO "issue_artifacts" VALUES('M8-05','tools/still_capture.gd.uid',108);
+INSERT INTO "issue_artifacts" VALUES('M8-05','tools/store_assets.py',108);
 CREATE TABLE issue_dependencies (
     issue_id      TEXT NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
     depends_on_id TEXT NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
@@ -17233,7 +17334,7 @@ INSERT INTO "issues" VALUES('M8-01','M8','Flatpak package for Debian and Fedora'
 INSERT INTO "issues" VALUES('M8-02','M8','Portable Linux tar.gz with user-local installer','["area:platform", "prio:P1", "size:S", "type:tech"]',80,'done','2026-12-19T18:54:55+00:00');
 INSERT INTO "issues" VALUES('M8-03','M8','Final title, branding and icon','["area:art", "prio:P0", "size:M", "type:content"]',81,'done','2026-12-19T20:39:41+00:00');
 INSERT INTO "issues" VALUES('M8-04','M8','Privacy policy, store data-safety and age rating','["area:platform", "prio:P0", "size:S", "type:docs"]',82,'done','2026-12-19T19:57:55+00:00');
-INSERT INTO "issues" VALUES('M8-05','M8','Store listings: Google Play and App Store','["area:platform", "prio:P0", "size:M", "type:content"]',83,'planned','2026-12-13T17:09:22+00:00');
+INSERT INTO "issues" VALUES('M8-05','M8','Store listings: Google Play and App Store','["area:platform", "prio:P0", "size:M", "type:content"]',83,'done','2026-12-19T21:27:47+00:00');
 INSERT INTO "issues" VALUES('M8-06','M8','Crash and error reporting decision','["area:core", "prio:P1", "size:S", "type:tech"]',84,'done','2026-12-19T19:41:30+00:00');
 INSERT INTO "issues" VALUES('M8-07','M8','Release QA matrix pass','["area:platform", "prio:P0", "size:L", "type:test"]',85,'in_progress','2026-12-19T20:07:49+00:00');
 INSERT INTO "issues" VALUES('M8-08','M8','Tag v1.0.0 and publish','["area:ci", "prio:P0", "size:S", "type:tech"]',86,'planned','2026-12-13T17:09:22+00:00');
@@ -17395,6 +17496,7 @@ INSERT INTO "runs" VALUES(104,'M8-07','implementation','m8/M8-07-qa-matrix','ori
 INSERT INTO "runs" VALUES(105,'M4-12','implementation','m4/M4-12-weapon-models','origin/develop','d5a98f0404bee0918629260ee368013a60893784f2655e3619efcd68390f817d',NULL,'claude','2026-12-19T20:08:02+00:00','2026-12-19T20:22:39+00:00','done','Nine WP-* meshes from tools/gen_weapon_models.py within art-bible budgets; WeaponDef store models per team; WeaponMounts hangs the secondary weapon under hangar preview and flying aircraft as one MultiMesh, hiding stores as ammo is spent; missile and bomb pools draw the real meshes.',799,0);
 INSERT INTO "runs" VALUES(106,'M4-11','implementation','m4/M4-11-drones','origin/develop','fb5256da2477c032042284197bcfcbcf54c3699db3dea8902926a3f35acab99d',NULL,'claude','2026-12-19T20:30:19+00:00','2026-12-19T20:35:16+00:00','done','DroneDef behaviours for Watcher, Hornet, Static jammer, recon quad and target drone; DroneBrain (watcher alert, hornet contact and ground dive), DroneEffects (jammer lock time and radar noise, watcher accuracy bonus, recon radar reveal), DroneInputSource for hornets, decoy missile lure 0.8; Hornet, Static and recon quad models; 6-hornet cost probe.',810,0);
 INSERT INTO "runs" VALUES(107,'M8-03','implementation','m8/M8-03-title-icons','origin/develop','ea09c0be2ba422e64a9ca21fc05f5096b8702ca0c6b0d84a86637cdde6fe80a7',NULL,'claude','2026-12-19T20:35:54+00:00','2026-12-19T20:39:41+00:00','done','Owner kept the title Sky Clans (D-1 recorded in docs/01). tools/gen_app_icons.py derives the icon set from icon.svg into assets/branding: Android legacy 192, adaptive foreground/background/monochrome 432, iOS 1024 opaque, Play 512 opaque, Linux 64-512; Android, Android Release and iOS presets and the Flatpak build use them. Trademark search stays an owner step (M8-08).',810,0);
+INSERT INTO "runs" VALUES(108,'M8-05','implementation','m8/M8-05-store-listings','origin/develop','9083bf4a2f8ce68b95bb2a3f8c715315bd47685177153cf8b60fed3d065a102f',NULL,'claude','2026-12-19T20:42:37+00:00','2026-12-19T21:27:47+00:00','done','PL/EN listing text within store limits (checked in CI), screenshot capture for Play phone/tablet, iPhone 6.9 and iPad 13 in both languages from real game screens and trailer stills, and the Play feature graphic.',NULL,NULL);
 CREATE TABLE symbols (
     path TEXT NOT NULL REFERENCES artifacts(path),
     name TEXT NOT NULL,
@@ -22139,11 +22241,12 @@ INSERT INTO "symbols" VALUES('tools/android_emulator.py','create_avd','func',218
 INSERT INTO "symbols" VALUES('tools/android_emulator.py','select','func',243);
 INSERT INTO "symbols" VALUES('tools/android_emulator.py','boot','func',257);
 INSERT INTO "symbols" VALUES('tools/android_emulator.py','deploy','func',293);
-INSERT INTO "symbols" VALUES('tools/capture_cinematic.gd','_ready','func',10);
-INSERT INTO "symbols" VALUES('tools/capture_dogfight.gd','_ready','func',14);
-INSERT INTO "symbols" VALUES('tools/capture_dogfight.gd','_process','func',31);
-INSERT INTO "symbols" VALUES('tools/capture_dogfight.gd','_env_float','func',37);
-INSERT INTO "symbols" VALUES('tools/capture_dogfight.gd','SCENE','const',9);
+INSERT INTO "symbols" VALUES('tools/capture_cinematic.gd','_ready','func',14);
+INSERT INTO "symbols" VALUES('tools/capture_cinematic.gd','_process','func',30);
+INSERT INTO "symbols" VALUES('tools/capture_dogfight.gd','_ready','func',16);
+INSERT INTO "symbols" VALUES('tools/capture_dogfight.gd','_process','func',36);
+INSERT INTO "symbols" VALUES('tools/capture_dogfight.gd','_env_float','func',43);
+INSERT INTO "symbols" VALUES('tools/capture_dogfight.gd','SCENE','const',10);
 INSERT INTO "symbols" VALUES('tools/capture_screenshot.gd','_ready','func',14);
 INSERT INTO "symbols" VALUES('tools/capture_screenshot.gd','_process','func',31);
 INSERT INTO "symbols" VALUES('tools/capture_screenshot.gd','_inject_touches','func',45);
@@ -23058,6 +23161,18 @@ INSERT INTO "symbols" VALUES('tools/smoke_missions.gd','HARNESS_PRIORITY','const
 INSERT INTO "symbols" VALUES('tools/smoke_missions.gd','POSITION_STEP','const',28);
 INSERT INTO "symbols" VALUES('tools/smoke_missions.gd','VALUE_STEP','const',29);
 INSERT INTO "symbols" VALUES('tools/smoke_missions.gd','Pass','enum',19);
+INSERT INTO "symbols" VALUES('tools/still_capture.gd','StillCapture','class_name',6);
+INSERT INTO "symbols" VALUES('tools/still_capture.gd','from_env','func',13);
+INSERT INTO "symbols" VALUES('tools/still_capture.gd','enabled','func',27);
+INSERT INTO "symbols" VALUES('tools/still_capture.gd','done','func',31);
+INSERT INTO "symbols" VALUES('tools/still_capture.gd','update','func',38);
+INSERT INTO "symbols" VALUES('tools/store_assets.py','parse_listing','func',83);
+INSERT INTO "symbols" VALUES('tools/store_assets.py','listing_problems','func',101);
+INSERT INTO "symbols" VALUES('tools/store_assets.py','shot_problems','func',123);
+INSERT INTO "symbols" VALUES('tools/store_assets.py','cover','func',152);
+INSERT INTO "symbols" VALUES('tools/store_assets.py','feature_graphic','func',161);
+INSERT INTO "symbols" VALUES('tools/store_assets.py','assemble','func',181);
+INSERT INTO "symbols" VALUES('tools/store_assets.py','main','func',207);
 INSERT INTO "symbols" VALUES('tools/sync_backlog.py','_split_csv','func',82);
 INSERT INTO "symbols" VALUES('tools/sync_backlog.py','parse_file','func',89);
 INSERT INTO "symbols" VALUES('tools/sync_backlog.py','load_backlog','func',140);
@@ -23106,5 +23221,5 @@ SELECT d.* FROM artifact_dependencies d
 LEFT JOIN artifacts a ON a.path = d.to_path AND a.status = 'active'
 WHERE a.path IS NULL;
 DELETE FROM "sqlite_sequence";
-INSERT INTO "sqlite_sequence" VALUES('runs',107);
+INSERT INTO "sqlite_sequence" VALUES('runs',108);
 COMMIT;
