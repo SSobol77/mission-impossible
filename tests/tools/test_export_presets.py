@@ -59,6 +59,24 @@ class ExportPresetsTest(unittest.TestCase):
         self.assertEqual(options["package/signed"], "true")
         self.assertRegex(_unquote(options["package/unique_name"]), r"^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$")
 
+    def test_android_release_preset_contract(self) -> None:
+        # M6-01: Gradle build, App Bundle, Play target API (docs/08 §3 and §6).
+        preset, options = self._preset("Android Release")
+        _, debug = self._preset("Android")
+        self.assertEqual(_unquote(preset["platform"]), "Android")
+        self.assertEqual(options["gradle_build/use_gradle_build"], "true")
+        self.assertEqual(options["gradle_build/export_format"], "1")  # 0 = APK, 1 = AAB
+        self.assertEqual(_unquote(options["gradle_build/min_sdk"]), "24")
+        self.assertGreaterEqual(int(_unquote(options["gradle_build/target_sdk"])), 36)
+        self.assertTrue(_unquote(preset["export_path"]).endswith(".aab"))
+        self.assertIn("android/*", _unquote(preset["exclude_filter"]))
+        self.assertEqual(options["architectures/arm64-v8a"], "true")
+        for abi in ("armeabi-v7a", "x86", "x86_64"):
+            self.assertEqual(options[f"architectures/{abi}"], "false", abi)
+        # The bundle and the debug APK are the same app.
+        for key in ("package/unique_name", "package/name", "version/code", "screen/immersive_mode"):
+            self.assertEqual(options[key], debug[key], key)
+
     def test_no_secrets_in_presets(self) -> None:
         for section, values in self.cfg.items():
             for key, value in values.items():
@@ -66,10 +84,11 @@ class ExportPresetsTest(unittest.TestCase):
                     self.assertEqual(_unquote(value), "", f"{section}:{key} must stay empty (use env vars)")
 
     def test_android_version_code_follows_semver(self) -> None:
-        _, options = self._preset("Android")
         version = _unquote(self.project["application"]["config/version"])
         major, minor, patch = (int(part) for part in version.split("."))
-        self.assertEqual(int(options["version/code"]), major * 10000 + minor * 100 + patch)
+        for name in ("Android", "Android Release"):
+            _, options = self._preset(name)
+            self.assertEqual(int(options["version/code"]), major * 10000 + minor * 100 + patch, name)
 
     def test_landscape_orientation(self) -> None:
         # 0 = landscape, 4 = sensor landscape (Godot DisplayServer.ScreenOrientation).
