@@ -44,5 +44,4 @@ if [ "$purge" = 1 ]; then
 	# Godot creates these parents on first run; drop them only when no other game uses them.
 	rmdir "$data_home/godot/app_userdata" "$data_home/godot" 2>/dev/null || true
 fi
-command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database -q "$data_home/applications" 2>/dev/null || true
 [ "$quiet" = 1 ] || echo "Sky Clans removed."

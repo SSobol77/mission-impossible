@@ -131,8 +131,9 @@ for the keystore and the key, so the key password must equal `ANDROID_KEYSTORE_P
     desktop entry `applications/io.github.ssobol77.SkyClans.desktop` (from `sky-clans.desktop`, `@EXEC@`/`@ICON@`
     filled with absolute paths), the icon `icons/hicolor/scalable/apps/io.github.ssobol77.SkyClans.svg` and the
     launcher link `~/.local/bin/sky-clans` (only if that name is free). Every path it creates goes into
-    `sky-clans/installed-files.txt`; a reinstall first uninstalls the previous copy. It does not build an icon-theme
-    cache (a user `hicolor` dir needs none, and the cache file would outlive the uninstall).
+    `sky-clans/installed-files.txt`; a reinstall first uninstalls the previous copy. It runs neither `gtk-update-icon-cache` nor
+    `update-desktop-database`: menus watch the user dirs, the entry declares no MIME types, and both cache files
+    would outlive the uninstall.
   - `uninstall.sh [--purge] [--quiet]`: removes exactly the manifest paths (only under `$HOME`), then the empty
     directories it left behind. Saves and settings (`godot/app_userdata/Sky Clans`) stay unless `--purge`.
   - Contract: `python3 -m unittest tests.tools.test_linux_installer` (temp `HOME`: install + uninstall leaves the

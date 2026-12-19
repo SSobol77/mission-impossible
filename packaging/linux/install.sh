@@ -59,8 +59,6 @@ fi
 record "$manifest"
 mv "$manifest.tmp" "$manifest"
 
-command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database -q "$apps" || true
-
 echo "Sky Clans installed to $prefix"
 echo "Start it from the application menu or run: $prefix/sky-clans.x86_64"
 echo "Remove it with: $prefix/uninstall.sh"
