@@ -40,7 +40,13 @@ depends: —
 **Scope:** Privacy policy (no data collection in MVP), Google Play Data safety form, App Store privacy labels, IARC age rating questionnaire (fantasy/stylised war violence).
 
 **Acceptance criteria**
-- [ ] Documents in `docs/store/`; answers consistent with actual app behaviour (no network permissions requested).
+- [x] Documents in `docs/store/`; answers consistent with actual app behaviour (no network permissions requested).
+
+_Status (M8-04): `docs/store/` privacy policy (EN + PL), Play Data safety and App content answers ("no data
+collected", no ads, audience 13+), App Store privacy ("Data Not Collected", no tracking), IARC and App Store age
+rating answers (Apple 13+; IARC expected PEGI 7 / ESRB E10+, possibly PEGI 12). `tests/tools/test_store_privacy.py`
+keeps the answers true (no Android permission, no network class, policy log path). Entering them in the consoles
+and publishing the policy URL are owner steps with M8-08._
 
 ## [M8-05] Store listings: Google Play and App Store
 labels: type:content, area:platform, prio:P0, size:M

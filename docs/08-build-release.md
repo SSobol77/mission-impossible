@@ -120,7 +120,7 @@ for the keystore and the key, so the key password must equal `ANDROID_KEYSTORE_P
 | `Linux arm64` | optional (Raspberry Pi 5 / ARM laptops) |
 | `Android` | package `io.github.ssobol77.skyclans` (provisional, tied to the public title decision), arm64-v8a only, non-Gradle template build (debug APK for the emulator and test phones), min/target SDK = Godot 4.8 defaults (24/36), sensor landscape, immersive mode, `version/code` = §5 formula (checked by script and `tests/tools/test_export_presets.py`) |
 | `Android Release` | M6-01: same package, name, version code and screen options as `Android`; Gradle build (`android/` template installed per build, git-ignored), export format AAB, arm64-v8a only, min SDK 24, target SDK 36 (Google Play target API requirement since 31 Aug 2026; check the Play Console policy page before each release); contract in `tests/tools/test_export_presets.py` |
-| `iOS` | M6-02: bundle ID = Android package, iPhone & iPad, minimum iOS 15.0 (Godot 4.8 default), App Store export method, export project only (Xcode project; `tools/export_ios.sh` builds it), no tracking, no extra capabilities; team ID and provisioning profile stay empty in the repository and are injected per build; contract in `tests/tools/test_export_presets.py`. Landscape follows `display/window/handheld/orientation`. App icon: project icon until the store art pass |
+| `iOS` | M6-02: bundle ID = Android package, iPhone & iPad, minimum iOS 15.0 (Godot 4.8 default), App Store export method, export project only (Xcode project; `tools/export_ios.sh` builds it), no tracking, `ITSAppUsesNonExemptEncryption = false` in `additional_plist_content` (M8-04, docs/store/app-store-privacy.md), no extra capabilities; team ID and provisioning profile stay empty in the repository and are injected per build; contract in `tests/tools/test_export_presets.py`. Landscape follows `display/window/handheld/orientation`. App icon: project icon until the store art pass |
 
 ## 4. Linux packaging
 
@@ -144,7 +144,7 @@ for the keystore and the key, so the key password must equal `ANDROID_KEYSTORE_P
 
 - SemVer `MAJOR.MINOR.PATCH`; Android `versionCode = MAJOR*10000 + MINOR*100 + PATCH`.
 - Single source of truth: `project.godot` `application/config/version`; export script derives others.
-- Release flow: `main` always shippable → tag `vX.Y.Z` → all build workflows → GitHub Release with Linux artifacts → manual store upload (Play internal track, TestFlight).
+- Release flow: `main` always shippable → tag `vX.Y.Z` → all build workflows → GitHub Release with Linux artifacts → manual store upload (Play internal track, TestFlight). Privacy and age-rating answers for the consoles: `docs/store/` (M8-04).
 - Changelog: `CHANGELOG.md`, Keep a Changelog format.
 
 ## 6. Android release bundle and Play Console (M6-01)

@@ -1,0 +1,87 @@
+# SPDX-License-Identifier: GPL-2.0-only
+"""Facts behind the store privacy answers (M8-04, docs/store/README.md): the release builds request
+no Android permission, game code uses no networking class, and the policy names the real log path
+and stays bilingual. If one of these tests fails, the store answers are wrong until they are redone."""
+
+import configparser
+import re
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+STORE = ROOT / "docs" / "store"
+# Godot classes that open network connections (engine 4.8 API). Game code must not use any.
+NETWORK_CLASSES = ("HTTPRequest", "HTTPClient", "StreamPeerTCP", "StreamPeerTLS", "TCPServer", "PacketPeerUDP",
+                   "UDPServer", "WebSocketPeer", "WebSocketMultiplayerPeer", "ENetConnection",
+                   "ENetMultiplayerPeer", "WebRTCPeerConnection", "MultiplayerPeer", "JavaScriptBridge")
+CODE_DIRS = ("src", "content")
+
+
+def _presets() -> configparser.RawConfigParser:
+    parser = configparser.RawConfigParser(strict=False)
+    parser.optionxform = str  # keep key case
+    parser.read(ROOT / "export_presets.cfg", encoding="utf-8")
+    return parser
+
+
+def _android_option_sections(parser: configparser.RawConfigParser) -> list[str]:
+    out = []
+    for section in parser.sections():
+        if re.fullmatch(r"preset\.\d+", section) and parser.get(section, "platform").strip('"') == "Android":
+            out.append(section + ".options")
+    return out
+
+
+class StorePrivacyTest(unittest.TestCase):
+    def test_android_presets_request_no_permission(self) -> None:
+        parser = _presets()
+        sections = _android_option_sections(parser)
+        self.assertGreaterEqual(len(sections), 2, "expected the Android and Android Release presets")
+        for section in sections:
+            for key, value in parser.items(section):
+                if key.startswith("permissions/"):
+                    if key == "permissions/custom_permissions":
+                        self.assertEqual(value, "PackedStringArray()", f"{section} {key}")
+                    else:
+                        self.assertNotEqual(value, "true", f"{section} requests {key}")
+
+    def test_game_code_uses_no_network_class(self) -> None:
+        pattern = re.compile(r"\b(" + "|".join(NETWORK_CLASSES) + r")\b")
+        hits = []
+        for folder in CODE_DIRS:
+            for path in sorted((ROOT / folder).rglob("*")):
+                if path.suffix not in (".gd", ".tscn", ".tres"):
+                    continue
+                for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+                    if pattern.search(line):
+                        hits.append(f"{path.relative_to(ROOT)}:{number}: {line.strip()}")
+        self.assertEqual(hits, [], "network code invalidates docs/store answers")
+
+    def test_policy_names_the_real_log_path(self) -> None:
+        source = (ROOT / "src" / "core" / "diagnostics.gd").read_text(encoding="utf-8")
+        match = re.search(r'const LOG_PATH: String = "([^"]+)"', source)
+        self.assertIsNotNone(match)
+        assert match is not None
+        policy = (STORE / "privacy-policy.md").read_text(encoding="utf-8")
+        self.assertEqual(policy.count(f"`{match.group(1)}`"), 2, "log path in both languages")
+
+    def test_policy_has_english_and_polish_sections_and_a_date(self) -> None:
+        policy = (STORE / "privacy-policy.md").read_text(encoding="utf-8")
+        self.assertIn("\n## English\n", policy)
+        self.assertIn("\n## Polski\n", policy)
+        self.assertRegex(policy, r"_Effective date: \d{1,2} \w+ \d{4}\.")
+
+    def test_ios_preset_declares_no_tracking_and_no_custom_encryption(self) -> None:
+        parser = _presets()
+        for section in parser.sections():
+            if re.fullmatch(r"preset\.\d+", section) and parser.get(section, "platform").strip('"') == "iOS":
+                options = section + ".options"
+                self.assertEqual(parser.get(options, "privacy/tracking_enabled"), "false")
+                self.assertIn("<key>ITSAppUsesNonExemptEncryption</key><false/>",
+                              parser.get(options, "application/additional_plist_content"))
+                return
+        self.fail("no iOS preset")
+
+
+if __name__ == "__main__":
+    unittest.main()
