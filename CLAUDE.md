@@ -83,6 +83,7 @@ tools/capture_trailer.sh /tmp/trailer.mp4 [1920x1080] [60]  # store trailer: Mov
 python3 tools/gen_sfx.py [--check]      # procedural SFX library, 94 WAVs (assets/audio/sfx/{combat,engines,cockpit,ui})
 python3 tools/gen_music.py [--check] [--only act1,menu]  # M7-06 adaptive soundtrack: 4-stem act tracks, menu, briefing, stingers (OGG via ffmpeg; --check needs only numpy)
 python3 tools/gen_icons.py [--check]    # icon set v1, 65 SVGs (assets/ui/icons)
+python3 tools/gen_app_icons.py [--check]  # M8-03 app icons from icon.svg: Android adaptive/legacy, iOS 1024, Play 512, Linux 64-512 (assets/branding)
 python3 tools/check_ui_theme.py         # no per-control theme overrides (T1, docs/assets/14-ui.md §7)
 godot --headless --path . -s tools/gen_theme.gd [-- --check]   # assets/ui/ui_neu_theme_main.tres from UiTheme.build()
 godot --headless --path . -s tools/icon_sheet.gd -- --size 32 --out /tmp/icons.png   # icon review sheet (colour + greyscale)

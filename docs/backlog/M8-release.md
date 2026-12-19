@@ -31,7 +31,15 @@ depends: —
 **Scope:** Resolve decision D-1; trademark search for the chosen name in target markets; app icon set (Android adaptive, iOS, Linux).
 
 **Acceptance criteria**
-- [ ] Title decision recorded in `docs/01-game-design.md`; icons exported in all required sizes.
+- [x] Title decision recorded in `docs/01-game-design.md`; icons exported in all required sizes.
+
+_Status (M8-03): the owner kept "Sky Clans" (D-1, 2026-12-19). `tools/gen_app_icons.py` derives the icon set from
+the logo `icon.svg` (left untouched) into `assets/branding/`: Android legacy 192 + adaptive foreground (logo without
+its background square, inside the 66 % safe zone) / background #172127 / monochrome 432, iOS 1024 opaque, Play
+512 opaque, Linux hicolor 64-512 (Flatpak now copies these instead of rasterising at build time). Both Android
+presets and the iOS preset point at them; `tests/tools/test_app_icons.py` checks sizes, opacity, safe zone and
+preset paths; `--check` in CI also fails when icon.svg changes without regenerating. The trademark search is an
+owner step (M8-08)._
 
 ## [M8-04] Privacy policy, store data-safety and age rating
 labels: type:docs, area:platform, prio:P0, size:S

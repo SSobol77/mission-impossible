@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: GPL-2.0-only
 # Build the Flatpak bundle build/sky-clans-linux-x86_64.flatpak (M8-01) from the Linux release export.
-# Needs: build/linux/sky-clans.x86_64 (tools/export_linux.sh), flatpak, flatpak-builder, rsvg-convert,
+# Needs: build/linux/sky-clans.x86_64 (tools/export_linux.sh), flatpak, flatpak-builder,
 # appstreamcli, desktop-file-validate, and the Flathub remote for the runtime/SDK download.
 # Usage: tools/build_flatpak.sh [--install]   (--install also installs the bundle for this user)
 set -euo pipefail
@@ -14,7 +14,7 @@ bundle=build/sky-clans-linux-x86_64.flatpak
 install_bundle=0
 [ "${1:-}" = "--install" ] && install_bundle=1
 
-for tool in flatpak flatpak-builder rsvg-convert appstreamcli desktop-file-validate; do
+for tool in flatpak flatpak-builder appstreamcli desktop-file-validate; do
 	command -v "$tool" >/dev/null || { echo "build_flatpak: $tool not found" >&2; exit 2; }
 done
 [ -x build/linux/sky-clans.x86_64 ] || { echo "build_flatpak: run tools/export_linux.sh first" >&2; exit 2; }
@@ -26,8 +26,9 @@ rm -rf build/flatpak "$bundle"
 mkdir -p "$stage"
 cp "$src/$APP_ID.yml" "$src/$APP_ID.desktop" "$src/$APP_ID.metainfo.xml" "$src/sky-clans.sh" "$stage/"
 cp build/linux/sky-clans.x86_64 LICENSE "$stage/"
+# Icons come from the committed M8-03 set (tools/gen_app_icons.py).
 for size in 64 128 256 512; do
-	rsvg-convert -w "$size" -h "$size" -o "$stage/icon-$size.png" icon.svg
+	cp "assets/branding/linux/ui_neu_appicon_$size.png" "$stage/icon-$size.png"
 done
 
 flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
