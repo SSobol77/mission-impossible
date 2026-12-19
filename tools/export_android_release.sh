@@ -84,7 +84,9 @@ if grep -q "base/lib/armeabi-v7a/\|base/lib/x86" <<<"$listing"; then
 	exit 1
 fi
 grep -q "base/manifest/AndroidManifest.xml" <<<"$listing" || { echo "export_android_release: manifest missing" >&2; exit 1; }
-grep -q "base/assets/" <<<"$listing" || { echo "export_android_release: no packed assets in AAB" >&2; exit 1; }
+# Godot may place the game data in the base module or in an install-time asset pack module.
+echo "AAB modules: $(awk 'NR>3{print $4}' <<<"$listing" | cut -d/ -f1 | sort -u | grep -v '^$' | tr '\n' ' ')"
+grep -qE "[[:space:]][A-Za-z0-9_]+/assets/" <<<"$listing" || { echo "export_android_release: no packed assets in AAB" >&2; exit 1; }
 
 # Signature: jarsigner must verify the bundle; print only the certificate fingerprint.
 # (No -strict: a Play upload key is self-signed, which -strict would reject.)
