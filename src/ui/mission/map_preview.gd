@@ -64,7 +64,7 @@ func _draw() -> void:
 		elif kind != "":
 			draw_arc(at, radius_px, 0.0, TAU, 32, color, 3.0)
 		if highlighted.has(marker_id):
-			draw_arc(at, radius_px + 8.0, 0.0, TAU, 32, HudContacts.COLORS[HudContacts.Kind.OBJECTIVE], 3.0)
+			draw_arc(at, radius_px + 8.0, 0.0, TAU, 32, HudContacts.color(HudContacts.Kind.OBJECTIVE), 3.0)
 			draw_string(font, at + Vector2(radius_px + 10.0, 6.0), String(marker_id), HORIZONTAL_ALIGNMENT_LEFT, -1, 18)
 
 

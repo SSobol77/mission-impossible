@@ -96,6 +96,9 @@ jobs:
           python3 tools/check_i18n.py
           python3 tools/gen_cjk_font.py --check
 
+      - name: Colour-blind palette (M7-09, simulated protan/deutan/tritan)
+        run: python3 tools/cvd_sim.py --check
+
       - name: Asset checks (naming, provenance, triangle budgets, palette)
         run: |
           python3 tools/check_assets.py

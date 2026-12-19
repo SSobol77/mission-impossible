@@ -511,6 +511,8 @@ func _build() -> void:
 	status.name = "Status"
 	_anchor(status, Control.PRESET_BOTTOM_RIGHT, Vector2(-640, -190), Vector2(-260, 0))
 	status.alignment = BoxContainer.ALIGNMENT_END
+	# Larger text (accessibility text scale, M7-09) grows the panel upwards, never off the bottom.
+	status.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_frame.add_child(status)
 	_hp = _component("hud_health_bar")
 	_band = _component("hud_band_gauge")

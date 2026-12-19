@@ -21,6 +21,9 @@ static func label(text: String, variation: StringName = &"") -> Label:
 	var l: Label = Label.new()
 	l.text = text
 	l.theme_type_variation = variation
+	if variation == UiTheme.TITLE or variation == UiTheme.HEADING:
+		# Large text (long translations, 150 % text scale) wraps inside its column (M7-09).
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	return l
 
 
