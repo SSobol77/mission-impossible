@@ -25,7 +25,7 @@ desktop-file-validate "$src/$APP_ID.desktop"
 rm -rf build/flatpak "$bundle"
 mkdir -p "$stage"
 cp "$src/$APP_ID.yml" "$src/$APP_ID.desktop" "$src/$APP_ID.metainfo.xml" "$src/sky-clans.sh" "$stage/"
-cp build/linux/sky-clans.x86_64 icon.svg LICENSE "$stage/"
+cp build/linux/sky-clans.x86_64 LICENSE "$stage/"
 for size in 64 128 256 512; do
 	rsvg-convert -w "$size" -h "$size" -o "$stage/icon-$size.png" icon.svg
 done

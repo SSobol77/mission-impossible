@@ -20,7 +20,7 @@ METAINFO = SRC / f"{APP_ID}.metainfo.xml"
 DESKTOP = SRC / f"{APP_ID}.desktop"
 BUILD_SCRIPT = ROOT / "tools" / "build_flatpak.sh"
 # Files tools/build_flatpak.sh adds to the staging dir that are not in packaging/flatpak/.
-STAGED_BY_SCRIPT = {"sky-clans.x86_64", "icon.svg", "LICENSE", "icon-64.png", "icon-128.png",
+STAGED_BY_SCRIPT = {"sky-clans.x86_64", "LICENSE", "icon-64.png", "icon-128.png",
                     "icon-256.png", "icon-512.png"}
 ICON_SIZES = (64, 128, 256, 512)
 

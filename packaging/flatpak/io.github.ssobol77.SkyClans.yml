@@ -2,6 +2,8 @@
 # Flatpak manifest (M8-01, docs/08-build-release.md §4). It packages the Godot release export, it does
 # not compile Godot: tools/build_flatpak.sh stages the exported binary (PCK embedded) and the rendered
 # PNG icons next to a copy of this file, then runs flatpak-builder and writes the .flatpak bundle.
+# No scalable SVG: with the traced 3.8 MB icon.svg installed, appstreamcli compose failed in CI with
+# file-read-error; PNGs up to 512 px cover every size software centres use.
 id: io.github.ssobol77.SkyClans
 runtime: org.freedesktop.Platform
 runtime-version: "26.08"
@@ -25,7 +27,6 @@ modules:
       - install -Dm755 sky-clans.sh /app/bin/sky-clans
       - install -Dm644 io.github.ssobol77.SkyClans.desktop /app/share/applications/io.github.ssobol77.SkyClans.desktop
       - install -Dm644 io.github.ssobol77.SkyClans.metainfo.xml /app/share/metainfo/io.github.ssobol77.SkyClans.metainfo.xml
-      - install -Dm644 icon.svg /app/share/icons/hicolor/scalable/apps/io.github.ssobol77.SkyClans.svg
       - for size in 64 128 256 512; do install -Dm644 "icon-${size}.png" "/app/share/icons/hicolor/${size}x${size}/apps/io.github.ssobol77.SkyClans.png"; done
       - install -Dm644 LICENSE /app/share/licenses/io.github.ssobol77.SkyClans/LICENSE
     sources:
@@ -37,8 +38,6 @@ modules:
         path: io.github.ssobol77.SkyClans.desktop
       - type: file
         path: io.github.ssobol77.SkyClans.metainfo.xml
-      - type: file
-        path: icon.svg
       - type: file
         path: icon-64.png
       - type: file
