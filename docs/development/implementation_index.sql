@@ -4446,6 +4446,23 @@ INSERT INTO "artifact_changes" VALUES(97,'tools/cvd_sim.py','added',NULL,147,0);
 INSERT INTO "artifact_changes" VALUES(97,'tools/probe_hud.gd','modified',NULL,6,1);
 INSERT INTO "artifact_changes" VALUES(97,'tools/probe_layout.gd','modified',NULL,5,1);
 INSERT INTO "artifact_changes" VALUES(97,'tools/probe_layout.sh','modified',NULL,3,1);
+INSERT INTO "artifact_changes" VALUES(98,'CLAUDE.md','modified',NULL,1,0);
+INSERT INTO "artifact_changes" VALUES(98,'content/campaign/economy.tres','modified',NULL,3,1);
+INSERT INTO "artifact_changes" VALUES(98,'content/missions/m19/mission.tres','modified',NULL,3,17);
+INSERT INTO "artifact_changes" VALUES(98,'docs/03-architecture.md','modified',NULL,2,2);
+INSERT INTO "artifact_changes" VALUES(98,'docs/05-campaign-missions.md','modified',NULL,24,3);
+INSERT INTO "artifact_changes" VALUES(98,'docs/backlog/M7-content.md','modified',NULL,3,0);
+INSERT INTO "artifact_changes" VALUES(98,'docs/development/playtest_notes_m7.md','added',NULL,92,0);
+INSERT INTO "artifact_changes" VALUES(98,'src/campaign/economy_curve.gd','added',NULL,86,0);
+INSERT INTO "artifact_changes" VALUES(98,'src/campaign/economy_curve.gd.uid','added',NULL,1,0);
+INSERT INTO "artifact_changes" VALUES(98,'src/campaign/economy_def.gd','modified',NULL,5,0);
+INSERT INTO "artifact_changes" VALUES(98,'tests/integration/campaign/test_economy_curve.gd','added',NULL,59,0);
+INSERT INTO "artifact_changes" VALUES(98,'tests/integration/campaign/test_economy_curve.gd.uid','added',NULL,1,0);
+INSERT INTO "artifact_changes" VALUES(98,'tests/integration/ui/test_hangar.gd','modified',NULL,2,1);
+INSERT INTO "artifact_changes" VALUES(98,'tests/unit/campaign/test_campaign_service.gd','modified',NULL,2,1);
+INSERT INTO "artifact_changes" VALUES(98,'tools/economy_report.gd','added',NULL,35,0);
+INSERT INTO "artifact_changes" VALUES(98,'tools/economy_report.gd.uid','added',NULL,1,0);
+INSERT INTO "artifact_changes" VALUES(98,'tools/gen_red_citadel_maps.py','modified',NULL,2,1);
 CREATE TABLE artifact_dependencies (
     from_path TEXT NOT NULL REFERENCES artifacts(path),
     to_path   TEXT NOT NULL,                       -- may point to a not-yet-indexed path
@@ -4531,6 +4548,15 @@ INSERT INTO "artifact_dependencies" VALUES('src/campaign/campaign_service.gd','s
 INSERT INTO "artifact_dependencies" VALUES('src/campaign/campaign_service.gd','src/data/aircraft_def.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('src/campaign/campaign_service.gd','src/data/team.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('src/campaign/campaign_service.gd','src/mission/mission_result.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('src/campaign/economy_curve.gd','content/aircraft/','load');
+INSERT INTO "artifact_dependencies" VALUES('src/campaign/economy_curve.gd','src/campaign/campaign_def.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('src/campaign/economy_curve.gd','src/campaign/campaign_mission_def.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('src/campaign/economy_curve.gd','src/campaign/economy_def.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('src/campaign/economy_curve.gd','src/data/aircraft_def.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('src/campaign/economy_curve.gd','src/data/mission/mission_def.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('src/campaign/economy_curve.gd','src/data/mission/reward_def.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('src/campaign/economy_curve.gd','src/data/mission/spawn_group_def.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('src/campaign/economy_curve.gd','src/data/team.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('src/campaign/economy_def.gd','src/campaign/campaign_state.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('src/campaign/economy_def.gd','src/data/aircraft_def.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('src/combat/aa_gun.gd','src/combat/aim_solver.gd','class_ref');
@@ -5585,6 +5611,11 @@ INSERT INTO "artifact_dependencies" VALUES('tests/integration/audio/test_music_d
 INSERT INTO "artifact_dependencies" VALUES('tests/integration/audio/test_music_director.gd','src/core/music_director.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('tests/integration/audio/test_music_director.gd','src/data/audio/music_library_def.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('tests/integration/audio/test_music_director.gd','src/data/audio/music_track_def.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tests/integration/campaign/test_economy_curve.gd','content/campaign/blue_campaign.tres','ext_resource');
+INSERT INTO "artifact_dependencies" VALUES('tests/integration/campaign/test_economy_curve.gd','content/campaign/economy.tres','ext_resource');
+INSERT INTO "artifact_dependencies" VALUES('tests/integration/campaign/test_economy_curve.gd','src/campaign/campaign_def.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tests/integration/campaign/test_economy_curve.gd','src/campaign/economy_curve.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tests/integration/campaign/test_economy_curve.gd','src/campaign/economy_def.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('tests/integration/combat/test_aa_gun.gd','src/combat/aa_gun.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('tests/integration/combat/test_aa_gun.gd','src/combat/aa_gun.tscn','ext_resource');
 INSERT INTO "artifact_dependencies" VALUES('tests/integration/combat/test_aa_gun.gd','src/combat/combat_target.gd','class_ref');
@@ -8353,6 +8384,11 @@ INSERT INTO "artifact_dependencies" VALUES('tools/content_validator.gd','src/dat
 INSERT INTO "artifact_dependencies" VALUES('tools/content_validator.gd','src/data/mission/tutorial_step_def.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('tools/content_validator.gd','src/data/weapon_def.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('tools/content_validator.gd','src/mission/markers/map_markers.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tools/economy_report.gd','content/campaign/blue_campaign.tres','load');
+INSERT INTO "artifact_dependencies" VALUES('tools/economy_report.gd','content/campaign/economy.tres','load');
+INSERT INTO "artifact_dependencies" VALUES('tools/economy_report.gd','src/campaign/campaign_def.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tools/economy_report.gd','src/campaign/economy_curve.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tools/economy_report.gd','src/campaign/economy_def.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('tools/fx_gallery.gd','src/fx/fx_catalog.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('tools/fx_gallery.gd','src/fx/fx_effect.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('tools/fx_gallery.gd','src/fx/fx_pool.gd','class_ref');
@@ -8619,15 +8655,15 @@ CREATE TABLE artifacts (
     created_run  INTEGER REFERENCES runs(id),
     last_run     INTEGER REFERENCES runs(id)
 );
-INSERT INTO "artifacts" VALUES('CLAUDE.md','doc','root','active',1,97);
+INSERT INTO "artifacts" VALUES('CLAUDE.md','doc','root','active',1,98);
 INSERT INTO "artifacts" VALUES('README.md','doc','root','active',1,67);
 INSERT INTO "artifacts" VALUES('tools/impl_index.py','tool','tools','active',1,96);
 INSERT INTO "artifacts" VALUES('tools/sync_backlog.py','tool','tools','active',1,81);
 INSERT INTO "artifacts" VALUES('docs/01-game-design.md','doc','docs','active',1,64);
 INSERT INTO "artifacts" VALUES('docs/02-tech-stack.md','doc','docs','active',1,81);
-INSERT INTO "artifacts" VALUES('docs/03-architecture.md','doc','docs','active',1,97);
+INSERT INTO "artifacts" VALUES('docs/03-architecture.md','doc','docs','active',1,98);
 INSERT INTO "artifacts" VALUES('docs/04-aircraft-units.md','doc','docs','active',1,93);
-INSERT INTO "artifacts" VALUES('docs/05-campaign-missions.md','doc','docs','active',1,96);
+INSERT INTO "artifacts" VALUES('docs/05-campaign-missions.md','doc','docs','active',1,98);
 INSERT INTO "artifacts" VALUES('docs/06-controls-ux.md','doc','docs','active',1,97);
 INSERT INTO "artifacts" VALUES('docs/07-performance-budgets.md','doc','docs','active',1,86);
 INSERT INTO "artifacts" VALUES('docs/08-build-release.md','doc','docs','active',1,88);
@@ -8640,7 +8676,7 @@ INSERT INTO "artifacts" VALUES('docs/backlog/M3-missions.md','doc','docs','activ
 INSERT INTO "artifacts" VALUES('docs/backlog/M4-roles-ground.md','doc','docs','active',1,1);
 INSERT INTO "artifacts" VALUES('docs/backlog/M5-campaign.md','doc','docs','active',1,81);
 INSERT INTO "artifacts" VALUES('docs/backlog/M6-mobile-perf.md','doc','docs','active',1,81);
-INSERT INTO "artifacts" VALUES('docs/backlog/M7-content.md','doc','docs','active',1,97);
+INSERT INTO "artifacts" VALUES('docs/backlog/M7-content.md','doc','docs','active',1,98);
 INSERT INTO "artifacts" VALUES('docs/backlog/M8-release.md','doc','docs','active',1,81);
 INSERT INTO "artifacts" VALUES('docs/development/README.md','doc','docs','active',1,65);
 INSERT INTO "artifacts" VALUES('docs/development/implementation_index.sqlite3-journal','doc','docs','active',1,1);
@@ -10708,7 +10744,7 @@ INSERT INTO "artifacts" VALUES('src/campaign/aircraft_unlocks.gd','script','camp
 INSERT INTO "artifacts" VALUES('src/data/loadout_def.gd','script','data','active',50,50);
 INSERT INTO "artifacts" VALUES('src/ui/mission/hangar.tscn','scene','ui','active',50,50);
 INSERT INTO "artifacts" VALUES('src/ui/mission/hangar_screen.gd','script','ui','active',50,94);
-INSERT INTO "artifacts" VALUES('tests/integration/ui/test_hangar.gd','test','integration','active',50,71);
+INSERT INTO "artifacts" VALUES('tests/integration/ui/test_hangar.gd','test','integration','active',50,98);
 INSERT INTO "artifacts" VALUES('content/loadouts/bomber_t1_heavy.tres','resource','loadouts','active',50,50);
 INSERT INTO "artifacts" VALUES('content/loadouts/bomber_t1_standard.tres','resource','loadouts','active',50,50);
 INSERT INTO "artifacts" VALUES('content/loadouts/fighter_t1_flares.tres','resource','loadouts','active',50,50);
@@ -10899,17 +10935,17 @@ INSERT INTO "artifacts" VALUES('src/core/save_service.gd.uid','other','core','de
 INSERT INTO "artifacts" VALUES('tests/unit/core/test_save_service.gd.uid','test','unit','deleted',68,68);
 INSERT INTO "artifacts" VALUES('src/campaign/campaign_service.gd','script','campaign','active',69,76);
 INSERT INTO "artifacts" VALUES('src/campaign/campaign_state.gd','script','campaign','active',69,69);
-INSERT INTO "artifacts" VALUES('tests/unit/campaign/test_campaign_service.gd','test','unit','active',69,76);
+INSERT INTO "artifacts" VALUES('tests/unit/campaign/test_campaign_service.gd','test','unit','active',69,98);
 INSERT INTO "artifacts" VALUES('src/campaign/campaign_service.gd.uid','other','campaign','deleted',69,69);
 INSERT INTO "artifacts" VALUES('src/campaign/campaign_state.gd.uid','other','campaign','deleted',69,69);
 INSERT INTO "artifacts" VALUES('tests/unit/campaign/test_campaign_service.gd.uid','test','unit','deleted',69,69);
-INSERT INTO "artifacts" VALUES('src/campaign/economy_def.gd','script','campaign','active',70,71);
+INSERT INTO "artifacts" VALUES('src/campaign/economy_def.gd','script','campaign','active',70,98);
 INSERT INTO "artifacts" VALUES('src/flight/aircraft_visual.gd','script','flight','active',70,70);
 INSERT INTO "artifacts" VALUES('src/fx/wreck_pool.gd','script','fx','active',70,70);
 INSERT INTO "artifacts" VALUES('tests/tools/test_gen_aircraft_lods.py','test','tools','active',70,70);
 INSERT INTO "artifacts" VALUES('tests/unit/flight/test_aircraft_visual.gd','test','unit','active',70,70);
 INSERT INTO "artifacts" VALUES('tests/unit/fx/test_wreck_pool.gd','test','unit','active',70,70);
-INSERT INTO "artifacts" VALUES('content/campaign/economy.tres','resource','campaign','active',70,71);
+INSERT INTO "artifacts" VALUES('content/campaign/economy.tres','resource','campaign','active',70,98);
 INSERT INTO "artifacts" VALUES('assets/aircraft/blue/bomber_t1/ac_blu_bomber_t1_lod1.glb','asset','aircraft','active',70,70);
 INSERT INTO "artifacts" VALUES('assets/aircraft/blue/bomber_t1/ac_blu_bomber_t1_wreck.glb','asset','aircraft','active',70,70);
 INSERT INTO "artifacts" VALUES('assets/aircraft/blue/bomber_t2/ac_blu_bomber_t2_lod1.glb','asset','aircraft','active',70,70);
@@ -11508,7 +11544,7 @@ INSERT INTO "artifacts" VALUES('content/missions/m17/mission.tres','resource','m
 INSERT INTO "artifacts" VALUES('content/missions/m18/map.tscn','scene','missions','active',93,93);
 INSERT INTO "artifacts" VALUES('content/missions/m18/mission.tres','resource','missions','active',93,94);
 INSERT INTO "artifacts" VALUES('content/missions/m19/map.tscn','scene','missions','active',93,93);
-INSERT INTO "artifacts" VALUES('content/missions/m19/mission.tres','resource','missions','active',93,94);
+INSERT INTO "artifacts" VALUES('content/missions/m19/mission.tres','resource','missions','active',93,98);
 INSERT INTO "artifacts" VALUES('content/missions/m20/map.tscn','scene','missions','active',93,93);
 INSERT INTO "artifacts" VALUES('content/missions/m20/mission.tres','resource','missions','active',93,94);
 INSERT INTO "artifacts" VALUES('content/units/red_hq_command.tres','resource','units','active',93,93);
@@ -11533,7 +11569,7 @@ INSERT INTO "artifacts" VALUES('assets/ground/red/hq/gu_red_hq_power.glb','asset
 INSERT INTO "artifacts" VALUES('assets/ground/red/hq/gu_red_hq_power_destroyed.glb','asset','ground','active',93,93);
 INSERT INTO "artifacts" VALUES('assets/ground/red/tunnel_gate/gu_red_tunnel_gate.glb','asset','ground','active',93,93);
 INSERT INTO "artifacts" VALUES('assets/ground/red/tunnel_gate/gu_red_tunnel_gate_destroyed.glb','asset','ground','active',93,93);
-INSERT INTO "artifacts" VALUES('tools/gen_red_citadel_maps.py','tool','tools','active',93,93);
+INSERT INTO "artifacts" VALUES('tools/gen_red_citadel_maps.py','tool','tools','active',93,98);
 INSERT INTO "artifacts" VALUES('docs/assets/review/m7-05/m16_map.jpg','doc','docs','active',93,93);
 INSERT INTO "artifacts" VALUES('docs/assets/review/m7-05/m17_map.jpg','doc','docs','active',93,93);
 INSERT INTO "artifacts" VALUES('docs/assets/review/m7-05/m18_map.jpg','doc','docs','active',93,93);
@@ -11686,10 +11722,17 @@ INSERT INTO "artifacts" VALUES('tools/cvd_sim.py','tool','tools','active',97,97)
 INSERT INTO "artifacts" VALUES('docs/assets/review/m7-09/radar_colorblind_cvd.png','doc','docs','active',97,97);
 INSERT INTO "artifacts" VALUES('docs/assets/review/m7-09/radar_normal_cvd.png','doc','docs','active',97,97);
 INSERT INTO "artifacts" VALUES('docs/assets/review/m7-09/radar_normal_vs_colorblind.png','doc','docs','active',97,97);
-INSERT INTO "artifacts" VALUES('src/core/accessibility.gd.uid','other','core','active',97,97);
-INSERT INTO "artifacts" VALUES('src/input/hold_toggle.gd.uid','other','input','active',97,97);
-INSERT INTO "artifacts" VALUES('tests/unit/core/test_accessibility.gd.uid','test','unit','active',97,97);
-INSERT INTO "artifacts" VALUES('tests/unit/input/test_hold_toggle.gd.uid','test','unit','active',97,97);
+INSERT INTO "artifacts" VALUES('src/core/accessibility.gd.uid','other','core','deleted',97,97);
+INSERT INTO "artifacts" VALUES('src/input/hold_toggle.gd.uid','other','input','deleted',97,97);
+INSERT INTO "artifacts" VALUES('tests/unit/core/test_accessibility.gd.uid','test','unit','deleted',97,97);
+INSERT INTO "artifacts" VALUES('tests/unit/input/test_hold_toggle.gd.uid','test','unit','deleted',97,97);
+INSERT INTO "artifacts" VALUES('src/campaign/economy_curve.gd','script','campaign','active',98,98);
+INSERT INTO "artifacts" VALUES('tests/integration/campaign/test_economy_curve.gd','test','integration','active',98,98);
+INSERT INTO "artifacts" VALUES('tools/economy_report.gd','tool','tools','active',98,98);
+INSERT INTO "artifacts" VALUES('docs/development/playtest_notes_m7.md','doc','docs','active',98,98);
+INSERT INTO "artifacts" VALUES('src/campaign/economy_curve.gd.uid','other','campaign','active',98,98);
+INSERT INTO "artifacts" VALUES('tests/integration/campaign/test_economy_curve.gd.uid','test','integration','active',98,98);
+INSERT INTO "artifacts" VALUES('tools/economy_report.gd.uid','tool','tools','active',98,98);
 CREATE TABLE decisions (
     id       TEXT PRIMARY KEY,                     -- 'ADR-001', 'D-5'
     title    TEXT NOT NULL,
@@ -15955,6 +15998,23 @@ INSERT INTO "issue_artifacts" VALUES('M7-09','tools/cvd_sim.py',97);
 INSERT INTO "issue_artifacts" VALUES('M7-09','tools/probe_hud.gd',97);
 INSERT INTO "issue_artifacts" VALUES('M7-09','tools/probe_layout.gd',97);
 INSERT INTO "issue_artifacts" VALUES('M7-09','tools/probe_layout.sh',97);
+INSERT INTO "issue_artifacts" VALUES('M7-10','CLAUDE.md',98);
+INSERT INTO "issue_artifacts" VALUES('M7-10','content/campaign/economy.tres',98);
+INSERT INTO "issue_artifacts" VALUES('M7-10','content/missions/m19/mission.tres',98);
+INSERT INTO "issue_artifacts" VALUES('M7-10','docs/03-architecture.md',98);
+INSERT INTO "issue_artifacts" VALUES('M7-10','docs/05-campaign-missions.md',98);
+INSERT INTO "issue_artifacts" VALUES('M7-10','docs/backlog/M7-content.md',98);
+INSERT INTO "issue_artifacts" VALUES('M7-10','docs/development/playtest_notes_m7.md',98);
+INSERT INTO "issue_artifacts" VALUES('M7-10','src/campaign/economy_curve.gd',98);
+INSERT INTO "issue_artifacts" VALUES('M7-10','src/campaign/economy_curve.gd.uid',98);
+INSERT INTO "issue_artifacts" VALUES('M7-10','src/campaign/economy_def.gd',98);
+INSERT INTO "issue_artifacts" VALUES('M7-10','tests/integration/campaign/test_economy_curve.gd',98);
+INSERT INTO "issue_artifacts" VALUES('M7-10','tests/integration/campaign/test_economy_curve.gd.uid',98);
+INSERT INTO "issue_artifacts" VALUES('M7-10','tests/integration/ui/test_hangar.gd',98);
+INSERT INTO "issue_artifacts" VALUES('M7-10','tests/unit/campaign/test_campaign_service.gd',98);
+INSERT INTO "issue_artifacts" VALUES('M7-10','tools/economy_report.gd',98);
+INSERT INTO "issue_artifacts" VALUES('M7-10','tools/economy_report.gd.uid',98);
+INSERT INTO "issue_artifacts" VALUES('M7-10','tools/gen_red_citadel_maps.py',98);
 CREATE TABLE issue_dependencies (
     issue_id      TEXT NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
     depends_on_id TEXT NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
@@ -16165,7 +16225,7 @@ INSERT INTO "issues" VALUES('M7-06','M7','Music system and soundtrack','["area:a
 INSERT INTO "issues" VALUES('M7-07','M7','Radio chatter and subtitles','["area:audio", "prio:P2", "size:M", "type:content"]',75,'done','2026-12-19T14:16:07+00:00');
 INSERT INTO "issues" VALUES('M7-08','M7','JSON localisation and main menu language switcher (EN, PL, RU, zh-Hans)','["area:ui", "prio:P0", "size:M", "type:feature"]',76,'done','2026-12-19T14:57:40+00:00');
 INSERT INTO "issues" VALUES('M7-09','M7','Accessibility features','["area:ui", "prio:P0", "size:M", "type:feature"]',77,'done','2026-12-19T15:29:45+00:00');
-INSERT INTO "issues" VALUES('M7-10','M7','Full-campaign balance pass','["area:campaign", "prio:P1", "size:M", "type:test"]',78,'planned','2026-12-13T17:09:22+00:00');
+INSERT INTO "issues" VALUES('M7-10','M7','Full-campaign balance pass','["area:campaign", "prio:P1", "size:M", "type:test"]',78,'in_progress','2026-12-19T15:42:04+00:00');
 INSERT INTO "issues" VALUES('M8-01','M8','Flatpak package for Debian and Fedora','["area:platform", "prio:P0", "size:M", "type:tech"]',79,'planned','2026-12-13T17:09:22+00:00');
 INSERT INTO "issues" VALUES('M8-02','M8','Portable Linux tar.gz with user-local installer','["area:platform", "prio:P1", "size:S", "type:tech"]',80,'planned','2026-12-13T17:09:22+00:00');
 INSERT INTO "issues" VALUES('M8-03','M8','Final title, branding and icon','["area:art", "prio:P0", "size:M", "type:content"]',81,'planned','2026-12-13T17:09:22+00:00');
@@ -16322,6 +16382,7 @@ INSERT INTO "runs" VALUES(94,'M7-06','implementation','m7/M7-06-music','origin/d
 INSERT INTO "runs" VALUES(95,'M7-07','implementation','m7/M7-07-radio','origin/develop','b8672d0d4f9a49e24d92489058857d7ea0faf670d125433f7211e7f20a2aa18d',NULL,'claude','2026-12-19T14:03:42+00:00','2026-12-19T14:16:07+00:00','done','Radio chatter catalogue (12 events, 29 EN/PL lines), RadioChatter event rules, localised HUD radio box with squelch, optional voice playback on a radio-processed Voice bus, and a radio subtitles toggle.',742,0);
 INSERT INTO "runs" VALUES(96,'M7-08','implementation','m7/M7-08-json-l10n','origin/develop','21494d29521f30bd8f2443ae802ac415bbbed61dde575a8ab572756bfe637f5a',NULL,'claude','2026-12-19T14:16:52+00:00','2026-12-19T14:57:40+00:00','done','One JSON file per language replaces strings.csv; Localization loader with English fallback and OS locale matching; native-name language picker in the main menu and Settings; check_i18n.py and CJK font coverage in CI; Noto Sans SC subset fallback; pseudolocalised layout pass 240/240.',752,0);
 INSERT INTO "runs" VALUES(97,'M7-09','implementation','m7/M7-09-accessibility','origin/develop','4a68eec987b3ae9411af50efb4abc0e886cd328ee622a150e0666e728747d615',NULL,'claude','2026-12-19T14:59:22+00:00','2026-12-19T15:29:45+00:00','done','Colour-blind palette (Okabe-Ito) with radar shape markers, verified by a CVD simulator in CI and review sheets; live theme text scale 80-150 % with layout fixes (150 % pass clean); hold-to-toggle latch for fire and special in device and touch input.',763,0);
+INSERT INTO "runs" VALUES(98,'M7-10','implementation','m7/M7-10-balance','origin/develop','1edc08bfeedf8c4031c1689e3ced94cf213895e15edd2582adfa3d3add5af1e3',NULL,'claude','2026-12-19T15:30:26+00:00','2026-12-19T15:42:04+00:00','partial','Credit curve model (EconomyCurve + tools/economy_report.gd + test): upgrade prices 70/120/200, all upgrades of the 9 Blue airframes affordable by end of Act IV at >= 70 % of stars (break-even 0.70). M19 loses the two citadel-gate SAMs (base credits 320 -> 330). Autopilot playtest notes for M09/M13/M15/M18/M19/M20 in docs/development/playtest_notes_m7.md; human playtest still open.',768,0);
 CREATE TABLE symbols (
     path TEXT NOT NULL REFERENCES artifacts(path),
     name TEXT NOT NULL,
@@ -16495,18 +16556,28 @@ INSERT INTO "symbols" VALUES('src/campaign/campaign_state.gd','_levels','func',3
 INSERT INTO "symbols" VALUES('src/campaign/campaign_state.gd','_read_roster','func',47);
 INSERT INTO "symbols" VALUES('src/campaign/campaign_state.gd','from_dict','func',63);
 INSERT INTO "symbols" VALUES('src/campaign/campaign_state.gd','MAX_CREDITS','const',5);
+INSERT INTO "symbols" VALUES('src/campaign/economy_curve.gd','EconomyCurve','class_name',2);
+INSERT INTO "symbols" VALUES('src/campaign/economy_curve.gd','airframes','func',13);
+INSERT INTO "symbols" VALUES('src/campaign/economy_curve.gd','total_upgrade_cost','func',32);
+INSERT INTO "symbols" VALUES('src/campaign/economy_curve.gd','red_units','func',40);
+INSERT INTO "symbols" VALUES('src/campaign/economy_curve.gd','mission_terms','func',49);
+INSERT INTO "symbols" VALUES('src/campaign/economy_curve.gd','income','func',65);
+INSERT INTO "symbols" VALUES('src/campaign/economy_curve.gd','income_of','func',67);
+INSERT INTO "symbols" VALUES('src/campaign/economy_curve.gd','break_even_star_fraction','func',78);
 INSERT INTO "symbols" VALUES('src/campaign/economy_def.gd','EconomyDef','class_name',2);
-INSERT INTO "symbols" VALUES('src/campaign/economy_def.gd','payout','func',12);
-INSERT INTO "symbols" VALUES('src/campaign/economy_def.gd','level','func',20);
-INSERT INTO "symbols" VALUES('src/campaign/economy_def.gd','price','func',24);
-INSERT INTO "symbols" VALUES('src/campaign/economy_def.gd','modified','func',31);
-INSERT INTO "symbols" VALUES('src/campaign/economy_def.gd','summary','func',39);
+INSERT INTO "symbols" VALUES('src/campaign/economy_def.gd','payout','func',17);
+INSERT INTO "symbols" VALUES('src/campaign/economy_def.gd','level','func',25);
+INSERT INTO "symbols" VALUES('src/campaign/economy_def.gd','price','func',29);
+INSERT INTO "symbols" VALUES('src/campaign/economy_def.gd','modified','func',36);
+INSERT INTO "symbols" VALUES('src/campaign/economy_def.gd','summary','func',44);
 INSERT INTO "symbols" VALUES('src/campaign/economy_def.gd','TRACKS','const',5);
 INSERT INTO "symbols" VALUES('src/campaign/economy_def.gd','costs','export',7);
 INSERT INTO "symbols" VALUES('src/campaign/economy_def.gd','speed_gain','export',8);
 INSERT INTO "symbols" VALUES('src/campaign/economy_def.gd','hp_gain','export',9);
 INSERT INTO "symbols" VALUES('src/campaign/economy_def.gd','power_gain','export',10);
 INSERT INTO "symbols" VALUES('src/campaign/economy_def.gd','replay_percent','export',11);
+INSERT INTO "symbols" VALUES('src/campaign/economy_def.gd','target_star_fraction','export',14);
+INSERT INTO "symbols" VALUES('src/campaign/economy_def.gd','expected_kill_fraction','export',16);
 INSERT INTO "symbols" VALUES('src/combat/aa_gun.gd','AaGun','class_name',14);
 INSERT INTO "symbols" VALUES('src/combat/aa_gun.gd','_configure','func',22);
 INSERT INTO "symbols" VALUES('src/combat/aa_gun.gd','_on_activated','func',27);
@@ -19321,6 +19392,15 @@ INSERT INTO "symbols" VALUES('tests/integration/audio/test_music_director.gd','t
 INSERT INTO "symbols" VALUES('tests/integration/audio/test_music_director.gd','LIBRARY','const',7);
 INSERT INTO "symbols" VALUES('tests/integration/audio/test_music_director.gd','ACT2','const',9);
 INSERT INTO "symbols" VALUES('tests/integration/audio/test_music_director.gd','DT','const',10);
+INSERT INTO "symbols" VALUES('tests/integration/campaign/test_economy_curve.gd','_campaign','func',8);
+INSERT INTO "symbols" VALUES('tests/integration/campaign/test_economy_curve.gd','_economy','func',12);
+INSERT INTO "symbols" VALUES('tests/integration/campaign/test_economy_curve.gd','test_airframes_are_the_nine_blue_aircraft','func',16);
+INSERT INTO "symbols" VALUES('tests/integration/campaign/test_economy_curve.gd','test_all_upgrades_need_seventy_percent_of_the_stars','func',23);
+INSERT INTO "symbols" VALUES('tests/integration/campaign/test_economy_curve.gd','test_three_stars_everywhere_leaves_a_surplus_and_zero_stars_cannot_pay','func',39);
+INSERT INTO "symbols" VALUES('tests/integration/campaign/test_economy_curve.gd','test_income_grows_act_by_act','func',46);
+INSERT INTO "symbols" VALUES('tests/integration/campaign/test_economy_curve.gd','test_cost_formula','func',54);
+INSERT INTO "symbols" VALUES('tests/integration/campaign/test_economy_curve.gd','CAMPAIGN','const',5);
+INSERT INTO "symbols" VALUES('tests/integration/campaign/test_economy_curve.gd','ECONOMY','const',7);
 INSERT INTO "symbols" VALUES('tests/integration/combat/test_aa_gun.gd','before_test','func',9);
 INSERT INTO "symbols" VALUES('tests/integration/combat/test_aa_gun.gd','_blue','func',23);
 INSERT INTO "symbols" VALUES('tests/integration/combat/test_aa_gun.gd','_run','func',38);
@@ -20147,9 +20227,9 @@ INSERT INTO "symbols" VALUES('tests/unit/campaign/test_campaign_service.gd','tes
 INSERT INTO "symbols" VALUES('tests/unit/campaign/test_campaign_service.gd','test_scene_parameters_and_standalone_isolation','func',112);
 INSERT INTO "symbols" VALUES('tests/unit/campaign/test_campaign_service.gd','test_cap_and_legacy_levels','func',132);
 INSERT INTO "symbols" VALUES('tests/unit/campaign/test_campaign_service.gd','test_three_levels_and_invalid_purchases','func',143);
-INSERT INTO "symbols" VALUES('tests/unit/campaign/test_campaign_service.gd','test_last_flipped_reports_new_blue_sectors_once','func',158);
-INSERT INTO "symbols" VALUES('tests/unit/campaign/test_campaign_service.gd','test_first_success_unlocks_aircraft_once','func',168);
-INSERT INTO "symbols" VALUES('tests/unit/campaign/test_campaign_service.gd','test_invalid_unlock_id_rejects_the_whole_result','func',190);
+INSERT INTO "symbols" VALUES('tests/unit/campaign/test_campaign_service.gd','test_last_flipped_reports_new_blue_sectors_once','func',159);
+INSERT INTO "symbols" VALUES('tests/unit/campaign/test_campaign_service.gd','test_first_success_unlocks_aircraft_once','func',169);
+INSERT INTO "symbols" VALUES('tests/unit/campaign/test_campaign_service.gd','test_invalid_unlock_id_rejects_the_whole_result','func',191);
 INSERT INTO "symbols" VALUES('tests/unit/combat/test_aim_solver.gd','_target','func',5);
 INSERT INTO "symbols" VALUES('tests/unit/combat/test_aim_solver.gd','_weapon','func',13);
 INSERT INTO "symbols" VALUES('tests/unit/combat/test_aim_solver.gd','test_intercept_time_matches_analytic_solution_for_crossing_target','func',18);
@@ -20796,6 +20876,7 @@ INSERT INTO "symbols" VALUES('tools/cvd_sim.py','min_distances','func',91);
 INSERT INTO "symbols" VALUES('tools/cvd_sim.py','check','func',105);
 INSERT INTO "symbols" VALUES('tools/cvd_sim.py','sheet','func',115);
 INSERT INTO "symbols" VALUES('tools/cvd_sim.py','main','func',131);
+INSERT INTO "symbols" VALUES('tools/economy_report.gd','_initialize','func',6);
 INSERT INTO "symbols" VALUES('tools/fx_gallery.gd','_ready','func',30);
 INSERT INTO "symbols" VALUES('tools/fx_gallery.gd','_process','func',61);
 INSERT INTO "symbols" VALUES('tools/fx_gallery.gd','_unhandled_input','func',84);
@@ -21246,14 +21327,14 @@ INSERT INTO "symbols" VALUES('tools/gen_red_citadel_maps.py','tunnel_gate','func
 INSERT INTO "symbols" VALUES('tools/gen_red_citadel_maps.py','citadel','func',326);
 INSERT INTO "symbols" VALUES('tools/gen_red_citadel_maps.py','radar_station','func',330);
 INSERT INTO "symbols" VALUES('tools/gen_red_citadel_maps.py','blue_airfield','func',335);
-INSERT INTO "symbols" VALUES('tools/gen_red_citadel_maps.py','map_specs','func',358);
-INSERT INTO "symbols" VALUES('tools/gen_red_citadel_maps.py','citadel_biome','func',438);
-INSERT INTO "symbols" VALUES('tools/gen_red_citadel_maps.py','world_layout','func',444);
-INSERT INTO "symbols" VALUES('tools/gen_red_citadel_maps.py','map_instances','func',516);
-INSERT INTO "symbols" VALUES('tools/gen_red_citadel_maps.py','chunk_path','func',526);
-INSERT INTO "symbols" VALUES('tools/gen_red_citadel_maps.py','citadel_site','func',530);
-INSERT INTO "symbols" VALUES('tools/gen_red_citadel_maps.py','outputs','func',535);
-INSERT INTO "symbols" VALUES('tools/gen_red_citadel_maps.py','main','func',554);
+INSERT INTO "symbols" VALUES('tools/gen_red_citadel_maps.py','map_specs','func',359);
+INSERT INTO "symbols" VALUES('tools/gen_red_citadel_maps.py','citadel_biome','func',439);
+INSERT INTO "symbols" VALUES('tools/gen_red_citadel_maps.py','world_layout','func',445);
+INSERT INTO "symbols" VALUES('tools/gen_red_citadel_maps.py','map_instances','func',517);
+INSERT INTO "symbols" VALUES('tools/gen_red_citadel_maps.py','chunk_path','func',527);
+INSERT INTO "symbols" VALUES('tools/gen_red_citadel_maps.py','citadel_site','func',531);
+INSERT INTO "symbols" VALUES('tools/gen_red_citadel_maps.py','outputs','func',536);
+INSERT INTO "symbols" VALUES('tools/gen_red_citadel_maps.py','main','func',555);
 INSERT INTO "symbols" VALUES('tools/gen_sfx.py','_n','func',40);
 INSERT INTO "symbols" VALUES('tools/gen_sfx.py','_noise','func',44);
 INSERT INTO "symbols" VALUES('tools/gen_sfx.py','_lowpass','func',49);
@@ -21647,5 +21728,5 @@ SELECT d.* FROM artifact_dependencies d
 LEFT JOIN artifacts a ON a.path = d.to_path AND a.status = 'active'
 WHERE a.path IS NULL;
 DELETE FROM "sqlite_sequence";
-INSERT INTO "sqlite_sequence" VALUES('runs',97);
+INSERT INTO "sqlite_sequence" VALUES('runs',98);
 COMMIT;
