@@ -76,11 +76,25 @@ MissionDef
   triggers: Array[TriggerDef]
   spawn_groups: Array[SpawnGroupDef]   # unit def, count, spawn marker, team, ai profile, delay
   rewards: RewardDef                   # base credits, per-star credits, sectors flipped
+  weather: WeatherDef                  # start weather (M7-02), null = clear day
 ```
 
 Classes: `src/data/mission/` (see `docs/03-architecture.md` §4.4). Objectives reference map places by
 marker id and mission units by spawn group id; triggers combine conditions (time, area enter,
 objective state, unit count) with actions (spawn group, activate objective, message, weather).
+
+Weather (M7-02): `WeatherDef` (`src/data/weather_def.gd`) holds wind (`wind_m_s`, XZ, m/s, at most
+25), `visibility_factor` (scales the map's fog distances), `radar_range_factor` (scales radar stations,
+AI detection and the HUD radar), `tracer_emphasis` (tracer width multiplier) and a light override
+(`light_blend` 0..1 towards the preset's sun, ambient, fog and sky colours). Presets in
+`content/weather/`: `clear`, `overcast`, `rain`, `storm`, `fog`, `night`. `MissionDef.weather` sets the
+start weather; `SetWeatherActionDef` (`weather` enum incl. NIGHT, or a custom `preset`) blends to a new
+one over `transition_s`. At runtime `MissionWeather` (created by `MissionController`, physics priority
+-50, before aircraft) owns `WeatherState.active`; gameplay reads `WeatherState.wind_now()`,
+`radar_factor()` and `tracer_emphasis_now()` (all calm without a mission). Wind moves aircraft over the
+ground (`FlightModel.wind`) and bombs (`BombPool.release_velocity`: carrier velocity plus
+`wind * WeaponDef.wind_drift`); the bomb-sight preview uses the same function, so the preview matches
+the impact (`tests/integration/combat/test_wind_bombs.gd`). Projectiles and missiles ignore wind.
 
 Validation rules (enforced by `tools/validate_content.gd` in CI):
 1. Exactly one primary objective; bonus objective exists.

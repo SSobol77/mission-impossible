@@ -173,6 +173,7 @@ func _physics_process(delta: float) -> void:
 		return
 	var intent: ControlIntent = input_source.poll(tick)
 	last_intent = intent
+	flight.wind = WeatherState.wind_now()
 	flight.step(intent, delta)
 	tick += 1
 	var ground_pos: Vector2 = Vector2(flight.position.x, flight.position.z)

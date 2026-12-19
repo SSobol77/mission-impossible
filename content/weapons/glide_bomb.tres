@@ -18,6 +18,7 @@ aim_assist_cone_deg = 0.0
 ammo = 0
 blast_radius_m = 25.0
 fall_gravity = 12.0
+wind_drift = 0.4
 release_band_mask = 7
 guided = true
 steer_accel = 25.0

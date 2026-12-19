@@ -39,6 +39,11 @@ const MAX_SECONDARY: int = 2
 @export var ground_battle: GroundBattleDef
 @export var ground_lanes: Array[StringName] = []
 
+@export_group("Environment")
+## Weather at mission start (M7-02); null = calm air, the map's own lighting and full visibility.
+## SetWeather trigger actions change it during the mission.
+@export var weather: WeatherDef
+
 
 func objective(objective_id: StringName) -> ObjectiveDef:
 	for o: ObjectiveDef in objectives:
@@ -111,6 +116,8 @@ func validate() -> PackedStringArray:
 	for objective: ObjectiveDef in objectives:
 		if objective is HoldPointDef and ground_battle == null:
 			errors.append("HoldPoint '%s' needs ground_battle" % objective.id)
+	if weather != null:
+		errors.append_array(weather.validate())
 	if rewards == null:
 		errors.append("rewards must be set")
 	else:

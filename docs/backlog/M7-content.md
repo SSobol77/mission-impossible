@@ -16,7 +16,7 @@ depends: M3-01
 **Scope:** Wind (lateral drift force in FlightModel, affects bombs), reduced visibility (fog + radar range reduction), night preset (lighting + tracer emphasis). Controlled by `MissionDef` / triggers.
 
 **Acceptance criteria**
-- [ ] Wind affects bomb impact consistently with bomb-sight preview (integration test).
+- [x] Wind affects bomb impact consistently with bomb-sight preview (integration test).
 
 ## [M7-03] Act II missions M06–M10
 labels: type:content, area:mission, prio:P0, size:L
