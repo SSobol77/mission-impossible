@@ -37,7 +37,7 @@ title_key = &"OBJ_M19_RADARS"
 [sub_resource type="Resource" id="Objective_sams_down"]
 script = ExtResource("6_destroy_targets_def")
 target_group = &"sam_west"
-extra_groups = Array[StringName]([&"sam_east", &"sam_north", &"sam_citadel", &"sam_gatewest", &"sam_gateeast"])
+extra_groups = Array[StringName]([&"sam_east", &"sam_north", &"sam_citadel"])
 id = &"sams_down"
 role = 1
 title_key = &"OBJ_M19_SAMS"
@@ -51,7 +51,7 @@ title_key = &"OBJ_M19_WATCHER"
 
 [sub_resource type="Resource" id="Rewards"]
 script = ExtResource("7_reward_def")
-base_credits = 320
+base_credits = 330
 per_star_credits = 120
 per_kill_credits = 7
 sectors_flipped = Array[StringName]([&"sector_h2"])
@@ -110,20 +110,6 @@ script = ExtResource("8_spawn_group_def")
 id = &"sam_citadel"
 unit = ExtResource("10_red_sam_site")
 spawn_marker = &"sam_citadel"
-spawn_at_start = true
-
-[sub_resource type="Resource" id="Group_sam_gatewest"]
-script = ExtResource("8_spawn_group_def")
-id = &"sam_gatewest"
-unit = ExtResource("10_red_sam_site")
-spawn_marker = &"sam_gatewest"
-spawn_at_start = true
-
-[sub_resource type="Resource" id="Group_sam_gateeast"]
-script = ExtResource("8_spawn_group_def")
-id = &"sam_gateeast"
-unit = ExtResource("10_red_sam_site")
-spawn_marker = &"sam_gateeast"
 spawn_at_start = true
 
 [sub_resource type="Resource" id="Group_aa_west"]
@@ -223,6 +209,6 @@ wingman_profile = ExtResource("23_wingman")
 time_limit_s = 600.0
 objectives = Array[ExtResource("24_objective_def")]([SubResource("Objective_radars"), SubResource("Objective_sams_down"), SubResource("Objective_watcher_down")])
 triggers = Array[ExtResource("18_trigger_def")]([SubResource("Trigger_start"), SubResource("Trigger_fighters"), SubResource("Trigger_radars_done")])
-spawn_groups = Array[ExtResource("8_spawn_group_def")]([SubResource("Group_radar_west"), SubResource("Group_radar_east"), SubResource("Group_radar_north"), SubResource("Group_radar_citadel"), SubResource("Group_sam_west"), SubResource("Group_sam_east"), SubResource("Group_sam_north"), SubResource("Group_sam_citadel"), SubResource("Group_sam_gatewest"), SubResource("Group_sam_gateeast"), SubResource("Group_aa_west"), SubResource("Group_aa_east"), SubResource("Group_watcher"), SubResource("Group_red_fighters")])
+spawn_groups = Array[ExtResource("8_spawn_group_def")]([SubResource("Group_radar_west"), SubResource("Group_radar_east"), SubResource("Group_radar_north"), SubResource("Group_radar_citadel"), SubResource("Group_sam_west"), SubResource("Group_sam_east"), SubResource("Group_sam_north"), SubResource("Group_sam_citadel"), SubResource("Group_aa_west"), SubResource("Group_aa_east"), SubResource("Group_watcher"), SubResource("Group_red_fighters")])
 rewards = SubResource("Rewards")
 weather = ExtResource("25_night")
