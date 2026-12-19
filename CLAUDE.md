@@ -33,7 +33,7 @@ python3 tools/gen_cjk_font.py [--check] [--source NotoSansSC[wght].ttf]  # Noto 
 python3 tools/gen_invalid_fixtures.py [--check]  # one-defect fixtures for the validator (tests/fixtures/invalid_content)
 ./tools/export_linux.sh               # Linux release export + tar.gz with install.sh/uninstall.sh (needs 4.8 templates)
 python3 -m unittest tests.tools.test_linux_installer   # M8-02 user-local installer contract (packaging/linux/)
-./tools/build_flatpak.sh [--install]  # M8-01 Flatpak bundle from build/linux (after export_linux.sh; needs flatpak-builder, rsvg-convert, Flathub)
+./tools/build_flatpak.sh [--install]  # M8-01 Flatpak bundle from build/linux (after export_linux.sh; needs flatpak-builder, Flathub; icons from assets/branding)
 ./tools/export_android.sh             # Android arm64 debug APK (needs JDK 17, SDK build-tools, templates)
 ./tools/export_android_release.sh [--ci-test-key]  # signed Android App Bundle (Gradle, preset "Android Release"); key from GODOT_ANDROID_KEYSTORE_RELEASE_*, docs/08 §6
 ./tools/export_ios.sh [--unsigned]   # macOS only: Xcode project (preset "iOS") -> unsigned archive or signed IPA (IOS_TEAM_ID, IOS_PROVISIONING_PROFILE_UUID), docs/08 §7
@@ -83,6 +83,7 @@ tools/capture_trailer.sh /tmp/trailer.mp4 [1920x1080] [60]  # store trailer: Mov
 python3 tools/gen_sfx.py [--check]      # procedural SFX library, 94 WAVs (assets/audio/sfx/{combat,engines,cockpit,ui})
 python3 tools/gen_music.py [--check] [--only act1,menu]  # M7-06 adaptive soundtrack: 4-stem act tracks, menu, briefing, stingers (OGG via ffmpeg; --check needs only numpy)
 python3 tools/gen_icons.py [--check]    # icon set v1, 65 SVGs (assets/ui/icons)
+tools/capture_store_screenshots.sh [build/store]   # M8-05 store screenshots (4 devices x en/pl) + Play feature graphic; python3 tools/store_assets.py --check-listing | --check-shots DIR
 python3 tools/gen_app_icons.py [--check]  # M8-03 app icons from icon.svg: Android adaptive/legacy, iOS 1024, Play 512, Linux 64-512 (assets/branding)
 python3 tools/check_ui_theme.py         # no per-control theme overrides (T1, docs/assets/14-ui.md §7)
 godot --headless --path . -s tools/gen_theme.gd [-- --check]   # assets/ui/ui_neu_theme_main.tres from UiTheme.build()
