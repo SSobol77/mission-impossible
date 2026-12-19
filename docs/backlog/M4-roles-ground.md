@@ -99,8 +99,16 @@ depends: M2-06, M0-10
 **Scope:** 6 drone models (art bible §5) and gameplay per `docs/04-aircraft-units.md` §5: Watcher alert mechanic, Hornet swarm pursuit and ground dive, Static jammer aura, Decoy lure logic, Recon quad radar reveal, target drone circuit.
 
 **Acceptance criteria**
-- [ ] Integration tests: Hornet contact damage + self-destruct; jammer doubles lock time in radius only; decoy attracts missiles at configured probability (seeded, 1,000 trials ±5 %).
-- [ ] 6 Hornets ≤ 0.5 ms/frame.
+- [x] Integration tests: Hornet contact damage + self-destruct; jammer doubles lock time in radius only; decoy attracts missiles at configured probability (seeded, 1,000 trials ±5 %).
+- [x] 6 Hornets ≤ 0.5 ms/frame.
+
+_Status (M4-11): `DroneDef` behaviour on the drone AircraftDefs (Watcher, Hornet, Static, recon quad, target
+drone), `DroneBrain` (watcher alert, hornet contact and ground dive), `DroneEffects` (jammer lock time and radar
+noise, watcher accuracy bonus for AA guns and AI pilots, recon radar reveal), `DroneInputSource` for Hornets,
+decoy missile lure (`missile_lure_chance` 0.8). Models: `tools/gen_drone_models.py` (Hornet, Static, recon quad).
+`tests/integration/combat/test_drones.gd` (10), spawner test, `tests/tools/test_gen_drone_models.py`;
+`tools/probe_hornets.tscn` 6 Hornets mean 0.24 ms, p95 0.28 ms per frame (CI budget 1.0 ms). No shipped mission
+places Hornets, Static or recon quads yet (the M01 Watcher now raises its alert); placing them is campaign design._
 
 ## [M4-12] Weapon and munition models
 labels: type:content, area:art, prio:P1, size:M

@@ -23,6 +23,8 @@ const MAX_TURN_FACTOR: float = 1.5
 @export_range(1, 3) var tier: int = 1
 ## Drones have no player control, simplified AI and pooled spawning (docs/04 §5).
 @export var is_drone: bool = false
+## Drone behaviour (M4-11); null for aircraft and for drones without one. Requires `is_drone`.
+@export var drone: DroneDef
 @export_group("Presentation")
 ## Visual model, LOD0 (glTF scene with `prop_spin` or `exhaust_pulse`); null keeps the scene's default.
 @export var model_scene: PackedScene
@@ -193,6 +195,11 @@ func validate() -> PackedStringArray:
 			errors.append("decoy: " + error)
 		if secondary_weapon_id != &"":
 			errors.append("decoy needs the secondary input: secondary_weapon_id must be empty")
+	if drone != null:
+		if not is_drone:
+			errors.append("drone behaviour needs is_drone = true")
+		for error: String in drone.validate():
+			errors.append("drone: " + error)
 	return errors
 
 

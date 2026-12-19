@@ -62,6 +62,9 @@ func _physics_process(delta: float) -> void:
 	var aligned: bool = absf(remaining) <= definition.fire_tolerance_deg and _engage_time >= definition.reaction_time
 	var rng: RandomNumberGenerator = Rng.stream(&"aa")
 	var max_error: float = definition.aim_error_for(difficulty)
+	if max_error > 0.0 and projectile_pool != null:
+		# An alerted watcher drone of this team (M4-11) sharpens the aim.
+		max_error /= DroneEffects.accuracy_factor(_muzzle.origin, _muzzle.team, projectile_pool.targets())
 	var aim_error: float = rng.randf_range(-max_error, max_error) if max_error > 0.0 else 0.0
 	var aim_heading: float = deg_to_rad(yaw + aim_error)
 	_muzzle.forward = Vector2(sin(aim_heading), -cos(aim_heading))

@@ -110,6 +110,9 @@ rendered with **scale-up of 1.5×** relative to physical size for readability.
 | DR-RED-JAM | Static | Red | Jammer: within 300 m doubles missile lock time and blurs radar | Round body, antennas, pulsing ring FX |
 
 Drone gameplay data lives in `content/units/drones/*.tres` (see `docs/04-aircraft-units.md` §5).
+Target drone, Watcher and decoy come from `tools/gen_placeholder_models.py`; Hornet (120 + 24 tris,
+pusher `Propeller` with `prop_spin`), Static (216) and recon quad (180, static blur discs) from
+`tools/gen_drone_models.py` (M4-11), all with the 1.5× scale-up baked in.
 
 ## 6. Ground units and structures
 

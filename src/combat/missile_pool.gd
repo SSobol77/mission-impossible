@@ -198,6 +198,28 @@ func deploy_flares(target: CombatTarget, rng: RandomNumberGenerator) -> int:
 	return decoyed
 
 
+## Decoy drone launched by the unit owning `from` (M4-11): each missile guiding on `from` switches
+## to `decoy` with probability `chance` (one seeded roll per missile). Returns the number lured.
+func lure_missiles(from: CombatTarget, decoy: CombatTarget, chance: float, rng: RandomNumberGenerator) -> int:
+	var lured: int = 0
+	for i: int in _active.size():
+		var slot: int = _active[i]
+		if _target[slot] != from or not roll_lure(chance, rng):
+			continue
+		_drop_target(slot)
+		_target[slot] = decoy
+		_has_prev_los[slot] = 0
+		decoy.change_threat(0, 1)
+		lured += 1
+		missile_decoyed.emit(_pos[slot])
+	return lured
+
+
+## One seeded decoy-drone roll: true when the missile follows the decoy (probability `chance`).
+static func roll_lure(chance: float, rng: RandomNumberGenerator) -> bool:
+	return rng.randf() < chance
+
+
 ## One seeded flare roll: true when the missile is decoyed (probability 1 - decoy_resistance).
 static func roll_decoy(weapon: WeaponDef, rng: RandomNumberGenerator) -> bool:
 	return rng.randf() >= weapon.decoy_resistance
