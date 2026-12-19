@@ -73,6 +73,9 @@ const ROW_HEIGHT: float = UiKit.TOUCH_TARGET
 var store: Node
 var tabs: TabContainer
 var back_button: Button
+## M8-06: copies `Diagnostics` report to the clipboard; `diagnostics_note` confirms it.
+var diagnostics_button: Button
+var diagnostics_note: Label
 ## "section/key" -> the control bound to it.
 var controls: Dictionary[String, Control] = {}
 
@@ -152,6 +155,14 @@ func close() -> void:
 	closed.emit()
 
 
+## Puts the local diagnostic report (ADR-011: nothing is sent anywhere) on the clipboard.
+func copy_diagnostics() -> String:
+	var tier: String = str(Quality.setting_name(Quality.current_tier()))
+	var text: String = Diagnostics.copy_report(tier)
+	diagnostics_note.visible = true
+	return text
+
+
 func _build() -> void:
 	var box: VBoxContainer = UiKit.vbox()
 	add_child(box)
@@ -170,9 +181,21 @@ func _build() -> void:
 		var rows: Array = tab[1]
 		for row: Array in rows:
 			page.add_child(_row(_filled(row)))
+	var footer: HBoxContainer = UiKit.hbox()
+	box.add_child(footer)
 	back_button = UiKit.button("CAMPAIGN_BACK", close, UiSounds.BACK)
 	back_button.name = "BackButton"
-	box.add_child(back_button)
+	back_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	footer.add_child(back_button)
+	diagnostics_button = UiKit.button("SET_COPY_DIAGNOSTICS", copy_diagnostics)
+	diagnostics_button.name = "DiagnosticsButton"
+	diagnostics_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	footer.add_child(diagnostics_button)
+	diagnostics_note = UiKit.label("SET_DIAGNOSTICS_COPIED")
+	diagnostics_note.name = "DiagnosticsNote"
+	diagnostics_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	diagnostics_note.visible = false
+	box.add_child(diagnostics_note)
 	refresh()
 
 

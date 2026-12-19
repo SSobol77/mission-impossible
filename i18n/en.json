@@ -211,6 +211,8 @@
   "SET_TAB_AUDIO": "Audio",
   "SET_TAB_LANGUAGE": "Language",
   "SET_TAB_ACCESSIBILITY": "Accessibility",
+  "SET_COPY_DIAGNOSTICS": "Copy diagnostic info",
+  "SET_DIAGNOSTICS_COPIED": "Diagnostic info copied. Paste it into your bug report.",
   "SET_AUTO_FIRE": "Auto fire",
   "SET_AIM_ASSIST": "Aim assist",
   "SET_TILT_STEERING": "Tilt steering",

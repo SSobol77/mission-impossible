@@ -56,7 +56,10 @@ depends: —
 **Scope:** Decide between no remote reporting (local logs only) and an opt-in crash reporter; document as ADR-011; implement if chosen.
 
 **Acceptance criteria**
-- [ ] ADR-011 merged; if opt-in reporter chosen, consent screen and privacy policy updated.
+- [x] ADR-011 merged; if opt-in reporter chosen, consent screen and privacy policy updated.
+
+_Status (M8-06): ADR-011 chose local logs only (no reporter, so no consent screen). File logging on for all
+platforms; Settings → Copy diagnostic info (`Diagnostics`, path-scrubbed report) for bug reports._
 
 ## [M8-07] Release QA matrix pass
 labels: type:test, area:platform, prio:P0, size:L

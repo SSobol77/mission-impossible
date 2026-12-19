@@ -117,6 +117,10 @@ func _open_campaign() -> void:
 	var err: Error = _campaign.open_slot(_store, 1)
 	if err != OK:
 		push_error("probe_layout: cannot open the throwaway campaign: %s" % error_string(err))
+		return
+	# The map would open the intro cinematic in a windowed run (M7-11); the probe measures the map itself.
+	for id: StringName in CinematicSchedule.story_order():
+		_campaign.mark_cinematic_seen(id)
 
 
 func _all_shots() -> Array[Shot]:
