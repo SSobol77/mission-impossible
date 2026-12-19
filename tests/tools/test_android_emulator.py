@@ -35,7 +35,9 @@ class EmulatorTests(unittest.TestCase):
         release = next(s for s in sections if s.startswith("[preset.2.options]"))
         self.assertIn("architectures/x86_64=true", debug)
         self.assertIn("architectures/x86_64=false", release)
-        self.assertEqual(staged.count("architectures/x86_64=true"), 1)
+        # Only the "Android" debug preset changes; the tracked "Android Emulator" preset (M6-10)
+        # already ships x86_64.
+        self.assertEqual(staged.count("architectures/x86_64=true"), source.count("architectures/x86_64=true") + 1)
         self.assertIsNone(android.emulator_presets(source.replace('name="Android"\n', 'name="Phone"\n')))
 
     def test_only_query_online_emulators(self):
