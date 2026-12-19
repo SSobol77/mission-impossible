@@ -181,7 +181,7 @@ shade 2, boulders and cliffs use stone. Review: `tools/probe_biome_kits.tscn` an
 | `day_clear` | Warm white, 50° elevation | Sky blue | Light, far | Default |
 | `day_overcast` | Dim, diffuse | Grey | Medium | Act II |
 | `dusk` | Orange, 15° | Purple | Medium | Act III selected |
-| `night` | Moon blue, low intensity | Dark blue | Dense near | M07; tracers and fires become key light sources (omni ≤ 8) |
+| `night` | Moon blue, low intensity | Dark blue | Dense near | M07; tracers and fires become key light sources (omni ≤ 8). M7-02: `content/weather/night.tres` overrides the map's sun (energy 0.35), ambient, fog and sky at runtime; tracers 2.5x wider |
 | `storm` | Dim | Dark grey | Dense + rain particles | M13 |
 
 ## 10. Art review checklist

@@ -307,6 +307,10 @@ func _tracer_transform(slot: int) -> Transform3D:
 	var forward: Vector3 = Vector3(vel.x, 0.0, vel.y).normalized()
 	var origin: Vector3 = Vector3(_pos[slot].x, height, _pos[slot].y)
 	var basis: Basis = Basis.looking_at(forward, Vector3.UP) if forward != Vector3.ZERO else Basis.IDENTITY
+	# Night and storms (M7-02): thicker, slightly longer tracers keep gunfire readable.
+	var emphasis: float = WeatherState.tracer_emphasis_now()
+	if emphasis > 1.0:
+		basis = basis * Basis.from_scale(Vector3(emphasis, emphasis, 1.0 + 0.5 * (emphasis - 1.0)))
 	return Transform3D(basis, origin)
 
 

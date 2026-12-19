@@ -173,3 +173,17 @@ func test_definitions_and_spawner_support() -> void:
 	var radar: GroundUnitDef = (load("res://content/units/red_radar.tres") as GroundUnitDef).duplicate()
 	radar.radar_range_m = 0.0
 	assert_str(", ".join(radar.validate())).contains("radar_range_m")
+
+
+func test_bad_weather_shortens_radar_range() -> void:
+	var radar: RadarStation = _site(RADAR_SCENE, Vector3.ZERO) as RadarStation
+	var range_m: float = radar.definition.radar_range_m
+	var mid: CombatTarget = _aircraft(Vector2(0, -0.8 * range_m))
+	var storm: WeatherDef = load("res://content/weather/storm.tres")
+	WeatherState.active = WeatherState.new(storm)
+	radar.scan()
+	# Storm radar factor 0.6: 80 % of the clear-air range is out of reach.
+	assert_bool(mid.is_revealed_to(Team.Faction.RED)).is_false()
+	WeatherState.active = null
+	radar.scan()
+	assert_bool(mid.is_revealed_to(Team.Faction.RED)).is_true()

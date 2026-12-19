@@ -4,6 +4,8 @@
 ## Ballistics: a released bomb keeps the carrier's ground velocity (no drag) and falls from its
 ## release height with `weapon.fall_gravity`, so it lands after t = sqrt(2h / g) at
 ## origin + v·t. `predict_impact` uses the same formula; the HUD bomb sight shows it.
+## Wind (M7-02): v is the carrier's ground velocity plus `weapon.wind_drift` × the wind at release
+## (`release_velocity`, WeatherState); the bomb sight uses the same velocity, so it stays exact.
 ## Impact: every living ground target (CombatTarget.is_ground) hostile to the bomb's team within
 ## `weapon.blast_radius_m` of the impact point (measured to the target's edge) takes
 ## `weapon.damage × (1 − d / radius)` (linear falloff, at least Health.MIN_DAMAGE after armour).
@@ -96,6 +98,11 @@ static func predict_impact(origin: Vector2, velocity: Vector2, height: float, gr
 	return origin + velocity * fall_time(height, gravity)
 
 
+## Ground velocity of a bomb released by a carrier moving at `carrier_velocity` (XZ) in `wind`.
+static func release_velocity(carrier_velocity: Vector2, weapon: WeaponDef, wind: Vector2) -> Vector2:
+	return carrier_velocity + wind * weapon.wind_drift
+
+
 ## Damage at `distance` from the centre of a blast (linear falloff to 0 at `radius`).
 static func falloff_damage(damage: float, distance: float, radius: float) -> float:
 	if not (radius > 0.0) or distance >= radius:
@@ -129,7 +136,7 @@ func drop(weapon: WeaponDef, muzzle: MuzzleState, height: float) -> int:
 	var slot: int = _free[_free.size() - 1]
 	_free.resize(_free.size() - 1)
 	_origin[slot] = muzzle.origin
-	_vel[slot] = muzzle.velocity
+	_vel[slot] = release_velocity(muzzle.velocity, weapon, WeatherState.wind_now())
 	_height0[slot] = maxf(height, 0.0)
 	_time[slot] = 0.0
 	_fall[slot] = fall_time(height, weapon.fall_gravity)

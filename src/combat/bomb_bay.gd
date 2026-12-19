@@ -43,9 +43,10 @@ func can_release(band: AltitudeBand.Band) -> bool:
 	return weapon.can_release_from(band)
 
 
-## Ground point a bomb released now from `muzzle` at `height` would hit.
+## Ground point a bomb released now from `muzzle` at `height` would hit, in the current wind.
 func impact_preview(muzzle: MuzzleState, height: float) -> Vector2:
-	return BombPool.predict_impact(muzzle.origin, muzzle.velocity, height, weapon.fall_gravity)
+	var velocity: Vector2 = BombPool.release_velocity(muzzle.velocity, weapon, WeatherState.wind_now())
+	return BombPool.predict_impact(muzzle.origin, velocity, height, weapon.fall_gravity)
 
 
 ## One tick. `pressed` is the rising edge of the trigger. Returns the released slot or -1.

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="WeatherDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/weather_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"fog"
+wind_m_s = Vector2(1.0, 0.0)
+visibility_factor = 0.3
+radar_range_factor = 0.85
+tracer_emphasis = 1.2
+light_blend = 0.6
+sun_color = Color(0.9, 0.9, 0.88, 1)
+sun_energy = 0.9
+ambient_color = Color(0.7, 0.72, 0.74, 1)
+ambient_energy = 0.9
+fog_color = Color(0.8, 0.81, 0.8, 1)
+sky_top_color = Color(0.6, 0.64, 0.68, 1)
+sky_horizon_color = Color(0.82, 0.82, 0.8, 1)

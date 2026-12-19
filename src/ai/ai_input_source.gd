@@ -231,7 +231,7 @@ func _select_target() -> CombatTarget:
 		return null
 	var me: CombatTarget = aircraft.combat_target
 	var origin: Vector2 = me.ground_pos
-	var detection: float = aircraft.definition.radar_range * profile.detection_factor
+	var detection: float = aircraft.definition.radar_range * profile.detection_factor * WeatherState.radar_factor()
 	if (
 		target != null
 		and _is_candidate(target)

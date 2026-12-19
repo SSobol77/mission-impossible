@@ -8,7 +8,8 @@
 ##   CombatSession starts with `player_lives` reserve lives,
 ## - `MissionDef.wingmen` allied AI wingmen are placed in formation next to the player (M4-06),
 ## - with `MissionDef.ground_battle`, a `GroundBattle` (+ view) runs on the mission's lanes (M4-04),
-## - a `MissionDirector` runs against a `SceneMissionWorld`, after units and pools each tick.
+## - a `MissionDirector` runs against a `SceneMissionWorld`, after units and pools each tick,
+## - a `MissionWeather` (M7-02) starts with `MissionDef.weather` and follows SetWeather actions.
 ## Mission selection: `SceneRouter.current_params["mission"]` (a `res://` path or a MissionDef),
 ## else the exported `mission`.
 class_name MissionController
@@ -50,6 +51,8 @@ var wingmen: WingmanSquad
 var quality_governor: QualityGovernor
 ## Frame statistics recorder (M6-05); null unless requested (`PerfCapture.mode_for()`).
 var perf_capture: PerfCapture
+## Wind, visibility, radar range and light (M7-02).
+var weather: MissionWeather
 
 
 ## Runs before the sibling Aircraft's `_ready` (the whole subtree enters the tree before any node is
@@ -112,6 +115,10 @@ func setup() -> void:
 		push_error("MissionController: invalid mission %s: %s" % [mission.id, ", ".join(errors)])
 		return
 	var player: Aircraft = sandbox.aircraft
+	weather = MissionWeather.new()
+	weather.name = "MissionWeather"
+	add_child(weather)
+	weather.setup(mission.weather, sandbox.map)
 	spawner = Spawner.new()
 	spawner.name = "Spawner"
 	spawner.unit_parent = sandbox
@@ -133,6 +140,7 @@ func setup() -> void:
 	director.process_physics_priority = DIRECTOR_PRIORITY
 	add_child(director)
 	director.mission_finished.connect(_on_mission_finished)
+	director.weather_requested.connect(weather.on_weather_requested)
 	quality_governor = QualityGovernor.new()
 	quality_governor.name = "QualityGovernor"
 	add_child(quality_governor)

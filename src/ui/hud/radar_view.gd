@@ -3,6 +3,7 @@
 ## `range_m` as dots (red enemy, blue ally; aircraft round, ground units square), active objective
 ## markers as yellow diamonds clamped to the rim; the unit painted by the player's Mark gets a ring.
 ## `range_m` comes from the player's AircraftDef.radar_range (M4-01). Redrawn at REFRESH_HZ.
+## Bad weather (M7-02) hides contacts beyond `range_m × WeatherState.radar_factor()` (a ring shows it).
 class_name RadarView
 extends Control
 
@@ -83,12 +84,16 @@ func _draw_content() -> void:
 	if contacts != null and contacts.player != null:
 		var origin: Vector2 = contacts.player_ground()
 		var heading: float = contacts.player.flight.heading
+		# Weather (M7-02) shortens what the radar sees; the scale stays, a ring marks the reach.
+		var reach: float = range_m * WeatherState.radar_factor()
+		if reach < range_m:
+			_batch.add_ring(centre, radius * reach / range_m, 1.5, 40, Color(RIM, 0.6))
 		for unit: Node3D in contacts.units:
 			if not HudContacts.unit_alive(unit):
 				continue
 			var pos: Vector3 = HudContacts.unit_position(unit)
 			var ground: Vector2 = Vector2(pos.x, pos.z)
-			if origin.distance_to(ground) > range_m:
+			if origin.distance_to(ground) > reach:
 				continue
 			var at: Vector2 = centre + to_radar(origin, heading, ground, range_m, radius)
 			var color: Color = HudContacts.COLORS[contacts.kind_of(unit)]
