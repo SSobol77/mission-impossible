@@ -4533,6 +4533,17 @@ INSERT INTO "artifact_changes" VALUES(100,'packaging/linux/sky-clans.desktop','a
 INSERT INTO "artifact_changes" VALUES(100,'packaging/linux/uninstall.sh','added',NULL,48,0);
 INSERT INTO "artifact_changes" VALUES(100,'tests/tools/test_linux_installer.py','added',NULL,124,0);
 INSERT INTO "artifact_changes" VALUES(100,'tools/export_linux.sh','modified',NULL,7,1);
+INSERT INTO "artifact_changes" VALUES(101,'.github/workflows/build-linux.yml','modified',NULL,28,2);
+INSERT INTO "artifact_changes" VALUES(101,'CLAUDE.md','modified',NULL,1,0);
+INSERT INTO "artifact_changes" VALUES(101,'docs/08-build-release.md','modified',NULL,15,2);
+INSERT INTO "artifact_changes" VALUES(101,'packaging/flatpak/.gitkeep','deleted',NULL,0,0);
+INSERT INTO "artifact_changes" VALUES(101,'packaging/flatpak/io.github.ssobol77.SkyClans.desktop','added',NULL,13,0);
+INSERT INTO "artifact_changes" VALUES(101,'packaging/flatpak/io.github.ssobol77.SkyClans.metainfo.xml','added',NULL,71,0);
+INSERT INTO "artifact_changes" VALUES(101,'packaging/flatpak/io.github.ssobol77.SkyClans.yml','added',NULL,51,0);
+INSERT INTO "artifact_changes" VALUES(101,'packaging/flatpak/sky-clans.sh','added',NULL,9,0);
+INSERT INTO "artifact_changes" VALUES(101,'requirements-dev.txt','modified',NULL,1,0);
+INSERT INTO "artifact_changes" VALUES(101,'tests/tools/test_flatpak_manifest.py','added',NULL,104,0);
+INSERT INTO "artifact_changes" VALUES(101,'tools/build_flatpak.sh','added',NULL,42,0);
 CREATE TABLE artifact_dependencies (
     from_path TEXT NOT NULL REFERENCES artifacts(path),
     to_path   TEXT NOT NULL,                       -- may point to a not-yet-indexed path
@@ -8900,7 +8911,7 @@ CREATE TABLE artifacts (
     created_run  INTEGER REFERENCES runs(id),
     last_run     INTEGER REFERENCES runs(id)
 );
-INSERT INTO "artifacts" VALUES('CLAUDE.md','doc','root','active',1,100);
+INSERT INTO "artifacts" VALUES('CLAUDE.md','doc','root','active',1,101);
 INSERT INTO "artifacts" VALUES('README.md','doc','root','active',1,67);
 INSERT INTO "artifacts" VALUES('tools/impl_index.py','tool','tools','active',1,96);
 INSERT INTO "artifacts" VALUES('tools/sync_backlog.py','tool','tools','active',1,81);
@@ -8911,7 +8922,7 @@ INSERT INTO "artifacts" VALUES('docs/04-aircraft-units.md','doc','docs','active'
 INSERT INTO "artifacts" VALUES('docs/05-campaign-missions.md','doc','docs','active',1,99);
 INSERT INTO "artifacts" VALUES('docs/06-controls-ux.md','doc','docs','active',1,99);
 INSERT INTO "artifacts" VALUES('docs/07-performance-budgets.md','doc','docs','active',1,86);
-INSERT INTO "artifacts" VALUES('docs/08-build-release.md','doc','docs','active',1,100);
+INSERT INTO "artifacts" VALUES('docs/08-build-release.md','doc','docs','active',1,101);
 INSERT INTO "artifacts" VALUES('docs/09-testing-qa.md','doc','docs','active',1,85);
 INSERT INTO "artifacts" VALUES('docs/10-roadmap.md','doc','docs','active',1,81);
 INSERT INTO "artifacts" VALUES('docs/backlog/M0-foundation.md','doc','docs','active',1,1);
@@ -8954,7 +8965,7 @@ INSERT INTO "artifacts" VALUES('content/units/.gitkeep','other','units','deleted
 INSERT INTO "artifacts" VALUES('content/weapons/.gitkeep','other','weapons','deleted',4,4);
 INSERT INTO "artifacts" VALUES('icon.svg','other','root','active',4,64);
 INSERT INTO "artifacts" VALUES('icon.svg.import','other','root','deleted',4,4);
-INSERT INTO "artifacts" VALUES('packaging/flatpak/.gitkeep','config','packaging','deleted',4,4);
+INSERT INTO "artifacts" VALUES('packaging/flatpak/.gitkeep','config','packaging','deleted',4,101);
 INSERT INTO "artifacts" VALUES('packaging/linux/.gitkeep','config','packaging','deleted',4,4);
 INSERT INTO "artifacts" VALUES('src/ai/.gitkeep','other','ai','deleted',4,4);
 INSERT INTO "artifacts" VALUES('src/campaign/.gitkeep','other','campaign','deleted',4,4);
@@ -8971,7 +8982,7 @@ INSERT INTO "artifacts" VALUES('tests/mission_smoke/.gitkeep','test','mission_sm
 INSERT INTO "artifacts" VALUES('tests/unit/.gitkeep','test','unit','deleted',4,4);
 INSERT INTO "artifacts" VALUES('tools/lint.sh','tool','tools','active',5,5);
 INSERT INTO "artifacts" VALUES('gdlintrc','other','root','deleted',5,5);
-INSERT INTO "artifacts" VALUES('requirements-dev.txt','other','root','deleted',5,96);
+INSERT INTO "artifacts" VALUES('requirements-dev.txt','other','root','deleted',5,101);
 INSERT INTO "artifacts" VALUES('tests/integration/test_main_menu_scene.gd','test','integration','active',6,64);
 INSERT INTO "artifacts" VALUES('tests/unit/test_sanity.gd','test','unit','active',6,6);
 INSERT INTO "artifacts" VALUES('tools/run_tests.sh','tool','tools','active',6,6);
@@ -10092,7 +10103,7 @@ INSERT INTO "artifacts" VALUES('tests/tools/test_check_architecture.py','test','
 INSERT INTO "artifacts" VALUES('tools/check_architecture.py','tool','tools','active',10,10);
 INSERT INTO "artifacts" VALUES('export_presets.cfg','config','root','active',11,96);
 INSERT INTO "artifacts" VALUES('tools/export_linux.sh','tool','tools','active',11,100);
-INSERT INTO "artifacts" VALUES('.github/workflows/build-linux.yml','config','ci','active',11,100);
+INSERT INTO "artifacts" VALUES('.github/workflows/build-linux.yml','config','ci','active',11,101);
 INSERT INTO "artifacts" VALUES('.github/ISSUE_TEMPLATE/bug.md','config','ci','active',12,12);
 INSERT INTO "artifacts" VALUES('.github/ISSUE_TEMPLATE/config.yml','config','ci','active',12,12);
 INSERT INTO "artifacts" VALUES('.github/ISSUE_TEMPLATE/content.md','config','ci','active',12,12);
@@ -12029,6 +12040,12 @@ INSERT INTO "artifacts" VALUES('tests/tools/test_linux_installer.py','test','too
 INSERT INTO "artifacts" VALUES('packaging/linux/install.sh','config','packaging','active',100,100);
 INSERT INTO "artifacts" VALUES('packaging/linux/sky-clans.desktop','config','packaging','active',100,100);
 INSERT INTO "artifacts" VALUES('packaging/linux/uninstall.sh','config','packaging','active',100,100);
+INSERT INTO "artifacts" VALUES('tests/tools/test_flatpak_manifest.py','test','tools','active',101,101);
+INSERT INTO "artifacts" VALUES('tools/build_flatpak.sh','tool','tools','active',101,101);
+INSERT INTO "artifacts" VALUES('packaging/flatpak/io.github.ssobol77.SkyClans.desktop','config','packaging','active',101,101);
+INSERT INTO "artifacts" VALUES('packaging/flatpak/io.github.ssobol77.SkyClans.metainfo.xml','config','packaging','active',101,101);
+INSERT INTO "artifacts" VALUES('packaging/flatpak/io.github.ssobol77.SkyClans.yml','config','packaging','active',101,101);
+INSERT INTO "artifacts" VALUES('packaging/flatpak/sky-clans.sh','config','packaging','active',101,101);
 CREATE TABLE decisions (
     id       TEXT PRIMARY KEY,                     -- 'ADR-001', 'D-5'
     title    TEXT NOT NULL,
@@ -16381,6 +16398,17 @@ INSERT INTO "issue_artifacts" VALUES('M8-02','packaging/linux/sky-clans.desktop'
 INSERT INTO "issue_artifacts" VALUES('M8-02','packaging/linux/uninstall.sh',100);
 INSERT INTO "issue_artifacts" VALUES('M8-02','tests/tools/test_linux_installer.py',100);
 INSERT INTO "issue_artifacts" VALUES('M8-02','tools/export_linux.sh',100);
+INSERT INTO "issue_artifacts" VALUES('M8-01','.github/workflows/build-linux.yml',101);
+INSERT INTO "issue_artifacts" VALUES('M8-01','CLAUDE.md',101);
+INSERT INTO "issue_artifacts" VALUES('M8-01','docs/08-build-release.md',101);
+INSERT INTO "issue_artifacts" VALUES('M8-01','packaging/flatpak/.gitkeep',101);
+INSERT INTO "issue_artifacts" VALUES('M8-01','packaging/flatpak/io.github.ssobol77.SkyClans.desktop',101);
+INSERT INTO "issue_artifacts" VALUES('M8-01','packaging/flatpak/io.github.ssobol77.SkyClans.metainfo.xml',101);
+INSERT INTO "issue_artifacts" VALUES('M8-01','packaging/flatpak/io.github.ssobol77.SkyClans.yml',101);
+INSERT INTO "issue_artifacts" VALUES('M8-01','packaging/flatpak/sky-clans.sh',101);
+INSERT INTO "issue_artifacts" VALUES('M8-01','requirements-dev.txt',101);
+INSERT INTO "issue_artifacts" VALUES('M8-01','tests/tools/test_flatpak_manifest.py',101);
+INSERT INTO "issue_artifacts" VALUES('M8-01','tools/build_flatpak.sh',101);
 CREATE TABLE issue_dependencies (
     issue_id      TEXT NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
     depends_on_id TEXT NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
@@ -16592,7 +16620,7 @@ INSERT INTO "issues" VALUES('M7-07','M7','Radio chatter and subtitles','["area:a
 INSERT INTO "issues" VALUES('M7-08','M7','JSON localisation and main menu language switcher (EN, PL, RU, zh-Hans)','["area:ui", "prio:P0", "size:M", "type:feature"]',76,'done','2026-12-19T14:57:40+00:00');
 INSERT INTO "issues" VALUES('M7-09','M7','Accessibility features','["area:ui", "prio:P0", "size:M", "type:feature"]',77,'done','2026-12-19T15:29:45+00:00');
 INSERT INTO "issues" VALUES('M7-10','M7','Full-campaign balance pass','["area:campaign", "prio:P1", "size:M", "type:test"]',78,'in_progress','2026-12-19T15:42:04+00:00');
-INSERT INTO "issues" VALUES('M8-01','M8','Flatpak package for Debian and Fedora','["area:platform", "prio:P0", "size:M", "type:tech"]',79,'planned','2026-12-13T17:09:22+00:00');
+INSERT INTO "issues" VALUES('M8-01','M8','Flatpak package for Debian and Fedora','["area:platform", "prio:P0", "size:M", "type:tech"]',79,'in_progress','2026-12-19T19:12:58+00:00');
 INSERT INTO "issues" VALUES('M8-02','M8','Portable Linux tar.gz with user-local installer','["area:platform", "prio:P1", "size:S", "type:tech"]',80,'done','2026-12-19T18:54:55+00:00');
 INSERT INTO "issues" VALUES('M8-03','M8','Final title, branding and icon','["area:art", "prio:P0", "size:M", "type:content"]',81,'planned','2026-12-13T17:09:22+00:00');
 INSERT INTO "issues" VALUES('M8-04','M8','Privacy policy, store data-safety and age rating','["area:platform", "prio:P0", "size:S", "type:docs"]',82,'planned','2026-12-13T17:09:22+00:00');
@@ -16751,6 +16779,7 @@ INSERT INTO "runs" VALUES(97,'M7-09','implementation','m7/M7-09-accessibility','
 INSERT INTO "runs" VALUES(98,'M7-10','implementation','m7/M7-10-balance','origin/develop','1edc08bfeedf8c4031c1689e3ced94cf213895e15edd2582adfa3d3add5af1e3',NULL,'claude','2026-12-19T15:30:26+00:00','2026-12-19T15:42:04+00:00','partial','Credit curve model (EconomyCurve + tools/economy_report.gd + test): upgrade prices 70/120/200, all upgrades of the 9 Blue airframes affordable by end of Act IV at >= 70 % of stars (break-even 0.70). M19 loses the two citadel-gate SAMs (base credits 320 -> 330). Autopilot playtest notes for M09/M13/M15/M18/M19/M20 in docs/development/playtest_notes_m7.md; human playtest still open.',768,0);
 INSERT INTO "runs" VALUES(99,'M7-11','implementation','m7/M7-11-cinematics','origin/develop','0890b2981e7c5457da86da41f5343f8a4a3d629dfe20bbe7f34b5deb8e905ff7',NULL,'claude','2026-12-19T15:42:31+00:00','2026-12-19T18:29:19+00:00','partial','11 real-time cinematics (CinematicDef generated by tools/gen_cinematics.py, CinematicPlayer bakes one AnimationPlayer animation, CinematicScreen with subtitles and 1 s hold-to-skip on touch/gamepad/keyboard), CinematicSchedule campaign hooks with per-slot seen list and replay from the map, texts in EN/PL/RU/zh-Hans, probe_cinematics frame-time probe, capture_trailer.sh Movie Maker + ffmpeg H.264. Emulator frame-time run still open.',785,0);
 INSERT INTO "runs" VALUES(100,'M8-02','implementation','m8/M8-02-portable-tarball','origin/develop','18d0d5084e2949ff2a6f051fcb4e7f64c1e6c88f744e97d538dcc85a881559d2',NULL,'claude','2026-12-19T18:51:11+00:00','2026-12-19T18:54:55+00:00','done','User-local install.sh/uninstall.sh (manifest-based, saves kept unless --purge) shipped in the Linux tarball, with installer contract tests.',183,0);
+INSERT INTO "runs" VALUES(101,'M8-01','implementation','m8/M8-01-flatpak','origin/develop','d4a6bda3480de6da1bda6775a974c579323d18ff486b7e9890bae9cd55a18db1',NULL,'claude','2026-12-19T19:11:11+00:00','2026-12-19T19:12:58+00:00','partial','Flatpak manifest on org.freedesktop.Platform 26.08 packaging the release export, AppStream metainfo and desktop entry (validated), tools/build_flatpak.sh, CI job that builds, installs and smoke-runs the bundle.',NULL,NULL);
 CREATE TABLE symbols (
     path TEXT NOT NULL REFERENCES artifacts(path),
     name TEXT NOT NULL,
@@ -20707,6 +20736,8 @@ INSERT INTO "symbols" VALUES('tests/tools/test_check_assets.py','make_glb','func
 INSERT INTO "symbols" VALUES('tests/tools/test_check_silhouettes.py','footprint_of','func',17);
 INSERT INTO "symbols" VALUES('tests/tools/test_export_presets.py','_parse_cfg','func',17);
 INSERT INTO "symbols" VALUES('tests/tools/test_export_presets.py','_unquote','func',35);
+INSERT INTO "symbols" VALUES('tests/tools/test_flatpak_manifest.py','_manifest','func',28);
+INSERT INTO "symbols" VALUES('tests/tools/test_flatpak_manifest.py','_project_version','func',33);
 INSERT INTO "symbols" VALUES('tests/tools/test_gen_aircraft_lods.py','doc_of','func',21);
 INSERT INTO "symbols" VALUES('tests/tools/test_gen_aircraft_lods.py','per_mesh','func',26);
 INSERT INTO "symbols" VALUES('tests/tools/test_gen_aircraft_lods.py','span','func',33);
@@ -22282,5 +22313,5 @@ SELECT d.* FROM artifact_dependencies d
 LEFT JOIN artifacts a ON a.path = d.to_path AND a.status = 'active'
 WHERE a.path IS NULL;
 DELETE FROM "sqlite_sequence";
-INSERT INTO "sqlite_sequence" VALUES('runs',100);
+INSERT INTO "sqlite_sequence" VALUES('runs',101);
 COMMIT;
