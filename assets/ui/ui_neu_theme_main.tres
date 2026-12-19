@@ -264,6 +264,107 @@ corner_radius_top_right = 6
 corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
 
+[sub_resource type="StyleBoxFlat" id="map_node_disabled"]
+content_margin_left = 10.0
+content_margin_top = 14.0
+content_margin_right = 10.0
+content_margin_bottom = 14.0
+bg_color = Color(0.086, 0.137, 0.227, 0.5)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.373, 0.827, 0.953, 0.2)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="map_node_focus"]
+content_margin_left = 10.0
+content_margin_top = 14.0
+content_margin_right = 10.0
+content_margin_bottom = 14.0
+bg_color = Color(0, 0, 0, 0)
+draw_center = false
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.949, 0.761, 0.188, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+expand_margin_left = 3.0
+expand_margin_top = 3.0
+expand_margin_right = 3.0
+expand_margin_bottom = 3.0
+
+[sub_resource type="StyleBoxFlat" id="map_node_hover"]
+content_margin_left = 10.0
+content_margin_top = 14.0
+content_margin_right = 10.0
+content_margin_bottom = 14.0
+bg_color = Color(0.15912, 0.20604, 0.28884, 0.92)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.373, 0.827, 0.953, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="map_node_hover_pressed"]
+content_margin_left = 10.0
+content_margin_top = 14.0
+content_margin_right = 10.0
+content_margin_bottom = 14.0
+bg_color = Color(0.373, 0.827, 0.953, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.373, 0.827, 0.953, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="map_node_normal"]
+content_margin_left = 10.0
+content_margin_top = 14.0
+content_margin_right = 10.0
+content_margin_bottom = 14.0
+bg_color = Color(0.086, 0.137, 0.227, 0.92)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.373, 0.827, 0.953, 0.4)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="map_node_pressed"]
+content_margin_left = 10.0
+content_margin_top = 14.0
+content_margin_right = 10.0
+content_margin_bottom = 14.0
+bg_color = Color(0.373, 0.827, 0.953, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.373, 0.827, 0.953, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
 [sub_resource type="FontVariation" id="font_mono"]
 fallbacks = Array[Font]([SubResource("font_body")])
 base_font = ExtResource("2_yk6yo")
@@ -584,6 +685,16 @@ Label/colors/font_color = Color(0.91, 0.933, 0.961, 1)
 Label/colors/font_outline_color = Color(0.0549, 0.0902, 0.149, 1)
 Label/constants/line_spacing = 2
 Label/constants/outline_size = 0
+MapNodeButton/base_type = &"Button"
+MapNodeButton/constants/h_separation = 6
+MapNodeButton/constants/icon_max_width = 28
+MapNodeButton/font_sizes/font_size = 24
+MapNodeButton/styles/disabled = SubResource("map_node_disabled")
+MapNodeButton/styles/focus = SubResource("map_node_focus")
+MapNodeButton/styles/hover = SubResource("map_node_hover")
+MapNodeButton/styles/hover_pressed = SubResource("map_node_hover_pressed")
+MapNodeButton/styles/normal = SubResource("map_node_normal")
+MapNodeButton/styles/pressed = SubResource("map_node_pressed")
 MenuBox/base_type = &"VBoxContainer"
 MenuBox/constants/separation = 16
 MonoLabel/base_type = &"Label"

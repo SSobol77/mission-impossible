@@ -104,8 +104,14 @@ func _assert_fits(screen: CampaignMap) -> void:
 		for other: Rect2 in rects:
 			assert_bool(rect.intersects(other)).override_failure_message("nodes overlap").is_false()
 		rects.append(rect)
+	# The panel content scrolls on short screens (M6-08): the buttons sit in a scroll area that the
+	# panel encloses, and they span the panel's width range.
 	for button: Button in [screen.fly_button, screen.back_button]:
-		assert_bool(panel.encloses(button.get_global_rect())).is_true()
+		var rect: Rect2 = button.get_global_rect()
+		var scroll: ScrollContainer = button.get_parent().get_parent().get_parent() as ScrollContainer
+		assert_object(scroll).is_not_null()
+		assert_bool(panel.grow(1.0).encloses(scroll.get_global_rect())).is_true()
+		assert_bool(rect.position.x >= panel.position.x and rect.end.x <= panel.end.x).is_true()
 		assert_float(button.size.y).is_greater_equal(UiKit.MIN_BUTTON.y)
 
 

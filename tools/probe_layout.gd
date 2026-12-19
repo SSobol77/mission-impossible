@@ -1,0 +1,218 @@
+# SPDX-License-Identifier: GPL-2.0-only
+## Layout pass probe (M6-08): opens every screen at the current window size, runs LayoutAudit
+## (offscreen, safe area, 48 dp touch targets, overlapping controls) and saves a screenshot.
+## Screens: main menu (+ settings, slot picker), campaign map, briefing, hangar, mission HUD with
+## touch controls (+ pause, pause settings), results. The campaign uses a throwaway save directory,
+## never the player's saves.
+## Run (one aspect ratio per run, see tools/probe_layout.sh for the AVD set):
+##   PROBE_LABEL=phone_20_9 PROBE_DP_HEIGHT=411 PROBE_SCREENSHOT_DIR=/tmp/layout \
+##   xvfb-run -a godot --rendering-driver opengl3 --resolution 2400x1080 --path . \
+##     res://tools/probe_layout.tscn -- --touch
+## Env: PROBE_DP_HEIGHT (landscape height of the emulated screen in dp, default 411),
+##      PROBE_CUTOUT_PX ("left,top,right,bottom" window pixels: simulated display cutout),
+##      PROBE_SHOTS (comma list to run a subset), PROBE_SCREENSHOT_DIR (no screenshots when unset).
+## Prints one JSON line per screen and a summary; exit 1 when any screen has a layout issue.
+extends Node
+
+const MAIN_MENU: String = "res://src/ui/main_menu/main_menu.tscn"
+const BRIEFING: String = "res://src/ui/mission/briefing.tscn"
+const HANGAR: String = "res://src/ui/mission/hangar.tscn"
+const MISSION: String = "res://src/mission/mission_sandbox.tscn"
+const MISSION_DEF: String = "res://content/missions/m03/mission.tres"
+const SAVE_DIR: String = "user://probe_layout_save"
+const SETTLE_FRAMES: int = 30
+const AFTER_SETUP_FRAMES: int = 20
+const TIMEOUT_S: float = 30.0
+
+var _shots: Array[Shot] = []
+var _index: int = -1
+var _phase: int = 0
+var _frames: int = 0
+var _elapsed: float = 0.0
+var _label: String = "window"
+var _dp_height: float = 411.0
+var _dir: String = ""
+var _failures: int = 0
+var _store: SlotStore
+var _campaign: CampaignService
+
+
+class Shot:
+	extends RefCounted
+	var name: String
+	var path: String
+	var params: Dictionary
+	var setup: String
+
+	func _init(p_name: String, p_path: String, p_params: Dictionary, p_setup: String = "") -> void:
+		name = p_name
+		path = p_path
+		params = p_params
+		setup = p_setup
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_label = OS.get_environment("PROBE_LABEL") if OS.has_environment("PROBE_LABEL") else _label
+	if OS.get_environment("PROBE_DP_HEIGHT").is_valid_float():
+		_dp_height = OS.get_environment("PROBE_DP_HEIGHT").to_float()
+	UiScale.emulate(_dp_height)
+	_dir = OS.get_environment("PROBE_SCREENSHOT_DIR")
+	if _dir != "":
+		DirAccess.make_dir_recursive_absolute(_dir)
+	var cutout: PackedStringArray = OS.get_environment("PROBE_CUTOUT_PX").split(",", false)
+	if cutout.size() == 4:
+		SafeArea.simulate(
+			Vector4(cutout[0].to_float(), cutout[1].to_float(), cutout[2].to_float(), cutout[3].to_float())
+		)
+	_open_campaign()
+	_shots = _all_shots()
+	if OS.has_environment("PROBE_SHOTS"):
+		var wanted: PackedStringArray = OS.get_environment("PROBE_SHOTS").split(",", false)
+		_shots = _shots.filter(func(shot: Shot) -> bool: return wanted.has(shot.name))
+	_start.call_deferred()
+
+
+func _start() -> void:
+	# Hand the "current scene" role to a placeholder so scene changes do not free the probe.
+	var placeholder: Node = Node.new()
+	placeholder.name = "ProbePlaceholder"
+	get_tree().root.add_child(placeholder)
+	get_tree().current_scene = placeholder
+	_next()
+
+
+func _open_campaign() -> void:
+	_remove_save_dir()
+	_store = SlotStore.new()
+	_store.directory = SAVE_DIR
+	add_child(_store)
+	_campaign = CampaignService.new()
+	var err: Error = _campaign.open_slot(_store, 1)
+	if err != OK:
+		push_error("probe_layout: cannot open the throwaway campaign: %s" % error_string(err))
+
+
+func _all_shots() -> Array[Shot]:
+	var campaign: Dictionary = {CampaignService.PARAM: _campaign}
+	var mission: Dictionary = {MissionController.PARAMS_KEY: MISSION_DEF, CampaignService.PARAM: _campaign}
+	return [
+		Shot.new("menu", MAIN_MENU, {}),
+		Shot.new("menu_settings", MAIN_MENU, {}, "open_settings"),
+		Shot.new("menu_slots", MAIN_MENU, {}, "open_slot_picker"),
+		Shot.new("map", CampaignMap.PATH, campaign),
+		Shot.new("briefing", BRIEFING, mission),
+		Shot.new("hangar", HANGAR, mission),
+		Shot.new("mission", MISSION, mission),
+		Shot.new("pause", MISSION, mission, "pause"),
+		Shot.new("pause_settings", MISSION, mission, "pause_settings"),
+		Shot.new("results", MISSION, mission, "results"),
+	]
+
+
+func _next() -> void:
+	_index += 1
+	if _index >= _shots.size():
+		_finish()
+		return
+	_phase = 0
+	_frames = 0
+	_elapsed = 0.0
+	var shot: Shot = _shots[_index]
+	GameClock.set_paused(false)
+	SceneRouter.goto(shot.path, shot.params)
+
+
+func _process(delta: float) -> void:
+	if _index < 0 or _index >= _shots.size():
+		return
+	_elapsed += delta
+	var shot: Shot = _shots[_index]
+	if _elapsed > TIMEOUT_S:
+		_report(shot, null, "timeout")
+		_next()
+		return
+	var scene: Node = get_tree().current_scene
+	if SceneRouter.is_loading() or scene == null or scene.scene_file_path != shot.path:
+		return
+	_frames += 1
+	if _phase == 0 and _frames >= SETTLE_FRAMES:
+		_setup(scene, shot.setup)
+		_phase = 1
+		_frames = 0
+	elif _phase == 1 and _frames >= AFTER_SETUP_FRAMES:
+		_phase = 2
+		_capture(scene, shot)
+		_next()
+
+
+func _setup(scene: Node, setup: String) -> void:
+	match setup:
+		"open_settings", "open_slot_picker":
+			scene.call(setup)
+		"pause":
+			(scene.get_node(^"PauseMenu") as PauseMenu).open()
+		"pause_settings":
+			var pause: PauseMenu = scene.get_node(^"PauseMenu") as PauseMenu
+			pause.open()
+			pause.open_settings()
+		"results":
+			var result: MissionResult = MissionResult.new()
+			result.outcome = MissionResult.Outcome.SUCCESS
+			result.reason = MissionResult.Reason.PRIMARY_COMPLETED
+			result.stars = 3
+			result.star_reasons = PackedStringArray(["no_damage", "all_secondaries"])
+			result.kills = 12
+			result.time_s = 384.0
+			result.credits = 450
+			(scene.find_child("ResultsScreen", true, false) as ResultsScreen).show_result(result)
+
+
+func _capture(scene: Node, shot: Shot) -> void:
+	var viewport_rect: Rect2 = get_viewport().get_visible_rect()
+	var safe: Rect2 = SafeArea.rect_in(viewport_rect.size, Vector2(DisplayServer.window_get_size()))
+	var px_per_dp: float = viewport_rect.size.y / _dp_height
+	var report: LayoutAudit.Report = LayoutAudit.audit(scene, viewport_rect, safe, px_per_dp)
+	if _dir != "":
+		var path: String = _dir.path_join("%s_%s.png" % [_label, shot["name"]])
+		get_viewport().get_texture().get_image().save_png(path)
+	_report(shot, report, "")
+
+
+func _report(shot: Shot, report: LayoutAudit.Report, error: String) -> void:
+	var ok: bool = error == "" and report != null and report.passed()
+	if not ok:
+		_failures += 1
+	var line: Dictionary = {
+		"label": _label,
+		"screen": shot.name,
+		"ok": ok,
+		"viewport": str(get_viewport().get_visible_rect().size),
+		"window": str(DisplayServer.window_get_size()),
+	}
+	if report != null:
+		line["controls"] = report.controls
+		line["interactive"] = report.interactive
+		line["min_target_dp"] = snappedf(report.min_target_dp, 0.1) if report.interactive > 0 else 0.0
+		line["issues"] = Array(report.issues)
+	if error != "":
+		line["error"] = error
+	print(JSON.stringify(line))
+
+
+func _finish() -> void:
+	print("probe_layout %s: %d screens, %d with issues" % [_label, _shots.size(), _failures])
+	GameClock.set_paused(false)
+	SafeArea.simulate(Vector4.ZERO)
+	UiScale.emulate(0.0)
+	_remove_save_dir()
+	get_tree().quit(1 if _failures > 0 else 0)
+
+
+func _remove_save_dir() -> void:
+	var dir: DirAccess = DirAccess.open(SAVE_DIR)
+	if dir == null:
+		return
+	for file: String in dir.get_files():
+		dir.remove(file)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE_DIR))

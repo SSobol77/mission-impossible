@@ -160,7 +160,7 @@ func _build() -> void:
 	volume.min_value = 0.0
 	volume.max_value = 1.0
 	volume.step = 0.05
-	volume.custom_minimum_size = Vector2(400, 40)
+	volume.custom_minimum_size = Vector2(400, UiKit.TOUCH_TARGET)
 	var master: float = Settings.get_value(&"audio", &"master")
 	volume.value = master
 	volume.value_changed.connect(func(v: float) -> void: Settings.set_value(&"audio", &"master", v))
@@ -184,7 +184,7 @@ func _toggle(section: StringName, key: StringName, text: String) -> CheckButton:
 	toggle.name = String(key)
 	toggle.text = text
 	toggle.focus_mode = Control.FOCUS_ALL
-	toggle.custom_minimum_size = Vector2(0, 64)
+	toggle.custom_minimum_size = Vector2(0, UiKit.TOUCH_TARGET)
 	toggle.toggled.connect(func(_on: bool) -> void: UiSounds.play(UiSounds.TOGGLE))
 	var on_now: bool = Settings.get_value(section, key)
 	toggle.button_pressed = on_now

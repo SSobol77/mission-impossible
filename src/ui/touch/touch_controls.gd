@@ -50,6 +50,7 @@ func _ready() -> void:
 	update_visibility_for(InputDevice.active)
 	rebuild_layout()
 	get_viewport().size_changed.connect(rebuild_layout)
+	SafeArea.notifier().insets_changed.connect(rebuild_layout)
 	Settings.settings_changed.connect(_on_settings_changed)
 	state.button_pressed.connect(_on_button_pressed)
 	_previous_emulation = Input.emulate_touch_from_mouse
@@ -90,15 +91,7 @@ func rebuild_layout() -> void:
 
 ## Display safe area (notch, cut-outs, rounded corners) converted to viewport coordinates.
 static func safe_area_in_viewport(vp_size: Vector2, window_size: Vector2) -> Rect2:
-	var full: Rect2 = Rect2(Vector2.ZERO, vp_size)
-	if window_size.x <= 0.0 or window_size.y <= 0.0:
-		return full
-	var window_rect: Rect2 = Rect2(Vector2(DisplayServer.window_get_position()), window_size)
-	var safe: Rect2 = Rect2(DisplayServer.get_display_safe_area()).intersection(window_rect)
-	if not safe.has_area():
-		return full
-	var to_vp: Vector2 = vp_size / window_size
-	return Rect2((safe.position - window_rect.position) * to_vp, safe.size * to_vp).intersection(full)
+	return SafeArea.rect_in(vp_size, window_size)
 
 
 func _input(event: InputEvent) -> void:
