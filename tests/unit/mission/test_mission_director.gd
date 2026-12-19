@@ -208,6 +208,47 @@ func test_destroy_targets_fail_area_needs_group_and_count() -> void:
 	assert_bool(destroy.referenced_markers().has(&"town")).is_true()
 
 
+func test_destroy_targets_counts_extra_groups_together() -> void:
+	var destroy: DestroyTargetsDef = _objective(DestroyTargetsDef, &"p", ObjectiveDef.Role.PRIMARY)
+	destroy.target_group = &"reds"
+	destroy.extra_groups = [&"wave_2"]
+	destroy.required = 4
+	destroy.fail_area_marker = &"exit"
+	destroy.fail_count = 3
+	assert_array(Array(destroy.validate())).is_empty()
+	assert_array(destroy.referenced_groups()).contains_exactly([&"reds", &"wave_2"])
+	var m: MissionDef = _mission(destroy)
+	m.spawn_groups.append(_group(&"wave_2", 2))
+	for g: SpawnGroupDef in m.spawn_groups:
+		g.spawn_at_start = true
+	_director.start(m, _world)
+	_director.tick(DT)
+	var runtime: ObjectiveRuntime = _director.objective_runtime(&"p")
+	assert_int(runtime.goal).is_equal(4)
+	_world.kill_group(&"reds", 2)
+	_world.kill_group(&"wave_2", 1)
+	_world.group_entered[&"reds"] = 1
+	_world.group_entered[&"wave_2"] = 1
+	_director.tick(DT)
+	assert_int(runtime.progress).is_equal(3)
+	assert_int(runtime.breached).is_equal(2)
+	assert_int(runtime.state).is_equal(ObjectiveDef.State.ACTIVE)
+	_world.kill_group(&"wave_2", 1)
+	_director.tick(DT)
+	assert_int(runtime.state).is_equal(ObjectiveDef.State.COMPLETED)
+
+
+func test_destroy_targets_extra_groups_need_a_distinct_target_group() -> void:
+	var destroy: DestroyTargetsDef = _objective(DestroyTargetsDef, &"p", ObjectiveDef.Role.PRIMARY)
+	destroy.target_markers = [&"aa"]
+	destroy.extra_groups = [&"wave_2"]
+	assert_bool(destroy.validate().is_empty()).is_false()
+	destroy.target_group = &"wave_2"
+	assert_bool(destroy.validate().is_empty()).is_false()
+	destroy.target_group = &"reds"
+	assert_array(Array(destroy.validate())).is_empty()
+
+
 func test_recon_needs_continuous_time_in_range() -> void:
 	var recon: ReconTargetsDef = _objective(ReconTargetsDef, &"p", ObjectiveDef.Role.PRIMARY)
 	recon.target_markers = [&"t1", &"t2"]

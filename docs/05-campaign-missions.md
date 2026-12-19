@@ -20,6 +20,12 @@ and M02, scout in M01, all three in M03, bomber recommended in M04). Higher tier
 `CampaignState.unlocked_aircraft`: the first success of M05 adds the three Blue T2 aircraft
 (`RewardDef.unlocks`) for Act II. Checked by `tests/unit/campaign/test_campaign_def.gd`.
 
+**Act II graph and unlock rules (M7-03).** After M05 two branches open: M06 (convoy) → M09
+(airfield defence) and M07 (night recon) → M08 (steel works strike); M10 (Iron Bridge) needs M08
+and M09 and is the act finale. Act II missions offer T1 and T2 aircraft; the bomber missions are
+balanced for the T2 bomber that M05 unlocks (the T1 bomber can fail them, see §6). The first
+success of M10 unlocks `blue_scout_t3` and `blue_fighter_t3` for Act III.
+
 ## 2. Mission types (templates)
 
 | Type | Primary objective | Best role | Key mechanic |
@@ -96,6 +102,14 @@ ground (`FlightModel.wind`) and bombs (`BombPool.release_velocity`: carrier velo
 `wind * WeaponDef.wind_drift`); the bomb-sight preview uses the same function, so the preview matches
 the impact (`tests/integration/combat/test_wind_bombs.gd`). Projectiles and missiles ignore wind.
 
+Moving ground targets (M7-03): a spawn group of `TRUCK` or `TANK` units whose `patrol_marker` is a
+`LanePath3D` spawns `ConvoyVehicle`s (`src/combat/convoy_vehicle.tscn`, a `StructureSite` that drives
+the lane at `GroundUnitDef.move_speed`, faces its heading and is a moving LOW `CombatTarget`). A
+vehicle that reaches the lane end stops there (it has escaped when the end lies in the objective's
+fail area). `DestroyTargetsDef.extra_groups` adds more spawn groups to one objective: kills, the
+`required` count and the fail-area count are summed over `target_group` and every extra group (M06:
+two truck columns and a train count as one convoy; M09: three raid waves).
+
 Validation rules (enforced by `tools/validate_content.gd` in CI):
 1. Exactly one primary objective; bonus objective exists.
 2. Every referenced marker exists in `map_scene`. Spawn, area, lane and hold references require
@@ -122,7 +136,7 @@ locale column). Error lines are `res://path: message (rule N)`. CLI: `tools/vali
 4. Run `tools/validate_content.gd`.
 5. Add a mission smoke test (scripted autopilot must reach mission end without errors within time budget).
 
-## 6. Implemented missions (M3, M4)
+## 6. Implemented missions (M3-M7)
 
 | ID | Content | Notes |
 |----|---------|-------|
@@ -132,6 +146,11 @@ locale column). Error lines are `res://path: message (rule N)`. CLI: `tools/vali
 | M03 | `content/missions/m03/` | CAS, first ground battle (M4-09). Scout, fighter or bomber T1 (hangar choice), 2 AI wingmen, 3 lives, 10 min. One ground battle lane (`lane_ford`, `battle_standard`) from the Blue staging area south-east of the river across the ford to the Red rear on the west bank; the ford capture point starts Red-owned and Red reaches it first. Primary `HoldPointDef`: Blue must own `capture_ford` for 30 s without interruption (the count restarts when the point is lost). Secondary: two AA guns on the west bank 600 m behind the ford (outside flak range of the ford itself). Bonus: one Red fighter (Pilot AI) that Red scrambles 120 s after the AA guns are destroyed (M5-06: a fixed arrival at 180 s came after the ford was usually held, so 3 stars were not reachable; the AA kill now opens the bonus). `tools/probe_mission_roles.tscn` reaches 3 stars with the scout run and succeeds with all three roles. Without the player the Red column holds the ford until the time limit. |
 | M04 | `content/missions/m04/` | STRIKE, first bomber mission (M5-07). Bomber T1 (recommended) or fighter T1, 3 lives, 8 min, no wingmen. Five Red fuel tanks (`red_fuel_tank`, a `STRUCTURE` unit: 150 HP, armour 5, unarmed; spawned as `StructureSite`) in the north-west valley on the west bank. Primary `DestroyTargetsDef` on the depot group. Secondary: the AA ring, three flak guns 600 m out from the depot (beyond flak reach of the tanks themselves, covering the approaches). Bonus: the flak line, two guns on the east bank covering the river route. The mission ends with the primary, so 3 stars need both gun groups down first. Intended bomber approach: cross the ring in the HIGH band (out of flak reach) and descend to MID only for the bomb run. Rewards flip `sector_a1`. |
 | M05 | `content/missions/m05/` | ESCORT, Act I finale (M5-08). Fighter T1 (recommended), scout or bomber T1, 2 AI wingmen, 3 lives, 6 min. Three Blue bombers (`blue_bomber_t1`, `red_bomber` AI profile, team Blue) take off 20 s after the start from the southern airfield and fly to `area_bridgehead` (north). Primary `EscortUnitDef`: 2 of 3 bombers reach the bridgehead (fails when two are lost). Secondary: two flak guns at the river crossing, about 370 m west of the bomber track. Bonus: Red wave 1 (2 fighters from the north-east at 20 s); wave 2 (3 fighters from the west at 45 s). Both waves hunt the nearest Blue aircraft (no patrol marker). Rewards flip `sector_b2` and `sector_b3`; the first success unlocks `blue_scout_t2`, `blue_fighter_t2` and `blue_bomber_t2` (`RewardDef.unlocks`) and completes Act I (act-complete screen). |
+| M06 | `content/missions/m06/` | CONVOY HUNT, Act II (M7-03), Iron Valley. Fighter T2 (recommended), bomber T2, fighter or bomber T1, 3 lives, 8 min, overcast light without wind. Two truck columns (6 `red_truck` each, at 0 s and 110 s) drive the road lane and a train of 8 `red_supply_wagon`s (70 HP, armour 2, 13 m/s) the rail lane, both from the east edge to `area_exit_west`. Primary `DestroyTargetsDef` on `trucks_a` + extra groups `train`, `trucks_b`: 12 of the 20 vehicles; fails when 9 have reached the exit area. Secondary: 2 + 2 AA guns along the routes. Bonus: 2 Red fighters at 90 s. Rewards flip `sector_c3`. |
+| M07 | `content/missions/m07/` | RECON at night (M7-03). Scout T2 or T1 only, 1 life, 8 min, `night` weather; the five targets carry work lights (OmniLights in the map). Primary `ReconTargetsDef` on the furnace, mill, sidings, rail bridge and north depot. AA at the works, yard and bridge; bonus: the Watcher. `tools/probe_mission_route.tscn` succeeds (2 stars, about 47 s, no losses). |
+| M08 | `content/missions/m08/` | STRIKE (M7-03). Bomber T2 (recommended), bomber T1 or fighter T2, 3 lives, 9 min, overcast with wind. Primary: three `red_production_hall`s (420 HP, armour 8) in the steel works. Secondary: the `red_cooling_tower` (300 HP). Bonus: the SAM site north of the works (radar-linked). AA ring of three gun pairs 760 m out. Bomb runs must allow for wind drift (the scripted bomber crabs into the wind, `StrikeInputSource.wind_corrected_heading`). |
+| M09 | `content/missions/m09/` | DEFEND (M7-03). Fighter T2 (recommended) or T1, 2 AI wingmen, 3 lives, 7 min. Three raid waves (3 bombers each; north at 15 s, east at 110 s, west with T2 bombers at 205 s), each with a 2-fighter escort, fly to `area_airfield`; the Blue airfield is a team-0 unit. Primary on `raid_north` + `raid_east` + `raid_west`, fails when 3 bombers have been over the airfield. Bonus: all escorts down. |
+| M10 | `content/missions/m10/` | BRIDGE, Act II finale (M7-03), dusk. Bomber T2 (recommended), fighter T2, bomber or fighter T1, 2 AI wingmen, 3 lives, 9 min. The iron rail bridge over the ravine is three `red_bridge_span` units (360 HP, armour 10) on `bridge_span_1..3`; primary `DestroyTargetsDef` with `target_markers`, 2 of 3 spans. Secondary: the approach AA pair; bonus: Red wave 1 (2 fighters at 60 s); wave 2 (T2 fighters) at 150 s; flak pairs on both banks and at the depot. Rewards flip `sector_c2`; the first success unlocks the Blue T3 scout and fighter and completes Act II. |
 The player's aircraft is the mission's first allowed aircraft unless the `aircraft` SceneRouter param
 (hangar, M4) names another allowed one (`MissionController.player_aircraft`, applied before the
 aircraft node is ready). Completability evidence: `tools/probe_mission_route.tscn` flies a scripted,
@@ -171,3 +190,14 @@ hostile aircraft within 1.2 km of any escorted unit as a threat. M05 at Pilot di
 20261219): fighter 73 s 2 stars (1 lost), scout 73 s 3 stars (1 lost), bomber 73 s 2 stars (1 lost),
 all successful. Control `PROBE_NO_WEAPONS=1`: fighter and scout fail (two bombers lost), the bomber
 still succeeds (the Red fighters chase the player's bomber). Escort balance needs a human playtest.
+
+**Act II probe results and playtest notes (M7-03, Pilot difficulty, `tools/probe_mission_roles.tscn`
+and `probe_mission_route.tscn`; the T2 runs are CI steps):**
+
+| Mission | Scripted result | Playtest notes (human check still open) |
+|---------|-----------------|-----------------------------------------|
+| M06 | Fighter T2: success in 73 s, no loss. Bomber T2 (`PROBE_PRIMARY=first`): success, 1 loss. Fighter T1 succeeds; bomber T1 runs out of lives (6 releases). | The train arrives at 40 s and the second truck column at 110 s: check that a human can switch between road and rail in time; the T1 bomber is too slow for moving targets, which is intended (Act II assumes the T2 unlock). |
+| M07 | Scripted night route: success in 47 s, 2 stars, no loss. | Check that the work lights read as targets on a phone screen at night and that the AA is visible enough to avoid. |
+| M08 | Bomber T2 and T1 (`first`): success, 12 releases, 1-2 losses. Fighter T2 (default order, AA first): success, 2 stars. Fighter T2 straight at the halls dies in the AA ring. | Wind drift: the scripted bomber crabs into the wind; check that a human reads the bomb-sight preview in wind. |
+| M09 | Informational only (as M02): the stock AI fighter defends itself instead of chasing bombers, so the raids get through. | Needs a human run: 9 bombers in three waves, 3 may reach the airfield; tune `fail_count` or wave intervals after the playtest. |
+| M10 | Bomber T2 (`first`): success, 8 releases, 3 losses. Fighter T2: success, 3 stars. Bomber T1 runs out of lives. | The finale is hard by design (4 flak pairs, 2 fighter waves); check that 2 wingmen make the T2 bomber run survivable for a human. |

@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://src/data/ground_unit_def.gd" id="1_def"]
 [ext_resource type="PackedScene" path="res://assets/ground/red/tank/gu_red_tank.glb" id="2_model"]
+[ext_resource type="PackedScene" path="res://assets/ground/red/tank/gu_red_tank_destroyed.glb" id="3_rubble"]
 
 [resource]
 script = ExtResource("1_def")
@@ -20,3 +21,4 @@ ground_accuracy = 0.7
 capture_weight = 1.0
 reaction_time = 0.8
 model = ExtResource("2_model")
+rubble_model = ExtResource("3_rubble")

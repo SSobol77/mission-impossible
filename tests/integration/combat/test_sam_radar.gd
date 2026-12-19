@@ -163,7 +163,8 @@ func test_definitions_and_spawner_support() -> void:
 		assert_array(def.validate()).is_empty()
 		assert_bool(Spawner._supports(def)).is_true()
 	assert_array((load("res://content/weapons/sam_missile.tres") as WeaponDef).validate()).is_empty()
-	assert_bool(Spawner._supports(load("res://content/units/blue_light_tank.tres") as GroundUnitDef)).is_false()
+	# Tanks and trucks spawn as convoy vehicles since M7-03.
+	assert_bool(Spawner._supports(load("res://content/units/blue_light_tank.tres") as GroundUnitDef)).is_true()
 	var sam: GroundUnitDef = (load("res://content/units/red_sam_site.tres") as GroundUnitDef).duplicate()
 	sam.lock_time_without_radar_s = 1.0
 	sam.weapon_id = &""

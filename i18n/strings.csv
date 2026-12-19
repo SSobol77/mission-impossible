@@ -240,3 +240,49 @@ MISSION_BENCHMARK_TITLE,Benchmark,Test wydajności
 MISSION_BENCHMARK_BRIEFING,"Performance benchmark: 16 aircraft, a full ground battle and AA fire over the ford, flown by the autopilot for 120 seconds.","Test wydajności: 16 samolotów, pełna bitwa naziemna i ogień przeciwlotniczy nad brodem; autopilot leci przez 120 sekund."
 OBJ_BENCHMARK,Benchmark run,Przebieg testu
 OBJ_BENCHMARK_BONUS,Destroy the Red fighters,Zniszcz myśliwce Czerwonych
+UNIT_RED_SUPPLY_WAGON,Red supply wagon,Wagon zaopatrzenia Czerwonych
+UNIT_RED_BRIDGE_SPAN,Iron Bridge span,Przęsło Żelaznego Mostu
+UNIT_RED_COOLING_TOWER,Red cooling tower,Chłodnia kominowa Czerwonych
+UNIT_RED_PRODUCTION_HALL,Red production hall,Hala produkcyjna Czerwonych
+MISSION_M06_TITLE,Rail and Road,Tory i droga
+MISSION_M06_BRIEFING,"Red supply columns cross Iron Valley from east to west: trucks on the valley road and a supply train on the main line. Destroy at least twelve of the twenty vehicles before they leave the valley in the west; if nine get through, the front gets its supplies. Two flak pairs guard the road and Red fighters will come to help.","Kolumny zaopatrzenia Czerwonych przejeżdżają przez Żelazną Dolinę ze wschodu na zachód: ciężarówki drogą w dolinie i pociąg zaopatrzeniowy główną linią. Zniszcz co najmniej dwanaście z dwudziestu pojazdów, zanim opuszczą dolinę na zachodzie; jeśli przejedzie dziewięć, front dostanie zaopatrzenie. Drogi pilnują dwie pary działek przeciwlotniczych, a na pomoc nadlecą myśliwce Czerwonych."
+OBJ_M06_CONVOY,Destroy 12 convoy vehicles before 9 escape west,"Zniszcz 12 pojazdów konwoju, zanim 9 ucieknie na zachód"
+OBJ_M06_AA,Destroy the flak along the road,Zniszcz flak wzdłuż drogi
+OBJ_M06_FIGHTERS,Shoot down the Red fighters,Zestrzel myśliwce Czerwonych
+MSG_M06_START,First column on the valley road. Hit them before the works!,Pierwsza kolumna na drodze w dolinie. Uderz przed hutą!
+MSG_M06_TRAIN,Supply train on the main line!,Pociąg zaopatrzeniowy na głównej linii!
+MSG_M06_FIGHTERS,Red fighters inbound from the north-west.,Myśliwce Czerwonych nadlatują z północnego zachodu.
+MSG_M06_SECOND,Second truck column entering the valley!,Druga kolumna ciężarówek wjeżdża do doliny!
+MISSION_M07_TITLE,Factory Lights,Światła fabryki
+MISSION_M07_BRIEFING,"Night over Iron Valley. The steel works run around the clock and their furnaces light up the sky. Photograph five sites with your camera: the blast furnace, the rolling mill, the rail sidings, the iron bridge and the supply depot in the north. Flak guards the works and a Watcher drone patrols the yard. Fly alone and stay out of the gunners' light.","Noc nad Żelazną Doliną. Huta pracuje bez przerwy, a jej piece rozświetlają niebo. Sfotografuj kamerą pięć miejsc: wielki piec, walcownię, bocznice kolejowe, żelazny most i skład zaopatrzenia na północy. Hutę osłania flak, a nad placem patroluje dron Obserwator. Lecisz sam; trzymaj się z dala od świateł artylerzystów."
+OBJ_M07_PHOTOS,Photograph the 5 lit sites,Sfotografuj 5 oświetlonych miejsc
+OBJ_M07_WATCHER,Shoot down the Watcher drone,Zestrzel drona Obserwatora
+MSG_M07_START,Cameras ready. Lights are your targets.,Kamery gotowe. Światła to twoje cele.
+MSG_M07_WATCHER,Watcher drone over the works. It will call the guns.,Dron Obserwator nad hutą. Naprowadzi działa.
+MSG_M07_DONE,All sites on film. Head home.,Wszystkie miejsca na zdjęciach. Wracaj do bazy.
+MISSION_M08_TITLE,Steel Works,Huta
+MISSION_M08_BRIEFING,"Your photos found the heart of the works: three production halls around the furnace. Destroy all three. The cooling tower east of the yard is a secondary target. A ring of flak guns sits well out from the halls, and a SAM site with its radar guards the canal in the north. Cross high, drop low only for the run, and mind the wind: it carries the bombs.","Twoje zdjęcia pokazały serce huty: trzy hale produkcyjne wokół wielkiego pieca. Zniszcz wszystkie trzy. Chłodnia kominowa na wschód od placu to cel dodatkowy. Pierścień działek przeciwlotniczych stoi daleko od hal, a stanowisko SAM z radarem pilnuje kanału na północy. Przelatuj wysoko, schodź nisko tylko do nalotu i uważaj na wiatr: znosi bomby."
+OBJ_M08_HALLS,Destroy the 3 production halls,Zniszcz 3 hale produkcyjne
+OBJ_M08_TOWER,Destroy the cooling tower,Zniszcz chłodnię kominową
+OBJ_M08_SAM,Destroy the SAM site,Zniszcz stanowisko SAM
+MSG_M08_START,"Overcast and windy over the works. Watch the bomb sight, it leads for the wind.","Nad hutą pochmurno i wietrznie. Patrz na celownik, uwzględnia wiatr."
+MSG_M08_HALLS_DOWN,The halls are burning. Production stopped!,Hale płoną. Produkcja stanęła!
+MSG_M08_TOWER_DOWN,Cooling tower down!,Chłodnia zniszczona!
+MISSION_M09_TITLE,Airfield Alpha,Lotnisko Alfa
+MISSION_M09_BRIEFING,"Red answers our raids: bomber waves are heading for Airfield Alpha from the north, the east and the west, each with a fighter escort. Stop them before they reach the field; if three bombers get over it, the airfield is lost. Your wingmen take off with you.","Czerwoni odpowiadają na nasze naloty: fale bombowców lecą na Lotnisko Alfa z północy, wschodu i zachodu, każda z eskortą myśliwców. Zatrzymaj je, zanim dolecą nad lotnisko; jeśli dotrą nad nie trzy bombowce, lotnisko przepadnie. Twoi skrzydłowi startują z tobą."
+OBJ_M09_RAIDS,Stop the 3 bomber waves (3 over the field fail),Zatrzymaj 3 fale bombowców (3 nad lotniskiem to porażka)
+OBJ_M09_ESCORTS,Shoot down the fighter escorts,Zestrzel eskortę myśliwców
+MSG_M09_START,Scramble! First raid reported in the north.,Alarm! Pierwszy nalot zgłoszony na północy.
+MSG_M09_NORTH,Bombers from the north with escort!,Bombowce z północy z eskortą!
+MSG_M09_EAST,Second wave from the east!,Druga fala ze wschodu!
+MSG_M09_WEST,Third wave from the west. Heavier bombers!,Trzecia fala z zachodu. Cięższe bombowce!
+MSG_M09_DONE,The raids are broken. Alpha holds!,Naloty rozbite. Alfa się trzyma!
+MISSION_M10_TITLE,Iron Bridge,Żelazny Most
+MISSION_M10_BRIEFING,"The Iron Bridge carries every Red train across the canal to the front. Drop two of its three spans and the line is cut. Flak covers the approach from the south, both canal banks and the depot; Red fighters will come in two waves. Your wingmen fly with you. This is the Act II finale.","Żelazny Most przewozi każdy pociąg Czerwonych przez kanał na front. Zrzuć dwa z trzech przęseł, a linia zostanie przerwana. Flak osłania podejście od południa, oba brzegi kanału i skład; myśliwce Czerwonych nadlecą dwiema falami. Lecą z tobą skrzydłowi. To finał Aktu II."
+OBJ_M10_BRIDGE,Destroy 2 of the 3 bridge spans,Zniszcz 2 z 3 przęseł mostu
+OBJ_M10_APPROACH,Destroy the flak on the southern approach,Zniszcz flak na południowym podejściu
+OBJ_M10_WAVE,Shoot down the first Red fighter wave,Zestrzel pierwszą falę myśliwców Czerwonych
+MSG_M10_START,Iron Bridge dead ahead. Clear the approach for the bombers.,Żelazny Most prosto przed nami. Oczyść podejście dla bombowców.
+MSG_M10_WAVE_1,Red fighters from the north-west!,Myśliwce Czerwonych z północnego zachodu!
+MSG_M10_WAVE_2,More fighters from the north-east!,Kolejne myśliwce z północnego wschodu!
+MSG_M10_APPROACH_DOWN,Approach is clear. Bombs on the spans!,Podejście czyste. Bomby na przęsła!

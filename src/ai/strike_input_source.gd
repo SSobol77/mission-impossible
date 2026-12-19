@@ -109,11 +109,16 @@ func poll(tick: int) -> ControlIntent:
 			_steer_to(intent, egress_point - at, flight)
 		return _finish(intent)
 	var aim: Vector2 = rel
+	var steer: Vector2 = rel
 	if attack == Attack.GUNS and projectile_speed > 0.0:
 		aim = rel + target.velocity * (dist / projectile_speed)
+		steer = aim
 	elif attack == Attack.BOMBS and aircraft.bomb_bay != null:
-		aim = rel + target.velocity * BombPool.fall_time(flight.position.y, aircraft.bomb_bay.weapon.fall_gravity)
-	var err: float = _steer_to(intent, aim, flight)
+		var weapon: WeaponDef = aircraft.bomb_bay.weapon
+		var fall: float = BombPool.fall_time(flight.position.y, weapon.fall_gravity)
+		aim = rel + target.velocity * fall
+		steer = wind_corrected_heading(aim, WeatherState.wind_now(), weapon.wind_drift, fall, flight.speed)
+	var err: float = _steer_to(intent, steer, flight)
 	var mark_def: MarkDef = aircraft.definition.mark
 	if mark and mark_def != null and dist <= mark_def.range_m and tick - _last_mark_tick >= MARK_TICKS:
 		if absf(err) <= mark_def.cone_deg * 0.5 and not _special_down:
@@ -135,6 +140,27 @@ func poll(tick: int) -> ControlIntent:
 		elif dist <= break_off_m:
 			_extending = true
 	return _finish(intent)
+
+
+## Direction to point the nose for a bomb run in wind (M7-03): the ground track must pass upwind of
+## the drop point by the bomb's own drift (`wind * wind_drift * fall_s`), and the aircraft crabs into
+## the wind so that its ground velocity (nose * speed + wind) runs along that track. Returns `aim`
+## unchanged in calm air or when the wind is too strong to hold the track.
+static func wind_corrected_heading(
+	aim: Vector2, wind: Vector2, wind_drift: float, fall_s: float, speed: float
+) -> Vector2:
+	if wind == Vector2.ZERO or speed <= 0.0:
+		return aim
+	var track: Vector2 = aim - wind * wind_drift * fall_s
+	if track.length_squared() < 1.0:
+		return aim
+	var d: Vector2 = track.normalized()
+	var along: float = d.dot(wind)
+	var root: float = along * along - wind.length_squared() + speed * speed
+	if root < 0.0:
+		return track
+	var ground_speed: float = along + sqrt(root)
+	return d * ground_speed - wind
 
 
 func reset() -> void:

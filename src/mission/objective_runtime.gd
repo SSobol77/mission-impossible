@@ -122,7 +122,9 @@ static func _group_count(mission: MissionDef, group_id: StringName) -> int:
 
 func _destroy(world: MissionWorld, mission: MissionDef, d: DestroyTargetsDef) -> ObjectiveDef.State:
 	if d.fail_area_marker != &"" and d.fail_count > 0:
-		breached = world.group_entered_area(d.target_group, d.fail_area_marker)
+		breached = 0
+		for group_id: StringName in d.target_groups():
+			breached += world.group_entered_area(group_id, d.fail_area_marker)
 		if breached >= d.fail_count:
 			return ObjectiveDef.State.FAILED
 	var total: int = 0
@@ -131,9 +133,9 @@ func _destroy(world: MissionWorld, mission: MissionDef, d: DestroyTargetsDef) ->
 		var placed: int = world.marker_units_total(marker)
 		total += placed
 		destroyed += placed - world.marker_units_alive(marker)
-	if d.target_group != &"":
-		total += _group_count(mission, d.target_group)
-		destroyed += _group_destroyed(world, d.target_group)
+	for group_id: StringName in d.target_groups():
+		total += _group_count(mission, group_id)
+		destroyed += _group_destroyed(world, group_id)
 	goal = d.required if d.required > 0 else total
 	progress = mini(destroyed, goal)
 	return ObjectiveDef.State.COMPLETED if goal > 0 and destroyed >= goal else ObjectiveDef.State.ACTIVE

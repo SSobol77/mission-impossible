@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="GroundUnitDef" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://src/data/ground_unit_def.gd" id="1_def"]
+[ext_resource type="PackedScene" path="res://assets/ground/red/wagon/gu_red_wagon.glb" id="2_model"]
+[ext_resource type="PackedScene" path="res://assets/ground/red/wagon/gu_red_wagon_destroyed.glb" id="3_rubble"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"red_supply_wagon"
+name_key = &"UNIT_RED_SUPPLY_WAGON"
+kind = 4
+team = 1
+max_hp = 70
+armor = 2
+collision_radius = 5.0
+move_speed = 13.0
+ground_damage = 0.0
+ground_range_m = 250.0
+capture_weight = 0.0
+model = ExtResource("2_model")
+rubble_model = ExtResource("3_rubble")

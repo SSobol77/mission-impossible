@@ -95,11 +95,11 @@ review sheets: `docs/assets/review/m7-01/`.
 | M03 | 5×5 km | day_clear | South-east of the ford | Capture point at the river ford (Red-owned at start); one ground lane from the Blue staging area (SE) across the ford to the Red rear (W bank). Implemented on the M1 test terrain (M4-09, `M03_MARKERS`/`LANE_FORD` in `tools/gen_test_map.py`); Border Skies art M5-11 (the second lane is not part of M5-11) | Red tanks, 2 AA (W bank, out of flak range of the ford), 1 fighter, 120 s after the AA guns fall | Ford with ruined bridge |
 | M04 | 4×4 km | day_overcast | South | Fuel depot cluster (5 tanks) in the north-west valley (west bank). Implemented on the M1 test terrain (M5-07, `M04_MARKERS` in `tools/gen_test_map.py`): depot at (-850, -950), tanks on a 55 m circle; Border Skies art, depot yard and gas holder M5-11 | AA ring (3 flak guns on a 600 m circle around the depot), flak line (2 guns on the east bank, covering the river route) | Depot tanks |
 | M05 | 5×5 km | dusk | Escorting 3 Blue bombers from S | Bombers path to bridgehead at north. Implemented on the M1 test terrain (M5-08, `M05_MARKERS` in `tools/gen_test_map.py`): bombers from (300, 1800) to `area_bridgehead` (-300, -1500, r 350) | Fighter waves (NE at 20 s, W at 45 s), 2 flak guns at the river crossing | Bridgehead |
-| M06 | 5×5 km | day_overcast | East | Convoy routes: rail + road, exits west | Escorts, Hornet swarm | Rail bridge |
-| M07 | 4×4 km | night | South | Photograph 5 lit factory targets | AA with searchlights, Watcher | Steel works chimneys |
-| M08 | 5×5 km | day_overcast | South | 3 production halls + cooling tower | Heavy AA, 1 SAM | Cooling tower |
-| M09 | 4×4 km | day_clear | Over own airfield | Defend airfield (waves from 3 directions) | Bombers, Hornets, fighters | Airfield tower |
-| M10 | 5×5 km | dusk | South | Iron rail bridge (3 segments) | Flak carpet, fighters | Iron bridge |
+| M06 | 4×4 km (Iron Valley terrain) | day_overcast | East (1850, 560) | Convoy lanes `lane_convoy_road` / `lane_convoy_rail` from the east edge (x 1950) to the exit area at the west edge (x −1950); trucks on the road, train on the main line | 2 + 2 AA along the routes, 2 fighters at 90 s (the Hornet swarm waits for the drone roster) | Rail bridge + steel works |
+| M07 | 4×4 km (Iron Valley terrain) | night | South | Photograph 5 lit targets: furnace, mill, sidings, rail bridge, north depot (OmniLight work lights) | AA at works, yard and bridge, Watcher (searchlights not yet) | Steel works chimneys |
+| M08 | 4×4 km (Iron Valley terrain) | day_overcast + overcast weather (wind) | South | 3 production halls in the steel works yard (−650, −650) + cooling tower | AA ring of 3 pairs 760 m out, SAM + radar north | Cooling tower + steel works |
+| M09 | 4×4 km (Iron Valley terrain) | day_clear | Over own airfield (650, 1450) | Defend the airfield (r 380 m) against bomber waves from north, east, west | Bombers with fighter escorts (Hornets wait for the drone roster) | Blue airfield |
+| M10 | 4×4 km (Iron Valley terrain) | dusk | South | Iron rail bridge over the ravine (x 170, z −1250): 3 span units, 2 needed | 4 flak pairs (approach, both banks, depot), 2 fighter waves | Iron bridge (piers + span units) |
 | M11 | 6×6 km | day_clear | Sea side (west) | Photograph radar sites along cliffs | First SAMs + radar network, Jammer | Lighthouse cape |
 | M12 | 6×6 km | day_clear | Sea | Support beach landing: 3 capture points | Bunkers, AA, tanks | Beach + bunkers |
 | M13 | 5×5 km | storm | Centre | Intercept bombers in storm, wind drift | Bombers, escorts, low visibility | Lighthouse (light beam) |
@@ -110,6 +110,17 @@ review sheets: `docs/assets/review/m7-01/`.
 | M18 | 5×5 km | dusk | Own airfield | Defend last airfield, final Red push | All types | Airfield |
 | M19 | 6×6 km | night | South | Destroy air defence grid: 4 radars, 6 SAMs | SAM network, Jammers | Radar domes |
 | M20 | 6×6 km | dusk → night | Airfield | Multi-stage: recon → strike HQ parts → survive counter-attack; aircraft swap at airfield | Everything | Red Citadel |
+
+Act II maps (M7-03): `tools/gen_iron_valley_maps.py` (deterministic, `--check` in CI) builds one
+6 × 6 km Iron Valley terrain (3 × 3 chunks, 50 m cells, 10 m rows around the ravine; the outer
+1 km ring rises as decoration) shared by M06-M10, with a main rail line, a northern branch over the
+ravine, a siding, the road network and the Blue runway flattened into it, birch woods and dead
+trees, and the M7-01 kit props. Each `content/missions/m06..m10/map.tscn` places its own markers,
+lanes (Curve3D sampled every 50 m), scenery (sky_art steel works, kit rail bridge or the bridge
+piers in M10, Blue airfield, Red depot) and lights. New unit models from the same tool:
+`gu_red_wagon`, `gu_red_cooling_tower`, `gu_red_bridge_span` (+ `_destroyed`). Measured on llvmpipe
+HIGH: ≤ 35 draw calls, ≤ 30k primitives (`tools/probe_map_render.tscn`); review sheets:
+`docs/assets/review/m7-03/`.
 
 M00 (M3-08, art M5-11): markers on the M1 test terrain (player spawn south, target drone circuit centre, AA site, low-pass area); the dam spans the river in the north and the Blue airfield lies south-east. All Act I map scenes are written by `tools/gen_border_kit.py`.
 

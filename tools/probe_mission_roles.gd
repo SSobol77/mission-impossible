@@ -16,10 +16,12 @@
 ## threat range also counts around every escorted unit.
 ## Run: godot --headless --fixed-fps 60 --path . res://tools/probe_mission_roles.tscn
 ## Env: PROBE_MISSION (default res://content/missions/m03/mission.tres), PROBE_ROLES (comma list of
-## scout, fighter, bomber; default all allowed), PROBE_TIMEOUT_S (default: the mission's time limit
+## scout, fighter, bomber; default all allowed), PROBE_AIRCRAFT (comma list of AircraftDef ids, e.g.
+## blue_bomber_t2; default all allowed), PROBE_TIMEOUT_S (default: the mission's time limit
 ## + 5 s), PROBE_TRACE=1 (one state line every 2 s), PROBE_NO_WEAPONS=1 (control run: same passes
 ## without firing, auto fire or releasing; the mission is expected to fail), PROBE_PRIMARY=first|last
-## (sites of the primary DestroyTargets groups are attacked before / only after every other site; "last"
+## (sites of the primary DestroyTargets groups, extra groups and target markers are attacked before / only
+## after every other site; "last"
 ## is a player going for all stars, since the mission ends when the primary objective completes). Prints one JSON
 ## line per role; exit 0 only when every role succeeded.
 extends Node
@@ -67,9 +69,15 @@ func _ready() -> void:
 	var wanted: PackedStringArray = PackedStringArray()
 	if OS.has_environment("PROBE_ROLES"):
 		wanted = OS.get_environment("PROBE_ROLES").split(",", false)
+	var ids: PackedStringArray = PackedStringArray()
+	if OS.has_environment("PROBE_AIRCRAFT"):
+		ids = OS.get_environment("PROBE_AIRCRAFT").split(",", false)
 	for def: AircraftDef in mission.allowed_aircraft:
-		if wanted.is_empty() or wanted.has(ROLE_NAMES[def.role]):
-			_queue.append(def)
+		if not wanted.is_empty() and not wanted.has(ROLE_NAMES[def.role]):
+			continue
+		if not ids.is_empty() and not ids.has(String(def.id)):
+			continue
+		_queue.append(def)
 	_timeout_s = mission.time_limit_s + 5.0 if mission.time_limit_s > 0.0 else 600.0
 	if OS.has_environment("PROBE_TIMEOUT_S"):
 		_timeout_s = OS.get_environment("PROBE_TIMEOUT_S").to_float()
@@ -79,8 +87,12 @@ func _ready() -> void:
 		if objective is EscortUnitDef:
 			_escort_group = (objective as EscortUnitDef).escort_group
 		var destroy: DestroyTargetsDef = objective as DestroyTargetsDef
-		if destroy != null and destroy.role == ObjectiveDef.Role.PRIMARY and destroy.target_group != &"":
-			_primary_groups.append(destroy.target_group)
+		if destroy != null and destroy.role == ObjectiveDef.Role.PRIMARY:
+			_primary_groups.append_array(destroy.target_groups())
+			# Map-placed targets (M7-03 bridge spans): the groups spawned on the target markers.
+			for group: SpawnGroupDef in mission.spawn_groups:
+				if destroy.target_markers.has(group.spawn_marker):
+					_primary_groups.append(group.id)
 	_start_next()
 
 

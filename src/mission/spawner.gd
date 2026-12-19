@@ -29,6 +29,7 @@ const AA_SCENE: PackedScene = preload("res://src/combat/aa_gun.tscn")
 const SAM_SCENE: PackedScene = preload("res://src/combat/sam_site.tscn")
 const RADAR_SCENE: PackedScene = preload("res://src/combat/radar_station.tscn")
 const STRUCTURE_SCENE: PackedScene = preload("res://src/combat/structure_site.tscn")
+const CONVOY_SCENE: PackedScene = preload("res://src/combat/convoy_vehicle.tscn")
 
 ## Seconds a destroyed aircraft stays (explosion, debris) before it returns to its pool.
 @export_range(0.0, 30.0, 0.5, "suffix:s") var wreck_time_s: float = 4.0
@@ -150,6 +151,8 @@ func request(group: SpawnGroupDef) -> bool:
 		errors.append("spawn group '%s': marker '%s' not on the map" % [group.id, group.spawn_marker])
 	if not _supports(group.unit):
 		errors.append("spawn group '%s': unit kind is not spawnable yet" % group.id)
+	elif _is_vehicle(group.unit) and not marker(group.patrol_marker) is LanePath3D:
+		errors.append("spawn group '%s': vehicles need a lane as patrol_marker" % group.id)
 	if not errors.is_empty():
 		push_error("Spawner: %s" % ", ".join(errors))
 		return false
@@ -346,6 +349,9 @@ func _spawn_one(group: SpawnGroupDef, index: int) -> void:
 	else:
 		var site: GroundSite = node as GroundSite
 		site.activate(Vector3(ground_pos.x, at.global_position.y, ground_pos.y), heading)
+		var vehicle: ConvoyVehicle = site as ConvoyVehicle
+		if vehicle != null:
+			vehicle.follow(marker(group.patrol_marker) as LanePath3D)
 		unit.health = site.health
 		unit.target = site.combat_target
 	if projectile_pool != null:
@@ -431,6 +437,8 @@ func _create_ground(def: GroundUnitDef) -> GroundSite:
 		scene = RADAR_SCENE
 	elif def.kind == GroundUnitDef.Kind.STRUCTURE:
 		scene = STRUCTURE_SCENE
+	elif _is_vehicle(def):
+		scene = CONVOY_SCENE
 	var site: GroundSite = scene.instantiate()
 	site.definition = def
 	site.difficulty = difficulty
@@ -445,8 +453,9 @@ func _create_ground(def: GroundUnitDef) -> GroundSite:
 	return site
 
 
-## Unit kinds with a runtime scene: aircraft and static ground sites (AA gun, SAM site, radar
-## station, structure). Tanks and trucks belong to the lane ground battle (GroundBattle), not to spawn groups.
+## Unit kinds with a runtime scene: aircraft, static ground sites (AA gun, SAM site, radar station,
+## structure) and convoy vehicles (tank, truck: M7-03, they drive the group's `patrol_marker` lane).
+## Tanks and trucks of the lane ground battle (GroundBattle) are simulated there, not spawned here.
 static func _supports(def: Resource) -> bool:
 	if def is AircraftDef:
 		return true
@@ -458,7 +467,14 @@ static func _supports(def: Resource) -> bool:
 		or kind == GroundUnitDef.Kind.SAM
 		or kind == GroundUnitDef.Kind.RADAR
 		or kind == GroundUnitDef.Kind.STRUCTURE
+		or kind == GroundUnitDef.Kind.TRUCK
+		or kind == GroundUnitDef.Kind.TANK
 	)
+
+
+static func _is_vehicle(def: Resource) -> bool:
+	var ground: GroundUnitDef = def as GroundUnitDef
+	return ground != null and (ground.kind == GroundUnitDef.Kind.TRUCK or ground.kind == GroundUnitDef.Kind.TANK)
 
 
 static func _def_id(def: Resource) -> String:

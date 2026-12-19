@@ -1,0 +1,167 @@
+[gd_resource type="Resource" script_class="MissionDef" format=3]
+
+[ext_resource type="Script" path="res://src/data/mission/mission_def.gd" id="1_mission_def"]
+[ext_resource type="PackedScene" path="res://content/missions/m08/map.tscn" id="2_map"]
+[ext_resource type="Resource" path="res://content/aircraft/blue_bomber_t2.tres" id="3_blue_bomber_t2"]
+[ext_resource type="Resource" path="res://content/aircraft/blue_bomber_t1.tres" id="4_blue_bomber_t1"]
+[ext_resource type="Resource" path="res://content/aircraft/blue_fighter_t2.tres" id="5_blue_fighter_t2"]
+[ext_resource type="Script" path="res://src/data/mission/destroy_targets_def.gd" id="6_destroy_targets_def"]
+[ext_resource type="Script" path="res://src/data/mission/reward_def.gd" id="7_reward_def"]
+[ext_resource type="Script" path="res://src/data/mission/spawn_group_def.gd" id="8_spawn_group_def"]
+[ext_resource type="Resource" path="res://content/units/red_production_hall.tres" id="9_red_production_hall"]
+[ext_resource type="Resource" path="res://content/units/red_cooling_tower.tres" id="10_red_cooling_tower"]
+[ext_resource type="Resource" path="res://content/units/red_aa_gun.tres" id="11_red_aa_gun"]
+[ext_resource type="Resource" path="res://content/units/red_sam_site.tres" id="12_red_sam_site"]
+[ext_resource type="Resource" path="res://content/units/red_radar.tres" id="13_red_radar"]
+[ext_resource type="Script" path="res://src/data/mission/show_message_action_def.gd" id="14_show_message_action_def"]
+[ext_resource type="Script" path="res://src/data/mission/time_condition_def.gd" id="15_time_condition_def"]
+[ext_resource type="Script" path="res://src/data/mission/trigger_def.gd" id="16_trigger_def"]
+[ext_resource type="Script" path="res://src/data/mission/trigger_condition_def.gd" id="17_trigger_condition_def"]
+[ext_resource type="Script" path="res://src/data/mission/trigger_action_def.gd" id="18_trigger_action_def"]
+[ext_resource type="Script" path="res://src/data/mission/objective_state_condition_def.gd" id="19_objective_state_condition_def"]
+[ext_resource type="Script" path="res://src/data/aircraft_def.gd" id="20_aircraft_def"]
+[ext_resource type="Script" path="res://src/data/mission/objective_def.gd" id="21_objective_def"]
+[ext_resource type="Resource" path="res://content/weather/overcast.tres" id="22_overcast"]
+
+[sub_resource type="Resource" id="Objective_halls"]
+script = ExtResource("6_destroy_targets_def")
+target_group = &"halls"
+id = &"halls"
+title_key = &"OBJ_M08_HALLS"
+
+[sub_resource type="Resource" id="Objective_tower_down"]
+script = ExtResource("6_destroy_targets_def")
+target_group = &"cooling_tower"
+id = &"tower_down"
+role = 1
+title_key = &"OBJ_M08_TOWER"
+
+[sub_resource type="Resource" id="Objective_sam_down"]
+script = ExtResource("6_destroy_targets_def")
+target_group = &"sam"
+id = &"sam_down"
+role = 2
+title_key = &"OBJ_M08_SAM"
+
+[sub_resource type="Resource" id="Rewards"]
+script = ExtResource("7_reward_def")
+base_credits = 240
+per_star_credits = 90
+per_kill_credits = 5
+sectors_flipped = Array[StringName]([])
+
+[sub_resource type="Resource" id="Group_halls"]
+script = ExtResource("8_spawn_group_def")
+id = &"halls"
+unit = ExtResource("9_red_production_hall")
+count = 3
+spawn_marker = &"halls"
+spawn_at_start = true
+
+[sub_resource type="Resource" id="Group_cooling_tower"]
+script = ExtResource("8_spawn_group_def")
+id = &"cooling_tower"
+unit = ExtResource("10_red_cooling_tower")
+spawn_marker = &"cooling_tower"
+spawn_at_start = true
+
+[sub_resource type="Resource" id="Group_aa_north"]
+script = ExtResource("8_spawn_group_def")
+id = &"aa_north"
+unit = ExtResource("11_red_aa_gun")
+count = 2
+spawn_marker = &"aa_ring_north"
+spawn_at_start = true
+
+[sub_resource type="Resource" id="Group_aa_south"]
+script = ExtResource("8_spawn_group_def")
+id = &"aa_south"
+unit = ExtResource("11_red_aa_gun")
+count = 2
+spawn_marker = &"aa_ring_south"
+spawn_at_start = true
+
+[sub_resource type="Resource" id="Group_aa_east"]
+script = ExtResource("8_spawn_group_def")
+id = &"aa_east"
+unit = ExtResource("11_red_aa_gun")
+count = 2
+spawn_marker = &"aa_ring_east"
+spawn_at_start = true
+
+[sub_resource type="Resource" id="Group_sam"]
+script = ExtResource("8_spawn_group_def")
+id = &"sam"
+unit = ExtResource("12_red_sam_site")
+spawn_marker = &"sam_site"
+spawn_at_start = true
+
+[sub_resource type="Resource" id="Group_radar"]
+script = ExtResource("8_spawn_group_def")
+id = &"radar"
+unit = ExtResource("13_red_radar")
+spawn_marker = &"radar_north"
+spawn_at_start = true
+
+[sub_resource type="Resource" id="Act_start"]
+script = ExtResource("14_show_message_action_def")
+text_key = &"MSG_M08_START"
+duration_s = 5.0
+
+[sub_resource type="Resource" id="Cond_start"]
+script = ExtResource("15_time_condition_def")
+after_s = 0.5
+
+[sub_resource type="Resource" id="Trigger_start"]
+script = ExtResource("16_trigger_def")
+id = &"start"
+conditions = Array[ExtResource("17_trigger_condition_def")]([SubResource("Cond_start")])
+actions = Array[ExtResource("18_trigger_action_def")]([SubResource("Act_start")])
+
+[sub_resource type="Resource" id="Act_halls_done"]
+script = ExtResource("14_show_message_action_def")
+text_key = &"MSG_M08_HALLS_DOWN"
+duration_s = 4.0
+
+[sub_resource type="Resource" id="Cond_halls_done"]
+script = ExtResource("19_objective_state_condition_def")
+objective_id = &"halls"
+
+[sub_resource type="Resource" id="Trigger_halls_done"]
+script = ExtResource("16_trigger_def")
+id = &"halls_done"
+conditions = Array[ExtResource("17_trigger_condition_def")]([SubResource("Cond_halls_done")])
+actions = Array[ExtResource("18_trigger_action_def")]([SubResource("Act_halls_done")])
+
+[sub_resource type="Resource" id="Act_tower_done"]
+script = ExtResource("14_show_message_action_def")
+text_key = &"MSG_M08_TOWER_DOWN"
+speaker = 2
+duration_s = 4.0
+
+[sub_resource type="Resource" id="Cond_tower_done"]
+script = ExtResource("19_objective_state_condition_def")
+objective_id = &"tower_down"
+
+[sub_resource type="Resource" id="Trigger_tower_done"]
+script = ExtResource("16_trigger_def")
+id = &"tower_done"
+conditions = Array[ExtResource("17_trigger_condition_def")]([SubResource("Cond_tower_done")])
+actions = Array[ExtResource("18_trigger_action_def")]([SubResource("Act_tower_done")])
+
+[resource]
+script = ExtResource("1_mission_def")
+id = &"m08"
+title_key = &"MISSION_M08_TITLE"
+briefing_key = &"MISSION_M08_BRIEFING"
+map_scene = ExtResource("2_map")
+mission_seed = 20261222
+allowed_aircraft = Array[ExtResource("20_aircraft_def")]([ExtResource("3_blue_bomber_t2"), ExtResource("4_blue_bomber_t1"), ExtResource("5_blue_fighter_t2")])
+recommended_role = 2
+player_lives = 3
+time_limit_s = 540.0
+objectives = Array[ExtResource("21_objective_def")]([SubResource("Objective_halls"), SubResource("Objective_tower_down"), SubResource("Objective_sam_down")])
+triggers = Array[ExtResource("16_trigger_def")]([SubResource("Trigger_start"), SubResource("Trigger_halls_done"), SubResource("Trigger_tower_done")])
+spawn_groups = Array[ExtResource("8_spawn_group_def")]([SubResource("Group_halls"), SubResource("Group_cooling_tower"), SubResource("Group_aa_north"), SubResource("Group_aa_south"), SubResource("Group_aa_east"), SubResource("Group_sam"), SubResource("Group_radar")])
+rewards = SubResource("Rewards")
+weather = ExtResource("22_overcast")

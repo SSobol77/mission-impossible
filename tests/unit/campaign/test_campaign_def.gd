@@ -38,8 +38,12 @@ func test_shipped_campaign_is_valid() -> void:
 	assert_int(campaign.acts.size()).is_equal(4)
 	(
 		assert_array(campaign.missions.map(func(n: CampaignMissionDef) -> StringName: return n.id))
-		. contains_exactly([&"m00", &"m01", &"m02", &"m03", &"m04", &"m05"])
+		. contains_exactly([&"m00", &"m01", &"m02", &"m03", &"m04", &"m05", &"m06", &"m07", &"m08", &"m09", &"m10"])
 	)
+	# Act II (M7-03): every node belongs to act 2 and its finale is M10.
+	for node: CampaignMissionDef in campaign.missions:
+		assert_int(node.act).is_equal(2 if String(node.id) >= "m06" else 1)
+	assert_str(String(campaign.act(2).finale)).is_equal("m10")
 
 
 func test_status_follows_prerequisites() -> void:
@@ -63,8 +67,28 @@ func test_status_follows_prerequisites() -> void:
 func test_next_mission_falls_back_to_last_completed() -> void:
 	var open: CampaignState = _state({"m00": 1, "m01": 1, "m02": 1, "m03": 1})
 	assert_str(String(campaign.next_mission(open).id)).is_equal("m04")
-	var done: CampaignState = _state({"m00": 1, "m01": 1, "m02": 1, "m03": 1, "m04": 1, "m05": 1})
-	assert_str(String(campaign.next_mission(done).id)).is_equal("m05")
+	var act_one: CampaignState = _state({"m00": 1, "m01": 1, "m02": 1, "m03": 1, "m04": 1, "m05": 1})
+	assert_str(String(campaign.next_mission(act_one).id)).is_equal("m06")
+	assert_int(campaign.current_act(act_one)).is_equal(2)
+	var stars: Dictionary = {}
+	for node: CampaignMissionDef in campaign.missions:
+		stars[String(node.id)] = 1
+	assert_str(String(campaign.next_mission(_state(stars)).id)).is_equal("m10")
+
+
+func test_act_two_graph() -> void:
+	var act_one: CampaignState = _state({"m00": 1, "m01": 1, "m02": 1, "m03": 1, "m04": 1, "m05": 1})
+	assert_int(campaign.status(&"m06", act_one)).is_equal(CampaignDef.Status.AVAILABLE)
+	assert_int(campaign.status(&"m07", act_one)).is_equal(CampaignDef.Status.AVAILABLE)
+	assert_int(campaign.status(&"m08", act_one)).is_equal(CampaignDef.Status.LOCKED)
+	var recon: CampaignState = _state({"m00": 1, "m01": 1, "m02": 1, "m03": 1, "m04": 1, "m05": 1, "m07": 1})
+	assert_int(campaign.status(&"m08", recon)).is_equal(CampaignDef.Status.AVAILABLE)
+	assert_int(campaign.status(&"m09", recon)).is_equal(CampaignDef.Status.LOCKED)
+	var before_finale: Dictionary = {"m00": 1, "m01": 1, "m02": 1, "m03": 1, "m04": 1, "m05": 1, "m06": 1, "m07": 1}
+	before_finale["m08"] = 1
+	assert_int(campaign.status(&"m10", _state(before_finale))).is_equal(CampaignDef.Status.LOCKED)
+	before_finale["m09"] = 1
+	assert_int(campaign.status(&"m10", _state(before_finale))).is_equal(CampaignDef.Status.AVAILABLE)
 
 
 func test_owners_start_with_home_column_blue_and_follow_save() -> void:
