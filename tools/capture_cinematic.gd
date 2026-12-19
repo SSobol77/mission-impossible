@@ -5,8 +5,12 @@
 ##   xvfb-run -a godot --rendering-driver opengl3 --resolution 1920x1080 --fixed-fps 60 \
 ##     --write-movie /tmp/trailer.avi --path . res://tools/capture_cinematic.tscn
 ## Env: CINEMATIC (id, default `trailer`), CAPTURE_TIER (low|medium|high, default high),
-## CAPTURE_LOCALE (subtitle language, default en).
+## CAPTURE_LOCALE (subtitle language, default en). Store stills (M8-05): CAPTURE_STILLS /
+## CAPTURE_STILL_DIR / CAPTURE_STILL_PREFIX (StillCapture); quits after the last still.
 extends Node
+
+var _stills: StillCapture = StillCapture.from_env()
+var _elapsed: float = 0.0
 
 
 func _ready() -> void:
@@ -23,3 +27,12 @@ func _ready() -> void:
 	screen.navigate = false
 	screen.navigation_requested.connect(func(_path: String) -> void: get_tree().quit())
 	add_child(screen)
+
+
+func _process(delta: float) -> void:
+	if not _stills.enabled():
+		return
+	_elapsed += delta
+	_stills.update(_elapsed, get_viewport())
+	if _stills.done():
+		get_tree().quit()

@@ -61,7 +61,14 @@ labels: type:content, area:platform, prio:P0, size:M
 depends: M8-03
 
 **Acceptance criteria**
-- [ ] Screenshots for phone and tablet sizes, PL + EN descriptions, feature graphic, trailer (optional).
+- [x] Screenshots for phone and tablet sizes, PL + EN descriptions, feature graphic, trailer (optional).
+
+_Status (M8-05): `docs/store/listing-en.md` / `listing-pl.md` hold every listing field within the store limits
+(`tools/store_assets.py --check-listing`, CI). `tools/capture_store_screenshots.sh` captures 8 screenshots per device
+(Play phone 1920x1080, Play tablet 2560x1600, iPhone 6.9" 2868x1320, iPad 13" 2752x2064) and language: trailer stills
+plus the real campaign map, briefing, hangar, mission HUD and results screens, and builds the 1024x500 feature graphic
+from a trailer still and the logo; `--check-shots` validates sizes and formats. The trailer comes from
+`tools/capture_trailer.sh` (M7-11). Uploading to the consoles is an owner step (M8-08)._
 
 ## [M8-06] Crash and error reporting decision
 labels: type:tech, area:core, prio:P1, size:S
