@@ -96,7 +96,7 @@ workflow initialises the clone manually with `git init --object-format=sha256` (
 | Workflow | Trigger | Runner | Steps |
 |----------|---------|--------|-------|
 | `ci.yml` | push, PR | ubuntu-latest | checkout (LFS) → cache Godot + templates → `gdformat --check` + `gdlint` → `godot --headless --import` → architecture check → content validation → gdUnit4 tests → JUnit report |
-| `build-linux.yml` | push to `main`, tags, manual, PRs touching export inputs | ubuntu-24.04 | Linux templates (SHA-512 verified, cached) → `tools/export_linux.sh` (export Release, headless smoke run, `.tar.gz` + `.sha256`) → artifact; Flatpak bundle added in M8-01 |
+| `build-linux.yml` | push to `main`, tags, manual, PRs touching export inputs | ubuntu-24.04 | Linux templates (SHA-512 verified, cached) → `tools/export_linux.sh` (export Release, headless smoke run, `.tar.gz` + `.sha256`) → `tools/build_flatpak.sh --install` (`.flatpak` bundle, installed for the runner user, `flatpak run … --headless` smoke run) → artifact (tar.gz + flatpak + checksums) |
 | `build-android.yml` | push to `main`, tags, manual, PRs touching export inputs | ubuntu-24.04 | JDK 17 (Temurin) + SDK build-tools 36.1.0 → Android templates (SHA-512 verified, cached) → `tools/export_android.sh` (arm64 debug APK, content + signature check) → artifact |
 | `build-android-release.yml` | push to `main`, tags, manual, PRs touching export inputs | ubuntu-24.04 | JDK 17 + SDK platform 36, build-tools 36.1.0, NDK 29.0.14206865 → templates incl. `android_source.zip` → upload key from secrets (never on PRs) → `tools/export_android_release.sh` (Gradle build, signed arm64 AAB, content + signature check) → artifact; §6 |
 | `build-ios.yml` | tags, manual, PRs touching export inputs | macos-15 | Godot 4.8 macOS arm64 + `ios.zip` template (SHA-512 verified, cached) → `tools/export_ios.sh`: Xcode project from preset `iOS`; without signing secrets (always on PRs) an unsigned `xcodebuild archive` (compile proof: arm64 executable, `.pck` inside); with secrets a temporary keychain, signed App Store IPA, `codesign --verify`, optional TestFlight upload; keychain and key files deleted in `always()` steps; §7 |
@@ -124,7 +124,20 @@ for the keystore and the key, so the key password must equal `ANDROID_KEYSTORE_P
 
 ## 4. Linux packaging
 
-- **Flatpak** (`packaging/flatpak/io.github.ssobol77.SkyClans.yml`): runtime `org.freedesktop.Platform`, exported Godot binary + PCK, `.desktop`, AppStream metainfo, icons. Permissions: `--socket=wayland`, `--socket=fallback-x11`, `--device=dri`, `--socket=pulseaudio`, `--device=input` (gamepads); no network, no home access.
+- **Flatpak** (M8-01, `packaging/flatpak/io.github.ssobol77.SkyClans.yml`): runtime `org.freedesktop.Platform`
+  26.08, packages the Godot release export (no engine build inside flatpak-builder). Files in `packaging/flatpak/`:
+  manifest, `.desktop`, AppStream metainfo (`appstreamcli validate --no-net` clean; OARS `violence-fantasy:
+  moderate`, a `<release>` entry for every shipped `config/version`), and `sky-clans.sh`, the `/app/bin/sky-clans`
+  launcher that passes `--display-driver wayland` when `WAYLAND_DISPLAY` is set (the X11 socket exists in the sandbox
+  only without a Wayland compositor). Icons: `icon.svg` as scalable plus 64/128/256/512 px PNGs rendered with
+  `rsvg-convert` at build time (not committed; the final icon comes with M8-03).
+  Permissions: `--socket=wayland`, `--socket=fallback-x11`, `--share=ipc` (X11 shared memory), `--device=dri`,
+  `--socket=pulseaudio`, `--device=input` (gamepads; Flatpak ≥ 1.15.6, Debian 13 ships 1.16); no network, no
+  filesystem access. Saves live in `~/.var/app/io.github.ssobol77.SkyClans/data/godot/app_userdata/Sky Clans`.
+  Build: `./tools/export_linux.sh && ./tools/build_flatpak.sh [--install]` (needs `flatpak flatpak-builder
+  librsvg2-bin appstream desktop-file-utils` and the Flathub remote) → `build/sky-clans-linux-x86_64.flatpak`.
+  User install: `flatpak install --user sky-clans-linux-x86_64.flatpak` (the bundle names Flathub as runtime
+  repo), run `flatpak run io.github.ssobol77.SkyClans`. Contract: `tests/tools/test_flatpak_manifest.py`.
 - **Portable tar.gz**: binary + PCK + `.desktop` + icon + `install.sh` (user-local install to `~/.local`).
 - Tested on Debian 13 (GNOME, Wayland) and Fedora (latest, KDE/GNOME, Wayland) + X11 session.
 
