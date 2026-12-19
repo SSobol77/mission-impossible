@@ -3913,6 +3913,14 @@ INSERT INTO "artifact_changes" VALUES(89,'tools/gen_biome_kits.py','added',NULL,
 INSERT INTO "artifact_changes" VALUES(89,'tools/probe_biome_kits.gd','added',NULL,188,0);
 INSERT INTO "artifact_changes" VALUES(89,'tools/probe_biome_kits.gd.uid','added',NULL,1,0);
 INSERT INTO "artifact_changes" VALUES(89,'tools/probe_biome_kits.tscn','added',NULL,6,0);
+INSERT INTO "artifact_changes" VALUES(90,'CLAUDE.md','modified',NULL,1,0);
+INSERT INTO "artifact_changes" VALUES(90,'docs/08-build-release.md','modified',NULL,12,0);
+INSERT INTO "artifact_changes" VALUES(90,'docs/09-testing-qa.md','modified',NULL,4,1);
+INSERT INTO "artifact_changes" VALUES(90,'export_presets.cfg','modified',NULL,63,0);
+INSERT INTO "artifact_changes" VALUES(90,'project.godot','modified',NULL,1,0);
+INSERT INTO "artifact_changes" VALUES(90,'tests/tools/test_android_emulator.py','modified',NULL,3,1);
+INSERT INTO "artifact_changes" VALUES(90,'tests/tools/test_export_presets.py','modified',NULL,23,0);
+INSERT INTO "artifact_changes" VALUES(90,'tools/export_android_emulator.sh','added',NULL,68,0);
 CREATE TABLE artifact_dependencies (
     from_path TEXT NOT NULL REFERENCES artifacts(path),
     to_path   TEXT NOT NULL,                       -- may point to a not-yet-indexed path
@@ -6720,7 +6728,7 @@ CREATE TABLE artifacts (
     created_run  INTEGER REFERENCES runs(id),
     last_run     INTEGER REFERENCES runs(id)
 );
-INSERT INTO "artifacts" VALUES('CLAUDE.md','doc','root','active',1,89);
+INSERT INTO "artifacts" VALUES('CLAUDE.md','doc','root','active',1,90);
 INSERT INTO "artifacts" VALUES('README.md','doc','root','active',1,67);
 INSERT INTO "artifacts" VALUES('tools/impl_index.py','tool','tools','active',1,67);
 INSERT INTO "artifacts" VALUES('tools/sync_backlog.py','tool','tools','active',1,81);
@@ -6731,8 +6739,8 @@ INSERT INTO "artifacts" VALUES('docs/04-aircraft-units.md','doc','docs','active'
 INSERT INTO "artifacts" VALUES('docs/05-campaign-missions.md','doc','docs','active',1,77);
 INSERT INTO "artifacts" VALUES('docs/06-controls-ux.md','doc','docs','active',1,84);
 INSERT INTO "artifacts" VALUES('docs/07-performance-budgets.md','doc','docs','active',1,86);
-INSERT INTO "artifacts" VALUES('docs/08-build-release.md','doc','docs','active',1,88);
-INSERT INTO "artifacts" VALUES('docs/09-testing-qa.md','doc','docs','active',1,85);
+INSERT INTO "artifacts" VALUES('docs/08-build-release.md','doc','docs','active',1,90);
+INSERT INTO "artifacts" VALUES('docs/09-testing-qa.md','doc','docs','active',1,90);
 INSERT INTO "artifacts" VALUES('docs/10-roadmap.md','doc','docs','active',1,81);
 INSERT INTO "artifacts" VALUES('docs/backlog/M0-foundation.md','doc','docs','active',1,1);
 INSERT INTO "artifacts" VALUES('docs/backlog/M1-flight.md','doc','docs','active',1,81);
@@ -6761,7 +6769,7 @@ INSERT INTO "artifacts" VALUES('.gitattributes','other','root','deleted',3,70);
 INSERT INTO "artifacts" VALUES('.gitignore','other','root','deleted',3,87);
 INSERT INTO "artifacts" VALUES('ASSETS_LICENSES.md','doc','root','deleted',3,89);
 INSERT INTO "artifacts" VALUES('CHANGELOG.md','doc','root','deleted',3,3);
-INSERT INTO "artifacts" VALUES('project.godot','config','root','active',4,85);
+INSERT INTO "artifacts" VALUES('project.godot','config','root','active',4,90);
 INSERT INTO "artifacts" VALUES('src/ui/boot/boot.gd','script','ui','active',4,82);
 INSERT INTO "artifacts" VALUES('src/ui/boot/boot.tscn','scene','ui','active',4,4);
 INSERT INTO "artifacts" VALUES('src/ui/main_menu/main_menu.gd','script','ui','active',4,85);
@@ -7910,7 +7918,7 @@ INSERT INTO "artifacts" VALUES('tests/unit/core/test_rng.gd.uid','test','unit','
 INSERT INTO "artifacts" VALUES('.github/workflows/ci.yml','config','ci','active',8,89);
 INSERT INTO "artifacts" VALUES('tests/tools/test_check_architecture.py','test','tools','active',10,10);
 INSERT INTO "artifacts" VALUES('tools/check_architecture.py','tool','tools','active',10,10);
-INSERT INTO "artifacts" VALUES('export_presets.cfg','config','root','active',11,88);
+INSERT INTO "artifacts" VALUES('export_presets.cfg','config','root','active',11,90);
 INSERT INTO "artifacts" VALUES('tools/export_linux.sh','tool','tools','active',11,23);
 INSERT INTO "artifacts" VALUES('.github/workflows/build-linux.yml','config','ci','active',11,11);
 INSERT INTO "artifacts" VALUES('.github/ISSUE_TEMPLATE/bug.md','config','ci','active',12,12);
@@ -8049,7 +8057,7 @@ INSERT INTO "artifacts" VALUES('src/ui/debug/debug_overlay.gd.uid','other','ui',
 INSERT INTO "artifacts" VALUES('src/ui/debug/frame_stats.gd.uid','other','ui','deleted',23,23);
 INSERT INTO "artifacts" VALUES('tests/integration/ui/test_debug_overlay.gd.uid','test','integration','deleted',23,23);
 INSERT INTO "artifacts" VALUES('tests/unit/ui/test_frame_stats.gd.uid','test','unit','deleted',23,23);
-INSERT INTO "artifacts" VALUES('tests/tools/test_export_presets.py','test','tools','active',24,88);
+INSERT INTO "artifacts" VALUES('tests/tools/test_export_presets.py','test','tools','active',24,90);
 INSERT INTO "artifacts" VALUES('tools/export_android.sh','tool','tools','active',24,24);
 INSERT INTO "artifacts" VALUES('.github/workflows/build-android.yml','config','ci','active',24,24);
 INSERT INTO "artifacts" VALUES('src/combat/damage_info.gd','script','combat','active',25,25);
@@ -8989,7 +8997,7 @@ INSERT INTO "artifacts" VALUES('tests/tools/test_index_dependencies.py','test','
 INSERT INTO "artifacts" VALUES('SkyClans.py','tool','launcher','active',66,67);
 INSERT INTO "artifacts" VALUES('tests/tools/test_launcher.py','test','tools','active',66,66);
 INSERT INTO "artifacts" VALUES('docs/Readme_first.md','doc','docs','active',66,67);
-INSERT INTO "artifacts" VALUES('tests/tools/test_android_emulator.py','test','tools','active',67,87);
+INSERT INTO "artifacts" VALUES('tests/tools/test_android_emulator.py','test','tools','active',67,90);
 INSERT INTO "artifacts" VALUES('tools/android_emulator.py','tool','tools','active',67,87);
 INSERT INTO "artifacts" VALUES('src/core/save_data.gd','script','core','active',68,68);
 INSERT INTO "artifacts" VALUES('src/core/save_service.gd','script','core','active',68,69);
@@ -9391,64 +9399,65 @@ INSERT INTO "artifacts" VALUES('tools/probe_biome_kits.tscn','tool','tools','act
 INSERT INTO "artifacts" VALUES('docs/assets/review/m7-01/ash_coast_kit.jpg','doc','docs','active',89,89);
 INSERT INTO "artifacts" VALUES('docs/assets/review/m7-01/iron_valley_kit.jpg','doc','docs','active',89,89);
 INSERT INTO "artifacts" VALUES('docs/assets/review/m7-01/red_citadel_kit.jpg','doc','docs','active',89,89);
-INSERT INTO "artifacts" VALUES('assets/env/ash_coast/landmarks/env_neu_lighthouse_cape.glb.import','asset','env','active',89,89);
-INSERT INTO "artifacts" VALUES('assets/env/ash_coast/landmarks/env_neu_port_mole.glb.import','asset','env','active',89,89);
-INSERT INTO "artifacts" VALUES('assets/env/ash_coast/props/env_neu_ash_bunker.glb.import','asset','env','active',89,89);
-INSERT INTO "artifacts" VALUES('assets/env/ash_coast/props/env_neu_ash_buoy.glb.import','asset','env','active',89,89);
-INSERT INTO "artifacts" VALUES('assets/env/ash_coast/props/env_neu_ash_coastal_pine.glb.import','asset','env','active',89,89);
-INSERT INTO "artifacts" VALUES('assets/env/ash_coast/props/env_neu_ash_containers.glb.import','asset','env','active',89,89);
-INSERT INTO "artifacts" VALUES('assets/env/ash_coast/props/env_neu_ash_dune_grass.glb.import','asset','env','active',89,89);
-INSERT INTO "artifacts" VALUES('assets/env/ash_coast/props/env_neu_ash_fisher_hut.glb.import','asset','env','active',89,89);
-INSERT INTO "artifacts" VALUES('assets/env/ash_coast/props/env_neu_ash_fishing_boat.glb.import','asset','env','active',89,89);
-INSERT INTO "artifacts" VALUES('assets/env/ash_coast/props/env_neu_ash_harbour_crane.glb.import','asset','env','active',89,89);
-INSERT INTO "artifacts" VALUES('assets/env/ash_coast/props/env_neu_ash_hedgehog.glb.import','asset','env','active',89,89);
-INSERT INTO "artifacts" VALUES('assets/env/ash_coast/props/env_neu_ash_net_rack.glb.import','asset','env','active',89,89);
-INSERT INTO "artifacts" VALUES('assets/env/ash_coast/props/env_neu_ash_pier.glb.import','asset','env','active',89,89);
-INSERT INTO "artifacts" VALUES('assets/env/ash_coast/props/env_neu_ash_sandbags.glb.import','asset','env','active',89,89);
-INSERT INTO "artifacts" VALUES('assets/env/ash_coast/props/env_neu_ash_sea_stack.glb.import','asset','env','active',89,89);
-INSERT INTO "artifacts" VALUES('assets/env/ash_coast/props/env_neu_ash_searchlight.glb.import','asset','env','active',89,89);
-INSERT INTO "artifacts" VALUES('assets/env/ash_coast/props/env_neu_ash_warehouse.glb.import','asset','env','active',89,89);
-INSERT INTO "artifacts" VALUES('assets/env/ash_coast/props/env_neu_ash_wire_fence.glb.import','asset','env','active',89,89);
-INSERT INTO "artifacts" VALUES('assets/env/ash_coast/terrain/env_neu_ash_coast_tile.glb.import','asset','env','active',89,89);
-INSERT INTO "artifacts" VALUES('assets/env/iron_valley/landmarks/env_neu_iron_rail_bridge.glb.import','asset','env','active',89,89);
-INSERT INTO "artifacts" VALUES('assets/env/iron_valley/props/env_neu_iron_birch.glb.import','asset','env','active',89,89);
-INSERT INTO "artifacts" VALUES('assets/env/iron_valley/props/env_neu_iron_chimney.glb.import','asset','env','active',89,89);
-INSERT INTO "artifacts" VALUES('assets/env/iron_valley/props/env_neu_iron_coal_heap.glb.import','asset','env','active',89,89);
-INSERT INTO "artifacts" VALUES('assets/env/iron_valley/props/env_neu_iron_dead_tree.glb.import','asset','env','active',89,89);
-INSERT INTO "artifacts" VALUES('assets/env/iron_valley/props/env_neu_iron_gantry_crane.glb.import','asset','env','active',89,89);
-INSERT INTO "artifacts" VALUES('assets/env/iron_valley/props/env_neu_iron_hopper_wagon.glb.import','asset','env','active',89,89);
-INSERT INTO "artifacts" VALUES('assets/env/iron_valley/props/env_neu_iron_oil_drums.glb.import','asset','env','active',89,89);
-INSERT INTO "artifacts" VALUES('assets/env/iron_valley/props/env_neu_iron_pallets.glb.import','asset','env','active',89,89);
-INSERT INTO "artifacts" VALUES('assets/env/iron_valley/props/env_neu_iron_pipe_rack.glb.import','asset','env','active',89,89);
-INSERT INTO "artifacts" VALUES('assets/env/iron_valley/props/env_neu_iron_power_pylon.glb.import','asset','env','active',89,89);
-INSERT INTO "artifacts" VALUES('assets/env/iron_valley/props/env_neu_iron_rail_track.glb.import','asset','env','active',89,89);
-INSERT INTO "artifacts" VALUES('assets/env/iron_valley/props/env_neu_iron_row_houses.glb.import','asset','env','active',89,89);
-INSERT INTO "artifacts" VALUES('assets/env/iron_valley/props/env_neu_iron_slag_heap.glb.import','asset','env','active',89,89);
-INSERT INTO "artifacts" VALUES('assets/env/iron_valley/props/env_neu_iron_storage_tank.glb.import','asset','env','active',89,89);
-INSERT INTO "artifacts" VALUES('assets/env/iron_valley/props/env_neu_iron_water_tower.glb.import','asset','env','active',89,89);
-INSERT INTO "artifacts" VALUES('assets/env/iron_valley/props/env_neu_iron_work_shed.glb.import','asset','env','active',89,89);
-INSERT INTO "artifacts" VALUES('assets/env/iron_valley/terrain/env_neu_iron_valley_tile.glb.import','asset','env','active',89,89);
-INSERT INTO "artifacts" VALUES('assets/env/red_citadel/landmarks/env_neu_radar_station.glb.import','asset','env','active',89,89);
-INSERT INTO "artifacts" VALUES('assets/env/red_citadel/props/env_neu_citadel_ammo_bunker.glb.import','asset','env','active',89,89);
-INSERT INTO "artifacts" VALUES('assets/env/red_citadel/props/env_neu_citadel_antenna_mast.glb.import','asset','env','active',89,89);
-INSERT INTO "artifacts" VALUES('assets/env/red_citadel/props/env_neu_citadel_barracks.glb.import','asset','env','active',89,89);
-INSERT INTO "artifacts" VALUES('assets/env/red_citadel/props/env_neu_citadel_boulder.glb.import','asset','env','active',89,89);
-INSERT INTO "artifacts" VALUES('assets/env/red_citadel/props/env_neu_citadel_dragons_teeth.glb.import','asset','env','active',89,89);
-INSERT INTO "artifacts" VALUES('assets/env/red_citadel/props/env_neu_citadel_flag_pole.glb.import','asset','env','active',89,89);
-INSERT INTO "artifacts" VALUES('assets/env/red_citadel/props/env_neu_citadel_fort_wall.glb.import','asset','env','active',89,89);
-INSERT INTO "artifacts" VALUES('assets/env/red_citadel/props/env_neu_citadel_fuel_drums.glb.import','asset','env','active',89,89);
-INSERT INTO "artifacts" VALUES('assets/env/red_citadel/props/env_neu_citadel_pillbox.glb.import','asset','env','active',89,89);
-INSERT INTO "artifacts" VALUES('assets/env/red_citadel/props/env_neu_citadel_pine.glb.import','asset','env','active',89,89);
-INSERT INTO "artifacts" VALUES('assets/env/red_citadel/props/env_neu_citadel_radar_dome.glb.import','asset','env','active',89,89);
-INSERT INTO "artifacts" VALUES('assets/env/red_citadel/props/env_neu_citadel_sam_pit.glb.import','asset','env','active',89,89);
-INSERT INTO "artifacts" VALUES('assets/env/red_citadel/props/env_neu_citadel_scree.glb.import','asset','env','active',89,89);
-INSERT INTO "artifacts" VALUES('assets/env/red_citadel/props/env_neu_citadel_snow_pine.glb.import','asset','env','active',89,89);
-INSERT INTO "artifacts" VALUES('assets/env/red_citadel/props/env_neu_citadel_tunnel_portal.glb.import','asset','env','active',89,89);
-INSERT INTO "artifacts" VALUES('assets/env/red_citadel/props/env_neu_citadel_watchtower.glb.import','asset','env','active',89,89);
-INSERT INTO "artifacts" VALUES('assets/env/red_citadel/terrain/env_neu_red_citadel_tile.glb.import','asset','env','active',89,89);
-INSERT INTO "artifacts" VALUES('assets/env/shared/terrain/env_neu_biome_ground.gdshader.uid','asset','env','active',89,89);
-INSERT INTO "artifacts" VALUES('tests/unit/mission/test_biome_kits.gd.uid','test','unit','active',89,89);
-INSERT INTO "artifacts" VALUES('tools/probe_biome_kits.gd.uid','tool','tools','active',89,89);
+INSERT INTO "artifacts" VALUES('assets/env/ash_coast/landmarks/env_neu_lighthouse_cape.glb.import','asset','env','deleted',89,89);
+INSERT INTO "artifacts" VALUES('assets/env/ash_coast/landmarks/env_neu_port_mole.glb.import','asset','env','deleted',89,89);
+INSERT INTO "artifacts" VALUES('assets/env/ash_coast/props/env_neu_ash_bunker.glb.import','asset','env','deleted',89,89);
+INSERT INTO "artifacts" VALUES('assets/env/ash_coast/props/env_neu_ash_buoy.glb.import','asset','env','deleted',89,89);
+INSERT INTO "artifacts" VALUES('assets/env/ash_coast/props/env_neu_ash_coastal_pine.glb.import','asset','env','deleted',89,89);
+INSERT INTO "artifacts" VALUES('assets/env/ash_coast/props/env_neu_ash_containers.glb.import','asset','env','deleted',89,89);
+INSERT INTO "artifacts" VALUES('assets/env/ash_coast/props/env_neu_ash_dune_grass.glb.import','asset','env','deleted',89,89);
+INSERT INTO "artifacts" VALUES('assets/env/ash_coast/props/env_neu_ash_fisher_hut.glb.import','asset','env','deleted',89,89);
+INSERT INTO "artifacts" VALUES('assets/env/ash_coast/props/env_neu_ash_fishing_boat.glb.import','asset','env','deleted',89,89);
+INSERT INTO "artifacts" VALUES('assets/env/ash_coast/props/env_neu_ash_harbour_crane.glb.import','asset','env','deleted',89,89);
+INSERT INTO "artifacts" VALUES('assets/env/ash_coast/props/env_neu_ash_hedgehog.glb.import','asset','env','deleted',89,89);
+INSERT INTO "artifacts" VALUES('assets/env/ash_coast/props/env_neu_ash_net_rack.glb.import','asset','env','deleted',89,89);
+INSERT INTO "artifacts" VALUES('assets/env/ash_coast/props/env_neu_ash_pier.glb.import','asset','env','deleted',89,89);
+INSERT INTO "artifacts" VALUES('assets/env/ash_coast/props/env_neu_ash_sandbags.glb.import','asset','env','deleted',89,89);
+INSERT INTO "artifacts" VALUES('assets/env/ash_coast/props/env_neu_ash_sea_stack.glb.import','asset','env','deleted',89,89);
+INSERT INTO "artifacts" VALUES('assets/env/ash_coast/props/env_neu_ash_searchlight.glb.import','asset','env','deleted',89,89);
+INSERT INTO "artifacts" VALUES('assets/env/ash_coast/props/env_neu_ash_warehouse.glb.import','asset','env','deleted',89,89);
+INSERT INTO "artifacts" VALUES('assets/env/ash_coast/props/env_neu_ash_wire_fence.glb.import','asset','env','deleted',89,89);
+INSERT INTO "artifacts" VALUES('assets/env/ash_coast/terrain/env_neu_ash_coast_tile.glb.import','asset','env','deleted',89,89);
+INSERT INTO "artifacts" VALUES('assets/env/iron_valley/landmarks/env_neu_iron_rail_bridge.glb.import','asset','env','deleted',89,89);
+INSERT INTO "artifacts" VALUES('assets/env/iron_valley/props/env_neu_iron_birch.glb.import','asset','env','deleted',89,89);
+INSERT INTO "artifacts" VALUES('assets/env/iron_valley/props/env_neu_iron_chimney.glb.import','asset','env','deleted',89,89);
+INSERT INTO "artifacts" VALUES('assets/env/iron_valley/props/env_neu_iron_coal_heap.glb.import','asset','env','deleted',89,89);
+INSERT INTO "artifacts" VALUES('assets/env/iron_valley/props/env_neu_iron_dead_tree.glb.import','asset','env','deleted',89,89);
+INSERT INTO "artifacts" VALUES('assets/env/iron_valley/props/env_neu_iron_gantry_crane.glb.import','asset','env','deleted',89,89);
+INSERT INTO "artifacts" VALUES('assets/env/iron_valley/props/env_neu_iron_hopper_wagon.glb.import','asset','env','deleted',89,89);
+INSERT INTO "artifacts" VALUES('assets/env/iron_valley/props/env_neu_iron_oil_drums.glb.import','asset','env','deleted',89,89);
+INSERT INTO "artifacts" VALUES('assets/env/iron_valley/props/env_neu_iron_pallets.glb.import','asset','env','deleted',89,89);
+INSERT INTO "artifacts" VALUES('assets/env/iron_valley/props/env_neu_iron_pipe_rack.glb.import','asset','env','deleted',89,89);
+INSERT INTO "artifacts" VALUES('assets/env/iron_valley/props/env_neu_iron_power_pylon.glb.import','asset','env','deleted',89,89);
+INSERT INTO "artifacts" VALUES('assets/env/iron_valley/props/env_neu_iron_rail_track.glb.import','asset','env','deleted',89,89);
+INSERT INTO "artifacts" VALUES('assets/env/iron_valley/props/env_neu_iron_row_houses.glb.import','asset','env','deleted',89,89);
+INSERT INTO "artifacts" VALUES('assets/env/iron_valley/props/env_neu_iron_slag_heap.glb.import','asset','env','deleted',89,89);
+INSERT INTO "artifacts" VALUES('assets/env/iron_valley/props/env_neu_iron_storage_tank.glb.import','asset','env','deleted',89,89);
+INSERT INTO "artifacts" VALUES('assets/env/iron_valley/props/env_neu_iron_water_tower.glb.import','asset','env','deleted',89,89);
+INSERT INTO "artifacts" VALUES('assets/env/iron_valley/props/env_neu_iron_work_shed.glb.import','asset','env','deleted',89,89);
+INSERT INTO "artifacts" VALUES('assets/env/iron_valley/terrain/env_neu_iron_valley_tile.glb.import','asset','env','deleted',89,89);
+INSERT INTO "artifacts" VALUES('assets/env/red_citadel/landmarks/env_neu_radar_station.glb.import','asset','env','deleted',89,89);
+INSERT INTO "artifacts" VALUES('assets/env/red_citadel/props/env_neu_citadel_ammo_bunker.glb.import','asset','env','deleted',89,89);
+INSERT INTO "artifacts" VALUES('assets/env/red_citadel/props/env_neu_citadel_antenna_mast.glb.import','asset','env','deleted',89,89);
+INSERT INTO "artifacts" VALUES('assets/env/red_citadel/props/env_neu_citadel_barracks.glb.import','asset','env','deleted',89,89);
+INSERT INTO "artifacts" VALUES('assets/env/red_citadel/props/env_neu_citadel_boulder.glb.import','asset','env','deleted',89,89);
+INSERT INTO "artifacts" VALUES('assets/env/red_citadel/props/env_neu_citadel_dragons_teeth.glb.import','asset','env','deleted',89,89);
+INSERT INTO "artifacts" VALUES('assets/env/red_citadel/props/env_neu_citadel_flag_pole.glb.import','asset','env','deleted',89,89);
+INSERT INTO "artifacts" VALUES('assets/env/red_citadel/props/env_neu_citadel_fort_wall.glb.import','asset','env','deleted',89,89);
+INSERT INTO "artifacts" VALUES('assets/env/red_citadel/props/env_neu_citadel_fuel_drums.glb.import','asset','env','deleted',89,89);
+INSERT INTO "artifacts" VALUES('assets/env/red_citadel/props/env_neu_citadel_pillbox.glb.import','asset','env','deleted',89,89);
+INSERT INTO "artifacts" VALUES('assets/env/red_citadel/props/env_neu_citadel_pine.glb.import','asset','env','deleted',89,89);
+INSERT INTO "artifacts" VALUES('assets/env/red_citadel/props/env_neu_citadel_radar_dome.glb.import','asset','env','deleted',89,89);
+INSERT INTO "artifacts" VALUES('assets/env/red_citadel/props/env_neu_citadel_sam_pit.glb.import','asset','env','deleted',89,89);
+INSERT INTO "artifacts" VALUES('assets/env/red_citadel/props/env_neu_citadel_scree.glb.import','asset','env','deleted',89,89);
+INSERT INTO "artifacts" VALUES('assets/env/red_citadel/props/env_neu_citadel_snow_pine.glb.import','asset','env','deleted',89,89);
+INSERT INTO "artifacts" VALUES('assets/env/red_citadel/props/env_neu_citadel_tunnel_portal.glb.import','asset','env','deleted',89,89);
+INSERT INTO "artifacts" VALUES('assets/env/red_citadel/props/env_neu_citadel_watchtower.glb.import','asset','env','deleted',89,89);
+INSERT INTO "artifacts" VALUES('assets/env/red_citadel/terrain/env_neu_red_citadel_tile.glb.import','asset','env','deleted',89,89);
+INSERT INTO "artifacts" VALUES('assets/env/shared/terrain/env_neu_biome_ground.gdshader.uid','asset','env','deleted',89,89);
+INSERT INTO "artifacts" VALUES('tests/unit/mission/test_biome_kits.gd.uid','test','unit','deleted',89,89);
+INSERT INTO "artifacts" VALUES('tools/probe_biome_kits.gd.uid','tool','tools','deleted',89,89);
+INSERT INTO "artifacts" VALUES('tools/export_android_emulator.sh','tool','tools','active',90,90);
 CREATE TABLE decisions (
     id       TEXT PRIMARY KEY,                     -- 'ADR-001', 'D-5'
     title    TEXT NOT NULL,
@@ -13181,6 +13190,14 @@ INSERT INTO "issue_artifacts" VALUES('M7-01','tools/gen_biome_kits.py',89);
 INSERT INTO "issue_artifacts" VALUES('M7-01','tools/probe_biome_kits.gd',89);
 INSERT INTO "issue_artifacts" VALUES('M7-01','tools/probe_biome_kits.gd.uid',89);
 INSERT INTO "issue_artifacts" VALUES('M7-01','tools/probe_biome_kits.tscn',89);
+INSERT INTO "issue_artifacts" VALUES('M6-10','CLAUDE.md',90);
+INSERT INTO "issue_artifacts" VALUES('M6-10','docs/08-build-release.md',90);
+INSERT INTO "issue_artifacts" VALUES('M6-10','docs/09-testing-qa.md',90);
+INSERT INTO "issue_artifacts" VALUES('M6-10','export_presets.cfg',90);
+INSERT INTO "issue_artifacts" VALUES('M6-10','project.godot',90);
+INSERT INTO "issue_artifacts" VALUES('M6-10','tests/tools/test_android_emulator.py',90);
+INSERT INTO "issue_artifacts" VALUES('M6-10','tests/tools/test_export_presets.py',90);
+INSERT INTO "issue_artifacts" VALUES('M6-10','tools/export_android_emulator.sh',90);
 CREATE TABLE issue_dependencies (
     issue_id      TEXT NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
     depends_on_id TEXT NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
@@ -13410,7 +13427,7 @@ INSERT INTO "issues" VALUES('M4-12','M4','Weapon and munition models','["area:ar
 INSERT INTO "issues" VALUES('M5-11','M5','Border Skies biome kit and Act I maps art pass','["area:art", "prio:P0", "size:L", "type:content"]',95,'in_progress','2026-12-18T22:29:09+00:00');
 INSERT INTO "issues" VALUES('M7-11','M7','Real-time cinematics: intro, act intros/outros, finale; store trailer capture','["area:art", "prio:P1", "size:L", "type:content"]',96,'planned','2026-12-13T17:20:00+00:00');
 INSERT INTO "issues" VALUES('M6-11','M6','Combine touch joystick and radar','["area:ui", "prio:P1", "size:S", "type:feature"]',NULL,'done','2026-12-15T18:42:33+00:00');
-INSERT INTO "issues" VALUES('M6-10','M6','Android emulator export with Compatibility renderer','["area:platform", "prio:P1", "size:S", "type:tech"]',NULL,'in_progress','2026-12-18T22:59:39+00:00');
+INSERT INTO "issues" VALUES('M6-10','M6','Android emulator export with Compatibility renderer','["area:platform", "prio:P1", "size:S", "type:tech"]',NULL,'done','2026-12-19T05:55:15+00:00');
 CREATE TABLE meta (
     key   TEXT PRIMARY KEY,
     value TEXT NOT NULL
@@ -13540,6 +13557,7 @@ INSERT INTO "runs" VALUES(86,'M6-06','implementation','m6/M6-06-optimisation','o
 INSERT INTO "runs" VALUES(87,'M6-01','implementation','m6/M6-01-android-release','origin/develop','6d1a80ca2f332489f278a80b1c0491f01b58578bf883e1601d811bf5c8eeef64',NULL,'claude','2026-12-19T04:35:46+00:00','2026-12-19T04:38:27+00:00','partial','Android Release preset (Gradle, AAB, arm64, target SDK 36), tools/export_android_release.sh with content and signature checks, build-android-release.yml with upload key from secrets (never on PRs, deleted after use, throwaway key otherwise), docs/08 §6 Play Console steps. Play upload needs the owner''s account and secrets.',100,0);
 INSERT INTO "runs" VALUES(88,'M6-02','implementation','m6/M6-02-ios-pipeline','origin/develop','dab2575f3a28e3c708c806c13adda3b6758f1d563de7d48eb18b78623516da6f',NULL,'claude','2026-12-19T04:49:12+00:00','2026-12-19T04:51:23+00:00','partial','iOS preset (App Store, iOS 15, iPhone & iPad, project-only export), tools/export_ios.sh (unsigned xcodebuild archive with arm64/.pck checks, or signed IPA via Godot + codesign verify), build-ios.yml on macos-15 with temporary keychain, optional TestFlight upload, cleanup in always() steps. Signed build and TestFlight need the owner''s Apple Developer account.',101,0);
 INSERT INTO "runs" VALUES(89,'M7-01','implementation','m7/M7-01-biome-kits','origin/develop','cbea30a78ae80befa45df8c175e46d907d42366ce50f954c5f5b1c01d747b6db',NULL,'claude','2026-12-19T05:15:08+00:00','2026-12-19T05:30:48+00:00','done','Iron Valley, Ash Coast and Red Citadel kits from tools/gen_biome_kits.py: 16 props each (<= 300 tris), own landmarks (rail bridge, lighthouse cape, port mole, radar station) plus placed sky_art steel works and citadel, four-layer splat ground shader with per-biome material, sky/fog preset, sample terrain tile and kit scene; river_light.gd ground_material hook; probe_biome_kits in CI.',645,0);
+INSERT INTO "runs" VALUES(90,'M6-10','implementation','m6/M6-10-emulator-preset','origin/develop','ed5f6cf9a5983bc914e22620df5780e7436890fb05134f9ffb57c44814a890b8',NULL,'claude','2026-12-19T05:55:14+00:00','2026-12-19T05:55:15+00:00','done','Tracked Android Emulator preset (preset.4, x86_64, feature tag emulator -> gl_compatibility), export_android_emulator.sh, preset contract tests; merged develop (Android Release + iOS presets)',NULL,NULL);
 CREATE TABLE symbols (
     path TEXT NOT NULL REFERENCES artifacts(path),
     name TEXT NOT NULL,
@@ -18136,5 +18154,5 @@ SELECT d.* FROM artifact_dependencies d
 LEFT JOIN artifacts a ON a.path = d.to_path AND a.status = 'active'
 WHERE a.path IS NULL;
 DELETE FROM "sqlite_sequence";
-INSERT INTO "sqlite_sequence" VALUES('runs',89);
+INSERT INTO "sqlite_sequence" VALUES('runs',90);
 COMMIT;
