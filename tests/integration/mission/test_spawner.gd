@@ -283,3 +283,22 @@ func test_clear_parks_everything_and_resets_counts() -> void:
 	assert_int(_spawner.group_spawned(&"wave")).is_equal(0)
 	assert_int(_spawner.pooled_count(group.unit)).is_equal(2)
 	assert_int(_pool.target_count()).is_equal(0)
+
+
+func test_hornets_fly_the_drone_pilot_and_other_drones_the_ai() -> void:
+	var hornets: SpawnGroupDef = _group(&"hornets", "res://content/units/drones/red_hornet.tres", 3, &"spawn_north")
+	var watcher: SpawnGroupDef = _group(&"watcher", "res://content/units/drones/red_watcher.tres", 1, &"spawn_north")
+	_spawner.prewarm([hornets, watcher] as Array[SpawnGroupDef])
+	assert_bool(_spawner.request(hornets)).is_true()
+	assert_bool(_spawner.request(watcher)).is_true()
+	var pilots: Dictionary[StringName, Array] = {&"hornets": [], &"watcher": []}
+	for unit: Node3D in _spawner.active_units():
+		var aircraft: Aircraft = unit as Aircraft
+		pilots[_spawner.group_of(unit)].append(aircraft.input_source)
+		assert_object(aircraft.drone).is_not_null()
+		assert_object(aircraft.combat_target.drone).is_same(aircraft.definition.drone)
+	assert_int(pilots[&"hornets"].size()).is_equal(3)
+	for source: InputSource in pilots[&"hornets"]:
+		assert_bool(source is DroneInputSource).is_true()
+	assert_bool(pilots[&"watcher"][0] is AiInputSource).is_true()
+	assert_int(_spawner.pool_misses).is_equal(0)

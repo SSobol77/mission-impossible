@@ -46,6 +46,7 @@ python3 tools/gen_palette.py [--check]  # palette texture from docs/assets/11-ar
 python3 tools/gen_placeholder_models.py [--check]  # procedural placeholder .glb models
 python3 tools/gen_aircraft_lods.py [--check]  # aircraft LOD1 + wreck chunks from each LOD0 (M4-10)
 python3 tools/gen_weapon_models.py [--check]  # M4-12 WP-* weapon and munition meshes (art bible §7)
+python3 tools/gen_drone_models.py [--check]  # M4-11 Hornet, Static jammer, recon quad drone models (art bible §5)
 tools/turntable.sh /tmp/tt assets/aircraft/blue/scout_t1/ac_blu_scout_t1.glb  # turntable GIF for art review
 python3 tools/check_silhouettes.py [--sheet /tmp/s.png]  # Red vs Blue top-down silhouettes at 48 px (IoU < 0.80)
 LINEUP=air xvfb-run -a godot --rendering-driver opengl3 --resolution 2340x1080 --path . res://tools/silhouette_lineup.tscn -- --out /tmp/lineup  # greyscale screenshot at minimum zoom; LINEUP=ground
@@ -61,6 +62,7 @@ xvfb-run -a godot --rendering-driver opengl3 --resolution 1280x720 --path . res:
 xvfb-run -a godot --rendering-driver opengl3 --path . res://tools/probe_render_stats.tscn  # draw calls
 godot --headless --path . --fixed-fps 120 res://tools/probe_camera_jitter.tscn  # camera jitter (also 30, 60)
 godot --headless --path . res://tools/probe_ai_cost.tscn   # CPU cost of 12 AI fighters (budget 2 ms/frame)
+godot --headless --path . res://tools/probe_hornets.tscn   # M4-11 CPU cost of 6 Hornets (budget 0.5 ms/frame)
 godot --headless --path . res://tools/probe_spawner.tscn   # frame spike of spawning 30 pooled AA guns (budget 4 ms)
 godot --headless --path . res://tools/probe_ground_battle.tscn   # 60 lane ground units, tick frame cost (budget 1.5 ms)
 godot --headless --path . res://tools/probe_mission_flow.tscn  # menu → (slot picker / Continue) → campaign map → briefing → mission → pause → results → map; keyboard, gamepad, touch

@@ -168,6 +168,19 @@ Visual specs: `docs/assets/11-art-bible.md` §5. Drones use `AircraftDef` with `
 | Decoy (Blue, Scout T3 ability) | 10 | 70 | player's band | Lives 6 s, attracts AA, SAM and IR missiles with 80 % probability | — |
 | Recon quad (Blue ally) | 30 | 25 | LOW | Reveals ground units within 400 m on radar | Protect objective in some missions |
 
+Implementation (M4-11): behaviour values live in a `DroneDef` sub-resource of each drone's
+`content/units/drones/*.tres` (`AircraftDef.drone`). `DroneBrain` (src/combat) runs per drone after
+its flight step: the Watcher's alert timer (hostile aircraft within `spot_radius_m` for 15 s in a
+row; AA guns and AI pilots of its team within `alert_radius_m` divide their aim error by 1.25 until
+it dies) and the Hornet's contact test (same band: 25 damage; from LOW over a hostile ground unit:
+60; then it destroys itself without kill credit). Jammer and recon effects are passive queries over
+the target registry (`DroneEffects`): seekers within 300 m of a hostile Static lock at 2× the lock
+time and the player's radar shows noise and half its reach; ground units within 400 m of an allied
+recon quad show on the radar at any range. Hornets fly `DroneInputSource` (nearest hostile
+aircraft within 1,500 m, else a ground unit within 800 m, else an orbit), assigned by the Spawner.
+The decoy's missile lure is `DecoyDef.missile_lure_chance` (0.8), rolled per guiding missile at
+launch on the seeded `decoy_lure` stream. Cost: `tools/probe_hornets.tscn` (6 Hornets ≤ 0.5 ms/frame).
+
 ## 6. Weapon list (all)
 
 | Weapon | User | Damage | Notes |
