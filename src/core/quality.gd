@@ -16,6 +16,8 @@ signal tier_changed(tier: QualityProfile.Tier)
 
 const TABLE_PATH: String = "res://content/platform/quality_tiers.tres"
 const SETTING_NAMES: Array[StringName] = [&"low", &"medium", &"high"]
+## Frame cap of the battery saver (`graphics/battery_saver`, M6-07).
+const BATTERY_SAVER_FPS: int = 30
 
 var table: QualityTable
 ## Last detection result (null until detection ran in this process).
@@ -50,11 +52,11 @@ static func resolve_tier(setting: StringName, detected: StringName, rendering_me
 	return tier
 
 
-## Frames per second for `Engine.max_fps`: the user's cap (0 = uncapped) bounded by the profile.
-static func effective_frame_cap(user_cap: int, profile_cap: int) -> int:
-	if user_cap <= 0:
-		return profile_cap
-	return mini(user_cap, profile_cap)
+## Frames per second for `Engine.max_fps`: the user's cap (0 = uncapped) bounded by the profile and,
+## with the battery saver on, by BATTERY_SAVER_FPS.
+static func effective_frame_cap(user_cap: int, profile_cap: int, battery_saver: bool = false) -> int:
+	var cap: int = profile_cap if user_cap <= 0 else mini(user_cap, profile_cap)
+	return mini(cap, BATTERY_SAVER_FPS) if battery_saver else cap
 
 
 static func setting_name(tier: QualityProfile.Tier) -> StringName:
@@ -130,7 +132,8 @@ func apply_frame_cap() -> void:
 	if DisplayServer.get_name() == "headless":
 		return
 	var user_cap: int = Settings.get_value(&"graphics", &"frame_cap")
-	Engine.max_fps = effective_frame_cap(user_cap, current_profile().max_fps)
+	var saver: bool = Settings.get_value(&"graphics", &"battery_saver")
+	Engine.max_fps = effective_frame_cap(user_cap, current_profile().max_fps, saver)
 
 
 static func apply_to_viewport(viewport: Viewport, profile: QualityProfile) -> void:
@@ -167,7 +170,7 @@ func _on_settings_changed(section: StringName, key: StringName, _value: Variant)
 	if key == &"quality_tier" or key == &"detected_tier":
 		_tier = _resolved_tier()
 		apply()
-	elif key == &"frame_cap":
+	elif key == &"frame_cap" or key == &"battery_saver":
 		apply_frame_cap()
 
 

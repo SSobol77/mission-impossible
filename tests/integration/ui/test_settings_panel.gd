@@ -130,10 +130,12 @@ func test_panel_fits_phone_and_tablet() -> void:
 		for i: int in panel.tabs.get_tab_count():
 			panel.tabs.current_tab = i
 			await await_idle_frame()
+			# Width must fit; height may exceed the screen because the menu pages scroll (M6-08,
+			# checked per screen shape by tools/probe_layout.tscn).
 			var rect: Rect2 = panel.get_global_rect()
 			(
-				assert_bool(Rect2(Vector2.ZERO, screen).encloses(rect))
-				. override_failure_message("tab %d: %s outside %s" % [i, rect, screen])
+				assert_bool(rect.position.x >= 0.0 and rect.end.x <= screen.x)
+				. override_failure_message("tab %d: %s wider than %s" % [i, rect, screen])
 				. is_true()
 			)
 		assert_float(panel.tabs.get_tab_bar().size.y).is_greater_equal(56.0)

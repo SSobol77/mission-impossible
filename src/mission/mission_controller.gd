@@ -32,6 +32,9 @@ const PLAYER_SPAWN_MARKER: StringName = &"spawn_blue_player"
 ## After aircraft (0), AA guns (50) and the pools (100): objectives see this tick's combat.
 const DIRECTOR_PRIORITY: int = 200
 
+## Last keep-screen-on request (the headless display server does not report it back).
+static var keep_screen_on: bool = false
+
 @export var mission: MissionDef
 
 var sandbox: FlightSandbox
@@ -52,6 +55,7 @@ var perf_capture: PerfCapture
 ## Runs before the sibling Aircraft's `_ready` (the whole subtree enters the tree before any node is
 ## ready), so the player's aircraft type can still be chosen here.
 func _enter_tree() -> void:
+	set_keep_screen_on(true)
 	var selected: Variant = SceneRouter.current_params.get(PARAMS_KEY, null)
 	if selected is String and ResourceLoader.exists(str(selected)):
 		mission = load(str(selected))
@@ -142,6 +146,17 @@ func setup() -> void:
 	if perf_mode != PerfCapture.Mode.OFF:
 		_setup_perf_capture(player, perf_mode)
 	mission_ready.emit()
+
+
+## Keep-screen-on only while a mission scene is open (M6-07); menus let the device sleep.
+## `display/window/energy_saving/keep_screen_on` is off in project.godot.
+func _exit_tree() -> void:
+	set_keep_screen_on(false)
+
+
+static func set_keep_screen_on(value: bool) -> void:
+	keep_screen_on = value
+	DisplayServer.screen_set_keep_on(value)
 
 
 func _setup_wingmen(player: Aircraft) -> void:

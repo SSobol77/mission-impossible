@@ -24,6 +24,10 @@ enum Msaa { OFF = 0, X2 = 1, X4 = 2 }
 @export var p95_budget_ms: float = 20.0
 ## Upper bound of the frame cap; the user's `graphics/frame_cap` can only lower it.
 @export var max_fps: int = 60
+## Concurrent burst particle emitters (each one draw call; M6-06 draw-call budget, docs/07 §2).
+@export_range(4, 1000) var max_fx_emitters: int = 48
+## Missile smoke trails drawn at once (each one draw call); further missiles fly without a trail.
+@export_range(1, 64) var max_missile_trails: int = 12
 
 
 func validate() -> PackedStringArray:
@@ -38,4 +42,8 @@ func validate() -> PackedStringArray:
 		errors.append("p95_budget_ms %.1f outside 0..100" % p95_budget_ms)
 	if max_fps < 30:
 		errors.append("max_fps %d below 30" % max_fps)
+	if max_fx_emitters < 4:
+		errors.append("max_fx_emitters %d below 4" % max_fx_emitters)
+	if max_missile_trails < 1:
+		errors.append("max_missile_trails %d below 1" % max_missile_trails)
 	return errors

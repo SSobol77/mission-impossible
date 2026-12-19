@@ -44,6 +44,7 @@ var _damage_fx: Array[DamageFx] = []
 var _aa_guns: Array[AaGun] = []
 var _aa_rounds: Dictionary[AaGun, int] = {}
 var _aa_last_sound: Dictionary[AaGun, float] = {}
+var _missiles: MissilePool
 
 
 func _init() -> void:
@@ -58,6 +59,7 @@ func _ready() -> void:
 	if follow_settings:
 		pool.tier = _setting_tier()
 		pool.reduce_flashes = _setting_reduce_flashes()
+		pool.max_emitters = Quality.current_profile().max_fx_emitters
 		Settings.settings_changed.connect(_on_settings_changed)
 		Quality.tier_changed.connect(_on_quality_tier_changed)
 	add_child(pool)
@@ -77,6 +79,9 @@ func bind_pools(projectiles: ProjectilePool, missiles: MissilePool) -> void:
 	if projectiles != null and not projectiles.projectile_hit.is_connected(_on_projectile_hit):
 		projectiles.projectile_hit.connect(_on_projectile_hit)
 		projectiles.flak_burst.connect(_on_flak_burst)
+	if missiles != null and follow_settings:
+		_missiles = missiles
+		missiles.max_trails = Quality.current_profile().max_missile_trails
 	if missiles != null and not missiles.missile_hit.is_connected(_on_missile_hit):
 		missiles.missile_hit.connect(_on_missile_hit)
 		missiles.missile_expired.connect(_on_missile_missed)
@@ -243,6 +248,10 @@ func _on_settings_changed(section: StringName, key: StringName, _value: Variant)
 
 
 func _on_quality_tier_changed(_tier: QualityProfile.Tier) -> void:
+	var profile: QualityProfile = Quality.current_profile()
+	pool.set_emitter_cap(profile.max_fx_emitters)
+	if is_instance_valid(_missiles):
+		_missiles.max_trails = profile.max_missile_trails
 	pool.set_quality(_setting_tier(), _setting_reduce_flashes())
 
 

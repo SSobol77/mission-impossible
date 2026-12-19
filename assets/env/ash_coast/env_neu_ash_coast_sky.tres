@@ -1,0 +1,29 @@
+[gd_resource type="Environment" load_steps=3 format=3]
+
+[sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
+sky_top_color = Color(0.3, 0.42, 0.58, 1)
+sky_horizon_color = Color(0.74, 0.78, 0.8, 1)
+ground_horizon_color = Color(0.74, 0.78, 0.8, 1)
+ground_bottom_color = Color(0.3, 0.33, 0.35, 1)
+sun_angle_max = 7.0
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("sky_mat")
+
+[resource]
+resource_name = "env_neu_ash_coast_sky"
+background_mode = 2
+sky = SubResource("sky")
+ambient_light_source = 2
+ambient_light_color = Color(0.6, 0.66, 0.72, 1)
+ambient_light_energy = 0.75
+tonemap_mode = 3
+tonemap_exposure = 1.0
+tonemap_white = 4.0
+fog_enabled = true
+fog_mode = 1
+fog_light_color = Color(0.7, 0.75, 0.78, 1)
+fog_density = 0.6
+fog_depth_begin = 550.0
+fog_depth_end = 4600.0
+fog_sky_affect = 0.0

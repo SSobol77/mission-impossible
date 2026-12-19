@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-2.0-only
 """Unit coverage of the launcher. Mocked adb responses do not certify a device."""
+import re
 import sys
 import tempfile
 import unittest
@@ -24,6 +25,18 @@ class EmulatorTests(unittest.TestCase):
         self.assertIn('renderer/rendering_method="gl_compatibility"', forced)
         self.assertEqual(default, source)
         self.assertEqual(forced, android.emulator_settings(forced, True))
+
+    def test_emulator_presets_enable_x86_64_only_in_the_debug_preset(self):
+        source = (SkyClans.ROOT / "export_presets.cfg").read_text()
+        staged = android.emulator_presets(source)
+        self.assertIsNotNone(staged)
+        sections = re.split(r"(?m)^(?=\[preset\.)", staged)
+        debug = next(s for s in sections if s.startswith("[preset.1.options]"))
+        release = next(s for s in sections if s.startswith("[preset.2.options]"))
+        self.assertIn("architectures/x86_64=true", debug)
+        self.assertIn("architectures/x86_64=false", release)
+        self.assertEqual(staged.count("architectures/x86_64=true"), 1)
+        self.assertIsNone(android.emulator_presets(source.replace('name="Android"\n', 'name="Phone"\n')))
 
     def test_only_query_online_emulators(self):
         with patch.object(android, "command", side_effect=[

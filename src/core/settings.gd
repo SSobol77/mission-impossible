@@ -28,6 +28,8 @@ const DEFAULTS: Dictionary = {
 		&"detected_tier": &"",
 		&"detected_adapter": "",
 		&"frame_cap": 60,
+		## Battery saver (M6-07): caps missions and menus at 30 fps.
+		&"battery_saver": false,
 	},
 	&"controls":
 	{

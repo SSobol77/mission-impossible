@@ -54,6 +54,7 @@ CI enforces 1, 3 and 5 with a grep-based architecture check (issue M0-07).
 | `Quality` | Graphics quality tier (docs/07 §6): first-run detection, user override, Compatibility cap at MEDIUM; applies render scale, MSAA, directional shadows and the frame cap (`min(graphics/frame_cap, tier cap)`, not in headless runs) | `current_tier()`, `current_profile()`, `tier_changed` signal, `step_down()` / `reset_runtime()` (runtime controller), `set_session_tier()` (tools) |
 | `SceneRouter` | Scene transitions, loading screen, async load | `goto(scene_path, params:Dictionary)` |
 | `AudioDirector` | Bus layout (docs/assets/13 §5), volume settings, shared pool of 24 voices with priorities and loop virtualisation | `play_3d`, `play_2d`, `create_loop() -> AudioLoop`, `release_loop`, `report()` |
+| `UiScale` (`src/ui/`) | UI scale by physical screen size (M6-08): root `content_scale_factor` = `clamp(660 dp × (viewport height / 1080) / screen height in dp, 1, 2)`, so phones get ≥ 48 dp touch targets and readable text; desktop windows stay at 1 (the `--touch` preview emulates a 380 dp phone) | `factor`, `factor_for(dp, viewport_h)`, `emulate(dp)` (tools), `factor_changed` signal |
 | `EventLog` | Ring buffer of gameplay events for debugging/telemetry (local only) | `record(category, data)`, `entries()`, `dump_to(path)` (named `record` to avoid shadowing the built-in `log()`) |
 
 ## 4. Core gameplay contracts
@@ -226,7 +227,7 @@ with `player_lives`, and runs a `MissionDirector` (physics priority 200, after u
 | Content error (missing ref in `.tres`) | `validate_content` in CI; runtime `assert` in debug | Fail CI; in release log + skip broken spawn group |
 | Frame-time spike on low-end | Perf overlay, frame-time histogram | Dynamic quality step-down (tier controller) |
 | Vulkan unavailable | Engine fallback | Compatibility renderer; quality tier forced ≤ MEDIUM |
-| App backgrounded mid-mission (mobile) | `NOTIFICATION_APPLICATION_PAUSED` | Auto-pause, autosave of checkpoint if any; audio stop |
+| App backgrounded mid-mission (mobile) | `NOTIFICATION_APPLICATION_PAUSED` / `FOCUS_OUT` | `PauseMenu.auto_pause()` opens the pause menu (GameClock paused, mission state kept in memory; returning lands in the menu, never in combat); `AudioDirector` mutes Master until `NOTIFICATION_APPLICATION_RESUMED`. Campaign progress is only written at mission end (atomic save), so if the OS kills the app in the background, the mission in progress is lost but the campaign file is never corrupted (M6-07) |
 | Thermal throttling | Frame time trend | Optional 30 fps cap, quality step-down |
 
 ## 7. Observability

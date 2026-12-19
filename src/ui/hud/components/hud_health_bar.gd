@@ -12,6 +12,7 @@ const FLASH_HZ: float = 3.0
 
 var ratio: float = 1.0
 
+var _batch: TriangleBatch = TriangleBatch.new()
 var _label: Label
 var _bar: Control
 var _flash_time: float = 0.0
@@ -68,7 +69,10 @@ func _draw_bar() -> void:
 	var fill: Color = UiTheme.ACCENT
 	if is_low():
 		fill = UiTheme.DANGER if _flash_on else UiTheme.DANGER.darkened(0.45)
+	# One triangle batch: one draw call instead of two per segment (M6-06).
+	_batch.clear()
 	for i: int in SEGMENTS:
 		var rect: Rect2 = Rect2(Vector2(i * (seg_w + GAP), 0.0), Vector2(seg_w, size.y))
-		_bar.draw_rect(rect, fill if i < lit else Color(UiTheme.INK, 0.65))
-		_bar.draw_rect(rect, UiTheme.BORDER, false, 1.0)
+		_batch.add_rect(rect, fill if i < lit else Color(UiTheme.INK, 0.65))
+		_batch.add_rect_outline(rect, 1.0, UiTheme.BORDER)
+	_batch.submit(_bar)

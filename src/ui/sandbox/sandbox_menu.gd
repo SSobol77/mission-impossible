@@ -18,7 +18,8 @@ func _ready() -> void:
 		enable_touch(not DisplayServer.is_touchscreen_available())
 
 
-## Shows the touch controls and switches the sandbox aircraft to touch input.
+## Shows the touch controls and switches the sandbox aircraft to touch input (a gamepad takes over
+## while it is the active device, M6-09).
 func enable_touch(emulate_with_mouse: bool) -> void:
 	if touch_controls != null:
 		return
@@ -29,7 +30,7 @@ func enable_touch(emulate_with_mouse: bool) -> void:
 	_hint.visible = false
 	var sandbox: FlightSandbox = get_parent() as FlightSandbox
 	if sandbox != null:
-		sandbox.set_input_source(TouchInputSource.new(touch_controls.state))
+		sandbox.set_input_source(HybridInputSource.new(touch_controls.state))
 
 
 func _unhandled_input(event: InputEvent) -> void:

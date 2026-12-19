@@ -42,10 +42,14 @@ const HUD_BANNER: StringName = &"HudBannerLabel"
 const HUD_PROMPT: StringName = &"HudPromptLabel"
 const MONO: StringName = &"MonoLabel"
 const STEPPER: StringName = &"StepperButton"
+## Compact campaign map node (M6-08): small icon and margins so nodes do not overlap on phones.
+const MAP_NODE: StringName = &"MapNodeButton"
 const HUD_PANEL: StringName = &"HudPanel"
 const MENU_BOX: StringName = &"MenuBox"
 const WIDE_ROW: StringName = &"WideRow"
 const SCREEN_MARGIN: StringName = &"ScreenMargin"
+## Margin of full-screen menus (ScreenMargin), before the safe-area insets (SafeAreaMargin).
+const SCREEN_MARGIN_PX: int = 48
 
 ## Label variation -> [font key, size, colour, outline size]. Font keys: body, semibold, heading, mono.
 const LABELS: Dictionary[StringName, Array] = {
@@ -157,6 +161,16 @@ static func _buttons(theme: Theme, fonts: Dictionary[StringName, Font]) -> void:
 	theme.set_type_variation(STEPPER, &"Button")
 	theme.set_font(&"font", STEPPER, fonts[&"heading"])
 	theme.set_font_size(&"font_size", STEPPER, 34)
+	theme.set_type_variation(MAP_NODE, &"Button")
+	theme.set_font_size(&"font_size", MAP_NODE, 24)
+	theme.set_constant(&"icon_max_width", MAP_NODE, 28)
+	theme.set_constant(&"h_separation", MAP_NODE, 6)
+	for state: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed", &"disabled", &"focus"]:
+		var box: StyleBoxFlat = theme.get_stylebox(state, &"Button").duplicate() as StyleBoxFlat
+		box.content_margin_left = 10
+		box.content_margin_right = 10
+		box.resource_scene_unique_id = "map_node_%s" % state
+		theme.set_stylebox(state, MAP_NODE, box)
 
 
 static func _containers(theme: Theme) -> void:
@@ -172,7 +186,7 @@ static func _containers(theme: Theme) -> void:
 	theme.set_constant(&"separation", WIDE_ROW, 24)
 	theme.set_type_variation(SCREEN_MARGIN, &"MarginContainer")
 	for side: StringName in [&"margin_left", &"margin_right", &"margin_top", &"margin_bottom"]:
-		theme.set_constant(side, SCREEN_MARGIN, 48)
+		theme.set_constant(side, SCREEN_MARGIN, SCREEN_MARGIN_PX)
 
 
 static func _bars(theme: Theme) -> void:

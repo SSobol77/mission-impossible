@@ -64,6 +64,8 @@ release they are confirmed once on a physical device, because emulator numbers a
 | MSAA | off | 2× | 4× |
 | Shadows | off / blob | 1 cascade 1024 | 2 cascades 2048 |
 | Trails / particles | reduced | full | full |
+| Concurrent FX emitters (`max_fx_emitters`) | 24 | 48 | 96 |
+| Missile trails drawn (`max_missile_trails`) | 6 | 12 | 32 |
 | Frame cap | 30 | 60 | 60/120 |
 
 The numbers live in `content/platform/quality_tiers.tres` (`QualityTable` with one `QualityProfile`
@@ -123,6 +125,46 @@ How the controller works (M6-04):
 - The governor is off in headless runs.
 - The window length and warm-up are in `content/platform/quality_tiers.tres`
   (`step_down_window_s`, `step_down_warmup_s`).
+
+### 6.1 Draw-call findings and rules (M6-06)
+
+`tools/probe_draw_breakdown.tscn` flies the benchmark and, every 5 s, freezes the scene and hides
+one category at a time (map, aircraft, ground, missiles, projectiles, fx, ui) to see how many draw
+calls disappear. Before M6-06 the benchmark peaked at 249 draw calls on LOW (xvfb + llvmpipe):
+
+- **HUD, about 95.** Godot issues one draw call per polygon or wide-line command
+  (`draw_colored_polygon`, `draw_polyline` or `draw_arc` with a width, unfilled `draw_rect`). The
+  radar alone cost 44.
+- **Finished effects, up to 80.** A visible `GPUParticles3D` is drawn even after its one-shot
+  burst has ended, and a visible `Trail3D` is drawn with no points left. All 307 pooled emitters
+  and all 32 missile trails stayed visible once used.
+- **Damage smoke and fire**: 2 emitters per aircraft, always visible.
+- **Ground marks**: 40 separate quads.
+
+Rules that follow (apply them to new code):
+
+1. A HUD widget collects its shapes in a `TriangleBatch` (`src/ui/hud/triangle_batch.gd`) and
+   submits them as one `canvas_item_add_triangle_array` command; text stays separate.
+2. Pooled presentation nodes are hidden while idle: `FxPool` shows an instance on play and hides it
+   at 2 × the effect duration; `DamageFx` shows an emitter while it emits and for one lifetime
+   after; `TrailAdapter` is hidden until `start()` and by `clear()`, and `MissilePool` clears a
+   trail when its fade-out ends.
+3. Caps per tier in `QualityProfile`: `max_fx_emitters` (FxBudget refuses a burst over the cap,
+   cosmetic bursts already at 75 %) and `max_missile_trails` (further missiles fly without a
+   trail). `CombatFx` applies both and follows `Quality.tier_changed`.
+4. Many copies of one mesh are one `MultiMeshInstance3D` (ground marks: one per mark kind).
+
+Result on the benchmark (xvfb + llvmpipe, `perf/desktop_llvmpipe/`):
+
+| Run | Tier | Mean draw calls | Max draw calls |
+|-----|------|-----------------|----------------|
+| Before (M6-05) | LOW | 126 | 249 |
+| After (M6-06) | LOW | 62 | 98 |
+| After, breakdown probe | MEDIUM | 94 | 125 |
+
+LOW now spends about 30 on the HUD, 20 on the map and up to 14 on effects. The probe disables the
+runtime governor so that the requested tier is measured. These are software-renderer counts; the
+frame-time budgets still have to be confirmed on the phone AVDs (§7).
 
 ## 7. Measurement procedure
 

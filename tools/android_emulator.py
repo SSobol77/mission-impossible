@@ -118,6 +118,30 @@ def emulator_settings(source, opengl):
     return source
 
 
+def emulator_presets(source):
+    """Enables x86_64 in the debug preset named "Android" only; None if that preset is not as expected.
+
+    Other presets (the Gradle/AAB "Android Release" preset of M6-01) are left unchanged.
+    """
+    sections = re.split(r"(?m)^(?=\[preset\.)", source)
+    names = {}
+    for section in sections:
+        header = re.match(r"\[preset\.(\d+)\]", section)
+        name = re.search(r'(?m)^name="([^"]*)"', section)
+        if header and name:
+            names[name.group(1)] = header.group(1)
+    number = names.get("Android")
+    if number is None:
+        return None
+    for index, section in enumerate(sections):
+        if section.startswith(f"[preset.{number}.options]"):
+            if section.count("architectures/x86_64=false") != 1 or f'package/unique_name="{PACKAGE}"' not in section:
+                return None
+            sections[index] = section.replace("architectures/x86_64=false", "architectures/x86_64=true")
+            return "".join(sections)
+    return None
+
+
 def build(repo, project, engine, cache, env, signer, offline, opengl=False):
     source = templates(cache, offline)
     output = repo / "build/android-emulator"
@@ -131,10 +155,10 @@ def build(repo, project, engine, cache, env, signer, offline, opengl=False):
         shutil.copytree(project, stage)
         settings = stage / "project.godot"
         settings.write_text(emulator_settings(settings.read_text(), opengl))
-        preset = (repo / "export_presets.cfg").read_text()
-        if preset.count("architectures/x86_64=false") != 1 or f'package/unique_name="{PACKAGE}"' not in preset:
+        preset = emulator_presets((repo / "export_presets.cfg").read_text())
+        if preset is None:
             raise RuntimeError("Sprawdź konfigurację presetu Android w export_presets.cfg.")
-        (stage / "export_presets.cfg").write_text(preset.replace("architectures/x86_64=false", "architectures/x86_64=true"))
+        (stage / "export_presets.cfg").write_text(preset)
         config = root / "config/godot"
         config.mkdir(parents=True)
         (config / "editor_settings-4.8.tres").write_text(

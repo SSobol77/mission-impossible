@@ -34,3 +34,25 @@ func test_release_frees_a_cut_burst() -> void:
 	budget.try_reserve(60, 1.0, 0.0, true)
 	budget.release(60, 1.0)
 	assert_int(budget.live(0.1)).is_equal(0)
+
+
+func test_emitter_cap_refuses_bursts_beyond_draw_call_budget() -> void:
+	var budget: FxBudget = FxBudget.new(10000, 0.75, 8)
+	assert_bool(budget.try_reserve(10, 1.0, 0.0, true, 5)).is_true()
+	# Cosmetic bursts stop at the soft cap (6 emitters), essential ones at the hard cap (8).
+	assert_bool(budget.try_reserve(10, 1.0, 0.0, false, 2)).is_false()
+	assert_bool(budget.try_reserve(10, 1.0, 0.0, true, 3)).is_true()
+	assert_bool(budget.try_reserve(10, 1.0, 0.0, true, 1)).is_false()
+	assert_int(budget.live_emitters(0.5)).is_equal(8)
+	assert_int(budget.emitter_peak).is_equal(8)
+	assert_int(budget.dropped).is_equal(2)
+	# Expired bursts free their emitters.
+	assert_int(budget.live_emitters(1.5)).is_equal(0)
+	assert_bool(budget.try_reserve(10, 1.0, 1.5, false, 6)).is_true()
+
+
+func test_zero_emitter_cap_is_unlimited() -> void:
+	var budget: FxBudget = FxBudget.new(10000)
+	for i: int in 50:
+		assert_bool(budget.try_reserve(10, 1.0, 0.0, true, 4)).is_true()
+	assert_int(budget.live_emitters(0.0)).is_equal(200)
