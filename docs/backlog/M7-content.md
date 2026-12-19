@@ -97,4 +97,8 @@ depends: M7-05, M7-06
 
 **Acceptance criteria**
 - [ ] Cinematics run at the active quality tier without frame drops below tier target.
-- [ ] All cinematic text localised (EN/PL/RU/zh-Hans); skip works with touch, gamepad, keyboard.
+- [x] All cinematic text localised (EN/PL/RU/zh-Hans); skip works with touch, gamepad, keyboard.
+
+_Status (M7-11, run 99): 11 real-time cinematics (`content/cinematics/`, `CinematicPlayer`, `CinematicScreen`),
+campaign hooks and replay list, trailer capture (`tools/capture_trailer.sh`). Open: frame times on the Android
+emulator AVDs with `tools/probe_cinematics.tscn` (software rendering only shows that every cinematic finishes)._

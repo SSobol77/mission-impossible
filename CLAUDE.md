@@ -72,6 +72,9 @@ python3 tools/cvd_sim.py --check | --image hud.png --out sheet.png   # M7-09 col
 PROBE_PER_SIDE=8 PROBE_TIER=medium godot --headless --path . res://tools/probe_particles.tscn  # particles (<= 2,000) + audio voices (<= 24), 16 aircraft + AA
 FX_GALLERY_AUTO=1 xvfb-run -a godot --rendering-driver opengl3 --path . res://tools/fx_gallery.tscn  # all VFX, tiers 1/2/3, F = reduce flashes
 CAPTURE_SECONDS=45 xvfb-run -a godot --rendering-driver opengl3 --fixed-fps 30 --write-movie /tmp/dogfight.avi --path . res://tools/capture_dogfight.tscn  # gameplay clip (autopilot)
+python3 tools/gen_cinematics.py [--check]  # M7-11 real-time cinematics content/cinematics/*.tres (intro, act intros/outros, finale, trailer)
+PROBE_TIER=low xvfb-run -a godot --rendering-driver opengl3 --resolution 1280x720 --path . res://tools/probe_cinematics.tscn  # cinematic frame times vs tier budget; PROBE_CINEMATICS=intro,finale PROBE_SCREENSHOT_DIR=/tmp/cin
+tools/capture_trailer.sh /tmp/trailer.mp4 [1920x1080] [60]  # store trailer: Movie Maker capture of the trailer cinematic + ffmpeg H.264; CINEMATIC=<id> CAPTURE_LOCALE=pl
 python3 tools/gen_sfx.py [--check]      # procedural SFX library, 94 WAVs (assets/audio/sfx/{combat,engines,cockpit,ui})
 python3 tools/gen_music.py [--check] [--only act1,menu]  # M7-06 adaptive soundtrack: 4-stem act tracks, menu, briefing, stingers (OGG via ffmpeg; --check needs only numpy)
 python3 tools/gen_icons.py [--check]    # icon set v1, 65 SVGs (assets/ui/icons)

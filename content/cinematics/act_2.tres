@@ -1,0 +1,79 @@
+[gd_resource type="Resource" script_class="CinematicDef" format=3]
+
+[ext_resource type="Script" path="res://src/data/cinematic/cinematic_def.gd" id="1_def"]
+[ext_resource type="Script" path="res://src/data/cinematic/cinematic_shot_def.gd" id="2_shot"]
+[ext_resource type="Script" path="res://src/data/cinematic/cinematic_actor_def.gd" id="3_actor"]
+[ext_resource type="Script" path="res://src/data/cinematic/cinematic_line_def.gd" id="4_line"]
+[ext_resource type="Script" path="res://src/data/cinematic/cinematic_event_def.gd" id="5_event"]
+[ext_resource type="PackedScene" path="res://content/missions/m06/map.tscn" id="6_map"]
+[ext_resource type="Resource" path="res://content/audio/music/act2.tres" id="7_music"]
+[ext_resource type="PackedScene" path="res://assets/ground/red/truck/gu_red_truck.glb" id="10_red_truck"]
+
+[sub_resource type="Resource" id="Shot_0"]
+script = ExtResource("2_shot")
+start_s = 0
+duration_s = 13
+from_marker = &"convoy_road_start"
+from_offset = Vector3(-160, 70, 220)
+to_marker = &"aa_centre"
+to_offset = Vector3(500, 90, 260)
+look_marker = &"convoy_road_start"
+look_offset = Vector3(-300, 0, 0)
+look_to_marker = &"aa_centre"
+look_to_offset = Vector3(0, 0, 0)
+fov = 55
+
+[sub_resource type="Resource" id="Shot_1"]
+script = ExtResource("2_shot")
+start_s = 13
+duration_s = 13
+from_marker = &"area_convoy"
+from_offset = Vector3(300, 420, 700)
+to_marker = &"area_convoy"
+to_offset = Vector3(-500, 380, 500)
+look_marker = &"area_convoy"
+look_offset = Vector3(0, 0, 0)
+look_to_marker = &"aa_west"
+look_to_offset = Vector3(0, 0, 0)
+fov = 55
+
+[sub_resource type="Resource" id="Actor_0"]
+script = ExtResource("3_actor")
+model = ExtResource("10_red_truck")
+lane = &"lane_convoy_road"
+start_s = 0
+duration_s = 26
+count = 4
+formation = Vector3(0, 0, 24)
+
+[sub_resource type="Resource" id="Line_0"]
+script = ExtResource("4_line")
+start_s = 0.5
+duration_s = 4.5
+text_key = &"ACT_2_TITLE"
+style = 1
+
+[sub_resource type="Resource" id="Line_1"]
+script = ExtResource("4_line")
+start_s = 5
+duration_s = 4
+text_key = &"ACT_2_SUBTITLE"
+style = 1
+
+[sub_resource type="Resource" id="Line_2"]
+script = ExtResource("4_line")
+start_s = 13.5
+duration_s = 10
+text_key = &"CIN_ACT_2_L1"
+
+[resource]
+script = ExtResource("1_def")
+id = &"act_2"
+title_key = &"ACT_2_TITLE"
+map_scene = ExtResource("6_map")
+music = ExtResource("7_music")
+length_s = 26
+shots = Array[ExtResource("2_shot")]([SubResource("Shot_0"), SubResource("Shot_1")])
+actors = Array[ExtResource("3_actor")]([SubResource("Actor_0")])
+lines = Array[ExtResource("4_line")]([SubResource("Line_0"), SubResource("Line_1"), SubResource("Line_2")])
+events = Array[ExtResource("5_event")]([])

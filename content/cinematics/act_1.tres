@@ -1,0 +1,80 @@
+[gd_resource type="Resource" script_class="CinematicDef" format=3]
+
+[ext_resource type="Script" path="res://src/data/cinematic/cinematic_def.gd" id="1_def"]
+[ext_resource type="Script" path="res://src/data/cinematic/cinematic_shot_def.gd" id="2_shot"]
+[ext_resource type="Script" path="res://src/data/cinematic/cinematic_actor_def.gd" id="3_actor"]
+[ext_resource type="Script" path="res://src/data/cinematic/cinematic_line_def.gd" id="4_line"]
+[ext_resource type="Script" path="res://src/data/cinematic/cinematic_event_def.gd" id="5_event"]
+[ext_resource type="PackedScene" path="res://content/missions/m01/map.tscn" id="6_map"]
+[ext_resource type="Resource" path="res://content/audio/music/act1.tres" id="7_music"]
+[ext_resource type="PackedScene" path="res://assets/aircraft/blue/scout_t2/ac_blu_scout_t2.glb" id="10_blue_scout"]
+
+[sub_resource type="Resource" id="Shot_0"]
+script = ExtResource("2_shot")
+start_s = 0
+duration_s = 12
+from_marker = &"spawn_blue_player"
+from_offset = Vector3(0, 260, 300)
+to_marker = &"ford_2"
+to_offset = Vector3(220, 210, 260)
+look_marker = &"ford_1"
+look_offset = Vector3(0, 0, 0)
+look_to_marker = &"ford_3"
+look_to_offset = Vector3(0, 0, 0)
+fov = 55
+
+[sub_resource type="Resource" id="Shot_1"]
+script = ExtResource("2_shot")
+start_s = 12
+duration_s = 12
+from_marker = &"ford_3"
+from_offset = Vector3(-320, 180, 220)
+to_marker = &"ford_4"
+to_offset = Vector3(-120, 150, -180)
+look_marker = &"ford_4"
+look_offset = Vector3(0, 0, 0)
+look_to_marker = &"ford_4"
+look_to_offset = Vector3(0, 0, -600)
+fov = 55
+
+[sub_resource type="Resource" id="Actor_0"]
+script = ExtResource("3_actor")
+model = ExtResource("10_blue_scout")
+markers = Array[StringName]([&"ford_1", &"ford_2", &"ford_3", &"ford_4"])
+offsets = PackedVector3Array(0, 120, 0, 0, 120, 0, 0, 120, 0, 0, 120, 0)
+start_s = 2
+duration_s = 22
+count = 2
+formation = Vector3(24, 0, 26)
+
+[sub_resource type="Resource" id="Line_0"]
+script = ExtResource("4_line")
+start_s = 0.5
+duration_s = 4.5
+text_key = &"ACT_1_TITLE"
+style = 1
+
+[sub_resource type="Resource" id="Line_1"]
+script = ExtResource("4_line")
+start_s = 5
+duration_s = 4
+text_key = &"ACT_1_SUBTITLE"
+style = 1
+
+[sub_resource type="Resource" id="Line_2"]
+script = ExtResource("4_line")
+start_s = 12.5
+duration_s = 9
+text_key = &"CIN_ACT_1_L1"
+
+[resource]
+script = ExtResource("1_def")
+id = &"act_1"
+title_key = &"ACT_1_TITLE"
+map_scene = ExtResource("6_map")
+music = ExtResource("7_music")
+length_s = 24
+shots = Array[ExtResource("2_shot")]([SubResource("Shot_0"), SubResource("Shot_1")])
+actors = Array[ExtResource("3_actor")]([SubResource("Actor_0")])
+lines = Array[ExtResource("4_line")]([SubResource("Line_0"), SubResource("Line_1"), SubResource("Line_2")])
+events = Array[ExtResource("5_event")]([])
