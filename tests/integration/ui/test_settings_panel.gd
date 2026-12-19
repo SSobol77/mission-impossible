@@ -5,8 +5,10 @@ extends GdUnitTestSuite
 
 const SettingsScript := preload("res://src/core/settings.gd")
 const TEST_PATH: String = "user://test_settings_panel.cfg"
-## Settings that are not user options (shown elsewhere or internal).
-const NOT_IN_PANEL: Array[String] = ["meta/version", "general/last_slot"]
+## Settings that are not user options: shown elsewhere, or internal state (quality detection, M6-03).
+const NOT_IN_PANEL: Array[String] = [
+	"meta/version", "general/last_slot", "graphics/detected_tier", "graphics/detected_adapter"
+]
 
 var _store: Node
 var _locale: String
@@ -128,10 +130,12 @@ func test_panel_fits_phone_and_tablet() -> void:
 		for i: int in panel.tabs.get_tab_count():
 			panel.tabs.current_tab = i
 			await await_idle_frame()
+			# Width must fit; height may exceed the screen because the menu pages scroll (M6-08,
+			# checked per screen shape by tools/probe_layout.tscn).
 			var rect: Rect2 = panel.get_global_rect()
 			(
-				assert_bool(Rect2(Vector2.ZERO, screen).encloses(rect))
-				. override_failure_message("tab %d: %s outside %s" % [i, rect, screen])
+				assert_bool(rect.position.x >= 0.0 and rect.end.x <= screen.x)
+				. override_failure_message("tab %d: %s wider than %s" % [i, rect, screen])
 				. is_true()
 			)
 		assert_float(panel.tabs.get_tab_bar().size.y).is_greater_equal(56.0)

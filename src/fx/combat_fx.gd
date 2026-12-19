@@ -44,6 +44,7 @@ var _damage_fx: Array[DamageFx] = []
 var _aa_guns: Array[AaGun] = []
 var _aa_rounds: Dictionary[AaGun, int] = {}
 var _aa_last_sound: Dictionary[AaGun, float] = {}
+var _missiles: MissilePool
 
 
 func _init() -> void:
@@ -58,7 +59,9 @@ func _ready() -> void:
 	if follow_settings:
 		pool.tier = _setting_tier()
 		pool.reduce_flashes = _setting_reduce_flashes()
+		pool.max_emitters = Quality.current_profile().max_fx_emitters
 		Settings.settings_changed.connect(_on_settings_changed)
+		Quality.tier_changed.connect(_on_quality_tier_changed)
 	add_child(pool)
 	add_child(wrecks)
 	pool.shake_requested.connect(_on_shake_requested)
@@ -76,6 +79,9 @@ func bind_pools(projectiles: ProjectilePool, missiles: MissilePool) -> void:
 	if projectiles != null and not projectiles.projectile_hit.is_connected(_on_projectile_hit):
 		projectiles.projectile_hit.connect(_on_projectile_hit)
 		projectiles.flak_burst.connect(_on_flak_burst)
+	if missiles != null and follow_settings:
+		_missiles = missiles
+		missiles.max_trails = Quality.current_profile().max_missile_trails
 	if missiles != null and not missiles.missile_hit.is_connected(_on_missile_hit):
 		missiles.missile_hit.connect(_on_missile_hit)
 		missiles.missile_expired.connect(_on_missile_missed)
@@ -237,8 +243,16 @@ func _on_shake_requested(amount: float) -> void:
 
 
 func _on_settings_changed(section: StringName, key: StringName, _value: Variant) -> void:
-	if section == &"graphics" and key == &"quality_tier" or section == &"accessibility" and key == &"reduce_flashes":
+	if section == &"accessibility" and key == &"reduce_flashes":
 		pool.set_quality(_setting_tier(), _setting_reduce_flashes())
+
+
+func _on_quality_tier_changed(_tier: QualityProfile.Tier) -> void:
+	var profile: QualityProfile = Quality.current_profile()
+	pool.set_emitter_cap(profile.max_fx_emitters)
+	if is_instance_valid(_missiles):
+		_missiles.max_trails = profile.max_missile_trails
+	pool.set_quality(_setting_tier(), _setting_reduce_flashes())
 
 
 static func _is_player(target: CombatTarget) -> bool:
@@ -246,9 +260,9 @@ static func _is_player(target: CombatTarget) -> bool:
 	return unit != null and unit.is_in_group(PLAYER_GROUP)
 
 
+## Effect tier of the active graphics tier (`Quality` resolves auto-detection and step-downs).
 static func _setting_tier() -> FxTier.Tier:
-	var value: Variant = Settings.get_value(&"graphics", &"quality_tier")
-	return FxTier.from_setting(StringName(str(value)))
+	return FxTier.from_quality(Quality.current_tier())
 
 
 static func _setting_reduce_flashes() -> bool:

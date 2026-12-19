@@ -42,12 +42,18 @@ tools/turntable.sh /tmp/tt assets/aircraft/blue/scout_t1/ac_blu_scout_t1.glb  # 
 python3 tools/check_silhouettes.py [--sheet /tmp/s.png]  # Red vs Blue top-down silhouettes at 48 px (IoU < 0.80)
 LINEUP=air xvfb-run -a godot --rendering-driver opengl3 --resolution 2340x1080 --path . res://tools/silhouette_lineup.tscn -- --out /tmp/lineup  # greyscale screenshot at minimum zoom; LINEUP=ground
 python3 tools/gen_test_map.py [--check]  # M1 test map (terrain, river, props, mission markers, map.tscn)
+python3 tools/gen_border_kit.py [--check]  # Border Skies kit (props, roads, landmarks, GU depot/factory/airfield) + Act I maps M00-M05
+xvfb-run -a godot --rendering-driver opengl3 --resolution 1280x720 --path . res://tools/probe_map_render.tscn  # Act I map draw calls/primitives from 8 poses (tier HIGH); PROBE_TIER=low|medium|high, PROBE_MAPS=res://..., PROBE_SCREENSHOT_DIR=/tmp/maps
+tools/probe_layout.sh /tmp/layout   # M6-08 layout audit of 10 screens x 6 screen shapes (dp, cutout), screenshots + layout.jsonl
 xvfb-run -a godot --rendering-driver opengl3 --path . res://tools/probe_render_stats.tscn  # draw calls
 godot --headless --path . --fixed-fps 120 res://tools/probe_camera_jitter.tscn  # camera jitter (also 30, 60)
 godot --headless --path . res://tools/probe_ai_cost.tscn   # CPU cost of 12 AI fighters (budget 2 ms/frame)
 godot --headless --path . res://tools/probe_spawner.tscn   # frame spike of spawning 30 pooled AA guns (budget 4 ms)
 godot --headless --path . res://tools/probe_ground_battle.tscn   # 60 lane ground units, tick frame cost (budget 1.5 ms)
 godot --headless --path . res://tools/probe_mission_flow.tscn  # menu → (slot picker / Continue) → campaign map → briefing → mission → pause → results → map; keyboard, gamepad, touch
+PROBE_TIER=low xvfb-run -a godot --rendering-driver opengl3 --resolution 1280x720 --path . res://tools/probe_draw_breakdown.tscn  # M6-06 draw calls per category (map, aircraft, ground, missiles, projectiles, fx, ui) on the benchmark
+godot --path . -- --benchmark          # M6-05 benchmark (autopilot, 120 s), CSV in user://perf/, then quits; -- --perf-record records every mission
+python3 tools/perf_emulator.py --avd sc_medium_phone   # benchmark on the Android Studio emulator, CSV to perf/<avd>/
 godot --headless --fixed-fps 60 --path . res://tools/smoke_missions.tscn  # every mission: autopilot 60 s, record + replay hash, no errors
 PROBE_MISSION=res://content/missions/m01/mission.tres godot --headless --fixed-fps 60 --path . res://tools/probe_mission_route.tscn  # scripted route through the recon targets; PROBE_BAND=0..2
 godot --headless --fixed-fps 60 --path . res://tools/probe_mission_roles.tscn  # CAS/strike/escort missions per role (StrikeInputSource, default M03); PROBE_MISSION=res://content/missions/m04/mission.tres PROBE_ROLES=scout,fighter,bomber PROBE_PRIMARY=first|last PROBE_TRACE=1 PROBE_NO_WEAPONS=1

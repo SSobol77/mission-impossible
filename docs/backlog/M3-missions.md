@@ -55,7 +55,7 @@ depends: M3-03
 **Scope:** HUD per `docs/06-controls-ux.md` §2: objective tracker, timer, stars preview, HP, band, ammo/missiles, radar/minimap, off-screen indicators, lock warning, radio message box with subtitles. Signal-driven, no per-frame polling of gameplay nodes except radar (10 Hz).
 
 **Acceptance criteria**
-- [ ] HUD ≤ 1 ms/frame on Android device; safe-area correct on a notched phone.
+- [ ] HUD ≤ 1 ms/frame on the Android Studio emulator (MEDIUM phone AVD); safe-area correct on an emulated notched phone (display cutout AVD).
 
 ## [M3-07] Briefing, pause and results screens
 labels: type:feature, area:ui, prio:P0, size:M

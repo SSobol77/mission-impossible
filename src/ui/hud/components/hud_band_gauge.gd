@@ -16,6 +16,7 @@ var highlight: float = 1.0:
 		if _gauge != null:
 			_gauge.queue_redraw()
 
+var _batch: TriangleBatch = TriangleBatch.new()
 var _gauge: Control
 var _label: Label
 var _tween: Tween
@@ -52,10 +53,13 @@ func caption() -> String:
 
 
 func _draw_gauge() -> void:
+	# One triangle batch: one draw call instead of seven (M6-06).
+	_batch.clear()
 	for i: int in 3:
 		var y: float = (2 - i) * (CELL.y + GAP)
 		var rect: Rect2 = Rect2(Vector2(0, y), CELL)
-		_gauge.draw_rect(rect, Color(UiTheme.INK, 0.65))
-		_gauge.draw_rect(rect, UiTheme.BORDER, false, 1.0)
+		_batch.add_rect(rect, Color(UiTheme.INK, 0.65))
+		_batch.add_rect_outline(rect, 1.0, UiTheme.BORDER)
 	var hy: float = (2.0 - highlight) * (CELL.y + GAP)
-	_gauge.draw_rect(Rect2(Vector2(0, hy), CELL), UiTheme.ACCENT)
+	_batch.add_rect(Rect2(Vector2(0, hy), CELL), UiTheme.ACCENT)
+	_batch.submit(_gauge)

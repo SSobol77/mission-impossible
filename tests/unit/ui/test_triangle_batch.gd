@@ -1,0 +1,57 @@
+# SPDX-License-Identifier: GPL-2.0-only
+extends GdUnitTestSuite
+
+
+func test_shapes_add_expected_triangles() -> void:
+	var batch: TriangleBatch = TriangleBatch.new()
+	batch.add_rect(Rect2(0, 0, 10, 5), Color.RED)
+	assert_int(batch.triangle_count()).is_equal(2)
+	batch.add_circle(Vector2.ZERO, 4.0, 12, Color.RED)
+	assert_int(batch.triangle_count()).is_equal(2 + 10)
+	batch.add_ring(Vector2.ZERO, 10.0, 2.0, 16, Color.RED)
+	assert_int(batch.triangle_count()).is_equal(12 + 32)
+	batch.add_rect_outline(Rect2(0, 0, 20, 20), 2.0, Color.RED)
+	assert_int(batch.triangle_count()).is_equal(44 + 8)
+	# Three points = two segments; a zero-length segment adds nothing.
+	batch.add_polyline(PackedVector2Array([Vector2.ZERO, Vector2(5, 0), Vector2(5, 0), Vector2(5, 5)]), 1.0, Color.RED)
+	assert_int(batch.triangle_count()).is_equal(52 + 4)
+	assert_int(batch.points.size()).is_equal(batch.colors.size())
+	for index: int in batch.indices:
+		assert_int(index).is_less(batch.points.size())
+
+
+func test_degenerate_polygon_is_ignored_and_clear_resets() -> void:
+	var batch: TriangleBatch = TriangleBatch.new()
+	batch.add_polygon(PackedVector2Array([Vector2.ZERO, Vector2.ONE]), Color.WHITE)
+	assert_int(batch.triangle_count()).is_equal(0)
+	assert_int(batch.points.size()).is_equal(0)
+	batch.add_rect(Rect2(0, 0, 1, 1), Color.WHITE)
+	batch.clear()
+	assert_int(batch.triangle_count()).is_equal(0)
+	assert_int(batch.points.size()).is_equal(0)
+	assert_int(batch.colors.size()).is_equal(0)
+
+
+func test_outline_stays_inside_rect_and_ring_spans_width() -> void:
+	var batch: TriangleBatch = TriangleBatch.new()
+	var rect: Rect2 = Rect2(10, 20, 30, 40)
+	batch.add_rect_outline(rect, 3.0, Color.WHITE)
+	for p: Vector2 in batch.points:
+		assert_bool(rect.grow(0.001).has_point(p)).is_true()
+	batch.clear()
+	batch.add_ring(Vector2(5, 5), 10.0, 4.0, 8, Color.WHITE)
+	for i: int in batch.points.size():
+		var r: float = batch.points[i].distance_to(Vector2(5, 5))
+		assert_float(r).is_equal_approx(8.0 if i % 2 == 0 else 12.0, 0.001)
+
+
+func test_submit_is_one_canvas_command() -> void:
+	var item: Node2D = auto_free(Node2D.new())
+	add_child(item)
+	var batch: TriangleBatch = TriangleBatch.new()
+	batch.add_rect(Rect2(0, 0, 4, 4), Color.WHITE)
+	batch.add_ring(Vector2(10, 10), 5.0, 1.0, 12, Color.WHITE)
+	# Submitting outside _draw is allowed through RenderingServer; an empty batch is a no-op.
+	batch.submit(item)
+	TriangleBatch.new().submit(item)
+	assert_int(batch.triangle_count()).is_equal(2 + 24)

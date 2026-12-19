@@ -293,9 +293,9 @@ MARKER_SCRIPTS = {
     "capture": "res://src/mission/markers/capture_point_3d.gd",
     "lane": "res://src/mission/markers/lane_path_3d.gd",
 }
-# M00 "First Flight" (M3-08) reuses this terrain with its own markers (docs/assets/15-mission-maps.md
-# §3; its own 3x3 km map with the dam landmark comes with the Act I map art).
-M00_DIR = "content/missions/m00"
+# Act I mission markers on this terrain (docs/assets/15-mission-maps.md §3). The Act I map scenes
+# (Border Skies props, landmark, lighting) are written by tools/gen_border_kit.py (M5-11).
+# M00 "First Flight" (M3-08): target drone circuit, one AA site, low pass area; landmark: the dam.
 M00_MARKERS: list[tuple[str, str, str, int, float, float, float, dict[str, str]]] = [
     ("SpawnBluePlayer", "spawn", "spawn_blue_player", 0, 0.0, 1200.0, 0.0, {"spread_radius": "0.0"}),
     ("SpawnTargetDrone", "spawn", "spawn_target_drone", 2, -250.0, 500.0, 90.0, {"spread_radius": "0.0"}),
@@ -304,7 +304,6 @@ M00_MARKERS: list[tuple[str, str, str, int, float, float, float, dict[str, str]]
 ]
 # M01 "Eyes on the River" (M3-09): four fords along the river, one AA gun next to fords 2-4, Watcher
 # drone over the valley. Ford markers sit on the river line (river_x) so the photos follow the water.
-M01_DIR = "content/missions/m01"
 M01_MARKERS: list[tuple[str, str, str, int, float, float, float, dict[str, str]]] = [
     ("SpawnBluePlayer", "spawn", "spawn_blue_player", 0, 100.0, 1500.0, 0.0, {"spread_radius": "0.0"}),
     ("Ford1", "area", "ford_1", 1, 208.0, 700.0, 0.0, {"radius": "250.0"}),
@@ -317,7 +316,6 @@ M01_MARKERS: list[tuple[str, str, str, int, float, float, float, dict[str, str]]
     ("SpawnWatcher", "spawn", "spawn_watcher", 1, 0.0, 0.0, 180.0, {"spread_radius": "0.0"}),
 ]
 # M02 "Morning Raid" (M3-10): player over the Blue town, Red bombers and escorts from the north edge.
-M02_DIR = "content/missions/m02"
 M02_MARKERS: list[tuple[str, str, str, int, float, float, float, dict[str, str]]] = [
     ("SpawnBluePlayer", "spawn", "spawn_blue_player", 0, 0.0, 900.0, 0.0, {"spread_radius": "0.0"}),
     ("SpawnRedBombers", "spawn", "spawn_red_bombers", 1, -100.0, -1800.0, 180.0, {"spread_radius": "120.0"}),
@@ -327,7 +325,6 @@ M02_MARKERS: list[tuple[str, str, str, int, float, float, float, dict[str, str]]
 # M03 "Hold the Ford" (M4-09): one ground battle lane from the Blue staging area (south-east) across
 # the river ford to the Red rear (west bank, north); the ford capture point starts Red-owned and is
 # guarded by two AA guns on the west bank.
-M03_DIR = "content/missions/m03"
 M03_MARKERS: list[tuple[str, str, str, int, float, float, float, dict[str, str]]] = [
     ("SpawnBluePlayer", "spawn", "spawn_blue_player", 0, 300.0, 1500.0, 0.0, {"spread_radius": "0.0"}),
     ("CaptureFord", "capture", "capture_ford", 1, 144.0, 0.0, 0.0, {"radius": "90.0"}),
@@ -339,7 +336,6 @@ M03_MARKERS: list[tuple[str, str, str, int, float, float, float, dict[str, str]]
 # of three AA guns 600 m out (beyond flak reach of the tanks, covering the approaches) and a flak line
 # of two guns on the east bank covering the river route. A bomber crossing HIGH (out of flak reach)
 # and descending for the run is the intended approach.
-M04_DIR = "content/missions/m04"
 M04_MARKERS: list[tuple[str, str, str, int, float, float, float, dict[str, str]]] = [
     ("SpawnBluePlayer", "spawn", "spawn_blue_player", 0, 0.0, 1500.0, 0.0, {"spread_radius": "0.0"}),
     ("DepotTanks", "spawn", "depot_tanks", 1, -850.0, -950.0, 180.0, {"spread_radius": "55.0"}),
@@ -350,7 +346,6 @@ M04_MARKERS: list[tuple[str, str, str, int, float, float, float, dict[str, str]]
 # M05 "Bridgehead" (M5-08, Act I finale): three Blue bombers fly from the southern airfield to the
 # Red bridgehead in the north; two flak guns on the west bank of the river crossing sit about 370 m
 # off their track; Red fighter waves come from the north-east and the west.
-M05_DIR = "content/missions/m05"
 M05_MARKERS: list[tuple[str, str, str, int, float, float, float, dict[str, str]]] = [
     ("SpawnBluePlayer", "spawn", "spawn_blue_player", 0, 100.0, 1650.0, 0.0, {"spread_radius": "0.0"}),
     ("SpawnBlueBombers", "spawn", "spawn_blue_bombers", 0, 300.0, 1800.0, 0.0, {"spread_radius": "60.0"}),
@@ -516,14 +511,6 @@ def outputs() -> dict[str, bytes]:
                           ("env_neu_bounds_pylon", pylon)):
         out[f"{PROPS_DIR}/{name}.glb"] = build_glb(name, [Part("Mesh", builder())])
     out[f"{MAP_DIR}/map.tscn"] = map_scene(scatter(random.Random(SEED))).encode("utf-8")
-    out[f"{M01_DIR}/map.tscn"] = map_scene(scatter(random.Random(SEED)), M01_MARKERS, False, "M01RiverMap").encode("utf-8")
-    out[f"{M02_DIR}/map.tscn"] = map_scene(scatter(random.Random(SEED)), M02_MARKERS, False, "M02RaidMap").encode("utf-8")
-    out[f"{M03_DIR}/map.tscn"] = map_scene(scatter(random.Random(SEED)), M03_MARKERS, False, "M03FordMap",
-                                           M03_LANES).encode("utf-8")
-    out[f"{M04_DIR}/map.tscn"] = map_scene(scatter(random.Random(SEED)), M04_MARKERS, False, "M04DepotMap").encode("utf-8")
-    out[f"{M05_DIR}/map.tscn"] = map_scene(scatter(random.Random(SEED)), M05_MARKERS, False,
-                                           "M05BridgeheadMap").encode("utf-8")
-    out[f"{M00_DIR}/map.tscn"] = map_scene(scatter(random.Random(SEED)), M00_MARKERS, False, "M00FirstFlightMap").encode("utf-8")
     out[f"{MAP_DIR}/bounds.tres"] = BOUNDS_TRES.encode("utf-8")
     return out
 

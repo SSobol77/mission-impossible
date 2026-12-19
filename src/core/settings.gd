@@ -23,7 +23,13 @@ const DEFAULTS: Dictionary = {
 	&"graphics":
 	{
 		&"quality_tier": &"auto",
+		## First-run detection result (low/medium/high, empty until detected) and the GPU adapter
+		## it was measured on; `Quality` re-detects when the adapter changes.
+		&"detected_tier": &"",
+		&"detected_adapter": "",
 		&"frame_cap": 60,
+		## Battery saver (M6-07): caps missions and menus at 30 fps.
+		&"battery_saver": false,
 	},
 	&"controls":
 	{
@@ -64,7 +70,6 @@ var _config: ConfigFile = ConfigFile.new()
 func _ready() -> void:
 	load_settings()
 	apply_language()
-	apply_frame_cap()
 
 
 ## Locale for a `general/language` value: an explicit supported code, else the OS language when
@@ -78,15 +83,6 @@ static func resolve_language(value: StringName, os_language: String = OS.get_loc
 func apply_language() -> void:
 	var value: StringName = get_value(&"general", &"language")
 	TranslationServer.set_locale(resolve_language(value))
-
-
-## `graphics/frame_cap` (frames per second, 0 = uncapped) becomes `Engine.max_fps`. Headless runs
-## (tests, probes, CI simulations) stay uncapped so they finish faster than real time.
-func apply_frame_cap() -> void:
-	if DisplayServer.get_name() == "headless":
-		return
-	var cap: int = get_value(&"graphics", &"frame_cap")
-	Engine.max_fps = maxi(cap, 0)
 
 
 ## Loads settings from disk; missing or corrupt files fall back to defaults (never fatal).
@@ -126,8 +122,6 @@ func set_value(section: StringName, key: StringName, value: Variant) -> Error:
 	settings_changed.emit(section, key, value)
 	if section == &"general" and key == &"language":
 		apply_language()
-	elif section == &"graphics" and key == &"frame_cap":
-		apply_frame_cap()
 	return err
 
 

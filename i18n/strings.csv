@@ -9,6 +9,12 @@ UNIT_RED_TRUCK,Red supply truck,Ciężarówka zaopatrzenia Czerwonych
 UNIT_RED_SAM_SITE,Red SAM site,Wyrzutnia rakiet plot. Czerwonych
 UNIT_RED_RADAR,Red radar station,Stacja radarowa Czerwonych
 UNIT_RED_FUEL_TANK,Red fuel tank,Zbiornik paliwa Czerwonych
+UNIT_BLUE_DEPOT,Blue fuel depot,Skład paliwa Niebieskich
+UNIT_RED_DEPOT,Red fuel depot,Skład paliwa Czerwonych
+UNIT_BLUE_FACTORY,Blue factory,Fabryka Niebieskich
+UNIT_RED_FACTORY,Red factory,Fabryka Czerwonych
+UNIT_BLUE_AIRFIELD,Blue airfield,Lotnisko Niebieskich
+UNIT_RED_AIRFIELD,Red airfield,Lotnisko Czerwonych
 WEAPON_LIGHT_MG,Light machine gun,Lekki karabin maszynowy
 WEAPON_TWIN_MG,Twin machine guns,Podwójne karabiny maszynowe
 WEAPON_FLAK_GUN,Flak gun,Działko przeciwlotnicze
@@ -211,8 +217,9 @@ SET_TOUCH_OPACITY,Touch control opacity,Przezroczystość przycisków dotykowych
 SET_STICK_DEAD_ZONE,Touch stick dead zone,Martwa strefa drążka dotykowego
 SET_PAD_DEAD_ZONE,Gamepad dead zone,Martwa strefa pada
 SET_PAD_RESPONSE,Gamepad response curve,Krzywa reakcji pada
-SET_QUALITY,Effects quality,Jakość efektów
+SET_QUALITY,Graphics quality,Jakość grafiki
 SET_FRAME_CAP,Frame rate limit,Limit klatek
+SET_BATTERY_SAVER,Battery saver (30 fps),Oszczędzanie baterii (30 kl./s)
 SET_MASTER,Master volume,Głośność ogólna
 SET_MUSIC,Music volume,Głośność muzyki
 SET_SFX,Effects volume,Głośność efektów
@@ -229,3 +236,7 @@ SET_VALUE_MEDIUM,Medium,Średnia
 SET_VALUE_HIGH,High,Wysoka
 SET_VALUE_EN,English,English
 SET_VALUE_PL,Polski,Polski
+MISSION_BENCHMARK_TITLE,Benchmark,Test wydajności
+MISSION_BENCHMARK_BRIEFING,"Performance benchmark: 16 aircraft, a full ground battle and AA fire over the ford, flown by the autopilot for 120 seconds.","Test wydajności: 16 samolotów, pełna bitwa naziemna i ogień przeciwlotniczy nad brodem; autopilot leci przez 120 sekund."
+OBJ_BENCHMARK,Benchmark run,Przebieg testu
+OBJ_BENCHMARK_BONUS,Destroy the Red fighters,Zniszcz myśliwce Czerwonych

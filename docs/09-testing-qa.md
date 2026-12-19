@@ -9,8 +9,8 @@
 | Unit | gdUnit4 | Pure logic: FlightModel, Health, Objective state machines, economy, save migration, Rng | CI |
 | Integration | gdUnit4 scene runner | Weapon → projectile → Health; MissionDirector with mock units; SaveService round trip on disk | CI |
 | Mission smoke | `tools/smoke_missions.tscn`: autopilot run, recorded and replayed, mission seed | Every mission loads, runs ≥ 60 s simulated, no errors, replay hash identical | CI on every push (all missions; < 3 min total) |
-| Performance | Benchmark scene on device | Budgets in `07-performance-budgets.md` | Manual per milestone, CSV in `perf/` |
-| Device / platform | Manual checklist | Android, iOS, Linux matrix | Per milestone exit |
+| Performance | Benchmark scene on the Android Studio emulator (reference AVDs, §6) | Budgets in `07-performance-budgets.md` | Manual per milestone, CSV in `perf/` |
+| Device / platform | Manual checklist | Android emulator AVDs, iOS, Linux matrix; physical devices before release (§6) | Per milestone exit |
 | Playtest | Structured sessions | Fun, difficulty, readability | M3+ every milestone |
 
 ## 2. Determinism tests
@@ -41,7 +41,8 @@ and must make the check fail (negative test of the hash).
 
 | Platform | Devices |
 |----------|---------|
-| Android | 1 LOW-tier phone, 1 MEDIUM phone, 1 tablet |
+| Android (development, every milestone) | Emulator AVDs of §6: LOW phone, MEDIUM phone, notched phone, 16:10 tablet, 4:3 tablet |
+| Android (release gate) | 1 physical phone, MEDIUM tier or lower (§6) |
 | iOS | 1 iPhone (≥ 12), 1 iPad |
 | Linux | Debian 13 (Intel/AMD iGPU, Wayland), Fedora latest (AMD or NVIDIA, Wayland + X11), Steam Deck-class handheld optional |
 
@@ -51,5 +52,45 @@ and must make the check fail (negative test of the hash).
 - [ ] CI green on `main`.
 - [ ] No open P0 bugs; P1 bugs triaged.
 - [ ] Linux build runs on Debian and Fedora.
-- [ ] From M6 on: Android and iOS builds installed and smoke-tested on device.
+- [ ] From M6 on: Android build installed and smoke-tested on the Android Studio emulator (§6); iOS on a device once the Apple account exists.
 - [ ] Docs updated where behaviour changed (`docs/` is part of Definition of Done).
+
+## 6. Android emulator as the test and measurement target
+
+Decision (project owner, 2026-12-18): every development-time test and measurement that the backlog
+used to require "on a phone" or "on a device" runs on the **Android Studio emulator** on the
+owner's Linux machine. Claude may start the emulator there (Remote Control) to run them. Build and
+install with `python3 SkyClans.py --android` (`docs/08-build-release.md`); `--opengl` selects the
+Compatibility renderer, `--avd NAME` the profile.
+
+Reference AVD profiles (create them in Device Manager; names are used in PRs and `perf/` CSVs):
+
+| AVD name | Purpose | Screen | RAM / cores | Renderer |
+|----------|---------|--------|-------------|----------|
+| `sc_low_phone` | LOW tier | 720 × 1600 (20:9) | 3 GB / 2 | Compatibility (`--opengl`) |
+| `sc_medium_phone` | MEDIUM tier, budgets, HUD cost | 1080 × 2400 (20:9) | 6 GB / 4 | Mobile (Vulkan) |
+| `sc_notch_phone` | Safe areas | 1080 × 2340 (19.5:9), Developer options → Simulate a display with a cutout | 6 GB / 4 | Mobile |
+| `sc_tablet_1610` | Tablet layout | 1600 × 2560 (16:10) | 6 GB / 4 | Mobile |
+| `sc_tablet_43` | iPad-like layout | 1536 × 2048 (4:3) | 6 GB / 4 | Mobile |
+
+Benchmark run and CSV collection on an AVD: `python3 tools/perf_emulator.py --avd <name>`
+(CSV in `perf/<avd>/`, see `perf/README.md`).
+
+Layout pass without the emulator (M6-08): `tools/probe_layout.sh` renders every screen at each
+AVD shape above (plus 16:9) with the same dp density and a simulated cutout, and fails on layout
+issues; the emulator run then only confirms the real safe area and touch feel.
+
+Use x86_64 system images (the launcher adds x86_64 to a temporary export); a 16:9 check uses
+`sc_medium_phone` at 1080 × 1920 via `adb shell wm size`.
+
+What an emulator result means:
+- Frame times, draw calls and memory are measured with the host CPU and GPU behind the emulator.
+  They are **proxies** for the tier, good for regressions and relative comparisons, not absolute
+  ARM device numbers. Every PR and CSV records the AVD name, the host CPU/GPU and the commit.
+- The emulator does not reproduce thermal throttling, real touch latency, ARM GPU driver bugs,
+  battery behaviour or Bluetooth controllers (a host gamepad can be forwarded).
+- **The emulator does not replace measurement on a physical device before release.** Before the
+  release candidate (M8-07), the budgets of `07-performance-budgets.md` and the device checks
+  (safe areas, lifecycle, 30-min thermal run, touch feel) are repeated once on at least one
+  physical Android phone of MEDIUM tier or lower, and on an iPhone for the iOS build.
+

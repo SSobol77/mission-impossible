@@ -20,9 +20,11 @@ GameClock="*res://src/core/game_clock.gd"
 Settings="*res://src/core/settings.gd"
 SaveService="*res://src/core/save_service.gd"
 EventLog="*res://src/core/event_log.gd"
+Quality="*res://src/core/quality.gd"
 AudioDirector="*res://src/core/audio_director.gd"
 SceneRouter="*res://src/core/scene_router.gd"
 DebugOverlay="*res://src/ui/debug/debug_overlay.gd"
+UiScale="*res://src/ui/ui_scale.gd"
 
 [debug]
 
@@ -42,6 +44,7 @@ window/size/viewport_height=1080
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 window/handheld/orientation=4
+window/energy_saving/keep_screen_on=false
 
 [importer_defaults]
 

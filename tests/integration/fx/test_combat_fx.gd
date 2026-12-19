@@ -209,6 +209,34 @@ func test_missile_trail_follows_missile_and_fades_on_release() -> void:
 	assert_bool(trail.is_emitting()).is_false()
 
 
+func test_missile_trails_are_capped_and_hidden_after_fading() -> void:
+	var shooter: Aircraft = _aircraft(Vector2(0, 0))
+	var target: Aircraft = _aircraft(Vector2(0, -2000))
+	_missiles.max_trails = 2
+	var slots: Array[int] = []
+	for i: int in 3:
+		var muzzle: MuzzleState = MuzzleState.new()
+		muzzle.origin = Vector2(i * 20.0, 0.0)
+		muzzle.forward = Vector2(0, -1)
+		muzzle.band = AltitudeBand.Band.MID
+		muzzle.team = Team.Faction.BLUE
+		muzzle.shooter = shooter
+		slots.append(_missiles.fire(shooter.missile_launcher.weapon, muzzle, target.combat_target))
+	assert_int(_missiles.trails_drawn()).is_equal(2)
+	assert_bool(_missiles.trail_of(slots[0]).is_emitting()).is_true()
+	assert_bool(_missiles.trail_of(slots[2]).is_emitting()).is_false()
+	# A trail that never started is hidden: it costs no draw call.
+	assert_bool(_missiles.trail_of(slots[2]).visible).is_false()
+	for i: int in 60 * 8:
+		_missiles._physics_process(DT)
+	assert_int(_missiles.active_count()).is_equal(0)
+	for i: int in ceili(MissilePool.TRAIL_SECONDS / DT) + 2:
+		_missiles._physics_process(DT)
+	assert_int(_missiles.trails_drawn()).is_equal(0)
+	for slot: int in slots:
+		assert_bool(_missiles.trail_of(slot).visible).is_false()
+
+
 func test_tracers_every_third_round_tinted_by_faction() -> void:
 	var gun: WeaponDef = load("res://content/weapons/twin_mg.tres")
 	var rng: RandomNumberGenerator = Rng.stream(&"test_tracers")

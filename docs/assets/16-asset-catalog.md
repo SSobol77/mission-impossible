@@ -32,7 +32,7 @@ final art/audio is required. Issue = backlog item that produces it.
 | GU-*-TANK, GU-*-APC, GU-*-TRUCK | 6 | M4 | M5 | M4-07 | placeholder: Red/Blue tank and truck (+ destroyed) generated, M4-07; APC spec |
 | GU-RED-SAM, GU-*-RADAR, GU-BLU-AA | 4 | M4 | M7 | M4-07 | placeholder: GU-RED-SAM (4-tube box) and GU-RED-RADAR generated; Blue spec |
 | GU-NEU-BRIDGE-ROAD/RAIL | 2 | M5 (M05) / M7 (M10) | M7 | M7-01 | spec |
-| GU-*-DEPOT, GU-*-FACTORY, GU-*-AIRFIELD | 6 | M5 | M7 | M5-11, M7-01 | spec |
+| GU-*-DEPOT, GU-*-FACTORY, GU-*-AIRFIELD | 6 | M5 | M7 | M5-11, M7-01 | placeholder: all six + destroyed variants generated (`tools/gen_border_kit.py`, M5-11), `content/units/{blue,red}_{depot,factory,airfield}.tres` (STRUCTURE); factory chimney is its own part |
 | GU-NEU-SHIP-CARGO/PATROL | 2 | M7 | M7 | M7-01 | spec |
 | GU-RED-HQ (Citadel) | 1 | M7 | M7 | M7-01 | spec |
 | Wreck / rubble variants | ~10 | with parent | with parent | parent issue | spec |
@@ -48,7 +48,7 @@ Issue: M4-12. Status: spec.
 | ID | Content | Needed by | Final by | Issue |
 |----|---------|-----------|----------|-------|
 | ENV-TEST | Test map kit | M1 | — | M1-07 |
-| ENV-BORDER | Border Skies kit | M3 | M5 | M5-11 |
+| ENV-BORDER | Border Skies kit: 16 props, road network with the southern runway, castle hill, church, gated bridge (intact/ruined), gas holder; dam from `tools/sky_art.py` (`tools/gen_border_kit.py`, M5-11) | M3 | M5 | M5-11 |
 | ENV-IRON, ENV-ASH, ENV-CITADEL | Biome kits | M7 | M7 | M7-01 |
 | ENV-SHARED | Sky presets, clouds, water shader, decals (scorch, crater, foam) | M2 | M6 | M2-10 |
 

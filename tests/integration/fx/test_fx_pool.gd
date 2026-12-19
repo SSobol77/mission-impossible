@@ -110,6 +110,48 @@ func test_ground_marks_pool_recycles_oldest() -> void:
 		_pool.play_at(FxCatalog.EXP_GND_S, Vector3(i * 10, 0, 0))
 	assert_int(_pool.marks_used).is_equal(FxPool.GROUND_MARKS + 5)
 	assert_int(_pool.visible_marks()).is_equal(FxPool.GROUND_MARKS)
+	# One MultiMesh per mark kind (M6-06): a single kind on screen is one draw call.
+	assert_int(_pool.visible_mark_layers()).is_equal(1)
+
+
+func test_ground_marks_of_three_kinds_use_three_layers_and_recycle_across_kinds() -> void:
+	for i: int in FxPool.GROUND_MARKS:
+		_pool.place_mark(FxEffect.Mark.SCORCH, Vector3(i, 0, 0), 4.0)
+	_pool.place_mark(FxEffect.Mark.CRATER, Vector3.ZERO, 4.0)
+	_pool.place_mark(FxEffect.Mark.FOAM, Vector3.ZERO, 4.0)
+	assert_int(_pool.visible_marks()).is_equal(FxPool.GROUND_MARKS)
+	assert_int(_pool.visible_mark_layers()).is_equal(3)
+	# Recycle every scorch slot with craters: the scorch layer is hidden again.
+	for i: int in FxPool.GROUND_MARKS - 2:
+		_pool.place_mark(FxEffect.Mark.CRATER, Vector3(i, 0, 0), 4.0)
+	assert_int(_pool.visible_mark_layers()).is_equal(2)
+	assert_int(_pool.visible_marks()).is_equal(FxPool.GROUND_MARKS)
+
+
+func test_instances_are_hidden_when_their_effect_is_over() -> void:
+	var effect_def: FxEffect = _pool.effect(FxCatalog.EXP_AIR_M)
+	assert_int(_pool.shown_instances()).is_equal(0)
+	assert_bool(_pool.play_at(FxCatalog.EXP_AIR_M, Vector3.ZERO)).is_true()
+	var root: Node3D = _pool.last_emitters(FxCatalog.EXP_AIR_M)[0].get_parent() as Node3D
+	assert_bool(root.visible).is_true()
+	assert_int(_pool.shown_instances()).is_equal(1)
+	_pool.advance(effect_def.duration())
+	assert_bool(root.visible).is_true()
+	_pool.advance(effect_def.duration() * FxPool.HIDE_AFTER)
+	assert_bool(root.visible).is_false()
+	assert_int(_pool.shown_instances()).is_equal(0)
+
+
+func test_emitter_cap_limits_concurrent_bursts() -> void:
+	_pool.set_emitter_cap(8)
+	var played: int = 0
+	for i: int in 10:
+		if _pool.play_at(FxCatalog.EXP_AIR_M, Vector3(i * 50, 0, 0)):
+			played += 1
+	var per_play: int = _pool.last_emitters(FxCatalog.EXP_AIR_M).size()
+	assert_int(played * per_play).is_less_equal(8)
+	assert_int(_pool.budget.live_emitters(_pool.now)).is_less_equal(8)
+	assert_int(_pool.budget.dropped).is_greater(0)
 
 
 func test_shake_scales_with_distance() -> void:

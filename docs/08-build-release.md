@@ -21,6 +21,9 @@ python3 -m venv .venv && . .venv/bin/activate && pip install -r requirements-dev
 
 ### Android Studio emulator on Linux
 
+The emulator is the default target for device tests and measurements during development
+(reference AVDs and limits in `docs/09-testing-qa.md` §6); a physical phone is needed once before release.
+
 Run `python3 SkyClans.py --android` with an Android Studio SDK, Command-line Tools (latest),
 Android Emulator, Platform-Tools, Build-Tools 36.1.0, Platform 36 and a 64-bit phone AVD
 (API 24+). See the [first-run guide](Readme_first.md) for SDK Manager options. The launcher
@@ -38,7 +41,7 @@ under `build/android-emulator/`. It keeps the ADB server running after export an
 for boot and Package Manager. It stages the APK with `adb install --no-streaming -r`, starts the launcher activity and checks for a live process after four seconds.
 This check does not establish that the main menu renders correctly.
 
-### Android SDK (debug APK on a phone, M1-10)
+### Android SDK (debug APK, M1-10)
 
 Godot 4.8 exports a non-Gradle debug APK from the official template; it needs JDK 17, the SDK
 `platform-tools` (adb) and `build-tools` (apksigner). Versions follow Godot 4.8-stable
@@ -72,7 +75,7 @@ The script checks `version/code` against `project.godot`, signs with `~/.android
 asserts that the APK holds only the arm64-v8a engine library, and runs `apksigner verify`.
 CI (`build-android.yml`) produces the same APK as the artifact `sky-clans-android-arm64-debug`.
 
-Install on a phone (Settings → About → tap "Build number" 7× → Developer options → USB debugging):
+Optional, for the pre-release physical device pass: install on a phone (Settings → About → tap "Build number" 7× → Developer options → USB debugging):
 
 ```bash
 "$ANDROID_HOME/platform-tools/adb" devices           # accept the RSA prompt on the phone

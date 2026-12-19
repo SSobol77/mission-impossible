@@ -6,12 +6,12 @@ Sizes: S ≤ 0.5 day, M ≤ 2 days, L ≤ 5 days (single developer + AI assistan
 | ID | Milestone | Exit criterion (demo) | Issues |
 |----|-----------|----------------------|--------|
 | M0 | Foundation | Empty Godot 4.8 project builds in CI; lint, tests, Linux export artifact green | [M0](backlog/M0-foundation.md) |
-| M1 | Flight prototype | Fly a fighter on a test map with touch (on Android device), gamepad and keyboard; band switching; camera feels good | [M1](backlog/M1-flight.md) |
+| M1 | Flight prototype | Fly a fighter on a test map with touch (on the Android Studio emulator), gamepad and keyboard; band switching; camera feels good | [M1](backlog/M1-flight.md) |
 | M2 | Combat core | Shoot down AI fighters and destroy AA guns; take damage, die, respawn in sandbox | [M2](backlog/M2-combat.md) |
 | M3 | Missions & vertical slice | Tutorial + M01 + M02 playable start-to-results on Linux and Android | [M3](backlog/M3-missions.md) |
 | M4 | Roles & ground war | Scout, fighter, bomber fully playable; ground battle with capture points; allied AI wingmen | [M4](backlog/M4-roles-ground.md) |
 | M5 | Campaign & progression (Act I) | Full Act I (M00–M05) with campaign map, saves, credits, upgrades, unlocks | [M5](backlog/M5-campaign.md) |
-| M6 | Mobile platforms & performance | Android AAB + iOS IPA builds in CI; budgets met on reference devices; quality tiers | [M6](backlog/M6-mobile-perf.md) |
+| M6 | Mobile platforms & performance | Android AAB + iOS IPA builds in CI; budgets met on the reference emulator AVDs (physical device check before release); quality tiers | [M6](backlog/M6-mobile-perf.md) |
 | M7 | Content complete | Acts II–IV (M06–M20), audio, VFX, EN/PL/RU/zh-Hans JSON localisation, accessibility | [M7](backlog/M7-content.md) |
 | M8 | Release candidate | Flatpak + store builds, QA matrix passed, store listings ready | [M8](backlog/M8-release.md) |
 

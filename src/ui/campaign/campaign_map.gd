@@ -20,7 +20,7 @@ const MAIN_MENU: String = "res://src/ui/main_menu/main_menu.tscn"
 const DEFAULT_SLOT: int = 1
 ## Screens narrower than this width / height ratio stack the panel under the map.
 const STACK_BELOW_ASPECT: float = 1.6
-const PANEL_WIDTH: float = 560.0
+const PANEL_WIDTH: float = 420.0
 const PANEL_HEIGHT: float = 420.0
 const FLIP_TIME_S: float = 1.4
 const STATUS_KEYS: PackedStringArray = [
@@ -218,9 +218,7 @@ func _build() -> void:
 	background.color = UiKit.INK
 	background.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(background)
-	var margin: MarginContainer = MarginContainer.new()
-	margin.theme_type_variation = UiTheme.SCREEN_MARGIN
-	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
+	var margin: SafeAreaMargin = SafeAreaMargin.new()
 	add_child(margin)
 	_layout = BoxContainer.new()
 	_layout.name = "Layout"
@@ -235,8 +233,12 @@ func _build() -> void:
 	_panel = PanelContainer.new()
 	_panel.name = "Panel"
 	_layout.add_child(_panel)
+	# The panel scrolls on short (phone) screens; Fly and Back stack so it stays narrow (M6-08).
+	var scroll: ScrollContainer = UiKit.scroll_area()
+	_panel.add_child(scroll)
 	var box: VBoxContainer = UiKit.vbox()
-	_panel.add_child(box)
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(box)
 	var act: CampaignActDef = campaign.act(campaign.current_act(state))
 	_act_title = UiKit.label(tr(act.title_key) if act != null else "", UiTheme.TITLE)
 	_act_subtitle = UiKit.label(tr(act.subtitle_key) if act != null else "", UiTheme.DIM)
@@ -247,10 +249,11 @@ func _build() -> void:
 	_status = UiKit.label("")
 	_stars = UiKit.label("", UiTheme.REWARD)
 	_requires = UiKit.label("", UiTheme.DIM)
-	_requires.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	for wrapped: Label in [_act_title, _act_subtitle, _mission_title, _status, _requires]:
+		wrapped.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	for label: Label in [_act_title, _act_subtitle, _credits, _sectors, _mission_title, _status, _stars, _requires]:
 		box.add_child(label)
-	var buttons: HBoxContainer = UiKit.hbox()
+	var buttons: VBoxContainer = UiKit.vbox()
 	box.add_child(buttons)
 	fly_button = UiKit.button(tr("CAMPAIGN_FLY"), fly, UiSounds.CONFIRM)
 	fly_button.name = "FlyButton"

@@ -102,7 +102,7 @@ the target reduction). `SFX_World` carries a static −6 dB trim for dense fight
 `SFX` directly (never ducked, base −8…−10 dB). Master: `AudioEffectHardLimiter`, ceiling −1 dB.
 Implementation: `AudioDirector` (`src/core/audio_director.gd`), layout file `default_bus_layout.tres`.
 Target integrated loudness of a typical mission capture: about −16 LUFS, true peak ≤ −1 dBTP
-(common mobile guideline; verify on devices). Limiter on Master. Settings sliders: Master, Music, SFX, Voice.
+(common mobile guideline; verify on the emulator, then on a physical device before release). Limiter on Master. Settings sliders: Master, Music, SFX, Voice.
 
 ## 6. Audio acceptance checklist
 

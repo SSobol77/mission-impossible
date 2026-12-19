@@ -69,6 +69,7 @@ var _lock: LockWarning
 func _ready() -> void:
 	_build()
 	get_viewport().size_changed.connect(apply_safe_area)
+	SafeArea.notifier().insets_changed.connect(apply_safe_area)
 	apply_safe_area()
 	var sandbox: Node = get_parent()
 	# The free-flight key hint of the sandbox would overlap the objective tracker.
@@ -210,12 +211,8 @@ static func objective_visible(runtime: ObjectiveRuntime) -> bool:
 static func safe_margins(window_size: Vector2i, safe: Rect2i, viewport_size: Vector2) -> Vector4:
 	if window_size.x <= 0 or window_size.y <= 0 or safe.size.x <= 0 or safe.size.y <= 0:
 		return Vector4.ZERO
-	var scale: Vector2 = viewport_size / Vector2(window_size)
-	var left: float = maxf(safe.position.x, 0) * scale.x
-	var top: float = maxf(safe.position.y, 0) * scale.y
-	var right: float = maxf(window_size.x - safe.end.x, 0) * scale.x
-	var bottom: float = maxf(window_size.y - safe.end.y, 0) * scale.y
-	return Vector4(left, top, right, bottom)
+	var insets: Vector4 = SafeArea.insets_of(Rect2i(Vector2i.ZERO, window_size), safe)
+	return SafeArea.to_viewport(insets, Vector2(window_size), viewport_size)
 
 
 ## Accessibility / test text of the ammo panel: "Ammo n   Msl n   Flr n".
@@ -307,14 +304,8 @@ func indicators() -> OffscreenIndicators:
 
 
 func apply_safe_area() -> void:
-	var m: Vector4 = safe_margins(
-		DisplayServer.window_get_size(), DisplayServer.get_display_safe_area(), _safe.get_viewport_rect().size
-	)
-	# The safe area is reported for the whole screen; ignore it when the window is not fullscreen.
-	if DisplayServer.window_get_mode() != DisplayServer.WINDOW_MODE_FULLSCREEN:
-		if DisplayServer.window_get_mode() != DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN:
-			m = Vector4.ZERO
-	set_safe_margins(m)
+	# SafeArea ignores the display value in a desktop window (it is reported for the whole screen).
+	set_safe_margins(SafeArea.insets(_safe.get_viewport()))
 	_position_touch_radar()
 
 

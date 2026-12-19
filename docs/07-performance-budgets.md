@@ -1,10 +1,12 @@
 # 07 — Performance and Content Budgets
 
-Budgets are **release gates**, measured on the reference devices in Release export builds.
+Budgets are **release gates**, measured in Release export builds. During development they are
+measured on the Android Studio emulator reference AVDs (`docs/09-testing-qa.md` §6); before the
+release they are confirmed once on a physical device, because emulator numbers are proxies.
 
 ## 1. Reference devices
 
-| Tier | Example class (to be confirmed with real devices owned) | Target |
+| Tier | Example class (emulator AVD during development, `09` §6; physical device before release) | Target |
 |------|---------------------------------------------------------|--------|
 | LOW | Android, 3–4 GB RAM, Mali-G52 / Adreno 610 class | 30 fps stable, Compatibility or Mobile renderer |
 | MEDIUM | Android, 6 GB RAM, Adreno 6xx/7xx mid-range | 60 fps, p95 frame ≤ 20 ms |
@@ -28,7 +30,7 @@ Budgets are **release gates**, measured on the reference devices in Release expo
 | Active aircraft (incl. player) | 16 |
 | Active ground units | 60 |
 | Active projectiles | 200 (pooled) |
-| Draw calls | ≤ 150 (MEDIUM), ≤ 100 (LOW) |
+| Draw calls | ≤ 150 (MEDIUM), ≤ 100 (LOW); the map alone ≤ 100 (`tools/probe_map_render.tscn`, M5-11) |
 | On-screen triangles | ≤ 150k (MEDIUM), ≤ 70k (LOW) |
 | Lights | 1 directional + ≤ 8 omni (no shadows except directional) |
 | Particles | GPU particles, ≤ 2,000 total visible (MEDIUM) |
@@ -62,14 +64,124 @@ Budgets are **release gates**, measured on the reference devices in Release expo
 | MSAA | off | 2× | 4× |
 | Shadows | off / blob | 1 cascade 1024 | 2 cascades 2048 |
 | Trails / particles | reduced | full | full |
+| Concurrent FX emitters (`max_fx_emitters`) | 24 | 48 | 96 |
+| Missile trails drawn (`max_missile_trails`) | 6 | 12 | 32 |
 | Frame cap | 30 | 60 | 60/120 |
 
+The numbers live in `content/platform/quality_tiers.tres` (`QualityTable` with one `QualityProfile`
+per tier) and are applied by the `Quality` autoload (M6-03):
+
+- **Where they apply.** Render scale and MSAA go to the root viewport (the 2D HUD always renders at
+  full resolution). Shadows and cascades go to every `DirectionalLight3D` when it enters the tree,
+  so maps are authored for HIGH and rewritten on load. The shadow atlas size goes to
+  `RenderingServer`. The frame cap is `Engine.max_fps = min(graphics/frame_cap, profile max_fps)`.
+- **Choosing the tier.** `graphics/quality_tier` = `low`/`medium`/`high` is the user override in
+  Settings → Graphics. `auto` (the default) uses `graphics/detected_tier`.
+- **The Compatibility renderer** (OpenGL fallback) caps every tier at MEDIUM, including a user
+  override of HIGH.
+- **First-run detection** (`QualityDetector`) runs once per GPU adapter and is persisted with the
+  adapter name (`graphics/detected_adapter`), so a run under a software rasteriser cannot pin a real
+  GPU to LOW. Rules, in order:
+  1. LOW if the GPU name matches a low-end pattern (old Mali/Adreno/PowerVR, llvmpipe, SwiftShader),
+     memory is under 3 GB, or the CPU benchmark (a fixed flight-like script workload) takes more
+     than 40 ms;
+  2. HIGH if the GPU name matches a high-end pattern, memory is at least 6 GB and the benchmark
+     takes 15 ms or less;
+  3. MEDIUM otherwise;
+  4. the Compatibility cap above.
+- **Calibration.** The patterns and thresholds are first estimates: the benchmark takes about 9 ms
+  on a 2.3 GHz desktop core. They must be checked against the reference AVDs with the M6-05
+  benchmark.
+- **Headless runs** (tests, CI simulations) skip detection, ignore a stored result, and use MEDIUM
+  for `auto`.
+- **Tools pin a tier** with `Quality.set_session_tier()`, which is never saved. The map render probe
+  pins HIGH, the worst case (`PROBE_TIER` changes it).
+
+Act I map cost per tier (`tools/probe_map_render.tscn`, worst of 8 poses, desktop GL):
+
+| Tier | Draw calls | Primitives |
+|------|-----------|------------|
+| HIGH (2 splits) | 40–46 | 57.6k–60.1k |
+| MEDIUM (1 cascade) | 34–40 | 55.4k–58.0k |
+| LOW (no shadows) | 28–34 | 53.3k–55.8k |
+
 A runtime **tier controller** steps quality down after 3 s of p95 frame time above budget and
-never steps up during a mission (avoids oscillation).
+never steps up during a mission (avoids oscillation). It lowers the tier through
+`Quality.step_down()`, which is never saved, and `Quality.reset_runtime()` clears it when the
+mission ends.
+
+How the controller works (M6-04):
+
+- `TierController` collects frame times in consecutive 3 s windows.
+- When a window's p95 (nearest rank) is above the active profile's `p95_budget_ms`, it signals one
+  step down and starts a new window. The budget is the §1 target plus 10 % for v-sync jitter: LOW
+  36.7 ms, MEDIUM 22 ms, HIGH 18.4 ms.
+- The first 2 s of a mission, and the 2 s after a step (shader recompilation), are ignored.
+- There is no step-up path.
+- `QualityGovernor` is a child of `MissionController`. It measures real frame times in `_process`
+  and skips paused frames, restarting the window after a pause. It stops when the results appear,
+  and resets the step-down when the mission scene exits.
+- Each step is written to `EventLog` (`quality`: new tier and window p95).
+- The governor is off in headless runs.
+- The window length and warm-up are in `content/platform/quality_tiers.tres`
+  (`step_down_window_s`, `step_down_warmup_s`).
+
+### 6.1 Draw-call findings and rules (M6-06)
+
+`tools/probe_draw_breakdown.tscn` flies the benchmark and, every 5 s, freezes the scene and hides
+one category at a time (map, aircraft, ground, missiles, projectiles, fx, ui) to see how many draw
+calls disappear. Before M6-06 the benchmark peaked at 249 draw calls on LOW (xvfb + llvmpipe):
+
+- **HUD, about 95.** Godot issues one draw call per polygon or wide-line command
+  (`draw_colored_polygon`, `draw_polyline` or `draw_arc` with a width, unfilled `draw_rect`). The
+  radar alone cost 44.
+- **Finished effects, up to 80.** A visible `GPUParticles3D` is drawn even after its one-shot
+  burst has ended, and a visible `Trail3D` is drawn with no points left. All 307 pooled emitters
+  and all 32 missile trails stayed visible once used.
+- **Damage smoke and fire**: 2 emitters per aircraft, always visible.
+- **Ground marks**: 40 separate quads.
+
+Rules that follow (apply them to new code):
+
+1. A HUD widget collects its shapes in a `TriangleBatch` (`src/ui/hud/triangle_batch.gd`) and
+   submits them as one `canvas_item_add_triangle_array` command; text stays separate.
+2. Pooled presentation nodes are hidden while idle: `FxPool` shows an instance on play and hides it
+   at 2 × the effect duration; `DamageFx` shows an emitter while it emits and for one lifetime
+   after; `TrailAdapter` is hidden until `start()` and by `clear()`, and `MissilePool` clears a
+   trail when its fade-out ends.
+3. Caps per tier in `QualityProfile`: `max_fx_emitters` (FxBudget refuses a burst over the cap,
+   cosmetic bursts already at 75 %) and `max_missile_trails` (further missiles fly without a
+   trail). `CombatFx` applies both and follows `Quality.tier_changed`.
+4. Many copies of one mesh are one `MultiMeshInstance3D` (ground marks: one per mark kind).
+
+Result on the benchmark (xvfb + llvmpipe, `perf/desktop_llvmpipe/`):
+
+| Run | Tier | Mean draw calls | Max draw calls |
+|-----|------|-----------------|----------------|
+| Before (M6-05) | LOW | 126 | 249 |
+| After (M6-06) | LOW | 62 | 98 |
+| After, breakdown probe | MEDIUM | 94 | 125 |
+
+LOW now spends about 30 on the HUD, 20 on the map and up to 14 on effects. The probe disables the
+runtime governor so that the requested tier is measured. These are software-renderer counts; the
+frame-time budgets still have to be confirmed on the phone AVDs (§7).
 
 ## 7. Measurement procedure
 
-1. Release export; enable the in-game perf recorder with the user argument `-- --perf-record` (parsed from `OS.get_cmdline_user_args()`).
-2. Run `mission_smoke` benchmark scene (scripted flight through worst-case mission, 120 s, fixed seed).
-3. Record p50/p95/p99 frame time, peak RAM; store CSV in `perf/` with device + commit hash.
-4. Thermal test: 30 min continuous play, frame-time drift ≤ 20 %.
+1. Release export (or the debug APK on the emulator). Recording: the user argument
+   `-- --perf-record` records every mission, `-- --benchmark` runs the benchmark and quits; on
+   Android the files `files/perf/record.flag` / `files/perf/benchmark.flag` in the app's storage
+   do the same (`tools/perf_emulator.py` sets them through `adb run-as`).
+2. The benchmark (M6-05) is `content/missions/benchmark/mission.tres`, flown by the AI autopilot
+   with a fixed seed:
+   - the M03 ford map;
+   - 16 aircraft (the player, 2 wingmen, 5 Blue and 8 Red fighters);
+   - 8 AA guns;
+   - the ground battle at its cap of 60 units.
+   `PerfCapture` skips the first 30 frames and paused frames, then records 120 s
+   (`--perf-seconds=N` changes it).
+3. Record p50/p95/p99 frame time, peak RAM, draw calls and the peak unit counts (`perf/README.md`); store CSV in `perf/` with AVD name (or physical device), host CPU/GPU + commit hash.
+   Measured peak of the benchmark: 16 aircraft, 60 ground units and about 120 active projectiles.
+   The 200-projectile cap of §3 is a pool limit that organic combat does not reach; it is not
+   forced, because that would measure a situation that never occurs in a mission.
+4. Endurance test: 30 min continuous play, frame-time drift ≤ 20 %. On the emulator this checks leaks and drift only; thermal throttling is checked in the pre-release physical device pass.
