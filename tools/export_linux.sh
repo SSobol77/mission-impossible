@@ -27,9 +27,15 @@ if ! grep -q "DebugOverlay: removed (release build)" <<<"$smoke_log"; then
 fi
 
 cp "$out_dir/sky-clans.x86_64" icon.svg LICENSE "$pkg_dir/"
+# User-local installer (M8-02): install.sh / uninstall.sh + desktop entry template.
+cp packaging/linux/install.sh packaging/linux/uninstall.sh packaging/linux/sky-clans.desktop "$pkg_dir/"
+chmod 755 "$pkg_dir/install.sh" "$pkg_dir/uninstall.sh"
 cat > "$pkg_dir/README.txt" <<TXT
 Sky Clans ${version} (Linux x86_64)
-Run: ./sky-clans.x86_64
+Run without installing: ./sky-clans.x86_64
+Install for this user (menu entry, no root): ./install.sh
+  -> ~/.local/share/sky-clans, ~/.local/share/applications, ~/.local/bin/sky-clans
+Uninstall: ~/.local/share/sky-clans/uninstall.sh  (--purge also deletes saves and settings)
 Requirements: Vulkan or OpenGL 3.3 capable GPU driver (Mesa or vendor driver).
 Source and license: https://github.com/SSobol77/mission-impossible (GPL-2.0-only)
 TXT

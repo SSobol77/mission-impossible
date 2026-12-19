@@ -125,7 +125,18 @@ for the keystore and the key, so the key password must equal `ANDROID_KEYSTORE_P
 ## 4. Linux packaging
 
 - **Flatpak** (`packaging/flatpak/io.github.ssobol77.SkyClans.yml`): runtime `org.freedesktop.Platform`, exported Godot binary + PCK, `.desktop`, AppStream metainfo, icons. Permissions: `--socket=wayland`, `--socket=fallback-x11`, `--device=dri`, `--socket=pulseaudio`, `--device=input` (gamepads); no network, no home access.
-- **Portable tar.gz**: binary + PCK + `.desktop` + icon + `install.sh` (user-local install to `~/.local`).
+- **Portable tar.gz** (M8-02, `tools/export_linux.sh` → `build/sky-clans-linux-x86_64.tar.gz` + `.sha256`):
+  binary (PCK embedded), `icon.svg`, `LICENSE`, `README.txt`, and the user-local installer from `packaging/linux/`:
+  - `install.sh` (POSIX sh, no root): copies the package to `${XDG_DATA_HOME:-~/.local/share}/sky-clans`, writes the
+    desktop entry `applications/io.github.ssobol77.SkyClans.desktop` (from `sky-clans.desktop`, `@EXEC@`/`@ICON@`
+    filled with absolute paths), the icon `icons/hicolor/scalable/apps/io.github.ssobol77.SkyClans.svg` and the
+    launcher link `~/.local/bin/sky-clans` (only if that name is free). Every path it creates goes into
+    `sky-clans/installed-files.txt`; a reinstall first uninstalls the previous copy. It does not build an icon-theme
+    cache (a user `hicolor` dir needs none, and the cache file would outlive the uninstall).
+  - `uninstall.sh [--purge] [--quiet]`: removes exactly the manifest paths (only under `$HOME`), then the empty
+    directories it left behind. Saves and settings (`godot/app_userdata/Sky Clans`) stay unless `--purge`.
+  - Contract: `python3 -m unittest tests.tools.test_linux_installer` (temp `HOME`: install + uninstall leaves the
+    tree as it was apart from saves; `desktop-file-validate` when installed).
 - Tested on Debian 13 (GNOME, Wayland) and Fedora (latest, KDE/GNOME, Wayland) + X11 session.
 
 ## 5. Versioning and release
