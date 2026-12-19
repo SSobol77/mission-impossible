@@ -1,0 +1,164 @@
+# SPDX-License-Identifier: GPL-2.0-only
+# Signed Android App Bundle (Gradle build, preset "Android Release"), M6-01.
+# Upload key from repository secrets (docs/08-build-release.md §6); without them, and always on pull
+# requests, the bundle is signed with a throwaway key that proves the pipeline but cannot go to Play.
+name: Build Android Release
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+    paths:
+      - "export_presets.cfg"
+      - "project.godot"
+      - "tools/export_android_release.sh"
+      - ".github/workflows/build-android-release.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-android-release-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GODOT_VERSION: "4.8-stable"
+  GODOT_SHA512: "3b56f9fe8f0ea24c9af9ed820d6f7897664aef4aa0fba5fa8cfc2ed6022782bba1a7a1ca69b940e680b0e942b3e154c651db1609c9eb9c96f31f2fad8352193b"
+  TEMPLATES_SHA512: "1a9f118018565249d83751c9278940b08c1c00bf5c02951a55741a122cefed497fe7178832ec3818b3887f7adab03b0e4f07b0526080325292d2a08679f7e307"
+  # Versions from Godot 4.8-stable platform/android/java/app/config.gradle (compileSdk/targetSdk 36,
+  # minSdk 24, build-tools 36.1.0, NDK 29.0.14206865). Google Play requires target API 36 for new
+  # apps and updates since 31 August 2026.
+  ANDROID_BUILD_TOOLS: "36.1.0"
+  ANDROID_PLATFORM: "android-36"
+  ANDROID_NDK: "29.0.14206865"
+
+jobs:
+  aab:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      # SHA-256 object-format repository: see ci.yml for why checkout is manual.
+      - name: Checkout (SHA-256 repository, with LFS)
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          git init -q --object-format=sha256 .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          auth=$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)
+          git config http.https://github.com/.extraheader "AUTHORIZATION: basic ${auth}"
+          git fetch -q --depth=1 origin "${GITHUB_SHA}"
+          git checkout -q --detach FETCH_HEAD
+          git lfs install --local
+          git lfs pull
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install Android SDK packages
+        run: |
+          set -euo pipefail
+          sdkmanager="${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$sdkmanager" --licenses >/dev/null || true
+          "$sdkmanager" --install "platform-tools" "build-tools;${ANDROID_BUILD_TOOLS}" \
+            "platforms;${ANDROID_PLATFORM}" "ndk;${ANDROID_NDK}" >/dev/null
+          ls -d "${ANDROID_HOME}/ndk/${ANDROID_NDK}"
+
+      - name: Cache Godot and export templates (with Android Gradle source)
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/godot
+            ~/.local/share/godot/export_templates/4.8.stable
+          key: godot-android-gradle-${{ env.GODOT_VERSION }}-${{ env.GODOT_SHA512 }}-${{ env.TEMPLATES_SHA512 }}
+
+      - name: Download and verify Godot + templates
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          base="https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}"
+          mkdir -p ~/godot && cd ~/godot
+          zip="Godot_v${GODOT_VERSION}_linux.x86_64.zip"
+          curl -sSLf -o "$zip" "$base/$zip"
+          echo "${GODOT_SHA512}  ${zip}" | sha512sum -c -
+          unzip -q "$zip" && rm "$zip"
+          mv "Godot_v${GODOT_VERSION}_linux.x86_64" godot && chmod +x godot
+          tpz="Godot_v${GODOT_VERSION}_export_templates.tpz"
+          curl -sSLf -o "/tmp/$tpz" "$base/$tpz"
+          echo "${TEMPLATES_SHA512}  /tmp/${tpz}" | sha512sum -c -
+          dest=~/.local/share/godot/export_templates/4.8.stable
+          mkdir -p "$dest"
+          # android_source.zip is the Gradle project that --install-android-build-template unpacks.
+          unzip -q -j "/tmp/$tpz" 'templates/android_debug.apk' 'templates/android_release.apk' \
+            'templates/android_source.zip' 'templates/version.txt' -d "$dest"
+          rm "/tmp/$tpz"
+
+      - name: Configure Godot editor settings (SDK paths)
+        run: |
+          set -euo pipefail
+          mkdir -p ~/.config/godot
+          cat > ~/.config/godot/editor_settings-4.8.tres <<TRES
+          [gd_resource type="EditorSettings" format=3]
+
+          [resource]
+          export/android/android_sdk_path = "${ANDROID_HOME}"
+          export/android/java_sdk_path = "${JAVA_HOME}"
+          TRES
+          sed -i 's/^ *//' ~/.config/godot/editor_settings-4.8.tres
+
+      - name: Cache Gradle
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-godot-${{ env.GODOT_VERSION }}-${{ env.TEMPLATES_SHA512 }}
+
+      # The upload key is decoded only outside pull requests, into the runner's temp directory,
+      # and deleted in the last step whatever happens. Secret values are masked in the log.
+      - name: Decode upload key
+        id: key
+        if: github.event_name != 'pull_request'
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+        run: |
+          set -euo pipefail
+          if [ -z "${KEYSTORE_BASE64}" ]; then
+            echo "No ANDROID_KEYSTORE_B64 secret: the bundle gets a throwaway CI key."
+            exit 0
+          fi
+          umask 077
+          printf '%s' "${KEYSTORE_BASE64}" | base64 -d > "${RUNNER_TEMP}/upload.keystore"
+          echo "path=${RUNNER_TEMP}/upload.keystore" >> "$GITHUB_OUTPUT"
+
+      - name: Export and verify AAB
+        env:
+          GODOT_ANDROID_KEYSTORE_RELEASE_PATH: ${{ steps.key.outputs.path }}
+          GODOT_ANDROID_KEYSTORE_RELEASE_USER: ${{ steps.key.outputs.path && secrets.ANDROID_KEY_ALIAS || '' }}
+          GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD: ${{ steps.key.outputs.path && secrets.ANDROID_KEYSTORE_PASS || '' }}
+        run: |
+          set -euo pipefail
+          export GODOT_BIN="${HOME}/godot/godot"
+          if [ -z "${GODOT_ANDROID_KEYSTORE_RELEASE_PATH}" ]; then
+            unset GODOT_ANDROID_KEYSTORE_RELEASE_PATH GODOT_ANDROID_KEYSTORE_RELEASE_USER GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD
+            ./tools/export_android_release.sh --ci-test-key
+          else
+            ./tools/export_android_release.sh
+          fi
+
+      - name: Delete upload key
+        if: always()
+        run: rm -f "${RUNNER_TEMP}/upload.keystore"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: sky-clans-android-aab
+          path: build/android-release/
+          if-no-files-found: error
