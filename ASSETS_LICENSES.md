@@ -13,7 +13,8 @@ Allowed licenses: CC0-1.0, CC-BY-4.0 (attribution in credits), OFL-1.1 (fonts).
 
 Original hand-written resources (no generator, no source file): `assets/palette/pal_neu_surface.gdshader`, `assets/palette/pal_neu_material.tres`
 (shared palette material, original work), `assets/palette/pal_neu_material_dmg.tres` (the same material with
-the UVs offset to the charred palette rows: aircraft `_dmg` state). Script-generated assets are listed in
+the UVs offset to the charred palette rows: aircraft `_dmg` state), `assets/env/shared/terrain/env_neu_biome_ground.gdshader`
+(four-layer biome ground shader of the Act II-IV kits, M7-01). Script-generated assets are listed in
 `assets/generated_assets.txt` instead.
 
 Original assets of this project are licensed under the project license (GPL-2.0-only) unless a
