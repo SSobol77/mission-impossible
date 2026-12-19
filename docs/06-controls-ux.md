@@ -93,6 +93,12 @@ overwrites it. Choosing a slot remembers it for Continue. `Settings` opens five 
 Graphics, Audio, Language, Accessibility); every control is bound to one `Settings` key and is
 saved on change, so all settings survive a restart. A language change applies at once.
 
+**Cinematics (M7-11).** Cinematics show subtitles (speaker name above the line) and title cards in
+the active language. Skip: hold for 1 s anywhere on the touch screen, a mouse button, gamepad
+A/B/Start or Enter/Space/Esc; the first press shows "Hold to skip" with a progress bar and releasing
+early resets it, so a tap never skips. The Android back gesture skips at once. A skipped cinematic
+counts as seen and can be replayed from the campaign map ("Cinematics").
+
 **Localisation (M7-08).** Every UI, mission, help, credits and radio text is a translation key. Each
 language is one UTF-8 file `i18n/<tag>.json`: `{"locale": "<BCP 47 tag = file name>", "name": "<native
 name>", "strings": {"KEY": "text"}}`. Shipped: English (reference and runtime fallback), Polski,

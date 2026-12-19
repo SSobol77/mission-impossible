@@ -44,6 +44,13 @@ roll (design, code, procedural art and audio tools, OFL fonts, engine), which ho
 at 60 units/s and ends on the main menu; Skip, Back/Esc/gamepad B and the Android back gesture
 leave at once.
 
+**Cinematics (M7-11).** Real-time cinematics (`content/cinematics/<id>.tres`, docs/assets/12 §6)
+play from the campaign map, once per save slot (`CampaignState.cinematics`), by
+`CinematicSchedule`: a new campaign opens with VID-INTRO and VID-ACT1; the map plays the intro of
+the current act once; closing the act-complete screen plays the act outro (VID-ACT-END-n), after
+which the map shows the next act's intro; after M20 the outro and VID-FINALE play before the
+credits. "Cinematics" on the map panel replays every cinematic seen, in story order.
+
 **Multi-stage missions (M7-05).** `ObjectiveDef.Role.STAGE` marks a required step that leads to the
 primary objective: it gives no star, and a failed stage fails the mission like a failed primary
 (`MissionDirector._check_end`, reason `PRIMARY_FAILED`). Stages chain through triggers
