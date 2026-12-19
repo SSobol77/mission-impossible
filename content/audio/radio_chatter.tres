@@ -1,0 +1,111 @@
+[gd_resource type="Resource" script_class="RadioChatterDef" format=3]
+
+[ext_resource type="Script" path="res://src/data/audio/radio_chatter_def.gd" id="1_chatter"]
+[ext_resource type="Script" path="res://src/data/audio/radio_cue_def.gd" id="2_cue"]
+
+[sub_resource type="Resource" id="cue_objective_completed"]
+script = ExtResource("2_cue")
+event = 0
+speaker = 0
+line_keys = Array[StringName]([&"VO_CMD_OBJ_DONE_1", &"VO_CMD_OBJ_DONE_2", &"VO_CMD_OBJ_DONE_3"])
+cooldown_s = 6.0
+duration_s = 3.0
+
+[sub_resource type="Resource" id="cue_objective_failed"]
+script = ExtResource("2_cue")
+event = 1
+speaker = 0
+line_keys = Array[StringName]([&"VO_CMD_OBJ_FAILED_1", &"VO_CMD_OBJ_FAILED_2"])
+cooldown_s = 6.0
+duration_s = 3.5
+urgent = true
+
+[sub_resource type="Resource" id="cue_mission_success"]
+script = ExtResource("2_cue")
+event = 2
+speaker = 0
+line_keys = Array[StringName]([&"VO_CMD_SUCCESS_1", &"VO_CMD_SUCCESS_2"])
+cooldown_s = 0.0
+duration_s = 4.0
+urgent = true
+
+[sub_resource type="Resource" id="cue_mission_failure"]
+script = ExtResource("2_cue")
+event = 3
+speaker = 0
+line_keys = Array[StringName]([&"VO_CMD_FAILURE_1", &"VO_CMD_FAILURE_2"])
+cooldown_s = 0.0
+duration_s = 4.0
+urgent = true
+
+[sub_resource type="Resource" id="cue_player_kill"]
+script = ExtResource("2_cue")
+event = 4
+speaker = 1
+line_keys = Array[StringName]([&"VO_WING_KILL_1", &"VO_WING_KILL_2", &"VO_WING_KILL_3", &"VO_WING_KILL_4"])
+cooldown_s = 8.0
+duration_s = 2.5
+
+[sub_resource type="Resource" id="cue_player_hit"]
+script = ExtResource("2_cue")
+event = 5
+speaker = 1
+line_keys = Array[StringName]([&"VO_WING_HIT_1", &"VO_WING_HIT_2", &"VO_WING_HIT_3"])
+cooldown_s = 15.0
+duration_s = 2.5
+
+[sub_resource type="Resource" id="cue_missile_incoming"]
+script = ExtResource("2_cue")
+event = 6
+speaker = 1
+line_keys = Array[StringName]([&"VO_WING_MISSILE_1", &"VO_WING_MISSILE_2"])
+cooldown_s = 10.0
+duration_s = 2.5
+urgent = true
+
+[sub_resource type="Resource" id="cue_player_down"]
+script = ExtResource("2_cue")
+event = 7
+speaker = 0
+line_keys = Array[StringName]([&"VO_CMD_DOWN_1", &"VO_CMD_DOWN_2"])
+cooldown_s = 5.0
+duration_s = 3.5
+urgent = true
+
+[sub_resource type="Resource" id="cue_wingman_lost"]
+script = ExtResource("2_cue")
+event = 8
+speaker = 0
+line_keys = Array[StringName]([&"VO_CMD_WING_LOST_1", &"VO_CMD_WING_LOST_2"])
+cooldown_s = 5.0
+duration_s = 3.0
+urgent = true
+
+[sub_resource type="Resource" id="cue_point_captured"]
+script = ExtResource("2_cue")
+event = 9
+speaker = 2
+line_keys = Array[StringName]([&"VO_GND_CAPTURED_1", &"VO_GND_CAPTURED_2"])
+cooldown_s = 10.0
+duration_s = 3.0
+
+[sub_resource type="Resource" id="cue_point_lost"]
+script = ExtResource("2_cue")
+event = 10
+speaker = 2
+line_keys = Array[StringName]([&"VO_GND_LOST_1", &"VO_GND_LOST_2"])
+cooldown_s = 10.0
+duration_s = 3.5
+urgent = true
+
+[sub_resource type="Resource" id="cue_enemy_air_contact"]
+script = ExtResource("2_cue")
+event = 11
+speaker = 3
+line_keys = Array[StringName]([&"VO_RED_CONTACT_1", &"VO_RED_CONTACT_2", &"VO_RED_CONTACT_3"])
+cooldown_s = 30.0
+duration_s = 3.5
+
+[resource]
+script = ExtResource("1_chatter")
+cues = Array[ExtResource("2_cue")]([SubResource("cue_objective_completed"), SubResource("cue_objective_failed"), SubResource("cue_mission_success"), SubResource("cue_mission_failure"), SubResource("cue_player_kill"), SubResource("cue_player_hit"), SubResource("cue_missile_incoming"), SubResource("cue_player_down"), SubResource("cue_wingman_lost"), SubResource("cue_point_captured"), SubResource("cue_point_lost"), SubResource("cue_enemy_air_contact")])

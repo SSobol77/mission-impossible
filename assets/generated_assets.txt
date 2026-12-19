@@ -429,3 +429,5 @@ assets/audio/music/finale/mus_finale_stem_perc_high.ogg | python3 tools/gen_musi
 assets/audio/music/finale/mus_finale_stem_lead.ogg | python3 tools/gen_music.py
 assets/audio/music/stingers/mus_win_stinger.ogg | python3 tools/gen_music.py
 assets/audio/music/stingers/mus_lose_stinger.ogg | python3 tools/gen_music.py
+assets/audio/sfx/cockpit/sfx_neu_radio_squelch_on.wav | python3 tools/gen_sfx.py
+assets/audio/sfx/cockpit/sfx_neu_radio_squelch_off.wav | python3 tools/gen_sfx.py

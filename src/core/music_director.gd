@@ -71,6 +71,18 @@ func _ready() -> void:
 	add_child(_stinger)
 
 
+## Releases the streams at quit, so no music resource outlives the tree.
+func _exit_tree() -> void:
+	for deck: Deck in _decks:
+		deck.player.stop()
+		deck.player.stream = null
+		deck.sync = null
+	_decks.clear()
+	if _stinger != null:
+		_stinger.stream = null
+	library = null
+
+
 func _process(delta: float) -> void:
 	if auto_advance:
 		advance(delta)

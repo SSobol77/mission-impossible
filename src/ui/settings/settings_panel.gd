@@ -56,6 +56,7 @@ const TABS: Array[Array] = [
 			[&"accessibility", &"reduce_shake", "SET_REDUCE_SHAKE", Kind.TOGGLE, []],
 			[&"accessibility", &"reduce_flashes", "SET_REDUCE_FLASHES", Kind.TOGGLE, []],
 			[&"accessibility", &"hold_to_toggle", "SET_HOLD_TO_TOGGLE", Kind.TOGGLE, []],
+			[&"accessibility", &"subtitles", "SET_SUBTITLES", Kind.TOGGLE, []],
 		],
 	],
 ]

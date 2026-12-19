@@ -55,7 +55,7 @@ labels: type:content, area:audio, prio:P2, size:M
 depends: M3-06
 
 **Acceptance criteria**
-- [ ] Every voice line has a subtitle key; subtitles toggle works.
+- [x] Every voice line has a subtitle key; subtitles toggle works.
 
 ## [M7-08] JSON localisation and main menu language switcher (EN, PL, RU, zh-Hans)
 labels: type:feature, area:ui, prio:P0, size:M

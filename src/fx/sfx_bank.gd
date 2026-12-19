@@ -33,6 +33,9 @@ const EXP_GND_L: StringName = &"SFX-EXP-GND-L"
 const LOCK_TONE: StringName = &"SFX-LOCK-TONE"
 const LOCK_WARN: StringName = &"SFX-LOCK-WARN"
 const MSL_WARN: StringName = &"SFX-MSL-WARN"
+## Radio key-up / un-key around every radio line (M7-07), on the Voice bus.
+const RADIO_SQUELCH_ON: StringName = &"SFX-RADIO-SQUELCH-ON"
+const RADIO_SQUELCH_OFF: StringName = &"SFX-RADIO-SQUELCH-OFF"
 ## Gun families: `<family>-START` (3), `<family>-LOOP`, `<family>-TAIL` (2).
 const GUN_LIGHT: StringName = &"SFX-GUN-LIGHT"
 const GUN_TWIN: StringName = &"SFX-GUN-TWIN"
@@ -259,6 +262,10 @@ static func _build() -> void:
 	_add(LOCK_TONE, _files("cockpit/sfx_neu_lock_tone", 0), AudioDirector.Priority.THREAT, cockpit, -10.0, 0.0)
 	_add(LOCK_WARN, _files("cockpit/sfx_neu_lock_warn", 0), AudioDirector.Priority.THREAT, cockpit, -8.0, 0.0)
 	_add(MSL_WARN, _files("cockpit/sfx_neu_msl_warn_loop", 0), AudioDirector.Priority.THREAT, cockpit, -8.0, 0.0)
+	var voice: StringName = AudioDirector.BUS_VOICE
+	var radio: int = AudioDirector.Priority.PLAYER
+	_add(RADIO_SQUELCH_ON, _files("cockpit/sfx_neu_radio_squelch_on", 0), radio, voice, -6.0, 0.03)
+	_add(RADIO_SQUELCH_OFF, _files("cockpit/sfx_neu_radio_squelch_off", 0), radio, voice, -6.0, 0.03)
 
 
 ## Engine loop ID for an aircraft definition (role/tier/drone; jets from tier 2).

@@ -20,6 +20,20 @@ attack_us = 20000.0
 release_ms = 400.0
 sidechain = &"Voice"
 
+[sub_resource type="AudioEffectHighPassFilter" id="AudioEffectHighPassFilter_j3pel"]
+resource_name = "RadioHighPass"
+cutoff_hz = 300.0
+
+[sub_resource type="AudioEffectLowPassFilter" id="AudioEffectLowPassFilter_g28q7"]
+resource_name = "RadioLowPass"
+cutoff_hz = 3400.0
+
+[sub_resource type="AudioEffectDistortion" id="AudioEffectDistortion_n8wo2"]
+resource_name = "RadioDrive"
+mode = 3
+drive = 0.15
+post_gain = -2.0
+
 [resource]
 bus/0/effect/0/effect = SubResource("AudioEffectHardLimiter_j3pel")
 bus/0/effect/0/enabled = true
@@ -57,6 +71,12 @@ bus/5/mute = false
 bus/5/bypass_fx = false
 bus/5/volume_db = 0.0
 bus/5/send = &"Master"
+bus/5/effect/0/effect = SubResource("AudioEffectHighPassFilter_j3pel")
+bus/5/effect/0/enabled = true
+bus/5/effect/1/effect = SubResource("AudioEffectLowPassFilter_g28q7")
+bus/5/effect/1/enabled = true
+bus/5/effect/2/effect = SubResource("AudioEffectDistortion_n8wo2")
+bus/5/effect/2/enabled = true
 bus/6/name = &"Ambience"
 bus/6/solo = false
 bus/6/mute = false

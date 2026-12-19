@@ -89,10 +89,10 @@ func test_radio_messages_queue_and_expire() -> void:
 	second.duration_s = 1.0
 	_hud.show_message(first)
 	_hud.show_message(second)
-	assert_str(_hud.radio_text()).is_equal("COMMAND: Second wave inbound from the east!")
+	assert_str(_hud.radio_text()).is_equal("Command: Second wave inbound from the east!")
 	# The radio box (UI-HUD-RADIO component) counts its messages down itself.
 	_hud.radio_box()._process(1.1)
-	assert_str(_hud.radio_text()).is_equal("WINGMAN: Target destroyed. Well done, pilot.")
+	assert_str(_hud.radio_text()).is_equal("Wingman: Target destroyed. Well done, pilot.")
 	_hud.radio_box()._process(1.1)
 	assert_str(_hud.radio_text()).is_empty()
 

@@ -113,6 +113,8 @@ func bind(p_controller: MissionController) -> void:
 	player.out_of_bounds_warning.connect(func(active: bool) -> void: _out_of_bounds = active)
 	camera_ring.photo_taken.connect(func() -> void: UiSounds.play(UiSounds.CONFIRM))
 	camera_ring.interrupted.connect(func() -> void: UiSounds.play(UiSounds.ERROR))
+	if controller.radio != null:
+		controller.radio.line_requested.connect(show_message)
 	if controller.wingmen != null:
 		wingman_radial.bind(controller.wingmen)
 		wingman_radial.command_selected.connect(_on_wingman_command)
