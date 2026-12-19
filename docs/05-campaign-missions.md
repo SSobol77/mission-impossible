@@ -159,13 +159,13 @@ Validation rules (enforced by `tools/validate_content.gd` in CI):
 4. `allowed_aircraft` is non-empty and `mission_seed != 0`. Camera objectives require camera-capable
    choices. The validator checks tutorial group counts and base aircraft compatibility for fixed-band
    ground steps. It does not simulate alternate loadouts or the complete trigger graph.
-5. All `*_key` exist in the translation CSV for every shipped locale.
+5. All `*_key` exist with a non-blank text in every shipped language file `i18n/<tag>.json`.
 
 Implementation (M3-05): `tools/content_validator.gd` (`ContentValidator`) checks every `.tres` under
 `res://content`: each definition's `validate()` (MissionDef covers rules 1, 3, 4), rule 2 against the
-marker ids and geometry read from the map's `PackedScene` state, rule 5 against `i18n/strings.csv` (`keys,en,pl`;
+marker ids and geometry read from the map's `PackedScene` state, rule 5 against the language files `i18n/<tag>.json` (M7-08;
 every non-empty `*_key` of the file and its embedded sub-resources needs a non-empty text in every
-locale column). Error lines are `res://path: message (rule N)`. CLI: `tools/validate_content.gd`
+language file). Error lines are `res://path: message (rule N)`. CLI: `tools/validate_content.gd`
 (exit 1 on any error), run in CI. Each rule has a one-defect fixture in
 `tests/fixtures/invalid_content/`, generated from the template by `tools/gen_invalid_fixtures.py`.
 

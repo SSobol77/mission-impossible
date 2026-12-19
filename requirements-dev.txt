@@ -2,3 +2,4 @@
 # Development tools (pip install -r requirements-dev.txt)
 gdtoolkit==4.8.0
 numpy>=2.0,<3
+fonttools>=4.50,<5

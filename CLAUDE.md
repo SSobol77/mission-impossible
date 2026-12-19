@@ -26,7 +26,9 @@ Every implementation pass is recorded in `docs/development/implementation_index.
 ./tools/lint.sh                       # gdformat --check + gdlint
 ./tools/run_tests.sh                  # gdUnit4 headless, JUnit in build/reports/
 godot --headless --path . --import    # reimport assets
-godot --headless --path . -s tools/validate_content.gd   # content rules 1-5 + validate(); -- --dir <res://...> --csv <res://...>
+godot --headless --path . -s tools/validate_content.gd   # content rules 1-5 + validate(); -- --dir <res://...> --i18n <res://dir>
+python3 tools/check_i18n.py            # M7-08 language files i18n/<tag>.json (JSON, duplicate keys, tag, key set, placeholders)
+python3 tools/gen_cjk_font.py [--check] [--source NotoSansSC[wght].ttf]  # Noto Sans SC subset for zh-Hans (downloads the pinned source)
 python3 tools/gen_invalid_fixtures.py [--check]  # one-defect fixtures for the validator (tests/fixtures/invalid_content)
 ./tools/export_linux.sh               # Linux release export + tar.gz (needs 4.8 templates)
 ./tools/export_android.sh             # Android arm64 debug APK (needs JDK 17, SDK build-tools, templates)
@@ -51,7 +53,7 @@ python3 tools/gen_ash_coast_maps.py [--check]  # M7-04 Ash Coast terrain (6 km, 
 python3 tools/gen_red_citadel_maps.py [--check]  # M7-05 Red Citadel terrain (6 km valley, ridges with passes, citadel plateau), Act IV maps M16-M20 (convoy lane, SAM grid, finale with hangar stop), HQ parts + tunnel gate models
 PROBE_SCREENSHOT_DIR=/tmp/kits xvfb-run -a godot --rendering-driver opengl3 --resolution 1280x720 --path . res://tools/probe_biome_kits.tscn  # biome kit draw calls/primitives + screenshots + prop line-up; PROBE_KITS=ash_coast PROBE_TIER=low
 xvfb-run -a godot --rendering-driver opengl3 --resolution 1280x720 --path . res://tools/probe_map_render.tscn  # Act I map draw calls/primitives from 8 poses (tier HIGH); PROBE_TIER=low|medium|high, PROBE_MAPS=res://..., PROBE_SCREENSHOT_DIR=/tmp/maps
-tools/probe_layout.sh /tmp/layout   # M6-08 layout audit of 10 screens x 6 screen shapes (dp, cutout), screenshots + layout.jsonl
+[LOCALES="en ru zh-Hans pseudo"] tools/probe_layout.sh /tmp/layout   # M6-08 layout audit of 10 screens x 6 screen shapes (dp, cutout) per language (M7-08; pseudo = +35 % pseudolocalised text), screenshots + layout.jsonl
 xvfb-run -a godot --rendering-driver opengl3 --path . res://tools/probe_render_stats.tscn  # draw calls
 godot --headless --path . --fixed-fps 120 res://tools/probe_camera_jitter.tscn  # camera jitter (also 30, 60)
 godot --headless --path . res://tools/probe_ai_cost.tscn   # CPU cost of 12 AI fighters (budget 2 ms/frame)

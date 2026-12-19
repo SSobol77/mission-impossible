@@ -60,8 +60,6 @@ const DEFAULTS: Dictionary = {
 		&"last_slot": 0,
 	},
 }
-## Languages with a column in i18n/strings.csv; `auto` picks the OS language if listed, else the first.
-const LANGUAGES: PackedStringArray = ["en", "pl"]
 
 ## File path; tests may change it before calling `load_settings()`.
 var settings_path: String = DEFAULT_PATH
@@ -74,17 +72,15 @@ func _ready() -> void:
 	apply_language()
 
 
-## Locale for a `general/language` value: an explicit supported code, else the OS language when
-## supported, else English.
-static func resolve_language(value: StringName, os_language: String = OS.get_locale_language()) -> String:
-	if String(value) in LANGUAGES:
-		return String(value)
-	return os_language if os_language in LANGUAGES else LANGUAGES[0]
+## Language tag for a `general/language` value (`auto` or a tag of res://i18n/*.json): an explicit
+## loaded tag, else the best match for the OS locale, else English. See Localization.resolve.
+static func resolve_language(value: StringName, os_locale: String = OS.get_locale()) -> String:
+	return Localization.resolve(value, os_locale)
 
 
 func apply_language() -> void:
 	var value: StringName = get_value(&"general", &"language")
-	TranslationServer.set_locale(resolve_language(value))
+	TranslationServer.set_locale(Localization.godot_locale(resolve_language(value)))
 
 
 ## Loads settings from disk; missing or corrupt files fall back to defaults (never fatal).

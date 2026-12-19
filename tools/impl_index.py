@@ -35,8 +35,8 @@ DUMP_PATH = ROOT / "docs" / "development" / "implementation_index.sql"
 SCHEMA_VERSION = 1
 INDEX_PREFIX = "docs/development/implementation_index."
 
-SCAN_DIRS = ("src", "tests", "content", "assets", "source_assets", "tools", "docs", "packaging", ".github")
-SCAN_FILES = ("SkyClans.py", "project.godot", "icon.svg", "default_bus_layout.tres", "i18n/strings.csv", "export_presets.cfg", "CLAUDE.md", "README.md")
+SCAN_DIRS = ("src", "tests", "content", "assets", "source_assets", "tools", "docs", "packaging", ".github", "i18n")
+SCAN_FILES = ("SkyClans.py", "project.godot", "icon.svg", "default_bus_layout.tres", "export_presets.cfg", "CLAUDE.md", "README.md")
 SKIP_PARTS = {".godot", ".git", "build", ".venv", "__pycache__", "addons"}
 SKIP_NAMES = {".gitkeep", ".gdignore"}
 

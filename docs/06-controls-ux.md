@@ -93,6 +93,19 @@ overwrites it. Choosing a slot remembers it for Continue. `Settings` opens five 
 Graphics, Audio, Language, Accessibility); every control is bound to one `Settings` key and is
 saved on change, so all settings survive a restart. A language change applies at once.
 
+**Localisation (M7-08).** Every UI, mission, help, credits and radio text is a translation key. Each
+language is one UTF-8 file `i18n/<tag>.json`: `{"locale": "<BCP 47 tag = file name>", "name": "<native
+name>", "strings": {"KEY": "text"}}`. Shipped: English (reference and runtime fallback), Polski,
+Русский, 简体中文. The main menu shows one button per language file under the actions (native names,
+touch/keyboard/gamepad), Settings → Language shows `Automatic` plus the same list; the choice is stored
+in `general/language` and applies to every visible control at once. On first launch (`auto`) the OS
+locale picks the language: exact tag, then the same language with a compatible script (`zh_CN`/`zh_SG`
+→ 简体中文; `zh_TW`/`zh_HK`/`zh_MO` stay English), else English. Adding a language = adding a JSON file
+(no code change; the exports include `i18n/*.json`). CI: `tools/check_i18n.py` rejects invalid JSON,
+duplicate keys, a tag that does not match the file name, missing/extra/blank texts and placeholders
+(`%s`, `%d`, `%%`, `{name}`) that differ from English; `tools/gen_cjk_font.py --check` checks that the
+CJK font covers every character; `validate_content` checks every content key in every file.
+
 **Campaign map (M5-04).** Main Menu → `Campaign` → slot → Campaign Map
 (`src/ui/campaign/campaign_map.tscn`): act header, credits, sectors held, the paper map with
 the 12 sectors, front line, prerequisite links and one node per mission (lock icon when

@@ -10,7 +10,9 @@
 ##     res://tools/probe_layout.tscn -- --touch
 ## Env: PROBE_DP_HEIGHT (landscape height of the emulated screen in dp, default 411),
 ##      PROBE_CUTOUT_PX ("left,top,right,bottom" window pixels: simulated display cutout),
-##      PROBE_SHOTS (comma list to run a subset), PROBE_SCREENSHOT_DIR (no screenshots when unset).
+##      PROBE_SHOTS (comma list to run a subset), PROBE_SCREENSHOT_DIR (no screenshots when unset),
+##      PROBE_LOCALE (M7-08: a language tag of res://i18n such as "ru" or "zh-Hans", or "pseudo" for
+##      Godot's pseudolocalisation of English: accents plus 35 % longer texts in [brackets]).
 ## Prints one JSON line per screen and a summary; exit 1 when any screen has a layout issue.
 extends Node
 
@@ -23,6 +25,8 @@ const SAVE_DIR: String = "user://probe_layout_save"
 const SETTLE_FRAMES: int = 30
 const AFTER_SETUP_FRAMES: int = 20
 const TIMEOUT_S: float = 30.0
+## Pseudolocalisation exposes clipped or overflowing text: every text grows by PSEUDO_EXPANSION.
+const PSEUDO_EXPANSION: float = 0.35
 
 var _shots: Array[Shot] = []
 var _index: int = -1
@@ -31,6 +35,7 @@ var _frames: int = 0
 var _elapsed: float = 0.0
 var _label: String = "window"
 var _dp_height: float = 411.0
+var _locale: String = "en"
 var _dir: String = ""
 var _failures: int = 0
 var _store: SlotStore
@@ -57,6 +62,7 @@ func _ready() -> void:
 	if OS.get_environment("PROBE_DP_HEIGHT").is_valid_float():
 		_dp_height = OS.get_environment("PROBE_DP_HEIGHT").to_float()
 	UiScale.emulate(_dp_height)
+	_apply_locale(OS.get_environment("PROBE_LOCALE"))
 	_dir = OS.get_environment("PROBE_SCREENSHOT_DIR")
 	if _dir != "":
 		DirAccess.make_dir_recursive_absolute(_dir)
@@ -71,6 +77,23 @@ func _ready() -> void:
 		var wanted: PackedStringArray = OS.get_environment("PROBE_SHOTS").split(",", false)
 		_shots = _shots.filter(func(shot: Shot) -> bool: return wanted.has(shot.name))
 	_start.call_deferred()
+
+
+func _apply_locale(wanted: String) -> void:
+	if wanted == "":
+		return
+	_locale = wanted
+	if wanted == "pseudo":
+		TranslationServer.set_locale("en")
+		ProjectSettings.set_setting("internationalization/pseudolocalization/expansion_ratio", PSEUDO_EXPANSION)
+		ProjectSettings.set_setting("internationalization/pseudolocalization/replace_with_accents", true)
+		ProjectSettings.set_setting("internationalization/pseudolocalization/skip_placeholders", true)
+		TranslationServer.pseudolocalization_enabled = true
+		TranslationServer.reload_pseudolocalization()
+	elif Localization.has_locale(wanted):
+		TranslationServer.set_locale(Localization.godot_locale(wanted))
+	else:
+		push_error("probe_layout: unknown PROBE_LOCALE '%s' (languages: %s)" % [wanted, Localization.locales()])
 
 
 func _start() -> void:
@@ -185,6 +208,7 @@ func _report(shot: Shot, report: LayoutAudit.Report, error: String) -> void:
 		_failures += 1
 	var line: Dictionary = {
 		"label": _label,
+		"locale": _locale,
 		"screen": shot.name,
 		"ok": ok,
 		"viewport": str(get_viewport().get_visible_rect().size),
@@ -201,7 +225,8 @@ func _report(shot: Shot, report: LayoutAudit.Report, error: String) -> void:
 
 
 func _finish() -> void:
-	print("probe_layout %s: %d screens, %d with issues" % [_label, _shots.size(), _failures])
+	print("probe_layout %s (%s): %d screens, %d with issues" % [_label, _locale, _shots.size(), _failures])
+	TranslationServer.pseudolocalization_enabled = false
 	GameClock.set_paused(false)
 	SafeArea.simulate(Vector4.ZERO)
 	UiScale.emulate(0.0)
