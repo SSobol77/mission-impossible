@@ -82,6 +82,9 @@ jobs:
       - name: Implementation index check
         run: python3 tools/impl_index.py check
 
+      - name: Release version fields (M8-08, project.godot vs presets, metainfo, CHANGELOG)
+        run: python3 tools/release.py check
+
       - name: Tool unit tests
         run: python3 -m unittest discover -s tests/tools
 
