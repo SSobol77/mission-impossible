@@ -6,6 +6,8 @@
 ## the safe area, screen density and the user's size / opacity / handedness settings; it is rebuilt
 ## on resize and settings change. On desktop the controls can be tried with the mouse
 ## (`emulate_with_mouse`, one finger) — start the game with `-- --touch` to enable them.
+## Gamepad on mobile (M6-09): while a gamepad is the active input device (`InputDevice`) the controls
+## are hidden and release every finger; the next touch shows them again. The radar stays in the HUD.
 class_name TouchControls
 extends Control
 
@@ -45,6 +47,7 @@ func _init() -> void:
 
 
 func _ready() -> void:
+	update_visibility_for(InputDevice.active)
 	rebuild_layout()
 	get_viewport().size_changed.connect(rebuild_layout)
 	Settings.settings_changed.connect(_on_settings_changed)
@@ -99,9 +102,22 @@ static func safe_area_in_viewport(vp_size: Vector2, window_size: Vector2) -> Rec
 
 
 func _input(event: InputEvent) -> void:
+	InputDevice.observe(event)
+	if update_visibility_for(InputDevice.active):
+		return
 	if state.handle_event(event):
 		get_viewport().set_input_as_handled()
 		queue_redraw()
+
+
+## Hides the controls while `device` is a gamepad. Returns true when they are hidden (the event is
+## then not a touch-control event). Hiding releases held fingers so no intent sticks.
+func update_visibility_for(device: InputDevice.Kind) -> bool:
+	var hide_controls: bool = device == InputDevice.Kind.GAMEPAD
+	if hide_controls and visible:
+		state.release_all()
+	visible = not hide_controls
+	return hide_controls
 
 
 func _notification(what: int) -> void:

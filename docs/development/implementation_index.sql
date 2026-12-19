@@ -3680,6 +3680,17 @@ INSERT INTO "artifact_changes" VALUES(83,'src/ui/mission/pause_menu.gd','modifie
 INSERT INTO "artifact_changes" VALUES(83,'src/ui/settings/settings_panel.gd','modified',NULL,1,0);
 INSERT INTO "artifact_changes" VALUES(83,'tests/integration/ui/test_mobile_lifecycle.gd','added',NULL,100,0);
 INSERT INTO "artifact_changes" VALUES(83,'tests/integration/ui/test_mobile_lifecycle.gd.uid','added',NULL,1,0);
+INSERT INTO "artifact_changes" VALUES(84,'docs/06-controls-ux.md','modified',NULL,8,0);
+INSERT INTO "artifact_changes" VALUES(84,'perf/.gdignore','added',NULL,0,0);
+INSERT INTO "artifact_changes" VALUES(84,'src/input/hybrid_input_source.gd','added',NULL,49,0);
+INSERT INTO "artifact_changes" VALUES(84,'src/input/hybrid_input_source.gd.uid','added',NULL,1,0);
+INSERT INTO "artifact_changes" VALUES(84,'src/input/input_device.gd','modified',NULL,2,1);
+INSERT INTO "artifact_changes" VALUES(84,'src/ui/sandbox/sandbox_menu.gd','modified',NULL,3,2);
+INSERT INTO "artifact_changes" VALUES(84,'src/ui/touch/touch_controls.gd','modified',NULL,16,0);
+INSERT INTO "artifact_changes" VALUES(84,'tests/integration/ui/test_touch_gamepad.gd','added',NULL,57,0);
+INSERT INTO "artifact_changes" VALUES(84,'tests/integration/ui/test_touch_gamepad.gd.uid','added',NULL,1,0);
+INSERT INTO "artifact_changes" VALUES(84,'tests/unit/input/test_hybrid_input_source.gd','added',NULL,66,0);
+INSERT INTO "artifact_changes" VALUES(84,'tests/unit/input/test_hybrid_input_source.gd.uid','added',NULL,1,0);
 CREATE TABLE artifact_dependencies (
     from_path TEXT NOT NULL REFERENCES artifacts(path),
     to_path   TEXT NOT NULL,                       -- may point to a not-yet-indexed path
@@ -4054,6 +4065,13 @@ INSERT INTO "artifact_dependencies" VALUES('src/input/device_input_source.gd','s
 INSERT INTO "artifact_dependencies" VALUES('src/input/device_input_source.gd','src/input/input_actions.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('src/input/device_input_source.gd','src/input/input_source.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('src/input/device_input_source.gd','src/input/input_source.gd','extends');
+INSERT INTO "artifact_dependencies" VALUES('src/input/hybrid_input_source.gd','src/input/control_intent.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('src/input/hybrid_input_source.gd','src/input/device_input_source.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('src/input/hybrid_input_source.gd','src/input/input_device.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('src/input/hybrid_input_source.gd','src/input/input_source.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('src/input/hybrid_input_source.gd','src/input/input_source.gd','extends');
+INSERT INTO "artifact_dependencies" VALUES('src/input/hybrid_input_source.gd','src/input/touch_input_source.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('src/input/hybrid_input_source.gd','src/input/touch_state.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('src/input/input_source.gd','src/input/control_intent.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('src/input/null_input_source.gd','src/input/control_intent.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('src/input/null_input_source.gd','src/input/input_source.gd','class_ref');
@@ -4497,8 +4515,8 @@ INSERT INTO "artifact_dependencies" VALUES('src/ui/sandbox/combat_hud.tscn','src
 INSERT INTO "artifact_dependencies" VALUES('src/ui/sandbox/combat_hud.tscn','src/ui/sandbox/threat_markers.gd','ext_resource');
 INSERT INTO "artifact_dependencies" VALUES('src/ui/sandbox/sandbox_menu.gd','src/core/scene_router.gd','autoload');
 INSERT INTO "artifact_dependencies" VALUES('src/ui/sandbox/sandbox_menu.gd','src/flight/flight_sandbox.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('src/ui/sandbox/sandbox_menu.gd','src/input/hybrid_input_source.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('src/ui/sandbox/sandbox_menu.gd','src/input/input_actions.gd','class_ref');
-INSERT INTO "artifact_dependencies" VALUES('src/ui/sandbox/sandbox_menu.gd','src/input/touch_input_source.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('src/ui/sandbox/sandbox_menu.gd','src/ui/main_menu/main_menu.tscn','ext_resource');
 INSERT INTO "artifact_dependencies" VALUES('src/ui/sandbox/sandbox_menu.gd','src/ui/mission/pause_menu.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('src/ui/sandbox/sandbox_menu.gd','src/ui/touch/touch_controls.gd','class_ref');
@@ -4513,6 +4531,7 @@ INSERT INTO "artifact_dependencies" VALUES('src/ui/theme/ui_theme.gd','assets/ui
 INSERT INTO "artifact_dependencies" VALUES('src/ui/theme/ui_theme.gd','assets/ui/fonts/ui_neu_font_rajdhani_semibold.ttf','ext_resource');
 INSERT INTO "artifact_dependencies" VALUES('src/ui/theme/ui_theme.gd','assets/ui/ui_neu_theme_main.tres','ext_resource');
 INSERT INTO "artifact_dependencies" VALUES('src/ui/touch/touch_controls.gd','src/core/settings.gd','autoload');
+INSERT INTO "artifact_dependencies" VALUES('src/ui/touch/touch_controls.gd','src/input/input_device.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('src/ui/touch/touch_controls.gd','src/input/touch_layout.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('src/ui/touch/touch_controls.gd','src/input/touch_state.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('src/ui/ui_kit.gd','src/ui/theme/ui_theme.gd','class_ref');
@@ -5237,6 +5256,8 @@ INSERT INTO "artifact_dependencies" VALUES('tests/integration/ui/test_mobile_lif
 INSERT INTO "artifact_dependencies" VALUES('tests/integration/ui/test_mobile_lifecycle.gd','src/ui/mission/pause_menu.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('tests/integration/ui/test_settings_panel.gd','src/core/settings.gd','preload');
 INSERT INTO "artifact_dependencies" VALUES('tests/integration/ui/test_settings_panel.gd','src/ui/settings/settings_panel.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tests/integration/ui/test_touch_gamepad.gd','src/input/input_device.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tests/integration/ui/test_touch_gamepad.gd','src/ui/touch/touch_controls.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('tests/support/fake_mission_world.gd','src/data/altitude_band.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('tests/support/fake_mission_world.gd','src/data/mission/area_enter_condition_def.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('tests/support/fake_mission_world.gd','src/data/mission/spawn_group_def.gd','class_ref');
@@ -5448,6 +5469,12 @@ INSERT INTO "artifact_dependencies" VALUES('tests/unit/fx/test_sfx_bank.gd','src
 INSERT INTO "artifact_dependencies" VALUES('tests/unit/fx/test_wreck_pool.gd','assets/aircraft/blue/fighter_t1/ac_blu_fighter_t1_wreck.glb','ext_resource');
 INSERT INTO "artifact_dependencies" VALUES('tests/unit/fx/test_wreck_pool.gd','src/core/rng.gd','autoload');
 INSERT INTO "artifact_dependencies" VALUES('tests/unit/fx/test_wreck_pool.gd','src/fx/wreck_pool.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tests/unit/input/test_hybrid_input_source.gd','src/input/control_intent.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tests/unit/input/test_hybrid_input_source.gd','src/input/hybrid_input_source.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tests/unit/input/test_hybrid_input_source.gd','src/input/input_actions.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tests/unit/input/test_hybrid_input_source.gd','src/input/input_device.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tests/unit/input/test_hybrid_input_source.gd','src/input/touch_layout.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tests/unit/input/test_hybrid_input_source.gd','src/input/touch_state.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('tests/unit/input/test_input_device.gd','src/input/input_device.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('tests/unit/input/test_input_sources.gd','src/input/control_intent.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('tests/unit/input/test_input_sources.gd','src/input/null_input_source.gd','class_ref');
@@ -6348,7 +6375,7 @@ INSERT INTO "artifacts" VALUES('docs/02-tech-stack.md','doc','docs','active',1,8
 INSERT INTO "artifacts" VALUES('docs/03-architecture.md','doc','docs','active',1,83);
 INSERT INTO "artifacts" VALUES('docs/04-aircraft-units.md','doc','docs','active',1,75);
 INSERT INTO "artifacts" VALUES('docs/05-campaign-missions.md','doc','docs','active',1,77);
-INSERT INTO "artifacts" VALUES('docs/06-controls-ux.md','doc','docs','active',1,83);
+INSERT INTO "artifacts" VALUES('docs/06-controls-ux.md','doc','docs','active',1,84);
 INSERT INTO "artifacts" VALUES('docs/07-performance-budgets.md','doc','docs','active',1,82);
 INSERT INTO "artifacts" VALUES('docs/08-build-release.md','doc','docs','active',1,81);
 INSERT INTO "artifacts" VALUES('docs/09-testing-qa.md','doc','docs','active',1,82);
@@ -7638,7 +7665,7 @@ INSERT INTO "artifacts" VALUES('tests/unit/mission/test_prop_scatter.gd.uid','te
 INSERT INTO "artifacts" VALUES('tools/probe_render_stats.gd.uid','tool','tools','deleted',20,20);
 INSERT INTO "artifacts" VALUES('src/input/device_input_source.gd','script','input','active',21,21);
 INSERT INTO "artifacts" VALUES('src/input/input_actions.gd','script','input','active',21,53);
-INSERT INTO "artifacts" VALUES('src/ui/sandbox/sandbox_menu.gd','script','ui','active',21,63);
+INSERT INTO "artifacts" VALUES('src/ui/sandbox/sandbox_menu.gd','script','ui','active',21,84);
 INSERT INTO "artifacts" VALUES('src/ui/sandbox/sandbox_menu.tscn','scene','ui','active',21,47);
 INSERT INTO "artifacts" VALUES('tests/integration/input/test_device_input_source.gd','test','integration','active',21,21);
 INSERT INTO "artifacts" VALUES('src/input/device_input_source.gd.uid','other','input','deleted',21,21);
@@ -7648,7 +7675,7 @@ INSERT INTO "artifacts" VALUES('tests/integration/input/test_device_input_source
 INSERT INTO "artifacts" VALUES('src/input/touch_input_source.gd','script','input','active',22,22);
 INSERT INTO "artifacts" VALUES('src/input/touch_layout.gd','script','input','active',22,64);
 INSERT INTO "artifacts" VALUES('src/input/touch_state.gd','script','input','active',22,63);
-INSERT INTO "artifacts" VALUES('src/ui/touch/touch_controls.gd','script','ui','active',22,63);
+INSERT INTO "artifacts" VALUES('src/ui/touch/touch_controls.gd','script','ui','active',22,84);
 INSERT INTO "artifacts" VALUES('tests/unit/input/test_touch_layout.gd','test','unit','active',22,64);
 INSERT INTO "artifacts" VALUES('tests/unit/input/test_touch_state.gd','test','unit','active',22,63);
 INSERT INTO "artifacts" VALUES('tools/capture_screenshot.gd','tool','tools','active',22,63);
@@ -8151,7 +8178,7 @@ INSERT INTO "artifacts" VALUES('tests/integration/mission/test_smoke_harness.gd.
 INSERT INTO "artifacts" VALUES('tools/smoke_missions.gd.uid','tool','tools','deleted',43,43);
 INSERT INTO "artifacts" VALUES('src/data/mission/tutorial_def.gd','script','data','active',44,44);
 INSERT INTO "artifacts" VALUES('src/data/mission/tutorial_step_def.gd','script','data','active',44,44);
-INSERT INTO "artifacts" VALUES('src/input/input_device.gd','script','input','active',44,44);
+INSERT INTO "artifacts" VALUES('src/input/input_device.gd','script','input','active',44,84);
 INSERT INTO "artifacts" VALUES('tests/integration/mission/test_m00_tutorial.gd','test','integration','active',44,65);
 INSERT INTO "artifacts" VALUES('tests/unit/input/test_input_device.gd','test','unit','active',44,44);
 INSERT INTO "artifacts" VALUES('tests/unit/mission/test_tutorial_objective.gd','test','unit','active',44,65);
@@ -8895,7 +8922,14 @@ INSERT INTO "artifacts" VALUES('src/ui/boot/benchmark_launcher.gd.uid','other','
 INSERT INTO "artifacts" VALUES('tests/integration/mission/test_benchmark.gd.uid','test','integration','deleted',82,82);
 INSERT INTO "artifacts" VALUES('tests/unit/core/test_perf_recorder.gd.uid','test','unit','deleted',82,82);
 INSERT INTO "artifacts" VALUES('tests/integration/ui/test_mobile_lifecycle.gd','test','integration','active',83,83);
-INSERT INTO "artifacts" VALUES('tests/integration/ui/test_mobile_lifecycle.gd.uid','test','integration','active',83,83);
+INSERT INTO "artifacts" VALUES('tests/integration/ui/test_mobile_lifecycle.gd.uid','test','integration','deleted',83,83);
+INSERT INTO "artifacts" VALUES('src/input/hybrid_input_source.gd','script','input','active',84,84);
+INSERT INTO "artifacts" VALUES('tests/integration/ui/test_touch_gamepad.gd','test','integration','active',84,84);
+INSERT INTO "artifacts" VALUES('tests/unit/input/test_hybrid_input_source.gd','test','unit','active',84,84);
+INSERT INTO "artifacts" VALUES('perf/.gdignore','other','perf','active',84,84);
+INSERT INTO "artifacts" VALUES('src/input/hybrid_input_source.gd.uid','other','input','active',84,84);
+INSERT INTO "artifacts" VALUES('tests/integration/ui/test_touch_gamepad.gd.uid','test','integration','active',84,84);
+INSERT INTO "artifacts" VALUES('tests/unit/input/test_hybrid_input_source.gd.uid','test','unit','active',84,84);
 CREATE TABLE decisions (
     id       TEXT PRIMARY KEY,                     -- 'ADR-001', 'D-5'
     title    TEXT NOT NULL,
@@ -12395,6 +12429,17 @@ INSERT INTO "issue_artifacts" VALUES('M6-07','src/ui/mission/pause_menu.gd',83);
 INSERT INTO "issue_artifacts" VALUES('M6-07','src/ui/settings/settings_panel.gd',83);
 INSERT INTO "issue_artifacts" VALUES('M6-07','tests/integration/ui/test_mobile_lifecycle.gd',83);
 INSERT INTO "issue_artifacts" VALUES('M6-07','tests/integration/ui/test_mobile_lifecycle.gd.uid',83);
+INSERT INTO "issue_artifacts" VALUES('M6-09','docs/06-controls-ux.md',84);
+INSERT INTO "issue_artifacts" VALUES('M6-09','perf/.gdignore',84);
+INSERT INTO "issue_artifacts" VALUES('M6-09','src/input/hybrid_input_source.gd',84);
+INSERT INTO "issue_artifacts" VALUES('M6-09','src/input/hybrid_input_source.gd.uid',84);
+INSERT INTO "issue_artifacts" VALUES('M6-09','src/input/input_device.gd',84);
+INSERT INTO "issue_artifacts" VALUES('M6-09','src/ui/sandbox/sandbox_menu.gd',84);
+INSERT INTO "issue_artifacts" VALUES('M6-09','src/ui/touch/touch_controls.gd',84);
+INSERT INTO "issue_artifacts" VALUES('M6-09','tests/integration/ui/test_touch_gamepad.gd',84);
+INSERT INTO "issue_artifacts" VALUES('M6-09','tests/integration/ui/test_touch_gamepad.gd.uid',84);
+INSERT INTO "issue_artifacts" VALUES('M6-09','tests/unit/input/test_hybrid_input_source.gd',84);
+INSERT INTO "issue_artifacts" VALUES('M6-09','tests/unit/input/test_hybrid_input_source.gd.uid',84);
 CREATE TABLE issue_dependencies (
     issue_id      TEXT NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
     depends_on_id TEXT NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
@@ -12595,7 +12640,7 @@ INSERT INTO "issues" VALUES('M6-05','M6','Performance benchmark scene and record
 INSERT INTO "issues" VALUES('M6-06','M6','Optimisation pass to meet budgets','["area:platform", "prio:P0", "size:L", "type:tech"]',65,'planned','2026-12-13T17:09:22+00:00');
 INSERT INTO "issues" VALUES('M6-07','M6','Mobile lifecycle: pause, audio focus, thermal and battery','["area:platform", "prio:P0", "size:M", "type:feature"]',66,'in_progress','2026-12-18T23:22:07+00:00');
 INSERT INTO "issues" VALUES('M6-08','M6','Tablet and aspect-ratio layout pass','["area:ui", "prio:P1", "size:M", "type:feature"]',67,'planned','2026-12-13T17:09:22+00:00');
-INSERT INTO "issues" VALUES('M6-09','M6','Gamepad support on mobile','["area:input", "prio:P2", "size:S", "type:feature"]',68,'planned','2026-12-13T17:09:22+00:00');
+INSERT INTO "issues" VALUES('M6-09','M6','Gamepad support on mobile','["area:input", "prio:P2", "size:S", "type:feature"]',68,'in_progress','2026-12-18T23:32:11+00:00');
 INSERT INTO "issues" VALUES('M7-01','M7','Biome kits: Iron Valley, Ash Coast, Red Citadel','["area:art", "prio:P0", "size:L", "type:content"]',69,'planned','2026-12-13T17:09:22+00:00');
 INSERT INTO "issues" VALUES('M7-02','M7','Weather and night lighting','["area:mission", "prio:P1", "size:M", "type:feature"]',70,'planned','2026-12-13T17:09:22+00:00');
 INSERT INTO "issues" VALUES('M7-03','M7','Act II missions M06–M10','["area:mission", "prio:P0", "size:L", "type:content"]',71,'planned','2026-12-13T17:09:22+00:00');
@@ -12748,6 +12793,7 @@ INSERT INTO "runs" VALUES(80,'M6-04','implementation','m6/M6-04-tier-controller'
 INSERT INTO "runs" VALUES(81,'M6-10','implementation','m6/M6-10-emulator-testing','origin/develop','97f8bc2943c16d85d7a0154e9e4177a737c47f0635d4a8e1c3b2985322d505af',NULL,'claude','2026-12-18T22:59:29+00:00','2026-12-18T22:59:39+00:00','partial','Owner decision: tests and measurements formerly on a phone/device run on the Android Studio emulator with reference AVD profiles (docs/09 §6); backlog ACs and docs rewritten; emulator figures are proxies and one physical-device pass stays mandatory before release. M6-10 export preset itself still open.',NULL,NULL);
 INSERT INTO "runs" VALUES(82,'M6-05','implementation','m6/M6-05-benchmark','origin/develop','118958cea336062f10739942c195b30897615de000661a0b32d40390a7adbf36',NULL,'claude','2026-12-18T23:09:18+00:00','2026-12-18T23:14:17+00:00','partial','Worst-case benchmark mission (16 aircraft, 60 ground units, 8 AA) on autopilot; PerfCapture writes p50/p95/p99 frame time, memory, draw calls and peak load to user://perf CSV (--benchmark, --perf-record, Android flag files); tools/perf_emulator.py collects runs from the Android Studio emulator into perf/<avd>/. AVD CSVs still to record.',610,0);
 INSERT INTO "runs" VALUES(83,'M6-07','implementation','m6/M6-07-lifecycle','origin/develop','2acbb6f47de41183e8081dcf2d30b1ef1d481e477a48e6b29e2f7ff95fc0d198',NULL,'claude','2026-12-18T23:20:29+00:00','2026-12-18T23:22:07+00:00','partial','Auto-pause on app pause/focus loss (state kept, return to pause menu), Master muted while backgrounded, graphics/battery_saver caps at 30 fps, keep-screen-on only while a mission is open. Emulator call/app-switch check and 30-min endurance run still to do.',606,0);
+INSERT INTO "runs" VALUES(84,'M6-09','implementation','m6/M6-09-gamepad-mobile','origin/develop','735e41e181227fbbe20cee02b66528bb90c0cd20bbecd7dd0bf96ff1171e14f0',NULL,'claude','2026-12-18T23:31:51+00:00','2026-12-18T23:32:11+00:00','partial','HybridInputSource picks gamepad or touch by InputDevice.active; TouchControls hide while gamepad active; perf/.gdignore. Emulator controller check pending.',617,0);
 CREATE TABLE symbols (
     path TEXT NOT NULL REFERENCES artifacts(path),
     name TEXT NOT NULL,
@@ -14264,6 +14310,13 @@ INSERT INTO "symbols" VALUES('src/input/device_input_source.gd','connected_gamep
 INSERT INTO "symbols" VALUES('src/input/device_input_source.gd','shape_stick','func',76);
 INSERT INTO "symbols" VALUES('src/input/device_input_source.gd','_on_joy_connection_changed','func',84);
 INSERT INTO "symbols" VALUES('src/input/device_input_source.gd','devices_changed','signal',11);
+INSERT INTO "symbols" VALUES('src/input/hybrid_input_source.gd','HybridInputSource','class_name',9);
+INSERT INTO "symbols" VALUES('src/input/hybrid_input_source.gd','_init','func',16);
+INSERT INTO "symbols" VALUES('src/input/hybrid_input_source.gd','uses_touch','func',25);
+INSERT INTO "symbols" VALUES('src/input/hybrid_input_source.gd','current','func',30);
+INSERT INTO "symbols" VALUES('src/input/hybrid_input_source.gd','poll','func',32);
+INSERT INTO "symbols" VALUES('src/input/hybrid_input_source.gd','reload_settings','func',40);
+INSERT INTO "symbols" VALUES('src/input/hybrid_input_source.gd','reset','func',45);
 INSERT INTO "symbols" VALUES('src/input/input_actions.gd','InputActions','class_name',8);
 INSERT INTO "symbols" VALUES('src/input/input_actions.gd','all','func',33);
 INSERT INTO "symbols" VALUES('src/input/input_actions.gd','install','func',52);
@@ -14288,14 +14341,14 @@ INSERT INTO "symbols" VALUES('src/input/input_actions.gd','WINGMAN_COVER','const
 INSERT INTO "symbols" VALUES('src/input/input_actions.gd','WINGMAN_GROUND','const',24);
 INSERT INTO "symbols" VALUES('src/input/input_actions.gd','ANALOG_DEADZONE','const',28);
 INSERT INTO "symbols" VALUES('src/input/input_actions.gd','DIGITAL_DEADZONE','const',29);
-INSERT INTO "symbols" VALUES('src/input/input_device.gd','InputDevice','class_name',9);
-INSERT INTO "symbols" VALUES('src/input/input_device.gd','default_kind','func',22);
-INSERT INTO "symbols" VALUES('src/input/input_device.gd','kind_of','func',27);
-INSERT INTO "symbols" VALUES('src/input/input_device.gd','observe','func',45);
-INSERT INTO "symbols" VALUES('src/input/input_device.gd','prompt','func',54);
-INSERT INTO "symbols" VALUES('src/input/input_device.gd','AXIS_THRESHOLD','const',15);
-INSERT INTO "symbols" VALUES('src/input/input_device.gd','SUFFIXES','const',16);
-INSERT INTO "symbols" VALUES('src/input/input_device.gd','Kind','enum',11);
+INSERT INTO "symbols" VALUES('src/input/input_device.gd','InputDevice','class_name',10);
+INSERT INTO "symbols" VALUES('src/input/input_device.gd','default_kind','func',23);
+INSERT INTO "symbols" VALUES('src/input/input_device.gd','kind_of','func',28);
+INSERT INTO "symbols" VALUES('src/input/input_device.gd','observe','func',46);
+INSERT INTO "symbols" VALUES('src/input/input_device.gd','prompt','func',55);
+INSERT INTO "symbols" VALUES('src/input/input_device.gd','AXIS_THRESHOLD','const',16);
+INSERT INTO "symbols" VALUES('src/input/input_device.gd','SUFFIXES','const',17);
+INSERT INTO "symbols" VALUES('src/input/input_device.gd','Kind','enum',12);
 INSERT INTO "symbols" VALUES('src/input/input_source.gd','InputSource','class_name',9);
 INSERT INTO "symbols" VALUES('src/input/input_source.gd','poll','func',14);
 INSERT INTO "symbols" VALUES('src/input/input_source.gd','reset','func',20);
@@ -15194,10 +15247,10 @@ INSERT INTO "symbols" VALUES('src/ui/sandbox/combat_hud.gd','_on_game_over','fun
 INSERT INTO "symbols" VALUES('src/ui/sandbox/combat_hud.gd','YOU','const',7);
 INSERT INTO "symbols" VALUES('src/ui/sandbox/sandbox_menu.gd','SandboxMenu','class_name',6);
 INSERT INTO "symbols" VALUES('src/ui/sandbox/sandbox_menu.gd','_ready','func',14);
-INSERT INTO "symbols" VALUES('src/ui/sandbox/sandbox_menu.gd','enable_touch','func',22);
-INSERT INTO "symbols" VALUES('src/ui/sandbox/sandbox_menu.gd','_unhandled_input','func',33);
-INSERT INTO "symbols" VALUES('src/ui/sandbox/sandbox_menu.gd','_notification','func',42);
-INSERT INTO "symbols" VALUES('src/ui/sandbox/sandbox_menu.gd','_return_to_menu','func',49);
+INSERT INTO "symbols" VALUES('src/ui/sandbox/sandbox_menu.gd','enable_touch','func',23);
+INSERT INTO "symbols" VALUES('src/ui/sandbox/sandbox_menu.gd','_unhandled_input','func',34);
+INSERT INTO "symbols" VALUES('src/ui/sandbox/sandbox_menu.gd','_notification','func',43);
+INSERT INTO "symbols" VALUES('src/ui/sandbox/sandbox_menu.gd','_return_to_menu','func',50);
 INSERT INTO "symbols" VALUES('src/ui/sandbox/sandbox_menu.gd','MAIN_MENU','const',8);
 INSERT INTO "symbols" VALUES('src/ui/sandbox/threat_markers.gd','ThreatMarkers','class_name',8);
 INSERT INTO "symbols" VALUES('src/ui/sandbox/threat_markers.gd','_ready','func',20);
@@ -15274,28 +15327,29 @@ INSERT INTO "symbols" VALUES('src/ui/theme/ui_theme.gd','SCREEN_MARGIN','const',
 INSERT INTO "symbols" VALUES('src/ui/theme/ui_theme.gd','LABELS','const',51);
 INSERT INTO "symbols" VALUES('src/ui/theme/ui_theme.gd','BODY_SIZE','const',62);
 INSERT INTO "symbols" VALUES('src/ui/theme/ui_theme.gd','BUTTON_SIZE','const',64);
-INSERT INTO "symbols" VALUES('src/ui/touch/touch_controls.gd','TouchControls','class_name',9);
-INSERT INTO "symbols" VALUES('src/ui/touch/touch_controls.gd','_init','func',39);
-INSERT INTO "symbols" VALUES('src/ui/touch/touch_controls.gd','_ready','func',45);
-INSERT INTO "symbols" VALUES('src/ui/touch/touch_controls.gd','_exit_tree','func',55);
-INSERT INTO "symbols" VALUES('src/ui/touch/touch_controls.gd','touch_mode_requested','func',63);
-INSERT INTO "symbols" VALUES('src/ui/touch/touch_controls.gd','rebuild_layout','func',72);
-INSERT INTO "symbols" VALUES('src/ui/touch/touch_controls.gd','safe_area_in_viewport','func',89);
-INSERT INTO "symbols" VALUES('src/ui/touch/touch_controls.gd','_input','func',99);
-INSERT INTO "symbols" VALUES('src/ui/touch/touch_controls.gd','_notification','func',105);
-INSERT INTO "symbols" VALUES('src/ui/touch/touch_controls.gd','_draw','func',111);
-INSERT INTO "symbols" VALUES('src/ui/touch/touch_controls.gd','_draw_stick','func',130);
-INSERT INTO "symbols" VALUES('src/ui/touch/touch_controls.gd','_on_button_pressed','func',139);
-INSERT INTO "symbols" VALUES('src/ui/touch/touch_controls.gd','_on_settings_changed','func',144);
-INSERT INTO "symbols" VALUES('src/ui/touch/touch_controls.gd','pause_requested','signal',11);
-INSERT INTO "symbols" VALUES('src/ui/touch/touch_controls.gd','layout_changed','signal',13);
-INSERT INTO "symbols" VALUES('src/ui/touch/touch_controls.gd','LABELS','const',14);
-INSERT INTO "symbols" VALUES('src/ui/touch/touch_controls.gd','PREVIEW_HEIGHT_DP','const',25);
-INSERT INTO "symbols" VALUES('src/ui/touch/touch_controls.gd','COLOR_FILL','const',26);
-INSERT INTO "symbols" VALUES('src/ui/touch/touch_controls.gd','COLOR_EDGE','const',27);
-INSERT INTO "symbols" VALUES('src/ui/touch/touch_controls.gd','COLOR_PRESSED','const',28);
-INSERT INTO "symbols" VALUES('src/ui/touch/touch_controls.gd','COLOR_TEXT','const',29);
-INSERT INTO "symbols" VALUES('src/ui/touch/touch_controls.gd','emulate_with_mouse','export',32);
+INSERT INTO "symbols" VALUES('src/ui/touch/touch_controls.gd','TouchControls','class_name',11);
+INSERT INTO "symbols" VALUES('src/ui/touch/touch_controls.gd','_init','func',41);
+INSERT INTO "symbols" VALUES('src/ui/touch/touch_controls.gd','_ready','func',47);
+INSERT INTO "symbols" VALUES('src/ui/touch/touch_controls.gd','_exit_tree','func',58);
+INSERT INTO "symbols" VALUES('src/ui/touch/touch_controls.gd','touch_mode_requested','func',66);
+INSERT INTO "symbols" VALUES('src/ui/touch/touch_controls.gd','rebuild_layout','func',75);
+INSERT INTO "symbols" VALUES('src/ui/touch/touch_controls.gd','safe_area_in_viewport','func',92);
+INSERT INTO "symbols" VALUES('src/ui/touch/touch_controls.gd','_input','func',102);
+INSERT INTO "symbols" VALUES('src/ui/touch/touch_controls.gd','update_visibility_for','func',115);
+INSERT INTO "symbols" VALUES('src/ui/touch/touch_controls.gd','_notification','func',121);
+INSERT INTO "symbols" VALUES('src/ui/touch/touch_controls.gd','_draw','func',127);
+INSERT INTO "symbols" VALUES('src/ui/touch/touch_controls.gd','_draw_stick','func',146);
+INSERT INTO "symbols" VALUES('src/ui/touch/touch_controls.gd','_on_button_pressed','func',155);
+INSERT INTO "symbols" VALUES('src/ui/touch/touch_controls.gd','_on_settings_changed','func',160);
+INSERT INTO "symbols" VALUES('src/ui/touch/touch_controls.gd','pause_requested','signal',13);
+INSERT INTO "symbols" VALUES('src/ui/touch/touch_controls.gd','layout_changed','signal',15);
+INSERT INTO "symbols" VALUES('src/ui/touch/touch_controls.gd','LABELS','const',16);
+INSERT INTO "symbols" VALUES('src/ui/touch/touch_controls.gd','PREVIEW_HEIGHT_DP','const',27);
+INSERT INTO "symbols" VALUES('src/ui/touch/touch_controls.gd','COLOR_FILL','const',28);
+INSERT INTO "symbols" VALUES('src/ui/touch/touch_controls.gd','COLOR_EDGE','const',29);
+INSERT INTO "symbols" VALUES('src/ui/touch/touch_controls.gd','COLOR_PRESSED','const',30);
+INSERT INTO "symbols" VALUES('src/ui/touch/touch_controls.gd','COLOR_TEXT','const',31);
+INSERT INTO "symbols" VALUES('src/ui/touch/touch_controls.gd','emulate_with_mouse','export',34);
 INSERT INTO "symbols" VALUES('src/ui/ui_kit.gd','UiKit','class_name',7);
 INSERT INTO "symbols" VALUES('src/ui/ui_kit.gd','label','func',18);
 INSERT INTO "symbols" VALUES('src/ui/ui_kit.gd','button','func',26);
@@ -15953,6 +16007,13 @@ INSERT INTO "symbols" VALUES('tests/integration/ui/test_settings_panel.gd','test
 INSERT INTO "symbols" VALUES('tests/integration/ui/test_settings_panel.gd','SettingsScript','const',5);
 INSERT INTO "symbols" VALUES('tests/integration/ui/test_settings_panel.gd','TEST_PATH','const',7);
 INSERT INTO "symbols" VALUES('tests/integration/ui/test_settings_panel.gd','NOT_IN_PANEL','const',9);
+INSERT INTO "symbols" VALUES('tests/integration/ui/test_touch_gamepad.gd','before_test','func',7);
+INSERT INTO "symbols" VALUES('tests/integration/ui/test_touch_gamepad.gd','after_test','func',14);
+INSERT INTO "symbols" VALUES('tests/integration/ui/test_touch_gamepad.gd','_touch','func',18);
+INSERT INTO "symbols" VALUES('tests/integration/ui/test_touch_gamepad.gd','_pad_button','func',26);
+INSERT INTO "symbols" VALUES('tests/integration/ui/test_touch_gamepad.gd','test_controls_start_hidden_when_gamepad_already_active','func',33);
+INSERT INTO "symbols" VALUES('tests/integration/ui/test_touch_gamepad.gd','test_gamepad_hides_controls_and_releases_fingers','func',40);
+INSERT INTO "symbols" VALUES('tests/integration/ui/test_touch_gamepad.gd','test_next_touch_shows_controls_again','func',50);
 INSERT INTO "symbols" VALUES('tests/support/fake_mission_world.gd','FakeMissionWorld','class_name',4);
 INSERT INTO "symbols" VALUES('tests/support/fake_mission_world.gd','player_alive','func',31);
 INSERT INTO "symbols" VALUES('tests/support/fake_mission_world.gd','player_ground_position','func',35);
@@ -16310,6 +16371,13 @@ INSERT INTO "symbols" VALUES('tests/unit/fx/test_wreck_pool.gd','test_spawn_thro
 INSERT INTO "symbols" VALUES('tests/unit/fx/test_wreck_pool.gd','test_spawn_reuses_parked_copy_from_rest_pose','func',48);
 INSERT INTO "symbols" VALUES('tests/unit/fx/test_wreck_pool.gd','test_null_scene_is_ignored','func',61);
 INSERT INTO "symbols" VALUES('tests/unit/fx/test_wreck_pool.gd','WRECK','const',3);
+INSERT INTO "symbols" VALUES('tests/unit/input/test_hybrid_input_source.gd','before_test','func',7);
+INSERT INTO "symbols" VALUES('tests/unit/input/test_hybrid_input_source.gd','after_test','func',13);
+INSERT INTO "symbols" VALUES('tests/unit/input/test_hybrid_input_source.gd','_press_fire_touch','func',18);
+INSERT INTO "symbols" VALUES('tests/unit/input/test_hybrid_input_source.gd','test_touch_drives_intent_while_touch_is_active','func',26);
+INSERT INTO "symbols" VALUES('tests/unit/input/test_hybrid_input_source.gd','test_gamepad_takes_over_and_releases_touch','func',34);
+INSERT INTO "symbols" VALUES('tests/unit/input/test_hybrid_input_source.gd','test_device_source_reads_actions_while_gamepad_is_active','func',49);
+INSERT INTO "symbols" VALUES('tests/unit/input/test_hybrid_input_source.gd','test_touch_returns_after_gamepad','func',56);
 INSERT INTO "symbols" VALUES('tests/unit/input/test_input_device.gd','before_test','func',6);
 INSERT INTO "symbols" VALUES('tests/unit/input/test_input_device.gd','after_test','func',11);
 INSERT INTO "symbols" VALUES('tests/unit/input/test_input_device.gd','test_kind_of_events','func',15);
@@ -17068,5 +17136,5 @@ SELECT d.* FROM artifact_dependencies d
 LEFT JOIN artifacts a ON a.path = d.to_path AND a.status = 'active'
 WHERE a.path IS NULL;
 DELETE FROM "sqlite_sequence";
-INSERT INTO "sqlite_sequence" VALUES('runs',83);
+INSERT INTO "sqlite_sequence" VALUES('runs',84);
 COMMIT;
