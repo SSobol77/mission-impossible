@@ -106,6 +106,7 @@ jobs:
           python3 tools/gen_palette.py --check
           python3 tools/gen_placeholder_models.py --check
           python3 tools/gen_aircraft_lods.py --check
+          python3 tools/gen_weapon_models.py --check
           python3 tools/gen_test_map.py --check
           python3 tools/gen_border_kit.py --check
           python3 tools/gen_biome_kits.py --check

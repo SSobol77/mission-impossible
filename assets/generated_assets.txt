@@ -431,3 +431,12 @@ assets/audio/music/stingers/mus_win_stinger.ogg | python3 tools/gen_music.py
 assets/audio/music/stingers/mus_lose_stinger.ogg | python3 tools/gen_music.py
 assets/audio/sfx/cockpit/sfx_neu_radio_squelch_on.wav | python3 tools/gen_sfx.py
 assets/audio/sfx/cockpit/sfx_neu_radio_squelch_off.wav | python3 tools/gen_sfx.py
+assets/weapons/neutral/rocket/wp_neu_rocket.glb | python3 tools/gen_weapon_models.py
+assets/weapons/neutral/rocket/wp_neu_rocket_pod.glb | python3 tools/gen_weapon_models.py
+assets/weapons/blue/msl_ir/wp_blu_msl_ir.glb | python3 tools/gen_weapon_models.py
+assets/weapons/red/msl_ir/wp_red_msl_ir.glb | python3 tools/gen_weapon_models.py
+assets/weapons/blue/msl_rdr/wp_blu_msl_rdr.glb | python3 tools/gen_weapon_models.py
+assets/weapons/red/msl_rdr/wp_red_msl_rdr.glb | python3 tools/gen_weapon_models.py
+assets/weapons/neutral/bomb_250/wp_neu_bomb_250.glb | python3 tools/gen_weapon_models.py
+assets/weapons/blue/bomb_glide/wp_blu_bomb_glide.glb | python3 tools/gen_weapon_models.py
+assets/weapons/red/sam_msl/wp_red_sam_msl.glb | python3 tools/gen_weapon_models.py

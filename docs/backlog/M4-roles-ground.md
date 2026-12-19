@@ -109,4 +109,12 @@ depends: M0-10
 **Scope:** WP-* meshes per art bible §7 (rockets + pod, IR/radar missiles per faction, bombs, glide bomb, SAM missile), mounting sockets on aircraft (`pylon_*`, `rail_*`).
 
 **Acceptance criteria**
-- [ ] Loadouts visibly change aircraft in hangar and in flight.
+- [x] Loadouts visibly change aircraft in hangar and in flight.
+
+_Status (M4-12): `tools/gen_weapon_models.py` writes the nine WP-* meshes of art bible §7 (rocket 72 tris, pod 106,
+IR missiles 144, radar missiles 144, bomb 96, glide bomb 132, SAM 168; Blue "+" fins with a cyan band, Red "x" fins
+with orange). `WeaponDef.store_model_blue/red` + `max_visible_stores`; `WeaponMounts` hangs the secondary weapon
+under the hangar preview and the flying aircraft as one MultiMesh (no shadows, culled at the LOD1 distance), and
+hides stores as ammo is spent. Mount points come from `AircraftDef.hardpoints` (model space, mirrored) or from the
+model bounds when empty, instead of `pylon_*`/`rail_*` nodes, so the user's sky_art airframes stay untouched.
+Missile and bomb pools now draw the real meshes. LOW benchmark draw calls max 85 (budget 150)._
