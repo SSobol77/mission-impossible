@@ -10,6 +10,9 @@ extends Control
 ## Emitted before every scene change (tests and probes follow the flow through it).
 signal navigation_requested(path: String)
 
+## Map preview side and minimum text column width (fit a 20:9 phone after UiScale, M6-08).
+const PREVIEW_MIN: float = 380.0
+const TEXT_MIN_WIDTH: float = 480.0
 const PARAMS_KEY: String = "mission"
 const DEFAULT_MISSION: String = "res://content/missions/_template/mission.tres"
 const HANGAR: String = "res://src/ui/mission/hangar.tscn"
@@ -117,32 +120,33 @@ func _build() -> void:
 	background.color = UiKit.INK
 	background.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(background)
-	var margin: MarginContainer = MarginContainer.new()
-	margin.theme_type_variation = UiTheme.SCREEN_MARGIN
-	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
+	var margin: SafeAreaMargin = SafeAreaMargin.new()
 	add_child(margin)
 	var columns: HBoxContainer = UiKit.hbox()
 	margin.add_child(columns)
 	_preview = MapPreview.new()
 	_preview.name = "MapPreview"
-	_preview.custom_minimum_size = Vector2(560, 560)
+	_preview.custom_minimum_size = Vector2(PREVIEW_MIN, PREVIEW_MIN)
 	_preview.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	columns.add_child(_preview)
 	_preview.set_mission(mission)
+	# The text column scrolls on short (phone) screens; the buttons stay reachable by focus or drag.
+	var scroll: ScrollContainer = UiKit.scroll_area()
+	columns.add_child(scroll)
 	var text: VBoxContainer = UiKit.vbox()
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	columns.add_child(text)
-	text.add_child(UiKit.label(tr(mission.title_key), UiTheme.TITLE))
+	scroll.add_child(text)
+	text.add_child(_wrapped(UiKit.label(tr(mission.title_key), UiTheme.TITLE)))
 	var briefing: Label = UiKit.label(tr(mission.briefing_key))
 	briefing.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	briefing.custom_minimum_size = Vector2(600, 0)
+	briefing.custom_minimum_size = Vector2(TEXT_MIN_WIDTH, 0)
 	text.add_child(briefing)
 	text.add_child(UiKit.label("Objectives", UiTheme.HEADING))
 	var lines: PackedStringArray = objective_lines(mission)
 	var shown: Array[ObjectiveDef] = shown_objectives(mission)
 	for i: int in lines.size():
 		text.add_child(_objective_row(shown[i], lines[i]))
-	text.add_child(UiKit.label(aircraft_line(mission), UiTheme.DIM))
+	text.add_child(_wrapped(UiKit.label(aircraft_line(mission), UiTheme.DIM)))
 	var buttons: HBoxContainer = UiKit.hbox()
 	text.add_child(buttons)
 	start_button = UiKit.button("Start mission", start_mission, UiSounds.CONFIRM)
@@ -152,6 +156,11 @@ func _build() -> void:
 	buttons.add_child(start_button)
 	buttons.add_child(back_button)
 	UiKit.focus_chain([start_button, back_button])
+
+
+static func _wrapped(label: Label) -> Label:
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	return label
 
 
 ## Scene change through SceneRouter; `navigate = false` only reports it (tests).

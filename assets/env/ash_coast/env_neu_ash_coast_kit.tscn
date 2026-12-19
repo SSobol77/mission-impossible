@@ -1,0 +1,150 @@
+[gd_scene load_steps=24 format=3]
+
+[ext_resource type="Script" path="res://src/mission/prop_scatter.gd" id="1_r"]
+[ext_resource type="Script" path="res://src/mission/river_light.gd" id="2_r"]
+[ext_resource type="Environment" path="res://assets/env/ash_coast/env_neu_ash_coast_sky.tres" id="3_r"]
+[ext_resource type="Material" path="res://assets/env/ash_coast/terrain/env_neu_ash_coast_ground.tres" id="4_r"]
+[ext_resource type="PackedScene" path="res://assets/env/ash_coast/terrain/env_neu_ash_coast_tile.glb" id="5_r"]
+[ext_resource type="PackedScene" path="res://assets/env/ash_coast/props/env_neu_ash_bunker.glb" id="6_r"]
+[ext_resource type="PackedScene" path="res://assets/env/ash_coast/props/env_neu_ash_hedgehog.glb" id="7_r"]
+[ext_resource type="PackedScene" path="res://assets/env/ash_coast/props/env_neu_ash_sandbags.glb" id="8_r"]
+[ext_resource type="PackedScene" path="res://assets/env/ash_coast/props/env_neu_ash_pier.glb" id="9_r"]
+[ext_resource type="PackedScene" path="res://assets/env/ash_coast/props/env_neu_ash_net_rack.glb" id="10_r"]
+[ext_resource type="PackedScene" path="res://assets/env/ash_coast/props/env_neu_ash_fishing_boat.glb" id="11_r"]
+[ext_resource type="PackedScene" path="res://assets/env/ash_coast/props/env_neu_ash_buoy.glb" id="12_r"]
+[ext_resource type="PackedScene" path="res://assets/env/ash_coast/props/env_neu_ash_harbour_crane.glb" id="13_r"]
+[ext_resource type="PackedScene" path="res://assets/env/ash_coast/props/env_neu_ash_containers.glb" id="14_r"]
+[ext_resource type="PackedScene" path="res://assets/env/ash_coast/props/env_neu_ash_fisher_hut.glb" id="15_r"]
+[ext_resource type="PackedScene" path="res://assets/env/ash_coast/props/env_neu_ash_dune_grass.glb" id="16_r"]
+[ext_resource type="PackedScene" path="res://assets/env/ash_coast/props/env_neu_ash_sea_stack.glb" id="17_r"]
+[ext_resource type="PackedScene" path="res://assets/env/ash_coast/props/env_neu_ash_coastal_pine.glb" id="18_r"]
+[ext_resource type="PackedScene" path="res://assets/env/ash_coast/props/env_neu_ash_wire_fence.glb" id="19_r"]
+[ext_resource type="PackedScene" path="res://assets/env/ash_coast/props/env_neu_ash_searchlight.glb" id="20_r"]
+[ext_resource type="PackedScene" path="res://assets/env/ash_coast/props/env_neu_ash_warehouse.glb" id="21_r"]
+[ext_resource type="PackedScene" path="res://assets/env/ash_coast/landmarks/env_neu_lighthouse_cape.glb" id="22_r"]
+[ext_resource type="PackedScene" path="res://assets/env/ash_coast/landmarks/env_neu_port_mole.glb" id="23_r"]
+
+[node name="AshCoastKit" type="Node3D"]
+metadata/biome = "ash_coast"
+metadata/half_extent_m = 500.0
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = ExtResource("3_r")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(-0.500000, 0.458924, -0.734431, 0.000000, 0.848048, 0.529919, 0.866025, 0.264960, -0.424024, 0, 400, 0)
+light_color = Color(1.0, 0.9, 0.8, 1)
+light_energy = 1.2
+shadow_bias = 0.047
+shadow_normal_bias = 1.25
+shadow_enabled = true
+directional_shadow_mode = 1
+directional_shadow_max_distance = 600.0
+
+[node name="Terrain" type="Node3D" parent="."]
+script = ExtResource("2_r")
+terrain_casts_shadows = false
+ground_material = ExtResource("4_r")
+
+[node name="TerrainTile" parent="Terrain" instance=ExtResource("5_r")]
+
+[node name="Props" type="Node3D" parent="."]
+
+[node name="Bunker" type="MultiMeshInstance3D" parent="Props"]
+script = ExtResource("1_r")
+prop_scene = ExtResource("6_r")
+instances = PackedFloat32Array(106.14, 32.03, 164.27, 77.53, 1.00, 128.36, 33.25, 231.15, 113.55, 1.00, 63.02, 29.80, -463.66, 190.88, 1.00, 58.57, 30.60, -41.45, 185.65, 1.00, 151.99, 25.20, 446.09, 128.05, 1.00, 109.25, 31.57, 60.14, 261.94, 1.00, 218.78, 27.51, 412.09, 193.16, 1.00, 191.08, 29.77, 268.44, 11.63, 1.00, 58.36, 26.73, -341.13, 130.85, 1.00)
+cast_shadow = 0
+
+[node name="Hedgehog" type="MultiMeshInstance3D" parent="Props"]
+script = ExtResource("1_r")
+prop_scene = ExtResource("7_r")
+instances = PackedFloat32Array(-221.69, 1.50, -208.40, 178.82, 1.00, -304.17, 1.48, -117.36, 146.84, 1.00, -252.22, 1.50, -129.45, 226.37, 1.00, -402.72, 1.50, -161.83, 251.42, 1.00, -178.51, 1.50, -123.41, 302.94, 1.00, -312.90, 1.50, -204.79, 352.57, 1.00, -301.92, 1.50, -137.23, 316.42, 1.00, -464.22, 1.50, -208.57, 219.17, 1.00, -410.44, 1.50, -177.47, 173.65, 1.00, 120.10, 1.50, -26.36, 222.48, 1.00, -177.22, 1.50, -180.75, 207.44, 1.00, 120.22, 0.16, -467.31, 318.44, 1.00, 111.76, 1.50, -342.44, 221.53, 1.00, -396.51, 1.67, -113.53, 268.64, 1.00, -388.51, 1.50, -182.49, 139.98, 1.00, 145.97, -0.60, -8.35, 64.85, 1.00, -233.51, 1.52, -223.50, 37.33, 1.00, -285.15, 1.50, -147.09, 320.10, 1.00, -389.18, 1.50, -152.30, 14.82, 1.00, 399.55, 1.50, 344.60, 161.55, 1.00, -469.53, 1.50, -139.09, 141.31, 1.00, -246.97, 1.50, -202.40, 269.32, 1.00, -287.63, 1.47, -119.31, 61.46, 1.00, 113.18, 1.50, -476.33, 241.93, 1.00, -456.18, 1.50, -136.59, 280.37, 1.00, 106.34, 0.74, -321.43, 223.05, 1.00, 159.91, 1.45, 220.89, 90.22, 1.00, -315.08, 1.50, -125.74, 48.61, 1.00, -203.26, 1.50, -122.14, 53.69, 1.00, -256.24, 1.50, -174.15, 8.76, 1.00, 152.83, 1.50, 139.47, 171.95, 1.00, -476.96, 1.50, -131.27, 129.42, 1.00, 113.87, 1.50, -405.97, 212.94, 1.00, -299.87, 1.50, -200.94, 279.71, 1.00, 115.07, 1.50, -378.78, 227.86, 1.00, 392.05, 1.50, 353.01, 31.48, 1.00, 157.63, 1.50, 157.95, 120.55, 1.00, 211.78, 1.50, 437.71, 116.45, 1.00, -267.69, 1.50, -142.67, 216.28, 1.00, -171.08, 1.50, -149.39, 312.59, 1.00)
+cast_shadow = 0
+
+[node name="Sandbags" type="MultiMeshInstance3D" parent="Props"]
+script = ExtResource("1_r")
+prop_scene = ExtResource("8_r")
+instances = PackedFloat32Array(105.21, 30.82, 86.36, 21.71, 1.00, 44.09, 26.00, -325.11, 352.82, 1.00, 81.14, 30.92, 149.35, 177.88, 1.00, 87.21, 25.55, 477.17, 174.60, 1.00, 106.61, 30.06, 110.62, 277.98, 1.00, 20.40, 27.08, -327.12, 159.59, 1.00, 107.85, 32.50, 235.07, 237.65, 1.00, 138.05, 25.53, 447.96, 32.98, 1.00, 35.10, 29.52, -422.62, 22.90, 1.00, 95.40, 26.12, 468.65, 157.69, 1.00, 181.02, 30.19, 267.90, 64.24, 1.00, 260.57, 27.89, 299.86, 309.79, 1.00)
+cast_shadow = 0
+
+[node name="Pier" type="MultiMeshInstance3D" parent="Props"]
+script = ExtResource("1_r")
+prop_scene = ExtResource("9_r")
+instances = PackedFloat32Array(115.62, 0.00, -420.00, -90.00, 1.00, 164.37, 0.00, 70.00, -90.00, 1.00, 172.36, 0.00, 220.00, -90.00, 1.00)
+cast_shadow = 0
+
+[node name="NetRack" type="MultiMeshInstance3D" parent="Props"]
+script = ExtResource("1_r")
+prop_scene = ExtResource("10_r")
+instances = PackedFloat32Array(-72.50, 29.98, -32.67, 261.59, 1.00, -39.83, 29.74, -42.62, 247.13, 1.00, -48.99, 31.09, -25.39, 262.05, 1.00, -104.83, 27.84, -46.10, 110.85, 1.00, -117.69, 27.36, -47.06, 348.56, 1.00)
+cast_shadow = 0
+
+[node name="FishingBoat" type="MultiMeshInstance3D" parent="Props"]
+script = ExtResource("1_r")
+prop_scene = ExtResource("11_r")
+instances = PackedFloat32Array(43.76, 0.00, -230.00, 20.00, 1.00, 58.76, 0.00, -190.00, 80.00, 1.00, 33.76, 0.00, -145.00, 140.00, 1.00, 73.76, 0.00, -110.00, 200.00, 1.00)
+cast_shadow = 0
+
+[node name="Buoy" type="MultiMeshInstance3D" parent="Props"]
+script = ExtResource("1_r")
+prop_scene = ExtResource("12_r")
+instances = PackedFloat32Array(258.45, 0.00, -460.00, 0.00, 1.00, 287.69, 0.00, -390.00, 0.00, 1.00, 272.04, 0.00, -320.00, 0.00, 1.00, 193.57, 0.00, -250.00, 0.00, 1.00, 121.41, 0.00, -180.00, 0.00, 1.00, 151.04, 0.00, -110.00, 0.00, 1.00, 247.34, 0.00, -40.00, 0.00, 1.00, 321.56, 0.00, 30.00, 0.00, 1.00, 340.34, 0.00, 100.00, 0.00, 1.00, 316.54, 0.00, 170.00, 0.00, 1.00, 324.49, 0.00, 240.00, 0.00, 1.00, 481.13, 0.00, 310.00, 0.00, 1.00, 483.05, 0.00, 380.00, 0.00, 1.00, 353.94, 0.00, 450.00, 0.00, 1.00)
+cast_shadow = 0
+
+[node name="HarbourCrane" type="MultiMeshInstance3D" parent="Props"]
+script = ExtResource("1_r")
+prop_scene = ExtResource("13_r")
+instances = PackedFloat32Array(-8.24, 1.50, -210.00, 90.00, 1.00, -8.24, 1.50, -160.00, 90.00, 1.00)
+
+[node name="Containers" type="MultiMeshInstance3D" parent="Props"]
+script = ExtResource("1_r")
+prop_scene = ExtResource("14_r")
+instances = PackedFloat32Array(-38.24, 3.26, -240.00, 0.00, 1.00, -38.24, 1.50, -210.00, 90.00, 1.00, -38.24, 1.50, -150.00, 0.00, 1.00, -38.24, 1.50, -125.00, 90.00, 1.00)
+cast_shadow = 0
+
+[node name="FisherHut" type="MultiMeshInstance3D" parent="Props"]
+script = ExtResource("1_r")
+prop_scene = ExtResource("15_r")
+instances = PackedFloat32Array(-66.24, 14.43, -75.00, 150.00, 1.00, -86.24, 24.46, -55.00, 90.00, 1.00, -56.24, 28.54, -45.00, 180.00, 1.00, -106.24, 12.06, -80.00, 30.00, 1.00)
+
+[node name="DuneGrass" type="MultiMeshInstance3D" parent="Props"]
+script = ExtResource("1_r")
+prop_scene = ExtResource("16_r")
+instances = PackedFloat32Array(-452.88, 1.50, -145.39, 261.04, 1.18, -472.43, 1.50, -208.47, 337.26, 1.10, -140.84, 2.36, -229.36, 127.41, 0.91, 112.31, 1.50, -392.91, 78.66, 1.29, 143.54, 1.27, 179.21, 63.81, 1.23, -169.47, 1.50, -207.38, 186.00, 1.20, -411.30, 4.94, -244.49, 148.40, 1.16, -201.55, 1.82, -113.56, 315.55, 0.89, -468.56, 15.63, -433.31, 138.14, 0.88, -376.25, 6.72, -249.24, 276.23, 0.83, -297.24, 1.50, -180.34, 120.54, 1.24, -444.39, 1.54, -115.96, 165.08, 0.90, -472.91, 15.52, -438.85, 197.34, 1.22, -345.52, 3.25, -236.71, 185.33, 1.32, -382.74, 2.79, -235.24, 137.54, 1.36, 105.27, 1.50, -327.06, 31.07, 1.17, -293.63, 1.50, -145.74, 175.35, 1.09, -305.57, 1.95, -111.81, 189.72, 1.13, -427.70, 2.13, -109.19, 8.12, 0.92, -255.12, 1.45, -222.42, 239.57, 1.28, -141.25, 1.87, -226.49, 229.60, 0.83, 161.70, 1.50, 104.48, 138.96, 1.09, -425.68, 5.41, -94.68, 32.34, 0.99, -417.67, 14.57, -274.74, 172.71, 0.82, -197.83, 1.50, -164.41, 37.83, 1.29, -437.73, 1.50, -216.32, 183.29, 0.86, -409.65, 1.50, -189.47, 32.31, 0.84, -387.93, 7.76, -253.29, 250.50, 1.07, -389.44, 1.50, -189.90, 266.53, 0.87, 149.98, 1.29, 101.31, 316.53, 1.21, -468.08, 9.46, -259.09, 350.40, 0.86, -173.21, 1.50, -137.80, 132.27, 1.09, -451.86, 8.19, -255.67, 88.50, 1.19, -430.16, 1.50, -164.90, 356.65, 1.06, 157.38, 1.50, 129.17, 76.47, 1.40, 118.38, 1.50, -371.97, 283.91, 1.23, -348.31, 1.50, -142.35, 148.57, 1.11, -216.96, 1.50, -145.19, 35.16, 0.97, 90.59, 1.50, -319.72, 324.23, 1.35, -229.47, 1.50, -149.45, 71.63, 1.04, -290.46, 1.69, -226.17, 292.06, 1.07, -262.46, 1.50, -203.02, 254.50, 0.84, -369.44, 1.50, -142.90, 279.31, 1.21, -231.21, 1.88, -113.10, 77.04, 0.92, 141.23, 1.35, 32.33, 98.85, 0.90, -302.35, 1.50, -204.78, 299.93, 0.80, -431.20, 1.50, -173.41, 120.07, 0.93, -291.96, 1.50, -197.96, 21.33, 1.03, 207.54, 1.50, 443.59, 217.69, 1.20, -185.89, 1.50, -170.78, 171.05, 1.21, -453.58, 1.95, -229.72, 221.64, 1.24, -274.31, 1.50, -126.81, 45.26, 1.10, -231.61, 1.50, -127.33, 125.95, 1.25, -135.27, 1.69, -113.88, 270.14, 1.14, 145.11, 1.36, 188.74, 89.54, 1.19, -471.70, 1.50, -204.11, 340.81, 0.95, -438.74, 1.50, -140.91, 303.53, 1.40, -278.04, 1.50, -141.31, 167.19, 0.93, -272.36, 1.50, -149.56, 328.98, 1.35, -235.21, 1.50, -205.84, 174.66, 1.34)
+cast_shadow = 0
+
+[node name="SeaStack" type="MultiMeshInstance3D" parent="Props"]
+script = ExtResource("1_r")
+prop_scene = ExtResource("17_r")
+instances = PackedFloat32Array(191.94, 0.00, -380.00, 263.55, 1.00, 224.24, 0.00, 60.00, 129.69, 1.00, 370.00, 0.00, 290.00, 70.00, 1.00, 340.00, 0.00, 410.00, 220.00, 1.00, 237.99, 0.00, 470.00, 225.92, 1.00)
+
+[node name="CoastalPine" type="MultiMeshInstance3D" parent="Props"]
+script = ExtResource("1_r")
+prop_scene = ExtResource("18_r")
+instances = PackedFloat32Array(-171.86, 33.96, 475.77, 310.57, 0.99, -99.62, 29.16, 339.43, 62.01, 0.85, -264.18, 31.17, -398.85, 215.91, 1.10, -348.67, 22.00, 150.43, 303.81, 0.88, -39.75, 27.21, -471.62, 6.76, 1.11, -245.52, 24.72, 50.80, 258.25, 0.92, -196.98, 27.60, 260.07, 138.64, 1.15, -143.66, 27.71, 232.88, 34.68, 1.18, -193.06, 28.78, 337.26, 216.06, 0.90, -191.56, 27.69, 370.93, 199.14, 1.09, -375.37, 23.25, 211.39, 55.75, 0.82, 50.97, 28.43, 365.81, 148.81, 1.18, -246.41, 26.79, -8.49, 143.58, 0.87, -120.10, 28.47, 221.85, 309.34, 1.15, -46.68, 30.59, 20.44, 34.11, 0.92, -87.87, 30.94, 95.85, 333.51, 0.97, -422.76, 21.95, 151.26, 134.60, 0.83, -132.29, 29.69, 376.16, 251.92, 0.94, -67.49, 30.62, 457.75, 163.23, 1.16, -333.86, 26.27, 273.36, 222.98, 1.01, -371.67, 23.69, 115.11, 223.68, 0.92, -257.34, 23.60, 63.13, 346.39, 0.92, 65.88, 27.18, 429.87, 354.13, 1.11, 22.45, 30.56, 149.39, 324.20, 0.97, -370.99, 22.14, 441.75, 269.40, 1.04, -173.75, 28.19, 364.91, 334.05, 0.87, -43.84, 30.33, 83.16, 241.84, 0.94, -191.71, 30.30, -384.65, 316.36, 0.91, -152.22, 27.70, 152.96, 130.93, 1.18, 29.40, 25.25, 477.64, 198.80, 0.91, -403.85, 21.33, 300.48, 171.62, 0.85, -172.90, 27.30, 239.16, 88.02, 1.15, -401.47, 25.98, 67.91, 131.18, 0.90, -367.46, 24.40, 28.66, 268.21, 0.88, -299.77, 23.17, 61.67, 150.26, 1.04, -27.88, 28.75, 242.26, 305.71, 0.83, -149.01, 28.24, -419.29, 107.95, 0.82, -238.60, 29.83, 270.56, 245.34, 1.11, -279.14, 27.58, 358.86, 337.01, 1.05, -1.83, 29.46, 158.48, 46.62, 1.00, -185.60, 25.07, 3.77, 109.62, 0.94, -116.05, 29.58, -447.35, 117.08, 1.12, 69.17, 31.42, 213.77, 166.86, 0.91, 236.66, 29.69, 392.81, 348.18, 1.13, -297.51, 26.67, -320.24, 131.09, 0.83, -368.95, 23.93, 226.40, 262.90, 0.86, -173.10, 27.40, 143.64, 205.20, 1.02, 91.98, 28.35, 359.00, 217.46, 0.99, 119.27, 27.22, 369.40, 131.35, 0.93, -62.97, 26.78, 173.69, 340.34, 0.88, -312.98, 23.76, 196.50, 36.77, 0.80, -468.46, 23.15, 125.34, 86.82, 1.07, -56.04, 31.27, 365.47, 111.19, 1.20, -302.72, 28.54, 254.86, 83.06, 0.91, -223.66, 29.23, -318.84, 56.37, 0.80)
+
+[node name="WireFence" type="MultiMeshInstance3D" parent="Props"]
+script = ExtResource("1_r")
+prop_scene = ExtResource("19_r")
+instances = PackedFloat32Array(-310.75, 1.50, -163.63, 322.91, 1.00, -343.86, 1.50, -178.88, 133.08, 1.00, 91.58, -0.42, -41.57, 345.90, 1.00, -157.65, 1.50, -214.08, 35.32, 1.00, 392.20, 0.90, 363.07, 339.72, 1.00, 146.85, 0.41, 57.59, 318.83, 1.00, -342.95, 1.50, -163.24, 233.17, 1.00, -336.99, 1.26, -114.57, 163.01, 1.00, -370.42, 1.50, -203.54, 284.73, 1.00, -214.14, 1.43, -119.96, 234.14, 1.00, -326.90, 1.50, -160.29, 162.76, 1.00, 408.81, 1.08, 348.86, 111.12, 1.00, 102.40, 1.50, -333.60, 303.56, 1.00, -396.03, 1.50, -181.99, 259.90, 1.00)
+cast_shadow = 0
+
+[node name="Searchlight" type="MultiMeshInstance3D" parent="Props"]
+script = ExtResource("1_r")
+prop_scene = ExtResource("20_r")
+instances = PackedFloat32Array(203.09, 27.26, 416.81, 173.93, 1.00, 246.51, 28.28, 289.25, 116.45, 1.00, 110.33, 30.41, 104.89, 222.04, 1.00, 47.03, 30.29, -45.18, 310.81, 1.00, 286.50, 30.61, 385.70, 323.25, 1.00, 51.95, 30.10, -471.93, 252.33, 1.00)
+cast_shadow = 0
+
+[node name="Warehouse" type="MultiMeshInstance3D" parent="Props"]
+script = ExtResource("1_r")
+prop_scene = ExtResource("21_r")
+instances = PackedFloat32Array(-76.24, 1.50, -200.00, 0.00, 1.00, -76.24, 1.50, -140.00, 0.00, 1.00)
+
+[node name="Landmarks" type="Node3D" parent="."]
+
+[node name="LighthouseCape" parent="Landmarks" instance=ExtResource("22_r")]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1.000000, 0, 0.000000, 0, 1.000000, 300.00, 28.84, 340.00)
+
+[node name="PortMole" parent="Landmarks" instance=ExtResource("23_r")]
+transform = Transform3D(0.000000, 0, -1.000000, 0, 1.000000, 0, 1.000000, 0, 0.000000, 9.76, 0.00, -160.00)

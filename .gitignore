@@ -2,6 +2,8 @@
 .godot/
 *.translation
 export_credentials.cfg
+# Android Gradle build template, installed by tools/export_android_release.sh
+android/
 # Build outputs
 build/
 *.apk

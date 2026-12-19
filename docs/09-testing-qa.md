@@ -73,6 +73,13 @@ Reference AVD profiles (create them in Device Manager; names are used in PRs and
 | `sc_tablet_1610` | Tablet layout | 1600 × 2560 (16:10) | 6 GB / 4 | Mobile |
 | `sc_tablet_43` | iPad-like layout | 1536 × 2048 (4:3) | 6 GB / 4 | Mobile |
 
+Benchmark run and CSV collection on an AVD: `python3 tools/perf_emulator.py --avd <name>`
+(CSV in `perf/<avd>/`, see `perf/README.md`).
+
+Layout pass without the emulator (M6-08): `tools/probe_layout.sh` renders every screen at each
+AVD shape above (plus 16:9) with the same dp density and a simulated cutout, and fails on layout
+issues; the emulator run then only confirms the real safe area and touch feel.
+
 Use x86_64 system images and the tracked **"Android Emulator"** preset (`tools/export_android_emulator.sh`,
 x86_64, Compatibility renderer, `docs/08-build-release.md`). On the reference host the Mobile renderer
 (Vulkan) crashes the emulator VM, so until that is resolved every AVD above is measured with

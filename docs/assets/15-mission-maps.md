@@ -61,6 +61,30 @@ metadata holds its `MissionBoundsDef`; `src/flight/flight_sandbox.tscn` flies it
   shadow splits, 600 m shadow distance; terrain chunks do not cast shadows (`river_light.gd`
   `terrain_casts_shadows = false`). Map root metadata: `biome`, `lighting`, `landmark_height_m`.
 
+### Act II-IV biome kits (M7-01)
+
+`tools/gen_biome_kits.py` (deterministic, `--check` in CI) builds one kit per biome under
+`assets/env/<biome>/` (`iron_valley`, `ash_coast`, `red_citadel`):
+
+| Piece | Iron Valley | Ash Coast | Red Citadel |
+|-------|-------------|-----------|-------------|
+| Ground layers (base / patch / slope / cap) | grey-brown earth / dry grass / slag-grey banks / upland grass above 12 m | grey sand / olive scrub / banded cliffs / wet sand below 1.2 m | scree soil / alpine meadow / banded rock / snow above 175 m |
+| Water | canal in the ravine (−7 m) | sea at 0 m, foam on the shore | none |
+| Props (16) | chimney, slag heap, coal heap, rail track (20 m), hopper wagon, gantry crane, power pylon, pipe rack, storage tank, row houses, sawtooth shed, oil drums, pallets, birch, dead tree, water tower | bunker, Czech hedgehog, sandbags, timber pier, net rack, fishing boat, buoy, harbour crane, containers, fisher hut, dune grass, sea stack, coastal pine, barbed-wire fence, searchlight, warehouse | pine, snow pine, boulder, scree, fort wall, watchtower, SAM pit (empty revetment), radar dome, tunnel portal, pillbox, barracks, fuel drums, antenna mast, dragon's teeth, flag pole, ammo bunker |
+| Landmarks | iron rail bridge (3 × 50 m through-truss spans, kit) + steel works (sky_art) | lighthouse cape + port mole with harbour light (kit) | mountain radar station (kit) + citadel fortress (sky_art) |
+| Sky / fog preset | industrial haze, sun 38° | sea haze, sun 32° | cold clear air, sun 45° |
+
+Files per biome: `props/env_neu_<iron|ash|citadel>_<prop>.glb` (≤ 300 triangles),
+`landmarks/*.glb` (≤ 8,000), `terrain/env_neu_<biome>_tile.glb` (1 × 1 km sample height field,
+7,200 triangles), `terrain/env_neu_<biome>_ground.tres` (ground material),
+`env_neu_<biome>_sky.tres` (Environment) and `env_neu_<biome>_kit.tscn`: the sample tile with every
+prop scattered by its placement rule (one `PropScatter` draw call per prop, only tall props cast
+shadows) and the landmarks, as the review scene and the starting point for the Act II-IV maps
+(M7-03..M7-05). `tools/probe_biome_kits.tscn` renders each kit from four HIGH-band overviews and one
+close-up per landmark (CI budget: map share 100 draw calls / 100k primitives; measured on llvmpipe
+HIGH ≤ 29 draw calls and ≤ 21.2k primitives, LOW ≤ 19 / ≤ 15.2k) and ends with a prop line-up;
+review sheets: `docs/assets/review/m7-01/`.
+
 ## 3. Mission layouts
 
 | ID | Size | Light | Player spawn | Primary objective layout | Threats | Landmark |

@@ -100,6 +100,9 @@ var stolen: int = 0
 var culled: int = 0
 var one_shots_played: int = 0
 var now: float = 0.0
+## Audio focus (M6-07): the app going to the background (incoming call, app switch) silences the
+## Master bus; coming back restores the user's volume settings.
+var backgrounded: bool = false
 
 var _voices: Array[Voice] = []
 var _loops: Array[AudioLoop] = []
@@ -173,11 +176,34 @@ static func _ducker(duck_db: float) -> AudioEffectCompressor:
 	return compressor
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_PAUSED:
+		set_backgrounded(true)
+	elif what == NOTIFICATION_APPLICATION_RESUMED:
+		set_backgrounded(false)
+
+
+func set_backgrounded(value: bool) -> void:
+	if value == backgrounded:
+		return
+	backgrounded = value
+	if value:
+		var master: int = AudioServer.get_bus_index(&"Master")
+		if master >= 0:
+			AudioServer.set_bus_mute(master, true)
+	else:
+		apply_volume_settings()
+
+
 func apply_volume_settings() -> void:
 	for key: StringName in SETTING_BUSES:
 		var value: Variant = Settings.get_value(&"audio", key)
 		var linear: float = value if value is float else 1.0
 		set_bus_linear(SETTING_BUSES[key], linear)
+	if backgrounded:
+		var master: int = AudioServer.get_bus_index(&"Master")
+		if master >= 0:
+			AudioServer.set_bus_mute(master, true)
 
 
 static func set_bus_linear(bus: StringName, linear: float) -> void:

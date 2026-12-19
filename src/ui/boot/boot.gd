@@ -10,7 +10,17 @@ func _ready() -> void:
 	# Menus use the pause/back actions before any flight scene creates a DeviceInputSource.
 	InputActions.install()
 	# Defer so the boot scene finishes entering the tree before it is replaced.
-	_go_to_main_menu.call_deferred()
+	if BenchmarkLauncher.requested():
+		_go_to_benchmark.call_deferred()
+	else:
+		_go_to_main_menu.call_deferred()
+
+
+func _go_to_benchmark() -> void:
+	var err: Error = BenchmarkLauncher.launch()
+	if err != OK:
+		push_error("Boot: cannot start the benchmark (%s)" % error_string(err))
+		_go_to_main_menu()
 
 
 func _go_to_main_menu() -> void:

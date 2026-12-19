@@ -3,7 +3,8 @@
 ##
 ## Gameplay-side code only calls `configure/start/stop/clear` and moves this node; if the native
 ## trail has to be replaced (renderer bug, Compatibility fallback, engine downgrade), only this file
-## changes. The trail follows this node's global position.
+## changes. The trail follows this node's global position. A visible Trail3D is a draw call even
+## when it has no points, so the node is hidden until `start` and again by `clear` (M6-06).
 class_name TrailAdapter
 extends Node3D
 
@@ -17,6 +18,7 @@ func _init() -> void:
 	_trail.limit_mode = Trail3D.LIMIT_MODE_LIFETIME
 	_trail.mesh_alignment = LineBase3D.MESH_ALIGNMENT_BILLBOARD
 	add_child(_trail)
+	visible = false
 
 
 ## `width_start/width_end` in metres (head → tail), `seconds` fade time, colours head → tail.
@@ -35,6 +37,7 @@ func configure(width_start: float, width_end: float, seconds: float, head: Color
 
 
 func start() -> void:
+	visible = true
 	_trail.emitting = true
 
 
@@ -46,6 +49,7 @@ func stop() -> void:
 ## Removes the whole trail at once (slot reuse, teleport).
 func clear() -> void:
 	_trail.clear()
+	visible = false
 
 
 func is_emitting() -> bool:

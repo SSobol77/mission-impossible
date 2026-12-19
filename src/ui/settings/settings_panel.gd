@@ -32,6 +32,7 @@ const TABS: Array[Array] = [
 		[
 			[&"graphics", &"quality_tier", "SET_QUALITY", Kind.CHOICE, [&"auto", &"low", &"medium", &"high"]],
 			[&"graphics", &"frame_cap", "SET_FRAME_CAP", Kind.CHOICE, [30, 60, 120]],
+			[&"graphics", &"battery_saver", "SET_BATTERY_SAVER", Kind.TOGGLE, []],
 		],
 	],
 	[
@@ -67,7 +68,7 @@ const CHOICE_TEXT: Dictionary = {
 	&"en": "SET_VALUE_EN",
 	&"pl": "SET_VALUE_PL",
 }
-const ROW_HEIGHT: float = 64.0
+const ROW_HEIGHT: float = UiKit.TOUCH_TARGET
 
 var store: Node
 var tabs: TabContainer
@@ -84,7 +85,8 @@ func _ready() -> void:
 	if store == null:
 		store = Settings
 	name = "SettingsPanel"
-	custom_minimum_size = Vector2(980, 0)
+	# Fits next to the menu art on a 20:9 phone after UiScale (M6-08).
+	custom_minimum_size = Vector2(800, 0)
 	_build()
 
 
@@ -182,6 +184,7 @@ func _row(row: Array) -> Control:
 		return control
 	var line: HBoxContainer = UiKit.hbox()
 	var label: Label = UiKit.label(text)
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	control.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	line.add_child(label)

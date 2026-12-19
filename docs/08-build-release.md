@@ -109,16 +109,19 @@ workflow initialises the clone manually with `git init --object-format=sha256` (
 |----------|---------|--------|-------|
 | `ci.yml` | push, PR | ubuntu-latest | checkout (LFS) → cache Godot + templates → `gdformat --check` + `gdlint` → `godot --headless --import` → architecture check → content validation → gdUnit4 tests → JUnit report |
 | `build-linux.yml` | push to `main`, tags, manual, PRs touching export inputs | ubuntu-24.04 | Linux templates (SHA-512 verified, cached) → `tools/export_linux.sh` (export Release, headless smoke run, `.tar.gz` + `.sha256`) → artifact; Flatpak bundle added in M8-01 |
-| `build-android.yml` | push to `main`, tags, manual, PRs touching export inputs | ubuntu-24.04 | JDK 17 (Temurin) + SDK build-tools 36.1.0 → Android templates (SHA-512 verified, cached) → `tools/export_android.sh` (arm64 debug APK, content + signature check) → artifact; signed release AAB added in M6-01 |
-| `build-ios.yml` | tags, manual | macos-latest | export Xcode project → `xcodebuild archive` → IPA (signed from secrets) → optional TestFlight upload |
+| `build-android.yml` | push to `main`, tags, manual, PRs touching export inputs | ubuntu-24.04 | JDK 17 (Temurin) + SDK build-tools 36.1.0 → Android templates (SHA-512 verified, cached) → `tools/export_android.sh` (arm64 debug APK, content + signature check) → artifact |
+| `build-android-release.yml` | push to `main`, tags, manual, PRs touching export inputs | ubuntu-24.04 | JDK 17 + SDK platform 36, build-tools 36.1.0, NDK 29.0.14206865 → templates incl. `android_source.zip` → upload key from secrets (never on PRs) → `tools/export_android_release.sh` (Gradle build, signed arm64 AAB, content + signature check) → artifact; §6 |
+| `build-ios.yml` | tags, manual, PRs touching export inputs | macos-15 | Godot 4.8 macOS arm64 + `ios.zip` template (SHA-512 verified, cached) → `tools/export_ios.sh`: Xcode project from preset `iOS`; without signing secrets (always on PRs) an unsigned `xcodebuild archive` (compile proof: arm64 executable, `.pck` inside); with secrets a temporary keychain, signed App Store IPA, `codesign --verify`, optional TestFlight upload; keychain and key files deleted in `always()` steps; §7 |
 
 Godot binaries in CI are downloaded from the official `godotengine/godot-builds` GitHub releases
 and verified by SHA-512 checksum pinned in the workflow.
 
 ### Secrets (never in repo)
 
-`ANDROID_KEYSTORE_B64`, `ANDROID_KEYSTORE_PASS`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASS`,
-`IOS_P12_B64`, `IOS_P12_PASS`, `IOS_PROVISION_PROFILE_B64`, `APPSTORE_API_KEY_*`.
+`ANDROID_KEYSTORE_B64`, `ANDROID_KEYSTORE_PASS`, `ANDROID_KEY_ALIAS` (Godot signs with one password
+for the keystore and the key, so the key password must equal `ANDROID_KEYSTORE_PASS`),
+`IOS_P12_B64`, `IOS_P12_PASS`, `IOS_PROVISION_PROFILE_B64`, `IOS_TEAM_ID`, `APPSTORE_API_KEY_ID`,
+`APPSTORE_API_ISSUER_ID`, `APPSTORE_API_KEY_P8`.
 `export_credentials.cfg` is git-ignored (Godot stores export secrets there).
 
 ## 3. Export presets (`export_presets.cfg`, committed without secrets)
@@ -127,8 +130,9 @@ and verified by SHA-512 checksum pinned in the workflow.
 |--------|-------|
 | `Linux` | x86_64, embed PCK, Release |
 | `Linux arm64` | optional (Raspberry Pi 5 / ARM laptops) |
-| `Android` | package `io.github.ssobol77.skyclans` (provisional, tied to the public title decision), arm64-v8a only, non-Gradle template build until M6-01 switches to Gradle/AAB, min/target SDK = Godot 4.8 defaults (24/36), sensor landscape, immersive mode, `version/code` = §5 formula (checked by script and `tests/tools/test_export_presets.py`) |
-| `iOS` | arm64, landscape, iPad multitasking off, `Info.plist` privacy strings only for used sensors (gyro needs none) |
+| `Android` | package `io.github.ssobol77.skyclans` (provisional, tied to the public title decision), arm64-v8a only, non-Gradle template build (debug APK for the emulator and test phones), min/target SDK = Godot 4.8 defaults (24/36), sensor landscape, immersive mode, `version/code` = §5 formula (checked by script and `tests/tools/test_export_presets.py`) |
+| `Android Release` | M6-01: same package, name, version code and screen options as `Android`; Gradle build (`android/` template installed per build, git-ignored), export format AAB, arm64-v8a only, min SDK 24, target SDK 36 (Google Play target API requirement since 31 Aug 2026; check the Play Console policy page before each release); contract in `tests/tools/test_export_presets.py` |
+| `iOS` | M6-02: bundle ID = Android package, iPhone & iPad, minimum iOS 15.0 (Godot 4.8 default), App Store export method, export project only (Xcode project; `tools/export_ios.sh` builds it), no tracking, no extra capabilities; team ID and provisioning profile stay empty in the repository and are injected per build; contract in `tests/tools/test_export_presets.py`. Landscape follows `display/window/handheld/orientation`. App icon: project icon until the store art pass |
 
 ## 4. Linux packaging
 
@@ -142,3 +146,80 @@ and verified by SHA-512 checksum pinned in the workflow.
 - Single source of truth: `project.godot` `application/config/version`; export script derives others.
 - Release flow: `main` always shippable → tag `vX.Y.Z` → all build workflows → GitHub Release with Linux artifacts → manual store upload (Play internal track, TestFlight).
 - Changelog: `CHANGELOG.md`, Keep a Changelog format.
+
+## 6. Android release bundle and Play Console (M6-01)
+
+The App Bundle is built by `build-android-release.yml` (or locally by `tools/export_android_release.sh`)
+and uploaded to Play by hand. Steps the owner does once:
+
+1. **Create the upload key** on a trusted machine and keep a backup outside the repository:
+   ```bash
+   keytool -genkeypair -keystore skyclans-upload.keystore -storetype PKCS12 -alias upload \
+     -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=Sky Clans upload key"
+   ```
+   Use the same password for the keystore and the key (Godot passes one password).
+2. **Add the repository secrets** (Settings → Secrets and variables → Actions):
+   `ANDROID_KEYSTORE_B64` = `base64 -w0 skyclans-upload.keystore`, `ANDROID_KEYSTORE_PASS`,
+   `ANDROID_KEY_ALIAS` = `upload`.
+3. **Create the app in Play Console** with package `io.github.ssobol77.skyclans` (provisional, see
+   the public title decision) and enrol in **Play App Signing**: Google keeps the app signing key,
+   the key above is only the upload key and can be reset through Play support if lost.
+
+Each release:
+
+1. Bump `application/config/version` in `project.godot` and `version/code` in both Android presets
+   (§5 formula; the export scripts and `tests/tools/test_export_presets.py` refuse a mismatch).
+   Play rejects a version code it has already seen.
+2. Tag `vX.Y.Z` on `main` (or run the workflow manually). The job decodes the key into the runner's
+   temporary directory, signs, verifies with `jarsigner` (only the certificate owner and SHA-256 are
+   printed), and deletes the key in an `always()` step.
+3. Download the `sky-clans-android-aab` artifact. A bundle with a `.test-key` marker was signed with a
+   throwaway CI key (pull requests, or no secrets) and **cannot** be uploaded.
+4. Play Console → Testing → **Internal testing** → Create release → upload
+   `sky-clans-X.Y.Z.aab` → release notes → Review → Roll out. Testers install from the opt-in link.
+
+Security rules: secrets are never decoded on pull requests; no step prints a password; the key file
+only lives in `$RUNNER_TEMP`; `export_presets.cfg` keystore fields stay empty (test in
+`tests/tools/test_export_presets.py`).
+
+## 7. iOS build and TestFlight (M6-02)
+
+Prerequisite: an **Apple Developer Program** membership (owner action, paid yearly). Until then
+`build-ios.yml` only produces an unsigned archive, which proves that the Xcode project compiles
+for arm64 but cannot be installed.
+
+Owner setup, once:
+
+1. App Store Connect → Apps → **New App**: platform iOS, bundle ID `io.github.ssobol77.skyclans`
+   (register it first under Certificates, Identifiers & Profiles → Identifiers).
+2. Create an **Apple Distribution** certificate, export it with its private key from Keychain Access
+   as `.p12` with a password.
+3. Create an **App Store** provisioning profile for that bundle ID and certificate; download it.
+4. App Store Connect → Users and Access → Integrations → **App Store Connect API**: create a key with
+   the App Manager role; note the key ID and issuer ID, download `AuthKey_<ID>.p8` (only once).
+5. Repository secrets:
+
+| Secret | Value |
+|--------|-------|
+| `IOS_P12_B64` | `base64 -i distribution.p12` |
+| `IOS_P12_PASS` | the `.p12` password |
+| `IOS_PROVISION_PROFILE_B64` | `base64 -i SkyClans_AppStore.mobileprovision` |
+| `IOS_TEAM_ID` | the 10-character team ID (Membership details) |
+| `APPSTORE_API_KEY_ID`, `APPSTORE_API_ISSUER_ID` | from step 4 |
+| `APPSTORE_API_KEY_P8` | the text content of `AuthKey_<ID>.p8` |
+
+Each release: tag `vX.Y.Z` (or run the workflow manually with "Upload the signed IPA to
+TestFlight"). The job imports the certificate into a temporary keychain with a random password,
+installs the profile, lets Godot archive and export the signed IPA, checks it with
+`codesign --verify --deep --strict` and uploads it with `xcrun altool --upload-app` and the API key.
+The upload command is Apple's documented CLI path at the time of writing; if Apple retires it,
+upload the IPA artifact with the Transporter app instead. Then App Store Connect → TestFlight → add
+the build to an internal group and install it on an iPhone through the TestFlight app (the
+acceptance check of M6-02).
+
+Rules: no signing material on pull requests; the keychain, `.p12`, profile and API key are deleted in
+`always()` steps; the team ID and profile UUID are written into `export_presets.cfg` only for the
+export and the file is restored afterwards.
+
+Local unsigned build on a Mac: `GODOT_BIN=/Applications/Godot.app/Contents/MacOS/Godot ./tools/export_ios.sh --unsigned`.
+

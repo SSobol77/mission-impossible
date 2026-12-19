@@ -30,6 +30,8 @@ godot --headless --path . -s tools/validate_content.gd   # content rules 1-5 + v
 python3 tools/gen_invalid_fixtures.py [--check]  # one-defect fixtures for the validator (tests/fixtures/invalid_content)
 ./tools/export_linux.sh               # Linux release export + tar.gz (needs 4.8 templates)
 ./tools/export_android.sh             # Android arm64 debug APK (needs JDK 17, SDK build-tools, templates)
+./tools/export_android_release.sh [--ci-test-key]  # signed Android App Bundle (Gradle, preset "Android Release"); key from GODOT_ANDROID_KEYSTORE_RELEASE_*, docs/08 §6
+./tools/export_ios.sh [--unsigned]   # macOS only: Xcode project (preset "iOS") -> unsigned archive or signed IPA (IOS_TEAM_ID, IOS_PROVISIONING_PROFILE_UUID), docs/08 §7
 ./tools/export_android_emulator.sh    # x86_64 debug APK for the Android Studio emulator, Compatibility renderer (M6-10)
 python3 tools/sync_backlog.py --validate-only
 python3 tools/impl_index.py status      # progress, ready issues
@@ -44,13 +46,19 @@ python3 tools/check_silhouettes.py [--sheet /tmp/s.png]  # Red vs Blue top-down 
 LINEUP=air xvfb-run -a godot --rendering-driver opengl3 --resolution 2340x1080 --path . res://tools/silhouette_lineup.tscn -- --out /tmp/lineup  # greyscale screenshot at minimum zoom; LINEUP=ground
 python3 tools/gen_test_map.py [--check]  # M1 test map (terrain, river, props, mission markers, map.tscn)
 python3 tools/gen_border_kit.py [--check]  # Border Skies kit (props, roads, landmarks, GU depot/factory/airfield) + Act I maps M00-M05
+python3 tools/gen_biome_kits.py [--check]  # M7-01 Iron Valley, Ash Coast, Red Citadel kits (16 props, landmarks, ground material, sky, sample tile, kit scene each)
+PROBE_SCREENSHOT_DIR=/tmp/kits xvfb-run -a godot --rendering-driver opengl3 --resolution 1280x720 --path . res://tools/probe_biome_kits.tscn  # biome kit draw calls/primitives + screenshots + prop line-up; PROBE_KITS=ash_coast PROBE_TIER=low
 xvfb-run -a godot --rendering-driver opengl3 --resolution 1280x720 --path . res://tools/probe_map_render.tscn  # Act I map draw calls/primitives from 8 poses (tier HIGH); PROBE_TIER=low|medium|high, PROBE_MAPS=res://..., PROBE_SCREENSHOT_DIR=/tmp/maps
+tools/probe_layout.sh /tmp/layout   # M6-08 layout audit of 10 screens x 6 screen shapes (dp, cutout), screenshots + layout.jsonl
 xvfb-run -a godot --rendering-driver opengl3 --path . res://tools/probe_render_stats.tscn  # draw calls
 godot --headless --path . --fixed-fps 120 res://tools/probe_camera_jitter.tscn  # camera jitter (also 30, 60)
 godot --headless --path . res://tools/probe_ai_cost.tscn   # CPU cost of 12 AI fighters (budget 2 ms/frame)
 godot --headless --path . res://tools/probe_spawner.tscn   # frame spike of spawning 30 pooled AA guns (budget 4 ms)
 godot --headless --path . res://tools/probe_ground_battle.tscn   # 60 lane ground units, tick frame cost (budget 1.5 ms)
 godot --headless --path . res://tools/probe_mission_flow.tscn  # menu → (slot picker / Continue) → campaign map → briefing → mission → pause → results → map; keyboard, gamepad, touch
+PROBE_TIER=low xvfb-run -a godot --rendering-driver opengl3 --resolution 1280x720 --path . res://tools/probe_draw_breakdown.tscn  # M6-06 draw calls per category (map, aircraft, ground, missiles, projectiles, fx, ui) on the benchmark
+godot --path . -- --benchmark          # M6-05 benchmark (autopilot, 120 s), CSV in user://perf/, then quits; -- --perf-record records every mission
+python3 tools/perf_emulator.py --avd sc_medium_phone   # benchmark on the Android Studio emulator, CSV to perf/<avd>/
 godot --headless --fixed-fps 60 --path . res://tools/smoke_missions.tscn  # every mission: autopilot 60 s, record + replay hash, no errors
 PROBE_MISSION=res://content/missions/m01/mission.tres godot --headless --fixed-fps 60 --path . res://tools/probe_mission_route.tscn  # scripted route through the recon targets; PROBE_BAND=0..2
 godot --headless --fixed-fps 60 --path . res://tools/probe_mission_roles.tscn  # CAS/strike/escort missions per role (StrikeInputSource, default M03); PROBE_MISSION=res://content/missions/m04/mission.tres PROBE_ROLES=scout,fighter,bomber PROBE_PRIMARY=first|last PROBE_TRACE=1 PROBE_NO_WEAPONS=1

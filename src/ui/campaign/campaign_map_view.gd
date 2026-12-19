@@ -20,7 +20,7 @@ const LINK: Color = Color(0.2, 0.17, 0.13, 0.55)
 const FRONT: Color = Color(0.949, 0.761, 0.188)
 const SECTOR_FILL_ALPHA: float = 0.55
 const FRONT_WIDTH: float = 7.0
-const NODE_SIZE: Vector2 = Vector2(112, 72)
+const NODE_SIZE: Vector2 = Vector2(112, UiKit.TOUCH_TARGET)
 
 var campaign: CampaignDef
 var state: CampaignState = CampaignState.new()
@@ -100,6 +100,7 @@ func _build_buttons() -> void:
 		button.size = NODE_SIZE
 		button.text = String(node.id).to_upper()
 		button.expand_icon = false
+		button.theme_type_variation = UiTheme.MAP_NODE
 		var status: CampaignDef.Status = campaign.status(node.id, state)
 		if status == CampaignDef.Status.LOCKED:
 			button.icon = IconSet.texture(&"icon_lock")

@@ -6,6 +6,8 @@
 ## the safe area, screen density and the user's size / opacity / handedness settings; it is rebuilt
 ## on resize and settings change. On desktop the controls can be tried with the mouse
 ## (`emulate_with_mouse`, one finger) — start the game with `-- --touch` to enable them.
+## Gamepad on mobile (M6-09): while a gamepad is the active input device (`InputDevice`) the controls
+## are hidden and release every finger; the next touch shows them again. The radar stays in the HUD.
 class_name TouchControls
 extends Control
 
@@ -45,8 +47,10 @@ func _init() -> void:
 
 
 func _ready() -> void:
+	update_visibility_for(InputDevice.active)
 	rebuild_layout()
 	get_viewport().size_changed.connect(rebuild_layout)
+	SafeArea.notifier().insets_changed.connect(rebuild_layout)
 	Settings.settings_changed.connect(_on_settings_changed)
 	state.button_pressed.connect(_on_button_pressed)
 	_previous_emulation = Input.emulate_touch_from_mouse
@@ -87,21 +91,26 @@ func rebuild_layout() -> void:
 
 ## Display safe area (notch, cut-outs, rounded corners) converted to viewport coordinates.
 static func safe_area_in_viewport(vp_size: Vector2, window_size: Vector2) -> Rect2:
-	var full: Rect2 = Rect2(Vector2.ZERO, vp_size)
-	if window_size.x <= 0.0 or window_size.y <= 0.0:
-		return full
-	var window_rect: Rect2 = Rect2(Vector2(DisplayServer.window_get_position()), window_size)
-	var safe: Rect2 = Rect2(DisplayServer.get_display_safe_area()).intersection(window_rect)
-	if not safe.has_area():
-		return full
-	var to_vp: Vector2 = vp_size / window_size
-	return Rect2((safe.position - window_rect.position) * to_vp, safe.size * to_vp).intersection(full)
+	return SafeArea.rect_in(vp_size, window_size)
 
 
 func _input(event: InputEvent) -> void:
+	InputDevice.observe(event)
+	if update_visibility_for(InputDevice.active):
+		return
 	if state.handle_event(event):
 		get_viewport().set_input_as_handled()
 		queue_redraw()
+
+
+## Hides the controls while `device` is a gamepad. Returns true when they are hidden (the event is
+## then not a touch-control event). Hiding releases held fingers so no intent sticks.
+func update_visibility_for(device: InputDevice.Kind) -> bool:
+	var hide_controls: bool = device == InputDevice.Kind.GAMEPAD
+	if hide_controls and visible:
+		state.release_all()
+	visible = not hide_controls
+	return hide_controls
 
 
 func _notification(what: int) -> void:

@@ -17,6 +17,9 @@ var contacts: HudContacts
 var camera: Camera3D
 var drawn: int = 0
 
+var _batch: TriangleBatch = TriangleBatch.new()
+## Deferred label draws: [TextLine, position, colour].
+var _texts: Array[Array] = []
 var _labels: Dictionary[String, TextLine] = {}
 
 var _draw_usec: int = 0
@@ -44,8 +47,22 @@ func _draw() -> void:
 	_draw_usec += Time.get_ticks_usec() - t0
 
 
+## Shapes go into one triangle batch and the labels are drawn after it, so the indicators cost two
+## draw calls (shapes, text) instead of one per arrow, label and line (M6-06).
 func _draw_content() -> void:
 	drawn = 0
+	_batch.clear()
+	_texts.clear()
+	_draw_shapes()
+	_batch.submit(self)
+	for text: Array in _texts:
+		var line: TextLine = text[0]
+		var at: Vector2 = text[1]
+		var color: Color = text[2]
+		line.draw(get_canvas_item(), at, color)
+
+
+func _draw_shapes() -> void:
 	if contacts == null or camera == null or contacts.player == null or contacts.player.is_destroyed():
 		return
 	var view: Vector2 = get_viewport_rect().size
@@ -72,7 +89,7 @@ func _draw_content() -> void:
 			var diamond: PackedVector2Array = [
 				at + Vector2(0, -d), at + Vector2(d, 0), at + Vector2(0, d), at + Vector2(-d, 0), at + Vector2(0, -d)
 			]
-			draw_polyline(diamond, color, 3.0)
+			_batch.add_polyline(diamond, 3.0, color)
 			drawn += 1
 		else:
 			var edge_point: Vector2 = placed[0]
@@ -96,8 +113,8 @@ func _draw_mark(view: Vector2, height: float) -> void:
 	var arm: float = 10.0
 	for corner: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
 		var c: Vector2 = at + corner * d
-		draw_line(c, c - Vector2(corner.x * arm, 0.0), color, 3.0)
-		draw_line(c, c - Vector2(0.0, corner.y * arm), color, 3.0)
+		_batch.add_polyline(PackedVector2Array([c - Vector2(corner.x * arm, 0.0), c]), 3.0, color)
+		_batch.add_polyline(PackedVector2Array([c, c - Vector2(0.0, corner.y * arm)]), 3.0, color)
 	drawn += 1
 
 
@@ -127,9 +144,9 @@ func _arrow(at: Vector2, view: Vector2, font: Font, color: Color, label: String,
 	var tip: Vector2 = at + dir * ARROW_SIZE * 0.5
 	var side: Vector2 = dir.orthogonal() * ARROW_SIZE * 0.6
 	var base: Vector2 = at - dir * ARROW_SIZE
-	draw_colored_polygon(PackedVector2Array([tip, base + side, base - side]), color)
+	_batch.add_polygon(PackedVector2Array([tip, base + side, base - side]), color)
 	var dist: String = distance_text(contacts.player.flight.position.distance_to(world))
 	var label_pos: Vector2 = at - dir * (ARROW_SIZE + 26.0) + Vector2(-24.0, 8.0)
 	var line: TextLine = shaped(font, "%s %s" % [label, dist])
-	line.draw(get_canvas_item(), label_pos - Vector2(0, line.get_line_ascent()), color)
+	_texts.append([line, label_pos - Vector2(0, line.get_line_ascent()), color])
 	drawn += 1

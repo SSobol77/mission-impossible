@@ -1,0 +1,57 @@
+# SPDX-License-Identifier: GPL-2.0-only
+## M6-09: the touch controls hide while a gamepad is the active device and come back on touch.
+extends GdUnitTestSuite
+
+var _controls: TouchControls
+var _saved_kind: InputDevice.Kind
+
+
+func before_test() -> void:
+	_saved_kind = InputDevice.active
+	InputDevice.active = InputDevice.Kind.TOUCH
+	_controls = auto_free(TouchControls.new())
+	add_child(_controls)
+
+
+func after_test() -> void:
+	InputDevice.active = _saved_kind
+
+
+func _touch(pos: Vector2, pressed: bool) -> InputEventScreenTouch:
+	var e: InputEventScreenTouch = InputEventScreenTouch.new()
+	e.index = 0
+	e.position = pos
+	e.pressed = pressed
+	return e
+
+
+func _pad_button() -> InputEventJoypadButton:
+	var e: InputEventJoypadButton = InputEventJoypadButton.new()
+	e.button_index = JOY_BUTTON_A
+	e.pressed = true
+	return e
+
+
+func test_controls_start_hidden_when_gamepad_already_active() -> void:
+	InputDevice.active = InputDevice.Kind.GAMEPAD
+	var late: TouchControls = auto_free(TouchControls.new())
+	add_child(late)
+	assert_bool(late.visible).is_false()
+
+
+func test_gamepad_hides_controls_and_releases_fingers() -> void:
+	_controls._input(_touch(_controls.layout.stick_center, true))
+	assert_bool(_controls.state.is_stick_active()).is_true()
+	assert_bool(_controls.visible).is_true()
+	_controls._input(_pad_button())
+	assert_int(InputDevice.active).is_equal(InputDevice.Kind.GAMEPAD)
+	assert_bool(_controls.visible).is_false()
+	assert_bool(_controls.state.is_stick_active()).is_false()
+
+
+func test_next_touch_shows_controls_again() -> void:
+	_controls._input(_pad_button())
+	assert_bool(_controls.visible).is_false()
+	_controls._input(_touch(_controls.layout.stick_center, true))
+	assert_bool(_controls.visible).is_true()
+	assert_bool(_controls.state.is_stick_active()).is_true()

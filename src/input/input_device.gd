@@ -5,7 +5,8 @@
 ## `active`. Ignored as noise: mouse events emulated from touch, small stick/trigger movement and
 ## key releases. `prompt(key)` resolves a translation key to its device variant
 ## (`<key>_KEY`, `<key>_PAD`, `<key>_TOUCH`) when the translation table has it, else to `key`.
-## Gameplay never reads this: it only selects presentation text.
+## Gameplay never reads this: it selects presentation text and, on mobile, which input source
+## (touch or gamepad) produces the intent (HybridInputSource, M6-09); replays record intents.
 class_name InputDevice
 extends RefCounted
 

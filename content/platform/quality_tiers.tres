@@ -13,6 +13,8 @@ shadow_cascades = 1
 shadow_atlas_size = 1024
 p95_budget_ms = 36.7
 max_fps = 30
+max_fx_emitters = 24
+max_missile_trails = 6
 
 [sub_resource type="Resource" id="Resource_medium"]
 script = ExtResource("2_profile")
@@ -24,6 +26,8 @@ shadow_cascades = 1
 shadow_atlas_size = 1024
 p95_budget_ms = 22.0
 max_fps = 60
+max_fx_emitters = 48
+max_missile_trails = 12
 
 [sub_resource type="Resource" id="Resource_high"]
 script = ExtResource("2_profile")
@@ -35,6 +39,8 @@ shadow_cascades = 2
 shadow_atlas_size = 2048
 p95_budget_ms = 18.4
 max_fps = 120
+max_fx_emitters = 96
+max_missile_trails = 32
 
 [resource]
 script = ExtResource("1_table")
