@@ -32,6 +32,9 @@ const TRAIL_WIDTH_TAIL: float = 2.5
 @export var band_heights: AltitudeBandsDef
 ## Smoke trails per missile (off in pure-logic tests and probes that do not render).
 @export var trails_enabled: bool = true
+## Trails drawn at once (each one draw call; QualityProfile.max_missile_trails, set by CombatFx).
+## A missile launched while the cap is full flies without a trail. 0 = unlimited.
+@export_range(0, 512) var max_trails: int = 0
 
 var dropped_count: int = 0
 
@@ -50,6 +53,9 @@ var _free: PackedInt32Array
 var _active: PackedInt32Array
 var _multimesh: MultiMesh
 var _trails: Array[TrailAdapter] = []
+## Per slot: presentation time until which its trail is drawn (INF while emitting, -1 = none).
+var _trail_until: PackedFloat64Array = PackedFloat64Array()
+var _trail_clock: float = 0.0
 
 
 func _init() -> void:
@@ -85,10 +91,14 @@ func _ready() -> void:
 			)
 			add_child(trail)
 			_trails.append(trail)
+		_trail_until.resize(capacity)
+		_trail_until.fill(-1.0)
 
 
 func _physics_process(delta: float) -> void:
 	step(delta)
+	_trail_clock += delta
+	_expire_trails()
 	if _multimesh != null:
 		for i: int in _active.size():
 			var slot: int = _active[i]
@@ -96,6 +106,24 @@ func _physics_process(delta: float) -> void:
 			_multimesh.set_instance_transform(slot, xform)
 			if not _trails.is_empty():
 				_trails[slot].global_position = xform.origin
+
+
+## Clears and hides trails whose fade-out has ended (a hidden trail costs no draw call).
+func _expire_trails() -> void:
+	for slot: int in _trail_until.size():
+		var until: float = _trail_until[slot]
+		if until >= 0.0 and until <= _trail_clock:
+			_trail_until[slot] = -1.0
+			_trails[slot].clear()
+
+
+## Trails emitting or still fading out (each one draw call).
+func trails_drawn() -> int:
+	var count: int = 0
+	for until: float in _trail_until:
+		if until > _trail_clock:
+			count += 1
+	return count
 
 
 ## The smoke trail of `slot` (null when trails are disabled).
@@ -144,8 +172,11 @@ func fire(weapon: WeaponDef, muzzle: MuzzleState, target: CombatTarget) -> int:
 	if not _trails.is_empty():
 		var trail: TrailAdapter = _trails[slot]
 		trail.clear()
+		_trail_until[slot] = -1.0
 		trail.global_position = _transform_of(slot).origin
-		trail.start()
+		if max_trails <= 0 or trails_drawn() < max_trails:
+			trail.start()
+			_trail_until[slot] = INF
 	return slot
 
 
@@ -256,6 +287,8 @@ func _release(i: int) -> void:
 		_multimesh.reset_instance_physics_interpolation(slot)
 	if not _trails.is_empty():
 		_trails[slot].stop()
+		if _trail_until[slot] == INF:
+			_trail_until[slot] = _trail_clock + TRAIL_SECONDS
 
 
 func _allocate() -> void:
