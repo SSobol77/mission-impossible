@@ -23,7 +23,7 @@ labels: type:content, area:mission, prio:P0, size:L
 depends: M5-05, M7-01
 
 **Acceptance criteria**
-- [ ] 5 missions per `docs/05-campaign-missions.md` §3, validated, smoke tests, playtest notes.
+- [x] 5 missions per `docs/05-campaign-missions.md` §3, validated, smoke tests, playtest notes.
 
 ## [M7-04] Act III missions M11–M15
 labels: type:content, area:mission, prio:P0, size:L

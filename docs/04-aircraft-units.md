@@ -93,6 +93,9 @@ and RTB keep their priority. Aircraft machine guns (`twin_mg`, `light_mg`) hit g
 | Bridge | 400 | — | — | Destructible chokepoint, bombs only |
 | Factory / Depot | 600 | — | — | Strike targets |
 | Fuel tank (Red depot) | 150, armour 5 | — | — | `STRUCTURE`, strike target of M04 (5 per depot); bombs 115 dmg after armour, twin MG 3 |
+| Supply wagon (Red train) | 70, armour 2 | — | — | `TRUCK` convoy unit of M06 (train of 8 on the rail lane, 13 m/s), M7-03 |
+| Bridge span (Red, M10) | 360, armour 10 | — | — | `STRUCTURE`, one of 3 through-truss spans of the iron rail bridge; 2 must fall |
+| Production hall / cooling tower (Red steel works, M08) | 420, armour 8 / 300, armour 5 | — | — | `STRUCTURE` strike targets (3 halls primary, tower secondary) |
 | Airfield | 800 | — | — | Spawns enemy fighters until destroyed/disabled |
 | HQ | 1,000 | Light AA | LOW, MID | Act finale targets |
 

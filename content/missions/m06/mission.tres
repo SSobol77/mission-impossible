@@ -1,0 +1,194 @@
+[gd_resource type="Resource" script_class="MissionDef" format=3]
+
+[ext_resource type="Script" path="res://src/data/mission/mission_def.gd" id="1_mission_def"]
+[ext_resource type="PackedScene" path="res://content/missions/m06/map.tscn" id="2_map"]
+[ext_resource type="Resource" path="res://content/aircraft/blue_fighter_t2.tres" id="3_blue_fighter_t2"]
+[ext_resource type="Resource" path="res://content/aircraft/blue_bomber_t2.tres" id="4_blue_bomber_t2"]
+[ext_resource type="Resource" path="res://content/aircraft/blue_fighter_t1.tres" id="5_blue_fighter_t1"]
+[ext_resource type="Resource" path="res://content/aircraft/blue_bomber_t1.tres" id="6_blue_bomber_t1"]
+[ext_resource type="Script" path="res://src/data/mission/destroy_targets_def.gd" id="7_destroy_targets_def"]
+[ext_resource type="Script" path="res://src/data/mission/reward_def.gd" id="8_reward_def"]
+[ext_resource type="Script" path="res://src/data/mission/spawn_group_def.gd" id="9_spawn_group_def"]
+[ext_resource type="Resource" path="res://content/units/red_truck.tres" id="10_red_truck"]
+[ext_resource type="Resource" path="res://content/units/red_supply_wagon.tres" id="11_red_supply_wagon"]
+[ext_resource type="Resource" path="res://content/units/red_aa_gun.tres" id="12_red_aa_gun"]
+[ext_resource type="Resource" path="res://content/aircraft/red_fighter_t1.tres" id="13_red_fighter_t1"]
+[ext_resource type="Resource" path="res://content/ai/fighter_pilot.tres" id="14_fighter_pilot"]
+[ext_resource type="Script" path="res://src/data/mission/show_message_action_def.gd" id="15_show_message_action_def"]
+[ext_resource type="Script" path="res://src/data/mission/time_condition_def.gd" id="16_time_condition_def"]
+[ext_resource type="Script" path="res://src/data/mission/trigger_def.gd" id="17_trigger_def"]
+[ext_resource type="Script" path="res://src/data/mission/trigger_condition_def.gd" id="18_trigger_condition_def"]
+[ext_resource type="Script" path="res://src/data/mission/trigger_action_def.gd" id="19_trigger_action_def"]
+[ext_resource type="Script" path="res://src/data/aircraft_def.gd" id="20_aircraft_def"]
+[ext_resource type="Script" path="res://src/data/mission/objective_def.gd" id="21_objective_def"]
+
+[sub_resource type="Resource" id="Objective_convoy"]
+script = ExtResource("7_destroy_targets_def")
+target_group = &"trucks_a"
+extra_groups = Array[StringName]([&"train", &"trucks_b"])
+required = 12
+fail_area_marker = &"area_exit_west"
+fail_count = 9
+id = &"convoy"
+title_key = &"OBJ_M06_CONVOY"
+
+[sub_resource type="Resource" id="Objective_aa_down"]
+script = ExtResource("7_destroy_targets_def")
+target_group = &"aa_centre"
+extra_groups = Array[StringName]([&"aa_west"])
+id = &"aa_down"
+role = 1
+title_key = &"OBJ_M06_AA"
+
+[sub_resource type="Resource" id="Objective_fighters_down"]
+script = ExtResource("7_destroy_targets_def")
+target_group = &"red_fighters"
+id = &"fighters_down"
+role = 2
+title_key = &"OBJ_M06_FIGHTERS"
+
+[sub_resource type="Resource" id="Rewards"]
+script = ExtResource("8_reward_def")
+base_credits = 220
+per_star_credits = 90
+per_kill_credits = 6
+sectors_flipped = Array[StringName]([&"sector_c3"])
+
+[sub_resource type="Resource" id="Group_trucks_a"]
+script = ExtResource("9_spawn_group_def")
+id = &"trucks_a"
+unit = ExtResource("10_red_truck")
+count = 6
+spawn_marker = &"convoy_road_start"
+patrol_marker = &"lane_convoy_road"
+spawn_at_start = true
+interval_s = 2.5
+
+[sub_resource type="Resource" id="Group_train"]
+script = ExtResource("9_spawn_group_def")
+id = &"train"
+unit = ExtResource("11_red_supply_wagon")
+count = 8
+spawn_marker = &"convoy_rail_start"
+patrol_marker = &"lane_convoy_rail"
+spawn_at_start = true
+delay_s = 40.0
+interval_s = 1.4
+
+[sub_resource type="Resource" id="Group_trucks_b"]
+script = ExtResource("9_spawn_group_def")
+id = &"trucks_b"
+unit = ExtResource("10_red_truck")
+count = 6
+spawn_marker = &"convoy_road_start"
+patrol_marker = &"lane_convoy_road"
+spawn_at_start = true
+delay_s = 110.0
+interval_s = 2.5
+
+[sub_resource type="Resource" id="Group_aa_centre"]
+script = ExtResource("9_spawn_group_def")
+id = &"aa_centre"
+unit = ExtResource("12_red_aa_gun")
+count = 2
+spawn_marker = &"aa_centre"
+spawn_at_start = true
+
+[sub_resource type="Resource" id="Group_aa_west"]
+script = ExtResource("9_spawn_group_def")
+id = &"aa_west"
+unit = ExtResource("12_red_aa_gun")
+count = 2
+spawn_marker = &"aa_west"
+spawn_at_start = true
+
+[sub_resource type="Resource" id="Group_red_fighters"]
+script = ExtResource("9_spawn_group_def")
+id = &"red_fighters"
+unit = ExtResource("13_red_fighter_t1")
+count = 2
+spawn_marker = &"spawn_red_fighters"
+ai_profile = ExtResource("14_fighter_pilot")
+patrol_marker = &"area_convoy"
+spawn_at_start = true
+delay_s = 90.0
+interval_s = 1.5
+
+[sub_resource type="Resource" id="Act_start"]
+script = ExtResource("15_show_message_action_def")
+text_key = &"MSG_M06_START"
+duration_s = 5.0
+
+[sub_resource type="Resource" id="Cond_start"]
+script = ExtResource("16_time_condition_def")
+after_s = 0.5
+
+[sub_resource type="Resource" id="Trigger_start"]
+script = ExtResource("17_trigger_def")
+id = &"start"
+conditions = Array[ExtResource("18_trigger_condition_def")]([SubResource("Cond_start")])
+actions = Array[ExtResource("19_trigger_action_def")]([SubResource("Act_start")])
+
+[sub_resource type="Resource" id="Act_train"]
+script = ExtResource("15_show_message_action_def")
+text_key = &"MSG_M06_TRAIN"
+speaker = 2
+duration_s = 4.0
+
+[sub_resource type="Resource" id="Cond_train"]
+script = ExtResource("16_time_condition_def")
+after_s = 40.0
+
+[sub_resource type="Resource" id="Trigger_train"]
+script = ExtResource("17_trigger_def")
+id = &"train"
+conditions = Array[ExtResource("18_trigger_condition_def")]([SubResource("Cond_train")])
+actions = Array[ExtResource("19_trigger_action_def")]([SubResource("Act_train")])
+
+[sub_resource type="Resource" id="Act_fighters"]
+script = ExtResource("15_show_message_action_def")
+text_key = &"MSG_M06_FIGHTERS"
+speaker = 2
+duration_s = 4.0
+
+[sub_resource type="Resource" id="Cond_fighters"]
+script = ExtResource("16_time_condition_def")
+after_s = 90.0
+
+[sub_resource type="Resource" id="Trigger_fighters"]
+script = ExtResource("17_trigger_def")
+id = &"fighters"
+conditions = Array[ExtResource("18_trigger_condition_def")]([SubResource("Cond_fighters")])
+actions = Array[ExtResource("19_trigger_action_def")]([SubResource("Act_fighters")])
+
+[sub_resource type="Resource" id="Act_second"]
+script = ExtResource("15_show_message_action_def")
+text_key = &"MSG_M06_SECOND"
+speaker = 2
+duration_s = 4.0
+
+[sub_resource type="Resource" id="Cond_second"]
+script = ExtResource("16_time_condition_def")
+after_s = 110.0
+
+[sub_resource type="Resource" id="Trigger_second"]
+script = ExtResource("17_trigger_def")
+id = &"second"
+conditions = Array[ExtResource("18_trigger_condition_def")]([SubResource("Cond_second")])
+actions = Array[ExtResource("19_trigger_action_def")]([SubResource("Act_second")])
+
+[resource]
+script = ExtResource("1_mission_def")
+id = &"m06"
+title_key = &"MISSION_M06_TITLE"
+briefing_key = &"MISSION_M06_BRIEFING"
+map_scene = ExtResource("2_map")
+mission_seed = 20261220
+allowed_aircraft = Array[ExtResource("20_aircraft_def")]([ExtResource("3_blue_fighter_t2"), ExtResource("4_blue_bomber_t2"), ExtResource("5_blue_fighter_t1"), ExtResource("6_blue_bomber_t1")])
+recommended_role = 1
+player_lives = 3
+time_limit_s = 480.0
+objectives = Array[ExtResource("21_objective_def")]([SubResource("Objective_convoy"), SubResource("Objective_aa_down"), SubResource("Objective_fighters_down")])
+triggers = Array[ExtResource("17_trigger_def")]([SubResource("Trigger_start"), SubResource("Trigger_train"), SubResource("Trigger_fighters"), SubResource("Trigger_second")])
+spawn_groups = Array[ExtResource("9_spawn_group_def")]([SubResource("Group_trucks_a"), SubResource("Group_train"), SubResource("Group_trucks_b"), SubResource("Group_aa_centre"), SubResource("Group_aa_west"), SubResource("Group_red_fighters")])
+rewards = SubResource("Rewards")
