@@ -51,6 +51,7 @@ godot --headless --path . res://tools/probe_ai_cost.tscn   # CPU cost of 12 AI f
 godot --headless --path . res://tools/probe_spawner.tscn   # frame spike of spawning 30 pooled AA guns (budget 4 ms)
 godot --headless --path . res://tools/probe_ground_battle.tscn   # 60 lane ground units, tick frame cost (budget 1.5 ms)
 godot --headless --path . res://tools/probe_mission_flow.tscn  # menu → (slot picker / Continue) → campaign map → briefing → mission → pause → results → map; keyboard, gamepad, touch
+PROBE_TIER=low xvfb-run -a godot --rendering-driver opengl3 --resolution 1280x720 --path . res://tools/probe_draw_breakdown.tscn  # M6-06 draw calls per category (map, aircraft, ground, missiles, projectiles, fx, ui) on the benchmark
 godot --path . -- --benchmark          # M6-05 benchmark (autopilot, 120 s), CSV in user://perf/, then quits; -- --perf-record records every mission
 python3 tools/perf_emulator.py --avd sc_medium_phone   # benchmark on the Android Studio emulator, CSV to perf/<avd>/
 godot --headless --fixed-fps 60 --path . res://tools/smoke_missions.tscn  # every mission: autopilot 60 s, record + replay hash, no errors

@@ -3,6 +3,8 @@
 ## FX-DMG-FIRE (+ black smoke) below 25 %. Child of the aircraft, created when the aircraft is
 ## watched by `CombatFx` (spawn time). Emitters run in world space so the smoke trails behind.
 ## Particles are held in the shared `FxBudget` while emitting (cosmetic: soft cap).
+## An emitter is visible only while it emits and for one lifetime after (its last particles
+## fading): a visible GPUParticles3D is a draw call even with no live particle (M6-06).
 class_name DamageFx
 extends Node3D
 
@@ -16,6 +18,8 @@ var fire: GPUParticles3D
 
 var _smoke_on: bool = false
 var _fire_on: bool = false
+var _smoke_hide_at: float = -1.0
+var _fire_hide_at: float = -1.0
 
 
 func setup(p_aircraft: Aircraft, p_pool: FxPool) -> void:
@@ -53,6 +57,10 @@ func update_state() -> void:
 	var ratio: float = aircraft.health.ratio()
 	_set_smoke(not dead and ratio < SMOKE_RATIO)
 	_set_fire(not dead and ratio < FIRE_RATIO)
+	if smoke.visible and not _smoke_on and pool.now >= _smoke_hide_at:
+		smoke.visible = false
+	if fire.visible and not _fire_on and pool.now >= _fire_hide_at:
+		fire.visible = false
 
 
 func is_smoking() -> bool:
@@ -72,6 +80,10 @@ func _set_smoke(on: bool) -> void:
 		pool.budget.unhold(smoke.amount)
 	_smoke_on = on
 	smoke.emitting = on
+	if on:
+		smoke.visible = true
+	else:
+		_smoke_hide_at = pool.now + smoke.lifetime
 
 
 func _set_fire(on: bool) -> void:
@@ -83,6 +95,10 @@ func _set_fire(on: bool) -> void:
 		pool.budget.unhold(fire.amount)
 	_fire_on = on
 	fire.emitting = on
+	if on:
+		fire.visible = true
+	else:
+		_fire_hide_at = pool.now + fire.lifetime
 
 
 func _emitter(layer: FxLayer) -> GPUParticles3D:
@@ -91,6 +107,7 @@ func _emitter(layer: FxLayer) -> GPUParticles3D:
 	particles.lifetime = layer.lifetime
 	particles.one_shot = false
 	particles.emitting = false
+	particles.visible = false
 	particles.explosiveness = layer.explosiveness
 	particles.local_coords = false
 	particles.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
