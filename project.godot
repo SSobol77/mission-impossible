@@ -24,6 +24,7 @@ Quality="*res://src/core/quality.gd"
 AudioDirector="*res://src/core/audio_director.gd"
 SceneRouter="*res://src/core/scene_router.gd"
 DebugOverlay="*res://src/ui/debug/debug_overlay.gd"
+UiScale="*res://src/ui/ui_scale.gd"
 
 [debug]
 

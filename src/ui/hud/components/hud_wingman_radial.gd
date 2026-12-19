@@ -10,7 +10,7 @@ extends Control
 ## `issued` = the command the squad actually took (ATTACK_TARGET without a target becomes COVER).
 signal command_selected(requested: AiInputSource.Command, issued: AiInputSource.Command)
 
-const BUTTON_SIZE: Vector2 = Vector2(72, 72)
+const BUTTON_SIZE: Vector2 = Vector2(UiKit.TOUCH_TARGET, UiKit.TOUCH_TARGET)
 ## Option button centres relative to the toggle centre (left, up, right).
 const OPTION_OFFSETS: Array[Vector2] = [Vector2(-88, 0), Vector2(0, -88), Vector2(88, 0)]
 const COMMANDS: Array[AiInputSource.Command] = [

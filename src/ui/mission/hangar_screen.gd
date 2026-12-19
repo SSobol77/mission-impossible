@@ -13,6 +13,8 @@ extends Control
 signal navigation_requested(path: String)
 signal selection_changed(aircraft_id: StringName, loadout_id: StringName)
 
+## Below this viewport width the hangar uses two columns (M6-08).
+const COMPACT_BELOW_WIDTH: float = 1500.0
 const PARAMS_KEY: String = "mission"
 const DEFAULT_MISSION: String = "res://content/missions/_template/mission.tres"
 const MISSION_SCENE: String = "res://src/mission/mission_sandbox.tscn"
@@ -36,6 +38,8 @@ const STAT_FULL: Dictionary[StringName, float] = {
 const WEAPON_PATH: String = "res://content/weapons/%s.tres"
 
 ## False in tests: scene changes are only reported via `navigation_requested`.
+## Two-column layout (preview inside the details column), chosen from the viewport width.
+var compact: bool = false
 var navigate: bool = true
 var mission_path: String = DEFAULT_MISSION
 var mission: MissionDef
@@ -57,7 +61,7 @@ var _name: Label
 var _role: Label
 var _weapons: Label
 var _bars: Dictionary[StringName, ProgressBar] = {}
-var _loadout_box: HBoxContainer
+var _loadout_box: HFlowContainer
 var _loadout_group: ButtonGroup
 var _pivot: Node3D
 var _camera: Camera3D
@@ -321,15 +325,34 @@ func _build() -> void:
 	background.color = UiKit.INK
 	background.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(background)
-	var margin: MarginContainer = MarginContainer.new()
-	margin.theme_type_variation = UiTheme.SCREEN_MARGIN
-	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
+	var margin: SafeAreaMargin = SafeAreaMargin.new()
 	add_child(margin)
 	var columns: HBoxContainer = UiKit.hbox()
 	margin.add_child(columns)
-	columns.add_child(_build_list())
-	columns.add_child(_build_preview())
-	columns.add_child(_build_details())
+	# List and details scroll on short (phone) screens. Narrow viewports (phones after UiScale) get
+	# two columns: the preview and stats move to the top of the details column (M6-08).
+	var list_scroll: ScrollContainer = UiKit.scroll_area()
+	list_scroll.size_flags_horizontal = Control.SIZE_FILL
+	list_scroll.add_child(_build_list())
+	columns.add_child(list_scroll)
+	var preview: VBoxContainer = _build_preview()
+	var details: VBoxContainer = _build_details()
+	compact = is_compact(get_viewport_rect().size.x)
+	if compact:
+		preview.size_flags_horizontal = Control.SIZE_FILL
+		details.add_child(preview)
+		details.move_child(preview, 0)
+	else:
+		columns.add_child(preview)
+	var details_scroll: ScrollContainer = UiKit.scroll_area()
+	details_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL if compact else Control.SIZE_FILL
+	details_scroll.add_child(details)
+	columns.add_child(details_scroll)
+
+
+## True when a viewport `width` units wide is too narrow for list, preview and details side by side.
+static func is_compact(width: float) -> bool:
+	return width < COMPACT_BELOW_WIDTH
 
 
 func _build_list() -> VBoxContainer:
@@ -357,7 +380,7 @@ func _build_preview() -> VBoxContainer:
 	var container: SubViewportContainer = SubViewportContainer.new()
 	container.name = "Preview"
 	container.stretch = true
-	container.custom_minimum_size = Vector2(640, 420)
+	container.custom_minimum_size = Vector2(420, 300)
 	box.add_child(container)
 	var viewport: SubViewport = SubViewport.new()
 	viewport.own_world_3d = true
@@ -390,7 +413,7 @@ func _build_preview() -> VBoxContainer:
 		var bar: ProgressBar = ProgressBar.new()
 		bar.name = "Stat_%s" % STATS[i]
 		bar.show_percentage = false
-		bar.custom_minimum_size = Vector2(360, 18)
+		bar.custom_minimum_size = Vector2(200, 18)
 		bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(bar)
@@ -401,7 +424,7 @@ func _build_preview() -> VBoxContainer:
 
 func _build_details() -> VBoxContainer:
 	var box: VBoxContainer = UiKit.vbox()
-	box.custom_minimum_size = Vector2(520, 0)
+	box.custom_minimum_size = Vector2(440, 0)
 	_name = UiKit.label("", UiTheme.HEADING)
 	box.add_child(_name)
 	_role = UiKit.label("", UiTheme.DIM)
@@ -410,7 +433,7 @@ func _build_details() -> VBoxContainer:
 	_weapons.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(_weapons)
 	box.add_child(UiKit.label(tr(&"HANGAR_LOADOUT"), UiTheme.HEADING))
-	_loadout_box = UiKit.hbox()
+	_loadout_box = HFlowContainer.new()
 	_loadout_box.name = "Loadouts"
 	box.add_child(_loadout_box)
 	if campaign != null:

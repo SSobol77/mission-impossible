@@ -9,9 +9,11 @@ extends RefCounted
 
 const INK: Color = UiTheme.INK
 const BACKDROP: Color = UiTheme.BACKDROP
-## Touch target: ≥ 48 dp everywhere (docs/assets/14-ui.md §6); menu buttons are larger.
-const MIN_BUTTON: Vector2 = Vector2(320, 72)
-const MIN_STEPPER: Vector2 = Vector2(96, 72)
+## Smallest side of a touch target in viewport units: ≥ 48 dp on every supported screen once UiScale
+## has scaled the UI (phones 360-411 dp tall, tablets; docs/assets/14-ui.md §6, M6-08).
+const TOUCH_TARGET: float = 80.0
+const MIN_BUTTON: Vector2 = Vector2(320, TOUCH_TARGET)
+const MIN_STEPPER: Vector2 = Vector2(96, TOUCH_TARGET)
 
 
 ## Label with a theme type variation (`UiTheme.TITLE`, `HEADING`, `DIM`, ...; empty = body text).
@@ -64,15 +66,31 @@ static func centered_panel(parent: Node, name: String, min_width: float = 640.0)
 	backdrop.color = BACKDROP
 	backdrop.set_anchors_preset(Control.PRESET_FULL_RECT)
 	parent.add_child(backdrop)
+	var scroll: ScrollContainer = scroll_area()
+	scroll.set_anchors_preset(Control.PRESET_FULL_RECT)
+	backdrop.add_child(scroll)
 	var center: CenterContainer = CenterContainer.new()
-	center.set_anchors_preset(Control.PRESET_FULL_RECT)
-	backdrop.add_child(center)
+	center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	center.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.add_child(center)
 	var panel: PanelContainer = PanelContainer.new()
 	panel.custom_minimum_size = Vector2(min_width, 0)
 	center.add_child(panel)
 	var box: VBoxContainer = vbox()
 	panel.add_child(box)
 	return box
+
+
+## Vertical-only scroll area that follows the focused control (gamepad, keyboard) and scrolls by
+## dragging on touch screens. A child with SIZE_EXPAND_FILL fills it when it is smaller (M6-08:
+## phone screens are ~600 units tall after UiScale, so long pages scroll instead of overflowing).
+static func scroll_area() -> ScrollContainer:
+	var scroll: ScrollContainer = ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus = true
+	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	return scroll
 
 
 ## Links the buttons into a vertical focus loop (gamepad/keyboard) and focuses the first one.

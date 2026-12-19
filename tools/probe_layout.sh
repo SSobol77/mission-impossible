@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-2.0-only
+# Layout pass (M6-08) for the emulator AVD set of docs/09-testing-qa.md §6: runs
+# tools/probe_layout.tscn once per screen shape (landscape window pixels, height in dp, cutout).
+# Usage: tools/probe_layout.sh [OUT_DIR]   (screenshots + layout.jsonl; exit 1 on any issue)
+set -u
+OUT="${1:-build/layout}"
+mkdir -p "$OUT"
+: > "$OUT/layout.jsonl"
+status=0
+# label            window      dp   cutout (left,top,right,bottom window px)
+PROFILES=(
+  "low_phone_20x9    1600x720   360  -"
+  "medium_phone_20x9 2400x1080  411  -"
+  "notch_phone       2340x1080  411  110,0,0,0"
+  "phone_16x9        1920x1080  411  -"
+  "tablet_16x10      2560x1600  800  -"
+  "tablet_4x3        2048x1536  768  -"
+)
+for profile in "${PROFILES[@]}"; do
+  read -r label window dp cutout <<< "$profile"
+  cut_env=()
+  if [ "$cutout" != "-" ]; then cut_env=(PROBE_CUTOUT_PX="$cutout"); fi
+  log="$OUT/$label.log"
+  env PROBE_LABEL="$label" PROBE_DP_HEIGHT="$dp" PROBE_SCREENSHOT_DIR="$OUT" "${cut_env[@]}" \
+    xvfb-run -a -s "-screen 0 ${window}x24" godot --rendering-driver opengl3 --resolution "$window" \
+    --path . res://tools/probe_layout.tscn -- --touch > "$log" 2>&1 || status=1
+  grep '^{' "$log" >> "$OUT/layout.jsonl"
+  grep '^probe_layout' "$log" || { echo "probe_layout $label: no summary (see $log)"; status=1; }
+done
+exit $status

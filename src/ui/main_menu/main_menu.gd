@@ -23,6 +23,7 @@ var _return_button: Button
 
 @onready var _logo: TextureRect = %Logo
 @onready var _pages: CenterContainer = %Pages
+@onready var _pages_scroll: ScrollContainer = %PagesScroll
 @onready var _actions: VBoxContainer = %Actions
 @onready var _info: PanelContainer = %Info
 @onready var _title: Label = %InfoTitle
@@ -72,16 +73,17 @@ func _ready() -> void:
 	_credits.pressed.connect(_show_info.bind(_credits))
 	_back.pressed.connect(_close_info)
 	resized.connect(_layout_menu)
+	SafeArea.notifier().insets_changed.connect(_layout_menu)
 	_layout_menu()
 	_continue_button.visible = continue_slot() != 0
 	(_continue_button if _continue_button.visible else _campaign_button).grab_focus()
 
 
 func _layout_menu() -> void:
-	var safe: Rect2 = TouchControls.safe_area_in_viewport(size, Vector2(DisplayServer.window_get_size()))
-	if not OS.has_feature("mobile"):
-		safe = Rect2(Vector2.ZERO, size)
-	var stacked: bool = safe.size.x < 1500.0
+	var safe: Rect2 = SafeArea.rect_in(size, Vector2(DisplayServer.window_get_size()))
+	# Side by side unless the screen is too narrow for art plus the 820-unit page column (portrait-like
+	# windows); phones after UiScale are ~1500 × 675 units and keep the side layout.
+	var stacked: bool = safe.size.x < 1300.0
 	var art: Vector2 = (
 		Vector2(safe.size.x, safe.size.y * 0.47)
 		if stacked
@@ -90,8 +92,8 @@ func _layout_menu() -> void:
 	_logo.position = safe.position
 	_logo.size = art
 	var offset: Vector2 = Vector2(0, art.y) if stacked else Vector2(art.x, 0)
-	_pages.position = safe.position + offset
-	_pages.size = safe.size - offset
+	_pages_scroll.position = safe.position + offset
+	_pages_scroll.size = safe.size - offset
 
 
 func _show_info(source: Button) -> void:
