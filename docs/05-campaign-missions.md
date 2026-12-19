@@ -104,7 +104,7 @@ radar: a radio call explains the radar link 12 s in, another when the radar is d
 | M16 | IV | RECON | Citadel Approach | Six sites, SAMs 1 km behind them |
 | M17 | IV | CONVOY HUNT | Mountain Pass | Convoy lane to the citadel gate, tunnel gates |
 | M18 | IV | DEFEND | Last Airfield | Three raids with T2/T3 bombers |
-| M19 | IV | STRIKE | Air Defence Grid | Night, 4 radars + 6 SAMs |
+| M19 | IV | STRIKE | Air Defence Grid | Night, 4 radars + 4 SAMs |
 | M20 | IV | FINALE | Red Citadel | Multi-stage, hangar swap, campaign end |
 
 ## 4. Mission data format (`content/missions/<id>/mission.tres`)
@@ -200,7 +200,7 @@ language file). Error lines are `res://path: message (rule N)`. CLI: `tools/vali
 | M16 | `content/missions/m16/` | RECON, Act IV opener (M7-05), Red Citadel, clear day. Scout T3 (recommended) or T2, 2 lives, 10 min. Primary `ReconTargetsDef` on six sites (250 m, 1.5 s, camera): valley road, barracks camp, fuel depot, eastern pass, western radar, citadel gate. The two SAMs stand > 1 km behind every site (as in M11); flak pairs at the camp, depot and gate. Secondary: the western radar. Bonus: the Watcher drone. Two T2 fighters at 180 s. |
 | M17 | `content/missions/m17/` | CONVOY HUNT (M7-05), clear day. Bomber T3, fighter T3, bomber T2 or fighter T2, 2 AI wingmen, 3 lives, 8 min. Two convoys of 6 trucks (0 s and 100 s) drive `lane_convoy` from the east edge through the eastern pass to the citadel gate; primary: destroy 8 of 12, fails when 5 reach `area_gate`. Secondary: the two `red_tunnel_gate`s in the pass. Bonus: two T3 fighters at 90 s. Flips `sector_h3`. |
 | M18 | `content/missions/m18/` | DEFEND, the last airfield (M7-05), dusk. Fighter T3 or T2, 2 AI wingmen, 3 lives, 8 min. Raids of 3 Red bombers from the north (T2, 15 s), east (T2, 120 s) and west (T3, 225 s), each with a 2-fighter escort (the west escort flies the ace profile), to the Blue airfield; primary on all raid groups, fails when 3 bombers reach the airfield area. Secondary: the airfield stands to the end (`ProtectAssetDef`, no duration). Bonus: all escorts. |
-| M19 | `content/missions/m19/` | STRIKE at night (M7-05), `night` weather. Bomber T3 (recommended), fighter T3 or bomber T2, 2 AI wingmen, 3 lives, 10 min. Primary: the four grid radars (west and east ridges, north, citadel). Secondary: all six SAM sites (each beside a radar, two at the citadel gate). Bonus: the Watcher. Two T3 night fighters at 150 s. Flips `sector_h2`. |
+| M19 | `content/missions/m19/` | STRIKE at night (M7-05), `night` weather. Bomber T3 (recommended), fighter T3 or bomber T2, 2 AI wingmen, 3 lives, 10 min. Primary: the four grid radars (west and east ridges, north, citadel). Secondary: the four SAM sites, each beside a radar (M7-10 removed the two citadel-gate SAMs; the map keeps their markers). Bonus: the Watcher. Two T3 night fighters at 150 s. Flips `sector_h2`. |
 | M20 | `content/missions/m20/` | FINALE, Red Citadel (M7-05), dusk. Bomber T3 (recommended), scout T3 or fighter T3, 2 AI wingmen, 3 lives, 15 min, hangar stop on `area_airfield`. Stage 1 `recon`: fly over the three HQ buildings (300 m, 1.5 s, no camera needed). Stage 2 `strike` (activated by stage 1): destroy `red_hq_command`, `red_hq_comms` and `red_hq_power` on the citadel plateau. Primary `hold` (activated by stage 2, which also launches the counter-attack: 3 T2 bombers + 2 T2 fighters at once, 3 more bombers 60 s later): the airfield stands for 150 s. Secondary: the two flank SAMs (> 1 km from the HQ, no radar: the grid fell in M19, so they lock in 5 s). Bonus: the counter-attack bombers. Two T2 fighters patrol the citadel from 120 s; flak pairs stand > 500 m from the HQ. Flips `sector_h1`; completing it ends the campaign (credits). |
 The player's aircraft is the mission's first allowed aircraft unless the `aircraft` SceneRouter param
 (hangar, M4) names another allowed one (`MissionController.player_aircraft`, applied before the
@@ -278,5 +278,26 @@ stages and the hangar swap are covered by `tests/integration/mission/test_act_fo
 | M16 | Scripted route in the HIGH band (CI): success in 76 s, 1 star, no loss. | - | Check that the six sites read as a route and that the SAM warnings stay silent on the photo pass. |
 | M17 | Fighter T3 (CI): success in 156 s, 2 stars, 11 kills. Bombers T3 and T2: 11 kills but 5 trucks escape. | Fails (out of lives at 70 s). | Check whether a human bomber can stop the convoy; otherwise slow the trucks or lower the requirement. |
 | M18 | Informational only (as M09 and M13): the probe has no interception pilot; fails in role and control runs (raids reach the field at about 80 s). | Fails. | Needs a human run with wingmen; ease the first raid if the field falls before the second. |
-| M19 | Bombers T3/T2 and fighter T3 lose all lives to the SAM grid (1 kill). | Fails. | Needs a human run: the six radar-linked SAMs cover every radar; tune SAM placement in M7-10 (#78). |
+| M19 | Bombers T3/T2 and fighter T3 lose all lives to the SAM grid (M7-10 with 4 SAMs: fighter T3 8 kills, bomber T3 4 kills). | Fails. | Needs a human run (#78, `docs/development/playtest_notes_m7.md`); next step if it fails: SAMs > 500 m from the radars. |
 | M20 | All roles lose all lives (bomber T3: HQ destroyed, then lost to the counter-attack and the citadel patrol; 5 kills). The probe cannot use the hangar swap. | Fails. | Needs a human run of the whole finale: recon with the scout, swap to the bomber, swap to the fighter for the hold. |
+
+## 7. Economy curve (M7-10)
+
+Balance target (issue #78): a player can buy every upgrade by the end of Act IV only with at
+least 70 % of the stars. `EconomyCurve` (`src/campaign/economy_curve.gd`) models it from the
+shipped content, and `tests/integration/campaign/test_economy_curve.gd` keeps it true when
+rewards or prices change.
+
+- Cost side: every level of every track (engine, armour, weapons) of every Blue airframe the
+  campaign gives the player: the tier-1 aircraft plus each `RewardDef.unlocks` entry (9 airframes).
+  With `economy.tres` costs 70, 120 and 200 that is 9 x 3 x 390 = 10,530 credits.
+- Income side: first completions only. Per mission: `base_credits + stars x per_star_credits +
+  kills x per_kill_credits`, with stars at the star share being tested (3 stars x share) and kills
+  at `expected_kill_fraction` (0.6) of the mission's Red units. Replays pay `replay_percent` (50 %)
+  and are a catch-up for a player who is short of credits, so the curve leaves them out.
+- `target_star_fraction` (0.7) and `expected_kill_fraction` live in `content/campaign/economy.tres`.
+  `EconomyCurve.break_even_star_fraction()` must stay within 0.69 to 0.701 of the target.
+- Report: `godot --headless --path . -s tools/economy_report.gd` prints the income at the end of
+  each act for 50, 67, 70, 85 and 100 % of the stars. Current values: Act IV 10,535 at 70 %,
+  10,356 at 67 %, 12,317 at 100 %; break-even 0.70.
+- Playtest notes and the autopilot runs of the hard missions: `docs/development/playtest_notes_m7.md`.

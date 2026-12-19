@@ -163,8 +163,8 @@ Aircraft IDs are unique. Upgrade levels are integers from 0 to 3 keyed by upgrad
 `content/campaign/economy.tres` sets the replay percentage, costs and gains.
 Upgrade keys are `aircraft_id/track`. Each purchase deducts credits and advances
 a level in one transaction. Engine adds 5 m/s to maximum speed, Armor adds 15 HP
-and Weapons adds 10% of baseline game power per level. Prices are 100, 200 and
-350 credits. The hangar and flight apply the same modifiers after loadout selection.
+and Weapons adds 10% of baseline game power per level. Prices are 70, 120 and
+200 credits (M7-10 credit curve, `EconomyCurve`, docs/05 §7). The hangar and flight apply the same modifiers after loadout selection.
 
 **Campaign map (M5-04).** `content/campaign/blue_campaign.tres` is a `CampaignDef`
 (`src/campaign/`): four `CampaignActDef`s, twelve `CampaignSectorDef` polygons in map

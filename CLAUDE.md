@@ -26,6 +26,7 @@ Every implementation pass is recorded in `docs/development/implementation_index.
 ./tools/lint.sh                       # gdformat --check + gdlint
 ./tools/run_tests.sh                  # gdUnit4 headless, JUnit in build/reports/
 godot --headless --path . --import    # reimport assets
+godot --headless --path . -s tools/economy_report.gd    # M7-10 credit curve per act vs. price of every upgrade (break-even star share)
 godot --headless --path . -s tools/validate_content.gd   # content rules 1-5 + validate(); -- --dir <res://...> --i18n <res://dir>
 python3 tools/check_i18n.py            # M7-08 language files i18n/<tag>.json (JSON, duplicate keys, tag, key set, placeholders)
 python3 tools/gen_cjk_font.py [--check] [--source NotoSansSC[wght].ttf]  # Noto Sans SC subset for zh-Hans (downloads the pinned source)

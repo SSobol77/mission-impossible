@@ -9,6 +9,11 @@ const TRACKS: Array[String] = ["engine", "armor", "weapons"]
 @export var hp_gain: int
 @export var power_gain: float
 @export_range(0, 100) var replay_percent: int = 50
+## M7-10 credit curve target: every upgrade of every Blue airframe is affordable by the end of Act IV
+## with this share of the stars (first completions only), and not below it (EconomyCurve).
+@export_range(0.0, 1.0) var target_star_fraction: float = 0.7
+## Share of each mission's Red units an average player destroys (kill credits in the curve).
+@export_range(0.0, 1.0) var expected_kill_fraction: float = 0.6
 
 
 func payout(gross: int, replay: bool) -> int:

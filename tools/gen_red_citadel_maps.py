@@ -338,7 +338,8 @@ def blue_airfield() -> gb.Scenery:
 
 SCENERY = [citadel(), radar_station(), blue_airfield()]
 RADARS = [("West", RADAR_WEST), ("East", RADAR_EAST), ("North", RADAR_NORTH), ("Citadel", RADAR_CITADEL)]
-# SAMs stand beside their radars; two more guard the citadel itself (M19: 4 radars, 6 SAMs).
+# SAMs stand beside their radars; two more guard the citadel gate. Since M7-10 the M19 mission spawns
+# only the four radar SAMs; the gate markers stay in the map.
 SAMS = [("West", (RADAR_WEST[0] + 120.0, RADAR_WEST[1] + 60.0)), ("East", (RADAR_EAST[0] - 120.0, RADAR_EAST[1] + 60.0)),
         ("North", (RADAR_NORTH[0] + 110.0, RADAR_NORTH[1] + 80.0)),
         ("Citadel", (RADAR_CITADEL[0] - 110.0, RADAR_CITADEL[1] + 80.0)),

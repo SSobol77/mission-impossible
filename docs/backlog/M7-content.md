@@ -86,6 +86,9 @@ depends: M7-05
 **Acceptance criteria**
 - [ ] Credits curve allows all T-tier upgrades by end of Act IV only with ≥ 70 % of stars; playtest notes recorded.
 
+_Status (M7-10, run 98): credit curve done and tested (`EconomyCurve`, break-even 0.70); autopilot notes in
+`docs/development/playtest_notes_m7.md`. Open: human playtest of M09, M13, M15, M18, M19 and M20._
+
 ## [M7-11] Real-time cinematics: intro, act intros/outros, finale; store trailer capture
 labels: type:content, area:art, prio:P1, size:L
 depends: M7-05, M7-06
