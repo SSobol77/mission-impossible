@@ -11,6 +11,7 @@ on:
       - "export_presets.cfg"
       - "project.godot"
       - "tools/export_linux.sh"
+      - "packaging/linux/**"
       - "tools/build_flatpak.sh"
       - "packaging/flatpak/**"
       - ".github/workflows/build-linux.yml"
