@@ -286,3 +286,50 @@ MSG_M10_START,Iron Bridge dead ahead. Clear the approach for the bombers.,Żelaz
 MSG_M10_WAVE_1,Red fighters from the north-west!,Myśliwce Czerwonych z północnego zachodu!
 MSG_M10_WAVE_2,More fighters from the north-east!,Kolejne myśliwce z północnego wschodu!
 MSG_M10_APPROACH_DOWN,Approach is clear. Bombs on the spans!,Podejście czyste. Bomby na przęsła!
+UNIT_RED_CARGO_SHIP,Red cargo ship,Statek towarowy Czerwonych
+UNIT_RED_PATROL_BOAT,Red patrol boat,Łódź patrolowa Czerwonych
+UNIT_RED_HARBOUR_CRANE,Red harbour crane,Dźwig portowy Czerwonych
+UNIT_RED_COASTAL_BUNKER,Red coastal bunker,Bunkier przybrzeżny Czerwonych
+MISSION_M11_TITLE,Radar Coast,Wybrzeże radarów
+MISSION_M11_BRIEFING,"Red has built a radar chain along the Ash Coast cliffs. Photograph the four radar sites before the landing. Two of them guide SAM batteries: while a SAM's radar is up it locks on in about two seconds, without it the lock takes five. Knock out the cape radar to blind its SAM, use flares and your decoy, and stay out of the one-kilometre missile range when you can.","Czerwoni zbudowali łańcuch radarów na klifach Popielatego Wybrzeża. Sfotografuj cztery stanowiska radarowe przed desantem. Dwa z nich naprowadzają baterie SAM: gdy radar działa, SAM namierza cel w około dwie sekundy, bez radaru w pięć. Zniszcz radar na przylądku, żeby oślepić jego SAM, używaj flar i wabika i trzymaj się poza kilometrowym zasięgiem rakiet, kiedy możesz."
+OBJ_M11_PHOTOS,Photograph the 4 radar sites,Sfotografuj 4 stanowiska radarowe
+OBJ_M11_RADAR,Destroy the cape radar,Zniszcz radar na przylądku
+OBJ_M11_WATCHER,Shoot down the Watcher,Zestrzel Obserwatora
+MSG_M11_START,Radar coast ahead. Cameras ready.,Przed nami wybrzeże radarów. Kamery gotowe.
+MSG_M11_SAM,SAM sites tied to radar lock on fast. Kill the radar and they go half-blind.,"SAM-y powiązane z radarem szybko namierzają. Zniszcz radar, a oślepną w połowie."
+MSG_M11_RADAR_DOWN,Cape radar down: that SAM now needs five seconds to lock.,Radar na przylądku zniszczony: ten SAM potrzebuje teraz pięciu sekund na namiar.
+MSG_M11_DONE,All radar sites photographed. Head home.,Wszystkie radary sfotografowane. Wracaj do bazy.
+MISSION_M12_TITLE,Beach Landing,Desant na plażę
+MISSION_M12_BRIEFING,Blue tanks land on the Ash Coast beach. Red holds the beach exit and the dunes behind it. Support both columns: the landing succeeds once Blue holds the beach exit for 40 seconds. The dunes are the second exit; the bunkers above the beach pin the columns down.,"Niebieskie czołgi lądują na plaży Popielatego Wybrzeża. Czerwoni trzymają wyjście z plaży i wydmy za nim. Wspieraj obie kolumny: desant się udaje, gdy Niebiescy utrzymają wyjście z plaży przez 40 sekund. Wydmy to drugie wyjście; bunkry nad plażą przygważdżają kolumny."
+OBJ_M12_EXIT,Hold the beach exit for 40 s,Utrzymaj wyjście z plaży przez 40 s
+OBJ_M12_DUNES,Hold the dunes for 20 s,Utrzymaj wydmy przez 20 s
+OBJ_M12_BUNKERS,Destroy the beach bunkers,Zniszcz bunkry nad plażą
+MSG_M12_START,Landing craft on the beach. Clear the way!,Barki desantowe na plaży. Oczyść drogę!
+MSG_M12_FIGHTERS,Red fighters over the beach!,Myśliwce Czerwonych nad plażą!
+MSG_M12_DUNES_HELD,The dunes are ours.,Wydmy są nasze.
+MISSION_M13_TITLE,Storm Front,Front burzowy
+MISSION_M13_BRIEFING,"A storm rolls over the coast and Red sends its bombers at our beachhead under its cover. Three raids come from the north, the east and the south, each with fighter escort. Strong wind and short visibility: watch the radar. If four bombers reach the beachhead, the landing is lost.","Nad wybrzeże nadciąga burza, a Czerwoni pod jej osłoną wysyłają bombowce na nasz przyczółek. Trzy naloty nadejdą z północy, wschodu i południa, każdy z eskortą myśliwców. Silny wiatr i słaba widoczność: patrz na radar. Jeśli cztery bombowce dotrą nad przyczółek, desant przepadnie."
+OBJ_M13_RAIDS,Stop the raids before 4 bombers reach the beachhead,"Zatrzymaj naloty, zanim 4 bombowce dotrą nad przyczółek"
+OBJ_M13_ESCORTS,Shoot down all escort fighters,Zestrzel wszystkie myśliwce eskorty
+MSG_M13_START,Storm on the coast. Radar is your friend.,Burza nad wybrzeżem. Radar to twój przyjaciel.
+MSG_M13_NORTH,Bombers from the north!,Bombowce z północy!
+MSG_M13_EAST,Second raid from the east!,Drugi nalot ze wschodu!
+MSG_M13_SOUTH,"Last raid from the south, heavy escort!","Ostatni nalot z południa, silna eskorta!"
+MSG_M13_DONE,The raids are broken. Beachhead safe.,Naloty rozbite. Przyczółek bezpieczny.
+MISSION_M14_TITLE,Harbour,Port
+MISSION_M14_BRIEFING,Four Red freighters unload supplies in the northern harbour at dusk. Sink all four. The quay cranes keep the port working and two patrol boats will sail out. A SAM with its radar guards the hill north of the harbour; flak sits on the quay and the mole.,"O zmierzchu cztery frachtowce Czerwonych rozładowują zaopatrzenie w północnym porcie. Zatop wszystkie cztery. Dźwigi na nabrzeżu utrzymują port w ruchu, a dwie łodzie patrolowe wypłyną w morze. Wzgórza na północ od portu strzeże SAM z radarem; działka stoją na nabrzeżu i na falochronie."
+OBJ_M14_SHIPS,Sink the 4 freighters,Zatop 4 frachtowce
+OBJ_M14_CRANES,Destroy the quay cranes,Zniszcz dźwigi na nabrzeżu
+OBJ_M14_BOATS,Sink the patrol boats,Zatop łodzie patrolowe
+MSG_M14_START,Harbour in sight. Freighters at the quay.,Port w zasięgu wzroku. Frachtowce przy nabrzeżu.
+MSG_M14_BOATS,Patrol boats leaving the harbour!,Łodzie patrolowe wychodzą z portu!
+MSG_M14_CRANES_DOWN,Cranes down. The port is blind.,Dźwigi zniszczone. Port stoi.
+MISSION_M15_TITLE,Cliffs,Klify
+MISSION_M15_BRIEFING,Three Blue bombers fly north along the cliffs to strike the Red coastal fortress. Escort them: at least two must reach the fortress. The cape SAM covers the route and Red fighters will try to cut them off. This is the last push on the Ash Coast.,"Trzy Niebieskie bombowce lecą na północ wzdłuż klifów, by uderzyć w nadbrzeżną fortecę Czerwonych. Eskortuj je: co najmniej dwa muszą dotrzeć nad fortecę. Trasę osłania SAM na przylądku, a myśliwce Czerwonych spróbują je przechwycić. To ostatnie natarcie na Popielatym Wybrzeżu."
+OBJ_M15_ESCORT,Get 2 of 3 bombers to the fortress,Doprowadź 2 z 3 bombowców nad fortecę
+OBJ_M15_SAM,Destroy the cape SAM,Zniszcz SAM na przylądku
+OBJ_M15_WAVE,Shoot down the first Red wave,Zestrzel pierwszą falę Czerwonych
+MSG_M15_START,Bombers taking off. Stay close to them.,Bombowce startują. Trzymaj się blisko nich.
+MSG_M15_WAVE_1,Red fighters over the sea ahead!,Myśliwce Czerwonych nad morzem przed nami!
+MSG_M15_WAVE_2,"More fighters from the north, heavy ones!","Kolejne myśliwce z północy, ciężkie!"
+MSG_M15_SAM_DOWN,Cape SAM is down. The route is open.,SAM na przylądku zniszczony. Trasa otwarta.

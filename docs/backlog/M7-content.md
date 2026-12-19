@@ -30,7 +30,7 @@ labels: type:content, area:mission, prio:P0, size:L
 depends: M7-03, M4-05
 
 **Acceptance criteria**
-- [ ] 5 missions validated, smoke-tested; SAM introduction mission teaches radar dependency.
+- [x] 5 missions validated, smoke-tested; SAM introduction mission teaches radar dependency.
 
 ## [M7-05] Act IV missions M16–M20 incl. multi-stage finale
 labels: type:content, area:mission, prio:P0, size:L

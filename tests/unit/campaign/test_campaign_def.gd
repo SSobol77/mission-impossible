@@ -36,14 +36,19 @@ func test_shipped_campaign_is_valid() -> void:
 	assert_array(campaign.validate()).is_empty()
 	assert_int(campaign.sectors.size()).is_equal(12)
 	assert_int(campaign.acts.size()).is_equal(4)
+	var expected_ids: Array[StringName] = []
+	for i: int in 16:
+		expected_ids.append(StringName("m%02d" % i))
 	(
 		assert_array(campaign.missions.map(func(n: CampaignMissionDef) -> StringName: return n.id))
-		. contains_exactly([&"m00", &"m01", &"m02", &"m03", &"m04", &"m05", &"m06", &"m07", &"m08", &"m09", &"m10"])
+		. contains_exactly(expected_ids)
 	)
-	# Act II (M7-03): every node belongs to act 2 and its finale is M10.
+	# Act II (M7-03) is M06-M10 with finale M10; Act III (M7-04) is M11-M15 with finale M15.
 	for node: CampaignMissionDef in campaign.missions:
-		assert_int(node.act).is_equal(2 if String(node.id) >= "m06" else 1)
+		var expected_act: int = 3 if String(node.id) >= "m11" else (2 if String(node.id) >= "m06" else 1)
+		assert_int(node.act).override_failure_message(String(node.id)).is_equal(expected_act)
 	assert_str(String(campaign.act(2).finale)).is_equal("m10")
+	assert_str(String(campaign.act(3).finale)).is_equal("m15")
 
 
 func test_status_follows_prerequisites() -> void:
@@ -73,7 +78,7 @@ func test_next_mission_falls_back_to_last_completed() -> void:
 	var stars: Dictionary = {}
 	for node: CampaignMissionDef in campaign.missions:
 		stars[String(node.id)] = 1
-	assert_str(String(campaign.next_mission(_state(stars)).id)).is_equal("m10")
+	assert_str(String(campaign.next_mission(_state(stars)).id)).is_equal("m15")
 
 
 func test_act_two_graph() -> void:
@@ -154,6 +159,30 @@ func test_act_one_ends_with_m05_which_unlocks_tier_two() -> void:
 	assert_object(campaign.act_finished_by(&"")).is_null()
 	var finale: MissionDef = load(campaign.mission(&"m05").mission_path)
 	assert_array(finale.rewards.unlocks).contains_exactly([&"blue_scout_t2", &"blue_fighter_t2", &"blue_bomber_t2"])
+
+
+## Act III graph (M7-04): M10 → M11 → {M12 → M13, M14} → M15 (needs M13 and M14).
+func test_act_three_graph() -> void:
+	var stars: Dictionary = {}
+	for i: int in 11:
+		stars["m%02d" % i] = 1
+	assert_int(campaign.status(&"m11", _state(stars))).is_equal(CampaignDef.Status.AVAILABLE)
+	assert_int(campaign.status(&"m12", _state(stars))).is_equal(CampaignDef.Status.LOCKED)
+	assert_int(campaign.current_act(_state(stars))).is_equal(3)
+	stars["m11"] = 1
+	assert_int(campaign.status(&"m12", _state(stars))).is_equal(CampaignDef.Status.AVAILABLE)
+	assert_int(campaign.status(&"m14", _state(stars))).is_equal(CampaignDef.Status.AVAILABLE)
+	assert_int(campaign.status(&"m13", _state(stars))).is_equal(CampaignDef.Status.LOCKED)
+	stars["m12"] = 1
+	stars["m14"] = 1
+	assert_int(campaign.status(&"m15", _state(stars))).is_equal(CampaignDef.Status.LOCKED)
+	stars["m13"] = 1
+	assert_int(campaign.status(&"m15", _state(stars))).is_equal(CampaignDef.Status.AVAILABLE)
+	var act_three: CampaignActDef = campaign.act_finished_by(&"m15")
+	assert_object(act_three).is_not_null()
+	assert_int(act_three.number).is_equal(3)
+	var finale: MissionDef = load(campaign.mission(&"m15").mission_path)
+	assert_array(finale.rewards.unlocks).contains_exactly([&"blue_bomber_t3"])
 
 
 func test_finale_must_be_a_mission_of_its_act() -> void:

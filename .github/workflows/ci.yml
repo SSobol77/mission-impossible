@@ -102,6 +102,7 @@ jobs:
           python3 tools/gen_border_kit.py --check
           python3 tools/gen_biome_kits.py --check
           python3 tools/gen_iron_valley_maps.py --check
+          python3 tools/gen_ash_coast_maps.py --check
           python3 tools/gen_sfx.py --check
           python3 tools/gen_icons.py --check
           python3 tools/gen_invalid_fixtures.py --check
@@ -212,6 +213,19 @@ jobs:
             test "${PIPESTATUS[0]}" -eq 0
           done
           PROBE_MISSION=res://content/missions/m07/mission.tres timeout 600 "$GODOT_BIN" --headless --fixed-fps 60 \
+            --path . res://tools/probe_mission_route.tscn 2>&1 | grep '"mission"'
+          test "${PIPESTATUS[0]}" -eq 0
+
+      - name: Act III probes (M12 beach hold, M14 shipping strike, M15 escort finale; M11 coastal recon route)
+        run: |
+          # M15 is only won by the autopilot with the T3 fighter; the other aircraft need a human escort.
+          for run in m12:blue_fighter_t3,blue_bomber_t2: m14:blue_bomber_t2:first m15:blue_fighter_t3:; do
+            IFS=: read -r m aircraft order <<< "$run"
+            PROBE_MISSION=res://content/missions/$m/mission.tres PROBE_PRIMARY=$order PROBE_AIRCRAFT=$aircraft \
+              timeout 900 "$GODOT_BIN" --headless --fixed-fps 60 --path . res://tools/probe_mission_roles.tscn 2>&1 | grep '"mission"'
+            test "${PIPESTATUS[0]}" -eq 0
+          done
+          PROBE_MISSION=res://content/missions/m11/mission.tres timeout 600 "$GODOT_BIN" --headless --fixed-fps 60 \
             --path . res://tools/probe_mission_route.tscn 2>&1 | grep '"mission"'
           test "${PIPESTATUS[0]}" -eq 0
 

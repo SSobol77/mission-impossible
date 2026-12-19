@@ -122,6 +122,20 @@ piers in M10, Blue airfield, Red depot) and lights. New unit models from the sam
 HIGH: ≤ 35 draw calls, ≤ 30k primitives (`tools/probe_map_render.tscn`); review sheets:
 `docs/assets/review/m7-03/`.
 
+Act III maps (M7-04): `tools/gen_ash_coast_maps.py` (deterministic, `--check` in CI) builds one
+6 × 6 km Ash Coast terrain shared by M11-M15: sea to the west (floor clamped at -2.5 m, the water
+plane at 0 m), a coastline with the harbour cove in the north, the landing beach in the middle and
+the lighthouse cape in the south, cliffs elsewhere, the coast road and the harbour and inland
+roads. The grid columns follow the coastline (`warp_x`, 12.5 m columns within 100 m of it), so the
+cliff edge runs along grid lines without a saw-tooth. Each `content/missions/m11..m15/map.tscn`
+places its markers (sea spawns at sea level for ships and boats), lanes (the M12 beach lanes, the
+M14 patrol boat lane on the water) and scenery (kit lighthouse and port mole, the Red fortress).
+The scene writer is shared with the Iron Valley tool through `gen_iron_valley_maps.Site` (terrain
+chunks, kit, ground material, lighting, height and sea-bed functions). The map table above lists the
+original sizes; the shipped maps share the 6 × 6 km terrain. Measured
+on llvmpipe HIGH: 33 draw calls, ≤ 27.2k primitives on all five maps; review sheets:
+`docs/assets/review/m7-04/` (with the campaign map on a 16:9 phone).
+
 M00 (M3-08, art M5-11): markers on the M1 test terrain (player spawn south, target drone circuit centre, AA site, low-pass area); the dam spans the river in the north and the Blue airfield lies south-east. All Act I map scenes are written by `tools/gen_border_kit.py`.
 
 ## 4. Example sketch — M01 "Eyes on the River" (500 m grid)
