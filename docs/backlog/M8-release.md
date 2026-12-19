@@ -17,7 +17,12 @@ labels: type:tech, area:platform, prio:P1, size:S
 depends: M0-08
 
 **Acceptance criteria**
-- [ ] `install.sh` installs to `~/.local/share/sky-clans` + desktop entry; `uninstall.sh` removes everything it installed.
+- [x] `install.sh` installs to `~/.local/share/sky-clans` + desktop entry; `uninstall.sh` removes everything it installed.
+
+_Status (M8-02, run 100): `packaging/linux/install.sh` / `uninstall.sh` / `sky-clans.desktop` ship in the
+tarball (`tools/export_linux.sh`); manifest-based uninstall, saves kept unless `--purge`;
+`tests/tools/test_linux_installer.py` checks that a temp home is left as it was. Exported tarball installed, run
+and removed in a temp home; a desktop-session check on Debian/Fedora is part of the M8-07 QA matrix._
 
 ## [M8-03] Final title, branding and icon
 labels: type:content, area:art, prio:P0, size:M
