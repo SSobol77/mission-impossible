@@ -77,6 +77,25 @@ class ExportPresetsTest(unittest.TestCase):
         for key in ("package/unique_name", "package/name", "version/code", "screen/immersive_mode"):
             self.assertEqual(options[key], debug[key], key)
 
+    def test_ios_preset_contract(self) -> None:
+        # M6-02: the Xcode project is exported by tools/export_ios.sh; account data is injected there.
+        preset, options = self._preset("iOS")
+        _, android = self._preset("Android")
+        self.assertEqual(_unquote(preset["platform"]), "iOS")
+        self.assertEqual(_unquote(options["application/bundle_identifier"]), _unquote(android["package/unique_name"]))
+        self.assertEqual(options["application/export_project_only"], "true")
+        self.assertEqual(options["application/export_method_release"], "0")  # App Store
+        self.assertGreaterEqual(float(_unquote(options["application/min_ios_version"])), 15.0)
+        self.assertEqual(options["application/targeted_device_family"], "2")  # iPhone & iPad
+        self.assertEqual(options["privacy/tracking_enabled"], "false")
+        self.assertIn("android/*", _unquote(preset["exclude_filter"]))
+        for key in (
+            "application/app_store_team_id",
+            "application/provisioning_profile_uuid_debug",
+            "application/provisioning_profile_uuid_release",
+        ):
+            self.assertEqual(_unquote(options[key]), "", f"{key} must stay empty (injected by tools/export_ios.sh)")
+
     def test_no_secrets_in_presets(self) -> None:
         for section, values in self.cfg.items():
             for key, value in values.items():
