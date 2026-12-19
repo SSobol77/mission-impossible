@@ -30,6 +30,7 @@ var _preview: MapPreview
 
 func _ready() -> void:
 	InputActions.install()
+	Music.play_briefing()
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	var selected: Variant = SceneRouter.current_params.get(PARAMS_KEY, DEFAULT_MISSION)
 	if selected is MissionDef:

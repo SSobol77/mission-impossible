@@ -10,7 +10,8 @@
 ## - with `MissionDef.ground_battle`, a `GroundBattle` (+ view) runs on the mission's lanes (M4-04),
 ## - a `MissionDirector` runs against a `SceneMissionWorld`, after units and pools each tick,
 ## - a `MissionWeather` (M7-02) starts with `MissionDef.weather` and follows SetWeather actions,
-## - with `MissionDef.swap_area_marker`, an `AircraftSwap` offers the hangar stop (M7-05).
+## - with `MissionDef.swap_area_marker`, an `AircraftSwap` offers the hangar stop (M7-05),
+## - the mission's music track starts and `MusicIntensity` drives the adaptive stems (M7-06).
 ## Mission selection: `SceneRouter.current_params["mission"]` (a `res://` path or a MissionDef),
 ## else the exported `mission`.
 class_name MissionController
@@ -33,6 +34,8 @@ const AUTOPILOT_PROFILE: String = "res://content/ai/fighter_pilot.tres"
 const PLAYER_SPAWN_MARKER: StringName = &"spawn_blue_player"
 ## After aircraft (0), AA guns (50) and the pools (100): objectives see this tick's combat.
 const DIRECTOR_PRIORITY: int = 200
+## Music intensity re-evaluation period (presentation, `_process`).
+const MUSIC_PERIOD_S: float = 0.25
 
 ## Last keep-screen-on request (the headless display server does not report it back).
 static var keep_screen_on: bool = false
@@ -56,6 +59,9 @@ var perf_capture: PerfCapture
 var weather: MissionWeather
 ## Hangar stop at a friendly airfield (M7-05); null unless `MissionDef.swap_area_marker` is set.
 var aircraft_swap: AircraftSwap
+## Adaptive music rules (M7-06); null when the music library is missing.
+var music_intensity: MusicIntensity
+var _music_timer: float = 0.0
 
 
 ## Runs before the sibling Aircraft's `_ready` (the whole subtree enters the tree before any node is
@@ -152,6 +158,7 @@ func setup() -> void:
 	# The director resets all mission streams before pilots retain their RNG.
 	_setup_wingmen(player)
 	_setup_aircraft_swap(player)
+	_setup_music(player)
 	if SceneRouter.current_params.get(AUTOPILOT_KEY, false) == true:
 		_engage_autopilot(player)
 	var perf_mode: PerfCapture.Mode = PerfCapture.mode_for(SceneRouter.current_params.get(PERF_KEY, 0))
@@ -169,6 +176,38 @@ func _exit_tree() -> void:
 static func set_keep_screen_on(value: bool) -> void:
 	keep_screen_on = value
 	DisplayServer.screen_set_keep_on(value)
+
+
+func _setup_music(player: Aircraft) -> void:
+	Music.play_mission(mission.music)
+	if Music.library == null:
+		return
+	music_intensity = MusicIntensity.new(Music.library)
+	player.health.damaged.connect(func(_applied: float, _info: DamageInfo) -> void: music_intensity.notify_damage())
+
+
+func _process(delta: float) -> void:
+	if music_intensity == null or not is_running():
+		return
+	_music_timer += delta
+	if _music_timer < MUSIC_PERIOD_S:
+		return
+	Music.set_intensity(music_intensity.update(_music_timer, music_inputs()))
+	_music_timer = 0.0
+
+
+## What the music rules see this frame.
+func music_inputs() -> MusicIntensity.Inputs:
+	var inputs: MusicIntensity.Inputs = MusicIntensity.Inputs.new()
+	var player: Aircraft = sandbox.aircraft
+	inputs.player_alive = not player.is_destroyed()
+	var target: CombatTarget = player.combat_target
+	inputs.locks = target.locks
+	inputs.sam_locks = target.sam_locks
+	inputs.incoming_missiles = target.incoming_missiles
+	inputs.nearest_enemy_m = spawner.nearest_enemy_distance(target.team(), target.ground_pos)
+	inputs.time_left_s = director.time_left()
+	return inputs
 
 
 func _setup_wingmen(player: Aircraft) -> void:
@@ -275,6 +314,7 @@ func _on_mission_finished(result: MissionResult) -> void:
 		quality_governor.enabled = false
 	if perf_capture != null:
 		perf_capture.finish()
+	Music.play_stinger(result.outcome == MissionResult.Outcome.SUCCESS)
 	var active: Variant = SceneRouter.current_params.get(CampaignService.PARAM)
 	if active is CampaignService:
 		var campaign: CampaignService = active

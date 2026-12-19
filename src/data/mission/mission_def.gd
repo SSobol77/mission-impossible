@@ -50,6 +50,8 @@ const MAX_STAGES: int = 4
 ## Weather at mission start (M7-02); null = calm air, the map's own lighting and full visibility.
 ## SetWeather trigger actions change it during the mission.
 @export var weather: WeatherDef
+## Adaptive music track (M7-06); null = the music library's default mission track.
+@export var music: MusicTrackDef
 
 
 func objective(objective_id: StringName) -> ObjectiveDef:
@@ -127,6 +129,8 @@ func validate() -> PackedStringArray:
 			errors.append("HoldPoint '%s' needs ground_battle" % objective.id)
 	if weather != null:
 		errors.append_array(weather.validate())
+	if music != null:
+		errors.append_array(music.validate())
 	if rewards == null:
 		errors.append("rewards must be set")
 	else:

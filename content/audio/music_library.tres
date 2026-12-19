@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="MusicLibraryDef" format=3]
+
+[ext_resource type="Script" path="res://src/data/audio/music_library_def.gd" id="1_lib"]
+[ext_resource type="Resource" path="res://content/audio/music/menu.tres" id="2_menu"]
+[ext_resource type="Resource" path="res://content/audio/music/briefing.tres" id="3_briefing"]
+[ext_resource type="Resource" path="res://content/audio/music/act1.tres" id="4_act1"]
+[ext_resource type="Resource" path="res://content/audio/music/win.tres" id="5_win"]
+[ext_resource type="Resource" path="res://content/audio/music/lose.tres" id="6_lose"]
+
+[resource]
+script = ExtResource("1_lib")
+menu = ExtResource("2_menu")
+briefing = ExtResource("3_briefing")
+default_mission = ExtResource("4_act1")
+win = ExtResource("5_win")
+lose = ExtResource("6_lose")

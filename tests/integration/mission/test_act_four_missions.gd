@@ -191,3 +191,15 @@ func test_strike_pilot_holds_wings_level_while_its_glide_bombs_fall() -> void:
 	assert_int(player.bomb_pool.drop(player.bomb_bay.weapon, muzzle, 300.0)).is_greater_equal(0)
 	assert_bool(pilot.guided_bombs_falling()).is_true()
 	assert_float(pilot.poll(2).steer.x).is_equal(0.0)
+
+
+func test_mission_starts_its_music_track_and_finishes_with_a_stinger() -> void:
+	_load(M20, BOMBER)
+	assert_str(String(Music.current_track_id())).is_equal("finale")
+	assert_int(Music.level).is_equal(MusicLibraryDef.Level.EXPLORE)
+	var inputs: MusicIntensity.Inputs = _controller.music_inputs()
+	assert_bool(inputs.player_alive).is_true()
+	assert_float(inputs.time_left_s).is_greater(0.0)
+	_controller.director.abort()
+	assert_bool(Music.is_stinger_playing()).is_true()
+	Music.stop(0.0)

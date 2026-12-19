@@ -105,6 +105,7 @@ jobs:
           python3 tools/gen_ash_coast_maps.py --check
           python3 tools/gen_red_citadel_maps.py --check
           python3 tools/gen_sfx.py --check
+          python3 tools/gen_music.py --check
           python3 tools/gen_icons.py --check
           python3 tools/gen_invalid_fixtures.py --check
 

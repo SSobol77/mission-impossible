@@ -47,6 +47,7 @@ var _left: bool = false
 
 func _ready() -> void:
 	InputActions.install()
+	Music.play_menu()
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	var backdrop: ColorRect = ColorRect.new()
 	backdrop.color = UiKit.INK
