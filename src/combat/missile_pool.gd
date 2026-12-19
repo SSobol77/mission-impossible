@@ -70,11 +70,15 @@ func _ready() -> void:
 	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_multimesh = MultiMesh.new()
 	_multimesh.transform_format = MultiMesh.TRANSFORM_3D
-	var mesh: BoxMesh = BoxMesh.new()
-	mesh.size = Vector3(BODY_WIDTH, BODY_WIDTH, BODY_LENGTH)
-	var material: StandardMaterial3D = StandardMaterial3D.new()
-	material.albedo_color = Color(0.92, 0.92, 0.88)
-	mesh.material = material
+	# WP-BLU-MSL-IR (M4-12) for every missile in flight: one mesh keeps the pool at one draw call.
+	var mesh: Mesh = WeaponModels.mesh_at(WeaponModels.IR_MISSILE_BLUE)
+	if mesh == null:
+		var box: BoxMesh = BoxMesh.new()
+		box.size = Vector3(BODY_WIDTH, BODY_WIDTH, BODY_LENGTH)
+		var material: StandardMaterial3D = StandardMaterial3D.new()
+		material.albedo_color = Color(0.92, 0.92, 0.88)
+		box.material = material
+		mesh = box
 	_multimesh.mesh = mesh
 	_multimesh.instance_count = capacity
 	for slot: int in capacity:

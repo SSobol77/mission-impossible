@@ -1,9 +1,14 @@
 [gd_resource type="Resource" script_class="WeaponDef" format=3]
 
 [ext_resource type="Script" path="res://src/data/weapon_def.gd" id="1_def"]
+[ext_resource type="PackedScene" path="res://assets/weapons/blue/msl_rdr/wp_blu_msl_rdr.glb" id="2_blue"]
+[ext_resource type="PackedScene" path="res://assets/weapons/red/msl_rdr/wp_red_msl_rdr.glb" id="3_red"]
 
 [resource]
 script = ExtResource("1_def")
+store_model_blue = ExtResource("2_blue")
+store_model_red = ExtResource("3_red")
+max_visible_stores = 4
 id = &"radar_missile"
 name_key = &"WEAPON_RADAR_MISSILE"
 kind = 1

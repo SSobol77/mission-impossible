@@ -50,6 +50,8 @@ var upgrade_buttons: Dictionary[String, Button] = {}
 var selected_loadout: StringName = &""
 var launch_button: Button
 var back_button: Button
+## Stores of the selected loadout under the preview model (M4-12).
+var stores: WeaponMounts = WeaponMounts.new()
 ## Aircraft id -> its list button (locked ones are disabled).
 var aircraft_buttons: Dictionary[StringName, Button] = {}
 ## Loadout id -> its toggle button (rebuilt for each aircraft).
@@ -180,6 +182,7 @@ func select_loadout(loadout_id: StringName) -> bool:
 	for id: StringName in loadout_buttons:
 		loadout_buttons[id].button_pressed = id == loadout_id
 	_refresh_details()
+	_show_stores()
 	selection_changed.emit(selected.id, selected_loadout)
 	return true
 
@@ -300,6 +303,18 @@ func _show_model(def: AircraftDef) -> void:
 	var distance: float = maxf(radius, 1.0) / sin(deg_to_rad(_camera.fov * 0.5))
 	_camera.position = Vector3(0.0, distance * 0.45, distance)
 	_camera.look_at(Vector3.ZERO)
+	_show_stores()
+
+
+## Hangs the secondary weapon of the effective definition (aircraft + loadout) under the preview.
+func _show_stores() -> void:
+	if _model == null or selected == null:
+		return
+	var def: AircraftDef = effective_definition()
+	var weapon: WeaponDef = _weapon(def.secondary_weapon_id)
+	if weapon != null and weapon.kind != WeaponDef.Kind.MISSILE and weapon.kind != WeaponDef.Kind.BOMB:
+		weapon = null
+	stores.build(_model, weapon, def.secondary_ammo, def.team, def.hardpoints)
 
 
 func _focus() -> void:

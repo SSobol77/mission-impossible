@@ -104,6 +104,8 @@ func test_selection_is_passed_to_the_mission() -> void:
 	assert_str(String(sandbox.aircraft.definition.id)).is_equal("blue_fighter_t1")
 	assert_int(sandbox.aircraft.missile_launcher.ammo_left).is_equal(2)
 	assert_int(sandbox.aircraft.flare_charges).is_equal(6)
+	# M4-12: the flown aircraft hangs exactly its two missiles.
+	assert_int(sandbox.aircraft.mounts.visible_count()).is_equal(2)
 
 
 func test_bomber_choice_flies_with_bombs() -> void:
@@ -190,3 +192,15 @@ func test_campaign_purchases_reach_flight_without_touching_shared_content() -> v
 	assert_int(original.max_hp).is_equal(hp)
 	assert_float(shared.damage).is_equal(baseline)
 	assert_array([FileAccess.get_sha256(FIGHTER), FileAccess.get_sha256(path)]).is_equal(hashes)
+
+
+func test_loadout_changes_the_stores_under_the_preview() -> void:
+	var screen: HangarScreen = _hangar({HangarScreen.PARAMS_KEY: _mission()})
+	assert_int(screen.stores.visible_count()).is_equal(4)
+	screen.select_loadout(&"fighter_t1_flares")
+	assert_int(screen.stores.visible_count()).is_equal(2)
+	assert_bool(screen.select_aircraft(&"blue_bomber_t1")).is_true()
+	# Eight bombs, capped at the weapon's visible stores.
+	assert_int(screen.stores.visible_count()).is_equal(
+		(load("res://content/weapons/bomb_250.tres") as WeaponDef).max_visible_stores
+	)

@@ -68,6 +68,8 @@ var active: bool = true
 
 ## Presentation of the model: LOD1, engine loop speed, charred material (M4-10).
 var visual: AircraftVisual = AircraftVisual.new()
+## Secondary-weapon stores under the wings (M4-12).
+var mounts: WeaponMounts = WeaponMounts.new()
 var _muzzle: MuzzleState = MuzzleState.new()
 var _secondary_was_down: bool = false
 var _special_was_down: bool = false
@@ -146,6 +148,15 @@ func _build_from_definition() -> void:
 	_apply_model()
 	visual = AircraftVisual.new()
 	visual.setup(_model, definition.model_lod1, definition.lod1_distance)
+	mounts = WeaponMounts.new()
+	mounts.build(
+		_model,
+		secondary_weapon(),
+		secondary_ammo_left(),
+		definition.team,
+		definition.hardpoints,
+		definition.lod1_distance if definition.model_lod1 != null else 0.0
+	)
 
 
 ## Teleports the aircraft (mission start, respawn) without interpolating from the old pose.
@@ -226,7 +237,26 @@ func _process(_delta: float) -> void:
 	if definition.cruise_speed > 0.0:
 		visual.set_speed_ratio(flight.speed / definition.cruise_speed)
 	visual.set_damaged(health.ratio() < definition.damaged_hp_ratio and not health.is_dead())
+	mounts.set_remaining(secondary_ammo_left())
 	_update_muzzle_flash()
+
+
+## The missile or bomb weapon fired by the secondary input; null without one.
+func secondary_weapon() -> WeaponDef:
+	if missile_launcher != null:
+		return missile_launcher.weapon
+	if bomb_bay != null:
+		return bomb_bay.weapon
+	return null
+
+
+## Missiles or bombs left (0 without a secondary weapon).
+func secondary_ammo_left() -> int:
+	if missile_launcher != null:
+		return missile_launcher.ammo_left
+	if bomb_bay != null:
+		return bomb_bay.ammo_left
+	return 0
 
 
 ## FX-MUZZLE-MG: the flash shows for one rendered frame after each fired round, rolled by the

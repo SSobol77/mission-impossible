@@ -75,6 +75,14 @@ const ANY_BAND: int = -1
 ## plus `wind_drift` × wind (BombPool.release_velocity); 0 = wind has no extra effect on the bomb.
 @export_range(0.0, 2.0, 0.05) var wind_drift: float = 0.5
 
+@export_group("Model")
+## Store hung on the aircraft and munition in flight (art bible §7, M4-12), per faction; null = the
+## weapon has no visible store (guns, flak). `store_model_red` null = use the Blue model.
+@export var store_model_blue: PackedScene
+@export var store_model_red: PackedScene
+## Most stores drawn on one aircraft (presentation only; more ammo is carried out of sight).
+@export_range(0, 8) var max_visible_stores: int = 4
+
 @export_group("Band rules")
 ## Air weapons hit aircraft; ground-attack weapons (bombs, rockets) hit ground units.
 @export var hits_air: bool = true
@@ -93,6 +101,13 @@ func lifetime() -> float:
 ## Seconds between rounds.
 func fire_interval() -> float:
 	return 1.0 / fire_rate if fire_rate > 0.0 else INF
+
+
+## The store model for an aircraft of `team` (Red falls back to the Blue model); null = none.
+func store_model(team: Team.Faction) -> PackedScene:
+	if team == Team.Faction.RED and store_model_red != null:
+		return store_model_red
+	return store_model_blue
 
 
 ## True when a bomb may be released from `band`.
