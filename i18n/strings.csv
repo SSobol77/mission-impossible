@@ -398,3 +398,37 @@ MSG_M20_DONE,The counter-attack is broken. The war is over.,Kontratak odparty. W
 UNIT_RED_HQ_COMMAND,Red command block,Sztab Czerwonych
 UNIT_RED_HQ_COMMS,Red communications mast,Maszt łączności Czerwonych
 UNIT_RED_HQ_POWER,Red power hall,Elektrownia Czerwonych
+VO_CMD_OBJ_DONE_1,Objective complete. Good work.,Cel wykonany. Dobra robota.
+VO_CMD_OBJ_DONE_2,"Confirmed, objective complete.","Potwierdzam, cel wykonany."
+VO_CMD_OBJ_DONE_3,That's one off the list. Keep going.,Jeden punkt z listy odhaczony. Leć dalej.
+VO_CMD_OBJ_FAILED_1,We lost that objective. Regroup.,Straciliśmy ten cel. Przegrupuj się.
+VO_CMD_OBJ_FAILED_2,Objective failed. Focus on what's left.,Cel nieudany. Skup się na reszcie.
+VO_CMD_SUCCESS_1,Mission accomplished. Return to base.,Misja wykonana. Wracaj do bazy.
+VO_CMD_SUCCESS_2,Outstanding flying. All objectives met.,Świetny lot. Wszystkie cele osiągnięte.
+VO_CMD_FAILURE_1,"Mission failed. Pull out, we'll try again.","Misja nieudana. Wycofaj się, spróbujemy ponownie."
+VO_CMD_FAILURE_2,"Abort, abort. All units fall back.","Przerwać, przerwać. Wszystkie jednostki wycofać się."
+VO_WING_KILL_1,Splash one! Nice shot.,Jeden mniej! Ładny strzał.
+VO_WING_KILL_2,"Good kill, good kill.","Dobre trafienie, dobre trafienie."
+VO_WING_KILL_3,He's going down!,Spada!
+VO_WING_KILL_4,Target destroyed.,Cel zniszczony.
+VO_WING_HIT_1,"You're taking hits, shake him!","Obrywasz, zgub go!"
+VO_WING_HIT_2,"Watch it, you're hit!","Uważaj, dostałeś!"
+VO_WING_HIT_3,"Smoke on your wing, break off!","Dym na skrzydle, odbij!"
+VO_WING_MISSILE_1,"Missile on you, break! Flares!","Rakieta na tobie, odbij! Flary!"
+VO_WING_MISSILE_2,"Launch, launch! Change altitude!",Odpalenie! Zmień wysokość!
+VO_CMD_DOWN_1,Pilot down. Sending a replacement aircraft.,Pilot zestrzelony. Wysyłamy maszynę zastępczą.
+VO_CMD_DOWN_2,We lost you there. Get back in the fight.,Straciliśmy cię. Wracaj do walki.
+VO_CMD_WING_LOST_1,We lost a wingman. You're one short.,Straciliśmy skrzydłowego. Masz jednego mniej.
+VO_CMD_WING_LOST_2,Wingman down! Stay sharp.,Skrzydłowy zestrzelony! Bądź czujny.
+VO_GND_CAPTURED_1,Point captured! Thanks for the cover.,Punkt zdobyty! Dzięki za osłonę.
+VO_GND_CAPTURED_2,We hold the crossing!,Przeprawa jest nasza!
+VO_GND_LOST_1,They're pushing us back! Need air support!,Spychają nas! Potrzebne wsparcie z powietrza!
+VO_GND_LOST_2,"We lost the point, hit their armour!","Straciliśmy punkt, uderz w ich pancerz!"
+VO_RED_CONTACT_1,"(intercepted) Red flight airborne, intercept the Blue raiders.","(przechwycone) Klucz Czerwonych w powietrzu, przechwycić Niebieskich."
+VO_RED_CONTACT_2,(intercepted) Contact confirmed. Engaging.,(przechwycone) Kontakt potwierdzony. Atakujemy.
+VO_RED_CONTACT_3,"(intercepted) All fighters, scramble, scramble!","(przechwycone) Wszystkie myśliwce, alarmowy start!"
+RADIO_SPEAKER_COMMAND,Command,Dowództwo
+RADIO_SPEAKER_WINGMAN,Wingman,Skrzydłowy
+RADIO_SPEAKER_GROUND,Ground,Piechota
+RADIO_SPEAKER_RED,Red radio,Radio Czerwonych
+SET_SUBTITLES,Radio subtitles,Napisy radiowe

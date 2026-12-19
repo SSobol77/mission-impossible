@@ -10,7 +10,7 @@ Loops carry a RIFF `smpl` chunk with the loop points, so Godot's WAV importer
 ("Detect From WAV" loop mode) imports them as forward loops.
 
 IDs and variation counts follow `docs/assets/13-audio.md` §2 (SFX-ENG-*, SFX-WIND-SPEED, SFX-GUN-*,
-SFX-AA-FLAK, SFX-MSL-*, SFX-FLARE, SFX-HIT-*, SFX-EXP-AIR/GND-*, warning tones). Files are named
+SFX-AA-FLAK, SFX-MSL-*, SFX-FLARE, SFX-HIT-*, SFX-EXP-AIR/GND-*, warning tones, radio squelch M7-07). Files are named
 `sfx_neu_<name>[_<nn>|_loop].wav` (docs/assets/README.md §2) in `assets/audio/sfx/{combat,engines,cockpit,ui}`
 (UI sounds SFX-UI-*: M3-12).
 Gun loops place shots on a circular buffer, so the loop is seamless without a crossfade.
@@ -373,6 +373,25 @@ def msl_warn_loop() -> Samples:
     return _normalize(out, -6.0)
 
 
+def radio_squelch_on() -> Samples:
+    """Radio key-up (M7-07): a click, then a short burst of band-limited static (300 Hz-3.4 kHz)."""
+    count = _n(0.14)
+    click = _mul(_sine(count, 1400.0), _env_exp(count, 0.001, 0.006))
+    hiss = _lowpass(_highpass(_noise(count, 1201), 300.0), 3400.0)
+    hiss = _mul(hiss, [min(1.0, i / _n(0.01)) * (1.0 if i < _n(0.07) else max(0.0, 1.0 - (i - _n(0.07)) / _n(0.07))) for i in range(count)])
+    return _normalize(_fade(_mix((0.6, click), (1.0, hiss)), 0.001, 0.01), -14.0)
+
+
+def radio_squelch_off() -> Samples:
+    """Radio un-key (M7-07): the 'kshh' tail of static with a falling band, ending in a soft click."""
+    count = _n(0.22)
+    sweep = [3400.0 - 2400.0 * (i / count) for i in range(count)]
+    hiss = _lowpass(_highpass(_noise(count, 1202), 300.0), sweep)
+    hiss = _mul(hiss, _env_exp(count, 0.005, 0.07))
+    tail = [0.0] * (count - _n(0.012)) + _mul(_sine(_n(0.012), 900.0), _env_exp(_n(0.012), 0.001, 0.004))
+    return _normalize(_fade(_mix((1.0, hiss), (0.5, tail)), 0.002, 0.02), -15.0)
+
+
 # --- UI (M3-12, docs/assets/13-audio.md SFX-UI-*) -----------------------------------------------------
 
 
@@ -493,6 +512,8 @@ def _catalogue() -> dict[str, Callable[[], Samples]]:
     c["cockpit/sfx_neu_lock_tone.wav"] = lock_tone
     c["cockpit/sfx_neu_lock_warn.wav"] = lock_warn
     c["cockpit/sfx_neu_msl_warn_loop.wav"] = msl_warn_loop
+    c["cockpit/sfx_neu_radio_squelch_on.wav"] = radio_squelch_on
+    c["cockpit/sfx_neu_radio_squelch_off.wav"] = radio_squelch_off
     for name, fn in (
         ("tap", ui_tap), ("back", ui_back), ("confirm", ui_confirm), ("error", ui_error),
         ("purchase", ui_purchase), ("unlock", ui_unlock), ("toggle", ui_toggle), ("tick", ui_tick),

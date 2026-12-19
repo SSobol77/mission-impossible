@@ -64,6 +64,10 @@ const SFX_WORLD_TRIM_DB: float = -6.0
 ## Voice ducking: sidechain compressors keyed by the Voice bus.
 const DUCK_MUSIC_DB: float = -6.0
 const DUCK_SFX_WORLD_DB: float = -3.0
+## Radio band of the Voice bus (docs/assets/13 §4).
+const RADIO_LOW_HZ: float = 300.0
+const RADIO_HIGH_HZ: float = 3400.0
+const RADIO_DRIVE: float = 0.15
 
 
 class Voice:
@@ -146,6 +150,8 @@ static func ensure_buses() -> void:
 	_ensure_effect(BUS_MASTER, _limiter())
 	_ensure_effect(BUS_MUSIC, _ducker(DUCK_MUSIC_DB))
 	_ensure_effect(BUS_SFX_WORLD, _ducker(DUCK_SFX_WORLD_DB))
+	for effect: AudioEffect in radio_chain():
+		_ensure_effect(BUS_VOICE, effect)
 
 
 static func _ensure_effect(bus: StringName, effect: AudioEffect) -> void:
@@ -154,6 +160,23 @@ static func _ensure_effect(bus: StringName, effect: AudioEffect) -> void:
 		if AudioServer.get_bus_effect(index, i).get_class() == effect.get_class():
 			return
 	AudioServer.add_bus_effect(index, effect)
+
+
+## Radio processing of the Voice bus (docs/assets/13 §4, M7-07): band-pass 300 Hz-3.4 kHz and a light
+## overdrive, so recordings and the squelch sound like a radio channel.
+static func radio_chain() -> Array[AudioEffect]:
+	var high_pass: AudioEffectHighPassFilter = AudioEffectHighPassFilter.new()
+	high_pass.resource_name = "RadioHighPass"
+	high_pass.cutoff_hz = RADIO_LOW_HZ
+	var low_pass: AudioEffectLowPassFilter = AudioEffectLowPassFilter.new()
+	low_pass.resource_name = "RadioLowPass"
+	low_pass.cutoff_hz = RADIO_HIGH_HZ
+	var drive: AudioEffectDistortion = AudioEffectDistortion.new()
+	drive.resource_name = "RadioDrive"
+	drive.mode = AudioEffectDistortion.MODE_OVERDRIVE
+	drive.drive = RADIO_DRIVE
+	drive.post_gain = -2.0
+	return [high_pass, low_pass, drive]
 
 
 static func _limiter() -> AudioEffectHardLimiter:

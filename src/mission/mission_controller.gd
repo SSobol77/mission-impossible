@@ -11,7 +11,8 @@
 ## - a `MissionDirector` runs against a `SceneMissionWorld`, after units and pools each tick,
 ## - a `MissionWeather` (M7-02) starts with `MissionDef.weather` and follows SetWeather actions,
 ## - with `MissionDef.swap_area_marker`, an `AircraftSwap` offers the hangar stop (M7-05),
-## - the mission's music track starts and `MusicIntensity` drives the adaptive stems (M7-06).
+## - the mission's music track starts and `MusicIntensity` drives the adaptive stems (M7-06),
+## - `RadioChatter` turns mission events into radio lines for the HUD (M7-07).
 ## Mission selection: `SceneRouter.current_params["mission"]` (a `res://` path or a MissionDef),
 ## else the exported `mission`.
 class_name MissionController
@@ -34,6 +35,8 @@ const AUTOPILOT_PROFILE: String = "res://content/ai/fighter_pilot.tres"
 const PLAYER_SPAWN_MARKER: StringName = &"spawn_blue_player"
 ## After aircraft (0), AA guns (50) and the pools (100): objectives see this tick's combat.
 const DIRECTOR_PRIORITY: int = 200
+## Radio chatter catalogue (M7-07).
+const RADIO_CHATTER: String = "res://content/audio/radio_chatter.tres"
 ## Music intensity re-evaluation period (presentation, `_process`).
 const MUSIC_PERIOD_S: float = 0.25
 
@@ -61,6 +64,8 @@ var weather: MissionWeather
 var aircraft_swap: AircraftSwap
 ## Adaptive music rules (M7-06); null when the music library is missing.
 var music_intensity: MusicIntensity
+## Radio chatter (M7-07); null when the catalogue is missing.
+var radio: RadioChatter
 var _music_timer: float = 0.0
 
 
@@ -159,6 +164,7 @@ func setup() -> void:
 	_setup_wingmen(player)
 	_setup_aircraft_swap(player)
 	_setup_music(player)
+	_setup_radio(player)
 	if SceneRouter.current_params.get(AUTOPILOT_KEY, false) == true:
 		_engage_autopilot(player)
 	var perf_mode: PerfCapture.Mode = PerfCapture.mode_for(SceneRouter.current_params.get(PERF_KEY, 0))
@@ -184,6 +190,15 @@ func _setup_music(player: Aircraft) -> void:
 		return
 	music_intensity = MusicIntensity.new(Music.library)
 	player.health.damaged.connect(func(_applied: float, _info: DamageInfo) -> void: music_intensity.notify_damage())
+
+
+func _setup_radio(player: Aircraft) -> void:
+	if not ResourceLoader.exists(RADIO_CHATTER):
+		return
+	radio = RadioChatter.new(load(RADIO_CHATTER) as RadioChatterDef)
+	radio.name = "RadioChatter"
+	add_child(radio)
+	radio.bind(director, sandbox.combat_session, player, spawner, wingmen, ground_battle)
 
 
 func _process(delta: float) -> void:

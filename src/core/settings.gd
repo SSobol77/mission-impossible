@@ -50,6 +50,8 @@ const DEFAULTS: Dictionary = {
 		&"reduce_shake": false,
 		&"reduce_flashes": false,
 		&"hold_to_toggle": false,
+		## Radio subtitles in the HUD radio box (M7-07); squelch and voice play either way.
+		&"subtitles": true,
 	},
 	&"general":
 	{

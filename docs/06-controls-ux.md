@@ -131,7 +131,7 @@ with each device in CI.
 ## 4. Accessibility (MVP minimum)
 
 - Colour-blind safe palette option (Blue/Red → Blue/Orange with shape markers).
-- Subtitles for all radio chatter; text scale 100/125/150 %.
+- Subtitles for all radio chatter (toggle: Settings → Accessibility → Radio subtitles, default on; M7-07); text scale 100/125/150 %.
 - Reduce camera shake and flashes toggle.
 - Hold-to-toggle options for all hold actions.
 - Difficulty selectable per mission restart.
