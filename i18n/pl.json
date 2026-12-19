@@ -211,6 +211,8 @@
   "SET_TAB_AUDIO": "Dźwięk",
   "SET_TAB_LANGUAGE": "Język",
   "SET_TAB_ACCESSIBILITY": "Dostępność",
+  "SET_COPY_DIAGNOSTICS": "Kopiuj dane diagnostyczne",
+  "SET_DIAGNOSTICS_COPIED": "Dane diagnostyczne skopiowane. Wklej je do zgłoszenia błędu.",
   "SET_AUTO_FIRE": "Automatyczny ogień",
   "SET_AIM_ASSIST": "Wspomaganie celowania",
   "SET_TILT_STEERING": "Sterowanie przechyłem",

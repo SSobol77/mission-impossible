@@ -146,3 +146,12 @@ func test_panel_fits_phone_and_tablet() -> void:
 				. is_true()
 			)
 		assert_float(panel.tabs.get_tab_bar().size.y).is_greater_equal(56.0)
+
+
+func test_copy_diagnostics_puts_the_report_on_the_clipboard() -> void:
+	var panel: SettingsPanel = _panel()
+	assert_bool(panel.diagnostics_note.visible).is_false()
+	var text: String = panel.copy_diagnostics()
+	assert_str(text).starts_with(Diagnostics.HEADER)
+	assert_str(text).contains("quality_tier: ")
+	assert_bool(panel.diagnostics_note.visible).is_true()

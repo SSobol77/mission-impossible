@@ -211,6 +211,8 @@
   "SET_TAB_AUDIO": "Звук",
   "SET_TAB_LANGUAGE": "Язык",
   "SET_TAB_ACCESSIBILITY": "Доступность",
+  "SET_COPY_DIAGNOSTICS": "Копировать диагностику",
+  "SET_DIAGNOSTICS_COPIED": "Диагностика скопирована. Вставьте её в отчёт об ошибке.",
   "SET_AUTO_FIRE": "Автоогонь",
   "SET_AIM_ASSIST": "Помощь в прицеливании",
   "SET_TILT_STEERING": "Управление наклоном",
