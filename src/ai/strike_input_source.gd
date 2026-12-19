@@ -15,7 +15,8 @@
 ##   be when the bomb lands.
 ## - Break off: closer than `break_off_m` (or right after a release), fly towards `egress_point`
 ##   (straight on when it is Vector2.INF) until `extend_m` away from the target, then turn in for
-##   the next pass.
+##   the next pass. While its glide bombs fall (Bomber T3) it holds wings level instead, since the
+##   bombs follow its turn input.
 ## - `mark`: taps the special input (Mark ability) on the attack run, at most every `MARK_TICKS`.
 ## - Transit: with `transit_band` set (>= 0), flies in that band except on the attack run within
 ##   `run_in_m` of the target (e.g. a bomber crosses flak cover high and descends only to bomb).
@@ -105,6 +106,8 @@ func poll(tick: int) -> ControlIntent:
 		if dist >= extend_m:
 			_extending = false
 			passes += 1
+		elif guided_bombs_falling():
+			pass  # Wings level: the turn input would steer the glide bombs off the target (M7-05).
 		elif egress_point != Vector2.INF:
 			_steer_to(intent, egress_point - at, flight)
 		return _finish(intent)
@@ -140,6 +143,18 @@ func poll(tick: int) -> ControlIntent:
 		elif dist <= break_off_m:
 			_extending = true
 	return _finish(intent)
+
+
+## True while glide bombs (`WeaponDef.guided`) released by this aircraft are still falling: they
+## follow the carrier's turn input, so the pilot holds its course until they land.
+func guided_bombs_falling() -> bool:
+	var bay: BombBay = aircraft.bomb_bay
+	return (
+		bay != null
+		and bay.weapon.guided
+		and aircraft.bomb_pool != null
+		and aircraft.bomb_pool.guided_in_flight(aircraft) > 0
+	)
 
 
 ## Direction to point the nose for a bomb run in wind (M7-03): the ground track must pass upwind of

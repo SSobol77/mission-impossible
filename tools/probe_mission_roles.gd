@@ -87,7 +87,8 @@ func _ready() -> void:
 		if objective is EscortUnitDef:
 			_escort_group = (objective as EscortUnitDef).escort_group
 		var destroy: DestroyTargetsDef = objective as DestroyTargetsDef
-		if destroy != null and destroy.role == ObjectiveDef.Role.PRIMARY:
+		# Stage targets (M7-05 finale) lead to the primary, so they count as primary sites too.
+		if destroy != null and destroy.role in [ObjectiveDef.Role.PRIMARY, ObjectiveDef.Role.STAGE]:
 			_primary_groups.append_array(destroy.target_groups())
 			# Map-placed targets (M7-03 bridge spans): the groups spawned on the target markers.
 			for group: SpawnGroupDef in mission.spawn_groups:

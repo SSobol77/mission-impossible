@@ -100,6 +100,10 @@ and RTB keep their priority. Aircraft machine guns (`twin_mg`, `light_mg`) hit g
 | Patrol boat (Red, M14) | 90, armour 3 | — | — | `TRUCK` convoy unit on a sea lane (9 m/s, `ConvoyVehicle`) |
 | Harbour crane (Red, M14) | 220, armour 4 | — | — | `STRUCTURE`, secondary strike target |
 | Coastal bunker (Red, M12) | 260, armour 12 | — | — | `STRUCTURE` on the beach dunes; bombs or the T3 fighter's radar missiles |
+| Tunnel gate (Red, M17) | 240, armour 6 | — | — | `STRUCTURE` in the mountain pass, secondary target; bombs or radar missiles |
+| HQ command block (Red, M20) | 320, armour 6 | — | — | `STRUCTURE` on the citadel plateau, finale stage 2 |
+| HQ comms mast (Red, M20) | 200, armour 4 | — | — | `STRUCTURE`, finale stage 2 |
+| HQ power hall (Red, M20) | 260, armour 5 | — | — | `STRUCTURE`, finale stage 2 |
 | Airfield | 800 | — | — | Spawns enemy fighters until destroyed/disabled |
 | HQ | 1,000 | Light AA | LOW, MID | Act finale targets |
 

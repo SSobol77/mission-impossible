@@ -22,6 +22,8 @@ const PAUSE: StringName = &"pause"
 const WINGMAN_ATTACK: StringName = &"wingman_attack"
 const WINGMAN_COVER: StringName = &"wingman_cover"
 const WINGMAN_GROUND: StringName = &"wingman_ground"
+## Hangar stop at a friendly airfield (M7-05 finale): opens the aircraft swap overlay; HUD command.
+const HANGAR: StringName = &"hangar"
 
 ## Analog actions keep their own dead zone at 0; DeviceInputSource applies the radial dead zone
 ## and response curve from Settings to the stick vector instead.
@@ -45,6 +47,7 @@ static func all() -> Array[StringName]:
 		WINGMAN_ATTACK,
 		WINGMAN_COVER,
 		WINGMAN_GROUND,
+		HANGAR,
 	]
 
 
@@ -68,6 +71,7 @@ static func install() -> int:
 	created += _ensure(WINGMAN_ATTACK, DIGITAL_DEADZONE, [_key(KEY_1), _button(JOY_BUTTON_DPAD_LEFT)])
 	created += _ensure(WINGMAN_COVER, DIGITAL_DEADZONE, [_key(KEY_2), _button(JOY_BUTTON_Y)])
 	created += _ensure(WINGMAN_GROUND, DIGITAL_DEADZONE, [_key(KEY_3), _button(JOY_BUTTON_DPAD_RIGHT)])
+	created += _ensure(HANGAR, DIGITAL_DEADZONE, [_key(KEY_H), _button(JOY_BUTTON_BACK)])
 	# Godot's built-in UI actions carry no face buttons: menus need A = accept, B = cancel.
 	_ensure_event(&"ui_accept", _button(JOY_BUTTON_A))
 	_ensure_event(&"ui_cancel", _button(JOY_BUTTON_B))

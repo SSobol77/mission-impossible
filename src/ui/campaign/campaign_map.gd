@@ -6,7 +6,8 @@
 ## Session: `SceneRouter.current_params[CampaignService.PARAM]`, else the last played save slot
 ## (`general/last_slot`, slot 1 when none) is opened.
 ## After the first completion of an act's finale the act-complete screen (ActCompletePanel) opens over
-## the map once, listing the aircraft the finale unlocked.
+## the map once, listing the aircraft the finale unlocked. After the last act (M20) its button leads
+## to the campaign end sequence and credits (CreditsScreen, M7-05).
 class_name CampaignMap
 extends Control
 
@@ -17,6 +18,8 @@ const PATH: String = "res://src/ui/campaign/campaign_map.tscn"
 const CAMPAIGN: String = "res://content/campaign/blue_campaign.tres"
 const BRIEFING: String = "res://src/ui/mission/briefing.tscn"
 const MAIN_MENU: String = "res://src/ui/main_menu/main_menu.tscn"
+## Campaign end sequence (M7-05), after the act-complete screen of the last act.
+const CREDITS: String = "res://src/ui/campaign/credits.tscn"
 const DEFAULT_SLOT: int = 1
 ## Screens narrower than this width / height ratio stack the panel under the map.
 const STACK_BELOW_ASPECT: float = 1.6
@@ -104,15 +107,19 @@ func show_act_complete(finished: CampaignActDef, unlocked: Array[StringName]) ->
 	add_child(shade)
 	add_child(overlay)
 	act_complete = ActCompletePanel.new(finished, campaign.act(finished.number + 1), unlocked)
-	act_complete.closed.connect(_close_act_complete.bind(shade, overlay))
+	var last_act: bool = campaign.act(finished.number + 1) == null
+	act_complete.closed.connect(_close_act_complete.bind(shade, overlay, last_act))
 	overlay.add_child(act_complete)
 	act_complete.continue_button.grab_focus()
 
 
-func _close_act_complete(shade: ColorRect, overlay: CenterContainer) -> void:
+func _close_act_complete(shade: ColorRect, overlay: CenterContainer, last_act: bool) -> void:
 	act_complete = null
 	shade.queue_free()
 	overlay.queue_free()
+	if last_act:
+		_go(CREDITS)
+		return
 	if view.buttons.has(selected):
 		view.buttons[selected].grab_focus()
 

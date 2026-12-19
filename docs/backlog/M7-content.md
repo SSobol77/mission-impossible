@@ -39,7 +39,7 @@ depends: M7-04
 **Scope:** Finale supports mid-mission aircraft swap at a friendly airfield (land → hangar overlay → take off).
 
 **Acceptance criteria**
-- [ ] Campaign end sequence and credits; finale smoke test covers all stages.
+- [x] Campaign end sequence and credits; finale smoke test covers all stages.
 
 ## [M7-06] Music system and soundtrack
 labels: type:content, area:audio, prio:P1, size:M

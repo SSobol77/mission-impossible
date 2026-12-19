@@ -48,6 +48,7 @@ python3 tools/gen_border_kit.py [--check]  # Border Skies kit (props, roads, lan
 python3 tools/gen_biome_kits.py [--check]  # M7-01 Iron Valley, Ash Coast, Red Citadel kits (16 props, landmarks, ground material, sky, sample tile, kit scene each)
 python3 tools/gen_iron_valley_maps.py [--check]  # M7-03 Iron Valley terrain (6 km, 3x3 chunks), Act II maps M06-M10 (markers, convoy lanes, scenery, lights), wagon/cooling tower/bridge span models
 python3 tools/gen_ash_coast_maps.py [--check]  # M7-04 Ash Coast terrain (6 km, coast-following grid), Act III maps M11-M15 (sea spawns, beach lanes, patrol boat lane), ship/patrol boat/crane/bunker models
+python3 tools/gen_red_citadel_maps.py [--check]  # M7-05 Red Citadel terrain (6 km valley, ridges with passes, citadel plateau), Act IV maps M16-M20 (convoy lane, SAM grid, finale with hangar stop), HQ parts + tunnel gate models
 PROBE_SCREENSHOT_DIR=/tmp/kits xvfb-run -a godot --rendering-driver opengl3 --resolution 1280x720 --path . res://tools/probe_biome_kits.tscn  # biome kit draw calls/primitives + screenshots + prop line-up; PROBE_KITS=ash_coast PROBE_TIER=low
 xvfb-run -a godot --rendering-driver opengl3 --resolution 1280x720 --path . res://tools/probe_map_render.tscn  # Act I map draw calls/primitives from 8 poses (tier HIGH); PROBE_TIER=low|medium|high, PROBE_MAPS=res://..., PROBE_SCREENSHOT_DIR=/tmp/maps
 tools/probe_layout.sh /tmp/layout   # M6-08 layout audit of 10 screens x 6 screen shapes (dp, cutout), screenshots + layout.jsonl

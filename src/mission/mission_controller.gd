@@ -9,7 +9,8 @@
 ## - `MissionDef.wingmen` allied AI wingmen are placed in formation next to the player (M4-06),
 ## - with `MissionDef.ground_battle`, a `GroundBattle` (+ view) runs on the mission's lanes (M4-04),
 ## - a `MissionDirector` runs against a `SceneMissionWorld`, after units and pools each tick,
-## - a `MissionWeather` (M7-02) starts with `MissionDef.weather` and follows SetWeather actions.
+## - a `MissionWeather` (M7-02) starts with `MissionDef.weather` and follows SetWeather actions,
+## - with `MissionDef.swap_area_marker`, an `AircraftSwap` offers the hangar stop (M7-05).
 ## Mission selection: `SceneRouter.current_params["mission"]` (a `res://` path or a MissionDef),
 ## else the exported `mission`.
 class_name MissionController
@@ -53,6 +54,8 @@ var quality_governor: QualityGovernor
 var perf_capture: PerfCapture
 ## Wind, visibility, radar range and light (M7-02).
 var weather: MissionWeather
+## Hangar stop at a friendly airfield (M7-05); null unless `MissionDef.swap_area_marker` is set.
+var aircraft_swap: AircraftSwap
 
 
 ## Runs before the sibling Aircraft's `_ready` (the whole subtree enters the tree before any node is
@@ -148,6 +151,7 @@ func setup() -> void:
 	director.start(mission, world)
 	# The director resets all mission streams before pilots retain their RNG.
 	_setup_wingmen(player)
+	_setup_aircraft_swap(player)
 	if SceneRouter.current_params.get(AUTOPILOT_KEY, false) == true:
 		_engage_autopilot(player)
 	var perf_mode: PerfCapture.Mode = PerfCapture.mode_for(SceneRouter.current_params.get(PERF_KEY, 0))
@@ -176,6 +180,23 @@ func _setup_wingmen(player: Aircraft) -> void:
 	wingmen.setup(
 		player, player.definition, mission.wingman_profile, mission.wingmen, sandbox, Rng.stream(&"wingmen"), sandbox
 	)
+
+
+func _setup_aircraft_swap(player: Aircraft) -> void:
+	if mission.swap_area_marker == &"":
+		return
+	aircraft_swap = AircraftSwap.new()
+	aircraft_swap.name = "AircraftSwap"
+	aircraft_swap.process_physics_priority = DIRECTOR_PRIORITY + 1
+	add_child(aircraft_swap)
+	aircraft_swap.setup(mission, world, player)
+	var owned: Variant = SceneRouter.current_params.get(AircraftUnlocks.UNLOCKS_KEY, null)
+	if owned != null:
+		aircraft_swap.unlocks = AircraftUnlocks.from_param(owned)
+	var active: Variant = SceneRouter.current_params.get(CampaignService.PARAM)
+	if active is CampaignService:
+		var session: CampaignService = active
+		aircraft_swap.modifier = session.modified_aircraft
 
 
 func _setup_ground_battle() -> void:

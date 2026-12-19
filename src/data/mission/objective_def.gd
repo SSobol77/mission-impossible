@@ -8,8 +8,11 @@
 @abstract class_name ObjectiveDef
 extends Resource
 
-## Primary decides success (1★); all secondaries give 2★; the bonus gives 3★.
-enum Role { PRIMARY = 0, SECONDARY = 1, BONUS = 2 }
+## Primary decides success (1★); all secondaries give 2★; the bonus gives 3★. STAGE (M7-05): a
+## required step of a multi-stage mission before the primary (finale): it gives no star, and the
+## mission fails when a stage fails. Triggers chain the stages (ObjectiveStateCondition →
+## ActivateObjectiveAction).
+enum Role { PRIMARY = 0, SECONDARY = 1, BONUS = 2, STAGE = 3 }
 ## Runtime states, shared by the director and trigger conditions. Transitions are one-way.
 enum State { INACTIVE = 0, ACTIVE = 1, COMPLETED = 2, FAILED = 3 }
 
@@ -60,7 +63,7 @@ func _error(message: String) -> String:
 
 
 static func role_name(value: Role) -> String:
-	return ["primary", "secondary", "bonus"][value]
+	return ["primary", "secondary", "bonus", "stage"][value]
 
 
 static func state_name(value: State) -> String:

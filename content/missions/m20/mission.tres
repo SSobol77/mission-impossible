@@ -1,0 +1,290 @@
+[gd_resource type="Resource" script_class="MissionDef" format=3]
+
+[ext_resource type="Script" path="res://src/data/mission/mission_def.gd" id="1_mission_def"]
+[ext_resource type="PackedScene" path="res://content/missions/m20/map.tscn" id="2_map"]
+[ext_resource type="Resource" path="res://content/aircraft/blue_bomber_t3.tres" id="3_blue_bomber_t3"]
+[ext_resource type="Resource" path="res://content/aircraft/blue_scout_t3.tres" id="4_blue_scout_t3"]
+[ext_resource type="Resource" path="res://content/aircraft/blue_fighter_t3.tres" id="5_blue_fighter_t3"]
+[ext_resource type="Script" path="res://src/data/mission/recon_targets_def.gd" id="6_recon_targets_def"]
+[ext_resource type="Script" path="res://src/data/mission/destroy_targets_def.gd" id="7_destroy_targets_def"]
+[ext_resource type="Script" path="res://src/data/mission/protect_asset_def.gd" id="8_protect_asset_def"]
+[ext_resource type="Script" path="res://src/data/mission/reward_def.gd" id="9_reward_def"]
+[ext_resource type="Script" path="res://src/data/mission/spawn_group_def.gd" id="10_spawn_group_def"]
+[ext_resource type="Resource" path="res://content/units/blue_airfield.tres" id="11_blue_airfield"]
+[ext_resource type="Resource" path="res://content/units/red_hq_command.tres" id="12_red_hq_command"]
+[ext_resource type="Resource" path="res://content/units/red_hq_comms.tres" id="13_red_hq_comms"]
+[ext_resource type="Resource" path="res://content/units/red_hq_power.tres" id="14_red_hq_power"]
+[ext_resource type="Resource" path="res://content/units/red_sam_site.tres" id="15_red_sam_site"]
+[ext_resource type="Resource" path="res://content/units/red_aa_gun.tres" id="16_red_aa_gun"]
+[ext_resource type="Resource" path="res://content/aircraft/red_fighter_t2.tres" id="17_red_fighter_t2"]
+[ext_resource type="Resource" path="res://content/ai/fighter_pilot.tres" id="18_fighter_pilot"]
+[ext_resource type="Resource" path="res://content/aircraft/red_bomber_t2.tres" id="19_red_bomber_t2"]
+[ext_resource type="Resource" path="res://content/ai/red_bomber.tres" id="20_red_bomber"]
+[ext_resource type="Script" path="res://src/data/mission/show_message_action_def.gd" id="21_show_message_action_def"]
+[ext_resource type="Script" path="res://src/data/mission/time_condition_def.gd" id="22_time_condition_def"]
+[ext_resource type="Script" path="res://src/data/mission/trigger_def.gd" id="23_trigger_def"]
+[ext_resource type="Script" path="res://src/data/mission/trigger_condition_def.gd" id="24_trigger_condition_def"]
+[ext_resource type="Script" path="res://src/data/mission/trigger_action_def.gd" id="25_trigger_action_def"]
+[ext_resource type="Script" path="res://src/data/mission/activate_objective_action_def.gd" id="26_activate_objective_action_def"]
+[ext_resource type="Script" path="res://src/data/mission/objective_state_condition_def.gd" id="27_objective_state_condition_def"]
+[ext_resource type="Script" path="res://src/data/mission/spawn_group_action_def.gd" id="28_spawn_group_action_def"]
+[ext_resource type="Script" path="res://src/data/aircraft_def.gd" id="29_aircraft_def"]
+[ext_resource type="Resource" path="res://content/ai/wingman.tres" id="30_wingman"]
+[ext_resource type="Script" path="res://src/data/mission/objective_def.gd" id="31_objective_def"]
+
+[sub_resource type="Resource" id="Objective_recon"]
+script = ExtResource("6_recon_targets_def")
+target_markers = Array[StringName]([&"target_hq_command", &"target_hq_comms", &"target_hq_power"])
+photo_range_m = 300.0
+photo_time_s = 1.5
+requires_camera = false
+id = &"recon"
+role = 3
+title_key = &"OBJ_M20_RECON"
+
+[sub_resource type="Resource" id="Objective_strike"]
+script = ExtResource("7_destroy_targets_def")
+target_markers = Array[StringName]([&"hq_command", &"hq_comms", &"hq_power"])
+id = &"strike"
+role = 3
+title_key = &"OBJ_M20_STRIKE"
+active_at_start = false
+hidden_until_active = true
+
+[sub_resource type="Resource" id="Objective_hold"]
+script = ExtResource("8_protect_asset_def")
+asset_group = &"airfield"
+min_survivors = 1
+duration_s = 150.0
+id = &"hold"
+title_key = &"OBJ_M20_HOLD"
+active_at_start = false
+hidden_until_active = true
+
+[sub_resource type="Resource" id="Objective_sams_down"]
+script = ExtResource("7_destroy_targets_def")
+target_group = &"sam_gate_west"
+extra_groups = Array[StringName]([&"sam_gate_east"])
+id = &"sams_down"
+role = 1
+title_key = &"OBJ_M20_SAMS"
+
+[sub_resource type="Resource" id="Objective_counter_down"]
+script = ExtResource("7_destroy_targets_def")
+target_group = &"counter_north"
+extra_groups = Array[StringName]([&"counter_east"])
+id = &"counter_down"
+role = 2
+title_key = &"OBJ_M20_COUNTER"
+
+[sub_resource type="Resource" id="Rewards"]
+script = ExtResource("9_reward_def")
+base_credits = 500
+per_star_credits = 150
+per_kill_credits = 8
+sectors_flipped = Array[StringName]([&"sector_h1"])
+
+[sub_resource type="Resource" id="Group_airfield"]
+script = ExtResource("10_spawn_group_def")
+id = &"airfield"
+unit = ExtResource("11_blue_airfield")
+spawn_marker = &"airfield_asset"
+team = 0
+spawn_at_start = true
+
+[sub_resource type="Resource" id="Group_hq_command"]
+script = ExtResource("10_spawn_group_def")
+id = &"hq_command"
+unit = ExtResource("12_red_hq_command")
+spawn_marker = &"hq_command"
+spawn_at_start = true
+
+[sub_resource type="Resource" id="Group_hq_comms"]
+script = ExtResource("10_spawn_group_def")
+id = &"hq_comms"
+unit = ExtResource("13_red_hq_comms")
+spawn_marker = &"hq_comms"
+spawn_at_start = true
+
+[sub_resource type="Resource" id="Group_hq_power"]
+script = ExtResource("10_spawn_group_def")
+id = &"hq_power"
+unit = ExtResource("14_red_hq_power")
+spawn_marker = &"hq_power"
+spawn_at_start = true
+
+[sub_resource type="Resource" id="Group_sam_gate_west"]
+script = ExtResource("10_spawn_group_def")
+id = &"sam_gate_west"
+unit = ExtResource("15_red_sam_site")
+spawn_marker = &"sam_gate_west"
+spawn_at_start = true
+
+[sub_resource type="Resource" id="Group_sam_gate_east"]
+script = ExtResource("10_spawn_group_def")
+id = &"sam_gate_east"
+unit = ExtResource("15_red_sam_site")
+spawn_marker = &"sam_gate_east"
+spawn_at_start = true
+
+[sub_resource type="Resource" id="Group_aa_west"]
+script = ExtResource("10_spawn_group_def")
+id = &"aa_west"
+unit = ExtResource("16_red_aa_gun")
+count = 2
+spawn_marker = &"aa_west"
+spawn_at_start = true
+
+[sub_resource type="Resource" id="Group_aa_east"]
+script = ExtResource("10_spawn_group_def")
+id = &"aa_east"
+unit = ExtResource("16_red_aa_gun")
+count = 2
+spawn_marker = &"aa_east"
+spawn_at_start = true
+
+[sub_resource type="Resource" id="Group_red_patrol"]
+script = ExtResource("10_spawn_group_def")
+id = &"red_patrol"
+unit = ExtResource("17_red_fighter_t2")
+count = 2
+spawn_marker = &"spawn_red_patrol"
+ai_profile = ExtResource("18_fighter_pilot")
+patrol_marker = &"area_citadel"
+spawn_at_start = true
+delay_s = 120.0
+interval_s = 1.5
+
+[sub_resource type="Resource" id="Group_counter_north"]
+script = ExtResource("10_spawn_group_def")
+id = &"counter_north"
+unit = ExtResource("19_red_bomber_t2")
+count = 3
+spawn_marker = &"spawn_counter_north"
+ai_profile = ExtResource("20_red_bomber")
+patrol_marker = &"area_airfield"
+delay_s = 10.0
+interval_s = 10.0
+
+[sub_resource type="Resource" id="Group_counter_escort"]
+script = ExtResource("10_spawn_group_def")
+id = &"counter_escort"
+unit = ExtResource("17_red_fighter_t2")
+count = 2
+spawn_marker = &"spawn_counter_west"
+ai_profile = ExtResource("18_fighter_pilot")
+patrol_marker = &"area_airfield"
+delay_s = 10.0
+interval_s = 1.5
+
+[sub_resource type="Resource" id="Group_counter_east"]
+script = ExtResource("10_spawn_group_def")
+id = &"counter_east"
+unit = ExtResource("19_red_bomber_t2")
+count = 3
+spawn_marker = &"spawn_counter_east"
+ai_profile = ExtResource("20_red_bomber")
+patrol_marker = &"area_airfield"
+delay_s = 70.0
+interval_s = 10.0
+
+[sub_resource type="Resource" id="Act_start"]
+script = ExtResource("21_show_message_action_def")
+text_key = &"MSG_M20_START"
+duration_s = 7.0
+
+[sub_resource type="Resource" id="Cond_start"]
+script = ExtResource("22_time_condition_def")
+after_s = 0.5
+
+[sub_resource type="Resource" id="Trigger_start"]
+script = ExtResource("23_trigger_def")
+id = &"start"
+conditions = Array[ExtResource("24_trigger_condition_def")]([SubResource("Cond_start")])
+actions = Array[ExtResource("25_trigger_action_def")]([SubResource("Act_start")])
+
+[sub_resource type="Resource" id="Act_to_strike"]
+script = ExtResource("21_show_message_action_def")
+text_key = &"MSG_M20_RECON_DONE"
+duration_s = 7.0
+
+[sub_resource type="Resource" id="Act_to_strike_on0"]
+script = ExtResource("26_activate_objective_action_def")
+objective_id = &"strike"
+
+[sub_resource type="Resource" id="Cond_to_strike"]
+script = ExtResource("27_objective_state_condition_def")
+objective_id = &"recon"
+
+[sub_resource type="Resource" id="Trigger_to_strike"]
+script = ExtResource("23_trigger_def")
+id = &"to_strike"
+conditions = Array[ExtResource("24_trigger_condition_def")]([SubResource("Cond_to_strike")])
+actions = Array[ExtResource("25_trigger_action_def")]([SubResource("Act_to_strike"), SubResource("Act_to_strike_on0")])
+
+[sub_resource type="Resource" id="Act_to_hold"]
+script = ExtResource("21_show_message_action_def")
+text_key = &"MSG_M20_COUNTER"
+speaker = 2
+duration_s = 7.0
+
+[sub_resource type="Resource" id="Act_to_hold_on0"]
+script = ExtResource("26_activate_objective_action_def")
+objective_id = &"hold"
+
+[sub_resource type="Resource" id="Act_to_hold_sp0"]
+script = ExtResource("28_spawn_group_action_def")
+group_id = &"counter_north"
+
+[sub_resource type="Resource" id="Act_to_hold_sp1"]
+script = ExtResource("28_spawn_group_action_def")
+group_id = &"counter_escort"
+
+[sub_resource type="Resource" id="Act_to_hold_sp2"]
+script = ExtResource("28_spawn_group_action_def")
+group_id = &"counter_east"
+
+[sub_resource type="Resource" id="Cond_to_hold"]
+script = ExtResource("27_objective_state_condition_def")
+objective_id = &"strike"
+
+[sub_resource type="Resource" id="Trigger_to_hold"]
+script = ExtResource("23_trigger_def")
+id = &"to_hold"
+conditions = Array[ExtResource("24_trigger_condition_def")]([SubResource("Cond_to_hold")])
+actions = Array[ExtResource("25_trigger_action_def")]([SubResource("Act_to_hold"), SubResource("Act_to_hold_on0"), SubResource("Act_to_hold_sp0"), SubResource("Act_to_hold_sp1"), SubResource("Act_to_hold_sp2")])
+
+[sub_resource type="Resource" id="Act_victory"]
+script = ExtResource("21_show_message_action_def")
+text_key = &"MSG_M20_DONE"
+duration_s = 6.0
+
+[sub_resource type="Resource" id="Cond_victory"]
+script = ExtResource("27_objective_state_condition_def")
+objective_id = &"hold"
+
+[sub_resource type="Resource" id="Trigger_victory"]
+script = ExtResource("23_trigger_def")
+id = &"victory"
+conditions = Array[ExtResource("24_trigger_condition_def")]([SubResource("Cond_victory")])
+actions = Array[ExtResource("25_trigger_action_def")]([SubResource("Act_victory")])
+
+[resource]
+script = ExtResource("1_mission_def")
+id = &"m20"
+title_key = &"MISSION_M20_TITLE"
+briefing_key = &"MISSION_M20_BRIEFING"
+map_scene = ExtResource("2_map")
+mission_seed = 20261244
+allowed_aircraft = Array[ExtResource("29_aircraft_def")]([ExtResource("3_blue_bomber_t3"), ExtResource("4_blue_scout_t3"), ExtResource("5_blue_fighter_t3")])
+recommended_role = 2
+player_lives = 3
+wingmen = 2
+wingman_profile = ExtResource("30_wingman")
+time_limit_s = 900.0
+swap_area_marker = &"area_airfield"
+swap_land_s = 3.0
+objectives = Array[ExtResource("31_objective_def")]([SubResource("Objective_recon"), SubResource("Objective_strike"), SubResource("Objective_hold"), SubResource("Objective_sams_down"), SubResource("Objective_counter_down")])
+triggers = Array[ExtResource("23_trigger_def")]([SubResource("Trigger_start"), SubResource("Trigger_to_strike"), SubResource("Trigger_to_hold"), SubResource("Trigger_victory")])
+spawn_groups = Array[ExtResource("10_spawn_group_def")]([SubResource("Group_airfield"), SubResource("Group_hq_command"), SubResource("Group_hq_comms"), SubResource("Group_hq_power"), SubResource("Group_sam_gate_west"), SubResource("Group_sam_gate_east"), SubResource("Group_aa_west"), SubResource("Group_aa_east"), SubResource("Group_red_patrol"), SubResource("Group_counter_north"), SubResource("Group_counter_escort"), SubResource("Group_counter_east")])
+rewards = SubResource("Rewards")

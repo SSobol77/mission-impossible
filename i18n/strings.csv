@@ -333,3 +333,68 @@ MSG_M15_START,Bombers taking off. Stay close to them.,Bombowce startują. Trzyma
 MSG_M15_WAVE_1,Red fighters over the sea ahead!,Myśliwce Czerwonych nad morzem przed nami!
 MSG_M15_WAVE_2,"More fighters from the north, heavy ones!","Kolejne myśliwce z północy, ciężkie!"
 MSG_M15_SAM_DOWN,Cape SAM is down. The route is open.,SAM na przylądku zniszczony. Trasa otwarta.
+HANGAR_BUTTON,Hangar,Hangar
+HANGAR_SWAP_TITLE,Hangar: change aircraft,Hangar: zmiana samolotu
+HANGAR_TAKE_OFF,Take off,Start
+CAMPAIGN_COMPLETE,Campaign complete,Kampania ukończona
+"CAMPAIGN_EPILOGUE","The Red Citadel has fallen. Its radar grid is dark, its headquarters lie in ruins and the last Red counter-attack broke over Blue's own airfield. The border skies belong to the Blue Clans again.","Czerwona Cytadela upadła. Jej sieć radarów zgasła, kwatera główna leży w gruzach, a ostatni kontratak Czerwonych załamał się nad lotniskiem Niebieskich. Niebo nad granicą znów należy do Klanów Niebieskich."
+CAMPAIGN_CREDITS_BUTTON,Credits,Napisy końcowe
+CREDITS_SKIP,Skip,Pomiń
+CREDITS_GAME,Game,Gra
+CREDITS_DESIGN,Design and direction,Projekt i kierownictwo
+CREDITS_CODE,Programming,Programowanie
+CREDITS_ART,Art,Grafika
+CREDITS_AUDIO,Sound,Dźwięk
+CREDITS_FONTS,Fonts,Czcionki
+CREDITS_ENGINE,Engine and tools,Silnik i narzędzia
+CREDITS_THANKS,Thanks,Podziękowania
+CREDITS_THANKS_PLAYERS,Thank you for flying with the Blue Clans.,Dziękujemy za loty z Klanami Niebieskimi.
+MISSION_M16_TITLE,Citadel Approach,Podejście do Cytadeli
+MISSION_M16_BRIEFING,"The road north leads to the Red Citadel. Photograph six sites along the approach: the valley road, the barracks camp, the fuel depot, the eastern pass, the western radar and the citadel gate. Two SAM sites guard the ridges; keep to the valley and away from their missile range.","Droga na północ prowadzi do Czerwonej Cytadeli. Sfotografuj sześć miejsc na podejściu: drogę w dolinie, obóz koszar, skład paliwa, wschodnią przełęcz, zachodni radar i bramę cytadeli. Dwa stanowiska SAM pilnują grzbietów; trzymaj się doliny, z dala od zasięgu ich rakiet."
+OBJ_M16_PHOTOS,Photograph the 6 approach sites,Sfotografuj 6 miejsc na podejściu
+OBJ_M16_RADAR,Destroy the western radar,Zniszcz zachodni radar
+OBJ_M16_WATCHER,Shoot down the Watcher drone,Zestrzel drona Obserwatora
+MSG_M16_START,"Citadel in sight. Cameras ready, stay low in the valley.","Cytadela w zasięgu wzroku. Kamery gotowe, trzymaj się nisko w dolinie."
+MSG_M16_FIGHTERS,Red fighters scrambled from the north!,Myśliwce Czerwonych startują z północy!
+MSG_M16_DONE,All sites photographed. Head home.,Wszystkie miejsca sfotografowane. Wracaj do bazy.
+MISSION_M17_TITLE,Mountain Pass,Górska przełęcz
+MISSION_M17_BRIEFING,"Two supply convoys are crossing the eastern pass toward the citadel gate. Destroy at least 8 of the 12 trucks before they reach the gate; if 5 get through, the citadel is resupplied. The tunnel gates in the pass shelter the convoys.","Dwa konwoje zaopatrzenia przejeżdżają wschodnią przełęcz w stronę bramy cytadeli. Zniszcz co najmniej 8 z 12 ciężarówek, zanim dotrą do bramy; jeśli przejedzie 5, cytadela zostanie zaopatrzona. Bramy tuneli na przełęczy osłaniają konwoje."
+OBJ_M17_CONVOY,Destroy 8 of 12 convoy trucks,Zniszcz 8 z 12 ciężarówek konwoju
+OBJ_M17_GATES,Destroy both tunnel gates,Zniszcz obie bramy tuneli
+OBJ_M17_FIGHTERS,Shoot down the escort fighters,Zestrzel myśliwce eskorty
+MSG_M17_START,Convoy entering the pass. Hit them before the gate.,"Konwój wjeżdża na przełęcz. Uderz, zanim dotrze do bramy."
+MSG_M17_FIGHTERS,Red fighters over the pass!,Myśliwce Czerwonych nad przełęczą!
+MSG_M17_SECOND,Second convoy coming through the pass.,Drugi konwój wjeżdża na przełęcz.
+UNIT_RED_TUNNEL_GATE,Red tunnel gate,Brama tunelu Czerwonych
+MISSION_M18_TITLE,Last Airfield,Ostatnie lotnisko
+MISSION_M18_BRIEFING,"Red throws everything at our last airfield in the mountains. Three bomber waves come from the north, east and west, each with an escort. Stop the bombers before they reach the airfield: three bombers over the field and we lose it.","Czerwoni rzucają wszystko na nasze ostatnie lotnisko w górach. Trzy fale bombowców nadlatują z północy, wschodu i zachodu, każda z eskortą. Zatrzymaj bombowce, zanim dotrą nad lotnisko: trzy bombowce nad pasem i tracimy je."
+OBJ_M18_RAIDS,Stop the bomber waves,Zatrzymaj fale bombowców
+OBJ_M18_AIRFIELD,Keep the airfield standing,Utrzymaj lotnisko
+OBJ_M18_ESCORTS,Shoot down all escorts,Zestrzel całą eskortę
+MSG_M18_START,All aircraft up. Defend the field.,Wszystkie maszyny w powietrze. Brońcie lotniska.
+MSG_M18_NORTH,Bombers inbound from the north!,Bombowce nadlatują z północy!
+MSG_M18_EAST,Second wave from the east!,Druga fala od wschodu!
+MSG_M18_WEST,"Heavy bombers from the west, the last push!","Ciężkie bombowce od zachodu, ostatnie natarcie!"
+MSG_M18_DONE,The airfield holds. Red is out of bombers.,Lotnisko się trzyma. Czerwonym skończyły się bombowce.
+MISSION_M19_TITLE,Air Defence Grid,Sieć obrony przeciwlotniczej
+MISSION_M19_BRIEFING,"Under cover of night, destroy the four radars of the citadel air defence grid on the ridges and behind the citadel. Six SAM sites protect them; each SAM locks slowly once its radar is gone. Without the grid the finale can begin.","Pod osłoną nocy zniszcz cztery radary sieci obrony przeciwlotniczej cytadeli na grzbietach i za cytadelą. Chroni je sześć stanowisk SAM; każdy SAM namierza wolniej, gdy jego radar zniknie. Bez tej sieci możemy rozpocząć finał."
+OBJ_M19_RADARS,Destroy the 4 grid radars,Zniszcz 4 radary sieci
+OBJ_M19_SAMS,Destroy all 6 SAM sites,Zniszcz wszystkie 6 stanowisk SAM
+OBJ_M19_WATCHER,Shoot down the Watcher drone,Zestrzel drona Obserwatora
+MSG_M19_START,"Lights out. Radars first, then the SAMs.","Gasimy światła. Najpierw radary, potem SAM-y."
+MSG_M19_FIGHTERS,Night fighters scrambled!,Nocne myśliwce startują!
+MSG_M19_DONE,The grid is blind. The citadel is open.,Sieć jest ślepa. Cytadela stoi otworem.
+MISSION_M20_TITLE,Red Citadel,Czerwona Cytadela
+MISSION_M20_BRIEFING,The final strike. First fly over the citadel and mark the three HQ buildings. Then destroy them: land on our airfield to switch to a bomber in the hangar if you need one. Red will counter-attack the airfield; hold it until the counter-attack is broken.,"Ostateczne uderzenie. Najpierw przeleć nad cytadelą i oznacz trzy budynki dowództwa. Potem je zniszcz: wyląduj na naszym lotnisku, by w hangarze przesiąść się do bombowca, jeśli trzeba. Czerwoni zaatakują lotnisko; utrzymaj je, aż kontratak zostanie odparty."
+OBJ_M20_RECON,Mark the 3 HQ buildings,Oznacz 3 budynki dowództwa
+OBJ_M20_STRIKE,"Destroy the HQ: command, comms, power","Zniszcz dowództwo: sztab, łączność, zasilanie"
+OBJ_M20_HOLD,Hold the airfield against the counter-attack,Utrzymaj lotnisko podczas kontrataku
+OBJ_M20_SAMS,Destroy the citadel SAM sites,Zniszcz stanowiska SAM cytadeli
+OBJ_M20_COUNTER,Shoot down the counter-attack bombers,Zestrzel bombowce kontrataku
+MSG_M20_START,This is it. Fly over the citadel and mark the HQ.,To już to. Przeleć nad cytadelą i oznacz dowództwo.
+MSG_M20_RECON_DONE,HQ marked. Destroy it; the hangar is open if you need a bomber.,"Dowództwo oznaczone. Zniszcz je; hangar jest otwarty, jeśli potrzebujesz bombowca."
+MSG_M20_COUNTER,The HQ is down! Red bombers are heading for our airfield!,Dowództwo zniszczone! Bombowce Czerwonych lecą na nasze lotnisko!
+MSG_M20_DONE,The counter-attack is broken. The war is over.,Kontratak odparty. Wojna skończona.
+UNIT_RED_HQ_COMMAND,Red command block,Sztab Czerwonych
+UNIT_RED_HQ_COMMS,Red communications mast,Maszt łączności Czerwonych
+UNIT_RED_HQ_POWER,Red power hall,Elektrownia Czerwonych
