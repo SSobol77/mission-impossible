@@ -103,6 +103,7 @@ jobs:
           python3 tools/gen_biome_kits.py --check
           python3 tools/gen_iron_valley_maps.py --check
           python3 tools/gen_ash_coast_maps.py --check
+          python3 tools/gen_red_citadel_maps.py --check
           python3 tools/gen_sfx.py --check
           python3 tools/gen_icons.py --check
           python3 tools/gen_invalid_fixtures.py --check
@@ -226,6 +227,17 @@ jobs:
             test "${PIPESTATUS[0]}" -eq 0
           done
           PROBE_MISSION=res://content/missions/m11/mission.tres timeout 600 "$GODOT_BIN" --headless --fixed-fps 60 \
+            --path . res://tools/probe_mission_route.tscn 2>&1 | grep '"mission"'
+          test "${PIPESTATUS[0]}" -eq 0
+
+      - name: Act IV probes (M17 mountain pass convoy; M16 citadel approach recon route)
+        run: |
+          # M18-M20 (interception, SAM grid, multi-stage finale with the hangar swap) need a human pilot;
+          # the finale's stages are covered by tests/integration/mission/test_act_four_missions.gd.
+          PROBE_MISSION=res://content/missions/m17/mission.tres PROBE_AIRCRAFT=blue_fighter_t3 \
+            timeout 900 "$GODOT_BIN" --headless --fixed-fps 60 --path . res://tools/probe_mission_roles.tscn 2>&1 | grep '"mission"'
+          test "${PIPESTATUS[0]}" -eq 0
+          PROBE_MISSION=res://content/missions/m16/mission.tres timeout 600 "$GODOT_BIN" --headless --fixed-fps 60 \
             --path . res://tools/probe_mission_route.tscn 2>&1 | grep '"mission"'
           test "${PIPESTATUS[0]}" -eq 0
 

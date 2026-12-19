@@ -34,6 +34,33 @@ campaign map the 16 mission nodes sit on a 5 × 5 grid (columns 0.1-0.9, rows 0.
 so that the 112 × 80 node buttons never overlap on any of the six audited screen shapes
 (`tools/probe_layout.sh`, 60/60 clean).
 
+**Act IV graph and campaign end (M7-05).** M15 → M16 (citadel approach recon) → two branches,
+M17 (mountain pass convoy) and M18 (last airfield defence); M19 (air defence grid) needs both, and
+M20 (Red Citadel) is the act and campaign finale (`CampaignActDef.finale = m20`, no act 5). The 21
+mission nodes use free slots of the 5 × 5 map grid. After the first M20 success the act-complete
+screen offers "Credits" instead of "Continue" (`ActCompletePanel`, `next_act == null`); it opens
+`src/ui/campaign/credits.tscn` (`CreditsScreen`): the epilogue (`CAMPAIGN_EPILOGUE`), then the
+roll (design, code, procedural art and audio tools, OFL fonts, engine), which holds 6 s, scrolls
+at 60 units/s and ends on the main menu; Skip, Back/Esc/gamepad B and the Android back gesture
+leave at once.
+
+**Multi-stage missions (M7-05).** `ObjectiveDef.Role.STAGE` marks a required step that leads to the
+primary objective: it gives no star, and a failed stage fails the mission like a failed primary
+(`MissionDirector._check_end`, reason `PRIMARY_FAILED`). Stages chain through triggers
+(`ObjectiveStateConditionDef` on the finished stage → `ActivateObjectiveActionDef` for the next
+one); the primary may then start inactive. Validation: the first stage must be active at start, an
+inactive primary needs stages, at most `MissionDef.MAX_STAGES` (4). The HUD prefixes stage lines
+with "» ".
+
+**Hangar stop (M7-05).** `MissionDef.swap_area_marker` (a Blue area, usually the airfield) and
+`swap_land_s` (default 3 s) enable an in-flight aircraft swap: landed means inside the area, alive
+and in the LOW band; after `swap_land_s` the `AircraftSwap` node (`src/mission/aircraft_swap.gd`)
+offers the other allowed aircraft (higher tiers only when unlocked, campaign upgrades applied) and
+the `HangarOverlay` (`src/ui/mission/hangar_overlay.gd`) shows a Hangar button (H / gamepad Back).
+The list pauses the mission; choosing swaps `Aircraft.swap_definition()` in place with full HP and
+the new loadout, "Take off" resumes without a swap. The player must leave the area before the next
+stop. A swap writes an `aircraft_swap` event to the replay log.
+
 **SAM introduction (M11).** M11 is the first mission with a SAM site: a radar-linked SAM locks in
 2 s, without a living radar within 1.5 km in 5 s (`SamSite.current_lock_time`). The photo targets
 sit on the cliff edge 150 m seaward of each radar; the SAMs stand about 1 km inland, so the recon
@@ -74,11 +101,11 @@ radar: a radio call explains the radar link 12 s in, another when the radar is d
 | M13 | III | INTERCEPT | Storm Front | Weather (wind, reduced visibility) |
 | M14 | III | STRIKE | Harbour | Ships as static targets |
 | M15 | III | ESCORT | Cliffs | Act III finale |
-| M16 | IV | RECON | Citadel Approach | |
-| M17 | IV | CONVOY HUNT | Mountain Pass | |
-| M18 | IV | DEFEND | Last Airfield | |
-| M19 | IV | STRIKE | Air Defence Grid | |
-| M20 | IV | FINALE | Red Citadel | Multi-stage, campaign end |
+| M16 | IV | RECON | Citadel Approach | Six sites, SAMs 1 km behind them |
+| M17 | IV | CONVOY HUNT | Mountain Pass | Convoy lane to the citadel gate, tunnel gates |
+| M18 | IV | DEFEND | Last Airfield | Three raids with T2/T3 bombers |
+| M19 | IV | STRIKE | Air Defence Grid | Night, 4 radars + 6 SAMs |
+| M20 | IV | FINALE | Red Citadel | Multi-stage, hangar swap, campaign end |
 
 ## 4. Mission data format (`content/missions/<id>/mission.tres`)
 
@@ -170,6 +197,11 @@ locale column). Error lines are `res://path: message (rule N)`. CLI: `tools/vali
 | M13 | `content/missions/m13/` | DEFEND in a storm (M7-04), overcast, `storm` weather (wind, short visibility). Fighter T3 or T2, 2 AI wingmen, 3 lives, 7 min. Three raids of 3 Red T2 bombers (north at 15 s, east at 110 s, south at 205 s), each with a 2-fighter escort (T3 in the south raid), fly to the Blue beachhead depot (team 0). Primary on all three raid groups, fails when 4 bombers have been over `area_beachhead`. Bonus: all escorts down. |
 | M14 | `content/missions/m14/` | STRIKE on shipping (M7-04), dusk. Bomber T2 only (guns cannot hurt the ships' armour), 3 lives, 9 min. Four `red_cargo_ship`s (220 HP, armour 8, ships as static targets at sea level) at the harbour berths; primary `DestroyTargetsDef` with `target_markers` `ship_1..4`. Secondary: the two harbour cranes. Bonus: two `red_patrol_boat`s (`ConvoyVehicle`s on the sea lane `lane_patrol`, from 20 s). The harbour SAM covers the berths from 800-900 m inland (radar-linked); the flak pairs stand more than 500 m from every berth, so a bomber that crosses HIGH and descends only for the run is out of their reach. |
 | M15 | `content/missions/m15/` | ESCORT, Act III finale (M7-04), overcast. Fighter T3 (recommended), fighter T2 or scout T3, 2 AI wingmen, 3 lives, 7 min. Three Blue T2 bombers take off at 20 s in the south-west and fly along the coast to `area_fortress` in the north; primary `EscortUnitDef`, 2 of 3 must arrive. Secondary: the cape SAM at the start of the track; the harbour SAM covers its end from inland. Bonus: Red wave 1 (3 T2 fighters from the west at 15 s); wave 2 (3 T3 fighters from the north-east at 40 s). Rewards flip `sector_b1`; the first success unlocks `blue_bomber_t3` and completes Act III. |
+| M16 | `content/missions/m16/` | RECON, Act IV opener (M7-05), Red Citadel, clear day. Scout T3 (recommended) or T2, 2 lives, 10 min. Primary `ReconTargetsDef` on six sites (250 m, 1.5 s, camera): valley road, barracks camp, fuel depot, eastern pass, western radar, citadel gate. The two SAMs stand > 1 km behind every site (as in M11); flak pairs at the camp, depot and gate. Secondary: the western radar. Bonus: the Watcher drone. Two T2 fighters at 180 s. |
+| M17 | `content/missions/m17/` | CONVOY HUNT (M7-05), clear day. Bomber T3, fighter T3, bomber T2 or fighter T2, 2 AI wingmen, 3 lives, 8 min. Two convoys of 6 trucks (0 s and 100 s) drive `lane_convoy` from the east edge through the eastern pass to the citadel gate; primary: destroy 8 of 12, fails when 5 reach `area_gate`. Secondary: the two `red_tunnel_gate`s in the pass. Bonus: two T3 fighters at 90 s. Flips `sector_h3`. |
+| M18 | `content/missions/m18/` | DEFEND, the last airfield (M7-05), dusk. Fighter T3 or T2, 2 AI wingmen, 3 lives, 8 min. Raids of 3 Red bombers from the north (T2, 15 s), east (T2, 120 s) and west (T3, 225 s), each with a 2-fighter escort (the west escort flies the ace profile), to the Blue airfield; primary on all raid groups, fails when 3 bombers reach the airfield area. Secondary: the airfield stands to the end (`ProtectAssetDef`, no duration). Bonus: all escorts. |
+| M19 | `content/missions/m19/` | STRIKE at night (M7-05), `night` weather. Bomber T3 (recommended), fighter T3 or bomber T2, 2 AI wingmen, 3 lives, 10 min. Primary: the four grid radars (west and east ridges, north, citadel). Secondary: all six SAM sites (each beside a radar, two at the citadel gate). Bonus: the Watcher. Two T3 night fighters at 150 s. Flips `sector_h2`. |
+| M20 | `content/missions/m20/` | FINALE, Red Citadel (M7-05), dusk. Bomber T3 (recommended), scout T3 or fighter T3, 2 AI wingmen, 3 lives, 15 min, hangar stop on `area_airfield`. Stage 1 `recon`: fly over the three HQ buildings (300 m, 1.5 s, no camera needed). Stage 2 `strike` (activated by stage 1): destroy `red_hq_command`, `red_hq_comms` and `red_hq_power` on the citadel plateau. Primary `hold` (activated by stage 2, which also launches the counter-attack: 3 T2 bombers + 2 T2 fighters at once, 3 more bombers 60 s later): the airfield stands for 150 s. Secondary: the two flank SAMs (> 1 km from the HQ, no radar: the grid fell in M19, so they lock in 5 s). Bonus: the counter-attack bombers. Two T2 fighters patrol the citadel from 120 s; flak pairs stand > 500 m from the HQ. Flips `sector_h1`; completing it ends the campaign (credits). |
 The player's aircraft is the mission's first allowed aircraft unless the `aircraft` SceneRouter param
 (hangar, M4) names another allowed one (`MissionController.player_aircraft`, applied before the
 aircraft node is ready). Completability evidence: `tools/probe_mission_route.tscn` flies a scripted,
@@ -233,3 +265,18 @@ wingmen still attacked the probe's targets on command.
 | M13 | Informational only (as M02 and M09): fails in role and control runs. | Fails. | Needs a human run: 9 bombers in three storm raids, 4 may reach the beachhead; tune after the playtest. |
 | M14 | Bomber T2 (CI, `PROBE_PRIMARY=first`): success in 147 s, 1 star, 1 loss; default order: 212 s, 2 stars. | Fails (out of lives, nothing sunk). | Check the bomb-sight over water and whether the SAM is avoidable for a human. |
 | M15 | Fighter T3 (CI): success in 92 s, 3 stars, 8 kills. Fighter T2 and scout T3 fail (two bombers lost about 60 s in). | Fails with every aircraft (two bombers lost at about 59 s). | The scripted escort is weak; check with a human that the T2 fighter and the scout can win it, otherwise ease wave 2. |
+
+**Act IV probe results and playtest notes (M7-05, Pilot difficulty; the M16 route and the M17 run
+are CI steps).** M7-05 also fixed the strike autopilot for glide bombs: the bombs follow the
+carrier's turn input, and the probe used to turn away right after the release, steering every bomb
+off target (0 kills in M14 and M17). `StrikeInputSource` now holds wings level while its glide
+bombs fall (`guided_bombs_falling()`); the T3 bomber then scores 11 kills in M17. The finale's
+stages and the hangar swap are covered by `tests/integration/mission/test_act_four_missions.gd`.
+
+| Mission | Scripted result | Control (no player) | Playtest notes (human check still open) |
+|---------|-----------------|---------------------|-----------------------------------------|
+| M16 | Scripted route in the HIGH band (CI): success in 76 s, 1 star, no loss. | - | Check that the six sites read as a route and that the SAM warnings stay silent on the photo pass. |
+| M17 | Fighter T3 (CI): success in 156 s, 2 stars, 11 kills. Bombers T3 and T2: 11 kills but 5 trucks escape. | Fails (out of lives at 70 s). | Check whether a human bomber can stop the convoy; otherwise slow the trucks or lower the requirement. |
+| M18 | Informational only (as M09 and M13): the probe has no interception pilot; fails in role and control runs (raids reach the field at about 80 s). | Fails. | Needs a human run with wingmen; ease the first raid if the field falls before the second. |
+| M19 | Bombers T3/T2 and fighter T3 lose all lives to the SAM grid (1 kill). | Fails. | Needs a human run: the six radar-linked SAMs cover every radar; tune SAM placement in M7-10 (#78). |
+| M20 | All roles lose all lives (bomber T3: HQ destroyed, then lost to the counter-attack and the citadel patrol; 5 kills). The probe cannot use the hangar swap. | Fails. | Needs a human run of the whole finale: recon with the scout, swap to the bomber, swap to the fighter for the hold. |

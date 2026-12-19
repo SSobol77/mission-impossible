@@ -136,6 +136,20 @@ original sizes; the shipped maps share the 6 × 6 km terrain. Measured
 on llvmpipe HIGH: 33 draw calls, ≤ 27.2k primitives on all five maps; review sheets:
 `docs/assets/review/m7-04/` (with the campaign map on a 16:9 phone).
 
+Act IV maps (M7-05): `tools/gen_red_citadel_maps.py` (deterministic, `--check` in CI) builds one
+6 × 6 km Red Citadel terrain shared by M16-M20: a valley from the last Blue airfield (250, 1450) in
+the south to the citadel plateau (0, -1450) in the north, between a western and an eastern ridge
+(up to ~75 m) cut by passes, a massif behind the citadel and snow mountains outside the 2 km play
+edge. The altitude bands are absolute (LOW 30 m), so the valley floor stays at 4-12 m and the
+citadel plateau at 26 m; only the ridges and the outer ring rise above LOW. Roads: the convoy road
+from the east edge through the eastern pass to the citadel gate (M17 `lane_convoy`), the valley
+road from the airfield and a side road through the western pass. Scenery: the user's citadel model
+(scale 2 on the plateau), the M7-01 radar station, the Blue airfield; props from the citadel kit
+(curtain walls, watchtowers, dragon's teeth, camp, fuel depot, radar domes, SAM pits, pine groves,
+snow pines on the ring). The map table above lists the original sizes; the shipped maps share the
+6 × 6 km terrain. Measured on llvmpipe HIGH: 35 draw calls, ≤ 25.7k primitives; review sheets:
+`docs/assets/review/m7-05/`.
+
 M00 (M3-08, art M5-11): markers on the M1 test terrain (player spawn south, target drone circuit centre, AA site, low-pass area); the dam spans the river in the north and the Blue airfield lies south-east. All Act I map scenes are written by `tools/gen_border_kit.py`.
 
 ## 4. Example sketch — M01 "Eyes on the River" (500 m grid)
