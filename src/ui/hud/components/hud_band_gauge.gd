@@ -38,7 +38,7 @@ func _ready() -> void:
 
 func set_band(value: AltitudeBand.Band, animate: bool = true) -> void:
 	band = value
-	_label.text = "Band %s" % AltitudeBand.name_of(band)
+	_label.text = tr("HUD_BAND") % AltitudeBand.name_of(band)
 	if _tween != null:
 		_tween.kill()
 	if animate and is_inside_tree():

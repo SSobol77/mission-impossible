@@ -199,7 +199,7 @@ func open_campaign(slot: int) -> void:
 	if err != OK:
 		slot_picker.hide()
 		_show_info(_campaign_button)
-		_body.text = "Campaign %d: %s" % [slot, error_string(err)]
+		_body.text = tr("CAMPAIGN_LOAD_ERROR") % [slot, error_string(err)]
 		return
 	settings_store.call("set_value", &"general", &"last_slot", slot)
 	_go(CampaignMap.PATH, {CampaignService.PARAM: campaign})

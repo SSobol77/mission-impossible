@@ -16,13 +16,23 @@ const RESULTS_DELAY_S: float = 2.5
 ## Gap between the star sounds of the results screen.
 const STAR_SOUND_GAP_S: float = 0.35
 const LAYER: int = 60
-const REASON_TEXT: PackedStringArray = [
-	"Primary objective completed",
-	"Primary objective failed",
-	"All aircraft lost",
-	"Time is up",
-	"Mission aborted",
+## Translation keys of MissionResult.reason, in enum order.
+const REASON_KEYS: PackedStringArray = [
+	"RESULT_REASON_PRIMARY_DONE",
+	"RESULT_REASON_PRIMARY_FAILED",
+	"RESULT_REASON_ALL_LOST",
+	"RESULT_REASON_TIME_UP",
+	"RESULT_REASON_ABORTED",
 ]
+## Star reasons from MissionDirector (and the layout probe) to translation keys; unknown ones are capitalised.
+const STAR_REASON_KEYS: Dictionary[String, String] = {
+	"primary objective completed": "STAR_PRIMARY",
+	"all secondary objectives completed": "STAR_SECONDARY",
+	"all secondaries completed": "STAR_SECONDARY",
+	"all_secondaries": "STAR_SECONDARY",
+	"bonus objective completed": "STAR_BONUS",
+	"no_damage": "STAR_NO_DAMAGE",
+}
 
 ## False in tests: scene changes are only reported via `navigation_requested`.
 var navigate: bool = true
@@ -54,17 +64,17 @@ func is_showing() -> bool:
 ## Text lines of the results panel (tested): outcome, reason, stars, star reasons, kills, time, credits.
 static func result_lines(r: MissionResult) -> PackedStringArray:
 	var out: PackedStringArray = PackedStringArray()
-	out.append("MISSION COMPLETE" if r.succeeded() else "MISSION FAILED")
-	out.append(REASON_TEXT[r.reason])
+	out.append(_t("RESULT_COMPLETE" if r.succeeded() else "RESULT_FAILED"))
+	out.append(_t(REASON_KEYS[r.reason]))
 	out.append(MissionHud.stars_text(r.stars))
 	for reason: String in r.star_reasons:
-		out.append("★ " + reason.capitalize())
-	out.append("Kills %d" % r.kills)
-	out.append("Time %s" % MissionHud.format_time(r.time_s))
+		out.append("★ " + star_reason_text(reason))
+	out.append(_t("RESULT_KILLS") % r.kills)
+	out.append(_t("RESULT_TIME") % MissionHud.format_time(r.time_s))
 	if r.campaign_error != OK:
-		out.append("Progress not saved: " + error_string(r.campaign_error))
+		out.append(_t("RESULT_NOT_SAVED") % error_string(r.campaign_error))
 	else:
-		out.append("Credits +%d" % (r.campaign_credits if r.campaign_credits >= 0 else r.credits))
+		out.append(_t("RESULT_CREDITS") % (r.campaign_credits if r.campaign_credits >= 0 else r.credits))
 	return out
 
 
@@ -77,8 +87,8 @@ func show_result(p_result: MissionResult) -> void:
 		_box.add_child(UiKit.label(lines[i], _line_variation(i, lines[i])))
 	var buttons: HBoxContainer = UiKit.hbox()
 	_box.add_child(buttons)
-	retry_button = UiKit.button("Retry", retry)
-	continue_button = UiKit.button("Continue", continue_to_menu, UiSounds.CONFIRM)
+	retry_button = UiKit.button(tr("RESULT_RETRY"), retry)
+	continue_button = UiKit.button(tr("RESULT_CONTINUE"), continue_to_menu, UiSounds.CONFIRM)
 	buttons.add_child(continue_button)
 	buttons.add_child(retry_button)
 	var pause_menu: PauseMenu = get_parent().get_node_or_null(^"PauseMenu") as PauseMenu
@@ -91,11 +101,23 @@ func show_result(p_result: MissionResult) -> void:
 	shown.emit(result)
 
 
+## Translated text of one star reason.
+static func star_reason_text(reason: String) -> String:
+	if STAR_REASON_KEYS.has(reason):
+		return _t(STAR_REASON_KEYS[reason])
+	return reason.capitalize()
+
+
+static func _t(key: String) -> String:
+	return String(TranslationServer.translate(key))
+
+
 ## Outcome as a heading, stars and credits in Objective yellow (rewards), the rest as body text.
 static func _line_variation(index: int, line: String) -> StringName:
 	if index == 0:
 		return UiTheme.HEADING
-	if line.begins_with("★") or line.begins_with("☆") or line.begins_with("Credits"):
+	var credits_prefix: String = _t("RESULT_CREDITS").get_slice("%", 0)
+	if line.begins_with("★") or line.begins_with("☆") or line.begins_with(credits_prefix):
 		return UiTheme.REWARD
 	return &""
 

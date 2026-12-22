@@ -34,7 +34,7 @@ func _ready() -> void:
 
 func set_ratio(value: float) -> void:
 	ratio = clampf(value, 0.0, 1.0)
-	_label.text = "HP %d%%" % roundi(ratio * 100.0)
+	_label.text = tr("HUD_HP") % roundi(ratio * 100.0)
 	set_process(is_low())
 	if not is_low():
 		_flash_on = false

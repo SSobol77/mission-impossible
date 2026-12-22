@@ -28,7 +28,7 @@ Every implementation pass is recorded in `docs/development/implementation_index.
 godot --headless --path . --import    # reimport assets
 godot --headless --path . -s tools/economy_report.gd    # M7-10 credit curve per act vs. price of every upgrade (break-even star share)
 godot --headless --path . -s tools/validate_content.gd   # content rules 1-5 + validate(); -- --dir <res://...> --i18n <res://dir>
-python3 tools/check_i18n.py            # M7-08 language files i18n/<tag>.json (JSON, duplicate keys, tag, key set, placeholders)
+python3 tools/check_i18n.py            # M7-08 language files i18n/<tag>.json (JSON, duplicate keys, tag, key set, placeholders) + L6 no literal UI text in src/ui (M8-09)
 python3 tools/gen_cjk_font.py [--check] [--source NotoSansSC[wght].ttf]  # Noto Sans SC subset for zh-Hans (downloads the pinned source)
 python3 tools/gen_invalid_fixtures.py [--check]  # one-defect fixtures for the validator (tests/fixtures/invalid_content)
 ./tools/export_linux.sh               # Linux release export + tar.gz with install.sh/uninstall.sh (needs 4.8 templates)

@@ -139,12 +139,19 @@ static func weapons_line(def: AircraftDef) -> String:
 	if secondary != null and def.secondary_ammo > 0:
 		parts.append("%s ×%d" % [TranslationServer.translate(secondary.name_key), def.secondary_ammo])
 	if def.special_ability_id == Aircraft.FLARES_ABILITY and def.special_charges > 0:
-		parts.append("Flares ×%d" % def.special_charges)
+		parts.append(TranslationServer.translate("HANGAR_FLARES") % def.special_charges)
 	if def.special_ability_id == Aircraft.RECON_CAMERA_ABILITY:
-		parts.append("Recon camera")
+		parts.append(TranslationServer.translate("HANGAR_RECON"))
 	if def.mark != null:
-		parts.append("Mark")
+		parts.append(TranslationServer.translate("HANGAR_MARK"))
 	return "   ".join(parts)
+
+
+## Translated "speed · HP · power" line of the upgraded definition (EconomyDef.summary is the debug form).
+static func performance_text(def: AircraftDef) -> String:
+	return (
+		TranslationServer.translate("HANGAR_PERFORMANCE") % [def.max_speed, def.max_hp, roundi(def.power_scale * 100)]
+	)
 
 
 static func _weapon(weapon_id: StringName) -> WeaponDef:
@@ -250,17 +257,16 @@ func _refresh_details() -> void:
 	var def: AircraftDef = effective_definition()
 	if campaign != null:
 		var state: CampaignState = campaign.snapshot()
-		_balance.text = "Credits  %d" % state.credits
-		_performance.text = EconomyDef.summary(def)
+		_balance.text = tr("CAMPAIGN_CREDITS") % state.credits
+		_performance.text = performance_text(def)
 		for track: String in upgrade_buttons:
 			var price: int = CampaignService.ECONOMY.price(state, def.id, track)
 			var level: int = CampaignService.ECONOMY.level(state, def.id, track)
-			var cost: String = "%d cr" % price if price > 0 else "MAX"
-			upgrade_buttons[track].text = "%s   %d/3   ·   %s" % [track.capitalize(), level, cost]
+			var cost: String = tr("HANGAR_COST") % price if price > 0 else tr("HANGAR_MAX")
+			upgrade_buttons[track].text = tr("HANGAR_UPGRADE_ROW") % [tr("UPGRADE_" + track.to_upper()), level, cost]
 			upgrade_buttons[track].disabled = price <= 0 or price > state.credits
 	_name.text = tr(def.name_key)
-	var role: String = AircraftDef.Role.keys()[def.role]
-	_role.text = "%s · T%d" % [role.capitalize(), def.tier]
+	_role.text = "%s · T%d" % [tr(BriefingScreen.role_key(def.role)), def.tier]
 	_weapons.text = weapons_line(def)
 	var values: Dictionary[StringName, float] = stat_values(def)
 	for stat: StringName in STATS:

@@ -114,6 +114,10 @@ locale picks the language: exact tag, then the same language with a compatible s
 duplicate keys, a tag that does not match the file name, missing/extra/blank texts and placeholders
 (`%s`, `%d`, `%%`, `{name}`) that differ from English; `tools/gen_cjk_font.py --check` checks that the
 CJK font covers every character; `validate_content` checks every content key in every file.
+Rule L6 (M8-09) of `check_i18n.py` rejects literal player-visible text in `src/ui/**/*.gd` (a string with a
+letter passed to `UiKit.button/label/stepper` or assigned to `.text`): use `tr("KEY")`, or
+`TranslationServer.translate` in static functions. Exempt: `src/ui/debug/`, `layout_audit.gd`, the title
+"Sky Clans %s" and the tier code "T%d". Text built in a variable first is not caught: review it by hand.
 
 **Campaign map (M5-04).** Main Menu → `Campaign` → slot → Campaign Map
 (`src/ui/campaign/campaign_map.tscn`): act header, credits, sectors held, the paper map with
