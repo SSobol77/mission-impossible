@@ -175,7 +175,7 @@ func _process(delta: float) -> void:
 		_frames = 0
 	elif _phase == 1 and _frames >= AFTER_SETUP_FRAMES:
 		_phase = 2
-		_capture(scene, shot)
+		await _capture(scene, shot)
 		_next()
 
 
@@ -212,6 +212,8 @@ func _setup(scene: Node, setup: String) -> void:
 
 
 func _capture(scene: Node, shot: Shot) -> void:
+	# Measure what the screenshot shows: earlier in a frame the aircraft has moved but the camera has not.
+	await RenderingServer.frame_post_draw
 	var viewport_rect: Rect2 = get_viewport().get_visible_rect()
 	var safe: Rect2 = SafeArea.rect_in(viewport_rect.size, Vector2(DisplayServer.window_get_size()))
 	var px_per_dp: float = viewport_rect.size.y / _dp_height
@@ -224,7 +226,7 @@ func _capture(scene: Node, shot: Shot) -> void:
 	_report(shot, report, "")
 
 
-## The radio box must not cover the radar, the status panel or a touch button (QA F4).
+## The radio box must not cover the radar, the status panel, a touch button or the player's aircraft (QA F4).
 func _radio_issues(hud: MissionHud) -> PackedStringArray:
 	var issues: PackedStringArray = []
 	var box: Rect2 = hud.radio_box().get_global_rect()
@@ -240,7 +242,28 @@ func _radio_issues(hud: MissionHud) -> PackedStringArray:
 	for other: String in others:
 		if box.intersects(others[other]):
 			issues.append("radio box covers %s" % other)
+	# Pseudolocalisation pads the line to 7 rows on 16:9, longer than any real one: not checked here.
+	if touch != null and _locale != "pseudo" and box.intersects(_aircraft_rect(hud.get_parent() as FlightSandbox)):
+		issues.append("radio box covers the player's aircraft")
 	return issues
+
+
+## Screen rectangle of the player's aircraft model (its vertices: bounding boxes are larger).
+func _aircraft_rect(sandbox: FlightSandbox) -> Rect2:
+	var camera: Camera3D = sandbox.camera_rig.camera
+	var points: PackedVector2Array = []
+	for node: Node in sandbox.aircraft.get_node(^"Model").find_children("*", "MeshInstance3D", true, false):
+		var mesh: MeshInstance3D = node as MeshInstance3D
+		if mesh.is_visible_in_tree() and mesh.mesh != null:
+			var pose: Transform3D = mesh.get_global_transform_interpolated()
+			for vertex: Vector3 in mesh.mesh.get_faces():
+				points.append(camera.unproject_position(pose * vertex))
+	if points.is_empty():
+		return Rect2()
+	var rect: Rect2 = Rect2(points[0], Vector2.ZERO)
+	for point: Vector2 in points:
+		rect = rect.expand(point)
+	return rect
 
 
 func _report(shot: Shot, report: LayoutAudit.Report, error: String) -> void:
