@@ -17,7 +17,12 @@ labels: type:tech, area:platform, prio:P1, size:S
 depends: M0-08
 
 **Acceptance criteria**
-- [ ] `install.sh` installs to `~/.local/share/sky-clans` + desktop entry; `uninstall.sh` removes everything it installed.
+- [x] `install.sh` installs to `~/.local/share/sky-clans` + desktop entry; `uninstall.sh` removes everything it installed.
+
+_Status (M8-02, run 100): `packaging/linux/install.sh` / `uninstall.sh` / `sky-clans.desktop` ship in the
+tarball (`tools/export_linux.sh`); manifest-based uninstall, saves kept unless `--purge`;
+`tests/tools/test_linux_installer.py` checks that a temp home is left as it was. Exported tarball installed, run
+and removed in a temp home; a desktop-session check on Debian/Fedora is part of the M8-07 QA matrix._
 
 ## [M8-03] Final title, branding and icon
 labels: type:content, area:art, prio:P0, size:M
@@ -26,7 +31,15 @@ depends: —
 **Scope:** Resolve decision D-1; trademark search for the chosen name in target markets; app icon set (Android adaptive, iOS, Linux).
 
 **Acceptance criteria**
-- [ ] Title decision recorded in `docs/01-game-design.md`; icons exported in all required sizes.
+- [x] Title decision recorded in `docs/01-game-design.md`; icons exported in all required sizes.
+
+_Status (M8-03): the owner kept "Sky Clans" (D-1, 2026-12-19). `tools/gen_app_icons.py` derives the icon set from
+the logo `icon.svg` (left untouched) into `assets/branding/`: Android legacy 192 + adaptive foreground (logo without
+its background square, inside the 66 % safe zone) / background #172127 / monochrome 432, iOS 1024 opaque, Play
+512 opaque, Linux hicolor 64-512 (Flatpak now copies these instead of rasterising at build time). Both Android
+presets and the iOS preset point at them; `tests/tools/test_app_icons.py` checks sizes, opacity, safe zone and
+preset paths; `--check` in CI also fails when icon.svg changes without regenerating. The trademark search is an
+owner step (M8-08)._
 
 ## [M8-04] Privacy policy, store data-safety and age rating
 labels: type:docs, area:platform, prio:P0, size:S
@@ -35,14 +48,27 @@ depends: —
 **Scope:** Privacy policy (no data collection in MVP), Google Play Data safety form, App Store privacy labels, IARC age rating questionnaire (fantasy/stylised war violence).
 
 **Acceptance criteria**
-- [ ] Documents in `docs/store/`; answers consistent with actual app behaviour (no network permissions requested).
+- [x] Documents in `docs/store/`; answers consistent with actual app behaviour (no network permissions requested).
+
+_Status (M8-04): `docs/store/` privacy policy (EN + PL), Play Data safety and App content answers ("no data
+collected", no ads, audience 13+), App Store privacy ("Data Not Collected", no tracking), IARC and App Store age
+rating answers (Apple 13+; IARC expected PEGI 7 / ESRB E10+, possibly PEGI 12). `tests/tools/test_store_privacy.py`
+keeps the answers true (no Android permission, no network class, policy log path). Entering them in the consoles
+and publishing the policy URL are owner steps with M8-08._
 
 ## [M8-05] Store listings: Google Play and App Store
 labels: type:content, area:platform, prio:P0, size:M
 depends: M8-03
 
 **Acceptance criteria**
-- [ ] Screenshots for phone and tablet sizes, PL + EN descriptions, feature graphic, trailer (optional).
+- [x] Screenshots for phone and tablet sizes, PL + EN descriptions, feature graphic, trailer (optional).
+
+_Status (M8-05): `docs/store/listing-en.md` / `listing-pl.md` hold every listing field within the store limits
+(`tools/store_assets.py --check-listing`, CI). `tools/capture_store_screenshots.sh` captures 8 screenshots per device
+(Play phone 1920x1080, Play tablet 2560x1600, iPhone 6.9" 2868x1320, iPad 13" 2752x2064) and language: trailer stills
+plus the real campaign map, briefing, hangar, mission HUD and results screens, and builds the 1024x500 feature graphic
+from a trailer still and the logo; `--check-shots` validates sizes and formats. The trailer comes from
+`tools/capture_trailer.sh` (M7-11). Uploading to the consoles is an owner step (M8-08)._
 
 ## [M8-06] Crash and error reporting decision
 labels: type:tech, area:core, prio:P1, size:S
@@ -51,7 +77,10 @@ depends: —
 **Scope:** Decide between no remote reporting (local logs only) and an opt-in crash reporter; document as ADR-011; implement if chosen.
 
 **Acceptance criteria**
-- [ ] ADR-011 merged; if opt-in reporter chosen, consent screen and privacy policy updated.
+- [x] ADR-011 merged; if opt-in reporter chosen, consent screen and privacy policy updated.
+
+_Status (M8-06): ADR-011 chose local logs only (no reporter, so no consent screen). File logging on for all
+platforms; Settings → Copy diagnostic info (`Diagnostics`, path-scrubbed report) for bug reports._
 
 ## [M8-07] Release QA matrix pass
 labels: type:test, area:platform, prio:P0, size:L
@@ -60,9 +89,39 @@ depends: M6-06, M7-05, M8-01
 **Acceptance criteria**
 - [ ] Device matrix in `docs/09-testing-qa.md` §4 fully executed: all emulator AVD profiles plus the pre-release physical device pass (§6, emulator results do not replace it); results table in `docs/qa/v1.0.0.md`; zero open P0/P1 bugs.
 
+_Status (M8-07, partial): `docs/qa/v1.0.0.md` holds the results table: automated rows PASS (CI, sandbox), emulator,
+physical-device, Linux-desktop and playtest rows open for the owner; zero open bugs; M4-11/M4-12 listed as missing
+content. Issue stays open until the open rows pass._
+
 ## [M8-08] Tag v1.0.0 and publish
 labels: type:tech, area:ci, prio:P0, size:S
 depends: M8-07, M8-05, M8-04
 
 **Acceptance criteria**
 - [ ] Tag triggers all build workflows; GitHub Release with Linux artifacts; Play production rollout and App Store submission initiated (owner actions).
+
+_Status (M8-08, partial): version set to 1.0.0 everywhere (`tools/release.py bump`, `check` in CI); every
+`build-*.yml` runs on `v*` tags and `build-linux.yml` job `release` publishes the GitHub Release with the
+tar.gz, Flatpak and checksums and the CHANGELOG section. The tag itself waits for M8-07 (physical device
+pass, zero P0/P1); store rollout and submission, keys, accounts, trademark search and the privacy policy URL
+are owner steps listed in `docs/release/README.md` Publisher on Play and the App Store: Glaeron LLC
+(owner, 2026-12-22); details, organisation-account needs and the review of the glaeron.com policy and terms
+(they cover only Pier by Piece and the website) in `docs/store/publisher.md`; Sky Clans privacy policy and
+terms drafts with the publisher in `docs/store/`._
+
+## [M8-09] Localise the remaining hardcoded UI text
+labels: type:bug, area:ui, prio:P1, size:S
+depends: M7-08
+
+**Scope:** The PL store screenshots (M8-05) showed English text in a Polish game: briefing ("Objectives", "Start mission", "Back", recommended role line), results screen (outcome, reasons, star reasons, kills/time/credits, buttons), pause menu, hangar (credits, upgrade rows, role, weapons line), mission HUD result banner, band and HP captions, Dogfight setup and Dogfight HUD, campaign load errors. Move every player-visible string to `i18n/<tag>.json` and add a check that fails on new literal UI text.
+
+**Acceptance criteria**
+- [x] No player-visible literal text in `src/ui/**` outside the translation files (checked in CI).
+- [x] All new keys present in en, pl, ru and zh-Hans; `tools/check_i18n.py` passes.
+- [x] PL store screenshot set recaptured without English text.
+
+_Status (M8-09): 59 new keys (briefing, results with star reasons, pause, hangar upgrade rows/role/weapons/
+performance, HUD banner, band and HP captions, Dogfight setup and HUD, campaign load errors) in all four
+languages; `check_i18n.py` rule L6 guards `src/ui` (CI step already runs `check_i18n.py`);
+`tests/integration/ui/test_ui_localisation.gd` checks the Polish texts. PR 205: the briefing map numbers objectives
+instead of raw marker ids. All 8 screenshot sets recaptured on develop after both PRs (`--check-shots`: 0 problems)._

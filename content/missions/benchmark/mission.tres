@@ -14,6 +14,7 @@
 [ext_resource type="Script" path="res://src/data/mission/objective_def.gd" id="12_objective"]
 [ext_resource type="Script" path="res://src/data/aircraft_def.gd" id="13_aircraft"]
 [ext_resource type="Script" path="res://src/data/mission/destroy_targets_def.gd" id="14_destroy"]
+[ext_resource type="Resource" path="res://content/audio/music/act2.tres" id="music_track"]
 
 [sub_resource type="Resource" id="Objective_survive"]
 script = ExtResource("9_survive")
@@ -68,6 +69,7 @@ interval_s = 1.0
 
 [resource]
 script = ExtResource("1_mission")
+music = ExtResource("music_track")
 id = &"benchmark"
 title_key = &"MISSION_BENCHMARK_TITLE"
 briefing_key = &"MISSION_BENCHMARK_BRIEFING"

@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="AircraftDef" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://src/data/aircraft_def.gd" id="1_def"]
+[ext_resource type="PackedScene" path="res://assets/drones/red/static/dr_red_static.glb" id="2_model"]
+[ext_resource type="Script" path="res://src/data/drone_def.gd" id="3_drone"]
+
+[sub_resource type="Resource" id="Resource_drone"]
+script = ExtResource("3_drone")
+kind = 3
+jam_radius_m = 300.0
+lock_time_factor = 2.0
+
+[resource]
+script = ExtResource("1_def")
+id = &"red_static"
+name_key = &"DRONE_RED_STATIC"
+role = 3
+team = 1
+tier = 1
+is_drone = true
+drone = SubResource("Resource_drone")
+model_scene = ExtResource("2_model")
+min_speed = 30.0
+cruise_speed = 35.0
+max_speed = 40.0
+acceleration = 6.0
+deceleration = 6.0
+speed_return_rate = 4.0
+max_turn_rate = 25.0
+turn_factor_at_min_speed = 1.0
+turn_factor_at_max_speed = 1.0
+max_bank_angle = 30.0
+bank_response_time = 0.3
+band_change_time = 1.5
+min_band = 1
+max_band = 1
+start_band = 1
+max_hp = 60
+armor = 0
+collision_radius = 4.0
+radar_range = 0.0

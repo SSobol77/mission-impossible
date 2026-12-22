@@ -85,7 +85,7 @@ Optional, for the pre-release physical device pass: install on a phone (Settings
 
 Linux udev: Fedora ships rules in `android-tools`; on Debian `sudo apt install android-sdk-platform-tools-common`
 (udev rules only) and add the user to the `plugdev` group if `adb devices` shows `no permissions`.
-An APK signed by another debug keystore must be uninstalled first (`adb uninstall io.github.ssobol77.skyclans`).
+An APK signed by another debug keystore must be uninstalled first (`adb uninstall com.glaeron.skyclans`).
 
 ## 2. CI pipelines (GitHub Actions)
 
@@ -96,7 +96,7 @@ workflow initialises the clone manually with `git init --object-format=sha256` (
 | Workflow | Trigger | Runner | Steps |
 |----------|---------|--------|-------|
 | `ci.yml` | push, PR | ubuntu-latest | checkout (LFS) → cache Godot + templates → `gdformat --check` + `gdlint` → `godot --headless --import` → architecture check → content validation → gdUnit4 tests → JUnit report |
-| `build-linux.yml` | push to `main`, tags, manual, PRs touching export inputs | ubuntu-24.04 | Linux templates (SHA-512 verified, cached) → `tools/export_linux.sh` (export Release, headless smoke run, `.tar.gz` + `.sha256`) → artifact; Flatpak bundle added in M8-01 |
+| `build-linux.yml` | push to `main`, tags, manual, PRs touching export inputs | ubuntu-24.04 | Linux templates (SHA-512 verified, cached) → `tools/export_linux.sh` (export Release, headless smoke run, `.tar.gz` + `.sha256`) → `tools/build_flatpak.sh --install` (`.flatpak` bundle, installed for the runner user, `flatpak run … --headless` smoke run) → artifact (tar.gz + flatpak + checksums) |
 | `build-android.yml` | push to `main`, tags, manual, PRs touching export inputs | ubuntu-24.04 | JDK 17 (Temurin) + SDK build-tools 36.1.0 → Android templates (SHA-512 verified, cached) → `tools/export_android.sh` (arm64 debug APK, content + signature check) → artifact |
 | `build-android-release.yml` | push to `main`, tags, manual, PRs touching export inputs | ubuntu-24.04 | JDK 17 + SDK platform 36, build-tools 36.1.0, NDK 29.0.14206865 → templates incl. `android_source.zip` → upload key from secrets (never on PRs) → `tools/export_android_release.sh` (Gradle build, signed arm64 AAB, content + signature check) → artifact; §6 |
 | `build-ios.yml` | tags, manual, PRs touching export inputs | macos-15 | Godot 4.8 macOS arm64 + `ios.zip` template (SHA-512 verified, cached) → `tools/export_ios.sh`: Xcode project from preset `iOS`; without signing secrets (always on PRs) an unsigned `xcodebuild archive` (compile proof: arm64 executable, `.pck` inside); with secrets a temporary keychain, signed App Store IPA, `codesign --verify`, optional TestFlight upload; keychain and key files deleted in `always()` steps; §7 |
@@ -118,22 +118,54 @@ for the keystore and the key, so the key password must equal `ANDROID_KEYSTORE_P
 |--------|-------|
 | `Linux` | x86_64, embed PCK, Release |
 | `Linux arm64` | optional (Raspberry Pi 5 / ARM laptops) |
-| `Android` | package `io.github.ssobol77.skyclans` (provisional, tied to the public title decision), arm64-v8a only, non-Gradle template build (debug APK for the emulator and test phones), min/target SDK = Godot 4.8 defaults (24/36), sensor landscape, immersive mode, `version/code` = §5 formula (checked by script and `tests/tools/test_export_presets.py`) |
+| `Android` | package `com.glaeron.skyclans` (final, owner decision 2026-12-22: publisher Glaeron LLC; never changes after the first Play upload), arm64-v8a only, non-Gradle template build (debug APK for the emulator and test phones), min/target SDK = Godot 4.8 defaults (24/36), sensor landscape, immersive mode, `version/code` = §5 formula (checked by script and `tests/tools/test_export_presets.py`) |
 | `Android Release` | M6-01: same package, name, version code and screen options as `Android`; Gradle build (`android/` template installed per build, git-ignored), export format AAB, arm64-v8a only, min SDK 24, target SDK 36 (Google Play target API requirement since 31 Aug 2026; check the Play Console policy page before each release); contract in `tests/tools/test_export_presets.py` |
-| `iOS` | M6-02: bundle ID = Android package, iPhone & iPad, minimum iOS 15.0 (Godot 4.8 default), App Store export method, export project only (Xcode project; `tools/export_ios.sh` builds it), no tracking, no extra capabilities; team ID and provisioning profile stay empty in the repository and are injected per build; contract in `tests/tools/test_export_presets.py`. Landscape follows `display/window/handheld/orientation`. App icon: project icon until the store art pass |
+| `iOS` | M6-02: bundle ID = Android package, iPhone & iPad, minimum iOS 15.0 (Godot 4.8 default), App Store export method, export project only (Xcode project; `tools/export_ios.sh` builds it), no tracking, `ITSAppUsesNonExemptEncryption = false` in `additional_plist_content` (M8-04, docs/store/app-store-privacy.md), no extra capabilities; team ID and provisioning profile stay empty in the repository and are injected per build; contract in `tests/tools/test_export_presets.py`. Landscape follows `display/window/handheld/orientation`. App icon: project icon until the store art pass |
 
 ## 4. Linux packaging
 
-- **Flatpak** (`packaging/flatpak/io.github.ssobol77.SkyClans.yml`): runtime `org.freedesktop.Platform`, exported Godot binary + PCK, `.desktop`, AppStream metainfo, icons. Permissions: `--socket=wayland`, `--socket=fallback-x11`, `--device=dri`, `--socket=pulseaudio`, `--device=input` (gamepads); no network, no home access.
-- **Portable tar.gz**: binary + PCK + `.desktop` + icon + `install.sh` (user-local install to `~/.local`).
+- **Flatpak** (M8-01, `packaging/flatpak/io.github.ssobol77.SkyClans.yml`): runtime `org.freedesktop.Platform`
+  26.08, packages the Godot release export (no engine build inside flatpak-builder). Files in `packaging/flatpak/`:
+  manifest, `.desktop`, AppStream metainfo (`appstreamcli validate --no-net` clean; OARS `violence-fantasy:
+  moderate`, a `<release>` entry for every shipped `config/version`), and `sky-clans.sh`, the `/app/bin/sky-clans`
+  launcher that passes `--display-driver wayland` when `WAYLAND_DISPLAY` is set (the X11 socket exists in the sandbox
+  only without a Wayland compositor). Icons: 64/128/256/512 px PNGs rendered from `icon.svg` with `rsvg-convert`
+  at build time (not committed; the final icon comes with M8-03). The traced 3.8 MB SVG itself is not
+  installed: `appstreamcli compose` in the 26.08 SDK fails on it with `file-read-error`.
+  Permissions: `--socket=wayland`, `--socket=fallback-x11`, `--share=ipc` (X11 shared memory), `--device=dri`,
+  `--socket=pulseaudio`, `--device=input` (gamepads; Flatpak ≥ 1.15.6, Debian 13 ships 1.16); no network, no
+  filesystem access. Saves live in `~/.var/app/io.github.ssobol77.SkyClans/data/godot/app_userdata/Sky Clans`.
+  Build: `./tools/export_linux.sh && ./tools/build_flatpak.sh [--install]` (needs `flatpak flatpak-builder
+  librsvg2-bin appstream desktop-file-utils` and the Flathub remote) → `build/sky-clans-linux-x86_64.flatpak`.
+  User install: `flatpak install --user sky-clans-linux-x86_64.flatpak` (the bundle names Flathub as runtime
+  repo), run `flatpak run io.github.ssobol77.SkyClans`. Contract: `tests/tools/test_flatpak_manifest.py`.
+- **Portable tar.gz** (M8-02, `tools/export_linux.sh` → `build/sky-clans-linux-x86_64.tar.gz` + `.sha256`):
+  binary (PCK embedded), `icon.svg`, `LICENSE`, `README.txt`, and the user-local installer from `packaging/linux/`:
+  - `install.sh` (POSIX sh, no root): copies the package to `${XDG_DATA_HOME:-~/.local/share}/sky-clans`, writes the
+    desktop entry `applications/io.github.ssobol77.SkyClans.desktop` (from `sky-clans.desktop`, `@EXEC@`/`@ICON@`
+    filled with absolute paths), the icon `icons/hicolor/scalable/apps/io.github.ssobol77.SkyClans.svg` and the
+    launcher link `~/.local/bin/sky-clans` (only if that name is free). Every path it creates goes into
+    `sky-clans/installed-files.txt`; a reinstall first uninstalls the previous copy. It runs neither `gtk-update-icon-cache` nor
+    `update-desktop-database`: menus watch the user dirs, the entry declares no MIME types, and both cache files
+    would outlive the uninstall.
+  - `uninstall.sh [--purge] [--quiet]`: removes exactly the manifest paths (only under `$HOME`), then the empty
+    directories it left behind. Saves and settings (`godot/app_userdata/Sky Clans`) stay unless `--purge`.
+  - Contract: `python3 -m unittest tests.tools.test_linux_installer` (temp `HOME`: install + uninstall leaves the
+    tree as it was apart from saves; `desktop-file-validate` when installed).
 - Tested on Debian 13 (GNOME, Wayland) and Fedora (latest, KDE/GNOME, Wayland) + X11 session.
 
 ## 5. Versioning and release
 
 - SemVer `MAJOR.MINOR.PATCH`; Android `versionCode = MAJOR*10000 + MINOR*100 + PATCH`.
 - Single source of truth: `project.godot` `application/config/version`; export script derives others.
-- Release flow: `main` always shippable → tag `vX.Y.Z` → all build workflows → GitHub Release with Linux artifacts → manual store upload (Play internal track, TestFlight).
+- Release flow: `main` always shippable → tag `vX.Y.Z` → all build workflows → GitHub Release with Linux artifacts → manual store upload (Play internal track, TestFlight). Privacy and age-rating answers for the consoles: `docs/store/` (M8-04).
 - Changelog: `CHANGELOG.md`, Keep a Changelog format.
+- `python3 tools/release.py check` (CI) enforces the above: Android `version/code` in every Android preset,
+  empty Android `version/name` and iOS version fields (Godot fills them from `config/version`), the newest
+  Flatpak metainfo `<release>` and a dated `CHANGELOG.md` section. `release.py bump X.Y.Z` sets them all;
+  `release.py notes` prints the section used as the GitHub Release text.
+- Tag `vX.Y.Z`: `build-linux.yml` job `release` checks the tag against the version, verifies the artifact
+  checksums and creates the GitHub Release. Owner steps and the cut procedure: [docs/release/README.md](release/README.md).
 
 ## 6. Android release bundle and Play Console (M6-01)
 
@@ -149,8 +181,8 @@ and uploaded to Play by hand. Steps the owner does once:
 2. **Add the repository secrets** (Settings → Secrets and variables → Actions):
    `ANDROID_KEYSTORE_B64` = `base64 -w0 skyclans-upload.keystore`, `ANDROID_KEYSTORE_PASS`,
    `ANDROID_KEY_ALIAS` = `upload`.
-3. **Create the app in Play Console** with package `io.github.ssobol77.skyclans` (provisional, see
-   the public title decision) and enrol in **Play App Signing**: Google keeps the app signing key,
+3. **Create the app in Play Console** with package `com.glaeron.skyclans` (final, owner decision
+   2026-12-22, `docs/store/publisher.md`) and enrol in **Play App Signing**: Google keeps the app signing key,
    the key above is only the upload key and can be reset through Play support if lost.
 
 Each release:
@@ -178,7 +210,7 @@ for arm64 but cannot be installed.
 
 Owner setup, once:
 
-1. App Store Connect → Apps → **New App**: platform iOS, bundle ID `io.github.ssobol77.skyclans`
+1. App Store Connect → Apps → **New App**: platform iOS, bundle ID `com.glaeron.skyclans`
    (register it first under Certificates, Identifiers & Profiles → Identifiers).
 2. Create an **Apple Distribution** certificate, export it with its private key from Keychain Access
    as `.p12` with a password.

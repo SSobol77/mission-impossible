@@ -55,6 +55,10 @@ func setup() -> void:
 		var pilot: AiInputSource = AiInputSource.new(sandbox.aircraft, profile, Rng.stream(&"ai_player"))
 		pilot.set_patrol_area(config.arena_center)
 		sandbox.set_input_source(pilot)
+	# Dogfight is a constant fight: the default mission track at combat level (M7-06).
+	Music.play_mission(null)
+	if Music.library != null:
+		Music.set_intensity(Music.library.combat_intensity)
 	(
 		EventLog
 		. record(

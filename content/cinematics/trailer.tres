@@ -1,0 +1,218 @@
+[gd_resource type="Resource" script_class="CinematicDef" format=3]
+
+[ext_resource type="Script" path="res://src/data/cinematic/cinematic_def.gd" id="1_def"]
+[ext_resource type="Script" path="res://src/data/cinematic/cinematic_shot_def.gd" id="2_shot"]
+[ext_resource type="Script" path="res://src/data/cinematic/cinematic_actor_def.gd" id="3_actor"]
+[ext_resource type="Script" path="res://src/data/cinematic/cinematic_line_def.gd" id="4_line"]
+[ext_resource type="Script" path="res://src/data/cinematic/cinematic_event_def.gd" id="5_event"]
+[ext_resource type="PackedScene" path="res://content/missions/m20/map.tscn" id="6_map"]
+[ext_resource type="Resource" path="res://content/audio/music/finale.tres" id="7_music"]
+[ext_resource type="PackedScene" path="res://assets/aircraft/blue/fighter_t3/ac_blu_fighter_t3.glb" id="10_blue_fighter_t3"]
+[ext_resource type="PackedScene" path="res://assets/aircraft/red/fighter_t2/ac_red_fighter_t2.glb" id="11_red_fighter"]
+[ext_resource type="PackedScene" path="res://assets/aircraft/blue/bomber_t3/ac_blu_bomber_t3.glb" id="12_blue_bomber_t3"]
+
+[sub_resource type="Resource" id="Shot_0"]
+script = ExtResource("2_shot")
+start_s = 0
+duration_s = 9
+from_marker = &"area_airfield"
+from_offset = Vector3(0, 30, 260)
+to_marker = &"area_airfield"
+to_offset = Vector3(120, 90, -200)
+look_marker = &"area_airfield"
+look_offset = Vector3(0, 20, -300)
+look_to_marker = &"area_citadel"
+look_to_offset = Vector3(0, 100, 0)
+fov = 48
+
+[sub_resource type="Resource" id="Shot_1"]
+script = ExtResource("2_shot")
+start_s = 9
+duration_s = 12
+from_marker = &"aa_west"
+from_offset = Vector3(-300, 220, 600)
+to_marker = &"aa_east"
+to_offset = Vector3(300, 240, 600)
+look_marker = &"area_citadel"
+look_offset = Vector3(-300, 100, 0)
+look_to_marker = &"area_citadel"
+look_to_offset = Vector3(300, 100, 0)
+fov = 50
+
+[sub_resource type="Resource" id="Shot_2"]
+script = ExtResource("2_shot")
+start_s = 21
+duration_s = 14
+from_marker = &"area_citadel"
+from_offset = Vector3(-450, 260, 450)
+to_marker = &"area_citadel"
+to_offset = Vector3(420, 240, 420)
+look_marker = &"area_citadel"
+look_offset = Vector3(0, 30, 0)
+look_to_marker = &"area_citadel"
+look_to_offset = Vector3(0, 30, 0)
+fov = 55
+
+[sub_resource type="Resource" id="Shot_3"]
+script = ExtResource("2_shot")
+start_s = 35
+duration_s = 10
+from_marker = &"area_airfield"
+from_offset = Vector3(0, 80, 300)
+to_marker = &"area_airfield"
+to_offset = Vector3(0, 500, 1100)
+look_marker = &"area_airfield"
+look_offset = Vector3(0, 40, -200)
+look_to_marker = &"area_airfield"
+look_to_offset = Vector3(0, 0, -1300)
+fov = 55
+
+[sub_resource type="Resource" id="Actor_0"]
+script = ExtResource("3_actor")
+model = ExtResource("10_blue_fighter_t3")
+markers = Array[StringName]([&"area_airfield", &"area_airfield", &"area_citadel", &"area_citadel"])
+offsets = PackedVector3Array(0, 40, 0, 0, 160, -900, -300, 200, 600, 300, 220, -400)
+start_s = 1
+duration_s = 20
+count = 3
+formation = Vector3(30, 0, 30)
+
+[sub_resource type="Resource" id="Actor_1"]
+script = ExtResource("3_actor")
+model = ExtResource("11_red_fighter")
+markers = Array[StringName]([&"aa_east", &"aa_west"])
+offsets = PackedVector3Array(500, 240, -500, -500, 220, 600)
+start_s = 8
+duration_s = 16
+count = 2
+formation = Vector3(30, 0, 30)
+
+[sub_resource type="Resource" id="Actor_2"]
+script = ExtResource("3_actor")
+model = ExtResource("12_blue_bomber_t3")
+markers = Array[StringName]([&"area_citadel", &"area_citadel"])
+offsets = PackedVector3Array(0, 300, 900, 0, 320, -800)
+start_s = 18
+duration_s = 18
+count = 3
+formation = Vector3(42, 0, 45)
+
+[sub_resource type="Resource" id="Line_0"]
+script = ExtResource("4_line")
+start_s = 1
+duration_s = 7
+text_key = &"CIN_TRAILER_L1"
+style = 1
+
+[sub_resource type="Resource" id="Line_1"]
+script = ExtResource("4_line")
+start_s = 10
+duration_s = 9
+text_key = &"CIN_TRAILER_L2"
+style = 1
+
+[sub_resource type="Resource" id="Line_2"]
+script = ExtResource("4_line")
+start_s = 22
+duration_s = 9
+text_key = &"CIN_TRAILER_L3"
+style = 1
+
+[sub_resource type="Resource" id="Line_3"]
+script = ExtResource("4_line")
+start_s = 36
+duration_s = 8.5
+text_key = &"CIN_TRAILER_L4"
+style = 1
+
+[sub_resource type="Resource" id="Event_0"]
+script = ExtResource("5_event")
+time_s = 14
+effect = &"fx_exp_air_l"
+marker = &"aa_east"
+offset = Vector3(0, 220, 300)
+scale = 1.4
+
+[sub_resource type="Resource" id="Event_1"]
+script = ExtResource("5_event")
+time_s = 15.5
+effect = &"fx_exp_air_m"
+marker = &"aa_west"
+offset = Vector3(0, 210, 200)
+scale = 1.2
+
+[sub_resource type="Resource" id="Event_2"]
+script = ExtResource("5_event")
+time_s = 25
+effect = &"fx_exp_gnd_l"
+marker = &"hq_command"
+offset = Vector3(0, 0, 0)
+scale = 1.6
+
+[sub_resource type="Resource" id="Event_3"]
+script = ExtResource("5_event")
+time_s = 25.6
+effect = &"fx_exp_gnd_l"
+marker = &"hq_command"
+offset = Vector3(14, 0, -8.4)
+scale = 1.6
+
+[sub_resource type="Resource" id="Event_4"]
+script = ExtResource("5_event")
+time_s = 26.2
+effect = &"fx_exp_gnd_l"
+marker = &"hq_command"
+offset = Vector3(-14, 0, 7)
+scale = 1.6
+
+[sub_resource type="Resource" id="Event_5"]
+script = ExtResource("5_event")
+time_s = 27
+effect = &"fx_exp_gnd_l"
+marker = &"area_citadel"
+offset = Vector3(0, 0, 0)
+scale = 2.2
+
+[sub_resource type="Resource" id="Event_6"]
+script = ExtResource("5_event")
+time_s = 27.6
+effect = &"fx_exp_gnd_l"
+marker = &"area_citadel"
+offset = Vector3(60, 0, -36)
+scale = 2.2
+
+[sub_resource type="Resource" id="Event_7"]
+script = ExtResource("5_event")
+time_s = 28.2
+effect = &"fx_exp_gnd_l"
+marker = &"area_citadel"
+offset = Vector3(-60, 0, 30)
+scale = 2.2
+
+[sub_resource type="Resource" id="Event_8"]
+script = ExtResource("5_event")
+time_s = 28.8
+effect = &"fx_exp_gnd_l"
+marker = &"area_citadel"
+offset = Vector3(24, 0, 60)
+scale = 2.2
+
+[sub_resource type="Resource" id="Event_9"]
+script = ExtResource("5_event")
+time_s = 29.4
+effect = &"fx_exp_gnd_l"
+marker = &"area_citadel"
+offset = Vector3(-42, 0, -60)
+scale = 2.2
+
+[resource]
+script = ExtResource("1_def")
+id = &"trailer"
+title_key = &"CIN_TRAILER_TITLE"
+map_scene = ExtResource("6_map")
+music = ExtResource("7_music")
+length_s = 45
+shots = Array[ExtResource("2_shot")]([SubResource("Shot_0"), SubResource("Shot_1"), SubResource("Shot_2"), SubResource("Shot_3")])
+actors = Array[ExtResource("3_actor")]([SubResource("Actor_0"), SubResource("Actor_1"), SubResource("Actor_2")])
+lines = Array[ExtResource("4_line")]([SubResource("Line_0"), SubResource("Line_1"), SubResource("Line_2"), SubResource("Line_3")])
+events = Array[ExtResource("5_event")]([SubResource("Event_0"), SubResource("Event_1"), SubResource("Event_2"), SubResource("Event_3"), SubResource("Event_4"), SubResource("Event_5"), SubResource("Event_6"), SubResource("Event_7"), SubResource("Event_8"), SubResource("Event_9")])

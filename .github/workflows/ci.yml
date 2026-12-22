@@ -82,6 +82,9 @@ jobs:
       - name: Implementation index check
         run: python3 tools/impl_index.py check
 
+      - name: Release version fields (M8-08, project.godot vs presets, metainfo, CHANGELOG)
+        run: python3 tools/release.py check
+
       - name: Tool unit tests
         run: python3 -m unittest discover -s tests/tools
 
@@ -91,6 +94,14 @@ jobs:
       - name: UI theme check (no per-control overrides, docs/assets/14-ui.md §7)
         run: python3 tools/check_ui_theme.py
 
+      - name: Language files (i18n/*.json, M7-08) and CJK font coverage
+        run: |
+          python3 tools/check_i18n.py
+          python3 tools/gen_cjk_font.py --check
+
+      - name: Colour-blind palette (M7-09, simulated protan/deutan/tritan)
+        run: python3 tools/cvd_sim.py --check
+
       - name: Asset checks (naming, provenance, triangle budgets, palette)
         run: |
           python3 tools/check_assets.py
@@ -98,11 +109,21 @@ jobs:
           python3 tools/gen_palette.py --check
           python3 tools/gen_placeholder_models.py --check
           python3 tools/gen_aircraft_lods.py --check
+          python3 tools/gen_weapon_models.py --check
+          python3 tools/gen_drone_models.py --check
           python3 tools/gen_test_map.py --check
           python3 tools/gen_border_kit.py --check
           python3 tools/gen_biome_kits.py --check
+          python3 tools/gen_iron_valley_maps.py --check
+          python3 tools/gen_ash_coast_maps.py --check
+          python3 tools/gen_red_citadel_maps.py --check
           python3 tools/gen_sfx.py --check
+          python3 tools/gen_music.py --check
+          python3 tools/gen_cinematics.py --check
           python3 tools/gen_icons.py --check
+          python3 tools/gen_app_icons.py --check
+          python3 tools/store_assets.py --check-listing
+          python3 tools/gen_store_pages.py --check
           python3 tools/gen_invalid_fixtures.py --check
 
       - name: Lint (gdformat + gdlint)
@@ -143,6 +164,12 @@ jobs:
         run: |
           timeout 600 xvfb-run -a -s "-screen 0 1920x1080x24" "$GODOT_BIN" --rendering-driver opengl3 --resolution 1280x720 \
             --path . res://tools/probe_biome_kits.tscn 2>&1 | grep '"biome_kit"'
+          test "${PIPESTATUS[0]}" -eq 0
+
+      # Budget is 0.5 ms on the Linux reference machine (docs/04 §5); shared CI runners get 2x headroom.
+      - name: Hornet swarm probe (6 Hornets, budget 0.5 ms/frame on reference)
+        run: |
+          PROBE_BUDGET_MS=1.0 timeout 600 "$GODOT_BIN" --headless --path . res://tools/probe_hornets.tscn 2>&1 | grep '"hornets"'
           test "${PIPESTATUS[0]}" -eq 0
 
       # Budget is 2 ms on the Linux reference machine (docs/07); shared CI runners get 2x headroom.
@@ -198,6 +225,44 @@ jobs:
       - name: M05 role probe (escort mission, Act I finale, completed by scripted scout, fighter and bomber)
         run: |
           PROBE_MISSION=res://content/missions/m05/mission.tres timeout 600 "$GODOT_BIN" --headless --fixed-fps 60 --path . res://tools/probe_mission_roles.tscn 2>&1 | grep '"mission"'
+          test "${PIPESTATUS[0]}" -eq 0
+
+      - name: Act II probes (M06 convoy, M08 strike in wind, M10 bridge with the T2 aircraft; M07 night recon route)
+        run: |
+          # Bombers go for the primary first; at M08 the fighter takes the AA ring down first (default order).
+          for run in m06:blue_fighter_t2,blue_bomber_t2:first m08:blue_bomber_t2:first m08:blue_fighter_t2: \
+              m10:blue_fighter_t2,blue_bomber_t2:first; do
+            IFS=: read -r m aircraft order <<< "$run"
+            PROBE_MISSION=res://content/missions/$m/mission.tres PROBE_PRIMARY=$order PROBE_AIRCRAFT=$aircraft \
+              timeout 900 "$GODOT_BIN" --headless --fixed-fps 60 --path . res://tools/probe_mission_roles.tscn 2>&1 | grep '"mission"'
+            test "${PIPESTATUS[0]}" -eq 0
+          done
+          PROBE_MISSION=res://content/missions/m07/mission.tres timeout 600 "$GODOT_BIN" --headless --fixed-fps 60 \
+            --path . res://tools/probe_mission_route.tscn 2>&1 | grep '"mission"'
+          test "${PIPESTATUS[0]}" -eq 0
+
+      - name: Act III probes (M12 beach hold, M14 shipping strike, M15 escort finale; M11 coastal recon route)
+        run: |
+          # M15 is only won by the autopilot with the T3 fighter; the other aircraft need a human escort.
+          for run in m12:blue_fighter_t3,blue_bomber_t2: m14:blue_bomber_t2:first m15:blue_fighter_t3:; do
+            IFS=: read -r m aircraft order <<< "$run"
+            PROBE_MISSION=res://content/missions/$m/mission.tres PROBE_PRIMARY=$order PROBE_AIRCRAFT=$aircraft \
+              timeout 900 "$GODOT_BIN" --headless --fixed-fps 60 --path . res://tools/probe_mission_roles.tscn 2>&1 | grep '"mission"'
+            test "${PIPESTATUS[0]}" -eq 0
+          done
+          PROBE_MISSION=res://content/missions/m11/mission.tres timeout 600 "$GODOT_BIN" --headless --fixed-fps 60 \
+            --path . res://tools/probe_mission_route.tscn 2>&1 | grep '"mission"'
+          test "${PIPESTATUS[0]}" -eq 0
+
+      - name: Act IV probes (M17 mountain pass convoy; M16 citadel approach recon route)
+        run: |
+          # M18-M20 (interception, SAM grid, multi-stage finale with the hangar swap) need a human pilot;
+          # the finale's stages are covered by tests/integration/mission/test_act_four_missions.gd.
+          PROBE_MISSION=res://content/missions/m17/mission.tres PROBE_AIRCRAFT=blue_fighter_t3 \
+            timeout 900 "$GODOT_BIN" --headless --fixed-fps 60 --path . res://tools/probe_mission_roles.tscn 2>&1 | grep '"mission"'
+          test "${PIPESTATUS[0]}" -eq 0
+          PROBE_MISSION=res://content/missions/m16/mission.tres timeout 600 "$GODOT_BIN" --headless --fixed-fps 60 \
+            --path . res://tools/probe_mission_route.tscn 2>&1 | grep '"mission"'
           test "${PIPESTATUS[0]}" -eq 0
 
       - name: Mission screen flow probe (menu, briefing, mission, pause, results; keyboard, gamepad, touch)

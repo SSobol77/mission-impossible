@@ -15,7 +15,8 @@
 ##   be when the bomb lands.
 ## - Break off: closer than `break_off_m` (or right after a release), fly towards `egress_point`
 ##   (straight on when it is Vector2.INF) until `extend_m` away from the target, then turn in for
-##   the next pass.
+##   the next pass. While its glide bombs fall (Bomber T3) it holds wings level instead, since the
+##   bombs follow its turn input.
 ## - `mark`: taps the special input (Mark ability) on the attack run, at most every `MARK_TICKS`.
 ## - Transit: with `transit_band` set (>= 0), flies in that band except on the attack run within
 ##   `run_in_m` of the target (e.g. a bomber crosses flak cover high and descends only to bomb).
@@ -105,15 +106,22 @@ func poll(tick: int) -> ControlIntent:
 		if dist >= extend_m:
 			_extending = false
 			passes += 1
+		elif guided_bombs_falling():
+			pass  # Wings level: the turn input would steer the glide bombs off the target (M7-05).
 		elif egress_point != Vector2.INF:
 			_steer_to(intent, egress_point - at, flight)
 		return _finish(intent)
 	var aim: Vector2 = rel
+	var steer: Vector2 = rel
 	if attack == Attack.GUNS and projectile_speed > 0.0:
 		aim = rel + target.velocity * (dist / projectile_speed)
+		steer = aim
 	elif attack == Attack.BOMBS and aircraft.bomb_bay != null:
-		aim = rel + target.velocity * BombPool.fall_time(flight.position.y, aircraft.bomb_bay.weapon.fall_gravity)
-	var err: float = _steer_to(intent, aim, flight)
+		var weapon: WeaponDef = aircraft.bomb_bay.weapon
+		var fall: float = BombPool.fall_time(flight.position.y, weapon.fall_gravity)
+		aim = rel + target.velocity * fall
+		steer = wind_corrected_heading(aim, WeatherState.wind_now(), weapon.wind_drift, fall, flight.speed)
+	var err: float = _steer_to(intent, steer, flight)
 	var mark_def: MarkDef = aircraft.definition.mark
 	if mark and mark_def != null and dist <= mark_def.range_m and tick - _last_mark_tick >= MARK_TICKS:
 		if absf(err) <= mark_def.cone_deg * 0.5 and not _special_down:
@@ -135,6 +143,39 @@ func poll(tick: int) -> ControlIntent:
 		elif dist <= break_off_m:
 			_extending = true
 	return _finish(intent)
+
+
+## True while glide bombs (`WeaponDef.guided`) released by this aircraft are still falling: they
+## follow the carrier's turn input, so the pilot holds its course until they land.
+func guided_bombs_falling() -> bool:
+	var bay: BombBay = aircraft.bomb_bay
+	return (
+		bay != null
+		and bay.weapon.guided
+		and aircraft.bomb_pool != null
+		and aircraft.bomb_pool.guided_in_flight(aircraft) > 0
+	)
+
+
+## Direction to point the nose for a bomb run in wind (M7-03): the ground track must pass upwind of
+## the drop point by the bomb's own drift (`wind * wind_drift * fall_s`), and the aircraft crabs into
+## the wind so that its ground velocity (nose * speed + wind) runs along that track. Returns `aim`
+## unchanged in calm air or when the wind is too strong to hold the track.
+static func wind_corrected_heading(
+	aim: Vector2, wind: Vector2, wind_drift: float, fall_s: float, speed: float
+) -> Vector2:
+	if wind == Vector2.ZERO or speed <= 0.0:
+		return aim
+	var track: Vector2 = aim - wind * wind_drift * fall_s
+	if track.length_squared() < 1.0:
+		return aim
+	var d: Vector2 = track.normalized()
+	var along: float = d.dot(wind)
+	var root: float = along * along - wind.length_squared() + speed * speed
+	if root < 0.0:
+		return track
+	var ground_speed: float = along + sqrt(root)
+	return d * ground_speed - wind
 
 
 func reset() -> void:

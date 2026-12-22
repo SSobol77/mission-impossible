@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: CC0-1.0 -->
+<component type="desktop-application">
+  <id>io.github.ssobol77.SkyClans</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-2.0-only</project_license>
+  <name>Sky Clans</name>
+  <summary>Fly scouts, fighters and bombers in a clan air war</summary>
+  <summary xml:lang="pl">Zwiadowcy, myśliwce i bombowce w powietrznej wojnie klanów</summary>
+  <developer id="io.github.ssobol77">
+    <name>SSobol77</name>
+  </developer>
+  <description>
+    <p>
+      Sky Clans is an arcade air combat game in a low-poly 3D world seen from a chase camera. The Blue
+      and Red clans fight over four regions in the air and on the ground; you fly for the Blue clan.
+    </p>
+    <ul>
+      <li>Three aircraft roles: scouts mark targets, fighters win the sky, bombers break the ground lines</li>
+      <li>A 21-mission campaign across four acts, with upgrades, wingmen and weather</li>
+      <li>Three altitude bands that decide who can hit whom</li>
+      <li>Keyboard, gamepad and touch controls; colour-blind team colours and scalable text</li>
+      <li>Plays fully offline: no accounts, no ads, no data collection</li>
+    </ul>
+    <p xml:lang="pl">
+      Sky Clans to zręcznościowa gra lotnicza w niskopoligonowym świecie 3D. Klany Niebieskich
+      i Czerwonych walczą o cztery regiony w powietrzu i na ziemi; latasz dla klanu Niebieskich.
+    </p>
+  </description>
+  <launchable type="desktop-id">io.github.ssobol77.SkyClans.desktop</launchable>
+  <provides>
+    <binary>sky-clans</binary>
+  </provides>
+  <url type="homepage">https://github.com/SSobol77/mission-impossible</url>
+  <url type="bugtracker">https://github.com/SSobol77/mission-impossible/issues</url>
+  <url type="vcs-browser">https://github.com/SSobol77/mission-impossible</url>
+  <categories>
+    <category>Game</category>
+    <category>ActionGame</category>
+  </categories>
+  <keywords>
+    <keyword>airplane</keyword>
+    <keyword>air combat</keyword>
+    <keyword>flight</keyword>
+  </keywords>
+  <branding>
+    <color type="primary" scheme_preference="light">#8fb8d8</color>
+    <color type="primary" scheme_preference="dark">#172127</color>
+  </branding>
+  <requires>
+    <display_length compare="ge">768</display_length>
+  </requires>
+  <recommends>
+    <control>gamepad</control>
+  </recommends>
+  <supports>
+    <control>keyboard</control>
+    <control>pointing</control>
+    <control>touch</control>
+  </supports>
+  <content_rating type="oars-1.1">
+    <content_attribute id="violence-fantasy">moderate</content_attribute>
+  </content_rating>
+  <releases>
+    <release version="1.0.0" date="2026-12-19" type="stable">
+      <description>
+        <p>First release: campaign Acts I-IV, Dogfight mode, four languages, touch, gamepad and keyboard.</p>
+      </description>
+    </release>
+    <release version="0.0.1" date="2026-12-19" type="development">
+      <description>
+        <p>First release candidate build: campaign Acts I-IV, Dogfight mode, four languages.</p>
+      </description>
+    </release>
+  </releases>
+</component>

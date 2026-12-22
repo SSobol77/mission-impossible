@@ -223,6 +223,11 @@ func _decide() -> void:
 		_pending_state = best
 		_pending_timer = profile.reaction_time
 	_aim_error_deg = _rng.randf_range(-profile.aim_error_deg, profile.aim_error_deg)
+	if aircraft.projectile_pool != null:
+		# An alerted watcher drone of this team (M4-11) sharpens the aim.
+		_aim_error_deg /= DroneEffects.accuracy_factor(
+			aircraft.combat_target.ground_pos, aircraft.definition.team, aircraft.projectile_pool.targets()
+		)
 
 
 func _select_target() -> CombatTarget:
@@ -231,7 +236,7 @@ func _select_target() -> CombatTarget:
 		return null
 	var me: CombatTarget = aircraft.combat_target
 	var origin: Vector2 = me.ground_pos
-	var detection: float = aircraft.definition.radar_range * profile.detection_factor
+	var detection: float = aircraft.definition.radar_range * profile.detection_factor * WeatherState.radar_factor()
 	if (
 		target != null
 		and _is_candidate(target)

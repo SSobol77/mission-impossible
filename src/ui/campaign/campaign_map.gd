@@ -6,7 +6,12 @@
 ## Session: `SceneRouter.current_params[CampaignService.PARAM]`, else the last played save slot
 ## (`general/last_slot`, slot 1 when none) is opened.
 ## After the first completion of an act's finale the act-complete screen (ActCompletePanel) opens over
-## the map once, listing the aircraft the finale unlocked.
+## the map once, listing the aircraft the finale unlocked. After the last act (M20) its button leads
+## to the campaign end sequence and credits (CreditsScreen, M7-05).
+## Cinematics (M7-11, CinematicSchedule): the map opens the cinematic screen for the intro and the
+## current act's intro once; closing the act-complete screen plays the act outro (and the finale
+## before the credits). "Cinematics" replays the ones seen. `play_cinematics` is off in headless runs
+## (tests and probes), which keeps the M5 flow unchanged there.
 class_name CampaignMap
 extends Control
 
@@ -17,6 +22,9 @@ const PATH: String = "res://src/ui/campaign/campaign_map.tscn"
 const CAMPAIGN: String = "res://content/campaign/blue_campaign.tres"
 const BRIEFING: String = "res://src/ui/mission/briefing.tscn"
 const MAIN_MENU: String = "res://src/ui/main_menu/main_menu.tscn"
+## Campaign end sequence (M7-05), after the act-complete screen of the last act.
+const CREDITS: String = "res://src/ui/campaign/credits.tscn"
+const CINEMATIC: String = "res://src/ui/cinematic/cinematic_screen.tscn"
 const DEFAULT_SLOT: int = 1
 ## Screens narrower than this width / height ratio stack the panel under the map.
 const STACK_BELOW_ASPECT: float = 1.6
@@ -29,6 +37,8 @@ const STATUS_KEYS: PackedStringArray = [
 
 ## False in tests: scene changes are only reported via `navigation_requested`.
 var navigate: bool = true
+## Plays scheduled cinematics (off headless; tests set it).
+var play_cinematics: bool = DisplayServer.get_name() != "headless"
 var campaign: CampaignDef
 var session: CampaignService
 var state: CampaignState
@@ -39,6 +49,9 @@ var back_button: Button
 var error_text: String = ""
 ## Open act-complete screen, or null.
 var act_complete: ActCompletePanel
+## Open replay list, or null.
+var gallery: CinematicGallery
+var cinematics_button: Button
 
 var _layout: BoxContainer
 var _panel: PanelContainer
@@ -66,6 +79,7 @@ static func exit_params(params: Dictionary) -> Dictionary:
 
 func _ready() -> void:
 	InputActions.install()
+	Music.play_menu()
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	campaign = load(CAMPAIGN)
 	_open_session()
@@ -89,6 +103,22 @@ func _ready() -> void:
 		var unlocked: Array[StringName] = session.take_last_unlocked()
 		if finished != null:
 			show_act_complete(finished, unlocked)
+		elif play_cinematics:
+			var pending: Array[StringName] = CinematicSchedule.on_map(campaign, state)
+			if not pending.is_empty():
+				play_cinematics_queue.call_deferred(pending, PATH)
+
+
+## Opens the cinematic screen for `ids`; it returns to `next` (with this campaign session).
+func play_cinematics_queue(ids: Array[StringName], next: String) -> void:
+	var queue: Array = []
+	for id: StringName in ids:
+		queue.append(String(id))
+	var params: Dictionary = {CinematicScreen.QUEUE_KEY: queue, CinematicScreen.NEXT_KEY: next}
+	if session != null:
+		params[CampaignService.PARAM] = session
+		params[CinematicScreen.NEXT_PARAMS_KEY] = {CampaignService.PARAM: session}
+	_go(CINEMATIC, params)
 
 
 ## Opens the act-complete screen over the map (modal until Continue).
@@ -104,15 +134,22 @@ func show_act_complete(finished: CampaignActDef, unlocked: Array[StringName]) ->
 	add_child(shade)
 	add_child(overlay)
 	act_complete = ActCompletePanel.new(finished, campaign.act(finished.number + 1), unlocked)
-	act_complete.closed.connect(_close_act_complete.bind(shade, overlay))
+	var last_act: bool = campaign.act(finished.number + 1) == null
+	act_complete.closed.connect(_close_act_complete.bind(shade, overlay, last_act, finished.number))
 	overlay.add_child(act_complete)
 	act_complete.continue_button.grab_focus()
 
 
-func _close_act_complete(shade: ColorRect, overlay: CenterContainer) -> void:
+func _close_act_complete(shade: ColorRect, overlay: CenterContainer, last_act: bool, act_number: int) -> void:
 	act_complete = null
 	shade.queue_free()
 	overlay.queue_free()
+	if play_cinematics:
+		play_cinematics_queue(CinematicSchedule.after_act(campaign, act_number), CREDITS if last_act else PATH)
+		return
+	if last_act:
+		_go(CREDITS)
+		return
 	if view.buttons.has(selected):
 		view.buttons[selected].grab_focus()
 
@@ -131,7 +168,7 @@ func _open_session() -> void:
 			session = opened
 		else:
 			# Never replace an unreadable save: show the map read-only with the error.
-			error_text = "Campaign %d: %s" % [slot, error_string(err)]
+			error_text = tr("CAMPAIGN_LOAD_ERROR") % [slot, error_string(err)]
 	state = session.snapshot() if session != null else CampaignState.new()
 
 
@@ -183,8 +220,42 @@ func go_back() -> void:
 	_go(MAIN_MENU)
 
 
+## Opens the replay list of the seen cinematics over the map.
+func show_gallery() -> void:
+	var shade: ColorRect = ColorRect.new()
+	shade.color = Color(UiKit.INK, 0.85)
+	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(shade)
+	var overlay: CenterContainer = CenterContainer.new()
+	overlay.name = "GalleryOverlay"
+	overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(overlay)
+	gallery = CinematicGallery.new(CinematicSchedule.replayable(state))
+	gallery.closed.connect(_close_gallery.bind(shade, overlay))
+	gallery.chosen.connect(_replay)
+	overlay.add_child(gallery)
+	if not gallery.buttons.is_empty():
+		gallery.buttons[0].grab_focus()
+	else:
+		gallery.back_button.grab_focus()
+
+
+func _close_gallery(shade: ColorRect, overlay: CenterContainer) -> void:
+	gallery = null
+	shade.queue_free()
+	overlay.queue_free()
+	cinematics_button.grab_focus()
+
+
+func _replay(id: StringName) -> void:
+	var ids: Array[StringName] = [id]
+	play_cinematics_queue(ids, PATH)
+
+
 func _unhandled_input(event: InputEvent) -> void:
-	if act_complete != null:
+	if act_complete != null or gallery != null:
 		return
 	if event.is_action_pressed(&"ui_cancel") or event.is_action_pressed(InputActions.PAUSE):
 		get_viewport().set_input_as_handled()
@@ -249,7 +320,7 @@ func _build() -> void:
 	_status = UiKit.label("")
 	_stars = UiKit.label("", UiTheme.REWARD)
 	_requires = UiKit.label("", UiTheme.DIM)
-	for wrapped: Label in [_act_title, _act_subtitle, _mission_title, _status, _requires]:
+	for wrapped: Label in [_act_title, _act_subtitle, _credits, _sectors, _mission_title, _status, _stars, _requires]:
 		wrapped.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	for label: Label in [_act_title, _act_subtitle, _credits, _sectors, _mission_title, _status, _stars, _requires]:
 		box.add_child(label)
@@ -259,7 +330,11 @@ func _build() -> void:
 	fly_button.name = "FlyButton"
 	back_button = UiKit.button(tr("CAMPAIGN_BACK"), go_back, UiSounds.BACK)
 	back_button.name = "BackButton"
+	cinematics_button = UiKit.button(tr("CAMPAIGN_CINEMATICS"), show_gallery)
+	cinematics_button.name = "CinematicsButton"
+	cinematics_button.visible = not CinematicSchedule.replayable(state).is_empty()
 	buttons.add_child(fly_button)
+	buttons.add_child(cinematics_button)
 	buttons.add_child(back_button)
 
 
@@ -269,6 +344,8 @@ func _wire_focus() -> void:
 	for node: CampaignMissionDef in campaign.missions:
 		chain.append(view.buttons[node.id])
 	chain.append(fly_button)
+	if cinematics_button.visible:
+		chain.append(cinematics_button)
 	chain.append(back_button)
 	UiKit.focus_chain(chain)
 

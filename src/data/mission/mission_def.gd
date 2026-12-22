@@ -10,6 +10,8 @@ class_name MissionDef
 extends Resource
 
 const MAX_SECONDARY: int = 2
+## Required steps of a multi-stage mission (M7-05 finale), in list order.
+const MAX_STAGES: int = 4
 
 @export_group("Identity")
 @export var id: StringName = &""
@@ -29,6 +31,11 @@ const MAX_SECONDARY: int = 2
 @export var wingman_profile: AiProfileDef
 ## 0 = no limit.
 @export_range(0.0, 7200.0, 1.0, "suffix:s") var time_limit_s: float = 0.0
+## Hangar stop (M7-05 finale): an area marker over a friendly airfield; empty = no aircraft swap.
+## The player lands by staying in the LOW band inside it for `swap_land_s`, then may switch to
+## another allowed aircraft (full HP and loadout) through the hangar overlay and take off again.
+@export var swap_area_marker: StringName = &""
+@export_range(0.5, 30.0, 0.5, "suffix:s") var swap_land_s: float = 3.0
 
 @export_group("Content")
 @export var objectives: Array[ObjectiveDef] = []
@@ -38,6 +45,13 @@ const MAX_SECONDARY: int = 2
 ## Optional lane ground battle (M4-04) on the lanes `ground_lanes` (LanePath3D marker ids).
 @export var ground_battle: GroundBattleDef
 @export var ground_lanes: Array[StringName] = []
+
+@export_group("Environment")
+## Weather at mission start (M7-02); null = calm air, the map's own lighting and full visibility.
+## SetWeather trigger actions change it during the mission.
+@export var weather: WeatherDef
+## Adaptive music track (M7-06); null = the music library's default mission track.
+@export var music: MusicTrackDef
 
 
 func objective(objective_id: StringName) -> ObjectiveDef:
@@ -92,6 +106,8 @@ func referenced_markers() -> Array[StringName]:
 	if ground_battle != null:
 		for m: StringName in ground_lanes:
 			found[m] = true
+	if swap_area_marker != &"":
+		found[swap_area_marker] = true
 	var out: Array[StringName] = []
 	out.assign(found.keys())
 	out.sort_custom(func(a: StringName, b: StringName) -> bool: return String(a) < String(b))
@@ -111,6 +127,10 @@ func validate() -> PackedStringArray:
 	for objective: ObjectiveDef in objectives:
 		if objective is HoldPointDef and ground_battle == null:
 			errors.append("HoldPoint '%s' needs ground_battle" % objective.id)
+	if weather != null:
+		errors.append_array(weather.validate())
+	if music != null:
+		errors.append_array(music.validate())
 	if rewards == null:
 		errors.append("rewards must be set")
 	else:
@@ -149,6 +169,10 @@ func _validate_identity(errors: PackedStringArray) -> void:
 		errors.append("wingmen need a wingman_profile")
 	if player_lives < 0 or time_limit_s < 0.0:
 		errors.append("player_lives and time_limit_s must be >= 0")
+	if swap_area_marker != &"" and allowed_aircraft.size() < 2:
+		errors.append("an aircraft swap (swap_area_marker) needs at least two allowed aircraft")
+	if swap_land_s <= 0.0:
+		errors.append("swap_land_s must be > 0")
 
 
 func _validate_objectives(errors: PackedStringArray) -> void:
@@ -173,9 +197,14 @@ func _validate_objectives(errors: PackedStringArray) -> void:
 		errors.append("at most %d secondary objectives (got %d) (rule 1)" % [MAX_SECONDARY, secondaries])
 	if bonuses != 1:
 		errors.append("exactly one bonus objective required (got %d) (rule 1)" % bonuses)
+	var stages: Array[ObjectiveDef] = objectives_with_role(ObjectiveDef.Role.STAGE)
+	if stages.size() > MAX_STAGES:
+		errors.append("at most %d stage objectives (got %d)" % [MAX_STAGES, stages.size()])
 	var primary: ObjectiveDef = primary_objective()
-	if primary != null and not primary.active_at_start:
-		errors.append("the primary objective must be active at start")
+	if primary != null and not primary.active_at_start and stages.is_empty():
+		errors.append("the primary objective must be active at start (unless stages lead to it)")
+	if not stages.is_empty() and not stages[0].active_at_start:
+		errors.append("the first stage objective must be active at start")
 
 
 func _validate_groups(errors: PackedStringArray) -> void:

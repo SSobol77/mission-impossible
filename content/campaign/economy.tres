@@ -4,8 +4,10 @@
 
 [resource]
 script = ExtResource("1")
-costs = PackedInt32Array(100, 200, 350)
+costs = PackedInt32Array(70, 120, 200)
 speed_gain = 5.0
 hp_gain = 15
 power_gain = 0.1
 replay_percent = 50
+target_star_fraction = 0.7
+expected_kill_fraction = 0.6

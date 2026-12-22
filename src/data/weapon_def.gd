@@ -71,6 +71,17 @@ const ANY_BAND: int = -1
 @export var guided: bool = false
 @export_range(0.0, 200.0, 0.5, "suffix:m/s²") var steer_accel: float = 0.0
 @export_range(0.0, 200.0, 0.5, "suffix:m/s") var max_steer_speed: float = 0.0
+## Share of the wind a falling bomb picks up (M7-02): it leaves with the carrier's ground velocity
+## plus `wind_drift` × wind (BombPool.release_velocity); 0 = wind has no extra effect on the bomb.
+@export_range(0.0, 2.0, 0.05) var wind_drift: float = 0.5
+
+@export_group("Model")
+## Store hung on the aircraft and munition in flight (art bible §7, M4-12), per faction; null = the
+## weapon has no visible store (guns, flak). `store_model_red` null = use the Blue model.
+@export var store_model_blue: PackedScene
+@export var store_model_red: PackedScene
+## Most stores drawn on one aircraft (presentation only; more ammo is carried out of sight).
+@export_range(0, 8) var max_visible_stores: int = 4
 
 @export_group("Band rules")
 ## Air weapons hit aircraft; ground-attack weapons (bombs, rockets) hit ground units.
@@ -90,6 +101,13 @@ func lifetime() -> float:
 ## Seconds between rounds.
 func fire_interval() -> float:
 	return 1.0 / fire_rate if fire_rate > 0.0 else INF
+
+
+## The store model for an aircraft of `team` (Red falls back to the Blue model); null = none.
+func store_model(team: Team.Faction) -> PackedScene:
+	if team == Team.Faction.RED and store_model_red != null:
+		return store_model_red
+	return store_model_blue
 
 
 ## True when a bomb may be released from `band`.
@@ -138,6 +156,8 @@ func validate() -> PackedStringArray:
 			errors.append("bomb needs blast_radius_m and fall_gravity > 0")
 		if (release_band_mask & BAND_MASK_ALL) == 0:
 			errors.append("bomb needs a non-empty release_band_mask")
+		if wind_drift < 0.0 or wind_drift > 2.0:
+			errors.append("bomb wind_drift must be within [0, 2] (got %s)" % wind_drift)
 		if guided and (not (steer_accel > 0.0) or not (max_steer_speed > 0.0)):
 			errors.append("guided bomb needs steer_accel and max_steer_speed > 0")
 	elif guided:

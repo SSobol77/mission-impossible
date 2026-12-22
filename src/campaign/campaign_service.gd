@@ -123,6 +123,17 @@ func apply_mission_result(
 	return err
 
 
+## Records that the player has seen cinematic `id` (M7-11); seeing it again changes nothing.
+func mark_cinematic_seen(id: StringName) -> Error:
+	if not CampaignState.valid_id(String(id)):
+		return ERR_INVALID_PARAMETER
+	if _state.cinematics.has(String(id)):
+		return OK
+	var candidate: CampaignState = snapshot()
+	candidate.cinematics.append(String(id))
+	return _commit(candidate)
+
+
 ## Sectors flipped by the last applied result; cleared by the call (the map animates them once).
 func take_last_flipped() -> Array[StringName]:
 	var out: Array[StringName] = _last_flipped.duplicate()

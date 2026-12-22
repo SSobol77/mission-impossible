@@ -31,10 +31,11 @@ final art/audio is required. Issue = backlog item that produces it.
 | GU-RED-AA | 1 | M2 | M4 | M2-05 (placeholder), M4-07 | spec |
 | GU-*-TANK, GU-*-APC, GU-*-TRUCK | 6 | M4 | M5 | M4-07 | placeholder: Red/Blue tank and truck (+ destroyed) generated, M4-07; APC spec |
 | GU-RED-SAM, GU-*-RADAR, GU-BLU-AA | 4 | M4 | M7 | M4-07 | placeholder: GU-RED-SAM (4-tube box) and GU-RED-RADAR generated; Blue spec |
-| GU-NEU-BRIDGE-ROAD/RAIL | 2 | M5 (M05) / M7 (M10) | M7 | M7-01 | spec |
+| GU-NEU-BRIDGE-ROAD/RAIL | 2 | M5 (M05) / M7 (M10) | M7 | M7-01, M7-03 | rail: placeholder `gu_red_bridge_span` (+ destroyed, one 50 m truss span, 3 per bridge) and the pier landmark `env_neu_iron_bridge_piers` (`tools/gen_iron_valley_maps.py`, M7-03); road: spec |
+| GU-RED-WAGON, GU-RED-COOLING-TOWER | 2 | M7 (M06, M08) | M7 | M7-03 | placeholder + destroyed (`tools/gen_iron_valley_maps.py`) |
 | GU-*-DEPOT, GU-*-FACTORY, GU-*-AIRFIELD | 6 | M5 | M7 | M5-11, M7-01 | placeholder: all six + destroyed variants generated (`tools/gen_border_kit.py`, M5-11), `content/units/{blue,red}_{depot,factory,airfield}.tres` (STRUCTURE); factory chimney is its own part |
-| GU-NEU-SHIP-CARGO/PATROL | 2 | M7 | M7 | M7-01 | spec |
-| GU-RED-HQ (Citadel) | 1 | M7 | M7 | M7-01 | spec |
+| GU-NEU-SHIP-CARGO/PATROL | 2 | M7 | M7 | M7-01, M7-04 | placeholder `gu_red_cargo_ship` (66 m) and `gu_red_patrol_boat` (22 m), each + `_destroyed`, plus `gu_red_harbour_crane` and `gu_red_coastal_bunker` (+ destroyed) from `tools/gen_ash_coast_maps.py` (M7-04); hulls hide their draft below the sea floor clamp |
+| GU-RED-HQ (Citadel) | 1 | M7 | M7 | M7-01, M7-05 | placeholder HQ parts `gu_red_hq_command`, `gu_red_hq_comms`, `gu_red_hq_power` and `gu_red_tunnel_gate` (each + `_destroyed`) from `tools/gen_red_citadel_maps.py` (M7-05); the citadel landmark itself is the user's `env_neu_citadel.glb` (tools/sky_art.py), placed at scale 2 and never rewritten |
 | Wreck / rubble variants | ~10 | with parent | with parent | parent issue | spec |
 
 ## 4. Weapons / munitions (10)

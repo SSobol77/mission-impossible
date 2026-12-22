@@ -47,7 +47,8 @@ func update(delta: float, muzzle: MuzzleState, targets: Array[CombatTarget]) -> 
 			lock_started.emit(candidate)
 	if candidate == null:
 		return
-	progress += delta
+	# Hostile jammer drones (M4-11) stretch the lock time.
+	progress += delta / DroneEffects.lock_time_factor(muzzle.origin, muzzle.team, targets)
 	if not is_locked and progress >= weapon.lock_time:
 		is_locked = true
 		candidate.change_threat(1, 0)

@@ -23,6 +23,8 @@ const MAX_TURN_FACTOR: float = 1.5
 @export_range(1, 3) var tier: int = 1
 ## Drones have no player control, simplified AI and pooled spawning (docs/04 §5).
 @export var is_drone: bool = false
+## Drone behaviour (M4-11); null for aircraft and for drones without one. Requires `is_drone`.
+@export var drone: DroneDef
 @export_group("Presentation")
 ## Visual model, LOD0 (glTF scene with `prop_spin` or `exhaust_pulse`); null keeps the scene's default.
 @export var model_scene: PackedScene
@@ -33,6 +35,9 @@ const MAX_TURN_FACTOR: float = 1.5
 @export_range(50.0, 2000.0, 10.0, "suffix:m") var lod1_distance: float = 250.0
 ## Below this HP ratio the model switches to the charred `_dmg` material (FX-DMG-FIRE threshold).
 @export_range(0.0, 1.0, 0.05) var damaged_hp_ratio: float = 0.25
+## Store hardpoints in model space (M4-12): one per side, inner first, mirrored to the other wing.
+## Empty = placed from the model's bounds (`WeaponMounts.positions`).
+@export var hardpoints: PackedVector3Array = PackedVector3Array()
 
 @export_group("Speed")
 @export_range(0.0, 400.0, 0.5, "suffix:m/s") var min_speed: float = 50.0
@@ -190,6 +195,11 @@ func validate() -> PackedStringArray:
 			errors.append("decoy: " + error)
 		if secondary_weapon_id != &"":
 			errors.append("decoy needs the secondary input: secondary_weapon_id must be empty")
+	if drone != null:
+		if not is_drone:
+			errors.append("drone behaviour needs is_drone = true")
+		for error: String in drone.validate():
+			errors.append("drone: " + error)
 	return errors
 
 

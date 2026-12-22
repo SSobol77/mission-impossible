@@ -1,7 +1,12 @@
-[gd_resource type="Resource" script_class="AircraftDef" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="AircraftDef" load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://src/data/aircraft_def.gd" id="1_def"]
 [ext_resource type="PackedScene" path="res://assets/drones/neutral/target/dr_neu_target_drone.glb" id="2_model"]
+[ext_resource type="Script" path="res://src/data/drone_def.gd" id="3_drone"]
+
+[sub_resource type="Resource" id="Resource_drone"]
+script = ExtResource("3_drone")
+kind = 0
 
 [resource]
 script = ExtResource("1_def")
@@ -11,6 +16,7 @@ role = 3
 team = 2
 tier = 1
 is_drone = true
+drone = SubResource("Resource_drone")
 model_scene = ExtResource("2_model")
 min_speed = 35.0
 cruise_speed = 40.0

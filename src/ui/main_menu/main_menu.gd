@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-2.0-only
 ## Shared menu for keyboard, gamepad and touch. Only one page owns focus.
 ## M5-09: Continue resumes the last played save slot on the campaign map; Campaign opens the slot
-## picker; Settings opens the settings tabs.
+## picker; Settings opens the settings tabs. M7-08: language buttons (native names) under the actions.
 class_name MainMenu
 extends Control
 
@@ -18,6 +18,8 @@ var settings_store: Node
 var slot_store: SlotStore
 var slot_picker: SlotPicker
 var settings_panel: SettingsPanel
+## Native-name language buttons under the menu actions (M7-08).
+var language_picker: LanguagePicker
 
 var _return_button: Button
 
@@ -41,6 +43,7 @@ var _return_button: Button
 
 
 func _ready() -> void:
+	Music.play_menu()
 	var version: String = str(ProjectSettings.get_setting("application/config/version", "0.0.0"))
 	_version_label.text = "Sky Clans %s" % version
 	if settings_store == null:
@@ -66,6 +69,11 @@ func _ready() -> void:
 	settings_panel.visible = false
 	settings_panel.closed.connect(_close_page.bind(_settings_button))
 	_pages.add_child(settings_panel)
+	language_picker = LanguagePicker.new(settings_store)
+	_actions.add_child(language_picker)
+	_actions.move_child(language_picker, _version_label.get_index())
+	# The settings tab shows the same choice: keep both in step.
+	language_picker.language_chosen.connect(func(_tag: String) -> void: settings_panel.refresh())
 	_dogfight_setup.start_requested.connect(_on_dogfight_start)
 	_dogfight_setup.closed.connect(_on_dogfight_closed)
 	_dogfight_setup.visible = false
@@ -105,7 +113,7 @@ func _show_info(source: Button) -> void:
 		_body.text = (
 			"Sky Clans • Ground & Air Warfare\n\n"
 			+ tr("MENU_AUTHOR")
-			+ "  Siergej Sobolewski\n© 2026 Siergej Sobolewski"
+			+ "  Siergej Sobolewski\n© 2027 Siergej Sobolewski"
 		)
 	else:
 		_body.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -178,6 +186,7 @@ func _close_page(return_to: Button) -> void:
 	slot_picker.hide()
 	settings_panel.hide()
 	_actions.show()
+	language_picker.refresh()
 	_continue_button.visible = continue_slot() != 0
 	return_to.grab_focus()
 
@@ -190,7 +199,7 @@ func open_campaign(slot: int) -> void:
 	if err != OK:
 		slot_picker.hide()
 		_show_info(_campaign_button)
-		_body.text = "Campaign %d: %s" % [slot, error_string(err)]
+		_body.text = tr("CAMPAIGN_LOAD_ERROR") % [slot, error_string(err)]
 		return
 	settings_store.call("set_value", &"general", &"last_slot", slot)
 	_go(CampaignMap.PATH, {CampaignService.PARAM: campaign})

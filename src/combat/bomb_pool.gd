@@ -4,6 +4,8 @@
 ## Ballistics: a released bomb keeps the carrier's ground velocity (no drag) and falls from its
 ## release height with `weapon.fall_gravity`, so it lands after t = sqrt(2h / g) at
 ## origin + v·t. `predict_impact` uses the same formula; the HUD bomb sight shows it.
+## Wind (M7-02): v is the carrier's ground velocity plus `weapon.wind_drift` × the wind at release
+## (`release_velocity`, WeatherState); the bomb sight uses the same velocity, so it stays exact.
 ## Impact: every living ground target (CombatTarget.is_ground) hostile to the bomb's team within
 ## `weapon.blast_radius_m` of the impact point (measured to the target's edge) takes
 ## `weapon.damage × (1 − d / radius)` (linear falloff, at least Health.MIN_DAMAGE after armour).
@@ -46,6 +48,8 @@ var _shooter_ref: Array[WeakRef] = []
 var _free: PackedInt32Array
 var _active: PackedInt32Array
 var _multimesh: MultiMesh
+## Turns the in-flight mesh onto -Z (identity for the WP model, see `_ready`).
+var _axis: Basis = Basis.IDENTITY
 
 
 func _init() -> void:
@@ -60,14 +64,21 @@ func _ready() -> void:
 	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_multimesh = MultiMesh.new()
 	_multimesh.transform_format = MultiMesh.TRANSFORM_3D
-	var mesh: CapsuleMesh = CapsuleMesh.new()
-	mesh.radius = BODY_WIDTH * 0.5
-	mesh.height = BODY_LENGTH
-	mesh.radial_segments = 6
-	mesh.rings = 1
-	var material: StandardMaterial3D = StandardMaterial3D.new()
-	material.albedo_color = Color(0.22, 0.25, 0.2)
-	mesh.material = material
+	# WP-NEU-BOMB-250 (M4-12, nose along -Z) for every bomb in flight, one draw call; the capsule
+	# fallback is built along +Y and turned onto -Z by `_axis`.
+	var mesh: Mesh = WeaponModels.mesh_at(WeaponModels.BOMB_250)
+	_axis = Basis.IDENTITY
+	if mesh == null:
+		var capsule: CapsuleMesh = CapsuleMesh.new()
+		capsule.radius = BODY_WIDTH * 0.5
+		capsule.height = BODY_LENGTH
+		capsule.radial_segments = 6
+		capsule.rings = 1
+		var material: StandardMaterial3D = StandardMaterial3D.new()
+		material.albedo_color = Color(0.22, 0.25, 0.2)
+		capsule.material = material
+		mesh = capsule
+		_axis = Basis(Vector3.RIGHT, PI * 0.5)
 	_multimesh.mesh = mesh
 	_multimesh.instance_count = capacity
 	for slot: int in capacity:
@@ -94,6 +105,11 @@ static func fall_time(height: float, gravity: float) -> float:
 ## Ground impact point of a bomb released at `origin` (XZ) moving with `velocity` (XZ) from `height`.
 static func predict_impact(origin: Vector2, velocity: Vector2, height: float, gravity: float) -> Vector2:
 	return origin + velocity * fall_time(height, gravity)
+
+
+## Ground velocity of a bomb released by a carrier moving at `carrier_velocity` (XZ) in `wind`.
+static func release_velocity(carrier_velocity: Vector2, weapon: WeaponDef, wind: Vector2) -> Vector2:
+	return carrier_velocity + wind * weapon.wind_drift
 
 
 ## Damage at `distance` from the centre of a blast (linear falloff to 0 at `radius`).
@@ -129,7 +145,7 @@ func drop(weapon: WeaponDef, muzzle: MuzzleState, height: float) -> int:
 	var slot: int = _free[_free.size() - 1]
 	_free.resize(_free.size() - 1)
 	_origin[slot] = muzzle.origin
-	_vel[slot] = muzzle.velocity
+	_vel[slot] = release_velocity(muzzle.velocity, weapon, WeatherState.wind_now())
 	_height0[slot] = maxf(height, 0.0)
 	_time[slot] = 0.0
 	_fall[slot] = fall_time(height, weapon.fall_gravity)
@@ -280,6 +296,6 @@ func _transform_of(slot: int) -> Transform3D:
 	var basis: Basis = Basis.IDENTITY
 	if forward.length_squared() > 1e-6:
 		var up: Vector3 = Vector3.UP if absf(forward.normalized().y) < 0.99 else Vector3.FORWARD
-		basis = Basis.looking_at(forward, up) * Basis(Vector3.RIGHT, PI * 0.5)
+		basis = Basis.looking_at(forward, up) * _axis
 	var p: Vector2 = position_of(slot)
 	return Transform3D(basis, Vector3(p.x, height_of(slot), p.y))

@@ -104,8 +104,8 @@ cloud saves. All can be revisited after release.
 
 | ID | Question | Default until decided |
 |----|----------|-----------------------|
-| D-1 | Final public title | "Sky Clans" (codename) |
+| D-1 | Final public title | **Decided 2026-12-19 by the owner: "Sky Clans"** (store name, launcher label, Flatpak/desktop name). The owner runs the trademark search in the target markets before submission (M8-08). Icon set: `assets/branding/` from the logo `icon.svg` (`tools/gen_app_icons.py`, M8-03). |
 | D-2 | Business model | Current build stays ad-free. Future Android AdMob placements are [planned separately](11-android-admob.md). |
 | D-3 | Red campaign in v1.0 or post-launch | Post-launch |
 | D-4 | Tilt controls offered | Optional, off by default |
-| D-5 | Code license | **Decided: GPL-2.0** (repository `LICENSE`). Risk: Apple App Store terms are widely considered incompatible with GPL distribution (precedent: VLC removed from App Store in 2011). Before iOS release (M6-02/M8-05) either confirm all copyright holders accept App Store distribution (additional permission / exception clause) or dual-license. Godot itself is MIT, no conflict. |
+| D-5 | Code license | **Decided: GPL-2.0** (repository `LICENSE`). Risk: Apple App Store terms are widely considered incompatible with GPL distribution (precedent: VLC removed from App Store in 2011). Before iOS release (M6-02/M8-05) either confirm all copyright holders accept App Store distribution (additional permission / exception clause) or dual-license. Godot itself is MIT, no conflict. Publisher on Play and the App Store: Glaeron LLC (owner, 2026-12-22, [store/publisher.md](store/publisher.md)). |

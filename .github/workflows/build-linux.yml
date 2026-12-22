@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-2.0-only
-# Linux x86_64 release export -> tar.gz artifact. Runs on main, tags, manual and PRs touching export inputs.
+# Linux x86_64 release export -> tar.gz + Flatpak bundle artifacts. Runs on main, tags, manual and PRs touching export inputs.
+# On a vX.Y.Z tag the release job publishes the GitHub Release with these artifacts (M8-08).
 name: Build Linux
 
 on:
@@ -11,6 +12,10 @@ on:
       - "export_presets.cfg"
       - "project.godot"
       - "tools/export_linux.sh"
+      - "packaging/linux/**"
+      - "tools/build_flatpak.sh"
+      - "packaging/flatpak/**"
+      - "tools/release.py"
       - ".github/workflows/build-linux.yml"
   workflow_dispatch:
 
@@ -29,7 +34,7 @@ env:
 jobs:
   linux:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       # SHA-256 object-format repository: see ci.yml for why checkout is manual.
       - name: Checkout (SHA-256 repository, with LFS)
@@ -77,6 +82,31 @@ jobs:
       - name: Export and package
         run: GODOT_BIN=~/godot/godot ./tools/export_linux.sh
 
+      - name: Install Flatpak tooling
+        run: |
+          set -euo pipefail
+          # Ubuntu 24.04 ships Flatpak 1.14, which rejects --device=input (needs >= 1.15.6).
+          sudo add-apt-repository -y ppa:flatpak/stable
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends flatpak flatpak-builder librsvg2-bin \
+            appstream desktop-file-utils dbus-daemon
+
+      - name: Cache Flatpak runtime and SDK
+        uses: actions/cache@v4
+        with:
+          path: ~/.local/share/flatpak
+          key: flatpak-${{ hashFiles('packaging/flatpak/io.github.ssobol77.SkyClans.yml') }}
+
+      # M8-01: bundle, install it for the runner user, and run the sandboxed release build headless.
+      - name: Build, install and smoke-run the Flatpak bundle
+        run: |
+          set -euo pipefail
+          flatpak --version
+          ./tools/build_flatpak.sh --install
+          log=$(dbus-run-session -- flatpak run io.github.ssobol77.SkyClans --headless --verbose --quit-after 30 2>&1)
+          grep -q "DebugOverlay: removed (release build)" <<<"$log" || { echo "$log" | tail -40; exit 1; }
+          flatpak info --show-permissions io.github.ssobol77.SkyClans
+
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
@@ -84,4 +114,52 @@ jobs:
           path: |
             build/sky-clans-linux-x86_64.tar.gz
             build/sky-clans-linux-x86_64.tar.gz.sha256
+            build/sky-clans-linux-x86_64.flatpak
+            build/sky-clans-linux-x86_64.flatpak.sha256
           if-no-files-found: error
+
+  # M8-08: a vX.Y.Z tag publishes the GitHub Release with the Linux artifacts and the CHANGELOG section.
+  # Store uploads (Play production, App Store submission) stay manual owner steps: docs/release/README.md.
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: linux
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout (SHA-256 repository)
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          git init -q --object-format=sha256 .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          auth=$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)
+          git config http.https://github.com/.extraheader "AUTHORIZATION: basic ${auth}"
+          git fetch -q --depth=1 origin "${GITHUB_SHA}"
+          git checkout -q --detach FETCH_HEAD
+
+      - name: Version fields match the tag
+        run: python3 tools/release.py check --tag "${GITHUB_REF_NAME}"
+
+      - name: Download Linux artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: sky-clans-linux-x86_64
+          path: dist
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          python3 tools/release.py notes > /tmp/notes.md
+          # The .sha256 files name build/ paths, so compare the digests directly.
+          for sum in dist/*.sha256; do
+            want=$(cut -d' ' -f1 "$sum")
+            have=$(sha256sum "${sum%.sha256}" | cut -d' ' -f1)
+            [ "$want" = "$have" ] || { echo "checksum mismatch: ${sum%.sha256}" >&2; exit 1; }
+          done
+          gh release create "${GITHUB_REF_NAME}" dist/* --repo "${GITHUB_REPOSITORY}" \
+            --title "Sky Clans ${GITHUB_REF_NAME#v}" --notes-file /tmp/notes.md --verify-tag

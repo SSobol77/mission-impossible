@@ -76,13 +76,13 @@ func _draw_shapes() -> void:
 		if not placed[1]:
 			var edge: Vector2 = placed[0]
 			var letter: String = BAND_LETTERS[aircraft.combat_target.band]
-			_arrow(edge, view, font, HudContacts.COLORS[HudContacts.Kind.ENEMY], letter, aircraft.flight.position)
+			_arrow(edge, view, font, HudContacts.color(HudContacts.Kind.ENEMY), letter, aircraft.flight.position)
 	_draw_mark(view, height)
 	for marker_id: StringName in contacts.objective_points:
 		var ground: Vector2 = contacts.objective_points[marker_id]
 		var world: Vector3 = Vector3(ground.x, height, ground.y)
 		var placed: Array = ThreatMarkers.place(camera, view, height, world)
-		var color: Color = HudContacts.COLORS[HudContacts.Kind.OBJECTIVE]
+		var color: Color = HudContacts.color(HudContacts.Kind.OBJECTIVE)
 		if placed[1]:
 			var at: Vector2 = placed[0]
 			var d: float = 12.0
@@ -108,7 +108,7 @@ func _draw_mark(view: Vector2, height: float) -> void:
 	if not placed[1]:
 		return
 	var at: Vector2 = placed[0]
-	var color: Color = HudContacts.COLORS[HudContacts.Kind.OBJECTIVE]
+	var color: Color = HudContacts.color(HudContacts.Kind.OBJECTIVE)
 	var d: float = 26.0
 	var arm: float = 10.0
 	for corner: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:

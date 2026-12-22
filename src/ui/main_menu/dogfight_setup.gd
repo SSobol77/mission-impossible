@@ -23,18 +23,18 @@ var _start: Button
 func _ready() -> void:
 	var box: VBoxContainer = UiKit.vbox()
 	add_child(box)
-	var title: Label = UiKit.label("Dogfight", UiTheme.HEADING)
+	var title: Label = UiKit.label(tr("MENU_DOGFIGHT"), UiTheme.HEADING)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(title)
-	_difficulty_label = _row(box, "Difficulty", _step_difficulty)
-	_fighters_label = _row(box, "Enemy fighters", _step_fighters)
-	_aa_label = _row(box, "AA guns", _step_aa)
+	_difficulty_label = _row(box, "Difficulty", tr("DOGFIGHT_DIFFICULTY"), _step_difficulty)
+	_fighters_label = _row(box, "Enemy fighters", tr("DOGFIGHT_FIGHTERS"), _step_fighters)
+	_aa_label = _row(box, "AA guns", tr("DOGFIGHT_AA"), _step_aa)
 	var actions: HBoxContainer = UiKit.hbox()
 	actions.alignment = BoxContainer.ALIGNMENT_CENTER
 	box.add_child(actions)
-	var back: Button = UiKit.button("Back", func() -> void: closed.emit(), UiSounds.BACK)
+	var back: Button = UiKit.button(tr("UI_BACK"), func() -> void: closed.emit(), UiSounds.BACK)
 	actions.add_child(back)
-	_start = UiKit.button("Start", func() -> void: start_requested.emit(params()), UiSounds.CONFIRM)
+	_start = UiKit.button(tr("DOGFIGHT_START"), func() -> void: start_requested.emit(params()), UiSounds.CONFIRM)
 	_start.name = "Start"
 	actions.add_child(_start)
 	_refresh()
@@ -64,25 +64,26 @@ func _step_aa(direction: int) -> void:
 
 
 func _refresh() -> void:
-	_difficulty_label.text = Difficulty.name_of(difficulty).capitalize()
+	_difficulty_label.text = tr("DIFFICULTY_" + Difficulty.name_of(difficulty))
 	_fighters_label.text = str(fighters)
 	_aa_label.text = str(aa_guns)
 
 
-func _row(box: VBoxContainer, caption: String, step: Callable) -> Label:
+## `node_name` names the stepper buttons (stable for tests); `caption` is the translated label.
+func _row(box: VBoxContainer, node_name: String, caption: String, step: Callable) -> Label:
 	var row: HBoxContainer = UiKit.hbox()
 	box.add_child(row)
 	var name_label: Label = UiKit.label(caption)
 	name_label.custom_minimum_size = Vector2(300, 0)
 	row.add_child(name_label)
 	var minus: Button = UiKit.stepper("<", step.bind(-1))
-	minus.name = caption.replace(" ", "") + "Down"
+	minus.name = node_name.replace(" ", "") + "Down"
 	row.add_child(minus)
 	var value: Label = UiKit.label("", UiTheme.HEADING)
 	value.custom_minimum_size = Vector2(160, 0)
 	value.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	row.add_child(value)
 	var plus: Button = UiKit.stepper(">", step.bind(1))
-	plus.name = caption.replace(" ", "") + "Up"
+	plus.name = node_name.replace(" ", "") + "Up"
 	row.add_child(plus)
 	return value
