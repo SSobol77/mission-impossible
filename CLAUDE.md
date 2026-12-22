@@ -85,6 +85,7 @@ python3 tools/gen_music.py [--check] [--only act1,menu]  # M7-06 adaptive soundt
 python3 tools/gen_icons.py [--check]    # icon set v1, 65 SVGs (assets/ui/icons)
 tools/capture_store_screenshots.sh [build/store]   # M8-05 store screenshots (4 devices x en/pl) + Play feature graphic; python3 tools/store_assets.py --check-listing | --check-shots DIR
 python3 tools/gen_app_icons.py [--check]  # M8-03 app icons from icon.svg: Android adaptive/legacy, iOS 1024, Play 512, Linux 64-512 (assets/branding)
+python3 tools/gen_store_pages.py [--check]  # M8-08 Sky Clans privacy policy + terms HTML for glaeron.com (docs/store/web/sky-clans/)
 python3 tools/release.py check [--tag vX.Y.Z] | bump X.Y.Z [--date D] | notes   # M8-08 version fields + release notes (docs/release/README.md)
 python3 tools/check_ui_theme.py         # no per-control theme overrides (T1, docs/assets/14-ui.md §7)
 godot --headless --path . -s tools/gen_theme.gd [-- --check]   # assets/ui/ui_neu_theme_main.tres from UiTheme.build()

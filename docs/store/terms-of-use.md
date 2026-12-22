@@ -1,7 +1,9 @@
 # Sky Clans — Terms of Use
 
-_Draft for owner and counsel review, 22 December 2026. Applies to Sky Clans 1.0 on Android, iOS
-and Linux. Publish next to the privacy policy (see [publisher.md](publisher.md))._
+<!-- Draft for owner and counsel review. Publish next to the privacy policy: HTML page from
+tools/gen_store_pages.py, see publisher.md. Comments are not published. -->
+
+_Effective date: 22 December 2026. Applies to Sky Clans 1.0 on Android, iOS and Linux._
 
 ## English
 

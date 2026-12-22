@@ -123,6 +123,7 @@ jobs:
           python3 tools/gen_icons.py --check
           python3 tools/gen_app_icons.py --check
           python3 tools/store_assets.py --check-listing
+          python3 tools/gen_store_pages.py --check
           python3 tools/gen_invalid_fixtures.py --check
 
       - name: Lint (gdformat + gdlint)

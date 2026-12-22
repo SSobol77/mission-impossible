@@ -13,8 +13,8 @@ here is submitted yet.
 | Website | <https://glaeron.com> | Play "Website", App Store "Marketing URL" |
 | Contact and support email | contact@glaeron.com | Play developer email (public), App Store support contact, privacy policy, terms |
 | Support URL | <https://glaeron.com> (until a Sky Clans page exists) | App Store "Support URL" (required) |
-| Privacy policy URL | A Sky Clans page on glaeron.com, see below | both consoles, [privacy-policy.md](privacy-policy.md) |
-| Terms URL | A Sky Clans page on glaeron.com, see below | App Store licence agreement field (optional), [terms-of-use.md](terms-of-use.md) |
+| Privacy policy URL | <https://glaeron.com/sky-clans/privacy-policy/> (to upload: `docs/store/web/sky-clans/privacy-policy/index.html`) | both consoles, [privacy-policy.md](privacy-policy.md) |
+| Terms URL | <https://glaeron.com/sky-clans/terms/> (to upload: `docs/store/web/sky-clans/terms/index.html`) | App Store licence agreement field (optional), [terms-of-use.md](terms-of-use.md) |
 | Application ID | `com.glaeron.skyclans` (Android package, iOS bundle ID; owner 2026-12-22) | export presets, both consoles |
 | Copyright year | 2027 (owner 2026-12-22) | game credits, store copyright field |
 | Developer name shown in stores | Glaeron LLC | Play developer name, App Store seller |
@@ -23,6 +23,16 @@ here is submitted yet.
 The game code stays GPL-2.0-only and its copyright line stays as in the repository; the publisher
 distributes it. The Flatpak/Flathub entry (`io.github.ssobol77.SkyClans`, developer `SSobol77`) is
 not a Play or App Store listing and is unchanged.
+
+## Web pages to upload
+
+`python3 tools/gen_store_pages.py` renders [privacy-policy.md](privacy-policy.md) and
+[terms-of-use.md](terms-of-use.md) into self-contained HTML (inline CSS, no scripts, fonts or
+external requests; light and dark mode; English and Polish sections) in `docs/store/web/sky-clans/`.
+Upload that folder to the root of glaeron.com so the pages answer at the URLs above, and link them
+from the company privacy policy and terms. If the site cannot serve static folders, copy the text
+into site pages instead and keep the URLs. CI runs `--check`, so the HTML always matches the
+Markdown; edit the Markdown, then regenerate.
 
 ## What the stores need from an organisation
 
