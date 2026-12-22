@@ -95,14 +95,16 @@ mkdir -p "$out_dir"
 
 if [ "$simulator" = true ]; then
 	[ -d "$out_dir/sky-clans.xcodeproj" ] || { echo "export_ios: Godot wrote no Xcode project" >&2; exit 1; }
-	# Godot 4.8's libgodot exports the C++ entry point apple_embedded_main(int, char**) but no C
-	# `main` in either slice; the device archive gets one from the template's link setup, the
-	# simulator link does not ("_main" undefined for arm64). When the simulator slice has no
-	# `main`, a one-line shim calling apple_embedded_main is compiled for the simulator and linked.
-	sim_lib=$(find "$out_dir" -path "*ios-arm64_x86_64-simulator/libgodot.a" -print -quit)
+	# The exported project links libgodot and MoltenVK for device builds only: a simulator link
+	# reports just "_main" undefined because no Godot library is on the link line at all. The
+	# simulator slices of both xcframeworks are therefore passed to the linker explicitly.
+	sim_lib=$(find "$PWD/$out_dir" -path "*ios-arm64_x86_64-simulator/libgodot.a" -print -quit)
+	sim_mvk=$(find "$PWD/$out_dir" -path "*MoltenVK.xcframework/ios-arm64_x86_64-simulator/libMoltenVK.a" -print -quit)
 	[ -n "$sim_lib" ] || { echo "export_ios: template has no simulator slice of libgodot" >&2; exit 1; }
-	extra_ldflags=""
+	echo "export_ios: simulator libgodot $(nm -gU "$sim_lib" 2>/dev/null | awk '$3 == "_main"' | head -n 1 || true)"
+	extra_ldflags="$sim_lib${sim_mvk:+ $sim_mvk}"
 	if ! nm -gU "$sim_lib" 2>/dev/null | awk '$2 == "T" && $3 == "_main" { found = 1 } END { exit !found }'; then
+		# No C main in the slice: a one-line shim calls the C++ entry point apple_embedded_main.
 		nm -gU "$sim_lib" 2>/dev/null | grep -q " T __Z19apple_embedded_mainiPPc$" ||
 			{ echo "export_ios: simulator libgodot exports neither main nor apple_embedded_main" >&2; exit 1; }
 		shim_dir="$PWD/$out_dir/simulator-shim"
@@ -117,9 +119,10 @@ int main(int argc, char *argv[]) {
 MM
 		xcrun -sdk iphonesimulator clang++ -std=c++17 -target arm64-apple-ios15.0-simulator \
 			-c "$shim_dir/main_simulator.mm" -o "$shim_dir/main_simulator.o"
-		extra_ldflags="$shim_dir/main_simulator.o"
+		extra_ldflags="$shim_dir/main_simulator.o $extra_ldflags"
 		echo "export_ios: simulator slice has no main; linking the apple_embedded_main shim"
 	fi
+	grep -E "libgodot|xcframework" "$out_dir/sky-clans.xcodeproj/project.pbxproj" | sed 's/^[[:space:]]*//' | sort -u | head -n 12 || true
 	xcodebuild -project "$out_dir/sky-clans.xcodeproj" -scheme sky-clans -sdk iphonesimulator \
 		-configuration Release -destination "generic/platform=iOS Simulator" \
 		-derivedDataPath "$out_dir/derived" ARCHS=arm64 ONLY_ACTIVE_ARCH=NO \
@@ -127,7 +130,7 @@ MM
 		${extra_ldflags:+"OTHER_LDFLAGS=\$(inherited) $extra_ldflags"} \
 		build >"$out_dir/xcodebuild.log" 2>&1 || {
 		grep -E -A3 "error:|Undefined symbols|\*\* BUILD" "$out_dir/xcodebuild.log" | head -n 60 >&2
-		grep -E "^Ld |main\.(m|mm|o)" "$out_dir/xcodebuild.log" | head -n 10 >&2
+		grep -E "^Ld |main\.(m|mm|o)|Undefined symbols|referenced from" -A2 "$out_dir/xcodebuild.log" | head -n 40 >&2
 		echo "export_ios: xcodebuild simulator build failed (full log: $out_dir/xcodebuild.log)" >&2
 		exit 1
 	}
