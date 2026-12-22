@@ -118,5 +118,9 @@ func report() -> String:
 				)
 			)
 		)
+	var hud: MissionHud = get_tree().get_first_node_in_group(MissionHud.GROUP) as MissionHud
+	if hud != null and hud.frames_measured > 0:
+		# M3-06 budget (HUD <= 1 ms/frame), readable on the emulator without the desktop probe.
+		lines.append("hud %.3f ms mean   max %.3f ms" % [hud.cost_ms_mean(), hud.cost_usec_max / 1000.0])
 	lines.append(AudioDirector.report())
 	return "\n".join(lines)

@@ -53,3 +53,16 @@ func test_report_lists_frame_render_and_flight_values() -> void:
 	var text: String = _overlay().call("report")
 	for token: String in ["FPS", "p50", "p95", "draw calls", "physics", "speed 80.0 m/s", "heading", "band MID"]:
 		assert_str(text).contains(token)
+
+
+func test_report_shows_hud_cost_in_a_mission() -> void:
+	var sandbox: FlightSandbox = (load("res://src/mission/mission_sandbox.tscn") as PackedScene).instantiate()
+	sandbox.use_device_input = false
+	add_child(sandbox)
+	auto_free(sandbox)
+	var hud: MissionHud = sandbox.get_node(^"MissionHud")
+	assert_str(_overlay().call("report")).not_contains("hud ")
+	hud._process(1.0 / 60.0)
+	assert_int(hud.frames_measured).is_greater(0)
+	assert_str(_overlay().call("report")).contains("hud ")
+	assert_str(_overlay().call("report")).contains(" ms mean")
