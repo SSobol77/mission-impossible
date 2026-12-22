@@ -53,3 +53,4 @@ low_memory_mb = 3072
 high_memory_mb = 6144
 step_down_window_s = 3.0
 step_down_warmup_s = 2.0
+step_down_windows = 2

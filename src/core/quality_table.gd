@@ -19,6 +19,8 @@ extends Resource
 ## Runtime tier controller (M6-04): length of one p95 window and the ignored start of a mission.
 @export var step_down_window_s: float = 3.0
 @export var step_down_warmup_s: float = 2.0
+## Consecutive windows over budget before the tier drops.
+@export var step_down_windows: int = 2
 
 
 func profile(tier: QualityProfile.Tier) -> QualityProfile:
@@ -45,6 +47,8 @@ func validate() -> PackedStringArray:
 		errors.append("low_memory_mb must be > 0 and < high_memory_mb")
 	if step_down_window_s < 1.0 or step_down_warmup_s < 0.0:
 		errors.append("step_down_window_s must be >= 1 s and step_down_warmup_s >= 0")
+	if step_down_windows < 1:
+		errors.append("step_down_windows must be >= 1")
 	for pattern: String in low_gpu_patterns + high_gpu_patterns:
 		if pattern != pattern.to_lower() or pattern.strip_edges().is_empty():
 			errors.append("GPU pattern '%s' must be non-empty lower case" % pattern)
