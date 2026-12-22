@@ -54,7 +54,7 @@ Results per release: `docs/qa/v<version>.md` (v1.0.0: [qa/v1.0.0.md](qa/v1.0.0.m
 - [ ] CI green on `main`.
 - [ ] No open P0 bugs; P1 bugs triaged.
 - [ ] Linux build runs on Debian and Fedora.
-- [ ] From M6 on: Android build installed and smoke-tested on the Android Studio emulator (§6); iOS on a device once the Apple account exists.
+- [ ] From M6 on: Android build installed and smoke-tested on the Android Studio emulator (§6); iOS in the iOS Simulator (§7) and on a device once the Apple account exists.
 - [ ] Docs updated where behaviour changed (`docs/` is part of Definition of Done).
 
 ## 6. Android emulator as the test and measurement target
@@ -99,3 +99,21 @@ What an emulator result means:
   (safe areas, lifecycle, 30-min thermal run, touch feel) are repeated once on at least one
   physical Android phone of MEDIUM tier or lower, and on an iPhone for the iOS build.
 
+## 7. iOS Simulator (no Apple device or Mac needed)
+
+Apple's iOS Simulator ships only with Xcode on macOS; there is no supported iOS emulator for Linux,
+and third-party ones are not used. iPhone and iPad checks without an Apple device therefore run on
+the GitHub Actions macOS runner: workflow `test-ios-simulator.yml` (Actions → "Test iOS Simulator"
+→ Run workflow, also on PRs touching its tools).
+
+- `tools/export_ios.sh --simulator` exports the Xcode project (preset `iOS`) and builds it for the
+  simulator (arm64), ad-hoc signed; no Apple Developer account or secrets.
+- `tools/ios_simulator_smoke.sh <app> <out> iphone ipad` boots the newest available iPhone and
+  iPad simulators of the newest iOS runtime and per device: (1) normal start, the app must still be
+  running after 25 s, main-menu screenshot; (2) start with `-- --benchmark`, screenshots during the
+  run, PerfCapture CSV copied from the app's data container. The job summary lists the results; the
+  artifact `sky-clans-ios-simulator` holds screenshots, logs and CSVs.
+- What it proves: the iOS build starts, renders, lays out on iPhone and iPad screen shapes and runs
+  the worst-case mission without crashing. What it does not prove: device frame times, thermals,
+  touch feel, TestFlight install. The simulator renders on the Mac GPU, so its CSV is not a budget
+  measurement; the iPhone/iPad rows of the release QA matrix still need a device.

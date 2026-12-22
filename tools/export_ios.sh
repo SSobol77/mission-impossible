@@ -3,6 +3,8 @@
 # iOS build on macOS (M6-02): Godot exports the Xcode project (preset "iOS"), then
 #   --unsigned  xcodebuild archives it without code signing: proves that the project compiles for
 #               arm64 iPhone/iPad; the .xcarchive cannot be installed.
+#   --simulator xcodebuild builds the same project for the iOS Simulator (arm64, Apple silicon) and
+#               ad-hoc signs the .app, so tools/ios_simulator_smoke.sh can install and run it.
 #   (default)   Godot archives and exports a signed IPA (App Store method) with the identity and
 #               provisioning profile already installed in the keychain (see build-ios.yml).
 # Environment:
@@ -11,14 +13,20 @@
 #   GODOT_BIN                       Godot 4.8 editor binary (default: `godot`)
 # The team ID and profile UUID are written into export_presets.cfg for the export only; the file is
 # restored on exit, so they never end up in a commit.
-# Output: build/ios/sky-clans.xcarchive.zip (unsigned) or build/ios/sky-clans.ipa (signed) + .sha256
+# Output: build/ios/sky-clans.xcarchive.zip (unsigned), build/ios/sky-clans.ipa (signed) + .sha256,
+#         or build/ios/simulator/sky-clans.app (--simulator)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 unsigned=false
+simulator=false
 for arg in "$@"; do
 	case "$arg" in
 	--unsigned) unsigned=true ;;
+	--simulator)
+		unsigned=true
+		simulator=true
+		;;
 	*)
 		echo "export_ios: unknown argument $arg" >&2
 		exit 2
@@ -85,7 +93,33 @@ mkdir -p "$out_dir"
 "$GODOT_BIN" --headless --path . --import >/dev/null
 "$GODOT_BIN" --headless --path . --export-release "iOS" "$out_dir/sky-clans.ipa"
 
-if [ "$unsigned" = true ]; then
+if [ "$simulator" = true ]; then
+	[ -d "$out_dir/sky-clans.xcodeproj" ] || { echo "export_ios: Godot wrote no Xcode project" >&2; exit 1; }
+	xcodebuild -project "$out_dir/sky-clans.xcodeproj" -scheme sky-clans -sdk iphonesimulator \
+		-configuration Release -destination "generic/platform=iOS Simulator" \
+		-derivedDataPath "$out_dir/derived" ARCHS=arm64 ONLY_ACTIVE_ARCH=NO \
+		CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" DEVELOPMENT_TEAM="" \
+		build >"$out_dir/xcodebuild.log" 2>&1 || {
+		grep -E "error:|Undefined symbols|referenced from|\*\* BUILD" "$out_dir/xcodebuild.log" | head -n 40 >&2
+		echo "export_ios: xcodebuild simulator build failed (full log: $out_dir/xcodebuild.log)" >&2
+		exit 1
+	}
+	tail -n 3 "$out_dir/xcodebuild.log"
+	built=$(find "$out_dir/derived/Build/Products/Release-iphonesimulator" -maxdepth 1 -name "*.app" | head -n 1)
+	[ -n "$built" ] || { echo "export_ios: simulator build produced no .app" >&2; exit 1; }
+	mkdir -p "$out_dir/simulator"
+	app="$out_dir/simulator/sky-clans.app"
+	rm -rf "$app"
+	ditto "$built" "$app"
+	binary="$app/$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$app/Info.plist")"
+	lipo -archs "$binary" | grep -q arm64 || { echo "export_ios: simulator executable is not arm64" >&2; exit 1; }
+	ls "$app"/*.pck >/dev/null 2>&1 || { echo "export_ios: no game data (.pck) in the app" >&2; exit 1; }
+	# Apple silicon simulators refuse unsigned arm64 code; an ad-hoc signature needs no identity.
+	codesign --force --deep --sign - "$app"
+	codesign --verify --deep --strict "$app"
+	echo "Simulator app: $app (bundle id $(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Info.plist"))"
+	exit 0
+elif [ "$unsigned" = true ]; then
 	[ -d "$out_dir/sky-clans.xcodeproj" ] || { echo "export_ios: Godot wrote no Xcode project" >&2; exit 1; }
 	xcodebuild -project "$out_dir/sky-clans.xcodeproj" -scheme sky-clans -sdk iphoneos \
 		-configuration Release -destination "generic/platform=iOS" \
