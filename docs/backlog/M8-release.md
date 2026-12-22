@@ -105,3 +105,19 @@ _Status (M8-08, partial): version set to 1.0.0 everywhere (`tools/release.py bum
 tar.gz, Flatpak and checksums and the CHANGELOG section. The tag itself waits for M8-07 (physical device
 pass, zero P0/P1); store rollout and submission, keys, accounts, trademark search and the privacy policy URL
 are owner steps listed in `docs/release/README.md`._
+
+## [M8-09] Localise the remaining hardcoded UI text
+labels: type:bug, area:ui, prio:P1, size:S
+depends: M7-08
+
+**Scope:** The PL store screenshots (M8-05) showed English text in a Polish game: briefing ("Objectives", "Start mission", "Back", recommended role line), results screen (outcome, reasons, star reasons, kills/time/credits, buttons), pause menu, hangar (credits, upgrade rows, role, weapons line), mission HUD result banner, band and HP captions, Dogfight setup and Dogfight HUD, campaign load errors. Move every player-visible string to `i18n/<tag>.json` and add a check that fails on new literal UI text.
+
+**Acceptance criteria**
+- [x] No player-visible literal text in `src/ui/**` outside the translation files (checked in CI).
+- [x] All new keys present in en, pl, ru and zh-Hans; `tools/check_i18n.py` passes.
+- [ ] PL store screenshot set recaptured without English text.
+
+_Status (M8-09): 59 new keys (briefing, results with star reasons, pause, hangar upgrade rows/role/weapons/
+performance, HUD banner, band and HP captions, Dogfight setup and HUD, campaign load errors) in all four
+languages; `check_i18n.py` rule L6 guards `src/ui` (CI step already runs `check_i18n.py`);
+`tests/integration/ui/test_ui_localisation.gd` checks the Polish texts. Screenshot recapture follows the merge._

@@ -4793,6 +4793,28 @@ INSERT INTO "artifact_changes" VALUES(109,'packaging/flatpak/io.github.ssobol77.
 INSERT INTO "artifact_changes" VALUES(109,'project.godot','modified',NULL,1,1);
 INSERT INTO "artifact_changes" VALUES(109,'tests/tools/test_release.py','added',NULL,116,0);
 INSERT INTO "artifact_changes" VALUES(109,'tools/release.py','added',NULL,222,0);
+INSERT INTO "artifact_changes" VALUES(110,'CLAUDE.md','modified',NULL,1,1);
+INSERT INTO "artifact_changes" VALUES(110,'docs/06-controls-ux.md','modified',NULL,4,0);
+INSERT INTO "artifact_changes" VALUES(110,'docs/backlog/M8-release.md','modified',NULL,16,0);
+INSERT INTO "artifact_changes" VALUES(110,'i18n/en.json','modified',NULL,60,1);
+INSERT INTO "artifact_changes" VALUES(110,'i18n/pl.json','modified',NULL,60,1);
+INSERT INTO "artifact_changes" VALUES(110,'i18n/ru.json','modified',NULL,60,1);
+INSERT INTO "artifact_changes" VALUES(110,'i18n/zh-Hans.json','modified',NULL,60,1);
+INSERT INTO "artifact_changes" VALUES(110,'src/ui/campaign/campaign_map.gd','modified',NULL,1,1);
+INSERT INTO "artifact_changes" VALUES(110,'src/ui/hud/components/hud_band_gauge.gd','modified',NULL,1,1);
+INSERT INTO "artifact_changes" VALUES(110,'src/ui/hud/components/hud_health_bar.gd','modified',NULL,1,1);
+INSERT INTO "artifact_changes" VALUES(110,'src/ui/hud/mission_hud.gd','modified',NULL,3,4);
+INSERT INTO "artifact_changes" VALUES(110,'src/ui/main_menu/dogfight_setup.gd','modified',NULL,11,10);
+INSERT INTO "artifact_changes" VALUES(110,'src/ui/main_menu/main_menu.gd','modified',NULL,1,1);
+INSERT INTO "artifact_changes" VALUES(110,'src/ui/mission/briefing_screen.gd','modified',NULL,10,5);
+INSERT INTO "artifact_changes" VALUES(110,'src/ui/mission/hangar_screen.gd','modified',NULL,15,9);
+INSERT INTO "artifact_changes" VALUES(110,'src/ui/mission/pause_menu.gd','modified',NULL,11,11);
+INSERT INTO "artifact_changes" VALUES(110,'src/ui/mission/results_screen.gd','modified',NULL,38,16);
+INSERT INTO "artifact_changes" VALUES(110,'src/ui/sandbox/combat_hud.gd','modified',NULL,9,10);
+INSERT INTO "artifact_changes" VALUES(110,'tests/integration/ui/test_ui_localisation.gd','added',NULL,69,0);
+INSERT INTO "artifact_changes" VALUES(110,'tests/integration/ui/test_ui_localisation.gd.uid','added',NULL,1,0);
+INSERT INTO "artifact_changes" VALUES(110,'tests/tools/test_check_i18n.py','modified',NULL,44,0);
+INSERT INTO "artifact_changes" VALUES(110,'tools/check_i18n.py','modified',NULL,42,1);
 CREATE TABLE artifact_dependencies (
     from_path TEXT NOT NULL REFERENCES artifacts(path),
     to_path   TEXT NOT NULL,                       -- may point to a not-yet-indexed path
@@ -5799,6 +5821,7 @@ INSERT INTO "artifact_dependencies" VALUES('src/ui/mission/hangar_screen.gd','sr
 INSERT INTO "artifact_dependencies" VALUES('src/ui/mission/hangar_screen.gd','src/mission/mission_sandbox.tscn','ext_resource');
 INSERT INTO "artifact_dependencies" VALUES('src/ui/mission/hangar_screen.gd','src/ui/icon_set.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('src/ui/mission/hangar_screen.gd','src/ui/mission/briefing.tscn','ext_resource');
+INSERT INTO "artifact_dependencies" VALUES('src/ui/mission/hangar_screen.gd','src/ui/mission/briefing_screen.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('src/ui/mission/hangar_screen.gd','src/ui/safe_area_margin.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('src/ui/mission/hangar_screen.gd','src/ui/theme/ui_theme.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('src/ui/mission/hangar_screen.gd','src/ui/ui_kit.gd','class_ref');
@@ -6811,6 +6834,15 @@ INSERT INTO "artifact_dependencies" VALUES('tests/integration/ui/test_settings_p
 INSERT INTO "artifact_dependencies" VALUES('tests/integration/ui/test_settings_panel.gd','src/ui/settings/settings_panel.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('tests/integration/ui/test_touch_gamepad.gd','src/input/input_device.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('tests/integration/ui/test_touch_gamepad.gd','src/ui/touch/touch_controls.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tests/integration/ui/test_ui_localisation.gd','content/aircraft/blue_fighter_t1.tres','load');
+INSERT INTO "artifact_dependencies" VALUES('tests/integration/ui/test_ui_localisation.gd','content/missions/_template/mission.tres','ext_resource');
+INSERT INTO "artifact_dependencies" VALUES('tests/integration/ui/test_ui_localisation.gd','src/data/aircraft_def.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tests/integration/ui/test_ui_localisation.gd','src/data/difficulty.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tests/integration/ui/test_ui_localisation.gd','src/data/mission/mission_def.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tests/integration/ui/test_ui_localisation.gd','src/mission/mission_result.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tests/integration/ui/test_ui_localisation.gd','src/ui/mission/briefing_screen.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tests/integration/ui/test_ui_localisation.gd','src/ui/mission/hangar_screen.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tests/integration/ui/test_ui_localisation.gd','src/ui/mission/results_screen.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('tests/support/fake_mission_world.gd','src/data/altitude_band.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('tests/support/fake_mission_world.gd','src/data/mission/area_enter_condition_def.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('tests/support/fake_mission_world.gd','src/data/mission/spawn_group_def.gd','class_ref');
@@ -9307,7 +9339,7 @@ CREATE TABLE artifacts (
     created_run  INTEGER REFERENCES runs(id),
     last_run     INTEGER REFERENCES runs(id)
 );
-INSERT INTO "artifacts" VALUES('CLAUDE.md','doc','root','active',1,109);
+INSERT INTO "artifacts" VALUES('CLAUDE.md','doc','root','active',1,110);
 INSERT INTO "artifacts" VALUES('README.md','doc','root','active',1,67);
 INSERT INTO "artifacts" VALUES('tools/impl_index.py','tool','tools','active',1,102);
 INSERT INTO "artifacts" VALUES('tools/sync_backlog.py','tool','tools','active',1,81);
@@ -9316,7 +9348,7 @@ INSERT INTO "artifacts" VALUES('docs/02-tech-stack.md','doc','docs','active',1,1
 INSERT INTO "artifacts" VALUES('docs/03-architecture.md','doc','docs','active',1,102);
 INSERT INTO "artifacts" VALUES('docs/04-aircraft-units.md','doc','docs','active',1,107);
 INSERT INTO "artifacts" VALUES('docs/05-campaign-missions.md','doc','docs','active',1,107);
-INSERT INTO "artifacts" VALUES('docs/06-controls-ux.md','doc','docs','active',1,102);
+INSERT INTO "artifacts" VALUES('docs/06-controls-ux.md','doc','docs','active',1,110);
 INSERT INTO "artifacts" VALUES('docs/07-performance-budgets.md','doc','docs','active',1,86);
 INSERT INTO "artifacts" VALUES('docs/08-build-release.md','doc','docs','active',1,109);
 INSERT INTO "artifacts" VALUES('docs/09-testing-qa.md','doc','docs','active',1,104);
@@ -9329,7 +9361,7 @@ INSERT INTO "artifacts" VALUES('docs/backlog/M4-roles-ground.md','doc','docs','a
 INSERT INTO "artifacts" VALUES('docs/backlog/M5-campaign.md','doc','docs','active',1,81);
 INSERT INTO "artifacts" VALUES('docs/backlog/M6-mobile-perf.md','doc','docs','active',1,81);
 INSERT INTO "artifacts" VALUES('docs/backlog/M7-content.md','doc','docs','active',1,99);
-INSERT INTO "artifacts" VALUES('docs/backlog/M8-release.md','doc','docs','active',1,109);
+INSERT INTO "artifacts" VALUES('docs/backlog/M8-release.md','doc','docs','active',1,110);
 INSERT INTO "artifacts" VALUES('docs/development/README.md','doc','docs','active',1,65);
 INSERT INTO "artifacts" VALUES('docs/development/implementation_index.sqlite3-journal','doc','docs','active',1,1);
 INSERT INTO "artifacts" VALUES('.github/pull_request_template.md','config','ci','active',1,1);
@@ -9351,7 +9383,7 @@ INSERT INTO "artifacts" VALUES('CHANGELOG.md','doc','root','deleted',3,109);
 INSERT INTO "artifacts" VALUES('project.godot','config','root','active',4,109);
 INSERT INTO "artifacts" VALUES('src/ui/boot/boot.gd','script','ui','active',4,82);
 INSERT INTO "artifacts" VALUES('src/ui/boot/boot.tscn','scene','ui','active',4,4);
-INSERT INTO "artifacts" VALUES('src/ui/main_menu/main_menu.gd','script','ui','active',4,96);
+INSERT INTO "artifacts" VALUES('src/ui/main_menu/main_menu.gd','script','ui','active',4,110);
 INSERT INTO "artifacts" VALUES('src/ui/main_menu/main_menu.tscn','scene','ui','active',4,85);
 INSERT INTO "artifacts" VALUES('assets/ui/icons/ui_neu_placeholder.png.import','asset','ui','deleted',4,4);
 INSERT INTO "artifacts" VALUES('content/aircraft/.gitkeep','other','aircraft','deleted',4,4);
@@ -10763,8 +10795,8 @@ INSERT INTO "artifacts" VALUES('tools/probe_particles.gd.uid','tool','tools','de
 INSERT INTO "artifacts" VALUES('src/data/dogfight_config.gd','script','data','active',33,33);
 INSERT INTO "artifacts" VALUES('src/mission/dogfight_director.gd','script','mission','active',33,94);
 INSERT INTO "artifacts" VALUES('src/mission/dogfight_sandbox.tscn','scene','mission','active',33,33);
-INSERT INTO "artifacts" VALUES('src/ui/main_menu/dogfight_setup.gd','script','ui','active',33,47);
-INSERT INTO "artifacts" VALUES('src/ui/sandbox/combat_hud.gd','script','ui','active',33,33);
+INSERT INTO "artifacts" VALUES('src/ui/main_menu/dogfight_setup.gd','script','ui','active',33,110);
+INSERT INTO "artifacts" VALUES('src/ui/sandbox/combat_hud.gd','script','ui','active',33,110);
 INSERT INTO "artifacts" VALUES('src/ui/sandbox/combat_hud.tscn','scene','ui','active',33,47);
 INSERT INTO "artifacts" VALUES('src/ui/sandbox/threat_markers.gd','script','ui','active',33,33);
 INSERT INTO "artifacts" VALUES('tests/integration/mission/test_dogfight_sandbox.gd','test','integration','active',33,33);
@@ -11082,7 +11114,7 @@ INSERT INTO "artifacts" VALUES('src/mission/mission_controller.gd','script','mis
 INSERT INTO "artifacts" VALUES('src/mission/mission_sandbox.tscn','scene','mission','active',41,93);
 INSERT INTO "artifacts" VALUES('src/ui/hud/hud_contacts.gd','script','ui','active',41,97);
 INSERT INTO "artifacts" VALUES('src/ui/hud/lock_warning.gd','script','ui','active',41,52);
-INSERT INTO "artifacts" VALUES('src/ui/hud/mission_hud.gd','script','ui','active',41,97);
+INSERT INTO "artifacts" VALUES('src/ui/hud/mission_hud.gd','script','ui','active',41,110);
 INSERT INTO "artifacts" VALUES('src/ui/hud/offscreen_indicators.gd','script','ui','active',41,97);
 INSERT INTO "artifacts" VALUES('src/ui/hud/radar_view.gd','script','ui','active',41,107);
 INSERT INTO "artifacts" VALUES('tests/integration/ui/test_mission_hud.gd','test','integration','active',41,95);
@@ -11097,10 +11129,10 @@ INSERT INTO "artifacts" VALUES('src/ui/hud/radar_view.gd.uid','other','ui','dele
 INSERT INTO "artifacts" VALUES('tests/integration/ui/test_mission_hud.gd.uid','test','integration','deleted',41,41);
 INSERT INTO "artifacts" VALUES('tools/probe_hud.gd.uid','tool','tools','deleted',41,41);
 INSERT INTO "artifacts" VALUES('src/ui/mission/briefing.tscn','scene','ui','active',42,42);
-INSERT INTO "artifacts" VALUES('src/ui/mission/briefing_screen.gd','script','ui','active',42,94);
+INSERT INTO "artifacts" VALUES('src/ui/mission/briefing_screen.gd','script','ui','active',42,110);
 INSERT INTO "artifacts" VALUES('src/ui/mission/map_preview.gd','script','ui','active',42,97);
-INSERT INTO "artifacts" VALUES('src/ui/mission/pause_menu.gd','script','ui','active',42,85);
-INSERT INTO "artifacts" VALUES('src/ui/mission/results_screen.gd','script','ui','active',42,72);
+INSERT INTO "artifacts" VALUES('src/ui/mission/pause_menu.gd','script','ui','active',42,110);
+INSERT INTO "artifacts" VALUES('src/ui/mission/results_screen.gd','script','ui','active',42,110);
 INSERT INTO "artifacts" VALUES('src/ui/ui_kit.gd','script','ui','active',42,97);
 INSERT INTO "artifacts" VALUES('tests/integration/ui/test_mission_flow.gd','test','integration','active',42,50);
 INSERT INTO "artifacts" VALUES('tools/probe_mission_flow.gd','tool','tools','active',42,76);
@@ -11159,9 +11191,9 @@ INSERT INTO "artifacts" VALUES('assets/aircraft/red/bomber_t1/ac_red_bomber_t1.g
 INSERT INTO "artifacts" VALUES('tests/integration/mission/test_m02_raid.gd.uid','test','integration','deleted',46,46);
 INSERT INTO "artifacts" VALUES('src/ui/hud/components/hud_ammo_panel.gd','script','ui','active',47,49);
 INSERT INTO "artifacts" VALUES('src/ui/hud/components/hud_ammo_panel.tscn','scene','ui','active',47,47);
-INSERT INTO "artifacts" VALUES('src/ui/hud/components/hud_band_gauge.gd','script','ui','active',47,86);
+INSERT INTO "artifacts" VALUES('src/ui/hud/components/hud_band_gauge.gd','script','ui','active',47,110);
 INSERT INTO "artifacts" VALUES('src/ui/hud/components/hud_band_gauge.tscn','scene','ui','active',47,47);
-INSERT INTO "artifacts" VALUES('src/ui/hud/components/hud_health_bar.gd','script','ui','active',47,86);
+INSERT INTO "artifacts" VALUES('src/ui/hud/components/hud_health_bar.gd','script','ui','active',47,110);
 INSERT INTO "artifacts" VALUES('src/ui/hud/components/hud_health_bar.tscn','scene','ui','active',47,47);
 INSERT INTO "artifacts" VALUES('src/ui/hud/components/hud_lock_warning.tscn','scene','ui','active',47,47);
 INSERT INTO "artifacts" VALUES('src/ui/hud/components/hud_objective_tracker.gd','script','ui','active',47,47);
@@ -11395,7 +11427,7 @@ INSERT INTO "artifacts" VALUES('tests/integration/combat/test_bomber_kit.gd.uid'
 INSERT INTO "artifacts" VALUES('src/campaign/aircraft_unlocks.gd','script','campaign','active',50,77);
 INSERT INTO "artifacts" VALUES('src/data/loadout_def.gd','script','data','active',50,50);
 INSERT INTO "artifacts" VALUES('src/ui/mission/hangar.tscn','scene','ui','active',50,50);
-INSERT INTO "artifacts" VALUES('src/ui/mission/hangar_screen.gd','script','ui','active',50,105);
+INSERT INTO "artifacts" VALUES('src/ui/mission/hangar_screen.gd','script','ui','active',50,110);
 INSERT INTO "artifacts" VALUES('tests/integration/ui/test_hangar.gd','test','integration','active',50,105);
 INSERT INTO "artifacts" VALUES('content/loadouts/bomber_t1_heavy.tres','resource','loadouts','active',50,50);
 INSERT INTO "artifacts" VALUES('content/loadouts/bomber_t1_standard.tres','resource','loadouts','active',50,50);
@@ -11703,7 +11735,7 @@ INSERT INTO "artifacts" VALUES('src/campaign/campaign_act_def.gd','script','camp
 INSERT INTO "artifacts" VALUES('src/campaign/campaign_def.gd','script','campaign','active',72,76);
 INSERT INTO "artifacts" VALUES('src/campaign/campaign_mission_def.gd','script','campaign','active',72,72);
 INSERT INTO "artifacts" VALUES('src/campaign/campaign_sector_def.gd','script','campaign','active',72,72);
-INSERT INTO "artifacts" VALUES('src/ui/campaign/campaign_map.gd','script','ui','active',72,99);
+INSERT INTO "artifacts" VALUES('src/ui/campaign/campaign_map.gd','script','ui','active',72,110);
 INSERT INTO "artifacts" VALUES('src/ui/campaign/campaign_map.tscn','scene','ui','active',72,72);
 INSERT INTO "artifacts" VALUES('src/ui/campaign/campaign_map_view.gd','script','ui','active',72,97);
 INSERT INTO "artifacts" VALUES('tests/integration/ui/test_campaign_map.gd','test','integration','active',72,85);
@@ -12349,17 +12381,17 @@ INSERT INTO "artifacts" VALUES('tests/fixtures/i18n_fifth/README.md','test','fix
 INSERT INTO "artifacts" VALUES('tests/fixtures/i18n_fifth/de.json','test','fixtures','active',96,96);
 INSERT INTO "artifacts" VALUES('tests/fixtures/i18n_fifth/en.json','test','fixtures','active',96,96);
 INSERT INTO "artifacts" VALUES('tests/integration/ui/test_language_picker.gd','test','integration','active',96,96);
-INSERT INTO "artifacts" VALUES('tests/tools/test_check_i18n.py','test','tools','active',96,96);
+INSERT INTO "artifacts" VALUES('tests/tools/test_check_i18n.py','test','tools','active',96,110);
 INSERT INTO "artifacts" VALUES('tests/tools/test_gen_cjk_font.py','test','tools','active',96,96);
 INSERT INTO "artifacts" VALUES('tests/unit/core/test_localization.gd','test','unit','active',96,96);
 INSERT INTO "artifacts" VALUES('assets/ui/fonts/ui_neu_font_notosanssc_ofl.txt','asset','ui','active',96,96);
 INSERT INTO "artifacts" VALUES('assets/ui/fonts/ui_neu_font_notosanssc_subset.ttf','asset','ui','active',96,96);
-INSERT INTO "artifacts" VALUES('tools/check_i18n.py','tool','tools','active',96,96);
+INSERT INTO "artifacts" VALUES('tools/check_i18n.py','tool','tools','active',96,110);
 INSERT INTO "artifacts" VALUES('tools/gen_cjk_font.py','tool','tools','active',96,96);
-INSERT INTO "artifacts" VALUES('i18n/en.json','config','i18n','active',96,107);
-INSERT INTO "artifacts" VALUES('i18n/pl.json','config','i18n','active',96,107);
-INSERT INTO "artifacts" VALUES('i18n/ru.json','config','i18n','active',96,107);
-INSERT INTO "artifacts" VALUES('i18n/zh-Hans.json','config','i18n','active',96,107);
+INSERT INTO "artifacts" VALUES('i18n/en.json','config','i18n','active',96,110);
+INSERT INTO "artifacts" VALUES('i18n/pl.json','config','i18n','active',96,110);
+INSERT INTO "artifacts" VALUES('i18n/ru.json','config','i18n','active',96,110);
+INSERT INTO "artifacts" VALUES('i18n/zh-Hans.json','config','i18n','active',96,110);
 INSERT INTO "artifacts" VALUES('assets/ui/fonts/ui_neu_font_notosanssc_subset.ttf.import','asset','ui','deleted',96,96);
 INSERT INTO "artifacts" VALUES('src/core/localization.gd.uid','other','core','deleted',96,96);
 INSERT INTO "artifacts" VALUES('src/ui/language/language_picker.gd.uid','other','ui','deleted',96,96);
@@ -12536,6 +12568,8 @@ INSERT INTO "artifacts" VALUES('tools/still_capture.gd.uid','tool','tools','dele
 INSERT INTO "artifacts" VALUES('tests/tools/test_release.py','test','tools','active',109,109);
 INSERT INTO "artifacts" VALUES('tools/release.py','tool','tools','active',109,109);
 INSERT INTO "artifacts" VALUES('docs/release/README.md','doc','docs','active',109,109);
+INSERT INTO "artifacts" VALUES('tests/integration/ui/test_ui_localisation.gd','test','integration','active',110,110);
+INSERT INTO "artifacts" VALUES('tests/integration/ui/test_ui_localisation.gd.uid','test','integration','active',110,110);
 CREATE TABLE decisions (
     id       TEXT PRIMARY KEY,                     -- 'ADR-001', 'D-5'
     title    TEXT NOT NULL,
@@ -17149,6 +17183,28 @@ INSERT INTO "issue_artifacts" VALUES('M8-08','packaging/flatpak/io.github.ssobol
 INSERT INTO "issue_artifacts" VALUES('M8-08','project.godot',109);
 INSERT INTO "issue_artifacts" VALUES('M8-08','tests/tools/test_release.py',109);
 INSERT INTO "issue_artifacts" VALUES('M8-08','tools/release.py',109);
+INSERT INTO "issue_artifacts" VALUES('M8-09','CLAUDE.md',110);
+INSERT INTO "issue_artifacts" VALUES('M8-09','docs/06-controls-ux.md',110);
+INSERT INTO "issue_artifacts" VALUES('M8-09','docs/backlog/M8-release.md',110);
+INSERT INTO "issue_artifacts" VALUES('M8-09','i18n/en.json',110);
+INSERT INTO "issue_artifacts" VALUES('M8-09','i18n/pl.json',110);
+INSERT INTO "issue_artifacts" VALUES('M8-09','i18n/ru.json',110);
+INSERT INTO "issue_artifacts" VALUES('M8-09','i18n/zh-Hans.json',110);
+INSERT INTO "issue_artifacts" VALUES('M8-09','src/ui/campaign/campaign_map.gd',110);
+INSERT INTO "issue_artifacts" VALUES('M8-09','src/ui/hud/components/hud_band_gauge.gd',110);
+INSERT INTO "issue_artifacts" VALUES('M8-09','src/ui/hud/components/hud_health_bar.gd',110);
+INSERT INTO "issue_artifacts" VALUES('M8-09','src/ui/hud/mission_hud.gd',110);
+INSERT INTO "issue_artifacts" VALUES('M8-09','src/ui/main_menu/dogfight_setup.gd',110);
+INSERT INTO "issue_artifacts" VALUES('M8-09','src/ui/main_menu/main_menu.gd',110);
+INSERT INTO "issue_artifacts" VALUES('M8-09','src/ui/mission/briefing_screen.gd',110);
+INSERT INTO "issue_artifacts" VALUES('M8-09','src/ui/mission/hangar_screen.gd',110);
+INSERT INTO "issue_artifacts" VALUES('M8-09','src/ui/mission/pause_menu.gd',110);
+INSERT INTO "issue_artifacts" VALUES('M8-09','src/ui/mission/results_screen.gd',110);
+INSERT INTO "issue_artifacts" VALUES('M8-09','src/ui/sandbox/combat_hud.gd',110);
+INSERT INTO "issue_artifacts" VALUES('M8-09','tests/integration/ui/test_ui_localisation.gd',110);
+INSERT INTO "issue_artifacts" VALUES('M8-09','tests/integration/ui/test_ui_localisation.gd.uid',110);
+INSERT INTO "issue_artifacts" VALUES('M8-09','tests/tools/test_check_i18n.py',110);
+INSERT INTO "issue_artifacts" VALUES('M8-09','tools/check_i18n.py',110);
 CREATE TABLE issue_dependencies (
     issue_id      TEXT NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
     depends_on_id TEXT NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
@@ -17272,6 +17328,7 @@ INSERT INTO "issue_dependencies" VALUES('M8-07','M8-01');
 INSERT INTO "issue_dependencies" VALUES('M8-08','M8-07');
 INSERT INTO "issue_dependencies" VALUES('M8-08','M8-05');
 INSERT INTO "issue_dependencies" VALUES('M8-08','M8-04');
+INSERT INTO "issue_dependencies" VALUES('M8-09','M7-08');
 CREATE TABLE issues (
     id           TEXT PRIMARY KEY,                 -- 'M1-03'
     milestone_id TEXT NOT NULL REFERENCES milestones(id),
@@ -17377,8 +17434,9 @@ INSERT INTO "issues" VALUES('M4-11','M4','Drone models and drone behaviours','["
 INSERT INTO "issues" VALUES('M4-12','M4','Weapon and munition models','["area:art", "prio:P1", "size:M", "type:content"]',94,'done','2026-12-19T20:22:39+00:00');
 INSERT INTO "issues" VALUES('M5-11','M5','Border Skies biome kit and Act I maps art pass','["area:art", "prio:P0", "size:L", "type:content"]',95,'in_progress','2026-12-18T22:29:09+00:00');
 INSERT INTO "issues" VALUES('M7-11','M7','Real-time cinematics: intro, act intros/outros, finale; store trailer capture','["area:art", "prio:P1", "size:L", "type:content"]',96,'in_progress','2026-12-19T18:29:19+00:00');
-INSERT INTO "issues" VALUES('M6-11','M6','Combine touch joystick and radar','["area:ui", "prio:P1", "size:S", "type:feature"]',NULL,'done','2026-12-15T18:42:33+00:00');
-INSERT INTO "issues" VALUES('M6-10','M6','Android emulator export with Compatibility renderer','["area:platform", "prio:P1", "size:S", "type:tech"]',NULL,'in_progress','2026-12-18T22:59:39+00:00');
+INSERT INTO "issues" VALUES('M6-11','M6','Combine touch joystick and radar','["area:ui", "prio:P1", "size:S", "type:feature"]',154,'done','2026-12-15T18:42:33+00:00');
+INSERT INTO "issues" VALUES('M6-10','M6','Android emulator export with Compatibility renderer','["area:platform", "prio:P1", "size:S", "type:tech"]',153,'in_progress','2026-12-18T22:59:39+00:00');
+INSERT INTO "issues" VALUES('M8-09','M8','Localise the remaining hardcoded UI text','["area:ui", "prio:P1", "size:S", "type:bug"]',203,'in_progress','2026-12-22T05:37:45+00:00');
 CREATE TABLE meta (
     key   TEXT PRIMARY KEY,
     value TEXT NOT NULL
@@ -17528,6 +17586,7 @@ INSERT INTO "runs" VALUES(106,'M4-11','implementation','m4/M4-11-drones','origin
 INSERT INTO "runs" VALUES(107,'M8-03','implementation','m8/M8-03-title-icons','origin/develop','ea09c0be2ba422e64a9ca21fc05f5096b8702ca0c6b0d84a86637cdde6fe80a7',NULL,'claude','2026-12-19T20:35:54+00:00','2026-12-19T20:39:41+00:00','done','Owner kept the title Sky Clans (D-1 recorded in docs/01). tools/gen_app_icons.py derives the icon set from icon.svg into assets/branding: Android legacy 192, adaptive foreground/background/monochrome 432, iOS 1024 opaque, Play 512 opaque, Linux 64-512; Android, Android Release and iOS presets and the Flatpak build use them. Trademark search stays an owner step (M8-08).',810,0);
 INSERT INTO "runs" VALUES(108,'M8-05','implementation','m8/M8-05-store-listings','origin/develop','9083bf4a2f8ce68b95bb2a3f8c715315bd47685177153cf8b60fed3d065a102f',NULL,'claude','2026-12-19T20:42:37+00:00','2026-12-19T21:27:47+00:00','done','PL/EN listing text within store limits (checked in CI), screenshot capture for Play phone/tablet, iPhone 6.9 and iPad 13 in both languages from real game screens and trailer stills, and the Play feature graphic.',NULL,NULL);
 INSERT INTO "runs" VALUES(109,'M8-08','implementation','m8/M8-08-release','origin/develop','ad3a5136345fe9862325a2158b74dd96bb90a53041dabb179d888713393cf1c8',NULL,'claude','2026-12-19T23:04:03+00:00','2026-12-19T23:05:49+00:00','partial','Version 1.0.0 in every version field, tools/release.py (check in CI, bump, notes), GitHub Release with Linux artifacts on v* tags, and the owner runbook docs/release/README.md. The tag and the store steps stay with the owner.',NULL,NULL);
+INSERT INTO "runs" VALUES(110,'M8-09','implementation','m8/M8-09-ui-l10n','origin/develop','59b2efeead478f071ab85d9635fb1970b02038682bc17db8147da1edd7e8422c',NULL,'claude','2026-12-19T23:06:59+00:00','2026-12-22T05:37:45+00:00','partial','59 translation keys replace the hardcoded English in briefing, results, pause, hangar, HUD, Dogfight and campaign errors; check_i18n.py rule L6 blocks new literal UI text. PL screenshot recapture follows.',815,0);
 CREATE TABLE symbols (
     path TEXT NOT NULL REFERENCES artifacts(path),
     name TEXT NOT NULL,
@@ -20277,10 +20336,10 @@ INSERT INTO "symbols" VALUES('src/ui/hud/mission_hud.gd','_rebuild_objectives','
 INSERT INTO "symbols" VALUES('src/ui/hud/mission_hud.gd','_on_objective_state_changed','func',452);
 INSERT INTO "symbols" VALUES('src/ui/hud/mission_hud.gd','_on_objective_progress','func',457);
 INSERT INTO "symbols" VALUES('src/ui/hud/mission_hud.gd','_on_mission_finished','func',461);
-INSERT INTO "symbols" VALUES('src/ui/hud/mission_hud.gd','_build','func',473);
-INSERT INTO "symbols" VALUES('src/ui/hud/mission_hud.gd','_component','func',549);
-INSERT INTO "symbols" VALUES('src/ui/hud/mission_hud.gd','_anchor','func',552);
-INSERT INTO "symbols" VALUES('src/ui/hud/mission_hud.gd','_label','func',561);
+INSERT INTO "symbols" VALUES('src/ui/hud/mission_hud.gd','_build','func',472);
+INSERT INTO "symbols" VALUES('src/ui/hud/mission_hud.gd','_component','func',548);
+INSERT INTO "symbols" VALUES('src/ui/hud/mission_hud.gd','_anchor','func',551);
+INSERT INTO "symbols" VALUES('src/ui/hud/mission_hud.gd','_label','func',560);
 INSERT INTO "symbols" VALUES('src/ui/hud/mission_hud.gd','WING_ACK_KEYS','const',19);
 INSERT INTO "symbols" VALUES('src/ui/hud/mission_hud.gd','DESKTOP_RADAR_SIZE','const',20);
 INSERT INTO "symbols" VALUES('src/ui/hud/mission_hud.gd','STATUS_HZ','const',21);
@@ -20371,7 +20430,7 @@ INSERT INTO "symbols" VALUES('src/ui/main_menu/dogfight_setup.gd','_step_difficu
 INSERT INTO "symbols" VALUES('src/ui/main_menu/dogfight_setup.gd','_step_fighters','func',54);
 INSERT INTO "symbols" VALUES('src/ui/main_menu/dogfight_setup.gd','_step_aa','func',59);
 INSERT INTO "symbols" VALUES('src/ui/main_menu/dogfight_setup.gd','_refresh','func',64);
-INSERT INTO "symbols" VALUES('src/ui/main_menu/dogfight_setup.gd','_row','func',70);
+INSERT INTO "symbols" VALUES('src/ui/main_menu/dogfight_setup.gd','_row','func',73);
 INSERT INTO "symbols" VALUES('src/ui/main_menu/dogfight_setup.gd','start_requested','signal',7);
 INSERT INTO "symbols" VALUES('src/ui/main_menu/dogfight_setup.gd','closed','signal',9);
 INSERT INTO "symbols" VALUES('src/ui/main_menu/dogfight_setup.gd','MAX_AA','const',10);
@@ -20415,14 +20474,15 @@ INSERT INTO "symbols" VALUES('src/ui/mission/briefing_screen.gd','objective_line
 INSERT INTO "symbols" VALUES('src/ui/mission/briefing_screen.gd','shown_objectives','func',55);
 INSERT INTO "symbols" VALUES('src/ui/mission/briefing_screen.gd','_objective_row','func',64);
 INSERT INTO "symbols" VALUES('src/ui/mission/briefing_screen.gd','aircraft_line','func',78);
-INSERT INTO "symbols" VALUES('src/ui/mission/briefing_screen.gd','start_mission','func',86);
-INSERT INTO "symbols" VALUES('src/ui/mission/briefing_screen.gd','hangar_params','func',90);
-INSERT INTO "symbols" VALUES('src/ui/mission/briefing_screen.gd','go_back','func',104);
-INSERT INTO "symbols" VALUES('src/ui/mission/briefing_screen.gd','_unhandled_input','func',106);
-INSERT INTO "symbols" VALUES('src/ui/mission/briefing_screen.gd','_notification','func',112);
-INSERT INTO "symbols" VALUES('src/ui/mission/briefing_screen.gd','_build','func',117);
-INSERT INTO "symbols" VALUES('src/ui/mission/briefing_screen.gd','_wrapped','func',160);
-INSERT INTO "symbols" VALUES('src/ui/mission/briefing_screen.gd','_go','func',168);
+INSERT INTO "symbols" VALUES('src/ui/mission/briefing_screen.gd','role_key','func',89);
+INSERT INTO "symbols" VALUES('src/ui/mission/briefing_screen.gd','start_mission','func',91);
+INSERT INTO "symbols" VALUES('src/ui/mission/briefing_screen.gd','hangar_params','func',95);
+INSERT INTO "symbols" VALUES('src/ui/mission/briefing_screen.gd','go_back','func',109);
+INSERT INTO "symbols" VALUES('src/ui/mission/briefing_screen.gd','_unhandled_input','func',111);
+INSERT INTO "symbols" VALUES('src/ui/mission/briefing_screen.gd','_notification','func',117);
+INSERT INTO "symbols" VALUES('src/ui/mission/briefing_screen.gd','_build','func',122);
+INSERT INTO "symbols" VALUES('src/ui/mission/briefing_screen.gd','_wrapped','func',165);
+INSERT INTO "symbols" VALUES('src/ui/mission/briefing_screen.gd','_go','func',173);
 INSERT INTO "symbols" VALUES('src/ui/mission/briefing_screen.gd','navigation_requested','signal',11);
 INSERT INTO "symbols" VALUES('src/ui/mission/briefing_screen.gd','PREVIEW_MIN','const',14);
 INSERT INTO "symbols" VALUES('src/ui/mission/briefing_screen.gd','TEXT_MIN_WIDTH','const',15);
@@ -20450,31 +20510,32 @@ INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','_ready','func',7
 INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','_process','func',95);
 INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','stat_values','func',108);
 INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','weapons_line','func',130);
-INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','_weapon','func',148);
-INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','select_aircraft','func',161);
-INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','select_loadout','func',176);
-INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','effective_definition','func',191);
-INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','launch_params','func',199);
-INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','launch','func',205);
-INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','go_back','func',212);
-INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','briefing_params','func',216);
-INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','_unhandled_input','func',225);
-INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','_notification','func',231);
-INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','stat_bar','func',239);
-INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','weapons_text','func',243);
-INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','_refresh_details','func',247);
-INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','_rebuild_loadouts','func',268);
-INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','_show_model','func',285);
-INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','_show_stores','func',310);
-INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','_focus','func',318);
-INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','_build','func',337);
-INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','is_compact','func',370);
-INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','_build_list','func',372);
-INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','_build_preview','func',391);
-INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','_build_details','func',439);
-INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','_buy','func',472);
-INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','_on_aircraft_pressed','func',481);
-INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','_go','func',489);
+INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','performance_text','func',151);
+INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','_weapon','func',155);
+INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','select_aircraft','func',168);
+INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','select_loadout','func',183);
+INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','effective_definition','func',198);
+INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','launch_params','func',206);
+INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','launch','func',212);
+INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','go_back','func',219);
+INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','briefing_params','func',223);
+INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','_unhandled_input','func',232);
+INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','_notification','func',238);
+INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','stat_bar','func',246);
+INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','weapons_text','func',250);
+INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','_refresh_details','func',254);
+INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','_rebuild_loadouts','func',274);
+INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','_show_model','func',291);
+INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','_show_stores','func',316);
+INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','_focus','func',324);
+INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','_build','func',343);
+INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','is_compact','func',376);
+INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','_build_list','func',378);
+INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','_build_preview','func',397);
+INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','_build_details','func',445);
+INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','_buy','func',478);
+INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','_on_aircraft_pressed','func',487);
+INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','_go','func',495);
 INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','navigation_requested','signal',13);
 INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','selection_changed','signal',14);
 INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','COMPACT_BELOW_WIDTH','const',17);
@@ -20519,25 +20580,28 @@ INSERT INTO "symbols" VALUES('src/ui/mission/pause_menu.gd','closed','signal',13
 INSERT INTO "symbols" VALUES('src/ui/mission/pause_menu.gd','MAIN_MENU','const',14);
 INSERT INTO "symbols" VALUES('src/ui/mission/pause_menu.gd','LAYER','const',16);
 INSERT INTO "symbols" VALUES('src/ui/mission/results_screen.gd','ResultsScreen','class_name',6);
-INSERT INTO "symbols" VALUES('src/ui/mission/results_screen.gd','_ready','func',36);
-INSERT INTO "symbols" VALUES('src/ui/mission/results_screen.gd','is_showing','func',48);
-INSERT INTO "symbols" VALUES('src/ui/mission/results_screen.gd','result_lines','func',55);
-INSERT INTO "symbols" VALUES('src/ui/mission/results_screen.gd','show_result','func',69);
-INSERT INTO "symbols" VALUES('src/ui/mission/results_screen.gd','_line_variation','func',95);
-INSERT INTO "symbols" VALUES('src/ui/mission/results_screen.gd','_play_stars','func',104);
-INSERT INTO "symbols" VALUES('src/ui/mission/results_screen.gd','retry','func',107);
-INSERT INTO "symbols" VALUES('src/ui/mission/results_screen.gd','continue_to_menu','func',112);
-INSERT INTO "symbols" VALUES('src/ui/mission/results_screen.gd','_unhandled_input','func',117);
-INSERT INTO "symbols" VALUES('src/ui/mission/results_screen.gd','_notification','func',123);
-INSERT INTO "symbols" VALUES('src/ui/mission/results_screen.gd','_on_mission_finished','func',128);
-INSERT INTO "symbols" VALUES('src/ui/mission/results_screen.gd','_go','func',135);
+INSERT INTO "symbols" VALUES('src/ui/mission/results_screen.gd','_ready','func',46);
+INSERT INTO "symbols" VALUES('src/ui/mission/results_screen.gd','is_showing','func',58);
+INSERT INTO "symbols" VALUES('src/ui/mission/results_screen.gd','result_lines','func',65);
+INSERT INTO "symbols" VALUES('src/ui/mission/results_screen.gd','show_result','func',79);
+INSERT INTO "symbols" VALUES('src/ui/mission/results_screen.gd','star_reason_text','func',105);
+INSERT INTO "symbols" VALUES('src/ui/mission/results_screen.gd','_t','func',109);
+INSERT INTO "symbols" VALUES('src/ui/mission/results_screen.gd','_line_variation','func',116);
+INSERT INTO "symbols" VALUES('src/ui/mission/results_screen.gd','_play_stars','func',126);
+INSERT INTO "symbols" VALUES('src/ui/mission/results_screen.gd','retry','func',129);
+INSERT INTO "symbols" VALUES('src/ui/mission/results_screen.gd','continue_to_menu','func',134);
+INSERT INTO "symbols" VALUES('src/ui/mission/results_screen.gd','_unhandled_input','func',139);
+INSERT INTO "symbols" VALUES('src/ui/mission/results_screen.gd','_notification','func',145);
+INSERT INTO "symbols" VALUES('src/ui/mission/results_screen.gd','_on_mission_finished','func',150);
+INSERT INTO "symbols" VALUES('src/ui/mission/results_screen.gd','_go','func',157);
 INSERT INTO "symbols" VALUES('src/ui/mission/results_screen.gd','navigation_requested','signal',10);
 INSERT INTO "symbols" VALUES('src/ui/mission/results_screen.gd','shown','signal',11);
 INSERT INTO "symbols" VALUES('src/ui/mission/results_screen.gd','MAIN_MENU','const',13);
 INSERT INTO "symbols" VALUES('src/ui/mission/results_screen.gd','RESULTS_DELAY_S','const',15);
 INSERT INTO "symbols" VALUES('src/ui/mission/results_screen.gd','STAR_SOUND_GAP_S','const',17);
 INSERT INTO "symbols" VALUES('src/ui/mission/results_screen.gd','LAYER','const',18);
-INSERT INTO "symbols" VALUES('src/ui/mission/results_screen.gd','REASON_TEXT','const',19);
+INSERT INTO "symbols" VALUES('src/ui/mission/results_screen.gd','REASON_KEYS','const',20);
+INSERT INTO "symbols" VALUES('src/ui/mission/results_screen.gd','STAR_REASON_KEYS','const',28);
 INSERT INTO "symbols" VALUES('src/ui/safe_area.gd','SafeArea','class_name',9);
 INSERT INTO "symbols" VALUES('src/ui/safe_area.gd','simulate','func',25);
 INSERT INTO "symbols" VALUES('src/ui/safe_area.gd','notifier','func',28);
@@ -20554,17 +20618,16 @@ INSERT INTO "symbols" VALUES('src/ui/safe_area_margin.gd','_enter_tree','func',1
 INSERT INTO "symbols" VALUES('src/ui/safe_area_margin.gd','_exit_tree','func',24);
 INSERT INTO "symbols" VALUES('src/ui/safe_area_margin.gd','refresh','func',34);
 INSERT INTO "symbols" VALUES('src/ui/sandbox/combat_hud.gd','CombatHud','class_name',5);
-INSERT INTO "symbols" VALUES('src/ui/sandbox/combat_hud.gd','_ready','func',17);
-INSERT INTO "symbols" VALUES('src/ui/sandbox/combat_hud.gd','_bind','func',28);
-INSERT INTO "symbols" VALUES('src/ui/sandbox/combat_hud.gd','_process','func',40);
-INSERT INTO "symbols" VALUES('src/ui/sandbox/combat_hud.gd','status_text','func',47);
-INSERT INTO "symbols" VALUES('src/ui/sandbox/combat_hud.gd','feed_text','func',58);
-INSERT INTO "symbols" VALUES('src/ui/sandbox/combat_hud.gd','format_feed_line','func',69);
-INSERT INTO "symbols" VALUES('src/ui/sandbox/combat_hud.gd','is_banner_visible','func',76);
-INSERT INTO "symbols" VALUES('src/ui/sandbox/combat_hud.gd','_on_player_died','func',80);
-INSERT INTO "symbols" VALUES('src/ui/sandbox/combat_hud.gd','_on_player_respawned','func',86);
-INSERT INTO "symbols" VALUES('src/ui/sandbox/combat_hud.gd','_on_game_over','func',90);
-INSERT INTO "symbols" VALUES('src/ui/sandbox/combat_hud.gd','YOU','const',7);
+INSERT INTO "symbols" VALUES('src/ui/sandbox/combat_hud.gd','_ready','func',15);
+INSERT INTO "symbols" VALUES('src/ui/sandbox/combat_hud.gd','_bind','func',26);
+INSERT INTO "symbols" VALUES('src/ui/sandbox/combat_hud.gd','_process','func',38);
+INSERT INTO "symbols" VALUES('src/ui/sandbox/combat_hud.gd','status_text','func',45);
+INSERT INTO "symbols" VALUES('src/ui/sandbox/combat_hud.gd','feed_text','func',56);
+INSERT INTO "symbols" VALUES('src/ui/sandbox/combat_hud.gd','format_feed_line','func',67);
+INSERT INTO "symbols" VALUES('src/ui/sandbox/combat_hud.gd','is_banner_visible','func',75);
+INSERT INTO "symbols" VALUES('src/ui/sandbox/combat_hud.gd','_on_player_died','func',79);
+INSERT INTO "symbols" VALUES('src/ui/sandbox/combat_hud.gd','_on_player_respawned','func',85);
+INSERT INTO "symbols" VALUES('src/ui/sandbox/combat_hud.gd','_on_game_over','func',89);
 INSERT INTO "symbols" VALUES('src/ui/sandbox/sandbox_menu.gd','SandboxMenu','class_name',6);
 INSERT INTO "symbols" VALUES('src/ui/sandbox/sandbox_menu.gd','_ready','func',14);
 INSERT INTO "symbols" VALUES('src/ui/sandbox/sandbox_menu.gd','enable_touch','func',23);
@@ -21575,6 +21638,15 @@ INSERT INTO "symbols" VALUES('tests/integration/ui/test_touch_gamepad.gd','_pad_
 INSERT INTO "symbols" VALUES('tests/integration/ui/test_touch_gamepad.gd','test_controls_start_hidden_when_gamepad_already_active','func',33);
 INSERT INTO "symbols" VALUES('tests/integration/ui/test_touch_gamepad.gd','test_gamepad_hides_controls_and_releases_fingers','func',40);
 INSERT INTO "symbols" VALUES('tests/integration/ui/test_touch_gamepad.gd','test_next_touch_shows_controls_again','func',50);
+INSERT INTO "symbols" VALUES('tests/integration/ui/test_ui_localisation.gd','before_test','func',8);
+INSERT INTO "symbols" VALUES('tests/integration/ui/test_ui_localisation.gd','after_test','func',13);
+INSERT INTO "symbols" VALUES('tests/integration/ui/test_ui_localisation.gd','_result','func',17);
+INSERT INTO "symbols" VALUES('tests/integration/ui/test_ui_localisation.gd','test_results_lines_are_polish','func',32);
+INSERT INTO "symbols" VALUES('tests/integration/ui/test_ui_localisation.gd','test_unknown_star_reason_falls_back_to_capitalised_text','func',47);
+INSERT INTO "symbols" VALUES('tests/integration/ui/test_ui_localisation.gd','test_briefing_role_line_is_polish','func',51);
+INSERT INTO "symbols" VALUES('tests/integration/ui/test_ui_localisation.gd','test_hangar_weapons_and_performance_are_polish','func',57);
+INSERT INTO "symbols" VALUES('tests/integration/ui/test_ui_localisation.gd','test_every_role_and_difficulty_has_a_key','func',63);
+INSERT INTO "symbols" VALUES('tests/integration/ui/test_ui_localisation.gd','TEMPLATE','const',4);
 INSERT INTO "symbols" VALUES('tests/support/fake_mission_world.gd','FakeMissionWorld','class_name',4);
 INSERT INTO "symbols" VALUES('tests/support/fake_mission_world.gd','player_alive','func',31);
 INSERT INTO "symbols" VALUES('tests/support/fake_mission_world.gd','player_ground_position','func',35);
@@ -22293,13 +22365,14 @@ INSERT INTO "symbols" VALUES('tools/check_assets.py','tri_budget','func',84);
 INSERT INTO "symbols" VALUES('tools/check_assets.py','wreck_problems','func',96);
 INSERT INTO "symbols" VALUES('tools/check_assets.py','check','func',107);
 INSERT INTO "symbols" VALUES('tools/check_assets.py','main','func',154);
-INSERT INTO "symbols" VALUES('tools/check_i18n.py','_no_duplicates','func',46);
-INSERT INTO "symbols" VALUES('tools/check_i18n.py','placeholders','func',55);
-INSERT INTO "symbols" VALUES('tools/check_i18n.py','load','func',59);
-INSERT INTO "symbols" VALUES('tools/check_i18n.py','check_file','func',80);
-INSERT INTO "symbols" VALUES('tools/check_i18n.py','check_against_reference','func',103);
-INSERT INTO "symbols" VALUES('tools/check_i18n.py','check_dir','func',123);
-INSERT INTO "symbols" VALUES('tools/check_i18n.py','main','func',148);
+INSERT INTO "symbols" VALUES('tools/check_i18n.py','_no_duplicates','func',59);
+INSERT INTO "symbols" VALUES('tools/check_i18n.py','placeholders','func',68);
+INSERT INTO "symbols" VALUES('tools/check_i18n.py','load','func',72);
+INSERT INTO "symbols" VALUES('tools/check_i18n.py','check_file','func',93);
+INSERT INTO "symbols" VALUES('tools/check_i18n.py','check_against_reference','func',116);
+INSERT INTO "symbols" VALUES('tools/check_i18n.py','check_dir','func',136);
+INSERT INTO "symbols" VALUES('tools/check_i18n.py','check_ui_sources','func',161);
+INSERT INTO "symbols" VALUES('tools/check_i18n.py','main','func',183);
 INSERT INTO "symbols" VALUES('tools/check_silhouettes.py','load_footprint','func',47);
 INSERT INTO "symbols" VALUES('tools/check_silhouettes.py','bounds','func',81);
 INSERT INTO "symbols" VALUES('tools/check_silhouettes.py','rasterise','func',96);
@@ -23261,5 +23334,5 @@ SELECT d.* FROM artifact_dependencies d
 LEFT JOIN artifacts a ON a.path = d.to_path AND a.status = 'active'
 WHERE a.path IS NULL;
 DELETE FROM "sqlite_sequence";
-INSERT INTO "sqlite_sequence" VALUES('runs',109);
+INSERT INTO "sqlite_sequence" VALUES('runs',110);
 COMMIT;

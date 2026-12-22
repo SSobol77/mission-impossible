@@ -462,10 +462,9 @@ func _on_objective_progress(_id: StringName, _progress: int, _goal: int) -> void
 
 func _on_mission_finished(result: MissionResult) -> void:
 	_refresh_status()
-	var title: String = "MISSION COMPLETE" if result.succeeded() else "MISSION FAILED"
-	_banner.text = (
-		"%s\n%s   Kills %d   %s" % [title, stars_text(result.stars), result.kills, format_time(result.time_s)]
-	)
+	var title: String = tr("RESULT_COMPLETE" if result.succeeded() else "RESULT_FAILED")
+	var kills: String = tr("RESULT_KILLS") % result.kills
+	_banner.text = "%s\n%s   %s   %s" % [title, stars_text(result.stars), kills, format_time(result.time_s)]
 	_banner.visible = true
 
 
