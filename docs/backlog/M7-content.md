@@ -102,3 +102,14 @@ depends: M7-05, M7-06
 _Status (M7-11, run 99): 11 real-time cinematics (`content/cinematics/`, `CinematicPlayer`, `CinematicScreen`),
 campaign hooks and replay list, trailer capture (`tools/capture_trailer.sh`). Open: frame times on the Android
 emulator AVDs with `tools/probe_cinematics.tscn` (software rendering only shows that every cinematic finishes)._
+
+## [M7-12] Drones in campaign missions
+labels: type:content, area:gameplay, prio:P2, size:M
+depends: M4-11, M7-04, M7-05
+
+**Scope:** Place the M4-11 drones that no shipped mission uses yet: a Hornet swarm in M12 (3 Hornets at 160 s, dive on the Blue landing columns), a Static jammer that flies ahead of the east raid in M13, a Blue recon quad over the pass in M17 (reveals the convoy on the radar), and a Hornet swarm with the west raid in M18 (dives on the airfield). Each gets a radio message in all four languages. The economy curve stays in its band (`test_economy_curve`).
+
+**Acceptance criteria**
+- [ ] Hornets, Static and the recon quad each appear in at least one campaign mission, announced by a localised message.
+- [ ] Integration test: the drone groups spawn with the right team, count and timing.
+- [ ] Break-even star share stays 0.69-0.701; `smoke_missions` (record + replay hash) passes for the changed missions.

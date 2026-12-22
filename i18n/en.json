@@ -527,6 +527,10 @@
   "COMBAT_GAME_OVER": "GAME OVER\nKills %d - press Esc / pause for menu",
   "CAMPAIGN_LOAD_ERROR": "Campaign %d: %s",
   "COMBAT_ENEMIES": "Enemies %d/%d",
-  "COMBAT_AA": "AA %d/%d"
+  "COMBAT_AA": "AA %d/%d",
+  "MSG_M12_HORNETS": "Hornet swarm inbound from the east! They dive on our tanks: shoot them down.",
+  "MSG_M13_JAMMER": "A Static jammer drone is heading for the beachhead. Near it missile locks take twice as long: take it out first.",
+  "MSG_M17_RECON": "Our recon quadcopter is flying to the pass. Trucks near it show on your radar; keep the flak off it.",
+  "MSG_M18_HORNETS": "Hornet swarm with the west raid, going for the airfield! Shoot them down before they dive."
  }
 }
