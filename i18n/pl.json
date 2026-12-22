@@ -527,6 +527,10 @@
   "COMBAT_GAME_OVER": "KONIEC GRY\nZestrzelenia %d – Esc / pauza, aby wrócić do menu",
   "CAMPAIGN_LOAD_ERROR": "Kampania %d: %s",
   "COMBAT_ENEMIES": "Wrogowie %d/%d",
-  "COMBAT_AA": "Plot. %d/%d"
+  "COMBAT_AA": "Plot. %d/%d",
+  "MSG_M12_HORNETS": "Rój Szerszeni nadlatuje ze wschodu! Nurkują na nasze czołgi: zestrzel je.",
+  "MSG_M13_JAMMER": "Dron zagłuszający Szum leci nad przyczółek. W jego pobliżu namierzanie rakiet trwa dwa razy dłużej: zestrzel go najpierw.",
+  "MSG_M17_RECON": "Nasz kwadrokopter zwiadowczy leci nad przełęcz. Ciężarówki w jego pobliżu widać na radarze; chroń go przed ogniem przeciwlotniczym.",
+  "MSG_M18_HORNETS": "Rój Szerszeni z zachodnim nalotem leci na lotnisko! Zestrzel je, zanim zanurkują."
  }
 }

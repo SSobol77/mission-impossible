@@ -108,7 +108,8 @@ noise, watcher accuracy bonus for AA guns and AI pilots, recon radar reveal), `D
 decoy missile lure (`missile_lure_chance` 0.8). Models: `tools/gen_drone_models.py` (Hornet, Static, recon quad).
 `tests/integration/combat/test_drones.gd` (10), spawner test, `tests/tools/test_gen_drone_models.py`;
 `tools/probe_hornets.tscn` 6 Hornets mean 0.24 ms, p95 0.28 ms per frame (CI budget 1.0 ms). No shipped mission
-places Hornets, Static or recon quads yet (the M01 Watcher now raises its alert); placing them is campaign design._
+places Hornets, Static or recon quads yet (the M01 Watcher now raises its alert); placing them is campaign design
+(done in M7-12: M12, M13, M17, M18)._
 
 ## [M4-12] Weapon and munition models
 labels: type:content, area:art, prio:P1, size:M

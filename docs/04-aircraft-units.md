@@ -179,7 +179,7 @@ time and the player's radar shows noise and half its reach; ground units within 
 recon quad show on the radar at any range. Hornets fly `DroneInputSource` (nearest hostile
 aircraft within 1,500 m, else a ground unit within 800 m, else an orbit), assigned by the Spawner.
 The decoy's missile lure is `DecoyDef.missile_lure_chance` (0.8), rolled per guiding missile at
-launch on the seeded `decoy_lure` stream. Cost: `tools/probe_hornets.tscn` (6 Hornets ≤ 0.5 ms/frame).
+launch on the seeded `decoy_lure` stream. Cost: `tools/probe_hornets.tscn` (6 Hornets ≤ 0.5 ms/frame). Campaign use (M7-12): Hornets in M12 (3) and M18 (6), the Static jammer in M13, the recon quad in M17 (`docs/05-campaign-missions.md`); AI profiles `content/ai/red_drone.tres` (Static; Hornets ignore it) and `blue_recon.tres`.
 
 ## 6. Weapon list (all)
 
