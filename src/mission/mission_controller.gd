@@ -170,6 +170,7 @@ func setup() -> void:
 	var perf_mode: PerfCapture.Mode = PerfCapture.mode_for(SceneRouter.current_params.get(PERF_KEY, 0))
 	if perf_mode != PerfCapture.Mode.OFF:
 		_setup_perf_capture(player, perf_mode)
+	RenderWarmup.start_for(sandbox, spawner.parked_samples())
 	mission_ready.emit()
 
 
