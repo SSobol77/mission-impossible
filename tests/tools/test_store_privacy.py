@@ -71,6 +71,24 @@ class StorePrivacyTest(unittest.TestCase):
         self.assertIn("\n## Polski\n", policy)
         self.assertRegex(policy, r"_Effective date: \d{1,2} \w+ \d{4}\.")
 
+    def test_policy_and_terms_name_the_publisher_and_contact(self) -> None:
+        # Publisher decided by the owner on 2026-12-22 (docs/store/publisher.md).
+        publisher = (STORE / "publisher.md").read_text(encoding="utf-8")
+        for name in ("privacy-policy.md", "terms-of-use.md"):
+            text = (STORE / name).read_text(encoding="utf-8")
+            for fact in ("Glaeron LLC", "contact@glaeron.com", "Albuquerque, NM 87110"):
+                self.assertIn(fact, text, f"{name} lacks {fact}")
+                self.assertIn(fact, publisher)
+            self.assertIn("## English", text)
+            self.assertIn("## Polski", text)
+
+    def test_terms_keep_the_gpl_rights(self) -> None:
+        terms = (STORE / "terms-of-use.md").read_text(encoding="utf-8")
+        self.assertIn("GPL-2.0-only", terms)
+        self.assertIn("Nothing in these terms limits the rights the GPL", terms)
+        # A store-style licence clause would add restrictions the GPL forbids (section 6).
+        self.assertNotRegex(terms.lower(), r"non-transferable|may not (copy|modify|reverse engineer|redistribute)")
+
     def test_ios_preset_declares_no_tracking_and_no_custom_encryption(self) -> None:
         parser = _presets()
         for section in parser.sections():

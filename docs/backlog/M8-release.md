@@ -104,7 +104,10 @@ _Status (M8-08, partial): version set to 1.0.0 everywhere (`tools/release.py bum
 `build-*.yml` runs on `v*` tags and `build-linux.yml` job `release` publishes the GitHub Release with the
 tar.gz, Flatpak and checksums and the CHANGELOG section. The tag itself waits for M8-07 (physical device
 pass, zero P0/P1); store rollout and submission, keys, accounts, trademark search and the privacy policy URL
-are owner steps listed in `docs/release/README.md`._
+are owner steps listed in `docs/release/README.md` Publisher on Play and the App Store: Glaeron LLC
+(owner, 2026-12-22); details, organisation-account needs and the review of the glaeron.com policy and terms
+(they cover only Pier by Piece and the website) in `docs/store/publisher.md`; Sky Clans privacy policy and
+terms drafts with the publisher in `docs/store/`._
 
 ## [M8-09] Localise the remaining hardcoded UI text
 labels: type:bug, area:ui, prio:P1, size:S

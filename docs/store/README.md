@@ -6,7 +6,9 @@ the consoles themselves are owner actions.
 
 | File | Used for |
 |------|----------|
-| [privacy-policy.md](privacy-policy.md) | Public privacy policy (English and Polish). Publish it at a stable URL, e.g. GitHub Pages or the repository file view, and enter that URL in both consoles. |
+| [publisher.md](publisher.md) | Publisher (Glaeron LLC), contact, URLs and what the organisation accounts need; review of the glaeron.com policy and terms against the game. |
+| [privacy-policy.md](privacy-policy.md) | Public privacy policy (English and Polish). Publish it as its own page on glaeron.com (the company policy does not cover Sky Clans, publisher.md G1) and enter that URL in both consoles. |
+| [terms-of-use.md](terms-of-use.md) | Sky Clans terms (English and Polish, draft for counsel): GPL rights, no purchases, no warranty. Publish next to the privacy policy. |
 | [play-data-safety.md](play-data-safety.md) | Google Play Console → App content → Data safety, plus the other App content declarations (ads, target audience, government app, financial features, health). |
 | [app-store-privacy.md](app-store-privacy.md) | App Store Connect → App Privacy ("Data Not Collected") and the privacy manifest note. |
 | [age-rating.md](age-rating.md) | IARC questionnaire (Google Play, also used by most other storefronts) and the App Store age rating questionnaire. |

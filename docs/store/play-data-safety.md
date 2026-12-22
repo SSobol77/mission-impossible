@@ -22,7 +22,7 @@ Notes for the reviewer field (if requested):
 
 | Declaration | Answer |
 |-------------|--------|
-| Privacy policy | URL of [privacy-policy.md](privacy-policy.md) as published (required for every app). |
+| Privacy policy | URL of the Sky Clans page on glaeron.com with [privacy-policy.md](privacy-policy.md) (required for every app; the company policy does not cover Sky Clans, [publisher.md](publisher.md) G1). Developer: Glaeron LLC, contact@glaeron.com. |
 | Ads | **No, my app does not contain ads.** (Changes with the AdMob variant, see README.) |
 | App access | All functionality is available without special access (no login). |
 | Content rating | IARC questionnaire, answers in [age-rating.md](age-rating.md). |

@@ -150,7 +150,7 @@ def android(repo, env, deploy):
         print(result)
         if "Success" not in result.splitlines():
             raise RuntimeError("Instalacja nie została potwierdzona.")
-        print(adb("-s", serial, "shell", "monkey", "-p", "io.github.ssobol77.skyclans", "1"))
+        print(adb("-s", serial, "shell", "monkey", "-p", "com.glaeron.skyclans", "1"))
 
 
 def project_files(repo):
