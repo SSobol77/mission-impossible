@@ -240,6 +240,16 @@ func test_radio_box_covers_neither_status_radar_nor_buttons() -> void:
 		)
 
 
+func test_tall_radio_box_moves_up_from_the_aircraft() -> void:
+	# QA F4 on the smallest phones: normal top 190, objectives end at 130, aircraft limit at 280.
+	assert_float(HudTouchGeometry.radio_top_above(190.0, 130.0, 280.0, 80.0)).is_equal(190.0)
+	assert_float(HudTouchGeometry.radio_top_above(190.0, 130.0, 280.0, 120.0)).is_equal(160.0)
+	# Too tall for the gap: it stops below the objectives.
+	assert_float(HudTouchGeometry.radio_top_above(190.0, 130.0, 280.0, 300.0)).is_equal(130.0)
+	# Objectives or prompt reach below the normal place: the box is never pushed down.
+	assert_float(HudTouchGeometry.radio_top_above(190.0, 240.0, 280.0, 120.0)).is_equal(190.0)
+
+
 func test_radio_rect_sits_between_radar_and_buttons() -> void:
 	var frame: Vector2 = Vector2(1460, 640)
 	var size: Vector2 = Vector2(840, 80)
