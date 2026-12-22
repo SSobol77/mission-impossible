@@ -7,8 +7,6 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [S
 
 ### Fixed
 - First start: the quality tier no longer drops to LOW while shaders are compiled for the first time.
-
-### Fixed
 - Android tablets: the game stays in landscape (the export presets now mark it as a game).
 
 ## [1.0.0] - 2026-12-19
