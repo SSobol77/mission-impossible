@@ -31,6 +31,9 @@ LAUNCH_ATTEMPTS="${LAUNCH_ATTEMPTS:-6}"
 bundle=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Info.plist")
 executable=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$app/Info.plist")
 mkdir -p "$out"
+# Absolute: the simulator's launchd opens the --stdout/--stderr files itself, with / as its working
+# directory, so a relative path makes every launch fail with EROFS ("Read-only file system").
+out=$(cd "$out" && pwd)
 summary="$out/summary.md"
 {
 	echo "# iOS Simulator smoke test"
