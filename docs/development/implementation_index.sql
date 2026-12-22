@@ -4942,6 +4942,13 @@ INSERT INTO "artifact_changes" VALUES(125,'src/ui/hud/hud_touch_geometry.gd','mo
 INSERT INTO "artifact_changes" VALUES(125,'src/ui/hud/mission_hud.gd','modified',NULL,28,0);
 INSERT INTO "artifact_changes" VALUES(125,'tests/integration/ui/test_mission_hud.gd','modified',NULL,10,0);
 INSERT INTO "artifact_changes" VALUES(125,'tools/probe_layout.gd','modified',NULL,25,2);
+INSERT INTO "artifact_changes" VALUES(126,'.github/workflows/build-ios.yml','modified',NULL,1,1);
+INSERT INTO "artifact_changes" VALUES(126,'.github/workflows/test-ios-simulator.yml','added',NULL,116,0);
+INSERT INTO "artifact_changes" VALUES(126,'CLAUDE.md','modified',NULL,2,1);
+INSERT INTO "artifact_changes" VALUES(126,'docs/08-build-release.md','modified',NULL,2,1);
+INSERT INTO "artifact_changes" VALUES(126,'docs/09-testing-qa.md','modified',NULL,19,1);
+INSERT INTO "artifact_changes" VALUES(126,'tools/export_ios.sh','modified',NULL,68,2);
+INSERT INTO "artifact_changes" VALUES(126,'tools/ios_simulator_smoke.sh','added',NULL,140,0);
 CREATE TABLE artifact_dependencies (
     from_path TEXT NOT NULL REFERENCES artifacts(path),
     to_path   TEXT NOT NULL,                       -- may point to a not-yet-indexed path
@@ -9529,7 +9536,7 @@ CREATE TABLE artifacts (
     created_run  INTEGER REFERENCES runs(id),
     last_run     INTEGER REFERENCES runs(id)
 );
-INSERT INTO "artifacts" VALUES('CLAUDE.md','doc','root','active',1,122);
+INSERT INTO "artifacts" VALUES('CLAUDE.md','doc','root','active',1,126);
 INSERT INTO "artifacts" VALUES('README.md','doc','root','active',1,67);
 INSERT INTO "artifacts" VALUES('tools/impl_index.py','tool','tools','active',1,102);
 INSERT INTO "artifacts" VALUES('tools/sync_backlog.py','tool','tools','active',1,81);
@@ -9540,8 +9547,8 @@ INSERT INTO "artifacts" VALUES('docs/04-aircraft-units.md','doc','docs','active'
 INSERT INTO "artifacts" VALUES('docs/05-campaign-missions.md','doc','docs','active',1,115);
 INSERT INTO "artifacts" VALUES('docs/06-controls-ux.md','doc','docs','active',1,122);
 INSERT INTO "artifacts" VALUES('docs/07-performance-budgets.md','doc','docs','active',1,124);
-INSERT INTO "artifacts" VALUES('docs/08-build-release.md','doc','docs','active',1,119);
-INSERT INTO "artifacts" VALUES('docs/09-testing-qa.md','doc','docs','active',1,117);
+INSERT INTO "artifacts" VALUES('docs/08-build-release.md','doc','docs','active',1,126);
+INSERT INTO "artifacts" VALUES('docs/09-testing-qa.md','doc','docs','active',1,126);
 INSERT INTO "artifacts" VALUES('docs/10-roadmap.md','doc','docs','active',1,81);
 INSERT INTO "artifacts" VALUES('docs/backlog/M0-foundation.md','doc','docs','active',1,1);
 INSERT INTO "artifacts" VALUES('docs/backlog/M1-flight.md','doc','docs','active',1,81);
@@ -12125,8 +12132,8 @@ INSERT INTO "artifacts" VALUES('tests/unit/ui/test_triangle_batch.gd.uid','test'
 INSERT INTO "artifacts" VALUES('tools/probe_draw_breakdown.gd.uid','tool','tools','deleted',86,86);
 INSERT INTO "artifacts" VALUES('tools/export_android_release.sh','tool','tools','active',87,87);
 INSERT INTO "artifacts" VALUES('.github/workflows/build-android-release.yml','config','ci','active',87,87);
-INSERT INTO "artifacts" VALUES('tools/export_ios.sh','tool','tools','active',88,88);
-INSERT INTO "artifacts" VALUES('.github/workflows/build-ios.yml','config','ci','active',88,88);
+INSERT INTO "artifacts" VALUES('tools/export_ios.sh','tool','tools','active',88,126);
+INSERT INTO "artifacts" VALUES('.github/workflows/build-ios.yml','config','ci','active',88,126);
 INSERT INTO "artifacts" VALUES('tests/tools/test_gen_biome_kits.py','test','tools','active',89,89);
 INSERT INTO "artifacts" VALUES('tests/unit/mission/test_biome_kits.gd','test','unit','active',89,89);
 INSERT INTO "artifacts" VALUES('assets/env/ash_coast/env_neu_ash_coast_kit.tscn','asset','env','active',89,89);
@@ -12787,6 +12794,8 @@ INSERT INTO "artifacts" VALUES('src/fx/render_warmup.gd','script','fx','active',
 INSERT INTO "artifacts" VALUES('tests/integration/fx/test_render_warmup.gd','test','integration','active',124,124);
 INSERT INTO "artifacts" VALUES('src/fx/render_warmup.gd.uid','other','fx','deleted',124,124);
 INSERT INTO "artifacts" VALUES('tests/integration/fx/test_render_warmup.gd.uid','test','integration','deleted',124,124);
+INSERT INTO "artifacts" VALUES('tools/ios_simulator_smoke.sh','tool','tools','active',126,126);
+INSERT INTO "artifacts" VALUES('.github/workflows/test-ios-simulator.yml','config','ci','active',126,126);
 CREATE TABLE decisions (
     id       TEXT PRIMARY KEY,                     -- 'ADR-001', 'D-5'
     title    TEXT NOT NULL,
@@ -17549,6 +17558,13 @@ INSERT INTO "issue_artifacts" VALUES('M8-07','src/ui/hud/hud_touch_geometry.gd',
 INSERT INTO "issue_artifacts" VALUES('M8-07','src/ui/hud/mission_hud.gd',125);
 INSERT INTO "issue_artifacts" VALUES('M8-07','tests/integration/ui/test_mission_hud.gd',125);
 INSERT INTO "issue_artifacts" VALUES('M8-07','tools/probe_layout.gd',125);
+INSERT INTO "issue_artifacts" VALUES('M8-07','.github/workflows/build-ios.yml',126);
+INSERT INTO "issue_artifacts" VALUES('M8-07','.github/workflows/test-ios-simulator.yml',126);
+INSERT INTO "issue_artifacts" VALUES('M8-07','CLAUDE.md',126);
+INSERT INTO "issue_artifacts" VALUES('M8-07','docs/08-build-release.md',126);
+INSERT INTO "issue_artifacts" VALUES('M8-07','docs/09-testing-qa.md',126);
+INSERT INTO "issue_artifacts" VALUES('M8-07','tools/export_ios.sh',126);
+INSERT INTO "issue_artifacts" VALUES('M8-07','tools/ios_simulator_smoke.sh',126);
 CREATE TABLE issue_dependencies (
     issue_id      TEXT NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
     depends_on_id TEXT NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
@@ -17770,7 +17786,7 @@ INSERT INTO "issues" VALUES('M8-03','M8','Final title, branding and icon','["are
 INSERT INTO "issues" VALUES('M8-04','M8','Privacy policy, store data-safety and age rating','["area:platform", "prio:P0", "size:S", "type:docs"]',82,'done','2026-12-19T19:57:55+00:00');
 INSERT INTO "issues" VALUES('M8-05','M8','Store listings: Google Play and App Store','["area:platform", "prio:P0", "size:M", "type:content"]',83,'done','2026-12-19T21:27:47+00:00');
 INSERT INTO "issues" VALUES('M8-06','M8','Crash and error reporting decision','["area:core", "prio:P1", "size:S", "type:tech"]',84,'done','2026-12-19T19:41:30+00:00');
-INSERT INTO "issues" VALUES('M8-07','M8','Release QA matrix pass','["area:platform", "prio:P0", "size:L", "type:test"]',85,'in_progress','2026-12-22T16:36:05+00:00');
+INSERT INTO "issues" VALUES('M8-07','M8','Release QA matrix pass','["area:platform", "prio:P0", "size:L", "type:test"]',85,'in_progress','2026-12-22T20:48:04+00:00');
 INSERT INTO "issues" VALUES('M8-08','M8','Tag v1.0.0 and publish','["area:ci", "prio:P0", "size:S", "type:tech"]',86,'in_progress','2026-12-22T08:13:25+00:00');
 INSERT INTO "issues" VALUES('M0-10','M0','Asset pipeline: folders, import presets, naming check','["area:art", "prio:P0", "size:M", "type:tech"]',88,'done','2026-12-13T17:40:59+00:00');
 INSERT INTO "issues" VALUES('M2-10','M2','VFX library: combat effects and FxPool','["area:art", "prio:P0", "size:L", "type:content"]',89,'done','2026-12-13T20:12:28+00:00');
@@ -17950,6 +17966,7 @@ INSERT INTO "runs" VALUES(122,'M8-07','fix','m8/M8-07-radio-panel','origin/devel
 INSERT INTO "runs" VALUES(123,'M8-07','fix','m8/M8-07-clean-exit','origin/develop','e9ba5211dfa98949002215c892802a48913a2ec75cbab630b9860316a83d14f3',NULL,'claude','2026-12-22T14:59:55+00:00','2026-12-22T14:59:56+00:00','partial','F5: MusicDirector lets the audio thread release its streams before the engine shuts down',NULL,NULL);
 INSERT INTO "runs" VALUES(124,'M8-07','fix','m8/M8-07-shader-warmup','origin/develop','069d684dddee85674412cd38383bcf0dce1310250032e63cec9e3ba9f52473af',NULL,'claude','2026-12-22T15:34:06+00:00','2026-12-22T15:34:07+00:00','partial','F1 rest: RenderWarmup compiles combat shaders at mission start',NULL,NULL);
 INSERT INTO "runs" VALUES(125,'M8-07','fix','m8/M8-07-radio-long-line','origin/develop','7f4189640a536e340e74d43dfe60b80b2a5be0ca7b1a6c6ac18f152661c88ff5',NULL,'claude','2026-12-22T16:36:04+00:00','2026-12-22T16:36:05+00:00','partial','F4 rest: tall radio box moves up from the aircraft; probe checks it',NULL,NULL);
+INSERT INTO "runs" VALUES(126,'M8-07','implementation','claude/project-thread-63oj7k','origin/develop','59cb12523ff94b87defc83d4b13fb6df09f25093440e6317c9d7fd96ff5845c3',NULL,'claude','2026-12-22T20:48:03+00:00','2026-12-22T20:48:04+00:00','partial','iOS Simulator smoke test: export_ios.sh --simulator (simulator slices of libgodot/MoltenVK on the link line, apple_embedded_main shim checked on the arm64 member), tools/ios_simulator_smoke.sh (iPhone + iPad: start, stay-up check, menu screenshot, benchmark CSV), test-ios-simulator.yml; iOS workflows moved to macos-26. Simulator run still has to pass in CI.',NULL,NULL);
 CREATE TABLE symbols (
     path TEXT NOT NULL REFERENCES artifacts(path),
     name TEXT NOT NULL,
@@ -23780,5 +23797,5 @@ SELECT d.* FROM artifact_dependencies d
 LEFT JOIN artifacts a ON a.path = d.to_path AND a.status = 'active'
 WHERE a.path IS NULL;
 DELETE FROM "sqlite_sequence";
-INSERT INTO "sqlite_sequence" VALUES('runs',125);
+INSERT INTO "sqlite_sequence" VALUES('runs',126);
 COMMIT;
