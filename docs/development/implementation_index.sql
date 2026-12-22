@@ -4898,6 +4898,14 @@ INSERT INTO "artifact_changes" VALUES(119,'CHANGELOG.md','modified',NULL,3,0);
 INSERT INTO "artifact_changes" VALUES(119,'docs/08-build-release.md','modified',NULL,1,1);
 INSERT INTO "artifact_changes" VALUES(119,'export_presets.cfg','modified',NULL,3,3);
 INSERT INTO "artifact_changes" VALUES(119,'tests/tools/test_export_presets.py','modified',NULL,8,0);
+INSERT INTO "artifact_changes" VALUES(120,'CHANGELOG.md','modified',NULL,1,0);
+INSERT INTO "artifact_changes" VALUES(120,'content/platform/quality_tiers.tres','modified',NULL,1,0);
+INSERT INTO "artifact_changes" VALUES(120,'docs/07-performance-budgets.md','modified',NULL,8,4);
+INSERT INTO "artifact_changes" VALUES(120,'src/core/quality_table.gd','modified',NULL,4,0);
+INSERT INTO "artifact_changes" VALUES(120,'src/core/tier_controller.gd','modified',NULL,17,7);
+INSERT INTO "artifact_changes" VALUES(120,'src/mission/quality_governor.gd','modified',NULL,30,4);
+INSERT INTO "artifact_changes" VALUES(120,'tests/integration/mission/test_quality_governor.gd','modified',NULL,14,0);
+INSERT INTO "artifact_changes" VALUES(120,'tests/unit/core/test_tier_controller.gd','modified',NULL,15,0);
 CREATE TABLE artifact_dependencies (
     from_path TEXT NOT NULL REFERENCES artifacts(path),
     to_path   TEXT NOT NULL,                       -- may point to a not-yet-indexed path
@@ -9477,7 +9485,7 @@ INSERT INTO "artifacts" VALUES('docs/03-architecture.md','doc','docs','active',1
 INSERT INTO "artifacts" VALUES('docs/04-aircraft-units.md','doc','docs','active',1,115);
 INSERT INTO "artifacts" VALUES('docs/05-campaign-missions.md','doc','docs','active',1,115);
 INSERT INTO "artifacts" VALUES('docs/06-controls-ux.md','doc','docs','active',1,110);
-INSERT INTO "artifacts" VALUES('docs/07-performance-budgets.md','doc','docs','active',1,86);
+INSERT INTO "artifacts" VALUES('docs/07-performance-budgets.md','doc','docs','active',1,120);
 INSERT INTO "artifacts" VALUES('docs/08-build-release.md','doc','docs','active',1,119);
 INSERT INTO "artifacts" VALUES('docs/09-testing-qa.md','doc','docs','active',1,117);
 INSERT INTO "artifacts" VALUES('docs/10-roadmap.md','doc','docs','active',1,81);
@@ -9507,7 +9515,7 @@ INSERT INTO "artifacts" VALUES('tools/make_placeholder_png.py','tool','tools','a
 INSERT INTO "artifacts" VALUES('.gitattributes','other','root','deleted',3,70);
 INSERT INTO "artifacts" VALUES('.gitignore','other','root','deleted',3,108);
 INSERT INTO "artifacts" VALUES('ASSETS_LICENSES.md','doc','root','deleted',3,96);
-INSERT INTO "artifacts" VALUES('CHANGELOG.md','doc','root','deleted',3,119);
+INSERT INTO "artifacts" VALUES('CHANGELOG.md','doc','root','deleted',3,120);
 INSERT INTO "artifacts" VALUES('project.godot','config','root','active',4,117);
 INSERT INTO "artifacts" VALUES('src/ui/boot/boot.gd','script','ui','active',4,82);
 INSERT INTO "artifacts" VALUES('src/ui/boot/boot.tscn','scene','ui','active',4,4);
@@ -11988,20 +11996,20 @@ INSERT INTO "artifacts" VALUES('tools/probe_map_render.gd.uid','tool','tools','d
 INSERT INTO "artifacts" VALUES('src/core/quality.gd','script','core','active',79,83);
 INSERT INTO "artifacts" VALUES('src/core/quality_detector.gd','script','core','active',79,79);
 INSERT INTO "artifacts" VALUES('src/core/quality_profile.gd','script','core','active',79,86);
-INSERT INTO "artifacts" VALUES('src/core/quality_table.gd','script','core','active',79,80);
+INSERT INTO "artifacts" VALUES('src/core/quality_table.gd','script','core','active',79,120);
 INSERT INTO "artifacts" VALUES('tests/integration/core/test_quality_settings.gd','test','integration','active',79,79);
 INSERT INTO "artifacts" VALUES('tests/unit/core/test_quality.gd','test','unit','active',79,79);
-INSERT INTO "artifacts" VALUES('content/platform/quality_tiers.tres','resource','platform','active',79,86);
+INSERT INTO "artifacts" VALUES('content/platform/quality_tiers.tres','resource','platform','active',79,120);
 INSERT INTO "artifacts" VALUES('src/core/quality.gd.uid','other','core','deleted',79,79);
 INSERT INTO "artifacts" VALUES('src/core/quality_detector.gd.uid','other','core','deleted',79,79);
 INSERT INTO "artifacts" VALUES('src/core/quality_profile.gd.uid','other','core','deleted',79,79);
 INSERT INTO "artifacts" VALUES('src/core/quality_table.gd.uid','other','core','deleted',79,79);
 INSERT INTO "artifacts" VALUES('tests/integration/core/test_quality_settings.gd.uid','test','integration','deleted',79,79);
 INSERT INTO "artifacts" VALUES('tests/unit/core/test_quality.gd.uid','test','unit','deleted',79,79);
-INSERT INTO "artifacts" VALUES('src/core/tier_controller.gd','script','core','active',80,80);
-INSERT INTO "artifacts" VALUES('src/mission/quality_governor.gd','script','mission','active',80,80);
-INSERT INTO "artifacts" VALUES('tests/integration/mission/test_quality_governor.gd','test','integration','active',80,80);
-INSERT INTO "artifacts" VALUES('tests/unit/core/test_tier_controller.gd','test','unit','active',80,80);
+INSERT INTO "artifacts" VALUES('src/core/tier_controller.gd','script','core','active',80,120);
+INSERT INTO "artifacts" VALUES('src/mission/quality_governor.gd','script','mission','active',80,120);
+INSERT INTO "artifacts" VALUES('tests/integration/mission/test_quality_governor.gd','test','integration','active',80,120);
+INSERT INTO "artifacts" VALUES('tests/unit/core/test_tier_controller.gd','test','unit','active',80,120);
 INSERT INTO "artifacts" VALUES('src/core/tier_controller.gd.uid','other','core','deleted',80,80);
 INSERT INTO "artifacts" VALUES('src/mission/quality_governor.gd.uid','other','mission','deleted',80,80);
 INSERT INTO "artifacts" VALUES('tests/integration/mission/test_quality_governor.gd.uid','test','integration','deleted',80,80);
@@ -17439,6 +17447,14 @@ INSERT INTO "issue_artifacts" VALUES('M8-07','CHANGELOG.md',119);
 INSERT INTO "issue_artifacts" VALUES('M8-07','docs/08-build-release.md',119);
 INSERT INTO "issue_artifacts" VALUES('M8-07','export_presets.cfg',119);
 INSERT INTO "issue_artifacts" VALUES('M8-07','tests/tools/test_export_presets.py',119);
+INSERT INTO "issue_artifacts" VALUES('M8-07','CHANGELOG.md',120);
+INSERT INTO "issue_artifacts" VALUES('M8-07','content/platform/quality_tiers.tres',120);
+INSERT INTO "issue_artifacts" VALUES('M8-07','docs/07-performance-budgets.md',120);
+INSERT INTO "issue_artifacts" VALUES('M8-07','src/core/quality_table.gd',120);
+INSERT INTO "issue_artifacts" VALUES('M8-07','src/core/tier_controller.gd',120);
+INSERT INTO "issue_artifacts" VALUES('M8-07','src/mission/quality_governor.gd',120);
+INSERT INTO "issue_artifacts" VALUES('M8-07','tests/integration/mission/test_quality_governor.gd',120);
+INSERT INTO "issue_artifacts" VALUES('M8-07','tests/unit/core/test_tier_controller.gd',120);
 CREATE TABLE issue_dependencies (
     issue_id      TEXT NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
     depends_on_id TEXT NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
@@ -17660,7 +17676,7 @@ INSERT INTO "issues" VALUES('M8-03','M8','Final title, branding and icon','["are
 INSERT INTO "issues" VALUES('M8-04','M8','Privacy policy, store data-safety and age rating','["area:platform", "prio:P0", "size:S", "type:docs"]',82,'done','2026-12-19T19:57:55+00:00');
 INSERT INTO "issues" VALUES('M8-05','M8','Store listings: Google Play and App Store','["area:platform", "prio:P0", "size:M", "type:content"]',83,'done','2026-12-19T21:27:47+00:00');
 INSERT INTO "issues" VALUES('M8-06','M8','Crash and error reporting decision','["area:core", "prio:P1", "size:S", "type:tech"]',84,'done','2026-12-19T19:41:30+00:00');
-INSERT INTO "issues" VALUES('M8-07','M8','Release QA matrix pass','["area:platform", "prio:P0", "size:L", "type:test"]',85,'in_progress','2026-12-22T13:55:55+00:00');
+INSERT INTO "issues" VALUES('M8-07','M8','Release QA matrix pass','["area:platform", "prio:P0", "size:L", "type:test"]',85,'in_progress','2026-12-22T14:18:41+00:00');
 INSERT INTO "issues" VALUES('M8-08','M8','Tag v1.0.0 and publish','["area:ci", "prio:P0", "size:S", "type:tech"]',86,'in_progress','2026-12-22T08:13:25+00:00');
 INSERT INTO "issues" VALUES('M0-10','M0','Asset pipeline: folders, import presets, naming check','["area:art", "prio:P0", "size:M", "type:tech"]',88,'done','2026-12-13T17:40:59+00:00');
 INSERT INTO "issues" VALUES('M2-10','M2','VFX library: combat effects and FxPool','["area:art", "prio:P0", "size:L", "type:content"]',89,'done','2026-12-13T20:12:28+00:00');
@@ -17834,6 +17850,7 @@ INSERT INTO "runs" VALUES(116,'M3-06','implementation','m3/M3-06-hud-touch-layou
 INSERT INTO "runs" VALUES(117,'M6-10','implementation','m6/M6-10-emulator-preset','origin/develop','7499260b2dd5a2148833feb050c8b6b7bab01194c5908470a4ff9c7cad1b5431',171,'claude','2026-12-22T09:48:48+00:00','2026-12-22T09:48:49+00:00','done','Tracked Android Emulator preset (x86_64, feature tag emulator -> gl_compatibility), export_android_emulator.sh, preset contract tests; re-recorded after merging develop (runs 90 and 116 collided), preset aligned with M8 package name, version code, icons and i18n filter',32,0);
 INSERT INTO "runs" VALUES(118,'M8-07','implementation','m8/M8-07-qa-results-2','origin/develop','4d2e56646ea9f6f403dad168465bf5de8e4316587d08981b68f5f3ee23b41fc8',NULL,'claude','2026-12-22T13:03:11+00:00','2026-12-22T13:03:45+00:00','partial','docs/qa/v1.0.0.md: Debian 13 tar.gz and five Android AVDs run, defects F1-F5 recorded, rows for #68 and #96 added; Flatpak, Fedora, gamepad, physical devices and playtests open.',NULL,NULL);
 INSERT INTO "runs" VALUES(119,'M8-07','fix','m8/M8-07-tablet-landscape','origin/develop','c94144d43cb55789e11dd809660400ad82fa255ad76bd72d43c8e68492d3c28c',NULL,'claude','2026-12-22T13:55:55+00:00','2026-12-22T13:55:55+00:00','partial','F2: Android presets use app category Game, so tablets keep the landscape lock; contract test.',NULL,NULL);
+INSERT INTO "runs" VALUES(120,'M8-07','fix','m8/M8-07-first-start-quality','origin/develop','6b77b57aedc332babd4b7b1a24ea3b980391d873a7adb2000727447431b1108b',NULL,'claude','2026-12-22T14:18:31+00:00','2026-12-22T14:18:41+00:00','partial','F1: a shader compilation restarts the step-down window and two windows in a row are needed; first start on Linux stays at MEDIUM.',NULL,NULL);
 CREATE TABLE symbols (
     path TEXT NOT NULL REFERENCES artifacts(path),
     name TEXT NOT NULL,
@@ -18569,8 +18586,8 @@ INSERT INTO "symbols" VALUES('src/core/quality_profile.gd','max_fps','export',26
 INSERT INTO "symbols" VALUES('src/core/quality_profile.gd','max_fx_emitters','export',28);
 INSERT INTO "symbols" VALUES('src/core/quality_profile.gd','max_missile_trails','export',30);
 INSERT INTO "symbols" VALUES('src/core/quality_table.gd','QualityTable','class_name',4);
-INSERT INTO "symbols" VALUES('src/core/quality_table.gd','profile','func',22);
-INSERT INTO "symbols" VALUES('src/core/quality_table.gd','validate','func',29);
+INSERT INTO "symbols" VALUES('src/core/quality_table.gd','profile','func',24);
+INSERT INTO "symbols" VALUES('src/core/quality_table.gd','validate','func',31);
 INSERT INTO "symbols" VALUES('src/core/quality_table.gd','profiles','export',8);
 INSERT INTO "symbols" VALUES('src/core/quality_table.gd','low_gpu_patterns','export',10);
 INSERT INTO "symbols" VALUES('src/core/quality_table.gd','high_gpu_patterns','export',12);
@@ -18580,6 +18597,7 @@ INSERT INTO "symbols" VALUES('src/core/quality_table.gd','low_memory_mb','export
 INSERT INTO "symbols" VALUES('src/core/quality_table.gd','high_memory_mb','export',18);
 INSERT INTO "symbols" VALUES('src/core/quality_table.gd','step_down_window_s','export',20);
 INSERT INTO "symbols" VALUES('src/core/quality_table.gd','step_down_warmup_s','export',21);
+INSERT INTO "symbols" VALUES('src/core/quality_table.gd','step_down_windows','export',23);
 INSERT INTO "symbols" VALUES('src/core/rng.gd','seed_mission','func',21);
 INSERT INTO "symbols" VALUES('src/core/rng.gd','get_mission_seed','func',28);
 INSERT INTO "symbols" VALUES('src/core/rng.gd','stream','func',33);
@@ -18625,12 +18643,12 @@ INSERT INTO "symbols" VALUES('src/core/settings.gd','settings_changed','signal',
 INSERT INTO "symbols" VALUES('src/core/settings.gd','DEFAULT_PATH','const',9);
 INSERT INTO "symbols" VALUES('src/core/settings.gd','SETTINGS_VERSION','const',11);
 INSERT INTO "symbols" VALUES('src/core/settings.gd','DEFAULTS','const',14);
-INSERT INTO "symbols" VALUES('src/core/tier_controller.gd','TierController','class_name',9);
-INSERT INTO "symbols" VALUES('src/core/tier_controller.gd','_init','func',24);
-INSERT INTO "symbols" VALUES('src/core/tier_controller.gd','restart','func',35);
-INSERT INTO "symbols" VALUES('src/core/tier_controller.gd','feed','func',42);
-INSERT INTO "symbols" VALUES('src/core/tier_controller.gd','p95','func',61);
-INSERT INTO "symbols" VALUES('src/core/tier_controller.gd','MAX_SAMPLES','const',14);
+INSERT INTO "symbols" VALUES('src/core/tier_controller.gd','TierController','class_name',10);
+INSERT INTO "symbols" VALUES('src/core/tier_controller.gd','_init','func',28);
+INSERT INTO "symbols" VALUES('src/core/tier_controller.gd','restart','func',40);
+INSERT INTO "symbols" VALUES('src/core/tier_controller.gd','feed','func',49);
+INSERT INTO "symbols" VALUES('src/core/tier_controller.gd','p95','func',71);
+INSERT INTO "symbols" VALUES('src/core/tier_controller.gd','MAX_SAMPLES','const',15);
 INSERT INTO "symbols" VALUES('src/data/ai_profile_def.gd','AiProfileDef','class_name',4);
 INSERT INTO "symbols" VALUES('src/data/ai_profile_def.gd','validate','func',52);
 INSERT INTO "symbols" VALUES('src/data/ai_profile_def.gd','id','export',8);
@@ -20132,12 +20150,14 @@ INSERT INTO "symbols" VALUES('src/mission/prop_scatter.gd','extract_mesh','func'
 INSERT INTO "symbols" VALUES('src/mission/prop_scatter.gd','FLOATS_PER_INSTANCE','const',9);
 INSERT INTO "symbols" VALUES('src/mission/prop_scatter.gd','prop_scene','export',11);
 INSERT INTO "symbols" VALUES('src/mission/prop_scatter.gd','instances','export',13);
-INSERT INTO "symbols" VALUES('src/mission/quality_governor.gd','QualityGovernor','class_name',6);
-INSERT INTO "symbols" VALUES('src/mission/quality_governor.gd','_ready','func',15);
-INSERT INTO "symbols" VALUES('src/mission/quality_governor.gd','_process','func',19);
-INSERT INTO "symbols" VALUES('src/mission/quality_governor.gd','sample','func',28);
-INSERT INTO "symbols" VALUES('src/mission/quality_governor.gd','_exit_tree','func',43);
-INSERT INTO "symbols" VALUES('src/mission/quality_governor.gd','stepped_down','signal',8);
+INSERT INTO "symbols" VALUES('src/mission/quality_governor.gd','QualityGovernor','class_name',9);
+INSERT INTO "symbols" VALUES('src/mission/quality_governor.gd','_ready','func',26);
+INSERT INTO "symbols" VALUES('src/mission/quality_governor.gd','_process','func',32);
+INSERT INTO "symbols" VALUES('src/mission/quality_governor.gd','pipeline_compilations','func',41);
+INSERT INTO "symbols" VALUES('src/mission/quality_governor.gd','sample','func',50);
+INSERT INTO "symbols" VALUES('src/mission/quality_governor.gd','_exit_tree','func',69);
+INSERT INTO "symbols" VALUES('src/mission/quality_governor.gd','stepped_down','signal',11);
+INSERT INTO "symbols" VALUES('src/mission/quality_governor.gd','COMPILATION_MONITORS','const',15);
 INSERT INTO "symbols" VALUES('src/mission/radio_chatter.gd','RadioChatter','class_name',16);
 INSERT INTO "symbols" VALUES('src/mission/radio_chatter.gd','_init','func',35);
 INSERT INTO "symbols" VALUES('src/mission/radio_chatter.gd','_physics_process','func',40);
@@ -21644,7 +21664,8 @@ INSERT INTO "symbols" VALUES('tests/integration/mission/test_quality_governor.gd
 INSERT INTO "symbols" VALUES('tests/integration/mission/test_quality_governor.gd','_feed','func',21);
 INSERT INTO "symbols" VALUES('tests/integration/mission/test_quality_governor.gd','test_slow_frames_step_down_one_tier_per_window_and_never_up','func',26);
 INSERT INTO "symbols" VALUES('tests/integration/mission/test_quality_governor.gd','test_paused_frames_are_not_measured','func',43);
-INSERT INTO "symbols" VALUES('tests/integration/mission/test_quality_governor.gd','test_leaving_the_mission_restores_the_user_tier','func',50);
+INSERT INTO "symbols" VALUES('tests/integration/mission/test_quality_governor.gd','test_slow_frames_while_shaders_compile_are_not_measured','func',50);
+INSERT INTO "symbols" VALUES('tests/integration/mission/test_quality_governor.gd','test_leaving_the_mission_restores_the_user_tier','func',64);
 INSERT INTO "symbols" VALUES('tests/integration/mission/test_radio_chatter.gd','after_test','func',12);
 INSERT INTO "symbols" VALUES('tests/integration/mission/test_radio_chatter.gd','_radio','func',18);
 INSERT INTO "symbols" VALUES('tests/integration/mission/test_radio_chatter.gd','test_cue_cooldown_and_busy_radio_drop_non_urgent_lines','func',28);
@@ -22205,9 +22226,11 @@ INSERT INTO "symbols" VALUES('tests/unit/core/test_tier_controller.gd','test_nev
 INSERT INTO "symbols" VALUES('tests/unit/core/test_tier_controller.gd','test_short_spikes_below_five_percent_do_not_step','func',28);
 INSERT INTO "symbols" VALUES('tests/unit/core/test_tier_controller.gd','test_sustained_ten_percent_slow_frames_step','func',39);
 INSERT INTO "symbols" VALUES('tests/unit/core/test_tier_controller.gd','test_each_further_step_needs_another_full_window','func',50);
-INSERT INTO "symbols" VALUES('tests/unit/core/test_tier_controller.gd','test_warmup_is_ignored','func',55);
-INSERT INTO "symbols" VALUES('tests/unit/core/test_tier_controller.gd','test_restart_discards_the_partial_window','func',62);
-INSERT INTO "symbols" VALUES('tests/unit/core/test_tier_controller.gd','test_p95_is_nearest_rank','func',69);
+INSERT INTO "symbols" VALUES('tests/unit/core/test_tier_controller.gd','test_one_burst_of_slow_frames_does_not_step','func',55);
+INSERT INTO "symbols" VALUES('tests/unit/core/test_tier_controller.gd','test_two_windows_in_a_row_step_once','func',63);
+INSERT INTO "symbols" VALUES('tests/unit/core/test_tier_controller.gd','test_warmup_is_ignored','func',70);
+INSERT INTO "symbols" VALUES('tests/unit/core/test_tier_controller.gd','test_restart_discards_the_partial_window','func',77);
+INSERT INTO "symbols" VALUES('tests/unit/core/test_tier_controller.gd','test_p95_is_nearest_rank','func',84);
 INSERT INTO "symbols" VALUES('tests/unit/core/test_tier_controller.gd','BUDGET_MS','const',4);
 INSERT INTO "symbols" VALUES('tests/unit/data/test_aircraft_def.gd','_fighter','func',6);
 INSERT INTO "symbols" VALUES('tests/unit/data/test_aircraft_def.gd','test_fighter_resource_loads_and_is_valid','func',12);
@@ -23613,5 +23636,5 @@ SELECT d.* FROM artifact_dependencies d
 LEFT JOIN artifacts a ON a.path = d.to_path AND a.status = 'active'
 WHERE a.path IS NULL;
 DELETE FROM "sqlite_sequence";
-INSERT INTO "sqlite_sequence" VALUES('runs',119);
+INSERT INTO "sqlite_sequence" VALUES('runs',120);
 COMMIT;
