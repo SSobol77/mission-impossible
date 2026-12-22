@@ -74,7 +74,8 @@ func _physics_process(delta: float) -> void:
 func scan() -> void:
 	var now: Array[CombatTarget] = []
 	if projectile_pool != null:
-		var r2: float = definition.radar_range_m * definition.radar_range_m
+		var r: float = definition.radar_range_m * WeatherState.radar_factor()
+		var r2: float = r * r
 		for t: CombatTarget in projectile_pool.targets():
 			if is_hostile_aircraft(t, null) and t.ground_pos.distance_squared_to(_muzzle.origin) <= r2:
 				now.append(t)

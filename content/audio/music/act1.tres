@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="MusicTrackDef" format=3]
+
+[ext_resource type="Script" path="res://src/data/audio/music_track_def.gd" id="1_track"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/act1/mus_act1_stem_base.ogg" id="2_stem"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/act1/mus_act1_stem_perc_low.ogg" id="3_stem"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/act1/mus_act1_stem_perc_high.ogg" id="4_stem"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/act1/mus_act1_stem_lead.ogg" id="5_stem"]
+
+[resource]
+script = ExtResource("1_track")
+id = &"act1"
+stems = Array[AudioStream]([ExtResource("2_stem"), ExtResource("3_stem"), ExtResource("4_stem"), ExtResource("5_stem")])
+bpm = 100.0
+bars = 16

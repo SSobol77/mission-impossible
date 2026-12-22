@@ -46,6 +46,8 @@ and must make the check fail (negative test of the hash).
 | iOS | 1 iPhone (≥ 12), 1 iPad |
 | Linux | Debian 13 (Intel/AMD iGPU, Wayland), Fedora latest (AMD or NVIDIA, Wayland + X11), Steam Deck-class handheld optional |
 
+Results per release: `docs/qa/v<version>.md` (v1.0.0: [qa/v1.0.0.md](qa/v1.0.0.md)).
+
 ## 5. Milestone exit checklist (applies to every milestone)
 
 - [ ] All milestone issues closed or explicitly moved with justification.

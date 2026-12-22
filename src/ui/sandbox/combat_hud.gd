@@ -5,8 +5,6 @@
 class_name CombatHud
 extends CanvasLayer
 
-const YOU: String = "You"
-
 var session: CombatSession
 var director: DogfightDirector
 
@@ -48,12 +46,12 @@ func _process(_delta: float) -> void:
 
 func status_text() -> String:
 	var hp: int = roundi(session.player.health.ratio() * 100.0)
-	var text: String = "Lives %d   Kills %d   HP %d%%" % [session.lives_left, session.player_kills, hp]
+	var text: String = tr("COMBAT_STATUS") % [session.lives_left, session.player_kills, hp]
 	if director != null and director.config != null:
-		text += "   Enemies %d/%d" % [director.enemies_alive(), director.enemies.size()]
+		text += "   " + tr("COMBAT_ENEMIES") % [director.enemies_alive(), director.enemies.size()]
 		if not director.aa_guns.is_empty():
-			text += "   AA %d/%d" % [director.aa_alive(), director.aa_guns.size()]
-		text += "   %s" % Difficulty.name_of(director.config.difficulty).capitalize()
+			text += "   " + tr("COMBAT_AA") % [director.aa_alive(), director.aa_guns.size()]
+		text += "   %s" % tr("DIFFICULTY_" + Difficulty.name_of(director.config.difficulty))
 	return text
 
 
@@ -70,8 +68,9 @@ static func format_feed_line(entry: String, player_id: String) -> String:
 	var parts: PackedStringArray = entry.split(">", true, 1)
 	if parts.size() != 2:
 		return entry
-	var killer: String = YOU if parts[0] == player_id else parts[0]
-	var victim: String = YOU if parts[1] == player_id else parts[1]
+	var you: String = TranslationServer.translate("COMBAT_YOU")
+	var killer: String = you if parts[0] == player_id else parts[0]
+	var victim: String = you if parts[1] == player_id else parts[1]
 	return "%s ✕ %s" % [killer, victim]
 
 
@@ -81,7 +80,7 @@ func is_banner_visible() -> bool:
 
 func _on_player_died(_lives_left: int) -> void:
 	if not session.is_game_over:
-		_banner.text = "Shot down - respawning"
+		_banner.text = tr("COMBAT_SHOT_DOWN")
 		_banner.visible = true
 
 
@@ -90,5 +89,5 @@ func _on_player_respawned(_lives_left: int) -> void:
 
 
 func _on_game_over() -> void:
-	_banner.text = "GAME OVER\nKills %d - press Esc / pause for menu" % session.player_kills
+	_banner.text = tr("COMBAT_GAME_OVER") % session.player_kills
 	_banner.visible = true

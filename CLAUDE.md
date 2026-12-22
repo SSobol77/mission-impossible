@@ -26,9 +26,14 @@ Every implementation pass is recorded in `docs/development/implementation_index.
 ./tools/lint.sh                       # gdformat --check + gdlint
 ./tools/run_tests.sh                  # gdUnit4 headless, JUnit in build/reports/
 godot --headless --path . --import    # reimport assets
-godot --headless --path . -s tools/validate_content.gd   # content rules 1-5 + validate(); -- --dir <res://...> --csv <res://...>
+godot --headless --path . -s tools/economy_report.gd    # M7-10 credit curve per act vs. price of every upgrade (break-even star share)
+godot --headless --path . -s tools/validate_content.gd   # content rules 1-5 + validate(); -- --dir <res://...> --i18n <res://dir>
+python3 tools/check_i18n.py            # M7-08 language files i18n/<tag>.json (JSON, duplicate keys, tag, key set, placeholders) + L6 no literal UI text in src/ui (M8-09)
+python3 tools/gen_cjk_font.py [--check] [--source NotoSansSC[wght].ttf]  # Noto Sans SC subset for zh-Hans (downloads the pinned source)
 python3 tools/gen_invalid_fixtures.py [--check]  # one-defect fixtures for the validator (tests/fixtures/invalid_content)
-./tools/export_linux.sh               # Linux release export + tar.gz (needs 4.8 templates)
+./tools/export_linux.sh               # Linux release export + tar.gz with install.sh/uninstall.sh (needs 4.8 templates)
+python3 -m unittest tests.tools.test_linux_installer   # M8-02 user-local installer contract (packaging/linux/)
+./tools/build_flatpak.sh [--install]  # M8-01 Flatpak bundle from build/linux (after export_linux.sh; needs flatpak-builder, Flathub; icons from assets/branding)
 ./tools/export_android.sh             # Android arm64 debug APK (needs JDK 17, SDK build-tools, templates)
 ./tools/export_android_release.sh [--ci-test-key]  # signed Android App Bundle (Gradle, preset "Android Release"); key from GODOT_ANDROID_KEYSTORE_RELEASE_*, docs/08 §6
 ./tools/export_ios.sh [--unsigned]   # macOS only: Xcode project (preset "iOS") -> unsigned archive or signed IPA (IOS_TEAM_ID, IOS_PROVISIONING_PROFILE_UUID), docs/08 §7
@@ -41,18 +46,24 @@ python3 tools/check_assets.py           # asset naming, provenance, triangle bud
 python3 tools/gen_palette.py [--check]  # palette texture from docs/assets/11-art-bible.md
 python3 tools/gen_placeholder_models.py [--check]  # procedural placeholder .glb models
 python3 tools/gen_aircraft_lods.py [--check]  # aircraft LOD1 + wreck chunks from each LOD0 (M4-10)
+python3 tools/gen_weapon_models.py [--check]  # M4-12 WP-* weapon and munition meshes (art bible §7)
+python3 tools/gen_drone_models.py [--check]  # M4-11 Hornet, Static jammer, recon quad drone models (art bible §5)
 tools/turntable.sh /tmp/tt assets/aircraft/blue/scout_t1/ac_blu_scout_t1.glb  # turntable GIF for art review
 python3 tools/check_silhouettes.py [--sheet /tmp/s.png]  # Red vs Blue top-down silhouettes at 48 px (IoU < 0.80)
 LINEUP=air xvfb-run -a godot --rendering-driver opengl3 --resolution 2340x1080 --path . res://tools/silhouette_lineup.tscn -- --out /tmp/lineup  # greyscale screenshot at minimum zoom; LINEUP=ground
 python3 tools/gen_test_map.py [--check]  # M1 test map (terrain, river, props, mission markers, map.tscn)
 python3 tools/gen_border_kit.py [--check]  # Border Skies kit (props, roads, landmarks, GU depot/factory/airfield) + Act I maps M00-M05
 python3 tools/gen_biome_kits.py [--check]  # M7-01 Iron Valley, Ash Coast, Red Citadel kits (16 props, landmarks, ground material, sky, sample tile, kit scene each)
+python3 tools/gen_iron_valley_maps.py [--check]  # M7-03 Iron Valley terrain (6 km, 3x3 chunks), Act II maps M06-M10 (markers, convoy lanes, scenery, lights), wagon/cooling tower/bridge span models
+python3 tools/gen_ash_coast_maps.py [--check]  # M7-04 Ash Coast terrain (6 km, coast-following grid), Act III maps M11-M15 (sea spawns, beach lanes, patrol boat lane), ship/patrol boat/crane/bunker models
+python3 tools/gen_red_citadel_maps.py [--check]  # M7-05 Red Citadel terrain (6 km valley, ridges with passes, citadel plateau), Act IV maps M16-M20 (convoy lane, SAM grid, finale with hangar stop), HQ parts + tunnel gate models
 PROBE_SCREENSHOT_DIR=/tmp/kits xvfb-run -a godot --rendering-driver opengl3 --resolution 1280x720 --path . res://tools/probe_biome_kits.tscn  # biome kit draw calls/primitives + screenshots + prop line-up; PROBE_KITS=ash_coast PROBE_TIER=low
 xvfb-run -a godot --rendering-driver opengl3 --resolution 1280x720 --path . res://tools/probe_map_render.tscn  # Act I map draw calls/primitives from 8 poses (tier HIGH); PROBE_TIER=low|medium|high, PROBE_MAPS=res://..., PROBE_SCREENSHOT_DIR=/tmp/maps
-tools/probe_layout.sh /tmp/layout   # M6-08 layout audit of 10 screens x 6 screen shapes (dp, cutout), screenshots + layout.jsonl
+[TEXT_SCALE=1.5] [LOCALES="en ru zh-Hans pseudo"] tools/probe_layout.sh /tmp/layout   # M6-08 layout audit of 10 screens x 6 screen shapes (dp, cutout) per language (M7-08; pseudo = +35 % pseudolocalised text), screenshots + layout.jsonl
 xvfb-run -a godot --rendering-driver opengl3 --path . res://tools/probe_render_stats.tscn  # draw calls
 godot --headless --path . --fixed-fps 120 res://tools/probe_camera_jitter.tscn  # camera jitter (also 30, 60)
 godot --headless --path . res://tools/probe_ai_cost.tscn   # CPU cost of 12 AI fighters (budget 2 ms/frame)
+godot --headless --path . res://tools/probe_hornets.tscn   # M4-11 CPU cost of 6 Hornets (budget 0.5 ms/frame)
 godot --headless --path . res://tools/probe_spawner.tscn   # frame spike of spawning 30 pooled AA guns (budget 4 ms)
 godot --headless --path . res://tools/probe_ground_battle.tscn   # 60 lane ground units, tick frame cost (budget 1.5 ms)
 godot --headless --path . res://tools/probe_mission_flow.tscn  # menu → (slot picker / Continue) → campaign map → briefing → mission → pause → results → map; keyboard, gamepad, touch
@@ -61,13 +72,22 @@ godot --path . -- --benchmark          # M6-05 benchmark (autopilot, 120 s), CSV
 python3 tools/perf_emulator.py --avd sc_medium_phone   # benchmark on the Android Studio emulator, CSV to perf/<avd>/
 godot --headless --fixed-fps 60 --path . res://tools/smoke_missions.tscn  # every mission: autopilot 60 s, record + replay hash, no errors
 PROBE_MISSION=res://content/missions/m01/mission.tres godot --headless --fixed-fps 60 --path . res://tools/probe_mission_route.tscn  # scripted route through the recon targets; PROBE_BAND=0..2
-godot --headless --fixed-fps 60 --path . res://tools/probe_mission_roles.tscn  # CAS/strike/escort missions per role (StrikeInputSource, default M03); PROBE_MISSION=res://content/missions/m04/mission.tres PROBE_ROLES=scout,fighter,bomber PROBE_PRIMARY=first|last PROBE_TRACE=1 PROBE_NO_WEAPONS=1
-xvfb-run -a godot --rendering-driver opengl3 --resolution 2340x1080 --path . res://tools/probe_hud.tscn  # mission HUD cost (budget 1 ms on device); PROBE_SCREENSHOT=/tmp/hud.png
+godot --headless --fixed-fps 60 --path . res://tools/probe_mission_roles.tscn  # CAS/strike/escort missions per role (StrikeInputSource, default M03); PROBE_MISSION=res://content/missions/m04/mission.tres PROBE_ROLES=scout,fighter,bomber PROBE_AIRCRAFT=blue_bomber_t2 PROBE_PRIMARY=first|last PROBE_TRACE=1 PROBE_NO_WEAPONS=1 (control: no fire, no wingman orders)
+xvfb-run -a godot --rendering-driver opengl3 --resolution 2340x1080 --path . res://tools/probe_hud.tscn  # mission HUD cost (budget 1 ms on device); PROBE_SCREENSHOT=/tmp/hud.png PROBE_COLORBLIND=1 PROBE_TEXT_SCALE=1.5
+python3 tools/cvd_sim.py --check | --image hud.png --out sheet.png   # M7-09 colour-blind palette ΔE under protan/deutan/tritan simulation; 2x2 simulator sheet (Pillow)
 PROBE_PER_SIDE=8 PROBE_TIER=medium godot --headless --path . res://tools/probe_particles.tscn  # particles (<= 2,000) + audio voices (<= 24), 16 aircraft + AA
 FX_GALLERY_AUTO=1 xvfb-run -a godot --rendering-driver opengl3 --path . res://tools/fx_gallery.tscn  # all VFX, tiers 1/2/3, F = reduce flashes
 CAPTURE_SECONDS=45 xvfb-run -a godot --rendering-driver opengl3 --fixed-fps 30 --write-movie /tmp/dogfight.avi --path . res://tools/capture_dogfight.tscn  # gameplay clip (autopilot)
-python3 tools/gen_sfx.py [--check]      # procedural SFX library, 92 WAVs (assets/audio/sfx/{combat,engines,cockpit,ui})
+python3 tools/gen_cinematics.py [--check]  # M7-11 real-time cinematics content/cinematics/*.tres (intro, act intros/outros, finale, trailer)
+PROBE_TIER=low xvfb-run -a godot --rendering-driver opengl3 --resolution 1280x720 --path . res://tools/probe_cinematics.tscn  # cinematic frame times vs tier budget; PROBE_CINEMATICS=intro,finale PROBE_SCREENSHOT_DIR=/tmp/cin
+tools/capture_trailer.sh /tmp/trailer.mp4 [1920x1080] [60]  # store trailer: Movie Maker capture of the trailer cinematic + ffmpeg H.264; CINEMATIC=<id> CAPTURE_LOCALE=pl
+python3 tools/gen_sfx.py [--check]      # procedural SFX library, 94 WAVs (assets/audio/sfx/{combat,engines,cockpit,ui})
+python3 tools/gen_music.py [--check] [--only act1,menu]  # M7-06 adaptive soundtrack: 4-stem act tracks, menu, briefing, stingers (OGG via ffmpeg; --check needs only numpy)
 python3 tools/gen_icons.py [--check]    # icon set v1, 65 SVGs (assets/ui/icons)
+tools/capture_store_screenshots.sh [build/store]   # M8-05 store screenshots (4 devices x en/pl) + Play feature graphic; python3 tools/store_assets.py --check-listing | --check-shots DIR
+python3 tools/gen_app_icons.py [--check]  # M8-03 app icons from icon.svg: Android adaptive/legacy, iOS 1024, Play 512, Linux 64-512 (assets/branding)
+python3 tools/gen_store_pages.py [--check]  # M8-08 Sky Clans privacy policy + terms HTML for glaeron.com (docs/store/web/sky-clans/)
+python3 tools/release.py check [--tag vX.Y.Z] | bump X.Y.Z [--date D] | notes   # M8-08 version fields + release notes (docs/release/README.md)
 python3 tools/check_ui_theme.py         # no per-control theme overrides (T1, docs/assets/14-ui.md §7)
 godot --headless --path . -s tools/gen_theme.gd [-- --check]   # assets/ui/ui_neu_theme_main.tres from UiTheme.build()
 godot --headless --path . -s tools/icon_sheet.gd -- --size 32 --out /tmp/icons.png   # icon review sheet (colour + greyscale)

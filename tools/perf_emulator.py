@@ -32,7 +32,7 @@ import sys
 import time
 from pathlib import Path
 
-PACKAGE = "io.github.ssobol77.skyclans"
+PACKAGE = "com.glaeron.skyclans"
 ACTIVITY = PACKAGE + "/com.godot.game.GodotAppLauncher"
 REMOTE_DIR = "files/perf"
 EXTRA_COLUMNS = ("avd", "serial", "host_cpu", "host_gpu", "commit")

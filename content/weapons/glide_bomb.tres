@@ -1,9 +1,12 @@
 [gd_resource type="Resource" script_class="WeaponDef" format=3]
 
 [ext_resource type="Script" path="res://src/data/weapon_def.gd" id="1_def"]
+[ext_resource type="PackedScene" path="res://assets/weapons/blue/bomb_glide/wp_blu_bomb_glide.glb" id="2_blue"]
 
 [resource]
 script = ExtResource("1_def")
+store_model_blue = ExtResource("2_blue")
+max_visible_stores = 2
 id = &"glide_bomb"
 name_key = &"WEAPON_GLIDE_BOMB"
 kind = 2
@@ -18,6 +21,7 @@ aim_assist_cone_deg = 0.0
 ammo = 0
 blast_radius_m = 25.0
 fall_gravity = 12.0
+wind_drift = 0.4
 release_band_mask = 7
 guided = true
 steer_accel = 25.0

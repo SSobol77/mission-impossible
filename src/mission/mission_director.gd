@@ -12,7 +12,7 @@
 ## `MissionWorld.spawn_group()`.
 ##
 ## End conditions (checked after objectives and triggers): player out of lives → failure; primary
-## FAILED → failure; time limit reached without the primary → failure; primary COMPLETED → success.
+## or a stage objective FAILED → failure; time limit reached without the primary → failure; primary COMPLETED → success.
 ## At the end, ACTIVE objectives take `ObjectiveRuntime.final_state()`; INACTIVE ones fail.
 class_name MissionDirector
 extends Node
@@ -228,12 +228,20 @@ func _check_end() -> void:
 	var primary: ObjectiveRuntime = _objectives_by_id.get(mission.primary_objective().id)
 	if world.player_out_of_lives():
 		_finish(MissionResult.Outcome.FAILURE, MissionResult.Reason.OUT_OF_LIVES)
-	elif primary.state == ObjectiveDef.State.FAILED:
+	elif primary.state == ObjectiveDef.State.FAILED or _stage_failed():
 		_finish(MissionResult.Outcome.FAILURE, MissionResult.Reason.PRIMARY_FAILED)
 	elif primary.state == ObjectiveDef.State.COMPLETED:
 		_finish(MissionResult.Outcome.SUCCESS, MissionResult.Reason.PRIMARY_COMPLETED)
 	elif mission.time_limit_s > 0.0 and time_s >= mission.time_limit_s:
 		_finish(MissionResult.Outcome.FAILURE, MissionResult.Reason.TIME_LIMIT)
+
+
+## A failed stage objective (M7-05) fails the mission like a failed primary.
+func _stage_failed() -> bool:
+	for runtime: ObjectiveRuntime in _objectives:
+		if runtime.def.role == ObjectiveDef.Role.STAGE and runtime.state == ObjectiveDef.State.FAILED:
+			return true
+	return false
 
 
 func _finish(outcome: MissionResult.Outcome, reason: MissionResult.Reason) -> void:

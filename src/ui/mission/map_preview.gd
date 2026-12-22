@@ -2,7 +2,9 @@
 ## Top-down mission map preview for the briefing (M3-07): markers of the mission map read from its
 ## PackedScene state (`MapMarkers.points_in_packed_scene`, no instantiation). North (-Z) up.
 ## Player spawn: white triangle; spawns: team-coloured triangles; areas and capture points:
-## circles; objective markers of the mission are labelled. Fits all markers with a margin.
+## circles; objective markers of the mission get a ring and a number (their order in
+## `MissionDef.referenced_markers()`, M8-09: never the raw marker id, which is not player text).
+## Fits all markers with a margin.
 class_name MapPreview
 extends Control
 
@@ -64,8 +66,15 @@ func _draw() -> void:
 		elif kind != "":
 			draw_arc(at, radius_px, 0.0, TAU, 32, color, 3.0)
 		if highlighted.has(marker_id):
-			draw_arc(at, radius_px + 8.0, 0.0, TAU, 32, HudContacts.COLORS[HudContacts.Kind.OBJECTIVE], 3.0)
-			draw_string(font, at + Vector2(radius_px + 10.0, 6.0), String(marker_id), HORIZONTAL_ALIGNMENT_LEFT, -1, 18)
+			draw_arc(at, radius_px + 8.0, 0.0, TAU, 32, HudContacts.color(HudContacts.Kind.OBJECTIVE), 3.0)
+			var label: String = label_of(marker_id)
+			draw_string(font, at + Vector2(radius_px + 10.0, 6.0), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 18)
+
+
+## Number shown next to an objective marker ("1", "2", ...), "" for other markers.
+func label_of(marker_id: StringName) -> String:
+	var index: int = highlighted.find(marker_id)
+	return str(index + 1) if index >= 0 else ""
 
 
 func _triangle(at: Vector2, half: float, color: Color) -> void:

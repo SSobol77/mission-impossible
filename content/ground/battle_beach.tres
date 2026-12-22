@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="GroundBattleDef" format=3]
+
+[ext_resource type="Script" path="res://src/data/ground_battle_def.gd" id="1_def"]
+[ext_resource type="Resource" path="res://content/units/blue_light_tank.tres" id="2_bt"]
+[ext_resource type="Resource" path="res://content/units/blue_truck.tres" id="3_btr"]
+[ext_resource type="Resource" path="res://content/units/red_heavy_tank.tres" id="4_rt"]
+[ext_resource type="Resource" path="res://content/units/red_truck.tres" id="5_rtr"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"battle_beach"
+blue_wave = Array[Resource]([ExtResource("2_bt"), ExtResource("2_bt"), ExtResource("2_bt"), ExtResource("3_btr")])
+red_wave = Array[Resource]([ExtResource("4_rt"), ExtResource("4_rt"), ExtResource("5_rtr")])
+initial_waves = 2
+wave_interval_s = 30.0
+max_units_per_side = 40

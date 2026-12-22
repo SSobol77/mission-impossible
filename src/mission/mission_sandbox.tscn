@@ -1,4 +1,4 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="PackedScene" path="res://src/flight/flight_sandbox.tscn" id="1_sandbox"]
 [ext_resource type="Script" path="res://src/mission/mission_controller.gd" id="2_controller"]
@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://src/ui/hud/mission_hud.gd" id="4_hud"]
 [ext_resource type="Script" path="res://src/ui/mission/pause_menu.gd" id="5_pause"]
 [ext_resource type="Script" path="res://src/ui/mission/results_screen.gd" id="6_results"]
+[ext_resource type="Script" path="res://src/ui/mission/hangar_overlay.gd" id="7_hangar"]
 
 [node name="MissionSandbox" instance=ExtResource("1_sandbox")]
 
@@ -15,6 +16,9 @@ mission = ExtResource("3_mission")
 
 [node name="MissionHud" type="CanvasLayer" parent="."]
 script = ExtResource("4_hud")
+
+[node name="HangarOverlay" type="CanvasLayer" parent="."]
+script = ExtResource("7_hangar")
 
 [node name="PauseMenu" type="CanvasLayer" parent="."]
 script = ExtResource("5_pause")

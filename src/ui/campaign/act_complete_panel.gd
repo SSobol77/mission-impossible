@@ -40,7 +40,9 @@ func _ready() -> void:
 		var next_line: Label = UiKit.label(tr("CAMPAIGN_NEXT_ACT") % tr(next_act.title_key), UiTheme.DIM)
 		next_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		box.add_child(next_line)
-	continue_button = UiKit.button(tr("CAMPAIGN_CONTINUE"), close, UiSounds.CONFIRM)
+	# After the last act (M7-05) the panel leads to the campaign end sequence and the credits.
+	var label_key: String = "CAMPAIGN_CONTINUE" if next_act != null else "CAMPAIGN_CREDITS_BUTTON"
+	continue_button = UiKit.button(tr(label_key), close, UiSounds.CONFIRM)
 	continue_button.name = "ContinueButton"
 	box.add_child(continue_button)
 	UiSounds.play(UiSounds.UNLOCK if not unlocked.is_empty() else UiSounds.CONFIRM)

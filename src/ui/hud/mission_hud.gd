@@ -21,7 +21,8 @@ const DESKTOP_RADAR_SIZE: float = 180.0
 const STATUS_HZ: float = 10.0
 const EDGE_PAD: float = 16.0
 const STATE_ICONS: PackedStringArray = ["·", "▸", "✓", "✗"]
-const ROLE_PREFIX: PackedStringArray = ["", "(2) ", "★ "]
+## Indexed by ObjectiveDef.Role: primary, secondary, bonus, stage.
+const ROLE_PREFIX: PackedStringArray = ["", "(2) ", "★ ", "» "]
 const SPEAKER_KEYS: PackedStringArray = HudRadioBox.SPEAKER_KEYS
 const COMPONENTS: String = "res://src/ui/hud/components/"
 
@@ -94,8 +95,8 @@ func bind(p_controller: MissionController) -> void:
 	contacts.player_team = player.definition.team
 	contacts.bind_spawner(controller.spawner)
 	_radar.contacts = contacts
-	if player.definition.radar_range > 0.0:
-		_radar.range_m = player.definition.radar_range
+	_bind_aircraft_type()
+	player.definition_changed.connect(func(_def: AircraftDef) -> void: _bind_aircraft_type())
 	_position_touch_radar()
 	_indicators.contacts = contacts
 	_indicators.camera = controller.sandbox.camera_rig.camera
@@ -110,11 +111,10 @@ func bind(p_controller: MissionController) -> void:
 	player.health.died.connect(func(_killer: Node) -> void: _refresh_hp())
 	player.band_changed.connect(func(_old: AltitudeBand.Band, _new: AltitudeBand.Band) -> void: _refresh_band())
 	player.out_of_bounds_warning.connect(func(active: bool) -> void: _out_of_bounds = active)
-	# No sound for a rejected Mark: the same press also starts the recon camera.
-	if player.mark_ability != null:
-		player.mark_ability.marked.connect(func(_target: CombatTarget) -> void: UiSounds.play(UiSounds.CONFIRM))
 	camera_ring.photo_taken.connect(func() -> void: UiSounds.play(UiSounds.CONFIRM))
 	camera_ring.interrupted.connect(func() -> void: UiSounds.play(UiSounds.ERROR))
+	if controller.radio != null:
+		controller.radio.line_requested.connect(show_message)
 	if controller.wingmen != null:
 		wingman_radial.bind(controller.wingmen)
 		wingman_radial.command_selected.connect(_on_wingman_command)
@@ -122,6 +122,17 @@ func bind(p_controller: MissionController) -> void:
 	_refresh_hp()
 	_band.set_band(player.flight.effective_band(), false)
 	_refresh_status()
+
+
+## Parts that depend on the aircraft type; again after an in-flight swap (M7-05).
+func _bind_aircraft_type() -> void:
+	if player.definition.radar_range > 0.0:
+		_radar.range_m = player.definition.radar_range
+	# No sound for a rejected Mark: the same press also starts the recon camera.
+	if player.mark_ability != null:
+		player.mark_ability.marked.connect(func(_target: CombatTarget) -> void: UiSounds.play(UiSounds.CONFIRM))
+	_refresh_hp()
+	_band.set_band(player.flight.effective_band(), false)
 
 
 func _process(delta: float) -> void:
@@ -173,7 +184,7 @@ static func preview_stars(runtimes: Array[ObjectiveRuntime]) -> int:
 	var bonus_done: bool = false
 	for runtime: ObjectiveRuntime in runtimes:
 		match runtime.def.role:
-			ObjectiveDef.Role.PRIMARY:
+			ObjectiveDef.Role.PRIMARY, ObjectiveDef.Role.STAGE:
 				if runtime.state == ObjectiveDef.State.FAILED:
 					return 0
 			ObjectiveDef.Role.SECONDARY:
@@ -451,10 +462,9 @@ func _on_objective_progress(_id: StringName, _progress: int, _goal: int) -> void
 
 func _on_mission_finished(result: MissionResult) -> void:
 	_refresh_status()
-	var title: String = "MISSION COMPLETE" if result.succeeded() else "MISSION FAILED"
-	_banner.text = (
-		"%s\n%s   Kills %d   %s" % [title, stars_text(result.stars), result.kills, format_time(result.time_s)]
-	)
+	var title: String = tr("RESULT_COMPLETE" if result.succeeded() else "RESULT_FAILED")
+	var kills: String = tr("RESULT_KILLS") % result.kills
+	_banner.text = "%s\n%s   %s   %s" % [title, stars_text(result.stars), kills, format_time(result.time_s)]
 	_banner.visible = true
 
 
@@ -500,6 +510,8 @@ func _build() -> void:
 	status.name = "Status"
 	_anchor(status, Control.PRESET_BOTTOM_RIGHT, Vector2(-640, -190), Vector2(-260, 0))
 	status.alignment = BoxContainer.ALIGNMENT_END
+	# Larger text (accessibility text scale, M7-09) grows the panel upwards, never off the bottom.
+	status.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_frame.add_child(status)
 	_hp = _component("hud_health_bar")
 	_band = _component("hud_band_gauge")

@@ -15,6 +15,8 @@ const PATH: String = "res://assets/ui/ui_neu_theme_main.tres"
 const FONT_INTER: String = "res://assets/ui/fonts/ui_neu_font_inter_var.ttf"
 const FONT_RAJDHANI: String = "res://assets/ui/fonts/ui_neu_font_rajdhani_semibold.ttf"
 const FONT_MONO: String = "res://assets/ui/fonts/ui_neu_font_jetbrainsmono_regular.ttf"
+## Simplified Chinese fallback (M7-08): static Regular subset of Noto Sans SC, tools/gen_cjk_font.py.
+const FONT_CJK: String = "res://assets/ui/fonts/ui_neu_font_notosanssc_subset.ttf"
 
 # Palette (docs/assets/11-art-bible.md, docs/assets/14-ui.md §1).
 const INK: Color = Color(0.0549, 0.0902, 0.149, 1.0)
@@ -93,8 +95,10 @@ static func _fonts() -> Dictionary[StringName, Font]:
 	var heading: FontVariation = _variation(&"font_heading", rajdhani, {})
 	var code: FontVariation = _variation(&"font_mono", mono, {})
 	var symbols: FontVariation = _variation(&"font_symbols", mono, {})
-	body.fallbacks = [symbols]
-	semibold.fallbacks = [symbols]
+	var cjk: FontFile = load(FONT_CJK)
+	# Inter covers Latin, Polish and Cyrillic; Rajdhani headings fall back to body for Cyrillic and CJK.
+	body.fallbacks = [symbols, cjk]
+	semibold.fallbacks = [symbols, cjk]
 	heading.fallbacks = [body, symbols]
 	code.fallbacks = [body]
 	return {&"body": body, &"semibold": semibold, &"heading": heading, &"mono": code}

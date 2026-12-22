@@ -70,11 +70,15 @@ func _ready() -> void:
 	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_multimesh = MultiMesh.new()
 	_multimesh.transform_format = MultiMesh.TRANSFORM_3D
-	var mesh: BoxMesh = BoxMesh.new()
-	mesh.size = Vector3(BODY_WIDTH, BODY_WIDTH, BODY_LENGTH)
-	var material: StandardMaterial3D = StandardMaterial3D.new()
-	material.albedo_color = Color(0.92, 0.92, 0.88)
-	mesh.material = material
+	# WP-BLU-MSL-IR (M4-12) for every missile in flight: one mesh keeps the pool at one draw call.
+	var mesh: Mesh = WeaponModels.mesh_at(WeaponModels.IR_MISSILE_BLUE)
+	if mesh == null:
+		var box: BoxMesh = BoxMesh.new()
+		box.size = Vector3(BODY_WIDTH, BODY_WIDTH, BODY_LENGTH)
+		var material: StandardMaterial3D = StandardMaterial3D.new()
+		material.albedo_color = Color(0.92, 0.92, 0.88)
+		box.material = material
+		mesh = box
 	_multimesh.mesh = mesh
 	_multimesh.instance_count = capacity
 	for slot: int in capacity:
@@ -192,6 +196,28 @@ func deploy_flares(target: CombatTarget, rng: RandomNumberGenerator) -> int:
 			decoyed += 1
 			missile_decoyed.emit(_pos[slot])
 	return decoyed
+
+
+## Decoy drone launched by the unit owning `from` (M4-11): each missile guiding on `from` switches
+## to `decoy` with probability `chance` (one seeded roll per missile). Returns the number lured.
+func lure_missiles(from: CombatTarget, decoy: CombatTarget, chance: float, rng: RandomNumberGenerator) -> int:
+	var lured: int = 0
+	for i: int in _active.size():
+		var slot: int = _active[i]
+		if _target[slot] != from or not roll_lure(chance, rng):
+			continue
+		_drop_target(slot)
+		_target[slot] = decoy
+		_has_prev_los[slot] = 0
+		decoy.change_threat(0, 1)
+		lured += 1
+		missile_decoyed.emit(_pos[slot])
+	return lured
+
+
+## One seeded decoy-drone roll: true when the missile follows the decoy (probability `chance`).
+static func roll_lure(chance: float, rng: RandomNumberGenerator) -> bool:
+	return rng.randf() < chance
 
 
 ## One seeded flare roll: true when the missile is decoyed (probability 1 - decoy_resistance).

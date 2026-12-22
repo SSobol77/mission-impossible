@@ -36,10 +36,23 @@ func test_shipped_campaign_is_valid() -> void:
 	assert_array(campaign.validate()).is_empty()
 	assert_int(campaign.sectors.size()).is_equal(12)
 	assert_int(campaign.acts.size()).is_equal(4)
+	var expected_ids: Array[StringName] = []
+	for i: int in 21:
+		expected_ids.append(StringName("m%02d" % i))
 	(
 		assert_array(campaign.missions.map(func(n: CampaignMissionDef) -> StringName: return n.id))
-		. contains_exactly([&"m00", &"m01", &"m02", &"m03", &"m04", &"m05"])
+		. contains_exactly(expected_ids)
 	)
+	# Act II (M7-03) is M06-M10 with finale M10; Act III (M7-04) M11-M15 with finale M15; Act IV
+	# (M7-05) M16-M20 with finale M20, the end of the campaign.
+	for node: CampaignMissionDef in campaign.missions:
+		var number: int = String(node.id).substr(1).to_int()
+		var expected_act: int = 1 + int(number >= 6) + int(number >= 11) + int(number >= 16)
+		assert_int(node.act).override_failure_message(String(node.id)).is_equal(expected_act)
+	assert_str(String(campaign.act(2).finale)).is_equal("m10")
+	assert_str(String(campaign.act(3).finale)).is_equal("m15")
+	assert_str(String(campaign.act(4).finale)).is_equal("m20")
+	assert_object(campaign.act(5)).is_null()
 
 
 func test_status_follows_prerequisites() -> void:
@@ -63,8 +76,28 @@ func test_status_follows_prerequisites() -> void:
 func test_next_mission_falls_back_to_last_completed() -> void:
 	var open: CampaignState = _state({"m00": 1, "m01": 1, "m02": 1, "m03": 1})
 	assert_str(String(campaign.next_mission(open).id)).is_equal("m04")
-	var done: CampaignState = _state({"m00": 1, "m01": 1, "m02": 1, "m03": 1, "m04": 1, "m05": 1})
-	assert_str(String(campaign.next_mission(done).id)).is_equal("m05")
+	var act_one: CampaignState = _state({"m00": 1, "m01": 1, "m02": 1, "m03": 1, "m04": 1, "m05": 1})
+	assert_str(String(campaign.next_mission(act_one).id)).is_equal("m06")
+	assert_int(campaign.current_act(act_one)).is_equal(2)
+	var stars: Dictionary = {}
+	for node: CampaignMissionDef in campaign.missions:
+		stars[String(node.id)] = 1
+	assert_str(String(campaign.next_mission(_state(stars)).id)).is_equal("m20")
+
+
+func test_act_two_graph() -> void:
+	var act_one: CampaignState = _state({"m00": 1, "m01": 1, "m02": 1, "m03": 1, "m04": 1, "m05": 1})
+	assert_int(campaign.status(&"m06", act_one)).is_equal(CampaignDef.Status.AVAILABLE)
+	assert_int(campaign.status(&"m07", act_one)).is_equal(CampaignDef.Status.AVAILABLE)
+	assert_int(campaign.status(&"m08", act_one)).is_equal(CampaignDef.Status.LOCKED)
+	var recon: CampaignState = _state({"m00": 1, "m01": 1, "m02": 1, "m03": 1, "m04": 1, "m05": 1, "m07": 1})
+	assert_int(campaign.status(&"m08", recon)).is_equal(CampaignDef.Status.AVAILABLE)
+	assert_int(campaign.status(&"m09", recon)).is_equal(CampaignDef.Status.LOCKED)
+	var before_finale: Dictionary = {"m00": 1, "m01": 1, "m02": 1, "m03": 1, "m04": 1, "m05": 1, "m06": 1, "m07": 1}
+	before_finale["m08"] = 1
+	assert_int(campaign.status(&"m10", _state(before_finale))).is_equal(CampaignDef.Status.LOCKED)
+	before_finale["m09"] = 1
+	assert_int(campaign.status(&"m10", _state(before_finale))).is_equal(CampaignDef.Status.AVAILABLE)
 
 
 func test_owners_start_with_home_column_blue_and_follow_save() -> void:
@@ -130,6 +163,54 @@ func test_act_one_ends_with_m05_which_unlocks_tier_two() -> void:
 	assert_object(campaign.act_finished_by(&"")).is_null()
 	var finale: MissionDef = load(campaign.mission(&"m05").mission_path)
 	assert_array(finale.rewards.unlocks).contains_exactly([&"blue_scout_t2", &"blue_fighter_t2", &"blue_bomber_t2"])
+
+
+## Act III graph (M7-04): M10 → M11 → {M12 → M13, M14} → M15 (needs M13 and M14).
+func test_act_three_graph() -> void:
+	var stars: Dictionary = {}
+	for i: int in 11:
+		stars["m%02d" % i] = 1
+	assert_int(campaign.status(&"m11", _state(stars))).is_equal(CampaignDef.Status.AVAILABLE)
+	assert_int(campaign.status(&"m12", _state(stars))).is_equal(CampaignDef.Status.LOCKED)
+	assert_int(campaign.current_act(_state(stars))).is_equal(3)
+	stars["m11"] = 1
+	assert_int(campaign.status(&"m12", _state(stars))).is_equal(CampaignDef.Status.AVAILABLE)
+	assert_int(campaign.status(&"m14", _state(stars))).is_equal(CampaignDef.Status.AVAILABLE)
+	assert_int(campaign.status(&"m13", _state(stars))).is_equal(CampaignDef.Status.LOCKED)
+	stars["m12"] = 1
+	stars["m14"] = 1
+	assert_int(campaign.status(&"m15", _state(stars))).is_equal(CampaignDef.Status.LOCKED)
+	stars["m13"] = 1
+	assert_int(campaign.status(&"m15", _state(stars))).is_equal(CampaignDef.Status.AVAILABLE)
+	var act_three: CampaignActDef = campaign.act_finished_by(&"m15")
+	assert_object(act_three).is_not_null()
+	assert_int(act_three.number).is_equal(3)
+	var finale: MissionDef = load(campaign.mission(&"m15").mission_path)
+	assert_array(finale.rewards.unlocks).contains_exactly([&"blue_bomber_t3"])
+
+
+## Act IV graph (M7-05): M15 → M16 → {M17, M18} → M19 (needs both) → M20, the campaign finale.
+func test_act_four_graph() -> void:
+	var stars: Dictionary = {}
+	for i: int in 16:
+		stars["m%02d" % i] = 1
+	assert_int(campaign.status(&"m16", _state(stars))).is_equal(CampaignDef.Status.AVAILABLE)
+	assert_int(campaign.status(&"m17", _state(stars))).is_equal(CampaignDef.Status.LOCKED)
+	assert_int(campaign.current_act(_state(stars))).is_equal(4)
+	stars["m16"] = 1
+	assert_int(campaign.status(&"m17", _state(stars))).is_equal(CampaignDef.Status.AVAILABLE)
+	assert_int(campaign.status(&"m18", _state(stars))).is_equal(CampaignDef.Status.AVAILABLE)
+	stars["m17"] = 1
+	assert_int(campaign.status(&"m19", _state(stars))).is_equal(CampaignDef.Status.LOCKED)
+	stars["m18"] = 1
+	assert_int(campaign.status(&"m19", _state(stars))).is_equal(CampaignDef.Status.AVAILABLE)
+	assert_int(campaign.status(&"m20", _state(stars))).is_equal(CampaignDef.Status.LOCKED)
+	stars["m19"] = 1
+	assert_int(campaign.status(&"m20", _state(stars))).is_equal(CampaignDef.Status.AVAILABLE)
+	var act_four: CampaignActDef = campaign.act_finished_by(&"m20")
+	assert_object(act_four).is_not_null()
+	assert_int(act_four.number).is_equal(4)
+	assert_object(campaign.act(act_four.number + 1)).is_null()
 
 
 func test_finale_must_be_a_mission_of_its_act() -> void:

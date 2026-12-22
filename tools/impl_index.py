@@ -35,8 +35,8 @@ DUMP_PATH = ROOT / "docs" / "development" / "implementation_index.sql"
 SCHEMA_VERSION = 1
 INDEX_PREFIX = "docs/development/implementation_index."
 
-SCAN_DIRS = ("src", "tests", "content", "assets", "source_assets", "tools", "docs", "packaging", ".github")
-SCAN_FILES = ("SkyClans.py", "project.godot", "icon.svg", "default_bus_layout.tres", "i18n/strings.csv", "export_presets.cfg", "CLAUDE.md", "README.md")
+SCAN_DIRS = ("src", "tests", "content", "assets", "source_assets", "tools", "docs", "packaging", ".github", "i18n")
+SCAN_FILES = ("SkyClans.py", "project.godot", "icon.svg", "default_bus_layout.tres", "export_presets.cfg", "CLAUDE.md", "README.md")
 SKIP_PARTS = {".godot", ".git", "build", ".venv", "__pycache__", "addons"}
 SKIP_NAMES = {".gitkeep", ".gdignore"}
 
@@ -191,6 +191,7 @@ DECISIONS = [
     ("ADR-008", "iOS build on macOS CI runner", "accepted", "docs/02-tech-stack.md"),
     ("ADR-009", "Determinism and seeded randomness", "accepted", "docs/02-tech-stack.md"),
     ("ADR-010", "Save data format: atomic JSON with schema version", "accepted", "docs/02-tech-stack.md"),
+    ("ADR-011", "Crash and error reporting: local logs only, no remote reporter", "accepted", "docs/02-tech-stack.md"),
     ("D-1", "Final public title", "open", "docs/01-game-design.md"),
     ("D-2", "Business model", "open", "docs/01-game-design.md"),
     ("D-3", "Red campaign in v1.0 or post-launch", "open", "docs/01-game-design.md"),

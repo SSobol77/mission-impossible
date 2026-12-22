@@ -12,4 +12,5 @@ max_hp = 30
 radius_m = 4.0
 cooldown_s = 1.0
 speed_factor = 0.9
+missile_lure_chance = 0.8
 model = ExtResource("2_model")

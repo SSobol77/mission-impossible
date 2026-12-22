@@ -93,6 +93,17 @@ and RTB keep their priority. Aircraft machine guns (`twin_mg`, `light_mg`) hit g
 | Bridge | 400 | — | — | Destructible chokepoint, bombs only |
 | Factory / Depot | 600 | — | — | Strike targets |
 | Fuel tank (Red depot) | 150, armour 5 | — | — | `STRUCTURE`, strike target of M04 (5 per depot); bombs 115 dmg after armour, twin MG 3 |
+| Supply wagon (Red train) | 70, armour 2 | — | — | `TRUCK` convoy unit of M06 (train of 8 on the rail lane, 13 m/s), M7-03 |
+| Bridge span (Red, M10) | 360, armour 10 | — | — | `STRUCTURE`, one of 3 through-truss spans of the iron rail bridge; 2 must fall |
+| Production hall / cooling tower (Red steel works, M08) | 420, armour 8 / 300, armour 5 | — | — | `STRUCTURE` strike targets (3 halls primary, tower secondary) |
+| Cargo ship (Red harbour, M14) | 220, armour 8 | — | — | `STRUCTURE` at sea level, 66 m; twin MG does the minimum damage, bombs 112: a bomber target (4 per harbour) |
+| Patrol boat (Red, M14) | 90, armour 3 | — | — | `TRUCK` convoy unit on a sea lane (9 m/s, `ConvoyVehicle`) |
+| Harbour crane (Red, M14) | 220, armour 4 | — | — | `STRUCTURE`, secondary strike target |
+| Coastal bunker (Red, M12) | 260, armour 12 | — | — | `STRUCTURE` on the beach dunes; bombs or the T3 fighter's radar missiles |
+| Tunnel gate (Red, M17) | 240, armour 6 | — | — | `STRUCTURE` in the mountain pass, secondary target; bombs or radar missiles |
+| HQ command block (Red, M20) | 320, armour 6 | — | — | `STRUCTURE` on the citadel plateau, finale stage 2 |
+| HQ comms mast (Red, M20) | 200, armour 4 | — | — | `STRUCTURE`, finale stage 2 |
+| HQ power hall (Red, M20) | 260, armour 5 | — | — | `STRUCTURE`, finale stage 2 |
 | Airfield | 800 | — | — | Spawns enemy fighters until destroyed/disabled |
 | HQ | 1,000 | Light AA | LOW, MID | Act finale targets |
 
@@ -156,6 +167,19 @@ Visual specs: `docs/assets/11-art-bible.md` §5. Drones use `AircraftDef` with `
 | Static (Red jammer) | 60 | 35 | MID | Within 300 m: missile lock time ×2, radar shows noise | Guns; priority target |
 | Decoy (Blue, Scout T3 ability) | 10 | 70 | player's band | Lives 6 s, attracts AA, SAM and IR missiles with 80 % probability | — |
 | Recon quad (Blue ally) | 30 | 25 | LOW | Reveals ground units within 400 m on radar | Protect objective in some missions |
+
+Implementation (M4-11): behaviour values live in a `DroneDef` sub-resource of each drone's
+`content/units/drones/*.tres` (`AircraftDef.drone`). `DroneBrain` (src/combat) runs per drone after
+its flight step: the Watcher's alert timer (hostile aircraft within `spot_radius_m` for 15 s in a
+row; AA guns and AI pilots of its team within `alert_radius_m` divide their aim error by 1.25 until
+it dies) and the Hornet's contact test (same band: 25 damage; from LOW over a hostile ground unit:
+60; then it destroys itself without kill credit). Jammer and recon effects are passive queries over
+the target registry (`DroneEffects`): seekers within 300 m of a hostile Static lock at 2× the lock
+time and the player's radar shows noise and half its reach; ground units within 400 m of an allied
+recon quad show on the radar at any range. Hornets fly `DroneInputSource` (nearest hostile
+aircraft within 1,500 m, else a ground unit within 800 m, else an orbit), assigned by the Spawner.
+The decoy's missile lure is `DecoyDef.missile_lure_chance` (0.8), rolled per guiding missile at
+launch on the seeded `decoy_lure` stream. Cost: `tools/probe_hornets.tscn` (6 Hornets ≤ 0.5 ms/frame). Campaign use (M7-12): Hornets in M12 (3) and M18 (6), the Static jammer in M13, the recon quad in M17 (`docs/05-campaign-missions.md`); AI profiles `content/ai/red_drone.tres` (Static; Hornets ignore it) and `blue_recon.tres`.
 
 ## 6. Weapon list (all)
 

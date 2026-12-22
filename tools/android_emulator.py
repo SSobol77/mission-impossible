@@ -13,7 +13,7 @@ import time
 import urllib.request
 import zipfile
 
-PACKAGE = "io.github.ssobol77.skyclans"
+PACKAGE = "com.glaeron.skyclans"
 ABIS = {"arm64-v8a", "x86_64"}
 TPZ = "Godot_v4.8-stable_export_templates.tpz"
 URL = "https://github.com/godotengine/godot-builds/releases/download/4.8-stable/" + TPZ

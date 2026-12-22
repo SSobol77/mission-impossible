@@ -1,0 +1,80 @@
+[gd_resource type="Resource" script_class="CinematicDef" format=3]
+
+[ext_resource type="Script" path="res://src/data/cinematic/cinematic_def.gd" id="1_def"]
+[ext_resource type="Script" path="res://src/data/cinematic/cinematic_shot_def.gd" id="2_shot"]
+[ext_resource type="Script" path="res://src/data/cinematic/cinematic_actor_def.gd" id="3_actor"]
+[ext_resource type="Script" path="res://src/data/cinematic/cinematic_line_def.gd" id="4_line"]
+[ext_resource type="Script" path="res://src/data/cinematic/cinematic_event_def.gd" id="5_event"]
+[ext_resource type="PackedScene" path="res://content/missions/m11/map.tscn" id="6_map"]
+[ext_resource type="Resource" path="res://content/audio/music/act3.tres" id="7_music"]
+[ext_resource type="PackedScene" path="res://assets/aircraft/blue/scout_t2/ac_blu_scout_t2.glb" id="10_blue_scout"]
+
+[sub_resource type="Resource" id="Shot_0"]
+script = ExtResource("2_shot")
+start_s = 0
+duration_s = 13
+from_marker = &"spawn_blue_player"
+from_offset = Vector3(-200, 220, 200)
+to_marker = &"radar_cape"
+to_offset = Vector3(-400, 200, 300)
+look_marker = &"radar_cape"
+look_offset = Vector3(0, 0, 0)
+look_to_marker = &"sam_cape"
+look_to_offset = Vector3(0, 0, 0)
+fov = 55
+
+[sub_resource type="Resource" id="Shot_1"]
+script = ExtResource("2_shot")
+start_s = 13
+duration_s = 13
+from_marker = &"radar_harbour"
+from_offset = Vector3(-500, 260, 500)
+to_marker = &"radar_harbour"
+to_offset = Vector3(-300, 220, -200)
+look_marker = &"radar_harbour"
+look_offset = Vector3(0, 0, 0)
+look_to_marker = &"target_radar_north"
+look_to_offset = Vector3(0, 0, 0)
+fov = 55
+
+[sub_resource type="Resource" id="Actor_0"]
+script = ExtResource("3_actor")
+model = ExtResource("10_blue_scout")
+markers = Array[StringName]([&"spawn_blue_player", &"radar_cape", &"radar_harbour", &"target_radar_north"])
+offsets = PackedVector3Array(0, 150, 0, -200, 160, 0, -250, 170, 0, -150, 170, 0)
+start_s = 1
+duration_s = 25
+count = 2
+formation = Vector3(30, 0, 30)
+
+[sub_resource type="Resource" id="Line_0"]
+script = ExtResource("4_line")
+start_s = 0.5
+duration_s = 4.5
+text_key = &"ACT_3_TITLE"
+style = 1
+
+[sub_resource type="Resource" id="Line_1"]
+script = ExtResource("4_line")
+start_s = 5
+duration_s = 4
+text_key = &"ACT_3_SUBTITLE"
+style = 1
+
+[sub_resource type="Resource" id="Line_2"]
+script = ExtResource("4_line")
+start_s = 13.5
+duration_s = 10
+text_key = &"CIN_ACT_3_L1"
+
+[resource]
+script = ExtResource("1_def")
+id = &"act_3"
+title_key = &"ACT_3_TITLE"
+map_scene = ExtResource("6_map")
+music = ExtResource("7_music")
+length_s = 26
+shots = Array[ExtResource("2_shot")]([SubResource("Shot_0"), SubResource("Shot_1")])
+actors = Array[ExtResource("3_actor")]([SubResource("Actor_0")])
+lines = Array[ExtResource("4_line")]([SubResource("Line_0"), SubResource("Line_1"), SubResource("Line_2")])
+events = Array[ExtResource("5_event")]([])

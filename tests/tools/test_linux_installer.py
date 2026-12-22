@@ -1,0 +1,124 @@
+# SPDX-License-Identifier: GPL-2.0-only
+"""Tests of the portable Linux installer (M8-02): packaging/linux/install.sh installs into the
+user's home only (data dir, desktop entry, icon, ~/.local/bin link), the desktop entry points at the
+installed binary, a second run upgrades in place, and uninstall.sh removes exactly what was
+installed while keeping saves (removed only with --purge) and files it did not create."""
+
+from __future__ import annotations
+
+import os
+import shutil
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+PKG = ROOT / "packaging" / "linux"
+APP_ID = "io.github.ssobol77.SkyClans"
+
+
+def _tree(path: Path) -> set[str]:
+    return {str(p.relative_to(path)) for p in path.rglob("*")} if path.exists() else set()
+
+
+class LinuxInstallerTest(unittest.TestCase):
+    def setUp(self) -> None:
+        self.tmp = Path(tempfile.mkdtemp(prefix="sc-install-"))
+        self.home = self.tmp / "home"
+        self.home.mkdir()
+        self.pkg = self.tmp / "sky-clans-1.0.0-linux-x86_64"
+        self.pkg.mkdir()
+        for name in ("install.sh", "uninstall.sh", "sky-clans.desktop"):
+            shutil.copy2(PKG / name, self.pkg / name)
+        (self.pkg / "sky-clans.x86_64").write_text("#!/bin/sh\necho sky clans\n")
+        (self.pkg / "sky-clans.x86_64").chmod(0o755)
+        shutil.copy2(ROOT / "icon.svg", self.pkg / "icon.svg")
+        shutil.copy2(ROOT / "LICENSE", self.pkg / "LICENSE")
+        (self.pkg / "README.txt").write_text("readme\n")
+        self.env = {"HOME": str(self.home), "PATH": os.environ.get("PATH", "/usr/bin:/bin")}
+
+    def tearDown(self) -> None:
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def _run(self, *cmd: str) -> subprocess.CompletedProcess[str]:
+        return subprocess.run(list(cmd), env=self.env, capture_output=True, text=True, check=False)
+
+    def test_install_then_uninstall_leaves_home_as_it_was(self) -> None:
+        keep = self.home / ".local" / "share" / "applications" / "other.desktop"
+        keep.parent.mkdir(parents=True)
+        keep.write_text("[Desktop Entry]\n")
+        before = _tree(self.home)
+        result = self._run("sh", str(self.pkg / "install.sh"))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        share = self.home / ".local" / "share"
+        prefix = share / "sky-clans"
+        self.assertTrue(os.access(prefix / "sky-clans.x86_64", os.X_OK))
+        self.assertTrue((share / "icons" / "hicolor" / "scalable" / "apps" / f"{APP_ID}.svg").is_file())
+        link = self.home / ".local" / "bin" / "sky-clans"
+        self.assertEqual(os.readlink(link), str(prefix / "sky-clans.x86_64"))
+        desktop = (share / "applications" / f"{APP_ID}.desktop").read_text()
+        self.assertIn(f'Exec="{prefix}/sky-clans.x86_64"', desktop)
+        self.assertIn(f"Icon={APP_ID}", desktop)
+        self.assertNotIn("@", desktop)
+        manifest = (prefix / "installed-files.txt").read_text().splitlines()
+        self.assertTrue(all(line.startswith(str(self.home)) for line in manifest))
+        # Saves written by the game must survive a normal uninstall.
+        saves = share / "godot" / "app_userdata" / "Sky Clans"
+        saves.mkdir(parents=True)
+        (saves / "slot_1.json").write_text("{}")
+        result = self._run(str(prefix / "uninstall.sh"))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(_tree(self.home) - before, {
+            ".local/share/godot", ".local/share/godot/app_userdata", ".local/share/godot/app_userdata/Sky Clans",
+            ".local/share/godot/app_userdata/Sky Clans/slot_1.json"})
+        self.assertTrue(keep.is_file())
+
+    def test_reinstall_upgrades_in_place_and_purge_removes_saves(self) -> None:
+        self.assertEqual(self._run("sh", str(self.pkg / "install.sh")).returncode, 0)
+        (self.pkg / "README.txt").unlink()
+        result = self._run("sh", str(self.pkg / "install.sh"))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        prefix = self.home / ".local" / "share" / "sky-clans"
+        self.assertFalse((prefix / "README.txt").exists())
+        saves = self.home / ".local" / "share" / "godot" / "app_userdata" / "Sky Clans"
+        saves.mkdir(parents=True)
+        result = self._run(str(prefix / "uninstall.sh"), "--purge")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertFalse(saves.exists())
+        self.assertFalse((self.home / ".local" / "share" / "godot").exists())
+        self.assertFalse(prefix.exists())
+        self.assertFalse((self.home / ".local" / "bin").exists())
+
+    def test_existing_launcher_name_is_not_overwritten(self) -> None:
+        bin_dir = self.home / ".local" / "bin"
+        bin_dir.mkdir(parents=True)
+        (bin_dir / "sky-clans").write_text("mine\n")
+        self.assertEqual(self._run("sh", str(self.pkg / "install.sh")).returncode, 0)
+        self.assertEqual((bin_dir / "sky-clans").read_text(), "mine\n")
+        prefix = self.home / ".local" / "share" / "sky-clans"
+        self.assertEqual(self._run(str(prefix / "uninstall.sh")).returncode, 0)
+        self.assertEqual((bin_dir / "sky-clans").read_text(), "mine\n")
+
+    def test_xdg_data_home_is_respected(self) -> None:
+        self.env["XDG_DATA_HOME"] = str(self.home / "data")
+        self.assertEqual(self._run("sh", str(self.pkg / "install.sh")).returncode, 0)
+        self.assertTrue((self.home / "data" / "sky-clans" / "sky-clans.x86_64").is_file())
+        self.assertTrue((self.home / "data" / "applications" / f"{APP_ID}.desktop").is_file())
+
+    def test_missing_payload_fails_without_installing(self) -> None:
+        (self.pkg / "sky-clans.x86_64").unlink()
+        result = self._run("sh", str(self.pkg / "install.sh"))
+        self.assertNotEqual(result.returncode, 0)
+        self.assertFalse((self.home / ".local").exists())
+
+    @unittest.skipUnless(shutil.which("desktop-file-validate"), "desktop-file-validate not installed")
+    def test_desktop_entry_validates(self) -> None:
+        self.assertEqual(self._run("sh", str(self.pkg / "install.sh")).returncode, 0)
+        path = self.home / ".local" / "share" / "applications" / f"{APP_ID}.desktop"
+        result = subprocess.run(["desktop-file-validate", str(path)], capture_output=True, text=True, check=False)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+
+if __name__ == "__main__":
+    unittest.main()

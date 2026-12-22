@@ -11,6 +11,8 @@ extends InputSource
 
 signal devices_changed(connected: PackedInt32Array)
 
+## Hold-to-toggle latch for fire and special (M7-09).
+var hold_toggle: HoldToggle = HoldToggle.new()
 var dead_zone: float = 0.15
 var response_exponent: float = 1.5
 
@@ -49,6 +51,8 @@ func poll(_tick: int) -> ControlIntent:
 	intent.fire_primary = Input.is_action_pressed(InputActions.FIRE_PRIMARY)
 	intent.fire_secondary = Input.is_action_pressed(InputActions.FIRE_SECONDARY)
 	intent.special = Input.is_action_pressed(InputActions.SPECIAL)
+	hold_toggle.sync_setting()
+	hold_toggle.apply(intent)
 	var up: bool = Input.is_action_pressed(InputActions.ALTITUDE_UP)
 	var down: bool = Input.is_action_pressed(InputActions.ALTITUDE_DOWN)
 	if up and not _altitude_up_was_pressed and not down:
@@ -63,6 +67,7 @@ func poll(_tick: int) -> ControlIntent:
 func reset() -> void:
 	_altitude_up_was_pressed = false
 	_altitude_down_was_pressed = false
+	hold_toggle.reset()
 
 
 ## Currently connected gamepad device ids.

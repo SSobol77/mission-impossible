@@ -7,7 +7,8 @@
 ## draw calls:
 ##   xvfb-run -a godot --rendering-driver opengl3 --resolution 2340x1080 --path . res://tools/probe_hud.tscn
 ## Env: PROBE_SECONDS (20), PROBE_BUDGET_MS (1.0, applies to the mean), PROBE_SCREENSHOT (PNG path,
-## taken at the end). Prints one JSON line; exit 1 over budget or when the HUD did not bind.
+## taken at the end), PROBE_COLORBLIND=1 (M7-09 colour-blind palette and shape markers),
+## PROBE_TEXT_SCALE (M7-09 text scale, e.g. 1.5). Prints one JSON line; exit 1 over budget or when the HUD did not bind.
 extends Node
 
 const SCENE: String = "res://src/mission/mission_sandbox.tscn"
@@ -25,6 +26,10 @@ func _ready() -> void:
 	if OS.has_environment("PROBE_SECONDS"):
 		_seconds = OS.get_environment("PROBE_SECONDS").to_float()
 	TranslationServer.set_locale(OS.get_environment("PROBE_LOCALE") if OS.has_environment("PROBE_LOCALE") else "en")
+	if OS.get_environment("PROBE_COLORBLIND") == "1":
+		Accessibility.colorblind = true
+	if OS.get_environment("PROBE_TEXT_SCALE").is_valid_float():
+		Accessibility.set_text_scale(OS.get_environment("PROBE_TEXT_SCALE").to_float())
 	if OS.has_environment("PROBE_MISSION"):
 		SceneRouter.current_params = {MissionController.PARAMS_KEY: OS.get_environment("PROBE_MISSION")}
 	_sandbox = (load(SCENE) as PackedScene).instantiate()

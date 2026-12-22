@@ -30,6 +30,7 @@ var _preview: MapPreview
 
 func _ready() -> void:
 	InputActions.install()
+	Music.play_briefing()
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	var selected: Variant = SceneRouter.current_params.get(PARAMS_KEY, DEFAULT_MISSION)
 	if selected is MissionDef:
@@ -80,8 +81,13 @@ static func aircraft_line(def: MissionDef) -> String:
 	var names: PackedStringArray = PackedStringArray()
 	for aircraft: AircraftDef in def.allowed_aircraft:
 		names.append(TranslationServer.translate(aircraft.name_key))
-	var role: String = AircraftDef.Role.keys()[def.recommended_role]
-	return "Recommended: %s   Aircraft: %s" % [role.capitalize(), ", ".join(names)]
+	var role: String = TranslationServer.translate(role_key(def.recommended_role))
+	return TranslationServer.translate("BRIEFING_RECOMMENDED") % [role, ", ".join(names)]
+
+
+## Translation key of an aircraft role name ("ROLE_FIGHTER").
+static func role_key(role: AircraftDef.Role) -> String:
+	return "ROLE_%s" % AircraftDef.Role.keys()[role]
 
 
 func start_mission() -> void:
@@ -141,7 +147,7 @@ func _build() -> void:
 	briefing.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	briefing.custom_minimum_size = Vector2(TEXT_MIN_WIDTH, 0)
 	text.add_child(briefing)
-	text.add_child(UiKit.label("Objectives", UiTheme.HEADING))
+	text.add_child(UiKit.label(tr("BRIEFING_OBJECTIVES"), UiTheme.HEADING))
 	var lines: PackedStringArray = objective_lines(mission)
 	var shown: Array[ObjectiveDef] = shown_objectives(mission)
 	for i: int in lines.size():
@@ -149,9 +155,9 @@ func _build() -> void:
 	text.add_child(_wrapped(UiKit.label(aircraft_line(mission), UiTheme.DIM)))
 	var buttons: HBoxContainer = UiKit.hbox()
 	text.add_child(buttons)
-	start_button = UiKit.button("Start mission", start_mission, UiSounds.CONFIRM)
+	start_button = UiKit.button(tr("BRIEFING_START"), start_mission, UiSounds.CONFIRM)
 	start_button.name = "StartButton"
-	back_button = UiKit.button("Back", go_back, UiSounds.BACK)
+	back_button = UiKit.button(tr("UI_BACK"), go_back, UiSounds.BACK)
 	back_button.name = "BackButton"
 	buttons.add_child(start_button)
 	buttons.add_child(back_button)
