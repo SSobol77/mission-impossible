@@ -23,6 +23,8 @@
 [ext_resource type="Resource" path="res://content/ai/wingman.tres" id="21_wingman"]
 [ext_resource type="Script" path="res://src/data/mission/objective_def.gd" id="22_objective_def"]
 [ext_resource type="Resource" path="res://content/audio/music/act4.tres" id="music_track"]
+[ext_resource type="Resource" path="res://content/units/drones/blue_recon_quad.tres" id="drone_recon"]
+[ext_resource type="Resource" path="res://content/ai/blue_recon.tres" id="ai_blue_recon"]
 
 [sub_resource type="Resource" id="Objective_convoy"]
 script = ExtResource("7_destroy_targets_def")
@@ -173,6 +175,35 @@ id = &"second"
 conditions = Array[ExtResource("18_trigger_condition_def")]([SubResource("Cond_second")])
 actions = Array[ExtResource("19_trigger_action_def")]([SubResource("Act_second")])
 
+[sub_resource type="Resource" id="Group_recon_quad"]
+script = ExtResource("9_spawn_group_def")
+id = &"recon_quad"
+unit = ExtResource("drone_recon")
+count = 1
+spawn_marker = &"spawn_blue_player"
+team = 0
+ai_profile = ExtResource("ai_blue_recon")
+patrol_marker = &"area_pass"
+spawn_at_start = true
+delay_s = 0.0
+interval_s = 1.0
+
+[sub_resource type="Resource" id="Act_recon"]
+script = ExtResource("15_show_message_action_def")
+text_key = &"MSG_M17_RECON"
+speaker = 0
+duration_s = 5.0
+
+[sub_resource type="Resource" id="Cond_recon"]
+script = ExtResource("16_time_condition_def")
+after_s = 8.0
+
+[sub_resource type="Resource" id="Trigger_recon"]
+script = ExtResource("17_trigger_def")
+id = &"recon"
+conditions = Array[ExtResource("18_trigger_condition_def")]([SubResource("Cond_recon")])
+actions = Array[ExtResource("19_trigger_action_def")]([SubResource("Act_recon")])
+
 [resource]
 script = ExtResource("1_mission_def")
 music = ExtResource("music_track")
@@ -188,6 +219,6 @@ wingmen = 2
 wingman_profile = ExtResource("21_wingman")
 time_limit_s = 480.0
 objectives = Array[ExtResource("22_objective_def")]([SubResource("Objective_convoy"), SubResource("Objective_gates_down"), SubResource("Objective_fighters_down")])
-triggers = Array[ExtResource("17_trigger_def")]([SubResource("Trigger_start"), SubResource("Trigger_fighters"), SubResource("Trigger_second")])
-spawn_groups = Array[ExtResource("9_spawn_group_def")]([SubResource("Group_trucks_a"), SubResource("Group_trucks_b"), SubResource("Group_gate_east"), SubResource("Group_gate_west"), SubResource("Group_aa_pass_east"), SubResource("Group_aa_pass_west"), SubResource("Group_aa_road"), SubResource("Group_red_fighters")])
+triggers = Array[ExtResource("17_trigger_def")]([SubResource("Trigger_start"), SubResource("Trigger_fighters"), SubResource("Trigger_second"), SubResource("Trigger_recon")])
+spawn_groups = Array[ExtResource("9_spawn_group_def")]([SubResource("Group_trucks_a"), SubResource("Group_trucks_b"), SubResource("Group_gate_east"), SubResource("Group_gate_west"), SubResource("Group_aa_pass_east"), SubResource("Group_aa_pass_west"), SubResource("Group_aa_road"), SubResource("Group_red_fighters"), SubResource("Group_recon_quad")])
 rewards = SubResource("Rewards")

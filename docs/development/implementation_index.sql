@@ -4844,6 +4844,32 @@ INSERT INTO "artifact_changes" VALUES(113,'tests/integration/test_main_menu_scen
 INSERT INTO "artifact_changes" VALUES(113,'tests/tools/test_store_privacy.py','modified',NULL,18,0);
 INSERT INTO "artifact_changes" VALUES(113,'tools/android_emulator.py','modified',NULL,1,1);
 INSERT INTO "artifact_changes" VALUES(113,'tools/perf_emulator.py','modified',NULL,1,1);
+INSERT INTO "artifact_changes" VALUES(114,'.github/workflows/ci.yml','modified',NULL,1,0);
+INSERT INTO "artifact_changes" VALUES(114,'CLAUDE.md','modified',NULL,1,0);
+INSERT INTO "artifact_changes" VALUES(114,'docs/release/README.md','modified',NULL,1,1);
+INSERT INTO "artifact_changes" VALUES(114,'docs/store/README.md','modified',NULL,1,0);
+INSERT INTO "artifact_changes" VALUES(114,'docs/store/publisher.md','modified',NULL,12,2);
+INSERT INTO "artifact_changes" VALUES(114,'docs/store/terms-of-use.md','modified',NULL,4,2);
+INSERT INTO "artifact_changes" VALUES(114,'docs/store/web/sky-clans/privacy-policy/index.html','added',NULL,79,0);
+INSERT INTO "artifact_changes" VALUES(114,'docs/store/web/sky-clans/terms/index.html','added',NULL,63,0);
+INSERT INTO "artifact_changes" VALUES(114,'tests/tools/test_gen_store_pages.py','added',NULL,66,0);
+INSERT INTO "artifact_changes" VALUES(114,'tools/gen_store_pages.py','added',NULL,229,0);
+INSERT INTO "artifact_changes" VALUES(115,'content/ai/blue_recon.tres','added',NULL,20,0);
+INSERT INTO "artifact_changes" VALUES(115,'content/ai/red_drone.tres','added',NULL,20,0);
+INSERT INTO "artifact_changes" VALUES(115,'content/missions/m12/mission.tres','modified',NULL,32,2);
+INSERT INTO "artifact_changes" VALUES(115,'content/missions/m13/mission.tres','modified',NULL,32,2);
+INSERT INTO "artifact_changes" VALUES(115,'content/missions/m17/mission.tres','modified',NULL,33,2);
+INSERT INTO "artifact_changes" VALUES(115,'content/missions/m18/mission.tres','modified',NULL,32,2);
+INSERT INTO "artifact_changes" VALUES(115,'docs/04-aircraft-units.md','modified',NULL,1,1);
+INSERT INTO "artifact_changes" VALUES(115,'docs/05-campaign-missions.md','modified',NULL,4,4);
+INSERT INTO "artifact_changes" VALUES(115,'docs/backlog/M4-roles-ground.md','modified',NULL,2,1);
+INSERT INTO "artifact_changes" VALUES(115,'docs/backlog/M7-content.md','modified',NULL,11,0);
+INSERT INTO "artifact_changes" VALUES(115,'i18n/en.json','modified',NULL,5,1);
+INSERT INTO "artifact_changes" VALUES(115,'i18n/pl.json','modified',NULL,5,1);
+INSERT INTO "artifact_changes" VALUES(115,'i18n/ru.json','modified',NULL,5,1);
+INSERT INTO "artifact_changes" VALUES(115,'i18n/zh-Hans.json','modified',NULL,5,1);
+INSERT INTO "artifact_changes" VALUES(115,'tests/integration/mission/test_campaign_drones.gd','added',NULL,147,0);
+INSERT INTO "artifact_changes" VALUES(115,'tests/integration/mission/test_campaign_drones.gd.uid','added',NULL,1,0);
 CREATE TABLE artifact_dependencies (
     from_path TEXT NOT NULL REFERENCES artifacts(path),
     to_path   TEXT NOT NULL,                       -- may point to a not-yet-indexed path
@@ -6465,6 +6491,23 @@ INSERT INTO "artifact_dependencies" VALUES('tests/integration/mission/test_bench
 INSERT INTO "artifact_dependencies" VALUES('tests/integration/mission/test_benchmark.gd','src/mission/mission_controller.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('tests/integration/mission/test_benchmark.gd','src/mission/perf_capture.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('tests/integration/mission/test_benchmark.gd','src/ui/boot/benchmark_launcher.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tests/integration/mission/test_campaign_drones.gd','content/aircraft/blue_fighter_t3.tres','ext_resource');
+INSERT INTO "artifact_dependencies" VALUES('tests/integration/mission/test_campaign_drones.gd','src/ai/ai_input_source.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tests/integration/mission/test_campaign_drones.gd','src/ai/drone_input_source.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tests/integration/mission/test_campaign_drones.gd','src/core/game_clock.gd','autoload');
+INSERT INTO "artifact_dependencies" VALUES('tests/integration/mission/test_campaign_drones.gd','src/core/scene_router.gd','autoload');
+INSERT INTO "artifact_dependencies" VALUES('tests/integration/mission/test_campaign_drones.gd','src/data/aircraft_def.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tests/integration/mission/test_campaign_drones.gd','src/data/drone_def.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tests/integration/mission/test_campaign_drones.gd','src/data/mission/mission_def.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tests/integration/mission/test_campaign_drones.gd','src/data/mission/show_message_action_def.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tests/integration/mission/test_campaign_drones.gd','src/data/mission/spawn_group_def.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tests/integration/mission/test_campaign_drones.gd','src/data/mission/time_condition_def.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tests/integration/mission/test_campaign_drones.gd','src/data/mission/trigger_def.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tests/integration/mission/test_campaign_drones.gd','src/data/team.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tests/integration/mission/test_campaign_drones.gd','src/flight/aircraft.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tests/integration/mission/test_campaign_drones.gd','src/flight/flight_sandbox.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tests/integration/mission/test_campaign_drones.gd','src/mission/mission_controller.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tests/integration/mission/test_campaign_drones.gd','src/mission/mission_sandbox.tscn','ext_resource');
 INSERT INTO "artifact_dependencies" VALUES('tests/integration/mission/test_combat_session.gd','content/aircraft/red_fighter_t1.tres','ext_resource');
 INSERT INTO "artifact_dependencies" VALUES('tests/integration/mission/test_combat_session.gd','content/flight/altitude_bands.tres','load');
 INSERT INTO "artifact_dependencies" VALUES('tests/integration/mission/test_combat_session.gd','src/combat/damage_info.gd','class_ref');
@@ -6905,6 +6948,7 @@ INSERT INTO "artifact_dependencies" VALUES('tests/tools/test_gen_iron_valley_map
 INSERT INTO "artifact_dependencies" VALUES('tests/tools/test_gen_music.py','tools/gen_music.py','python_import');
 INSERT INTO "artifact_dependencies" VALUES('tests/tools/test_gen_red_citadel_maps.py','tools/gen_red_citadel_maps.py','python_import');
 INSERT INTO "artifact_dependencies" VALUES('tests/tools/test_gen_sfx.py','tools/gen_sfx.py','python_import');
+INSERT INTO "artifact_dependencies" VALUES('tests/tools/test_gen_store_pages.py','tools/gen_store_pages.py','python_import');
 INSERT INTO "artifact_dependencies" VALUES('tests/tools/test_gen_test_map.py','tools/gen_test_map.py','python_import');
 INSERT INTO "artifact_dependencies" VALUES('tests/tools/test_gen_weapon_models.py','tools/check_assets.py','python_import');
 INSERT INTO "artifact_dependencies" VALUES('tests/tools/test_gen_weapon_models.py','tools/gen_weapon_models.py','python_import');
@@ -7291,10 +7335,12 @@ INSERT INTO "artifact_dependencies" VALUES('content/abilities/decoy_scout.tres',
 INSERT INTO "artifact_dependencies" VALUES('content/abilities/decoy_scout_red.tres','assets/drones/red/watcher/dr_red_watcher.glb','ext_resource');
 INSERT INTO "artifact_dependencies" VALUES('content/abilities/decoy_scout_red.tres','src/data/decoy_def.gd','ext_resource');
 INSERT INTO "artifact_dependencies" VALUES('content/abilities/mark_scout.tres','src/data/mark_def.gd','ext_resource');
+INSERT INTO "artifact_dependencies" VALUES('content/ai/blue_recon.tres','src/data/ai_profile_def.gd','ext_resource');
 INSERT INTO "artifact_dependencies" VALUES('content/ai/fighter_ace.tres','src/data/ai_profile_def.gd','ext_resource');
 INSERT INTO "artifact_dependencies" VALUES('content/ai/fighter_pilot.tres','src/data/ai_profile_def.gd','ext_resource');
 INSERT INTO "artifact_dependencies" VALUES('content/ai/fighter_recruit.tres','src/data/ai_profile_def.gd','ext_resource');
 INSERT INTO "artifact_dependencies" VALUES('content/ai/red_bomber.tres','src/data/ai_profile_def.gd','ext_resource');
+INSERT INTO "artifact_dependencies" VALUES('content/ai/red_drone.tres','src/data/ai_profile_def.gd','ext_resource');
 INSERT INTO "artifact_dependencies" VALUES('content/ai/red_watcher.tres','src/data/ai_profile_def.gd','ext_resource');
 INSERT INTO "artifact_dependencies" VALUES('content/ai/target_drone.tres','src/data/ai_profile_def.gd','ext_resource');
 INSERT INTO "artifact_dependencies" VALUES('content/ai/wingman.tres','src/data/ai_profile_def.gd','ext_resource');
@@ -8298,6 +8344,7 @@ INSERT INTO "artifact_dependencies" VALUES('content/missions/m12/map.tscn','src/
 INSERT INTO "artifact_dependencies" VALUES('content/missions/m12/map.tscn','src/mission/prop_scatter.gd','ext_resource');
 INSERT INTO "artifact_dependencies" VALUES('content/missions/m12/map.tscn','src/mission/river_light.gd','ext_resource');
 INSERT INTO "artifact_dependencies" VALUES('content/missions/m12/mission.tres','content/ai/fighter_pilot.tres','ext_resource');
+INSERT INTO "artifact_dependencies" VALUES('content/missions/m12/mission.tres','content/ai/red_drone.tres','ext_resource');
 INSERT INTO "artifact_dependencies" VALUES('content/missions/m12/mission.tres','content/ai/wingman.tres','ext_resource');
 INSERT INTO "artifact_dependencies" VALUES('content/missions/m12/mission.tres','content/aircraft/blue_bomber_t2.tres','ext_resource');
 INSERT INTO "artifact_dependencies" VALUES('content/missions/m12/mission.tres','content/aircraft/blue_fighter_t2.tres','ext_resource');
@@ -8307,6 +8354,7 @@ INSERT INTO "artifact_dependencies" VALUES('content/missions/m12/mission.tres','
 INSERT INTO "artifact_dependencies" VALUES('content/missions/m12/mission.tres','content/audio/music/act3.tres','ext_resource');
 INSERT INTO "artifact_dependencies" VALUES('content/missions/m12/mission.tres','content/ground/battle_beach.tres','ext_resource');
 INSERT INTO "artifact_dependencies" VALUES('content/missions/m12/mission.tres','content/missions/m12/map.tscn','ext_resource');
+INSERT INTO "artifact_dependencies" VALUES('content/missions/m12/mission.tres','content/units/drones/red_hornet.tres','ext_resource');
 INSERT INTO "artifact_dependencies" VALUES('content/missions/m12/mission.tres','content/units/red_aa_gun.tres','ext_resource');
 INSERT INTO "artifact_dependencies" VALUES('content/missions/m12/mission.tres','content/units/red_coastal_bunker.tres','ext_resource');
 INSERT INTO "artifact_dependencies" VALUES('content/missions/m12/mission.tres','src/data/aircraft_def.gd','ext_resource');
@@ -8359,6 +8407,7 @@ INSERT INTO "artifact_dependencies" VALUES('content/missions/m13/map.tscn','src/
 INSERT INTO "artifact_dependencies" VALUES('content/missions/m13/map.tscn','src/mission/river_light.gd','ext_resource');
 INSERT INTO "artifact_dependencies" VALUES('content/missions/m13/mission.tres','content/ai/fighter_pilot.tres','ext_resource');
 INSERT INTO "artifact_dependencies" VALUES('content/missions/m13/mission.tres','content/ai/red_bomber.tres','ext_resource');
+INSERT INTO "artifact_dependencies" VALUES('content/missions/m13/mission.tres','content/ai/red_drone.tres','ext_resource');
 INSERT INTO "artifact_dependencies" VALUES('content/missions/m13/mission.tres','content/ai/wingman.tres','ext_resource');
 INSERT INTO "artifact_dependencies" VALUES('content/missions/m13/mission.tres','content/aircraft/blue_fighter_t2.tres','ext_resource');
 INSERT INTO "artifact_dependencies" VALUES('content/missions/m13/mission.tres','content/aircraft/blue_fighter_t3.tres','ext_resource');
@@ -8368,6 +8417,7 @@ INSERT INTO "artifact_dependencies" VALUES('content/missions/m13/mission.tres','
 INSERT INTO "artifact_dependencies" VALUES('content/missions/m13/mission.tres','content/audio/music/act3.tres','ext_resource');
 INSERT INTO "artifact_dependencies" VALUES('content/missions/m13/mission.tres','content/missions/m13/map.tscn','ext_resource');
 INSERT INTO "artifact_dependencies" VALUES('content/missions/m13/mission.tres','content/units/blue_depot.tres','ext_resource');
+INSERT INTO "artifact_dependencies" VALUES('content/missions/m13/mission.tres','content/units/drones/red_static.tres','ext_resource');
 INSERT INTO "artifact_dependencies" VALUES('content/missions/m13/mission.tres','content/weather/storm.tres','ext_resource');
 INSERT INTO "artifact_dependencies" VALUES('content/missions/m13/mission.tres','src/data/aircraft_def.gd','ext_resource');
 INSERT INTO "artifact_dependencies" VALUES('content/missions/m13/mission.tres','src/data/mission/destroy_targets_def.gd','ext_resource');
@@ -8595,6 +8645,7 @@ INSERT INTO "artifact_dependencies" VALUES('content/missions/m17/map.tscn','src/
 INSERT INTO "artifact_dependencies" VALUES('content/missions/m17/map.tscn','src/mission/markers/spawn_marker_3d.gd','ext_resource');
 INSERT INTO "artifact_dependencies" VALUES('content/missions/m17/map.tscn','src/mission/prop_scatter.gd','ext_resource');
 INSERT INTO "artifact_dependencies" VALUES('content/missions/m17/map.tscn','src/mission/river_light.gd','ext_resource');
+INSERT INTO "artifact_dependencies" VALUES('content/missions/m17/mission.tres','content/ai/blue_recon.tres','ext_resource');
 INSERT INTO "artifact_dependencies" VALUES('content/missions/m17/mission.tres','content/ai/fighter_pilot.tres','ext_resource');
 INSERT INTO "artifact_dependencies" VALUES('content/missions/m17/mission.tres','content/ai/wingman.tres','ext_resource');
 INSERT INTO "artifact_dependencies" VALUES('content/missions/m17/mission.tres','content/aircraft/blue_bomber_t2.tres','ext_resource');
@@ -8604,6 +8655,7 @@ INSERT INTO "artifact_dependencies" VALUES('content/missions/m17/mission.tres','
 INSERT INTO "artifact_dependencies" VALUES('content/missions/m17/mission.tres','content/aircraft/red_fighter_t3.tres','ext_resource');
 INSERT INTO "artifact_dependencies" VALUES('content/missions/m17/mission.tres','content/audio/music/act4.tres','ext_resource');
 INSERT INTO "artifact_dependencies" VALUES('content/missions/m17/mission.tres','content/missions/m17/map.tscn','ext_resource');
+INSERT INTO "artifact_dependencies" VALUES('content/missions/m17/mission.tres','content/units/drones/blue_recon_quad.tres','ext_resource');
 INSERT INTO "artifact_dependencies" VALUES('content/missions/m17/mission.tres','content/units/red_aa_gun.tres','ext_resource');
 INSERT INTO "artifact_dependencies" VALUES('content/missions/m17/mission.tres','content/units/red_truck.tres','ext_resource');
 INSERT INTO "artifact_dependencies" VALUES('content/missions/m17/mission.tres','content/units/red_tunnel_gate.tres','ext_resource');
@@ -8656,6 +8708,7 @@ INSERT INTO "artifact_dependencies" VALUES('content/missions/m18/map.tscn','src/
 INSERT INTO "artifact_dependencies" VALUES('content/missions/m18/mission.tres','content/ai/fighter_ace.tres','ext_resource');
 INSERT INTO "artifact_dependencies" VALUES('content/missions/m18/mission.tres','content/ai/fighter_pilot.tres','ext_resource');
 INSERT INTO "artifact_dependencies" VALUES('content/missions/m18/mission.tres','content/ai/red_bomber.tres','ext_resource');
+INSERT INTO "artifact_dependencies" VALUES('content/missions/m18/mission.tres','content/ai/red_drone.tres','ext_resource');
 INSERT INTO "artifact_dependencies" VALUES('content/missions/m18/mission.tres','content/ai/wingman.tres','ext_resource');
 INSERT INTO "artifact_dependencies" VALUES('content/missions/m18/mission.tres','content/aircraft/blue_fighter_t2.tres','ext_resource');
 INSERT INTO "artifact_dependencies" VALUES('content/missions/m18/mission.tres','content/aircraft/blue_fighter_t3.tres','ext_resource');
@@ -8666,6 +8719,7 @@ INSERT INTO "artifact_dependencies" VALUES('content/missions/m18/mission.tres','
 INSERT INTO "artifact_dependencies" VALUES('content/missions/m18/mission.tres','content/audio/music/act4.tres','ext_resource');
 INSERT INTO "artifact_dependencies" VALUES('content/missions/m18/mission.tres','content/missions/m18/map.tscn','ext_resource');
 INSERT INTO "artifact_dependencies" VALUES('content/missions/m18/mission.tres','content/units/blue_airfield.tres','ext_resource');
+INSERT INTO "artifact_dependencies" VALUES('content/missions/m18/mission.tres','content/units/drones/red_hornet.tres','ext_resource');
 INSERT INTO "artifact_dependencies" VALUES('content/missions/m18/mission.tres','src/data/aircraft_def.gd','ext_resource');
 INSERT INTO "artifact_dependencies" VALUES('content/missions/m18/mission.tres','src/data/mission/destroy_targets_def.gd','ext_resource');
 INSERT INTO "artifact_dependencies" VALUES('content/missions/m18/mission.tres','src/data/mission/mission_def.gd','ext_resource');
@@ -9370,7 +9424,6 @@ INSERT INTO "artifact_dependencies" VALUES('docs/store/play-data-safety.md','doc
 INSERT INTO "artifact_dependencies" VALUES('docs/store/publisher.md','docs/store/README.md','doc_link');
 INSERT INTO "artifact_dependencies" VALUES('docs/store/publisher.md','docs/store/privacy-policy.md','doc_link');
 INSERT INTO "artifact_dependencies" VALUES('docs/store/publisher.md','docs/store/terms-of-use.md','doc_link');
-INSERT INTO "artifact_dependencies" VALUES('docs/store/terms-of-use.md','docs/store/publisher.md','doc_link');
 CREATE TABLE artifacts (
     path         TEXT PRIMARY KEY,                 -- repo-relative POSIX path
     kind         TEXT NOT NULL CHECK (kind IN
@@ -9380,15 +9433,15 @@ CREATE TABLE artifacts (
     created_run  INTEGER REFERENCES runs(id),
     last_run     INTEGER REFERENCES runs(id)
 );
-INSERT INTO "artifacts" VALUES('CLAUDE.md','doc','root','active',1,110);
+INSERT INTO "artifacts" VALUES('CLAUDE.md','doc','root','active',1,114);
 INSERT INTO "artifacts" VALUES('README.md','doc','root','active',1,67);
 INSERT INTO "artifacts" VALUES('tools/impl_index.py','tool','tools','active',1,102);
 INSERT INTO "artifacts" VALUES('tools/sync_backlog.py','tool','tools','active',1,81);
 INSERT INTO "artifacts" VALUES('docs/01-game-design.md','doc','docs','active',1,113);
 INSERT INTO "artifacts" VALUES('docs/02-tech-stack.md','doc','docs','active',1,102);
 INSERT INTO "artifacts" VALUES('docs/03-architecture.md','doc','docs','active',1,102);
-INSERT INTO "artifacts" VALUES('docs/04-aircraft-units.md','doc','docs','active',1,107);
-INSERT INTO "artifacts" VALUES('docs/05-campaign-missions.md','doc','docs','active',1,107);
+INSERT INTO "artifacts" VALUES('docs/04-aircraft-units.md','doc','docs','active',1,115);
+INSERT INTO "artifacts" VALUES('docs/05-campaign-missions.md','doc','docs','active',1,115);
 INSERT INTO "artifacts" VALUES('docs/06-controls-ux.md','doc','docs','active',1,110);
 INSERT INTO "artifacts" VALUES('docs/07-performance-budgets.md','doc','docs','active',1,86);
 INSERT INTO "artifacts" VALUES('docs/08-build-release.md','doc','docs','active',1,113);
@@ -9398,10 +9451,10 @@ INSERT INTO "artifacts" VALUES('docs/backlog/M0-foundation.md','doc','docs','act
 INSERT INTO "artifacts" VALUES('docs/backlog/M1-flight.md','doc','docs','active',1,81);
 INSERT INTO "artifacts" VALUES('docs/backlog/M2-combat.md','doc','docs','active',1,1);
 INSERT INTO "artifacts" VALUES('docs/backlog/M3-missions.md','doc','docs','active',1,81);
-INSERT INTO "artifacts" VALUES('docs/backlog/M4-roles-ground.md','doc','docs','active',1,107);
+INSERT INTO "artifacts" VALUES('docs/backlog/M4-roles-ground.md','doc','docs','active',1,115);
 INSERT INTO "artifacts" VALUES('docs/backlog/M5-campaign.md','doc','docs','active',1,81);
 INSERT INTO "artifacts" VALUES('docs/backlog/M6-mobile-perf.md','doc','docs','active',1,81);
-INSERT INTO "artifacts" VALUES('docs/backlog/M7-content.md','doc','docs','active',1,99);
+INSERT INTO "artifacts" VALUES('docs/backlog/M7-content.md','doc','docs','active',1,115);
 INSERT INTO "artifacts" VALUES('docs/backlog/M8-release.md','doc','docs','active',1,113);
 INSERT INTO "artifacts" VALUES('docs/development/README.md','doc','docs','active',1,65);
 INSERT INTO "artifacts" VALUES('docs/development/implementation_index.sqlite3-journal','doc','docs','active',1,1);
@@ -10567,7 +10620,7 @@ INSERT INTO "artifacts" VALUES('tests/integration/core/test_settings.gd.uid','te
 INSERT INTO "artifacts" VALUES('tests/unit/core/test_event_log.gd.uid','test','unit','deleted',7,7);
 INSERT INTO "artifacts" VALUES('tests/unit/core/test_game_clock.gd.uid','test','unit','deleted',7,7);
 INSERT INTO "artifacts" VALUES('tests/unit/core/test_rng.gd.uid','test','unit','deleted',7,7);
-INSERT INTO "artifacts" VALUES('.github/workflows/ci.yml','config','ci','active',8,109);
+INSERT INTO "artifacts" VALUES('.github/workflows/ci.yml','config','ci','active',8,114);
 INSERT INTO "artifacts" VALUES('tests/tools/test_check_architecture.py','test','tools','active',10,10);
 INSERT INTO "artifacts" VALUES('tools/check_architecture.py','tool','tools','active',10,10);
 INSERT INTO "artifacts" VALUES('export_presets.cfg','config','root','active',11,113);
@@ -12197,9 +12250,9 @@ INSERT INTO "artifacts" VALUES('content/ground/battle_beach.tres','resource','gr
 INSERT INTO "artifacts" VALUES('content/missions/m11/map.tscn','scene','missions','active',92,92);
 INSERT INTO "artifacts" VALUES('content/missions/m11/mission.tres','resource','missions','active',92,94);
 INSERT INTO "artifacts" VALUES('content/missions/m12/map.tscn','scene','missions','active',92,92);
-INSERT INTO "artifacts" VALUES('content/missions/m12/mission.tres','resource','missions','active',92,94);
+INSERT INTO "artifacts" VALUES('content/missions/m12/mission.tres','resource','missions','active',92,115);
 INSERT INTO "artifacts" VALUES('content/missions/m13/map.tscn','scene','missions','active',92,92);
-INSERT INTO "artifacts" VALUES('content/missions/m13/mission.tres','resource','missions','active',92,94);
+INSERT INTO "artifacts" VALUES('content/missions/m13/mission.tres','resource','missions','active',92,115);
 INSERT INTO "artifacts" VALUES('content/missions/m14/map.tscn','scene','missions','active',92,92);
 INSERT INTO "artifacts" VALUES('content/missions/m14/mission.tres','resource','missions','active',92,94);
 INSERT INTO "artifacts" VALUES('content/missions/m15/map.tscn','scene','missions','active',92,92);
@@ -12265,9 +12318,9 @@ INSERT INTO "artifacts" VALUES('tests/unit/mission/test_mission_stages.gd','test
 INSERT INTO "artifacts" VALUES('content/missions/m16/map.tscn','scene','missions','active',93,93);
 INSERT INTO "artifacts" VALUES('content/missions/m16/mission.tres','resource','missions','active',93,94);
 INSERT INTO "artifacts" VALUES('content/missions/m17/map.tscn','scene','missions','active',93,93);
-INSERT INTO "artifacts" VALUES('content/missions/m17/mission.tres','resource','missions','active',93,94);
+INSERT INTO "artifacts" VALUES('content/missions/m17/mission.tres','resource','missions','active',93,115);
 INSERT INTO "artifacts" VALUES('content/missions/m18/map.tscn','scene','missions','active',93,93);
-INSERT INTO "artifacts" VALUES('content/missions/m18/mission.tres','resource','missions','active',93,94);
+INSERT INTO "artifacts" VALUES('content/missions/m18/mission.tres','resource','missions','active',93,115);
 INSERT INTO "artifacts" VALUES('content/missions/m19/map.tscn','scene','missions','active',93,93);
 INSERT INTO "artifacts" VALUES('content/missions/m19/mission.tres','resource','missions','active',93,98);
 INSERT INTO "artifacts" VALUES('content/missions/m20/map.tscn','scene','missions','active',93,93);
@@ -12429,10 +12482,10 @@ INSERT INTO "artifacts" VALUES('assets/ui/fonts/ui_neu_font_notosanssc_ofl.txt',
 INSERT INTO "artifacts" VALUES('assets/ui/fonts/ui_neu_font_notosanssc_subset.ttf','asset','ui','active',96,96);
 INSERT INTO "artifacts" VALUES('tools/check_i18n.py','tool','tools','active',96,110);
 INSERT INTO "artifacts" VALUES('tools/gen_cjk_font.py','tool','tools','active',96,96);
-INSERT INTO "artifacts" VALUES('i18n/en.json','config','i18n','active',96,110);
-INSERT INTO "artifacts" VALUES('i18n/pl.json','config','i18n','active',96,110);
-INSERT INTO "artifacts" VALUES('i18n/ru.json','config','i18n','active',96,110);
-INSERT INTO "artifacts" VALUES('i18n/zh-Hans.json','config','i18n','active',96,110);
+INSERT INTO "artifacts" VALUES('i18n/en.json','config','i18n','active',96,115);
+INSERT INTO "artifacts" VALUES('i18n/pl.json','config','i18n','active',96,115);
+INSERT INTO "artifacts" VALUES('i18n/ru.json','config','i18n','active',96,115);
+INSERT INTO "artifacts" VALUES('i18n/zh-Hans.json','config','i18n','active',96,115);
 INSERT INTO "artifacts" VALUES('assets/ui/fonts/ui_neu_font_notosanssc_subset.ttf.import','asset','ui','deleted',96,96);
 INSERT INTO "artifacts" VALUES('src/core/localization.gd.uid','other','core','deleted',96,96);
 INSERT INTO "artifacts" VALUES('src/ui/language/language_picker.gd.uid','other','ui','deleted',96,96);
@@ -12520,7 +12573,7 @@ INSERT INTO "artifacts" VALUES('tests/unit/core/test_diagnostics.gd','test','uni
 INSERT INTO "artifacts" VALUES('src/core/diagnostics.gd.uid','other','core','deleted',102,102);
 INSERT INTO "artifacts" VALUES('tests/unit/core/test_diagnostics.gd.uid','test','unit','deleted',102,102);
 INSERT INTO "artifacts" VALUES('tests/tools/test_store_privacy.py','test','tools','active',103,113);
-INSERT INTO "artifacts" VALUES('docs/store/README.md','doc','docs','active',103,113);
+INSERT INTO "artifacts" VALUES('docs/store/README.md','doc','docs','active',103,114);
 INSERT INTO "artifacts" VALUES('docs/store/age-rating.md','doc','docs','active',103,103);
 INSERT INTO "artifacts" VALUES('docs/store/app-store-privacy.md','doc','docs','active',103,113);
 INSERT INTO "artifacts" VALUES('docs/store/play-data-safety.md','doc','docs','active',103,113);
@@ -12608,11 +12661,19 @@ INSERT INTO "artifacts" VALUES('assets/branding/android/ui_neu_appicon_adaptive_
 INSERT INTO "artifacts" VALUES('tools/still_capture.gd.uid','tool','tools','deleted',108,108);
 INSERT INTO "artifacts" VALUES('tests/tools/test_release.py','test','tools','active',109,109);
 INSERT INTO "artifacts" VALUES('tools/release.py','tool','tools','active',109,109);
-INSERT INTO "artifacts" VALUES('docs/release/README.md','doc','docs','active',109,113);
+INSERT INTO "artifacts" VALUES('docs/release/README.md','doc','docs','active',109,114);
 INSERT INTO "artifacts" VALUES('tests/integration/ui/test_ui_localisation.gd','test','integration','active',110,111);
 INSERT INTO "artifacts" VALUES('tests/integration/ui/test_ui_localisation.gd.uid','test','integration','deleted',110,110);
-INSERT INTO "artifacts" VALUES('docs/store/publisher.md','doc','docs','active',112,113);
-INSERT INTO "artifacts" VALUES('docs/store/terms-of-use.md','doc','docs','active',112,113);
+INSERT INTO "artifacts" VALUES('docs/store/publisher.md','doc','docs','active',112,114);
+INSERT INTO "artifacts" VALUES('docs/store/terms-of-use.md','doc','docs','active',112,114);
+INSERT INTO "artifacts" VALUES('tests/tools/test_gen_store_pages.py','test','tools','active',114,114);
+INSERT INTO "artifacts" VALUES('tools/gen_store_pages.py','tool','tools','active',114,114);
+INSERT INTO "artifacts" VALUES('docs/store/web/sky-clans/privacy-policy/index.html','doc','docs','active',114,114);
+INSERT INTO "artifacts" VALUES('docs/store/web/sky-clans/terms/index.html','doc','docs','active',114,114);
+INSERT INTO "artifacts" VALUES('tests/integration/mission/test_campaign_drones.gd','test','integration','active',115,115);
+INSERT INTO "artifacts" VALUES('content/ai/blue_recon.tres','resource','ai','active',115,115);
+INSERT INTO "artifacts" VALUES('content/ai/red_drone.tres','resource','ai','active',115,115);
+INSERT INTO "artifacts" VALUES('tests/integration/mission/test_campaign_drones.gd.uid','test','integration','active',115,115);
 CREATE TABLE decisions (
     id       TEXT PRIMARY KEY,                     -- 'ADR-001', 'D-5'
     title    TEXT NOT NULL,
@@ -17277,6 +17338,32 @@ INSERT INTO "issue_artifacts" VALUES('M8-08','tests/integration/test_main_menu_s
 INSERT INTO "issue_artifacts" VALUES('M8-08','tests/tools/test_store_privacy.py',113);
 INSERT INTO "issue_artifacts" VALUES('M8-08','tools/android_emulator.py',113);
 INSERT INTO "issue_artifacts" VALUES('M8-08','tools/perf_emulator.py',113);
+INSERT INTO "issue_artifacts" VALUES('M8-08','.github/workflows/ci.yml',114);
+INSERT INTO "issue_artifacts" VALUES('M8-08','CLAUDE.md',114);
+INSERT INTO "issue_artifacts" VALUES('M8-08','docs/release/README.md',114);
+INSERT INTO "issue_artifacts" VALUES('M8-08','docs/store/README.md',114);
+INSERT INTO "issue_artifacts" VALUES('M8-08','docs/store/publisher.md',114);
+INSERT INTO "issue_artifacts" VALUES('M8-08','docs/store/terms-of-use.md',114);
+INSERT INTO "issue_artifacts" VALUES('M8-08','docs/store/web/sky-clans/privacy-policy/index.html',114);
+INSERT INTO "issue_artifacts" VALUES('M8-08','docs/store/web/sky-clans/terms/index.html',114);
+INSERT INTO "issue_artifacts" VALUES('M8-08','tests/tools/test_gen_store_pages.py',114);
+INSERT INTO "issue_artifacts" VALUES('M8-08','tools/gen_store_pages.py',114);
+INSERT INTO "issue_artifacts" VALUES('M7-12','content/ai/blue_recon.tres',115);
+INSERT INTO "issue_artifacts" VALUES('M7-12','content/ai/red_drone.tres',115);
+INSERT INTO "issue_artifacts" VALUES('M7-12','content/missions/m12/mission.tres',115);
+INSERT INTO "issue_artifacts" VALUES('M7-12','content/missions/m13/mission.tres',115);
+INSERT INTO "issue_artifacts" VALUES('M7-12','content/missions/m17/mission.tres',115);
+INSERT INTO "issue_artifacts" VALUES('M7-12','content/missions/m18/mission.tres',115);
+INSERT INTO "issue_artifacts" VALUES('M7-12','docs/04-aircraft-units.md',115);
+INSERT INTO "issue_artifacts" VALUES('M7-12','docs/05-campaign-missions.md',115);
+INSERT INTO "issue_artifacts" VALUES('M7-12','docs/backlog/M4-roles-ground.md',115);
+INSERT INTO "issue_artifacts" VALUES('M7-12','docs/backlog/M7-content.md',115);
+INSERT INTO "issue_artifacts" VALUES('M7-12','i18n/en.json',115);
+INSERT INTO "issue_artifacts" VALUES('M7-12','i18n/pl.json',115);
+INSERT INTO "issue_artifacts" VALUES('M7-12','i18n/ru.json',115);
+INSERT INTO "issue_artifacts" VALUES('M7-12','i18n/zh-Hans.json',115);
+INSERT INTO "issue_artifacts" VALUES('M7-12','tests/integration/mission/test_campaign_drones.gd',115);
+INSERT INTO "issue_artifacts" VALUES('M7-12','tests/integration/mission/test_campaign_drones.gd.uid',115);
 CREATE TABLE issue_dependencies (
     issue_id      TEXT NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
     depends_on_id TEXT NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
@@ -17391,6 +17478,9 @@ INSERT INTO "issue_dependencies" VALUES('M7-09','M5-09');
 INSERT INTO "issue_dependencies" VALUES('M7-10','M7-05');
 INSERT INTO "issue_dependencies" VALUES('M7-11','M7-05');
 INSERT INTO "issue_dependencies" VALUES('M7-11','M7-06');
+INSERT INTO "issue_dependencies" VALUES('M7-12','M4-11');
+INSERT INTO "issue_dependencies" VALUES('M7-12','M7-04');
+INSERT INTO "issue_dependencies" VALUES('M7-12','M7-05');
 INSERT INTO "issue_dependencies" VALUES('M8-01','M0-08');
 INSERT INTO "issue_dependencies" VALUES('M8-02','M0-08');
 INSERT INTO "issue_dependencies" VALUES('M8-05','M8-03');
@@ -17496,7 +17586,7 @@ INSERT INTO "issues" VALUES('M8-04','M8','Privacy policy, store data-safety and 
 INSERT INTO "issues" VALUES('M8-05','M8','Store listings: Google Play and App Store','["area:platform", "prio:P0", "size:M", "type:content"]',83,'done','2026-12-19T21:27:47+00:00');
 INSERT INTO "issues" VALUES('M8-06','M8','Crash and error reporting decision','["area:core", "prio:P1", "size:S", "type:tech"]',84,'done','2026-12-19T19:41:30+00:00');
 INSERT INTO "issues" VALUES('M8-07','M8','Release QA matrix pass','["area:platform", "prio:P0", "size:L", "type:test"]',85,'in_progress','2026-12-19T20:07:49+00:00');
-INSERT INTO "issues" VALUES('M8-08','M8','Tag v1.0.0 and publish','["area:ci", "prio:P0", "size:S", "type:tech"]',86,'in_progress','2026-12-22T07:35:19+00:00');
+INSERT INTO "issues" VALUES('M8-08','M8','Tag v1.0.0 and publish','["area:ci", "prio:P0", "size:S", "type:tech"]',86,'in_progress','2026-12-22T08:13:25+00:00');
 INSERT INTO "issues" VALUES('M0-10','M0','Asset pipeline: folders, import presets, naming check','["area:art", "prio:P0", "size:M", "type:tech"]',88,'done','2026-12-13T17:40:59+00:00');
 INSERT INTO "issues" VALUES('M2-10','M2','VFX library: combat effects and FxPool','["area:art", "prio:P0", "size:L", "type:content"]',89,'done','2026-12-13T20:12:28+00:00');
 INSERT INTO "issues" VALUES('M2-11','M2','Core SFX library and audio buses','["area:audio", "prio:P0", "size:M", "type:content"]',90,'done','2026-12-13T20:40:25+00:00');
@@ -17509,6 +17599,7 @@ INSERT INTO "issues" VALUES('M7-11','M7','Real-time cinematics: intro, act intro
 INSERT INTO "issues" VALUES('M6-11','M6','Combine touch joystick and radar','["area:ui", "prio:P1", "size:S", "type:feature"]',154,'done','2026-12-15T18:42:33+00:00');
 INSERT INTO "issues" VALUES('M6-10','M6','Android emulator export with Compatibility renderer','["area:platform", "prio:P1", "size:S", "type:tech"]',153,'in_progress','2026-12-18T22:59:39+00:00');
 INSERT INTO "issues" VALUES('M8-09','M8','Localise the remaining hardcoded UI text','["area:ui", "prio:P1", "size:S", "type:bug"]',203,'in_progress','2026-12-22T06:19:29+00:00');
+INSERT INTO "issues" VALUES('M7-12','M7','Drones in campaign missions','["area:gameplay", "prio:P2", "size:M", "type:content"]',209,'done','2026-12-22T08:28:19+00:00');
 CREATE TABLE meta (
     key   TEXT PRIMARY KEY,
     value TEXT NOT NULL
@@ -17662,6 +17753,8 @@ INSERT INTO "runs" VALUES(110,'M8-09','implementation','m8/M8-09-ui-l10n','origi
 INSERT INTO "runs" VALUES(111,'M8-09','implementation','m8/M8-09-briefing-map','origin/develop','ed2f50760d6fc3ce33fba65ff061f6992ff186eaf857e840a4e023add7abda2c',NULL,'claude','2026-12-22T06:18:33+00:00','2026-12-22T06:19:29+00:00','partial','The briefing map showed raw marker ids; objectives are now numbered. Found while recapturing the PL store screenshots.',NULL,NULL);
 INSERT INTO "runs" VALUES(112,'M8-08','implementation','m8/M8-08-publisher-glaeron','origin/develop','cdf2a3eed19a2b8d380cc82529c8a57e970c6ed325b4c8cd0937823d520bba77',NULL,'claude','2026-12-22T07:22:16+00:00','2026-12-22T07:28:56+00:00','partial','Publisher Glaeron LLC in store docs and owner runbook; Sky Clans privacy policy contact and terms draft; review of glaeron.com policy/terms (cover only Pier by Piece; GPL conflict in licence clause; footer typos).',NULL,NULL);
 INSERT INTO "runs" VALUES(113,'M8-08','implementation','m8/M8-08-publisher-glaeron','origin/develop','af1be7f0883aaa0da38237dd53915ea1bd5e6a2988619e98fac0383b7b6e32f2',NULL,'claude','2026-12-22T07:33:29+00:00','2026-12-22T07:35:19+00:00','partial','Android package and iOS bundle ID com.glaeron.skyclans (owner decision), copyright 2027 in credits, D-U-N-S requested by owner.',NULL,NULL);
+INSERT INTO "runs" VALUES(114,'M8-08','implementation','m8/M8-08-store-web-pages','origin/develop','b3ab54e005251c9c47cecc38fff7fdba72459d3f694b59f0326cf2e82fc992d3',NULL,'claude','2026-12-22T08:10:49+00:00','2026-12-22T08:13:25+00:00','partial','tools/gen_store_pages.py renders the Sky Clans privacy policy and terms into self-contained HTML pages ready to upload to glaeron.com (/sky-clans/privacy-policy/, /sky-clans/terms/); CI keeps them in sync with the Markdown.',NULL,NULL);
+INSERT INTO "runs" VALUES(115,'M7-12','implementation','m7/M7-12-campaign-drones','origin/develop','843ed9a97282507c905884178275617700defd12c26a32512c2ce67bfdcd599d',NULL,'claude','2026-12-22T08:28:11+00:00','2026-12-22T08:28:19+00:00','done','Hornets in M12 and M18, the Static jammer in M13 and the Blue recon quadcopter in M17, each announced by a localised radio message; tests, docs and backlog updated.',819,0);
 CREATE TABLE symbols (
     path TEXT NOT NULL REFERENCES artifacts(path),
     name TEXT NOT NULL,
@@ -21296,6 +21389,18 @@ INSERT INTO "symbols" VALUES('tests/integration/mission/test_benchmark.gd','test
 INSERT INTO "symbols" VALUES('tests/integration/mission/test_benchmark.gd','test_perf_seconds_argument','func',44);
 INSERT INTO "symbols" VALUES('tests/integration/mission/test_benchmark.gd','test_capture_writes_a_csv_with_metadata','func',50);
 INSERT INTO "symbols" VALUES('tests/integration/mission/test_benchmark.gd','FLAG','const',4);
+INSERT INTO "symbols" VALUES('tests/integration/mission/test_campaign_drones.gd','after_test','func',45);
+INSERT INTO "symbols" VALUES('tests/integration/mission/test_campaign_drones.gd','_load','func',50);
+INSERT INTO "symbols" VALUES('tests/integration/mission/test_campaign_drones.gd','_tick','func',63);
+INSERT INTO "symbols" VALUES('tests/integration/mission/test_campaign_drones.gd','_units','func',69);
+INSERT INTO "symbols" VALUES('tests/integration/mission/test_campaign_drones.gd','_group','func',77);
+INSERT INTO "symbols" VALUES('tests/integration/mission/test_campaign_drones.gd','test_every_drone_kind_flies_in_a_campaign_mission','func',84);
+INSERT INTO "symbols" VALUES('tests/integration/mission/test_campaign_drones.gd','test_drone_groups_spawn_on_their_delay_with_team_count_and_pilot','func',100);
+INSERT INTO "symbols" VALUES('tests/integration/mission/test_campaign_drones.gd','test_each_drone_arrival_has_a_localised_message_on_time','func',127);
+INSERT INTO "symbols" VALUES('tests/integration/mission/test_campaign_drones.gd','SCENE','const',6);
+INSERT INTO "symbols" VALUES('tests/integration/mission/test_campaign_drones.gd','FIGHTER','const',8);
+INSERT INTO "symbols" VALUES('tests/integration/mission/test_campaign_drones.gd','DT','const',9);
+INSERT INTO "symbols" VALUES('tests/integration/mission/test_campaign_drones.gd','CASES','const',12);
 INSERT INTO "symbols" VALUES('tests/integration/mission/test_combat_session.gd','before_test','func',13);
 INSERT INTO "symbols" VALUES('tests/integration/mission/test_combat_session.gd','_spawn','func',26);
 INSERT INTO "symbols" VALUES('tests/integration/mission/test_combat_session.gd','_kill','func',42);
@@ -23020,6 +23125,13 @@ INSERT INTO "symbols" VALUES('tools/gen_sfx.py','encode_wav','func',531);
 INSERT INTO "symbols" VALUES('tools/gen_sfx.py','build_all','func',546);
 INSERT INTO "symbols" VALUES('tools/gen_sfx.py','_generated_entries','func',553);
 INSERT INTO "symbols" VALUES('tools/gen_sfx.py','main','func',557);
+INSERT INTO "symbols" VALUES('tools/gen_store_pages.py','inline','func',89);
+INSERT INTO "symbols" VALUES('tools/gen_store_pages.py','_blocks','func',119);
+INSERT INTO "symbols" VALUES('tools/gen_store_pages.py','_render_block','func',133);
+INSERT INTO "symbols" VALUES('tools/gen_store_pages.py','parse','func',150);
+INSERT INTO "symbols" VALUES('tools/gen_store_pages.py','render','func',171);
+INSERT INTO "symbols" VALUES('tools/gen_store_pages.py','build','func',196);
+INSERT INTO "symbols" VALUES('tools/gen_store_pages.py','main','func',203);
 INSERT INTO "symbols" VALUES('tools/gen_test_map.py','smoothstep','func',58);
 INSERT INTO "symbols" VALUES('tools/gen_test_map.py','river_x','func',63);
 INSERT INTO "symbols" VALUES('tools/gen_test_map.py','height','func',67);
@@ -23411,5 +23523,5 @@ SELECT d.* FROM artifact_dependencies d
 LEFT JOIN artifacts a ON a.path = d.to_path AND a.status = 'active'
 WHERE a.path IS NULL;
 DELETE FROM "sqlite_sequence";
-INSERT INTO "sqlite_sequence" VALUES('runs',113);
+INSERT INTO "sqlite_sequence" VALUES('runs',115);
 COMMIT;

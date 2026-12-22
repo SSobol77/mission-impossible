@@ -26,6 +26,8 @@
 [ext_resource type="Resource" path="res://content/ai/wingman.tres" id="24_wingman"]
 [ext_resource type="Script" path="res://src/data/mission/objective_def.gd" id="25_objective_def"]
 [ext_resource type="Resource" path="res://content/audio/music/act4.tres" id="music_track"]
+[ext_resource type="Resource" path="res://content/units/drones/red_hornet.tres" id="drone_hornet"]
+[ext_resource type="Resource" path="res://content/ai/red_drone.tres" id="ai_red_drone"]
 
 [sub_resource type="Resource" id="Objective_raids"]
 script = ExtResource("5_destroy_targets_def")
@@ -217,6 +219,34 @@ id = &"raids_done"
 conditions = Array[ExtResource("20_trigger_condition_def")]([SubResource("Cond_raids_done")])
 actions = Array[ExtResource("21_trigger_action_def")]([SubResource("Act_raids_done")])
 
+[sub_resource type="Resource" id="Group_hornets"]
+script = ExtResource("8_spawn_group_def")
+id = &"hornets"
+unit = ExtResource("drone_hornet")
+count = 6
+spawn_marker = &"spawn_escort_west"
+ai_profile = ExtResource("ai_red_drone")
+patrol_marker = &"area_airfield"
+spawn_at_start = true
+delay_s = 225.0
+interval_s = 1.0
+
+[sub_resource type="Resource" id="Act_hornets"]
+script = ExtResource("17_show_message_action_def")
+text_key = &"MSG_M18_HORNETS"
+speaker = 0
+duration_s = 5.0
+
+[sub_resource type="Resource" id="Cond_hornets"]
+script = ExtResource("18_time_condition_def")
+after_s = 225.0
+
+[sub_resource type="Resource" id="Trigger_hornets"]
+script = ExtResource("19_trigger_def")
+id = &"hornets"
+conditions = Array[ExtResource("20_trigger_condition_def")]([SubResource("Cond_hornets")])
+actions = Array[ExtResource("21_trigger_action_def")]([SubResource("Act_hornets")])
+
 [resource]
 script = ExtResource("1_mission_def")
 music = ExtResource("music_track")
@@ -232,6 +262,6 @@ wingmen = 2
 wingman_profile = ExtResource("24_wingman")
 time_limit_s = 480.0
 objectives = Array[ExtResource("25_objective_def")]([SubResource("Objective_raids"), SubResource("Objective_airfield_holds"), SubResource("Objective_escorts_down")])
-triggers = Array[ExtResource("19_trigger_def")]([SubResource("Trigger_start"), SubResource("Trigger_wave_north"), SubResource("Trigger_wave_east"), SubResource("Trigger_wave_west"), SubResource("Trigger_raids_done")])
-spawn_groups = Array[ExtResource("8_spawn_group_def")]([SubResource("Group_airfield"), SubResource("Group_raid_north"), SubResource("Group_escort_north"), SubResource("Group_raid_east"), SubResource("Group_escort_east"), SubResource("Group_raid_west"), SubResource("Group_escort_west")])
+triggers = Array[ExtResource("19_trigger_def")]([SubResource("Trigger_start"), SubResource("Trigger_wave_north"), SubResource("Trigger_wave_east"), SubResource("Trigger_wave_west"), SubResource("Trigger_raids_done"), SubResource("Trigger_hornets")])
+spawn_groups = Array[ExtResource("8_spawn_group_def")]([SubResource("Group_airfield"), SubResource("Group_raid_north"), SubResource("Group_escort_north"), SubResource("Group_raid_east"), SubResource("Group_escort_east"), SubResource("Group_raid_west"), SubResource("Group_escort_west"), SubResource("Group_hornets")])
 rewards = SubResource("Rewards")
