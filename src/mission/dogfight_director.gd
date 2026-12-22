@@ -71,6 +71,7 @@ func setup() -> void:
 			}
 		)
 	)
+	RenderWarmup.start_for(sandbox)
 	setup_done.emit()
 
 

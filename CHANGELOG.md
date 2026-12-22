@@ -6,6 +6,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [S
 ## [Unreleased]
 
 ### Fixed
+- The first shots after an install no longer freeze the game for about 1 s: shaders are prepared while the mission loads.
 - Quitting while music plays no longer leaves audio resources behind (`SkyClans.py --check` reported an error).
 - HUD: radio messages no longer cover the HP bar, the weapon buttons or, on small phones, the player's aircraft.
 - Phones: "Fly mission" on the campaign map and "Launch" in the hangar are always visible, without scrolling.
