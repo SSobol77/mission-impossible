@@ -41,6 +41,18 @@ under `build/android-emulator/`. It keeps the ADB server running after export an
 for boot and Package Manager. It stages the APK with `adb install --no-streaming -r`, starts the launcher activity and checks for a live process after four seconds.
 This check does not establish that the main menu renders correctly.
 
+**Tracked emulator preset (M6-10).** `export_presets.cfg` also has an **"Android Emulator"** preset:
+x86_64 only, custom feature tag `emulator`, same package name and version code as "Android".
+`project.godot` maps that tag to the Compatibility renderer
+(`renderer/rendering_method.emulator="gl_compatibility"`); the "Android" preset keeps arm64-v8a and the
+Mobile renderer. Export and verify it with `./tools/export_android_emulator.sh`
+(`build/android-emulator/sky-clans-<version>-emulator-x86_64-debug.apk`). Reason: on the reference
+Linux host (Intel UHD TGL, emulator `-gpu host`) the Mobile renderer's Vulkan device crashed the whole
+virtual machine (`kvm run failed Bad address`) right after the game created it; Compatibility runs
+through the emulator's GLES translator. Use this preset for every emulator measurement and say so in
+the result. An APK signed with a different debug key must be uninstalled before installing
+(`INSTALL_FAILED_UPDATE_INCOMPATIBLE`).
+
 ### Android SDK (debug APK, M1-10)
 
 Godot 4.8 exports a non-Gradle debug APK from the official template; it needs JDK 17, the SDK
