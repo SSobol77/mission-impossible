@@ -4921,6 +4921,9 @@ INSERT INTO "artifact_changes" VALUES(122,'src/ui/hud/hud_touch_geometry.gd','mo
 INSERT INTO "artifact_changes" VALUES(122,'src/ui/hud/mission_hud.gd','modified',NULL,21,1);
 INSERT INTO "artifact_changes" VALUES(122,'tests/integration/ui/test_mission_hud.gd','modified',NULL,49,0);
 INSERT INTO "artifact_changes" VALUES(122,'tools/probe_layout.gd','modified',NULL,34,0);
+INSERT INTO "artifact_changes" VALUES(123,'CHANGELOG.md','modified',NULL,1,0);
+INSERT INTO "artifact_changes" VALUES(123,'docs/qa/v1.0.0.md','modified',NULL,7,7);
+INSERT INTO "artifact_changes" VALUES(123,'src/core/music_director.gd','modified',NULL,10,1);
 CREATE TABLE artifact_dependencies (
     from_path TEXT NOT NULL REFERENCES artifacts(path),
     to_path   TEXT NOT NULL,                       -- may point to a not-yet-indexed path
@@ -9537,7 +9540,7 @@ INSERT INTO "artifacts" VALUES('tools/make_placeholder_png.py','tool','tools','a
 INSERT INTO "artifacts" VALUES('.gitattributes','other','root','deleted',3,70);
 INSERT INTO "artifacts" VALUES('.gitignore','other','root','deleted',3,108);
 INSERT INTO "artifacts" VALUES('ASSETS_LICENSES.md','doc','root','deleted',3,96);
-INSERT INTO "artifacts" VALUES('CHANGELOG.md','doc','root','deleted',3,122);
+INSERT INTO "artifacts" VALUES('CHANGELOG.md','doc','root','deleted',3,123);
 INSERT INTO "artifacts" VALUES('project.godot','config','root','active',4,117);
 INSERT INTO "artifacts" VALUES('src/ui/boot/boot.gd','script','ui','active',4,82);
 INSERT INTO "artifacts" VALUES('src/ui/boot/boot.tscn','scene','ui','active',4,4);
@@ -12443,7 +12446,7 @@ INSERT INTO "artifacts" VALUES('tests/integration/mission/test_aircraft_swap.gd.
 INSERT INTO "artifacts" VALUES('tests/integration/ui/test_campaign_end.gd.uid','test','integration','deleted',93,93);
 INSERT INTO "artifacts" VALUES('tests/integration/ui/test_hangar_overlay.gd.uid','test','integration','deleted',93,93);
 INSERT INTO "artifacts" VALUES('tests/unit/mission/test_mission_stages.gd.uid','test','unit','deleted',93,93);
-INSERT INTO "artifacts" VALUES('src/core/music_director.gd','script','core','active',94,95);
+INSERT INTO "artifacts" VALUES('src/core/music_director.gd','script','core','active',94,123);
 INSERT INTO "artifacts" VALUES('src/data/audio/music_library_def.gd','script','data','active',94,94);
 INSERT INTO "artifacts" VALUES('src/data/audio/music_track_def.gd','script','data','active',94,94);
 INSERT INTO "artifacts" VALUES('src/mission/music_intensity.gd','script','mission','active',94,94);
@@ -12642,7 +12645,7 @@ INSERT INTO "artifacts" VALUES('docs/store/age-rating.md','doc','docs','active',
 INSERT INTO "artifacts" VALUES('docs/store/app-store-privacy.md','doc','docs','active',103,113);
 INSERT INTO "artifacts" VALUES('docs/store/play-data-safety.md','doc','docs','active',103,113);
 INSERT INTO "artifacts" VALUES('docs/store/privacy-policy.md','doc','docs','active',103,113);
-INSERT INTO "artifacts" VALUES('docs/qa/v1.0.0.md','doc','docs','active',104,118);
+INSERT INTO "artifacts" VALUES('docs/qa/v1.0.0.md','doc','docs','active',104,123);
 INSERT INTO "artifacts" VALUES('src/combat/weapon_models.gd','script','combat','active',105,105);
 INSERT INTO "artifacts" VALUES('src/flight/weapon_mounts.gd','script','flight','active',105,105);
 INSERT INTO "artifacts" VALUES('tests/tools/test_gen_weapon_models.py','test','tools','active',105,105);
@@ -17492,6 +17495,9 @@ INSERT INTO "issue_artifacts" VALUES('M8-07','src/ui/hud/hud_touch_geometry.gd',
 INSERT INTO "issue_artifacts" VALUES('M8-07','src/ui/hud/mission_hud.gd',122);
 INSERT INTO "issue_artifacts" VALUES('M8-07','tests/integration/ui/test_mission_hud.gd',122);
 INSERT INTO "issue_artifacts" VALUES('M8-07','tools/probe_layout.gd',122);
+INSERT INTO "issue_artifacts" VALUES('M8-07','CHANGELOG.md',123);
+INSERT INTO "issue_artifacts" VALUES('M8-07','docs/qa/v1.0.0.md',123);
+INSERT INTO "issue_artifacts" VALUES('M8-07','src/core/music_director.gd',123);
 CREATE TABLE issue_dependencies (
     issue_id      TEXT NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
     depends_on_id TEXT NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
@@ -17713,7 +17719,7 @@ INSERT INTO "issues" VALUES('M8-03','M8','Final title, branding and icon','["are
 INSERT INTO "issues" VALUES('M8-04','M8','Privacy policy, store data-safety and age rating','["area:platform", "prio:P0", "size:S", "type:docs"]',82,'done','2026-12-19T19:57:55+00:00');
 INSERT INTO "issues" VALUES('M8-05','M8','Store listings: Google Play and App Store','["area:platform", "prio:P0", "size:M", "type:content"]',83,'done','2026-12-19T21:27:47+00:00');
 INSERT INTO "issues" VALUES('M8-06','M8','Crash and error reporting decision','["area:core", "prio:P1", "size:S", "type:tech"]',84,'done','2026-12-19T19:41:30+00:00');
-INSERT INTO "issues" VALUES('M8-07','M8','Release QA matrix pass','["area:platform", "prio:P0", "size:L", "type:test"]',85,'in_progress','2026-12-22T14:47:59+00:00');
+INSERT INTO "issues" VALUES('M8-07','M8','Release QA matrix pass','["area:platform", "prio:P0", "size:L", "type:test"]',85,'in_progress','2026-12-22T14:59:56+00:00');
 INSERT INTO "issues" VALUES('M8-08','M8','Tag v1.0.0 and publish','["area:ci", "prio:P0", "size:S", "type:tech"]',86,'in_progress','2026-12-22T08:13:25+00:00');
 INSERT INTO "issues" VALUES('M0-10','M0','Asset pipeline: folders, import presets, naming check','["area:art", "prio:P0", "size:M", "type:tech"]',88,'done','2026-12-13T17:40:59+00:00');
 INSERT INTO "issues" VALUES('M2-10','M2','VFX library: combat effects and FxPool','["area:art", "prio:P0", "size:L", "type:content"]',89,'done','2026-12-13T20:12:28+00:00');
@@ -17890,6 +17896,7 @@ INSERT INTO "runs" VALUES(119,'M8-07','fix','m8/M8-07-tablet-landscape','origin/
 INSERT INTO "runs" VALUES(120,'M8-07','fix','m8/M8-07-first-start-quality','origin/develop','6b77b57aedc332babd4b7b1a24ea3b980391d873a7adb2000727447431b1108b',NULL,'claude','2026-12-22T14:18:31+00:00','2026-12-22T14:18:41+00:00','partial','F1: a shader compilation restarts the step-down window and two windows in a row are needed; first start on Linux stays at MEDIUM.',NULL,NULL);
 INSERT INTO "runs" VALUES(121,'M8-07','fix','m8/M8-07-pinned-buttons','origin/develop','704dff98fc0d02f1b36bd20c3e62b7d7a5e823f2adfacc299ee8790a17ddc053',NULL,'claude','2026-12-22T14:32:09+00:00','2026-12-22T14:32:10+00:00','partial','F3: primary buttons of the campaign map and hangar pinned below the scrolling content',NULL,NULL);
 INSERT INTO "runs" VALUES(122,'M8-07','fix','m8/M8-07-radio-panel','origin/develop','c4a7693822eff7be852f64031022d9c03cb4937f2e64daeeaf6c482143ea3142',NULL,'claude','2026-12-22T14:47:58+00:00','2026-12-22T14:47:59+00:00','partial','F4: radio box placed between radar and action buttons on touch screens, above the status panel on desktop',NULL,NULL);
+INSERT INTO "runs" VALUES(123,'M8-07','fix','m8/M8-07-clean-exit','origin/develop','e9ba5211dfa98949002215c892802a48913a2ec75cbab630b9860316a83d14f3',NULL,'claude','2026-12-22T14:59:55+00:00','2026-12-22T14:59:56+00:00','partial','F5: MusicDirector lets the audio thread release its streams before the engine shuts down',NULL,NULL);
 CREATE TABLE symbols (
     path TEXT NOT NULL REFERENCES artifacts(path),
     name TEXT NOT NULL,
@@ -18538,37 +18545,38 @@ INSERT INTO "symbols" VALUES('src/core/localization.gd','DEFAULT_DIR','const',8)
 INSERT INTO "symbols" VALUES('src/core/localization.gd','REFERENCE_TAG','const',10);
 INSERT INTO "symbols" VALUES('src/core/localization.gd','HANT_REGIONS','const',12);
 INSERT INTO "symbols" VALUES('src/core/music_director.gd','MusicDirector','class_name',14);
-INSERT INTO "symbols" VALUES('src/core/music_director.gd','apply_gains','func',42);
-INSERT INTO "symbols" VALUES('src/core/music_director.gd','_ready','func',62);
-INSERT INTO "symbols" VALUES('src/core/music_director.gd','_exit_tree','func',75);
-INSERT INTO "symbols" VALUES('src/core/music_director.gd','_process','func',84);
-INSERT INTO "symbols" VALUES('src/core/music_director.gd','gain_db','func',89);
-INSERT INTO "symbols" VALUES('src/core/music_director.gd','play','func',96);
-INSERT INTO "symbols" VALUES('src/core/music_director.gd','play_menu','func',114);
-INSERT INTO "symbols" VALUES('src/core/music_director.gd','play_briefing','func',119);
-INSERT INTO "symbols" VALUES('src/core/music_director.gd','play_mission','func',127);
-INSERT INTO "symbols" VALUES('src/core/music_director.gd','play_stinger','func',136);
-INSERT INTO "symbols" VALUES('src/core/music_director.gd','stop','func',146);
-INSERT INTO "symbols" VALUES('src/core/music_director.gd','set_intensity','func',158);
-INSERT INTO "symbols" VALUES('src/core/music_director.gd','current_track','func',162);
-INSERT INTO "symbols" VALUES('src/core/music_director.gd','current_track_id','func',167);
-INSERT INTO "symbols" VALUES('src/core/music_director.gd','is_stinger_playing','func',172);
-INSERT INTO "symbols" VALUES('src/core/music_director.gd','stem_gain','func',179);
-INSERT INTO "symbols" VALUES('src/core/music_director.gd','audible_stems','func',187);
-INSERT INTO "symbols" VALUES('src/core/music_director.gd','deck_count','func',196);
-INSERT INTO "symbols" VALUES('src/core/music_director.gd','current_player','func',203);
-INSERT INTO "symbols" VALUES('src/core/music_director.gd','advance','func',209);
-INSERT INTO "symbols" VALUES('src/core/music_director.gd','_current','func',234);
-INSERT INTO "symbols" VALUES('src/core/music_director.gd','_make_deck','func',241);
-INSERT INTO "symbols" VALUES('src/core/music_director.gd','_set_loop','func',262);
-INSERT INTO "symbols" VALUES('src/core/music_director.gd','_set_stem_targets','func',272);
-INSERT INTO "symbols" VALUES('src/core/music_director.gd','_drop_silent_decks','func',281);
+INSERT INTO "symbols" VALUES('src/core/music_director.gd','apply_gains','func',44);
+INSERT INTO "symbols" VALUES('src/core/music_director.gd','_ready','func',64);
+INSERT INTO "symbols" VALUES('src/core/music_director.gd','_exit_tree','func',79);
+INSERT INTO "symbols" VALUES('src/core/music_director.gd','_process','func',93);
+INSERT INTO "symbols" VALUES('src/core/music_director.gd','gain_db','func',98);
+INSERT INTO "symbols" VALUES('src/core/music_director.gd','play','func',105);
+INSERT INTO "symbols" VALUES('src/core/music_director.gd','play_menu','func',123);
+INSERT INTO "symbols" VALUES('src/core/music_director.gd','play_briefing','func',128);
+INSERT INTO "symbols" VALUES('src/core/music_director.gd','play_mission','func',136);
+INSERT INTO "symbols" VALUES('src/core/music_director.gd','play_stinger','func',145);
+INSERT INTO "symbols" VALUES('src/core/music_director.gd','stop','func',155);
+INSERT INTO "symbols" VALUES('src/core/music_director.gd','set_intensity','func',167);
+INSERT INTO "symbols" VALUES('src/core/music_director.gd','current_track','func',171);
+INSERT INTO "symbols" VALUES('src/core/music_director.gd','current_track_id','func',176);
+INSERT INTO "symbols" VALUES('src/core/music_director.gd','is_stinger_playing','func',181);
+INSERT INTO "symbols" VALUES('src/core/music_director.gd','stem_gain','func',188);
+INSERT INTO "symbols" VALUES('src/core/music_director.gd','audible_stems','func',196);
+INSERT INTO "symbols" VALUES('src/core/music_director.gd','deck_count','func',205);
+INSERT INTO "symbols" VALUES('src/core/music_director.gd','current_player','func',212);
+INSERT INTO "symbols" VALUES('src/core/music_director.gd','advance','func',218);
+INSERT INTO "symbols" VALUES('src/core/music_director.gd','_current','func',243);
+INSERT INTO "symbols" VALUES('src/core/music_director.gd','_make_deck','func',250);
+INSERT INTO "symbols" VALUES('src/core/music_director.gd','_set_loop','func',271);
+INSERT INTO "symbols" VALUES('src/core/music_director.gd','_set_stem_targets','func',281);
+INSERT INTO "symbols" VALUES('src/core/music_director.gd','_drop_silent_decks','func',290);
 INSERT INTO "symbols" VALUES('src/core/music_director.gd','track_changed','signal',16);
 INSERT INTO "symbols" VALUES('src/core/music_director.gd','level_changed','signal',18);
 INSERT INTO "symbols" VALUES('src/core/music_director.gd','LIBRARY_PATH','const',19);
 INSERT INTO "symbols" VALUES('src/core/music_director.gd','BUS','const',21);
 INSERT INTO "symbols" VALUES('src/core/music_director.gd','SILENT_DB','const',23);
 INSERT INTO "symbols" VALUES('src/core/music_director.gd','SILENT_LINEAR','const',24);
+INSERT INTO "symbols" VALUES('src/core/music_director.gd','RELEASE_WAIT_MS','const',26);
 INSERT INTO "symbols" VALUES('src/core/perf_recorder.gd','PerfRecorder','class_name',7);
 INSERT INTO "symbols" VALUES('src/core/perf_recorder.gd','add_frame','func',45);
 INSERT INTO "symbols" VALUES('src/core/perf_recorder.gd','note_peak','func',54);
@@ -23688,5 +23696,5 @@ SELECT d.* FROM artifact_dependencies d
 LEFT JOIN artifacts a ON a.path = d.to_path AND a.status = 'active'
 WHERE a.path IS NULL;
 DELETE FROM "sqlite_sequence";
-INSERT INTO "sqlite_sequence" VALUES('runs',122);
+INSERT INTO "sqlite_sequence" VALUES('runs',123);
 COMMIT;
