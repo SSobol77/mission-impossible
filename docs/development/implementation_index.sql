@@ -4894,6 +4894,10 @@ INSERT INTO "artifact_changes" VALUES(118,'perf/sc_medium_phone/benchmark_202612
 INSERT INTO "artifact_changes" VALUES(118,'perf/sc_notch_phone/benchmark_20261222-133224.csv','added',NULL,2,0);
 INSERT INTO "artifact_changes" VALUES(118,'perf/sc_tablet_1610/benchmark_20261222-134559.csv','added',NULL,2,0);
 INSERT INTO "artifact_changes" VALUES(118,'perf/sc_tablet_43/benchmark_20261222-135025.csv','added',NULL,2,0);
+INSERT INTO "artifact_changes" VALUES(119,'CHANGELOG.md','modified',NULL,3,0);
+INSERT INTO "artifact_changes" VALUES(119,'docs/08-build-release.md','modified',NULL,1,1);
+INSERT INTO "artifact_changes" VALUES(119,'export_presets.cfg','modified',NULL,3,3);
+INSERT INTO "artifact_changes" VALUES(119,'tests/tools/test_export_presets.py','modified',NULL,8,0);
 CREATE TABLE artifact_dependencies (
     from_path TEXT NOT NULL REFERENCES artifacts(path),
     to_path   TEXT NOT NULL,                       -- may point to a not-yet-indexed path
@@ -9474,7 +9478,7 @@ INSERT INTO "artifacts" VALUES('docs/04-aircraft-units.md','doc','docs','active'
 INSERT INTO "artifacts" VALUES('docs/05-campaign-missions.md','doc','docs','active',1,115);
 INSERT INTO "artifacts" VALUES('docs/06-controls-ux.md','doc','docs','active',1,110);
 INSERT INTO "artifacts" VALUES('docs/07-performance-budgets.md','doc','docs','active',1,86);
-INSERT INTO "artifacts" VALUES('docs/08-build-release.md','doc','docs','active',1,117);
+INSERT INTO "artifacts" VALUES('docs/08-build-release.md','doc','docs','active',1,119);
 INSERT INTO "artifacts" VALUES('docs/09-testing-qa.md','doc','docs','active',1,117);
 INSERT INTO "artifacts" VALUES('docs/10-roadmap.md','doc','docs','active',1,81);
 INSERT INTO "artifacts" VALUES('docs/backlog/M0-foundation.md','doc','docs','active',1,1);
@@ -9503,7 +9507,7 @@ INSERT INTO "artifacts" VALUES('tools/make_placeholder_png.py','tool','tools','a
 INSERT INTO "artifacts" VALUES('.gitattributes','other','root','deleted',3,70);
 INSERT INTO "artifacts" VALUES('.gitignore','other','root','deleted',3,108);
 INSERT INTO "artifacts" VALUES('ASSETS_LICENSES.md','doc','root','deleted',3,96);
-INSERT INTO "artifacts" VALUES('CHANGELOG.md','doc','root','deleted',3,109);
+INSERT INTO "artifacts" VALUES('CHANGELOG.md','doc','root','deleted',3,119);
 INSERT INTO "artifacts" VALUES('project.godot','config','root','active',4,117);
 INSERT INTO "artifacts" VALUES('src/ui/boot/boot.gd','script','ui','active',4,82);
 INSERT INTO "artifacts" VALUES('src/ui/boot/boot.tscn','scene','ui','active',4,4);
@@ -10653,7 +10657,7 @@ INSERT INTO "artifacts" VALUES('tests/unit/core/test_rng.gd.uid','test','unit','
 INSERT INTO "artifacts" VALUES('.github/workflows/ci.yml','config','ci','active',8,114);
 INSERT INTO "artifacts" VALUES('tests/tools/test_check_architecture.py','test','tools','active',10,10);
 INSERT INTO "artifacts" VALUES('tools/check_architecture.py','tool','tools','active',10,10);
-INSERT INTO "artifacts" VALUES('export_presets.cfg','config','root','active',11,117);
+INSERT INTO "artifacts" VALUES('export_presets.cfg','config','root','active',11,119);
 INSERT INTO "artifacts" VALUES('tools/export_linux.sh','tool','tools','active',11,100);
 INSERT INTO "artifacts" VALUES('.github/workflows/build-linux.yml','config','ci','active',11,109);
 INSERT INTO "artifacts" VALUES('.github/ISSUE_TEMPLATE/bug.md','config','ci','active',12,12);
@@ -10792,7 +10796,7 @@ INSERT INTO "artifacts" VALUES('src/ui/debug/debug_overlay.gd.uid','other','ui',
 INSERT INTO "artifacts" VALUES('src/ui/debug/frame_stats.gd.uid','other','ui','deleted',23,23);
 INSERT INTO "artifacts" VALUES('tests/integration/ui/test_debug_overlay.gd.uid','test','integration','deleted',23,23);
 INSERT INTO "artifacts" VALUES('tests/unit/ui/test_frame_stats.gd.uid','test','unit','deleted',23,23);
-INSERT INTO "artifacts" VALUES('tests/tools/test_export_presets.py','test','tools','active',24,117);
+INSERT INTO "artifacts" VALUES('tests/tools/test_export_presets.py','test','tools','active',24,119);
 INSERT INTO "artifacts" VALUES('tools/export_android.sh','tool','tools','active',24,24);
 INSERT INTO "artifacts" VALUES('.github/workflows/build-android.yml','config','ci','active',24,24);
 INSERT INTO "artifacts" VALUES('src/combat/damage_info.gd','script','combat','active',25,25);
@@ -12707,16 +12711,16 @@ INSERT INTO "artifacts" VALUES('tests/integration/mission/test_campaign_drones.g
 INSERT INTO "artifacts" VALUES('src/ui/hud/hud_touch_geometry.gd','script','ui','active',116,116);
 INSERT INTO "artifacts" VALUES('src/ui/hud/hud_touch_geometry.gd.uid','other','ui','deleted',116,116);
 INSERT INTO "artifacts" VALUES('tools/export_android_emulator.sh','tool','tools','active',117,117);
-INSERT INTO "artifacts" VALUES('i18n/strings.en.translation','other','i18n','active',118,118);
-INSERT INTO "artifacts" VALUES('i18n/strings.pl.translation','other','i18n','active',118,118);
-INSERT INTO "artifacts" VALUES('perf/desktop_debian13_uhd_tgl/benchmark_20261222-124301.csv','other','perf','active',118,118);
-INSERT INTO "artifacts" VALUES('perf/desktop_debian13_uhd_tgl/benchmark_20261222-124515.csv','other','perf','active',118,118);
-INSERT INTO "artifacts" VALUES('perf/desktop_debian13_uhd_tgl/benchmark_20261222-125136.csv','other','perf','active',118,118);
-INSERT INTO "artifacts" VALUES('perf/sc_low_phone/benchmark_20261222-135526.csv','other','perf','active',118,118);
-INSERT INTO "artifacts" VALUES('perf/sc_medium_phone/benchmark_20261222-132338.csv','other','perf','active',118,118);
-INSERT INTO "artifacts" VALUES('perf/sc_notch_phone/benchmark_20261222-133224.csv','other','perf','active',118,118);
-INSERT INTO "artifacts" VALUES('perf/sc_tablet_1610/benchmark_20261222-134559.csv','other','perf','active',118,118);
-INSERT INTO "artifacts" VALUES('perf/sc_tablet_43/benchmark_20261222-135025.csv','other','perf','active',118,118);
+INSERT INTO "artifacts" VALUES('i18n/strings.en.translation','other','i18n','deleted',118,118);
+INSERT INTO "artifacts" VALUES('i18n/strings.pl.translation','other','i18n','deleted',118,118);
+INSERT INTO "artifacts" VALUES('perf/desktop_debian13_uhd_tgl/benchmark_20261222-124301.csv','other','perf','deleted',118,118);
+INSERT INTO "artifacts" VALUES('perf/desktop_debian13_uhd_tgl/benchmark_20261222-124515.csv','other','perf','deleted',118,118);
+INSERT INTO "artifacts" VALUES('perf/desktop_debian13_uhd_tgl/benchmark_20261222-125136.csv','other','perf','deleted',118,118);
+INSERT INTO "artifacts" VALUES('perf/sc_low_phone/benchmark_20261222-135526.csv','other','perf','deleted',118,118);
+INSERT INTO "artifacts" VALUES('perf/sc_medium_phone/benchmark_20261222-132338.csv','other','perf','deleted',118,118);
+INSERT INTO "artifacts" VALUES('perf/sc_notch_phone/benchmark_20261222-133224.csv','other','perf','deleted',118,118);
+INSERT INTO "artifacts" VALUES('perf/sc_tablet_1610/benchmark_20261222-134559.csv','other','perf','deleted',118,118);
+INSERT INTO "artifacts" VALUES('perf/sc_tablet_43/benchmark_20261222-135025.csv','other','perf','deleted',118,118);
 CREATE TABLE decisions (
     id       TEXT PRIMARY KEY,                     -- 'ADR-001', 'D-5'
     title    TEXT NOT NULL,
@@ -17431,6 +17435,10 @@ INSERT INTO "issue_artifacts" VALUES('M8-07','perf/sc_medium_phone/benchmark_202
 INSERT INTO "issue_artifacts" VALUES('M8-07','perf/sc_notch_phone/benchmark_20261222-133224.csv',118);
 INSERT INTO "issue_artifacts" VALUES('M8-07','perf/sc_tablet_1610/benchmark_20261222-134559.csv',118);
 INSERT INTO "issue_artifacts" VALUES('M8-07','perf/sc_tablet_43/benchmark_20261222-135025.csv',118);
+INSERT INTO "issue_artifacts" VALUES('M8-07','CHANGELOG.md',119);
+INSERT INTO "issue_artifacts" VALUES('M8-07','docs/08-build-release.md',119);
+INSERT INTO "issue_artifacts" VALUES('M8-07','export_presets.cfg',119);
+INSERT INTO "issue_artifacts" VALUES('M8-07','tests/tools/test_export_presets.py',119);
 CREATE TABLE issue_dependencies (
     issue_id      TEXT NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
     depends_on_id TEXT NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
@@ -17652,7 +17660,7 @@ INSERT INTO "issues" VALUES('M8-03','M8','Final title, branding and icon','["are
 INSERT INTO "issues" VALUES('M8-04','M8','Privacy policy, store data-safety and age rating','["area:platform", "prio:P0", "size:S", "type:docs"]',82,'done','2026-12-19T19:57:55+00:00');
 INSERT INTO "issues" VALUES('M8-05','M8','Store listings: Google Play and App Store','["area:platform", "prio:P0", "size:M", "type:content"]',83,'done','2026-12-19T21:27:47+00:00');
 INSERT INTO "issues" VALUES('M8-06','M8','Crash and error reporting decision','["area:core", "prio:P1", "size:S", "type:tech"]',84,'done','2026-12-19T19:41:30+00:00');
-INSERT INTO "issues" VALUES('M8-07','M8','Release QA matrix pass','["area:platform", "prio:P0", "size:L", "type:test"]',85,'in_progress','2026-12-22T13:03:45+00:00');
+INSERT INTO "issues" VALUES('M8-07','M8','Release QA matrix pass','["area:platform", "prio:P0", "size:L", "type:test"]',85,'done','2026-12-22T13:55:30+00:00');
 INSERT INTO "issues" VALUES('M8-08','M8','Tag v1.0.0 and publish','["area:ci", "prio:P0", "size:S", "type:tech"]',86,'in_progress','2026-12-22T08:13:25+00:00');
 INSERT INTO "issues" VALUES('M0-10','M0','Asset pipeline: folders, import presets, naming check','["area:art", "prio:P0", "size:M", "type:tech"]',88,'done','2026-12-13T17:40:59+00:00');
 INSERT INTO "issues" VALUES('M2-10','M2','VFX library: combat effects and FxPool','["area:art", "prio:P0", "size:L", "type:content"]',89,'done','2026-12-13T20:12:28+00:00');
@@ -17825,6 +17833,7 @@ INSERT INTO "runs" VALUES(115,'M7-12','implementation','m7/M7-12-campaign-drones
 INSERT INTO "runs" VALUES(116,'M3-06','implementation','m3/M3-06-hud-touch-layout','origin/develop','8c81b613b5a3446ed6603d055ad2e798d77e5908552f18a8f1a5ca8ef544af25',174,'claude','2026-12-22T09:34:06+00:00','2026-12-22T09:34:07+00:00','partial','HUD status panel and objective tracker kept clear of touch buttons; debug overlay shows HUD cost; touch geometry moved to HudTouchGeometry (gdlint max-public-methods). Re-recorded after merging develop (run 90 collided). Physical-device HUD measurement still pending.',NULL,NULL);
 INSERT INTO "runs" VALUES(117,'M6-10','implementation','m6/M6-10-emulator-preset','origin/develop','7499260b2dd5a2148833feb050c8b6b7bab01194c5908470a4ff9c7cad1b5431',171,'claude','2026-12-22T09:48:48+00:00','2026-12-22T09:48:49+00:00','done','Tracked Android Emulator preset (x86_64, feature tag emulator -> gl_compatibility), export_android_emulator.sh, preset contract tests; re-recorded after merging develop (runs 90 and 116 collided), preset aligned with M8 package name, version code, icons and i18n filter',32,0);
 INSERT INTO "runs" VALUES(118,'M8-07','implementation','m8/M8-07-qa-results-2','origin/develop','4d2e56646ea9f6f403dad168465bf5de8e4316587d08981b68f5f3ee23b41fc8',NULL,'claude','2026-12-22T13:03:11+00:00','2026-12-22T13:03:45+00:00','partial','docs/qa/v1.0.0.md: Debian 13 tar.gz and five Android AVDs run, defects F1-F5 recorded, rows for #68 and #96 added; Flatpak, Fedora, gamepad, physical devices and playtests open.',NULL,NULL);
+INSERT INTO "runs" VALUES(119,'M8-07','fix','m8/M8-07-tablet-landscape','origin/develop','349993c886f923197dd273f8940ea3fb7ab68feb4355c099c7020c87db8242ab',NULL,'claude','2026-12-22T13:49:57+00:00','2026-12-22T13:55:30+00:00','done','F2: Android presets use app category Game, so tablets keep the landscape lock; contract test.',NULL,NULL);
 CREATE TABLE symbols (
     path TEXT NOT NULL REFERENCES artifacts(path),
     name TEXT NOT NULL,
@@ -23604,5 +23613,5 @@ SELECT d.* FROM artifact_dependencies d
 LEFT JOIN artifacts a ON a.path = d.to_path AND a.status = 'active'
 WHERE a.path IS NULL;
 DELETE FROM "sqlite_sequence";
-INSERT INTO "sqlite_sequence" VALUES('runs',118);
+INSERT INTO "sqlite_sequence" VALUES('runs',119);
 COMMIT;
