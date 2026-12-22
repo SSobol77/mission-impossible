@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Sky Clans
+GenericName=Air combat game
+Comment=Fly scouts, fighters and bombers in the war of the Blue and Red clans
+Comment[pl]=Leć zwiadowcami, myśliwcami i bombowcami w wojnie klanów Niebieskich i Czerwonych
+Exec=@EXEC@
+Icon=@ICON@
+Terminal=false
+Categories=Game;ActionGame;
+Keywords=airplane;air combat;flight;strategy;
+StartupNotify=true
+PrefersNonDefaultGPU=true

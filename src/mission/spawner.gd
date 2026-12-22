@@ -377,6 +377,17 @@ func _activate_aircraft(
 	aircraft: Aircraft, group: SpawnGroupDef, index: int, ground_pos: Vector2, heading: float, band: int
 ) -> void:
 	aircraft.activate(ground_pos, heading, band)
+	var drone: DroneDef = aircraft.definition.drone
+	if drone != null and drone.kind == DroneDef.Kind.HORNET:
+		# Kamikaze drones (M4-11) fly a cheap pursuit pilot instead of the full AI.
+		var hornet_patrol: Node3D = marker(group.patrol_marker) as Node3D if group.patrol_marker != &"" else null
+		var centre: Vector2 = ground_pos
+		if hornet_patrol != null:
+			centre = Vector2(hornet_patrol.global_position.x, hornet_patrol.global_position.z)
+		elif ai_patrol_center != Vector2.INF:
+			centre = ai_patrol_center
+		aircraft.input_source = DroneInputSource.new(aircraft, centre)
+		return
 	var stream: RandomNumberGenerator = Rng.stream(StringName("spawn_%s_%d" % [group.id, index]))
 	var ai: AiInputSource = AiInputSource.new(aircraft, group.ai_profile, stream)
 	var patrol: Node3D = marker(group.patrol_marker) as Node3D if group.patrol_marker != &"" else null

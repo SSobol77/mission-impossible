@@ -92,3 +92,47 @@ class CheckI18nTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class UiLiteralTest(unittest.TestCase):
+    """L6 (M8-09): no literal player-visible text in src/ui."""
+
+    def setUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.src = Path(self._tmp.name)
+
+    def tearDown(self) -> None:
+        self._tmp.cleanup()
+
+    def _write(self, rel: str, body: str) -> None:
+        path = self.src / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(body, encoding="utf-8")
+
+    def test_repository_ui_has_no_literal_text(self) -> None:
+        keys = set(json.loads((check_i18n.DEFAULT_DIR / "en.json").read_text(encoding="utf-8"))["strings"])
+        self.assertEqual(check_i18n.check_ui_sources(check_i18n.DEFAULT_SRC, keys), [])
+
+    def test_literal_text_is_reported(self) -> None:
+        self._write(
+            "mission/screen.gd",
+            'var b: Button = UiKit.button("Retry", retry)\n'
+            '_label.text = "Kills %d" % kills\n'
+            'title.text += "Пауза"\n',
+        )
+        problems = check_i18n.check_ui_sources(self.src, set())
+        self.assertEqual(len(problems), 3, problems)
+        self.assertTrue(all("L6" in p for p in problems))
+
+    def test_keys_placeholders_symbols_and_exemptions_pass(self) -> None:
+        self._write(
+            "mission/screen.gd",
+            'UiKit.label("MENU_SLOTS")\n'
+            '_label.text = "%s\\n%s   %d"\n'
+            'UiKit.stepper("<", step)\n'
+            'UiKit.label(tr("RESULT_RETRY"))\n'
+            '# UiKit.button("Commented out")\n'
+            '_version.text = "Sky Clans %s" % version\n',
+        )
+        self._write("debug/overlay.gd", '_label.text = "FPS %d"\n')
+        self.assertEqual(check_i18n.check_ui_sources(self.src, {"MENU_SLOTS"}), [])

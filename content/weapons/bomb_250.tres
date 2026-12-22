@@ -1,9 +1,12 @@
 [gd_resource type="Resource" script_class="WeaponDef" format=3]
 
 [ext_resource type="Script" path="res://src/data/weapon_def.gd" id="1_def"]
+[ext_resource type="PackedScene" path="res://assets/weapons/neutral/bomb_250/wp_neu_bomb_250.glb" id="2_blue"]
 
 [resource]
 script = ExtResource("1_def")
+store_model_blue = ExtResource("2_blue")
+max_visible_stores = 4
 id = &"bomb_250"
 name_key = &"WEAPON_BOMB_250"
 kind = 2

@@ -4,6 +4,9 @@
 ## markers as yellow diamonds clamped to the rim; the unit painted by the player's Mark gets a ring.
 ## `range_m` comes from the player's AircraftDef.radar_range (M4-01). Redrawn at REFRESH_HZ.
 ## Bad weather (M7-02) hides contacts beyond `range_m × WeatherState.radar_factor()` (a ring shows it).
+## Drones (M4-11): a hostile jammer covering the player fills the scope with noise and hides
+## contacts beyond half the reach; ground units within an allied recon drone's reveal radius show
+## at any distance (clamped to the rim).
 class_name RadarView
 extends Control
 
@@ -11,6 +14,9 @@ const REFRESH_HZ: float = 10.0
 const RIM: Color = Color(0.85, 0.92, 1.0, 0.6)
 const BACKGROUND: Color = Color(0.03, 0.06, 0.1, 0.32)
 const OUTLINE: Color = Color(0.02, 0.04, 0.07, 0.95)
+const NOISE: Color = Color(0.85, 0.92, 1.0, 0.45)
+## Noise specks drawn per redraw while jammed.
+const NOISE_SPECKS: int = 28
 
 @export var range_m: float = 1500.0
 
@@ -93,13 +99,23 @@ func _draw_content() -> void:
 		var reach: float = range_m * WeatherState.radar_factor()
 		if reach < range_m:
 			_batch.add_ring(centre, radius * reach / range_m, 1.5, 40, Color(RIM, 0.6))
+		var targets: Array[CombatTarget] = []
+		if contacts.player.projectile_pool != null:
+			targets = contacts.player.projectile_pool.targets()
+		var team: Team.Faction = contacts.player.definition.team
+		var jammed: bool = DroneEffects.is_jammed(origin, team, targets)
+		if jammed:
+			reach *= 0.5
+			_add_noise(centre, radius)
 		for unit: Node3D in contacts.units:
 			if not HudContacts.unit_alive(unit):
 				continue
 			var pos: Vector3 = HudContacts.unit_position(unit)
 			var ground: Vector2 = Vector2(pos.x, pos.z)
 			if origin.distance_to(ground) > reach:
-				continue
+				var revealed: bool = not unit is Aircraft and DroneEffects.revealed_by_recon(ground, team, targets)
+				if not revealed:
+					continue
 			var at: Vector2 = centre + to_radar(origin, heading, ground, range_m, radius)
 			var kind: HudContacts.Kind = contacts.kind_of(unit)
 			var color: Color = HudContacts.color(kind)
@@ -128,6 +144,17 @@ func _draw_content() -> void:
 	# Keep the flight direction visible at the shared joystick center.
 	_add_arrow(centre, 0.0, radius * 0.1, Color.WHITE)
 	_batch.submit(self)
+
+
+## Jammer noise (M4-11): specks at pseudo-random spots that change every redraw (hash of the redraw
+## count; presentation only, no gameplay RNG stream).
+func _add_noise(centre: Vector2, radius: float) -> void:
+	for i: int in NOISE_SPECKS:
+		var h: int = hash(redraws * 131 + i * 7919)
+		var angle: float = float(h & 0xFFFF) / 65535.0 * TAU
+		var dist: float = sqrt(float((h >> 16) & 0xFFFF) / 65535.0) * radius * 0.95
+		var at: Vector2 = centre + Vector2.from_angle(angle) * dist
+		_batch.add_rect(Rect2(at - Vector2(1.5, 1.5), Vector2(3.0, 3.0)), NOISE)
 
 
 ## Filled heading arrow with a dark outline.

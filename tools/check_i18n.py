@@ -18,7 +18,11 @@ Rules (each problem is one line ``<file>: <message>``; exit code 1 on any proble
 - L5 every text has the same printf placeholders (``%s``, ``%d``, ``%.1f``, ``%%``) and the same
   ``{name}`` placeholders as the English text, as a multiset (order may change).
 
-Usage: python3 tools/check_i18n.py [--dir i18n]
+- L6 (M8-09) no literal player-visible text in ``src/ui/**/*.gd``: a string literal containing a letter
+  passed to ``UiKit.button/label/stepper`` or assigned to ``.text``. Text goes through ``tr("KEY")``.
+  Developer-only screens (``UI_EXEMPT_DIRS``) and the lines in ``UI_ALLOWED`` are exempt.
+
+Usage: python3 tools/check_i18n.py [--dir i18n] [--src src/ui]
 """
 
 from __future__ import annotations
@@ -36,6 +40,15 @@ REFERENCE = "en"
 MEMBERS = {"locale", "name", "strings"}
 RE_TAG = re.compile(r"^[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-(?:[A-Z]{2}|\d{3}))?$")
 RE_KEY = re.compile(r"^[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*$")
+# L6: literal text where the player sees it. A letter (any script) inside the first string literal.
+RE_UI_LITERAL = re.compile(r'(?:UiKit\.(?:button|label|stepper)\(|\.text\s*\+?=\s*)"([^"\\]*(?:\\.[^"\\]*)*)"')
+RE_LETTER = re.compile(r"[^\W\d_]")
+DEFAULT_SRC = ROOT / "src" / "ui"
+# Debug overlay and layout audit are developer tools, never shown in release builds.
+UI_EXEMPT_DIRS = ("debug",)
+UI_EXEMPT_FILES = ("layout_audit.gd",)
+# Literal text that is the same in every language: the game title and the tier code (T1-T3).
+UI_ALLOWED = ('"Sky Clans %s"', '"%s · T%d"')
 RE_PLACEHOLDER = re.compile(r"%[-+0 #]*\d*(?:\.\d+)?[sdfixXc%]|\{[A-Za-z_]\w*\}")
 
 
@@ -145,11 +158,39 @@ def check_dir(directory: Path) -> list[str]:
     return problems
 
 
+def check_ui_sources(src: Path, keys: set[str]) -> list[str]:
+    """L6: literal player-visible text in GDScript UI code. A literal that is a translation key is fine:
+    Controls auto-translate their text. Placeholders and escapes are not text."""
+    problems: list[str] = []
+    for path in sorted(src.rglob("*.gd")):
+        rel = path.relative_to(src)
+        if rel.parts[0] in UI_EXEMPT_DIRS or path.name in UI_EXEMPT_FILES:
+            continue
+        for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
+            code = line.split("#", 1)[0] if line.lstrip().startswith("#") else line
+            if not code.strip() or any(allowed in code for allowed in UI_ALLOWED):
+                continue
+            for match in RE_UI_LITERAL.finditer(code):
+                literal = match.group(1)
+                if literal in keys:
+                    continue
+                if RE_LETTER.search(RE_PLACEHOLDER.sub("", re.sub(r"\\[ntr\\\"]", "", literal))):
+                    problems.append(f"{path.relative_to(ROOT) if path.is_relative_to(ROOT) else path}:{number}: "
+                                    f'L6 literal UI text "{literal}" (use tr("KEY"))')
+    return problems
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Check i18n/<tag>.json language files")
     parser.add_argument("--dir", type=Path, default=DEFAULT_DIR)
+    parser.add_argument("--src", type=Path, default=DEFAULT_SRC, help="UI sources for rule L6")
     args = parser.parse_args(argv)
     problems = check_dir(args.dir)
+    reference_path = args.dir / f"{REFERENCE}.json"
+    keys: set[str] = set()
+    if reference_path.is_file():
+        keys = set(json.loads(reference_path.read_text(encoding="utf-8")).get("strings", {}))
+    problems += check_ui_sources(args.src, keys)
     for problem in problems:
         print(f"check_i18n: {problem}", file=sys.stderr)
     if not problems:

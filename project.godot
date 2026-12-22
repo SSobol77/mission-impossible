@@ -7,7 +7,7 @@ config_version=5
 
 config/name="Sky Clans"
 config/description="Pseudo-3D air combat: Blue vs Red clans."
-config/version="0.0.1"
+config/version="1.0.0"
 run/main_scene="res://src/ui/boot/boot.tscn"
 config/features=PackedStringArray("4.8", "Mobile")
 config/icon="res://icon.svg"
@@ -29,6 +29,10 @@ UiScale="*res://src/ui/ui_scale.gd"
 
 [debug]
 
+file_logging/enable_file_logging=true
+file_logging/enable_file_logging.pc=true
+file_logging/log_path="user://logs/godot.log"
+file_logging/max_log_files=5
 gdscript/warnings/exclude_addons=true
 gdscript/warnings/untyped_declaration=2
 gdscript/warnings/inferred_declaration=0

@@ -29,6 +29,10 @@ var sam_locks: int = 0
 var radar_tracks: PackedInt32Array = PackedInt32Array([0, 0, 0])
 ## Decoy drone (M4-08): an air target that AA guns and SAM sites prefer over real aircraft.
 var is_decoy: bool = false
+## Drone behaviour of the owning unit (M4-11); null for every other unit. DroneEffects reads it.
+var drone: DroneDef
+## Watcher drone (M4-11): true once its alert is raised (cleared on respawn).
+var alert_active: bool = false
 
 
 func _init(p_health: Health, p_radius: float, p_band: AltitudeBand.Band, p_ground_pos: Vector2) -> void:

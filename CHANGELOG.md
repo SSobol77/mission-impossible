@@ -5,8 +5,21 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [S
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-19
+
 ### Added
-- Planning baseline: game design, stack ADRs, architecture, backlog M0–M8, implementation index.
-- Asset specifications: art bible, VFX/animation/video, audio, UI, mission maps, asset catalogue.
-- Repository hygiene: `.gitignore`, `.gitattributes` with Git LFS rules, `ASSETS_LICENSES.md`,
-  SPDX header convention (M0-01).
+- Campaign: 21 missions in four acts (Border Skies, Iron Valley, Ash Coast, Red Citadel) on a sector map,
+  with recon, CAS, strike, escort, convoy, interception and finale roles, stars, credits and upgrades.
+- Three aircraft roles (scout, fighter, bomber) in three tiers per clan, wingman orders, decoys, guided and
+  unguided weapons with visible stores, and Red drones (Watcher, Hornet, Static jammer) plus the Blue recon quad.
+- Dogfight mode, real-time cinematics (intro, act intros/outros, finale) and a cinematic gallery.
+- Weather presets (wind, rain, night), adaptive music, radio chatter with subtitles, 94 sound effects.
+- Languages: English, Polish, Russian, Simplified Chinese; language picker.
+- Accessibility: colour-blind palette with shapes, text scale, hold-to-toggle inputs, reduced flashes.
+- Touch, gamepad and keyboard input; safe-area aware UI scaled for phones and tablets.
+- Quality tiers with automatic detection and a frame-time governor; benchmark mode.
+- Local diagnostics (Settings, Copy diagnostic info); no data collection (ADR-011).
+- Packaging: Linux tar.gz with user-local installer, Flatpak bundle, signed Android App Bundle, iOS archive;
+  app icons from the logo; store listings, screenshots and privacy/age-rating answers.
+- Release tooling: `tools/release.py` (version check, bump, notes) and a GitHub Release on `v*` tags.
+- Planning baseline: game design, stack ADRs, architecture, backlog M0-M8, implementation index.

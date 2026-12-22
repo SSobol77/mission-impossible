@@ -53,6 +53,8 @@ var missile_launcher: MissileLauncher
 var bomb_bay: BombBay
 ## Null unless the definition carries decoy drones (Scout T3).
 var decoy_launcher: DecoyLauncher
+## Drone gameplay (M4-11); null unless the definition carries a DroneDef.
+var drone: DroneBrain
 ## Null unless the definition has a rear turret.
 var turret: TurretController
 ## Null unless the definition carries a Mark ability (scouts).
@@ -68,6 +70,8 @@ var active: bool = true
 
 ## Presentation of the model: LOD1, engine loop speed, charred material (M4-10).
 var visual: AircraftVisual = AircraftVisual.new()
+## Secondary-weapon stores under the wings (M4-12).
+var mounts: WeaponMounts = WeaponMounts.new()
 var _muzzle: MuzzleState = MuzzleState.new()
 var _secondary_was_down: bool = false
 var _special_was_down: bool = false
@@ -135,6 +139,8 @@ func _build_from_definition() -> void:
 	if definition.decoy != null:
 		decoy_launcher = DecoyLauncher.new(definition.decoy)
 		decoy_launcher.build(self)
+	combat_target.drone = null
+	drone = DroneBrain.new(definition.drone, combat_target) if definition.drone != null else null
 	_muzzle.team = definition.team
 	flight.out_of_bounds_warning.connect(out_of_bounds_warning.emit)
 	flight.band_changed.connect(band_changed.emit)
@@ -146,6 +152,15 @@ func _build_from_definition() -> void:
 	_apply_model()
 	visual = AircraftVisual.new()
 	visual.setup(_model, definition.model_lod1, definition.lod1_distance)
+	mounts = WeaponMounts.new()
+	mounts.build(
+		_model,
+		secondary_weapon(),
+		secondary_ammo_left(),
+		definition.team,
+		definition.hardpoints,
+		definition.lod1_distance if definition.model_lod1 != null else 0.0
+	)
 
 
 ## Teleports the aircraft (mission start, respawn) without interpolating from the old pose.
@@ -166,6 +181,8 @@ func respawn(ground_pos: Vector2, heading: float, start_band: int = -1) -> void:
 	visual.set_damaged(false)
 	_secondary_was_down = false
 	_special_was_down = false
+	if drone != null:
+		drone.reset()
 	input_source.reset()
 	place(ground_pos, heading, start_band)
 
@@ -215,6 +232,8 @@ func _physics_process(delta: float) -> void:
 	var ground_pos: Vector2 = Vector2(flight.position.x, flight.position.z)
 	var velocity: Vector3 = flight.velocity()
 	combat_target.update(ground_pos, flight.effective_band(), Vector2(velocity.x, velocity.z))
+	if drone != null and projectile_pool != null:
+		drone.update(delta, self, projectile_pool.targets())
 	if not health.is_dead():
 		_update_weapons(intent, delta, ground_pos)
 	_secondary_was_down = intent.fire_secondary
@@ -226,7 +245,26 @@ func _process(_delta: float) -> void:
 	if definition.cruise_speed > 0.0:
 		visual.set_speed_ratio(flight.speed / definition.cruise_speed)
 	visual.set_damaged(health.ratio() < definition.damaged_hp_ratio and not health.is_dead())
+	mounts.set_remaining(secondary_ammo_left())
 	_update_muzzle_flash()
+
+
+## The missile or bomb weapon fired by the secondary input; null without one.
+func secondary_weapon() -> WeaponDef:
+	if missile_launcher != null:
+		return missile_launcher.weapon
+	if bomb_bay != null:
+		return bomb_bay.weapon
+	return null
+
+
+## Missiles or bombs left (0 without a secondary weapon).
+func secondary_ammo_left() -> int:
+	if missile_launcher != null:
+		return missile_launcher.ammo_left
+	if bomb_bay != null:
+		return bomb_bay.ammo_left
+	return 0
 
 
 ## FX-MUZZLE-MG: the flash shows for one rendered frame after each fired round, rolled by the
@@ -283,7 +321,11 @@ func _update_weapons(intent: ControlIntent, delta: float, ground_pos: Vector2) -
 		if bomb_bay.weapon.guided and bomb_pool != null:
 			bomb_pool.steer_guided(self, intent.steer.x)
 	if decoy_launcher != null:
-		decoy_launcher.update(delta, secondary_pressed, _muzzle, flight.position.y, projectile_pool)
+		var decoy: Decoy = decoy_launcher.update(delta, secondary_pressed, _muzzle, flight.position.y, projectile_pool)
+		if decoy != null and missile_pool != null:
+			missile_pool.lure_missiles(
+				combat_target, decoy.combat_target, definition.decoy.missile_lure_chance, Rng.stream(&"decoy_lure")
+			)
 	if turret != null and projectile_pool != null:
 		turret.update(delta, _muzzle, projectile_pool.targets(), projectile_pool, Rng.stream(&"weapons"))
 	if mark_ability != null:

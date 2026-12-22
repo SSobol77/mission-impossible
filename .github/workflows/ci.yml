@@ -82,6 +82,9 @@ jobs:
       - name: Implementation index check
         run: python3 tools/impl_index.py check
 
+      - name: Release version fields (M8-08, project.godot vs presets, metainfo, CHANGELOG)
+        run: python3 tools/release.py check
+
       - name: Tool unit tests
         run: python3 -m unittest discover -s tests/tools
 
@@ -106,6 +109,8 @@ jobs:
           python3 tools/gen_palette.py --check
           python3 tools/gen_placeholder_models.py --check
           python3 tools/gen_aircraft_lods.py --check
+          python3 tools/gen_weapon_models.py --check
+          python3 tools/gen_drone_models.py --check
           python3 tools/gen_test_map.py --check
           python3 tools/gen_border_kit.py --check
           python3 tools/gen_biome_kits.py --check
@@ -116,6 +121,8 @@ jobs:
           python3 tools/gen_music.py --check
           python3 tools/gen_cinematics.py --check
           python3 tools/gen_icons.py --check
+          python3 tools/gen_app_icons.py --check
+          python3 tools/store_assets.py --check-listing
           python3 tools/gen_invalid_fixtures.py --check
 
       - name: Lint (gdformat + gdlint)
@@ -156,6 +163,12 @@ jobs:
         run: |
           timeout 600 xvfb-run -a -s "-screen 0 1920x1080x24" "$GODOT_BIN" --rendering-driver opengl3 --resolution 1280x720 \
             --path . res://tools/probe_biome_kits.tscn 2>&1 | grep '"biome_kit"'
+          test "${PIPESTATUS[0]}" -eq 0
+
+      # Budget is 0.5 ms on the Linux reference machine (docs/04 §5); shared CI runners get 2x headroom.
+      - name: Hornet swarm probe (6 Hornets, budget 0.5 ms/frame on reference)
+        run: |
+          PROBE_BUDGET_MS=1.0 timeout 600 "$GODOT_BIN" --headless --path . res://tools/probe_hornets.tscn 2>&1 | grep '"hornets"'
           test "${PIPESTATUS[0]}" -eq 0
 
       # Budget is 2 ms on the Linux reference machine (docs/07); shared CI runners get 2x headroom.

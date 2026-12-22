@@ -81,3 +81,19 @@ Risks accepted: x.0 release is fresh → pin 4.8.x, upgrade to the first patch r
 ### ADR-010 — Save data format
 - **Decision:** JSON in `user://save/slot_N.json` with `schema_version`, written atomically (write `*.tmp`, fsync where available, rename). Corrupt file → load last backup `slot_N.bak.json`.
 - **Consequences:** Human-readable, diffable, migration functions per schema version.
+
+### ADR-011 — Crash and error reporting: local logs only (M8-06)
+- **Context:** v1.0 is offline, has no accounts and promises no data collection (`docs/store/`, M8-04). An opt-in
+  remote reporter (Sentry-style SDK or a self-hosted endpoint) would need a GDExtension or HTTP client, the
+  Android `INTERNET` permission, a consent screen, a privacy policy and store data-safety answers that declare
+  crash data, plus a server to run and keep — for a GPL hobby release with a small player base.
+- **Decision:** No remote reporting. Godot file logging is on for every platform (`debug/file_logging/*`:
+  `user://logs/godot.log`, 5 files kept); release builds write errors, warnings and the engine crash backtrace
+  there. Settings has **Copy diagnostic info**: `Diagnostics` (`src/core/diagnostics.gd`) puts a report on the
+  clipboard — build, OS, device model, CPU, GPU/API, quality tier, language and the last 40 log lines — with the
+  user data and home paths replaced by `user://` and `~`. Players paste it into a GitHub issue themselves.
+  Store consoles (Play Console Android vitals, App Store Connect crash reports from users who share analytics
+  with developers) give aggregate crash data without any code in the game.
+- **Consequences:** No `INTERNET` permission, no consent screen; privacy answers stay "no data collected".
+  Crashes are seen later and only when players report them; revisit for a post-launch update if store crash
+  rates (vitals) show a problem that logs cannot explain.
