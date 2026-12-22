@@ -107,7 +107,9 @@ the GitHub Actions macOS runner: workflow `test-ios-simulator.yml` (Actions → 
 → Run workflow, also on PRs touching its tools).
 
 - `tools/export_ios.sh --simulator` exports the Xcode project (preset `iOS`) and builds it for the
-  simulator (arm64 when the template has it, else x86_64 under Rosetta), ad-hoc signed; no Apple Developer account or secrets.
+  simulator, ad-hoc signed; no Apple Developer account or secrets. The 4.8 template has libgodot
+  for the simulator as x86_64 only and AccessKit as arm64 only, so this build is x86_64 with no-op
+  AccessKit stubs (no screen reader). It runs on the Intel image `macos-26-intel`.
 - `tools/ios_simulator_smoke.sh <app> <out> iphone ipad` boots the newest available iPhone and
   iPad simulators of the newest iOS runtime and per device: (1) normal start, the app must still be
   running after 25 s, main-menu screenshot; (2) start with `-- --benchmark`, screenshots during the
