@@ -49,6 +49,20 @@ func test_paused_frames_are_not_measured() -> void:
 	governor.free()
 
 
+func test_slow_frames_while_shaders_compile_are_not_measured() -> void:
+	var governor: QualityGovernor = _governor()
+	# QA F1: with an empty shader cache a pipeline is compiled every second for 20 s.
+	for i: int in 20:
+		for frame: int in 20:
+			governor.sample(50.0, false, i + 1)
+	assert_int(Quality.current_tier()).is_equal(QualityProfile.Tier.HIGH)
+	# Compilation is over and the frames are still slow: this is the device.
+	for frame: int in 65:
+		governor.sample(50.0, false, 20)
+	assert_int(Quality.current_tier()).is_equal(QualityProfile.Tier.MEDIUM)
+	governor.free()
+
+
 func test_leaving_the_mission_restores_the_user_tier() -> void:
 	var governor: QualityGovernor = _governor()
 	_feed(governor, 30.0, 3.1)

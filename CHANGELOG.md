@@ -5,6 +5,13 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [S
 
 ## [Unreleased]
 
+### Fixed
+- Quitting while music plays no longer leaves audio resources behind (`SkyClans.py --check` reported an error).
+- HUD: radio messages no longer cover the HP bar or the weapon buttons.
+- Phones: "Fly mission" on the campaign map and "Launch" in the hangar are always visible, without scrolling.
+- First start: the quality tier no longer drops to LOW while shaders are compiled for the first time.
+- Android tablets: the game stays in landscape (the export presets now mark it as a game).
+
 ## [1.0.0] - 2026-12-19
 
 ### Added

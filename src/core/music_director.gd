@@ -22,6 +22,8 @@ const BUS: StringName = &"Music"
 ## Gain treated as silence (stems keep running underneath).
 const SILENT_DB: float = -60.0
 const SILENT_LINEAR: float = 0.001
+## Longer than two mix buffers of the slowest audio driver (dummy driver: about 93 ms each).
+const RELEASE_WAIT_MS: int = 200
 
 
 ## One playing track.
@@ -71,16 +73,23 @@ func _ready() -> void:
 	add_child(_stinger)
 
 
-## Releases the streams at quit, so no music resource outlives the tree.
+## Releases the streams at quit, so no music resource outlives the tree. The audio thread drops a
+## stopped playback only after mixing its fade-out, so the engine must not shut down before that:
+## otherwise it reports the stream as leaked and `SkyClans.py --check` fails (QA F5).
 func _exit_tree() -> void:
+	# The players left the tree first, so `playing` is already false here.
+	var had_stream: bool = not _decks.is_empty() or (_stinger != null and _stinger.stream != null)
 	for deck: Deck in _decks:
 		deck.player.stop()
 		deck.player.stream = null
 		deck.sync = null
 	_decks.clear()
 	if _stinger != null:
+		_stinger.stop()
 		_stinger.stream = null
 	library = null
+	if had_stream:
+		OS.delay_msec(RELEASE_WAIT_MS)
 
 
 func _process(delta: float) -> void:

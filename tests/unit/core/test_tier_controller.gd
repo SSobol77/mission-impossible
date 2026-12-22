@@ -54,6 +54,21 @@ func test_each_further_step_needs_another_full_window() -> void:
 	assert_int(_run(controller, 30.0, 9.2)).is_equal(3)
 
 
+func test_one_burst_of_slow_frames_does_not_step() -> void:
+	var controller: TierController = TierController.new(3.0, 0.0, 2)
+	assert_int(_run(controller, 30.0, 3.1)).is_equal(0)
+	assert_int(_run(controller, 16.7, 6.0)).is_equal(0)
+	# The good windows in between reset the count.
+	assert_int(_run(controller, 30.0, 3.1)).is_equal(0)
+
+
+func test_two_windows_in_a_row_step_once() -> void:
+	var controller: TierController = TierController.new(3.0, 0.0, 2)
+	assert_int(_run(controller, 30.0, 5.9)).is_equal(0)
+	assert_int(_run(controller, 30.0, 0.3)).is_equal(1)
+	assert_int(_run(controller, 30.0, 5.5)).is_equal(0)
+
+
 func test_warmup_is_ignored() -> void:
 	var controller: TierController = TierController.new(3.0, 2.0)
 	# 2 s warm-up + 3 s window of slow frames: the step comes at about 5 s, not 3 s.

@@ -24,6 +24,10 @@ const EDGE_PAD: float = 16.0
 const GROUP: StringName = &"mission_hud"
 ## Status panel (HP, band, ammo) size and objective tracker placement, viewport units.
 const STATUS_SIZE: Vector2 = Vector2(380, 190)
+## Radio box size and, on touch screens, its smallest width and its place under the mission prompt.
+const RADIO_SIZE: Vector2 = Vector2(840, 80)
+const RADIO_MIN_WIDTH: float = 280.0
+const RADIO_TOUCH_TOP: float = 190.0
 const OBJECTIVES_LEFT: float = 110.0
 const OBJECTIVES_WIDTH: float = 790.0
 const STATE_ICONS: PackedStringArray = ["·", "▸", "✓", "✗"]
@@ -358,6 +362,14 @@ func _position_touch_radar() -> void:
 		_status.set_anchors_preset(Control.PRESET_TOP_LEFT)
 		_status.position = status_rect.position
 		_status.size = status_rect.size
+		if _radio != null:
+			var radar_rect: Rect2 = Rect2(radar_top_left, radar_bottom_right - radar_top_left)
+			var radio_top: float = maxf(RADIO_TOUCH_TOP, pause_rect.end.y + EDGE_PAD)
+			var radio_rect: Rect2 = HudTouchGeometry.radio_rect_between(
+				radar_rect, cluster, frame_size, radio_top, RADIO_SIZE, EDGE_PAD, RADIO_MIN_WIDTH
+			)
+			_anchor(_radio, Control.PRESET_TOP_LEFT, radio_rect.position, radio_rect.end)
+			_radio.grow_vertical = Control.GROW_DIRECTION_END
 	if _objectives != null:
 		var left: float = OBJECTIVES_LEFT
 		if pause_rect.position.x < frame_size.x * 0.5:
@@ -549,7 +561,15 @@ func _build() -> void:
 	for node: Control in [_hp, _band, _ammo]:
 		status.add_child(node)
 	_radio = _component("hud_radio_box")
-	_anchor(_radio, Control.PRESET_CENTER_BOTTOM, Vector2(-420, -250), Vector2(420, -170))
+	# Above the status panel, which it would cover otherwise (QA F4); a long line grows it upwards.
+	var radio_bottom: float = -STATUS_SIZE.y - EDGE_PAD
+	_anchor(
+		_radio,
+		Control.PRESET_CENTER_BOTTOM,
+		Vector2(-RADIO_SIZE.x * 0.5, radio_bottom - RADIO_SIZE.y),
+		Vector2(RADIO_SIZE.x * 0.5, radio_bottom)
+	)
+	_radio.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_frame.add_child(_radio)
 	_warning = _component("hud_warning_banner")
 	_anchor(_warning, Control.PRESET_CENTER_TOP, Vector2(-400, 60), Vector2(400, 104))

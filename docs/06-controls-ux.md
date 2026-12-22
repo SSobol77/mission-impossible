@@ -67,7 +67,7 @@ ground square, objectives yellow diamonds; in touch mode it shares the joystick 
 its intermediate range ring), `OffscreenIndicators` (enemy aircraft and active
 objective markers: edge arrow + band letter or ◆ + distance quantised to 10 m / 0.1 km, objective
 diamond on screen), `LockWarning` (red border pulse + triangle + LOCK / SAM LOCK (M4-05) / MISSILE text), radio box
-(`SPEAKER: text`, queued, `duration_s`) and the end banner. Updates: signals for objectives, radio,
+(`SPEAKER: text`, queued, `duration_s`; on touch screens under the mission prompt between radar and action buttons, on desktop above the status panel) and the end banner. Updates: signals for objectives, radio,
 end, HP, band, threats and spawned units; 10 Hz for timer and ammo; per frame only indicator
 placement and the lock pulse. Safe area: `MissionHud.safe_margins(window, safe_rect, viewport)` in
 fullscreen. Cost: `tools/probe_hud.tscn` (HUD self-timing: `_process` + radar/indicator `_draw`).

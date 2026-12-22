@@ -366,10 +366,15 @@ func _build() -> void:
 		details.move_child(preview, 0)
 	else:
 		columns.add_child(preview)
-	var details_scroll: ScrollContainer = UiKit.scroll_area()
-	details_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL if compact else Control.SIZE_FILL
-	details_scroll.add_child(details)
-	columns.add_child(details_scroll)
+	# Launch and Back stay visible under the scrolling details (QA F3).
+	# The wide compact column has room for both side by side, which leaves more height for the details.
+	var actions: BoxContainer = UiKit.hbox() if compact else UiKit.vbox()
+	for button: Button in [launch_button, back_button]:
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		actions.add_child(button)
+	var details_column: VBoxContainer = UiKit.pinned_column(details, actions)
+	details_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL if compact else Control.SIZE_FILL
+	columns.add_child(details_column)
 
 
 ## True when a viewport `width` units wide is too narrow for list, preview and details side by side.
@@ -472,8 +477,6 @@ func _build_details() -> VBoxContainer:
 	launch_button.name = "LaunchButton"
 	back_button = UiKit.button(tr(&"HANGAR_BACK"), go_back, UiSounds.BACK)
 	back_button.name = "BackButton"
-	box.add_child(launch_button)
-	box.add_child(back_button)
 	return box
 
 
