@@ -99,3 +99,9 @@ depends: M8-07, M8-05, M8-04
 
 **Acceptance criteria**
 - [ ] Tag triggers all build workflows; GitHub Release with Linux artifacts; Play production rollout and App Store submission initiated (owner actions).
+
+_Status (M8-08, partial): version set to 1.0.0 everywhere (`tools/release.py bump`, `check` in CI); every
+`build-*.yml` runs on `v*` tags and `build-linux.yml` job `release` publishes the GitHub Release with the
+tar.gz, Flatpak and checksums and the CHANGELOG section. The tag itself waits for M8-07 (physical device
+pass, zero P0/P1); store rollout and submission, keys, accounts, trademark search and the privacy policy URL
+are owner steps listed in `docs/release/README.md`._

@@ -160,6 +160,12 @@ for the keystore and the key, so the key password must equal `ANDROID_KEYSTORE_P
 - Single source of truth: `project.godot` `application/config/version`; export script derives others.
 - Release flow: `main` always shippable → tag `vX.Y.Z` → all build workflows → GitHub Release with Linux artifacts → manual store upload (Play internal track, TestFlight). Privacy and age-rating answers for the consoles: `docs/store/` (M8-04).
 - Changelog: `CHANGELOG.md`, Keep a Changelog format.
+- `python3 tools/release.py check` (CI) enforces the above: Android `version/code` in every Android preset,
+  empty Android `version/name` and iOS version fields (Godot fills them from `config/version`), the newest
+  Flatpak metainfo `<release>` and a dated `CHANGELOG.md` section. `release.py bump X.Y.Z` sets them all;
+  `release.py notes` prints the section used as the GitHub Release text.
+- Tag `vX.Y.Z`: `build-linux.yml` job `release` checks the tag against the version, verifies the artifact
+  checksums and creates the GitHub Release. Owner steps and the cut procedure: [docs/release/README.md](release/README.md).
 
 ## 6. Android release bundle and Play Console (M6-01)
 

@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-2.0-only
 # Linux x86_64 release export -> tar.gz + Flatpak bundle artifacts. Runs on main, tags, manual and PRs touching export inputs.
+# On a vX.Y.Z tag the release job publishes the GitHub Release with these artifacts (M8-08).
 name: Build Linux
 
 on:
@@ -14,6 +15,7 @@ on:
       - "packaging/linux/**"
       - "tools/build_flatpak.sh"
       - "packaging/flatpak/**"
+      - "tools/release.py"
       - ".github/workflows/build-linux.yml"
   workflow_dispatch:
 
@@ -115,3 +117,49 @@ jobs:
             build/sky-clans-linux-x86_64.flatpak
             build/sky-clans-linux-x86_64.flatpak.sha256
           if-no-files-found: error
+
+  # M8-08: a vX.Y.Z tag publishes the GitHub Release with the Linux artifacts and the CHANGELOG section.
+  # Store uploads (Play production, App Store submission) stay manual owner steps: docs/release/README.md.
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: linux
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout (SHA-256 repository)
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          git init -q --object-format=sha256 .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          auth=$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)
+          git config http.https://github.com/.extraheader "AUTHORIZATION: basic ${auth}"
+          git fetch -q --depth=1 origin "${GITHUB_SHA}"
+          git checkout -q --detach FETCH_HEAD
+
+      - name: Version fields match the tag
+        run: python3 tools/release.py check --tag "${GITHUB_REF_NAME}"
+
+      - name: Download Linux artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: sky-clans-linux-x86_64
+          path: dist
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          python3 tools/release.py notes > /tmp/notes.md
+          # The .sha256 files name build/ paths, so compare the digests directly.
+          for sum in dist/*.sha256; do
+            want=$(cut -d' ' -f1 "$sum")
+            have=$(sha256sum "${sum%.sha256}" | cut -d' ' -f1)
+            [ "$want" = "$have" ] || { echo "checksum mismatch: ${sum%.sha256}" >&2; exit 1; }
+          done
+          gh release create "${GITHUB_REF_NAME}" dist/* --repo "${GITHUB_REPOSITORY}" \
+            --title "Sky Clans ${GITHUB_REF_NAME#v}" --notes-file /tmp/notes.md --verify-tag
