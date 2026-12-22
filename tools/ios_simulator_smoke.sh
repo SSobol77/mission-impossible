@@ -11,7 +11,7 @@
 # The simulator renders through the Mac's GPU: its frame times are not device numbers.
 # Usage: tools/ios_simulator_smoke.sh <app> <out_dir> [iphone] [ipad]
 # Environment: MENU_SECONDS (default 25), BENCH_SECONDS (PerfCapture length, default 60),
-#              BENCH_TIMEOUT (default 300)
+#              BENCH_TIMEOUT (default 300), LAUNCH_ATTEMPTS (default 6, 20 s apart)
 # Exit status: 0 when every device passed the menu check; 1 otherwise. A missing benchmark CSV is
 # reported in the summary but does not fail the run.
 set -euo pipefail
@@ -24,10 +24,12 @@ kinds=("$@")
 MENU_SECONDS="${MENU_SECONDS:-25}"
 BENCH_SECONDS="${BENCH_SECONDS:-60}"
 BENCH_TIMEOUT="${BENCH_TIMEOUT:-300}"
+LAUNCH_ATTEMPTS="${LAUNCH_ATTEMPTS:-6}"
 
 [ "$(uname -s)" = Darwin ] || { echo "ios_simulator_smoke: needs macOS with Xcode" >&2; exit 2; }
 [ -d "$app" ] || { echo "ios_simulator_smoke: no app at $app" >&2; exit 2; }
 bundle=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Info.plist")
+executable=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$app/Info.plist")
 mkdir -p "$out"
 summary="$out/summary.md"
 {
@@ -38,6 +40,7 @@ summary="$out/summary.md"
 	echo "| Device | Runtime | Menu start | Benchmark | Notes |"
 	echo "|---|---|---|---|---|"
 } >"$summary"
+touch "$summary.start"
 
 # Prints "<udid>\t<name>\t<runtime>" of the newest available device of the class, or nothing.
 pick_device() {
@@ -72,6 +75,47 @@ app_running() {
 	xcrun simctl spawn "$1" launchctl list 2>/dev/null | grep -q "UIKitApplication:$bundle"
 }
 
+# Prints a progress line with the elapsed time, so that a slow or stuck step shows in the CI log.
+step() {
+	echo "[$((SECONDS / 60))m$((SECONDS % 60))s] $*"
+}
+
+# Starts the app: launch <udid> <log prefix> [app arguments]. SpringBoard refuses launches
+# (FBSOpenApplicationServiceErrorDomain) while a freshly booted device is still busy, so a refused
+# launch is repeated; a crash after the start is not hidden, because app_running checks it later.
+launch() {
+	local udid="$1" log="$2" attempt
+	shift 2
+	for ((attempt = 1; attempt <= LAUNCH_ATTEMPTS; attempt++)); do
+		if xcrun simctl launch --terminate-running-process --stdout="$log.stdout.log" \
+			--stderr="$log.stderr.log" "$udid" "$bundle" "$@" >"$log.launch.log" 2>&1; then
+			step "launched (attempt $attempt)"
+			return 0
+		fi
+		step "launch attempt $attempt refused: $(head -n 1 "$log.launch.log")"
+		sleep 20
+	done
+	return 1
+}
+
+# Why did it not start or stay up: crash reports of the app and the system log lines about it.
+diagnose() {
+	local udid="$1" dir="$2" report
+	step "diagnosis for $bundle"
+	cat "$dir"/*.launch.log "$dir"/*.stdout.log "$dir"/*.stderr.log 2>/dev/null | tail -n 60 || true
+	xcrun simctl spawn "$udid" log show --last 5m --style compact \
+		--predicate "eventMessage CONTAINS \"$bundle\" OR process == \"$executable\"" \
+		>"$dir/system.log" 2>&1 || true
+	grep -iE "error|fault|denied|crash|exit|terminat|dyld|watchdog" "$dir/system.log" | tail -n 40 || true
+	find "$HOME/Library/Logs/DiagnosticReports" -name "$executable*" -newer "$summary.start" \
+		-print 2>/dev/null | while read -r report; do
+		cp "$report" "$dir/" || true
+		echo "--- crash report $(basename "$report")"
+		head -c 6000 "$report"
+		echo
+	done
+}
+
 failed=0
 for kind in "${kinds[@]}"; do
 	line=$(pick_device "$kind")
@@ -86,12 +130,19 @@ for kind in "${kinds[@]}"; do
 	echo "== $kind: $name ($runtime) $udid"
 	xcrun simctl boot "$udid" 2>/dev/null || true
 	xcrun simctl bootstatus "$udid" -b >/dev/null
+	step "booted"
 	xcrun simctl uninstall "$udid" "$bundle" 2>/dev/null || true
 	xcrun simctl install "$udid" "$app"
+	step "installed"
 
 	# 1. Normal start: the main menu must come up and stay up.
-	xcrun simctl launch --terminate-running-process --stdout="$dir/menu.stdout.log" \
-		--stderr="$dir/menu.stderr.log" "$udid" "$bundle" >/dev/null
+	if ! launch "$udid" "$dir/menu"; then
+		diagnose "$udid" "$dir"
+		echo "| $name | $runtime | **FAIL** | — | the simulator refused to launch the app |" >>"$summary"
+		failed=1
+		xcrun simctl shutdown "$udid" 2>/dev/null || true
+		continue
+	fi
 	sleep "$MENU_SECONDS"
 	xcrun simctl io "$udid" screenshot "$dir/menu.png" >/dev/null 2>&1 || true
 	if app_running "$udid"; then
@@ -99,15 +150,14 @@ for kind in "${kinds[@]}"; do
 	else
 		menu="**FAIL**"
 		failed=1
+		diagnose "$udid" "$dir"
 	fi
 	xcrun simctl terminate "$udid" "$bundle" 2>/dev/null || true
 	errors=$(cat "$dir"/menu.*.log 2>/dev/null | grep -cE "SCRIPT ERROR|^ERROR:" || true)
 
 	# 2. Benchmark: Godot reads user arguments after "--" from argv.
 	bench="no CSV"
-	xcrun simctl launch --terminate-running-process --stdout="$dir/bench.stdout.log" \
-		--stderr="$dir/bench.stderr.log" "$udid" "$bundle" -- --benchmark \
-		"--perf-seconds=$BENCH_SECONDS" >/dev/null
+	launch "$udid" "$dir/bench" -- --benchmark "--perf-seconds=$BENCH_SECONDS" || bench="not launched"
 	start=$(date +%s)
 	shot=0
 	while app_running "$udid"; do
@@ -133,8 +183,10 @@ for kind in "${kinds[@]}"; do
 		find "$data" -name "*.log" -path "*logs*" -exec cp {} "$dir/" \; 2>/dev/null || true
 	fi
 	echo "| $name | $runtime | $menu | $bench | $errors error lines in the menu log |" >>"$summary"
+	step "$kind done: menu $menu, benchmark $bench"
 	xcrun simctl shutdown "$udid" 2>/dev/null || true
 done
+rm -f "$summary.start"
 
 cat "$summary"
 exit "$failed"
