@@ -28,6 +28,9 @@ const STATUS_SIZE: Vector2 = Vector2(380, 190)
 const RADIO_SIZE: Vector2 = Vector2(840, 80)
 const RADIO_MIN_WIDTH: float = 280.0
 const RADIO_TOUCH_TOP: float = 190.0
+## Share of the screen height above the player's aircraft (its nose is at about 0.52): on small
+## phones a long radio line starts higher instead of reaching it.
+const RADIO_TOUCH_LIMIT: float = 0.5
 const OBJECTIVES_LEFT: float = 110.0
 const OBJECTIVES_WIDTH: float = 790.0
 const STATE_ICONS: PackedStringArray = ["·", "▸", "✓", "✗"]
@@ -70,6 +73,9 @@ var _ammo: HudAmmoPanel
 var _ammo_text: String = ""
 var _status: VBoxContainer
 var _radio: HudRadioBox
+## Touch layout only (0 = desktop): normal and highest allowed top edge of the radio box.
+var _radio_top: float = 0.0
+var _radio_min_top: float = 0.0
 var _warning: HudWarningBanner
 var _banner: Label
 var _prompt: Label
@@ -370,12 +376,31 @@ func _position_touch_radar() -> void:
 			)
 			_anchor(_radio, Control.PRESET_TOP_LEFT, radio_rect.position, radio_rect.end)
 			_radio.grow_vertical = Control.GROW_DIRECTION_END
+			_radio_top = radio_top
+			_radio_min_top = pause_rect.end.y + EDGE_PAD
+			_lift_radio()
 	if _objectives != null:
 		var left: float = OBJECTIVES_LEFT
 		if pause_rect.position.x < frame_size.x * 0.5:
 			left = maxf(OBJECTIVES_LEFT, pause_rect.end.x + EDGE_PAD)
 		_objectives.offset_left = left
 		_objectives.offset_right = left + OBJECTIVES_WIDTH
+
+
+## Touch layout: moves a tall radio box up so that it ends above the aircraft, but not into the
+## objectives or the tutorial prompt.
+func _lift_radio() -> void:
+	if _radio_top <= 0.0:
+		return
+	var limit: float = _safe.get_viewport_rect().size.y * RADIO_TOUCH_LIMIT - _frame.global_position.y
+	var highest: float = maxf(_radio_min_top, _objectives.get_rect().end.y)
+	if _prompt.visible:
+		highest = maxf(highest, _prompt.position.y + _prompt.get_minimum_size().y + EDGE_PAD)
+	var top: float = HudTouchGeometry.radio_top_above(_radio_top, highest, limit, _radio.size.y)
+	if is_equal_approx(top, _radio.offset_top):
+		return
+	_radio.offset_top = top
+	_radio.offset_bottom = top + RADIO_SIZE.y
 
 
 func set_safe_margins(m: Vector4) -> void:
@@ -592,6 +617,9 @@ func _build() -> void:
 	wingman_radial.name = "WingmanRadial"
 	_anchor(wingman_radial, Control.PRESET_TOP_RIGHT, Vector2(-300, 70), Vector2(-40, 260))
 	_frame.add_child(wingman_radial)
+	for node: Control in [_radio, _objectives, _prompt]:
+		node.resized.connect(_lift_radio)
+	_prompt.visibility_changed.connect(_lift_radio)
 
 
 ## Instance of a HUD component scene (`src/ui/hud/components/<file>.tscn`).
