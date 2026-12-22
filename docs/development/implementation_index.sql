@@ -4870,6 +4870,15 @@ INSERT INTO "artifact_changes" VALUES(115,'i18n/ru.json','modified',NULL,5,1);
 INSERT INTO "artifact_changes" VALUES(115,'i18n/zh-Hans.json','modified',NULL,5,1);
 INSERT INTO "artifact_changes" VALUES(115,'tests/integration/mission/test_campaign_drones.gd','added',NULL,147,0);
 INSERT INTO "artifact_changes" VALUES(115,'tests/integration/mission/test_campaign_drones.gd.uid','added',NULL,1,0);
+INSERT INTO "artifact_changes" VALUES(116,'CLAUDE.md','modified',NULL,1,0);
+INSERT INTO "artifact_changes" VALUES(116,'docs/08-build-release.md','modified',NULL,12,0);
+INSERT INTO "artifact_changes" VALUES(116,'docs/09-testing-qa.md','modified',NULL,4,1);
+INSERT INTO "artifact_changes" VALUES(116,'export_presets.cfg','modified',NULL,67,0);
+INSERT INTO "artifact_changes" VALUES(116,'project.godot','modified',NULL,1,0);
+INSERT INTO "artifact_changes" VALUES(116,'tests/tools/test_android_emulator.py','modified',NULL,3,1);
+INSERT INTO "artifact_changes" VALUES(116,'tests/tools/test_export_presets.py','modified',NULL,23,0);
+INSERT INTO "artifact_changes" VALUES(116,'tests/tools/test_release.py','modified',NULL,2,1);
+INSERT INTO "artifact_changes" VALUES(116,'tools/export_android_emulator.sh','added',NULL,68,0);
 CREATE TABLE artifact_dependencies (
     from_path TEXT NOT NULL REFERENCES artifacts(path),
     to_path   TEXT NOT NULL,                       -- may point to a not-yet-indexed path
@@ -9433,7 +9442,7 @@ CREATE TABLE artifacts (
     created_run  INTEGER REFERENCES runs(id),
     last_run     INTEGER REFERENCES runs(id)
 );
-INSERT INTO "artifacts" VALUES('CLAUDE.md','doc','root','active',1,114);
+INSERT INTO "artifacts" VALUES('CLAUDE.md','doc','root','active',1,116);
 INSERT INTO "artifacts" VALUES('README.md','doc','root','active',1,67);
 INSERT INTO "artifacts" VALUES('tools/impl_index.py','tool','tools','active',1,102);
 INSERT INTO "artifacts" VALUES('tools/sync_backlog.py','tool','tools','active',1,81);
@@ -9444,8 +9453,8 @@ INSERT INTO "artifacts" VALUES('docs/04-aircraft-units.md','doc','docs','active'
 INSERT INTO "artifacts" VALUES('docs/05-campaign-missions.md','doc','docs','active',1,115);
 INSERT INTO "artifacts" VALUES('docs/06-controls-ux.md','doc','docs','active',1,110);
 INSERT INTO "artifacts" VALUES('docs/07-performance-budgets.md','doc','docs','active',1,86);
-INSERT INTO "artifacts" VALUES('docs/08-build-release.md','doc','docs','active',1,113);
-INSERT INTO "artifacts" VALUES('docs/09-testing-qa.md','doc','docs','active',1,104);
+INSERT INTO "artifacts" VALUES('docs/08-build-release.md','doc','docs','active',1,116);
+INSERT INTO "artifacts" VALUES('docs/09-testing-qa.md','doc','docs','active',1,116);
 INSERT INTO "artifacts" VALUES('docs/10-roadmap.md','doc','docs','active',1,81);
 INSERT INTO "artifacts" VALUES('docs/backlog/M0-foundation.md','doc','docs','active',1,1);
 INSERT INTO "artifacts" VALUES('docs/backlog/M1-flight.md','doc','docs','active',1,81);
@@ -9474,7 +9483,7 @@ INSERT INTO "artifacts" VALUES('.gitattributes','other','root','deleted',3,70);
 INSERT INTO "artifacts" VALUES('.gitignore','other','root','deleted',3,108);
 INSERT INTO "artifacts" VALUES('ASSETS_LICENSES.md','doc','root','deleted',3,96);
 INSERT INTO "artifacts" VALUES('CHANGELOG.md','doc','root','deleted',3,109);
-INSERT INTO "artifacts" VALUES('project.godot','config','root','active',4,109);
+INSERT INTO "artifacts" VALUES('project.godot','config','root','active',4,116);
 INSERT INTO "artifacts" VALUES('src/ui/boot/boot.gd','script','ui','active',4,82);
 INSERT INTO "artifacts" VALUES('src/ui/boot/boot.tscn','scene','ui','active',4,4);
 INSERT INTO "artifacts" VALUES('src/ui/main_menu/main_menu.gd','script','ui','active',4,113);
@@ -10623,7 +10632,7 @@ INSERT INTO "artifacts" VALUES('tests/unit/core/test_rng.gd.uid','test','unit','
 INSERT INTO "artifacts" VALUES('.github/workflows/ci.yml','config','ci','active',8,114);
 INSERT INTO "artifacts" VALUES('tests/tools/test_check_architecture.py','test','tools','active',10,10);
 INSERT INTO "artifacts" VALUES('tools/check_architecture.py','tool','tools','active',10,10);
-INSERT INTO "artifacts" VALUES('export_presets.cfg','config','root','active',11,113);
+INSERT INTO "artifacts" VALUES('export_presets.cfg','config','root','active',11,116);
 INSERT INTO "artifacts" VALUES('tools/export_linux.sh','tool','tools','active',11,100);
 INSERT INTO "artifacts" VALUES('.github/workflows/build-linux.yml','config','ci','active',11,109);
 INSERT INTO "artifacts" VALUES('.github/ISSUE_TEMPLATE/bug.md','config','ci','active',12,12);
@@ -10762,7 +10771,7 @@ INSERT INTO "artifacts" VALUES('src/ui/debug/debug_overlay.gd.uid','other','ui',
 INSERT INTO "artifacts" VALUES('src/ui/debug/frame_stats.gd.uid','other','ui','deleted',23,23);
 INSERT INTO "artifacts" VALUES('tests/integration/ui/test_debug_overlay.gd.uid','test','integration','deleted',23,23);
 INSERT INTO "artifacts" VALUES('tests/unit/ui/test_frame_stats.gd.uid','test','unit','deleted',23,23);
-INSERT INTO "artifacts" VALUES('tests/tools/test_export_presets.py','test','tools','active',24,96);
+INSERT INTO "artifacts" VALUES('tests/tools/test_export_presets.py','test','tools','active',24,116);
 INSERT INTO "artifacts" VALUES('tools/export_android.sh','tool','tools','active',24,24);
 INSERT INTO "artifacts" VALUES('.github/workflows/build-android.yml','config','ci','active',24,24);
 INSERT INTO "artifacts" VALUES('src/combat/damage_info.gd','script','combat','active',25,25);
@@ -11702,7 +11711,7 @@ INSERT INTO "artifacts" VALUES('tests/tools/test_index_dependencies.py','test','
 INSERT INTO "artifacts" VALUES('SkyClans.py','tool','launcher','active',66,113);
 INSERT INTO "artifacts" VALUES('tests/tools/test_launcher.py','test','tools','active',66,66);
 INSERT INTO "artifacts" VALUES('docs/Readme_first.md','doc','docs','active',66,67);
-INSERT INTO "artifacts" VALUES('tests/tools/test_android_emulator.py','test','tools','active',67,87);
+INSERT INTO "artifacts" VALUES('tests/tools/test_android_emulator.py','test','tools','active',67,116);
 INSERT INTO "artifacts" VALUES('tools/android_emulator.py','tool','tools','active',67,113);
 INSERT INTO "artifacts" VALUES('src/core/save_data.gd','script','core','active',68,68);
 INSERT INTO "artifacts" VALUES('src/core/save_service.gd','script','core','active',68,69);
@@ -12659,7 +12668,7 @@ INSERT INTO "artifacts" VALUES('assets/branding/android/ui_neu_appicon_adaptive_
 INSERT INTO "artifacts" VALUES('assets/branding/android/ui_neu_appicon_adaptive_fg_432.png.import','asset','branding','deleted',108,108);
 INSERT INTO "artifacts" VALUES('assets/branding/android/ui_neu_appicon_adaptive_mono_432.png.import','asset','branding','deleted',108,108);
 INSERT INTO "artifacts" VALUES('tools/still_capture.gd.uid','tool','tools','deleted',108,108);
-INSERT INTO "artifacts" VALUES('tests/tools/test_release.py','test','tools','active',109,109);
+INSERT INTO "artifacts" VALUES('tests/tools/test_release.py','test','tools','active',109,116);
 INSERT INTO "artifacts" VALUES('tools/release.py','tool','tools','active',109,109);
 INSERT INTO "artifacts" VALUES('docs/release/README.md','doc','docs','active',109,114);
 INSERT INTO "artifacts" VALUES('tests/integration/ui/test_ui_localisation.gd','test','integration','active',110,111);
@@ -12673,7 +12682,8 @@ INSERT INTO "artifacts" VALUES('docs/store/web/sky-clans/terms/index.html','doc'
 INSERT INTO "artifacts" VALUES('tests/integration/mission/test_campaign_drones.gd','test','integration','active',115,115);
 INSERT INTO "artifacts" VALUES('content/ai/blue_recon.tres','resource','ai','active',115,115);
 INSERT INTO "artifacts" VALUES('content/ai/red_drone.tres','resource','ai','active',115,115);
-INSERT INTO "artifacts" VALUES('tests/integration/mission/test_campaign_drones.gd.uid','test','integration','active',115,115);
+INSERT INTO "artifacts" VALUES('tests/integration/mission/test_campaign_drones.gd.uid','test','integration','deleted',115,115);
+INSERT INTO "artifacts" VALUES('tools/export_android_emulator.sh','tool','tools','active',116,116);
 CREATE TABLE decisions (
     id       TEXT PRIMARY KEY,                     -- 'ADR-001', 'D-5'
     title    TEXT NOT NULL,
@@ -17364,6 +17374,15 @@ INSERT INTO "issue_artifacts" VALUES('M7-12','i18n/ru.json',115);
 INSERT INTO "issue_artifacts" VALUES('M7-12','i18n/zh-Hans.json',115);
 INSERT INTO "issue_artifacts" VALUES('M7-12','tests/integration/mission/test_campaign_drones.gd',115);
 INSERT INTO "issue_artifacts" VALUES('M7-12','tests/integration/mission/test_campaign_drones.gd.uid',115);
+INSERT INTO "issue_artifacts" VALUES('M6-10','CLAUDE.md',116);
+INSERT INTO "issue_artifacts" VALUES('M6-10','docs/08-build-release.md',116);
+INSERT INTO "issue_artifacts" VALUES('M6-10','docs/09-testing-qa.md',116);
+INSERT INTO "issue_artifacts" VALUES('M6-10','export_presets.cfg',116);
+INSERT INTO "issue_artifacts" VALUES('M6-10','project.godot',116);
+INSERT INTO "issue_artifacts" VALUES('M6-10','tests/tools/test_android_emulator.py',116);
+INSERT INTO "issue_artifacts" VALUES('M6-10','tests/tools/test_export_presets.py',116);
+INSERT INTO "issue_artifacts" VALUES('M6-10','tests/tools/test_release.py',116);
+INSERT INTO "issue_artifacts" VALUES('M6-10','tools/export_android_emulator.sh',116);
 CREATE TABLE issue_dependencies (
     issue_id      TEXT NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
     depends_on_id TEXT NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
@@ -17597,7 +17616,7 @@ INSERT INTO "issues" VALUES('M4-12','M4','Weapon and munition models','["area:ar
 INSERT INTO "issues" VALUES('M5-11','M5','Border Skies biome kit and Act I maps art pass','["area:art", "prio:P0", "size:L", "type:content"]',95,'in_progress','2026-12-18T22:29:09+00:00');
 INSERT INTO "issues" VALUES('M7-11','M7','Real-time cinematics: intro, act intros/outros, finale; store trailer capture','["area:art", "prio:P1", "size:L", "type:content"]',96,'in_progress','2026-12-19T18:29:19+00:00');
 INSERT INTO "issues" VALUES('M6-11','M6','Combine touch joystick and radar','["area:ui", "prio:P1", "size:S", "type:feature"]',154,'done','2026-12-15T18:42:33+00:00');
-INSERT INTO "issues" VALUES('M6-10','M6','Android emulator export with Compatibility renderer','["area:platform", "prio:P1", "size:S", "type:tech"]',153,'in_progress','2026-12-18T22:59:39+00:00');
+INSERT INTO "issues" VALUES('M6-10','M6','Android emulator export with Compatibility renderer','["area:platform", "prio:P1", "size:S", "type:tech"]',153,'done','2026-12-22T09:32:07+00:00');
 INSERT INTO "issues" VALUES('M8-09','M8','Localise the remaining hardcoded UI text','["area:ui", "prio:P1", "size:S", "type:bug"]',203,'in_progress','2026-12-22T06:19:29+00:00');
 INSERT INTO "issues" VALUES('M7-12','M7','Drones in campaign missions','["area:gameplay", "prio:P2", "size:M", "type:content"]',209,'done','2026-12-22T08:28:19+00:00');
 CREATE TABLE meta (
@@ -17755,6 +17774,7 @@ INSERT INTO "runs" VALUES(112,'M8-08','implementation','m8/M8-08-publisher-glaer
 INSERT INTO "runs" VALUES(113,'M8-08','implementation','m8/M8-08-publisher-glaeron','origin/develop','af1be7f0883aaa0da38237dd53915ea1bd5e6a2988619e98fac0383b7b6e32f2',NULL,'claude','2026-12-22T07:33:29+00:00','2026-12-22T07:35:19+00:00','partial','Android package and iOS bundle ID com.glaeron.skyclans (owner decision), copyright 2027 in credits, D-U-N-S requested by owner.',NULL,NULL);
 INSERT INTO "runs" VALUES(114,'M8-08','implementation','m8/M8-08-store-web-pages','origin/develop','b3ab54e005251c9c47cecc38fff7fdba72459d3f694b59f0326cf2e82fc992d3',NULL,'claude','2026-12-22T08:10:49+00:00','2026-12-22T08:13:25+00:00','partial','tools/gen_store_pages.py renders the Sky Clans privacy policy and terms into self-contained HTML pages ready to upload to glaeron.com (/sky-clans/privacy-policy/, /sky-clans/terms/); CI keeps them in sync with the Markdown.',NULL,NULL);
 INSERT INTO "runs" VALUES(115,'M7-12','implementation','m7/M7-12-campaign-drones','origin/develop','843ed9a97282507c905884178275617700defd12c26a32512c2ce67bfdcd599d',NULL,'claude','2026-12-22T08:28:11+00:00','2026-12-22T08:28:19+00:00','done','Hornets in M12 and M18, the Static jammer in M13 and the Blue recon quadcopter in M17, each announced by a localised radio message; tests, docs and backlog updated.',819,0);
+INSERT INTO "runs" VALUES(116,'M6-10','implementation','m6/M6-10-emulator-preset','origin/develop','1907d7c1ecacdf123f26e0cfe280f923fe930ea0ee2d967bacf4c6b1d3f7dcf7',171,'claude','2026-12-22T09:32:06+00:00','2026-12-22T09:32:07+00:00','done','Tracked Android Emulator preset (x86_64, feature tag emulator -> gl_compatibility), export_android_emulator.sh, preset contract tests; re-recorded after merging develop (run 90 collided), preset aligned with M8 package name, version code, icons and i18n filter',32,0);
 CREATE TABLE symbols (
     path TEXT NOT NULL REFERENCES artifacts(path),
     name TEXT NOT NULL,
@@ -23523,5 +23543,5 @@ SELECT d.* FROM artifact_dependencies d
 LEFT JOIN artifacts a ON a.path = d.to_path AND a.status = 'active'
 WHERE a.path IS NULL;
 DELETE FROM "sqlite_sequence";
-INSERT INTO "sqlite_sequence" VALUES('runs',115);
+INSERT INTO "sqlite_sequence" VALUES('runs',116);
 COMMIT;
