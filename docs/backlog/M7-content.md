@@ -110,6 +110,10 @@ depends: M4-11, M7-04, M7-05
 **Scope:** Place the M4-11 drones that no shipped mission uses yet: a Hornet swarm in M12 (3 Hornets at 160 s, dive on the Blue landing columns), a Static jammer that flies ahead of the east raid in M13, a Blue recon quad over the pass in M17 (reveals the convoy on the radar), and a Hornet swarm with the west raid in M18 (dives on the airfield). Each gets a radio message in all four languages. The economy curve stays in its band (`test_economy_curve`).
 
 **Acceptance criteria**
-- [ ] Hornets, Static and the recon quad each appear in at least one campaign mission, announced by a localised message.
-- [ ] Integration test: the drone groups spawn with the right team, count and timing.
-- [ ] Break-even star share stays 0.69-0.701; `smoke_missions` (record + replay hash) passes for the changed missions.
+- [x] Hornets, Static and the recon quad each appear in at least one campaign mission, announced by a localised message.
+- [x] Integration test: the drone groups spawn with the right team, count and timing.
+- [x] Break-even star share stays 0.69-0.701; `smoke_missions` (record + replay hash) passes for the changed missions.
+
+_Status (M7-12, run 115, PR #210): 3 Hornets at 160 s in M12, Static jammer in M13 (40 s), Blue recon quadcopter
+in M17, 6 Hornets with the M18 west raid; radio messages in 4 languages; `test_campaign_drones.gd`; smoke 4/4
+(250 s, deterministic); M12/M17 role probes win; break-even 0.70._
