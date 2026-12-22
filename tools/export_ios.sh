@@ -95,12 +95,19 @@ mkdir -p "$out_dir"
 
 if [ "$simulator" = true ]; then
 	[ -d "$out_dir/sky-clans.xcodeproj" ] || { echo "export_ios: Godot wrote no Xcode project" >&2; exit 1; }
+	# Entry points the template libraries export, per slice: the device slice links, so a missing
+	# _main in the simulator slice is a template difference, not a project error.
+	for slice in "$out_dir"/sky-clans.xcframework/*/libgodot.a; do
+		echo "export_ios: $(basename "$(dirname "$slice")") exports:" \
+			"$(nm -gU "$slice" 2>/dev/null | awk '$2 == "T" && $3 ~ /main/ { print $3 }' | sort -u | tr '\n' ' ')"
+	done
 	xcodebuild -project "$out_dir/sky-clans.xcodeproj" -scheme sky-clans -sdk iphonesimulator \
 		-configuration Release -destination "generic/platform=iOS Simulator" \
 		-derivedDataPath "$out_dir/derived" ARCHS=arm64 ONLY_ACTIVE_ARCH=NO \
 		CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" DEVELOPMENT_TEAM="" \
 		build >"$out_dir/xcodebuild.log" 2>&1 || {
-		grep -E "error:|Undefined symbols|referenced from|\*\* BUILD" "$out_dir/xcodebuild.log" | head -n 40 >&2
+		grep -E -A3 "error:|Undefined symbols|\*\* BUILD" "$out_dir/xcodebuild.log" | head -n 60 >&2
+		grep -E "^Ld |main\.(m|mm|o)" "$out_dir/xcodebuild.log" | head -n 10 >&2
 		echo "export_ios: xcodebuild simulator build failed (full log: $out_dir/xcodebuild.log)" >&2
 		exit 1
 	}
