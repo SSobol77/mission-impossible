@@ -5,6 +5,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [S
 
 ## [Unreleased]
 
+### Fixed
+- Android tablets: the game stays in landscape (the export presets now mark it as a game).
+
 ## [1.0.0] - 2026-12-19
 
 ### Added

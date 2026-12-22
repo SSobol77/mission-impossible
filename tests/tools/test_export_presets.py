@@ -59,6 +59,14 @@ class ExportPresetsTest(unittest.TestCase):
         self.assertEqual(options["package/signed"], "true")
         self.assertRegex(_unquote(options["package/unique_name"]), r"^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$")
 
+    def test_android_presets_are_games(self) -> None:
+        # Android 16+ ignores the landscape lock on large screens (tablets) unless the app is a game:
+        # 2 = Game in Godot's list; 0 is "Accessibility" and ran in portrait on tablets (QA F2).
+        self.assertEqual(self.project["display"]["window/handheld/orientation"], "4")  # sensor landscape
+        for name in ("Android", "Android Release", "Android Emulator"):
+            _, options = self._preset(name)
+            self.assertEqual(options["package/app_category"], "2", name)
+
     def test_android_release_preset_keeps_mobile_renderer(self) -> None:
         preset, _ = self._preset("Android")
         # The emulator feature tag must not leak into the ARM64 preset (M6-10).
