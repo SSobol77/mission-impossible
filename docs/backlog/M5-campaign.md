@@ -27,7 +27,12 @@ depends: M5-02, M4-03
 **Scope:** `economy.tres` (rewards, upgrade costs); upgrade UI in hangar (Engine, Armor, Weapons, 3 levels); upgrades applied to runtime stats via modifier layer (never mutating `.tres`).
 
 **Acceptance criteria**
-- [ ] Upgraded stats visible in hangar and in-flight (debug overlay); defs on disk unchanged (test).
+- [x] Upgraded stats visible in hangar and in-flight (debug overlay); defs on disk unchanged (test).
+
+_Status (M5-03, run 71; re-verified 2026-12-22 on develop 42d6805): `content/campaign/economy.tres` + `EconomyDef`
+(costs 70/120/200 since M7-10), hangar upgrade rows, `CampaignService.modified_aircraft` duplicates the definition.
+`test_hangar.gd::test_campaign_purchases_reach_flight_without_touching_shared_content` checks the upgraded stats in
+the hangar preview, in flight and in the debug overlay, and that the `.tres` files keep their SHA-256._
 
 ## [M5-04] Campaign map UI and front line
 labels: type:feature, area:ui, prio:P0, size:L
@@ -36,7 +41,11 @@ depends: M5-02
 **Scope:** Stylised map with 12 sectors, mission nodes (locked/available/completed with stars), front-line animation after mission, act header.
 
 **Acceptance criteria**
-- [ ] Mission availability follows `CampaignDef` prerequisites; works on phone and tablet aspect ratios.
+- [x] Mission availability follows `CampaignDef` prerequisites; works on phone and tablet aspect ratios.
+
+_Status (M5-04, run 72; re-verified 2026-12-22 on develop 42d6805): `test_campaign_def.gd` (prerequisites, front line,
+act graphs) and `test_campaign_map.gd` (nodes follow prerequisites, sector flip animates once, phone layout beside /
+tablet layout below); `tools/probe_layout.sh` covers the map on 6 screen shapes._
 
 ## [M5-05] CampaignDef for Act I and unlock rules
 labels: type:content, area:campaign, prio:P0, size:S
