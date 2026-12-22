@@ -115,9 +115,10 @@ depends: M7-08
 **Acceptance criteria**
 - [x] No player-visible literal text in `src/ui/**` outside the translation files (checked in CI).
 - [x] All new keys present in en, pl, ru and zh-Hans; `tools/check_i18n.py` passes.
-- [ ] PL store screenshot set recaptured without English text.
+- [x] PL store screenshot set recaptured without English text.
 
 _Status (M8-09): 59 new keys (briefing, results with star reasons, pause, hangar upgrade rows/role/weapons/
 performance, HUD banner, band and HP captions, Dogfight setup and HUD, campaign load errors) in all four
 languages; `check_i18n.py` rule L6 guards `src/ui` (CI step already runs `check_i18n.py`);
-`tests/integration/ui/test_ui_localisation.gd` checks the Polish texts. Screenshot recapture follows the merge._
+`tests/integration/ui/test_ui_localisation.gd` checks the Polish texts. PR 205: the briefing map numbers objectives
+instead of raw marker ids. All 8 screenshot sets recaptured on develop after both PRs (`--check-shots`: 0 problems)._
