@@ -144,6 +144,15 @@ func prewarm_mission(mission: MissionDef) -> void:
 	prewarm(mission.spawn_groups)
 
 
+## One parked instance per unit def (outside the tree), for `RenderWarmup`.
+func parked_samples() -> Array[Node]:
+	var samples: Array[Node] = []
+	for def: Resource in _pools:
+		if not _pools[def].is_empty():
+			samples.append(_pools[def].back())
+	return samples
+
+
 ## Schedules `group`; false (and an error) when the group or its marker is invalid.
 func request(group: SpawnGroupDef) -> bool:
 	var errors: PackedStringArray = group.validate()

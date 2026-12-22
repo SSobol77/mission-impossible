@@ -121,6 +121,13 @@ How the controller works (M6-04):
   cache the first shots froze the game for about 1 s and 15-20 slow frames followed, which dropped
   every first start on Linux to LOW (QA F1). OpenGL does not report compilations; there the
   two-window rule covers it.
+- `RenderWarmup` (`src/fx/render_warmup.gd`, started by `MissionController` and `DogfightDirector`)
+  removes that freeze: it draws one microscopic proxy per distinct effect, projectile, trail, wreck,
+  parked unit and damage material in the first 8 frames, so their shaders compile while the loading
+  screen is still up. Debian 13, Intel UHD, empty shader cache: the first explosion took 974 ms
+  (Vulkan) and 1056 ms (OpenGL) before, 20 ms after. The first mission start with an empty cache
+  loads about 2 s longer; later starts are unchanged. A new effect or material that only appears in
+  combat must hang below the sandbox at setup or be passed to `RenderWarmup.start`.
 - There is no step-up path.
 - `QualityGovernor` is a child of `MissionController`. It measures real frame times in `_process`
   and skips paused frames, restarting the window after a pause. It stops when the results appear,
