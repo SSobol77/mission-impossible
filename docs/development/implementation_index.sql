@@ -4817,6 +4817,16 @@ INSERT INTO "artifact_changes" VALUES(110,'tests/tools/test_check_i18n.py','modi
 INSERT INTO "artifact_changes" VALUES(110,'tools/check_i18n.py','modified',NULL,42,1);
 INSERT INTO "artifact_changes" VALUES(111,'src/ui/mission/map_preview.gd','modified',NULL,11,2);
 INSERT INTO "artifact_changes" VALUES(111,'tests/integration/ui/test_ui_localisation.gd','modified',NULL,11,0);
+INSERT INTO "artifact_changes" VALUES(112,'docs/01-game-design.md','modified',NULL,1,1);
+INSERT INTO "artifact_changes" VALUES(112,'docs/backlog/M8-release.md','modified',NULL,4,1);
+INSERT INTO "artifact_changes" VALUES(112,'docs/release/README.md','modified',NULL,8,5);
+INSERT INTO "artifact_changes" VALUES(112,'docs/store/README.md','modified',NULL,3,1);
+INSERT INTO "artifact_changes" VALUES(112,'docs/store/app-store-privacy.md','modified',NULL,3,1);
+INSERT INTO "artifact_changes" VALUES(112,'docs/store/play-data-safety.md','modified',NULL,1,1);
+INSERT INTO "artifact_changes" VALUES(112,'docs/store/privacy-policy.md','modified',NULL,29,4);
+INSERT INTO "artifact_changes" VALUES(112,'docs/store/publisher.md','added',NULL,59,0);
+INSERT INTO "artifact_changes" VALUES(112,'docs/store/terms-of-use.md','added',NULL,75,0);
+INSERT INTO "artifact_changes" VALUES(112,'tests/tools/test_store_privacy.py','modified',NULL,18,0);
 CREATE TABLE artifact_dependencies (
     from_path TEXT NOT NULL REFERENCES artifacts(path),
     to_path   TEXT NOT NULL,                       -- may point to a not-yet-indexed path
@@ -9298,6 +9308,7 @@ INSERT INTO "artifact_dependencies" VALUES('tools/smoke_missions.tscn','tools/sm
 INSERT INTO "artifact_dependencies" VALUES('tools/turntable.tscn','tools/turntable.gd','ext_resource');
 INSERT INTO "artifact_dependencies" VALUES('tools/validate_content.gd','tools/content_validator.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('docs/01-game-design.md','docs/11-android-admob.md','doc_link');
+INSERT INTO "artifact_dependencies" VALUES('docs/01-game-design.md','docs/store/publisher.md','doc_link');
 INSERT INTO "artifact_dependencies" VALUES('docs/06-controls-ux.md','docs/11-android-admob.md','doc_link');
 INSERT INTO "artifact_dependencies" VALUES('docs/08-build-release.md','docs/Readme_first.md','doc_link');
 INSERT INTO "artifact_dependencies" VALUES('docs/08-build-release.md','docs/release/README.md','doc_link');
@@ -9320,6 +9331,7 @@ INSERT INTO "artifact_dependencies" VALUES('docs/assets/README.md','docs/assets/
 INSERT INTO "artifact_dependencies" VALUES('docs/assets/README.md','docs/assets/15-mission-maps.md','doc_link');
 INSERT INTO "artifact_dependencies" VALUES('docs/assets/README.md','docs/assets/16-asset-catalog.md','doc_link');
 INSERT INTO "artifact_dependencies" VALUES('docs/release/README.md','docs/08-build-release.md','doc_link');
+INSERT INTO "artifact_dependencies" VALUES('docs/release/README.md','docs/store/publisher.md','doc_link');
 INSERT INTO "artifact_dependencies" VALUES('docs/store/README.md','docs/11-android-admob.md','doc_link');
 INSERT INTO "artifact_dependencies" VALUES('docs/store/README.md','docs/store/age-rating.md','doc_link');
 INSERT INTO "artifact_dependencies" VALUES('docs/store/README.md','docs/store/app-store-privacy.md','doc_link');
@@ -9327,12 +9339,22 @@ INSERT INTO "artifact_dependencies" VALUES('docs/store/README.md','docs/store/li
 INSERT INTO "artifact_dependencies" VALUES('docs/store/README.md','docs/store/listing-pl.md','doc_link');
 INSERT INTO "artifact_dependencies" VALUES('docs/store/README.md','docs/store/play-data-safety.md','doc_link');
 INSERT INTO "artifact_dependencies" VALUES('docs/store/README.md','docs/store/privacy-policy.md','doc_link');
+INSERT INTO "artifact_dependencies" VALUES('docs/store/README.md','docs/store/publisher.md','doc_link');
+INSERT INTO "artifact_dependencies" VALUES('docs/store/README.md','docs/store/terms-of-use.md','doc_link');
 INSERT INTO "artifact_dependencies" VALUES('docs/store/age-rating.md','docs/store/play-data-safety.md','doc_link');
 INSERT INTO "artifact_dependencies" VALUES('docs/store/app-store-privacy.md','docs/store/README.md','doc_link');
 INSERT INTO "artifact_dependencies" VALUES('docs/store/app-store-privacy.md','docs/store/privacy-policy.md','doc_link');
+INSERT INTO "artifact_dependencies" VALUES('docs/store/app-store-privacy.md','docs/store/publisher.md','doc_link');
+INSERT INTO "artifact_dependencies" VALUES('docs/store/app-store-privacy.md','docs/store/terms-of-use.md','doc_link');
 INSERT INTO "artifact_dependencies" VALUES('docs/store/play-data-safety.md','docs/store/README.md','doc_link');
 INSERT INTO "artifact_dependencies" VALUES('docs/store/play-data-safety.md','docs/store/age-rating.md','doc_link');
 INSERT INTO "artifact_dependencies" VALUES('docs/store/play-data-safety.md','docs/store/privacy-policy.md','doc_link');
+INSERT INTO "artifact_dependencies" VALUES('docs/store/play-data-safety.md','docs/store/publisher.md','doc_link');
+INSERT INTO "artifact_dependencies" VALUES('docs/store/publisher.md','docs/release/README.md','doc_link');
+INSERT INTO "artifact_dependencies" VALUES('docs/store/publisher.md','docs/store/README.md','doc_link');
+INSERT INTO "artifact_dependencies" VALUES('docs/store/publisher.md','docs/store/privacy-policy.md','doc_link');
+INSERT INTO "artifact_dependencies" VALUES('docs/store/publisher.md','docs/store/terms-of-use.md','doc_link');
+INSERT INTO "artifact_dependencies" VALUES('docs/store/terms-of-use.md','docs/store/publisher.md','doc_link');
 CREATE TABLE artifacts (
     path         TEXT PRIMARY KEY,                 -- repo-relative POSIX path
     kind         TEXT NOT NULL CHECK (kind IN
@@ -9346,7 +9368,7 @@ INSERT INTO "artifacts" VALUES('CLAUDE.md','doc','root','active',1,110);
 INSERT INTO "artifacts" VALUES('README.md','doc','root','active',1,67);
 INSERT INTO "artifacts" VALUES('tools/impl_index.py','tool','tools','active',1,102);
 INSERT INTO "artifacts" VALUES('tools/sync_backlog.py','tool','tools','active',1,81);
-INSERT INTO "artifacts" VALUES('docs/01-game-design.md','doc','docs','active',1,108);
+INSERT INTO "artifacts" VALUES('docs/01-game-design.md','doc','docs','active',1,112);
 INSERT INTO "artifacts" VALUES('docs/02-tech-stack.md','doc','docs','active',1,102);
 INSERT INTO "artifacts" VALUES('docs/03-architecture.md','doc','docs','active',1,102);
 INSERT INTO "artifacts" VALUES('docs/04-aircraft-units.md','doc','docs','active',1,107);
@@ -9364,7 +9386,7 @@ INSERT INTO "artifacts" VALUES('docs/backlog/M4-roles-ground.md','doc','docs','a
 INSERT INTO "artifacts" VALUES('docs/backlog/M5-campaign.md','doc','docs','active',1,81);
 INSERT INTO "artifacts" VALUES('docs/backlog/M6-mobile-perf.md','doc','docs','active',1,81);
 INSERT INTO "artifacts" VALUES('docs/backlog/M7-content.md','doc','docs','active',1,99);
-INSERT INTO "artifacts" VALUES('docs/backlog/M8-release.md','doc','docs','active',1,110);
+INSERT INTO "artifacts" VALUES('docs/backlog/M8-release.md','doc','docs','active',1,112);
 INSERT INTO "artifacts" VALUES('docs/development/README.md','doc','docs','active',1,65);
 INSERT INTO "artifacts" VALUES('docs/development/implementation_index.sqlite3-journal','doc','docs','active',1,1);
 INSERT INTO "artifacts" VALUES('.github/pull_request_template.md','config','ci','active',1,1);
@@ -12481,12 +12503,12 @@ INSERT INTO "artifacts" VALUES('src/core/diagnostics.gd','script','core','active
 INSERT INTO "artifacts" VALUES('tests/unit/core/test_diagnostics.gd','test','unit','active',102,102);
 INSERT INTO "artifacts" VALUES('src/core/diagnostics.gd.uid','other','core','deleted',102,102);
 INSERT INTO "artifacts" VALUES('tests/unit/core/test_diagnostics.gd.uid','test','unit','deleted',102,102);
-INSERT INTO "artifacts" VALUES('tests/tools/test_store_privacy.py','test','tools','active',103,103);
-INSERT INTO "artifacts" VALUES('docs/store/README.md','doc','docs','active',103,108);
+INSERT INTO "artifacts" VALUES('tests/tools/test_store_privacy.py','test','tools','active',103,112);
+INSERT INTO "artifacts" VALUES('docs/store/README.md','doc','docs','active',103,112);
 INSERT INTO "artifacts" VALUES('docs/store/age-rating.md','doc','docs','active',103,103);
-INSERT INTO "artifacts" VALUES('docs/store/app-store-privacy.md','doc','docs','active',103,103);
-INSERT INTO "artifacts" VALUES('docs/store/play-data-safety.md','doc','docs','active',103,103);
-INSERT INTO "artifacts" VALUES('docs/store/privacy-policy.md','doc','docs','active',103,103);
+INSERT INTO "artifacts" VALUES('docs/store/app-store-privacy.md','doc','docs','active',103,112);
+INSERT INTO "artifacts" VALUES('docs/store/play-data-safety.md','doc','docs','active',103,112);
+INSERT INTO "artifacts" VALUES('docs/store/privacy-policy.md','doc','docs','active',103,112);
 INSERT INTO "artifacts" VALUES('docs/qa/v1.0.0.md','doc','docs','active',104,107);
 INSERT INTO "artifacts" VALUES('src/combat/weapon_models.gd','script','combat','active',105,105);
 INSERT INTO "artifacts" VALUES('src/flight/weapon_mounts.gd','script','flight','active',105,105);
@@ -12570,9 +12592,11 @@ INSERT INTO "artifacts" VALUES('assets/branding/android/ui_neu_appicon_adaptive_
 INSERT INTO "artifacts" VALUES('tools/still_capture.gd.uid','tool','tools','deleted',108,108);
 INSERT INTO "artifacts" VALUES('tests/tools/test_release.py','test','tools','active',109,109);
 INSERT INTO "artifacts" VALUES('tools/release.py','tool','tools','active',109,109);
-INSERT INTO "artifacts" VALUES('docs/release/README.md','doc','docs','active',109,109);
+INSERT INTO "artifacts" VALUES('docs/release/README.md','doc','docs','active',109,112);
 INSERT INTO "artifacts" VALUES('tests/integration/ui/test_ui_localisation.gd','test','integration','active',110,111);
 INSERT INTO "artifacts" VALUES('tests/integration/ui/test_ui_localisation.gd.uid','test','integration','deleted',110,110);
+INSERT INTO "artifacts" VALUES('docs/store/publisher.md','doc','docs','active',112,112);
+INSERT INTO "artifacts" VALUES('docs/store/terms-of-use.md','doc','docs','active',112,112);
 CREATE TABLE decisions (
     id       TEXT PRIMARY KEY,                     -- 'ADR-001', 'D-5'
     title    TEXT NOT NULL,
@@ -17210,6 +17234,16 @@ INSERT INTO "issue_artifacts" VALUES('M8-09','tests/tools/test_check_i18n.py',11
 INSERT INTO "issue_artifacts" VALUES('M8-09','tools/check_i18n.py',110);
 INSERT INTO "issue_artifacts" VALUES('M8-09','src/ui/mission/map_preview.gd',111);
 INSERT INTO "issue_artifacts" VALUES('M8-09','tests/integration/ui/test_ui_localisation.gd',111);
+INSERT INTO "issue_artifacts" VALUES('M8-08','docs/01-game-design.md',112);
+INSERT INTO "issue_artifacts" VALUES('M8-08','docs/backlog/M8-release.md',112);
+INSERT INTO "issue_artifacts" VALUES('M8-08','docs/release/README.md',112);
+INSERT INTO "issue_artifacts" VALUES('M8-08','docs/store/README.md',112);
+INSERT INTO "issue_artifacts" VALUES('M8-08','docs/store/app-store-privacy.md',112);
+INSERT INTO "issue_artifacts" VALUES('M8-08','docs/store/play-data-safety.md',112);
+INSERT INTO "issue_artifacts" VALUES('M8-08','docs/store/privacy-policy.md',112);
+INSERT INTO "issue_artifacts" VALUES('M8-08','docs/store/publisher.md',112);
+INSERT INTO "issue_artifacts" VALUES('M8-08','docs/store/terms-of-use.md',112);
+INSERT INTO "issue_artifacts" VALUES('M8-08','tests/tools/test_store_privacy.py',112);
 CREATE TABLE issue_dependencies (
     issue_id      TEXT NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
     depends_on_id TEXT NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
@@ -17429,7 +17463,7 @@ INSERT INTO "issues" VALUES('M8-04','M8','Privacy policy, store data-safety and 
 INSERT INTO "issues" VALUES('M8-05','M8','Store listings: Google Play and App Store','["area:platform", "prio:P0", "size:M", "type:content"]',83,'done','2026-12-19T21:27:47+00:00');
 INSERT INTO "issues" VALUES('M8-06','M8','Crash and error reporting decision','["area:core", "prio:P1", "size:S", "type:tech"]',84,'done','2026-12-19T19:41:30+00:00');
 INSERT INTO "issues" VALUES('M8-07','M8','Release QA matrix pass','["area:platform", "prio:P0", "size:L", "type:test"]',85,'in_progress','2026-12-19T20:07:49+00:00');
-INSERT INTO "issues" VALUES('M8-08','M8','Tag v1.0.0 and publish','["area:ci", "prio:P0", "size:S", "type:tech"]',86,'in_progress','2026-12-19T23:05:49+00:00');
+INSERT INTO "issues" VALUES('M8-08','M8','Tag v1.0.0 and publish','["area:ci", "prio:P0", "size:S", "type:tech"]',86,'in_progress','2026-12-22T07:28:56+00:00');
 INSERT INTO "issues" VALUES('M0-10','M0','Asset pipeline: folders, import presets, naming check','["area:art", "prio:P0", "size:M", "type:tech"]',88,'done','2026-12-13T17:40:59+00:00');
 INSERT INTO "issues" VALUES('M2-10','M2','VFX library: combat effects and FxPool','["area:art", "prio:P0", "size:L", "type:content"]',89,'done','2026-12-13T20:12:28+00:00');
 INSERT INTO "issues" VALUES('M2-11','M2','Core SFX library and audio buses','["area:audio", "prio:P0", "size:M", "type:content"]',90,'done','2026-12-13T20:40:25+00:00');
@@ -17593,6 +17627,7 @@ INSERT INTO "runs" VALUES(108,'M8-05','implementation','m8/M8-05-store-listings'
 INSERT INTO "runs" VALUES(109,'M8-08','implementation','m8/M8-08-release','origin/develop','ad3a5136345fe9862325a2158b74dd96bb90a53041dabb179d888713393cf1c8',NULL,'claude','2026-12-19T23:04:03+00:00','2026-12-19T23:05:49+00:00','partial','Version 1.0.0 in every version field, tools/release.py (check in CI, bump, notes), GitHub Release with Linux artifacts on v* tags, and the owner runbook docs/release/README.md. The tag and the store steps stay with the owner.',NULL,NULL);
 INSERT INTO "runs" VALUES(110,'M8-09','implementation','m8/M8-09-ui-l10n','origin/develop','59b2efeead478f071ab85d9635fb1970b02038682bc17db8147da1edd7e8422c',NULL,'claude','2026-12-19T23:06:59+00:00','2026-12-22T05:37:45+00:00','partial','59 translation keys replace the hardcoded English in briefing, results, pause, hangar, HUD, Dogfight and campaign errors; check_i18n.py rule L6 blocks new literal UI text. PL screenshot recapture follows.',815,0);
 INSERT INTO "runs" VALUES(111,'M8-09','implementation','m8/M8-09-briefing-map','origin/develop','ed2f50760d6fc3ce33fba65ff061f6992ff186eaf857e840a4e023add7abda2c',NULL,'claude','2026-12-22T06:18:33+00:00','2026-12-22T06:19:29+00:00','partial','The briefing map showed raw marker ids; objectives are now numbered. Found while recapturing the PL store screenshots.',NULL,NULL);
+INSERT INTO "runs" VALUES(112,'M8-08','implementation','m8/M8-08-publisher-glaeron','origin/develop','cdf2a3eed19a2b8d380cc82529c8a57e970c6ed325b4c8cd0937823d520bba77',NULL,'claude','2026-12-22T07:22:16+00:00','2026-12-22T07:28:56+00:00','partial','Publisher Glaeron LLC in store docs and owner runbook; Sky Clans privacy policy contact and terms draft; review of glaeron.com policy/terms (cover only Pier by Piece; GPL conflict in licence clause; footer typos).',NULL,NULL);
 CREATE TABLE symbols (
     path TEXT NOT NULL REFERENCES artifacts(path),
     name TEXT NOT NULL,
@@ -23342,5 +23377,5 @@ SELECT d.* FROM artifact_dependencies d
 LEFT JOIN artifacts a ON a.path = d.to_path AND a.status = 'active'
 WHERE a.path IS NULL;
 DELETE FROM "sqlite_sequence";
-INSERT INTO "sqlite_sequence" VALUES('runs',111);
+INSERT INTO "sqlite_sequence" VALUES('runs',112);
 COMMIT;
