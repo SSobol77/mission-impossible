@@ -53,7 +53,8 @@ class TestRelease(unittest.TestCase):
         self.assertEqual(release.check(self.root, "v2.3.4"), [])
         self.assertEqual(release.project_version(self.root), "2.3.4")
         presets = (self.root / release.PRESETS).read_text(encoding="utf-8")
-        self.assertEqual(presets.count("version/code=20304"), 2)
+        # Android, Android Release and Android Emulator presets.
+        self.assertEqual(presets.count("version/code=20304"), 3)
         metainfo = (self.root / release.METAINFO).read_text(encoding="utf-8")
         self.assertIn('<release version="2.3.4" date="2027-01-15" type="stable">', metainfo)
         changelog = (self.root / release.CHANGELOG).read_text(encoding="utf-8")
