@@ -101,11 +101,13 @@ if [ "$simulator" = true ]; then
 	sim_lib=$(find "$PWD/$out_dir" -path "*ios-arm64_x86_64-simulator/libgodot.a" -print -quit)
 	sim_mvk=$(find "$PWD/$out_dir" -path "*MoltenVK.xcframework/ios-arm64_x86_64-simulator/libMoltenVK.a" -print -quit)
 	[ -n "$sim_lib" ] || { echo "export_ios: template has no simulator slice of libgodot" >&2; exit 1; }
-	echo "export_ios: simulator libgodot $(nm -gU "$sim_lib" 2>/dev/null | awk '$3 == "_main"' | head -n 1 || true)"
+	# The simulator slice is a fat archive (arm64 + x86_64): every check looks at arm64 only.
+	echo "export_ios: simulator libgodot archs: $(lipo -archs "$sim_lib" 2>/dev/null || echo unknown);" \
+		"arm64 main: $(nm -arch arm64 -gU "$sim_lib" 2>/dev/null | awk '$3 == "_main"' | head -n 1 || true)"
 	extra_ldflags="$sim_lib${sim_mvk:+ $sim_mvk}"
-	if ! nm -gU "$sim_lib" 2>/dev/null | awk '$2 == "T" && $3 == "_main" { found = 1 } END { exit !found }'; then
+	if ! nm -arch arm64 -gU "$sim_lib" 2>/dev/null | awk '$2 == "T" && $3 == "_main" { found = 1 } END { exit !found }'; then
 		# No C main in the slice: a one-line shim calls the C++ entry point apple_embedded_main.
-		nm -gU "$sim_lib" 2>/dev/null | grep -q " T __Z19apple_embedded_mainiPPc$" ||
+		nm -arch arm64 -gU "$sim_lib" 2>/dev/null | grep -q " T __Z19apple_embedded_mainiPPc$" ||
 			{ echo "export_ios: simulator libgodot exports neither main nor apple_embedded_main" >&2; exit 1; }
 		shim_dir="$PWD/$out_dir/simulator-shim"
 		mkdir -p "$shim_dir"
