@@ -4815,6 +4815,8 @@ INSERT INTO "artifact_changes" VALUES(110,'tests/integration/ui/test_ui_localisa
 INSERT INTO "artifact_changes" VALUES(110,'tests/integration/ui/test_ui_localisation.gd.uid','added',NULL,1,0);
 INSERT INTO "artifact_changes" VALUES(110,'tests/tools/test_check_i18n.py','modified',NULL,44,0);
 INSERT INTO "artifact_changes" VALUES(110,'tools/check_i18n.py','modified',NULL,42,1);
+INSERT INTO "artifact_changes" VALUES(111,'src/ui/mission/map_preview.gd','modified',NULL,11,2);
+INSERT INTO "artifact_changes" VALUES(111,'tests/integration/ui/test_ui_localisation.gd','modified',NULL,11,0);
 CREATE TABLE artifact_dependencies (
     from_path TEXT NOT NULL REFERENCES artifacts(path),
     to_path   TEXT NOT NULL,                       -- may point to a not-yet-indexed path
@@ -6842,6 +6844,7 @@ INSERT INTO "artifact_dependencies" VALUES('tests/integration/ui/test_ui_localis
 INSERT INTO "artifact_dependencies" VALUES('tests/integration/ui/test_ui_localisation.gd','src/mission/mission_result.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('tests/integration/ui/test_ui_localisation.gd','src/ui/mission/briefing_screen.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('tests/integration/ui/test_ui_localisation.gd','src/ui/mission/hangar_screen.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tests/integration/ui/test_ui_localisation.gd','src/ui/mission/map_preview.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('tests/integration/ui/test_ui_localisation.gd','src/ui/mission/results_screen.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('tests/support/fake_mission_world.gd','src/data/altitude_band.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('tests/support/fake_mission_world.gd','src/data/mission/area_enter_condition_def.gd','class_ref');
@@ -11130,7 +11133,7 @@ INSERT INTO "artifacts" VALUES('tests/integration/ui/test_mission_hud.gd.uid','t
 INSERT INTO "artifacts" VALUES('tools/probe_hud.gd.uid','tool','tools','deleted',41,41);
 INSERT INTO "artifacts" VALUES('src/ui/mission/briefing.tscn','scene','ui','active',42,42);
 INSERT INTO "artifacts" VALUES('src/ui/mission/briefing_screen.gd','script','ui','active',42,110);
-INSERT INTO "artifacts" VALUES('src/ui/mission/map_preview.gd','script','ui','active',42,97);
+INSERT INTO "artifacts" VALUES('src/ui/mission/map_preview.gd','script','ui','active',42,111);
 INSERT INTO "artifacts" VALUES('src/ui/mission/pause_menu.gd','script','ui','active',42,110);
 INSERT INTO "artifacts" VALUES('src/ui/mission/results_screen.gd','script','ui','active',42,110);
 INSERT INTO "artifacts" VALUES('src/ui/ui_kit.gd','script','ui','active',42,97);
@@ -12568,8 +12571,8 @@ INSERT INTO "artifacts" VALUES('tools/still_capture.gd.uid','tool','tools','dele
 INSERT INTO "artifacts" VALUES('tests/tools/test_release.py','test','tools','active',109,109);
 INSERT INTO "artifacts" VALUES('tools/release.py','tool','tools','active',109,109);
 INSERT INTO "artifacts" VALUES('docs/release/README.md','doc','docs','active',109,109);
-INSERT INTO "artifacts" VALUES('tests/integration/ui/test_ui_localisation.gd','test','integration','active',110,110);
-INSERT INTO "artifacts" VALUES('tests/integration/ui/test_ui_localisation.gd.uid','test','integration','active',110,110);
+INSERT INTO "artifacts" VALUES('tests/integration/ui/test_ui_localisation.gd','test','integration','active',110,111);
+INSERT INTO "artifacts" VALUES('tests/integration/ui/test_ui_localisation.gd.uid','test','integration','deleted',110,110);
 CREATE TABLE decisions (
     id       TEXT PRIMARY KEY,                     -- 'ADR-001', 'D-5'
     title    TEXT NOT NULL,
@@ -17205,6 +17208,8 @@ INSERT INTO "issue_artifacts" VALUES('M8-09','tests/integration/ui/test_ui_local
 INSERT INTO "issue_artifacts" VALUES('M8-09','tests/integration/ui/test_ui_localisation.gd.uid',110);
 INSERT INTO "issue_artifacts" VALUES('M8-09','tests/tools/test_check_i18n.py',110);
 INSERT INTO "issue_artifacts" VALUES('M8-09','tools/check_i18n.py',110);
+INSERT INTO "issue_artifacts" VALUES('M8-09','src/ui/mission/map_preview.gd',111);
+INSERT INTO "issue_artifacts" VALUES('M8-09','tests/integration/ui/test_ui_localisation.gd',111);
 CREATE TABLE issue_dependencies (
     issue_id      TEXT NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
     depends_on_id TEXT NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
@@ -17436,7 +17441,7 @@ INSERT INTO "issues" VALUES('M5-11','M5','Border Skies biome kit and Act I maps 
 INSERT INTO "issues" VALUES('M7-11','M7','Real-time cinematics: intro, act intros/outros, finale; store trailer capture','["area:art", "prio:P1", "size:L", "type:content"]',96,'in_progress','2026-12-19T18:29:19+00:00');
 INSERT INTO "issues" VALUES('M6-11','M6','Combine touch joystick and radar','["area:ui", "prio:P1", "size:S", "type:feature"]',154,'done','2026-12-15T18:42:33+00:00');
 INSERT INTO "issues" VALUES('M6-10','M6','Android emulator export with Compatibility renderer','["area:platform", "prio:P1", "size:S", "type:tech"]',153,'in_progress','2026-12-18T22:59:39+00:00');
-INSERT INTO "issues" VALUES('M8-09','M8','Localise the remaining hardcoded UI text','["area:ui", "prio:P1", "size:S", "type:bug"]',203,'in_progress','2026-12-22T05:37:45+00:00');
+INSERT INTO "issues" VALUES('M8-09','M8','Localise the remaining hardcoded UI text','["area:ui", "prio:P1", "size:S", "type:bug"]',203,'in_progress','2026-12-22T06:19:29+00:00');
 CREATE TABLE meta (
     key   TEXT PRIMARY KEY,
     value TEXT NOT NULL
@@ -17587,6 +17592,7 @@ INSERT INTO "runs" VALUES(107,'M8-03','implementation','m8/M8-03-title-icons','o
 INSERT INTO "runs" VALUES(108,'M8-05','implementation','m8/M8-05-store-listings','origin/develop','9083bf4a2f8ce68b95bb2a3f8c715315bd47685177153cf8b60fed3d065a102f',NULL,'claude','2026-12-19T20:42:37+00:00','2026-12-19T21:27:47+00:00','done','PL/EN listing text within store limits (checked in CI), screenshot capture for Play phone/tablet, iPhone 6.9 and iPad 13 in both languages from real game screens and trailer stills, and the Play feature graphic.',NULL,NULL);
 INSERT INTO "runs" VALUES(109,'M8-08','implementation','m8/M8-08-release','origin/develop','ad3a5136345fe9862325a2158b74dd96bb90a53041dabb179d888713393cf1c8',NULL,'claude','2026-12-19T23:04:03+00:00','2026-12-19T23:05:49+00:00','partial','Version 1.0.0 in every version field, tools/release.py (check in CI, bump, notes), GitHub Release with Linux artifacts on v* tags, and the owner runbook docs/release/README.md. The tag and the store steps stay with the owner.',NULL,NULL);
 INSERT INTO "runs" VALUES(110,'M8-09','implementation','m8/M8-09-ui-l10n','origin/develop','59b2efeead478f071ab85d9635fb1970b02038682bc17db8147da1edd7e8422c',NULL,'claude','2026-12-19T23:06:59+00:00','2026-12-22T05:37:45+00:00','partial','59 translation keys replace the hardcoded English in briefing, results, pause, hangar, HUD, Dogfight and campaign errors; check_i18n.py rule L6 blocks new literal UI text. PL screenshot recapture follows.',815,0);
+INSERT INTO "runs" VALUES(111,'M8-09','implementation','m8/M8-09-briefing-map','origin/develop','ed2f50760d6fc3ce33fba65ff061f6992ff186eaf857e840a4e023add7abda2c',NULL,'claude','2026-12-22T06:18:33+00:00','2026-12-22T06:19:29+00:00','partial','The briefing map showed raw marker ids; objectives are now numbered. Found while recapturing the PL store screenshots.',NULL,NULL);
 CREATE TABLE symbols (
     path TEXT NOT NULL REFERENCES artifacts(path),
     name TEXT NOT NULL,
@@ -20549,14 +20555,15 @@ INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','STATS','const',2
 INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','STAT_KEYS','const',26);
 INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','STAT_FULL','const',35);
 INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','WEAPON_PATH','const',38);
-INSERT INTO "symbols" VALUES('src/ui/mission/map_preview.gd','MapPreview','class_name',6);
-INSERT INTO "symbols" VALUES('src/ui/mission/map_preview.gd','set_mission','func',15);
-INSERT INTO "symbols" VALUES('src/ui/mission/map_preview.gd','bounds_of','func',24);
-INSERT INTO "symbols" VALUES('src/ui/mission/map_preview.gd','to_view','func',37);
-INSERT INTO "symbols" VALUES('src/ui/mission/map_preview.gd','_draw','func',42);
-INSERT INTO "symbols" VALUES('src/ui/mission/map_preview.gd','_triangle','func',69);
-INSERT INTO "symbols" VALUES('src/ui/mission/map_preview.gd','MARGIN','const',8);
-INSERT INTO "symbols" VALUES('src/ui/mission/map_preview.gd','LAND','const',10);
+INSERT INTO "symbols" VALUES('src/ui/mission/map_preview.gd','MapPreview','class_name',8);
+INSERT INTO "symbols" VALUES('src/ui/mission/map_preview.gd','set_mission','func',17);
+INSERT INTO "symbols" VALUES('src/ui/mission/map_preview.gd','bounds_of','func',26);
+INSERT INTO "symbols" VALUES('src/ui/mission/map_preview.gd','to_view','func',39);
+INSERT INTO "symbols" VALUES('src/ui/mission/map_preview.gd','_draw','func',44);
+INSERT INTO "symbols" VALUES('src/ui/mission/map_preview.gd','label_of','func',75);
+INSERT INTO "symbols" VALUES('src/ui/mission/map_preview.gd','_triangle','func',78);
+INSERT INTO "symbols" VALUES('src/ui/mission/map_preview.gd','MARGIN','const',10);
+INSERT INTO "symbols" VALUES('src/ui/mission/map_preview.gd','LAND','const',12);
 INSERT INTO "symbols" VALUES('src/ui/mission/pause_menu.gd','PauseMenu','class_name',7);
 INSERT INTO "symbols" VALUES('src/ui/mission/pause_menu.gd','_ready','func',33);
 INSERT INTO "symbols" VALUES('src/ui/mission/pause_menu.gd','is_open','func',41);
@@ -21646,6 +21653,7 @@ INSERT INTO "symbols" VALUES('tests/integration/ui/test_ui_localisation.gd','tes
 INSERT INTO "symbols" VALUES('tests/integration/ui/test_ui_localisation.gd','test_briefing_role_line_is_polish','func',51);
 INSERT INTO "symbols" VALUES('tests/integration/ui/test_ui_localisation.gd','test_hangar_weapons_and_performance_are_polish','func',57);
 INSERT INTO "symbols" VALUES('tests/integration/ui/test_ui_localisation.gd','test_every_role_and_difficulty_has_a_key','func',63);
+INSERT INTO "symbols" VALUES('tests/integration/ui/test_ui_localisation.gd','test_briefing_map_numbers_objectives_instead_of_marker_ids','func',70);
 INSERT INTO "symbols" VALUES('tests/integration/ui/test_ui_localisation.gd','TEMPLATE','const',4);
 INSERT INTO "symbols" VALUES('tests/support/fake_mission_world.gd','FakeMissionWorld','class_name',4);
 INSERT INTO "symbols" VALUES('tests/support/fake_mission_world.gd','player_alive','func',31);
@@ -23334,5 +23342,5 @@ SELECT d.* FROM artifact_dependencies d
 LEFT JOIN artifacts a ON a.path = d.to_path AND a.status = 'active'
 WHERE a.path IS NULL;
 DELETE FROM "sqlite_sequence";
-INSERT INTO "sqlite_sequence" VALUES('runs',110);
+INSERT INTO "sqlite_sequence" VALUES('runs',111);
 COMMIT;

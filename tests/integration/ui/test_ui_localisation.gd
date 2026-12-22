@@ -67,3 +67,14 @@ func test_every_role_and_difficulty_has_a_key() -> void:
 		assert_str(tr("ROLE_" + role)).is_not_equal("ROLE_" + role)
 	for level: String in Difficulty.Level.keys():
 		assert_str(tr("DIFFICULTY_" + level)).is_not_equal("DIFFICULTY_" + level)
+
+
+func test_briefing_map_numbers_objectives_instead_of_marker_ids() -> void:
+	var preview: MapPreview = MapPreview.new()
+	auto_free(preview)
+	var mission: MissionDef = load(TEMPLATE)
+	preview.set_mission(mission)
+	assert_bool(preview.highlighted.is_empty()).is_false()
+	for i: int in preview.highlighted.size():
+		assert_str(preview.label_of(preview.highlighted[i])).is_equal(str(i + 1))
+	assert_str(preview.label_of(&"spawn_blue_player")).is_equal("")
