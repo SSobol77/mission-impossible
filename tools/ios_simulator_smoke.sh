@@ -104,7 +104,7 @@ diagnose() {
 	step "diagnosis for $bundle"
 	cat "$dir"/*.launch.log "$dir"/*.stdout.log "$dir"/*.stderr.log 2>/dev/null | tail -n 60 || true
 	xcrun simctl spawn "$udid" log show --last 5m --style compact \
-		--predicate "eventMessage CONTAINS \"$bundle\" OR process == \"$executable\"" \
+		--predicate "eventMessage CONTAINS \"$bundle\" OR process IN {\"$executable\", \"runningboardd\"}" \
 		>"$dir/system.log" 2>&1 || true
 	grep -iE "error|fault|denied|crash|exit|terminat|dyld|watchdog" "$dir/system.log" | tail -n 40 || true
 	find "$HOME/Library/Logs/DiagnosticReports" -name "$executable*" -newer "$summary.start" \

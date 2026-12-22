@@ -178,6 +178,12 @@ MM
 	binary="$app/$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$app/Info.plist")"
 	lipo -archs "$binary" | grep -q "$sim_arch" || { echo "export_ios: simulator executable is not $sim_arch" >&2; exit 1; }
 	ls "$app"/*.pck >/dev/null 2>&1 || { echo "export_ios: no game data (.pck) in the app" >&2; exit 1; }
+	# The device build requires arm64 and an A12 GPU (UIRequiredDeviceCapabilities); an x86_64
+	# simulator meets neither, and SpringBoard may refuse the launch. Only this test copy drops the key.
+	if [ "$sim_arch" != arm64 ] &&
+		/usr/libexec/PlistBuddy -c 'Print :UIRequiredDeviceCapabilities' "$app/Info.plist" 2>/dev/null; then
+		/usr/libexec/PlistBuddy -c 'Delete :UIRequiredDeviceCapabilities' "$app/Info.plist"
+	fi
 	# Simulators refuse unsigned code on Apple silicon; an ad-hoc signature needs no identity.
 	codesign --force --deep --sign - "$app"
 	codesign --verify --deep --strict "$app"
