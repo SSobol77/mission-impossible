@@ -183,11 +183,13 @@ func test_touch_buttons_stay_clear_of_status_and_objectives() -> void:
 	var status: Control = _hud.get_node(^"SafeArea/Frame/Status")
 	var status_rect: Rect2 = status.get_global_rect()
 	for button: TouchLayout.TouchButton in layout.centers:
-		var button_rect: Rect2 = to_canvas * MissionHud.button_rect(layout, button)
-		assert_bool(status_rect.intersects(button_rect)).override_failure_message(
-			"status panel covers touch button %d" % button
-		).is_false()
-	var pause_rect: Rect2 = to_canvas * MissionHud.button_rect(layout, TouchLayout.TouchButton.PAUSE)
+		var button_rect: Rect2 = to_canvas * HudTouchGeometry.button_rect(layout, button)
+		(
+			assert_bool(status_rect.intersects(button_rect))
+			. override_failure_message("status panel covers touch button %d" % button)
+			. is_false()
+		)
+	var pause_rect: Rect2 = to_canvas * HudTouchGeometry.button_rect(layout, TouchLayout.TouchButton.PAUSE)
 	assert_bool(_hud._objectives.get_global_rect().intersects(pause_rect)).is_false()
 
 
@@ -197,8 +199,8 @@ func test_status_rect_sits_beside_the_action_cluster() -> void:
 	var panel: Vector2 = MissionHud.STATUS_SIZE
 	for mirror: bool in [false, true]:
 		var layout: TouchLayout = TouchLayout.new(Vector2(2422, 1080), Rect2(), 2.6, 1.0, mirror)
-		var cluster: Rect2 = MissionHud.action_cluster_rect(layout)
-		var rect: Rect2 = MissionHud.status_rect_beside(cluster, frame, panel, 16.0)
+		var cluster: Rect2 = HudTouchGeometry.action_cluster_rect(layout)
+		var rect: Rect2 = HudTouchGeometry.status_rect_beside(cluster, frame, panel, 16.0)
 		assert_bool(rect.intersects(cluster)).is_false()
 		assert_vector(rect.size).is_equal(panel)
 		assert_float(rect.end.y).is_equal_approx(frame.y, 0.001)

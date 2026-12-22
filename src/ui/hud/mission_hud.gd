@@ -225,34 +225,6 @@ static func objective_visible(runtime: ObjectiveRuntime) -> bool:
 	return runtime.state != ObjectiveDef.State.INACTIVE or not runtime.def.hidden_until_active
 
 
-## Bounding rectangle of the action buttons (fire, 2nd, special, altitude), layout coordinates.
-static func action_cluster_rect(layout: TouchLayout) -> Rect2:
-	var rect: Rect2 = Rect2()
-	var first: bool = true
-	for button: TouchLayout.TouchButton in layout.centers:
-		if button == TouchLayout.TouchButton.PAUSE:
-			continue
-		var r: Rect2 = button_rect(layout, button)
-		rect = r if first else rect.merge(r)
-		first = false
-	return rect
-
-
-static func button_rect(layout: TouchLayout, button: TouchLayout.TouchButton) -> Rect2:
-	var radius: float = layout.radii.get(button, 0.0)
-	var center: Vector2 = layout.centers.get(button, Vector2.ZERO)
-	return Rect2(center - Vector2.ONE * radius, Vector2.ONE * radius * 2.0)
-
-
-## Status panel rectangle (frame units) at the bottom of the frame, beside the action buttons on
-## the side facing the screen centre, so no button is covered whichever hand the layout is for.
-static func status_rect_beside(cluster: Rect2, frame_size: Vector2, panel: Vector2, gap: float) -> Rect2:
-	var y: float = frame_size.y - panel.y
-	if cluster.get_center().x >= frame_size.x * 0.5:
-		return Rect2(Vector2(cluster.position.x - gap - panel.x, y), panel)
-	return Rect2(Vector2(cluster.end.x + gap, y), panel)
-
-
 ## Margins (left, top, right, bottom) in viewport units that keep the HUD inside `safe` (screen
 ## pixels) when a window of `window_size` pixels shows a viewport of `viewport_size` units.
 static func safe_margins(window_size: Vector2i, safe: Rect2i, viewport_size: Vector2) -> Vector4:
@@ -378,11 +350,11 @@ func _position_touch_radar() -> void:
 	_radar.queue_redraw()
 	# Keep the status panel and the objective tracker clear of the touch buttons (found on a
 	# 20:9 emulator AVD: the panel covered 2ND, the tracker covered pause).
-	var cluster: Rect2 = touch_to_frame * action_cluster_rect(layout)
-	var pause_rect: Rect2 = touch_to_frame * button_rect(layout, TouchLayout.TouchButton.PAUSE)
+	var cluster: Rect2 = touch_to_frame * HudTouchGeometry.action_cluster_rect(layout)
+	var pause_rect: Rect2 = touch_to_frame * HudTouchGeometry.button_rect(layout, TouchLayout.TouchButton.PAUSE)
 	var frame_size: Vector2 = _frame.size
 	if _status != null:
-		var status_rect: Rect2 = status_rect_beside(cluster, frame_size, STATUS_SIZE, EDGE_PAD)
+		var status_rect: Rect2 = HudTouchGeometry.status_rect_beside(cluster, frame_size, STATUS_SIZE, EDGE_PAD)
 		_status.set_anchors_preset(Control.PRESET_TOP_LEFT)
 		_status.position = status_rect.position
 		_status.size = status_rect.size
