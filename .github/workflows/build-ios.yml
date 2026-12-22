@@ -37,7 +37,7 @@ env:
 
 jobs:
   ios:
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 60
     steps:
       # SHA-256 object-format repository: see ci.yml for why checkout is manual.
