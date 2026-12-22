@@ -1,6 +1,12 @@
 # Sky Clans — Privacy Policy
 
-_Effective date: 19 December 2026. Applies to Sky Clans 1.0 on Android, iOS and Linux._
+_Effective date: 22 December 2026. Applies to Sky Clans 1.0 on Android, iOS and Linux. Previous
+version: 19 December 2026 (publisher and email contact added)._
+
+Sky Clans is published on Google Play and the App Store by **Glaeron LLC**, 1209 Mountain Road
+Pl NE, Ste N, Albuquerque, NM 87110, United States (<https://glaeron.com>). This notice covers
+Sky Clans only; the policy at <https://glaeron.com/privacy-policy> covers the Glaeron website and
+other Glaeron products.
 
 ## English
 
@@ -40,10 +46,21 @@ io.github.ssobol77.SkyClans`).
 **Changes.** If a future version changes any of this (for example an ad-supported edition), this
 policy will be updated before that version is released, and the change will be listed here.
 
-**Contact.** Questions: open an issue at
+**If you write to us.** If you email us, Glaeron LLC receives your email address, your message
+and anything you attach, and uses them only to answer you and to fix the problem you report. We
+keep the correspondence while it is needed for that, then delete it unless the law requires us to
+keep it. You can ask us to access, correct or delete it (in the EU and UK under the GDPR, in
+California under the CCPA/CPRA) at the address below, and you may complain to your data
+protection authority. Bug reports on GitHub are public and governed by GitHub's terms.
+
+**Contact.** Glaeron LLC, contact@glaeron.com. Bug reports can also be filed at
 <https://github.com/SSobol77/mission-impossible/issues>. Developer: SSobol77.
 
 ## Polski
+
+Sky Clans w Google Play i App Store wydaje **Glaeron LLC**, 1209 Mountain Road Pl NE, Ste N,
+Albuquerque, NM 87110, USA (<https://glaeron.com>). Ta informacja dotyczy tylko Sky Clans;
+polityka na <https://glaeron.com/privacy-policy> dotyczy strony Glaeron i innych produktów firmy.
 
 **W skrócie: Sky Clans nie zbiera żadnych danych osobowych, niczego nie wysyła przez internet
 i nie zawiera reklam, analityki ani śledzenia.**
@@ -79,5 +96,13 @@ io.github.ssobol77.SkyClans`).
 **Zmiany.** Jeśli przyszła wersja coś z tego zmieni (np. wydanie z reklamami), ta polityka zostanie
 zaktualizowana przed wydaniem tej wersji, a zmiana zostanie tu opisana.
 
-**Kontakt.** Pytania: zgłoszenie na <https://github.com/SSobol77/mission-impossible/issues>.
-Twórca: SSobol77.
+**Jeśli do nas napiszesz.** Gdy wyślesz nam e-mail, Glaeron LLC otrzymuje Twój adres, treść
+wiadomości i załączniki i używa ich wyłącznie, by odpowiedzieć i usunąć zgłoszony problem.
+Korespondencję przechowujemy tak długo, jak to do tego potrzebne, a potem ją usuwamy, chyba że
+prawo wymaga jej zachowania. Możesz zażądać dostępu do niej, jej sprostowania lub usunięcia
+(w UE i Wielkiej Brytanii na podstawie RODO) pod adresem poniżej oraz złożyć skargę do organu
+ochrony danych (w Polsce: Prezes UODO). Zgłoszenia na GitHubie są publiczne i podlegają zasadom
+GitHuba.
+
+**Kontakt.** Glaeron LLC, contact@glaeron.com. Błędy można też zgłaszać na
+<https://github.com/SSobol77/mission-impossible/issues>. Twórca: SSobol77.

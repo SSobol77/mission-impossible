@@ -35,7 +35,9 @@ required-reason API use is not declared.
 
 | Item | Answer |
 |------|--------|
-| Privacy Policy URL | Published [privacy-policy.md](privacy-policy.md). |
+| Privacy Policy URL | Sky Clans page on glaeron.com with [privacy-policy.md](privacy-policy.md), not the company policy ([publisher.md](publisher.md) G1). |
+| Seller / support | Glaeron LLC, Support URL <https://glaeron.com>, contact@glaeron.com ([publisher.md](publisher.md)). |
+| License Agreement | Custom: [terms-of-use.md](terms-of-use.md) (keeps the GPL rights; Apple's standard EULA alone would add restrictions). |
 | User Privacy Choices URL | Not needed (no data collected). |
 | Sign in with Apple / account deletion | Not applicable (no accounts). |
 | Export compliance (encryption) | No encryption beyond what iOS provides. The iOS preset adds `ITSAppUsesNonExemptEncryption = false` to Info.plist (`application/additional_plist_content`), so TestFlight uploads skip the compliance question. |

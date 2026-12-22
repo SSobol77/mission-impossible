@@ -1,0 +1,59 @@
+# Publisher and store accounts
+
+Owner decision of 2026-12-22: Sky Clans is published on Google Play and the App Store by the
+owner's US company. The developer accounts are created later, together with the owner; nothing
+here is submitted yet.
+
+## Publisher details
+
+| Field | Value | Used in |
+|-------|-------|---------|
+| Legal entity | Glaeron LLC | Play payments profile and developer account (organisation), Apple Developer Program (organisation), App Store "Seller" |
+| Address | 1209 Mountain Road Pl NE, Ste N, Albuquerque, NM 87110, United States | Play organisation address (shown on the store page), Apple enrolment, D-U-N-S |
+| Website | <https://glaeron.com> | Play "Website", App Store "Marketing URL" |
+| Contact and support email | contact@glaeron.com | Play developer email (public), App Store support contact, privacy policy, terms |
+| Support URL | <https://glaeron.com> (until a Sky Clans page exists) | App Store "Support URL" (required) |
+| Privacy policy URL | A Sky Clans page on glaeron.com, see below | both consoles, [privacy-policy.md](privacy-policy.md) |
+| Terms URL | A Sky Clans page on glaeron.com, see below | App Store licence agreement field (optional), [terms-of-use.md](terms-of-use.md) |
+| Developer name shown in stores | Glaeron LLC | Play developer name, App Store seller |
+| Real-device testing | done by the owner personally | `docs/qa/v1.0.0.md`, #85 |
+
+The game code stays GPL-2.0-only and its copyright line stays as in the repository; the publisher
+distributes it. The Flatpak/Flathub entry (`io.github.ssobol77.SkyClans`, developer `SSobol77`) is
+not a Play or App Store listing and is unchanged.
+
+## What the stores need from an organisation
+
+- **D-U-N-S number** for Glaeron LLC, registered to the exact legal entity name (no trade names).
+  Apple requires it for organisation enrolment (allow up to 5 business days from D&B, then up to
+  2 more for Apple). Google takes the D-U-N-S number, organisation name and address from the
+  linked Google payments profile.
+- **Google Play organisation account:** organisation phone (verification only), website, contact
+  name, contact email and phone, and a developer email and phone that are **shown on Google Play**
+  together with the legal name, D-U-N-S number and address. Trader status for the EEA and UK.
+  The closed-test rule (12 testers for 14 days before production) is documented for personal
+  accounts created after 13 November 2023; an organisation account is the intended route.
+- **Apple Developer Program organisation enrolment:** legal entity with D-U-N-S, the enrolling
+  person must have legal authority to bind Glaeron LLC, and a public website on the company
+  domain.
+
+Sources (checked 2026-12-22): [Play Console required information](https://support.google.com/googleplay/android-developer/answer/13628312),
+[Play testing requirements for new personal accounts](https://support.google.com/googleplay/android-developer/answer/14151465),
+[Apple D-U-N-S](https://developer.apple.com/support/D-U-N-S/).
+
+## Review of the glaeron.com policy and terms (revision of 21 December 2026)
+
+Checked against what Sky Clans 1.0 actually does ([README.md](README.md) scope rules). The
+glaeron.com pages must not be entered as the Sky Clans privacy policy as they stand.
+
+| # | Finding | Impact | Fix |
+|---|---------|--------|-----|
+| G1 | Both pages cover only the website and **Pier by Piece** (`com.glaeron.pierbypiece`). Sky Clans is not named; the policy says other products "may have separate privacy notices". | Google Play rejects a policy that does not cover the app or its developer entity; Apple needs a policy for the app. | Publish [privacy-policy.md](privacy-policy.md) as its own page, e.g. `https://www.glaeron.com/sky-clans/privacy-policy`, and link it from the company policy. |
+| G2 | The policy describes Google Play purchases, purchase tokens, Play Integrity checks, a verification server and optional in-game diagnostics with 7-day retention. Sky Clans has no purchases, no network code, no integrity checks and only the clipboard *Copy diagnostic info*. | A policy that describes collection contradicts the "No data collected" Data safety form and App Privacy label. | Same as G1: the Sky Clans page describes the Sky Clans practices only. |
+| G3 | The terms grant a "limited, non-exclusive, non-transferable" personal, non-commercial licence and forbid reproducing or distributing the software. | Sky Clans is GPL-2.0-only. GPL §6 forbids imposing further restrictions on recipients. The open-source carve-out in the terms helps, but terms that name Sky Clans in that licence clause would conflict. | Use [terms-of-use.md](terms-of-use.md), which grants the GPL rights and covers the rest (no purchases, as-is, contact). |
+| G4 | The terms cover Google Play purchases, restoration and refunds. Sky Clans has no in-app purchases. | Not wrong, but irrelevant for Sky Clans. | Sky Clans terms page as in G3. |
+| G5 | The policy says "Our planned game release is in the United States". Sky Clans is listed in English and Polish and targets the EU too. | EU players are covered by the GDPR for any email they send. | The Sky Clans policy names Glaeron LLC as controller of support email and states GDPR rights. |
+| G6 | Footer of both pages links `github.com/SSobo177`; the owner's account is `SSobol77`. | Wrong link (different account or 404). | Website fix by the owner. |
+| G7 | Terms footer: "Copyright © 2027 Glaeron LLC" while the page and site footer say 2026. | Typo. | Website fix by the owner. |
+| G8 | Application IDs: Pier by Piece uses `com.glaeron.*`; Sky Clans presets use `io.github.ssobol77.skyclans`. A Play package name can never be changed after the first upload. | Naming only; either works. | Owner decision before the first upload (owner step 4 in [docs/release/README.md](../release/README.md)). |
+| G9 | Copyright: Sky Clans code is copyrighted by SSobol77, the publisher is Glaeron LLC. App Store distribution of GPL code needs every copyright holder's permission (docs/01 D-5). | Blocks the App Store submission until settled. | Owner and counsel: licence or assignment to Glaeron LLC plus an App Store exception for the owner's own code (owner step 9). |
