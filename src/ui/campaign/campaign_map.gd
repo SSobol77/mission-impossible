@@ -304,12 +304,10 @@ func _build() -> void:
 	_panel = PanelContainer.new()
 	_panel.name = "Panel"
 	_layout.add_child(_panel)
-	# The panel scrolls on short (phone) screens; Fly and Back stack so it stays narrow (M6-08).
-	var scroll: ScrollContainer = UiKit.scroll_area()
-	_panel.add_child(scroll)
+	# The text scrolls on short (phone) screens; Fly and Back stack so the panel stays narrow (M6-08)
+	# and are pinned under it, always visible (QA F3).
 	var box: VBoxContainer = UiKit.vbox()
 	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.add_child(box)
 	var act: CampaignActDef = campaign.act(campaign.current_act(state))
 	_act_title = UiKit.label(tr(act.title_key) if act != null else "", UiTheme.TITLE)
 	_act_subtitle = UiKit.label(tr(act.subtitle_key) if act != null else "", UiTheme.DIM)
@@ -324,8 +322,6 @@ func _build() -> void:
 		wrapped.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	for label: Label in [_act_title, _act_subtitle, _credits, _sectors, _mission_title, _status, _stars, _requires]:
 		box.add_child(label)
-	var buttons: VBoxContainer = UiKit.vbox()
-	box.add_child(buttons)
 	fly_button = UiKit.button(tr("CAMPAIGN_FLY"), fly, UiSounds.CONFIRM)
 	fly_button.name = "FlyButton"
 	back_button = UiKit.button(tr("CAMPAIGN_BACK"), go_back, UiSounds.BACK)
@@ -333,9 +329,11 @@ func _build() -> void:
 	cinematics_button = UiKit.button(tr("CAMPAIGN_CINEMATICS"), show_gallery)
 	cinematics_button.name = "CinematicsButton"
 	cinematics_button.visible = not CinematicSchedule.replayable(state).is_empty()
-	buttons.add_child(fly_button)
-	buttons.add_child(cinematics_button)
-	buttons.add_child(back_button)
+	box.add_child(cinematics_button)
+	var actions: VBoxContainer = UiKit.vbox()
+	actions.add_child(fly_button)
+	actions.add_child(back_button)
+	_panel.add_child(UiKit.pinned_column(box, actions))
 
 
 ## Node buttons in campaign order, then Fly and Back, as one focus loop (gamepad and keyboard).

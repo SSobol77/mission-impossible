@@ -51,12 +51,26 @@ static func audit(root: Node, viewport_rect: Rect2, safe_rect: Rect2, px_per_dp:
 		if rect.size.x < min_units or rect.size.y < min_units:
 			var dp: Vector2 = rect.size / px_per_dp
 			report.issues.append("small %s %.0fx%.0f dp" % [describe(control), dp.x, dp.y])
+		# Only the part shown by a scroll area can overlap something: the rest is not drawn or touchable.
+		rect = scroll_clipped(control, rect)
+		if not rect.has_area():
+			continue
 		for i: int in targets.size():
 			if overlaps(rects[i], rect):
 				report.issues.append("overlap %s %s" % [describe(targets[i]), describe(control)])
 		targets.append(control)
 		rects.append(rect)
 	return report
+
+
+## Part of `rect` left visible by the scroll containers around `control`.
+static func scroll_clipped(control: Control, rect: Rect2) -> Rect2:
+	var node: Node = control.get_parent()
+	while node != null:
+		if node is ScrollContainer:
+			rect = rect.intersection(canvas_rect(node as Control))
+		node = node.get_parent()
+	return rect
 
 
 ## Controls under `root` (root included) that are visible in the tree and have an area.
