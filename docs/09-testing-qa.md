@@ -107,7 +107,7 @@ the GitHub Actions macOS runner: workflow `test-ios-simulator.yml` (Actions → 
 → Run workflow, also on PRs touching its tools).
 
 - `tools/export_ios.sh --simulator` exports the Xcode project (preset `iOS`) and builds it for the
-  simulator (arm64), ad-hoc signed; no Apple Developer account or secrets.
+  simulator (arm64 when the template has it, else x86_64 under Rosetta), ad-hoc signed; no Apple Developer account or secrets.
 - `tools/ios_simulator_smoke.sh <app> <out> iphone ipad` boots the newest available iPhone and
   iPad simulators of the newest iOS runtime and per device: (1) normal start, the app must still be
   running after 25 s, main-menu screenshot; (2) start with `-- --benchmark`, screenshots during the

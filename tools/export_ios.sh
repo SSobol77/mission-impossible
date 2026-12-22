@@ -3,8 +3,9 @@
 # iOS build on macOS (M6-02): Godot exports the Xcode project (preset "iOS"), then
 #   --unsigned  xcodebuild archives it without code signing: proves that the project compiles for
 #               arm64 iPhone/iPad; the .xcarchive cannot be installed.
-#   --simulator xcodebuild builds the same project for the iOS Simulator (arm64, Apple silicon) and
-#               ad-hoc signs the .app, so tools/ios_simulator_smoke.sh can install and run it.
+#   --simulator xcodebuild builds the same project for the iOS Simulator (arm64, or x86_64 under
+#               Rosetta when the template has no arm64 simulator library) and ad-hoc signs the .app,
+#               so tools/ios_simulator_smoke.sh can install and run it.
 #   (default)   Godot archives and exports a signed IPA (App Store method) with the identity and
 #               provisioning profile already installed in the keychain (see build-ios.yml).
 # Environment:
@@ -101,13 +102,23 @@ if [ "$simulator" = true ]; then
 	sim_lib=$(find "$PWD/$out_dir" -path "*ios-arm64_x86_64-simulator/libgodot.a" -print -quit)
 	sim_mvk=$(find "$PWD/$out_dir" -path "*MoltenVK.xcframework/ios-arm64_x86_64-simulator/libMoltenVK.a" -print -quit)
 	[ -n "$sim_lib" ] || { echo "export_ios: template has no simulator slice of libgodot" >&2; exit 1; }
-	# The simulator slice is a fat archive (arm64 + x86_64): every check looks at arm64 only.
-	echo "export_ios: simulator libgodot archs: $(lipo -archs "$sim_lib" 2>/dev/null || echo unknown);" \
-		"arm64 main: $(nm -arch arm64 -gU "$sim_lib" 2>/dev/null | awk '$3 == "_main"' | head -n 1 || true)"
+	# The xcframework slice is named arm64_x86_64, but the official 4.8 template ships libgodot for the
+	# simulator as x86_64 only. The build uses arm64 when the slice has it, otherwise x86_64, which
+	# Apple silicon runs through Rosetta. Every symbol check looks at that one member.
+	sim_archs=$(lipo -archs "$sim_lib" 2>/dev/null || echo unknown)
+	case " $sim_archs " in
+	*" arm64 "*) sim_arch=arm64 ;;
+	*" x86_64 "*) sim_arch=x86_64 ;;
+	*) echo "export_ios: simulator libgodot has no usable architecture ($sim_archs)" >&2; exit 1 ;;
+	esac
+	echo "export_ios: simulator libgodot archs: $sim_archs; building $sim_arch"
+	for lib in $(find "$PWD/$out_dir" -path "*-simulator/*.a" | sort); do
+		echo "export_ios:   $(basename "$(dirname "$lib")")/$(basename "$lib"): $(lipo -archs "$lib" 2>/dev/null || echo unknown)"
+	done
 	extra_ldflags="$sim_lib${sim_mvk:+ $sim_mvk}"
-	if ! nm -arch arm64 -gU "$sim_lib" 2>/dev/null | awk '$2 == "T" && $3 == "_main" { found = 1 } END { exit !found }'; then
+	if ! nm -arch "$sim_arch" -gU "$sim_lib" 2>/dev/null | awk '$2 == "T" && $3 == "_main" { found = 1 } END { exit !found }'; then
 		# No C main in the slice: a one-line shim calls the C++ entry point apple_embedded_main.
-		nm -arch arm64 -gU "$sim_lib" 2>/dev/null | grep -q " T __Z19apple_embedded_mainiPPc$" ||
+		nm -arch "$sim_arch" -gU "$sim_lib" 2>/dev/null | grep -q " T __Z19apple_embedded_mainiPPc$" ||
 			{ echo "export_ios: simulator libgodot exports neither main nor apple_embedded_main" >&2; exit 1; }
 		shim_dir="$PWD/$out_dir/simulator-shim"
 		mkdir -p "$shim_dir"
@@ -119,7 +130,7 @@ int main(int argc, char *argv[]) {
 	return apple_embedded_main(argc, argv);
 }
 MM
-		xcrun -sdk iphonesimulator clang++ -std=c++17 -target arm64-apple-ios15.0-simulator \
+		xcrun -sdk iphonesimulator clang++ -std=c++17 -target "$sim_arch-apple-ios15.0-simulator" \
 			-c "$shim_dir/main_simulator.mm" -o "$shim_dir/main_simulator.o"
 		extra_ldflags="$shim_dir/main_simulator.o $extra_ldflags"
 		echo "export_ios: simulator slice has no main; linking the apple_embedded_main shim"
@@ -127,7 +138,7 @@ MM
 	grep -E "libgodot|xcframework" "$out_dir/sky-clans.xcodeproj/project.pbxproj" | sed 's/^[[:space:]]*//' | sort -u | head -n 12 || true
 	xcodebuild -project "$out_dir/sky-clans.xcodeproj" -scheme sky-clans -sdk iphonesimulator \
 		-configuration Release -destination "generic/platform=iOS Simulator" \
-		-derivedDataPath "$out_dir/derived" ARCHS=arm64 ONLY_ACTIVE_ARCH=NO \
+		-derivedDataPath "$out_dir/derived" ARCHS="$sim_arch" EXCLUDED_ARCHS="" ONLY_ACTIVE_ARCH=NO \
 		CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" DEVELOPMENT_TEAM="" \
 		${extra_ldflags:+"OTHER_LDFLAGS=\$(inherited) $extra_ldflags"} \
 		build >"$out_dir/xcodebuild.log" 2>&1 || {
@@ -144,9 +155,9 @@ MM
 	rm -rf "$app"
 	ditto "$built" "$app"
 	binary="$app/$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$app/Info.plist")"
-	lipo -archs "$binary" | grep -q arm64 || { echo "export_ios: simulator executable is not arm64" >&2; exit 1; }
+	lipo -archs "$binary" | grep -q "$sim_arch" || { echo "export_ios: simulator executable is not $sim_arch" >&2; exit 1; }
 	ls "$app"/*.pck >/dev/null 2>&1 || { echo "export_ios: no game data (.pck) in the app" >&2; exit 1; }
-	# Apple silicon simulators refuse unsigned arm64 code; an ad-hoc signature needs no identity.
+	# Simulators refuse unsigned code on Apple silicon; an ad-hoc signature needs no identity.
 	codesign --force --deep --sign - "$app"
 	codesign --verify --deep --strict "$app"
 	echo "Simulator app: $app (bundle id $(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Info.plist"))"
