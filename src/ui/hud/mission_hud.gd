@@ -20,6 +20,12 @@ const WING_ACK_KEYS: Array[StringName] = [&"HUD_WING_ACK_COVER", &"HUD_WING_ACK_
 const DESKTOP_RADAR_SIZE: float = 180.0
 const STATUS_HZ: float = 10.0
 const EDGE_PAD: float = 16.0
+## Group of the live HUD (the debug overlay reads its self-measured cost).
+const GROUP: StringName = &"mission_hud"
+## Status panel (HP, band, ammo) size and objective tracker placement, viewport units.
+const STATUS_SIZE: Vector2 = Vector2(380, 190)
+const OBJECTIVES_LEFT: float = 110.0
+const OBJECTIVES_WIDTH: float = 790.0
 const STATE_ICONS: PackedStringArray = ["·", "▸", "✓", "✗"]
 ## Indexed by ObjectiveDef.Role: primary, secondary, bonus, stage.
 const ROLE_PREFIX: PackedStringArray = ["", "(2) ", "★ ", "» "]
@@ -58,6 +64,7 @@ var _hp: HudHealthBar
 var _band: HudBandGauge
 var _ammo: HudAmmoPanel
 var _ammo_text: String = ""
+var _status: VBoxContainer
 var _radio: HudRadioBox
 var _warning: HudWarningBanner
 var _banner: Label
@@ -68,6 +75,7 @@ var _lock: LockWarning
 
 
 func _ready() -> void:
+	add_to_group(GROUP)
 	_build()
 	get_viewport().size_changed.connect(apply_safe_area)
 	SafeArea.notifier().insets_changed.connect(apply_safe_area)
@@ -340,6 +348,22 @@ func _position_touch_radar() -> void:
 	_radar.position = radar_top_left
 	_radar.size = radar_bottom_right - radar_top_left
 	_radar.queue_redraw()
+	# Keep the status panel and the objective tracker clear of the touch buttons (found on a
+	# 20:9 emulator AVD: the panel covered 2ND, the tracker covered pause).
+	var cluster: Rect2 = touch_to_frame * HudTouchGeometry.action_cluster_rect(layout)
+	var pause_rect: Rect2 = touch_to_frame * HudTouchGeometry.button_rect(layout, TouchLayout.TouchButton.PAUSE)
+	var frame_size: Vector2 = _frame.size
+	if _status != null:
+		var status_rect: Rect2 = HudTouchGeometry.status_rect_beside(cluster, frame_size, STATUS_SIZE, EDGE_PAD)
+		_status.set_anchors_preset(Control.PRESET_TOP_LEFT)
+		_status.position = status_rect.position
+		_status.size = status_rect.size
+	if _objectives != null:
+		var left: float = OBJECTIVES_LEFT
+		if pause_rect.position.x < frame_size.x * 0.5:
+			left = maxf(OBJECTIVES_LEFT, pause_rect.end.x + EDGE_PAD)
+		_objectives.offset_left = left
+		_objectives.offset_right = left + OBJECTIVES_WIDTH
 
 
 func set_safe_margins(m: Vector4) -> void:
@@ -491,7 +515,12 @@ func _build() -> void:
 	_safe.add_child(_frame)
 	_frame.item_rect_changed.connect(_position_touch_radar)
 	_objectives = _component("hud_objective_tracker")
-	_anchor(_objectives, Control.PRESET_TOP_LEFT, Vector2(110, 0), Vector2(900, 120))
+	_anchor(
+		_objectives,
+		Control.PRESET_TOP_LEFT,
+		Vector2(OBJECTIVES_LEFT, 0),
+		Vector2(OBJECTIVES_LEFT + OBJECTIVES_WIDTH, 120)
+	)
 	_frame.add_child(_objectives)
 	_timer = _component("hud_timer")
 	_anchor(_timer, Control.PRESET_TOP_RIGHT, Vector2(-420, 0), Vector2(0, 40))
@@ -513,6 +542,7 @@ func _build() -> void:
 	# Larger text (accessibility text scale, M7-09) grows the panel upwards, never off the bottom.
 	status.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_frame.add_child(status)
+	_status = status
 	_hp = _component("hud_health_bar")
 	_band = _component("hud_band_gauge")
 	_ammo = _component("hud_ammo_panel")

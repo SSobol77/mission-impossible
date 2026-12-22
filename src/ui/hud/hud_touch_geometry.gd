@@ -1,0 +1,34 @@
+# SPDX-License-Identifier: GPL-2.0-only
+## Touch-control geometry the mission HUD lays itself out around (M3-06): the rectangles of the
+## on-screen buttons in TouchLayout coordinates and where the status panel goes beside them.
+## Pure functions, no state; MissionHud converts the results into its frame units.
+class_name HudTouchGeometry
+extends RefCounted
+
+
+## Bounding rectangle of the action buttons (fire, 2nd, special, altitude), layout coordinates.
+static func action_cluster_rect(layout: TouchLayout) -> Rect2:
+	var rect: Rect2 = Rect2()
+	var first: bool = true
+	for button: TouchLayout.TouchButton in layout.centers:
+		if button == TouchLayout.TouchButton.PAUSE:
+			continue
+		var r: Rect2 = button_rect(layout, button)
+		rect = r if first else rect.merge(r)
+		first = false
+	return rect
+
+
+static func button_rect(layout: TouchLayout, button: TouchLayout.TouchButton) -> Rect2:
+	var radius: float = layout.radii.get(button, 0.0)
+	var center: Vector2 = layout.centers.get(button, Vector2.ZERO)
+	return Rect2(center - Vector2.ONE * radius, Vector2.ONE * radius * 2.0)
+
+
+## Status panel rectangle (frame units) at the bottom of the frame, beside the action buttons on
+## the side facing the screen centre, so no button is covered whichever hand the layout is for.
+static func status_rect_beside(cluster: Rect2, frame_size: Vector2, panel: Vector2, gap: float) -> Rect2:
+	var y: float = frame_size.y - panel.y
+	if cluster.get_center().x >= frame_size.x * 0.5:
+		return Rect2(Vector2(cluster.position.x - gap - panel.x, y), panel)
+	return Rect2(Vector2(cluster.end.x + gap, y), panel)

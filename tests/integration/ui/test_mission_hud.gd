@@ -173,6 +173,43 @@ func test_touch_radar_is_concentric_and_refreshes() -> void:
 	assert_float(heading_north.distance_to(heading_east)).is_greater(1.0)
 
 
+func test_touch_buttons_stay_clear_of_status_and_objectives() -> void:
+	var menu: SandboxMenu = _sandbox.get_node(^"SandboxMenu")
+	menu.enable_touch(true)
+	await get_tree().process_frame
+	var touch: TouchControls = menu.touch_controls
+	var layout: TouchLayout = touch.layout
+	var to_canvas: Transform2D = touch.get_global_transform_with_canvas()
+	var status: Control = _hud.get_node(^"SafeArea/Frame/Status")
+	var status_rect: Rect2 = status.get_global_rect()
+	for button: TouchLayout.TouchButton in layout.centers:
+		var button_rect: Rect2 = to_canvas * HudTouchGeometry.button_rect(layout, button)
+		(
+			assert_bool(status_rect.intersects(button_rect))
+			. override_failure_message("status panel covers touch button %d" % button)
+			. is_false()
+		)
+	var pause_rect: Rect2 = to_canvas * HudTouchGeometry.button_rect(layout, TouchLayout.TouchButton.PAUSE)
+	assert_bool(_hud._objectives.get_global_rect().intersects(pause_rect)).is_false()
+
+
+func test_status_rect_sits_beside_the_action_cluster() -> void:
+	# 20:9 phone (the emulator AVD where the overlap was found), right- and left-handed.
+	var frame: Vector2 = Vector2(2390, 1048)
+	var panel: Vector2 = MissionHud.STATUS_SIZE
+	for mirror: bool in [false, true]:
+		var layout: TouchLayout = TouchLayout.new(Vector2(2422, 1080), Rect2(), 2.6, 1.0, mirror)
+		var cluster: Rect2 = HudTouchGeometry.action_cluster_rect(layout)
+		var rect: Rect2 = HudTouchGeometry.status_rect_beside(cluster, frame, panel, 16.0)
+		assert_bool(rect.intersects(cluster)).is_false()
+		assert_vector(rect.size).is_equal(panel)
+		assert_float(rect.end.y).is_equal_approx(frame.y, 0.001)
+		if mirror:
+			assert_float(rect.position.x).is_greater_equal(cluster.end.x)
+		else:
+			assert_float(rect.end.x).is_less_equal(cluster.position.x)
+
+
 func test_formatting_helpers() -> void:
 	assert_str(MissionHud.format_time(252.9)).is_equal("04:12")
 	assert_str(MissionHud.format_time(INF)).is_equal("--:--")
