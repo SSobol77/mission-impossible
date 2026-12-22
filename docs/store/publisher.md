@@ -15,6 +15,8 @@ here is submitted yet.
 | Support URL | <https://glaeron.com> (until a Sky Clans page exists) | App Store "Support URL" (required) |
 | Privacy policy URL | A Sky Clans page on glaeron.com, see below | both consoles, [privacy-policy.md](privacy-policy.md) |
 | Terms URL | A Sky Clans page on glaeron.com, see below | App Store licence agreement field (optional), [terms-of-use.md](terms-of-use.md) |
+| Application ID | `com.glaeron.skyclans` (Android package, iOS bundle ID; owner 2026-12-22) | export presets, both consoles |
+| Copyright year | 2027 (owner 2026-12-22) | game credits, store copyright field |
 | Developer name shown in stores | Glaeron LLC | Play developer name, App Store seller |
 | Real-device testing | done by the owner personally | `docs/qa/v1.0.0.md`, #85 |
 
@@ -24,7 +26,7 @@ not a Play or App Store listing and is unchanged.
 
 ## What the stores need from an organisation
 
-- **D-U-N-S number** for Glaeron LLC, registered to the exact legal entity name (no trade names).
+- **D-U-N-S number** for Glaeron LLC (requested by the owner on 2026-12-22; D&B can take up to 30 days), registered to the exact legal entity name (no trade names).
   Apple requires it for organisation enrolment (allow up to 5 business days from D&B, then up to
   2 more for Apple). Google takes the D-U-N-S number, organisation name and address from the
   linked Google payments profile.
@@ -54,6 +56,6 @@ glaeron.com pages must not be entered as the Sky Clans privacy policy as they st
 | G4 | The terms cover Google Play purchases, restoration and refunds. Sky Clans has no in-app purchases. | Not wrong, but irrelevant for Sky Clans. | Sky Clans terms page as in G3. |
 | G5 | The policy says "Our planned game release is in the United States". Sky Clans is listed in English and Polish and targets the EU too. | EU players are covered by the GDPR for any email they send. | The Sky Clans policy names Glaeron LLC as controller of support email and states GDPR rights. |
 | G6 | Footer of both pages links `github.com/SSobo177`; the owner's account is `SSobol77`. | Wrong link (different account or 404). | Website fix by the owner. |
-| G7 | Terms footer: "Copyright © 2027 Glaeron LLC" while the page and site footer say 2026. | Typo. | Website fix by the owner. |
-| G8 | Application IDs: Pier by Piece uses `com.glaeron.*`; Sky Clans presets use `io.github.ssobol77.skyclans`. A Play package name can never be changed after the first upload. | Naming only; either works. | Owner decision before the first upload (owner step 4 in [docs/release/README.md](../release/README.md)). |
+| G7 | Terms footer: "Copyright © 2027 Glaeron LLC" while the page and site footer say 2026. | Not a typo: the owner decided on 2026-12-22 that copyright notices use 2027, the release year. | Game credits now say © 2027; the website footer (2026) is the owner's to align. |
+| G8 | Application IDs: Pier by Piece uses `com.glaeron.*`; Sky Clans presets used `io.github.ssobol77.skyclans`. A Play package name can never be changed after the first upload. | Resolved. | Owner decision 2026-12-22: Android package and iOS bundle ID are `com.glaeron.skyclans`. The Flatpak ID stays `io.github.ssobol77.SkyClans`. An emulator or phone with the old debug build keeps it installed as a separate app: `adb uninstall io.github.ssobol77.skyclans`. |
 | G9 | Copyright: Sky Clans code is copyrighted by SSobol77, the publisher is Glaeron LLC. App Store distribution of GPL code needs every copyright holder's permission (docs/01 D-5). | Blocks the App Store submission until settled. | Owner and counsel: licence or assignment to Glaeron LLC plus an App Store exception for the owner's own code (owner step 9). |

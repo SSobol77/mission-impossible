@@ -113,7 +113,7 @@ func _show_info(source: Button) -> void:
 		_body.text = (
 			"Sky Clans • Ground & Air Warfare\n\n"
 			+ tr("MENU_AUTHOR")
-			+ "  Siergej Sobolewski\n© 2026 Siergej Sobolewski"
+			+ "  Siergej Sobolewski\n© 2027 Siergej Sobolewski"
 		)
 	else:
 		_body.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT

@@ -27,7 +27,7 @@ func test_game_logo_and_info_navigation() -> void:
 	var back: Button = runner.find_child("BackButton") as Button
 	credits.pressed.emit()
 	assert_bool(info.is_visible_in_tree()).is_true()
-	assert_str(body.text).contains("© 2026 Siergej Sobolewski")
+	assert_str(body.text).contains("© 2027 Siergej Sobolewski")
 	assert_bool(credits.is_visible_in_tree()).is_false()
 	back.pressed.emit()
 	assert_bool(info.visible).is_false()

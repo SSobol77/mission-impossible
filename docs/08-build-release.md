@@ -85,7 +85,7 @@ Optional, for the pre-release physical device pass: install on a phone (Settings
 
 Linux udev: Fedora ships rules in `android-tools`; on Debian `sudo apt install android-sdk-platform-tools-common`
 (udev rules only) and add the user to the `plugdev` group if `adb devices` shows `no permissions`.
-An APK signed by another debug keystore must be uninstalled first (`adb uninstall io.github.ssobol77.skyclans`).
+An APK signed by another debug keystore must be uninstalled first (`adb uninstall com.glaeron.skyclans`).
 
 ## 2. CI pipelines (GitHub Actions)
 
@@ -118,7 +118,7 @@ for the keystore and the key, so the key password must equal `ANDROID_KEYSTORE_P
 |--------|-------|
 | `Linux` | x86_64, embed PCK, Release |
 | `Linux arm64` | optional (Raspberry Pi 5 / ARM laptops) |
-| `Android` | package `io.github.ssobol77.skyclans` (provisional, tied to the public title decision), arm64-v8a only, non-Gradle template build (debug APK for the emulator and test phones), min/target SDK = Godot 4.8 defaults (24/36), sensor landscape, immersive mode, `version/code` = §5 formula (checked by script and `tests/tools/test_export_presets.py`) |
+| `Android` | package `com.glaeron.skyclans` (final, owner decision 2026-12-22: publisher Glaeron LLC; never changes after the first Play upload), arm64-v8a only, non-Gradle template build (debug APK for the emulator and test phones), min/target SDK = Godot 4.8 defaults (24/36), sensor landscape, immersive mode, `version/code` = §5 formula (checked by script and `tests/tools/test_export_presets.py`) |
 | `Android Release` | M6-01: same package, name, version code and screen options as `Android`; Gradle build (`android/` template installed per build, git-ignored), export format AAB, arm64-v8a only, min SDK 24, target SDK 36 (Google Play target API requirement since 31 Aug 2026; check the Play Console policy page before each release); contract in `tests/tools/test_export_presets.py` |
 | `iOS` | M6-02: bundle ID = Android package, iPhone & iPad, minimum iOS 15.0 (Godot 4.8 default), App Store export method, export project only (Xcode project; `tools/export_ios.sh` builds it), no tracking, `ITSAppUsesNonExemptEncryption = false` in `additional_plist_content` (M8-04, docs/store/app-store-privacy.md), no extra capabilities; team ID and provisioning profile stay empty in the repository and are injected per build; contract in `tests/tools/test_export_presets.py`. Landscape follows `display/window/handheld/orientation`. App icon: project icon until the store art pass |
 
@@ -181,8 +181,8 @@ and uploaded to Play by hand. Steps the owner does once:
 2. **Add the repository secrets** (Settings → Secrets and variables → Actions):
    `ANDROID_KEYSTORE_B64` = `base64 -w0 skyclans-upload.keystore`, `ANDROID_KEYSTORE_PASS`,
    `ANDROID_KEY_ALIAS` = `upload`.
-3. **Create the app in Play Console** with package `io.github.ssobol77.skyclans` (provisional, see
-   the public title decision) and enrol in **Play App Signing**: Google keeps the app signing key,
+3. **Create the app in Play Console** with package `com.glaeron.skyclans` (final, owner decision
+   2026-12-22, `docs/store/publisher.md`) and enrol in **Play App Signing**: Google keeps the app signing key,
    the key above is only the upload key and can be reset through Play support if lost.
 
 Each release:
@@ -210,7 +210,7 @@ for arm64 but cannot be installed.
 
 Owner setup, once:
 
-1. App Store Connect → Apps → **New App**: platform iOS, bundle ID `io.github.ssobol77.skyclans`
+1. App Store Connect → Apps → **New App**: platform iOS, bundle ID `com.glaeron.skyclans`
    (register it first under Certificates, Identifiers & Profiles → Identifiers).
 2. Create an **Apple Distribution** certificate, export it with its private key from Keychain Access
    as `.p12` with a password.
