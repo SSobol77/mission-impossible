@@ -4906,6 +4906,14 @@ INSERT INTO "artifact_changes" VALUES(120,'src/core/tier_controller.gd','modifie
 INSERT INTO "artifact_changes" VALUES(120,'src/mission/quality_governor.gd','modified',NULL,30,4);
 INSERT INTO "artifact_changes" VALUES(120,'tests/integration/mission/test_quality_governor.gd','modified',NULL,14,0);
 INSERT INTO "artifact_changes" VALUES(120,'tests/unit/core/test_tier_controller.gd','modified',NULL,15,0);
+INSERT INTO "artifact_changes" VALUES(121,'CHANGELOG.md','modified',NULL,1,0);
+INSERT INTO "artifact_changes" VALUES(121,'src/ui/campaign/campaign_map.gd','modified',NULL,7,9);
+INSERT INTO "artifact_changes" VALUES(121,'src/ui/layout_audit.gd','modified',NULL,14,0);
+INSERT INTO "artifact_changes" VALUES(121,'src/ui/mission/hangar_screen.gd','modified',NULL,9,6);
+INSERT INTO "artifact_changes" VALUES(121,'src/ui/ui_kit.gd','modified',NULL,11,0);
+INSERT INTO "artifact_changes" VALUES(121,'tests/integration/ui/test_campaign_map.gd','modified',NULL,11,6);
+INSERT INTO "artifact_changes" VALUES(121,'tests/integration/ui/test_hangar.gd','modified',NULL,12,0);
+INSERT INTO "artifact_changes" VALUES(121,'tests/unit/ui/test_layout_scale.gd','modified',NULL,20,0);
 CREATE TABLE artifact_dependencies (
     from_path TEXT NOT NULL REFERENCES artifacts(path),
     to_path   TEXT NOT NULL,                       -- may point to a not-yet-indexed path
@@ -9515,7 +9523,7 @@ INSERT INTO "artifacts" VALUES('tools/make_placeholder_png.py','tool','tools','a
 INSERT INTO "artifacts" VALUES('.gitattributes','other','root','deleted',3,70);
 INSERT INTO "artifacts" VALUES('.gitignore','other','root','deleted',3,108);
 INSERT INTO "artifacts" VALUES('ASSETS_LICENSES.md','doc','root','deleted',3,96);
-INSERT INTO "artifacts" VALUES('CHANGELOG.md','doc','root','deleted',3,120);
+INSERT INTO "artifacts" VALUES('CHANGELOG.md','doc','root','deleted',3,121);
 INSERT INTO "artifacts" VALUES('project.godot','config','root','active',4,117);
 INSERT INTO "artifacts" VALUES('src/ui/boot/boot.gd','script','ui','active',4,82);
 INSERT INTO "artifacts" VALUES('src/ui/boot/boot.tscn','scene','ui','active',4,4);
@@ -11269,7 +11277,7 @@ INSERT INTO "artifacts" VALUES('src/ui/mission/briefing_screen.gd','script','ui'
 INSERT INTO "artifacts" VALUES('src/ui/mission/map_preview.gd','script','ui','active',42,111);
 INSERT INTO "artifacts" VALUES('src/ui/mission/pause_menu.gd','script','ui','active',42,110);
 INSERT INTO "artifacts" VALUES('src/ui/mission/results_screen.gd','script','ui','active',42,110);
-INSERT INTO "artifacts" VALUES('src/ui/ui_kit.gd','script','ui','active',42,97);
+INSERT INTO "artifacts" VALUES('src/ui/ui_kit.gd','script','ui','active',42,121);
 INSERT INTO "artifacts" VALUES('tests/integration/ui/test_mission_flow.gd','test','integration','active',42,50);
 INSERT INTO "artifacts" VALUES('tools/probe_mission_flow.gd','tool','tools','active',42,76);
 INSERT INTO "artifacts" VALUES('tools/probe_mission_flow.tscn','tool','tools','active',42,42);
@@ -11563,8 +11571,8 @@ INSERT INTO "artifacts" VALUES('tests/integration/combat/test_bomber_kit.gd.uid'
 INSERT INTO "artifacts" VALUES('src/campaign/aircraft_unlocks.gd','script','campaign','active',50,77);
 INSERT INTO "artifacts" VALUES('src/data/loadout_def.gd','script','data','active',50,50);
 INSERT INTO "artifacts" VALUES('src/ui/mission/hangar.tscn','scene','ui','active',50,50);
-INSERT INTO "artifacts" VALUES('src/ui/mission/hangar_screen.gd','script','ui','active',50,110);
-INSERT INTO "artifacts" VALUES('tests/integration/ui/test_hangar.gd','test','integration','active',50,105);
+INSERT INTO "artifacts" VALUES('src/ui/mission/hangar_screen.gd','script','ui','active',50,121);
+INSERT INTO "artifacts" VALUES('tests/integration/ui/test_hangar.gd','test','integration','active',50,121);
 INSERT INTO "artifacts" VALUES('content/loadouts/bomber_t1_heavy.tres','resource','loadouts','active',50,50);
 INSERT INTO "artifacts" VALUES('content/loadouts/bomber_t1_standard.tres','resource','loadouts','active',50,50);
 INSERT INTO "artifacts" VALUES('content/loadouts/fighter_t1_flares.tres','resource','loadouts','active',50,50);
@@ -11871,10 +11879,10 @@ INSERT INTO "artifacts" VALUES('src/campaign/campaign_act_def.gd','script','camp
 INSERT INTO "artifacts" VALUES('src/campaign/campaign_def.gd','script','campaign','active',72,76);
 INSERT INTO "artifacts" VALUES('src/campaign/campaign_mission_def.gd','script','campaign','active',72,72);
 INSERT INTO "artifacts" VALUES('src/campaign/campaign_sector_def.gd','script','campaign','active',72,72);
-INSERT INTO "artifacts" VALUES('src/ui/campaign/campaign_map.gd','script','ui','active',72,110);
+INSERT INTO "artifacts" VALUES('src/ui/campaign/campaign_map.gd','script','ui','active',72,121);
 INSERT INTO "artifacts" VALUES('src/ui/campaign/campaign_map.tscn','scene','ui','active',72,72);
 INSERT INTO "artifacts" VALUES('src/ui/campaign/campaign_map_view.gd','script','ui','active',72,97);
-INSERT INTO "artifacts" VALUES('tests/integration/ui/test_campaign_map.gd','test','integration','active',72,85);
+INSERT INTO "artifacts" VALUES('tests/integration/ui/test_campaign_map.gd','test','integration','active',72,121);
 INSERT INTO "artifacts" VALUES('tests/unit/campaign/test_campaign_def.gd','test','unit','active',72,93);
 INSERT INTO "artifacts" VALUES('content/campaign/blue_campaign.tres','resource','campaign','active',72,93);
 INSERT INTO "artifacts" VALUES('src/campaign/campaign_act_def.gd.uid','other','campaign','deleted',72,72);
@@ -12039,11 +12047,11 @@ INSERT INTO "artifacts" VALUES('perf/.gdignore','other','perf','deleted',84,84);
 INSERT INTO "artifacts" VALUES('src/input/hybrid_input_source.gd.uid','other','input','deleted',84,84);
 INSERT INTO "artifacts" VALUES('tests/integration/ui/test_touch_gamepad.gd.uid','test','integration','deleted',84,84);
 INSERT INTO "artifacts" VALUES('tests/unit/input/test_hybrid_input_source.gd.uid','test','unit','deleted',84,84);
-INSERT INTO "artifacts" VALUES('src/ui/layout_audit.gd','script','ui','active',85,85);
+INSERT INTO "artifacts" VALUES('src/ui/layout_audit.gd','script','ui','active',85,121);
 INSERT INTO "artifacts" VALUES('src/ui/safe_area.gd','script','ui','active',85,85);
 INSERT INTO "artifacts" VALUES('src/ui/safe_area_margin.gd','script','ui','active',85,85);
 INSERT INTO "artifacts" VALUES('src/ui/ui_scale.gd','script','ui','active',85,85);
-INSERT INTO "artifacts" VALUES('tests/unit/ui/test_layout_scale.gd','test','unit','active',85,85);
+INSERT INTO "artifacts" VALUES('tests/unit/ui/test_layout_scale.gd','test','unit','active',85,121);
 INSERT INTO "artifacts" VALUES('tools/probe_layout.gd','tool','tools','active',85,102);
 INSERT INTO "artifacts" VALUES('tools/probe_layout.sh','tool','tools','active',85,97);
 INSERT INTO "artifacts" VALUES('tools/probe_layout.tscn','tool','tools','active',85,85);
@@ -17455,6 +17463,14 @@ INSERT INTO "issue_artifacts" VALUES('M8-07','src/core/tier_controller.gd',120);
 INSERT INTO "issue_artifacts" VALUES('M8-07','src/mission/quality_governor.gd',120);
 INSERT INTO "issue_artifacts" VALUES('M8-07','tests/integration/mission/test_quality_governor.gd',120);
 INSERT INTO "issue_artifacts" VALUES('M8-07','tests/unit/core/test_tier_controller.gd',120);
+INSERT INTO "issue_artifacts" VALUES('M8-07','CHANGELOG.md',121);
+INSERT INTO "issue_artifacts" VALUES('M8-07','src/ui/campaign/campaign_map.gd',121);
+INSERT INTO "issue_artifacts" VALUES('M8-07','src/ui/layout_audit.gd',121);
+INSERT INTO "issue_artifacts" VALUES('M8-07','src/ui/mission/hangar_screen.gd',121);
+INSERT INTO "issue_artifacts" VALUES('M8-07','src/ui/ui_kit.gd',121);
+INSERT INTO "issue_artifacts" VALUES('M8-07','tests/integration/ui/test_campaign_map.gd',121);
+INSERT INTO "issue_artifacts" VALUES('M8-07','tests/integration/ui/test_hangar.gd',121);
+INSERT INTO "issue_artifacts" VALUES('M8-07','tests/unit/ui/test_layout_scale.gd',121);
 CREATE TABLE issue_dependencies (
     issue_id      TEXT NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
     depends_on_id TEXT NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
@@ -17676,7 +17692,7 @@ INSERT INTO "issues" VALUES('M8-03','M8','Final title, branding and icon','["are
 INSERT INTO "issues" VALUES('M8-04','M8','Privacy policy, store data-safety and age rating','["area:platform", "prio:P0", "size:S", "type:docs"]',82,'done','2026-12-19T19:57:55+00:00');
 INSERT INTO "issues" VALUES('M8-05','M8','Store listings: Google Play and App Store','["area:platform", "prio:P0", "size:M", "type:content"]',83,'done','2026-12-19T21:27:47+00:00');
 INSERT INTO "issues" VALUES('M8-06','M8','Crash and error reporting decision','["area:core", "prio:P1", "size:S", "type:tech"]',84,'done','2026-12-19T19:41:30+00:00');
-INSERT INTO "issues" VALUES('M8-07','M8','Release QA matrix pass','["area:platform", "prio:P0", "size:L", "type:test"]',85,'in_progress','2026-12-22T14:18:41+00:00');
+INSERT INTO "issues" VALUES('M8-07','M8','Release QA matrix pass','["area:platform", "prio:P0", "size:L", "type:test"]',85,'in_progress','2026-12-22T14:32:10+00:00');
 INSERT INTO "issues" VALUES('M8-08','M8','Tag v1.0.0 and publish','["area:ci", "prio:P0", "size:S", "type:tech"]',86,'in_progress','2026-12-22T08:13:25+00:00');
 INSERT INTO "issues" VALUES('M0-10','M0','Asset pipeline: folders, import presets, naming check','["area:art", "prio:P0", "size:M", "type:tech"]',88,'done','2026-12-13T17:40:59+00:00');
 INSERT INTO "issues" VALUES('M2-10','M2','VFX library: combat effects and FxPool','["area:art", "prio:P0", "size:L", "type:content"]',89,'done','2026-12-13T20:12:28+00:00');
@@ -17851,6 +17867,7 @@ INSERT INTO "runs" VALUES(117,'M6-10','implementation','m6/M6-10-emulator-preset
 INSERT INTO "runs" VALUES(118,'M8-07','implementation','m8/M8-07-qa-results-2','origin/develop','4d2e56646ea9f6f403dad168465bf5de8e4316587d08981b68f5f3ee23b41fc8',NULL,'claude','2026-12-22T13:03:11+00:00','2026-12-22T13:03:45+00:00','partial','docs/qa/v1.0.0.md: Debian 13 tar.gz and five Android AVDs run, defects F1-F5 recorded, rows for #68 and #96 added; Flatpak, Fedora, gamepad, physical devices and playtests open.',NULL,NULL);
 INSERT INTO "runs" VALUES(119,'M8-07','fix','m8/M8-07-tablet-landscape','origin/develop','c94144d43cb55789e11dd809660400ad82fa255ad76bd72d43c8e68492d3c28c',NULL,'claude','2026-12-22T13:55:55+00:00','2026-12-22T13:55:55+00:00','partial','F2: Android presets use app category Game, so tablets keep the landscape lock; contract test.',NULL,NULL);
 INSERT INTO "runs" VALUES(120,'M8-07','fix','m8/M8-07-first-start-quality','origin/develop','6b77b57aedc332babd4b7b1a24ea3b980391d873a7adb2000727447431b1108b',NULL,'claude','2026-12-22T14:18:31+00:00','2026-12-22T14:18:41+00:00','partial','F1: a shader compilation restarts the step-down window and two windows in a row are needed; first start on Linux stays at MEDIUM.',NULL,NULL);
+INSERT INTO "runs" VALUES(121,'M8-07','fix','m8/M8-07-pinned-buttons','origin/develop','704dff98fc0d02f1b36bd20c3e62b7d7a5e823f2adfacc299ee8790a17ddc053',NULL,'claude','2026-12-22T14:32:09+00:00','2026-12-22T14:32:10+00:00','partial','F3: primary buttons of the campaign map and hangar pinned below the scrolling content',NULL,NULL);
 CREATE TABLE symbols (
     path TEXT NOT NULL REFERENCES artifacts(path),
     name TEXT NOT NULL,
@@ -20310,8 +20327,8 @@ INSERT INTO "symbols" VALUES('src/ui/campaign/campaign_map.gd','is_stacked','fun
 INSERT INTO "symbols" VALUES('src/ui/campaign/campaign_map.gd','panel_rect','func',273);
 INSERT INTO "symbols" VALUES('src/ui/campaign/campaign_map.gd','_apply_layout','func',277);
 INSERT INTO "symbols" VALUES('src/ui/campaign/campaign_map.gd','_build','func',285);
-INSERT INTO "symbols" VALUES('src/ui/campaign/campaign_map.gd','_wire_focus','func',342);
-INSERT INTO "symbols" VALUES('src/ui/campaign/campaign_map.gd','_go','func',354);
+INSERT INTO "symbols" VALUES('src/ui/campaign/campaign_map.gd','_wire_focus','func',340);
+INSERT INTO "symbols" VALUES('src/ui/campaign/campaign_map.gd','_go','func',352);
 INSERT INTO "symbols" VALUES('src/ui/campaign/campaign_map.gd','navigation_requested','signal',19);
 INSERT INTO "symbols" VALUES('src/ui/campaign/campaign_map.gd','PATH','const',20);
 INSERT INTO "symbols" VALUES('src/ui/campaign/campaign_map.gd','CAMPAIGN','const',22);
@@ -20686,15 +20703,16 @@ INSERT INTO "symbols" VALUES('src/ui/language/language_picker.gd','language_chos
 INSERT INTO "symbols" VALUES('src/ui/layout_audit.gd','LayoutAudit','class_name',14);
 INSERT INTO "symbols" VALUES('src/ui/layout_audit.gd','passed','func',29);
 INSERT INTO "symbols" VALUES('src/ui/layout_audit.gd','audit','func',35);
-INSERT INTO "symbols" VALUES('src/ui/layout_audit.gd','visible_controls','func',63);
-INSERT INTO "symbols" VALUES('src/ui/layout_audit.gd','_collect','func',67);
-INSERT INTO "symbols" VALUES('src/ui/layout_audit.gd','is_interactive','func',80);
-INSERT INTO "symbols" VALUES('src/ui/layout_audit.gd','in_scroll_container','func',88);
-INSERT INTO "symbols" VALUES('src/ui/layout_audit.gd','canvas_rect','func',97);
-INSERT INTO "symbols" VALUES('src/ui/layout_audit.gd','contains','func',101);
-INSERT INTO "symbols" VALUES('src/ui/layout_audit.gd','overlaps','func',105);
-INSERT INTO "symbols" VALUES('src/ui/layout_audit.gd','describe','func',110);
-INSERT INTO "symbols" VALUES('src/ui/layout_audit.gd','_fmt','func',120);
+INSERT INTO "symbols" VALUES('src/ui/layout_audit.gd','scroll_clipped','func',67);
+INSERT INTO "symbols" VALUES('src/ui/layout_audit.gd','visible_controls','func',77);
+INSERT INTO "symbols" VALUES('src/ui/layout_audit.gd','_collect','func',81);
+INSERT INTO "symbols" VALUES('src/ui/layout_audit.gd','is_interactive','func',94);
+INSERT INTO "symbols" VALUES('src/ui/layout_audit.gd','in_scroll_container','func',102);
+INSERT INTO "symbols" VALUES('src/ui/layout_audit.gd','canvas_rect','func',111);
+INSERT INTO "symbols" VALUES('src/ui/layout_audit.gd','contains','func',115);
+INSERT INTO "symbols" VALUES('src/ui/layout_audit.gd','overlaps','func',119);
+INSERT INTO "symbols" VALUES('src/ui/layout_audit.gd','describe','func',124);
+INSERT INTO "symbols" VALUES('src/ui/layout_audit.gd','_fmt','func',134);
 INSERT INTO "symbols" VALUES('src/ui/layout_audit.gd','MIN_TARGET_DP','const',16);
 INSERT INTO "symbols" VALUES('src/ui/layout_audit.gd','TOLERANCE','const',19);
 INSERT INTO "symbols" VALUES('src/ui/main_menu/dogfight_setup.gd','DogfightSetup','class_name',5);
@@ -20804,13 +20822,13 @@ INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','_show_model','fu
 INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','_show_stores','func',316);
 INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','_focus','func',324);
 INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','_build','func',343);
-INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','is_compact','func',376);
-INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','_build_list','func',378);
-INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','_build_preview','func',397);
-INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','_build_details','func',445);
-INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','_buy','func',478);
-INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','_on_aircraft_pressed','func',487);
-INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','_go','func',495);
+INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','is_compact','func',381);
+INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','_build_list','func',383);
+INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','_build_preview','func',402);
+INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','_build_details','func',450);
+INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','_buy','func',481);
+INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','_on_aircraft_pressed','func',490);
+INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','_go','func',498);
 INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','navigation_requested','signal',13);
 INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','selection_changed','signal',14);
 INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','COMPACT_BELOW_WIDTH','const',17);
@@ -21023,7 +21041,8 @@ INSERT INTO "symbols" VALUES('src/ui/ui_kit.gd','vbox','func',53);
 INSERT INTO "symbols" VALUES('src/ui/ui_kit.gd','hbox','func',59);
 INSERT INTO "symbols" VALUES('src/ui/ui_kit.gd','centered_panel','func',68);
 INSERT INTO "symbols" VALUES('src/ui/ui_kit.gd','scroll_area','func',92);
-INSERT INTO "symbols" VALUES('src/ui/ui_kit.gd','focus_chain','func',102);
+INSERT INTO "symbols" VALUES('src/ui/ui_kit.gd','pinned_column','func',103);
+INSERT INTO "symbols" VALUES('src/ui/ui_kit.gd','focus_chain','func',113);
 INSERT INTO "symbols" VALUES('src/ui/ui_kit.gd','INK','const',9);
 INSERT INTO "symbols" VALUES('src/ui/ui_kit.gd','BACKDROP','const',11);
 INSERT INTO "symbols" VALUES('src/ui/ui_kit.gd','TOUCH_TARGET','const',14);
@@ -21770,9 +21789,10 @@ INSERT INTO "symbols" VALUES('tests/integration/ui/test_campaign_map.gd','_map',
 INSERT INTO "symbols" VALUES('tests/integration/ui/test_campaign_map.gd','test_nodes_follow_prerequisites_and_fly_opens_the_briefing','func',53);
 INSERT INTO "symbols" VALUES('tests/integration/ui/test_campaign_map.gd','test_flipped_sectors_animate_once','func',77);
 INSERT INTO "symbols" VALUES('tests/integration/ui/test_campaign_map.gd','_assert_fits','func',89);
-INSERT INTO "symbols" VALUES('tests/integration/ui/test_campaign_map.gd','test_layout_fits_phone_beside_and_tablet_below','func',116);
-INSERT INTO "symbols" VALUES('tests/integration/ui/test_campaign_map.gd','test_mission_screens_return_to_the_map_inside_a_campaign','func',131);
-INSERT INTO "symbols" VALUES('tests/integration/ui/test_campaign_map.gd','test_act_finale_opens_the_act_complete_screen_once','func',150);
+INSERT INTO "symbols" VALUES('tests/integration/ui/test_campaign_map.gd','test_layout_fits_phone_beside_and_tablet_below','func',112);
+INSERT INTO "symbols" VALUES('tests/integration/ui/test_campaign_map.gd','test_mission_screens_return_to_the_map_inside_a_campaign','func',127);
+INSERT INTO "symbols" VALUES('tests/integration/ui/test_campaign_map.gd','test_act_finale_opens_the_act_complete_screen_once','func',146);
+INSERT INTO "symbols" VALUES('tests/integration/ui/test_campaign_map.gd','test_fly_and_back_stay_visible_on_a_phone','func',179);
 INSERT INTO "symbols" VALUES('tests/integration/ui/test_campaign_map.gd','MAP','const',6);
 INSERT INTO "symbols" VALUES('tests/integration/ui/test_campaign_map.gd','BRIEFING','const',8);
 INSERT INTO "symbols" VALUES('tests/integration/ui/test_campaign_map.gd','MAIN_MENU','const',9);
@@ -21797,10 +21817,11 @@ INSERT INTO "symbols" VALUES('tests/integration/ui/test_hangar.gd','test_loadout
 INSERT INTO "symbols" VALUES('tests/integration/ui/test_hangar.gd','test_selection_is_passed_to_the_mission','func',85);
 INSERT INTO "symbols" VALUES('tests/integration/ui/test_hangar.gd','test_bomber_choice_flies_with_bombs','func',109);
 INSERT INTO "symbols" VALUES('tests/integration/ui/test_hangar.gd','test_back_returns_to_the_briefing','func',126);
-INSERT INTO "symbols" VALUES('tests/integration/ui/test_hangar.gd','test_stat_values_order_the_roles','func',132);
-INSERT INTO "symbols" VALUES('tests/integration/ui/test_hangar.gd','test_unlocks_survive_briefing_round_trip','func',145);
-INSERT INTO "symbols" VALUES('tests/integration/ui/test_hangar.gd','test_campaign_purchases_reach_flight_without_touching_shared_content','func',159);
-INSERT INTO "symbols" VALUES('tests/integration/ui/test_hangar.gd','test_loadout_changes_the_stores_under_the_preview','func',195);
+INSERT INTO "symbols" VALUES('tests/integration/ui/test_hangar.gd','test_launch_and_back_stay_visible_on_a_phone','func',132);
+INSERT INTO "symbols" VALUES('tests/integration/ui/test_hangar.gd','test_stat_values_order_the_roles','func',144);
+INSERT INTO "symbols" VALUES('tests/integration/ui/test_hangar.gd','test_unlocks_survive_briefing_round_trip','func',157);
+INSERT INTO "symbols" VALUES('tests/integration/ui/test_hangar.gd','test_campaign_purchases_reach_flight_without_touching_shared_content','func',171);
+INSERT INTO "symbols" VALUES('tests/integration/ui/test_hangar.gd','test_loadout_changes_the_stores_under_the_preview','func',207);
 INSERT INTO "symbols" VALUES('tests/integration/ui/test_hangar.gd','HANGAR','const',5);
 INSERT INTO "symbols" VALUES('tests/integration/ui/test_hangar.gd','MISSION_SCENE','const',7);
 INSERT INTO "symbols" VALUES('tests/integration/ui/test_hangar.gd','BRIEFING','const',8);
@@ -22611,6 +22632,7 @@ INSERT INTO "symbols" VALUES('tests/unit/ui/test_layout_scale.gd','test_audit_fl
 INSERT INTO "symbols" VALUES('tests/unit/ui/test_layout_scale.gd','test_audit_ignores_hidden_progress_bars_and_scroll_content','func',77);
 INSERT INTO "symbols" VALUES('tests/unit/ui/test_layout_scale.gd','test_hangar_compact_below_width','func',99);
 INSERT INTO "symbols" VALUES('tests/unit/ui/test_layout_scale.gd','_button','func',104);
+INSERT INTO "symbols" VALUES('tests/unit/ui/test_layout_scale.gd','test_audit_ignores_targets_scrolled_out_of_view','func',114);
 INSERT INTO "symbols" VALUES('tests/unit/ui/test_triangle_batch.gd','test_shapes_add_expected_triangles','func',3);
 INSERT INTO "symbols" VALUES('tests/unit/ui/test_triangle_batch.gd','test_degenerate_polygon_is_ignored_and_clear_resets','func',21);
 INSERT INTO "symbols" VALUES('tests/unit/ui/test_triangle_batch.gd','test_outline_stays_inside_rect_and_ring_spans_width','func',33);
@@ -23636,5 +23658,5 @@ SELECT d.* FROM artifact_dependencies d
 LEFT JOIN artifacts a ON a.path = d.to_path AND a.status = 'active'
 WHERE a.path IS NULL;
 DELETE FROM "sqlite_sequence";
-INSERT INTO "sqlite_sequence" VALUES('runs',120);
+INSERT INTO "sqlite_sequence" VALUES('runs',121);
 COMMIT;
