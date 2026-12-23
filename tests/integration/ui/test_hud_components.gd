@@ -141,3 +141,28 @@ func test_kit_buttons_use_the_theme_and_play_a_sound() -> void:
 	assert_int(AudioDirector.one_shots_played).is_equal(before + 1)
 	var label: Label = auto_free(UiKit.label("x", UiTheme.HEADING))
 	assert_str(String(label.theme_type_variation)).is_equal("HeadingLabel")
+
+
+func test_enlarged_radio_text_shrinks_to_its_height_limit() -> void:
+	Accessibility.set_text_scale(1.5)
+	var box: HudRadioBox = _make("hud_radio_box")
+	box.sounds_enabled = false
+	box.size = Vector2(760, 80)
+	var message: ShowMessageActionDef = ShowMessageActionDef.new()
+	message.text_key = &"MSG_M17_RECON"
+	message.duration_s = 60.0
+	box.enqueue(message)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var enlarged: int = box.text_size()
+	var tall: float = box.size.y
+	box.max_height = tall - 10.0
+	box.size.y = 0.0
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_int(box.text_size()).is_less(enlarged)
+	assert_float(box.size.y).is_less_equal(tall - 10.0)
+	# Never smaller than the normal size.
+	box.max_height = 1.0
+	assert_int(box.text_size()).is_equal(roundi(enlarged / 1.5))
+	Accessibility.set_text_scale(1.0)

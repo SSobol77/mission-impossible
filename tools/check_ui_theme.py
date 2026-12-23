@@ -24,6 +24,7 @@ ALLOWED: dict[tuple[str, str], str] = {
     ("src/ui/hud/mission_hud.gd", "margin_top"): "safe-area margins follow the display cutout at runtime",
     ("src/ui/hud/mission_hud.gd", "margin_right"): "safe-area margins follow the display cutout at runtime",
     ("src/ui/hud/mission_hud.gd", "margin_bottom"): "safe-area margins follow the display cutout at runtime",
+    ("src/ui/hud/components/hud_radio_box.gd", "font_size"): "enlarged text shrinks to stay above the aircraft",
     ("src/ui/safe_area_margin.gd", "margin_left"): "menu screens follow the display cutout at runtime (M6-08)",
     ("src/ui/safe_area_margin.gd", "margin_top"): "menu screens follow the display cutout at runtime (M6-08)",
     ("src/ui/safe_area_margin.gd", "margin_right"): "menu screens follow the display cutout at runtime (M6-08)",

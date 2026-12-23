@@ -185,3 +185,13 @@ func test_fly_and_back_stay_visible_on_a_phone() -> void:
 	await await_idle_frame()
 	for button: Button in [screen.fly_button, screen.back_button]:
 		assert_bool(screen.get_global_rect().encloses(button.get_global_rect())).is_true()
+
+
+func test_credits_are_visible_without_scrolling_on_a_tablet() -> void:
+	# iPad (4:3) in viewport units.
+	var screen: CampaignMap = _map(_session({"m00": 2}), Vector2(1675, 1256))
+	await await_idle_frame()
+	await await_idle_frame()
+	assert_bool(screen.is_stacked()).is_true()
+	assert_bool(screen.credits_visible()).is_true()
+	assert_float(screen.fly_button.global_position.y).is_equal(screen.back_button.global_position.y)

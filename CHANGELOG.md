@@ -6,6 +6,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [S
 ## [Unreleased]
 
 ### Fixed
+- Text scale 150 %: the ammo panel stays on the screen and radio messages no longer cover the aircraft.
+- HUD: target arrows and their distance labels no longer cover the objective text.
+- HUD: weapon buttons (FIRE, 2ND, SP) and altitude band names are translated.
+- Tablets: the credits on the campaign map are visible without scrolling.
 - The first shots after an install no longer freeze the game for about 1 s: shaders are prepared while the mission loads.
 - Quitting while music plays no longer leaves audio resources behind (`SkyClans.py --check` reported an error).
 - HUD: radio messages no longer cover the HP bar, the weapon buttons or, on small phones, the player's aircraft.

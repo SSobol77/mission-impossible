@@ -34,17 +34,27 @@ static func status_rect_beside(cluster: Rect2, frame_size: Vector2, panel: Vecto
 	return Rect2(Vector2(cluster.end.x + gap, y), panel)
 
 
-## Radio box rectangle (frame units): `top` units below the frame's top edge, horizontally in the
-## gap between the radar and the action buttons (whichever side each is on), as close to the middle
-## of the frame as that allows. It never gets narrower than `min_width`.
-static func radio_rect_between(
-	radar: Rect2, cluster: Rect2, frame_size: Vector2, top: float, size: Vector2, gap: float, min_width: float
-) -> Rect2:
-	var radar_is_left: bool = radar.get_center().x <= cluster.get_center().x
-	var from: float = (radar if radar_is_left else cluster).end.x + gap
-	var to: float = (cluster if radar_is_left else radar).position.x - gap
-	var width: float = clampf(to - from, min_width, size.x)
-	var left: float = clampf((frame_size.x - width) * 0.5, from, maxf(to - width, from))
+## Free horizontal span (x = from, y = to; frame units) for a box between the heights `top` and
+## `bottom`: each obstacle that reaches into that strip cuts off the side of the frame it is on
+## (`gap` is the horizontal distance kept from it).
+## Controls below the strip do not narrow it, so the box can use the width above them.
+static func free_span(obstacles: Array[Rect2], frame_width: float, top: float, bottom: float, gap: float) -> Vector2:
+	var span: Vector2 = Vector2(0.0, frame_width)
+	for rect: Rect2 in obstacles:
+		if rect.end.y <= top or rect.position.y >= bottom:
+			continue
+		if rect.get_center().x < frame_width * 0.5:
+			span.x = maxf(span.x, rect.end.x + gap)
+		else:
+			span.y = minf(span.y, rect.position.x - gap)
+	return span
+
+
+## Radio box rectangle (frame units): `top` units below the frame's top edge, inside the free `span`
+## and as close to the middle of the frame as that allows. It never gets narrower than `min_width`.
+static func radio_rect_in(span: Vector2, frame_width: float, top: float, size: Vector2, min_width: float) -> Rect2:
+	var width: float = clampf(span.y - span.x, min_width, size.x)
+	var left: float = clampf((frame_width - width) * 0.5, span.x, maxf(span.y - width, span.x))
 	return Rect2(Vector2(left, top), Vector2(width, size.y))
 
 

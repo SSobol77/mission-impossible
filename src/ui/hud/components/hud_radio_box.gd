@@ -5,6 +5,8 @@
 ## voice recording when one exists (`RadioChatterDef.voice_path`, current locale; the line then lasts at
 ## least as long as the recording). The accessibility setting `subtitles` hides the text box; the
 ## queue, timing and sounds stay the same.
+## On small screens a long line with enlarged text (accessibility text scale) would reach the player's
+## aircraft: `max_height` makes the text smaller until the box fits, but never below its normal size.
 class_name HudRadioBox
 extends PanelContainer
 
@@ -25,11 +27,19 @@ var settings_store: Node
 ## Line on air (null when idle) and whether its text is shown.
 var on_air: ShowMessageActionDef
 var subtitles_shown: bool = false
+## Largest height of the box, viewport units (0 = no limit); set by the HUD layout.
+var max_height: float = 0.0:
+	set(value):
+		if is_equal_approx(value, max_height):
+			return
+		max_height = value
+		_fit_text()
 
 var _queue: Array[ShowMessageActionDef] = []
 var _left: float = 0.0
 var _icon: TextureRect
 var _label: Label
+var _fitted_width: float = -1.0
 
 
 func _ready() -> void:
@@ -49,6 +59,7 @@ func _ready() -> void:
 	_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(_label)
+	resized.connect(_on_resized)
 	visible = false
 	set_process(false)
 
@@ -67,6 +78,50 @@ func current_text() -> String:
 func subtitles_enabled() -> bool:
 	var store: Node = settings_store if settings_store != null else Settings
 	return store.call(&"get_value", &"accessibility", &"subtitles") != false
+
+
+## Font size of the subtitle now.
+func text_size() -> int:
+	return _label.get_theme_font_size(&"font_size")
+
+
+func _on_resized() -> void:
+	if not is_equal_approx(size.x, _fitted_width):
+		_fit_text()
+
+
+## Picks the largest font size, from the theme's (scaled) one down to the unscaled one, with which the
+## box is at most `max_height` tall.
+func _fit_text() -> void:
+	if _label == null:
+		return
+	_fitted_width = size.x
+	_label.remove_theme_font_size_override(&"font_size")
+	if max_height <= 0.0 or _label.text == "":
+		return
+	var wanted: int = _label.get_theme_font_size(&"font_size")
+	var smallest: int = mini(wanted, roundi(wanted / Accessibility.text_scale))
+	var fitted: int = wanted
+	while fitted > smallest and _height_with(fitted) > max_height:
+		fitted -= 1
+	if fitted < wanted:
+		_label.add_theme_font_size_override(&"font_size", fitted)
+
+
+## Height of the box when its text is drawn at `font_size`.
+func _height_with(font_size: int) -> float:
+	var row: HBoxContainer = _label.get_parent() as HBoxContainer
+	var frame: Vector2 = get_theme_stylebox(&"panel").get_minimum_size()
+	var width: float = size.x - frame.x - ICON_SIZE.x - row.get_theme_constant(&"separation")
+	var paragraph: TextParagraph = TextParagraph.new()
+	paragraph.width = maxf(width, 1.0)
+	paragraph.break_flags = TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_ADAPTIVE
+	var font: Font = _label.get_theme_font(&"font")
+	paragraph.add_string(_label.text, font, font_size)
+	# Label counts every line with the tallest fallback font.
+	var lines: int = paragraph.get_line_count()
+	var spacing: float = _label.get_theme_constant(&"line_spacing") * (lines - 1)
+	return maxf(font.get_height(font_size) * lines + spacing, ICON_SIZE.y) + frame.y
 
 
 ## Voice recording of `key` in the current UI language, or null.
@@ -96,6 +151,7 @@ func _next() -> void:
 	on_air = message
 	var speaker: int = clampi(message.speaker, 0, SPEAKER_KEYS.size() - 1)
 	_label.text = "%s: %s" % [tr(SPEAKER_KEYS[speaker]), tr(message.text_key)]
+	_fit_text()
 	var icon: Array = SPEAKER_ICONS[speaker]
 	var unit: StringName = icon[0]
 	var ally: bool = icon[1]

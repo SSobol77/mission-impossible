@@ -14,17 +14,21 @@ extends Control
 signal pause_requested
 signal layout_changed
 
+## i18n keys of the worded buttons and symbols of the others (the same in every language).
 const LABELS: Dictionary[TouchLayout.TouchButton, String] = {
-	TouchLayout.TouchButton.FIRE: "FIRE",
-	TouchLayout.TouchButton.SECONDARY: "2ND",
+	TouchLayout.TouchButton.FIRE: "TOUCH_FIRE",
+	TouchLayout.TouchButton.SECONDARY: "TOUCH_SECONDARY",
 	TouchLayout.TouchButton.ALTITUDE_UP: "▲",
 	TouchLayout.TouchButton.ALTITUDE_DOWN: "▼",
-	TouchLayout.TouchButton.SPECIAL: "SP",
+	TouchLayout.TouchButton.SPECIAL: "TOUCH_SPECIAL",
 	TouchLayout.TouchButton.PAUSE: "II",
 }
 ## Desktop preview: lay out as on a phone whose landscape height is this many dp (typical phones
 ## are 360-412 dp tall in landscape); real desktop DPI would make the controls tiny.
 const PREVIEW_HEIGHT_DP: float = 380.0
+## Text size and largest text width as shares of the button radius (a long word gets smaller).
+const LABEL_SIZE: float = 0.55
+const LABEL_WIDTH: float = 1.6
 const COLOR_FILL: Color = Color(0.106, 0.165, 0.29)  # Blue dark #1B2A4A
 const COLOR_EDGE: Color = Color(0.373, 0.827, 0.953)  # Blue accent #5FD3F3
 const COLOR_PRESSED: Color = Color(0.176, 0.424, 0.875)  # Blue primary #2D6CDF
@@ -131,11 +135,18 @@ func _draw() -> void:
 		var fill: Color = (COLOR_PRESSED if pressed else COLOR_FILL) * Color(1, 1, 1, opacity * 0.75)
 		draw_circle(center, radius, fill)
 		draw_arc(center, radius, 0.0, TAU, 48, COLOR_EDGE * Color(1, 1, 1, opacity), maxf(2.0, radius * 0.06), true)
-		var size: int = int(radius * 0.55)
-		var text: String = LABELS[button]
+		var text: String = tr(LABELS[button])
+		var size: int = label_font_size(font, text, radius)
 		var text_size: Vector2 = font.get_string_size(text, HORIZONTAL_ALIGNMENT_CENTER, -1, size)
 		var baseline: Vector2 = center + Vector2(-text_size.x * 0.5, size * 0.35)
 		draw_string(font, baseline, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, COLOR_TEXT * Color(1, 1, 1, opacity))
+
+
+## Font size of a button label: `LABEL_SIZE` of the radius, smaller when the word would not fit.
+static func label_font_size(font: Font, text: String, radius: float) -> int:
+	var wanted: int = int(radius * LABEL_SIZE)
+	var width: float = font.get_string_size(text, HORIZONTAL_ALIGNMENT_CENTER, -1, wanted).x
+	return wanted if width <= radius * LABEL_WIDTH else int(wanted * radius * LABEL_WIDTH / width)
 
 
 func _draw_stick() -> void:
