@@ -8,6 +8,8 @@ const CASES: Array[Dictionary] = [
 	{"name": "19.5:9 notch", "size": Vector2(2340, 1080), "safe": Rect2(96, 0, 2148, 1046)},
 	# A 360 dp high phone at density 2.4.
 	{"name": "20:9 small phone", "size": Vector2(1920, 864), "safe": Rect2(72, 0, 1776, 864)},
+	# 320 dp high at density 2.4: a phone with a large display size setting.
+	{"name": "19.5:9 enlarged", "size": Vector2(1664, 768), "safe": Rect2(72, 0, 1592, 768)},
 	{"name": "4:3 tablet", "size": Vector2(1920, 1440), "safe": Rect2(0, 0, 1920, 1440)},
 	{"name": "portrait phone", "size": Vector2(1080, 1920), "safe": Rect2(48, 80, 984, 1760)},
 ]

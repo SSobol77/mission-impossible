@@ -12,7 +12,7 @@
 | Loop (M8-10) | LOOP button above SPECIAL (M8-11) | LB / L1 | E |
 | Special ability | Right ring button | A / Cross | R |
 | Pause | Top-left button | Start | Esc |
-| Wingman: attack my target / cover me / engage ground (M4-06) | Wingman radial (top right): tap, then pick | D-pad left / Y / D-pad right | 1 / 2 / 3 |
+| Wingman: attack my target / cover me / engage ground (M4-06) | Wingman button between LOOP and the lever: tap, then pick from the column beside the buttons (M8-11) | D-pad left / Y / D-pad right | 1 / 2 / 3 |
 
 - Optional **tilt steering** (gyroscope) replaces stick X; off by default (decision D-4).
 - **Auto-fire assist** (setting): primary fires automatically when a target is inside the aim cone. Default ON on touch, OFF on gamepad/keyboard.
