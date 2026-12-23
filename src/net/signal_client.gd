@@ -157,6 +157,9 @@ func _retry() -> void:
 	if _retry_at_ms == 0:
 		_retry_at_ms = Time.get_ticks_msec() + RETRY_PAUSE_MS
 	elif Time.get_ticks_msec() >= _retry_at_ms:
+		# The engine keeps the first DNS answer, also one with only IPv6 addresses that this network
+		# cannot reach.
+		IP.clear_cache(_url.get_slice("/", 2).get_slice(":", 0))
 		_connect()
 
 
