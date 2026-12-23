@@ -7,6 +7,8 @@ extends HBoxContainer
 const CELL: Vector2 = Vector2(30, 20)
 const GAP: float = 3.0
 const TRANSITION_S: float = 0.2
+## i18n keys of the band names, indexed by AltitudeBand.Band.
+const BAND_KEYS: Array[StringName] = [&"BAND_LOW", &"BAND_MID", &"BAND_HIGH"]
 
 var band: AltitudeBand.Band = AltitudeBand.Band.MID
 ## Highlight position in bands (0 = LOW .. 2 = HIGH); animated.
@@ -38,7 +40,7 @@ func _ready() -> void:
 
 func set_band(value: AltitudeBand.Band, animate: bool = true) -> void:
 	band = value
-	_label.text = tr("HUD_BAND") % AltitudeBand.name_of(band)
+	_label.text = tr("HUD_BAND") % band_name(band)
 	if _tween != null:
 		_tween.kill()
 	if animate and is_inside_tree():
@@ -46,6 +48,11 @@ func set_band(value: AltitudeBand.Band, animate: bool = true) -> void:
 		_tween.tween_property(self, ^"highlight", float(band), TRANSITION_S)
 	else:
 		highlight = float(band)
+
+
+## Name of `value` in the current language.
+static func band_name(value: AltitudeBand.Band) -> String:
+	return TranslationServer.translate(BAND_KEYS[value])
 
 
 func caption() -> String:

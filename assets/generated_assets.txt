@@ -453,3 +453,5 @@ assets/branding/linux/ui_neu_appicon_64.png | python3 tools/gen_app_icons.py
 assets/branding/linux/ui_neu_appicon_128.png | python3 tools/gen_app_icons.py
 assets/branding/linux/ui_neu_appicon_256.png | python3 tools/gen_app_icons.py
 assets/branding/linux/ui_neu_appicon_512.png | python3 tools/gen_app_icons.py
+assets/ui/screens/ui_neu_menu_skin.png | python3 tools/gen_menu_background.py
+assets/ui/icons/ui_neu_icon_globe.svg | python3 tools/gen_icons.py

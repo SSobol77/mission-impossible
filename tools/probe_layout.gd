@@ -220,10 +220,26 @@ func _capture(scene: Node, shot: Shot) -> void:
 	var report: LayoutAudit.Report = LayoutAudit.audit(scene, viewport_rect, safe, px_per_dp)
 	if shot.setup == "radio":
 		report.issues.append_array(_radio_issues(scene.get_node(^"MissionHud") as MissionHud))
+	if scene.has_node(^"MissionHud") and shot.setup in ["", "radio"]:
+		report.issues.append_array(_arrow_issues(scene.get_node(^"MissionHud") as MissionHud))
+	# Extreme text sizes scroll; at up to 150 % the credits must be readable at once (not for padded pseudo text).
+	if scene is CampaignMap and (scene as CampaignMap).is_stacked() and _locale != "pseudo":
+		if not (scene as CampaignMap).credits_visible():
+			report.issues.append("credits line is cut off")
 	if _dir != "":
 		var path: String = _dir.path_join("%s_%s.png" % [_label, shot["name"]])
 		get_viewport().get_texture().get_image().save_png(path)
 	_report(shot, report, "")
+
+
+## Edge arrows and their distance labels must not cover the text at the top of the screen.
+func _arrow_issues(hud: MissionHud) -> PackedStringArray:
+	var issues: PackedStringArray = []
+	for arrow: Rect2 in hud.indicators().placed:
+		for text: Rect2 in hud.indicators().avoid:
+			if arrow.intersects(text):
+				issues.append("target arrow %s covers text %s" % [arrow, text])
+	return issues
 
 
 ## The radio box must not cover the radar, the status panel, a touch button or the player's aircraft (QA F4).

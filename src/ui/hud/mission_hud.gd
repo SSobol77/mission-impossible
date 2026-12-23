@@ -26,6 +26,8 @@ const GROUP: StringName = &"mission_hud"
 const STATUS_SIZE: Vector2 = Vector2(380, 190)
 ## Radio box size and, on touch screens, its smallest width and its place under the mission prompt.
 const RADIO_SIZE: Vector2 = Vector2(840, 80)
+## Widest radio box on touch screens: a long line needs fewer rows above the aircraft.
+const RADIO_TOUCH_WIDTH: float = 960.0
 const RADIO_MIN_WIDTH: float = 280.0
 const RADIO_TOUCH_TOP: float = 190.0
 ## Share of the screen height above the player's aircraft (its nose is at about 0.52): on small
@@ -365,14 +367,25 @@ func _position_touch_radar() -> void:
 	var frame_size: Vector2 = _frame.size
 	if _status != null:
 		var status_rect: Rect2 = HudTouchGeometry.status_rect_beside(cluster, frame_size, STATUS_SIZE, EDGE_PAD)
-		_status.set_anchors_preset(Control.PRESET_TOP_LEFT)
-		_status.position = status_rect.position
-		_status.size = status_rect.size
+		# Anchored to the bottom edge: larger text (text scale) grows the panel upwards.
+		_anchor(
+			_status,
+			Control.PRESET_BOTTOM_LEFT,
+			Vector2(status_rect.position.x, -status_rect.size.y),
+			Vector2(status_rect.end.x, 0.0)
+		)
 		if _radio != null:
-			var radar_rect: Rect2 = Rect2(radar_top_left, radar_bottom_right - radar_top_left)
+			var obstacles: Array[Rect2] = [Rect2(radar_top_left, radar_bottom_right - radar_top_left)]
+			for button: TouchLayout.TouchButton in layout.centers:
+				if button != TouchLayout.TouchButton.PAUSE:
+					obstacles.append(touch_to_frame * HudTouchGeometry.button_rect(layout, button))
+			obstacles.append(wingman_radial.get_rect())
 			var radio_top: float = maxf(RADIO_TOUCH_TOP, pause_rect.end.y + EDGE_PAD)
-			var radio_rect: Rect2 = HudTouchGeometry.radio_rect_between(
-				radar_rect, cluster, frame_size, radio_top, RADIO_SIZE, EDGE_PAD, RADIO_MIN_WIDTH
+			var span: Vector2 = HudTouchGeometry.free_span(
+				obstacles, frame_size.x, pause_rect.end.y + EDGE_PAD, _radio_limit(), EDGE_PAD
+			)
+			var radio_rect: Rect2 = HudTouchGeometry.radio_rect_in(
+				span, frame_size.x, radio_top, Vector2(RADIO_TOUCH_WIDTH, RADIO_SIZE.y), RADIO_MIN_WIDTH
 			)
 			_anchor(_radio, Control.PRESET_TOP_LEFT, radio_rect.position, radio_rect.end)
 			_radio.grow_vertical = Control.GROW_DIRECTION_END
@@ -387,15 +400,21 @@ func _position_touch_radar() -> void:
 		_objectives.offset_right = left + OBJECTIVES_WIDTH
 
 
+## Lowest bottom edge of the radio box on touch screens (frame units): above the player's aircraft.
+func _radio_limit() -> float:
+	return _safe.get_viewport_rect().size.y * RADIO_TOUCH_LIMIT - _frame.global_position.y
+
+
 ## Touch layout: moves a tall radio box up so that it ends above the aircraft, but not into the
-## objectives or the tutorial prompt.
+## objectives or the tutorial prompt; enlarged text shrinks when that is not enough.
 func _lift_radio() -> void:
 	if _radio_top <= 0.0:
 		return
-	var limit: float = _safe.get_viewport_rect().size.y * RADIO_TOUCH_LIMIT - _frame.global_position.y
+	var limit: float = _radio_limit()
 	var highest: float = maxf(_radio_min_top, _objectives.get_rect().end.y)
 	if _prompt.visible:
 		highest = maxf(highest, _prompt.position.y + _prompt.get_minimum_size().y + EDGE_PAD)
+	_radio.max_height = maxf(limit - minf(highest, _radio_top), RADIO_SIZE.y)
 	var top: float = HudTouchGeometry.radio_top_above(_radio_top, highest, limit, _radio.size.y)
 	if is_equal_approx(top, _radio.offset_top):
 		return
@@ -437,6 +456,23 @@ func _refresh_status() -> void:
 	var missile: bool = player.combat_target.incoming_missiles > 0
 	_warning.set_warning(HudWarningBanner.most_urgent(missile, _hp.is_low(), _out_of_bounds))
 	_refresh_prompt()
+	_indicators.avoid = _text_rects()
+
+
+## Canvas rectangles of the text at the top of the screen, which the edge arrows keep clear of.
+func _text_rects() -> Array[Rect2]:
+	var rects: Array[Rect2] = [_objectives.text_rect(), _timer.get_global_rect()]
+	if _radio.visible:
+		rects.append(_radio.get_global_rect())
+	if _prompt.visible:
+		var font: Font = _prompt.get_theme_font(&"font")
+		var font_size: int = _prompt.get_theme_font_size(&"font_size")
+		var width: float = (
+			font.get_multiline_string_size(_prompt.text, HORIZONTAL_ALIGNMENT_CENTER, _prompt.size.x, font_size).x
+		)
+		var box: Rect2 = _prompt.get_global_rect()
+		rects.append(Rect2(box.get_center().x - width * 0.5, box.position.y, width, _prompt.get_minimum_size().y))
+	return rects
 
 
 func _input(event: InputEvent) -> void:
@@ -455,7 +491,7 @@ static func tutorial_prompt(runtimes: Array[ObjectiveRuntime]) -> String:
 			continue
 		var text: String = InputDevice.prompt(step.prompt_key)
 		if runtime.step_wrong_band:
-			text += "\n" + TranslationServer.translate(&"TUT_WRONG_BAND") % AltitudeBand.name_of(step.band)
+			text += "\n" + TranslationServer.translate(&"TUT_WRONG_BAND") % HudBandGauge.band_name(step.band)
 		return text
 	return ""
 

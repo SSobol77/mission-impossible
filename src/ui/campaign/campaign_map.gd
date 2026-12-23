@@ -55,6 +55,7 @@ var cinematics_button: Button
 
 var _layout: BoxContainer
 var _panel: PanelContainer
+var _actions: BoxContainer
 var _act_title: Label
 var _act_subtitle: Label
 var _credits: Label
@@ -268,6 +269,14 @@ func _notification(what: int) -> void:
 
 
 ## True when the panel sits under the map (tall screens such as 4:3 tablets).
+## True when the credits line is inside the visible part of the panel text (no scrolling needed).
+func credits_visible() -> bool:
+	var scroll: Control = _credits
+	while not scroll is ScrollContainer:
+		scroll = scroll.get_parent_control()
+	return scroll.get_global_rect().encloses(_credits.get_global_rect())
+
+
 func is_stacked() -> bool:
 	return size.y > 0.0 and size.x / size.y < STACK_BELOW_ASPECT
 
@@ -279,6 +288,8 @@ func panel_rect() -> Rect2:
 func _apply_layout() -> void:
 	var stacked: bool = is_stacked()
 	_layout.vertical = stacked
+	# The low, wide panel has Fly and Back side by side, which leaves room for the text above them.
+	_actions.vertical = not stacked
 	_panel.custom_minimum_size = Vector2(0, PANEL_HEIGHT) if stacked else Vector2(PANEL_WIDTH, 0)
 	_panel.size_flags_horizontal = Control.SIZE_FILL if stacked else Control.SIZE_SHRINK_END
 	_panel.size_flags_vertical = Control.SIZE_SHRINK_END if stacked else Control.SIZE_FILL
@@ -330,10 +341,12 @@ func _build() -> void:
 	cinematics_button.name = "CinematicsButton"
 	cinematics_button.visible = not CinematicSchedule.replayable(state).is_empty()
 	box.add_child(cinematics_button)
-	var actions: VBoxContainer = UiKit.vbox()
-	actions.add_child(fly_button)
-	actions.add_child(back_button)
-	_panel.add_child(UiKit.pinned_column(box, actions))
+	_actions = BoxContainer.new()
+	_actions.theme_type_variation = UiTheme.MENU_BOX
+	for button: Button in [fly_button, back_button]:
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_actions.add_child(button)
+	_panel.add_child(UiKit.pinned_column(box, _actions))
 
 
 ## Node buttons in campaign order, then Fly and Back, as one focus loop (gamepad and keyboard).
