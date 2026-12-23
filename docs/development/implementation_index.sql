@@ -4980,6 +4980,12 @@ INSERT INTO "artifact_changes" VALUES(128,'tests/integration/ui/test_mission_hud
 INSERT INTO "artifact_changes" VALUES(128,'tests/integration/ui/test_touch_gamepad.gd','modified',NULL,16,0);
 INSERT INTO "artifact_changes" VALUES(128,'tools/check_ui_theme.py','modified',NULL,1,0);
 INSERT INTO "artifact_changes" VALUES(128,'tools/probe_layout.gd','modified',NULL,16,0);
+INSERT INTO "artifact_changes" VALUES(129,'docs/01-game-design.md','modified',NULL,3,2);
+INSERT INTO "artifact_changes" VALUES(129,'docs/02-tech-stack.md','modified',NULL,13,0);
+INSERT INTO "artifact_changes" VALUES(129,'docs/10-roadmap.md','modified',NULL,2,0);
+INSERT INTO "artifact_changes" VALUES(129,'docs/12-multiplayer.md','added',NULL,204,0);
+INSERT INTO "artifact_changes" VALUES(129,'docs/backlog/M9-multiplayer.md','added',NULL,120,0);
+INSERT INTO "artifact_changes" VALUES(129,'tools/impl_index.py','modified',NULL,1,0);
 CREATE TABLE artifact_dependencies (
     from_path TEXT NOT NULL REFERENCES artifacts(path),
     to_path   TEXT NOT NULL,                       -- may point to a not-yet-indexed path
@@ -9522,7 +9528,9 @@ INSERT INTO "artifact_dependencies" VALUES('tools/smoke_missions.tscn','tools/sm
 INSERT INTO "artifact_dependencies" VALUES('tools/turntable.tscn','tools/turntable.gd','ext_resource');
 INSERT INTO "artifact_dependencies" VALUES('tools/validate_content.gd','tools/content_validator.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('docs/01-game-design.md','docs/11-android-admob.md','doc_link');
+INSERT INTO "artifact_dependencies" VALUES('docs/01-game-design.md','docs/12-multiplayer.md','doc_link');
 INSERT INTO "artifact_dependencies" VALUES('docs/01-game-design.md','docs/store/publisher.md','doc_link');
+INSERT INTO "artifact_dependencies" VALUES('docs/02-tech-stack.md','docs/12-multiplayer.md','doc_link');
 INSERT INTO "artifact_dependencies" VALUES('docs/06-controls-ux.md','docs/11-android-admob.md','doc_link');
 INSERT INTO "artifact_dependencies" VALUES('docs/08-build-release.md','docs/Readme_first.md','doc_link');
 INSERT INTO "artifact_dependencies" VALUES('docs/08-build-release.md','docs/release/README.md','doc_link');
@@ -9536,6 +9544,10 @@ INSERT INTO "artifact_dependencies" VALUES('docs/10-roadmap.md','docs/backlog/M5
 INSERT INTO "artifact_dependencies" VALUES('docs/10-roadmap.md','docs/backlog/M6-mobile-perf.md','doc_link');
 INSERT INTO "artifact_dependencies" VALUES('docs/10-roadmap.md','docs/backlog/M7-content.md','doc_link');
 INSERT INTO "artifact_dependencies" VALUES('docs/10-roadmap.md','docs/backlog/M8-release.md','doc_link');
+INSERT INTO "artifact_dependencies" VALUES('docs/10-roadmap.md','docs/backlog/M9-multiplayer.md','doc_link');
+INSERT INTO "artifact_dependencies" VALUES('docs/12-multiplayer.md','docs/02-tech-stack.md','doc_link');
+INSERT INTO "artifact_dependencies" VALUES('docs/12-multiplayer.md','docs/09-testing-qa.md','doc_link');
+INSERT INTO "artifact_dependencies" VALUES('docs/12-multiplayer.md','docs/backlog/M9-multiplayer.md','doc_link');
 INSERT INTO "artifact_dependencies" VALUES('docs/Readme_first.md','docs/08-build-release.md','doc_link');
 INSERT INTO "artifact_dependencies" VALUES('docs/assets/11-art-bible.md','docs/assets/15-mission-maps.md','doc_link');
 INSERT INTO "artifact_dependencies" VALUES('docs/assets/README.md','docs/assets/11-art-bible.md','doc_link');
@@ -9578,10 +9590,10 @@ CREATE TABLE artifacts (
 );
 INSERT INTO "artifacts" VALUES('CLAUDE.md','doc','root','active',1,127);
 INSERT INTO "artifacts" VALUES('README.md','doc','root','active',1,67);
-INSERT INTO "artifacts" VALUES('tools/impl_index.py','tool','tools','active',1,102);
+INSERT INTO "artifacts" VALUES('tools/impl_index.py','tool','tools','active',1,129);
 INSERT INTO "artifacts" VALUES('tools/sync_backlog.py','tool','tools','active',1,81);
-INSERT INTO "artifacts" VALUES('docs/01-game-design.md','doc','docs','active',1,113);
-INSERT INTO "artifacts" VALUES('docs/02-tech-stack.md','doc','docs','active',1,102);
+INSERT INTO "artifacts" VALUES('docs/01-game-design.md','doc','docs','active',1,129);
+INSERT INTO "artifacts" VALUES('docs/02-tech-stack.md','doc','docs','active',1,129);
 INSERT INTO "artifacts" VALUES('docs/03-architecture.md','doc','docs','active',1,124);
 INSERT INTO "artifacts" VALUES('docs/04-aircraft-units.md','doc','docs','active',1,115);
 INSERT INTO "artifacts" VALUES('docs/05-campaign-missions.md','doc','docs','active',1,115);
@@ -9589,7 +9601,7 @@ INSERT INTO "artifacts" VALUES('docs/06-controls-ux.md','doc','docs','active',1,
 INSERT INTO "artifacts" VALUES('docs/07-performance-budgets.md','doc','docs','active',1,124);
 INSERT INTO "artifacts" VALUES('docs/08-build-release.md','doc','docs','active',1,127);
 INSERT INTO "artifacts" VALUES('docs/09-testing-qa.md','doc','docs','active',1,127);
-INSERT INTO "artifacts" VALUES('docs/10-roadmap.md','doc','docs','active',1,81);
+INSERT INTO "artifacts" VALUES('docs/10-roadmap.md','doc','docs','active',1,129);
 INSERT INTO "artifacts" VALUES('docs/backlog/M0-foundation.md','doc','docs','active',1,1);
 INSERT INTO "artifacts" VALUES('docs/backlog/M1-flight.md','doc','docs','active',1,81);
 INSERT INTO "artifacts" VALUES('docs/backlog/M2-combat.md','doc','docs','active',1,1);
@@ -12836,6 +12848,8 @@ INSERT INTO "artifacts" VALUES('src/fx/render_warmup.gd.uid','other','fx','delet
 INSERT INTO "artifacts" VALUES('tests/integration/fx/test_render_warmup.gd.uid','test','integration','deleted',124,124);
 INSERT INTO "artifacts" VALUES('tools/ios_simulator_smoke.sh','tool','tools','active',126,127);
 INSERT INTO "artifacts" VALUES('.github/workflows/test-ios-simulator.yml','config','ci','active',126,127);
+INSERT INTO "artifacts" VALUES('docs/12-multiplayer.md','doc','docs','active',129,129);
+INSERT INTO "artifacts" VALUES('docs/backlog/M9-multiplayer.md','doc','docs','active',129,129);
 CREATE TABLE decisions (
     id       TEXT PRIMARY KEY,                     -- 'ADR-001', 'D-5'
     title    TEXT NOT NULL,
@@ -12853,6 +12867,7 @@ INSERT INTO "decisions" VALUES('ADR-008','iOS build on macOS CI runner','accepte
 INSERT INTO "decisions" VALUES('ADR-009','Determinism and seeded randomness','accepted','docs/02-tech-stack.md');
 INSERT INTO "decisions" VALUES('ADR-010','Save data format: atomic JSON with schema version','accepted','docs/02-tech-stack.md');
 INSERT INTO "decisions" VALUES('ADR-011','Crash and error reporting: local logs only, no remote reporter','accepted','docs/02-tech-stack.md');
+INSERT INTO "decisions" VALUES('ADR-012','Peer-to-peer multiplayer: host-authoritative duel, LAN first','accepted','docs/02-tech-stack.md');
 INSERT INTO "decisions" VALUES('D-1','Final public title','open','docs/01-game-design.md');
 INSERT INTO "decisions" VALUES('D-2','Business model','open','docs/01-game-design.md');
 INSERT INTO "decisions" VALUES('D-3','Red campaign in v1.0 or post-launch','open','docs/01-game-design.md');
@@ -17636,6 +17651,12 @@ INSERT INTO "issue_artifacts" VALUES('M8-07','tests/integration/ui/test_mission_
 INSERT INTO "issue_artifacts" VALUES('M8-07','tests/integration/ui/test_touch_gamepad.gd',128);
 INSERT INTO "issue_artifacts" VALUES('M8-07','tools/check_ui_theme.py',128);
 INSERT INTO "issue_artifacts" VALUES('M8-07','tools/probe_layout.gd',128);
+INSERT INTO "issue_artifacts" VALUES('M9-01','docs/01-game-design.md',129);
+INSERT INTO "issue_artifacts" VALUES('M9-01','docs/02-tech-stack.md',129);
+INSERT INTO "issue_artifacts" VALUES('M9-01','docs/10-roadmap.md',129);
+INSERT INTO "issue_artifacts" VALUES('M9-01','docs/12-multiplayer.md',129);
+INSERT INTO "issue_artifacts" VALUES('M9-01','docs/backlog/M9-multiplayer.md',129);
+INSERT INTO "issue_artifacts" VALUES('M9-01','tools/impl_index.py',129);
 CREATE TABLE issue_dependencies (
     issue_id      TEXT NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
     depends_on_id TEXT NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
@@ -17763,6 +17784,24 @@ INSERT INTO "issue_dependencies" VALUES('M8-08','M8-07');
 INSERT INTO "issue_dependencies" VALUES('M8-08','M8-05');
 INSERT INTO "issue_dependencies" VALUES('M8-08','M8-04');
 INSERT INTO "issue_dependencies" VALUES('M8-09','M7-08');
+INSERT INTO "issue_dependencies" VALUES('M9-02','M9-01');
+INSERT INTO "issue_dependencies" VALUES('M9-03','M9-02');
+INSERT INTO "issue_dependencies" VALUES('M9-04','M9-02');
+INSERT INTO "issue_dependencies" VALUES('M9-05','M9-04');
+INSERT INTO "issue_dependencies" VALUES('M9-06','M9-03');
+INSERT INTO "issue_dependencies" VALUES('M9-06','M9-05');
+INSERT INTO "issue_dependencies" VALUES('M9-07','M9-03');
+INSERT INTO "issue_dependencies" VALUES('M9-08','M9-05');
+INSERT INTO "issue_dependencies" VALUES('M9-08','M9-03');
+INSERT INTO "issue_dependencies" VALUES('M9-09','M9-06');
+INSERT INTO "issue_dependencies" VALUES('M9-09','M9-07');
+INSERT INTO "issue_dependencies" VALUES('M9-10','M9-04');
+INSERT INTO "issue_dependencies" VALUES('M9-11','M9-10');
+INSERT INTO "issue_dependencies" VALUES('M9-11','M9-06');
+INSERT INTO "issue_dependencies" VALUES('M9-11','M9-07');
+INSERT INTO "issue_dependencies" VALUES('M9-12','M9-06');
+INSERT INTO "issue_dependencies" VALUES('M9-12','M9-07');
+INSERT INTO "issue_dependencies" VALUES('M9-12','M9-08');
 CREATE TABLE issues (
     id           TEXT PRIMARY KEY,                 -- 'M1-03'
     milestone_id TEXT NOT NULL REFERENCES milestones(id),
@@ -17872,6 +17911,18 @@ INSERT INTO "issues" VALUES('M6-11','M6','Combine touch joystick and radar','["a
 INSERT INTO "issues" VALUES('M6-10','M6','Android emulator export with Compatibility renderer','["area:platform", "prio:P1", "size:S", "type:tech"]',153,'done','2026-12-22T09:48:49+00:00');
 INSERT INTO "issues" VALUES('M8-09','M8','Localise the remaining hardcoded UI text','["area:ui", "prio:P1", "size:S", "type:bug"]',203,'in_progress','2026-12-22T06:19:29+00:00');
 INSERT INTO "issues" VALUES('M7-12','M7','Drones in campaign missions','["area:gameplay", "prio:P2", "size:M", "type:content"]',209,'done','2026-12-22T08:28:19+00:00');
+INSERT INTO "issues" VALUES('M9-01','M9','Multiplayer design and ADR-012','["area:core", "prio:P0", "size:S", "type:docs"]',227,'done','2026-12-23T06:51:55+00:00');
+INSERT INTO "issues" VALUES('M9-02','M9','Packet codec, transport interface and loopback transport','["area:core", "prio:P0", "size:M", "type:tech"]',228,'planned','2026-12-23T06:49:50+00:00');
+INSERT INTO "issues" VALUES('M9-03','M9','ENet LAN transport, host discovery and address code','["area:core", "prio:P0", "size:M", "type:feature"]',229,'planned','2026-12-23T06:49:50+00:00');
+INSERT INTO "issues" VALUES('M9-04','M9','Host-authoritative duel session with guest prediction','["area:mission", "prio:P0", "size:L", "type:feature"]',230,'planned','2026-12-23T06:49:50+00:00');
+INSERT INTO "issues" VALUES('M9-05','M9','Duel rules and match flow','["area:mission", "prio:P0", "size:M", "type:feature"]',231,'planned','2026-12-23T06:49:50+00:00');
+INSERT INTO "issues" VALUES('M9-06','M9','Multiplayer screens: host, join, lobby, duel HUD','["area:ui", "prio:P0", "size:M", "type:feature"]',232,'planned','2026-12-23T06:49:50+00:00');
+INSERT INTO "issues" VALUES('M9-07','M9','Network permissions, privacy documents and store answers','["area:platform", "prio:P0", "size:M", "type:tech"]',233,'planned','2026-12-23T06:49:50+00:00');
+INSERT INTO "issues" VALUES('M9-08','M9','Two-process duel probe in CI','["area:ci", "prio:P1", "size:S", "type:test"]',234,'planned','2026-12-23T06:49:50+00:00');
+INSERT INTO "issues" VALUES('M9-09','M9','Internet play: room codes, signalling service, WebRTC','["area:core", "prio:P1", "size:L", "type:feature"]',235,'planned','2026-12-23T06:49:50+00:00');
+INSERT INTO "issues" VALUES('M9-10','M9','Bluetooth latency spike (Android and iOS)','["area:platform", "prio:P2", "size:M", "type:tech"]',236,'planned','2026-12-23T06:49:50+00:00');
+INSERT INTO "issues" VALUES('M9-11','M9','Bluetooth play','["area:platform", "prio:P2", "size:L", "type:feature"]',237,'planned','2026-12-23T06:49:50+00:00');
+INSERT INTO "issues" VALUES('M9-12','M9','Multiplayer device matrix','["area:platform", "prio:P0", "size:M", "type:test"]',238,'planned','2026-12-23T06:49:50+00:00');
 CREATE TABLE meta (
     key   TEXT PRIMARY KEY,
     value TEXT NOT NULL
@@ -17894,6 +17945,7 @@ INSERT INTO "milestones" VALUES('M5','M5 — Campaign & Progression (Act I)','Sa
 INSERT INTO "milestones" VALUES('M6','M6 — Mobile Platforms & Performance','Android AAB and iOS IPA pipelines, quality tiers, performance budgets measured on the Android Studio emulator reference AVDs, mobile lifecycle handling. Exit: signed builds from CI, budgets met on the reference AVDs.',7);
 INSERT INTO "milestones" VALUES('M7','M7 — Content Complete','Acts II–IV (M06–M20), biomes, weather and night, music and voice/radio, JSON localisation EN/PL/RU/zh-Hans, accessibility. Exit: full campaign playable, all missions validated and smoke-tested.',8);
 INSERT INTO "milestones" VALUES('M8','M8 — Release Candidate','Linux packaging (Flatpak + tar.gz), store submissions, legal and privacy, final QA matrix. Exit: v1.0.0-rc builds on all platforms pass the release checklist.',9);
+INSERT INTO "milestones" VALUES('M9','M9 — Peer-to-Peer Multiplayer','1v1 duel between two devices without a game server: Wi-Fi/LAN first, then Internet, then Bluetooth. Exit: an Android phone and an iPhone finish a duel over Wi-Fi with the same result on both screens.',10);
 CREATE TABLE runs (
     id           INTEGER PRIMARY KEY AUTOINCREMENT,
     issue_id     TEXT REFERENCES issues(id),       -- NULL for planning / maintenance runs
@@ -18040,6 +18092,7 @@ INSERT INTO "runs" VALUES(125,'M8-07','fix','m8/M8-07-radio-long-line','origin/d
 INSERT INTO "runs" VALUES(126,'M8-07','implementation','claude/project-thread-63oj7k','origin/develop','59cb12523ff94b87defc83d4b13fb6df09f25093440e6317c9d7fd96ff5845c3',NULL,'claude','2026-12-22T20:48:03+00:00','2026-12-22T20:48:04+00:00','partial','iOS Simulator smoke test: export_ios.sh --simulator (simulator slices of libgodot/MoltenVK on the link line, apple_embedded_main shim checked on the arm64 member), tools/ios_simulator_smoke.sh (iPhone + iPad: start, stay-up check, menu screenshot, benchmark CSV), test-ios-simulator.yml; iOS workflows moved to macos-26. Simulator run still has to pass in CI.',NULL,NULL);
 INSERT INTO "runs" VALUES(127,'M8-07','implementation','claude/project-thread-63oj7k','origin/develop','7be3476b18418239316201e0e78fb822cac185bc8a2f529f5356b548e48a79df',NULL,'claude','2026-12-23T01:35:48+00:00','2026-12-23T01:35:49+00:00','partial','iOS Simulator smoke test working on macos-26-intel: x86_64 build with no-op AccessKit stubs, Compatibility renderer as project setting for the simulator export, absolute simctl log paths, launch retries, crash stack diagnosis, SIGPIPE-safe running check, benchmark opt-in. build-ios.yml also on macos-26-intel (arm64 runner shortage).',NULL,NULL);
 INSERT INTO "runs" VALUES(128,'M8-07','fix','claude/project-thread-b95k1k','origin/develop','a25c06806eaf804fb96bbc9d0cedc5cd4fd5058405baed9a831e390b570afb73',NULL,'claude','2026-12-23T05:53:05+00:00','2026-12-23T06:07:52+00:00','done','HUD layout at 1.5x text (status panel, radio box), edge arrows clear of text, TOUCH_*/BAND_* keys in 4 languages, credits visible on 4:3 tablets; probe checks and tests',NULL,NULL);
+INSERT INTO "runs" VALUES(129,'M9-01','planning','ssobol77/project-thread-0xhb33','origin/develop','a36967d0c634923cd323e894fcfb350ce67de261390bbeed5a38ead65656be61',NULL,'claude','2026-12-23T06:49:50+00:00','2026-12-23T06:51:55+00:00','done','Multiplayer design docs/12, ADR-012, M9 backlog (12 issues)',240,0);
 CREATE TABLE symbols (
     path TEXT NOT NULL REFERENCES artifacts(path),
     name TEXT NOT NULL,
@@ -23545,32 +23598,32 @@ INSERT INTO "symbols" VALUES('tools/icon_sheet.gd','_initialize','func',11);
 INSERT INTO "symbols" VALUES('tools/icon_sheet.gd','ICON_DIR','const',7);
 INSERT INTO "symbols" VALUES('tools/icon_sheet.gd','PANEL','const',9);
 INSERT INTO "symbols" VALUES('tools/icon_sheet.gd','COLUMNS','const',10);
-INSERT INTO "symbols" VALUES('tools/impl_index.py','now','func',206);
-INSERT INTO "symbols" VALUES('tools/impl_index.py','git','func',210);
-INSERT INTO "symbols" VALUES('tools/impl_index.py','connect','func',217);
-INSERT INTO "symbols" VALUES('tools/impl_index.py','ensure_schema','func',225);
-INSERT INTO "symbols" VALUES('tools/impl_index.py','classify','func',238);
-INSERT INTO "symbols" VALUES('tools/impl_index.py','iter_repo_files','func',275);
-INSERT INTO "symbols" VALUES('tools/impl_index.py','res_to_rel','func',309);
-INSERT INTO "symbols" VALUES('tools/impl_index.py','line_of','func',313);
-INSERT INTO "symbols" VALUES('tools/impl_index.py','build_class_map','func',317);
-INSERT INTO "symbols" VALUES('tools/impl_index.py','build_autoload_map','func',327);
-INSERT INTO "symbols" VALUES('tools/impl_index.py','scan_file','func',336);
-INSERT INTO "symbols" VALUES('tools/impl_index.py','rescan','func',433);
-INSERT INTO "symbols" VALUES('tools/impl_index.py','cmd_init','func',464);
-INSERT INTO "symbols" VALUES('tools/impl_index.py','cmd_import_backlog','func',469);
-INSERT INTO "symbols" VALUES('tools/impl_index.py','cmd_run_start','func',514);
-INSERT INTO "symbols" VALUES('tools/impl_index.py','git_changes','func',536);
-INSERT INTO "symbols" VALUES('tools/impl_index.py','cmd_run_finish','func',560);
-INSERT INTO "symbols" VALUES('tools/impl_index.py','cmd_record_planning','func',599);
-INSERT INTO "symbols" VALUES('tools/impl_index.py','cmd_scan','func',618);
-INSERT INTO "symbols" VALUES('tools/impl_index.py','cmd_status','func',626);
-INSERT INTO "symbols" VALUES('tools/impl_index.py','cmd_deps','func',640);
-INSERT INTO "symbols" VALUES('tools/impl_index.py','render_dump','func',669);
-INSERT INTO "symbols" VALUES('tools/impl_index.py','write_dump','func',674);
-INSERT INTO "symbols" VALUES('tools/impl_index.py','cmd_dump','func',678);
-INSERT INTO "symbols" VALUES('tools/impl_index.py','cmd_check','func',683);
-INSERT INTO "symbols" VALUES('tools/impl_index.py','main','func',705);
+INSERT INTO "symbols" VALUES('tools/impl_index.py','now','func',207);
+INSERT INTO "symbols" VALUES('tools/impl_index.py','git','func',211);
+INSERT INTO "symbols" VALUES('tools/impl_index.py','connect','func',218);
+INSERT INTO "symbols" VALUES('tools/impl_index.py','ensure_schema','func',226);
+INSERT INTO "symbols" VALUES('tools/impl_index.py','classify','func',239);
+INSERT INTO "symbols" VALUES('tools/impl_index.py','iter_repo_files','func',276);
+INSERT INTO "symbols" VALUES('tools/impl_index.py','res_to_rel','func',310);
+INSERT INTO "symbols" VALUES('tools/impl_index.py','line_of','func',314);
+INSERT INTO "symbols" VALUES('tools/impl_index.py','build_class_map','func',318);
+INSERT INTO "symbols" VALUES('tools/impl_index.py','build_autoload_map','func',328);
+INSERT INTO "symbols" VALUES('tools/impl_index.py','scan_file','func',337);
+INSERT INTO "symbols" VALUES('tools/impl_index.py','rescan','func',434);
+INSERT INTO "symbols" VALUES('tools/impl_index.py','cmd_init','func',465);
+INSERT INTO "symbols" VALUES('tools/impl_index.py','cmd_import_backlog','func',470);
+INSERT INTO "symbols" VALUES('tools/impl_index.py','cmd_run_start','func',515);
+INSERT INTO "symbols" VALUES('tools/impl_index.py','git_changes','func',537);
+INSERT INTO "symbols" VALUES('tools/impl_index.py','cmd_run_finish','func',561);
+INSERT INTO "symbols" VALUES('tools/impl_index.py','cmd_record_planning','func',600);
+INSERT INTO "symbols" VALUES('tools/impl_index.py','cmd_scan','func',619);
+INSERT INTO "symbols" VALUES('tools/impl_index.py','cmd_status','func',627);
+INSERT INTO "symbols" VALUES('tools/impl_index.py','cmd_deps','func',641);
+INSERT INTO "symbols" VALUES('tools/impl_index.py','render_dump','func',670);
+INSERT INTO "symbols" VALUES('tools/impl_index.py','write_dump','func',675);
+INSERT INTO "symbols" VALUES('tools/impl_index.py','cmd_dump','func',679);
+INSERT INTO "symbols" VALUES('tools/impl_index.py','cmd_check','func',684);
+INSERT INTO "symbols" VALUES('tools/impl_index.py','main','func',706);
 INSERT INTO "symbols" VALUES('tools/make_placeholder_png.py','png_bytes','func',16);
 INSERT INTO "symbols" VALUES('tools/make_placeholder_png.py','parse_hex','func',29);
 INSERT INTO "symbols" VALUES('tools/make_placeholder_png.py','main','func',39);
@@ -23904,5 +23957,5 @@ SELECT d.* FROM artifact_dependencies d
 LEFT JOIN artifacts a ON a.path = d.to_path AND a.status = 'active'
 WHERE a.path IS NULL;
 DELETE FROM "sqlite_sequence";
-INSERT INTO "sqlite_sequence" VALUES('runs',128);
+INSERT INTO "sqlite_sequence" VALUES('runs',129);
 COMMIT;
