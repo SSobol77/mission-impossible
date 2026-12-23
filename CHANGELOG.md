@@ -6,7 +6,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [S
 ## [Unreleased]
 
 ### Changed
-- Main menu: the plain background is now riveted aircraft skin in the same colour.
+- Main menu: the plain background is now riveted, battle-damaged aircraft skin in the same colour.
 
 ### Fixed
 - Main menu: the logo is the clean original picture and smaller, instead of a coarse traced version that filled half the screen.
