@@ -20,6 +20,7 @@
 ## blue_bomber_t2; default all allowed), PROBE_TIMEOUT_S (default: the mission's time limit
 ## + 5 s), PROBE_TRACE=1 (one state line every 2 s), PROBE_NO_WEAPONS=1 (control run: same passes
 ## without firing, auto fire, releasing or wingman orders; the mission is expected to fail),
+## PROBE_SEED (replaces the mission seed, to tell a balance change from one unlucky fight),
 ## PROBE_PRIMARY=first|last (sites of the primary DestroyTargets groups, extra groups and target
 ## markers are attacked before / only after every other site; "last"
 ## is a player going for all stars, since the mission ends when the primary objective completes). Prints one JSON
@@ -38,6 +39,8 @@ const ROLE_NAMES: Dictionary[int, String] = {
 }
 
 var _mission_path: String = DEFAULT_MISSION
+## Keeps the cached mission (and its PROBE_SEED) alive between the runs.
+var _mission: MissionDef
 var _queue: Array[AircraftDef] = []
 var _timeout_s: float = 0.0
 var _sandbox: FlightSandbox
@@ -66,6 +69,9 @@ func _ready() -> void:
 	if OS.has_environment("PROBE_MISSION"):
 		_mission_path = OS.get_environment("PROBE_MISSION")
 	var mission: MissionDef = load(_mission_path) as MissionDef
+	_mission = mission
+	if OS.get_environment("PROBE_SEED") != "":
+		mission.mission_seed = OS.get_environment("PROBE_SEED").to_int()
 	var wanted: PackedStringArray = PackedStringArray()
 	if OS.has_environment("PROBE_ROLES"):
 		wanted = OS.get_environment("PROBE_ROLES").split(",", false)

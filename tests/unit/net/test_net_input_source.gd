@@ -28,12 +28,17 @@ func test_missing_input_repeats_steering_without_edges_then_turns_neutral() -> v
 	var source: NetInputSource = NetInputSource.new()
 	var frame: NetMessage.InputFrame = _frame(1, 1)
 	frame.intents[0].altitude_request = 1
+	frame.intents[0].loop = true
+	frame.intents[0].pitch = 1.0
 	source.receive(frame)
 	source.advance()
+	assert_bool(source.poll(0).loop).is_true()
 	assert_int(source.poll(0).altitude_request).is_equal(1)
 	source.advance()
 	assert_int(source.acked_tick).is_equal(1)
 	assert_int(source.poll(0).altitude_request).is_equal(0)
+	assert_bool(source.poll(0).loop).is_false()
+	assert_float(source.poll(0).pitch).is_equal(1.0)
 	assert_float(source.poll(0).steer.x).is_greater(0.0)
 	for i: int in NetInputSource.NEUTRAL_AFTER_TICKS:
 		source.advance()
@@ -46,11 +51,13 @@ func test_burst_after_a_gap_is_shortened_and_keeps_button_presses() -> void:
 		var frame: NetMessage.InputFrame = _frame(tick, 1)
 		frame.intents[0].altitude_request = -1 if tick == 5 else 0
 		frame.intents[0].special = tick == 6
+		frame.intents[0].loop = tick == 7
 		source.receive(frame)
 	source.advance()
 	assert_int(30 - source.acked_tick).is_equal(NetInputSource.SPARE_AFTER_DROP)
 	assert_int(source.poll(0).altitude_request).is_equal(-1)
 	assert_bool(source.poll(0).special).is_true()
+	assert_bool(source.poll(0).loop).is_true()
 
 
 func test_input_far_in_the_future_is_ignored() -> void:

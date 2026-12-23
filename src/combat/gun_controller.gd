@@ -8,6 +8,8 @@
 ## - Aim assist: if a target's intercept direction is within `weapon.aim_assist_cone_deg` of the
 ##   nose, the muzzle aims along it; otherwise along the nose.
 ## - Auto-fire: fires only while such a target is inside the cone and in range.
+## - Elevation (weapons with `max_elevation_deg`): rounds climb or dive toward the assist target, else
+##   the lead target; without a target they fly level.
 ## - Lead indicator: intercept point of the best target within LEAD_CONE_DEG and LEAD_RANGE_FACTOR
 ##   × range (wider than the assist cone so the player can steer onto it).
 class_name GunController
@@ -63,11 +65,21 @@ func update(
 		return 0
 	var fired: int = 0
 	var interval: float = weapon.fire_interval()
+	var climb: float = _round_climb(muzzle) if _cooldown <= 0.0 else 0.0
 	while _cooldown <= 0.0 and ammo_left != 0:
 		if pool != null:
 			# A full pool drops the round (counted by the pool); the cadence continues regardless.
 			pool.fire(
-				weapon, muzzle.origin, muzzle.band, aim_direction, muzzle.velocity, muzzle.team, muzzle.shooter, rng
+				weapon,
+				muzzle.origin,
+				muzzle.band,
+				aim_direction,
+				muzzle.velocity,
+				muzzle.team,
+				muzzle.shooter,
+				rng,
+				muzzle.height,
+				climb
 			)
 		fired += 1
 		if ammo_left > 0:
@@ -77,22 +89,32 @@ func update(
 	return fired
 
 
+## Climb rate of a round fired now.
+func _round_climb(muzzle: MuzzleState) -> float:
+	var aimed: CombatTarget = assist_target if assist_target != null else lead_target
+	if aimed == null or is_nan(muzzle.height) or weapon.max_elevation_deg <= 0.0:
+		return 0.0
+	var time: float = AimSolver.intercept_time(
+		aimed.ground_pos - muzzle.origin, aimed.velocity - muzzle.velocity, weapon.projectile_speed
+	)
+	if time == INF:
+		return 0.0
+	var limit: float = weapon.max_climb_speed()
+	if aimed.is_ground:
+		# Ground hits follow the band rules; the slope only makes the tracers end on the ground.
+		return clampf(-muzzle.height / maxf(time, AimSolver.MIN_FLIGHT_TIME), -limit, 0.0)
+	if is_nan(aimed.height):
+		return 0.0
+	return clampf(AimSolver.elevation_speed(muzzle.height, aimed, time), -limit, limit)
+
+
 func _update_targeting(muzzle: MuzzleState, targets: Array[CombatTarget]) -> void:
 	var forward: Vector2 = muzzle.forward.normalized()
 	aim_direction = forward
 	assist_target = null
 	if aim_assist_enabled or auto_fire_enabled:
 		assist_target = AimSolver.pick_target(
-			muzzle.origin,
-			muzzle.velocity,
-			forward,
-			muzzle.band,
-			muzzle.team,
-			muzzle.shooter_id(),
-			weapon,
-			weapon.aim_assist_cone_deg,
-			weapon.range_m,
-			targets
+			muzzle, forward, weapon, weapon.aim_assist_cone_deg, weapon.range_m, targets
 		)
 	if aim_assist_enabled and assist_target != null:
 		var dir: Vector2 = AimSolver.intercept_direction(
@@ -101,16 +123,7 @@ func _update_targeting(muzzle: MuzzleState, targets: Array[CombatTarget]) -> voi
 		if dir != Vector2.ZERO:
 			aim_direction = dir
 	lead_target = AimSolver.pick_target(
-		muzzle.origin,
-		muzzle.velocity,
-		forward,
-		muzzle.band,
-		muzzle.team,
-		muzzle.shooter_id(),
-		weapon,
-		LEAD_CONE_DEG,
-		weapon.range_m * LEAD_RANGE_FACTOR,
-		targets
+		muzzle, forward, weapon, LEAD_CONE_DEG, weapon.range_m * LEAD_RANGE_FACTOR, targets
 	)
 	has_lead = lead_target != null
 	if has_lead:

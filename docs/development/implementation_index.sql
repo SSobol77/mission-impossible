@@ -19267,6 +19267,9 @@ INSERT INTO "issue_dependencies" VALUES('M8-08','M8-07');
 INSERT INTO "issue_dependencies" VALUES('M8-08','M8-05');
 INSERT INTO "issue_dependencies" VALUES('M8-08','M8-04');
 INSERT INTO "issue_dependencies" VALUES('M8-09','M7-08');
+INSERT INTO "issue_dependencies" VALUES('M8-10','M1-04');
+INSERT INTO "issue_dependencies" VALUES('M8-10','M2-02');
+INSERT INTO "issue_dependencies" VALUES('M8-10','M9-08');
 INSERT INTO "issue_dependencies" VALUES('M9-02','M9-01');
 INSERT INTO "issue_dependencies" VALUES('M9-03','M9-02');
 INSERT INTO "issue_dependencies" VALUES('M9-04','M9-02');
@@ -19406,6 +19409,7 @@ INSERT INTO "issues" VALUES('M9-09','M9','Internet play: room codes, signalling 
 INSERT INTO "issues" VALUES('M9-10','M9','Bluetooth latency spike (Android and iOS)','["area:platform", "prio:P2", "size:M", "type:tech"]',236,'planned','2026-12-23T06:49:50+00:00');
 INSERT INTO "issues" VALUES('M9-11','M9','Bluetooth play','["area:platform", "prio:P2", "size:L", "type:feature"]',237,'planned','2026-12-23T06:49:50+00:00');
 INSERT INTO "issues" VALUES('M9-12','M9','Multiplayer device matrix','["area:platform", "prio:P0", "size:M", "type:test"]',238,'planned','2026-12-23T06:49:50+00:00');
+INSERT INTO "issues" VALUES('M8-10','M8','Stick altitude control, loop and gunsight','["area:flight", "prio:P0", "size:L", "type:feature"]',NULL,'in_progress','2026-12-23T11:40:52+00:00');
 CREATE TABLE meta (
     key   TEXT PRIMARY KEY,
     value TEXT NOT NULL
@@ -19589,6 +19593,7 @@ INSERT INTO "runs" VALUES(139,'M9-09','implementation','ssobol77/project-thread-
 INSERT INTO "runs" VALUES(140,'M9-09','implementation','ssobol77/project-thread-0xhb33','origin/develop','0576f85b3ea83d93fae8cca02dc67d93f18cce6e0ad91e1de9c99cb710d3fd77',NULL,'claude','2026-12-23T10:36:24+00:00','2026-12-23T10:36:27+00:00','partial','Signalling service deployed by the owner; its address is in project.godot, internet play is active and named in the store texts. Open: duel between two networks, share of pairs without a direct route.',192,0);
 INSERT INTO "runs" VALUES(141,'M9-09','implementation','ssobol77/project-thread-0xhb33','origin/develop','3930cb3257e2fa6efeb4025334705ff521f914cfb6d2e7ce361956fd72696eb8',NULL,'claude','2026-12-23T11:05:55+00:00','2026-12-23T11:05:58+00:00','partial','Signalling client repeats failed connections until its 10 s limit (found in the owner''s first test over the deployed service).',26,0);
 INSERT INTO "runs" VALUES(142,'M9-09','implementation','ssobol77/project-thread-0xhb33','origin/develop','405bb6516d373ae7ab62bcb057a041eb8788a4ae6260168964f1890b7d3aeada',NULL,'claude','2026-12-23T11:07:53+00:00','2026-12-23T11:07:54+00:00','partial','Signalling client clears the cached DNS answer before it repeats a failed connection.',12,0);
+INSERT INTO "runs" VALUES(143,'M8-10','implementation','ssobol77/project-thread-jpb1th',NULL,NULL,NULL,'claude','2026-12-23T11:40:52+00:00',NULL,NULL,'',NULL,NULL);
 CREATE TABLE symbols (
     path TEXT NOT NULL REFERENCES artifacts(path),
     name TEXT NOT NULL,
@@ -26216,5 +26221,5 @@ SELECT d.* FROM artifact_dependencies d
 LEFT JOIN artifacts a ON a.path = d.to_path AND a.status = 'active'
 WHERE a.path IS NULL;
 DELETE FROM "sqlite_sequence";
-INSERT INTO "sqlite_sequence" VALUES('runs',142);
+INSERT INTO "sqlite_sequence" VALUES('runs',143);
 COMMIT;

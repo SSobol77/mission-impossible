@@ -34,6 +34,13 @@ static func status_rect_beside(cluster: Rect2, frame_size: Vector2, panel: Vecto
 	return Rect2(Vector2(cluster.end.x + gap, y), panel)
 
 
+## Direction in which a status panel wider than planned (larger text) grows: away from the buttons.
+static func growth_beside(cluster: Rect2, frame_size: Vector2) -> Control.GrowDirection:
+	if cluster.get_center().x >= frame_size.x * 0.5:
+		return Control.GROW_DIRECTION_BEGIN
+	return Control.GROW_DIRECTION_END
+
+
 ## Free horizontal span (x = from, y = to; frame units) for a box between the heights `top` and
 ## `bottom`: each obstacle that reaches into that strip cuts off the side of the frame it is on
 ## (`gap` is the horizontal distance kept from it).

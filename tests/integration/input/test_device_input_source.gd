@@ -24,8 +24,11 @@ func test_install_creates_all_actions_idempotently() -> void:
 func test_default_bindings_match_controls_doc() -> void:
 	assert_bool(_has_key(InputActions.STEER_LEFT, KEY_A)).is_true()
 	assert_bool(_has_key(InputActions.THROTTLE_UP, KEY_W)).is_true()
-	assert_bool(_has_key(InputActions.ALTITUDE_UP, KEY_Q)).is_true()
-	assert_bool(_has_key(InputActions.ALTITUDE_DOWN, KEY_E)).is_true()
+	assert_bool(_has_key(InputActions.ALTITUDE_UP, KEY_DOWN)).is_true()
+	assert_bool(_has_key(InputActions.ALTITUDE_DOWN, KEY_UP)).is_true()
+	assert_bool(_has_key(InputActions.LOOP, KEY_E)).is_true()
+	assert_bool(_has_key(InputActions.THROTTLE_UP, KEY_UP)).is_false()
+	assert_bool(_has_key(InputActions.THROTTLE_DOWN, KEY_DOWN)).is_false()
 	assert_bool(_has_key(InputActions.FIRE_PRIMARY, KEY_SPACE)).is_true()
 	assert_bool(_has_key(InputActions.FIRE_SECONDARY, KEY_F)).is_true()
 	assert_bool(_has_key(InputActions.SPECIAL, KEY_R)).is_true()
@@ -46,15 +49,25 @@ func test_keys_give_full_deflection_and_buttons() -> void:
 	assert_bool(intent.fire_secondary).is_false()
 
 
-func test_altitude_request_is_edge_triggered() -> void:
+func test_elevator_is_held_like_a_stick() -> void:
 	Input.action_press(InputActions.ALTITUDE_UP)
-	assert_int(_src.poll(0).altitude_request).is_equal(1)
-	assert_int(_src.poll(1).altitude_request).is_equal(0)
-	assert_int(_src.poll(2).altitude_request).is_equal(0)
+	for tick: int in 3:
+		assert_float(_src.poll(tick).pitch).is_equal(1.0)
 	Input.action_release(InputActions.ALTITUDE_UP)
-	assert_int(_src.poll(3).altitude_request).is_equal(0)
+	assert_float(_src.poll(3).pitch).is_equal(0.0)
 	Input.action_press(InputActions.ALTITUDE_DOWN)
-	assert_int(_src.poll(4).altitude_request).is_equal(-1)
+	assert_float(_src.poll(4).pitch).is_equal(-1.0)
+	assert_int(_src.poll(5).altitude_request).is_equal(0)
+
+
+func test_loop_is_edge_triggered() -> void:
+	Input.action_press(InputActions.LOOP)
+	assert_bool(_src.poll(0).loop).is_true()
+	assert_bool(_src.poll(1).loop).is_false()
+	Input.action_release(InputActions.LOOP)
+	assert_bool(_src.poll(2).loop).is_false()
+	Input.action_press(InputActions.LOOP)
+	assert_bool(_src.poll(3).loop).is_true()
 
 
 func test_analog_stick_uses_dead_zone_and_curve() -> void:

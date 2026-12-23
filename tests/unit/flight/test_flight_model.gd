@@ -78,6 +78,7 @@ func test_turn_rate_never_exceeds_limit() -> void:
 
 
 func test_full_left_for_one_turn_period_returns_heading() -> void:
+	_def.turn_response_time = 0.0
 	var fm: FlightModel = FlightModel.new(_def, _bands)
 	fm.reset(Vector2.ZERO, 37.0)
 	var ticks: int = roundi(360.0 / _def.max_turn_rate / DT)
@@ -190,14 +191,7 @@ func test_set_motion_continues_exactly_like_the_original() -> void:
 	var copy: FlightModel = FlightModel.new(_def, _bands, _bounds())
 	var signals: Array[int] = []
 	copy.band_change_started.connect(func(_from: int, _to: int) -> void: signals.append(1))
-	copy.set_motion(
-		Vector2(original.position.x, original.position.z),
-		original.heading,
-		original.speed,
-		original.band,
-		original.target_band,
-		original.band_transition
-	)
+	copy.set_motion(FlightMotion.of(original))
 	assert_array(signals).is_empty()
 	for i: int in 90:
 		original.step(_intent(-0.3, 0.0), DT)
@@ -209,5 +203,31 @@ func test_set_motion_continues_exactly_like_the_original() -> void:
 
 func test_set_motion_clamps_foreign_values() -> void:
 	var fm: FlightModel = FlightModel.new(_def, _bands, _bounds())
-	fm.set_motion(Vector2(9e4, -9e4), 725.0, 4000.0, AltitudeBand.Band.LOW, AltitudeBand.Band.MID, 1.0)
+	var foreign: FlightMotion = FlightMotion.new()
+	foreign.ground_pos = Vector2(9e4, -9e4)
+	foreign.height = 5000.0
+	foreign.heading = 725.0
+	foreign.speed = 4000.0
+	foreign.turn_rate = 9e4
+	foreign.vertical_speed = -9e4
+	foreign.anchor_height = -50.0
+	foreign.target_band = AltitudeBand.Band.LOW
+	foreign.band_transition = 1.0
+	fm.set_motion(foreign)
 	assert_array(fm.check_invariants()).is_empty()
+	foreign.loop_angle = 360.0
+	fm.set_motion(foreign)
+	assert_array(fm.check_invariants()).is_empty()
+
+
+func test_turn_rate_follows_the_stick_smoothly() -> void:
+	var fm: FlightModel = FlightModel.new(_def, _bands)
+	fm.step(_intent(1.0, 0.0), DT)
+	var limit: float = _def.turn_rate_limit(fm.speed)
+	assert_float(fm.turn_rate).is_between(limit * 0.05, limit * 0.3)
+	for i: int in 60:
+		fm.step(_intent(1.0, 0.0), DT)
+	assert_float(fm.turn_rate).is_equal_approx(_def.turn_rate_limit(fm.speed), 0.5)
+	for i: int in 90:
+		fm.step(_intent(0.0, 0.0), DT)
+	assert_float(fm.turn_rate).is_equal(0.0)

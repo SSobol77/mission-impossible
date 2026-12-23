@@ -14,6 +14,8 @@ func _recording(count: int) -> Array[ControlIntent]:
 		c.fire_secondary = i % 7 == 0
 		c.special = i % 11 == 0
 		c.altitude_request = [-1, 0, 0, 0, 1][i % 5]
+		c.pitch = rng.randf_range(-1.0, 1.0)
+		c.loop = i % 13 == 0
 		out.append(c)
 	return out
 
@@ -54,7 +56,9 @@ func test_replay_round_trips_through_records_and_json() -> void:
 		var a: ControlIntent = replay.poll(tick)
 		var b: ControlIntent = recorded[tick]
 		assert_bool(a.fire_primary == b.fire_primary and a.altitude_request == b.altitude_request).is_true()
+		assert_bool(a.loop).is_equal(b.loop)
 		assert_float(a.steer.distance_to(b.steer)).is_less_equal(1e-6)
+		assert_float(a.pitch).is_equal_approx(b.pitch, 1e-6)
 
 
 func test_replay_respects_start_tick_and_end() -> void:
@@ -85,10 +89,20 @@ func test_malformed_records_become_neutral() -> void:
 	assert_bool(replay.poll(0).fire_primary).is_true()
 
 
+func test_records_without_pitch_still_play() -> void:
+	var old: ControlIntent = ControlIntent.from_record([0.5, -0.5, 1, 1])
+	assert_vector(old.steer).is_equal(Vector2(0.5, -0.5))
+	assert_int(old.altitude_request).is_equal(1)
+	assert_float(old.pitch).is_equal(0.0)
+	assert_bool(old.loop).is_false()
+
+
 func test_sanitize_clamps_contract_ranges() -> void:
 	var c: ControlIntent = ControlIntent.new()
 	c.steer = Vector2(3.0, NAN)
 	c.altitude_request = -7
+	c.pitch = -4.0
 	c.sanitize()
 	assert_vector(c.steer).is_equal(Vector2(1.0, 0.0))
 	assert_int(c.altitude_request).is_equal(-1)
+	assert_float(c.pitch).is_equal(-1.0)

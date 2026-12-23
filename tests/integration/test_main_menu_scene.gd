@@ -40,7 +40,7 @@ func test_game_logo_and_info_navigation() -> void:
 	assert_bool(credits.has_focus()).is_true()
 	help.pressed.emit()
 	await runner.simulate_frames(2)
-	assert_str(body.text).contains("W/S").contains("Q/E")
+	assert_str(body.text).contains("W/S").contains("Down/Up arrow").contains("E loop")
 	assert_bool(info.get_viewport_rect().encloses(info.get_global_rect())).is_true()
 	assert_bool(logo.get_global_rect().intersects(info.get_global_rect())).is_false()
 	runner.scene().notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)

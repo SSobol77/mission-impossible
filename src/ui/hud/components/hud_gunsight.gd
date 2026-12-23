@@ -1,0 +1,252 @@
+# SPDX-License-Identifier: GPL-2.0-only
+## UI-HUD gunsight (M8-10, docs/assets/14-ui.md): shows where the fixed gun shoots and where to turn.
+##
+## - Reticle: ring ahead of the nose, at a fixed distance because the gun reaches far beyond the view.
+## - Pipper: diamond at the same distance in the lead direction of the target, joined to the reticle by
+##   a line. Diamond inside the ring = lined up.
+## - Below the ring: distance, or an arrow with the height difference when the target is above or below
+##   the elevation of the gun (arrow up = climb, arrow down = dive).
+## - Rounds would hit now: second ring and the alert colour.
+## - Arc around the reticle: lock progress of the missile seeker; a closed square = locked.
+## States differ in shape, so colour is never the only cue. Presentation only.
+class_name HudGunsight
+extends Control
+
+## Distance ahead of the aircraft at which reticle and pipper are placed (m).
+const SIGHT_DISTANCE: float = 15.0
+const PICK_INTERVAL_S: float = 0.1
+const RING_RADIUS: float = 22.0
+const READY_RADIUS: float = 29.0
+const LOCK_RADIUS: float = 37.0
+const PIPPER_RADIUS: float = 11.0
+const TICK: float = 9.0
+const LINE: float = 2.5
+## Dark outline around every line, readable on snow and water.
+const OUTLINE: float = 2.5
+const SEGMENTS: int = 28
+const LABEL_SIZE: int = 22
+const LABEL_OFFSET: float = 44.0
+const ARROW: float = 9.0
+const LABEL_CACHE_MAX: int = 128
+
+var aircraft: Aircraft
+var camera: Camera3D
+var sight: GunSight = GunSight.new()
+## State of the last frame (tests): screen places and whether the sight is shown.
+var is_active: bool = false
+var reticle_point: Vector2 = Vector2.ZERO
+var pipper_point: Vector2 = Vector2.ZERO
+
+var _since_pick: float = PICK_INTERVAL_S
+var _batch: TriangleBatch = TriangleBatch.new()
+var _labels: Dictionary[String, TextLine] = {}
+var _draw_usec: int = 0
+
+
+func _ready() -> void:
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+
+func bind(p_aircraft: Aircraft, p_camera: Camera3D) -> void:
+	aircraft = p_aircraft
+	camera = p_camera
+	aircraft.loop_rejected.connect(func() -> void: UiSounds.play(UiSounds.ERROR))
+
+
+func _process(delta: float) -> void:
+	advance(delta)
+
+
+func advance(delta: float) -> void:
+	var t0: int = Time.get_ticks_usec()
+	_since_pick += delta
+	_update_state()
+	queue_redraw()
+	_draw_usec += Time.get_ticks_usec() - t0
+
+
+## CPU time spent since the last call (HUD budget accounting).
+func take_draw_usec() -> int:
+	var spent: int = _draw_usec
+	_draw_usec = 0
+	return spent
+
+
+## Canvas rectangle of the reticle with its label, which the edge arrows keep clear of; empty while hidden.
+func area() -> Rect2:
+	if not is_active:
+		return Rect2()
+	var top_left: Vector2 = reticle_point - Vector2.ONE * LOCK_RADIUS
+	return Rect2(top_left, Vector2(LOCK_RADIUS * 2.0, LOCK_RADIUS + LABEL_OFFSET + LABEL_SIZE))
+
+
+## Text below the reticle: distance, or the height difference when the target is out of elevation.
+func label_text() -> String:
+	match sight.status:
+		GunSight.Status.NO_TARGET:
+			return ""
+		GunSight.Status.CLIMB, GunSight.Status.DIVE:
+			return OffscreenIndicators.distance_text(absf(sight.height_difference))
+	return OffscreenIndicators.distance_text(sight.distance)
+
+
+func _update_state() -> void:
+	is_active = _can_show()
+	if not is_active:
+		sight.clear()
+		_since_pick = PICK_INTERVAL_S
+		return
+	var muzzle: MuzzleState = aircraft.muzzle_now()
+	if _since_pick >= PICK_INTERVAL_S:
+		_since_pick = 0.0
+		sight.pick(aircraft.primary_gun, muzzle, aircraft.projectile_pool.targets())
+	sight.update(aircraft.primary_gun, muzzle)
+	# The interpolated transform keeps the reticle steady between physics ticks.
+	var shown: Transform3D = aircraft.get_global_transform_interpolated()
+	var nose: Vector2 = CameraRig.flat_forward(shown).normalized()
+	if muzzle.forward.dot(nose) < 0.0:
+		nose = -nose
+	reticle_point = _project(shown.origin, nose)
+	pipper_point = _project(shown.origin, nose.rotated(sight.lead_offset))
+
+
+func _can_show() -> bool:
+	return (
+		aircraft != null
+		and camera != null
+		and aircraft.primary_gun != null
+		and aircraft.projectile_pool != null
+		and not aircraft.is_destroyed()
+		and aircraft.flight.can_aim()
+	)
+
+
+func _project(origin: Vector3, direction: Vector2) -> Vector2:
+	var world: Vector3 = origin + Vector3(direction.x, 0.0, direction.y) * SIGHT_DISTANCE
+	return camera.unproject_position(world)
+
+
+func _draw() -> void:
+	if not is_active:
+		return
+	var t0: int = Time.get_ticks_usec()
+	_batch.clear()
+	var color: Color = _color()
+	# Outline first, then the coloured lines on top of it.
+	_add_shapes(Color(UiTheme.INK, 0.55), LINE + OUTLINE)
+	_add_shapes(color, LINE)
+	_batch.submit(self)
+	var text: String = label_text()
+	if text != "":
+		var line: TextLine = _shaped(text)
+		var at: Vector2 = reticle_point + Vector2(-line.get_size().x * 0.5, LABEL_OFFSET)
+		line.draw_outline(get_canvas_item(), at, 6, UiTheme.INK)
+		line.draw(get_canvas_item(), at, color)
+	_draw_usec += Time.get_ticks_usec() - t0
+
+
+func _color() -> Color:
+	match sight.status:
+		GunSight.Status.READY:
+			return HudContacts.color(HudContacts.Kind.ENEMY)
+		GunSight.Status.NO_TARGET:
+			return Color(UiTheme.TEXT, 0.6)
+	return HudContacts.color(HudContacts.Kind.OBJECTIVE)
+
+
+func _add_shapes(color: Color, width: float) -> void:
+	_batch.add_ring(reticle_point, RING_RADIUS, width, SEGMENTS, color)
+	_batch.add_circle(reticle_point, width, 8, color)
+	for side: Vector2 in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
+		_batch.add_polyline(
+			PackedVector2Array([reticle_point + side * RING_RADIUS, reticle_point + side * (RING_RADIUS + TICK)]),
+			width,
+			color
+		)
+	_add_lock(color, width)
+	if sight.status == GunSight.Status.NO_TARGET:
+		return
+	if sight.status == GunSight.Status.READY:
+		_batch.add_ring(reticle_point, READY_RADIUS, width, SEGMENTS, color)
+	_add_pipper(color, width)
+	if sight.status == GunSight.Status.CLIMB:
+		_add_arrow(Vector2.UP, color, width)
+	elif sight.status == GunSight.Status.DIVE:
+		_add_arrow(Vector2.DOWN, color, width)
+
+
+func _add_pipper(color: Color, width: float) -> void:
+	var p: Vector2 = pipper_point
+	var r: float = PIPPER_RADIUS
+	(
+		_batch
+		. add_polyline(
+			PackedVector2Array(
+				[
+					p + Vector2.UP * r,
+					p + Vector2.RIGHT * r,
+					p + Vector2.DOWN * r,
+					p + Vector2.LEFT * r,
+					p + Vector2.UP * r,
+				]
+			),
+			width,
+			color
+		)
+	)
+	var gap: Vector2 = p - reticle_point
+	if gap.length() > RING_RADIUS + r:
+		var along: Vector2 = gap.normalized()
+		_batch.add_polyline(
+			PackedVector2Array([reticle_point + along * RING_RADIUS, p - along * r]), width * 0.6, Color(color, 0.7)
+		)
+
+
+## Filled triangle beside the label: climb or dive.
+func _add_arrow(up_or_down: Vector2, color: Color, width: float) -> void:
+	var size_px: float = ARROW + (width - LINE)
+	var at: Vector2 = (
+		reticle_point + Vector2(-_shaped(label_text()).get_size().x * 0.5 - ARROW * 2.0, LABEL_OFFSET + 14.0)
+	)
+	(
+		_batch
+		. add_polygon(
+			PackedVector2Array(
+				[
+					at + up_or_down * size_px,
+					at - up_or_down * size_px + Vector2.RIGHT * size_px,
+					at - up_or_down * size_px + Vector2.LEFT * size_px,
+				]
+			),
+			color
+		)
+	)
+
+
+func _add_lock(color: Color, width: float) -> void:
+	var launcher: MissileLauncher = aircraft.missile_launcher
+	if launcher == null or launcher.tracker.candidate == null:
+		return
+	if launcher.tracker.is_locked:
+		var box: Rect2 = Rect2(reticle_point - Vector2.ONE * LOCK_RADIUS, Vector2.ONE * LOCK_RADIUS * 2.0)
+		_batch.add_rect_outline(box.grow((width - LINE) * 0.5), width, color)
+		return
+	var ratio: float = launcher.tracker.progress_ratio()
+	var arc: PackedVector2Array = PackedVector2Array()
+	var steps: int = maxi(ceili(SEGMENTS * ratio), 1)
+	for i: int in steps + 1:
+		arc.append(reticle_point + Vector2.UP.rotated(TAU * ratio * i / steps) * LOCK_RADIUS)
+	_batch.add_polyline(arc, width, color)
+
+
+## Shaped text, reused across frames: the quantised distances repeat.
+func _shaped(text: String) -> TextLine:
+	var line: TextLine = _labels.get(text, null)
+	if line == null:
+		if _labels.size() >= LABEL_CACHE_MAX:
+			_labels.clear()
+		line = TextLine.new()
+		line.add_string(text, get_theme_default_font(), LABEL_SIZE)
+		_labels[text] = line
+	return line

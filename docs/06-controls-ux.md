@@ -4,11 +4,12 @@
 
 | Intent | Touch (default) | Gamepad | Keyboard + mouse (Linux) |
 |--------|-----------------|---------|--------------------------|
-| Steer (turn) | Inner joystick ring at the bottom-left radar, X axis | Left stick X | A / D (or mouse X, optional) |
-| Throttle | Inner joystick ring Y axis | Left stick Y / triggers | W / S |
+| Steer (turn) | Inner joystick ring at the bottom-left radar, X axis | Left stick X | A / D or Left / Right arrow |
+| Throttle | Inner joystick ring Y axis | Left stick Y | W / S |
 | Fire primary | Right big button (hold) | RT / R2 | Space / LMB |
 | Fire secondary | Right small button | RB / R1 | F / RMB |
-| Altitude up / down | Two buttons stacked right edge (or vertical swipe zone) | D-pad up/down | Q / E |
+| Climb (stick back) / dive (stick forward), hold (M8-10) | ▲ / ▼, right edge | Right stick back / forward, or D-pad up / down | Down arrow / Up arrow |
+| Loop (M8-10) | Double tap on ▲ (0.3 s) | LB / L1 | E |
 | Special ability | Right ring button | A / Cross | R |
 | Pause | Top-left button | Start | Esc |
 | Wingman: attack my target / cover me / engage ground (M4-06) | Wingman radial (top right): tap, then pick | D-pad left / Y / D-pad right | 1 / 2 / 3 |
@@ -22,11 +23,11 @@
 - Touch: `TouchLayout` (geometry in dp from screen DPI, safe area, `touch_scale`, `left_handed`;
   every button target ≥ 48 dp), `TouchState` (multi-touch, one control per finger, joystick anchored
   inside the radar ring), `TouchInputSource` (stick dead zone `controls/stick_dead_zone`,
-  edge-triggered altitude) and the UI node `TouchControls`. Left-handed mirrors the combined
+  held altitude buttons, double tap for the loop) and the UI node `TouchControls`. Left-handed mirrors the combined
   cluster and buttons, pause included. On desktop run the game with `-- --touch` to try the touch
   layout with the mouse (phone-sized preview).
 - Keyboard/gamepad bindings are installed from code by `src/input/input_actions.gd` (physical
-  keys, so WASD/QE stay in place on AZERTY/QWERTZ; gamepad events on all devices, so hot-plugged
+  keys, so WASD and E stay in place on AZERTY/QWERTZ; gamepad events on all devices, so hot-plugged
   pads work). Existing actions are never overwritten, so user rebinding (M5) wins.
 - Gamepad on mobile (M6-09): with the touch controls on, the aircraft is flown by
   `HybridInputSource`, which polls `DeviceInputSource` while a gamepad (or keyboard) is the active
@@ -55,6 +56,11 @@
 - The Linux desktop mission radar is 360 × 360 layout units, twice the previous diameter.
   This changes presentation only. Touch mode uses the shared control geometry.
 - Off-screen target indicators at screen edges, colour-coded (red enemy, yellow objective, blue ally).
+- Gunsight (M8-10, `HudGunsight`): a ring on the line of the nose, at a fixed place on the screen because the guns
+  reach 650 m and the view about 30 m ahead. The diamond shows the lead direction at the same distance: turn until
+  it is inside the ring. Double ring and red = a round fired now hits. ▲ / ▼ with metres = the target is too high
+  or too low for the guns: climb or dive. Otherwise the number is the distance. An arc around the ring is the
+  missile lock, a closed square = locked. The band gauge follows the height and shows it in metres.
 - Lock-on warning: audio + red border pulse; never colour-only (shape icon too).
 - Respect iOS notch / Android cutouts via `DisplayServer.get_display_safe_area()`.
 
@@ -173,7 +179,7 @@ with each device in CI.
   above 48 px and campaign-map node labels keep their size. Layout pass at 150 %: `TEXT_SCALE=1.5 tools/probe_layout.sh`.
 - Reduce camera shake and flashes toggle.
 - Hold-to-toggle options for all hold actions. M7-09 (`HoldToggle` in device and touch input): primary fire,
-  secondary fire and special latch on one press and release on the next; altitude steps are unchanged. A scout's
+  secondary fire and special latch on one press and release on the next; climb and dive are held like a stick and are not latched. A scout's
   special keeps its meaning (switching on = Mark, the camera records until the next press).
 - Difficulty selectable per mission restart.
 

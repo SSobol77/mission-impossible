@@ -10,6 +10,9 @@ class_name CameraRig
 extends Node3D
 
 const SHAKE_REDUCED_FACTOR: float = 0.25
+## Vertical part of the up vector below which the nose no longer shows the heading. Climbing at full
+## bank stays above it.
+const LEVEL_LIMIT: float = 0.1
 
 ## Node whose interpolated transform is followed (normally an `Aircraft`). Forward = -Z.
 @export var target: Node3D
@@ -67,7 +70,7 @@ func snap() -> void:
 	if target == null:
 		return
 	var xf: Transform3D = target.get_global_transform_interpolated()
-	yaw = FlightModel.heading_of(_flat_forward(xf))
+	yaw = FlightModel.heading_of(flat_forward(xf))
 	_yaw_velocity = 0.0
 	_look = Vector3.ZERO
 	_look_velocity = Vector3.ZERO
@@ -83,7 +86,7 @@ func _process(delta: float) -> void:
 		snap()
 		return
 	var xf: Transform3D = target.get_global_transform_interpolated()
-	var heading: float = FlightModel.heading_of(_flat_forward(xf))
+	var heading: float = FlightModel.heading_of(flat_forward(xf))
 	var result: Vector2 = smooth_damp_angle(yaw, heading, _yaw_velocity, yaw_smooth_time, delta)
 	yaw = result.x
 	_yaw_velocity = result.y
@@ -175,9 +178,14 @@ func _apply_shake_offset() -> void:
 	camera.rotation = Vector3(0.0, 0.0, deg_to_rad(max_shake_roll * strength * _noise.get_noise_2d(t, t)))
 
 
-static func _flat_forward(xf: Transform3D) -> Vector2:
+## Direction of the flight path on the ground plane (x, z), also while the aircraft flies a loop.
+static func flat_forward(xf: Transform3D) -> Vector2:
 	var f: Vector3 = -xf.basis.z
-	return Vector2(f.x, f.z)
+	var up: Vector3 = xf.basis.y
+	if up.y > LEVEL_LIMIT:
+		return Vector2(f.x, f.z)
+	# Nose near the vertical or inverted (loop, no bank): nose and up vector together keep the heading.
+	return Vector2(f.x, f.z) * up.y - Vector2(up.x, up.z) * f.y
 
 
 func _apply_shake_setting() -> void:
