@@ -12,7 +12,7 @@ signal navigation_requested(path: String)
 const LOGO_WIDTH: float = 0.38
 const LOGO_HEIGHT: float = 0.78
 ## Horizontal scale of the logo picture (1.0 = as drawn). The owner finds the original too wide.
-const LOGO_X_SCALE: float = 0.9
+const LOGO_X_SCALE: float = 0.85
 const FLIGHT_SANDBOX: String = "res://src/flight/flight_sandbox.tscn"
 const DOGFIGHT_SANDBOX: String = "res://src/mission/dogfight_sandbox.tscn"
 
