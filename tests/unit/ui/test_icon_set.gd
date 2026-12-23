@@ -53,6 +53,7 @@ const NEUTRAL: PackedStringArray = [
 	"icon_lock_warning",
 	"icon_wind",
 	"icon_night",
+	"icon_globe",
 ]
 const LEGIBLE_PX: int = 32
 

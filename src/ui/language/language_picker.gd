@@ -1,47 +1,73 @@
 # SPDX-License-Identifier: GPL-2.0-only
-## Row of language buttons (M7-08), one per `res://i18n/<tag>.json`, each labelled with the language's
-## native name ("Polski", "Русский", "简体中文") so a player who cannot read the current language can
-## still find their own. Pressing one stores `general/language` (Settings applies the locale and every
-## translated control updates at once). The button of the language in use is pressed.
+## Language button of the main menu (M7-08): a globe with the code of the language in use ("EN").
+## Pressing it opens one button per `res://i18n/<tag>.json` (EN, PL, RU, ZH); choosing one stores
+## `general/language` (Settings applies the locale and every translated control updates at once) and
+## closes the choice. The globe is understood without reading the current language; tooltips show
+## the native names. `row` holds the globe button and has room for another button beside it.
 class_name LanguagePicker
-extends HFlowContainer
+extends VBoxContainer
 
 ## Emitted after a language was chosen (tag, e.g. "zh-Hans").
 signal language_chosen(tag: String)
+
+const GLOBE: Texture2D = preload("res://assets/ui/icons/ui_neu_icon_globe.svg")
 
 ## Settings node (`Settings` autoload by default; tests pass a store).
 var store: Node
 ## tag -> button.
 var buttons: Dictionary[String, Button] = {}
+## Row of the globe button.
+var row: HBoxContainer = UiKit.hbox()
+var globe_button: Button = Button.new()
 
 var _group: ButtonGroup = ButtonGroup.new()
+var _choice: HFlowContainer = HFlowContainer.new()
 
 
 func _init(p_store: Node = null) -> void:
 	store = p_store
+	theme_type_variation = UiTheme.MENU_BOX
 
 
 func _ready() -> void:
 	if store == null:
 		store = Settings
 	name = "LanguagePicker"
-	alignment = FlowContainer.ALIGNMENT_CENTER
+	_choice.name = "Choice"
+	_choice.alignment = FlowContainer.ALIGNMENT_CENTER
+	_choice.visible = false
+	add_child(_choice)
+	add_child(row)
+	globe_button.name = "GlobeButton"
+	globe_button.icon = GLOBE
+	globe_button.expand_icon = true
+	globe_button.tooltip_text = "MENU_LANGUAGE"
+	# Language codes are never translated; the tooltip is.
+	globe_button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	globe_button.custom_minimum_size = Vector2(UiKit.MIN_STEPPER.x * 1.9, UiKit.TOUCH_TARGET)
+	globe_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	globe_button.pressed.connect(_on_globe_pressed)
+	row.add_child(globe_button)
 	for tag: String in Localization.locales():
 		var button: Button = Button.new()
 		button.name = "Lang_" + tag.replace("-", "_")
-		button.text = Localization.display_name(tag)
-		# Native names are never translated.
+		button.text = code_of(tag)
+		button.tooltip_text = Localization.display_name(tag)
 		button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 		button.toggle_mode = true
 		button.button_group = _group
-		# Four native names share one row of the menu column (~760 units wide).
-		button.custom_minimum_size = Vector2(UiKit.MIN_STEPPER.x * 1.6, UiKit.TOUCH_TARGET)
+		button.custom_minimum_size = UiKit.MIN_STEPPER
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.focus_mode = Control.FOCUS_ALL
 		button.pressed.connect(choose.bind(tag))
-		add_child(button)
+		_choice.add_child(button)
 		buttons[tag] = button
 	refresh()
+
+
+## Short upper-case code of a language tag: "en" -> "EN", "zh-Hans" -> "ZH".
+static func code_of(tag: String) -> String:
+	return tag.get_slice("-", 0).to_upper()
 
 
 ## Language currently in use: the TranslationServer locale when it is a loaded language, else the
@@ -55,15 +81,39 @@ func current() -> String:
 	return Localization.resolve(value)
 
 
+func is_open() -> bool:
+	return _choice.visible
+
+
+## Closes the choice and gives the focus back to the globe button.
+func close() -> void:
+	_choice.hide()
+	if globe_button.is_visible_in_tree():
+		globe_button.grab_focus()
+
+
 func choose(tag: String) -> void:
 	UiSounds.play(UiSounds.TOGGLE)
 	store.call(&"set_value", &"general", &"language", StringName(tag))
 	refresh()
+	close()
 	language_chosen.emit(tag)
 
 
-## Presses the button of the language in use.
+## Shows the language in use on the globe button and presses its button.
 func refresh() -> void:
 	var tag: String = current()
+	globe_button.text = code_of(tag)
 	for key: String in buttons:
 		buttons[key].set_pressed_no_signal(key == tag)
+
+
+func _on_globe_pressed() -> void:
+	UiSounds.play(UiSounds.TAP)
+	if is_open():
+		close()
+		return
+	_choice.show()
+	var used: String = current()
+	if buttons.has(used):
+		buttons[used].grab_focus()

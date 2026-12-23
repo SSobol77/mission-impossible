@@ -5,7 +5,15 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [S
 
 ## [Unreleased]
 
+### Added
+- Main menu: Exit game button (not on iOS) and a Multiplayer button that announces the coming network game.
+
+### Changed
+- Main menu: the plain background is now riveted, dented and scratched aircraft skin in the same colour.
+- Main menu: one globe button with the language code (EN, PL, RU, ZH) replaces the row of language buttons.
+
 ### Fixed
+- Main menu: the logo is the clean original picture and smaller, instead of a coarse traced version that filled half the screen.
 - Text scale 150 %: the ammo panel stays on the screen and radio messages no longer cover the aircraft.
 - HUD: target arrows and their distance labels no longer cover the objective text.
 - HUD: weapon buttons (FIRE, 2ND, SP) and altitude band names are translated.

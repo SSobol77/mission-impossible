@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-2.0-only
-## Language picker (M7-08): one native-name button per language file, pressing one stores
-## `general/language`, switches the locale at once and stays pressed; the main menu shows it.
+## Language picker (M7-08): a globe button with the current language code opens one button per
+## language file; pressing one stores `general/language`, switches the locale at once and closes
+## the choice; the main menu shows it.
 extends GdUnitTestSuite
 
 const SettingsScript := preload("res://src/core/settings.gd")
@@ -32,15 +33,34 @@ func _picker() -> LanguagePicker:
 	return picker
 
 
-func test_one_native_name_button_per_language() -> void:
+func test_one_code_button_per_language() -> void:
 	var picker: LanguagePicker = _picker()
 	assert_array(picker.buttons.keys()).contains_exactly(["en", "pl", "ru", "zh-Hans"])
-	assert_str(picker.buttons["ru"].text).is_equal("Русский")
-	assert_str(picker.buttons["zh-Hans"].text).is_equal("简体中文")
+	assert_str(picker.buttons["ru"].text).is_equal("RU")
+	assert_str(picker.buttons["zh-Hans"].text).is_equal("ZH")
+	assert_str(picker.buttons["zh-Hans"].tooltip_text).is_equal("简体中文")
 	for tag: String in picker.buttons:
 		var button: Button = picker.buttons[tag]
 		assert_int(button.auto_translate_mode).is_equal(Node.AUTO_TRANSLATE_MODE_DISABLED)
 		assert_float(button.custom_minimum_size.y).is_greater_equal(UiKit.TOUCH_TARGET)
+
+
+func test_globe_opens_and_closes_the_choice() -> void:
+	var picker: LanguagePicker = _picker()
+	assert_str(picker.globe_button.text).is_equal("EN")
+	assert_object(picker.globe_button.icon).is_not_null()
+	assert_float(picker.globe_button.custom_minimum_size.y).is_greater_equal(UiKit.TOUCH_TARGET)
+	assert_bool(picker.buttons["pl"].is_visible_in_tree()).is_false()
+	picker.globe_button.pressed.emit()
+	assert_bool(picker.buttons["pl"].is_visible_in_tree()).is_true()
+	assert_bool(picker.buttons["en"].has_focus()).is_true()
+	picker.buttons["pl"].pressed.emit()
+	assert_str(picker.globe_button.text).is_equal("PL")
+	assert_bool(picker.is_open()).is_false()
+	assert_bool(picker.globe_button.has_focus()).is_true()
+	picker.globe_button.pressed.emit()
+	picker.globe_button.pressed.emit()
+	assert_bool(picker.is_open()).is_false()
 
 
 func test_choosing_switches_locale_persists_and_marks_button() -> void:
