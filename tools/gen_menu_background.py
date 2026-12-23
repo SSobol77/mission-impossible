@@ -57,10 +57,7 @@ DENTS = 46
 SCRATCHES = 420
 GOUGES = 34
 # Tears start at a sheet edge: u, v along the skin, length, half width, direction in degrees.
-TEARS = (
-    (1012, 352, 120, 15, 158), (1006, 1010, 150, 18, 28), (420, 1182, 130, 15, -62), (1560, 1184, 110, 13, 118),
-    (1846, 560, 105, 13, 20), (205, 640, 90, 11, -20), (1290, 1178, 90, 12, -100),
-)
+TEARS = ((1012, 352, 110, 13, 158), (290, 1182, 105, 12, -62), (1950, 1184, 90, 11, 112))
 WEAR = 0.55
 LAP_HEIGHT = 1.8
 # Light direction (x right, y down) and strength of the relief in the final picture.

@@ -17987,7 +17987,7 @@ INSERT INTO "issues" VALUES('M8-03','M8','Final title, branding and icon','["are
 INSERT INTO "issues" VALUES('M8-04','M8','Privacy policy, store data-safety and age rating','["area:platform", "prio:P0", "size:S", "type:docs"]',82,'done','2026-12-19T19:57:55+00:00');
 INSERT INTO "issues" VALUES('M8-05','M8','Store listings: Google Play and App Store','["area:platform", "prio:P0", "size:M", "type:content"]',83,'done','2026-12-19T21:27:47+00:00');
 INSERT INTO "issues" VALUES('M8-06','M8','Crash and error reporting decision','["area:core", "prio:P1", "size:S", "type:tech"]',84,'done','2026-12-19T19:41:30+00:00');
-INSERT INTO "issues" VALUES('M8-07','M8','Release QA matrix pass','["area:platform", "prio:P0", "size:L", "type:test"]',85,'in_progress','2026-12-23T06:37:59+00:00');
+INSERT INTO "issues" VALUES('M8-07','M8','Release QA matrix pass','["area:platform", "prio:P0", "size:L", "type:test"]',85,'in_progress','2026-12-23T06:40:48+00:00');
 INSERT INTO "issues" VALUES('M8-08','M8','Tag v1.0.0 and publish','["area:ci", "prio:P0", "size:S", "type:tech"]',86,'in_progress','2026-12-22T08:13:25+00:00');
 INSERT INTO "issues" VALUES('M0-10','M0','Asset pipeline: folders, import presets, naming check','["area:art", "prio:P0", "size:M", "type:tech"]',88,'done','2026-12-13T17:40:59+00:00');
 INSERT INTO "issues" VALUES('M2-10','M2','VFX library: combat effects and FxPool','["area:art", "prio:P0", "size:L", "type:content"]',89,'done','2026-12-13T20:12:28+00:00');
@@ -18176,6 +18176,7 @@ INSERT INTO "runs" VALUES(131,'M8-07','fix','claude/project-thread-b95k1k','orig
 INSERT INTO "runs" VALUES(132,'M8-07','implementation','claude/project-thread-63oj7k','origin/claude/project-thread-b95k1k','f998004aa93124855c3ff2cf9acbfc9a89dac565850c2af1a9295e2cf2d00e4b',NULL,'claude','2026-12-23T06:30:12+00:00','2026-12-23T06:30:13+00:00','partial','Main menu background: hammered, riveted aircraft skin in the menu colour (tools/gen_menu_background.py), covers every screen shape; device check stays open in #85',NULL,NULL);
 INSERT INTO "runs" VALUES(133,'M8-07','implementation','claude/project-thread-63oj7k','origin/claude/project-thread-b95k1k','0d734222bf3b779b6cec1532436a077d51f5d276b713a9863a0a75422a6e9a60',NULL,'claude','2026-12-23T06:32:45+00:00','2026-12-23T06:32:46+00:00','partial','Menu background follows the owner''s fuselage photo as a visual reference: smooth sheet, dome rivet rows, lap joints, access plates; generated, no photo in the repo',NULL,NULL);
 INSERT INTO "runs" VALUES(134,'M8-07','implementation','claude/project-thread-63oj7k','origin/claude/project-thread-b95k1k','1d2edde25951ecb8bc902465e846eae82910e40b8fdf8d66a046965d7256c35e',NULL,'claude','2026-12-23T06:37:57+00:00','2026-12-23T06:37:59+00:00','partial','Menu background: flat hard sheet with tears, creased dents, gouges, scratches and worn paint instead of padded hollows around the rivets (owner''s feedback)',NULL,NULL);
+INSERT INTO "runs" VALUES(135,'M8-07','implementation','claude/project-thread-63oj7k',NULL,NULL,NULL,'claude','2026-12-23T06:40:48+00:00',NULL,NULL,'',NULL,NULL);
 CREATE TABLE symbols (
     path TEXT NOT NULL REFERENCES artifacts(path),
     name TEXT NOT NULL,
@@ -24060,5 +24061,5 @@ SELECT d.* FROM artifact_dependencies d
 LEFT JOIN artifacts a ON a.path = d.to_path AND a.status = 'active'
 WHERE a.path IS NULL;
 DELETE FROM "sqlite_sequence";
-INSERT INTO "sqlite_sequence" VALUES('runs',134);
+INSERT INTO "sqlite_sequence" VALUES('runs',135);
 COMMIT;
