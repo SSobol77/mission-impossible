@@ -30,7 +30,7 @@ class MenuBackgroundTest(unittest.TestCase):
     def test_relief_is_visible_but_stays_dark_behind_text(self) -> None:
         luminance = self.pixels @ np.array([0.2126, 0.7152, 0.0722])
         self.assertGreater(luminance.std(), 1.5)
-        self.assertLess(luminance.max(), 90.0)
+        self.assertLess(luminance.max(), 130.0)
 
     def test_committed_picture_matches_and_a_change_is_reported(self) -> None:
         self.assertEqual(skin.check(self.picture), [])

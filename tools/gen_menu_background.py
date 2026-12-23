@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-2.0-only
-"""Generate the main menu background: hammered, riveted aircraft skin in the menu colour #172127.
+"""Generate the main menu background: riveted aircraft skin in the menu colour #172127.
 
-A height field (panel lap joints, dome rivets, hammer dimples, slow panel waviness) is lit from the
-top left. The shading is a multiplier with mean 1, so the average colour stays the menu colour.
-The picture is 4:3 and covers every screen shape: wider screens crop it at the top and bottom.
+Modelled on the fuselage of a retro airliner: smooth sheet metal, rows of small dome rivets over the
+frames and stringers, sheets that bulge a little between the rows and pucker at the rivets, lap
+joints and access plates. A height field is lit from the top left. The shading is a multiplier with
+mean 1, so the average colour stays the menu colour. The picture is 4:3 and covers every screen
+shape: wider screens crop it at the top and bottom.
 
 Usage:
   gen_menu_background.py            write assets/ui/screens/ui_neu_menu_skin.png
@@ -25,97 +27,157 @@ OUT = ROOT / "assets" / "ui" / "screens" / "ui_neu_menu_skin.png"
 WIDTH, HEIGHT = 2048, 1536
 BASE = (0x17, 0x21, 0x27)
 SEED = 1940
-# Seams in pixels: frames (vertical) and stringers (horizontal), uneven like on a real fuselage.
-FRAMES = (330, 742, 1106, 1530, 1846)
-STRINGERS = (214, 520, 866, 1130, 1392)
-RIVET_PITCH = 27
-RIVET_RADIUS = 5.0
-RIVET_OFFSET = 15
-# Hammer marks: one dimple per jittered grid cell.
-DIMPLE_CELL = 46
-DIMPLE_DEPTH = 3.6
-# Higher = sharper ridges between the marks (soft metal has rounded ones).
-DIMPLE_SHARPNESS = 9.0
-WAVE_DEPTH = 5.0
-SEAM_DEPTH = 1.7
-RIVET_HEIGHT = 2.1
+# Rivet lines in pixels: (position at the picture centre, rows, start, end along the line).
+# Rows: 1 = single, 2 = double, 3 = double with a lap joint (sheet edge) between the rows.
+FULL = (-200, 2300)
+FRAMES = (
+    (196, 1, *FULL), (560, 1, 300, 2300), (884, 1, -200, 905), (1010, 3, *FULL),
+    (1420, 1, -200, 1180), (1640, 1, 905, 2300), (1846, 2, *FULL),
+)
+STRINGERS = (
+    (120, 1, *FULL), (300, 2, *FULL), (610, 1, *FULL), (770, 1, 1010, 1846), (905, 1, *FULL),
+    (1180, 3, *FULL), (1330, 1, -200, 1010), (1450, 1, *FULL),
+)
+# The fuselage is seen at a slight angle: slope of the frames (dx/dy) and of the stringers (dy/dx).
+FRAME_SLOPE = -0.075
+STRINGER_SLOPE = 0.03
+ROW_GAP = 34
+RIVET_PITCH = 31
+RIVET_RADIUS = 5.6
+RIVET_HEIGHT = 5.0
+RIVET_GLINT = 2.0
+# Access plates: left, top, width, height.
+PLATES = ((640, 1212, 176, 96), (820, 846, 46, 38), (1900, 690, 112, 150))
+PLATE_HEIGHT = 1.6
+PLATE_RIVET_RADIUS = 3.0
+BULGE = 3.0
+PUCKER = 2.8
+WAVE_DEPTH = 7.0
+LAP_HEIGHT = 1.8
 # Light direction (x right, y down) and strength of the relief in the final picture.
-LIGHT = (-0.55, -0.83)
-RELIEF = 0.62
-GRAIN = 0.012
+LIGHT = (-0.6, -0.8)
+RELIEF = 0.95
+SHEEN = 0.2
+GRAIN = 0.02
 # Largest allowed difference per channel between two numpy versions (rounding of the last bit).
 CHECK_TOLERANCE = 1
 
+Line = tuple[int, int, int, int]
+Rivet = tuple[float, float, float]
 
-def dimples(rng: np.random.Generator, x: np.ndarray, y: np.ndarray) -> np.ndarray:
-    """Overlapping shallow bowls: smooth minimum of the squared distances to the hammer blows."""
-    cols, rows = WIDTH // DIMPLE_CELL + 3, HEIGHT // DIMPLE_CELL + 3
-    jitter = rng.uniform(0.1, 0.9, (rows, cols, 2))
-    depth = rng.uniform(0.6, 1.0, (rows, cols))
-    col, row = (x // DIMPLE_CELL).astype(int) + 1, (y // DIMPLE_CELL).astype(int) + 1
+
+def waves(rng: np.random.Generator, x: np.ndarray, y: np.ndarray, shortest: float, longest: float) -> np.ndarray:
+    """Smooth random undulation in about -1..1 with the given wave lengths."""
     total = np.zeros(x.shape)
-    for dr in (-1, 0, 1):
-        for dc in (-1, 0, 1):
-            r, c = row + dr, col + dc
-            px = (c - 1 + jitter[r, c, 0]) * DIMPLE_CELL
-            py = (r - 1 + jitter[r, c, 1]) * DIMPLE_CELL
-            distance = ((x - px) ** 2 + (y - py) ** 2) / DIMPLE_CELL**2 / depth[r, c]
-            total += np.exp(-DIMPLE_SHARPNESS * distance)
-    return -np.log(total) / DIMPLE_SHARPNESS
+    for _ in range(8):
+        angle, length, phase = rng.uniform(0, np.pi), rng.uniform(shortest, longest), rng.uniform(0, 2 * np.pi)
+        total += np.sin((x * np.cos(angle) + y * np.sin(angle)) * 2 * np.pi / length + phase)
+    return total / 4
 
 
-def panel_waves(rng: np.random.Generator, x: np.ndarray, y: np.ndarray) -> np.ndarray:
-    """Slow bulges of the sheet between its frames."""
-    waves = np.zeros(x.shape)
-    for _ in range(7):
-        angle, length, phase = rng.uniform(0, np.pi), rng.uniform(260, 620), rng.uniform(0, 2 * np.pi)
-        waves += np.sin((x * np.cos(angle) + y * np.sin(angle)) * 2 * np.pi / length + phase)
-    return waves / 7
+def rivet_rows(lines: tuple[Line, ...]) -> list[tuple[float, int, int]]:
+    """Centre line, start and end of every rivet row."""
+    rows: list[tuple[float, int, int]] = []
+    for position, count, start, end in lines:
+        offsets = (0.0,) if count == 1 else (-ROW_GAP / 2, ROW_GAP / 2)
+        rows += [(position + offset, start, end) for offset in offsets]
+    return rows
 
 
-def rivet_rows(height: np.ndarray) -> None:
-    """Adds a dome for every rivet on both sides of each seam."""
-    centres: set[tuple[int, int]] = set()
-    for frame in FRAMES:
-        for y in range(RIVET_PITCH // 2, HEIGHT, RIVET_PITCH):
-            if all(abs(y - s) > RIVET_OFFSET + RIVET_RADIUS for s in STRINGERS):
-                centres.update({(frame - RIVET_OFFSET, y), (frame + RIVET_OFFSET, y)})
-    for stringer in STRINGERS:
-        for x in range(RIVET_PITCH // 2, WIDTH, RIVET_PITCH):
-            if all(abs(x - f) > RIVET_OFFSET + RIVET_RADIUS for f in FRAMES):
-                centres.update({(x, stringer - RIVET_OFFSET), (x, stringer + RIVET_OFFSET)})
-    size = int(RIVET_RADIUS) + 3
-    for cx, cy in sorted(centres):
-        x0, x1 = max(cx - size, 0), min(cx + size + 1, WIDTH)
-        y0, y1 = max(cy - size, 0), min(cy + size + 1, HEIGHT)
+def to_skin(x: np.ndarray, y: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Picture coordinates to coordinates along the tilted frames and stringers."""
+    return x - FRAME_SLOPE * (y - HEIGHT / 2), y - STRINGER_SLOPE * (x - WIDTH / 2)
+
+
+def to_picture(u: float, v: float) -> tuple[float, float]:
+    """Inverse of `to_skin` for one point."""
+    du, dv = u - WIDTH / 2, v - HEIGHT / 2
+    scale = 1 - FRAME_SLOPE * STRINGER_SLOPE
+    return WIDTH / 2 + (du + FRAME_SLOPE * dv) / scale, HEIGHT / 2 + (dv + STRINGER_SLOPE * du) / scale
+
+
+def rivets(rng: np.random.Generator) -> list[Rivet]:
+    """Centre and radius of every rivet; rows leave out rivets that would collide at crossings."""
+    placed: list[Rivet] = []
+    cells: dict[tuple[int, int], list[tuple[float, float]]] = {}
+
+    def place(px: float, py: float, radius: float) -> None:
+        cell = (int(px // RIVET_PITCH), int(py // RIVET_PITCH))
+        near = [q for dx in (-1, 0, 1) for dy in (-1, 0, 1) for q in cells.get((cell[0] + dx, cell[1] + dy), [])]
+        if all(np.hypot(px - qx, py - qy) >= RIVET_PITCH * 0.6 for qx, qy in near):
+            cells.setdefault(cell, []).append((px, py))
+            placed.append((px, py, radius))
+
+    def on_plate(u: float, v: float) -> bool:
+        return any(left - 8 < u < left + w + 8 and top - 8 < v < top + h + 8 for left, top, w, h in PLATES)
+
+    for lines, along_stringer in ((STRINGERS, True), (FRAMES, False)):
+        for row, start, end in rivet_rows(lines):
+            for along in range(start, end + 1, RIVET_PITCH):
+                u, v = (along, row) if along_stringer else (row, along)
+                if not on_plate(u, v):
+                    px, py = to_picture(u, v)
+                    place(px + rng.normal(0, 0.7), py + rng.normal(0, 0.7), RIVET_RADIUS)
+    for left, top, w, h in PLATES:
+        for u in (left + 9, left + w / 2, left + w - 9) if w > 100 else (left + 9, left + w - 9):
+            for v in (top + 9, top + h - 9):
+                placed.append((*to_picture(u, v), PLATE_RIVET_RADIUS))
+    return placed
+
+
+def add_rivets(height: np.ndarray, tone: np.ndarray, points: list[Rivet]) -> None:
+    """Domes in the height field, the dent of the sheet around them and their cast shadow."""
+    size = 26
+    for cx, cy, radius in points:
+        x0, x1 = max(int(cx) - size, 0), min(int(cx) + size + 1, WIDTH)
+        y0, y1 = max(int(cy) - size, 0), min(int(cy) + size + 1, HEIGHT)
+        if x0 >= x1 or y0 >= y1:
+            continue
         yy, xx = np.mgrid[y0:y1, x0:x1]
         distance = np.hypot(xx - cx, yy - cy)
-        dome = np.sqrt(np.clip(1 - (distance / RIVET_RADIUS) ** 2, 0, 1)) * RIVET_HEIGHT
-        ring = -0.8 * np.exp(-((distance - RIVET_RADIUS - 1.2) ** 2))
-        height[y0:y1, x0:x1] += dome + ring
+        scale = radius / RIVET_RADIUS
+        height[y0:y1, x0:x1] += np.sqrt(np.clip(1 - (distance / radius) ** 2, 0, 1)) * RIVET_HEIGHT * scale
+        height[y0:y1, x0:x1] -= PUCKER * scale * np.exp(-((distance / 13) ** 2))
+        shadow = np.hypot(xx - cx + LIGHT[0] * radius * 0.9, yy - cy + LIGHT[1] * radius * 0.9)
+        outside = np.clip(distance - radius + 0.5, 0, 1)
+        glint = np.hypot(xx - cx - LIGHT[0] * radius * 0.42, yy - cy - LIGHT[1] * radius * 0.42)
+        tone[y0:y1, x0:x1] += RIVET_GLINT * scale * np.exp(-((glint / (radius * 0.36)) ** 2))
+        tone[y0:y1, x0:x1] -= 0.5 * outside * np.clip(1.25 - (shadow / radius) ** 2, 0, 1)
 
 
 def render() -> Image.Image:
     rng = np.random.default_rng(SEED)
     y, x = np.mgrid[0:HEIGHT, 0:WIDTH].astype(np.float64)
-    height = DIMPLE_DEPTH * 2.2 * dimples(rng, x, y) + WAVE_DEPTH * panel_waves(rng, x, y)
-    # Each sheet overlaps the next one: a step down at the seam with a thin gap.
-    tone = np.ones((HEIGHT, WIDTH))
-    panel_tone = rng.uniform(-0.05, 0.05, (len(STRINGERS) + 1, len(FRAMES) + 1))
-    tone += panel_tone[np.searchsorted(STRINGERS, y[:, 0])][:, np.searchsorted(FRAMES, x[0])]
-    for axis, seams in ((x, FRAMES), (y, STRINGERS)):
-        for seam in seams:
-            height += SEAM_DEPTH * np.exp(-np.maximum(seam - axis, 0) / 9) * (axis <= seam)
-            tone -= 0.38 * np.exp(-(((axis - seam - 1) / 1.3) ** 2))
-    rivet_rows(height)
+    u, v = to_skin(x, y)
+    height = WAVE_DEPTH * waves(rng, x, y, 240, 700)
+    # The sheet bulges between the rivet rows.
+    for across, along, lines in ((u, v, FRAMES), (v, u, STRINGERS)):
+        nearest = np.full(x.shape, np.inf)
+        for row, start, end in rivet_rows(lines):
+            beyond = np.maximum(np.maximum(start - along, along - end), 0)
+            nearest = np.minimum(nearest, np.hypot(across - row, beyond))
+        height += BULGE * (1 - np.exp(-((nearest / 34) ** 2)))
+    tone = 1.0 + SHEEN * waves(rng, x * 1.4, y * 0.8, 700, 1700)
+    # Neighbouring sheets reflect a little differently; a lap joint has an edge and a thin shadow.
+    for axis, lines in ((u, FRAMES), (v, STRINGERS)):
+        for position, count, _start, _end in lines:
+            if count == 3:
+                height += LAP_HEIGHT / (1 + np.exp(np.clip((axis - position) * 1.6, -60, 60)))
+                tone += np.where(axis < position, 0.05, -0.05)
+                tone -= 0.3 * np.exp(-(((axis - position - 2.5) / 1.8) ** 2))
+    for left, top, w, h in PLATES:
+        inside = np.minimum(np.minimum(u - left, left + w - u), np.minimum(v - top, top + h - v))
+        height += PLATE_HEIGHT / (1 + np.exp(np.clip(-inside * 1.8, -60, 60)))
+        tone += np.where(inside > 0, 0.06, 0.0)
+        tone -= 0.3 * np.exp(-(((inside + 2) / 1.6) ** 2))
+    add_rivets(height, tone, rivets(rng))
     slope_y, slope_x = np.gradient(height)
     lit = -(slope_x * LIGHT[0] + slope_y * LIGHT[1])
-    lit = np.tanh(lit * 1.1) * RELIEF
+    lit = np.where(lit > 0, 1.5, 0.75) * np.tanh(lit * 1.3) * RELIEF
     # Rolling grain of the sheet: short horizontal streaks.
-    noise = rng.normal(0, 1, (HEIGHT, WIDTH + 24))
-    streaks = np.cumsum(noise, axis=1)
-    grain = (streaks[:, 24:] - streaks[:, :-24]) / np.sqrt(24)
-    shade = np.clip(tone + lit + GRAIN * grain, 0.25, 2.2)
+    streaks = np.cumsum(rng.normal(0, 1, (HEIGHT, WIDTH + 40)), axis=1)
+    grain = (streaks[:, 40:] - streaks[:, :-40]) / np.sqrt(40)
+    shade = np.clip(tone + lit + GRAIN * grain, 0.2, 4.0)
     shade /= shade.mean()
     pixels = np.clip(np.rint(shade[..., None] * np.array(BASE)), 0, 255).astype(np.uint8)
     return Image.fromarray(pixels, "RGB")
