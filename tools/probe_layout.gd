@@ -2,7 +2,8 @@
 ## Layout pass probe (M6-08): opens every screen at the current window size, runs LayoutAudit
 ## (offscreen, safe area, 48 dp touch targets, overlapping controls) and saves a screenshot.
 ## Screens: main menu (+ settings, slot picker), campaign map, briefing, hangar, mission HUD with
-## touch controls (+ pause, pause settings), results. The campaign uses a throwaway save directory,
+## touch controls (+ pause, pause settings), results, and the multiplayer pages with a second player
+## over the loopback address (M9-06). The campaign uses a throwaway save directory,
 ## never the player's saves.
 ## Run (one aspect ratio per run, see tools/probe_layout.sh for the AVD set):
 ##   PROBE_LABEL=phone_20_9 PROBE_DP_HEIGHT=411 PROBE_SCREENSHOT_DIR=/tmp/layout \
@@ -22,6 +23,7 @@ const BRIEFING: String = "res://src/ui/mission/briefing.tscn"
 const HANGAR: String = "res://src/ui/mission/hangar.tscn"
 const MISSION: String = "res://src/mission/mission_sandbox.tscn"
 const MISSION_DEF: String = "res://content/missions/m03/mission.tres"
+const MP_ADDRESS: String = "192.168.100.200"
 const SAVE_DIR: String = "user://probe_layout_save"
 const SETTLE_FRAMES: int = 30
 const AFTER_SETUP_FRAMES: int = 20
@@ -43,6 +45,8 @@ var _dir: String = ""
 var _failures: int = 0
 var _store: SlotStore
 var _campaign: CampaignService
+## Second player of the multiplayer shots.
+var _peer: DuelLink
 
 
 class Shot:
@@ -140,6 +144,15 @@ func _all_shots() -> Array[Shot]:
 		Shot.new("pause", MISSION, mission, "pause"),
 		Shot.new("pause_settings", MISSION, mission, "pause_settings"),
 		Shot.new("results", MISSION, mission, "results"),
+		Shot.new("mp_home", MultiplayerScreen.PATH, {}),
+		Shot.new("mp_hosting", MultiplayerScreen.PATH, {}, "mp_hosting"),
+		Shot.new("mp_join", MultiplayerScreen.PATH, {}, "mp_join"),
+		Shot.new("mp_code", MultiplayerScreen.PATH, {}, "mp_code"),
+		Shot.new("mp_lobby", MultiplayerScreen.PATH, {}, "mp_lobby"),
+		Shot.new("mp_duel", MultiplayerScreen.PATH, {}, "mp_duel"),
+		Shot.new("mp_leave", MultiplayerScreen.PATH, {}, "mp_leave"),
+		Shot.new("mp_result", MultiplayerScreen.PATH, {}, "mp_result"),
+		Shot.new("mp_error", MultiplayerScreen.PATH, {}, "mp_error"),
 	]
 
 
@@ -151,9 +164,42 @@ func _next() -> void:
 	_phase = 0
 	_frames = 0
 	_elapsed = 0.0
+	if _peer != null:
+		_peer.stop()
+		_peer = null
 	var shot: Shot = _shots[_index]
 	GameClock.set_paused(false)
 	SceneRouter.goto(shot.path, shot.params)
+
+
+func _physics_process(_delta: float) -> void:
+	if _peer == null:
+		return
+	_peer.poll()
+	var screen: MultiplayerScreen = get_tree().current_scene as MultiplayerScreen
+	if screen != null and _shots[_index].setup in ["mp_duel", "mp_leave", "mp_result"]:
+		# No-ops unless both sides are in the lobby.
+		if screen.page == MultiplayerScreen.Page.LOBBY and _peer.session != null:
+			_peer.session.set_ready()
+			screen.game.set_ready()
+
+
+## True when the multiplayer shot shows its page; the last step is taken here.
+func _multiplayer_ready(screen: MultiplayerScreen, setup: String) -> bool:
+	match setup:
+		"mp_lobby":
+			return screen.page == MultiplayerScreen.Page.LOBBY
+		"mp_duel":
+			return screen.page == MultiplayerScreen.Page.PLAYING
+		"mp_leave":
+			if screen.page == MultiplayerScreen.Page.PLAYING:
+				screen.go_back()
+			return screen.page == MultiplayerScreen.Page.LEAVE
+		"mp_result":
+			if screen.page == MultiplayerScreen.Page.PLAYING:
+				screen.game.match_ended.emit(Team.Faction.BLUE)
+			return screen.page == MultiplayerScreen.Page.RESULT
+	return true
 
 
 func _process(delta: float) -> void:
@@ -172,6 +218,8 @@ func _process(delta: float) -> void:
 	if _phase == 0 and _frames >= SETTLE_FRAMES:
 		_setup(scene, shot.setup)
 		_phase = 1
+		_frames = 0
+	elif _phase == 1 and scene is MultiplayerScreen and not _multiplayer_ready(scene as MultiplayerScreen, shot.setup):
 		_frames = 0
 	elif _phase == 1 and _frames >= AFTER_SETUP_FRAMES:
 		_phase = 2
@@ -199,6 +247,23 @@ func _setup(scene: Node, setup: String) -> void:
 			var pause: PauseMenu = scene.get_node(^"PauseMenu") as PauseMenu
 			pause.open()
 			pause.open_settings()
+		"mp_hosting", "mp_lobby", "mp_duel", "mp_leave", "mp_result":
+			var screen: MultiplayerScreen = scene as MultiplayerScreen
+			screen.fixed_addresses = [MP_ADDRESS]
+			screen.show_hosting()
+			if setup != "mp_hosting":
+				_peer = DuelLink.new(DuelIdentity.hello(screen.def, 1, 0))
+				# The port differs when several probes run at the same time.
+				var port: int = LanAddress.decode(screen.link.codes()[0])["port"]
+				_peer.join("127.0.0.1", port)
+		"mp_join":
+			(scene as MultiplayerScreen).fixed_addresses = [MP_ADDRESS]
+			(scene as MultiplayerScreen).show_join()
+		"mp_code":
+			(scene as MultiplayerScreen).show_code()
+		"mp_error":
+			# The longest text.
+			(scene as MultiplayerScreen).show_error(EnetTransport.REASON_UNREACHABLE)
 		"results":
 			var result: MissionResult = MissionResult.new()
 			result.outcome = MissionResult.Outcome.SUCCESS

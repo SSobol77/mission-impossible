@@ -84,17 +84,15 @@ func test_background_covers_the_screen_behind_the_menu() -> void:
 	assert_int(skin.mouse_filter).is_equal(Control.MOUSE_FILTER_IGNORE)
 
 
-func test_multiplayer_notice_opens_and_returns_to_its_button() -> void:
+func test_multiplayer_button_opens_the_multiplayer_screen() -> void:
 	var runner: GdUnitSceneRunner = scene_runner(MAIN_MENU)
 	await runner.simulate_frames(2)
-	var multiplayer_button: Button = runner.find_child("MultiplayerButton") as Button
-	var info: PanelContainer = runner.find_child("Info") as PanelContainer
-	multiplayer_button.pressed.emit()
-	assert_bool(info.is_visible_in_tree()).is_true()
-	assert_str((runner.find_child("InfoBody") as Label).text).is_equal(tr("MULTIPLAYER_SOON"))
-	(runner.find_child("BackButton") as Button).pressed.emit()
-	assert_bool(info.visible).is_false()
-	assert_bool(multiplayer_button.has_focus()).is_true()
+	var menu: MainMenu = runner.scene() as MainMenu
+	menu.navigate = false
+	var paths: Array[String] = []
+	menu.navigation_requested.connect(paths.append)
+	(runner.find_child("MultiplayerButton") as Button).pressed.emit()
+	assert_array(paths).is_equal([MultiplayerScreen.PATH])
 
 
 func test_exit_button_is_last_and_asks_to_leave() -> void:

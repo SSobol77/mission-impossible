@@ -74,6 +74,20 @@ convenience, not a new situation, and comes last because it has the highest cost
   gap above 500 ms in a 5-minute duel. If it fails, the link is dropped and the hotspot path stays.
 - Linux is excluded. Emulators and simulators cannot test it; two physical phones are required.
 
+### 2.4 Choosing the connection
+
+- The choice belongs on the multiplayer home page, not in the general settings: it is only needed there, and the
+  campaign never uses it. Wi-Fi is selected. Bluetooth is shown as an inactive button until M9-11 (owner
+  decision, 2026-12-23); if the latency gate of M9-10 fails, the button is removed.
+- The issue that ships the second link (M9-09 or M9-11) activates its button and stores the last choice in
+  `Settings`. The choice only selects a `NetTransport`.
+- Store risk: App Review can object to visible features that do not work yet. The review notes (§8) must name the button;
+  removing it is one entry in `MultiplayerScreen._link_row()`.
+- **Android Wi-Fi Direct** (`WifiP2pManager`) is not used: iOS has no counterpart, so it cannot connect the two
+  platforms, and it adds a Java plugin and the nearby-devices permission. A phone hotspot covers the case without a
+  router on both platforms with the code we have.
+- **Bluetooth Classic (RFCOMM)** is not used for the reason in §2.3.
+
 ## 3. Authority model
 
 **Host-authoritative simulation with guest prediction.** The host runs the real duel. The guest sends its
@@ -153,6 +167,15 @@ Steering is sent as 8-bit steps, so the guest simulates the quantised intent (`N
 the raw one. `var_to_bytes` with objects, RPC and `MultiplayerSynchronizer` are not used: a hostile peer must
 never reach object decoding, and the layout must stay testable byte by byte.
 
+**Screens** (`src/ui/multiplayer/`, M9-06): `MultiplayerScreen` shows one page at a time (home, hosting, join, code,
+connecting, lobby, result, error) and owns the `DuelGame`; `DuelLink` opens and closes the sockets, so none is open
+on the home and error pages; `DuelHud` reuses the mission HUD components. The menu over a running match only takes
+the controls away.
+
+**Identity** (`DuelIdentity`): build id = hash of the game version; content hash = hash of every value that
+`duel.tres` reaches, taken from the loaded resources because an export changes the file format. Engine resources
+(models, map scene, sounds) count by path only. The call sign is a random index into a fixed list.
+
 **Handshake:** `HELLO` (protocol version, build id, content hash) → `WELCOME` (match seed, session token) → `READY`
 from both → `START` (side of the guest). After the match end both sides send `READY` again for a rematch; the sides
 swap and every `START` moves to the next token, so late packets of the previous match are ignored. A version or content hash mismatch ends with a clear message, never a partial match.
@@ -169,7 +192,11 @@ swap and every `START` moves to the next token, so late packets of the previous 
 | Third party sends packets | Unknown address or session token | Ignore |
 | Manipulated guest | Host clamps every intent (`sanitize()`) | Guest can only send legal input |
 | Manipulated host | Not detectable in a peer-to-peer game | Accepted: friendly matches, no rankings or rewards |
-| Version mismatch | Handshake | Message naming the older side |
+| Version mismatch | Handshake | Message naming the older side when the protocol versions differ; otherwise both are asked to update |
+| No local network, or no free port | `DuelLink` before opening | Error page with the next step |
+
+Every row ends on the error page of `MultiplayerScreen` with "host again" or "search again" and a way back; the
+text per reason is `MultiplayerScreen.ERROR_KEYS`, and a test checks that each one exists.
 
 LAN traffic is not encrypted. It contains control inputs and aircraft state only. Internet traffic uses DTLS.
 

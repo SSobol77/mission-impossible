@@ -120,8 +120,10 @@ letter passed to `UiKit.button/label/stepper` or assigned to `.text`): use `tr("
 "Sky Clans %s" and the tier code "T%d". Text built in a variable first is not caught: review it by hand.
 
 **Leaving and multiplayer.** `Exit game` is the last main menu button (`MainMenu.exit_game()`); it is
-hidden on iOS, where Apple does not allow an app to close itself. `Multiplayer` opens a notice until
-the peer-to-peer game (Wi-Fi, Bluetooth, Internet) is implemented.
+hidden on iOS, where Apple does not allow an app to close itself. `Multiplayer` opens the
+duel screens (`src/ui/multiplayer/`, [12-multiplayer.md](12-multiplayer.md) §4): host, join, address code, lobby,
+result, errors. The code page has its own key grid, so touch, gamepad and keyboard work the same. In a duel Pause
+opens a leave question while the match goes on.
 
 **Campaign map (M5-04).** Main Menu → `Campaign` → slot → Campaign Map
 (`src/ui/campaign/campaign_map.tscn`): act header, credits, sectors held, the paper map with
