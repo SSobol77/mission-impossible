@@ -5657,6 +5657,9 @@ INSERT INTO "artifact_changes" VALUES(145,'tests/unit/input/test_touch_state.gd'
 INSERT INTO "artifact_changes" VALUES(145,'tools/capture_screenshot.gd','modified',NULL,1,1);
 INSERT INTO "artifact_changes" VALUES(145,'tools/probe_layout.gd','modified',NULL,14,3);
 INSERT INTO "artifact_changes" VALUES(145,'tools/probe_layout.sh','modified',NULL,1,0);
+INSERT INTO "artifact_changes" VALUES(146,'docs/02-tech-stack.md','modified',NULL,6,5);
+INSERT INTO "artifact_changes" VALUES(146,'src/ui/hud/mission_hud.gd','modified',NULL,4,1);
+INSERT INTO "artifact_changes" VALUES(146,'tests/integration/mission/test_m00_tutorial.gd','modified',NULL,36,0);
 CREATE TABLE artifact_dependencies (
     from_path TEXT NOT NULL REFERENCES artifacts(path),
     to_path   TEXT NOT NULL,                       -- may point to a not-yet-indexed path
@@ -7566,6 +7569,8 @@ INSERT INTO "artifact_dependencies" VALUES('tests/integration/mission/test_m00_t
 INSERT INTO "artifact_dependencies" VALUES('tests/integration/mission/test_m00_tutorial.gd','src/mission/mission_sandbox.tscn','ext_resource');
 INSERT INTO "artifact_dependencies" VALUES('tests/integration/mission/test_m00_tutorial.gd','src/mission/objective_runtime.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('tests/integration/mission/test_m00_tutorial.gd','src/ui/hud/mission_hud.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tests/integration/mission/test_m00_tutorial.gd','src/ui/sandbox/sandbox_menu.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tests/integration/mission/test_m00_tutorial.gd','src/ui/ui_scale.gd','autoload');
 INSERT INTO "artifact_dependencies" VALUES('tests/integration/mission/test_m01_recon.gd','content/aircraft/blue_fighter_t1.tres','ext_resource');
 INSERT INTO "artifact_dependencies" VALUES('tests/integration/mission/test_m01_recon.gd','content/aircraft/blue_scout_t1.tres','ext_resource');
 INSERT INTO "artifact_dependencies" VALUES('tests/integration/mission/test_m01_recon.gd','content/missions/m00/mission.tres','ext_resource');
@@ -10620,7 +10625,7 @@ INSERT INTO "artifacts" VALUES('README.md','doc','root','active',1,142);
 INSERT INTO "artifacts" VALUES('tools/impl_index.py','tool','tools','active',1,129);
 INSERT INTO "artifacts" VALUES('tools/sync_backlog.py','tool','tools','active',1,81);
 INSERT INTO "artifacts" VALUES('docs/01-game-design.md','doc','docs','active',1,145);
-INSERT INTO "artifacts" VALUES('docs/02-tech-stack.md','doc','docs','active',1,143);
+INSERT INTO "artifacts" VALUES('docs/02-tech-stack.md','doc','docs','active',1,146);
 INSERT INTO "artifacts" VALUES('docs/03-architecture.md','doc','docs','active',1,143);
 INSERT INTO "artifacts" VALUES('docs/04-aircraft-units.md','doc','docs','active',1,143);
 INSERT INTO "artifacts" VALUES('docs/05-campaign-missions.md','doc','docs','active',1,115);
@@ -12390,7 +12395,7 @@ INSERT INTO "artifacts" VALUES('src/mission/mission_controller.gd','script','mis
 INSERT INTO "artifacts" VALUES('src/mission/mission_sandbox.tscn','scene','mission','active',41,93);
 INSERT INTO "artifacts" VALUES('src/ui/hud/hud_contacts.gd','script','ui','active',41,97);
 INSERT INTO "artifacts" VALUES('src/ui/hud/lock_warning.gd','script','ui','active',41,145);
-INSERT INTO "artifacts" VALUES('src/ui/hud/mission_hud.gd','script','ui','active',41,145);
+INSERT INTO "artifacts" VALUES('src/ui/hud/mission_hud.gd','script','ui','active',41,146);
 INSERT INTO "artifacts" VALUES('src/ui/hud/offscreen_indicators.gd','script','ui','active',41,143);
 INSERT INTO "artifacts" VALUES('src/ui/hud/radar_view.gd','script','ui','active',41,107);
 INSERT INTO "artifacts" VALUES('tests/integration/ui/test_mission_hud.gd','test','integration','active',41,145);
@@ -12428,7 +12433,7 @@ INSERT INTO "artifacts" VALUES('tools/smoke_missions.gd.uid','tool','tools','del
 INSERT INTO "artifacts" VALUES('src/data/mission/tutorial_def.gd','script','data','active',44,44);
 INSERT INTO "artifacts" VALUES('src/data/mission/tutorial_step_def.gd','script','data','active',44,44);
 INSERT INTO "artifacts" VALUES('src/input/input_device.gd','script','input','active',44,84);
-INSERT INTO "artifacts" VALUES('tests/integration/mission/test_m00_tutorial.gd','test','integration','active',44,65);
+INSERT INTO "artifacts" VALUES('tests/integration/mission/test_m00_tutorial.gd','test','integration','active',44,146);
 INSERT INTO "artifacts" VALUES('tests/unit/input/test_input_device.gd','test','unit','active',44,44);
 INSERT INTO "artifacts" VALUES('tests/unit/mission/test_tutorial_objective.gd','test','unit','active',44,65);
 INSERT INTO "artifacts" VALUES('content/ai/target_drone.tres','resource','ai','active',44,44);
@@ -19487,6 +19492,9 @@ INSERT INTO "issue_artifacts" VALUES('M8-11','tests/unit/input/test_touch_state.
 INSERT INTO "issue_artifacts" VALUES('M8-11','tools/capture_screenshot.gd',145);
 INSERT INTO "issue_artifacts" VALUES('M8-11','tools/probe_layout.gd',145);
 INSERT INTO "issue_artifacts" VALUES('M8-11','tools/probe_layout.sh',145);
+INSERT INTO "issue_artifacts" VALUES('M9-09','docs/02-tech-stack.md',146);
+INSERT INTO "issue_artifacts" VALUES('M9-09','src/ui/hud/mission_hud.gd',146);
+INSERT INTO "issue_artifacts" VALUES('M9-09','tests/integration/mission/test_m00_tutorial.gd',146);
 CREATE TABLE issue_dependencies (
     issue_id      TEXT NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
     depends_on_id TEXT NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
@@ -19753,7 +19761,7 @@ INSERT INTO "issues" VALUES('M9-05','M9','Duel rules and match flow','["area:mis
 INSERT INTO "issues" VALUES('M9-06','M9','Multiplayer screens: host, join, lobby, duel HUD','["area:ui", "prio:P0", "size:M", "type:feature"]',232,'done','2026-12-23T08:55:37+00:00');
 INSERT INTO "issues" VALUES('M9-07','M9','Network permissions, privacy documents and store answers','["area:platform", "prio:P0", "size:M", "type:tech"]',233,'done','2026-12-23T08:28:17+00:00');
 INSERT INTO "issues" VALUES('M9-08','M9','Two-process duel probe in CI','["area:ci", "prio:P1", "size:S", "type:test"]',234,'done','2026-12-23T09:14:43+00:00');
-INSERT INTO "issues" VALUES('M9-09','M9','Internet play: room codes, signalling service, WebRTC','["area:core", "prio:P1", "size:L", "type:feature"]',235,'in_progress','2026-12-23T19:08:01+00:00');
+INSERT INTO "issues" VALUES('M9-09','M9','Internet play: room codes, signalling service, WebRTC','["area:core", "prio:P1", "size:L", "type:feature"]',235,'in_progress','2026-12-23T20:31:48+00:00');
 INSERT INTO "issues" VALUES('M9-10','M9','Bluetooth latency spike (Android and iOS)','["area:platform", "prio:P2", "size:M", "type:tech"]',236,'planned','2026-12-23T06:49:50+00:00');
 INSERT INTO "issues" VALUES('M9-11','M9','Bluetooth play','["area:platform", "prio:P2", "size:L", "type:feature"]',237,'planned','2026-12-23T06:49:50+00:00');
 INSERT INTO "issues" VALUES('M9-12','M9','Multiplayer device matrix','["area:platform", "prio:P0", "size:M", "type:test"]',238,'planned','2026-12-23T06:49:50+00:00');
@@ -19945,6 +19953,7 @@ INSERT INTO "runs" VALUES(142,'M9-09','implementation','ssobol77/project-thread-
 INSERT INTO "runs" VALUES(143,'M8-10','implementation','ssobol77/project-thread-jpb1th','origin/develop','90c6ab100a2a6c8bba1f1662c4a3e995c981438b7ed93ca40490f7eed990a630',NULL,'claude','2026-12-23T11:40:52+00:00','2026-12-23T12:28:40+00:00','done','Continuous altitude on the stick, loop, elevating guns, gunsight, duel protocol v2, phone HUD layout',959,0);
 INSERT INTO "runs" VALUES(144,'M9-09','implementation','ssobol77/project-thread-0xhb33','origin/develop','b46339e58213e57eff0f3276b78fdcbdf717f52992a730a209bf633461d66c91',NULL,'claude','2026-12-23T19:06:30+00:00','2026-12-23T19:08:01+00:00','partial','Android webrtc-native libraries read /dev/urandom: the released ones froze the game on a phone with kernel 4.14; retest on that phone and two-network result still open',258,0);
 INSERT INTO "runs" VALUES(145,'M8-11','implementation','ssobol77/project-thread-jpb1th','origin/develop','7ee5b4257631a772d725fbbd65277a5d60c49a9a75d5ec82609668c328c35205',NULL,'claude','2026-12-23T20:31:09+00:00','2026-12-23T20:31:11+00:00','done','Left touch stick flies turns and altitude, throttle lever and LOOP button replace the altitude buttons, lock warning and wingman buttons placed',509,0);
+INSERT INTO "runs" VALUES(146,'M9-09','implementation','ssobol77/project-thread-0xhb33','FETCH_HEAD','9daf873d69386557051d9be3e32fd4f24286ce003855fe7f9603c6dd6ae8de9f',NULL,'claude','2026-12-23T20:31:30+00:00','2026-12-23T20:31:48+00:00','partial','Radio box no longer recurses on 320-340 dp screens (crash at mission start on the owner''s phone); ADR-012: relay needed on mobile data, off until the owner adds a payment card',25,0);
 CREATE TABLE symbols (
     path TEXT NOT NULL REFERENCES artifacts(path),
     name TEXT NOT NULL,
@@ -23247,26 +23256,26 @@ INSERT INTO "symbols" VALUES('src/ui/hud/mission_hud.gd','apply_safe_area','func
 INSERT INTO "symbols" VALUES('src/ui/hud/mission_hud.gd','_position_touch_radar','func',346);
 INSERT INTO "symbols" VALUES('src/ui/hud/mission_hud.gd','_radio_limit','func',417);
 INSERT INTO "symbols" VALUES('src/ui/hud/mission_hud.gd','_lift_radio','func',423);
-INSERT INTO "symbols" VALUES('src/ui/hud/mission_hud.gd','set_safe_margins','func',436);
-INSERT INTO "symbols" VALUES('src/ui/hud/mission_hud.gd','show_message','func',443);
-INSERT INTO "symbols" VALUES('src/ui/hud/mission_hud.gd','_on_wingman_command','func',450);
-INSERT INTO "symbols" VALUES('src/ui/hud/mission_hud.gd','_refresh_status','func',456);
-INSERT INTO "symbols" VALUES('src/ui/hud/mission_hud.gd','_text_rects','func',481);
-INSERT INTO "symbols" VALUES('src/ui/hud/mission_hud.gd','_input','func',494);
-INSERT INTO "symbols" VALUES('src/ui/hud/mission_hud.gd','tutorial_prompt','func',503);
-INSERT INTO "symbols" VALUES('src/ui/hud/mission_hud.gd','camera_status','func',518);
-INSERT INTO "symbols" VALUES('src/ui/hud/mission_hud.gd','_refresh_prompt','func',523);
-INSERT INTO "symbols" VALUES('src/ui/hud/mission_hud.gd','_set_text','func',534);
-INSERT INTO "symbols" VALUES('src/ui/hud/mission_hud.gd','_refresh_hp','func',537);
-INSERT INTO "symbols" VALUES('src/ui/hud/mission_hud.gd','_refresh_band','func',541);
-INSERT INTO "symbols" VALUES('src/ui/hud/mission_hud.gd','_rebuild_objectives','func',549);
-INSERT INTO "symbols" VALUES('src/ui/hud/mission_hud.gd','_on_objective_state_changed','func',567);
-INSERT INTO "symbols" VALUES('src/ui/hud/mission_hud.gd','_on_objective_progress','func',572);
-INSERT INTO "symbols" VALUES('src/ui/hud/mission_hud.gd','_on_mission_finished','func',576);
-INSERT INTO "symbols" VALUES('src/ui/hud/mission_hud.gd','_build','func',587);
-INSERT INTO "symbols" VALUES('src/ui/hud/mission_hud.gd','_component','func',683);
-INSERT INTO "symbols" VALUES('src/ui/hud/mission_hud.gd','_anchor','func',686);
-INSERT INTO "symbols" VALUES('src/ui/hud/mission_hud.gd','_label','func',695);
+INSERT INTO "symbols" VALUES('src/ui/hud/mission_hud.gd','set_safe_margins','func',439);
+INSERT INTO "symbols" VALUES('src/ui/hud/mission_hud.gd','show_message','func',446);
+INSERT INTO "symbols" VALUES('src/ui/hud/mission_hud.gd','_on_wingman_command','func',453);
+INSERT INTO "symbols" VALUES('src/ui/hud/mission_hud.gd','_refresh_status','func',459);
+INSERT INTO "symbols" VALUES('src/ui/hud/mission_hud.gd','_text_rects','func',484);
+INSERT INTO "symbols" VALUES('src/ui/hud/mission_hud.gd','_input','func',497);
+INSERT INTO "symbols" VALUES('src/ui/hud/mission_hud.gd','tutorial_prompt','func',506);
+INSERT INTO "symbols" VALUES('src/ui/hud/mission_hud.gd','camera_status','func',521);
+INSERT INTO "symbols" VALUES('src/ui/hud/mission_hud.gd','_refresh_prompt','func',526);
+INSERT INTO "symbols" VALUES('src/ui/hud/mission_hud.gd','_set_text','func',537);
+INSERT INTO "symbols" VALUES('src/ui/hud/mission_hud.gd','_refresh_hp','func',540);
+INSERT INTO "symbols" VALUES('src/ui/hud/mission_hud.gd','_refresh_band','func',544);
+INSERT INTO "symbols" VALUES('src/ui/hud/mission_hud.gd','_rebuild_objectives','func',552);
+INSERT INTO "symbols" VALUES('src/ui/hud/mission_hud.gd','_on_objective_state_changed','func',570);
+INSERT INTO "symbols" VALUES('src/ui/hud/mission_hud.gd','_on_objective_progress','func',575);
+INSERT INTO "symbols" VALUES('src/ui/hud/mission_hud.gd','_on_mission_finished','func',579);
+INSERT INTO "symbols" VALUES('src/ui/hud/mission_hud.gd','_build','func',590);
+INSERT INTO "symbols" VALUES('src/ui/hud/mission_hud.gd','_component','func',686);
+INSERT INTO "symbols" VALUES('src/ui/hud/mission_hud.gd','_anchor','func',689);
+INSERT INTO "symbols" VALUES('src/ui/hud/mission_hud.gd','_label','func',698);
 INSERT INTO "symbols" VALUES('src/ui/hud/mission_hud.gd','WING_ACK_KEYS','const',19);
 INSERT INTO "symbols" VALUES('src/ui/hud/mission_hud.gd','DESKTOP_RADAR_SIZE','const',20);
 INSERT INTO "symbols" VALUES('src/ui/hud/mission_hud.gd','STATUS_HZ','const',21);
@@ -24388,6 +24397,8 @@ INSERT INTO "symbols" VALUES('tests/integration/mission/test_m00_tutorial.gd','_
 INSERT INTO "symbols" VALUES('tests/integration/mission/test_m00_tutorial.gd','test_m00_starts_with_the_first_prompt_and_no_targets','func',100);
 INSERT INTO "symbols" VALUES('tests/integration/mission/test_m00_tutorial.gd','test_prompts_follow_the_active_input_device','func',110);
 INSERT INTO "symbols" VALUES('tests/integration/mission/test_m00_tutorial.gd','test_full_tutorial_completes_the_mission','func',126);
+INSERT INTO "symbols" VALUES('tests/integration/mission/test_m00_tutorial.gd','_radio_changes_at_start','func',171);
+INSERT INTO "symbols" VALUES('tests/integration/mission/test_m00_tutorial.gd','test_mission_starts_on_low_phone_screens','func',190);
 INSERT INTO "symbols" VALUES('tests/integration/mission/test_m00_tutorial.gd','SCENE','const',7);
 INSERT INTO "symbols" VALUES('tests/integration/mission/test_m00_tutorial.gd','M00','const',9);
 INSERT INTO "symbols" VALUES('tests/integration/mission/test_m00_tutorial.gd','DT','const',10);
@@ -26750,5 +26761,5 @@ SELECT d.* FROM artifact_dependencies d
 LEFT JOIN artifacts a ON a.path = d.to_path AND a.status = 'active'
 WHERE a.path IS NULL;
 DELETE FROM "sqlite_sequence";
-INSERT INTO "sqlite_sequence" VALUES('runs',145);
+INSERT INTO "sqlite_sequence" VALUES('runs',146);
 COMMIT;
