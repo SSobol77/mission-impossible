@@ -5132,6 +5132,34 @@ INSERT INTO "artifact_changes" VALUES(135,'project.godot','modified',NULL,4,0);
 INSERT INTO "artifact_changes" VALUES(135,'tests/tools/test_flatpak_manifest.py','modified',NULL,5,3);
 INSERT INTO "artifact_changes" VALUES(135,'tests/tools/test_store_privacy.py','modified',NULL,55,19);
 INSERT INTO "artifact_changes" VALUES(135,'tools/export_ios.sh','modified',NULL,15,0);
+INSERT INTO "artifact_changes" VALUES(136,'.github/workflows/build-ios.yml','modified',NULL,2,0);
+INSERT INTO "artifact_changes" VALUES(136,'CHANGELOG.md','modified',NULL,1,0);
+INSERT INTO "artifact_changes" VALUES(136,'docs/02-tech-stack.md','modified',NULL,1,1);
+INSERT INTO "artifact_changes" VALUES(136,'docs/08-build-release.md','modified',NULL,3,3);
+INSERT INTO "artifact_changes" VALUES(136,'docs/12-multiplayer.md','modified',NULL,6,5);
+INSERT INTO "artifact_changes" VALUES(136,'docs/backlog/M9-multiplayer.md','modified',NULL,3,3);
+INSERT INTO "artifact_changes" VALUES(136,'docs/qa/v1.0.0.md','modified',NULL,1,1);
+INSERT INTO "artifact_changes" VALUES(136,'docs/store/README.md','modified',NULL,4,4);
+INSERT INTO "artifact_changes" VALUES(136,'docs/store/age-rating.md','modified',NULL,6,4);
+INSERT INTO "artifact_changes" VALUES(136,'docs/store/app-store-privacy.md','modified',NULL,6,3);
+INSERT INTO "artifact_changes" VALUES(136,'docs/store/listing-en.md','modified',NULL,1,0);
+INSERT INTO "artifact_changes" VALUES(136,'docs/store/listing-pl.md','modified',NULL,1,0);
+INSERT INTO "artifact_changes" VALUES(136,'docs/store/play-data-safety.md','modified',NULL,9,4);
+INSERT INTO "artifact_changes" VALUES(136,'docs/store/privacy-policy.md','modified',NULL,44,13);
+INSERT INTO "artifact_changes" VALUES(136,'docs/store/publisher.md','modified',NULL,1,1);
+INSERT INTO "artifact_changes" VALUES(136,'docs/store/terms-of-use.md','modified',NULL,11,3);
+INSERT INTO "artifact_changes" VALUES(136,'docs/store/web/sky-clans/privacy-policy/index.html','modified',NULL,23,7);
+INSERT INTO "artifact_changes" VALUES(136,'docs/store/web/sky-clans/terms/index.html','modified',NULL,5,3);
+INSERT INTO "artifact_changes" VALUES(136,'export_presets.cfg','modified',NULL,9,6);
+INSERT INTO "artifact_changes" VALUES(136,'packaging/flatpak/io.github.ssobol77.SkyClans.metainfo.xml','modified',NULL,3,1);
+INSERT INTO "artifact_changes" VALUES(136,'packaging/flatpak/io.github.ssobol77.SkyClans.yml','modified',NULL,3,1);
+INSERT INTO "artifact_changes" VALUES(136,'packaging/ios/pl.lproj/InfoPlist.strings','added',NULL,3,0);
+INSERT INTO "artifact_changes" VALUES(136,'packaging/ios/ru.lproj/InfoPlist.strings','added',NULL,3,0);
+INSERT INTO "artifact_changes" VALUES(136,'packaging/ios/zh-Hans.lproj/InfoPlist.strings','added',NULL,3,0);
+INSERT INTO "artifact_changes" VALUES(136,'project.godot','modified',NULL,4,0);
+INSERT INTO "artifact_changes" VALUES(136,'tests/tools/test_flatpak_manifest.py','modified',NULL,5,3);
+INSERT INTO "artifact_changes" VALUES(136,'tests/tools/test_store_privacy.py','modified',NULL,59,19);
+INSERT INTO "artifact_changes" VALUES(136,'tools/export_ios.sh','modified',NULL,16,0);
 CREATE TABLE artifact_dependencies (
     from_path TEXT NOT NULL REFERENCES artifacts(path),
     to_path   TEXT NOT NULL,                       -- may point to a not-yet-indexed path
@@ -9895,13 +9923,13 @@ INSERT INTO "artifacts" VALUES('README.md','doc','root','active',1,67);
 INSERT INTO "artifacts" VALUES('tools/impl_index.py','tool','tools','active',1,129);
 INSERT INTO "artifacts" VALUES('tools/sync_backlog.py','tool','tools','active',1,81);
 INSERT INTO "artifacts" VALUES('docs/01-game-design.md','doc','docs','active',1,129);
-INSERT INTO "artifacts" VALUES('docs/02-tech-stack.md','doc','docs','active',1,135);
+INSERT INTO "artifacts" VALUES('docs/02-tech-stack.md','doc','docs','active',1,136);
 INSERT INTO "artifacts" VALUES('docs/03-architecture.md','doc','docs','active',1,131);
 INSERT INTO "artifacts" VALUES('docs/04-aircraft-units.md','doc','docs','active',1,115);
 INSERT INTO "artifacts" VALUES('docs/05-campaign-missions.md','doc','docs','active',1,115);
 INSERT INTO "artifacts" VALUES('docs/06-controls-ux.md','doc','docs','active',1,130);
 INSERT INTO "artifacts" VALUES('docs/07-performance-budgets.md','doc','docs','active',1,124);
-INSERT INTO "artifacts" VALUES('docs/08-build-release.md','doc','docs','active',1,135);
+INSERT INTO "artifacts" VALUES('docs/08-build-release.md','doc','docs','active',1,136);
 INSERT INTO "artifacts" VALUES('docs/09-testing-qa.md','doc','docs','active',1,127);
 INSERT INTO "artifacts" VALUES('docs/10-roadmap.md','doc','docs','active',1,129);
 INSERT INTO "artifacts" VALUES('docs/backlog/M0-foundation.md','doc','docs','active',1,1);
@@ -9930,8 +9958,8 @@ INSERT INTO "artifacts" VALUES('tools/make_placeholder_png.py','tool','tools','a
 INSERT INTO "artifacts" VALUES('.gitattributes','other','root','deleted',3,70);
 INSERT INTO "artifacts" VALUES('.gitignore','other','root','deleted',3,108);
 INSERT INTO "artifacts" VALUES('ASSETS_LICENSES.md','doc','root','deleted',3,96);
-INSERT INTO "artifacts" VALUES('CHANGELOG.md','doc','root','deleted',3,135);
-INSERT INTO "artifacts" VALUES('project.godot','config','root','active',4,135);
+INSERT INTO "artifacts" VALUES('CHANGELOG.md','doc','root','deleted',3,136);
+INSERT INTO "artifacts" VALUES('project.godot','config','root','active',4,136);
 INSERT INTO "artifacts" VALUES('src/ui/boot/boot.gd','script','ui','active',4,82);
 INSERT INTO "artifacts" VALUES('src/ui/boot/boot.tscn','scene','ui','active',4,4);
 INSERT INTO "artifacts" VALUES('src/ui/main_menu/main_menu.gd','script','ui','active',4,130);
@@ -11080,7 +11108,7 @@ INSERT INTO "artifacts" VALUES('tests/unit/core/test_rng.gd.uid','test','unit','
 INSERT INTO "artifacts" VALUES('.github/workflows/ci.yml','config','ci','active',8,130);
 INSERT INTO "artifacts" VALUES('tests/tools/test_check_architecture.py','test','tools','active',10,131);
 INSERT INTO "artifacts" VALUES('tools/check_architecture.py','tool','tools','active',10,131);
-INSERT INTO "artifacts" VALUES('export_presets.cfg','config','root','active',11,135);
+INSERT INTO "artifacts" VALUES('export_presets.cfg','config','root','active',11,136);
 INSERT INTO "artifacts" VALUES('tools/export_linux.sh','tool','tools','active',11,100);
 INSERT INTO "artifacts" VALUES('.github/workflows/build-linux.yml','config','ci','active',11,109);
 INSERT INTO "artifacts" VALUES('.github/ISSUE_TEMPLATE/bug.md','config','ci','active',12,12);
@@ -12486,8 +12514,8 @@ INSERT INTO "artifacts" VALUES('tests/unit/ui/test_triangle_batch.gd.uid','test'
 INSERT INTO "artifacts" VALUES('tools/probe_draw_breakdown.gd.uid','tool','tools','deleted',86,86);
 INSERT INTO "artifacts" VALUES('tools/export_android_release.sh','tool','tools','active',87,87);
 INSERT INTO "artifacts" VALUES('.github/workflows/build-android-release.yml','config','ci','active',87,87);
-INSERT INTO "artifacts" VALUES('tools/export_ios.sh','tool','tools','active',88,135);
-INSERT INTO "artifacts" VALUES('.github/workflows/build-ios.yml','config','ci','active',88,135);
+INSERT INTO "artifacts" VALUES('tools/export_ios.sh','tool','tools','active',88,136);
+INSERT INTO "artifacts" VALUES('.github/workflows/build-ios.yml','config','ci','active',88,136);
 INSERT INTO "artifacts" VALUES('tests/tools/test_gen_biome_kits.py','test','tools','active',89,89);
 INSERT INTO "artifacts" VALUES('tests/unit/mission/test_biome_kits.gd','test','unit','active',89,89);
 INSERT INTO "artifacts" VALUES('assets/env/ash_coast/env_neu_ash_coast_kit.tscn','asset','env','active',89,89);
@@ -13019,23 +13047,23 @@ INSERT INTO "artifacts" VALUES('tests/tools/test_linux_installer.py','test','too
 INSERT INTO "artifacts" VALUES('packaging/linux/install.sh','config','packaging','active',100,100);
 INSERT INTO "artifacts" VALUES('packaging/linux/sky-clans.desktop','config','packaging','active',100,100);
 INSERT INTO "artifacts" VALUES('packaging/linux/uninstall.sh','config','packaging','active',100,100);
-INSERT INTO "artifacts" VALUES('tests/tools/test_flatpak_manifest.py','test','tools','active',101,135);
+INSERT INTO "artifacts" VALUES('tests/tools/test_flatpak_manifest.py','test','tools','active',101,136);
 INSERT INTO "artifacts" VALUES('tools/build_flatpak.sh','tool','tools','active',101,108);
 INSERT INTO "artifacts" VALUES('packaging/flatpak/io.github.ssobol77.SkyClans.desktop','config','packaging','active',101,101);
-INSERT INTO "artifacts" VALUES('packaging/flatpak/io.github.ssobol77.SkyClans.metainfo.xml','config','packaging','active',101,135);
-INSERT INTO "artifacts" VALUES('packaging/flatpak/io.github.ssobol77.SkyClans.yml','config','packaging','active',101,135);
+INSERT INTO "artifacts" VALUES('packaging/flatpak/io.github.ssobol77.SkyClans.metainfo.xml','config','packaging','active',101,136);
+INSERT INTO "artifacts" VALUES('packaging/flatpak/io.github.ssobol77.SkyClans.yml','config','packaging','active',101,136);
 INSERT INTO "artifacts" VALUES('packaging/flatpak/sky-clans.sh','config','packaging','active',101,101);
 INSERT INTO "artifacts" VALUES('src/core/diagnostics.gd','script','core','active',102,102);
 INSERT INTO "artifacts" VALUES('tests/unit/core/test_diagnostics.gd','test','unit','active',102,102);
 INSERT INTO "artifacts" VALUES('src/core/diagnostics.gd.uid','other','core','deleted',102,102);
 INSERT INTO "artifacts" VALUES('tests/unit/core/test_diagnostics.gd.uid','test','unit','deleted',102,102);
-INSERT INTO "artifacts" VALUES('tests/tools/test_store_privacy.py','test','tools','active',103,135);
-INSERT INTO "artifacts" VALUES('docs/store/README.md','doc','docs','active',103,135);
-INSERT INTO "artifacts" VALUES('docs/store/age-rating.md','doc','docs','active',103,135);
-INSERT INTO "artifacts" VALUES('docs/store/app-store-privacy.md','doc','docs','active',103,135);
-INSERT INTO "artifacts" VALUES('docs/store/play-data-safety.md','doc','docs','active',103,135);
-INSERT INTO "artifacts" VALUES('docs/store/privacy-policy.md','doc','docs','active',103,135);
-INSERT INTO "artifacts" VALUES('docs/qa/v1.0.0.md','doc','docs','active',104,135);
+INSERT INTO "artifacts" VALUES('tests/tools/test_store_privacy.py','test','tools','active',103,136);
+INSERT INTO "artifacts" VALUES('docs/store/README.md','doc','docs','active',103,136);
+INSERT INTO "artifacts" VALUES('docs/store/age-rating.md','doc','docs','active',103,136);
+INSERT INTO "artifacts" VALUES('docs/store/app-store-privacy.md','doc','docs','active',103,136);
+INSERT INTO "artifacts" VALUES('docs/store/play-data-safety.md','doc','docs','active',103,136);
+INSERT INTO "artifacts" VALUES('docs/store/privacy-policy.md','doc','docs','active',103,136);
+INSERT INTO "artifacts" VALUES('docs/qa/v1.0.0.md','doc','docs','active',104,136);
 INSERT INTO "artifacts" VALUES('src/combat/weapon_models.gd','script','combat','active',105,105);
 INSERT INTO "artifacts" VALUES('src/flight/weapon_mounts.gd','script','flight','active',105,105);
 INSERT INTO "artifacts" VALUES('tests/tools/test_gen_weapon_models.py','test','tools','active',105,105);
@@ -13109,8 +13137,8 @@ INSERT INTO "artifacts" VALUES('tests/tools/test_store_listing.py','test','tools
 INSERT INTO "artifacts" VALUES('tools/capture_store_screenshots.sh','tool','tools','active',108,108);
 INSERT INTO "artifacts" VALUES('tools/still_capture.gd','tool','tools','active',108,108);
 INSERT INTO "artifacts" VALUES('tools/store_assets.py','tool','tools','active',108,108);
-INSERT INTO "artifacts" VALUES('docs/store/listing-en.md','doc','docs','active',108,135);
-INSERT INTO "artifacts" VALUES('docs/store/listing-pl.md','doc','docs','active',108,135);
+INSERT INTO "artifacts" VALUES('docs/store/listing-en.md','doc','docs','active',108,136);
+INSERT INTO "artifacts" VALUES('docs/store/listing-pl.md','doc','docs','active',108,136);
 INSERT INTO "artifacts" VALUES('assets/branding/android/ui_neu_appicon_192.png.import','asset','branding','deleted',108,108);
 INSERT INTO "artifacts" VALUES('assets/branding/android/ui_neu_appicon_adaptive_bg_432.png.import','asset','branding','deleted',108,108);
 INSERT INTO "artifacts" VALUES('assets/branding/android/ui_neu_appicon_adaptive_fg_432.png.import','asset','branding','deleted',108,108);
@@ -13121,12 +13149,12 @@ INSERT INTO "artifacts" VALUES('tools/release.py','tool','tools','active',109,10
 INSERT INTO "artifacts" VALUES('docs/release/README.md','doc','docs','active',109,114);
 INSERT INTO "artifacts" VALUES('tests/integration/ui/test_ui_localisation.gd','test','integration','active',110,111);
 INSERT INTO "artifacts" VALUES('tests/integration/ui/test_ui_localisation.gd.uid','test','integration','deleted',110,110);
-INSERT INTO "artifacts" VALUES('docs/store/publisher.md','doc','docs','active',112,135);
-INSERT INTO "artifacts" VALUES('docs/store/terms-of-use.md','doc','docs','active',112,135);
+INSERT INTO "artifacts" VALUES('docs/store/publisher.md','doc','docs','active',112,136);
+INSERT INTO "artifacts" VALUES('docs/store/terms-of-use.md','doc','docs','active',112,136);
 INSERT INTO "artifacts" VALUES('tests/tools/test_gen_store_pages.py','test','tools','active',114,114);
 INSERT INTO "artifacts" VALUES('tools/gen_store_pages.py','tool','tools','active',114,114);
-INSERT INTO "artifacts" VALUES('docs/store/web/sky-clans/privacy-policy/index.html','doc','docs','active',114,135);
-INSERT INTO "artifacts" VALUES('docs/store/web/sky-clans/terms/index.html','doc','docs','active',114,135);
+INSERT INTO "artifacts" VALUES('docs/store/web/sky-clans/privacy-policy/index.html','doc','docs','active',114,136);
+INSERT INTO "artifacts" VALUES('docs/store/web/sky-clans/terms/index.html','doc','docs','active',114,136);
 INSERT INTO "artifacts" VALUES('tests/integration/mission/test_campaign_drones.gd','test','integration','active',115,115);
 INSERT INTO "artifacts" VALUES('content/ai/blue_recon.tres','resource','ai','active',115,115);
 INSERT INTO "artifacts" VALUES('content/ai/red_drone.tres','resource','ai','active',115,115);
@@ -13150,8 +13178,8 @@ INSERT INTO "artifacts" VALUES('src/fx/render_warmup.gd.uid','other','fx','delet
 INSERT INTO "artifacts" VALUES('tests/integration/fx/test_render_warmup.gd.uid','test','integration','deleted',124,124);
 INSERT INTO "artifacts" VALUES('tools/ios_simulator_smoke.sh','tool','tools','active',126,127);
 INSERT INTO "artifacts" VALUES('.github/workflows/test-ios-simulator.yml','config','ci','active',126,127);
-INSERT INTO "artifacts" VALUES('docs/12-multiplayer.md','doc','docs','active',129,135);
-INSERT INTO "artifacts" VALUES('docs/backlog/M9-multiplayer.md','doc','docs','active',129,135);
+INSERT INTO "artifacts" VALUES('docs/12-multiplayer.md','doc','docs','active',129,136);
+INSERT INTO "artifacts" VALUES('docs/backlog/M9-multiplayer.md','doc','docs','active',129,136);
 INSERT INTO "artifacts" VALUES('tests/tools/test_gen_menu_background.py','test','tools','active',130,130);
 INSERT INTO "artifacts" VALUES('assets/ui/icons/ui_neu_icon_globe.svg','asset','ui','active',130,130);
 INSERT INTO "artifacts" VALUES('assets/ui/screens/ui_neu_menu_logo.png','asset','ui','active',130,130);
@@ -13221,10 +13249,10 @@ INSERT INTO "artifacts" VALUES('src/data/duel_def.gd.uid','other','data','delete
 INSERT INTO "artifacts" VALUES('src/net/duel_game.gd.uid','other','net','deleted',134,134);
 INSERT INTO "artifacts" VALUES('src/net/duel_world.gd.uid','other','net','deleted',134,134);
 INSERT INTO "artifacts" VALUES('tests/integration/net/test_duel_game.gd.uid','test','integration','deleted',134,134);
-INSERT INTO "artifacts" VALUES('packaging/ios/en.lproj/InfoPlist.strings','config','packaging','active',135,135);
-INSERT INTO "artifacts" VALUES('packaging/ios/pl.lproj/InfoPlist.strings','config','packaging','active',135,135);
-INSERT INTO "artifacts" VALUES('packaging/ios/ru.lproj/InfoPlist.strings','config','packaging','active',135,135);
-INSERT INTO "artifacts" VALUES('packaging/ios/zh-Hans.lproj/InfoPlist.strings','config','packaging','active',135,135);
+INSERT INTO "artifacts" VALUES('packaging/ios/en.lproj/InfoPlist.strings','config','packaging','deleted',135,135);
+INSERT INTO "artifacts" VALUES('packaging/ios/pl.lproj/InfoPlist.strings','config','packaging','active',135,136);
+INSERT INTO "artifacts" VALUES('packaging/ios/ru.lproj/InfoPlist.strings','config','packaging','active',135,136);
+INSERT INTO "artifacts" VALUES('packaging/ios/zh-Hans.lproj/InfoPlist.strings','config','packaging','active',135,136);
 CREATE TABLE decisions (
     id       TEXT PRIMARY KEY,                     -- 'ADR-001', 'D-5'
     title    TEXT NOT NULL,
@@ -18178,6 +18206,34 @@ INSERT INTO "issue_artifacts" VALUES('M9-07','project.godot',135);
 INSERT INTO "issue_artifacts" VALUES('M9-07','tests/tools/test_flatpak_manifest.py',135);
 INSERT INTO "issue_artifacts" VALUES('M9-07','tests/tools/test_store_privacy.py',135);
 INSERT INTO "issue_artifacts" VALUES('M9-07','tools/export_ios.sh',135);
+INSERT INTO "issue_artifacts" VALUES('M9-07','.github/workflows/build-ios.yml',136);
+INSERT INTO "issue_artifacts" VALUES('M9-07','CHANGELOG.md',136);
+INSERT INTO "issue_artifacts" VALUES('M9-07','docs/02-tech-stack.md',136);
+INSERT INTO "issue_artifacts" VALUES('M9-07','docs/08-build-release.md',136);
+INSERT INTO "issue_artifacts" VALUES('M9-07','docs/12-multiplayer.md',136);
+INSERT INTO "issue_artifacts" VALUES('M9-07','docs/backlog/M9-multiplayer.md',136);
+INSERT INTO "issue_artifacts" VALUES('M9-07','docs/qa/v1.0.0.md',136);
+INSERT INTO "issue_artifacts" VALUES('M9-07','docs/store/README.md',136);
+INSERT INTO "issue_artifacts" VALUES('M9-07','docs/store/age-rating.md',136);
+INSERT INTO "issue_artifacts" VALUES('M9-07','docs/store/app-store-privacy.md',136);
+INSERT INTO "issue_artifacts" VALUES('M9-07','docs/store/listing-en.md',136);
+INSERT INTO "issue_artifacts" VALUES('M9-07','docs/store/listing-pl.md',136);
+INSERT INTO "issue_artifacts" VALUES('M9-07','docs/store/play-data-safety.md',136);
+INSERT INTO "issue_artifacts" VALUES('M9-07','docs/store/privacy-policy.md',136);
+INSERT INTO "issue_artifacts" VALUES('M9-07','docs/store/publisher.md',136);
+INSERT INTO "issue_artifacts" VALUES('M9-07','docs/store/terms-of-use.md',136);
+INSERT INTO "issue_artifacts" VALUES('M9-07','docs/store/web/sky-clans/privacy-policy/index.html',136);
+INSERT INTO "issue_artifacts" VALUES('M9-07','docs/store/web/sky-clans/terms/index.html',136);
+INSERT INTO "issue_artifacts" VALUES('M9-07','export_presets.cfg',136);
+INSERT INTO "issue_artifacts" VALUES('M9-07','packaging/flatpak/io.github.ssobol77.SkyClans.metainfo.xml',136);
+INSERT INTO "issue_artifacts" VALUES('M9-07','packaging/flatpak/io.github.ssobol77.SkyClans.yml',136);
+INSERT INTO "issue_artifacts" VALUES('M9-07','packaging/ios/pl.lproj/InfoPlist.strings',136);
+INSERT INTO "issue_artifacts" VALUES('M9-07','packaging/ios/ru.lproj/InfoPlist.strings',136);
+INSERT INTO "issue_artifacts" VALUES('M9-07','packaging/ios/zh-Hans.lproj/InfoPlist.strings',136);
+INSERT INTO "issue_artifacts" VALUES('M9-07','project.godot',136);
+INSERT INTO "issue_artifacts" VALUES('M9-07','tests/tools/test_flatpak_manifest.py',136);
+INSERT INTO "issue_artifacts" VALUES('M9-07','tests/tools/test_store_privacy.py',136);
+INSERT INTO "issue_artifacts" VALUES('M9-07','tools/export_ios.sh',136);
 CREATE TABLE issue_dependencies (
     issue_id      TEXT NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
     depends_on_id TEXT NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
@@ -18438,7 +18494,7 @@ INSERT INTO "issues" VALUES('M9-03','M9','ENet LAN transport, host discovery and
 INSERT INTO "issues" VALUES('M9-04','M9','Host-authoritative duel session with guest prediction','["area:mission", "prio:P0", "size:L", "type:feature"]',230,'done','2026-12-23T07:49:20+00:00');
 INSERT INTO "issues" VALUES('M9-05','M9','Duel rules and match flow','["area:mission", "prio:P0", "size:M", "type:feature"]',231,'done','2026-12-23T08:03:03+00:00');
 INSERT INTO "issues" VALUES('M9-06','M9','Multiplayer screens: host, join, lobby, duel HUD','["area:ui", "prio:P0", "size:M", "type:feature"]',232,'planned','2026-12-23T06:49:50+00:00');
-INSERT INTO "issues" VALUES('M9-07','M9','Network permissions, privacy documents and store answers','["area:platform", "prio:P0", "size:M", "type:tech"]',233,'done','2026-12-23T08:21:34+00:00');
+INSERT INTO "issues" VALUES('M9-07','M9','Network permissions, privacy documents and store answers','["area:platform", "prio:P0", "size:M", "type:tech"]',233,'done','2026-12-23T08:28:17+00:00');
 INSERT INTO "issues" VALUES('M9-08','M9','Two-process duel probe in CI','["area:ci", "prio:P1", "size:S", "type:test"]',234,'planned','2026-12-23T06:49:50+00:00');
 INSERT INTO "issues" VALUES('M9-09','M9','Internet play: room codes, signalling service, WebRTC','["area:core", "prio:P1", "size:L", "type:feature"]',235,'planned','2026-12-23T06:49:50+00:00');
 INSERT INTO "issues" VALUES('M9-10','M9','Bluetooth latency spike (Android and iOS)','["area:platform", "prio:P2", "size:M", "type:tech"]',236,'planned','2026-12-23T06:49:50+00:00');
@@ -18620,6 +18676,7 @@ INSERT INTO "runs" VALUES(132,'M9-03','implementation','ssobol77/project-thread-
 INSERT INTO "runs" VALUES(133,'M9-04','implementation','ssobol77/project-thread-0xhb33','origin/develop','e1a055021973aa9f500fa407c876eb1901b04533bf9ae5e33c306a336d18a981',NULL,'claude','2026-12-23T07:49:18+00:00','2026-12-23T07:49:20+00:00','done','Host-authoritative duel with guest prediction: DuelHost, DuelGuest, AircraftPredictor, NetInputSource, NetSession; loss and latency tests',45,0);
 INSERT INTO "runs" VALUES(134,'M9-05','implementation','ssobol77/project-thread-0xhb33','origin/develop','859ff1fbb11d85abfb57720e8b3e108fcec6e0f4a45a0d66b7bbf24e44fefd6a',NULL,'claude','2026-12-23T08:01:46+00:00','2026-12-23T08:03:03+00:00','done','DuelDef in content/multiplayer/duel.tres, score/time limit, draw, simultaneous result on both sides, rematch with swapped sides (DuelGame/DuelWorld)',52,0);
 INSERT INTO "runs" VALUES(135,'M9-07','implementation','ssobol77/project-thread-0xhb33','origin/develop','e1b7c860727e4e1933bae53d699ecb1adb97637e00a66141a9fa4030031bc51c',NULL,'claude','2026-12-23T08:19:53+00:00','2026-12-23T08:21:34+00:00','done','Android INTERNET, iOS local network text (translated), Flatpak share=network, privacy/terms/store documents, exact permission test',249,0);
+INSERT INTO "runs" VALUES(136,'M9-07','implementation','ssobol77/project-thread-0xhb33','origin/develop','a9eaf4241dfc89260ff20d146f83bd31282e8719a010e4d4c8e5a3dbd1e594e8',NULL,'claude','2026-12-23T08:27:47+00:00','2026-12-23T08:28:17+00:00','done','Fix found by the iOS CI job: the template''s en.lproj replaces an own one; English text stays in Info.plist',249,0);
 CREATE TABLE symbols (
     path TEXT NOT NULL REFERENCES artifacts(path),
     name TEXT NOT NULL,
@@ -24931,5 +24988,5 @@ SELECT d.* FROM artifact_dependencies d
 LEFT JOIN artifacts a ON a.path = d.to_path AND a.status = 'active'
 WHERE a.path IS NULL;
 DELETE FROM "sqlite_sequence";
-INSERT INTO "sqlite_sequence" VALUES('runs',135);
+INSERT INTO "sqlite_sequence" VALUES('runs',136);
 COMMIT;
