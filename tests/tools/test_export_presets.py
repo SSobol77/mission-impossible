@@ -134,6 +134,20 @@ class ExportPresetsTest(unittest.TestCase):
                 continue
             self.assertIn("i18n/*.json", _unquote(values["include_filter"]), section)
 
+    def test_webrtc_extension_ships_on_every_platform_with_its_licences(self) -> None:
+        addon = ROOT / "addons" / "webrtc_native"
+        libraries = _parse_cfg((addon / "webrtc_native.gdextension").read_text(encoding="utf-8"))["libraries"]
+        for target in ("linux.{}.x86_64", "android.{}.arm64", "android.{}.x86_64", "ios.{}.arm64", "ios.{}.x86_64"):
+            for build in ("debug", "release"):
+                self.assertTrue((addon / _unquote(libraries[target.format(build)])).is_file(), target.format(build))
+        for section, values in self.cfg.items():
+            if "include_filter" in values:
+                self.assertIn("addons/webrtc_native/LICENSE.*", _unquote(values["include_filter"]), section)
+                self.assertNotIn("webrtc", _unquote(values["exclude_filter"]), section)
+        # The library loads code of these projects; each needs its text.
+        for part in ("libdatachannel", "libjuice", "libsrtp", "mbedtls", "plog", "usrsctp", "webrtc-native"):
+            self.assertTrue((addon / f"LICENSE.{part}").is_file(), part)
+
     def test_no_secrets_in_presets(self) -> None:
         for section, values in self.cfg.items():
             for key, value in values.items():

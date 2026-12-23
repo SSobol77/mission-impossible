@@ -30,7 +30,17 @@ const SECTIONS: Array[Array] = [
 			"JetBrains Mono (JetBrains, OFL-1.1)",
 		],
 	],
-	[&"CREDITS_ENGINE", ["Godot Engine 4.8 (MIT)", "gdUnit4 (MIT)"]],
+	[
+		&"CREDITS_ENGINE",
+		[
+			"Godot Engine 4.8 (MIT)",
+			"gdUnit4 (MIT)",
+			"webrtc-native (MIT), plog (MIT)",
+			"libdatachannel, libjuice (MPL-2.0)",
+			"Mbed TLS (GPL-2.0-or-later)",
+			"libsrtp, usrsctp (BSD-3-Clause)",
+		],
+	],
 	[&"CREDITS_THANKS", ["CREDITS_THANKS_PLAYERS"]],
 ]
 

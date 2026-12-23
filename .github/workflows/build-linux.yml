@@ -11,6 +11,7 @@ on:
     paths:
       - "export_presets.cfg"
       - "project.godot"
+      - "addons/webrtc_native/**"
       - "tools/export_linux.sh"
       - "packaging/linux/**"
       - "tools/build_flatpak.sh"

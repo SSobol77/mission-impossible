@@ -1,0 +1,22 @@
+; webrtc-native 1.2.2-stable, see README.md in this folder. Only the platforms of the game, and the
+; release libraries for debug builds too: the debug ones differ only in how much they log.
+[configuration]
+
+entry_symbol = "webrtc_extension_init"
+compatibility_minimum = 4.3
+
+; No macOS library: the macOS editor only exports the iOS build.
+exclude_tags = ["web", "windows", "macos"]
+
+[libraries]
+
+linux.debug.x86_64 = "lib/libwebrtc_native.linux.template_release.x86_64.so"
+android.debug.arm64 = "lib/libwebrtc_native.android.template_release.arm64.so"
+android.debug.x86_64 = "lib/libwebrtc_native.android.template_release.x86_64.so"
+ios.debug.arm64 = "lib/libwebrtc_native.ios.template_release.arm64.dylib"
+ios.debug.x86_64 = "lib/libwebrtc_native.ios.template_release.x86_64.simulator.dylib"
+linux.release.x86_64 = "lib/libwebrtc_native.linux.template_release.x86_64.so"
+android.release.arm64 = "lib/libwebrtc_native.android.template_release.arm64.so"
+android.release.x86_64 = "lib/libwebrtc_native.android.template_release.x86_64.so"
+ios.release.arm64 = "lib/libwebrtc_native.ios.template_release.arm64.dylib"
+ios.release.x86_64 = "lib/libwebrtc_native.ios.template_release.x86_64.simulator.dylib"

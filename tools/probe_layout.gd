@@ -153,6 +153,10 @@ func _all_shots() -> Array[Shot]:
 		Shot.new("mp_leave", MultiplayerScreen.PATH, {}, "mp_leave"),
 		Shot.new("mp_result", MultiplayerScreen.PATH, {}, "mp_result"),
 		Shot.new("mp_error", MultiplayerScreen.PATH, {}, "mp_error"),
+		Shot.new("mp_home_online", MultiplayerScreen.PATH, {}, "mp_home_online"),
+		Shot.new("mp_room", MultiplayerScreen.PATH, {}, "mp_room"),
+		Shot.new("mp_room_code", MultiplayerScreen.PATH, {}, "mp_room_code"),
+		Shot.new("mp_error_online", MultiplayerScreen.PATH, {}, "mp_error_online"),
 	]
 
 
@@ -261,6 +265,8 @@ func _setup(scene: Node, setup: String) -> void:
 			(scene as MultiplayerScreen).show_join()
 		"mp_code":
 			(scene as MultiplayerScreen).show_code()
+		"mp_home_online", "mp_room", "mp_room_code", "mp_error_online":
+			_setup_online(scene as MultiplayerScreen, setup)
 		"mp_error":
 			# The longest text.
 			(scene as MultiplayerScreen).show_error(EnetTransport.REASON_UNREACHABLE)
@@ -274,6 +280,23 @@ func _setup(scene: Node, setup: String) -> void:
 			result.time_s = 384.0
 			result.credits = 450
 			(scene.find_child("ResultsScreen", true, false) as ResultsScreen).show_result(result)
+
+
+## Internet play with a service address that nobody calls.
+func _setup_online(screen: MultiplayerScreen, setup: String) -> void:
+	screen.link.service_url = "ws://127.0.0.1:9"
+	Settings.set_value(&"multiplayer", &"link", MultiplayerScreen.LINK_INTERNET)
+	match setup:
+		"mp_home_online":
+			screen.show_home()
+		"mp_room":
+			screen._show_room()
+			screen._on_room_opened("ABC234")
+		"mp_room_code":
+			screen.show_code()
+		"mp_error_online":
+			# The longest text.
+			screen.show_error(WebRtcTransport.REASON_NO_ROUTE)
 
 
 func _capture(scene: Node, shot: Shot) -> void:

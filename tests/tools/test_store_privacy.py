@@ -5,6 +5,7 @@ multiplayer screens open a link, the iOS Local Network prompt exists in every la
 policy names the real log path and stays bilingual. If one of these tests fails, the store answers are wrong until they are redone."""
 
 import configparser
+import json
 import re
 import unittest
 from pathlib import Path
@@ -18,13 +19,14 @@ NETWORK_CLASSES = ("HTTPRequest", "HTTPClient", "StreamPeerTCP", "StreamPeerTLS"
 CODE_DIRS = ("src", "content")
 NET_DIR = ROOT / "src" / "net"
 MULTIPLAYER_UI_DIR = ROOT / "src" / "ui" / "multiplayer"
-# Classes that reach a server on the internet: the LAN duel needs none of them (docs/12 §6).
+# Classes that reach a server on the internet, and the only files that may use them (M9-09, docs/12 §6).
 INTERNET_CLASSES = ("HTTPRequest", "HTTPClient", "StreamPeerTCP", "StreamPeerTLS", "TCPServer", "WebSocketPeer",
                     "WebSocketMultiplayerPeer", "WebRTCPeerConnection", "JavaScriptBridge")
+INTERNET_FILES = {"signal_client.gd": "WebSocketPeer", "webrtc_transport.gd": "WebRTCPeerConnection"}
 ANDROID_PERMISSIONS = {"permissions/internet"}
 # Classes of src/net/ that open a socket. Only the multiplayer screens may use them, so no socket is
 # open anywhere else in the game.
-SOCKET_CLASSES = ("EnetTransport", "LanAnnouncer", "LanScanner")
+SOCKET_CLASSES = ("EnetTransport", "LanAnnouncer", "LanScanner", "SignalClient", "WebRtcTransport")
 
 
 def _presets() -> configparser.RawConfigParser:
@@ -68,8 +70,32 @@ class StorePrivacyTest(unittest.TestCase):
     def test_network_classes_stay_inside_the_net_layer(self) -> None:
         self.assertEqual(self._uses_outside(NETWORK_CLASSES, NET_DIR), [], "use src/net/ instead")
 
-    def test_no_code_can_reach_a_server_on_the_internet(self) -> None:
-        self.assertEqual(self._uses_outside(INTERNET_CLASSES), [], "redo the store answers first (M9-09)")
+    def test_only_the_room_code_link_reaches_the_internet(self) -> None:
+        allowed = [NET_DIR / name for name in INTERNET_FILES]
+        self.assertEqual(self._uses_outside(INTERNET_CLASSES, *allowed), [], "redo the store answers first")
+        for name, own_class in INTERNET_FILES.items():
+            others = [other for other in INTERNET_CLASSES if other != own_class]
+            lines = (NET_DIR / name).read_text(encoding="utf-8").splitlines()
+            source = "\n".join(line for line in lines if not line.lstrip().startswith("#"))
+            self.assertNotRegex(source, r"\b(" + "|".join(others) + r")\b", name)
+
+    def test_service_address_is_empty_or_encrypted(self) -> None:
+        project = (ROOT / "project.godot").read_text(encoding="utf-8")
+        self.assertRegex(project, r'(?m)^network/signal_url="(wss://[a-z0-9.-]+)?"$')
+
+    def test_policy_and_game_say_who_sees_the_ip_address(self) -> None:
+        policy = (STORE / "privacy-policy.md").read_text(encoding="utf-8")
+        self.assertGreaterEqual(policy.count("Cloudflare, Inc."), 2, "both languages")
+        for path in (ROOT / "i18n").glob("*.json"):
+            notice = json.loads(path.read_text(encoding="utf-8"))["strings"]["MP_HOME_BODY_ONLINE"]
+            self.assertIn("Cloudflare", notice, path.name)
+            self.assertIn("IP", notice, path.name)
+
+    def test_signalling_service_writes_no_logs(self) -> None:
+        config = (ROOT / "server" / "signal" / "wrangler.toml").read_text(encoding="utf-8")
+        self.assertRegex(config, r"\[observability\]\nenabled = false")
+        for path in (ROOT / "server" / "signal" / "src").glob("*.js"):
+            self.assertNotIn("console.", path.read_text(encoding="utf-8"), path.name)
 
     def test_only_the_multiplayer_screens_open_a_link(self) -> None:
         self.assertEqual(self._uses_outside(SOCKET_CLASSES, NET_DIR, MULTIPLAYER_UI_DIR), [])
@@ -150,14 +176,15 @@ class StorePrivacyTest(unittest.TestCase):
         # A store-style licence clause would add restrictions the GPL forbids (section 6).
         self.assertNotRegex(terms.lower(), r"non-transferable|may not (copy|modify|reverse engineer|redistribute)")
 
-    def test_ios_preset_declares_no_tracking_and_no_custom_encryption(self) -> None:
+    def test_ios_preset_declares_no_tracking_and_leaves_encryption_to_the_owner(self) -> None:
         parser = _presets()
         for section in parser.sections():
             if re.fullmatch(r"preset\.\d+", section) and parser.get(section, "platform").strip('"') == "iOS":
                 options = section + ".options"
                 self.assertEqual(parser.get(options, "privacy/tracking_enabled"), "false")
-                self.assertIn("<key>ITSAppUsesNonExemptEncryption</key><false/>",
-                              parser.get(options, "application/additional_plist_content"))
+                # The WebRTC library brings its own encryption (docs/store/app-store-privacy.md).
+                self.assertNotIn("ITSAppUsesNonExemptEncryption",
+                                 parser.get(options, "application/additional_plist_content"))
                 return
         self.fail("no iOS preset")
 

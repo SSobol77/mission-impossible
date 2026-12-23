@@ -18716,7 +18716,7 @@ INSERT INTO "issues" VALUES('M9-05','M9','Duel rules and match flow','["area:mis
 INSERT INTO "issues" VALUES('M9-06','M9','Multiplayer screens: host, join, lobby, duel HUD','["area:ui", "prio:P0", "size:M", "type:feature"]',232,'done','2026-12-23T08:55:37+00:00');
 INSERT INTO "issues" VALUES('M9-07','M9','Network permissions, privacy documents and store answers','["area:platform", "prio:P0", "size:M", "type:tech"]',233,'done','2026-12-23T08:28:17+00:00');
 INSERT INTO "issues" VALUES('M9-08','M9','Two-process duel probe in CI','["area:ci", "prio:P1", "size:S", "type:test"]',234,'done','2026-12-23T09:14:43+00:00');
-INSERT INTO "issues" VALUES('M9-09','M9','Internet play: room codes, signalling service, WebRTC','["area:core", "prio:P1", "size:L", "type:feature"]',235,'planned','2026-12-23T06:49:50+00:00');
+INSERT INTO "issues" VALUES('M9-09','M9','Internet play: room codes, signalling service, WebRTC','["area:core", "prio:P1", "size:L", "type:feature"]',235,'in_progress','2026-12-23T10:04:22+00:00');
 INSERT INTO "issues" VALUES('M9-10','M9','Bluetooth latency spike (Android and iOS)','["area:platform", "prio:P2", "size:M", "type:tech"]',236,'planned','2026-12-23T06:49:50+00:00');
 INSERT INTO "issues" VALUES('M9-11','M9','Bluetooth play','["area:platform", "prio:P2", "size:L", "type:feature"]',237,'planned','2026-12-23T06:49:50+00:00');
 INSERT INTO "issues" VALUES('M9-12','M9','Multiplayer device matrix','["area:platform", "prio:P0", "size:M", "type:test"]',238,'planned','2026-12-23T06:49:50+00:00');
@@ -18899,6 +18899,7 @@ INSERT INTO "runs" VALUES(135,'M9-07','implementation','ssobol77/project-thread-
 INSERT INTO "runs" VALUES(136,'M9-07','implementation','ssobol77/project-thread-0xhb33','origin/develop','a9eaf4241dfc89260ff20d146f83bd31282e8719a010e4d4c8e5a3dbd1e594e8',NULL,'claude','2026-12-23T08:27:47+00:00','2026-12-23T08:28:17+00:00','done','Fix found by the iOS CI job: the template''s en.lproj replaces an own one; English text stays in Info.plist',249,0);
 INSERT INTO "runs" VALUES(137,'M9-06','implementation','ssobol77/project-thread-0xhb33','origin/develop','cf7d7698dabb769f1d07df2b31b9bc1044d8e8027dd0cd15d5d1eaa29134a1dc',NULL,'claude','2026-12-23T08:54:13+00:00','2026-12-23T08:55:37+00:00','done','Multiplayer screens with connection row (Wi-Fi active, Bluetooth inactive), duel identity, ready state, duel HUD, all error pages, four languages, layout audit',74,0);
 INSERT INTO "runs" VALUES(138,'M9-08','implementation','ssobol77/project-thread-0xhb33','origin/develop','3c029301d36949752c15380d4a761c7b9cf3df8bf42657c3b20913b55b4dded0',NULL,'claude','2026-12-23T09:11:53+00:00','2026-12-23T09:14:43+00:00','done','tools/duel_probe.py + duel_peer: two headless games play a duel and rematch over ENet in CI; traffic counters in NetSession; project docs updated for the Wi-Fi duel in 1.0',253,0);
+INSERT INTO "runs" VALUES(139,'M9-09','implementation','ssobol77/project-thread-0xhb33',NULL,NULL,NULL,'claude','2026-12-23T10:04:22+00:00',NULL,NULL,'',NULL,NULL);
 CREATE TABLE symbols (
     path TEXT NOT NULL REFERENCES artifacts(path),
     name TEXT NOT NULL,
@@ -25376,5 +25377,5 @@ SELECT d.* FROM artifact_dependencies d
 LEFT JOIN artifacts a ON a.path = d.to_path AND a.status = 'active'
 WHERE a.path IS NULL;
 DELETE FROM "sqlite_sequence";
-INSERT INTO "sqlite_sequence" VALUES('runs',138);
+INSERT INTO "sqlite_sequence" VALUES('runs',139);
 COMMIT;

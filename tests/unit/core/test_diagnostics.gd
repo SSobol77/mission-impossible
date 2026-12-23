@@ -35,6 +35,13 @@ func test_scrub_hides_the_user_folder_and_home() -> void:
 	assert_str(out).not_contains("alice")
 
 
+func test_scrub_hides_ip_addresses_but_no_versions_or_times() -> void:
+	var text: String = "sent to 203.0.113.7:3478, 2001:db8::8a2e:370:7334, fe80::1 and ::1"
+	assert_str(Diagnostics.scrub(text)).is_equal("sent to <address>:3478, <address>, <address> and <address>")
+	for harmless: String in ["Mesa 24.2.8", "engine 4.8.stable", "12:34:56", "Foo::bar", "res://a/b.gd:12"]:
+		assert_str(Diagnostics.scrub(harmless)).is_equal(harmless)
+
+
 func test_collect_names_build_and_tier_and_report_has_no_home_path() -> void:
 	var info: Dictionary[String, String] = Diagnostics.collect("medium")
 	assert_str(info["version"]).is_equal(str(ProjectSettings.get_setting("application/config/version")))

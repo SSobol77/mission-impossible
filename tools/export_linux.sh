@@ -17,6 +17,10 @@ mkdir -p "$out_dir" "$pkg_dir"
 "$GODOT_BIN" --headless --path . --import >/dev/null
 "$GODOT_BIN" --headless --path . --export-release "Linux" "$out_dir/sky-clans.x86_64"
 [ -x "$out_dir/sky-clans.x86_64" ] || { echo "export_linux: export produced no binary" >&2; exit 1; }
+# WebRTC extension (M9-09): Godot copies the library next to the binary and loads it from there.
+webrtc_lib=libwebrtc_native.linux.template_release.x86_64.so
+[ -f "$out_dir/$webrtc_lib" ] || { echo "export_linux: $webrtc_lib is not next to the binary" >&2; exit 1; }
+cat addons/webrtc_native/README.md addons/webrtc_native/LICENSE.* > "$out_dir/THIRD_PARTY_LICENSES.txt"
 
 # Smoke run of the exported binary (headless, a few frames). The release build must not carry
 # the debug overlay (M1-11): it announces its removal in verbose output.
@@ -26,7 +30,13 @@ if ! grep -q "DebugOverlay: removed (release build)" <<<"$smoke_log"; then
 	exit 1
 fi
 
-cp "$out_dir/sky-clans.x86_64" icon.svg LICENSE "$pkg_dir/"
+if grep -qi "gdextension\|$webrtc_lib" <<<"$(grep -i "error" <<<"$smoke_log")"; then
+	echo "export_linux: the WebRTC extension does not load" >&2
+	grep -i "error" <<<"$smoke_log" >&2
+	exit 1
+fi
+
+cp "$out_dir/sky-clans.x86_64" "$out_dir/$webrtc_lib" "$out_dir/THIRD_PARTY_LICENSES.txt" icon.svg LICENSE "$pkg_dir/"
 # User-local installer (M8-02): install.sh / uninstall.sh + desktop entry template.
 cp packaging/linux/install.sh packaging/linux/uninstall.sh packaging/linux/sky-clans.desktop "$pkg_dir/"
 chmod 755 "$pkg_dir/install.sh" "$pkg_dir/uninstall.sh"

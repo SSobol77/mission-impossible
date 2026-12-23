@@ -9,6 +9,7 @@ const MAX_TICKS: int = 900
 
 var _host: MultiplayerScreen
 var _guest: MultiplayerScreen
+var _service: ScriptedSignalService
 
 
 func before_test() -> void:
@@ -25,6 +26,10 @@ func after_test() -> void:
 	# Free at once: queued pages and duels must not outlive the test.
 	for screen: MultiplayerScreen in [_host, _guest]:
 		screen.free()
+	if _service != null:
+		_service.stop()
+		_service = null
+	Settings.set_value(&"multiplayer", &"link", MultiplayerScreen.LINK_WIFI)
 	await get_tree().process_frame
 
 
@@ -38,6 +43,8 @@ func _screen() -> MultiplayerScreen:
 
 
 func _step() -> void:
+	if _service != null:
+		_service.poll()
 	for screen: MultiplayerScreen in [_host, _guest]:
 		screen.link.poll()
 	await get_tree().physics_frame
@@ -208,6 +215,66 @@ func test_wifi_is_chosen_and_bluetooth_is_inactive() -> void:
 	assert_bool(wifi.button_pressed).is_true()
 	assert_bool(bluetooth.disabled).is_true()
 	assert_bool(bluetooth.button_pressed).is_false()
+
+
+func _go_online() -> void:
+	_service = ScriptedSignalService.new()
+	assert_int(_service.start()).is_equal(OK)
+	for screen: MultiplayerScreen in [_host, _guest]:
+		screen.link.service_url = _service.url()
+		screen.show_home()
+	_press(_host, "MP_LINK_INTERNET")
+
+
+func test_internet_is_offered_only_with_a_service() -> void:
+	Settings.set_value(&"multiplayer", &"link", MultiplayerScreen.LINK_INTERNET)
+	_guest.link.service_url = ""
+	_guest.show_home()
+	assert_bool(_button(_guest, "MP_LINK_INTERNET").disabled).is_true()
+	assert_bool(_button(_guest, "MP_LINK_WIFI").button_pressed).is_true()
+	assert_bool(_guest.is_online()).is_false()
+	_go_online()
+	assert_bool(_button(_guest, "MP_LINK_INTERNET").button_pressed).is_true()
+	assert_str(_host._home_body.text).is_equal("MP_HOME_BODY_ONLINE")
+	_press(_host, "MP_LINK_WIFI")
+	assert_str(_host._home_body.text).is_equal("MP_HOME_BODY")
+	assert_that(Settings.get_value(&"multiplayer", &"link")).is_equal(MultiplayerScreen.LINK_WIFI)
+
+
+func test_internet_duel_by_room_code() -> void:
+	_go_online()
+	_press(_host, "MP_HOST")
+	assert_str(_host._room_body.text).is_equal("MP_ROOM_OPENING")
+	assert_bool(await _until(func() -> bool: return _host._room_code.text != "")).is_true()
+	assert_str(_host._room_code.text).is_equal("ABC-234")
+	_press(_guest, "MP_JOIN")
+	assert_int(_guest.page).is_equal(MultiplayerScreen.Page.CODE)
+	for character: String in "abc23":
+		_guest._code_entry.append_character(character)
+	assert_bool(_button(_guest, "MP_CONNECT").disabled).is_true()
+	_guest._code_entry.append_character("4")
+	_press(_guest, "MP_CONNECT")
+	await _reach(_host, MultiplayerScreen.Page.LOBBY)
+	await _reach(_guest, MultiplayerScreen.Page.LOBBY)
+	_press(_host, "MP_READY")
+	_press(_guest, "MP_READY")
+	await _reach(_host, MultiplayerScreen.Page.PLAYING)
+	await _reach(_guest, MultiplayerScreen.Page.PLAYING)
+	_guest.show_home()
+	await _reach(_host, MultiplayerScreen.Page.ERROR)
+	assert_str(_host.error_reason).is_equal(NetSession.REASON_QUIT)
+
+
+func test_a_refused_room_code_leads_back_to_the_code() -> void:
+	_go_online()
+	_service.refuse_with = SignalClient.CLOSE_NO_ROOM
+	_guest.enter_room("000000")
+	await _reach(_guest, MultiplayerScreen.Page.ERROR)
+	assert_str(_guest.error_reason).is_equal(WebRtcTransport.REASON_NO_ROOM)
+	_press(_guest, "MP_ENTER_CODE")
+	assert_int(_guest.page).is_equal(MultiplayerScreen.Page.CODE)
+	_guest.go_back()
+	assert_int(_guest.page).is_equal(MultiplayerScreen.Page.HOME)
 
 
 func test_code_entry_by_grid_and_keyboard() -> void:

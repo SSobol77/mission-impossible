@@ -11,7 +11,8 @@ What the game shows, as the questionnaires ask it:
   chatter without profanity.
 - No in-app purchases, no ads, no gambling or loot boxes, no user-generated content, no chat, no
   location, no web access, no data sharing with third parties.
-- Multiplayer: a duel between two players on the same local network. They see each other's aircraft and
+- Multiplayer: a duel between two players on the same local network, or over the Internet when one gives the
+  other a room code. There is no matchmaking with strangers. They see each other's aircraft and
   a call sign from a fixed list; they cannot write, speak or send anything else.
 
 ## IARC questionnaire (Google Play Console)
@@ -29,7 +30,7 @@ Category: **Game**. Answers to the questions that apply; every other question is
 | Language (crude humour, profanity) | No. |
 | Controlled substances (drugs, alcohol, tobacco) | No. |
 | Gambling / simulated gambling | No. |
-| Users interact or exchange content | **Yes**, users interact: two-player duel on the local network. No chat, voice, text or content exchange. Expected extra label: "Users Interact". |
+| Users interact or exchange content | **Yes**, users interact: two-player duel on the local network or by room code. No chat, voice, text or content exchange. Expected extra label: "Users Interact". |
 | Shares user location | No. |
 | Digital purchases | No. |
 | Unrestricted internet access | No. |
@@ -45,7 +46,7 @@ the target audience in Play is already 13+ ([play-data-safety.md](play-data-safe
 |------|--------|
 | Parental controls / age assurance | No / No |
 | Unrestricted web access | No |
-| User-generated content, messaging and chat, advertising | No (the local duel has none of them) |
+| User-generated content, messaging and chat, advertising | No (the duel has none of them) |
 | Profanity or crude humour | None |
 | Horror or fear themes | None |
 | Alcohol, tobacco or drug use or references | None |

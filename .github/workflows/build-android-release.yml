@@ -12,6 +12,7 @@ on:
     paths:
       - "export_presets.cfg"
       - "project.godot"
+      - "addons/webrtc_native/**"
       - "tools/export_android_release.sh"
       - ".github/workflows/build-android-release.yml"
   workflow_dispatch:

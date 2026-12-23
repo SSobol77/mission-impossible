@@ -1,7 +1,9 @@
 # SPDX-License-Identifier: GPL-2.0-only
 ## One side of the two-process duel probe (M9-08, started by tools/duel_probe.py): plays MATCHES short
-## matches over ENet on 127.0.0.1 with an AI pilot and prints one JSON report with what this side saw.
-## Env: DUEL_ROLE = host | guest, DUEL_SEED (pilot randomness), DUEL_LIMIT_S (time limit of a match).
+## matches on 127.0.0.1 with an AI pilot and prints one JSON report with what this side saw.
+## Env: DUEL_ROLE = host | guest, DUEL_SEED (pilot randomness), DUEL_LIMIT_S (time limit of a match),
+## DUEL_INTERNET = 1 for a room of the signalling service (SKY_CLANS_SIGNAL_URL) and WebRTC instead of
+## ENet: the host prints "duel_room <code>", the guest gets the code in DUEL_ROOM.
 ## Exit 0 after all matches, 1 when the session ended early or the time ran out.
 extends Node
 
@@ -11,6 +13,7 @@ const LOOPBACK: String = "127.0.0.1"
 const MATCHES: int = 2
 
 var _is_host: bool = false
+var _is_internet: bool = false
 var _def: DuelDef
 var _link: DuelLink
 var _game: DuelGame
@@ -25,6 +28,7 @@ var _finish_ticks: int = -1
 
 func _ready() -> void:
 	_is_host = OS.get_environment("DUEL_ROLE") == "host"
+	_is_internet = OS.get_environment("DUEL_INTERNET") == "1"
 	_rng.seed = OS.get_environment("DUEL_SEED").to_int() * 2 + (1 if _is_host else 0)
 	_def = DUEL.duplicate()
 	_def.time_limit = maxf(OS.get_environment("DUEL_LIMIT_S").to_float(), 10.0)
@@ -36,12 +40,16 @@ func _ready() -> void:
 	_link.own_addresses = [LOOPBACK]
 	_link.accepted.connect(_on_accepted)
 	_link.ended.connect(_on_ended)
-	if _is_host:
-		var problem: StringName = _link.host()
-		if problem != &"":
-			_fail("host: %s" % problem)
-	else:
-		_link.join(LOOPBACK, EnetTransport.GAME_PORT)
+	_link.room_opened.connect(func(code: String) -> void: print("duel_room " + code))
+	var problem: StringName = _open()
+	if problem != &"":
+		_fail("cannot open the link: %s" % problem)
+
+
+func _open() -> StringName:
+	if _is_internet:
+		return _link.host_online() if _is_host else _link.join_online(OS.get_environment("DUEL_ROOM"))
+	return _link.host() if _is_host else _link.join(LOOPBACK, EnetTransport.GAME_PORT)
 
 
 func _physics_process(_delta: float) -> void:

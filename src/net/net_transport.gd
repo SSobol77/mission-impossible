@@ -40,7 +40,15 @@ func is_link_up() -> bool:
 	return false
 
 
-## Smoothed round-trip time in milliseconds; 0 before the first measurement.
+## True when nothing is left to send after `close()` and the object can be dropped. Until then its
+## owner keeps calling `poll()`.
+func is_finished() -> bool:
+	push_error("NetTransport.is_finished() is abstract")
+	return true
+
+
+## Smoothed round-trip time in milliseconds; 0 before the first measurement
+## and for links that do not measure it (NetSession has its own).
 func round_trip_ms() -> float:
 	return 0.0
 

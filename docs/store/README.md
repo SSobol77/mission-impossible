@@ -22,9 +22,10 @@ hold only while all of the following stay true; `tests/tools/test_store_privacy.
 three on every CI run:
 
 1. The Android presets request `INTERNET` and nothing else (`export_presets.cfg`).
-2. The network is used only for a duel on the local network that the player starts. Networking classes
-   (`PacketPeerUDP`, `ENetConnection`; web classes such as `HTTPRequest` nowhere) exist only in `src/net/`, and only
-   the multiplayer screens in `src/ui/multiplayer/` open those links (docs/12 §6).
+2. The network is used only for a duel that the player starts, on the local network or by room code. Networking
+   classes exist only in `src/net/`; the only ones that reach a server are `WebSocketPeer` (signalling service) and
+   `WebRTCPeerConnection`, in one file each; and only the multiplayer screens in `src/ui/multiplayer/` open links
+   (docs/12 §6).
 3. The diagnostic log path in the policy matches `Diagnostics.LOG_PATH` (ADR-011).
 4. No third-party SDK (ads, analytics, crash reporting, sign-in) is linked.
 
