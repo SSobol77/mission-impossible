@@ -1,31 +1,13 @@
 # SPDX-License-Identifier: GPL-2.0-only
 ## Host-authoritative duel over the loopback transport (M9-04, docs/12-multiplayer.md §3, §7):
-## two complete arenas in one process, both pilots are AI, network conditions are simulated.
+## two complete worlds in one process, both pilots are AI, network conditions are simulated.
 extends GdUnitTestSuite
 
-const AIRCRAFT_SCENE: PackedScene = preload("res://src/flight/aircraft.tscn")
-const BANDS: AltitudeBandsDef = preload("res://content/flight/altitude_bands.tres")
-const BLUE_DEF: AircraftDef = preload("res://content/aircraft/blue_fighter_t1.tres")
-const RED_DEF: AircraftDef = preload("res://content/aircraft/red_fighter_t1.tres")
+const DUEL: DuelDef = preload("res://content/multiplayer/duel.tres")
 const PILOT: AiProfileDef = preload("res://content/ai/fighter_pilot.tres")
 const DELTA: float = 1.0 / 60.0
 const MATCH_TICKS: int = 7200
 const SETTLE_TICKS: int = 60
-
-
-## One side of the duel with its own aircraft and pools.
-class World:
-	extends RefCounted
-	var root: Node3D = Node3D.new()
-	var arena: DuelArena = DuelArena.new()
-	var projectiles: ProjectilePool = ProjectilePool.new()
-	var missiles: MissilePool = MissilePool.new()
-
-	func step() -> void:
-		arena.blue._physics_process(DELTA)
-		arena.red._physics_process(DELTA)
-		projectiles.step(DELTA)
-		missiles.step(DELTA)
 
 
 ## State of the host after a snapshot tick, to compare the guest with it.
@@ -35,34 +17,29 @@ class Truth:
 	var lives: Vector2i = Vector2i.ZERO
 
 
-func _world() -> World:
-	var world: World = World.new()
-	add_child(world.root)
-	auto_free(world.root)
-	world.root.add_child(world.projectiles)
-	world.root.add_child(world.missiles)
-	world.arena.blue_spawn = Vector2(-60.0, 350.0)
-	world.arena.red_spawn = Vector2(60.0, -350.0)
-	var bounds: MissionBoundsDef = MissionBoundsDef.new()
-	world.arena.blue = _aircraft(world, BLUE_DEF, bounds)
-	world.arena.red = _aircraft(world, RED_DEF, bounds)
-	world.arena.reset()
-	for node: Node in [world.projectiles, world.missiles, world.arena.blue, world.arena.red]:
-		node.set_physics_process(false)
-		node.set_process(false)
+## The real rules, but without limits that would end the match early, and with closer spawns.
+func _endless() -> DuelDef:
+	var def: DuelDef = DUEL.duplicate()
+	def.score_limit = 99
+	def.time_limit = 1800.0
+	def.blue_spawn = Vector2(-60.0, 350.0)
+	def.red_spawn = Vector2(60.0, -350.0)
+	return def
+
+
+func _world() -> DuelWorld:
+	var world: DuelWorld = DuelWorld.new(_endless(), Team.Faction.BLUE)
+	add_child(world)
+	auto_free(world)
+	world.process_mode = Node.PROCESS_MODE_DISABLED
 	return world
 
 
-func _aircraft(world: World, definition: AircraftDef, bounds: MissionBoundsDef) -> Aircraft:
-	var aircraft: Aircraft = AIRCRAFT_SCENE.instantiate()
-	aircraft.definition = definition
-	aircraft.band_heights = BANDS
-	aircraft.mission_bounds = bounds
-	world.root.add_child(aircraft)
-	aircraft.projectile_pool = world.projectiles
-	aircraft.missile_pool = world.missiles
-	world.projectiles.register_target(aircraft.combat_target)
-	return aircraft
+func _step(world: DuelWorld) -> void:
+	world.blue._physics_process(DELTA)
+	world.red._physics_process(DELTA)
+	world.projectiles.step(DELTA)
+	world.missiles.step(DELTA)
 
 
 func _pilot(aircraft: Aircraft, seed_value: int) -> AiInputSource:
@@ -86,11 +63,11 @@ func _play(delay: int, loss: float) -> Dictionary[String, Variant]:
 	var guest_session: NetSession = NetSession.new(pair[1], false, hello)
 	host_session.accepted.connect(host_session.set_ready)
 	guest_session.accepted.connect(guest_session.set_ready)
-	var host_world: World = _world()
-	var guest_world: World = _world()
-	host_world.arena.blue.input_source = _pilot(host_world.arena.blue, 11)
-	var host: DuelHost = DuelHost.new(host_session, host_world.arena)
-	var guest: DuelGuest = DuelGuest.new(guest_session, guest_world.arena, _pilot(guest_world.arena.red, 12))
+	var host_world: DuelWorld = _world()
+	var guest_world: DuelWorld = _world()
+	host_world.blue.input_source = _pilot(host_world.blue, 11)
+	var host: DuelHost = DuelHost.new(host_session, host_world)
+	var guest: DuelGuest = DuelGuest.new(guest_session, guest_world, _pilot(guest_world.red, 12))
 	var truth: Dictionary[int, Truth] = {}
 	var mismatches: int = 0
 	var replay_usec: int = 0
@@ -98,22 +75,24 @@ func _play(delay: int, loss: float) -> Dictionary[String, Variant]:
 	var iterations: int = 0
 	while host.tick < MATCH_TICKS and iterations < MATCH_TICKS + 600:
 		iterations += 1
+		host_session.poll()
 		if host.before_tick():
-			host_world.step()
+			_step(host_world)
 			host.after_tick()
 			var now: Truth = Truth.new()
-			now.hp = Vector2(host_world.arena.blue.health.hp, host_world.arena.red.health.hp)
+			now.hp = Vector2(host_world.blue.health.hp, host_world.red.health.hp)
 			now.lives = Vector2i(host.blue_life, host.red_life)
 			truth[host.tick] = now
 		var before: int = guest.last_host_tick
 		var started: int = Time.get_ticks_usec()
+		guest_session.poll()
 		var moving: bool = guest.before_tick()
 		replay_usec += Time.get_ticks_usec() - started
 		if guest.last_host_tick != before:
 			checked += 1
 			mismatches += 0 if _matches(guest, truth[guest.last_host_tick]) else 1
 		if moving:
-			guest_world.step()
+			_step(guest_world)
 			guest.after_tick()
 	for i: int in SETTLE_TICKS:
 		host_session.poll()
@@ -139,8 +118,8 @@ func _play(delay: int, loss: float) -> Dictionary[String, Variant]:
 
 
 func _matches(guest: DuelGuest, truth: Truth) -> bool:
-	var hp: Vector2 = Vector2(guest.arena.blue.health.hp, guest.arena.red.health.hp)
-	var lives: Vector2i = Vector2i(guest.blue_life, guest.red_life)
+	var hp: Vector2 = Vector2(guest.world.blue.health.hp, guest.world.red.health.hp)
+	var lives: Vector2i = Vector2i(guest.life_of(Team.Faction.BLUE), guest.life_of(Team.Faction.RED))
 	return hp.is_equal_approx(truth.hp) and lives == truth.lives
 
 
@@ -184,28 +163,30 @@ func test_guest_shows_missiles_and_flares_only_when_the_host_reports_them() -> v
 	var guest_session: NetSession = NetSession.new(pair[1], false, hello)
 	host_session.accepted.connect(host_session.set_ready)
 	guest_session.accepted.connect(guest_session.set_ready)
-	var host_world: World = _world()
-	var guest_world: World = _world()
-	var host: DuelHost = DuelHost.new(host_session, host_world.arena)
+	var host_world: DuelWorld = _world()
+	var guest_world: DuelWorld = _world()
+	var host: DuelHost = DuelHost.new(host_session, host_world)
 	var press: ControlIntent = ControlIntent.new()
 	press.special = true
 	press.fire_secondary = true
-	var guest: DuelGuest = DuelGuest.new(guest_session, guest_world.arena, ReplayInputSource.new([press]))
-	var charges: int = guest_world.arena.red.flare_charges
+	var guest: DuelGuest = DuelGuest.new(guest_session, guest_world, ReplayInputSource.new([press]))
+	var charges: int = guest_world.red.flare_charges
 	var released: Array[int] = []
-	guest_world.arena.red.flares_released.connect(func(left: int, _decoyed: int) -> void: released.append(left))
+	guest_world.red.flares_released.connect(func(left: int, _decoyed: int) -> void: released.append(left))
 	for i: int in 40:
+		host_session.poll()
+		guest_session.poll()
 		if host.before_tick():
-			host_world.step()
+			_step(host_world)
 			host.after_tick()
 		if guest.before_tick():
-			guest_world.step()
+			_step(guest_world)
 			guest.after_tick()
 	assert_int(released.size()).is_equal(1)
-	assert_int(guest_world.arena.red.flare_charges).is_equal(charges - 1)
+	assert_int(guest_world.red.flare_charges).is_equal(charges - 1)
 	assert_int(guest_world.missiles.active_count()).is_equal(0)
-	var target: CombatTarget = host_world.arena.red.combat_target
-	host_world.arena.blue.show_missile_launch(target)
+	var target: CombatTarget = host_world.red.combat_target
+	host_world.blue.show_missile_launch(target)
 	guest.session.poll()
 	assert_int(guest_world.missiles.active_count()).is_equal(1)
-	assert_int(guest_world.arena.red.combat_target.incoming_missiles).is_equal(1)
+	assert_int(guest_world.red.combat_target.incoming_missiles).is_equal(1)

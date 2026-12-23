@@ -34,12 +34,11 @@ func _samples() -> Array[NetMessage]:
 	hello.call_sign = 9
 	var welcome: NetMessage.Welcome = NetMessage.Welcome.new()
 	welcome.match_seed = -5000000000
-	welcome.guest_team = Team.Faction.BLUE
 	welcome.call_sign = 4
 	var reject: NetMessage.Reject = NetMessage.Reject.new()
 	reject.reason = NetMessage.Reject.Reason.CONTENT
 	var start: NetMessage.Start = NetMessage.Start.new()
-	start.host_tick = 4000000000
+	start.guest_team = Team.Faction.BLUE
 	var input: NetMessage.InputFrame = NetMessage.InputFrame.new()
 	input.newest_tick = 1200
 	input.intents = [_intent(-1.0, 0.0, -1, 7), _intent(1.0, -1.0, 1, 2), _intent(0.0, 1.0, 0, 5)]
@@ -87,7 +86,6 @@ func test_decoded_values_are_the_sent_ones() -> void:
 	var samples: Array[NetMessage] = _samples()
 	var welcome: NetMessage.Welcome = NetCodec.decode(NetCodec.encode(samples[1])) as NetMessage.Welcome
 	assert_int(welcome.match_seed).is_equal(-5000000000)
-	assert_int(welcome.guest_team).is_equal(Team.Faction.BLUE)
 	var input: NetMessage.InputFrame = NetCodec.decode(NetCodec.encode(samples[5])) as NetMessage.InputFrame
 	var sent: NetMessage.InputFrame = samples[5] as NetMessage.InputFrame
 	assert_int(input.newest_tick).is_equal(1200)
@@ -163,9 +161,9 @@ func test_values_out_of_range_are_refused() -> void:
 		var snapshot: NetMessage.Snapshot = NetMessage.Snapshot.new()
 		snapshot.red = state
 		assert_object(NetCodec.decode(NetCodec.encode(snapshot))).is_null()
-	var welcome: PackedByteArray = NetCodec.encode(_samples()[1])
-	welcome[NetCodec.HEADER_BYTES + 8] = Team.Faction.NEUTRAL
-	assert_object(NetCodec.decode(welcome)).is_null()
+	var start: PackedByteArray = NetCodec.encode(NetMessage.Start.new())
+	start[NetCodec.HEADER_BYTES] = Team.Faction.NEUTRAL
+	assert_object(NetCodec.decode(start)).is_null()
 
 
 ## Seeded fuzzing: random bodies behind a valid header. Accepted packets must obey the ranges.

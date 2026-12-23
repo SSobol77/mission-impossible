@@ -7,7 +7,7 @@ Nothing in this document is implemented until the matching M9 issue is closed.
 ## 1. Scope
 
 **Mode: Duel.** One human flies Blue, the other Red, on the test-flight arena used by Dogfight.
-Equal-tier fighters, no AI fighters, no AA guns. First to 5 kills wins; after 5 minutes the higher score
+Tier 1 fighters (`DuelDef.validate()` demands equal role and tier), no AI fighters, no AA guns. First to 5 kills wins; after 5 minutes the higher score
 wins, equal scores are a draw. A crash without a killer gives no point. Respawn after the normal delay.
 These numbers are balance data (`content/multiplayer/duel.tres`), not code.
 
@@ -153,8 +153,9 @@ Steering is sent as 8-bit steps, so the guest simulates the quantised intent (`N
 the raw one. `var_to_bytes` with objects, RPC and `MultiplayerSynchronizer` are not used: a hostile peer must
 never reach object decoding, and the layout must stay testable byte by byte.
 
-**Handshake:** `HELLO` (protocol version, build id, content hash) → `WELCOME` (match seed, rules, sides) → `READY`
-from both → `START` (host tick). A version or content hash mismatch ends with a clear message, never a partial match.
+**Handshake:** `HELLO` (protocol version, build id, content hash) → `WELCOME` (match seed, session token) → `READY`
+from both → `START` (side of the guest). After the match end both sides send `READY` again for a rematch; the sides
+swap and every `START` moves to the next token, so late packets of the previous match are ignored. A version or content hash mismatch ends with a clear message, never a partial match.
 
 ## 5. Failure modes
 

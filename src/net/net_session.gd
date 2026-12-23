@@ -2,7 +2,9 @@
 ## Handshake, keep-alive and packet hygiene of one duel over any NetTransport
 ## (docs/12-multiplayer.md §4, §5). It knows nothing about aircraft.
 ##
-## HELLO -> WELCOME -> READY from both sides -> START -> running. `poll()` runs once per physics
+## HELLO -> WELCOME -> READY from both sides -> START -> running -> `finish_match()` on both sides ->
+## READY again for a rematch. Every START moves both sides to the next session token, so late packets
+## of the previous match are ignored. `poll()` runs once per physics
 ## tick; all time limits are counted in ticks. `ended` is emitted exactly once.
 class_name NetSession
 extends RefCounted
@@ -40,6 +42,8 @@ var is_host: bool = false
 var state: State = State.CONNECTING
 var in_trouble: bool = false
 var match_seed: int = 0
+## Side of the guest in the current or last match; swaps on every rematch.
+var guest_team: Team.Faction = Team.Faction.BLUE
 ## Peer's HELLO (host side) or WELCOME (guest side) data.
 var peer_call_sign: int = 0
 var peer_options: int = 0
@@ -102,6 +106,15 @@ func set_ready() -> void:
 	_self_ready = true
 	send(NetMessage.Ready.new(), NetTransport.Channel.RELIABLE)
 	_start_when_ready()
+
+
+## The match is decided; the link stays open and waits for `set_ready()` from both sides.
+func finish_match() -> void:
+	if state != State.RUNNING:
+		return
+	_self_ready = false
+	_peer_ready = false
+	state = State.LOADING
 
 
 ## Leaves the duel and tells the peer why.
@@ -168,6 +181,7 @@ func _dispatch(message: NetMessage) -> void:
 				_start_when_ready()
 		NetMessage.Type.START:
 			if not is_host and state == State.LOADING and _self_ready:
+				guest_team = (message as NetMessage.Start).guest_team
 				_run()
 		NetMessage.Type.PING:
 			var pong: NetMessage.Pong = NetMessage.Pong.new()
@@ -241,11 +255,15 @@ func _reject(wire: NetMessage.Reject.Reason, reason: StringName) -> void:
 
 func _start_when_ready() -> void:
 	if is_host and _self_ready and _peer_ready:
-		send(NetMessage.Start.new(), NetTransport.Channel.RELIABLE)
+		guest_team = Team.Faction.RED if guest_team == Team.Faction.BLUE else Team.Faction.BLUE
+		var start: NetMessage.Start = NetMessage.Start.new()
+		start.guest_team = guest_team
+		send(start, NetTransport.Channel.RELIABLE)
 		_run()
 
 
 func _run() -> void:
+	_token = maxi((_token + 1) & 0xFFFFFFFF, 1)
 	state = State.RUNNING
 	started.emit()
 

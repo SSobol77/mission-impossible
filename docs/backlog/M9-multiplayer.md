@@ -50,8 +50,8 @@ depends: M9-04
 **Scope:** `DuelDef` in `content/multiplayer/duel.tres` (score limit, time limit, spawns, aircraft), score, draw, match end, rematch with swapped host side.
 
 **Acceptance criteria**
-- [ ] Match ends at the score limit or the time limit with the same result on both sides; draw handled.
-- [ ] Campaign saves, credits and upgrades are untouched by a duel (test).
+- [x] Match ends at the score limit or the time limit with the same result on both sides; draw handled.
+- [x] Campaign saves, credits and upgrades are untouched by a duel (test).
 
 ## [M9-06] Multiplayer screens: host, join, lobby, duel HUD
 labels: type:feature, area:ui, prio:P0, size:M
