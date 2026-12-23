@@ -94,7 +94,7 @@ Risks accepted: x.0 release is fresh → pin 4.8.x, upgrade to the first patch r
   user data and home paths replaced by `user://` and `~`. Players paste it into a GitHub issue themselves.
   Store consoles (Play Console Android vitals, App Store Connect crash reports from users who share analytics
   with developers) give aggregate crash data without any code in the game.
-- **Consequences:** No `INTERNET` permission, no consent screen; privacy answers stay "no data collected".
+- **Consequences:** No `INTERNET` permission for reporting (local multiplayer requests it since M9-07, ADR-012), no consent screen; privacy answers stay "no data collected".
   Crashes are seen later and only when players report them; revisit for a post-launch update if store crash
   rates (vitals) show a problem that logs cannot explain.
 

@@ -3,7 +3,7 @@
 <!-- Draft for owner and counsel review. Publish next to the privacy policy: HTML page from
 tools/gen_store_pages.py, see publisher.md. Comments are not published. -->
 
-_Effective date: 22 December 2026. Applies to Sky Clans 1.0 on Android, iOS and Linux._
+_Effective date: 23 December 2026. Applies to Sky Clans 1.0 on Android, iOS and Linux._
 
 ## English
 
@@ -22,9 +22,13 @@ you distribute must not be presented as the official one.
 **Price and purchases.** Sky Clans is free of charge. It contains no in-app purchases, no ads and
 no subscriptions. Credits, stars and upgrades in the game have no monetary value.
 
-**Offline play and your saves.** The game works offline and has no accounts. Saves and settings
+**Offline play and your saves.** The campaign works offline and the game has no accounts. Saves and settings
 are stored only on your device; uninstalling the game or clearing its data deletes them, and we
 cannot restore them.
+
+**Multiplayer.** Two-player duels connect your device directly to the other player's device on your
+local network. We run no game server and do not promise that a connection is possible on every
+network. Play only with people you trust to be on that network.
 
 **Store terms.** Downloads from Google Play or the App Store are also subject to that store's
 terms. If you install from the App Store, Apple's standard licence terms apply only to the extent
@@ -57,9 +61,13 @@ rozpowszechniana przez Ciebie zmieniona wersja nie może być przedstawiana jako
 **Cena i zakupy.** Sky Clans jest bezpłatna. Nie zawiera zakupów w aplikacji, reklam ani
 subskrypcji. Kredyty, gwiazdki i ulepszenia w grze nie mają wartości pieniężnej.
 
-**Gra offline i zapisy.** Gra działa bez internetu i nie ma kont. Zapisy i ustawienia są tylko na
+**Gra offline i zapisy.** Kampania działa bez internetu, a gra nie ma kont. Zapisy i ustawienia są tylko na
 Twoim urządzeniu; odinstalowanie gry lub wyczyszczenie jej danych usuwa je i nie możemy ich
 przywrócić.
+
+**Gra wieloosobowa.** Pojedynek dwóch graczy łączy Twoje urządzenie bezpośrednio z urządzeniem drugiego
+gracza w Twojej sieci lokalnej. Nie prowadzimy serwera gry i nie obiecujemy, że połączenie uda się
+w każdej sieci. Graj tylko z osobami, którym ufasz w tej sieci.
 
 **Regulaminy sklepów.** Pobranie z Google Play lub App Store podlega także regulaminowi sklepu.
 Przy instalacji z App Store standardowe warunki licencji Apple obowiązują tylko w zakresie, w jakim

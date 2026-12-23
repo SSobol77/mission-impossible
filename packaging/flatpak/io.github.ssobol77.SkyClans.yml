@@ -17,7 +17,9 @@ finish-args:
   - --socket=pulseaudio
   # Gamepads (/dev/input); needs Flatpak >= 1.15.6 (Debian 13 ships 1.16, Fedora is newer).
   - --device=input
-  # No --share=network and no --filesystem: the game is offline and keeps saves in
+  # Two-player duels on the local network (M9-07); sockets open only on the Multiplayer screens.
+  - --share=network
+  # No --filesystem: the game keeps saves in
   # ~/.var/app/io.github.ssobol77.SkyClans/data/godot/app_userdata/Sky Clans.
 modules:
   - name: sky-clans

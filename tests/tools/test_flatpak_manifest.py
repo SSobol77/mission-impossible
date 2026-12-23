@@ -42,10 +42,9 @@ class FlatpakManifestTest(unittest.TestCase):
         args = _manifest()["finish-args"]
         self.assertEqual(set(args), {
             "--socket=wayland", "--socket=fallback-x11", "--share=ipc", "--device=dri",
-            "--socket=pulseaudio", "--device=input"})
+            "--socket=pulseaudio", "--device=input", "--share=network"})
         for arg in args:
             self.assertFalse(arg.startswith("--filesystem"), arg)
-            self.assertNotEqual(arg, "--share=network")
 
     def test_ids_match_across_manifest_desktop_and_metainfo(self) -> None:
         manifest = _manifest()
@@ -77,13 +76,16 @@ class FlatpakManifestTest(unittest.TestCase):
         versions = [release.get("version") for release in root.iter("release")]
         self.assertIn(_project_version(), versions)
 
-    def test_metainfo_has_no_network_claims_and_an_oars_rating(self) -> None:
+    def test_metainfo_rates_player_interaction_without_chat_or_data(self) -> None:
         root = ET.parse(METAINFO).getroot()
         rating = root.find("content_rating")
         self.assertIsNotNone(rating)
         assert rating is not None
         self.assertEqual(rating.get("type"), "oars-1.1")
         ids = {attr.get("id") for attr in rating.iter("content_attribute")}
+        # "mild" = players interact in the game without any chat (M9-07).
+        levels = {attr.get("id"): attr.text for attr in rating.iter("content_attribute")}
+        self.assertEqual(levels.get("social-chat"), "mild")
         self.assertNotIn("social-info", ids)
         self.assertNotIn("money-purchasing", ids)
 
