@@ -53,6 +53,9 @@ var peer_options: int = 0
 var peer_version: int = -1
 var round_trip_ms: float = 0.0
 var bad_packets: int = 0
+## Traffic of this side, for the budgets of docs/12 §3.3.
+var sent_bytes: int = 0
+var largest_packet: int = 0
 
 var _transport: NetTransport
 var _hello: NetMessage.Hello
@@ -98,7 +101,10 @@ func poll() -> void:
 
 func send(message: NetMessage, channel: NetTransport.Channel) -> void:
 	message.token = _token
-	_transport.send(channel, NetCodec.encode(message))
+	var bytes: PackedByteArray = NetCodec.encode(message)
+	if _transport.send(channel, bytes) == OK:
+		sent_bytes += bytes.size()
+		largest_packet = maxi(largest_packet, bytes.size())
 
 
 ## This side has loaded the arena.
