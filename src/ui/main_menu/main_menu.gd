@@ -2,7 +2,7 @@
 ## Shared menu for keyboard, gamepad and touch. Only one page owns focus.
 ## M5-09: Continue resumes the last played save slot on the campaign map; Campaign opens the slot
 ## picker; Settings opens the settings tabs. The last row holds the language
-## button (globe) and Exit. Multiplayer opens a notice until the network game exists.
+## button (globe) and Exit. Multiplayer opens its own screens (M9-06).
 class_name MainMenu
 extends Control
 
@@ -94,7 +94,7 @@ func _ready() -> void:
 	# Apple does not allow an app to close itself; players leave with the home gesture.
 	_exit_button.visible = not OS.has_feature("ios")
 	_exit_button.pressed.connect(exit_game)
-	_multiplayer_button.pressed.connect(_show_info.bind(_multiplayer_button))
+	_multiplayer_button.pressed.connect(func() -> void: _go(MultiplayerScreen.PATH))
 	# The settings tab shows the same choice: keep both in step.
 	language_picker.language_chosen.connect(func(_tag: String) -> void: settings_panel.refresh())
 	_dogfight_setup.start_requested.connect(_on_dogfight_start)
@@ -144,9 +144,6 @@ func _show_info(source: Button) -> void:
 			+ tr("MENU_AUTHOR")
 			+ "  Siergej Sobolewski\n© 2027 Siergej Sobolewski"
 		)
-	elif source == _multiplayer_button:
-		_body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		_body.text = tr("MULTIPLAYER_SOON")
 	else:
 		_body.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		var sections: PackedStringArray = [

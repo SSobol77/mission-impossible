@@ -60,8 +60,8 @@ depends: M9-03, M9-05
 **Scope:** Behind the main-menu Multiplayer entry: Host, Join (found games, address code), lobby with ready state, duel score and latency on the HUD, result and rematch, and all error states of docs/12 §5.
 
 **Acceptance criteria**
-- [ ] Complete flow works with touch, gamepad and keyboard; texts in all four languages; layout audit passes.
-- [ ] Every failure in docs/12 §5 leads to a screen with a next step, never to a frozen match.
+- [x] Complete flow works with touch, gamepad and keyboard; texts in all four languages; layout audit passes.
+- [x] Every failure in docs/12 §5 leads to a screen with a next step, never to a frozen match.
 
 ## [M9-07] Network permissions, privacy documents and store answers
 labels: type:tech, area:platform, prio:P0, size:M
@@ -87,7 +87,7 @@ depends: M9-05, M9-03
 labels: type:feature, area:core, prio:P1, size:L
 depends: M9-06, M9-07
 
-**Scope:** `WebRtcTransport` with the pinned `webrtc-native` extension, signalling service (docs/12 §2.2), room-code screens, IP address notice. Owner decision needed first: hosting and running cost of the service.
+**Scope:** `WebRtcTransport` with the pinned `webrtc-native` extension, signalling service (docs/12 §2.2), room-code screens, IP address notice. Owner decision needed first: hosting and running cost of the service. On the multiplayer home page the player selects the connection; the last choice is stored (docs/12 §2.4).
 
 **Acceptance criteria**
 - [ ] Two devices on different networks finish a duel by room code; traffic is encrypted.
@@ -107,7 +107,7 @@ depends: M9-04
 labels: type:feature, area:platform, prio:P2, size:L
 depends: M9-10, M9-06, M9-07
 
-**Scope:** Production plugins, `BluetoothTransport`, pairing screens, permissions. Only if M9-10 passes its gate; otherwise closed as not planned.
+**Scope:** Production plugins, `BluetoothTransport`, pairing screens, entry in the connection selector (docs/12 §2.4), permissions. Only if M9-10 passes its gate; otherwise closed as not planned.
 
 **Acceptance criteria**
 - [ ] A duel over Bluetooth finishes on every phone pair of M9-10 with both radios' permissions granted, and denial is handled.

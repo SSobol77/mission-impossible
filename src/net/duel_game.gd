@@ -2,7 +2,8 @@
 ## Runs duels over one NetSession: builds the match, drives host or guest once per physics tick, and
 ## handles match end and rematch (docs/12-multiplayer.md §3, §4). No UI and no campaign access.
 ##
-## The session must have finished its handshake (state LOADING) or do so later. The node owns the
+## The session must have finished its handshake (state LOADING) or do so later. A match starts only
+## after `set_ready()` on both sides. The node owns the
 ## session from then on: it polls it, and closes it when it leaves the tree.
 class_name DuelGame
 extends Node3D
@@ -65,10 +66,6 @@ func _ready() -> void:
 	session.ended.connect(_on_session_ended)
 	# The first world exists before the match, so that the lobby has a background and START costs little.
 	_build_world(Team.Faction.BLUE)
-	if session.state == NetSession.State.LOADING:
-		session.set_ready()
-	else:
-		session.accepted.connect(session.set_ready, CONNECT_ONE_SHOT)
 
 
 func _exit_tree() -> void:
@@ -98,8 +95,9 @@ func seconds_left() -> float:
 	return maxf(def.time_limit - float(tick) / Engine.physics_ticks_per_second, 0.0)
 
 
-## After `match_ended`: this side wants to play again. The match starts when both sides asked.
-func request_rematch() -> void:
+## This side wants to play, before the first match and after every `match_ended`. The match starts
+## when both sides asked.
+func set_ready() -> void:
 	session.set_ready()
 
 

@@ -14,6 +14,8 @@ signal accepted
 signal started
 ## Validated packet of the running match (INPUT, SNAPSHOT or EVENT).
 signal message_received(message: NetMessage)
+## One side is ready for the next match, or a match ended.
+signal readiness_changed
 ## The peer has been silent for a second, or is back.
 signal trouble_changed(active: bool)
 signal ended(reason: StringName)
@@ -104,6 +106,7 @@ func set_ready() -> void:
 	if state != State.LOADING or _self_ready:
 		return
 	_self_ready = true
+	readiness_changed.emit()
 	send(NetMessage.Ready.new(), NetTransport.Channel.RELIABLE)
 	_start_when_ready()
 
@@ -115,6 +118,15 @@ func finish_match() -> void:
 	_self_ready = false
 	_peer_ready = false
 	state = State.LOADING
+	readiness_changed.emit()
+
+
+func is_self_ready() -> bool:
+	return _self_ready
+
+
+func is_peer_ready() -> bool:
+	return _peer_ready
 
 
 ## Leaves the duel and tells the peer why.
@@ -178,6 +190,7 @@ func _dispatch(message: NetMessage) -> void:
 		NetMessage.Type.READY:
 			if state == State.LOADING:
 				_peer_ready = true
+				readiness_changed.emit()
 				_start_when_ready()
 		NetMessage.Type.START:
 			if not is_host and state == State.LOADING and _self_ready:
