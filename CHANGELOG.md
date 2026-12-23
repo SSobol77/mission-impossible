@@ -7,7 +7,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [S
 
 ### Added
 - Gunsight in missions, Dogfight and duels: aiming ring, lead marker, distance, climb/dive hint and a clear sign when a shot will hit; missile lock progress around it.
-- Loop: E, LB or a double tap on ▲.
+- Loop: E, LB or the LOOP button on the touch screen.
 - Main menu: Exit game button (not on iOS) and a Multiplayer button.
 - Multiplayer: duels for two players on the same Wi-Fi network or phone hotspot. Host a game or join one from the list or by code; score, latency and rematch included.
 - Multiplayer over the Internet: the host gets a room code and the other player enters it; the connection is encrypted and goes directly from device to device.
@@ -15,6 +15,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [S
 
 ### Changed
 - Altitude is flown like a fighter stick: Down arrow (or right stick back) climbs, Up arrow dives, release to hold any height. Q and E no longer change altitude; E flies a loop.
+- Touch screen: the left stick flies like a fighter stick, down (back) climbs and up (forward) dives. A lever on the right sets the speed; the ▲/▼ buttons are gone.
 - Guns aim up and down, so aircraft at different heights can hit each other.
 - Smoother flight: turns, climbs and dives build up and fade instead of switching.
 - Duels need the same new version on both devices.
@@ -22,6 +23,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [S
 - Main menu: one globe button with the language code (EN, PL, RU, ZH) replaces the row of language buttons.
 
 ### Fixed
+- The LOCK warning stands next to the gunsight instead of being cut off in the corner of the screen.
 - Phones: the HP bar no longer runs across the player's aircraft, and distance labels no longer touch their arrows.
 - Main menu: the logo is the clean original picture and smaller, instead of a coarse traced version that filled half the screen.
 - Text scale 150 %: the ammo panel stays on the screen and radio messages no longer cover the aircraft.

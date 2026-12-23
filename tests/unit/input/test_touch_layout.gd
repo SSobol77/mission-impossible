@@ -6,6 +6,8 @@ extends GdUnitTestSuite
 const CASES: Array[Dictionary] = [
 	{"name": "16:9", "size": Vector2(1920, 1080), "safe": Rect2(0, 0, 1920, 1080)},
 	{"name": "19.5:9 notch", "size": Vector2(2340, 1080), "safe": Rect2(96, 0, 2148, 1046)},
+	# A 360 dp high phone at density 2.4.
+	{"name": "20:9 small phone", "size": Vector2(1920, 864), "safe": Rect2(72, 0, 1776, 864)},
 	{"name": "4:3 tablet", "size": Vector2(1920, 1440), "safe": Rect2(0, 0, 1920, 1440)},
 	{"name": "portrait phone", "size": Vector2(1080, 1920), "safe": Rect2(48, 80, 984, 1760)},
 ]
@@ -45,6 +47,22 @@ func test_buttons_inside_safe_area_and_not_overlapping() -> void:
 					. override_failure_message("buttons %d and %d overlap: %s" % [a, b, _describe(l)])
 					. is_true()
 				)
+
+
+func test_lever_is_safe_clear_of_other_controls_and_large_enough() -> void:
+	for l: TouchLayout in _all_layouts():
+		var lever: Rect2 = l.lever_rect
+		assert_bool(l.safe_rect.grow(0.5).encloses(lever)).override_failure_message(_describe(l)).is_true()
+		assert_float(lever.size.x / l.px_per_dp).is_greater_equal(TouchLayout.MIN_TARGET_DP - 1e-3)
+		assert_float(lever.size.y / l.px_per_dp).is_greater_equal(TouchLayout.LEVER_MIN_HEIGHT_DP - 1e-3)
+		for button: TouchLayout.TouchButton in l.centers:
+			var c: Vector2 = l.centers[button]
+			var gap: float = c.distance_to(c.clamp(lever.position, lever.end)) - l.radii[button]
+			assert_float(gap).override_failure_message("button %d: %s" % [button, _describe(l)]).is_greater_equal(0.0)
+		var radar: Vector2 = l.radar_center
+		assert_float(radar.distance_to(radar.clamp(lever.position, lever.end))).is_greater_equal(l.radar_radius)
+		for notch: int in [-1, 0, 1]:
+			assert_int(l.lever_notch(l.lever_knob(notch).y)).is_equal(notch)
 
 
 func test_touch_targets_at_least_48_dp() -> void:

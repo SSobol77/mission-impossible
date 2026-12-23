@@ -35,7 +35,7 @@ front line of the campaign.
   35° up or down, so aircraft at different heights can hit each other from a distance.
 - Pilots can fly a **loop**: a full vertical circle that ends at the entry height and heading and costs a quarter
   of the speed. A pursuer flies past, and the guns point backwards at the top.
-- Rationale: keeps touch controls 2-axis + 2 buttons for altitude, removes 3D disorientation,
+- Rationale: one touch stick flies turns and altitude (M8-11), removes 3D disorientation,
   allows true 3D visuals (banking, shadows, contrails using Godot 4.8 native 3D trails).
 
 ## 4. Core loop

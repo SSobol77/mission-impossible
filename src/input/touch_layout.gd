@@ -2,13 +2,14 @@
 ## Geometry of the on-screen touch controls (docs/06-controls-ux.md §1, UI-HUD-TOUCH).
 ##
 ## Pure computation: given viewport size, safe area, density, user size scale and handedness, it
-## places the concentric radar/joystick and round buttons. Sizes are in dp; every button target
-## is at least 48 dp. Left-handed layout mirrors the cluster and buttons inside the safe area.
+## places the concentric radar/joystick, the round buttons and the throttle lever. Sizes are in dp;
+## every target is at least 48 dp wide. The lever has three notches (slow, cruise, fast). The
+## left-handed layout mirrors all controls inside the safe area.
 class_name TouchLayout
 extends RefCounted
 
 ## Named `TouchButton` because `Button` would clash with the built-in Control class.
-enum TouchButton { FIRE = 0, SECONDARY = 1, ALTITUDE_UP = 2, ALTITUDE_DOWN = 3, SPECIAL = 4, PAUSE = 5 }
+enum TouchButton { FIRE = 0, SECONDARY = 1, LOOP = 2, SPECIAL = 3, PAUSE = 4 }
 
 const MIN_TARGET_DP: float = 48.0
 const MARGIN_DP: float = 20.0
@@ -21,11 +22,13 @@ const STICK_RADIUS_DP: float = 52.0
 const RADIUS_DP: Dictionary[TouchButton, float] = {
 	TouchButton.FIRE: 54.0,
 	TouchButton.SECONDARY: 36.0,
-	TouchButton.ALTITUDE_UP: 32.0,
-	TouchButton.ALTITUDE_DOWN: 32.0,
+	TouchButton.LOOP: 28.0,
 	TouchButton.SPECIAL: 36.0,
 	TouchButton.PAUSE: 26.0,
 }
+## Throttle lever (width, height); on low screens it gets shorter, but never below three 40 dp notches.
+const LEVER_DP: Vector2 = Vector2(52.0, 142.0)
+const LEVER_MIN_HEIGHT_DP: float = 120.0
 const MIN_SCALE: float = 0.8
 const MAX_SCALE: float = 1.3
 
@@ -42,6 +45,7 @@ var radar_center: Vector2
 var radar_radius: float
 var stick_center: Vector2
 var stick_radius: float
+var lever_rect: Rect2
 
 
 func _init(size: Vector2, safe: Rect2, density_px_per_dp: float, user_scale: float = 1.0, mirror: bool = false) -> void:
@@ -77,6 +81,21 @@ func in_stick_zone(point: Vector2) -> bool:
 	return point.distance_to(stick_center) <= stick_radius and button_at(point) < 0
 
 
+func on_lever(point: Vector2) -> bool:
+	return lever_rect.has_point(point)
+
+
+## Notch of the lever at height `y`: +1 fast (upper third), 0 cruise, -1 slow (lower third).
+func lever_notch(y: float) -> int:
+	var share: float = (y - lever_rect.position.y) / maxf(lever_rect.size.y, 1.0)
+	return 1 - clampi(floori(share * 3.0), 0, 2)
+
+
+## Centre of the lever's knob at `notch`.
+func lever_knob(notch: int) -> Vector2:
+	return lever_rect.get_center() - Vector2(0.0, float(clampi(notch, -1, 1)) * lever_rect.size.y / 3.0)
+
+
 func _dp(value: float) -> float:
 	return value * px_per_dp * scale
 
@@ -103,15 +122,19 @@ func _compute() -> void:
 	var fire: Vector2
 	var secondary: Vector2
 	var special: Vector2
-	var alt_down: Vector2
-	var alt_up: Vector2
+	var loop: Vector2
+	var lever: Vector2 = _dp(1.0) * LEVER_DP
+	lever.x = maxf(lever.x, MIN_TARGET_DP * px_per_dp)
+	var lever_x: float
+	var lever_bottom: float
 	if portrait:
 		var action_x: float = right - m - radii[TouchButton.FIRE]
 		fire = Vector2(action_x, bottom - m - radii[TouchButton.FIRE])
 		secondary = Vector2(action_x, fire.y - radii[TouchButton.FIRE] - gap - radii[TouchButton.SECONDARY])
 		special = Vector2(action_x, secondary.y - radii[TouchButton.SECONDARY] - gap - radii[TouchButton.SPECIAL])
-		alt_down = Vector2(action_x, special.y - radii[TouchButton.SPECIAL] - gap - radii[TouchButton.ALTITUDE_DOWN])
-		alt_up = Vector2(action_x, alt_down.y - radii[TouchButton.ALTITUDE_DOWN] - gap - radii[TouchButton.ALTITUDE_UP])
+		loop = Vector2(action_x, special.y - radii[TouchButton.SPECIAL] - gap - radii[TouchButton.LOOP])
+		lever_x = action_x
+		lever_bottom = loop.y - radii[TouchButton.LOOP] - gap
 	else:
 		fire = Vector2(right - m - radii[TouchButton.FIRE], bottom - m - radii[TouchButton.FIRE])
 		secondary = Vector2(
@@ -121,20 +144,18 @@ func _compute() -> void:
 		special = Vector2(
 			secondary.x, secondary.y - radii[TouchButton.SECONDARY] - gap - radii[TouchButton.SPECIAL] - gap
 		)
-		alt_down = Vector2(
-			right - m - radii[TouchButton.ALTITUDE_DOWN],
-			fire.y - radii[TouchButton.FIRE] - gap - radii[TouchButton.ALTITUDE_DOWN]
-		)
-		alt_up = Vector2(
-			alt_down.x, alt_down.y - radii[TouchButton.ALTITUDE_DOWN] - gap - radii[TouchButton.ALTITUDE_UP]
-		)
+		loop = Vector2(special.x, special.y - radii[TouchButton.SPECIAL] - gap - radii[TouchButton.LOOP])
+		lever_x = right - m - lever.x * 0.5
+		lever_bottom = fire.y - radii[TouchButton.FIRE] - gap
+	var lever_room: float = lever_bottom - safe_rect.position.y - m
+	lever.y = clampf(lever_room, LEVER_MIN_HEIGHT_DP * px_per_dp, maxf(lever.y, LEVER_MIN_HEIGHT_DP * px_per_dp))
+	lever_rect = Rect2(Vector2(lever_x - lever.x * 0.5, lever_bottom - lever.y), lever)
 	var pause: Vector2 = safe_rect.position + Vector2.ONE * (m + radii[TouchButton.PAUSE])
 	centers = {
 		TouchButton.FIRE: fire,
 		TouchButton.SECONDARY: secondary,
 		TouchButton.SPECIAL: special,
-		TouchButton.ALTITUDE_DOWN: alt_down,
-		TouchButton.ALTITUDE_UP: alt_up,
+		TouchButton.LOOP: loop,
 		TouchButton.PAUSE: pause,
 	}
 	if left_handed:
@@ -143,9 +164,10 @@ func _compute() -> void:
 
 func _mirror() -> void:
 	var axis: float = safe_rect.position.x + safe_rect.end.x
-	# Everything mirrors, pause included: top-left would collide with the altitude buttons that now
-	# sit on the left edge.
+	# Everything mirrors, pause included: top-left would collide with the throttle lever that now
+	# sits on the left edge.
 	for button: TouchButton in centers:
 		centers[button] = Vector2(axis - centers[button].x, centers[button].y)
+	lever_rect.position.x = axis - lever_rect.end.x
 	radar_center.x = axis - radar_center.x
 	stick_center.x = axis - stick_center.x

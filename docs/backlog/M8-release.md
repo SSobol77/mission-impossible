@@ -147,3 +147,21 @@ _Status (M8-10): bands are derived from a continuous height (`FlightModel`, `Fli
 Mission probes: with other seeds the autopilot wins M10 (bomber) 2 of 8 times and M15 1 of 44 times, before the change
 2 of 8 and 2 of 44; CI fixes a winning seed for these two (`PROBE_SEED`). Phone HUD after the owner's Wi-Fi duel: status
 panel below the aircraft, arrow labels clear of their arrows._
+
+## [M8-11] Touch flight stick on the left joystick
+labels: type:feature, area:input, prio:P0, size:M
+depends: M8-10
+
+**Scope:** Owner feedback after a duel on a real phone (2026-12-23): the left joystick flies like a fighter stick, up and
+down included, and the ▲/▼ buttons on the right go. The joystick's Y axis was the throttle and the loop was a double tap
+on ▲, so both need a new place. The LOCK warning is also cut off in the top left corner of the phone screen.
+
+**Acceptance criteria**
+- [x] Left joystick: sideways turns, pulled back (down) climbs, pushed forward (up) dives, released holds the height; a level turn does not change the height by accident (tests).
+- [x] No ▲/▼ buttons on the touch screen; speed and loop have their own touch controls, ≥ 48 dp, clear of the other controls on every phone shape, both hands (tests, layout probe).
+- [x] The lock warning is readable in missions and duels and does not cover other texts (test).
+- [x] Tutorial, help and docs updated in all languages.
+
+_Status (M8-11): `TouchInputSource` maps the stick to turn and pitch with a wider dead zone for pitch; `TouchLayout` has a
+three-notch throttle lever and a LOOP button instead of ▲/▼; the duel protocol is unchanged. The lock warning had a zero
+size (anchors without offsets) and now stands left of the gunsight. Feel on a real phone is for the owner to judge._

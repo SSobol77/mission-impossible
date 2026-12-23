@@ -6,16 +6,20 @@ class_name HudTouchGeometry
 extends RefCounted
 
 
-## Bounding rectangle of the action buttons (fire, 2nd, special, altitude), layout coordinates.
-static func action_cluster_rect(layout: TouchLayout) -> Rect2:
-	var rect: Rect2 = Rect2()
-	var first: bool = true
+## Rectangles of the action controls (every button but pause, and the throttle lever), layout coordinates.
+static func action_rects(layout: TouchLayout) -> Array[Rect2]:
+	var rects: Array[Rect2] = [layout.lever_rect]
 	for button: TouchLayout.TouchButton in layout.centers:
-		if button == TouchLayout.TouchButton.PAUSE:
-			continue
-		var r: Rect2 = button_rect(layout, button)
-		rect = r if first else rect.merge(r)
-		first = false
+		if button != TouchLayout.TouchButton.PAUSE:
+			rects.append(button_rect(layout, button))
+	return rects
+
+
+## Bounding rectangle of the action controls, layout coordinates.
+static func action_cluster_rect(layout: TouchLayout) -> Rect2:
+	var rect: Rect2 = layout.lever_rect
+	for control: Rect2 in action_rects(layout):
+		rect = rect.merge(control)
 	return rect
 
 

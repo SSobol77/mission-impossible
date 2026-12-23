@@ -151,6 +151,22 @@ func test_radar_direction_arrows_follow_aircraft_heading() -> void:
 	assert_vector(east[0]).is_equal_approx(center + Vector2.RIGHT * 12.0, Vector2(0.01, 0.01))
 
 
+func test_lock_warning_covers_the_screen_and_stays_below_the_texts() -> void:
+	var warning: LockWarning = _hud.lock_warning()
+	warning.set_threat(1, 0)
+	assert_vector(warning.size).is_equal(_hud.get_viewport().get_visible_rect().size)
+	var box: Rect2 = warning.label_rect()
+	assert_float(box.position.x).is_greater(0.0)
+	assert_float(box.position.y).is_greater(0.0)
+	assert_float(box.end.x).is_less(warning.size.x * 0.5 - _hud.gunsight.area().size.x * 0.5)
+	# Below the texts at the top, whatever stands at the bottom of the screen.
+	var low: float = warning.size.y * 0.5
+	warning.keep_below([Rect2(0.0, 100.0, 50.0, low - 100.0), Rect2(0.0, warning.size.y - 50.0, 50.0, 40.0)])
+	assert_float(warning.label_rect().position.y).is_between(low, low + 20.0)
+	warning.set_threat(0, 0)
+	assert_bool(warning.label_rect().has_area()).is_false()
+
+
 func test_touch_radar_is_concentric_and_refreshes() -> void:
 	var menu: SandboxMenu = _sandbox.get_node(^"SandboxMenu")
 	menu.enable_touch(true)
@@ -194,6 +210,7 @@ func test_touch_buttons_stay_clear_of_status_and_objectives() -> void:
 			. override_failure_message("status panel covers touch button %d" % button)
 			. is_false()
 		)
+	assert_bool(status_rect.intersects(to_canvas * layout.lever_rect)).is_false()
 	var pause_rect: Rect2 = to_canvas * HudTouchGeometry.button_rect(layout, TouchLayout.TouchButton.PAUSE)
 	assert_bool(_hud._objectives.get_global_rect().intersects(pause_rect)).is_false()
 
@@ -235,6 +252,7 @@ func test_radio_box_covers_neither_status_radar_nor_buttons() -> void:
 	assert_bool(box.intersects(status.get_global_rect())).is_false()
 	assert_bool(box.intersects(_hud.radar().get_global_rect())).is_false()
 	var touch: TouchControls = menu.touch_controls
+	assert_bool(box.intersects(touch.get_global_transform_with_canvas() * touch.layout.lever_rect)).is_false()
 	for button: TouchLayout.TouchButton in touch.layout.centers:
 		var rect: Rect2 = HudTouchGeometry.button_rect(touch.layout, button)
 		var on_screen: Rect2 = touch.get_global_transform_with_canvas() * rect

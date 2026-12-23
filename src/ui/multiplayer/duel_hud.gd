@@ -110,7 +110,8 @@ func _refresh() -> void:
 	_warning.set_warning(HudWarningBanner.most_urgent(missile, low_hp, _out_of_bounds))
 	_notice.visible = is_down or game.session.in_trouble
 	_notice.text = tr("MP_TROUBLE") if game.session.in_trouble else tr("MP_RESPAWN")
-	_indicators.avoid = [_top.get_global_rect(), _gunsight.area()]
+	_lock.keep_below([_top.get_global_rect()])
+	_indicators.avoid = [_top.get_global_rect(), _gunsight.area(), _lock.label_rect()]
 
 
 func _place_around_touch() -> void:

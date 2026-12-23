@@ -4,12 +4,12 @@
 
 | Intent | Touch (default) | Gamepad | Keyboard + mouse (Linux) |
 |--------|-----------------|---------|--------------------------|
-| Steer (turn) | Inner joystick ring at the bottom-left radar, X axis | Left stick X | A / D or Left / Right arrow |
-| Throttle | Inner joystick ring Y axis | Left stick Y | W / S |
+| Steer (turn) | Flight stick in the bottom-left radar, sideways | Left stick X | A / D or Left / Right arrow |
+| Throttle | Lever on the right edge: + fast, middle cruise, − slow; stays where it is set (M8-11) | Left stick Y | W / S |
 | Fire primary | Right big button (hold) | RT / R2 | Space / LMB |
 | Fire secondary | Right small button | RB / R1 | F / RMB |
-| Climb (stick back) / dive (stick forward), hold (M8-10) | ▲ / ▼, right edge | Right stick back / forward, or D-pad up / down | Down arrow / Up arrow |
-| Loop (M8-10) | Double tap on ▲ (0.3 s) | LB / L1 | E |
+| Climb (stick back) / dive (stick forward), hold (M8-10) | Flight stick: down (back) climbs, up (forward) dives (M8-11) | Right stick back / forward, or D-pad up / down | Down arrow / Up arrow |
+| Loop (M8-10) | LOOP button above SPECIAL (M8-11) | LB / L1 | E |
 | Special ability | Right ring button | A / Cross | R |
 | Pause | Top-left button | Start | Esc |
 | Wingman: attack my target / cover me / engage ground (M4-06) | Wingman radial (top right): tap, then pick | D-pad left / Y / D-pad right | 1 / 2 / 3 |
@@ -23,8 +23,10 @@
 - Touch: `TouchLayout` (geometry in dp from screen DPI, safe area, `touch_scale`, `left_handed`;
   every button target ≥ 48 dp), `TouchState` (multi-touch, one control per finger, joystick anchored
   inside the radar ring), `TouchInputSource` (stick dead zone `controls/stick_dead_zone`,
-  held altitude buttons, double tap for the loop) and the UI node `TouchControls`. Left-handed mirrors the combined
-  cluster and buttons, pause included. On desktop run the game with `-- --touch` to try the touch
+  a further 30 % dead zone for climb and dive so that a level turn holds the height, one loop per press) and the UI
+  node `TouchControls`. The lever has three notches because `FlightModel` accelerates, returns to cruise or brakes; it
+  keeps its notch over a pause and goes back to cruise when a gamepad takes over. Left-handed mirrors the combined
+  cluster, buttons and lever, pause included. On desktop run the game with `-- --touch` to try the touch
   layout with the mouse (phone-sized preview).
 - Keyboard/gamepad bindings are installed from code by `src/input/input_actions.gd` (physical
   keys, so WASD and E stay in place on AZERTY/QWERTZ; gamepad events on all devices, so hot-plugged
@@ -44,8 +46,8 @@
 │ [II]  Objective: Destroy fuel tanks 2/4      ⏱ 04:12  ★★☆   │
 │                                                              │
 │                   (world, aim cone, lead marker)             │
-│  (RAD ⭕ / ⊙)                   HP ████░░  Band: MID  [▲]    │
-│                                Ammo ∞  Msl 3          [▼]   │
+│  (RAD ⭕ / ⊙)                   HP ████░░ Band: MID (LOOP)[+]│
+│                                Ammo ∞  Msl 3    (SP)  [−]   │
 │                                              (2nd) (FIRE)    │
 └──────────────────────────────────────────────────────────────┘
 ```
