@@ -1,0 +1,3 @@
+/* SPDX-License-Identifier: GPL-2.0-only */
+/* Text of the iOS Local Network prompt (M9-07). */
+"NSLocalNetworkUsageDescription" = "仅当您打开多人游戏时，Sky Clans 才会在本地网络中查找并连接另一位玩家的设备。";

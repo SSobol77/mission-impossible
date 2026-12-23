@@ -9,6 +9,7 @@
 | Unit | gdUnit4 | Pure logic: FlightModel, Health, Objective state machines, economy, save migration, Rng | CI |
 | Integration | gdUnit4 scene runner | Weapon → projectile → Health; MissionDirector with mock units; SaveService round trip on disk | CI |
 | Mission smoke | `tools/smoke_missions.tscn`: autopilot run, recorded and replayed, mission seed | Every mission loads, runs ≥ 60 s simulated, no errors, replay hash identical | CI on every push (all missions; < 3 min total) |
+| Network duel | `tools/duel_probe.py`: two headless games on 127.0.0.1, AI pilots | A duel and a rematch end with the same result on both sides, traffic within budget, no errors | CI on every push |
 | Performance | Benchmark scene on the Android Studio emulator (reference AVDs, §6) | Budgets in `07-performance-budgets.md` | Manual per milestone, CSV in `perf/` |
 | Device / platform | Manual checklist | Android emulator AVDs, iOS, Linux matrix; physical devices before release (§6) | Per milestone exit |
 | Playtest | Structured sessions | Fun, difficulty, readability | M3+ every milestone |

@@ -1,13 +1,13 @@
 # 12 — Peer-to-peer multiplayer
 
-Status: design accepted for implementation (M9-01). Decision record: ADR-012 in
+Status: the Wi-Fi / hotspot duel (M9-01 to M9-08) is implemented and ships in 1.0; it still needs the test on
+physical devices (M9-12). Internet play (§2.2) and Bluetooth (§2.3) are design only. Decision record: ADR-012 in
 [02-tech-stack.md](02-tech-stack.md). Work items: [backlog/M9-multiplayer.md](backlog/M9-multiplayer.md).
-Nothing in this document is implemented until the matching M9 issue is closed.
 
 ## 1. Scope
 
 **Mode: Duel.** One human flies Blue, the other Red, on the test-flight arena used by Dogfight.
-Equal-tier fighters, no AI fighters, no AA guns. First to 5 kills wins; after 5 minutes the higher score
+Tier 1 fighters (`DuelDef.validate()` demands equal role and tier), no AI fighters, no AA guns. First to 5 kills wins; after 5 minutes the higher score
 wins, equal scores are a draw. A crash without a killer gives no point. Respawn after the normal delay.
 These numbers are balance data (`content/multiplayer/duel.tres`), not code.
 
@@ -33,11 +33,18 @@ convenience, not a new situation, and comes last because it has the highest cost
 - Game port: UDP 47620. The host binds it, or the next free port up to 47623.
 - **Discovery uses unicast, not broadcast.** iOS requires the managed entitlement
   `com.apple.developer.networking.multicast` to send or receive broadcast and multicast; unicast needs only the
-  Local Network permission ([TN3179][tn3179]). The guest sends one 16-byte probe to each address of its own /24
+  Local Network permission ([TN3179][tn3179]). The guest sends one 24-byte probe to each address of its own /24
   (at most 254 per sweep, spread over 1 s, repeated every 3 s while the Join screen is open). A host answers a
-  valid probe with protocol version, build id, state and call sign. Only private IPv4 ranges are swept.
+  valid probe with protocol version, build id, content hash, game port, state and call sign. The reply is as long
+  as the probe, so a host cannot be used to amplify traffic, and it repeats the guest's random nonce. Only private
+  IPv4 ranges are swept. With several local networks each sweep covers the next one.
+- Discovery has its own port, UDP 47619, because ENet owns the game socket. If another program holds that port, the
+  host is still reachable by address code.
+- Mobile-data, VPN and container interfaces are skipped by name (`LanAddress.FOREIGN_INTERFACES`), because carriers
+  use private addresses too. This is a heuristic: names on real phones must be checked in the device test.
 - **Address code** for networks where the sweep fails (subnet larger than /24, several interfaces): the host shows
-  its private IPv4 address and port as a short code, and the guest types it in.
+  its private IPv4 address and port as a code `XXX-XXXX` (Crockford base 32: 27 bits address and port, 8 bits CRC),
+  and the guest types it in. Every single wrong character is rejected.
 - Client isolation on guest or hotel Wi-Fi blocks all peer traffic. The game cannot work around it; the Join
   screen says so and suggests a phone hotspot.
 
@@ -67,6 +74,20 @@ convenience, not a new situation, and comes last because it has the highest cost
   gap above 500 ms in a 5-minute duel. If it fails, the link is dropped and the hotspot path stays.
 - Linux is excluded. Emulators and simulators cannot test it; two physical phones are required.
 
+### 2.4 Choosing the connection
+
+- The choice belongs on the multiplayer home page, not in the general settings: it is only needed there, and the
+  campaign never uses it. Wi-Fi is selected. Bluetooth is shown as an inactive button until M9-11 (owner
+  decision, 2026-12-23); if the latency gate of M9-10 fails, the button is removed.
+- The issue that ships the second link (M9-09 or M9-11) activates its button and stores the last choice in
+  `Settings`. The choice only selects a `NetTransport`.
+- Store risk: App Review can object to visible features that do not work yet. The review notes (§8) must name the button;
+  removing it is one entry in `MultiplayerScreen._link_row()`.
+- **Android Wi-Fi Direct** (`WifiP2pManager`) is not used: iOS has no counterpart, so it cannot connect the two
+  platforms, and it adds a Java plugin and the nearby-devices permission. A phone hotspot covers the case without a
+  router on both platforms with the code we have.
+- **Bluetooth Classic (RFCOMM)** is not used for the reason in §2.3.
+
 ## 3. Authority model
 
 **Host-authoritative simulation with guest prediction.** The host runs the real duel. The guest sends its
@@ -82,17 +103,24 @@ Determinism is still used: a recorded pair of intent streams replays a duel in t
 
 ### 3.1 Tick flow
 
-- Both sides simulate at 60 Hz. The guest sends input at 30 Hz; each packet repeats the last 8 ticks, so three
-  lost packets in a row lose no input.
-- The host reads guest input through `NetInputSource` (an `InputSource`) with a jitter buffer of 2–6 ticks. A missing
-  tick repeats the last steering and releases the edge-triggered fields; after 15 missing ticks input is neutral.
+- Both sides simulate at 60 Hz. The guest sends one input packet per tick; each repeats the last 8 ticks, so seven
+  lost packets in a row lose no input. (30 Hz was measured first: two losses in a row emptied the buffer a few times
+  per match and moved the own aircraft by more than 3 m.)
+- The match starts to move on the host when 4 guest ticks are buffered, so host tick 1 already uses guest tick 1.
+- The host reads guest input through `NetInputSource` (an `InputSource`), a jitter buffer that consumes one guest tick
+  per host tick. When the next tick is missing, the last steering is repeated, nothing is consumed and the buffer
+  becomes one tick deeper; after 15 missing ticks input is neutral. A buffer that stays deeper than needed for 3 s
+  drops one tick, and more than 12 spare ticks are cut to 6 at once. Button presses in dropped ticks are kept.
 - The host sends a snapshot at 20 Hz: host tick, last guest tick applied, and per aircraft position, heading, speed,
-  band, target band, transition, HP, ammunition, flares and life number. Deaths, respawns, missile launches, score
-  and match end are reliable events.
+  band, target band, transition, HP, ammunition, flares, life number, steering and gun activity. A new life number is
+  a respawn. Deaths with the new score, missile launches, flares and match end are reliable events.
 - The guest steps its own aircraft immediately. On a snapshot it restores the acknowledged state and replays its
   unacknowledged intents through `FlightModel`. Errors below 3 m are blended over 100 ms; larger ones snap.
-- The remote aircraft continues from its last known state and intent and is corrected in the same way.
-- Shots on the guest are drawn locally but remove no HP: only the host applies damage.
+- The remote aircraft continues from its last known state and steering up to the guest's present, so the guest aims at
+  what the host will evaluate. It is corrected in the same way, but snaps only from 30 m: the opponent's next
+  move cannot be predicted (up to 25 m measured at 167 ms round trip).
+- Shots on the guest are drawn locally but remove no HP: only the host applies damage. Missiles and flares appear on
+  the guest when the host's event arrives.
 
 ### 3.2 Invariants
 
@@ -118,10 +146,11 @@ Determinism is still used: a recorded pair of intent streams replays a duel in t
 class_name NetTransport extends RefCounted
 signal connected
 signal disconnected(reason: StringName)
-signal packet_received(channel: int, bytes: PackedByteArray)
+signal packet_received(channel: Channel, bytes: PackedByteArray)
 func poll() -> void                                       # once per physics tick
-func send(channel: int, bytes: PackedByteArray) -> Error  # UNRELIABLE or RELIABLE
+func send(channel: Channel, bytes: PackedByteArray) -> Error  # UNRELIABLE or RELIABLE
 func close(reason: StringName) -> void
+func is_link_up() -> bool
 func round_trip_ms() -> float
 ```
 
@@ -133,11 +162,23 @@ New module `src/net/` holds transports, codec, discovery and session. It may use
 signals and command methods. `tools/check_architecture.py` gets this rule in M9-02.
 
 Packets are fixed-layout little-endian binary written with `StreamPeerBuffer`: magic, protocol version, type,
-sequence, body. `var_to_bytes` with objects, RPC and `MultiplayerSynchronizer` are not used: a hostile peer must
+session token, body (`NetCodec`, `NetMessage`). Input and snapshots are ordered by tick, events by sequence number.
+Steering is sent as 8-bit steps, so the guest simulates the quantised intent (`NetMessage.InputFrame.quantize`), not
+the raw one. `var_to_bytes` with objects, RPC and `MultiplayerSynchronizer` are not used: a hostile peer must
 never reach object decoding, and the layout must stay testable byte by byte.
 
-**Handshake:** `HELLO` (protocol version, build id, content hash) → `WELCOME` (match seed, rules, sides) → `READY`
-from both → `START` (host tick). A version or content hash mismatch ends with a clear message, never a partial match.
+**Screens** (`src/ui/multiplayer/`, M9-06): `MultiplayerScreen` shows one page at a time (home, hosting, join, code,
+connecting, lobby, result, error) and owns the `DuelGame`; `DuelLink` opens and closes the sockets, so none is open
+on the home and error pages; `DuelHud` reuses the mission HUD components. The menu over a running match only takes
+the controls away.
+
+**Identity** (`DuelIdentity`): build id = hash of the game version; content hash = hash of every value that
+`duel.tres` reaches, taken from the loaded resources because an export changes the file format. Engine resources
+(models, map scene, sounds) count by path only. The call sign is a random index into a fixed list.
+
+**Handshake:** `HELLO` (protocol version, build id, content hash) → `WELCOME` (match seed, session token) → `READY`
+from both → `START` (side of the guest). After the match end both sides send `READY` again for a rematch; the sides
+swap and every `START` moves to the next token, so late packets of the previous match are ignored. A version or content hash mismatch ends with a clear message, never a partial match.
 
 ## 5. Failure modes
 
@@ -151,15 +192,20 @@ from both → `START` (host tick). A version or content hash mismatch ends with 
 | Third party sends packets | Unknown address or session token | Ignore |
 | Manipulated guest | Host clamps every intent (`sanitize()`) | Guest can only send legal input |
 | Manipulated host | Not detectable in a peer-to-peer game | Accepted: friendly matches, no rankings or rewards |
-| Version mismatch | Handshake | Message naming the older side |
+| Version mismatch | Handshake | Message naming the older side when the protocol versions differ; otherwise both are asked to update |
+| No local network, or no free port | `DuelLink` before opening | Error page with the next step |
+
+Every row ends on the error page of `MultiplayerScreen` with "host again" or "search again" and a way back; the
+text per reason is `MultiplayerScreen.ERROR_KEYS`, and a test checks that each one exists.
 
 LAN traffic is not encrypted. It contains control inputs and aircraft state only. Internet traffic uses DTLS.
 
 ## 6. Permissions and store answers
 
-Today the release requests no Android permission and uses no network class, and
-`tests/tools/test_store_privacy.py` enforces it. M9-07 changes this for the first build that contains LAN play,
-in the same PR that makes the test accept it.
+The LAN column is in place since M9-07: `tests/tools/test_store_privacy.py` pins the Android permission list, keeps
+network classes in `src/net/` and allows only `src/ui/multiplayer/` to open a link. The iOS prompt is English in
+the export preset and translated in `packaging/ios/<language>.lproj/`, which `addons/ios_info_strings` adds to the app.
+The other two columns are plans.
 
 | Item | LAN | Internet | Bluetooth |
 |------|-----|----------|-----------|
@@ -173,8 +219,8 @@ in the same PR that makes the test accept it.
   user action where the user expects them ([Data safety][play-safety]). Our reading: a LAN duel sends no user data
   type from the form, so the answer can stay "no data collected". Signalling handles IP addresses, so the
   Internet link needs a new assessment. Both readings must be confirmed when the forms are filled in.
-- The privacy policy, terms and store texts that say "no network" and "offline" are rewritten: the campaign stays
-  offline, network use starts only when the player opens Multiplayer.
+- The privacy policy, terms and store texts say that the campaign is offline and that network use starts only when
+  the player opens Multiplayer (docs/store/).
 - IARC and App Store questionnaires ask whether users interact. Answer yes for multiplayer; there is no chat and no
   user content, because call signs come from a fixed list.
 - ADR-011 is unchanged in substance: no crash or usage reporting, even though the `INTERNET` permission exists.
@@ -185,7 +231,7 @@ in the same PR that makes the test accept it.
 |-------|----------|
 | Unit | Codec round trip, truncation at every byte, random bytes (seeded), sequence wrap, jitter buffer |
 | Integration | Two sessions in one process over `LoopbackTransport`: equal score and HP after 120 s at 0, 80 and 150 ms delay, with 0 and 5 % loss |
-| Process | CI starts two headless games on 127.0.0.1, plays an autopilot duel over ENet, compares both result reports |
+| Process | `tools/duel_probe.py` (CI): two headless games on 127.0.0.1 play a duel and a rematch with AI pilots over ENet; winner, score, sides, packet size, bytes per second and script errors are checked |
 | Device | Two physical devices per platform pair (Android–Android, Android–iOS, iOS–iOS, Linux–Android): LAN, hotspot, permission denied, app in background |
 
 The iOS simulator does not implement the local network permission, so that row needs a physical iPhone.

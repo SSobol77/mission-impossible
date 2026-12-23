@@ -1,0 +1,83 @@
+# SPDX-License-Identifier: GPL-2.0-only
+## Binary framing of `NetMessage`s (docs/12-multiplayer.md §4), little-endian.
+##
+## Header (8 bytes): magic u16, protocol version u8, message type u8, session token u32.
+## `decode` accepts only packets that are complete, of the exact size and in range; everything else
+## yields null. It never decodes Variants or objects.
+class_name NetCodec
+extends RefCounted
+
+const MAGIC: int = 0x4353  # "SC"
+## Raise on every incompatible change of a layout or of the simulation rules.
+const PROTOCOL_VERSION: int = 1
+const HEADER_BYTES: int = 8
+
+
+static func encode(message: NetMessage) -> PackedByteArray:
+	var buffer: StreamPeerBuffer = StreamPeerBuffer.new()
+	buffer.big_endian = false
+	buffer.put_u16(MAGIC)
+	buffer.put_u8(PROTOCOL_VERSION)
+	buffer.put_u8(message.type())
+	buffer.put_u32(message.token)
+	message.write(buffer)
+	return buffer.data_array
+
+
+## The message, or null for a foreign, damaged, oversized or out-of-range packet.
+static func decode(bytes: PackedByteArray) -> NetMessage:
+	if peek_version(bytes) != PROTOCOL_VERSION or bytes.size() > NetTransport.MAX_PACKET_BYTES:
+		return null
+	var message: NetMessage = _create(bytes.decode_u8(3))
+	if message == null:
+		return null
+	var buffer: StreamPeerBuffer = StreamPeerBuffer.new()
+	buffer.big_endian = false
+	buffer.data_array = bytes
+	buffer.seek(4)
+	message.token = buffer.get_u32()
+	if not message.accepts_size(bytes.size() - HEADER_BYTES, buffer):
+		return null
+	return message if message.read(buffer) else null
+
+
+## Protocol version of a packet with our header, or -1. Lets the host answer an older or newer
+## game with REJECT instead of silence.
+static func peek_version(bytes: PackedByteArray) -> int:
+	if bytes.size() < HEADER_BYTES or bytes.decode_u16(0) != MAGIC:
+		return -1
+	return bytes.decode_u8(2)
+
+
+## True when 16-bit sequence `a` comes after `b`, across the wrap from 65535 to 0.
+static func is_newer_sequence(a: int, b: int) -> bool:
+	var distance: int = (a - b) & 0xFFFF
+	return distance != 0 and distance < 0x8000
+
+
+static func _create(type: int) -> NetMessage:
+	var message: NetMessage = null
+	match type:
+		NetMessage.Type.HELLO:
+			message = NetMessage.Hello.new()
+		NetMessage.Type.WELCOME:
+			message = NetMessage.Welcome.new()
+		NetMessage.Type.REJECT:
+			message = NetMessage.Reject.new()
+		NetMessage.Type.READY:
+			message = NetMessage.Ready.new()
+		NetMessage.Type.START:
+			message = NetMessage.Start.new()
+		NetMessage.Type.INPUT:
+			message = NetMessage.InputFrame.new()
+		NetMessage.Type.SNAPSHOT:
+			message = NetMessage.Snapshot.new()
+		NetMessage.Type.EVENT:
+			message = NetMessage.Event.new()
+		NetMessage.Type.PING:
+			message = NetMessage.Ping.new()
+		NetMessage.Type.PONG:
+			message = NetMessage.Pong.new()
+		NetMessage.Type.BYE:
+			message = NetMessage.Bye.new()
+	return message

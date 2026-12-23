@@ -1,0 +1,3 @@
+/* SPDX-License-Identifier: GPL-2.0-only */
+/* Text of the iOS Local Network prompt (M9-07). */
+"NSLocalNetworkUsageDescription" = "Sky Clans wyszukuje urządzenie drugiego gracza w Twojej sieci lokalnej i łączy się z nim tylko wtedy, gdy otworzysz tryb Multiplayer.";

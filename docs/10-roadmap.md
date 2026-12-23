@@ -22,7 +22,8 @@ Sizes: S ≤ 0.5 day, M ≤ 2 days, L ≤ 5 days (single developer + AI assistan
 M0 → M1 → M2 → M3 → M4 → M5 → M7 → M8
             └──────────→ M6 ──────┘
 ```
-M9 (multiplayer) builds on M2 (Dogfight) and does not depend on open M8 issues.
+M9 (multiplayer) builds on M2 (Dogfight) and does not depend on open M8 issues. The Wi-Fi duel (M9-01 to M9-08) ships in 1.0
+(owner decision, 2026-12-23); Internet play (M9-09) and Bluetooth (M9-10, M9-11) come later. M9-12 is the device test.
 M6 can start after M3 (vertical slice exists) and runs in parallel with M4/M5.
 An Android debug build is already part of M1 to de-risk touch controls early.
 

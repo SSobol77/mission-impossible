@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: GPL-2.0-only
-"""Facts behind the store privacy answers (M8-04, docs/store/README.md): the release builds request
-no Android permission, game code uses no networking class, and the policy names the real log path
-and stays bilingual. If one of these tests fails, the store answers are wrong until they are redone."""
+"""Facts behind the store privacy answers (M8-04, M9-07, docs/store/README.md): the release builds
+request only the Android INTERNET permission, networking classes stay inside src/net/, only the
+multiplayer screens open a link, the iOS Local Network prompt exists in every language, and the
+policy names the real log path and stays bilingual. If one of these tests fails, the store answers are wrong until they are redone."""
 
 import configparser
 import re
@@ -10,11 +11,20 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 STORE = ROOT / "docs" / "store"
-# Godot classes that open network connections (engine 4.8 API). Game code must not use any.
+# Godot classes that open network connections (engine 4.8 API). Allowed only in src/net/ (docs/12).
 NETWORK_CLASSES = ("HTTPRequest", "HTTPClient", "StreamPeerTCP", "StreamPeerTLS", "TCPServer", "PacketPeerUDP",
                    "UDPServer", "WebSocketPeer", "WebSocketMultiplayerPeer", "ENetConnection",
                    "ENetMultiplayerPeer", "WebRTCPeerConnection", "MultiplayerPeer", "JavaScriptBridge")
 CODE_DIRS = ("src", "content")
+NET_DIR = ROOT / "src" / "net"
+MULTIPLAYER_UI_DIR = ROOT / "src" / "ui" / "multiplayer"
+# Classes that reach a server on the internet: the LAN duel needs none of them (docs/12 §6).
+INTERNET_CLASSES = ("HTTPRequest", "HTTPClient", "StreamPeerTCP", "StreamPeerTLS", "TCPServer", "WebSocketPeer",
+                    "WebSocketMultiplayerPeer", "WebRTCPeerConnection", "JavaScriptBridge")
+ANDROID_PERMISSIONS = {"permissions/internet"}
+# Classes of src/net/ that open a socket. Only the multiplayer screens may use them, so no socket is
+# open anywhere else in the game.
+SOCKET_CLASSES = ("EnetTransport", "LanAnnouncer", "LanScanner")
 
 
 def _presets() -> configparser.RawConfigParser:
@@ -33,29 +43,80 @@ def _android_option_sections(parser: configparser.RawConfigParser) -> list[str]:
 
 
 class StorePrivacyTest(unittest.TestCase):
-    def test_android_presets_request_no_permission(self) -> None:
+    def test_android_presets_request_only_the_network_permission(self) -> None:
         parser = _presets()
         sections = _android_option_sections(parser)
         self.assertGreaterEqual(len(sections), 2, "expected the Android and Android Release presets")
         for section in sections:
-            for key, value in parser.items(section):
-                if key.startswith("permissions/"):
-                    if key == "permissions/custom_permissions":
-                        self.assertEqual(value, "PackedStringArray()", f"{section} {key}")
-                    else:
-                        self.assertNotEqual(value, "true", f"{section} requests {key}")
+            granted = {key for key, value in parser.items(section)
+                       if key.startswith("permissions/") and value == "true"}
+            self.assertEqual(granted, ANDROID_PERMISSIONS, section)
+            self.assertEqual(parser.get(section, "permissions/custom_permissions"), "PackedStringArray()", section)
 
-    def test_game_code_uses_no_network_class(self) -> None:
-        pattern = re.compile(r"\b(" + "|".join(NETWORK_CLASSES) + r")\b")
+    def _uses_outside(self, classes: tuple[str, ...], *allowed: Path) -> list[str]:
+        pattern = re.compile(r"\b(" + "|".join(classes) + r")\b")
         hits = []
         for folder in CODE_DIRS:
             for path in sorted((ROOT / folder).rglob("*")):
-                if path.suffix not in (".gd", ".tscn", ".tres"):
+                if path.suffix not in (".gd", ".tscn", ".tres") or any(map(path.is_relative_to, allowed)):
                     continue
                 for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
                     if pattern.search(line):
                         hits.append(f"{path.relative_to(ROOT)}:{number}: {line.strip()}")
-        self.assertEqual(hits, [], "network code invalidates docs/store answers")
+        return hits
+
+    def test_network_classes_stay_inside_the_net_layer(self) -> None:
+        self.assertEqual(self._uses_outside(NETWORK_CLASSES, NET_DIR), [], "use src/net/ instead")
+
+    def test_no_code_can_reach_a_server_on_the_internet(self) -> None:
+        self.assertEqual(self._uses_outside(INTERNET_CLASSES), [], "redo the store answers first (M9-09)")
+
+    def test_only_the_multiplayer_screens_open_a_link(self) -> None:
+        self.assertEqual(self._uses_outside(SOCKET_CLASSES, NET_DIR, MULTIPLAYER_UI_DIR), [])
+
+    def test_ios_local_network_prompt_exists_in_every_language(self) -> None:
+        languages = {path.stem for path in (ROOT / "i18n").glob("*.json")}
+        folders = {path.stem: path for path in (ROOT / "packaging" / "ios").glob("*.lproj")}
+        # English is the text in Info.plist: the en.lproj of Godot's Xcode template replaces an own one.
+        self.assertEqual(set(folders), languages - {"en"})
+        texts = {}
+        for language, folder in folders.items():
+            source = (folder / "InfoPlist.strings").read_text(encoding="utf-8")
+            match = re.search(r'^"NSLocalNetworkUsageDescription" = "([^"]+)";$', source, re.MULTILINE)
+            self.assertIsNotNone(match, language)
+            assert match is not None
+            texts[language] = match.group(1)
+        presets = (ROOT / "export_presets.cfg").read_text(encoding="utf-8")
+        english = re.search(r"<key>NSLocalNetworkUsageDescription</key><string>([^<]+)</string>", presets)
+        self.assertIsNotNone(english, "no English text in the iOS preset")
+        assert english is not None
+        texts["en"] = english.group(1)
+        self.assertEqual(len(set(texts.values())), len(languages), "untranslated text")
+        project = (ROOT / "project.godot").read_text(encoding="utf-8")
+        self.assertIn("res://addons/ios_info_strings/plugin.cfg", project)
+
+    def test_store_texts_do_not_deny_network_use(self) -> None:
+        denial = re.compile(r"no network|not connect to the internet|without network|nie łączy się z internetem|"
+                            r"bez dostępu do sieci|[Pp]lays fully offline|[Tt]he game works offline", re.IGNORECASE)
+        paths = [path for path in STORE.rglob("*") if path.suffix in (".md", ".html")]
+        paths += (ROOT / "packaging" / "flatpak").glob("*")
+        for path in paths:
+            # Wrapped lines count as one sentence.
+            text = " ".join(path.read_text(encoding="utf-8").split())
+            for sentence in re.split(r"(?<=[.!?:]) ", text):
+                if "campaign" not in sentence and "Kampania" not in sentence:
+                    self.assertNotRegex(sentence, denial, path.name)
+
+    def test_socket_class_list_is_complete(self) -> None:
+        pattern = re.compile(r"\b(" + "|".join(NETWORK_CLASSES) + r")\.new\(")
+        found = set()
+        for path in NET_DIR.glob("*.gd"):
+            source = path.read_text(encoding="utf-8")
+            if pattern.search(source):
+                match = re.search(r"^class_name (\w+)", source, re.MULTILINE)
+                assert match is not None, path
+                found.add(match.group(1))
+        self.assertEqual(found, set(SOCKET_CLASSES))
 
     def test_policy_names_the_real_log_path(self) -> None:
         source = (ROOT / "src" / "core" / "diagnostics.gd").read_text(encoding="utf-8")

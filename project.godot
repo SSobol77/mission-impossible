@@ -81,6 +81,10 @@ renderer/rendering_method.emulator="gl_compatibility"
 rendering_device/fallback_to_opengl3=true
 textures/vram_compression/import_etc2_astc=true
 
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/ios_info_strings/plugin.cfg")
+
 [gui]
 
 theme/custom="res://assets/ui/ui_neu_theme_main.tres"

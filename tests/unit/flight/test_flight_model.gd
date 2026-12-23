@@ -178,3 +178,36 @@ func test_mission_bounds_validation() -> void:
 	assert_array(Array(b.validate())).is_empty()
 	b.soft_margin = 1500.0
 	assert_bool(b.validate().size() > 0).is_true()
+
+
+func test_set_motion_continues_exactly_like_the_original() -> void:
+	var original: FlightModel = FlightModel.new(_def, _bands, _bounds())
+	var climb: ControlIntent = _intent(0.6, 1.0)
+	climb.altitude_request = 1
+	original.step(climb, DT)
+	for i: int in 20:
+		original.step(_intent(0.6, 1.0), DT)
+	var copy: FlightModel = FlightModel.new(_def, _bands, _bounds())
+	var signals: Array[int] = []
+	copy.band_change_started.connect(func(_from: int, _to: int) -> void: signals.append(1))
+	copy.set_motion(
+		Vector2(original.position.x, original.position.z),
+		original.heading,
+		original.speed,
+		original.band,
+		original.target_band,
+		original.band_transition
+	)
+	assert_array(signals).is_empty()
+	for i: int in 90:
+		original.step(_intent(-0.3, 0.0), DT)
+		copy.step(_intent(-0.3, 0.0), DT)
+	assert_vector(copy.position).is_equal(original.position)
+	assert_float(copy.heading).is_equal(original.heading)
+	assert_int(copy.band).is_equal(original.band)
+
+
+func test_set_motion_clamps_foreign_values() -> void:
+	var fm: FlightModel = FlightModel.new(_def, _bands, _bounds())
+	fm.set_motion(Vector2(9e4, -9e4), 725.0, 4000.0, AltitudeBand.Band.LOW, AltitudeBand.Band.MID, 1.0)
+	assert_array(fm.check_invariants()).is_empty()

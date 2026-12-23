@@ -45,6 +45,7 @@ Earn stars and credits, unlock new aircraft and loadouts, upgrade engine, armour
 
 MADE FOR PHONES AND TABLETS
 - Missions of 5 to 12 minutes, playable offline.
+- Two-player duels between devices on the same Wi-Fi network.
 - Touch controls, or a gamepad.
 - Adaptive quality for older devices.
 - Colour-blind palettes, text scaling, subtitles and a reduced-flash option.
