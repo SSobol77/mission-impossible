@@ -5626,6 +5626,12 @@ INSERT INTO "artifact_changes" VALUES(143,'tests/unit/net/test_net_codec.gd','mo
 INSERT INTO "artifact_changes" VALUES(143,'tests/unit/net/test_net_input_source.gd','modified',NULL,7,0);
 INSERT INTO "artifact_changes" VALUES(143,'tools/probe_mission_roles.gd','modified',NULL,6,0);
 INSERT INTO "artifact_changes" VALUES(143,'tools/smoke_missions.gd','modified',NULL,15,2);
+INSERT INTO "artifact_changes" VALUES(144,'.github/workflows/ci.yml','modified',NULL,1,0);
+INSERT INTO "artifact_changes" VALUES(144,'ASSETS_LICENSES.md','modified',NULL,1,1);
+INSERT INTO "artifact_changes" VALUES(144,'CLAUDE.md','modified',NULL,1,0);
+INSERT INTO "artifact_changes" VALUES(144,'docs/12-multiplayer.md','modified',NULL,2,0);
+INSERT INTO "artifact_changes" VALUES(144,'tests/tools/test_patch_webrtc_entropy.py','added',NULL,52,0);
+INSERT INTO "artifact_changes" VALUES(144,'tools/patch_webrtc_entropy.py','added',NULL,184,0);
 CREATE TABLE artifact_dependencies (
     from_path TEXT NOT NULL REFERENCES artifacts(path),
     to_path   TEXT NOT NULL,                       -- may point to a not-yet-indexed path
@@ -8009,6 +8015,7 @@ INSERT INTO "artifact_dependencies" VALUES('tests/tools/test_gen_weapon_models.p
 INSERT INTO "artifact_dependencies" VALUES('tests/tools/test_gen_weapon_models.py','tools/gen_weapon_models.py','python_import');
 INSERT INTO "artifact_dependencies" VALUES('tests/tools/test_index_dependencies.py','tools/impl_index.py','python_import');
 INSERT INTO "artifact_dependencies" VALUES('tests/tools/test_launcher.py','SkyClans.py','python_import');
+INSERT INTO "artifact_dependencies" VALUES('tests/tools/test_patch_webrtc_entropy.py','tools/patch_webrtc_entropy.py','python_import');
 INSERT INTO "artifact_dependencies" VALUES('tests/tools/test_perf_emulator.py','tools/perf_emulator.py','python_import');
 INSERT INTO "artifact_dependencies" VALUES('tests/tools/test_release.py','tools/release.py','python_import');
 INSERT INTO "artifact_dependencies" VALUES('tests/tools/test_sky_art.py','tools/check_silhouettes.py','python_import');
@@ -10582,7 +10589,7 @@ CREATE TABLE artifacts (
     created_run  INTEGER REFERENCES runs(id),
     last_run     INTEGER REFERENCES runs(id)
 );
-INSERT INTO "artifacts" VALUES('CLAUDE.md','doc','root','active',1,143);
+INSERT INTO "artifacts" VALUES('CLAUDE.md','doc','root','active',1,144);
 INSERT INTO "artifacts" VALUES('README.md','doc','root','active',1,142);
 INSERT INTO "artifacts" VALUES('tools/impl_index.py','tool','tools','active',1,129);
 INSERT INTO "artifacts" VALUES('tools/sync_backlog.py','tool','tools','active',1,81);
@@ -10621,7 +10628,7 @@ INSERT INTO "artifacts" VALUES('assets/ui/icons/ui_neu_placeholder.png','asset',
 INSERT INTO "artifacts" VALUES('tools/make_placeholder_png.py','tool','tools','active',3,3);
 INSERT INTO "artifacts" VALUES('.gitattributes','other','root','deleted',3,142);
 INSERT INTO "artifacts" VALUES('.gitignore','other','root','deleted',3,108);
-INSERT INTO "artifacts" VALUES('ASSETS_LICENSES.md','doc','root','deleted',3,142);
+INSERT INTO "artifacts" VALUES('ASSETS_LICENSES.md','doc','root','deleted',3,144);
 INSERT INTO "artifacts" VALUES('CHANGELOG.md','doc','root','deleted',3,143);
 INSERT INTO "artifacts" VALUES('project.godot','config','root','active',4,142);
 INSERT INTO "artifacts" VALUES('src/ui/boot/boot.gd','script','ui','active',4,82);
@@ -11769,7 +11776,7 @@ INSERT INTO "artifacts" VALUES('tests/integration/core/test_settings.gd.uid','te
 INSERT INTO "artifacts" VALUES('tests/unit/core/test_event_log.gd.uid','test','unit','deleted',7,7);
 INSERT INTO "artifacts" VALUES('tests/unit/core/test_game_clock.gd.uid','test','unit','deleted',7,7);
 INSERT INTO "artifacts" VALUES('tests/unit/core/test_rng.gd.uid','test','unit','deleted',7,7);
-INSERT INTO "artifacts" VALUES('.github/workflows/ci.yml','config','ci','active',8,143);
+INSERT INTO "artifacts" VALUES('.github/workflows/ci.yml','config','ci','active',8,144);
 INSERT INTO "artifacts" VALUES('tests/tools/test_check_architecture.py','test','tools','active',10,131);
 INSERT INTO "artifacts" VALUES('tools/check_architecture.py','tool','tools','active',10,131);
 INSERT INTO "artifacts" VALUES('export_presets.cfg','config','root','active',11,142);
@@ -13842,7 +13849,7 @@ INSERT INTO "artifacts" VALUES('src/fx/render_warmup.gd.uid','other','fx','delet
 INSERT INTO "artifacts" VALUES('tests/integration/fx/test_render_warmup.gd.uid','test','integration','deleted',124,124);
 INSERT INTO "artifacts" VALUES('tools/ios_simulator_smoke.sh','tool','tools','active',126,127);
 INSERT INTO "artifacts" VALUES('.github/workflows/test-ios-simulator.yml','config','ci','active',126,142);
-INSERT INTO "artifacts" VALUES('docs/12-multiplayer.md','doc','docs','active',129,143);
+INSERT INTO "artifacts" VALUES('docs/12-multiplayer.md','doc','docs','active',129,144);
 INSERT INTO "artifacts" VALUES('docs/backlog/M9-multiplayer.md','doc','docs','active',129,142);
 INSERT INTO "artifacts" VALUES('tests/tools/test_gen_menu_background.py','test','tools','active',130,130);
 INSERT INTO "artifacts" VALUES('assets/ui/icons/ui_neu_icon_globe.svg','asset','ui','active',130,130);
@@ -13967,13 +13974,15 @@ INSERT INTO "artifacts" VALUES('src/ui/hud/components/hud_status_row.gd','script
 INSERT INTO "artifacts" VALUES('tests/integration/ui/test_gunsight.gd','test','integration','active',143,143);
 INSERT INTO "artifacts" VALUES('tests/unit/combat/test_gun_sight.gd','test','unit','active',143,143);
 INSERT INTO "artifacts" VALUES('tests/unit/flight/test_stick_and_loop.gd','test','unit','active',143,143);
-INSERT INTO "artifacts" VALUES('src/combat/gun_sight.gd.uid','other','combat','active',143,143);
-INSERT INTO "artifacts" VALUES('src/flight/flight_motion.gd.uid','other','flight','active',143,143);
-INSERT INTO "artifacts" VALUES('src/ui/hud/components/hud_gunsight.gd.uid','other','ui','active',143,143);
-INSERT INTO "artifacts" VALUES('src/ui/hud/components/hud_status_row.gd.uid','other','ui','active',143,143);
-INSERT INTO "artifacts" VALUES('tests/integration/ui/test_gunsight.gd.uid','test','integration','active',143,143);
-INSERT INTO "artifacts" VALUES('tests/unit/combat/test_gun_sight.gd.uid','test','unit','active',143,143);
-INSERT INTO "artifacts" VALUES('tests/unit/flight/test_stick_and_loop.gd.uid','test','unit','active',143,143);
+INSERT INTO "artifacts" VALUES('src/combat/gun_sight.gd.uid','other','combat','deleted',143,143);
+INSERT INTO "artifacts" VALUES('src/flight/flight_motion.gd.uid','other','flight','deleted',143,143);
+INSERT INTO "artifacts" VALUES('src/ui/hud/components/hud_gunsight.gd.uid','other','ui','deleted',143,143);
+INSERT INTO "artifacts" VALUES('src/ui/hud/components/hud_status_row.gd.uid','other','ui','deleted',143,143);
+INSERT INTO "artifacts" VALUES('tests/integration/ui/test_gunsight.gd.uid','test','integration','deleted',143,143);
+INSERT INTO "artifacts" VALUES('tests/unit/combat/test_gun_sight.gd.uid','test','unit','deleted',143,143);
+INSERT INTO "artifacts" VALUES('tests/unit/flight/test_stick_and_loop.gd.uid','test','unit','deleted',143,143);
+INSERT INTO "artifacts" VALUES('tests/tools/test_patch_webrtc_entropy.py','test','tools','active',144,144);
+INSERT INTO "artifacts" VALUES('tools/patch_webrtc_entropy.py','tool','tools','active',144,144);
 CREATE TABLE decisions (
     id       TEXT PRIMARY KEY,                     -- 'ADR-001', 'D-5'
     title    TEXT NOT NULL,
@@ -19421,6 +19430,12 @@ INSERT INTO "issue_artifacts" VALUES('M8-10','tests/unit/net/test_net_codec.gd',
 INSERT INTO "issue_artifacts" VALUES('M8-10','tests/unit/net/test_net_input_source.gd',143);
 INSERT INTO "issue_artifacts" VALUES('M8-10','tools/probe_mission_roles.gd',143);
 INSERT INTO "issue_artifacts" VALUES('M8-10','tools/smoke_missions.gd',143);
+INSERT INTO "issue_artifacts" VALUES('M9-09','.github/workflows/ci.yml',144);
+INSERT INTO "issue_artifacts" VALUES('M9-09','ASSETS_LICENSES.md',144);
+INSERT INTO "issue_artifacts" VALUES('M9-09','CLAUDE.md',144);
+INSERT INTO "issue_artifacts" VALUES('M9-09','docs/12-multiplayer.md',144);
+INSERT INTO "issue_artifacts" VALUES('M9-09','tests/tools/test_patch_webrtc_entropy.py',144);
+INSERT INTO "issue_artifacts" VALUES('M9-09','tools/patch_webrtc_entropy.py',144);
 CREATE TABLE issue_dependencies (
     issue_id      TEXT NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
     depends_on_id TEXT NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
@@ -19686,7 +19701,7 @@ INSERT INTO "issues" VALUES('M9-05','M9','Duel rules and match flow','["area:mis
 INSERT INTO "issues" VALUES('M9-06','M9','Multiplayer screens: host, join, lobby, duel HUD','["area:ui", "prio:P0", "size:M", "type:feature"]',232,'done','2026-12-23T08:55:37+00:00');
 INSERT INTO "issues" VALUES('M9-07','M9','Network permissions, privacy documents and store answers','["area:platform", "prio:P0", "size:M", "type:tech"]',233,'done','2026-12-23T08:28:17+00:00');
 INSERT INTO "issues" VALUES('M9-08','M9','Two-process duel probe in CI','["area:ci", "prio:P1", "size:S", "type:test"]',234,'done','2026-12-23T09:14:43+00:00');
-INSERT INTO "issues" VALUES('M9-09','M9','Internet play: room codes, signalling service, WebRTC','["area:core", "prio:P1", "size:L", "type:feature"]',235,'in_progress','2026-12-23T11:07:54+00:00');
+INSERT INTO "issues" VALUES('M9-09','M9','Internet play: room codes, signalling service, WebRTC','["area:core", "prio:P1", "size:L", "type:feature"]',235,'in_progress','2026-12-23T19:08:01+00:00');
 INSERT INTO "issues" VALUES('M9-10','M9','Bluetooth latency spike (Android and iOS)','["area:platform", "prio:P2", "size:M", "type:tech"]',236,'planned','2026-12-23T06:49:50+00:00');
 INSERT INTO "issues" VALUES('M9-11','M9','Bluetooth play','["area:platform", "prio:P2", "size:L", "type:feature"]',237,'planned','2026-12-23T06:49:50+00:00');
 INSERT INTO "issues" VALUES('M9-12','M9','Multiplayer device matrix','["area:platform", "prio:P0", "size:M", "type:test"]',238,'planned','2026-12-23T06:49:50+00:00');
@@ -19875,6 +19890,7 @@ INSERT INTO "runs" VALUES(140,'M9-09','implementation','ssobol77/project-thread-
 INSERT INTO "runs" VALUES(141,'M9-09','implementation','ssobol77/project-thread-0xhb33','origin/develop','3930cb3257e2fa6efeb4025334705ff521f914cfb6d2e7ce361956fd72696eb8',NULL,'claude','2026-12-23T11:05:55+00:00','2026-12-23T11:05:58+00:00','partial','Signalling client repeats failed connections until its 10 s limit (found in the owner''s first test over the deployed service).',26,0);
 INSERT INTO "runs" VALUES(142,'M9-09','implementation','ssobol77/project-thread-0xhb33','origin/develop','405bb6516d373ae7ab62bcb057a041eb8788a4ae6260168964f1890b7d3aeada',NULL,'claude','2026-12-23T11:07:53+00:00','2026-12-23T11:07:54+00:00','partial','Signalling client clears the cached DNS answer before it repeats a failed connection.',12,0);
 INSERT INTO "runs" VALUES(143,'M8-10','implementation','ssobol77/project-thread-jpb1th','origin/develop','90c6ab100a2a6c8bba1f1662c4a3e995c981438b7ed93ca40490f7eed990a630',NULL,'claude','2026-12-23T11:40:52+00:00','2026-12-23T12:28:40+00:00','done','Continuous altitude on the stick, loop, elevating guns, gunsight, duel protocol v2, phone HUD layout',959,0);
+INSERT INTO "runs" VALUES(144,'M9-09','implementation','ssobol77/project-thread-0xhb33','origin/develop','b46339e58213e57eff0f3276b78fdcbdf717f52992a730a209bf633461d66c91',NULL,'claude','2026-12-23T19:06:30+00:00','2026-12-23T19:08:01+00:00','partial','Android webrtc-native libraries read /dev/urandom: the released ones froze the game on a phone with kernel 4.14; retest on that phone and two-network result still open',258,0);
 CREATE TABLE symbols (
     path TEXT NOT NULL REFERENCES artifacts(path),
     name TEXT NOT NULL,
@@ -26309,6 +26325,17 @@ INSERT INTO "symbols" VALUES('tools/impl_index.py','main','func',706);
 INSERT INTO "symbols" VALUES('tools/make_placeholder_png.py','png_bytes','func',16);
 INSERT INTO "symbols" VALUES('tools/make_placeholder_png.py','parse_hex','func',29);
 INSERT INTO "symbols" VALUES('tools/make_placeholder_png.py','main','func',39);
+INSERT INTO "symbols" VALUES('tools/patch_webrtc_entropy.py','_sections','func',66);
+INSERT INTO "symbols" VALUES('tools/patch_webrtc_entropy.py','_c_string','func',76);
+INSERT INTO "symbols" VALUES('tools/patch_webrtc_entropy.py','_symbol_address','func',80);
+INSERT INTO "symbols" VALUES('tools/patch_webrtc_entropy.py','_addend_offset','func',92);
+INSERT INTO "symbols" VALUES('tools/patch_webrtc_entropy.py','_string_address','func',109);
+INSERT INTO "symbols" VALUES('tools/patch_webrtc_entropy.py','_with_device','func',120);
+INSERT INTO "symbols" VALUES('tools/patch_webrtc_entropy.py','device','func',126);
+INSERT INTO "symbols" VALUES('tools/patch_webrtc_entropy.py','patch','func',135);
+INSERT INTO "symbols" VALUES('tools/patch_webrtc_entropy.py','restore','func',139);
+INSERT INTO "symbols" VALUES('tools/patch_webrtc_entropy.py','problems','func',143);
+INSERT INTO "symbols" VALUES('tools/patch_webrtc_entropy.py','main','func',155);
 INSERT INTO "symbols" VALUES('tools/perf_emulator.py','adb_binary','func',42);
 INSERT INTO "symbols" VALUES('tools/perf_emulator.py','run','func',54);
 INSERT INTO "symbols" VALUES('tools/perf_emulator.py','emulator_serials','func',61);
@@ -26643,5 +26670,5 @@ SELECT d.* FROM artifact_dependencies d
 LEFT JOIN artifacts a ON a.path = d.to_path AND a.status = 'active'
 WHERE a.path IS NULL;
 DELETE FROM "sqlite_sequence";
-INSERT INTO "sqlite_sequence" VALUES('runs',143);
+INSERT INTO "sqlite_sequence" VALUES('runs',144);
 COMMIT;

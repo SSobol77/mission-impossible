@@ -54,6 +54,8 @@ convenience, not a new situation, and comes last because it has the highest cost
 - WebRTC gives ICE hole punching, DTLS encryption, and unreliable and reliable channels. `webrtc-native` 1.2.2
   ships binaries for Linux x86_64, Android arm64/x86_64, iOS arm64 and the x86_64 simulator (archive inspected
   2026-12-23). It adds about 3.4 MB on Android arm64 and 4.3 MB on Linux before compression.
+- The Android libraries are changed to read `/dev/urandom` (`tools/patch_webrtc_entropy.py`): the released ones block on
+  `/dev/random` on kernels before 5.6, and the main loop waits for the DTLS certificate made with it.
 - Two peers cannot find each other without a third party. A small **signalling service** pairs two peers by room
   code and relays SDP and ICE messages, then drops out; game traffic never passes through it. It is a Cloudflare
   Worker with one Durable Object per room (`server/signal/`, owner decision 2026-12-23).
