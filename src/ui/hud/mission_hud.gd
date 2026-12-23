@@ -430,7 +430,10 @@ func _lift_radio() -> void:
 	if _prompt.visible:
 		highest = maxf(highest, _prompt.position.y + _prompt.get_minimum_size().y + EDGE_PAD)
 	_radio.max_height = maxf(limit - minf(highest, _radio_top), RADIO_SIZE.y)
-	var top: float = HudTouchGeometry.radio_top_above(_radio_top, highest, limit, _radio.size.y)
+	# The height the box needs, not its size: moving one edge changes the size and calls this again, and
+	# with the size each nested call found another place until the stack overflowed.
+	var height: float = maxf(_radio.get_combined_minimum_size().y, RADIO_SIZE.y)
+	var top: float = HudTouchGeometry.radio_top_above(_radio_top, highest, limit, height)
 	if is_equal_approx(top, _radio.offset_top):
 		return
 	_radio.offset_top = top

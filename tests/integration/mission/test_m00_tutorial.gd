@@ -183,3 +183,39 @@ func test_full_tutorial_completes_the_mission() -> void:
 	assert_int(_controller.director.objective_state(&"training")).is_equal(ObjectiveDef.State.COMPLETED)
 	assert_bool(_controller.is_running()).is_false()
 	assert_str(_hud.prompt_text).is_empty()
+
+
+## Moves and size changes of the radio box while M00 starts on a phone screen `dp` tall.
+func _radio_changes_at_start(dp: float) -> int:
+	UiScale.emulate(dp)
+	_sandbox.free()
+	_sandbox = (load(SCENE) as PackedScene).instantiate()
+	_sandbox.use_device_input = false
+	add_child(_sandbox)
+	auto_free(_sandbox)
+	_controller = _sandbox.get_node(^"MissionController")
+	_hud = _sandbox.get_node(^"MissionHud")
+	_controller.director.set_physics_process(false)
+	_controller.spawner.set_physics_process(false)
+	var changes: Array[int] = [0]
+	_hud.radio_box().item_rect_changed.connect(func() -> void: changes[0] += 1)
+	(_sandbox.get_node(^"SandboxMenu") as SandboxMenu).enable_touch(true)
+	_hud.apply_safe_area()
+	for i: int in 30:
+		_tick(0.1)
+		await get_tree().process_frame
+	return changes[0]
+
+
+func test_mission_starts_on_low_phone_screens() -> void:
+	# On a phone 320 dp tall the radio box moved itself without end until the stack overflowed.
+	TranslationServer.set_locale("pl")
+	var window: Window = get_tree().root
+	var old_size: Vector2i = window.size
+	window.size = Vector2i(2340, 1080)
+	for dp: float in [320.0, 340.0, 360.0]:
+		var changes: int = await _radio_changes_at_start(dp)
+		assert_int(changes).override_failure_message("%d dp: %d changes" % [dp, changes]).is_less(40)
+	UiScale.emulate(0.0)
+	window.size = old_size
+	TranslationServer.set_locale("en")
