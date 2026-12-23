@@ -26,10 +26,6 @@ MENU_SECONDS="${MENU_SECONDS:-25}"
 BENCH_SECONDS="${BENCH_SECONDS:-60}"
 BENCH_TIMEOUT="${BENCH_TIMEOUT:-300}"
 LAUNCH_ATTEMPTS="${LAUNCH_ATTEMPTS:-6}"
-# Godot builds its simulator library without Vulkan and Metal (platform/ios/detect.py), so only the
-# Compatibility renderer exists there. The project's "mobile" method would find no driver and the
-# app would crash in godotViewFinishedSetup.
-renderer_args=(--rendering-method gl_compatibility --rendering-driver opengl3)
 
 [ "$(uname -s)" = Darwin ] || { echo "ios_simulator_smoke: needs macOS with Xcode" >&2; exit 2; }
 [ -d "$app" ] || { echo "ios_simulator_smoke: no app at $app" >&2; exit 2; }
@@ -96,7 +92,7 @@ launch() {
 	shift 2
 	for ((attempt = 1; attempt <= LAUNCH_ATTEMPTS; attempt++)); do
 		if xcrun simctl launch --terminate-running-process --stdout="$log.stdout.log" \
-			--stderr="$log.stderr.log" "$udid" "$bundle" "${renderer_args[@]}" "$@" >"$log.launch.log" 2>&1; then
+			--stderr="$log.stderr.log" "$udid" "$bundle" "$@" >"$log.launch.log" 2>&1; then
 			step "launched (attempt $attempt)"
 			return 0
 		fi

@@ -54,8 +54,31 @@ fi
 
 backup=$(mktemp)
 cp export_presets.cfg "$backup"
-restore() { cp "$backup" export_presets.cfg && rm -f "$backup"; }
+project_backup=$(mktemp)
+cp project.godot "$project_backup"
+restore() {
+	cp "$backup" export_presets.cfg && rm -f "$backup"
+	cp "$project_backup" project.godot && rm -f "$project_backup"
+}
 trap restore EXIT
+
+if [ "$simulator" = true ]; then
+	# Godot builds its simulator library without Vulkan and Metal (platform/ios/detect.py): only the
+	# Compatibility renderer exists. It has to be the project setting; as launch arguments the app
+	# gets a GL context whose limits are all 0 and crashes while drawing. Restored on exit.
+	python3 - <<'PY'
+import re
+from pathlib import Path
+
+path = Path("project.godot")
+text = path.read_text(encoding="utf-8")
+for key in ("renderer/rendering_method", "renderer/rendering_method.mobile"):
+    text, count = re.subn(rf'(?m)^{re.escape(key)}="[^"]*"$', f'{key}="gl_compatibility"', text)
+    if count != 1:
+        raise SystemExit(f"export_ios: {key} missing in project.godot")
+path.write_text(text, encoding="utf-8")
+PY
+fi
 
 # Patch only the options section of the preset named "iOS".
 python3 - "$team_id" "$profile_uuid" "$unsigned" <<'PY'

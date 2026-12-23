@@ -118,5 +118,5 @@ the GitHub Actions macOS runner: workflow `test-ios-simulator.yml` (Actions → 
 - What it proves: the iOS build starts, renders, lays out on iPhone and iPad screen shapes and runs
   the worst-case mission without crashing. What it does not prove: device frame times, thermals,
   touch feel, TestFlight install, or the Mobile renderer: Godot's simulator library has only the
-  Compatibility renderer (OpenGL ES), so the smoke test starts the game with it. Its CSV is not a
+  Compatibility renderer (OpenGL ES), so `--simulator` exports the project with it. Its CSV is not a
   budget measurement; the iPhone/iPad rows of the release QA matrix still need a device.
