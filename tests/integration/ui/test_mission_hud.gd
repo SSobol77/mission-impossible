@@ -24,6 +24,11 @@ func before_test() -> void:
 	_controller.spawner.set_physics_process(false)
 
 
+func after_test() -> void:
+	Accessibility.set_text_scale(1.0)
+	TranslationServer.set_locale("en")
+
+
 func _tick(seconds: float) -> void:
 	for i: int in roundi(seconds / DT):
 		_controller.spawner.advance(DT)
@@ -250,23 +255,73 @@ func test_tall_radio_box_moves_up_from_the_aircraft() -> void:
 	assert_float(HudTouchGeometry.radio_top_above(190.0, 240.0, 280.0, 120.0)).is_equal(190.0)
 
 
-func test_radio_rect_sits_between_radar_and_buttons() -> void:
-	var frame: Vector2 = Vector2(1460, 640)
-	var size: Vector2 = Vector2(840, 80)
-	var radar: Rect2 = Rect2(0, 340, 300, 300)
-	var cluster: Rect2 = Rect2(1100, 150, 360, 490)
-	var rect: Rect2 = HudTouchGeometry.radio_rect_between(radar, cluster, frame, 190.0, size, 16.0, 280.0)
-	assert_that(rect).is_equal(Rect2(316, 190, 768, 80))
-	# Left-handed: the radar is on the right.
-	var mirrored: Rect2 = HudTouchGeometry.radio_rect_between(
-		Rect2(1160, 340, 300, 300), Rect2(0, 150, 360, 490), frame, 190.0, size, 16.0, 280.0
+func test_radio_rect_uses_the_width_above_the_radar() -> void:
+	var size: Vector2 = Vector2(960, 80)
+	var obstacles: Array[Rect2] = [Rect2(0, 340, 300, 300), Rect2(1100, 150, 360, 490)]
+	# The radar starts below the strip 150..320: only the buttons on the right narrow the box.
+	var span: Vector2 = HudTouchGeometry.free_span(obstacles, 1460.0, 150.0, 320.0, 16.0)
+	assert_vector(span).is_equal(Vector2(0, 1084))
+	assert_that(HudTouchGeometry.radio_rect_in(span, 1460.0, 190.0, size, 280.0)).is_equal(Rect2(124, 190, 960, 80))
+	# A strip that reaches the radar loses that side too.
+	span = HudTouchGeometry.free_span(obstacles, 1460.0, 150.0, 400.0, 16.0)
+	assert_vector(span).is_equal(Vector2(316, 1084))
+	assert_that(HudTouchGeometry.radio_rect_in(span, 1460.0, 190.0, size, 280.0)).is_equal(Rect2(316, 190, 768, 80))
+	# Left-handed: the buttons are on the left.
+	var mirrored: Array[Rect2] = [Rect2(1160, 340, 300, 300), Rect2(0, 150, 360, 490)]
+	span = HudTouchGeometry.free_span(mirrored, 1460.0, 150.0, 320.0, 16.0)
+	assert_vector(span).is_equal(Vector2(376, 1460))
+	# Plenty of room: in the middle of the frame.
+	assert_that(HudTouchGeometry.radio_rect_in(Vector2(0, 2100), 2100.0, 190.0, size, 280.0)).is_equal(
+		Rect2(570, 190, 960, 80)
 	)
-	assert_that(mirrored).is_equal(Rect2(376, 190, 768, 80))
-	# Plenty of room: full width in the middle of the frame.
-	var wide: Rect2 = HudTouchGeometry.radio_rect_between(
-		radar, Rect2(1740, 150, 360, 490), Vector2(2100, 640), 190.0, size, 16.0, 280.0
-	)
-	assert_that(wide).is_equal(Rect2(630, 190, 840, 80))
+
+
+func test_enlarged_text_keeps_the_status_panel_on_screen() -> void:
+	Accessibility.set_text_scale(1.5)
+	(_sandbox.get_node(^"SandboxMenu") as SandboxMenu).enable_touch(true)
+	_hud.apply_safe_area()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var status: Control = _hud.get_node(^"SafeArea/Frame/Status")
+	var frame: Control = _hud.get_node(^"SafeArea/Frame")
+	assert_float(status.get_global_rect().end.y).is_less_equal(frame.get_global_rect().end.y + 0.5)
+	assert_float(_hud.health_bar().size.y).is_less(60.0)
+	Accessibility.set_text_scale(1.0)
+
+
+func test_wrong_band_hint_uses_the_translated_band_name() -> void:
+	assert_str(HudBandGauge.band_name(AltitudeBand.Band.MID)).is_equal("MID")
+	TranslationServer.set_locale("pl")
+	assert_str(HudBandGauge.band_name(AltitudeBand.Band.LOW)).is_equal("NISKI")
+	assert_str(HudBandGauge.band_name(AltitudeBand.Band.MID)).is_equal("ŚREDNI")
+	assert_str(HudBandGauge.band_name(AltitudeBand.Band.HIGH)).is_equal("WYSOKI")
+	TranslationServer.set_locale("en")
+
+
+func test_edge_arrows_keep_clear_of_text() -> void:
+	var center: Vector2 = Vector2(650, 290)
+	var label: Vector2 = Vector2(90, 24)
+	var at: Vector2 = Vector2(640, 48)
+	var none: Array[Rect2] = []
+	assert_vector(OffscreenIndicators.clear_of(at, center, label, none)).is_equal(at)
+	# Objective text along the top: the arrow moves inwards on its way to the centre.
+	var text: Array[Rect2] = [Rect2(120, 10, 800, 90)]
+	var moved: Vector2 = OffscreenIndicators.clear_of(at, center, label, text)
+	assert_float(moved.y).is_greater(at.y)
+	assert_bool(_arrow_overlaps(moved, (at - center).normalized(), label, text)).is_false()
+	# Text down to the middle (enlarged text and a radio message): it goes beside the text.
+	text.append(Rect2(100, 100, 850, 210))
+	moved = OffscreenIndicators.clear_of(at, center, label, text)
+	assert_bool(_arrow_overlaps(moved, (at - center).normalized(), label, text)).is_false()
+	assert_vector(moved).is_not_equal(at)
+	# No free place at all: it stays at the edge.
+	var full: Array[Rect2] = [Rect2(0, 0, 1300, 580)]
+	assert_vector(OffscreenIndicators.clear_of(at, center, label, full)).is_equal(at)
+
+
+func _arrow_overlaps(at: Vector2, dir: Vector2, label: Vector2, text: Array[Rect2]) -> bool:
+	var rect: Rect2 = OffscreenIndicators.arrow_rect(at, dir, label)
+	return text.any(func(area: Rect2) -> bool: return area.intersects(rect))
 
 
 func test_formatting_helpers() -> void:

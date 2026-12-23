@@ -55,3 +55,19 @@ func test_next_touch_shows_controls_again() -> void:
 	_controls._input(_touch(_controls.layout.stick_center, true))
 	assert_bool(_controls.visible).is_true()
 	assert_bool(_controls.state.is_stick_active()).is_true()
+
+
+func test_button_labels_are_translated_and_fit_the_circle() -> void:
+	var font: Font = ThemeDB.get_project_theme().default_font
+	for locale: String in TranslationServer.get_loaded_locales():
+		TranslationServer.set_locale(locale)
+		for button: TouchLayout.TouchButton in TouchControls.LABELS:
+			var key: String = TouchControls.LABELS[button]
+			var text: String = TranslationServer.translate(key)
+			if key.begins_with("TOUCH_"):
+				assert_str(text).override_failure_message("%s: %s" % [locale, key]).is_not_equal(key)
+			var size: int = TouchControls.label_font_size(font, text, 60.0)
+			var width: float = font.get_string_size(text, HORIZONTAL_ALIGNMENT_CENTER, -1, size).x
+			assert_float(width).override_failure_message("%s: %s" % [locale, text]).is_less_equal(60.0 * 1.6 + 1.0)
+			assert_int(size).override_failure_message("%s: %s" % [locale, text]).is_greater_equal(20)
+	TranslationServer.set_locale("en")

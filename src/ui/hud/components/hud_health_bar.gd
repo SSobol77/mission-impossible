@@ -1,12 +1,16 @@
 # SPDX-License-Identifier: GPL-2.0-only
 ## UI-HUD-HP (M3-12): segmented health bar with an "HP n%" caption; flashes red under `LOW_RATIO`.
+## With enlarged text (accessibility text scale) the caption stands beside the bar instead of above it,
+## which keeps the status panel low enough to stay off the player's aircraft on phones.
 ## Redraws only when the value or the flash phase changes.
 class_name HudHealthBar
-extends VBoxContainer
+extends BoxContainer
 
 const SEGMENTS: int = 10
 const GAP: float = 3.0
 const BAR_SIZE: Vector2 = Vector2(240, 16)
+## Smallest bar width beside the caption.
+const BAR_MIN_WIDTH_ROW: float = 160.0
 const LOW_RATIO: float = 0.25
 const FLASH_HZ: float = 3.0
 
@@ -25,11 +29,23 @@ func _ready() -> void:
 	_label.theme_type_variation = UiTheme.HUD_SMALL
 	add_child(_label)
 	_bar = Control.new()
-	_bar.custom_minimum_size = BAR_SIZE
+	_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_bar.draw.connect(_draw_bar)
 	add_child(_bar)
+	_arrange()
 	set_ratio(ratio)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_THEME_CHANGED and _bar != null:
+		_arrange()
+
+
+func _arrange() -> void:
+	vertical = Accessibility.text_scale <= 1.0
+	_bar.custom_minimum_size = Vector2(BAR_SIZE.x if vertical else BAR_MIN_WIDTH_ROW, BAR_SIZE.y)
 
 
 func set_ratio(value: float) -> void:

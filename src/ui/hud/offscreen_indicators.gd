@@ -3,6 +3,7 @@
 ## markers (yellow) outside the view get an edge arrow with distance; objective markers on screen
 ## get a diamond. Placement follows the camera every frame (presentation only, ThreatMarkers.place).
 ## Shape differs per kind (arrow + letter / diamond), so colour is never the only cue.
+## An arrow whose shape or label would cover HUD text (`avoid`) moves inwards along its direction.
 ## The unit painted by the player's Mark (M4-01) gets corner brackets while on screen.
 class_name OffscreenIndicators
 extends Control
@@ -12,10 +13,19 @@ const BAND_LETTERS: PackedStringArray = ["L", "M", "H"]
 const LABEL_SIZE: int = 20
 ## Shaped labels kept for reuse; cleared when full (labels are short and repeat).
 const LABEL_CACHE_MAX: int = 256
+## Inward search for a free place: step (viewport units) and largest share of the way to the centre.
+const AVOID_STEP: float = 8.0
+const AVOID_MAX_SHARE: float = 0.6
+## Free circle around the centre (share of the view height): the player's aircraft is there.
+const AVOID_CENTER_SHARE: float = 0.25
 
 var contacts: HudContacts
 var camera: Camera3D
 var drawn: int = 0
+## Canvas rectangles of HUD text the arrows and their labels must not cover (set by MissionHud).
+var avoid: Array[Rect2] = []
+## Canvas rectangles (arrow with label) of the arrows drawn last.
+var placed: Array[Rect2] = []
 
 var _batch: TriangleBatch = TriangleBatch.new()
 ## Deferred label draws: [TextLine, position, colour].
@@ -51,6 +61,7 @@ func _draw() -> void:
 ## draw calls (shapes, text) instead of one per arrow, label and line (M6-06).
 func _draw_content() -> void:
 	drawn = 0
+	placed.clear()
 	_batch.clear()
 	_texts.clear()
 	_draw_shapes()
@@ -139,14 +150,70 @@ static func distance_text(metres: float) -> String:
 	return "%.1fkm" % (roundf(metres / 100.0) / 10.0)
 
 
-func _arrow(at: Vector2, view: Vector2, font: Font, color: Color, label: String, world: Vector3) -> void:
-	var dir: Vector2 = (at - view * 0.5).normalized()
+## Rectangle covered by an arrow at `at` pointing along `dir` together with its label.
+static func arrow_rect(at: Vector2, dir: Vector2, label_size: Vector2) -> Rect2:
+	var arrow: Rect2 = Rect2(at - Vector2.ONE * ARROW_SIZE, Vector2.ONE * ARROW_SIZE * 2.0)
+	return arrow.merge(Rect2(_label_position(at, dir, label_size.y), label_size))
+
+
+static func _label_position(at: Vector2, dir: Vector2, ascent: float) -> Vector2:
+	return at - dir * (ARROW_SIZE + 26.0) + Vector2(-24.0, 8.0 - ascent)
+
+
+## `at`, or the nearest place on the way to `center` where arrow and label cover none of `obstacles`.
+## Without such a place it goes beside or below the obstacles (`_beside`).
+static func clear_of(at: Vector2, center: Vector2, label_size: Vector2, obstacles: Array[Rect2]) -> Vector2:
+	var way: Vector2 = center - at
+	var dir: Vector2 = -way.normalized()
+	var travelled: float = 0.0
+	while travelled <= way.length() * AVOID_MAX_SHARE:
+		var candidate: Vector2 = at - dir * travelled
+		var rect: Rect2 = arrow_rect(candidate, dir, label_size)
+		if not obstacles.any(func(obstacle: Rect2) -> bool: return obstacle.intersects(rect)):
+			return candidate
+		travelled += AVOID_STEP
+	return _beside(at, center, label_size, obstacles)
+
+
+## Place nearest to `at` right next to the edges of `obstacles` where arrow and label are free, inside
+## the view and off its centre; `at` when there is none. The arrow keeps pointing along the same direction.
+static func _beside(at: Vector2, center: Vector2, label_size: Vector2, obstacles: Array[Rect2]) -> Vector2:
+	var dir: Vector2 = (at - center).normalized()
+	var own: Rect2 = arrow_rect(at, dir, label_size)
+	var shifts_x: Array[float] = [0.0]
+	var shifts_y: Array[float] = [0.0]
+	for obstacle: Rect2 in obstacles:
+		shifts_x.append(obstacle.end.x + AVOID_STEP - own.position.x)
+		shifts_x.append(obstacle.position.x - AVOID_STEP - own.end.x)
+		shifts_y.append(obstacle.end.y + AVOID_STEP - own.position.y)
+		shifts_y.append(obstacle.position.y - AVOID_STEP - own.end.y)
+	var view: Rect2 = Rect2(Vector2.ZERO, center * 2.0)
+	var best: Vector2 = at
+	var best_distance: float = INF
+	for x: float in shifts_x:
+		for y: float in shifts_y:
+			var shift: Vector2 = Vector2(x, y)
+			var rect: Rect2 = Rect2(own.position + shift, own.size)
+			if shift.length() >= best_distance or not view.encloses(rect):
+				continue
+			if rect.get_center().distance_to(center) < view.size.y * AVOID_CENTER_SHARE:
+				continue
+			if obstacles.any(func(obstacle: Rect2) -> bool: return obstacle.intersects(rect)):
+				continue
+			best = at + shift
+			best_distance = shift.length()
+	return best
+
+
+func _arrow(edge: Vector2, view: Vector2, font: Font, color: Color, label: String, world: Vector3) -> void:
+	var dist: String = distance_text(contacts.player.flight.position.distance_to(world))
+	var line: TextLine = shaped(font, "%s %s" % [label, dist])
+	var at: Vector2 = clear_of(edge, view * 0.5, line.get_size(), avoid)
+	var dir: Vector2 = (edge - view * 0.5).normalized()
 	var tip: Vector2 = at + dir * ARROW_SIZE * 0.5
 	var side: Vector2 = dir.orthogonal() * ARROW_SIZE * 0.6
 	var base: Vector2 = at - dir * ARROW_SIZE
 	_batch.add_polygon(PackedVector2Array([tip, base + side, base - side]), color)
-	var dist: String = distance_text(contacts.player.flight.position.distance_to(world))
-	var label_pos: Vector2 = at - dir * (ARROW_SIZE + 26.0) + Vector2(-24.0, 8.0)
-	var line: TextLine = shaped(font, "%s %s" % [label, dist])
-	_texts.append([line, label_pos - Vector2(0, line.get_line_ascent()), color])
+	_texts.append([line, _label_position(at, dir, line.get_line_ascent()), color])
+	placed.append(arrow_rect(at, dir, line.get_size()))
 	drawn += 1

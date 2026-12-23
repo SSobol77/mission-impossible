@@ -77,6 +77,15 @@ func show_entries(entries: Array[Entry]) -> Array[StringName]:
 	return _shown.duplicate()
 
 
+## Canvas rectangle of the shown lines: icon and text, not the full width of the tracker.
+func text_rect() -> Rect2:
+	var rect: Rect2 = Rect2(global_position, Vector2.ZERO)
+	for row: HBoxContainer in _rows:
+		if row.visible:
+			rect = rect.merge(Rect2(row.global_position, row.get_combined_minimum_size()))
+	return rect
+
+
 func shown_ids() -> Array[StringName]:
 	return _shown.duplicate()
 
