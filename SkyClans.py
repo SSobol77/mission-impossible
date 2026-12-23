@@ -27,7 +27,8 @@ BIN_SHA = "282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a"
 LOCAL = HOME / ".local/opt/sky-clans/godot-4.8" / NAME
 ROOT = Path(__file__).resolve().parent
 PROJECT_FILES = ("project.godot", "default_bus_layout.tres", "icon.svg", "icon.svg.import")
-PROJECT_DIRS = ("src", "assets", "content", "i18n")
+# Of the addons only the WebRTC extension runs in the game; without it Internet play is off.
+PROJECT_DIRS = ("src", "assets", "content", "i18n", "addons/webrtc_native")
 POINTER = b"version https://git-lfs.github.com/spec/v1"
 CACHE_FORMAT = b"sky-clans-runtime-v1"
 
