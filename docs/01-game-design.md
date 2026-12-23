@@ -97,8 +97,9 @@ music layers that intensify with combat intensity (2–3 stems crossfaded).
 
 ## 11. Non-goals (MVP)
 
-Multiplayer, free 3D flight, realistic flight model, user-generated missions, monetisation,
-cloud saves. All can be revisited after release.
+Free 3D flight, realistic flight model, user-generated missions, monetisation, cloud saves.
+All can be revisited after release. Multiplayer was on this list until M9: a 1v1 duel between two
+devices is now planned ([12-multiplayer.md](12-multiplayer.md)); co-op missions remain a non-goal.
 
 ## 12. Open decisions
 
