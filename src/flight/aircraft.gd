@@ -68,6 +68,8 @@ var last_intent: ControlIntent = ControlIntent.neutral()
 ## False while the instance is parked in a Spawner pool.
 var active: bool = true
 
+## Added to the drawn position only: hides small network corrections (docs/12 §3.1).
+var view_offset: Vector3 = Vector3.ZERO
 ## Presentation of the model: LOD1, engine loop speed, charred material (M4-10).
 var visual: AircraftVisual = AircraftVisual.new()
 ## Secondary-weapon stores under the wings (M4-12).
@@ -296,6 +298,32 @@ func rearm() -> void:
 		mark_ability.cancel(true)
 
 
+## Network duel, guest side: takes over the ammunition counted by the host.
+func sync_ammo(gun: int, secondary: int, flares: int) -> void:
+	if primary_gun != null:
+		primary_gun.ammo_left = gun
+	if missile_launcher != null:
+		missile_launcher.ammo_left = secondary
+	flare_charges = flares
+
+
+## Network duel, guest side: shows a missile launch decided by the host. Returns the pool slot or -1.
+func show_missile_launch(target: CombatTarget) -> int:
+	if missile_launcher == null or missile_pool == null:
+		return -1
+	var slot: int = missile_pool.fire(missile_launcher.weapon, _muzzle_now(), target)
+	if slot >= 0:
+		missile_launcher.launched.emit(target)
+	return slot
+
+
+## Network duel, guest side: shows flares released on the host, which decoyed `decoyed` missiles.
+func show_flares(decoyed: int) -> void:
+	if missile_pool != null:
+		missile_pool.drop_missiles_on(combat_target, decoyed)
+	flares_released.emit(flare_charges, decoyed)
+
+
 func _on_died(killer: Node) -> void:
 	if mark_ability != null:
 		mark_ability.cancel()
@@ -402,7 +430,8 @@ static func basis_for(heading: float, pitch: float, bank: float) -> Basis:
 
 
 func _apply_state() -> void:
-	global_transform = Transform3D(basis_for(flight.heading, flight.pitch, flight.bank), flight.position)
+	var drawn: Vector3 = flight.position + view_offset
+	global_transform = Transform3D(basis_for(flight.heading, flight.pitch, flight.bank), drawn)
 
 
 ## Replaces the default `Model` child by the definition's model (spawn time, never in combat).

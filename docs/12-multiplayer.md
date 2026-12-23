@@ -89,17 +89,24 @@ Determinism is still used: a recorded pair of intent streams replays a duel in t
 
 ### 3.1 Tick flow
 
-- Both sides simulate at 60 Hz. The guest sends input at 30 Hz; each packet repeats the last 8 ticks, so three
-  lost packets in a row lose no input.
-- The host reads guest input through `NetInputSource` (an `InputSource`) with a jitter buffer of 2–6 ticks. A missing
-  tick repeats the last steering and releases the edge-triggered fields; after 15 missing ticks input is neutral.
+- Both sides simulate at 60 Hz. The guest sends one input packet per tick; each repeats the last 8 ticks, so seven
+  lost packets in a row lose no input. (30 Hz was measured first: two losses in a row emptied the buffer a few times
+  per match and moved the own aircraft by more than 3 m.)
+- The match starts to move on the host when 4 guest ticks are buffered, so host tick 1 already uses guest tick 1.
+- The host reads guest input through `NetInputSource` (an `InputSource`), a jitter buffer that consumes one guest tick
+  per host tick. When the next tick is missing, the last steering is repeated, nothing is consumed and the buffer
+  becomes one tick deeper; after 15 missing ticks input is neutral. A buffer that stays deeper than needed for 3 s
+  drops one tick, and more than 12 spare ticks are cut to 6 at once. Button presses in dropped ticks are kept.
 - The host sends a snapshot at 20 Hz: host tick, last guest tick applied, and per aircraft position, heading, speed,
-  band, target band, transition, HP, ammunition, flares and life number. Deaths, respawns, missile launches, score
-  and match end are reliable events.
+  band, target band, transition, HP, ammunition, flares, life number, steering and gun activity. A new life number is
+  a respawn. Deaths with the new score, missile launches, flares and match end are reliable events.
 - The guest steps its own aircraft immediately. On a snapshot it restores the acknowledged state and replays its
   unacknowledged intents through `FlightModel`. Errors below 3 m are blended over 100 ms; larger ones snap.
-- The remote aircraft continues from its last known state and intent and is corrected in the same way.
-- Shots on the guest are drawn locally but remove no HP: only the host applies damage.
+- The remote aircraft continues from its last known state and steering up to the guest's present, so the guest aims at
+  what the host will evaluate. It is corrected in the same way, but snaps only from 30 m: the opponent's next
+  move cannot be predicted (up to 25 m measured at 167 ms round trip).
+- Shots on the guest are drawn locally but remove no HP: only the host applies damage. Missiles and flares appear on
+  the guest when the host's event arrives.
 
 ### 3.2 Invariants
 

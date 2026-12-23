@@ -198,6 +198,17 @@ func deploy_flares(target: CombatTarget, rng: RandomNumberGenerator) -> int:
 	return decoyed
 
 
+## Up to `count` missiles guiding on `target` lose it (the host of a network duel rolled the flares).
+func drop_missiles_on(target: CombatTarget, count: int) -> void:
+	var left: int = count
+	for i: int in _active.size():
+		var slot: int = _active[i]
+		if left > 0 and _target[slot] == target:
+			_drop_target(slot)
+			left -= 1
+			missile_decoyed.emit(_pos[slot])
+
+
 ## Decoy drone launched by the unit owning `from` (M4-11): each missile guiding on `from` switches
 ## to `decoy` with probability `chance` (one seeded roll per missile). Returns the number lured.
 func lure_missiles(from: CombatTarget, decoy: CombatTarget, chance: float, rng: RandomNumberGenerator) -> int:
