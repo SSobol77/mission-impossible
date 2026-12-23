@@ -6,6 +6,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [S
 ## [Unreleased]
 
 ### Fixed
+- Main menu: the logo is the clean original picture and smaller, instead of a coarse traced version that filled half the screen.
 - Text scale 150 %: the ammo panel stays on the screen and radio messages no longer cover the aircraft.
 - HUD: target arrows and their distance labels no longer cover the objective text.
 - HUD: weapon buttons (FIRE, 2ND, SP) and altitude band names are translated.

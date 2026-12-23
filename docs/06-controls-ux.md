@@ -188,7 +188,9 @@ with each device in CI.
 
 ## Main menu
 
-The launcher and main menu use the same project logo (`res://icon.svg`, supplied by the author).
+The launcher icons come from the project logo `res://icon.svg`; the main menu shows the original picture of the same logo
+(`assets/ui/screens/ui_neu_menu_logo.png`, background faded out around the emblem; source in `source_assets/`, both supplied by the author),
+at most 38 % of the screen width and 78 % of its height, narrowed horizontally by `LOGO_X_SCALE` in `main_menu.gd`.
 Help and Credits share a panel with keyboard, gamepad and Android back navigation.
 Back restores the previous button focus. The current build has no ad SDK.
 See the [Android placement plan](11-android-admob.md) for the proposed opt-in build variant.

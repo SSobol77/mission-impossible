@@ -8,6 +8,11 @@ extends Control
 ## Emitted before every scene change (tests and probes follow the flow through it).
 signal navigation_requested(path: String)
 
+## Largest logo size as shares of the screen width and height.
+const LOGO_WIDTH: float = 0.38
+const LOGO_HEIGHT: float = 0.78
+## Horizontal scale of the logo picture (1.0 = as drawn). The owner finds the original too wide.
+const LOGO_X_SCALE: float = 0.9
 const FLIGHT_SANDBOX: String = "res://src/flight/flight_sandbox.tscn"
 const DOGFIGHT_SANDBOX: String = "res://src/mission/dogfight_sandbox.tscn"
 
@@ -97,11 +102,17 @@ func _layout_menu() -> void:
 		if stacked
 		else Vector2(safe.size.x - maxf(820.0, safe.size.x * 0.45), safe.size.y)
 	)
-	_logo.position = safe.position
-	_logo.size = art
+	var side: float = logo_side(safe.size, art)
+	_logo.size = Vector2(side * LOGO_X_SCALE, side)
+	_logo.position = safe.position + (art - _logo.size) * 0.5
 	var offset: Vector2 = Vector2(0, art.y) if stacked else Vector2(art.x, 0)
 	_pages_scroll.position = safe.position + offset
 	_pages_scroll.size = safe.size - offset
+
+
+## Height of the logo (its picture is square): a share of the screen, inside its `art` area.
+static func logo_side(screen: Vector2, art: Vector2) -> float:
+	return minf(minf(screen.x * LOGO_WIDTH, screen.y * LOGO_HEIGHT), minf(art.x, art.y))
 
 
 func _show_info(source: Button) -> void:

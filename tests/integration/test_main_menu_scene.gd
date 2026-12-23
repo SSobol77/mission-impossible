@@ -18,8 +18,14 @@ func test_game_logo_and_info_navigation() -> void:
 	var runner: GdUnitSceneRunner = scene_runner(MAIN_MENU)
 	await runner.simulate_frames(2)
 	var logo: TextureRect = runner.find_child("Logo") as TextureRect
-	assert_str(logo.texture.resource_path).is_equal(str(ProjectSettings.get_setting("application/config/icon")))
+	assert_str(logo.texture.resource_path).is_equal("res://assets/ui/screens/ui_neu_menu_logo.png")
 	assert_vector(logo.texture.get_size()).is_equal(Vector2(1024, 1024))
+	# Deliberately narrowed by one factor, and at most the planned share of the screen.
+	var narrowing: float = (
+		(load("res://src/ui/main_menu/main_menu.gd") as GDScript).get_script_constant_map()["LOGO_X_SCALE"]
+	)
+	assert_float(logo.size.x / logo.size.y).is_equal_approx(narrowing, 0.001)
+	assert_float(logo.size.x).is_less_equal(logo.get_viewport_rect().size.x * 0.38 + 0.5)
 	var credits: Button = runner.find_child("CreditsButton") as Button
 	var help: Button = runner.find_child("HelpButton") as Button
 	var info: PanelContainer = runner.find_child("Info") as PanelContainer

@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://src/ui/main_menu/main_menu.gd" id="1_menu"]
 [ext_resource type="Script" path="res://src/ui/main_menu/dogfight_setup.gd" id="2_setup"]
-[ext_resource type="Texture2D" path="res://icon.svg" id="3_logo"]
+[ext_resource type="Texture2D" path="res://assets/ui/screens/ui_neu_menu_logo.png" id="3_logo"]
 
 [node name="MainMenu" type="Control"]
 layout_mode = 3
@@ -25,9 +25,9 @@ color = Color(0.090196, 0.129412, 0.152941, 1)
 unique_name_in_owner = true
 layout_mode = 0
 mouse_filter = 2
+texture_filter = 4
 texture = ExtResource("3_logo")
 expand_mode = 1
-stretch_mode = 5
 
 [node name="PagesScroll" type="ScrollContainer" parent="."]
 unique_name_in_owner = true
