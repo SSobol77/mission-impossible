@@ -264,6 +264,8 @@ func _step_done(world: MissionWorld, step: TutorialStepDef, delta: float) -> boo
 					step_wrong_band = true
 					pending_spawns.append(step.target_group)
 			return step_credited >= step.required
+		TutorialStepDef.Check.LOOP, TutorialStepDef.Check.BARREL_ROLL:
+			return alive and step.input_held(world.player_intent())
 		_:
 			if alive and step.input_held(world.player_intent()):
 				step_held_s += delta

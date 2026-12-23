@@ -247,9 +247,10 @@ jobs:
 
       - name: Act III probes (M12 beach hold, M14 shipping strike, M15 escort finale; M11 coastal recon route)
         run: |
-          # M15 is only won by the autopilot with the T3 fighter, and only with 1 of 44 seeds (2 of 44 before
-          # M8-10): the probe shows that the mission can be completed, not how hard it is.
-          for run in m12:blue_fighter_t3,blue_bomber_t2:: m14:blue_bomber_t2:first: m15:blue_fighter_t3::40; do
+          # M12 (fighter) is won with 1 of 4 seeds, before M8-10 and since M8-12. M15 is only won by the autopilot with
+          # the T3 fighter, with 2 of 14 seeds since M8-12: the probe shows that the mission can be completed,
+          # not how hard it is.
+          for run in m12:blue_fighter_t3,blue_bomber_t2::3 m14:blue_bomber_t2:first: m15:blue_fighter_t3::1; do
             IFS=: read -r m aircraft order seed <<< "$run"
             export PROBE_SEED=$seed
             PROBE_MISSION=res://content/missions/$m/mission.tres PROBE_PRIMARY=$order PROBE_AIRCRAFT=$aircraft \

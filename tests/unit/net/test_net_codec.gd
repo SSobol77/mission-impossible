@@ -17,6 +17,8 @@ func _state(seed_value: int) -> AircraftNetState:
 	state.motion.vertical_speed = 41.25
 	state.motion.anchor_height = 30.0
 	state.motion.loop_angle = 123.0
+	state.motion.roll_progress = -0.5
+	state.motion.carried_climb = -12.5
 	state.stick = -1.0
 	state.hp = 63.5
 	state.motion.band = AltitudeBand.Band.LOW
@@ -47,7 +49,7 @@ func _samples() -> Array[NetMessage]:
 	start.guest_team = Team.Faction.BLUE
 	var input: NetMessage.InputFrame = NetMessage.InputFrame.new()
 	input.newest_tick = 1200
-	input.intents = [_intent(-1.0, 0.0, -1, 15), _intent(1.0, -1.0, 1, 2), _intent(0.0, 1.0, 0, 5)]
+	input.intents = [_intent(-1.0, 0.0, -1, 31), _intent(1.0, -1.0, 1, 34), _intent(0.0, 1.0, 0, 5)]
 	var snapshot: NetMessage.Snapshot = NetMessage.Snapshot.new()
 	snapshot.host_tick = 777
 	snapshot.acked_guest_tick = 770

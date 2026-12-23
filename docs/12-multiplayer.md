@@ -126,7 +126,7 @@ Determinism is still used: a recorded pair of intent streams replays a duel in t
   becomes one tick deeper; after 15 missing ticks input is neutral. A buffer that stays deeper than needed for 3 s
   drops one tick, and more than 12 spare ticks are cut to 6 at once. Button presses in dropped ticks are kept.
 - The host sends a snapshot at 20 Hz: host tick, last guest tick applied, and per aircraft position, height, heading,
-  speed, turn and climb rate, band, target band, transition, loop angle, HP, ammunition, flares, life number, stick positions and gun activity. A new life number is
+  speed, turn and climb rate, band, target band, transition, loop angle, barrel roll progress, carried climb, HP, ammunition, flares, life number, stick positions and gun activity. A new life number is
   a respawn. Deaths with the new score, missile launches, flares and match end are reliable events.
 - The guest steps its own aircraft immediately. On a snapshot it restores the acknowledged state and replays its
   unacknowledged intents through `FlightModel`. Errors below 3 m are blended over 100 ms; larger ones snap.
@@ -178,9 +178,9 @@ signals and command methods. `tools/check_architecture.py` gets this rule in M9-
 
 Packets are fixed-layout little-endian binary written with `StreamPeerBuffer`: magic, protocol version, type,
 session token, body (`NetCodec`, `NetMessage`). Input and snapshots are ordered by tick, events by sequence number.
-Protocol version 2 (M8-10): an intent has 4 bytes (turn, throttle, elevator, buttons with loop and band request) and an
-aircraft state 55 bytes; largest packets 45 bytes from the guest and 126 bytes from the host. A game with version 1 is
-told to update. Steering is sent as 8-bit steps, so the guest simulates the quantised intent (`NetMessage.InputFrame.quantize`), not
+Protocol version 3 (M8-12): an intent has 4 bytes (turn, throttle, elevator, buttons with loop, band request and barrel
+roll) and an aircraft state 63 bytes; largest packets 45 bytes from the guest and 142 bytes from the host. A game with
+an older version is told to update. Steering is sent as 8-bit steps, so the guest simulates the quantised intent (`NetMessage.InputFrame.quantize`), not
 the raw one. `var_to_bytes` with objects, RPC and `MultiplayerSynchronizer` are not used: a hostile peer must
 never reach object decoding, and the layout must stay testable byte by byte.
 

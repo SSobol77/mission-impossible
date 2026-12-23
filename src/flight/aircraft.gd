@@ -16,7 +16,7 @@ signal band_changed(old_band: AltitudeBand.Band, new_band: AltitudeBand.Band)
 signal band_change_started(from_band: AltitudeBand.Band, to_band: AltitudeBand.Band)
 signal band_request_rejected(direction: int)
 signal loop_started
-signal loop_rejected
+signal roll_started
 signal flares_released(charges_left: int, missiles_decoyed: int)
 ## A bomb release was refused (`BombBay.REASON_*`), e.g. pressed in the HIGH band.
 signal bomb_rejected(reason: StringName)
@@ -80,11 +80,13 @@ var _muzzle: MuzzleState = MuzzleState.new()
 var _secondary_was_down: bool = false
 var _special_was_down: bool = false
 var _flash_rounds: int = 0
+var _model_rest: Basis = Basis.IDENTITY
 
 @onready var health: Health = $Health
 @onready var _model: Node3D = $Model
 @onready var _collision_shape: CollisionShape3D = $Hitbox/CollisionShape3D
 @onready var _muzzle_flash: MeshInstance3D = $MuzzleFlash
+@onready var _flash_rest: Vector3 = _muzzle_flash.position
 
 
 func _ready() -> void:
@@ -130,7 +132,13 @@ func _build_from_definition() -> void:
 	flight = FlightModel.new(definition, band_heights, mission_bounds)
 	health.configure(float(definition.max_hp), float(definition.armor), definition.team)
 	combat_target.radius = definition.collision_radius
+	var old_gun: GunController = primary_gun
 	primary_gun = _make_gun(definition.primary_weapon_id)
+	if old_gun != null and primary_gun != null:
+		# A new aircraft for the same pilot (hangar stop) keeps the pilot's assists.
+		primary_gun.follows_path = old_gun.follows_path
+		primary_gun.aim_assist_enabled = old_gun.aim_assist_enabled
+		primary_gun.auto_fire_enabled = old_gun.auto_fire_enabled
 	missile_launcher = _make_launcher(definition.secondary_weapon_id, definition.secondary_ammo)
 	bomb_bay = _make_bomb_bay(definition.secondary_weapon_id, definition.secondary_ammo)
 	if bomb_bay != null:
@@ -151,11 +159,12 @@ func _build_from_definition() -> void:
 	flight.band_change_started.connect(band_change_started.emit)
 	flight.band_request_rejected.connect(band_request_rejected.emit)
 	flight.loop_started.connect(loop_started.emit)
-	flight.loop_rejected.connect(loop_rejected.emit)
+	flight.roll_started.connect(roll_started.emit)
 	var sphere: SphereShape3D = SphereShape3D.new()
 	sphere.radius = definition.collision_radius
 	_collision_shape.shape = sphere
 	_apply_model()
+	_model_rest = _model.basis
 	visual = AircraftVisual.new()
 	visual.setup(_model, definition.model_lod1, definition.lod1_distance)
 	mounts = WeaponMounts.new()
@@ -340,12 +349,10 @@ func _on_died(killer: Node) -> void:
 func _update_weapons(intent: ControlIntent, delta: float, ground_pos: Vector2) -> void:
 	_muzzle.origin = ground_pos
 	_muzzle.velocity = combat_target.velocity
-	_muzzle.forward = flight.nose()
-	_muzzle.band = flight.effective_band()
-	_muzzle.height = flight.position.y
-	# In the steep parts of a loop the fixed weapons point at the sky or the ground.
+	_point_muzzle(_muzzle)
+	# In the steep parts of a loop the seekers look at the sky or the ground.
 	var can_aim: bool = flight.can_aim()
-	if primary_gun != null and projectile_pool != null and can_aim:
+	if primary_gun != null and projectile_pool != null:
 		primary_gun.update(
 			delta, intent.fire_primary, _muzzle, projectile_pool.targets(), projectile_pool, Rng.stream(&"weapons")
 		)
@@ -355,7 +362,7 @@ func _update_weapons(intent: ControlIntent, delta: float, ground_pos: Vector2) -
 	elif missile_launcher != null and projectile_pool != null:
 		missile_launcher.update(delta, secondary_pressed, _muzzle, projectile_pool.targets(), missile_pool)
 	if bomb_bay != null:
-		bomb_bay.update(delta, secondary_pressed and not flight.is_looping(), _muzzle, flight.position.y, bomb_pool)
+		bomb_bay.update(delta, secondary_pressed and not flight.is_manoeuvring(), _muzzle, flight.position.y, bomb_pool)
 		if bomb_bay.weapon.guided and bomb_pool != null:
 			bomb_pool.steer_guided(self, intent.steer.x)
 	if decoy_launcher != null:
@@ -413,15 +420,22 @@ func bomb_impact_preview() -> Vector2:
 	return bomb_bay.impact_preview(muzzle_now(), flight.position.y)
 
 
+## Direction, height and climb of the fixed guns: they fire along the flight path.
+func _point_muzzle(m: MuzzleState) -> void:
+	m.forward = flight.nose()
+	m.elevation = flight.path_elevation()
+	m.climb = flight.vertical_speed
+	m.band = flight.effective_band()
+	m.height = flight.position.y
+
+
 ## Muzzle snapshot of the current state (outside the weapon step, e.g. HUD queries).
 func muzzle_now() -> MuzzleState:
 	var m: MuzzleState = MuzzleState.new()
 	m.origin = Vector2(flight.position.x, flight.position.z)
 	var v: Vector3 = flight.velocity()
 	m.velocity = Vector2(v.x, v.z)
-	m.forward = flight.nose()
-	m.band = flight.effective_band()
-	m.height = flight.position.y
+	_point_muzzle(m)
 	m.team = definition.team
 	m.shooter = self
 	return m
@@ -442,7 +456,20 @@ static func basis_for(heading: float, pitch: float, bank: float) -> Basis:
 
 func _apply_state() -> void:
 	var drawn: Vector3 = flight.position + view_offset
-	global_transform = Transform3D(basis_for(flight.heading, flight.pitch, flight.bank), drawn)
+	var body: Basis = basis_for(flight.heading, flight.pitch, flight.bank)
+	global_transform = Transform3D(body, drawn)
+	# The barrel roll turns the model only, so that the camera keeps following the heading.
+	var turned: Basis = Basis.IDENTITY
+	if flight.is_rolling():
+		var heading: float = flight.heading + flight.yaw_offset()
+		turned = body.inverse() * basis_for(heading, flight.pitch, flight.bank + flight.roll_angle())
+	_model.basis = turned * _model_rest
+	_muzzle_flash.position = turned * _flash_rest
+
+
+## Unit vector along the drawn nose, for the gunsight.
+func shown_nose() -> Vector3:
+	return -_model.get_global_transform_interpolated().basis.z.normalized()
 
 
 ## Replaces the default `Model` child by the definition's model (spawn time, never in combat).

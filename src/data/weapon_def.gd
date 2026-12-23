@@ -88,8 +88,9 @@ const ANY_BAND: int = -1
 @export var hits_air: bool = true
 @export var hits_ground: bool = false
 @export_range(-1, 2) var band_reach: int = 0
-## Guns of aircraft: rounds climb or dive up to this angle toward the target, and hits on aircraft are
-## decided by height instead of `band_reach`. 0 = the band rules decide.
+## Guns of aircraft: hits are decided by the height of the round instead of `band_reach` (0 = the band
+## rules decide). A pilot's guns fire along the flight path; the guns of AI pilots and turrets, which
+## fly level at the height of a band, swing up to this angle above or below the horizon.
 @export_range(0.0, 60.0, 0.5, "suffix:deg") var max_elevation_deg: float = 0.0
 ## Height difference at which such a round still hits, on top of the target's radius.
 @export_range(0.0, 50.0, 0.5, "suffix:m") var hit_height_m: float = 0.0
@@ -120,14 +121,10 @@ func can_release_from(band: AltitudeBand.Band) -> bool:
 	return (release_band_mask & (1 << int(band))) != 0
 
 
-## True when hits on `target` depend on the height difference instead of the band distance.
-func uses_height(shooter_height: float, target_height: float, target_is_ground: bool) -> bool:
-	return max_elevation_deg > 0.0 and not target_is_ground and not is_nan(shooter_height + target_height)
-
-
-## Fastest climb or dive (m/s) of a round.
-func max_climb_speed() -> float:
-	return projectile_speed * tan(deg_to_rad(max_elevation_deg))
+## True when hits on a target depend on the height of the round instead of the band distance. `NAN` =
+## unknown height; ground units stand at height 0 (`CombatTarget.aim_height`).
+func uses_height(shooter_height: float, target_height: float) -> bool:
+	return max_elevation_deg > 0.0 and not is_nan(shooter_height + target_height)
 
 
 ## True when the weapon may engage targets in `band` at all.

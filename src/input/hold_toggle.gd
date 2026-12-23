@@ -2,7 +2,7 @@
 ## Hold-to-toggle (M7-09, docs/06-controls-ux.md §4): when `accessibility/hold_to_toggle` is on,
 ## every hold action (primary fire, secondary fire, special) latches: one press turns it on, the
 ## next press turns it off, so nothing has to be held down. Altitude and edge-triggered actions
-## (loop) are unaffected. Device and touch sources run their raw intent through `apply()`.
+## (loop, barrel roll) are unaffected. Device and touch sources run their raw intent through `apply()`.
 ## A scout's special keeps its meaning: switching it on is the press (Mark) and the hold (camera)
 ## lasts until the next press.
 class_name HoldToggle

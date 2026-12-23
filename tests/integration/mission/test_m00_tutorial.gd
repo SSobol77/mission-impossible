@@ -54,6 +54,16 @@ func _intent(steer: Vector2, fire: bool = false) -> void:
 	_sandbox.aircraft.last_intent = intent
 
 
+## The aircraft records a manoeuvre request for one tick only.
+func _manoeuvre(loop: bool, roll: int) -> void:
+	var intent: ControlIntent = ControlIntent.neutral()
+	intent.loop = loop
+	intent.roll = roll
+	_sandbox.aircraft.last_intent = intent
+	_controller.director.tick(DT)
+	_sandbox.aircraft.last_intent = ControlIntent.neutral()
+
+
 func _set_band(band: AltitudeBand.Band) -> void:
 	var flight: FlightModel = _sandbox.aircraft.flight
 	flight.band = band
@@ -81,20 +91,23 @@ func _play_encounter(group_id: StringName, band: AltitudeBand.Band) -> void:
 		if health.is_dead():
 			continue
 		var pos: Vector3 = node.global_position
-		player.place(Vector2(pos.x, pos.z + 250.0), 0.0, band)
-		var input: ControlIntent = ControlIntent.neutral()
-		input.fire_primary = true
-		var records: Array[ControlIntent] = []
-		for i: int in 120:
-			records.append(input)
-		player.input_source = ReplayInputSource.new(records)
-		for i: int in records.size():
+		var is_ground: bool = node is GroundSite
+		player.place(Vector2(pos.x, pos.z + (400.0 if is_ground else 250.0)), 0.0, band)
+		var input: HeldInputSource = HeldInputSource.new()
+		input.intent.fire_primary = true
+		player.input_source = input
+		for i: int in 180:
+			if is_ground:
+				# Dive with the flight path on the target.
+				var at: Vector3 = player.flight.position
+				var sink: float = at.y / maxf(at.z - pos.z, 1.0) * player.flight.speed
+				input.intent.pitch = clampf(-sink / player.definition.climb_rate, -1.0, 1.0)
 			player._physics_process(DT)
 			_sandbox.projectile_pool.step(DT)
 			_tick(DT)
 			if health.is_dead():
 				return
-		fail("Replay did not complete encounter %s" % group_id)
+		fail("The attack did not complete encounter %s" % group_id)
 		return
 	fail("No active encounter for %s" % group_id)
 
@@ -106,7 +119,7 @@ func test_m00_starts_with_the_first_prompt_and_no_targets() -> void:
 	assert_int(_controller.spawner.group_spawned(&"target_drone")).is_equal(0)
 	assert_int(_controller.spawner.group_spawned(&"red_aa_site")).is_equal(0)
 	assert_bool(_hud.objective_lines.has(&"training")).is_true()
-	assert_str(_hud.objective_lines[&"training"]).ends_with("0/9")
+	assert_str(_hud.objective_lines[&"training"]).ends_with("0/11")
 
 
 func test_prompts_follow_the_active_input_device() -> void:
@@ -145,6 +158,12 @@ func test_full_tutorial_completes_the_mission() -> void:
 	_await_step(&"descend")
 	_set_band(AltitudeBand.Band.MID)
 	_tick(1.1)
+	_await_step(&"loop")
+	_tick(0.5)
+	_await_step(&"loop")
+	_manoeuvre(true, 0)
+	_await_step(&"roll")
+	_manoeuvre(false, 1)
 	_await_step(&"fire")
 	_intent(Vector2.ZERO, true)
 	_tick(1.1)
@@ -158,9 +177,8 @@ func test_full_tutorial_completes_the_mission() -> void:
 	_await_step(&"aa_gun")
 	_tick(0.1)
 	assert_int(_controller.spawner.group_alive(&"red_aa_site")).is_equal(1)
-	assert_int(_training().current_step().band).is_equal(AltitudeBand.Band.LOW)
-	assert_str(_hud.prompt_text).contains("LOW")
-	_play_encounter(&"red_aa_site", AltitudeBand.Band.LOW)
+	assert_str(_hud.prompt_text).contains("dive")
+	_play_encounter(&"red_aa_site", AltitudeBand.Band.MID)
 	_tick(0.2)
 	assert_int(_controller.director.objective_state(&"training")).is_equal(ObjectiveDef.State.COMPLETED)
 	assert_bool(_controller.is_running()).is_false()

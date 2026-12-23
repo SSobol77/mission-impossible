@@ -16,6 +16,7 @@ func _recording(count: int) -> Array[ControlIntent]:
 		c.altitude_request = [-1, 0, 0, 0, 1][i % 5]
 		c.pitch = rng.randf_range(-1.0, 1.0)
 		c.loop = i % 13 == 0
+		c.roll = i % 3 - 1
 		out.append(c)
 	return out
 
@@ -57,6 +58,7 @@ func test_replay_round_trips_through_records_and_json() -> void:
 		var b: ControlIntent = recorded[tick]
 		assert_bool(a.fire_primary == b.fire_primary and a.altitude_request == b.altitude_request).is_true()
 		assert_bool(a.loop).is_equal(b.loop)
+		assert_int(a.roll).is_equal(b.roll)
 		assert_float(a.steer.distance_to(b.steer)).is_less_equal(1e-6)
 		assert_float(a.pitch).is_equal_approx(b.pitch, 1e-6)
 

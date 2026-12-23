@@ -29,6 +29,9 @@ func before_test() -> void:
 	_sandbox.aircraft.set_physics_process(false)
 	_sandbox.aircraft.place(Vector2.ZERO, 0.0, AltitudeBand.Band.MID)
 	_sandbox.aircraft.primary_gun.aim_assist_enabled = true
+	for target: CombatTarget in _sandbox.projectile_pool.targets().duplicate():
+		if target.is_ground:
+			_sandbox.projectile_pool.unregister_target(target)
 
 
 func _look() -> void:
@@ -55,6 +58,21 @@ func test_target_far_above_asks_to_climb() -> void:
 	_look()
 	assert_int(_sight.sight.status).is_equal(GunSight.Status.CLIMB)
 	assert_str(_sight.label_text()).is_equal("180m")
+
+
+func test_in_a_dive_the_reticle_sinks_and_a_cross_marks_the_ground() -> void:
+	_look()
+	var level: Vector2 = _sight.reticle_point
+	assert_bool(_sight.impact_point.is_finite()).is_false()
+	var dive: ControlIntent = ControlIntent.new()
+	dive.pitch = -1.0
+	for i: int in 20:
+		_sandbox.aircraft.flight.step(dive, 1.0 / 60.0)
+	_sandbox.aircraft._apply_state()
+	_sandbox.aircraft.reset_physics_interpolation()
+	_look()
+	assert_float(_sight.reticle_point.y).is_greater(level.y)
+	assert_bool(_sight.impact_point.is_finite()).is_true()
 
 
 func test_sight_is_hidden_without_aircraft_and_in_the_steep_part_of_a_loop() -> void:

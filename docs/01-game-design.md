@@ -35,7 +35,13 @@ front line of the campaign.
   35° up or down, so aircraft at different heights can hit each other from a distance.
 - Pilots can fly a **loop**: a full vertical circle that ends at the entry height and heading and costs a quarter
   of the speed. A pursuer flies past, and the guns point backwards at the top.
-- Rationale: keeps touch controls 2-axis + 2 buttons for altitude, removes 3D disorientation,
+- Pilots can fly a **barrel roll** to either side (M8-12): one turn of the wings around a corkscrew path that moves
+  the aircraft sideways and spoils a pursuer's aim; heading and height are the same at the end.
+- Both are flown with the stick, without a button: tap the stick, then push it the same way again and hold it. Back
+  is the loop, sideways the roll. They work at any speed.
+- **Rounds go where the aircraft flies** (M8-12): in a climb, dive, loop or roll the guns fire along the flight
+  path. Ground targets are strafed in a dive, from any height.
+- Rationale: one touch stick flies turns and altitude (M8-11), removes 3D disorientation,
   allows true 3D visuals (banking, shadows, contrails using Godot 4.8 native 3D trails).
 
 ## 4. Core loop
@@ -101,8 +107,8 @@ music layers that intensify with combat intensity (2–3 stems crossfaded).
 
 ## 11. Non-goals (MVP)
 
-Free 3D flight (free pitch and roll; since M8-10 altitude is continuous and the loop is a scripted
-manoeuvre), realistic flight model, user-generated missions, monetisation, cloud saves.
+Free 3D flight (free pitch and roll; since M8-10 altitude is continuous and the loop and the barrel roll are
+scripted manoeuvres), realistic flight model, user-generated missions, monetisation, cloud saves.
 All can be revisited after release. Multiplayer was on this list until M9: a 1v1 duel between two
 devices over Wi-Fi or a phone hotspot is implemented and ships in 1.0 ([12-multiplayer.md](12-multiplayer.md));
 play over the Internet by room code is implemented (M9-09); Bluetooth play follows; co-op missions remain a non-goal.

@@ -79,6 +79,7 @@ func bind_pools(projectiles: ProjectilePool, missiles: MissilePool) -> void:
 	if projectiles != null and not projectiles.projectile_hit.is_connected(_on_projectile_hit):
 		projectiles.projectile_hit.connect(_on_projectile_hit)
 		projectiles.flak_burst.connect(_on_flak_burst)
+		projectiles.ground_struck.connect(_on_ground_struck)
 	if missiles != null and follow_settings:
 		_missiles = missiles
 		missiles.max_trails = Quality.current_profile().max_missile_trails
@@ -184,6 +185,10 @@ func _update_aa_sounds() -> void:
 func _on_flak_burst(at: Vector3) -> void:
 	play(FxCatalog.FLAK_BURST, at)
 	_sound(SfxBank.AA_FLAK_BURST, at)
+
+
+func _on_ground_struck(at: Vector2) -> void:
+	play(FxCatalog.HIT_GROUND, Vector3(at.x, GROUND_HIT_HEIGHT, at.y))
 
 
 func _on_missile_hit(target: CombatTarget, _applied: float, _weapon: WeaponDef, at: Vector2) -> void:

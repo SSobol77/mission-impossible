@@ -4,7 +4,7 @@
 class_name AircraftNetState
 extends RefCounted
 
-const BYTES: int = 55
+const BYTES: int = 63
 const STEER_SCALE: float = 127.0
 ## Sanity limits for received values; real limits are far below.
 const MAX_COORDINATE: float = 100000.0
@@ -54,6 +54,8 @@ func write(buffer: StreamPeerBuffer) -> void:
 	buffer.put_float(motion.band_transition)
 	buffer.put_float(motion.anchor_height)
 	buffer.put_float(motion.loop_angle)
+	buffer.put_float(motion.roll_progress)
+	buffer.put_float(motion.carried_climb)
 	buffer.put_float(hp)
 	buffer.put_u8(motion.band)
 	buffer.put_u8(motion.target_band)
@@ -79,6 +81,8 @@ func read(buffer: StreamPeerBuffer) -> bool:
 	motion.band_transition = buffer.get_float()
 	motion.anchor_height = buffer.get_float()
 	motion.loop_angle = buffer.get_float()
+	motion.roll_progress = buffer.get_float()
+	motion.carried_climb = buffer.get_float()
 	hp = buffer.get_float()
 	var band_raw: int = buffer.get_u8()
 	var target_raw: int = buffer.get_u8()
@@ -112,6 +116,8 @@ func is_valid() -> bool:
 		and absf(motion.vertical_speed) <= MAX_SPEED
 		and motion.loop_angle >= 0.0
 		and motion.loop_angle <= 360.0
+		and absf(motion.roll_progress) <= 1.0
+		and absf(motion.carried_climb) <= MAX_SPEED
 		and motion.heading >= 0.0
 		and motion.heading <= 360.0
 		and motion.speed >= 0.0

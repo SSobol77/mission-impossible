@@ -370,6 +370,15 @@ func _position_touch_radar() -> void:
 	var cluster: Rect2 = touch_to_frame * HudTouchGeometry.action_cluster_rect(layout)
 	var pause_rect: Rect2 = touch_to_frame * HudTouchGeometry.button_rect(layout, TouchLayout.TouchButton.PAUSE)
 	var frame_size: Vector2 = _frame.size
+	if wingman_radial != null:
+		var special: Rect2 = touch_to_frame * HudTouchGeometry.button_rect(layout, TouchLayout.TouchButton.SPECIAL)
+		var toggle: Vector2 = HudTouchGeometry.wingman_toggle(
+			special, touch_to_frame * layout.lever_rect, HudWingmanRadial.BUTTON_SIZE, EDGE_PAD * 0.5
+		)
+		var step: float = HudWingmanRadial.OPTION_OFFSETS[2].x
+		wingman_radial.place_beside(
+			toggle, HudTouchGeometry.wingman_options(cluster, frame_size.x, toggle.y, step, step)
+		)
 	if _status != null:
 		_status_row.side_by_side = true
 		var status_rect: Rect2 = HudTouchGeometry.status_rect_beside(cluster, frame_size, STATUS_SIZE, EDGE_PAD)
@@ -383,9 +392,8 @@ func _position_touch_radar() -> void:
 		)
 		if _radio != null:
 			var obstacles: Array[Rect2] = [Rect2(radar_top_left, radar_bottom_right - radar_top_left)]
-			for button: TouchLayout.TouchButton in layout.centers:
-				if button != TouchLayout.TouchButton.PAUSE:
-					obstacles.append(touch_to_frame * HudTouchGeometry.button_rect(layout, button))
+			for control: Rect2 in HudTouchGeometry.action_rects(layout):
+				obstacles.append(touch_to_frame * control)
 			obstacles.append(wingman_radial.get_rect())
 			var radio_top: float = maxf(RADIO_TOUCH_TOP, pause_rect.end.y + EDGE_PAD)
 			var span: Vector2 = HudTouchGeometry.free_span(
@@ -464,6 +472,10 @@ func _refresh_status() -> void:
 	_warning.set_warning(HudWarningBanner.most_urgent(missile, _hp.is_low(), _out_of_bounds))
 	_refresh_prompt()
 	_indicators.avoid = _text_rects()
+	if _warning.visible:
+		_indicators.avoid.append(_warning.get_global_rect())
+	_lock.keep_below(_indicators.avoid)
+	_indicators.avoid.append(_lock.label_rect())
 	_indicators.avoid.append(gunsight.area())
 
 

@@ -60,6 +60,23 @@ func test_elevator_is_held_like_a_stick() -> void:
 	assert_int(_src.poll(5).altitude_request).is_equal(0)
 
 
+func test_double_push_of_an_arrow_key_flies_a_loop_and_of_a_turn_key_a_barrel_roll() -> void:
+	for action: StringName in [InputActions.ALTITUDE_UP, InputActions.STEER_LEFT]:
+		var loops: int = 0
+		var rolls: int = 0
+		for tick: int in 40:
+			if tick == 0 or tick == 12:
+				Input.action_press(action)
+			elif tick == 6:
+				Input.action_release(action)
+			var intent: ControlIntent = _src.poll(tick)
+			loops += int(intent.loop)
+			rolls += intent.roll
+		Input.action_release(action)
+		assert_int(loops).is_equal(int(action == InputActions.ALTITUDE_UP))
+		assert_int(rolls).is_equal(-int(action == InputActions.STEER_LEFT))
+
+
 func test_loop_is_edge_triggered() -> void:
 	Input.action_press(InputActions.LOOP)
 	assert_bool(_src.poll(0).loop).is_true()

@@ -17,6 +17,8 @@ extends Node3D
 signal projectile_hit(target: CombatTarget, applied: float, weapon: WeaponDef, at: Vector2)
 ## A flak round (WeaponDef.Kind.FLAK) reached the end of its range without a hit: time-fused burst.
 signal flak_burst(at: Vector3)
+## A round with a visible tracer went into the ground (dust; the rounds between them stay silent).
+signal ground_struck(at: Vector2)
 
 const PHYSICS_PRIORITY: int = 100
 const TRACER_LENGTH: float = 8.0
@@ -111,9 +113,7 @@ func position_of(slot: int) -> Vector2:
 	return _pos[slot]
 
 
-## Fires one round. `direction` is the unit XZ aim vector, `inherited_velocity` the shooter's XZ
-## velocity. `height` and `climb` (m/s) move the round vertically. Spread is drawn from `rng` (a seeded Rng
-## stream). Returns the slot or -1 when full.
+## Fires one round of a gun that stands or flies level: see `fire_from`.
 func fire(
 	weapon: WeaponDef,
 	origin: Vector2,
@@ -123,9 +123,24 @@ func fire(
 	team: Team.Faction,
 	shooter: Node,
 	rng: RandomNumberGenerator,
-	height: float = NAN,
-	climb: float = 0.0,
 ) -> int:
+	var muzzle: MuzzleState = MuzzleState.new()
+	muzzle.origin = origin
+	muzzle.band = band
+	muzzle.velocity = inherited_velocity
+	muzzle.team = team
+	muzzle.shooter = shooter
+	return fire_from(weapon, muzzle, direction, 0.0, rng)
+
+
+## Fires one round from `muzzle` toward the unit XZ vector `direction`, `elevation` radians above the
+## horizon. The round inherits velocity and climb of the shooter. Spread is drawn from `rng` (a seeded Rng
+## stream). Returns the slot or -1 when full.
+func fire_from(
+	weapon: WeaponDef, muzzle: MuzzleState, direction: Vector2, elevation: float, rng: RandomNumberGenerator
+) -> int:
+	var team: Team.Faction = muzzle.team
+	var shooter: Node = muzzle.shooter
 	if _pos.is_empty():
 		_allocate()
 	if _free.is_empty():
@@ -136,12 +151,12 @@ func fire(
 	var half_spread: float = deg_to_rad(weapon.spread_deg) * 0.5
 	var angle: float = rng.randf_range(-half_spread, half_spread) if half_spread > 0.0 else 0.0
 	var dir: Vector2 = direction.normalized().rotated(angle)
-	_pos[slot] = origin
-	_vel[slot] = dir * weapon.projectile_speed + inherited_velocity
+	_pos[slot] = muzzle.origin
+	_vel[slot] = dir * (weapon.projectile_speed * cos(elevation)) + muzzle.velocity
 	_life[slot] = weapon.lifetime()
-	_band[slot] = band
-	_height[slot] = height
-	_climb[slot] = climb
+	_band[slot] = muzzle.band
+	_height[slot] = muzzle.height
+	_climb[slot] = weapon.projectile_speed * sin(elevation) + muzzle.climb
 	_team[slot] = team
 	_shooter_id[slot] = shooter.get_instance_id() if shooter != null else -1
 	_weapon[slot] = weapon
@@ -180,19 +195,28 @@ func step(delta: float) -> void:
 		var slot: int = _active[i]
 		var p0: Vector2 = _pos[slot]
 		var p1: Vector2 = p0 + _vel[slot] * delta
+		var landing: float = _landing(slot, delta)
+		var round_radius: float = _weapon[slot].projectile_radius
 		var hit_index: int = -1
 		var hit_s: float = INF
 		for t: int in _targets.size():
 			var target: CombatTarget = _targets[t]
-			if not _can_hit(slot, target):
+			# The geometry comes first: nearly every pair of round and target ends here.
+			var s: float = swept_circle_hit(
+				p0 - target.previous_ground_pos, p1 - target.ground_pos, target.radius + round_radius
+			)
+			if s >= hit_s or s > landing:
 				continue
-			var radius: float = target.radius + _weapon[slot].projectile_radius
-			var s: float = swept_circle_hit(p0 - target.previous_ground_pos, p1 - target.ground_pos, radius)
-			if s < hit_s and _meets_height(slot, target, s, delta):
+			if _can_hit(slot, target) and _meets_height(slot, target, s, landing, delta):
 				hit_s = s
 				hit_index = t
 		if hit_index >= 0:
 			_resolve_hit(slot, _targets[hit_index], p0.lerp(p1, hit_s))
+			_release(i)
+			continue
+		if landing <= 1.0:
+			if _tracer_on[slot] == 1:
+				ground_struck.emit(p0.lerp(p1, landing))
 			_release(i)
 			continue
 		_pos[slot] = p1
@@ -240,17 +264,31 @@ func _can_hit(slot: int, target: CombatTarget) -> bool:
 	if team == target.team() and team != Team.Faction.NEUTRAL and not target.health.friendly_fire:
 		# Rounds pass through friendlies when friendly fire is off.
 		return false
-	if weapon.uses_height(_height[slot], target.height, target.is_ground):
+	if weapon.uses_height(_height[slot], target.aim_height()):
 		return weapon.targets_band(target.band)
 	return weapon.can_hit_band(_band[slot] as AltitudeBand.Band, target.band)
 
 
+## Fraction of the tick at which the round reaches the ground, INF when it stays above it.
+func _landing(slot: int, delta: float) -> float:
+	var drop: float = -_climb[slot] * delta
+	if is_nan(_height[slot]) or drop <= 0.0 or drop < _height[slot]:
+		return INF
+	return maxf(_height[slot], 0.0) / drop
+
+
 ## Vertical part of the hit test at fraction `s` of the tick; true for weapons that use band rules.
-func _meets_height(slot: int, target: CombatTarget, s: float, delta: float) -> bool:
+func _meets_height(slot: int, target: CombatTarget, s: float, landing: float, delta: float) -> bool:
 	var weapon: WeaponDef = _weapon[slot]
-	if not weapon.uses_height(_height[slot], target.height, target.is_ground):
+	if not weapon.uses_height(_height[slot], target.aim_height()):
 		return true
 	var round_height: float = _height[slot] + _climb[slot] * delta * s
+	if target.is_ground:
+		if round_height <= target.radius + weapon.hit_height_m:
+			return true
+		# A steep round that comes in over the target can still land on it within this tick.
+		var end: Vector2 = _pos[slot] + _vel[slot] * delta * landing if landing <= 1.0 else Vector2.INF
+		return end.distance_to(target.ground_pos) <= target.radius + weapon.projectile_radius
 	var target_height: float = lerpf(target.previous_height, target.height, s)
 	return absf(round_height - target_height) <= target.radius + weapon.hit_height_m
 

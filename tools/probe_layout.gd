@@ -194,7 +194,12 @@ func _multiplayer_ready(screen: MultiplayerScreen, setup: String) -> bool:
 		"mp_lobby":
 			return screen.page == MultiplayerScreen.Page.LOBBY
 		"mp_duel":
-			return screen.page == MultiplayerScreen.Page.PLAYING
+			if screen.page != MultiplayerScreen.Page.PLAYING:
+				return false
+			# With the lock warning, which shares the top of the screen with the score.
+			for node: Node in screen.find_children("*", "LockWarning", true, false):
+				(node as LockWarning).set_threat(1, 0)
+			return true
 		"mp_leave":
 			if screen.page == MultiplayerScreen.Page.PLAYING:
 				screen.go_back()
@@ -245,6 +250,7 @@ func _setup(scene: Node, setup: String) -> void:
 			while box.on_air != null:
 				box._process(60.0)
 			box.enqueue(message)
+			(scene.get_node(^"MissionHud") as MissionHud).wingman_radial.set_open(true)
 		"pause":
 			(scene.get_node(^"PauseMenu") as PauseMenu).open()
 		"pause_settings":
@@ -340,9 +346,14 @@ func _radio_issues(hud: MissionHud) -> PackedStringArray:
 	}
 	var touch: TouchControls = (hud.get_parent().get_node(^"SandboxMenu") as SandboxMenu).touch_controls
 	if touch != null:
+		var to_canvas: Transform2D = touch.get_global_transform_with_canvas()
+		others["throttle lever"] = to_canvas * touch.layout.lever_rect
 		for button: TouchLayout.TouchButton in touch.layout.centers:
-			var rect: Rect2 = HudTouchGeometry.button_rect(touch.layout, button)
-			others["button %d" % button] = touch.get_global_transform_with_canvas() * rect
+			others["button %d" % button] = to_canvas * HudTouchGeometry.button_rect(touch.layout, button)
+		var toggle: Rect2 = hud.wingman_radial.toggle_button.get_global_rect()
+		for button: String in others:
+			if hud.wingman_radial.visible and toggle.intersects(others[button]):
+				issues.append("wingman button covers %s" % button)
 	for other: String in others:
 		if box.intersects(others[other]):
 			issues.append("radio box covers %s" % other)
