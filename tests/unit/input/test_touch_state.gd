@@ -42,10 +42,11 @@ func test_three_simultaneous_touches_stick_fire_altitude() -> void:
 	assert_float(intent.steer.x).is_greater(0.5)
 	assert_float(intent.steer.y).is_greater(0.2)  # dragging up = throttle up
 	assert_bool(intent.fire_primary).is_true()
-	assert_int(intent.altitude_request).is_equal(1)
-	# Held altitude button does not repeat; fire and stick stay active.
+	assert_float(intent.pitch).is_equal(1.0)
+	# The altitude button climbs as long as it is held; fire and stick stay active.
 	var next: ControlIntent = _src.poll(1)
-	assert_int(next.altitude_request).is_equal(0)
+	assert_float(next.pitch).is_equal(1.0)
+	assert_bool(next.loop).is_false()
 	assert_bool(next.fire_primary).is_true()
 	# Lifting the fire finger keeps the other two.
 	_touch(1, _layout.centers[TouchLayout.TouchButton.FIRE], false)
@@ -101,3 +102,26 @@ func test_dead_zone_applies_to_small_stick_offsets() -> void:
 	_touch(0, p, true)
 	_drag(0, _state.stick_origin + Vector2(_layout.stick_radius * 0.05, 0.0))
 	assert_vector(_src.poll(0).steer).is_equal(Vector2.ZERO)
+
+
+func _tap_climb(index: int) -> ControlIntent:
+	var at: Vector2 = _layout.centers[TouchLayout.TouchButton.ALTITUDE_UP]
+	_touch(index, at, true)
+	var intent: ControlIntent = _src.poll(0)
+	_touch(index, at, false)
+	_src.poll(0)
+	return intent
+
+
+func test_double_tap_on_climb_flies_one_loop() -> void:
+	assert_bool(_tap_climb(0).loop).is_false()
+	assert_bool(_tap_climb(0).loop).is_true()
+	# The third quick tap starts a new pair instead of a second loop.
+	assert_bool(_tap_climb(0).loop).is_false()
+
+
+func test_slow_taps_on_climb_do_not_loop() -> void:
+	assert_bool(_tap_climb(0).loop).is_false()
+	for i: int in TouchInputSource.DOUBLE_TAP_TICKS:
+		_src.poll(0)
+	assert_bool(_tap_climb(0).loop).is_false()

@@ -95,6 +95,7 @@ func _launch(target: CombatTarget, to_target: Vector2) -> void:
 	_muzzle.forward = to_target.normalized() if to_target != Vector2.ZERO else Vector2(0.0, -1.0)
 	# Missiles fly at the target's band; band rules still apply on every hit test.
 	_muzzle.band = target.band
+	_muzzle.height = target.height
 	if missile_pool.fire(weapon, _muzzle, target) < 0:
 		return
 	missiles_launched += 1

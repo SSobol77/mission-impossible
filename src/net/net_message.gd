@@ -146,10 +146,10 @@ class InputFrame:
 	extends NetMessage
 
 	const MAX_INTENTS: int = 8
-	const INTENT_BYTES: int = 3
+	const INTENT_BYTES: int = 4
 	const STEER_SCALE: float = 127.0
-	const ALTITUDE_SHIFT: int = 3
-	const BUTTON_MASK: int = 7
+	const ALTITUDE_SHIFT: int = 4
+	const BUTTON_MASK: int = 15
 
 	var newest_tick: int = 0
 	var intents: Array[ControlIntent] = []
@@ -174,6 +174,7 @@ class InputFrame:
 			var intent: ControlIntent = intents[i].copy().sanitize()
 			buffer.put_8(roundi(intent.steer.x * STEER_SCALE))
 			buffer.put_8(roundi(intent.steer.y * STEER_SCALE))
+			buffer.put_8(roundi(intent.pitch * STEER_SCALE))
 			buffer.put_u8(_buttons(intent) | (intent.altitude_request + 1) << ALTITUDE_SHIFT)
 
 	func read(buffer: StreamPeerBuffer) -> bool:
@@ -186,6 +187,7 @@ class InputFrame:
 			var intent: ControlIntent = ControlIntent.new()
 			intent.steer.x = buffer.get_8() / STEER_SCALE
 			intent.steer.y = buffer.get_8() / STEER_SCALE
+			intent.pitch = buffer.get_8() / STEER_SCALE
 			var bits: int = buffer.get_u8()
 			var altitude: int = (bits >> ALTITUDE_SHIFT) - 1
 			if altitude > 1:
@@ -193,6 +195,7 @@ class InputFrame:
 			intent.altitude_request = altitude
 			intent.fire_primary = (bits & ControlIntent.BIT_FIRE_PRIMARY) != 0
 			intent.fire_secondary = (bits & ControlIntent.BIT_FIRE_SECONDARY) != 0
+			intent.loop = (bits & ControlIntent.BIT_LOOP) != 0
 			intent.special = (bits & ControlIntent.BIT_SPECIAL) != 0
 			intents.append(intent.sanitize())
 		return true
@@ -203,6 +206,7 @@ class InputFrame:
 		var out: ControlIntent = intent.copy().sanitize()
 		out.steer.x = roundi(out.steer.x * STEER_SCALE) / STEER_SCALE
 		out.steer.y = roundi(out.steer.y * STEER_SCALE) / STEER_SCALE
+		out.pitch = roundi(out.pitch * STEER_SCALE) / STEER_SCALE
 		return out
 
 	static func _buttons(intent: ControlIntent) -> int:

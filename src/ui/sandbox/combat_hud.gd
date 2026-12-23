@@ -12,6 +12,7 @@ var director: DogfightDirector
 @onready var _feed: Label = $KillFeed
 @onready var _banner: Label = $Banner
 @onready var _markers: ThreatMarkers = $Markers
+@onready var _gunsight: HudGunsight = $Gunsight
 
 
 func _ready() -> void:
@@ -33,6 +34,7 @@ func _bind(sandbox: FlightSandbox) -> void:
 	session.player_respawned.connect(_on_player_respawned)
 	_markers.player = sandbox.aircraft
 	_markers.camera = sandbox.camera_rig.camera
+	_gunsight.bind(sandbox.aircraft, sandbox.camera_rig.camera)
 	if director != null:
 		_markers.enemies = director.enemies
 

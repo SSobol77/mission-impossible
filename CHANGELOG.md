@@ -6,16 +6,23 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [S
 ## [Unreleased]
 
 ### Added
+- Gunsight in missions, Dogfight and duels: aiming ring, lead marker, distance, climb/dive hint and a clear sign when a shot will hit; missile lock progress around it.
+- Loop: E, LB or a double tap on ▲.
 - Main menu: Exit game button (not on iOS) and a Multiplayer button.
 - Multiplayer: duels for two players on the same Wi-Fi network or phone hotspot. Host a game or join one from the list or by code; score, latency and rematch included.
 - Multiplayer over the Internet: the host gets a room code and the other player enters it; the connection is encrypted and goes directly from device to device.
 - Permissions for playing on the local network: Android network access, the iOS Local Network prompt in four languages, Flatpak network access. The privacy policy, terms and store answers describe it.
 
 ### Changed
+- Altitude is flown like a fighter stick: Down arrow (or right stick back) climbs, Up arrow dives, release to hold any height. Q and E no longer change altitude; E flies a loop.
+- Guns aim up and down, so aircraft at different heights can hit each other.
+- Smoother flight: turns, climbs and dives build up and fade instead of switching.
+- Duels need the same new version on both devices.
 - Main menu: the plain background is now riveted, dented and scratched aircraft skin in the same colour.
 - Main menu: one globe button with the language code (EN, PL, RU, ZH) replaces the row of language buttons.
 
 ### Fixed
+- Phones: the HP bar no longer runs across the player's aircraft, and distance labels no longer touch their arrows.
 - Main menu: the logo is the clean original picture and smaller, instead of a coarse traced version that filled half the screen.
 - Text scale 150 %: the ammo panel stays on the screen and radio messages no longer cover the aircraft.
 - HUD: target arrows and their distance labels no longer cover the objective text.

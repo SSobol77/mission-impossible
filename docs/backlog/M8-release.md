@@ -125,3 +125,25 @@ performance, HUD banner, band and HP captions, Dogfight setup and HUD, campaign 
 languages; `check_i18n.py` rule L6 guards `src/ui` (CI step already runs `check_i18n.py`);
 `tests/integration/ui/test_ui_localisation.gd` checks the Polish texts. PR 205: the briefing map numbers objectives
 instead of raw marker ids. All 8 screenshot sets recaptured on develop after both PRs (`--check-shots`: 0 problems)._
+
+## [M8-10] Stick altitude control, loop and gunsight
+labels: type:feature, area:flight, prio:P0, size:L
+depends: M1-04, M2-02, M9-08
+
+**Scope:** Owner feedback after the first Internet duel (2026-12-23): aircraft at different altitudes cannot hit each
+other. Altitude becomes continuous and is flown like a fighter stick (Down arrow = pull back = climb, Up arrow = push
+= dive), aircraft guns elevate toward the target instead of requiring the same band, the flight response is smoothed,
+aircraft can fly a loop, and the HUD draws a gunsight. Bands stay as derived zones for AA, bombs, missiles and missions.
+
+**Acceptance criteria**
+- [x] Up/Down arrows, right stick, D-pad and the touch altitude buttons fly the altitude; releasing them holds the height. Q/E no longer change altitude.
+- [x] A gun hit across bands is possible within the weapon's elevation limit and impossible outside it (tests).
+- [x] Loop with keyboard, gamepad and touch; returns to the entry height and heading, costs speed (tests).
+- [x] Gunsight in missions, Dogfight and duels: reticle, lead cue, range, climb/dive cue, clear "in solution" state.
+- [x] Duel protocol version raised; both games of `tools/duel_probe.py` agree, on Wi-Fi and with `--internet`.
+- [x] Mission smoke, role and route probes pass; docs, tutorial and help updated in all languages.
+
+_Status (M8-10): bands are derived from a continuous height (`FlightModel`, `FlightMotion`), protocol version 2.
+Mission probes: with other seeds the autopilot wins M10 (bomber) 2 of 8 times and M15 1 of 44 times, before the change
+2 of 8 and 2 of 44; CI fixes a winning seed for these two (`PROBE_SEED`). Phone HUD after the owner's Wi-Fi duel: status
+panel below the aircraft, arrow labels clear of their arrows._

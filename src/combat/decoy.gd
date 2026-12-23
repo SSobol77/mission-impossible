@@ -58,7 +58,7 @@ func launch(
 	_velocity = velocity
 	_height = height
 	age = 0.0
-	combat_target.reset(origin, band)
+	combat_target.reset(origin, band, height)
 	_pool = pool
 	if _pool != null:
 		_pool.register_target(combat_target)

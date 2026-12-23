@@ -159,7 +159,7 @@ func fire(weapon: WeaponDef, muzzle: MuzzleState, target: CombatTarget) -> int:
 	_free.resize(_free.size() - 1)
 	_pos[slot] = muzzle.origin
 	_dir[slot] = muzzle.forward.normalized()
-	_height[slot] = _height_of(muzzle.band)
+	_height[slot] = _height_of(muzzle.band) if is_nan(muzzle.height) else muzzle.height
 	_life[slot] = weapon.lifetime()
 	_band[slot] = muzzle.band
 	_team[slot] = muzzle.team
@@ -281,10 +281,10 @@ func _guide(slot: int, target: CombatTarget, weapon: WeaponDef, delta: float) ->
 	_has_prev_los[slot] = 1
 	_dir[slot] = _dir[slot].rotated(turn)
 	# Follow the target's band within reach (one band per CLIMB_RATE-limited transition).
-	var want: float = _height_of(target.band)
+	var want: float = _height_of(target.band) if is_nan(target.height) else target.height
 	_height[slot] = move_toward(_height[slot], want, CLIMB_RATE * delta)
 	if target.band != _band[slot] and weapon.can_hit_band(_band[slot] as AltitudeBand.Band, target.band):
-		if is_equal_approx(_height[slot], want):
+		if absf(_height[slot] - want) <= target.radius:
 			_band[slot] = target.band
 
 

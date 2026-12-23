@@ -68,8 +68,9 @@ func _physics_process(delta: float) -> void:
 	var aim_error: float = rng.randf_range(-max_error, max_error) if max_error > 0.0 else 0.0
 	var aim_heading: float = deg_to_rad(yaw + aim_error)
 	_muzzle.forward = Vector2(sin(aim_heading), -cos(aim_heading))
-	# Rounds fly at the target's band; the weapon's band mask still applies on every hit test.
+	# Rounds fly at the target's height; the weapon's band mask still applies on every hit test.
 	_muzzle.band = target.band
+	_muzzle.height = target.height
 	gun.update(delta, aligned, _muzzle, _no_assist_targets, projectile_pool, Rng.stream(&"weapons"))
 
 

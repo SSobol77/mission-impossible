@@ -5,6 +5,9 @@
 class_name AimSolver
 extends RefCounted
 
+## Shortest flight time used for elevation (s): keeps point-blank shots finite.
+const MIN_FLIGHT_TIME: float = 0.02
+
 
 ## Earliest time t > 0 at which a projectile fired now hits a target moving at constant velocity.
 ## `rel_pos` = target - shooter, `rel_vel` = target velocity - shooter velocity (the projectile
@@ -50,6 +53,24 @@ static func lead_point(
 	return target_pos if t == INF else target_pos + target_vel * t
 
 
+## Climb rate (m/s) of a round that meets the target's height at its intercept time.
+static func elevation_speed(height: float, target: CombatTarget, time: float) -> float:
+	return (target.height - height) / maxf(time, MIN_FLIGHT_TIME) + target.vertical_speed
+
+
+## True when `weapon` fired from `height` (NAN = unknown) in `band` can meet the target's height after
+## `time` seconds: within the elevation limit for aircraft guns, else by the band rules.
+static func in_vertical_reach(
+	weapon: WeaponDef, band: AltitudeBand.Band, height: float, target: CombatTarget, time: float
+) -> bool:
+	if not weapon.uses_height(height, target.height, target.is_ground):
+		return weapon.can_hit_band(band, target.band)
+	if not weapon.targets_band(target.band):
+		return false
+	var miss: float = absf(elevation_speed(height, target, time)) - weapon.max_climb_speed()
+	return miss * maxf(time, MIN_FLIGHT_TIME) <= target.radius + weapon.hit_height_m
+
+
 ## Unsigned angle in degrees between two non-zero directions.
 static func angle_between_deg(a: Vector2, b: Vector2) -> float:
 	return rad_to_deg(absf(a.angle_to(b)))
@@ -57,36 +78,42 @@ static func angle_between_deg(a: Vector2, b: Vector2) -> float:
 
 ## Hostile, alive target that `weapon` can hit, within `max_range` and whose intercept direction
 ## is within `cone_deg` of `forward`; the smallest angle wins (ties: nearest). Null if none.
+## With `any_height` aircraft beyond the vertical reach count too.
 static func pick_target(
-	origin: Vector2,
-	velocity: Vector2,
+	muzzle: MuzzleState,
 	forward: Vector2,
-	band: AltitudeBand.Band,
-	team: Team.Faction,
-	shooter_id: int,
 	weapon: WeaponDef,
 	cone_deg: float,
 	max_range: float,
 	targets: Array[CombatTarget],
+	any_height: bool = false
 ) -> CombatTarget:
+	var shooter_id: int = muzzle.shooter_id()
 	var best: CombatTarget = null
 	var best_angle: float = INF
 	var best_dist: float = INF
 	for target: CombatTarget in targets:
-		if not target.is_alive() or not Team.is_hostile(team, target.team()):
+		if not target.is_alive() or not Team.is_hostile(muzzle.team, target.team()):
 			continue
 		if shooter_id != 0 and target.owner_id() == shooter_id:
 			continue
 		if (target.is_ground and not weapon.hits_ground) or (not target.is_ground and not weapon.hits_air):
 			continue
-		if not weapon.can_hit_band(band, target.band):
-			continue
-		var rel: Vector2 = target.ground_pos - origin
+		var rel: Vector2 = target.ground_pos - muzzle.origin
 		var dist: float = rel.length()
 		if dist > max_range:
 			continue
-		var dir: Vector2 = intercept_direction(rel, target.velocity - velocity, weapon.projectile_speed)
+		var rel_vel: Vector2 = target.velocity - muzzle.velocity
+		var time: float = intercept_time(rel, rel_vel, weapon.projectile_speed)
+		if time == INF:
+			continue
+		var dir: Vector2 = (rel + rel_vel * time).normalized()
 		if dir == Vector2.ZERO:
+			continue
+		if (
+			not (any_height and not target.is_ground)
+			and not in_vertical_reach(weapon, muzzle.band, muzzle.height, target, time)
+		):
 			continue
 		var angle: float = angle_between_deg(forward, dir)
 		if angle > cone_deg:

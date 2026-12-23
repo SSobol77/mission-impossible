@@ -138,7 +138,9 @@ func live_particles() -> int:
 
 func world_point(target: CombatTarget, at: Vector2) -> Vector3:
 	var height: float = GROUND_HIT_HEIGHT
-	if not target.is_ground and band_heights != null:
+	if not target.is_ground and not is_nan(target.height):
+		height = target.height
+	elif not target.is_ground and band_heights != null:
 		height = band_heights.height_of(target.band)
 	return Vector3(at.x, height, at.y)
 

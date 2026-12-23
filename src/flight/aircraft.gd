@@ -15,6 +15,8 @@ signal out_of_bounds_warning(active: bool)
 signal band_changed(old_band: AltitudeBand.Band, new_band: AltitudeBand.Band)
 signal band_change_started(from_band: AltitudeBand.Band, to_band: AltitudeBand.Band)
 signal band_request_rejected(direction: int)
+signal loop_started
+signal loop_rejected
 signal flares_released(charges_left: int, missiles_decoyed: int)
 ## A bomb release was refused (`BombBay.REASON_*`), e.g. pressed in the HIGH band.
 signal bomb_rejected(reason: StringName)
@@ -148,6 +150,8 @@ func _build_from_definition() -> void:
 	flight.band_changed.connect(band_changed.emit)
 	flight.band_change_started.connect(band_change_started.emit)
 	flight.band_request_rejected.connect(band_request_rejected.emit)
+	flight.loop_started.connect(loop_started.emit)
+	flight.loop_rejected.connect(loop_rejected.emit)
 	var sphere: SphereShape3D = SphereShape3D.new()
 	sphere.radius = definition.collision_radius
 	_collision_shape.shape = sphere
@@ -170,7 +174,7 @@ func _build_from_definition() -> void:
 func place(ground_pos: Vector2, heading: float, start_band: int = -1) -> void:
 	flight.reset(ground_pos, heading, start_band)
 	tick = 0
-	combat_target.reset(ground_pos, flight.effective_band())
+	combat_target.reset(ground_pos, flight.effective_band(), flight.position.y)
 	_apply_state()
 	reset_physics_interpolation()
 
@@ -234,6 +238,7 @@ func _physics_process(delta: float) -> void:
 	var ground_pos: Vector2 = Vector2(flight.position.x, flight.position.z)
 	var velocity: Vector3 = flight.velocity()
 	combat_target.update(ground_pos, flight.effective_band(), Vector2(velocity.x, velocity.z))
+	combat_target.update_height(flight.position.y, flight.vertical_speed)
 	if drone != null and projectile_pool != null:
 		drone.update(delta, self, projectile_pool.targets())
 	if not health.is_dead():
@@ -311,7 +316,7 @@ func sync_ammo(gun: int, secondary: int, flares: int) -> void:
 func show_missile_launch(target: CombatTarget) -> int:
 	if missile_launcher == null or missile_pool == null:
 		return -1
-	var slot: int = missile_pool.fire(missile_launcher.weapon, _muzzle_now(), target)
+	var slot: int = missile_pool.fire(missile_launcher.weapon, muzzle_now(), target)
 	if slot >= 0:
 		missile_launcher.launched.emit(target)
 	return slot
@@ -335,17 +340,22 @@ func _on_died(killer: Node) -> void:
 func _update_weapons(intent: ControlIntent, delta: float, ground_pos: Vector2) -> void:
 	_muzzle.origin = ground_pos
 	_muzzle.velocity = combat_target.velocity
-	_muzzle.forward = Vector2(flight.forward().x, flight.forward().z)
+	_muzzle.forward = flight.nose()
 	_muzzle.band = flight.effective_band()
-	if primary_gun != null and projectile_pool != null:
+	_muzzle.height = flight.position.y
+	# In the steep parts of a loop the fixed weapons point at the sky or the ground.
+	var can_aim: bool = flight.can_aim()
+	if primary_gun != null and projectile_pool != null and can_aim:
 		primary_gun.update(
 			delta, intent.fire_primary, _muzzle, projectile_pool.targets(), projectile_pool, Rng.stream(&"weapons")
 		)
 	var secondary_pressed: bool = intent.fire_secondary and not _secondary_was_down
-	if missile_launcher != null and projectile_pool != null:
+	if missile_launcher != null and not can_aim:
+		missile_launcher.tracker.reset()
+	elif missile_launcher != null and projectile_pool != null:
 		missile_launcher.update(delta, secondary_pressed, _muzzle, projectile_pool.targets(), missile_pool)
 	if bomb_bay != null:
-		bomb_bay.update(delta, secondary_pressed, _muzzle, flight.position.y, bomb_pool)
+		bomb_bay.update(delta, secondary_pressed and not flight.is_looping(), _muzzle, flight.position.y, bomb_pool)
 		if bomb_bay.weapon.guided and bomb_pool != null:
 			bomb_pool.steer_guided(self, intent.steer.x)
 	if decoy_launcher != null:
@@ -400,17 +410,18 @@ func _make_bomb_bay(weapon_id: StringName, ammo: int) -> BombBay:
 func bomb_impact_preview() -> Vector2:
 	if bomb_bay == null:
 		return Vector2.INF
-	return bomb_bay.impact_preview(_muzzle_now(), flight.position.y)
+	return bomb_bay.impact_preview(muzzle_now(), flight.position.y)
 
 
 ## Muzzle snapshot of the current state (outside the weapon step, e.g. HUD queries).
-func _muzzle_now() -> MuzzleState:
+func muzzle_now() -> MuzzleState:
 	var m: MuzzleState = MuzzleState.new()
 	m.origin = Vector2(flight.position.x, flight.position.z)
 	var v: Vector3 = flight.velocity()
 	m.velocity = Vector2(v.x, v.z)
-	m.forward = Vector2(flight.forward().x, flight.forward().z)
+	m.forward = flight.nose()
 	m.band = flight.effective_band()
+	m.height = flight.position.y
 	m.team = definition.team
 	m.shooter = self
 	return m

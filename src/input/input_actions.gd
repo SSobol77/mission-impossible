@@ -14,8 +14,10 @@ const THROTTLE_UP: StringName = &"throttle_up"
 const THROTTLE_DOWN: StringName = &"throttle_down"
 const FIRE_PRIMARY: StringName = &"fire_primary"
 const FIRE_SECONDARY: StringName = &"fire_secondary"
+## Elevator stick: pulled back = climb, pushed forward = dive.
 const ALTITUDE_UP: StringName = &"altitude_up"
 const ALTITUDE_DOWN: StringName = &"altitude_down"
+const LOOP: StringName = &"loop"
 const SPECIAL: StringName = &"special"
 const PAUSE: StringName = &"pause"
 ## Wingman commands (M4-06): HUD commands, not part of the ControlIntent.
@@ -42,6 +44,7 @@ static func all() -> Array[StringName]:
 		FIRE_SECONDARY,
 		ALTITUDE_UP,
 		ALTITUDE_DOWN,
+		LOOP,
 		SPECIAL,
 		PAUSE,
 		WINGMAN_ATTACK,
@@ -56,16 +59,22 @@ static func install() -> int:
 	var created: int = 0
 	created += _ensure(STEER_LEFT, ANALOG_DEADZONE, [_key(KEY_A), _key(KEY_LEFT), _axis(JOY_AXIS_LEFT_X, -1.0)])
 	created += _ensure(STEER_RIGHT, ANALOG_DEADZONE, [_key(KEY_D), _key(KEY_RIGHT), _axis(JOY_AXIS_LEFT_X, 1.0)])
-	created += _ensure(THROTTLE_UP, ANALOG_DEADZONE, [_key(KEY_W), _key(KEY_UP), _axis(JOY_AXIS_LEFT_Y, -1.0)])
-	created += _ensure(THROTTLE_DOWN, ANALOG_DEADZONE, [_key(KEY_S), _key(KEY_DOWN), _axis(JOY_AXIS_LEFT_Y, 1.0)])
+	created += _ensure(THROTTLE_UP, ANALOG_DEADZONE, [_key(KEY_W), _axis(JOY_AXIS_LEFT_Y, -1.0)])
+	created += _ensure(THROTTLE_DOWN, ANALOG_DEADZONE, [_key(KEY_S), _axis(JOY_AXIS_LEFT_Y, 1.0)])
 	created += _ensure(
 		FIRE_PRIMARY, DIGITAL_DEADZONE, [_key(KEY_SPACE), _mouse(MOUSE_BUTTON_LEFT), _axis(JOY_AXIS_TRIGGER_RIGHT, 1.0)]
 	)
 	created += _ensure(
 		FIRE_SECONDARY, DIGITAL_DEADZONE, [_key(KEY_F), _mouse(MOUSE_BUTTON_RIGHT), _button(JOY_BUTTON_RIGHT_SHOULDER)]
 	)
-	created += _ensure(ALTITUDE_UP, DIGITAL_DEADZONE, [_key(KEY_Q), _button(JOY_BUTTON_DPAD_UP)])
-	created += _ensure(ALTITUDE_DOWN, DIGITAL_DEADZONE, [_key(KEY_E), _button(JOY_BUTTON_DPAD_DOWN)])
+	# Like a fighter stick: Down arrow and right stick toward the pilot raise the nose.
+	created += _ensure(
+		ALTITUDE_UP, ANALOG_DEADZONE, [_key(KEY_DOWN), _axis(JOY_AXIS_RIGHT_Y, 1.0), _button(JOY_BUTTON_DPAD_UP)]
+	)
+	created += _ensure(
+		ALTITUDE_DOWN, ANALOG_DEADZONE, [_key(KEY_UP), _axis(JOY_AXIS_RIGHT_Y, -1.0), _button(JOY_BUTTON_DPAD_DOWN)]
+	)
+	created += _ensure(LOOP, DIGITAL_DEADZONE, [_key(KEY_E), _button(JOY_BUTTON_LEFT_SHOULDER)])
 	created += _ensure(SPECIAL, DIGITAL_DEADZONE, [_key(KEY_R), _button(JOY_BUTTON_A)])
 	created += _ensure(PAUSE, DIGITAL_DEADZONE, [_key(KEY_ESCAPE), _button(JOY_BUTTON_START)])
 	created += _ensure(WINGMAN_ATTACK, DIGITAL_DEADZONE, [_key(KEY_1), _button(JOY_BUTTON_DPAD_LEFT)])
@@ -96,7 +105,7 @@ static func _ensure(action: StringName, deadzone: float, events: Array[InputEven
 
 static func _key(keycode: Key) -> InputEvent:
 	var e: InputEventKey = InputEventKey.new()
-	# Physical keys keep WASD/QE in the same place on AZERTY/QWERTZ layouts.
+	# Physical keys keep WASD in the same place on AZERTY/QWERTZ layouts.
 	e.physical_keycode = keycode
 	return e
 

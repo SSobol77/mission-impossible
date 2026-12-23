@@ -40,7 +40,8 @@ Risks accepted: x.0 release is fresh → pin 4.8.x, upgrade to the first patch r
 - **Context:** The game must be readable on 6" phones and controllable by touch.
 - **Decision:** Real 3D world and models; gameplay on XZ plane + 3 discrete altitude bands; fixed-pitch chase camera.
 - **Alternatives:** (a) 2D sprites with fake depth: cheaper art, poor banking/lighting feel, harder ground/air layering. (b) Free 3D flight: disorienting on touch, complex AI and controls.
-- **Consequences:** Collision and targeting reduce to 2D + band checks (cheap, deterministic). Art pipeline is 3D low-poly.
+- **Amended 2026-12-23 (M8-10, owner feedback):** altitude is continuous and flown with a stick; bands are derived from the height. Aircraft guns use the height difference, everything else still uses bands.
+- **Consequences:** Collision and targeting reduce to 2D + band or height checks (cheap, deterministic). Art pipeline is 3D low-poly.
 
 ### ADR-002 — Typed GDScript as primary language
 - **Decision:** All gameplay in statically typed GDScript. `untyped_declaration`, `unsafe_*` warnings promoted to errors in project settings.

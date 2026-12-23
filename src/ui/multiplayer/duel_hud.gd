@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-2.0-only
 ## HUD of one duel match: score, time left, latency, connection trouble, own aircraft status, radar,
-## off-screen indicator and lock warning, built from the mission HUD components (M3-12). A new one
+## gunsight, off-screen indicator and lock warning, built from the mission HUD components (M3-12). A new one
 ## is created for every match, because every match has new aircraft.
 class_name DuelHud
 extends CanvasLayer
@@ -28,6 +28,7 @@ var _latency: Label
 var _notice: Label
 var _top: VBoxContainer
 var _status: VBoxContainer
+var _status_row: HudStatusRow
 var _hp: HudHealthBar
 var _band: HudBandGauge
 var _ammo: HudAmmoPanel
@@ -35,6 +36,7 @@ var _warning: HudWarningBanner
 var _radar: RadarView
 var _indicators: OffscreenIndicators
 var _lock: LockWarning
+var _gunsight: HudGunsight
 
 
 func _init(p_game: DuelGame) -> void:
@@ -53,6 +55,8 @@ func _ready() -> void:
 	_indicators.contacts = _contacts
 	_indicators.camera = game.camera_rig.camera
 	_lock.bind(_player.combat_target)
+	_gunsight.bind(_player, game.camera_rig.camera)
+	_band.aircraft = _player
 	_player.out_of_bounds_warning.connect(func(active: bool) -> void: _out_of_bounds = active)
 	_refresh()
 
@@ -106,10 +110,11 @@ func _refresh() -> void:
 	_warning.set_warning(HudWarningBanner.most_urgent(missile, low_hp, _out_of_bounds))
 	_notice.visible = is_down or game.session.in_trouble
 	_notice.text = tr("MP_TROUBLE") if game.session.in_trouble else tr("MP_RESPAWN")
-	_indicators.avoid = [_top.get_global_rect()]
+	_indicators.avoid = [_top.get_global_rect(), _gunsight.area()]
 
 
 func _place_around_touch() -> void:
+	_status_row.side_by_side = touch_controls != null
 	if touch_controls == null:
 		_radar.compact_mode = false
 		_anchor(
@@ -135,6 +140,7 @@ func _place_around_touch() -> void:
 	)
 	var cluster: Rect2 = to_frame * HudTouchGeometry.action_cluster_rect(layout)
 	var beside: Rect2 = HudTouchGeometry.status_rect_beside(cluster, _frame.size, MissionHud.STATUS_SIZE, EDGE_PAD)
+	_status.grow_horizontal = HudTouchGeometry.growth_beside(cluster, _frame.size)
 	_anchor(_status, Control.PRESET_BOTTOM_LEFT, Vector2(beside.position.x, -beside.size.y), Vector2(beside.end.x, 0.0))
 
 
@@ -143,6 +149,8 @@ func _build() -> void:
 	add_child(_indicators)
 	_lock = _component("hud_lock_warning")
 	add_child(_lock)
+	_gunsight = _component("hud_gunsight")
+	add_child(_gunsight)
 	_safe = SafeAreaMargin.new()
 	_safe.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_safe)
@@ -159,7 +167,8 @@ func _build() -> void:
 	_hp = _component("hud_health_bar")
 	_band = _component("hud_band_gauge")
 	_ammo = _component("hud_ammo_panel")
-	for node: Control in [_hp, _band, _ammo]:
+	_status_row = HudStatusRow.new(_band, _ammo)
+	for node: Control in [_hp, _status_row]:
 		_status.add_child(node)
 	_place_around_touch()
 	_frame.item_rect_changed.connect(_place_around_touch)

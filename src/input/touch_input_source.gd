@@ -3,9 +3,13 @@
 ##
 ## Stick x -> turn, stick up -> throttle up (screen y is inverted). The radial dead zone comes
 ## from Settings `controls/stick_dead_zone`; the curve is linear (a floating stick already gives
-## fine control). Altitude buttons are edge-triggered like on the other devices.
+## fine control). Holding an altitude button is full climb or dive;
+## two quick taps on the climb button fly a loop.
 class_name TouchInputSource
 extends InputSource
+
+## Longest time from the first to the second tap of a loop, in physics ticks (0.3 s).
+const DOUBLE_TAP_TICKS: int = 18
 
 var state: TouchState
 ## Hold-to-toggle latch for fire and special (M7-09).
@@ -13,7 +17,7 @@ var hold_toggle: HoldToggle = HoldToggle.new()
 var dead_zone: float = 0.12
 
 var _up_was_pressed: bool = false
-var _down_was_pressed: bool = false
+var _ticks_since_tap: int = DOUBLE_TAP_TICKS + 1
 
 
 func _init(touch_state: TouchState) -> void:
@@ -37,17 +41,17 @@ func poll(_tick: int) -> ControlIntent:
 	hold_toggle.apply(intent)
 	var up: bool = state.is_pressed(TouchLayout.TouchButton.ALTITUDE_UP)
 	var down: bool = state.is_pressed(TouchLayout.TouchButton.ALTITUDE_DOWN)
-	if up and not _up_was_pressed and not down:
-		intent.altitude_request = 1
-	elif down and not _down_was_pressed and not up:
-		intent.altitude_request = -1
+	intent.pitch = float(up) - float(down)
+	_ticks_since_tap += 1
+	if up and not _up_was_pressed:
+		intent.loop = _ticks_since_tap <= DOUBLE_TAP_TICKS
+		_ticks_since_tap = DOUBLE_TAP_TICKS + 1 if intent.loop else 0
 	_up_was_pressed = up
-	_down_was_pressed = down
 	return intent.sanitize()
 
 
 func reset() -> void:
 	_up_was_pressed = false
-	_down_was_pressed = false
+	_ticks_since_tap = DOUBLE_TAP_TICKS + 1
 	state.release_all()
 	hold_toggle.reset()
