@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-2.0-only
 """Regression tests for the player launcher. Never touch the real user installation."""
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -24,7 +25,7 @@ class LauncherTest(unittest.TestCase):
         for filename in app.PROJECT_FILES:
             (self.repo / filename).write_text("data")
         for directory in app.PROJECT_DIRS:
-            (self.repo / directory).mkdir()
+            (self.repo / directory).mkdir(parents=True)
         self.enterContext(patch.multiple(app, HOME=self.home, LOCAL=self.local))
         self.enterContext(patch.dict(os.environ, {"XDG_CACHE_HOME": str(self.home / "cache")}))
 
@@ -32,6 +33,16 @@ class LauncherTest(unittest.TestCase):
         ci = (app.ROOT / ".github/workflows/ci.yml").read_text()
         self.assertIn(f'GODOT_SHA512: "{app.ZIP_SHA}"', ci)
         self.assertIn('GODOT_VERSION: "4.8-stable"', ci)
+
+    def test_snapshot_holds_every_extension_of_the_project(self):
+        """The extension carries Internet play; the launcher once left it out without an error."""
+        copied = set(app.project_files(app.ROOT))
+        extensions = list((app.ROOT / "addons").rglob("*.gdextension"))
+        self.assertTrue(extensions)
+        for extension in extensions:
+            self.assertIn(extension, copied)
+            for library in re.findall(r'^linux.*= "(.+)"$', extension.read_text(), re.M):
+                self.assertIn(extension.parent / library, copied)
 
     def test_stale_override_and_incompatible_engine_are_skipped(self):
         first = self.root / "old"

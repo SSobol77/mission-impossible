@@ -5760,6 +5760,8 @@ INSERT INTO "artifact_changes" VALUES(147,'src/combat/projectile_pool.gd','modif
 INSERT INTO "artifact_changes" VALUES(148,'docs/02-tech-stack.md','modified',NULL,6,5);
 INSERT INTO "artifact_changes" VALUES(148,'src/ui/hud/mission_hud.gd','modified',NULL,4,1);
 INSERT INTO "artifact_changes" VALUES(148,'tests/integration/mission/test_m00_tutorial.gd','modified',NULL,36,0);
+INSERT INTO "artifact_changes" VALUES(149,'SkyClans.py','modified',NULL,2,1);
+INSERT INTO "artifact_changes" VALUES(149,'tests/tools/test_launcher.py','modified',NULL,12,1);
 CREATE TABLE artifact_dependencies (
     from_path TEXT NOT NULL REFERENCES artifacts(path),
     to_path   TEXT NOT NULL,                       -- may point to a not-yet-indexed path
@@ -13009,8 +13011,8 @@ INSERT INTO "artifacts" VALUES('src/mission/river_light.gd','script','mission','
 INSERT INTO "artifacts" VALUES('src/mission/river_light.gd.uid','other','mission','deleted',60,63);
 INSERT INTO "artifacts" VALUES('docs/11-android-admob.md','doc','docs','active',64,81);
 INSERT INTO "artifacts" VALUES('tests/tools/test_index_dependencies.py','test','tools','active',65,96);
-INSERT INTO "artifacts" VALUES('SkyClans.py','tool','launcher','active',66,113);
-INSERT INTO "artifacts" VALUES('tests/tools/test_launcher.py','test','tools','active',66,66);
+INSERT INTO "artifacts" VALUES('SkyClans.py','tool','launcher','active',66,149);
+INSERT INTO "artifacts" VALUES('tests/tools/test_launcher.py','test','tools','active',66,149);
 INSERT INTO "artifacts" VALUES('docs/Readme_first.md','doc','docs','active',66,67);
 INSERT INTO "artifacts" VALUES('tests/tools/test_android_emulator.py','test','tools','active',67,117);
 INSERT INTO "artifacts" VALUES('tools/android_emulator.py','tool','tools','active',67,113);
@@ -19726,6 +19728,8 @@ INSERT INTO "issue_artifacts" VALUES('M8-12','src/combat/projectile_pool.gd',147
 INSERT INTO "issue_artifacts" VALUES('M9-09','docs/02-tech-stack.md',148);
 INSERT INTO "issue_artifacts" VALUES('M9-09','src/ui/hud/mission_hud.gd',148);
 INSERT INTO "issue_artifacts" VALUES('M9-09','tests/integration/mission/test_m00_tutorial.gd',148);
+INSERT INTO "issue_artifacts" VALUES('M9-09','SkyClans.py',149);
+INSERT INTO "issue_artifacts" VALUES('M9-09','tests/tools/test_launcher.py',149);
 CREATE TABLE issue_dependencies (
     issue_id      TEXT NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
     depends_on_id TEXT NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
@@ -19993,7 +19997,7 @@ INSERT INTO "issues" VALUES('M9-05','M9','Duel rules and match flow','["area:mis
 INSERT INTO "issues" VALUES('M9-06','M9','Multiplayer screens: host, join, lobby, duel HUD','["area:ui", "prio:P0", "size:M", "type:feature"]',232,'done','2026-12-23T08:55:37+00:00');
 INSERT INTO "issues" VALUES('M9-07','M9','Network permissions, privacy documents and store answers','["area:platform", "prio:P0", "size:M", "type:tech"]',233,'done','2026-12-23T08:28:17+00:00');
 INSERT INTO "issues" VALUES('M9-08','M9','Two-process duel probe in CI','["area:ci", "prio:P1", "size:S", "type:test"]',234,'done','2026-12-23T09:14:43+00:00');
-INSERT INTO "issues" VALUES('M9-09','M9','Internet play: room codes, signalling service, WebRTC','["area:core", "prio:P1", "size:L", "type:feature"]',235,'in_progress','2026-12-23T21:58:09+00:00');
+INSERT INTO "issues" VALUES('M9-09','M9','Internet play: room codes, signalling service, WebRTC','["area:core", "prio:P1", "size:L", "type:feature"]',235,'in_progress','2026-12-23T23:30:59+00:00');
 INSERT INTO "issues" VALUES('M9-10','M9','Bluetooth latency spike (Android and iOS)','["area:platform", "prio:P2", "size:M", "type:tech"]',236,'planned','2026-12-23T06:49:50+00:00');
 INSERT INTO "issues" VALUES('M9-11','M9','Bluetooth play','["area:platform", "prio:P2", "size:L", "type:feature"]',237,'planned','2026-12-23T06:49:50+00:00');
 INSERT INTO "issues" VALUES('M9-12','M9','Multiplayer device matrix','["area:platform", "prio:P0", "size:M", "type:test"]',238,'planned','2026-12-23T06:49:50+00:00');
@@ -20189,6 +20193,7 @@ INSERT INTO "runs" VALUES(145,'M8-11','implementation','ssobol77/project-thread-
 INSERT INTO "runs" VALUES(146,'M8-12','implementation','ssobol77/project-thread-jpb1th','origin/develop','475fbeec22db7a00d2884b00eacaec43301e7bc50d4365edafb0ac809897284a',254,'claude','2026-12-23T21:27:34+00:00','2026-12-23T21:27:36+00:00','done','Pilot guns fire along the 3D flight path; ground strafing in a dive; loop at any speed and barrel roll by stick gesture on touch, keyboard and gamepad; duel protocol 3; tutorial, help and docs; M15 wave 2 eased',981,0);
 INSERT INTO "runs" VALUES(147,'M8-12','fix','ssobol77/project-thread-jpb1th','HEAD~1','a766b5ffa984bc6a3b43012df9f4bbffbc9102602768e87faf140e8fc936171e',254,'claude','2026-12-23T21:57:33+00:00','2026-12-23T21:57:34+00:00','done','Hit test and target pick check the geometry first: benchmark battle 55 s to 35 s wall, identical replay hashes',NULL,NULL);
 INSERT INTO "runs" VALUES(148,'M9-09','implementation','ssobol77/project-thread-0xhb33','abe26d00','318f754996d69bdd1e57a80722859bc3064849614d4395a078bee19a29d2cadc',NULL,'claude','2026-12-23T21:57:49+00:00','2026-12-23T21:58:09+00:00','partial','Radio box no longer recurses on 320-340 dp screens (crash at mission start on the owner''s phone); ADR-012: relay needed on mobile data, off until the owner adds a payment card',26,0);
+INSERT INTO "runs" VALUES(149,'M9-09','implementation','ssobol77/project-thread-0xhb33','origin/develop','780c5d155b23376f16ba2f526c2aefd47c6f3b1a1e7047ee132138d1773802d0',NULL,'claude','2026-12-23T23:30:13+00:00','2026-12-23T23:30:59+00:00','partial','SkyClans.py copies addons/webrtc_native into its runtime snapshot; Internet play was missing in games started by the launcher',25,0);
 CREATE TABLE symbols (
     path TEXT NOT NULL REFERENCES artifacts(path),
     name TEXT NOT NULL,
@@ -20196,17 +20201,17 @@ CREATE TABLE symbols (
     line INTEGER NOT NULL,
     PRIMARY KEY (path, name, kind)
 );
-INSERT INTO "symbols" VALUES('SkyClans.py','digest','func',35);
-INSERT INTO "symbols" VALUES('SkyClans.py','candidates','func',40);
-INSERT INTO "symbols" VALUES('SkyClans.py','locate','func',49);
-INSERT INTO "symbols" VALUES('SkyClans.py','install','func',80);
-INSERT INTO "symbols" VALUES('SkyClans.py','android','func',127);
-INSERT INTO "symbols" VALUES('SkyClans.py','project_files','func',156);
-INSERT INTO "symbols" VALUES('SkyClans.py','has_pointers','func',169);
-INSERT INTO "symbols" VALUES('SkyClans.py','assets','func',178);
-INSERT INTO "symbols" VALUES('SkyClans.py','run_engine','func',193);
-INSERT INTO "symbols" VALUES('SkyClans.py','runtime','func',212);
-INSERT INTO "symbols" VALUES('SkyClans.py','main','func',247);
+INSERT INTO "symbols" VALUES('SkyClans.py','digest','func',36);
+INSERT INTO "symbols" VALUES('SkyClans.py','candidates','func',41);
+INSERT INTO "symbols" VALUES('SkyClans.py','locate','func',50);
+INSERT INTO "symbols" VALUES('SkyClans.py','install','func',81);
+INSERT INTO "symbols" VALUES('SkyClans.py','android','func',128);
+INSERT INTO "symbols" VALUES('SkyClans.py','project_files','func',157);
+INSERT INTO "symbols" VALUES('SkyClans.py','has_pointers','func',170);
+INSERT INTO "symbols" VALUES('SkyClans.py','assets','func',179);
+INSERT INTO "symbols" VALUES('SkyClans.py','run_engine','func',194);
+INSERT INTO "symbols" VALUES('SkyClans.py','runtime','func',213);
+INSERT INTO "symbols" VALUES('SkyClans.py','main','func',248);
 INSERT INTO "symbols" VALUES('project.godot','Rng','autoload',18);
 INSERT INTO "symbols" VALUES('project.godot','GameClock','autoload',19);
 INSERT INTO "symbols" VALUES('project.godot','Settings','autoload',20);
@@ -27074,5 +27079,5 @@ SELECT d.* FROM artifact_dependencies d
 LEFT JOIN artifacts a ON a.path = d.to_path AND a.status = 'active'
 WHERE a.path IS NULL;
 DELETE FROM "sqlite_sequence";
-INSERT INTO "sqlite_sequence" VALUES('runs',148);
+INSERT INTO "sqlite_sequence" VALUES('runs',149);
 COMMIT;
