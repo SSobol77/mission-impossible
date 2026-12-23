@@ -148,8 +148,17 @@ func test_every_refusal_has_its_reason() -> void:
 func test_no_service_is_reported() -> void:
 	_server.stop()
 	var host: WebRtcTransport = _hosting()
-	assert_bool(_pump([host], host.is_finished)).is_true()
+	assert_bool(_pump([host], host.is_finished, SignalClient.CONNECT_TIMEOUT_MS + 2000)).is_true()
 	assert_array(_reasons).is_equal([WebRtcTransport.REASON_NO_SERVICE])
+
+
+func test_a_failed_connection_is_tried_again() -> void:
+	_server.stop()
+	var host: WebRtcTransport = _hosting()
+	assert_bool(_pump([host], func() -> bool: return not _codes.is_empty(), 1200)).is_false()
+	assert_array(_reasons).is_empty()
+	assert_int(_server.start()).is_equal(OK)
+	assert_bool(_pump([host], func() -> bool: return not _codes.is_empty())).is_true()
 
 
 func test_a_guest_that_vanishes_during_the_negotiation_ends_the_attempt() -> void:

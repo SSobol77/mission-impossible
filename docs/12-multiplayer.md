@@ -208,7 +208,7 @@ swap and every `START` moves to the next token, so late packets of the previous 
 | Version mismatch | Handshake | Message naming the older side when the protocol versions differ; otherwise both are asked to update |
 | No local network, or no free port | `DuelLink` before opening | Error page with the next step |
 | Wrong, used or expired room code | Close code of the service | Error page; the guest can enter another code |
-| Signalling service down or limit reached | No answer for 10 s, or close code | Error page; Wi-Fi play is not affected |
+| Signalling service down or limit reached | No connection within 10 s of repeated attempts, or close code | Error page; Wi-Fi play is not affected |
 | No direct route between two networks | Not connected 20 s after the guest entered the room | Error page: change one device between Wi-Fi and mobile data |
 
 Every row ends on the error page of `MultiplayerScreen` with "host again" or "search again" and a way back; the

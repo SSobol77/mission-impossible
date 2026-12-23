@@ -29,7 +29,9 @@ const CLOSE_RATE: int = 4429
 ## The service did not answer, or it did not speak our protocol.
 const CLOSE_UNREACHABLE: int = -1
 
+## Attempts are repeated until the timeout: one lost connection or slow DNS answer is no reason to give up.
 const CONNECT_TIMEOUT_MS: int = 10000
+const RETRY_PAUSE_MS: int = 500
 const HEARTBEAT_S: float = 20.0
 const MAX_MESSAGE_BYTES: int = 8192
 const MAX_MESSAGES_PER_POLL: int = 32
@@ -37,7 +39,10 @@ const MAX_ICE_SERVERS: int = 4
 const MAX_URLS: int = 4
 
 var _socket: WebSocketPeer = WebSocketPeer.new()
+var _url: String = ""
 var _deadline_ms: int = 0
+var _retry_at_ms: int = 0
+var _was_open: bool = false
 var _is_closed: bool = false
 
 
@@ -72,11 +77,16 @@ func poll() -> void:
 			if Time.get_ticks_msec() >= _deadline_ms:
 				_end(CLOSE_UNREACHABLE)
 		WebSocketPeer.STATE_OPEN:
+			_was_open = true
 			_read()
 		WebSocketPeer.STATE_CLOSED:
 			# Messages that arrived together with the close frame come first.
 			_read()
-			_end(_socket.get_close_code())
+			var close_code: int = _socket.get_close_code()
+			if _was_open or close_code != CLOSE_UNREACHABLE or Time.get_ticks_msec() >= _deadline_ms:
+				_end(close_code)
+			else:
+				_retry()
 
 
 func send_description(type: String, sdp: String) -> void:
@@ -127,12 +137,27 @@ static func _open(url: String, path: String) -> SignalClient:
 	if not is_allowed_url(url):
 		return null
 	var client: SignalClient = SignalClient.new()
-	client._socket.heartbeat_interval = HEARTBEAT_S
-	client._socket.inbound_buffer_size = 4 * MAX_MESSAGE_BYTES
+	client._url = "%s/%s/%s" % [url.trim_suffix("/"), PROTOCOL, path]
 	client._deadline_ms = Time.get_ticks_msec() + CONNECT_TIMEOUT_MS
-	if client._socket.connect_to_url("%s/%s/%s" % [url.trim_suffix("/"), PROTOCOL, path]) != OK:
-		return null
+	client._connect()
 	return client
+
+
+func _connect() -> void:
+	_retry_at_ms = 0
+	_socket = WebSocketPeer.new()
+	_socket.heartbeat_interval = HEARTBEAT_S
+	_socket.inbound_buffer_size = 4 * MAX_MESSAGE_BYTES
+	# An error leaves the socket closed; `poll()` tries again.
+	_socket.connect_to_url(_url)
+
+
+## The connection was never open, so the service holds no room for it.
+func _retry() -> void:
+	if _retry_at_ms == 0:
+		_retry_at_ms = Time.get_ticks_msec() + RETRY_PAUSE_MS
+	elif Time.get_ticks_msec() >= _retry_at_ms:
+		_connect()
 
 
 func _send(message: Dictionary) -> void:
