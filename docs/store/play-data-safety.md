@@ -7,12 +7,15 @@ Source of truth for Play Console → *Policy → App content*. Facts behind each
 
 | Question | Answer | Why |
 |----------|--------|-----|
-| Does your app collect or share any of the required user data types? | **No** | No network access, no SDKs; saves, settings and logs never leave the device. |
+| Does your app collect or share any of the required user data types? | **No** | No server and no SDKs; saves, settings and logs never leave the device. A multiplayer duel sends flight controls and game state straight to the other player's device after the player starts it. That is none of the user data types on the form (no name, contact, location, message or identifier; call signs come from a fixed list). |
 | Is all of the user data collected by your app encrypted in transit? | _Not asked when the answer above is No._ | — |
 | Do you provide a way for users to request that their data is deleted? | _Not asked when the answer above is No._ | Uninstall removes all local data. |
 
 Notes for the reviewer field (if requested):
 
+- **To confirm when the form is filled in:** Play defines collection as sending data off the device and
+  exempts transfers that the user starts and expects ([Data safety help](https://support.google.com/googleplay/android-developer/answer/10787469)).
+  The "No" above is our reading for LAN duels. Internet play (M9-09) needs a new assessment.
 - Data that stays on the device and is never sent off it is not "collected" in Play's definition.
 - Crash and ANR data in Android vitals is collected by Google Play services, not by the app.
 - The *Copy diagnostic info* button only writes to the clipboard on the user's tap; nothing is
@@ -33,9 +36,11 @@ Notes for the reviewer field (if requested):
 | Government app | No. |
 | Financial features | None. |
 | Health | None. |
-| Advertising ID (Android 13+ `AD_ID` permission) | The app does **not** use the advertising ID; the release preset adds no permission. |
+| Advertising ID (Android 13+ `AD_ID` permission) | The app does **not** use the advertising ID; `tests/tools/test_store_privacy.py` pins the permission list. |
 
 ## Permissions shown on the store page
 
-None. `export_presets.cfg` preset "Android Release" requests no permission and no custom
-permission; `tests/tools/test_store_privacy.py` fails if one is added.
+`INTERNET` only ("have full network access"), for multiplayer on the local network; Android grants it
+without a prompt. `export_presets.cfg` requests no other permission and no custom permission;
+`tests/tools/test_store_privacy.py` fails if that changes. Raising the target SDK to 37 adds the
+`ACCESS_LOCAL_NETWORK` runtime permission (docs/12 §6).

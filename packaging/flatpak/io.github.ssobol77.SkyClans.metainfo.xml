@@ -20,7 +20,8 @@
       <li>A 21-mission campaign across four acts, with upgrades, wingmen and weather</li>
       <li>Three altitude bands that decide who can hit whom</li>
       <li>Keyboard, gamepad and touch controls; colour-blind team colours and scalable text</li>
-      <li>Plays fully offline: no accounts, no ads, no data collection</li>
+      <li>Two-player duels between devices on the same Wi-Fi network</li>
+      <li>The campaign plays offline: no accounts, no ads, no data collection</li>
     </ul>
     <p xml:lang="pl">
       Sky Clans to zręcznościowa gra lotnicza w niskopoligonowym świecie 3D. Klany Niebieskich
@@ -60,6 +61,7 @@
   </supports>
   <content_rating type="oars-1.1">
     <content_attribute id="violence-fantasy">moderate</content_attribute>
+    <content_attribute id="social-chat">mild</content_attribute>
   </content_rating>
   <releases>
     <release version="1.0.0" date="2026-12-19" type="stable">

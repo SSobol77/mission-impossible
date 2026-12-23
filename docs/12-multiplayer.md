@@ -175,9 +175,10 @@ LAN traffic is not encrypted. It contains control inputs and aircraft state only
 
 ## 6. Permissions and store answers
 
-Today the release requests no Android permission and uses no network class, and
-`tests/tools/test_store_privacy.py` enforces it. M9-07 changes this for the first build that contains LAN play,
-in the same PR that makes the test accept it.
+The LAN column is in place since M9-07: `tests/tools/test_store_privacy.py` pins the Android permission list, keeps
+network classes in `src/net/` and allows only `src/ui/multiplayer/` to open a link. The iOS prompt is English in
+the export preset and translated in `packaging/ios/<language>.lproj/`, which `addons/ios_info_strings` adds to the app.
+The other two columns are plans.
 
 | Item | LAN | Internet | Bluetooth |
 |------|-----|----------|-----------|
@@ -191,8 +192,8 @@ in the same PR that makes the test accept it.
   user action where the user expects them ([Data safety][play-safety]). Our reading: a LAN duel sends no user data
   type from the form, so the answer can stay "no data collected". Signalling handles IP addresses, so the
   Internet link needs a new assessment. Both readings must be confirmed when the forms are filled in.
-- The privacy policy, terms and store texts that say "no network" and "offline" are rewritten: the campaign stays
-  offline, network use starts only when the player opens Multiplayer.
+- The privacy policy, terms and store texts say that the campaign is offline and that network use starts only when
+  the player opens Multiplayer (docs/store/).
 - IARC and App Store questionnaires ask whether users interact. Answer yes for multiplayer; there is no chat and no
   user content, because call signs come from a fixed list.
 - ADR-011 is unchanged in substance: no crash or usage reporting, even though the `INTERNET` permission exists.

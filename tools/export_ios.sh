@@ -109,6 +109,18 @@ for index, section in enumerate(sections):
 path.write_text("".join(sections), encoding="utf-8")
 PY
 
+# The Local Network prompt must be in the app in every language of the game (M9-07).
+check_info_strings() {
+	local app="$1" source name
+	/usr/libexec/PlistBuddy -c 'Print :NSLocalNetworkUsageDescription' "$app/Info.plist" >/dev/null ||
+		{ echo "export_ios: Info.plist has no NSLocalNetworkUsageDescription" >&2; return 1; }
+	for source in packaging/ios/*.lproj; do
+		name=$(basename "$source")
+		plutil -extract NSLocalNetworkUsageDescription raw -o - "$app/$name/InfoPlist.strings" ||
+			{ echo "export_ios: $name/InfoPlist.strings missing in the app" >&2; find "$app" -name "*.strings" >&2; return 1; }
+	done
+}
+
 version=$(sed -n 's/^config\/version="\(.*\)"/\1/p' project.godot)
 out_dir=build/ios
 rm -rf "$out_dir"
@@ -201,6 +213,7 @@ MM
 	binary="$app/$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$app/Info.plist")"
 	lipo -archs "$binary" | grep -q "$sim_arch" || { echo "export_ios: simulator executable is not $sim_arch" >&2; exit 1; }
 	ls "$app"/*.pck >/dev/null 2>&1 || { echo "export_ios: no game data (.pck) in the app" >&2; exit 1; }
+	check_info_strings "$app"
 	# The device build requires arm64 and an A12 GPU (UIRequiredDeviceCapabilities); an x86_64
 	# simulator meets neither, and SpringBoard may refuse the launch. Only this test copy drops the key.
 	if [ "$sim_arch" != arm64 ] &&
@@ -229,6 +242,7 @@ elif [ "$unsigned" = true ]; then
 	binary="$app/$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$app/Info.plist")"
 	lipo -archs "$binary" | grep -q arm64 || { echo "export_ios: executable is not arm64" >&2; exit 1; }
 	ls "$app"/*.pck >/dev/null 2>&1 || { echo "export_ios: no game data (.pck) in the app" >&2; exit 1; }
+	check_info_strings "$app"
 	echo "bundle id: $(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Info.plist")," \
 		"version $(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Info.plist")," \
 		"minimum iOS $(/usr/libexec/PlistBuddy -c 'Print :MinimumOSVersion' "$app/Info.plist")"
@@ -244,6 +258,7 @@ else
 	check=$(mktemp -d)
 	ditto -x -k "$artifact" "$check"
 	codesign --verify --deep --strict "$check"/Payload/*.app
+	check_info_strings "$(find "$check/Payload" -maxdepth 1 -name "*.app" | head -n 1)"
 	codesign -dv "$check"/Payload/*.app 2>&1 | grep -E "^(Authority|TeamIdentifier)=" || true
 	rm -rf "$check"
 fi

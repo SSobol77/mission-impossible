@@ -70,9 +70,9 @@ depends: M9-03
 **Scope:** Android `INTERNET`, iOS `NSLocalNetworkUsageDescription`, Flatpak `--share=network`; privacy policy, terms, store texts, data-safety and age-rating answers; `tests/tools/test_store_privacy.py` enforces the new facts (docs/12 §6).
 
 **Acceptance criteria**
-- [ ] The release requests exactly the listed permissions; network classes are allowed only in `src/net/`.
-- [ ] No socket is open outside the multiplayer screens (test).
-- [ ] No store document still claims that the game has no network access.
+- [x] The release requests exactly the listed permissions; network classes are allowed only in `src/net/`.
+- [x] No socket is open outside the multiplayer screens (test).
+- [x] No store document still claims that the game has no network access.
 
 ## [M9-08] Two-process duel probe in CI
 labels: type:test, area:ci, prio:P1, size:S

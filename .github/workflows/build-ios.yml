@@ -14,6 +14,8 @@ on:
       - "export_presets.cfg"
       - "project.godot"
       - "tools/export_ios.sh"
+      - "packaging/ios/**"
+      - "addons/ios_info_strings/**"
       - ".github/workflows/build-ios.yml"
   workflow_dispatch:
     inputs:
