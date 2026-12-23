@@ -97,3 +97,16 @@ Risks accepted: x.0 release is fresh → pin 4.8.x, upgrade to the first patch r
 - **Consequences:** No `INTERNET` permission, no consent screen; privacy answers stay "no data collected".
   Crashes are seen later and only when players report them; revisit for a post-launch update if store crash
   rates (vitals) show a problem that logs cannot explain.
+
+### ADR-012 — Peer-to-peer multiplayer: host-authoritative duel, LAN first (M9-01)
+- **Context:** The owner wants two-player matches over Wi-Fi, Bluetooth and the Internet. The game has no server and
+  promises no data collection. Full design: [12-multiplayer.md](12-multiplayer.md).
+- **Decision:** 1v1 Duel. One player's device hosts and owns HP, score and match state; the guest sends
+  `ControlIntent`s and predicts its own aircraft. Links behind one `NetTransport` interface, in this order: ENet on
+  the local network, WebRTC with a signalling service, Bluetooth LE if a latency spike passes its gate.
+- **Alternatives:** Deterministic lockstep: replay hashes hold only on one build and platform (ADR-009), so Android
+  against iOS could diverge. Rollback: needs save and restore of every pool. Dedicated server: running cost.
+- **Consequences:** The first build with LAN play requests the Android `INTERNET` permission and the iOS Local
+  Network permission, and the store answers and privacy policy change with it (M9-07). This replaces the "No
+  `INTERNET` permission" consequence of ADR-011; its decision, no crash or usage reporting, stays. Internet play
+  needs a hosted signalling service (owner decision before M9-09). Host cheating is accepted: no rankings.
