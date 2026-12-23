@@ -33,11 +33,18 @@ convenience, not a new situation, and comes last because it has the highest cost
 - Game port: UDP 47620. The host binds it, or the next free port up to 47623.
 - **Discovery uses unicast, not broadcast.** iOS requires the managed entitlement
   `com.apple.developer.networking.multicast` to send or receive broadcast and multicast; unicast needs only the
-  Local Network permission ([TN3179][tn3179]). The guest sends one 16-byte probe to each address of its own /24
+  Local Network permission ([TN3179][tn3179]). The guest sends one 24-byte probe to each address of its own /24
   (at most 254 per sweep, spread over 1 s, repeated every 3 s while the Join screen is open). A host answers a
-  valid probe with protocol version, build id, state and call sign. Only private IPv4 ranges are swept.
+  valid probe with protocol version, build id, content hash, game port, state and call sign. The reply is as long
+  as the probe, so a host cannot be used to amplify traffic, and it repeats the guest's random nonce. Only private
+  IPv4 ranges are swept. With several local networks each sweep covers the next one.
+- Discovery has its own port, UDP 47619, because ENet owns the game socket. If another program holds that port, the
+  host is still reachable by address code.
+- Mobile-data, VPN and container interfaces are skipped by name (`LanAddress.FOREIGN_INTERFACES`), because carriers
+  use private addresses too. This is a heuristic: names on real phones must be checked in the device test.
 - **Address code** for networks where the sweep fails (subnet larger than /24, several interfaces): the host shows
-  its private IPv4 address and port as a short code, and the guest types it in.
+  its private IPv4 address and port as a code `XXX-XXXX` (Crockford base 32: 27 bits address and port, 8 bits CRC),
+  and the guest types it in. Every single wrong character is rejected.
 - Client isolation on guest or hotel Wi-Fi blocks all peer traffic. The game cannot work around it; the Join
   screen says so and suggests a phone hotspot.
 
