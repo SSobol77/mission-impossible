@@ -215,6 +215,30 @@ func test_touch_buttons_stay_clear_of_status_and_objectives() -> void:
 	assert_bool(_hud._objectives.get_global_rect().intersects(pause_rect)).is_false()
 
 
+func test_wingman_buttons_stay_clear_of_the_touch_controls() -> void:
+	var menu: SandboxMenu = _sandbox.get_node(^"SandboxMenu")
+	menu.enable_touch(true)
+	await get_tree().process_frame
+	var touch: TouchControls = menu.touch_controls
+	var to_canvas: Transform2D = touch.get_global_transform_with_canvas()
+	var radial: HudWingmanRadial = _hud.wingman_radial
+	var buttons: Array[Button] = radial.option_buttons.duplicate()
+	buttons.append(radial.toggle_button)
+	for mirror: bool in [false, true]:
+		# 320 dp high phone: the least room between the controls.
+		touch.layout = TouchLayout.new(touch.size, Rect2(), touch.size.y / 320.0, 1.0, mirror)
+		touch.layout_changed.emit()
+		for button: Button in buttons:
+			var rect: Rect2 = button.get_global_rect()
+			assert_bool(touch.get_viewport_rect().encloses(rect)).is_true()
+			for control: Rect2 in HudTouchGeometry.action_rects(touch.layout):
+				(
+					assert_bool(rect.intersects(to_canvas * control))
+					. override_failure_message("%s covers %s, mirror %s" % [button.name, control, mirror])
+					. is_false()
+				)
+
+
 func test_status_rect_sits_beside_the_action_cluster() -> void:
 	# 20:9 phone (the emulator AVD where the overlap was found), right- and left-handed.
 	var frame: Vector2 = Vector2(2390, 1048)

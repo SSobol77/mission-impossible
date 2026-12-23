@@ -14,6 +14,7 @@ status=0
 # label            window      dp   cutout (left,top,right,bottom window px)
 PROFILES=(
   "low_phone_20x9    1600x720   360  -"
+  "enlarged_phone    2340x1080  320  -"
   "medium_phone_20x9 2400x1080  411  -"
   "notch_phone       2340x1080  411  110,0,0,0"
   "phone_16x9        1920x1080  411  -"

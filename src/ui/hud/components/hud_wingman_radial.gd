@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-2.0-only
 ## UI-HUD-WING wingman command radial (M4-06, docs/assets/14-ui.md §4): a toggle button opens three
-## command buttons (Attack my target, Cover me, Engage ground) arranged around it. Keyboard 1/2/3
+## command buttons (Attack my target, Cover me, Engage ground) arranged around it, or on touch screens in a
+## column beside the action buttons (`place_beside`). Keyboard 1/2/3
 ## and gamepad D-pad left / Y / D-pad right issue the commands directly, radial open or not.
 ## Hidden while there is no living wingman. Commands go through the explicit command method
 ## `WingmanSquad.command_all()` (docs/03-architecture.md §2 rule 4).
@@ -25,6 +26,8 @@ var squad: WingmanSquad
 var is_open: bool = false
 var toggle_button: Button
 var option_buttons: Array[Button] = []
+
+var _offsets: Array[Vector2] = OPTION_OFFSETS
 
 
 func _ready() -> void:
@@ -66,6 +69,17 @@ func set_open(value: bool) -> void:
 	is_open = value
 	for b: Button in option_buttons:
 		b.visible = value
+
+
+## Puts the toggle at `centre` and the option buttons in a column from `first_option` down (parent coordinates).
+func place_beside(centre: Vector2, first_option: Vector2) -> void:
+	_offsets = []
+	for i: int in COMMANDS.size():
+		_offsets.append(first_option - centre + Vector2(0.0, i * OPTION_OFFSETS[2].x))
+	set_anchors_preset(Control.PRESET_TOP_LEFT)
+	size = BUTTON_SIZE
+	position = centre - BUTTON_SIZE * 0.5
+	_layout()
 
 
 ## Issues `command` to the squad and closes the radial.
@@ -115,4 +129,4 @@ func _layout() -> void:
 	var centre: Vector2 = size * 0.5
 	toggle_button.position = centre - BUTTON_SIZE * 0.5
 	for i: int in option_buttons.size():
-		option_buttons[i].position = centre + OPTION_OFFSETS[i] - BUTTON_SIZE * 0.5
+		option_buttons[i].position = centre + _offsets[i] - BUTTON_SIZE * 0.5

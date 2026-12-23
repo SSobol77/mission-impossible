@@ -29,6 +29,8 @@ const RADIUS_DP: Dictionary[TouchButton, float] = {
 ## Throttle lever (width, height); on low screens it gets shorter, but never below three 40 dp notches.
 const LEVER_DP: Vector2 = Vector2(52.0, 142.0)
 const LEVER_MIN_HEIGHT_DP: float = 120.0
+## Height of the tallest column of controls in landscape: 2nd, special and loop with their gaps.
+const COLUMN_DP: float = MARGIN_DP + 4.0 * GAP_DP + 72.0 + 72.0 + 56.0
 const MIN_SCALE: float = 0.8
 const MAX_SCALE: float = 1.3
 
@@ -52,7 +54,9 @@ func _init(size: Vector2, safe: Rect2, density_px_per_dp: float, user_scale: flo
 	viewport_size = size
 	safe_rect = safe if safe.has_area() else Rect2(Vector2.ZERO, size)
 	px_per_dp = maxf(density_px_per_dp, 0.1)
-	scale = clampf(user_scale, MIN_SCALE, MAX_SCALE)
+	# On a low screen (large display size setting) the largest user scale would push controls off the top.
+	var fitting: float = safe_rect.size.y / (px_per_dp * COLUMN_DP)
+	scale = maxf(minf(clampf(user_scale, MIN_SCALE, MAX_SCALE), fitting), MIN_SCALE)
 	left_handed = mirror
 	_compute()
 
