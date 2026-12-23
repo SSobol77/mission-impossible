@@ -121,6 +121,7 @@ jobs:
           python3 tools/gen_music.py --check
           python3 tools/gen_cinematics.py --check
           python3 tools/gen_icons.py --check
+          python3 tools/gen_menu_background.py --check
           python3 tools/gen_app_icons.py --check
           python3 tools/store_assets.py --check-listing
           python3 tools/gen_store_pages.py --check

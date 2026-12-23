@@ -78,7 +78,8 @@ func test_fifth_language_needs_only_a_json_file() -> void:
 	add_child(picker)
 	auto_free(picker)
 	assert_array(picker.buttons.keys()).contains_exactly(["en", "de"])
-	assert_str(picker.buttons["de"].text).is_equal("Deutsch")
+	assert_str(picker.buttons["de"].text).is_equal("DE")
+	assert_str(picker.buttons["de"].tooltip_text).is_equal("Deutsch")
 
 
 func test_unload_removes_translations() -> void:

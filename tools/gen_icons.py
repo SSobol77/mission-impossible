@@ -454,6 +454,18 @@ def u_night() -> str:
     return moon + poly(star_points(46, 18, 5, 2))
 
 
+def u_globe() -> str:
+    """Earth with meridians and parallels: the language button of the main menu."""
+    def meridian(half_width: float) -> str:
+        return (
+            f'<ellipse cx="32" cy="32" rx="{_f(half_width)}" ry="25" fill="none" stroke="{GLYPH}" '
+            f'stroke-width="{_f(STROKE * 1.5)}"/>'
+        )
+
+    parallels = [line([(32 - half, y), (32 + half, y)]) for y, half in ((19.0, 21.4), (32.0, 25.0), (45.0, 21.4))]
+    return ring(32, 32, 25, 4) + meridian(11) + "".join(parallels)
+
+
 UI: dict[str, Callable[[], str]] = {
     "settings": u_settings,
     "pause": u_pause,
@@ -468,6 +480,7 @@ UI: dict[str, Callable[[], str]] = {
     "lock_warning": u_lock_warning,
     "wind": u_wind,
     "night": u_night,
+    "globe": u_globe,
 }
 
 
