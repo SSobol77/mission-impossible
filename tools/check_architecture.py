@@ -8,6 +8,7 @@ Rules
   R5  No global randomness (randf, randi, randfn, randf_range, randi_range, randomize, seed)
       outside src/core/rng.gd; use Rng.stream(...) instead. Method calls on a
       RandomNumberGenerator (`gen.randi()`) are allowed.
+  R6  src/net/ (multiplayer) is used only by src/net/ and src/ui/ (docs/12-multiplayer.md §4).
 
 Output: one line per violation, `path:line: Rn message`. Exit 1 if any violation.
 """
@@ -19,13 +20,15 @@ import re
 import sys
 from pathlib import Path
 
-GAMEPLAY_MODULES = ("input", "flight", "combat", "ai", "mission", "campaign", "ui")
+GAMEPLAY_MODULES = ("input", "flight", "combat", "ai", "mission", "campaign", "ui", "net")
 INPUT_ALLOWED = ("src/input/", "src/ui/")
 RNG_ALLOWED = ("src/core/rng.gd",)
+NET_ALLOWED = ("src/net/", "src/ui/")
 
 RE_CLASS_NAME = re.compile(r"^\s*class_name\s+([A-Za-z_]\w*)", re.M)
 RE_INPUT = re.compile(r"(?<![\w.])Input\.")
 RE_GLOBAL_RAND = re.compile(r"(?<![\w.])(randf_range|randi_range|randfn|randf|randi|randomize|seed)\s*\(")
+RE_NET_PATH = re.compile(r"res://src/net/")
 RE_GAMEPLAY_PATH = re.compile(r"res://src/(" + "|".join(GAMEPLAY_MODULES) + r")/")
 
 
@@ -70,12 +73,17 @@ def check(root: Path) -> list[str]:
         re.compile(r"(?<![\w.])(" + "|".join(sorted(map(re.escape, gameplay_names))) + r")(?!\w)")
         if gameplay_names else None
     )
+    net_names = [name for name, module in gameplay_names.items() if module == "net"]
+    net_pattern = (
+        re.compile(r"(?<![\w.])(" + "|".join(sorted(map(re.escape, net_names))) + r")(?!\w)") if net_names else None
+    )
     problems: list[str] = []
     for path in sorted(src.rglob("*.gd")):
         rel = path.relative_to(root).as_posix()
         in_core = rel.startswith("src/core/")
         input_ok = rel.startswith(INPUT_ALLOWED)
         rng_ok = rel in RNG_ALLOWED
+        net_ok = in_core or rel.startswith(NET_ALLOWED)  # core is covered by R1
         for lineno, raw in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
             line = strip_comment(raw)
             if not line.strip():
@@ -91,6 +99,8 @@ def check(root: Path) -> list[str]:
                             f"{rel}:{lineno}: R1 core references {n.group(1)} from src/{gameplay_names[n.group(1)]}/")
             if not input_ok and RE_INPUT.search(line):
                 problems.append(f"{rel}:{lineno}: R3 Input read outside src/input/ or src/ui/")
+            if not net_ok and (RE_NET_PATH.search(line) or (net_pattern and net_pattern.search(line))):
+                problems.append(f"{rel}:{lineno}: R6 src/net/ used outside src/net/ and src/ui/")
             if not rng_ok:
                 r = RE_GLOBAL_RAND.search(line)
                 if r:
