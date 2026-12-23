@@ -57,6 +57,8 @@ const MAX_TURN_FACTOR: float = 1.5
 @export_range(0.05, 1.5, 0.01) var turn_factor_at_min_speed: float = 0.8
 ## Turn-rate multiplier at `max_speed` (linear from 1.0 at cruise).
 @export_range(0.05, 1.5, 0.01) var turn_factor_at_max_speed: float = 0.7
+## Time constant with which the turn rate follows the stick (0 = instant).
+@export_range(0.0, 2.0, 0.01, "suffix:s") var turn_response_time: float = 0.0
 ## Visual bank angle at the maximum turn rate (presentation only).
 @export_range(0.0, 85.0, 0.5, "suffix:deg") var max_bank_angle: float = 60.0
 ## Time constant of the visual bank smoothing (presentation only; 0 = instant).
@@ -67,6 +69,27 @@ const MAX_TURN_FACTOR: float = 1.5
 @export var min_band: AltitudeBand.Band = AltitudeBand.Band.LOW
 @export var max_band: AltitudeBand.Band = AltitudeBand.Band.HIGH
 @export var start_band: AltitudeBand.Band = AltitudeBand.Band.MID
+
+## Climb and dive rate at full stick (pilots; the AI changes bands within `band_change_time`).
+@export_range(1.0, 300.0, 1.0, "suffix:m/s") var climb_rate: float = 90.0
+## Time constant with which the climb rate follows the stick.
+@export_range(0.0, 2.0, 0.01, "suffix:s") var climb_response_time: float = 0.25
+
+@export_group("Loop")
+## Radius of the vertical circle; 0 = this type cannot loop.
+@export_range(0.0, 200.0, 1.0, "suffix:m") var loop_radius: float = 0.0
+## Share of the speed left after one loop.
+@export_range(0.1, 1.0, 0.01) var loop_speed_kept: float = 0.75
+## Seekers and the gunsight work in a loop while the nose is at most this far above or below the horizon.
+@export_range(0.0, 90.0, 1.0, "suffix:deg") var loop_aim_limit_deg: float = 35.0
+
+@export_group("Barrel roll")
+## Time of the full roll; 0 = this type cannot fly one.
+@export_range(0.0, 5.0, 0.05, "suffix:s") var roll_time: float = 0.0
+## Radius of the corkscrew.
+@export_range(0.0, 50.0, 0.5, "suffix:m") var roll_radius: float = 7.0
+## Distance to the side at the end of the roll.
+@export_range(0.0, 100.0, 1.0, "suffix:m") var roll_shift: float = 20.0
 
 @export_group("Survivability")
 @export_range(1, 10000) var max_hp: int = 100
@@ -163,6 +186,7 @@ func validate() -> PackedStringArray:
 	_validate_speeds(errors)
 	_validate_turning(errors)
 	_validate_bands(errors)
+	_validate_manoeuvres(errors)
 	if max_hp <= 0:
 		errors.append("max_hp must be > 0 (got %d)" % max_hp)
 	if armor < 0:
@@ -226,6 +250,19 @@ func _validate_turning(errors: PackedStringArray) -> void:
 		errors.append("max_bank_angle must be within [0, 90) (got %s)" % max_bank_angle)
 	if bank_response_time < 0.0:
 		errors.append("bank_response_time must be >= 0 (got %s)" % bank_response_time)
+
+
+func _validate_manoeuvres(errors: PackedStringArray) -> void:
+	if not (climb_rate > 0.0):
+		errors.append("climb_rate must be > 0 (got %s)" % climb_rate)
+	if turn_response_time < 0.0 or climb_response_time < 0.0:
+		errors.append("turn_response_time and climb_response_time must be >= 0")
+	if loop_radius < 0.0:
+		errors.append("loop_radius must be >= 0 (got %s)" % loop_radius)
+	if not (loop_speed_kept > 0.0 and loop_speed_kept <= 1.0):
+		errors.append("loop_speed_kept must be within (0, 1] (got %s)" % loop_speed_kept)
+	if roll_time < 0.0 or roll_radius < 0.0 or roll_shift < 0.0:
+		errors.append("roll_time, roll_radius and roll_shift must be >= 0")
 
 
 func _validate_bands(errors: PackedStringArray) -> void:

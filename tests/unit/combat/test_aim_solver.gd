@@ -75,29 +75,9 @@ func test_pick_target_prefers_smallest_angle_and_respects_rules() -> void:
 	var other_band: CombatTarget = _target(Vector2(0, -250), Vector2.ZERO)
 	other_band.band = AltitudeBand.Band.HIGH
 	var targets: Array[CombatTarget] = [off_axis, friendly, out_of_range, other_band, near_axis]
-	var picked: CombatTarget = AimSolver.pick_target(
-		Vector2.ZERO,
-		Vector2.ZERO,
-		Vector2(0, -1),
-		AltitudeBand.Band.MID,
-		Team.Faction.BLUE,
-		0,
-		weapon,
-		6.0,
-		650.0,
-		targets
-	)
+	var muzzle: MuzzleState = MuzzleState.new()
+	muzzle.team = Team.Faction.BLUE
+	var picked: CombatTarget = AimSolver.pick_target(muzzle, Vector2(0, -1), weapon, 6.0, 650.0, targets)
 	assert_object(picked).is_same(near_axis)
-	var none: CombatTarget = AimSolver.pick_target(
-		Vector2.ZERO,
-		Vector2.ZERO,
-		Vector2(1, 0),
-		AltitudeBand.Band.MID,
-		Team.Faction.BLUE,
-		0,
-		weapon,
-		6.0,
-		650.0,
-		targets
-	)
+	var none: CombatTarget = AimSolver.pick_target(muzzle, Vector2(1, 0), weapon, 6.0, 650.0, targets)
 	assert_object(none).is_null()

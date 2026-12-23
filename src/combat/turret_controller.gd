@@ -40,21 +40,12 @@ func update(
 	rng: RandomNumberGenerator,
 ) -> int:
 	var rear: Vector2 = rear_of(muzzle.forward)
-	target = AimSolver.pick_target(
-		muzzle.origin,
-		muzzle.velocity,
-		rear,
-		muzzle.band,
-		muzzle.team,
-		muzzle.shooter_id(),
-		gun.weapon,
-		arc_deg * 0.5,
-		gun.weapon.range_m,
-		targets
-	)
+	target = AimSolver.pick_target(muzzle, rear, gun.weapon, arc_deg * 0.5, gun.weapon.range_m, targets)
 	_muzzle.origin = muzzle.origin
 	_muzzle.velocity = muzzle.velocity
 	_muzzle.band = muzzle.band
+	_muzzle.height = muzzle.height
+	_muzzle.climb = muzzle.climb
 	_muzzle.team = muzzle.team
 	_muzzle.shooter = muzzle.shooter
 	_muzzle.forward = rear

@@ -177,7 +177,18 @@ static func state_hash(sandbox: FlightSandbox, controller: MissionController) ->
 		)
 	)
 	state.append(
-		[flight.bank, flight.turn_rate, flight.target_band, flight.band_transition, flight.pitch, flight.throttle]
+		[
+			flight.bank,
+			flight.turn_rate,
+			flight.target_band,
+			flight.band_transition,
+			flight.pitch,
+			flight.throttle,
+			flight.vertical_speed,
+			flight.anchor_height,
+			flight.loop_angle,
+			flight.roll_progress
+		]
 	)
 	var targets: Array[CombatTarget] = sandbox.projectile_pool.targets()
 	if controller.wingmen != null:
@@ -253,7 +264,11 @@ static func _append_aircraft(state: Array, unit: Aircraft, targets: Array[Combat
 			model.ticks,
 			model.bank,
 			model.turn_rate,
-			model.throttle
+			model.throttle,
+			model.vertical_speed,
+			model.anchor_height,
+			model.loop_angle,
+			model.roll_progress
 		]
 	)
 	var pilot: AiInputSource = unit.input_source as AiInputSource

@@ -153,6 +153,10 @@ func _all_shots() -> Array[Shot]:
 		Shot.new("mp_leave", MultiplayerScreen.PATH, {}, "mp_leave"),
 		Shot.new("mp_result", MultiplayerScreen.PATH, {}, "mp_result"),
 		Shot.new("mp_error", MultiplayerScreen.PATH, {}, "mp_error"),
+		Shot.new("mp_home_online", MultiplayerScreen.PATH, {}, "mp_home_online"),
+		Shot.new("mp_room", MultiplayerScreen.PATH, {}, "mp_room"),
+		Shot.new("mp_room_code", MultiplayerScreen.PATH, {}, "mp_room_code"),
+		Shot.new("mp_error_online", MultiplayerScreen.PATH, {}, "mp_error_online"),
 	]
 
 
@@ -190,7 +194,12 @@ func _multiplayer_ready(screen: MultiplayerScreen, setup: String) -> bool:
 		"mp_lobby":
 			return screen.page == MultiplayerScreen.Page.LOBBY
 		"mp_duel":
-			return screen.page == MultiplayerScreen.Page.PLAYING
+			if screen.page != MultiplayerScreen.Page.PLAYING:
+				return false
+			# With the lock warning, which shares the top of the screen with the score.
+			for node: Node in screen.find_children("*", "LockWarning", true, false):
+				(node as LockWarning).set_threat(1, 0)
+			return true
 		"mp_leave":
 			if screen.page == MultiplayerScreen.Page.PLAYING:
 				screen.go_back()
@@ -241,6 +250,7 @@ func _setup(scene: Node, setup: String) -> void:
 			while box.on_air != null:
 				box._process(60.0)
 			box.enqueue(message)
+			(scene.get_node(^"MissionHud") as MissionHud).wingman_radial.set_open(true)
 		"pause":
 			(scene.get_node(^"PauseMenu") as PauseMenu).open()
 		"pause_settings":
@@ -261,6 +271,8 @@ func _setup(scene: Node, setup: String) -> void:
 			(scene as MultiplayerScreen).show_join()
 		"mp_code":
 			(scene as MultiplayerScreen).show_code()
+		"mp_home_online", "mp_room", "mp_room_code", "mp_error_online":
+			_setup_online(scene as MultiplayerScreen, setup)
 		"mp_error":
 			# The longest text.
 			(scene as MultiplayerScreen).show_error(EnetTransport.REASON_UNREACHABLE)
@@ -274,6 +286,23 @@ func _setup(scene: Node, setup: String) -> void:
 			result.time_s = 384.0
 			result.credits = 450
 			(scene.find_child("ResultsScreen", true, false) as ResultsScreen).show_result(result)
+
+
+## Internet play with a service address that nobody calls.
+func _setup_online(screen: MultiplayerScreen, setup: String) -> void:
+	screen.link.service_url = "ws://127.0.0.1:9"
+	Settings.set_value(&"multiplayer", &"link", MultiplayerScreen.LINK_INTERNET)
+	match setup:
+		"mp_home_online":
+			screen.show_home()
+		"mp_room":
+			screen._show_room()
+			screen._on_room_opened("ABC234")
+		"mp_room_code":
+			screen.show_code()
+		"mp_error_online":
+			# The longest text.
+			screen.show_error(WebRtcTransport.REASON_NO_ROUTE)
 
 
 func _capture(scene: Node, shot: Shot) -> void:
@@ -317,9 +346,14 @@ func _radio_issues(hud: MissionHud) -> PackedStringArray:
 	}
 	var touch: TouchControls = (hud.get_parent().get_node(^"SandboxMenu") as SandboxMenu).touch_controls
 	if touch != null:
+		var to_canvas: Transform2D = touch.get_global_transform_with_canvas()
+		others["throttle lever"] = to_canvas * touch.layout.lever_rect
 		for button: TouchLayout.TouchButton in touch.layout.centers:
-			var rect: Rect2 = HudTouchGeometry.button_rect(touch.layout, button)
-			others["button %d" % button] = touch.get_global_transform_with_canvas() * rect
+			others["button %d" % button] = to_canvas * HudTouchGeometry.button_rect(touch.layout, button)
+		var toggle: Rect2 = hud.wingman_radial.toggle_button.get_global_rect()
+		for button: String in others:
+			if hud.wingman_radial.visible and toggle.intersects(others[button]):
+				issues.append("wingman button covers %s" % button)
 	for other: String in others:
 		if box.intersects(others[other]):
 			issues.append("radio box covers %s" % other)

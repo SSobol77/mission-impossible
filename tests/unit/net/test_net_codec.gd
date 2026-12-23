@@ -8,13 +8,21 @@ const RANDOM_PACKETS: int = 4000
 
 func _state(seed_value: int) -> AircraftNetState:
 	var state: AircraftNetState = AircraftNetState.new()
-	state.ground_pos = Vector2(-1234.5 - seed_value, 987.25)
-	state.heading = 271.5
-	state.speed = 142.0
-	state.band_transition = 0.25
+	state.motion.ground_pos = Vector2(-1234.5 - seed_value, 987.25)
+	state.motion.heading = 271.5
+	state.motion.speed = 142.0
+	state.motion.band_transition = 0.25
+	state.motion.height = 87.5
+	state.motion.turn_rate = -33.0
+	state.motion.vertical_speed = 41.25
+	state.motion.anchor_height = 30.0
+	state.motion.loop_angle = 123.0
+	state.motion.roll_progress = -0.5
+	state.motion.carried_climb = -12.5
+	state.stick = -1.0
 	state.hp = 63.5
-	state.band = AltitudeBand.Band.LOW
-	state.target_band = AltitudeBand.Band.MID
+	state.motion.band = AltitudeBand.Band.LOW
+	state.motion.target_band = AltitudeBand.Band.MID
 	state.gun_ammo = -1 if seed_value == 0 else 450
 	state.secondary_ammo = 2
 	state.flares = 3
@@ -23,7 +31,7 @@ func _state(seed_value: int) -> AircraftNetState:
 
 
 func _intent(x: float, y: float, altitude: int, buttons: int) -> ControlIntent:
-	return ControlIntent.from_record([x, y, buttons, altitude])
+	return ControlIntent.from_record([x, y, buttons, altitude, -y])
 
 
 ## One message of every type with non-default values.
@@ -41,7 +49,7 @@ func _samples() -> Array[NetMessage]:
 	start.guest_team = Team.Faction.BLUE
 	var input: NetMessage.InputFrame = NetMessage.InputFrame.new()
 	input.newest_tick = 1200
-	input.intents = [_intent(-1.0, 0.0, -1, 7), _intent(1.0, -1.0, 1, 2), _intent(0.0, 1.0, 0, 5)]
+	input.intents = [_intent(-1.0, 0.0, -1, 31), _intent(1.0, -1.0, 1, 34), _intent(0.0, 1.0, 0, 5)]
 	var snapshot: NetMessage.Snapshot = NetMessage.Snapshot.new()
 	snapshot.host_tick = 777
 	snapshot.acked_guest_tick = 770
@@ -93,11 +101,13 @@ func test_decoded_values_are_the_sent_ones() -> void:
 	for i: int in 3:
 		assert_bool(input.intents[i].equals(sent.intents[i])).is_true()
 	var snapshot: NetMessage.Snapshot = NetCodec.decode(NetCodec.encode(samples[6])) as NetMessage.Snapshot
-	assert_vector(snapshot.red.ground_pos).is_equal(Vector2(-1235.5, 987.25))
+	assert_vector(snapshot.red.motion.ground_pos).is_equal(Vector2(-1235.5, 987.25))
+	assert_bool(snapshot.red.motion.matches((samples[6] as NetMessage.Snapshot).red.motion, 0.0)).is_true()
+	assert_float(snapshot.red.stick).is_equal(-1.0)
 	assert_int(snapshot.blue.gun_ammo).is_equal(-1)
 	assert_int(snapshot.red.gun_ammo).is_equal(450)
 	assert_float(snapshot.blue.hp).is_equal(63.5)
-	assert_int(snapshot.blue.target_band).is_equal(AltitudeBand.Band.MID)
+	assert_int(snapshot.blue.motion.target_band).is_equal(AltitudeBand.Band.MID)
 
 
 func test_quantized_intent_is_what_the_host_receives() -> void:
@@ -115,7 +125,7 @@ func test_input_frame_keeps_only_the_newest_intents() -> void:
 	var frame: NetMessage.InputFrame = NetMessage.InputFrame.new()
 	frame.newest_tick = 50
 	for i: int in 12:
-		frame.intents.append(_intent(0.0, 0.0, 0, i % 8))
+		frame.intents.append(_intent(0.0, 0.0, 0, i))
 	var received: NetMessage.InputFrame = NetCodec.decode(NetCodec.encode(frame)) as NetMessage.InputFrame
 	assert_int(received.intents.size()).is_equal(NetMessage.InputFrame.MAX_INTENTS)
 	assert_bool(received.intents[7].equals(frame.intents[11])).is_true()
@@ -149,14 +159,18 @@ func test_foreign_header_is_refused() -> void:
 
 func test_values_out_of_range_are_refused() -> void:
 	var bad: Array[AircraftNetState] = []
-	for i: int in 6:
+	for i: int in 10:
 		bad.append(_state(1))
-	bad[0].ground_pos.x = NAN
-	bad[1].speed = INF
-	bad[2].heading = -1.0
+	bad[0].motion.ground_pos.x = NAN
+	bad[1].motion.speed = INF
+	bad[2].motion.heading = -1.0
 	bad[3].hp = -1.0
-	bad[4].band_transition = 1.5
-	bad[5].ground_pos.y = 2.0 * AircraftNetState.MAX_COORDINATE
+	bad[4].motion.band_transition = 1.5
+	bad[5].motion.ground_pos.y = 2.0 * AircraftNetState.MAX_COORDINATE
+	bad[6].motion.height = -1.0
+	bad[7].motion.loop_angle = 400.0
+	bad[8].motion.vertical_speed = NAN
+	bad[9].motion.turn_rate = INF
 	for state: AircraftNetState in bad:
 		var snapshot: NetMessage.Snapshot = NetMessage.Snapshot.new()
 		snapshot.red = state

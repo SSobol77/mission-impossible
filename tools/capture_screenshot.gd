@@ -56,7 +56,7 @@ func _inject_touches() -> void:
 	_touch(0, stick, true)
 	_drag(0, stick + Vector2(layout.stick_radius * 0.7, -layout.stick_radius * 0.4))
 	_touch(1, layout.centers[TouchLayout.TouchButton.FIRE], true)
-	_touch(2, layout.centers[TouchLayout.TouchButton.ALTITUDE_UP], true)
+	_touch(2, layout.lever_knob(1), true)
 
 
 func _touch(index: int, position: Vector2, pressed: bool) -> void:

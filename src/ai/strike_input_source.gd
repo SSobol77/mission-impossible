@@ -25,6 +25,8 @@
 ##   incoming missile since the last tap).
 ## - Air threat: while `threat_check.call()` is true and a `defender` is set (e.g. an AiInputSource
 ##   with a fighter profile), the defender flies instead (a player turns to fight attacking fighters).
+##   The defender thinks in bands, but a pilot's guns fire along the flight path (M8-12), so the nose
+##   is also held on the attacker in height while it is ahead and within `gun_range_m`.
 class_name StrikeInputSource
 extends InputSource
 
@@ -32,6 +34,8 @@ enum Attack { GUNS = 0, BOMBS = 1 }
 
 ## Heading error (deg) that maps to full stick.
 const FULL_STICK_ERROR_DEG: float = 25.0
+## The defender's target counts as ahead within this angle of the nose (deg).
+const AIM_AHEAD_DEG: float = 45.0
 const RETARGET_TICKS: int = 30
 const MARK_TICKS: int = 120
 
@@ -85,6 +89,7 @@ func poll(tick: int) -> ControlIntent:
 		_extending = false
 		var defend: ControlIntent = defender.poll(tick)
 		defend.special = defend.special or flare
+		_aim_in_height(defend)
 		return _finish(defend)
 	var intent: ControlIntent = ControlIntent.neutral()
 	intent.special = flare
@@ -181,6 +186,26 @@ static func wind_corrected_heading(
 func reset() -> void:
 	_secondary_down = false
 	_special_down = false
+
+
+## Climbs or dives so that the flight path meets the aircraft that the defender attacks.
+func _aim_in_height(intent: ControlIntent) -> void:
+	var ai: AiInputSource = defender as AiInputSource
+	if attack != Attack.GUNS or ai == null or ai.target == null or ai.target.is_ground:
+		return
+	if ai.state != AiInputSource.State.ATTACK or not ai.target.is_alive():
+		return
+	var flight: FlightModel = aircraft.flight
+	var rel: Vector2 = ai.target.ground_pos - Vector2(flight.position.x, flight.position.z)
+	var dist: float = rel.length()
+	if dist < 1.0 or dist > gun_range_m:
+		return
+	if absf(wrapf(FlightModel.heading_of(rel) - flight.heading, -180.0, 180.0)) > AIM_AHEAD_DEG:
+		return
+	var arrival: float = dist / maxf(projectile_speed, 1.0)
+	var height: float = ai.target.height + ai.target.vertical_speed * arrival
+	var climb: float = (height - flight.position.y) / dist * flight.speed
+	intent.pitch = clampf(climb / flight.def.climb_rate, -1.0, 1.0)
 
 
 ## True on the tick a flare should be tapped: charges left, a missile inbound that was not answered.

@@ -52,7 +52,7 @@ var prompt_text: String = ""
 var frames_measured: int = 0
 var cost_usec_total: int = 0
 var cost_usec_max: int = 0
-## Breakdown of `cost_usec_total`: HUD `_process`, radar `_draw`, indicator `_draw`.
+## Breakdown of `cost_usec_total`: HUD `_process`, radar `_draw`, indicator and gunsight.
 var process_usec_total: int = 0
 var radar_usec_total: int = 0
 var indicators_usec_total: int = 0
@@ -60,6 +60,8 @@ var indicators_usec_total: int = 0
 var camera_ring: HudCameraRing
 ## Bomb impact preview (M4-02).
 var bomb_sight: HudBombSight
+## Reticle and lead pipper of the fixed gun (M8-10).
+var gunsight: HudGunsight
 ## Wingman command radial (M4-06); hidden without wingmen.
 var wingman_radial: HudWingmanRadial
 
@@ -74,6 +76,7 @@ var _band: HudBandGauge
 var _ammo: HudAmmoPanel
 var _ammo_text: String = ""
 var _status: VBoxContainer
+var _status_row: HudStatusRow
 var _radio: HudRadioBox
 ## Touch layout only (0 = desktop): normal and highest allowed top edge of the radio box.
 var _radio_top: float = 0.0
@@ -121,6 +124,8 @@ func bind(p_controller: MissionController) -> void:
 	_indicators.contacts = contacts
 	_indicators.camera = controller.sandbox.camera_rig.camera
 	bomb_sight.bind(player, controller.sandbox.camera_rig.camera)
+	gunsight.bind(player, controller.sandbox.camera_rig.camera)
+	_band.aircraft = player
 	_lock.bind(player.combat_target)
 	director.objective_state_changed.connect(_on_objective_state_changed)
 	director.objective_progress_changed.connect(_on_objective_progress)
@@ -168,7 +173,7 @@ func _process(delta: float) -> void:
 		_refresh_status()
 	var own: int = Time.get_ticks_usec() - t0
 	var radar_cost: int = _radar.take_draw_usec()
-	var indicator_cost: int = _indicators.take_draw_usec()
+	var indicator_cost: int = _indicators.take_draw_usec() + gunsight.take_draw_usec()
 	var cost: int = own + radar_cost + indicator_cost
 	process_usec_total += own
 	radar_usec_total += radar_cost
@@ -365,8 +370,19 @@ func _position_touch_radar() -> void:
 	var cluster: Rect2 = touch_to_frame * HudTouchGeometry.action_cluster_rect(layout)
 	var pause_rect: Rect2 = touch_to_frame * HudTouchGeometry.button_rect(layout, TouchLayout.TouchButton.PAUSE)
 	var frame_size: Vector2 = _frame.size
+	if wingman_radial != null:
+		var special: Rect2 = touch_to_frame * HudTouchGeometry.button_rect(layout, TouchLayout.TouchButton.SPECIAL)
+		var toggle: Vector2 = HudTouchGeometry.wingman_toggle(
+			special, touch_to_frame * layout.lever_rect, HudWingmanRadial.BUTTON_SIZE, EDGE_PAD * 0.5
+		)
+		var step: float = HudWingmanRadial.OPTION_OFFSETS[2].x
+		wingman_radial.place_beside(
+			toggle, HudTouchGeometry.wingman_options(cluster, frame_size.x, toggle.y, step, step)
+		)
 	if _status != null:
+		_status_row.side_by_side = true
 		var status_rect: Rect2 = HudTouchGeometry.status_rect_beside(cluster, frame_size, STATUS_SIZE, EDGE_PAD)
+		_status.grow_horizontal = HudTouchGeometry.growth_beside(cluster, frame_size)
 		# Anchored to the bottom edge: larger text (text scale) grows the panel upwards.
 		_anchor(
 			_status,
@@ -376,9 +392,8 @@ func _position_touch_radar() -> void:
 		)
 		if _radio != null:
 			var obstacles: Array[Rect2] = [Rect2(radar_top_left, radar_bottom_right - radar_top_left)]
-			for button: TouchLayout.TouchButton in layout.centers:
-				if button != TouchLayout.TouchButton.PAUSE:
-					obstacles.append(touch_to_frame * HudTouchGeometry.button_rect(layout, button))
+			for control: Rect2 in HudTouchGeometry.action_rects(layout):
+				obstacles.append(touch_to_frame * control)
 			obstacles.append(wingman_radial.get_rect())
 			var radio_top: float = maxf(RADIO_TOUCH_TOP, pause_rect.end.y + EDGE_PAD)
 			var span: Vector2 = HudTouchGeometry.free_span(
@@ -415,7 +430,10 @@ func _lift_radio() -> void:
 	if _prompt.visible:
 		highest = maxf(highest, _prompt.position.y + _prompt.get_minimum_size().y + EDGE_PAD)
 	_radio.max_height = maxf(limit - minf(highest, _radio_top), RADIO_SIZE.y)
-	var top: float = HudTouchGeometry.radio_top_above(_radio_top, highest, limit, _radio.size.y)
+	# The height the box needs, not its size: moving one edge changes the size and calls this again, and
+	# with the size each nested call found another place until the stack overflowed.
+	var height: float = maxf(_radio.get_combined_minimum_size().y, RADIO_SIZE.y)
+	var top: float = HudTouchGeometry.radio_top_above(_radio_top, highest, limit, height)
 	if is_equal_approx(top, _radio.offset_top):
 		return
 	_radio.offset_top = top
@@ -457,6 +475,11 @@ func _refresh_status() -> void:
 	_warning.set_warning(HudWarningBanner.most_urgent(missile, _hp.is_low(), _out_of_bounds))
 	_refresh_prompt()
 	_indicators.avoid = _text_rects()
+	if _warning.visible:
+		_indicators.avoid.append(_warning.get_global_rect())
+	_lock.keep_below(_indicators.avoid)
+	_indicators.avoid.append(_lock.label_rect())
+	_indicators.avoid.append(gunsight.area())
 
 
 ## Canvas rectangles of the text at the top of the screen, which the edge arrows keep clear of.
@@ -577,6 +600,8 @@ func _build() -> void:
 	add_child(camera_ring)
 	bomb_sight = _component("hud_bomb_sight")
 	add_child(bomb_sight)
+	gunsight = _component("hud_gunsight")
+	add_child(gunsight)
 	_safe = MarginContainer.new()
 	_safe.name = "SafeArea"
 	_safe.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -619,7 +644,8 @@ func _build() -> void:
 	_hp = _component("hud_health_bar")
 	_band = _component("hud_band_gauge")
 	_ammo = _component("hud_ammo_panel")
-	for node: Control in [_hp, _band, _ammo]:
+	_status_row = HudStatusRow.new(_band, _ammo)
+	for node: Control in [_hp, _status_row]:
 		status.add_child(node)
 	_radio = _component("hud_radio_box")
 	# Above the status panel, which it would cover otherwise (QA F4); a long line grows it upwards.

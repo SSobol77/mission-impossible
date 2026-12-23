@@ -16,6 +16,11 @@ var band: AltitudeBand.Band = AltitudeBand.Band.MID
 ## motion so a fast target cannot be skipped between ticks.
 var previous_ground_pos: Vector2 = Vector2.ZERO
 var ground_pos: Vector2 = Vector2.ZERO
+## Height in metres at the start and end of the current tick; NAN = unknown, then band rules apply.
+var previous_height: float = NAN
+var height: float = NAN
+## Climb rate in m/s (gun elevation leads with it).
+var vertical_speed: float = 0.0
 ## XZ velocity in m/s reported by the owner (lead computation).
 var velocity: Vector2 = Vector2.ZERO
 ## Seekers currently locked on this unit and missiles currently guiding on it (never negative).
@@ -53,11 +58,26 @@ func update(p_ground_pos: Vector2, p_band: AltitudeBand.Band, p_velocity: Vector
 	velocity = p_velocity
 
 
+## Height of an aircraft; call once per tick next to `update`.
+func update_height(p_height: float, p_vertical_speed: float) -> void:
+	previous_height = height if not is_nan(height) else p_height
+	height = p_height
+	vertical_speed = p_vertical_speed
+
+
 ## Teleport (spawn, respawn): no swept motion from the old position.
-func reset(p_ground_pos: Vector2, p_band: AltitudeBand.Band) -> void:
+func reset(p_ground_pos: Vector2, p_band: AltitudeBand.Band, p_height: float = NAN) -> void:
 	previous_ground_pos = p_ground_pos
 	ground_pos = p_ground_pos
 	band = p_band
+	previous_height = p_height
+	height = p_height
+	vertical_speed = 0.0
+
+
+## Height at which rounds must arrive: ground units stand at 0, NAN = unknown.
+func aim_height() -> float:
+	return 0.0 if is_ground else height
 
 
 func change_threat(lock_delta: int, incoming_delta: int) -> void:

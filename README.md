@@ -2,7 +2,7 @@
 
 Pseudo-3D (2.5D) air-combat game built with **Godot 4.8**. Two clans, **Blue** and **Red**, fight a
 war in the air and on the ground. The player flies scouts, fighters and bombers through a
-mission-based campaign, alone, or a duel against a second player on the same Wi-Fi or phone hotspot.
+mission-based campaign, alone, or a duel against a second player on the same Wi-Fi or phone hotspot, or over the Internet.
 
 Target platforms: **Android** (phones, tablets), **iOS / iPadOS**, **Linux desktop**
 (Debian 12+/13, Fedora 40+; x86_64, arm64 optional).

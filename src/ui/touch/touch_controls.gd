@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-2.0-only
-## On-screen touch controls (UI-HUD-TOUCH): radar-centered stick, FIRE, 2ND, altitude ▲/▼, SPECIAL, pause.
+## On-screen touch controls (UI-HUD-TOUCH): radar-centered flight stick, FIRE, 2ND, SPECIAL,
+## throttle lever, pause.
 ##
 ## UI layer only: receives screen-touch events, feeds them into a TouchState (read by
 ## TouchInputSource each physics tick) and draws the controls. Layout comes from TouchLayout with
@@ -18,11 +19,10 @@ signal layout_changed
 const LABELS: Dictionary[TouchLayout.TouchButton, String] = {
 	TouchLayout.TouchButton.FIRE: "TOUCH_FIRE",
 	TouchLayout.TouchButton.SECONDARY: "TOUCH_SECONDARY",
-	TouchLayout.TouchButton.ALTITUDE_UP: "▲",
-	TouchLayout.TouchButton.ALTITUDE_DOWN: "▼",
 	TouchLayout.TouchButton.SPECIAL: "TOUCH_SPECIAL",
 	TouchLayout.TouchButton.PAUSE: "II",
 }
+const LEVER_LABEL: String = "TOUCH_THROTTLE"
 ## Desktop preview: lay out as on a phone whose landscape height is this many dp (typical phones
 ## are 360-412 dp tall in landscape); real desktop DPI would make the controls tiny.
 const PREVIEW_HEIGHT_DP: float = 380.0
@@ -135,11 +135,46 @@ func _draw() -> void:
 		var fill: Color = (COLOR_PRESSED if pressed else COLOR_FILL) * Color(1, 1, 1, opacity * 0.75)
 		draw_circle(center, radius, fill)
 		draw_arc(center, radius, 0.0, TAU, 48, COLOR_EDGE * Color(1, 1, 1, opacity), maxf(2.0, radius * 0.06), true)
-		var text: String = tr(LABELS[button])
-		var size: int = label_font_size(font, text, radius)
-		var text_size: Vector2 = font.get_string_size(text, HORIZONTAL_ALIGNMENT_CENTER, -1, size)
-		var baseline: Vector2 = center + Vector2(-text_size.x * 0.5, size * 0.35)
-		draw_string(font, baseline, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, COLOR_TEXT * Color(1, 1, 1, opacity))
+		_draw_label(font, tr(LABELS[button]), center, radius)
+	_draw_lever(font)
+
+
+func _draw_label(font: Font, text: String, center: Vector2, radius: float) -> void:
+	var size: int = label_font_size(font, text, radius)
+	var width: float = font.get_string_size(text, HORIZONTAL_ALIGNMENT_CENTER, -1, size).x
+	var baseline: Vector2 = center + Vector2(-width * 0.5, size * 0.35)
+	draw_string(font, baseline, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, COLOR_TEXT * Color(1, 1, 1, opacity))
+
+
+## Throttle lever: a slot with + at the fast end, - at the slow end and the knob on its notch.
+func _draw_lever(font: Font) -> void:
+	var slot: Rect2 = layout.lever_rect
+	var radius: float = slot.size.x * 0.5
+	var edge: Color = COLOR_EDGE * Color(1, 1, 1, opacity)
+	var outline: PackedVector2Array = []
+	for i: int in 17:
+		outline.append(
+			Vector2(slot.get_center().x, slot.position.y + radius) - Vector2.from_angle(PI * i / 16.0) * radius
+		)
+	for i: int in 17:
+		outline.append(Vector2(slot.get_center().x, slot.end.y - radius) + Vector2.from_angle(PI * i / 16.0) * radius)
+	draw_colored_polygon(outline, COLOR_FILL * Color(1, 1, 1, opacity * 0.75))
+	outline.append(outline[0])
+	draw_polyline(outline, edge, maxf(2.0, radius * 0.06), true)
+	var held: bool = state.lever_finger != TouchState.NO_FINGER
+	var mark: Vector2 = Vector2(radius * 0.3, 0.0)
+	var thickness: float = maxf(2.0, radius * 0.1)
+	for notch: int in [-1, 0, 1]:
+		var at: Vector2 = layout.lever_knob(notch)
+		if notch == state.throttle:
+			var knob: Color = COLOR_PRESSED if held or notch != 0 else COLOR_FILL.lightened(0.2)
+			draw_circle(at, radius * 0.82, knob * Color(1, 1, 1, opacity))
+			draw_arc(at, radius * 0.82, 0.0, TAU, 32, edge, thickness, true)
+			_draw_label(font, tr(LEVER_LABEL), at, radius * 0.82)
+			continue
+		draw_line(at - mark, at + mark, edge, thickness)
+		if notch > 0:
+			draw_line(at - mark.orthogonal(), at + mark.orthogonal(), edge, thickness)
 
 
 ## Font size of a button label: `LABEL_SIZE` of the radius, smaller when the word would not fit.

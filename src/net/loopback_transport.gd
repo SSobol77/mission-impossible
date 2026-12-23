@@ -125,6 +125,10 @@ func is_link_up() -> bool:
 	return _up and not _closed
 
 
+func is_finished() -> bool:
+	return _closed
+
+
 func round_trip_ms() -> float:
 	return 2.0 * delay_ticks * 1000.0 / Engine.physics_ticks_per_second
 

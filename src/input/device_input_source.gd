@@ -2,8 +2,9 @@
 ## Keyboard/mouse + gamepad input source (docs/06-controls-ux.md §1).
 ##
 ## Reads the InputMap actions from `InputActions`, applies a radial dead zone and a power
-## response curve (both from Settings, `controls/gamepad_*`) to the stick vector, and turns the
-## altitude buttons into edge-triggered requests. Keyboard keys give full deflection, unaffected
+## response curve (both from Settings, `controls/gamepad_*`) to the stick vector, and to the
+## elevator axis; `ManoeuvreStick` finds the loop and the barrel roll in them, and a loop button is an
+## edge-triggered shortcut. Keyboard keys give full deflection, unaffected
 ## by the curve. Gamepads are hot-pluggable: bindings use all devices, and connection changes are
 ## reported through `devices_changed` and EventLog.
 class_name DeviceInputSource
@@ -16,8 +17,8 @@ var hold_toggle: HoldToggle = HoldToggle.new()
 var dead_zone: float = 0.15
 var response_exponent: float = 1.5
 
-var _altitude_up_was_pressed: bool = false
-var _altitude_down_was_pressed: bool = false
+var _loop_was_pressed: bool = false
+var _manoeuvres: ManoeuvreStick = ManoeuvreStick.new()
 
 
 func _init() -> void:
@@ -53,20 +54,21 @@ func poll(_tick: int) -> ControlIntent:
 	intent.special = Input.is_action_pressed(InputActions.SPECIAL)
 	hold_toggle.sync_setting()
 	hold_toggle.apply(intent)
-	var up: bool = Input.is_action_pressed(InputActions.ALTITUDE_UP)
-	var down: bool = Input.is_action_pressed(InputActions.ALTITUDE_DOWN)
-	if up and not _altitude_up_was_pressed and not down:
-		intent.altitude_request = 1
-	elif down and not _altitude_down_was_pressed and not up:
-		intent.altitude_request = -1
-	_altitude_up_was_pressed = up
-	_altitude_down_was_pressed = down
+	var pull: float = (
+		Input.get_action_raw_strength(InputActions.ALTITUDE_UP)
+		- Input.get_action_raw_strength(InputActions.ALTITUDE_DOWN)
+	)
+	intent.pitch = shape_stick(Vector2(0.0, pull), dead_zone, response_exponent).y
+	var loop: bool = Input.is_action_pressed(InputActions.LOOP)
+	intent.loop = loop and not _loop_was_pressed
+	_loop_was_pressed = loop
+	_manoeuvres.apply(intent)
 	return intent.sanitize()
 
 
 func reset() -> void:
-	_altitude_up_was_pressed = false
-	_altitude_down_was_pressed = false
+	_loop_was_pressed = false
+	_manoeuvres.reset()
 	hold_toggle.reset()
 
 

@@ -88,6 +88,12 @@ const ANY_BAND: int = -1
 @export var hits_air: bool = true
 @export var hits_ground: bool = false
 @export_range(-1, 2) var band_reach: int = 0
+## Guns of aircraft: hits are decided by the height of the round instead of `band_reach` (0 = the band
+## rules decide). A pilot's guns fire along the flight path; the guns of AI pilots and turrets, which
+## fly level at the height of a band, swing up to this angle above or below the horizon.
+@export_range(0.0, 60.0, 0.5, "suffix:deg") var max_elevation_deg: float = 0.0
+## Height difference at which such a round still hits, on top of the target's radius.
+@export_range(0.0, 50.0, 0.5, "suffix:m") var hit_height_m: float = 0.0
 @export_flags("LOW", "MID", "HIGH") var target_band_mask: int = BAND_MASK_ALL
 
 
@@ -115,9 +121,20 @@ func can_release_from(band: AltitudeBand.Band) -> bool:
 	return (release_band_mask & (1 << int(band))) != 0
 
 
+## True when hits on a target depend on the height of the round instead of the band distance. `NAN` =
+## unknown height; ground units stand at height 0 (`CombatTarget.aim_height`).
+func uses_height(shooter_height: float, target_height: float) -> bool:
+	return max_elevation_deg > 0.0 and not is_nan(shooter_height + target_height)
+
+
+## True when the weapon may engage targets in `band` at all.
+func targets_band(band: AltitudeBand.Band) -> bool:
+	return (target_band_mask & (1 << int(band))) != 0
+
+
 ## Band rule check (see class doc).
 func can_hit_band(shooter_band: AltitudeBand.Band, target_band: AltitudeBand.Band) -> bool:
-	if (target_band_mask & (1 << int(target_band))) == 0:
+	if not targets_band(target_band):
 		return false
 	return band_reach == ANY_BAND or AltitudeBand.distance(shooter_band, target_band) <= band_reach
 
@@ -140,6 +157,8 @@ func validate() -> PackedStringArray:
 		errors.append("aim_assist_cone_deg must be within [0, 30] (got %s)" % aim_assist_cone_deg)
 	if projectile_radius < 0.0:
 		errors.append("projectile_radius must be >= 0 (got %s)" % projectile_radius)
+	if max_elevation_deg < 0.0 or max_elevation_deg > 60.0 or hit_height_m < 0.0:
+		errors.append("max_elevation_deg must be within [0, 60] and hit_height_m >= 0")
 	if ammo < 0:
 		errors.append("ammo must be >= 0 (got %d)" % ammo)
 	if band_reach < ANY_BAND or band_reach > AltitudeBand.COUNT - 1:

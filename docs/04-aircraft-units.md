@@ -14,7 +14,10 @@ in code. Units: speed m/s (world units = metres), turn rate deg/s, HP abstract.
 | Secondary | — | IR missiles ×4 (60 dmg, lock 1.2 s, ±1 band) | Bombs ×8 (120 dmg, 25 m radius, LOW/MID only) |
 | Special | Recon Camera (hold 1.5 s within 250 m), Mark (cd 12 s) | Flares ×3 (break lock) | Bomb sight (ground impact preview) |
 | Radar range | 1,200 m | 800 m | 600 m |
-| Band change time | 0.9 s | 1.1 s | 1.6 s |
+| Band change time (AI) | 0.9 s | 1.1 s | 1.6 s |
+| Climb / dive rate (stick, M8-10) | 105 m/s | 90 m/s | 60 m/s |
+| Loop radius (M8-10; at any speed, keeps 75 % of it) | 36 m | 32 m | 34 m |
+| Barrel roll (M8-12): duration / radius / shift sideways | 1.2 s / 6 m / 24 m | 1.3 s / 7 m / 22 m | 1.9 s / 8 m / 16 m |
 
 **Scout kit (M4-01):** *Recon Camera*: hold special; a photo needs the mission's hold time
 (`ReconTargetsDef.photo_time_s`, 1.5 s baseline) continuously within `photo_range_m` (250 m);
@@ -148,6 +151,9 @@ the standard asymmetric content (3 light tanks + truck vs 2 heavy tanks + truck)
 
 - Guns: pooled fast projectiles with real travel time (not hitscan), so lead aiming matters and
   tracers are honest. Spread from `WeaponDef.spread_deg`, seeded RNG.
+- A pilot's guns fire along the flight path (M8-12): climb or dive to aim up or down, dive to hit ground targets.
+  Aim assist bends a shot by at most 6–7°. An aircraft is hit within 8 m + its radius in height. Guns of AI
+  aircraft and turrets swing up to 35° up or down toward the target. AA guns keep the band rules.
 - Missiles: pooled, proportional-navigation steering in 2D + band match, fuel time, can be
   decoyed by flares (per missile, P(decoyed) = 1 − `WeaponDef.decoy_resistance`; IR missile baseline
   0.3 → 70 % per flare). IR missile v0: 240 m/s, 90°/s max turn, N = 3.5, 5 s motor, 20° seeker.

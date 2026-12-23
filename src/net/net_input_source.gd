@@ -55,7 +55,7 @@ func advance() -> void:
 		missed_ticks += 1
 		_window_min_spare = 0
 		intent = intent.copy() if _missing_run <= NEUTRAL_AFTER_TICKS else ControlIntent.neutral()
-		intent.altitude_request = 0
+		_drop_edges(intent)
 		return
 	_missing_run = 0
 	_consume()
@@ -78,17 +78,27 @@ func _consume() -> void:
 	_pending.erase(acked_tick)
 	if next == null:
 		next = intent.copy()
-		next.altitude_request = 0
+		_drop_edges(next)
 	intent = next
 
 
-## Consumes `count` ticks at once without losing a button press or an altitude request.
+## A repeated intent must not repeat requests that count once.
+static func _drop_edges(repeated: ControlIntent) -> void:
+	repeated.altitude_request = 0
+	repeated.loop = false
+	repeated.roll = 0
+
+
+## Consumes `count` ticks at once without losing a button press, a manoeuvre or an altitude request.
 func _skip(count: int) -> void:
 	for i: int in count:
 		var before: ControlIntent = intent
 		_consume()
 		intent.fire_secondary = intent.fire_secondary or before.fire_secondary
 		intent.special = intent.special or before.special
+		intent.loop = intent.loop or before.loop
+		if intent.roll == 0:
+			intent.roll = before.roll
 		if intent.altitude_request == 0:
 			intent.altitude_request = before.altitude_request
 	skipped_ticks += count

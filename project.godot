@@ -88,3 +88,7 @@ enabled=PackedStringArray("res://addons/ios_info_strings/plugin.cfg")
 [gui]
 
 theme/custom="res://assets/ui/ui_neu_theme_main.tres"
+
+[sky_clans]
+
+network/signal_url="wss://sky-clans-signal.glaeron.workers.dev"

@@ -4,15 +4,19 @@
 
 | Intent | Touch (default) | Gamepad | Keyboard + mouse (Linux) |
 |--------|-----------------|---------|--------------------------|
-| Steer (turn) | Inner joystick ring at the bottom-left radar, X axis | Left stick X | A / D (or mouse X, optional) |
-| Throttle | Inner joystick ring Y axis | Left stick Y / triggers | W / S |
+| Steer (turn) | Flight stick in the bottom-left radar, sideways | Left stick X | A / D or Left / Right arrow |
+| Throttle | Lever on the right edge: + fast, middle cruise, − slow; stays where it is set (M8-11) | Left stick Y | W / S |
 | Fire primary | Right big button (hold) | RT / R2 | Space / LMB |
 | Fire secondary | Right small button | RB / R1 | F / RMB |
-| Altitude up / down | Two buttons stacked right edge (or vertical swipe zone) | D-pad up/down | Q / E |
+| Climb (stick back) / dive (stick forward), hold (M8-10) | Flight stick: down (back) climbs, up (forward) dives (M8-11) | Right stick back / forward, or D-pad up / down | Down arrow / Up arrow |
+| Loop (M8-12) | Flight stick: tap down (back), then down again and hold | Right stick or D-pad the same way, or LB / L1 | Tap Down arrow, then hold it; or E |
+| Barrel roll (M8-12) | Flight stick: tap sideways, then the same side again and hold | Left stick the same way | Tap A / D (or Left / Right arrow), then hold it |
 | Special ability | Right ring button | A / Cross | R |
 | Pause | Top-left button | Start | Esc |
-| Wingman: attack my target / cover me / engage ground (M4-06) | Wingman radial (top right): tap, then pick | D-pad left / Y / D-pad right | 1 / 2 / 3 |
+| Wingman: attack my target / cover me / engage ground (M4-06) | Wingman button above SPECIAL: tap, then pick from the column beside the buttons (M8-11) | D-pad left / Y / D-pad right | 1 / 2 / 3 |
 
+- The two manoeuvres have no button (owner decision, 2026-12-23): `StickFlick` needs a quick tap past the stick's
+  threshold, a return, and a second push to the same side held for 0.1 s, so steering corrections do not start them.
 - Optional **tilt steering** (gyroscope) replaces stick X; off by default (decision D-4).
 - **Auto-fire assist** (setting): primary fires automatically when a target is inside the aim cone. Default ON on touch, OFF on gamepad/keyboard.
 - All on-screen controls: size scale 80–130 %, opacity 30–100 %, left-handed mirror layout.
@@ -22,11 +26,13 @@
 - Touch: `TouchLayout` (geometry in dp from screen DPI, safe area, `touch_scale`, `left_handed`;
   every button target ≥ 48 dp), `TouchState` (multi-touch, one control per finger, joystick anchored
   inside the radar ring), `TouchInputSource` (stick dead zone `controls/stick_dead_zone`,
-  edge-triggered altitude) and the UI node `TouchControls`. Left-handed mirrors the combined
-  cluster and buttons, pause included. On desktop run the game with `-- --touch` to try the touch
+  a further 30 % dead zone for climb and dive so that a level turn holds the height, loop and roll by `ManoeuvreStick`) and the UI
+  node `TouchControls`. The lever has three notches because `FlightModel` accelerates, returns to cruise or brakes; it
+  keeps its notch over a pause and goes back to cruise when a gamepad takes over. Left-handed mirrors the combined
+  cluster, buttons and lever, pause included. On desktop run the game with `-- --touch` to try the touch
   layout with the mouse (phone-sized preview).
 - Keyboard/gamepad bindings are installed from code by `src/input/input_actions.gd` (physical
-  keys, so WASD/QE stay in place on AZERTY/QWERTZ; gamepad events on all devices, so hot-plugged
+  keys, so WASD and E stay in place on AZERTY/QWERTZ; gamepad events on all devices, so hot-plugged
   pads work). Existing actions are never overwritten, so user rebinding (M5) wins.
 - Gamepad on mobile (M6-09): with the touch controls on, the aircraft is flown by
   `HybridInputSource`, which polls `DeviceInputSource` while a gamepad (or keyboard) is the active
@@ -43,8 +49,8 @@
 │ [II]  Objective: Destroy fuel tanks 2/4      ⏱ 04:12  ★★☆   │
 │                                                              │
 │                   (world, aim cone, lead marker)             │
-│  (RAD ⭕ / ⊙)                   HP ████░░  Band: MID  [▲]    │
-│                                Ammo ∞  Msl 3          [▼]   │
+│  (RAD ⭕ / ⊙)                   HP ████░░ Band: MID  (WM) [+]│
+│                                Ammo ∞  Msl 3    (SP)  [−]   │
 │                                              (2nd) (FIRE)    │
 └──────────────────────────────────────────────────────────────┘
 ```
@@ -55,6 +61,11 @@
 - The Linux desktop mission radar is 360 × 360 layout units, twice the previous diameter.
   This changes presentation only. Touch mode uses the shared control geometry.
 - Off-screen target indicators at screen edges, colour-coded (red enemy, yellow objective, blue ally).
+- Gunsight (M8-10, `HudGunsight`): a ring on the flight path, along which the guns fire (M8-12), at a fixed place on the screen because the guns
+  reach 650 m and the view about 30 m ahead. The diamond shows the lead direction at the same distance: turn until
+  it is inside the ring. Double ring and red = a round fired now hits. ▲ / ▼ with metres = the target is too high
+  or too low for the flight path: climb or dive. In a dive a cross marks where the rounds reach the ground (M8-12). Otherwise the number is the distance. An arc around the ring is the
+  missile lock, a closed square = locked. The band gauge follows the height and shows it in metres.
 - Lock-on warning: audio + red border pulse; never colour-only (shape icon too).
 - Respect iOS notch / Android cutouts via `DisplayServer.get_display_safe_area()`.
 
@@ -173,7 +184,7 @@ with each device in CI.
   above 48 px and campaign-map node labels keep their size. Layout pass at 150 %: `TEXT_SCALE=1.5 tools/probe_layout.sh`.
 - Reduce camera shake and flashes toggle.
 - Hold-to-toggle options for all hold actions. M7-09 (`HoldToggle` in device and touch input): primary fire,
-  secondary fire and special latch on one press and release on the next; altitude steps are unchanged. A scout's
+  secondary fire and special latch on one press and release on the next; climb and dive are held like a stick and are not latched. A scout's
   special keeps its meaning (switching on = Mark, the camera records until the next press).
 - Difficulty selectable per mission restart.
 

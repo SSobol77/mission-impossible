@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-2.0-only
 ## UI-HUD-BAND (M3-12): altitude band indicator, a 3-step vertical gauge (LOW/MID/HIGH from the
-## bottom) whose highlight slides to the new band (`TRANSITION_S`), plus a "Band X" caption.
+## bottom), plus a "Band X" caption. With `aircraft` set the highlight follows its height and a second line
+## shows it in metres; otherwise the highlight slides to the new band (`TRANSITION_S`).
 class_name HudBandGauge
 extends HBoxContainer
 
@@ -10,7 +11,15 @@ const TRANSITION_S: float = 0.2
 ## i18n keys of the band names, indexed by AltitudeBand.Band.
 const BAND_KEYS: Array[StringName] = [&"BAND_LOW", &"BAND_MID", &"BAND_HIGH"]
 
+## Aircraft whose height is shown; null = bands only.
+var aircraft: Aircraft
 var band: AltitudeBand.Band = AltitudeBand.Band.MID
+## Short caption (band name only) for the touch layout, where the panel must stay below the aircraft.
+var compact: bool = false:
+	set(value):
+		compact = value
+		if _label != null:
+			_label.text = _caption_of(band)
 ## Highlight position in bands (0 = LOW .. 2 = HIGH); animated.
 var highlight: float = 1.0:
 	set(value):
@@ -21,6 +30,7 @@ var highlight: float = 1.0:
 var _batch: TriangleBatch = TriangleBatch.new()
 var _gauge: Control
 var _label: Label
+var _height: Label
 var _tween: Tween
 
 
@@ -34,20 +44,55 @@ func _ready() -> void:
 	_label = Label.new()
 	_label.theme_type_variation = UiTheme.HUD_SMALL
 	_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	add_child(_label)
+	var lines: VBoxContainer = VBoxContainer.new()
+	lines.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	lines.alignment = BoxContainer.ALIGNMENT_CENTER
+	add_child(lines)
+	lines.add_child(_label)
+	_height = Label.new()
+	_height.theme_type_variation = UiTheme.HUD_SMALL
+	_height.visible = false
+	lines.add_child(_height)
 	set_band(band, false)
+
+
+func _process(_delta: float) -> void:
+	if aircraft == null:
+		return
+	var metres: float = aircraft.flight.position.y
+	var place: float = level_of(metres, aircraft.flight.bands)
+	if not is_equal_approx(place, highlight):
+		highlight = place
+	# A new text is shaped again, so it changes only every 10 m.
+	var text: String = OffscreenIndicators.distance_text(metres)
+	if _height.text != text:
+		_height.text = text
+	_height.visible = true
+
+
+## Height as a position between the bands: 0 = LOW, 1 = MID, 2 = HIGH.
+static func level_of(metres: float, bands: AltitudeBandsDef) -> float:
+	if metres <= bands.mid_height:
+		return clampf(inverse_lerp(bands.low_height, bands.mid_height, metres), 0.0, 1.0)
+	return 1.0 + clampf(inverse_lerp(bands.mid_height, bands.high_height, metres), 0.0, 1.0)
 
 
 func set_band(value: AltitudeBand.Band, animate: bool = true) -> void:
 	band = value
-	_label.text = tr("HUD_BAND") % band_name(band)
+	_label.text = _caption_of(band)
 	if _tween != null:
 		_tween.kill()
+	if aircraft != null:
+		return
 	if animate and is_inside_tree():
 		_tween = create_tween().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
 		_tween.tween_property(self, ^"highlight", float(band), TRANSITION_S)
 	else:
 		highlight = float(band)
+
+
+func _caption_of(value: AltitudeBand.Band) -> String:
+	return band_name(value) if compact else tr("HUD_BAND") % band_name(value)
 
 
 ## Name of `value` in the current language.

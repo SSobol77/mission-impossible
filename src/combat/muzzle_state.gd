@@ -6,9 +6,15 @@ extends RefCounted
 
 var origin: Vector2 = Vector2.ZERO
 var velocity: Vector2 = Vector2.ZERO
+## Climb rate of the shooter (m/s), inherited by rounds like `velocity`.
+var climb: float = 0.0
 ## Unit XZ direction the weapon points at without assist (aircraft nose / turret barrel).
 var forward: Vector2 = Vector2(0.0, -1.0)
+## Angle of the barrel above the horizon in radians: that of the flight path for fixed aircraft guns.
+var elevation: float = 0.0
 var band: AltitudeBand.Band = AltitudeBand.Band.MID
+## Height in metres; NAN = unknown, then rounds fly at the height of `band`.
+var height: float = NAN
 var team: Team.Faction = Team.Faction.NEUTRAL
 ## Node that owns the weapon (kill credit, self-hit exclusion); may be null in tests.
 var shooter: Node

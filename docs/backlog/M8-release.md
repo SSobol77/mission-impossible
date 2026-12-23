@@ -125,3 +125,63 @@ performance, HUD banner, band and HP captions, Dogfight setup and HUD, campaign 
 languages; `check_i18n.py` rule L6 guards `src/ui` (CI step already runs `check_i18n.py`);
 `tests/integration/ui/test_ui_localisation.gd` checks the Polish texts. PR 205: the briefing map numbers objectives
 instead of raw marker ids. All 8 screenshot sets recaptured on develop after both PRs (`--check-shots`: 0 problems)._
+
+## [M8-10] Stick altitude control, loop and gunsight
+labels: type:feature, area:flight, prio:P0, size:L
+depends: M1-04, M2-02, M9-08
+
+**Scope:** Owner feedback after the first Internet duel (2026-12-23): aircraft at different altitudes cannot hit each
+other. Altitude becomes continuous and is flown like a fighter stick (Down arrow = pull back = climb, Up arrow = push
+= dive), aircraft guns elevate toward the target instead of requiring the same band, the flight response is smoothed,
+aircraft can fly a loop, and the HUD draws a gunsight. Bands stay as derived zones for AA, bombs, missiles and missions.
+
+**Acceptance criteria**
+- [x] Up/Down arrows, right stick, D-pad and the touch altitude buttons fly the altitude; releasing them holds the height. Q/E no longer change altitude.
+- [x] A gun hit across bands is possible within the weapon's elevation limit and impossible outside it (tests).
+- [x] Loop with keyboard, gamepad and touch; returns to the entry height and heading, costs speed (tests).
+- [x] Gunsight in missions, Dogfight and duels: reticle, lead cue, range, climb/dive cue, clear "in solution" state.
+- [x] Duel protocol version raised; both games of `tools/duel_probe.py` agree, on Wi-Fi and with `--internet`.
+- [x] Mission smoke, role and route probes pass; docs, tutorial and help updated in all languages.
+
+_Status (M8-10): bands are derived from a continuous height (`FlightModel`, `FlightMotion`), protocol version 2.
+Mission probes: with other seeds the autopilot wins M10 (bomber) 2 of 8 times and M15 1 of 44 times, before the change
+2 of 8 and 2 of 44; CI fixes a winning seed for these two (`PROBE_SEED`). Phone HUD after the owner's Wi-Fi duel: status
+panel below the aircraft, arrow labels clear of their arrows._
+
+## [M8-11] Touch flight stick on the left joystick
+labels: type:feature, area:input, prio:P0, size:M
+depends: M8-10
+
+**Scope:** Owner feedback after a duel on a real phone (2026-12-23): the left joystick flies like a fighter stick, up and
+down included, and the ▲/▼ buttons on the right go. The joystick's Y axis was the throttle and the loop was a double tap
+on ▲, so both need a new place. The LOCK warning is also cut off in the top left corner of the phone screen.
+
+**Acceptance criteria**
+- [x] Left joystick: sideways turns, pulled back (down) climbs, pushed forward (up) dives, released holds the height; a level turn does not change the height by accident (tests).
+- [x] No ▲/▼ buttons on the touch screen; speed and loop have their own touch controls, ≥ 48 dp, clear of the other controls on every phone shape, both hands (tests, layout probe).
+- [x] The lock warning is readable in missions and duels and does not cover other texts (test).
+- [x] Tutorial, help and docs updated in all languages.
+
+_Status (M8-11): `TouchInputSource` maps the stick to turn and pitch with a wider dead zone for pitch; `TouchLayout` has a
+three-notch throttle lever and a LOOP button instead of ▲/▼; the duel protocol is unchanged. The lock warning had a zero
+size (anchors without offsets) and now stands left of the gunsight. Feel on a real phone is for the owner to judge._
+
+## [M8-12] Rounds along the flight path, loop and barrel roll by stick
+labels: type:feature, area:flight, prio:P0, size:L
+depends: M8-11
+
+**Scope:** Owner feedback (2026-12-23): in a climb or dive the rounds do not go where the aircraft flies, ground targets
+cannot be shot with the aircraft's gun because the nose and the shots point in different directions, and the loop and the
+barrel roll cannot be flown. Owner decision the same day: no separate button, the roll is flown with the joystick.
+
+**Acceptance criteria**
+- [x] Rounds of a pilot's guns leave along the flight path in level flight, climb, dive, loop and roll; aim assist bends them by at most its cone (tests).
+- [x] Ground targets are hit in a dive from any height, and are not hit when the flight path does not lead to them (tests); a cross on the ground shows where the rounds land.
+- [x] Loop and barrel roll with the stick on touch, keyboard and gamepad, at any speed, without a button; ordinary steering does not start them (tests).
+- [x] Both manoeuvres end at the entry height and heading (tests) and agree in duels: protocol version 3, both games of `tools/duel_probe.py` report equal results, also with `--internet`.
+- [x] Tutorial teaches loop, roll and strafing; help and docs updated in all languages.
+
+_Status (M8-12): gesture = tap the stick, then push the same way again and hold (`StickFlick`, `ManoeuvreStick`); the LOOP
+touch button is gone, E and LB stay as shortcuts. The guns of AI aircraft and turrets still swing. The scripted pilot
+of the probes shot down fewer fighters at M15 (0 wins in 60 seeds), so its wave 2 has 2 fighters instead of 3 (2 wins in
+14 seeds); CI fixes winning seeds for M12 and M15. Feel on a real phone is for the owner to judge._

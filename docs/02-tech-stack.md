@@ -40,7 +40,8 @@ Risks accepted: x.0 release is fresh → pin 4.8.x, upgrade to the first patch r
 - **Context:** The game must be readable on 6" phones and controllable by touch.
 - **Decision:** Real 3D world and models; gameplay on XZ plane + 3 discrete altitude bands; fixed-pitch chase camera.
 - **Alternatives:** (a) 2D sprites with fake depth: cheaper art, poor banking/lighting feel, harder ground/air layering. (b) Free 3D flight: disorienting on touch, complex AI and controls.
-- **Consequences:** Collision and targeting reduce to 2D + band checks (cheap, deterministic). Art pipeline is 3D low-poly.
+- **Amended 2026-12-23 (M8-10, owner feedback):** altitude is continuous and flown with a stick; bands are derived from the height. Aircraft guns use the height difference, everything else still uses bands.
+- **Consequences:** Collision and targeting reduce to 2D + band or height checks (cheap, deterministic). Art pipeline is 3D low-poly.
 
 ### ADR-002 — Typed GDScript as primary language
 - **Decision:** All gameplay in statically typed GDScript. `untyped_declaration`, `unsafe_*` warnings promoted to errors in project settings.
@@ -109,4 +110,13 @@ Risks accepted: x.0 release is fresh → pin 4.8.x, upgrade to the first patch r
 - **Consequences:** The first build with LAN play requests the Android `INTERNET` permission and the iOS Local
   Network permission, and the store answers and privacy policy change with it (M9-07). This replaces the "No
   `INTERNET` permission" consequence of ADR-011; its decision, no crash or usage reporting, stays. Internet play
-  needs a hosted signalling service (owner decision before M9-09). Host cheating is accepted: no rankings.
+  needs a hosted signalling service. Host cheating is accepted: no rankings.
+- **Update M9-09 (2026-12-23):** The owner chose Cloudflare for the signalling service: a Worker with Durable Objects,
+  free up to 100,000 requests a day. The client side is `webrtc-native` 1.2.2, the WebRTC extension of the
+  Godot project; it is the first GDExtension in the project.
+- **TURN decision:** Off, although it is needed. The first test between two networks (2026-12-23: phone on mobile data,
+  PC on home Wi-Fi, STUN only) found no direct route; the same pair works with the phone on Wi-Fi. The service hands
+  out Cloudflare TURN credentials as soon as the owner sets a key, without a client update, but Cloudflare asks for a
+  payment card first (1,000 GB a month are free, a relayed duel uses about 1 MB per minute) and the owner has put that
+  off. Until then internet duels can fail on mobile data, and the game then suggests changing the network. The success
+  rate over more network pairs is still to be measured (M9-12).

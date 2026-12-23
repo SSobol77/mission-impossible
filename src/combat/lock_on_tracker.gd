@@ -29,16 +29,7 @@ func progress_ratio() -> float:
 
 func update(delta: float, muzzle: MuzzleState, targets: Array[CombatTarget]) -> void:
 	var best: CombatTarget = AimSolver.pick_target(
-		muzzle.origin,
-		muzzle.velocity,
-		muzzle.forward.normalized(),
-		muzzle.band,
-		muzzle.team,
-		muzzle.shooter_id(),
-		weapon,
-		weapon.seeker_cone_deg,
-		weapon.range_m,
-		targets
+		muzzle, muzzle.forward.normalized(), weapon, weapon.seeker_cone_deg, weapon.range_m, targets
 	)
 	if best != candidate:
 		reset()

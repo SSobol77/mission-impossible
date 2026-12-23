@@ -61,8 +61,9 @@ func test_button_labels_are_translated_and_fit_the_circle() -> void:
 	var font: Font = ThemeDB.get_project_theme().default_font
 	for locale: String in TranslationServer.get_loaded_locales():
 		TranslationServer.set_locale(locale)
-		for button: TouchLayout.TouchButton in TouchControls.LABELS:
-			var key: String = TouchControls.LABELS[button]
+		var keys: Array[String] = TouchControls.LABELS.values()
+		keys.append(TouchControls.LEVER_LABEL)
+		for key: String in keys:
 			var text: String = TranslationServer.translate(key)
 			if key.begins_with("TOUCH_"):
 				assert_str(text).override_failure_message("%s: %s" % [locale, key]).is_not_equal(key)

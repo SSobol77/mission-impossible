@@ -96,6 +96,7 @@ func _apply_snapshot(snapshot: NetMessage.Snapshot) -> void:
 	_own_life = own_state.life
 	_remote_life = remote_state.life
 	_remote_input.intent.steer = remote_state.steer
+	_remote_input.intent.pitch = remote_state.stick
 	_remote_input.intent.fire_primary = remote_state.is_firing
 
 

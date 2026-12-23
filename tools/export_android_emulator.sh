@@ -51,6 +51,7 @@ mkdir -p "$out_dir"
 # Content checks: the native engine library for x86_64 only, and the exported game data.
 listing=$(unzip -l "$apk")
 grep -q "lib/x86_64/libgodot_android.so" <<<"$listing" || { echo "export_android_emulator: x86_64 engine library missing" >&2; exit 1; }
+grep -q "lib/x86_64/libwebrtc_native" <<<"$listing" || { echo "export_android_emulator: WebRTC library missing" >&2; exit 1; }
 if grep -q "lib/armeabi-v7a/\|lib/arm64-v8a/\|lib/x86/" <<<"$listing"; then
 	echo "export_android_emulator: unexpected ABI in APK (only x86_64 is enabled)" >&2
 	exit 1

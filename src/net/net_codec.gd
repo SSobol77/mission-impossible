@@ -9,7 +9,7 @@ extends RefCounted
 
 const MAGIC: int = 0x4353  # "SC"
 ## Raise on every incompatible change of a layout or of the simulation rules.
-const PROTOCOL_VERSION: int = 1
+const PROTOCOL_VERSION: int = 3
 const HEADER_BYTES: int = 8
 
 

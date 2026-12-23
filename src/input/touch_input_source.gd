@@ -1,19 +1,23 @@
 # SPDX-License-Identifier: GPL-2.0-only
 ## Touch input source: turns the TouchState into one ControlIntent per physics tick.
 ##
-## Stick x -> turn, stick up -> throttle up (screen y is inverted). The radial dead zone comes
-## from Settings `controls/stick_dead_zone`; the curve is linear (a floating stick already gives
-## fine control). Altitude buttons are edge-triggered like on the other devices.
+## The stick flies like a fighter's: x -> turn, pulled back (down) -> climb, pushed forward (up) -> dive,
+## released -> hold the height (M8-11). The radial dead zone comes from Settings
+## `controls/stick_dead_zone`; the curve is linear. Climb and dive have a wider dead zone of their own,
+## because a thumb that turns never moves exactly sideways. The lever sets the throttle. A
+## flick and a second push back or sideways fly a loop or a barrel roll (`ManoeuvreStick`).
 class_name TouchInputSource
 extends InputSource
+
+## Share of the stick's vertical travel that does not climb or dive.
+const PITCH_DEAD_ZONE: float = 0.3
 
 var state: TouchState
 ## Hold-to-toggle latch for fire and special (M7-09).
 var hold_toggle: HoldToggle = HoldToggle.new()
 var dead_zone: float = 0.12
 
-var _up_was_pressed: bool = false
-var _down_was_pressed: bool = false
+var _manoeuvres: ManoeuvreStick = ManoeuvreStick.new()
 
 
 func _init(touch_state: TouchState) -> void:
@@ -28,26 +32,26 @@ func reload_settings() -> void:
 
 func poll(_tick: int) -> ControlIntent:
 	var intent: ControlIntent = ControlIntent.new()
-	var stick: Vector2 = Vector2(state.stick_vector.x, -state.stick_vector.y)
-	intent.steer = DeviceInputSource.shape_stick(stick, dead_zone, 1.0)
+	# Screen y points down, which is the direction of pulling the stick back.
+	var stick: Vector2 = DeviceInputSource.shape_stick(state.stick_vector, dead_zone, 1.0)
+	intent.steer = Vector2(stick.x, float(state.throttle))
+	intent.pitch = pitch_of(stick.y)
 	intent.fire_primary = state.is_pressed(TouchLayout.TouchButton.FIRE)
 	intent.fire_secondary = state.is_pressed(TouchLayout.TouchButton.SECONDARY)
 	intent.special = state.is_pressed(TouchLayout.TouchButton.SPECIAL)
 	hold_toggle.sync_setting()
 	hold_toggle.apply(intent)
-	var up: bool = state.is_pressed(TouchLayout.TouchButton.ALTITUDE_UP)
-	var down: bool = state.is_pressed(TouchLayout.TouchButton.ALTITUDE_DOWN)
-	if up and not _up_was_pressed and not down:
-		intent.altitude_request = 1
-	elif down and not _down_was_pressed and not up:
-		intent.altitude_request = -1
-	_up_was_pressed = up
-	_down_was_pressed = down
+	_manoeuvres.apply(intent)
 	return intent.sanitize()
 
 
+## Elevator (+1 climb .. -1 dive) for the stick's vertical deflection `y` (+1 = pulled back).
+static func pitch_of(y: float) -> float:
+	return signf(y) * maxf(absf(y) - PITCH_DEAD_ZONE, 0.0) / (1.0 - PITCH_DEAD_ZONE)
+
+
 func reset() -> void:
-	_up_was_pressed = false
-	_down_was_pressed = false
+	_manoeuvres.reset()
 	state.release_all()
+	state.throttle = 0
 	hold_toggle.reset()

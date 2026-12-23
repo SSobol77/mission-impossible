@@ -6,17 +6,40 @@ class_name HudTouchGeometry
 extends RefCounted
 
 
-## Bounding rectangle of the action buttons (fire, 2nd, special, altitude), layout coordinates.
-static func action_cluster_rect(layout: TouchLayout) -> Rect2:
-	var rect: Rect2 = Rect2()
-	var first: bool = true
+## Rectangles of the action controls (every button but pause, and the throttle lever), layout coordinates.
+static func action_rects(layout: TouchLayout) -> Array[Rect2]:
+	var rects: Array[Rect2] = [layout.lever_rect]
 	for button: TouchLayout.TouchButton in layout.centers:
-		if button == TouchLayout.TouchButton.PAUSE:
-			continue
-		var r: Rect2 = button_rect(layout, button)
-		rect = r if first else rect.merge(r)
-		first = false
+		if button != TouchLayout.TouchButton.PAUSE:
+			rects.append(button_rect(layout, button))
+	return rects
+
+
+## Bounding rectangle of the action controls, layout coordinates.
+static func action_cluster_rect(layout: TouchLayout) -> Rect2:
+	var rect: Rect2 = layout.lever_rect
+	for control: Rect2 in action_rects(layout):
+		rect = rect.merge(control)
 	return rect
+
+
+## Centre of the wingman toggle: above the special button, `gap` apart.
+static func wingman_toggle(special: Rect2, lever: Rect2, toggle: Vector2, gap: float) -> Vector2:
+	var centre: Vector2 = Vector2(special.get_center().x, special.position.y - gap - toggle.y * 0.5)
+	if Rect2(centre - toggle * 0.5, toggle).intersects(lever):
+		# Portrait: the controls stand in one column.
+		return Vector2(minf(special.position.x, lever.position.x) - toggle.x, lever.get_center().y)
+	return centre
+
+
+## Centre of the first of the wingman options, which stand in a column `step` apart beside the cluster, on
+## the side facing the screen centre, level with the toggle but not above `highest`.
+static func wingman_options(
+	cluster: Rect2, frame_width: float, toggle_y: float, highest: float, step: float
+) -> Vector2:
+	var side: float = -1.0 if cluster.get_center().x >= frame_width * 0.5 else 1.0
+	var edge: float = cluster.position.x if side < 0.0 else cluster.end.x
+	return Vector2(edge + side * step * 0.6, maxf(toggle_y - step, highest))
 
 
 static func button_rect(layout: TouchLayout, button: TouchLayout.TouchButton) -> Rect2:
@@ -32,6 +55,13 @@ static func status_rect_beside(cluster: Rect2, frame_size: Vector2, panel: Vecto
 	if cluster.get_center().x >= frame_size.x * 0.5:
 		return Rect2(Vector2(cluster.position.x - gap - panel.x, y), panel)
 	return Rect2(Vector2(cluster.end.x + gap, y), panel)
+
+
+## Direction in which a status panel wider than planned (larger text) grows: away from the buttons.
+static func growth_beside(cluster: Rect2, frame_size: Vector2) -> Control.GrowDirection:
+	if cluster.get_center().x >= frame_size.x * 0.5:
+		return Control.GROW_DIRECTION_BEGIN
+	return Control.GROW_DIRECTION_END
 
 
 ## Free horizontal span (x = from, y = to; frame units) for a box between the heights `top` and

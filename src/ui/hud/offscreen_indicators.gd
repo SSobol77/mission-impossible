@@ -11,6 +11,8 @@ extends Control
 const ARROW_SIZE: float = 22.0
 const BAND_LETTERS: PackedStringArray = ["L", "M", "H"]
 const LABEL_SIZE: int = 20
+const LABEL_GAP: float = 2.0
+const LABEL_OUTLINE: int = 6
 ## Shaped labels kept for reuse; cleared when full (labels are short and repeat).
 const LABEL_CACHE_MAX: int = 256
 ## Inward search for a free place: step (viewport units) and largest share of the way to the centre.
@@ -70,6 +72,7 @@ func _draw_content() -> void:
 		var line: TextLine = text[0]
 		var at: Vector2 = text[1]
 		var color: Color = text[2]
+		line.draw_outline(get_canvas_item(), at, LABEL_OUTLINE, UiTheme.INK)
 		line.draw(get_canvas_item(), at, color)
 
 
@@ -153,11 +156,14 @@ static func distance_text(metres: float) -> String:
 ## Rectangle covered by an arrow at `at` pointing along `dir` together with its label.
 static func arrow_rect(at: Vector2, dir: Vector2, label_size: Vector2) -> Rect2:
 	var arrow: Rect2 = Rect2(at - Vector2.ONE * ARROW_SIZE, Vector2.ONE * ARROW_SIZE * 2.0)
-	return arrow.merge(Rect2(_label_position(at, dir, label_size.y), label_size))
+	return arrow.merge(Rect2(_label_position(at, dir, label_size), label_size))
 
 
-static func _label_position(at: Vector2, dir: Vector2, ascent: float) -> Vector2:
-	return at - dir * (ARROW_SIZE + 26.0) + Vector2(-24.0, 8.0 - ascent)
+## Top left corner of the label: behind the arrow, as close as its box allows without touching it.
+static func _label_position(at: Vector2, dir: Vector2, label_size: Vector2) -> Vector2:
+	var half: Vector2 = label_size * 0.5
+	var reach: float = absf(dir.x) * half.x + absf(dir.y) * half.y
+	return at - dir * (ARROW_SIZE + LABEL_GAP + reach) - half
 
 
 ## `at`, or the nearest place on the way to `center` where arrow and label cover none of `obstacles`.
@@ -214,6 +220,6 @@ func _arrow(edge: Vector2, view: Vector2, font: Font, color: Color, label: Strin
 	var side: Vector2 = dir.orthogonal() * ARROW_SIZE * 0.6
 	var base: Vector2 = at - dir * ARROW_SIZE
 	_batch.add_polygon(PackedVector2Array([tip, base + side, base - side]), color)
-	_texts.append([line, _label_position(at, dir, line.get_line_ascent()), color])
+	_texts.append([line, _label_position(at, dir, line.get_size()), color])
 	placed.append(arrow_rect(at, dir, line.get_size()))
 	drawn += 1

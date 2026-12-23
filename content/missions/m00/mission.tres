@@ -65,6 +65,20 @@ check = 4
 hold_s = 1.0
 band = 1
 
+[sub_resource type="Resource" id="Step_loop"]
+script = ExtResource("8_step")
+id = &"loop"
+prompt_key = &"TUT_LOOP"
+check = 7
+hold_s = 0.0
+
+[sub_resource type="Resource" id="Step_roll"]
+script = ExtResource("8_step")
+id = &"roll"
+prompt_key = &"TUT_ROLL"
+check = 8
+hold_s = 0.0
+
 [sub_resource type="Resource" id="Step_fire"]
 script = ExtResource("8_step")
 id = &"fire"
@@ -87,14 +101,12 @@ id = &"aa_gun"
 prompt_key = &"TUT_AA"
 check = 6
 hold_s = 0.0
-any_band = false
-band = 0
 target_group = &"red_aa_site"
 spawn_group = &"red_aa_site"
 
 [sub_resource type="Resource" id="Objective_training"]
 script = ExtResource("7_tutorial")
-steps = Array[ExtResource("8_step")]([SubResource("Step_steer_left"), SubResource("Step_steer_right"), SubResource("Step_throttle_up"), SubResource("Step_throttle_down"), SubResource("Step_climb"), SubResource("Step_descend"), SubResource("Step_fire"), SubResource("Step_drone"), SubResource("Step_aa_gun")])
+steps = Array[ExtResource("8_step")]([SubResource("Step_steer_left"), SubResource("Step_steer_right"), SubResource("Step_throttle_up"), SubResource("Step_throttle_down"), SubResource("Step_climb"), SubResource("Step_descend"), SubResource("Step_loop"), SubResource("Step_roll"), SubResource("Step_fire"), SubResource("Step_drone"), SubResource("Step_aa_gun")])
 step_gap_s = 1.5
 id = &"training"
 title_key = &"OBJ_M00_TRAINING"

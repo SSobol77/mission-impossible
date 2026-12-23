@@ -19,6 +19,9 @@ enum Check {
 	## Destroy `required` units of `target_group`; unless `any_band`, only kills made while the
 	## player is in `band` count, and a target destroyed from another band is spawned again.
 	DESTROY_GROUP = 6,
+	## Fly a loop / a barrel roll (either side); `hold_s` is not used.
+	LOOP = 7,
+	BARREL_ROLL = 8,
 }
 
 ## Input magnitude that counts as "held" for the steer / throttle checks.
@@ -38,19 +41,23 @@ const INPUT_THRESHOLD: float = 0.5
 
 ## True when `intent` holds the input this step asks for (input checks only).
 func input_held(intent: ControlIntent) -> bool:
+	var held: bool = false
 	match check:
 		Check.STEER_LEFT:
-			return intent.steer.x <= -INPUT_THRESHOLD
+			held = intent.steer.x <= -INPUT_THRESHOLD
 		Check.STEER_RIGHT:
-			return intent.steer.x >= INPUT_THRESHOLD
+			held = intent.steer.x >= INPUT_THRESHOLD
 		Check.THROTTLE_UP:
-			return intent.steer.y >= INPUT_THRESHOLD
+			held = intent.steer.y >= INPUT_THRESHOLD
 		Check.THROTTLE_DOWN:
-			return intent.steer.y <= -INPUT_THRESHOLD
+			held = intent.steer.y <= -INPUT_THRESHOLD
 		Check.FIRE_PRIMARY:
-			return intent.fire_primary
-		_:
-			return false
+			held = intent.fire_primary
+		Check.LOOP:
+			held = intent.loop
+		Check.BARREL_ROLL:
+			held = intent.roll != 0
+	return held
 
 
 func referenced_groups() -> Array[StringName]:
@@ -73,6 +80,7 @@ func validate(label: String) -> PackedStringArray:
 		errors.append("%s: hold_s must be >= 0" % me)
 	if check == Check.DESTROY_GROUP and target_group == &"":
 		errors.append("%s: DESTROY_GROUP needs target_group" % me)
-	if check != Check.DESTROY_GROUP and check != Check.REACH_BAND and hold_s <= 0.0:
+	var is_held: bool = check <= Check.THROTTLE_DOWN or check == Check.FIRE_PRIMARY
+	if is_held and hold_s <= 0.0:
 		errors.append("%s: input checks need hold_s > 0" % me)
 	return errors
