@@ -81,7 +81,7 @@ depends: M9-05, M9-03
 **Scope:** Two headless games on 127.0.0.1 play an autopilot duel over ENet and compare their result reports.
 
 **Acceptance criteria**
-- [ ] CI fails on a differing result, a script error, a timeout or a payload above the budget.
+- [x] CI fails on a differing result, a script error, a timeout or a payload above the budget.
 
 ## [M9-09] Internet play: room codes, signalling service, WebRTC
 labels: type:feature, area:core, prio:P1, size:L

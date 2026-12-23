@@ -1,8 +1,8 @@
 # 12 — Peer-to-peer multiplayer
 
-Status: design accepted for implementation (M9-01). Decision record: ADR-012 in
+Status: the Wi-Fi / hotspot duel (M9-01 to M9-08) is implemented and ships in 1.0; it still needs the test on
+physical devices (M9-12). Internet play (§2.2) and Bluetooth (§2.3) are design only. Decision record: ADR-012 in
 [02-tech-stack.md](02-tech-stack.md). Work items: [backlog/M9-multiplayer.md](backlog/M9-multiplayer.md).
-Nothing in this document is implemented until the matching M9 issue is closed.
 
 ## 1. Scope
 
@@ -231,7 +231,7 @@ The other two columns are plans.
 |-------|----------|
 | Unit | Codec round trip, truncation at every byte, random bytes (seeded), sequence wrap, jitter buffer |
 | Integration | Two sessions in one process over `LoopbackTransport`: equal score and HP after 120 s at 0, 80 and 150 ms delay, with 0 and 5 % loss |
-| Process | CI starts two headless games on 127.0.0.1, plays an autopilot duel over ENet, compares both result reports |
+| Process | `tools/duel_probe.py` (CI): two headless games on 127.0.0.1 play a duel and a rematch with AI pilots over ENet; winner, score, sides, packet size, bytes per second and script errors are checked |
 | Device | Two physical devices per platform pair (Android–Android, Android–iOS, iOS–iOS, Linux–Android): LAN, hotspot, permission denied, app in background |
 
 The iOS simulator does not implement the local network permission, so that row needs a physical iPhone.
