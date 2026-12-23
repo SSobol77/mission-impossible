@@ -59,6 +59,11 @@ const DEFAULTS: Dictionary = {
 		## Save slot the main menu's Continue resumes (0 = none yet).
 		&"last_slot": 0,
 	},
+	&"multiplayer":
+	{
+		## Connection chosen on the multiplayer home page: wifi or internet (M9-09).
+		&"link": &"wifi",
+	},
 }
 
 ## File path; tests may change it before calling `load_settings()`.

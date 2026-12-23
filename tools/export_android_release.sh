@@ -79,6 +79,7 @@ rm -rf android
 # Content checks: arm64 engine library only, manifest and packed game data in the base module.
 listing=$(unzip -l "$aab")
 grep -q "base/lib/arm64-v8a/libgodot_android.so" <<<"$listing" || { echo "export_android_release: arm64 engine library missing" >&2; exit 1; }
+grep -q "base/lib/arm64-v8a/libwebrtc_native" <<<"$listing" || { echo "export_android_release: WebRTC library missing" >&2; exit 1; }
 if grep -q "base/lib/armeabi-v7a/\|base/lib/x86" <<<"$listing"; then
 	echo "export_android_release: unexpected ABI in AAB (only arm64-v8a is enabled)" >&2
 	exit 1

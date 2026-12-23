@@ -91,7 +91,7 @@ depends: M9-06, M9-07
 
 **Acceptance criteria**
 - [ ] Two devices on different networks finish a duel by room code; traffic is encrypted.
-- [ ] The service stores nothing after a room closes and enforces its size and rate limits (tests).
+- [x] The service stores nothing after a room closes and enforces its size and rate limits (tests).
 - [ ] Connection success measured over Wi-Fi and mobile networks; TURN decision recorded in ADR-012.
 
 ## [M9-10] Bluetooth latency spike (Android and iOS)

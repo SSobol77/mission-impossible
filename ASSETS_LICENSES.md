@@ -26,3 +26,4 @@ separate art license is decided (decision D-5, `docs/01-game-design.md`).
 | Path | Project | Version | License |
 |------|---------|---------|---------|
 | `addons/gdUnit4/` | gdUnit4 (Mike Schulze), https://github.com/MikeSchulze/gdUnit4 | v6.2.3 | MIT (`addons/gdUnit4/LICENSE`) |
+| `addons/webrtc_native/` | webrtc-native (Godot Engine contributors), https://github.com/godotengine/webrtc-native, with libdatachannel, libjuice, Mbed TLS, libsrtp, usrsctp, plog | 1.2.2-stable | MIT, MPL-2.0, GPL-2.0-or-later, BSD-3-Clause (`addons/webrtc_native/README.md`); shipped with the game |

@@ -7,12 +7,17 @@ extends RefCounted
 ##
 ## The report holds the build, the device and renderer, the quality tier, the language and the last
 ## `TAIL_LINES` lines of the current log. Paths are made relative to the user data folder and the home
-## folder, so the report carries no user name.
+## folder, so the report carries no user name, and IP addresses are blanked.
 
 const LOG_PATH: String = "user://logs/godot.log"
 const TAIL_LINES: int = 40
 ## A log line longer than this is cut, so one runaway message cannot fill the clipboard.
 const MAX_LINE_CHARS: int = 300
+## IPv4, then IPv6 addresses.
+const IP_PATTERN: String = (
+	"\\b\\d{1,3}(\\.\\d{1,3}){3}\\b"
+	+ "|(?<![\\w:])(?=[0-9a-fA-F:]*::|([0-9a-fA-F]+:){7})[0-9a-fA-F:]*[0-9a-fA-F](?![\\w:])"
+)
 const HEADER: String = "Sky Clans diagnostic report"
 
 
@@ -68,7 +73,8 @@ static func scrub(text: String, user_dir: String = OS.get_user_data_dir(), home:
 		out = out.replace(user_dir + "/", "user://").replace(user_dir, "user://")
 	if home.length() > 1:
 		out = out.replace(home, "~")
-	return out
+	# The network library names addresses in its warnings, also those of the other player (M9-09).
+	return RegEx.create_from_string(IP_PATTERN).sub(out, "<address>", true)
 
 
 ## The current log file's text ("" when file logging is off or the file is missing).

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-2.0-only
 # Sky Clans portable Linux build: user-local installer (M8-02, docs/08-build-release.md §4).
 # Installs into the user's home only (no root, no system files):
-#   $XDG_DATA_HOME/sky-clans/                     game binary, icon, licence, uninstall.sh, manifest
+#   $XDG_DATA_HOME/sky-clans/                     game binary and WebRTC library, icon, licences, uninstall.sh, manifest
 #   $XDG_DATA_HOME/applications/<APP_ID>.desktop  desktop entry (menu / launcher)
 #   $XDG_DATA_HOME/icons/hicolor/scalable/apps/<APP_ID>.svg
 #   ~/.local/bin/sky-clans                        launcher symlink (only if that name is free)
@@ -13,6 +13,7 @@
 set -eu
 
 APP_ID="io.github.ssobol77.SkyClans"
+webrtc_lib="libwebrtc_native.linux.template_release.x86_64.so"
 here=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 data_home=${XDG_DATA_HOME:-"$HOME/.local/share"}
 prefix="$data_home/sky-clans"
@@ -21,7 +22,7 @@ icons="$data_home/icons/hicolor/scalable/apps"
 bin_dir="$HOME/.local/bin"
 manifest="$prefix/installed-files.txt"
 
-for f in sky-clans.x86_64 icon.svg LICENSE uninstall.sh sky-clans.desktop; do
+for f in sky-clans.x86_64 "$webrtc_lib" icon.svg LICENSE THIRD_PARTY_LICENSES.txt uninstall.sh sky-clans.desktop; do
 	[ -f "$here/$f" ] || { echo "install.sh: $f is missing next to install.sh" >&2; exit 1; }
 done
 
@@ -34,7 +35,7 @@ mkdir -p "$prefix" "$apps" "$icons"
 : > "$manifest.tmp"
 record() { printf '%s\n' "$1" >> "$manifest.tmp"; }
 
-for f in sky-clans.x86_64 icon.svg LICENSE uninstall.sh; do
+for f in sky-clans.x86_64 "$webrtc_lib" icon.svg LICENSE THIRD_PARTY_LICENSES.txt uninstall.sh; do
 	cp "$here/$f" "$prefix/$f"
 	record "$prefix/$f"
 done

@@ -1,7 +1,8 @@
 # 12 — Peer-to-peer multiplayer
 
 Status: the Wi-Fi / hotspot duel (M9-01 to M9-08) is implemented and ships in 1.0; it still needs the test on
-physical devices (M9-12). Internet play (§2.2) and Bluetooth (§2.3) are design only. Decision record: ADR-012 in
+physical devices (M9-12). Internet play (§2.2, M9-09) is implemented and tested on one machine; its service is deployed
+(`server/signal/README.md`), the test between two networks is open. Bluetooth (§2.3) is design only. Decision record: ADR-012 in
 [02-tech-stack.md](02-tech-stack.md). Work items: [backlog/M9-multiplayer.md](backlog/M9-multiplayer.md).
 
 ## 1. Scope
@@ -54,14 +55,26 @@ convenience, not a new situation, and comes last because it has the highest cost
   ships binaries for Linux x86_64, Android arm64/x86_64, iOS arm64 and the x86_64 simulator (archive inspected
   2026-12-23). It adds about 3.4 MB on Android arm64 and 4.3 MB on Linux before compression.
 - Two peers cannot find each other without a third party. A small **signalling service** pairs two peers by room
-  code and relays SDP and ICE messages, then drops out; game traffic never passes through it. Contract: a room lives
-  10 minutes at most, in memory only; two members; message size and rate limits; no logs of addresses or SDP.
+  code and relays SDP and ICE messages, then drops out; game traffic never passes through it. It is a Cloudflare
+  Worker with one Durable Object per room (`server/signal/`, owner decision 2026-12-23).
+- Service contract: a room lives 10 minutes at most, is used once and has two members; connection data stays in
+  memory, the only stored value is the expiry time; no logs. Limits: 4 KB per message, 64 messages per side, 10 rooms
+  and 30 joins per address and minute. Web pages are refused. Errors are WebSocket close codes (`protocol.js`).
+- **Room code:** 6 random characters of the address-code alphabet, 30 bits. With the join limit, one address needs about
+  250 days of steady attempts on average to hit one of 100 open rooms, and a room is gone after 10 minutes.
 - Symmetric NAT and some mobile carriers defeat hole punching. Those pairs need a **TURN** relay, which carries all
-  traffic and costs money. The share of failing pairs is unknown for our players: measure it in M9-09 before
-  deciding on TURN. Until then the game reports "direct connection not possible" and suggests LAN or a hotspot.
-- With a direct connection each player learns the other's IP address. The Internet screen must say this before
-  the first connection.
-- Hosting, domain and running cost of the service are an owner decision, required before M9-09 ships.
+  traffic. The service hands out TURN credentials when the owner sets a key (ADR-012); without one the game reports
+  that no direct connection is possible and suggests changing the network.
+- With a direct connection each player learns the other's IP address. The multiplayer home page says so as soon as
+  Internet is chosen, before anything connects.
+- `SignalClient` accepts only `wss://` (and `ws://127.0.0.1` for tests), only STUN and TURN addresses, and checks
+  every field: a wrong service can prevent a duel but reach nothing else. The service could, however, swap the
+  DTLS fingerprints and read a duel; accepted, since it carries only flight controls.
+- `WebRtcTransport` declares two channels with fixed ids on both sides: 1 unordered without retransmission, 2 reliable
+  and ordered. It is up when both are open, then leaves the room. Losing the service during the negotiation leaves 5 s
+  for the direct connection; the negotiation ends after 20 s.
+- The address is the project setting `sky_clans/network/signal_url`. While it is empty, or without the extension, the
+  Internet button is inactive.
 
 ### 2.3 Bluetooth
 
@@ -79,10 +92,9 @@ convenience, not a new situation, and comes last because it has the highest cost
 - The choice belongs on the multiplayer home page, not in the general settings: it is only needed there, and the
   campaign never uses it. Wi-Fi is selected. Bluetooth is shown as an inactive button until M9-11 (owner
   decision, 2026-12-23); if the latency gate of M9-10 fails, the button is removed.
-- The issue that ships the second link (M9-09 or M9-11) activates its button and stores the last choice in
-  `Settings`. The choice only selects a `NetTransport`.
+- The last choice is stored in `Settings` (`multiplayer/link`, M9-09). It only selects a `NetTransport`.
 - Store risk: App Review can object to visible features that do not work yet. The review notes (§8) must name the button;
-  removing it is one entry in `MultiplayerScreen._link_row()`.
+  removing it is one entry in `MultiplayerScreen.LINK_KEYS`.
 - **Android Wi-Fi Direct** (`WifiP2pManager`) is not used: iOS has no counterpart, so it cannot connect the two
   platforms, and it adds a Java plugin and the nearby-devices permission. A phone hotspot covers the case without a
   router on both platforms with the code we have.
@@ -151,6 +163,7 @@ func poll() -> void                                       # once per physics tic
 func send(channel: Channel, bytes: PackedByteArray) -> Error  # UNRELIABLE or RELIABLE
 func close(reason: StringName) -> void
 func is_link_up() -> bool
+func is_finished() -> bool                                # after close(): poll until true
 func round_trip_ms() -> float
 ```
 
@@ -194,18 +207,24 @@ swap and every `START` moves to the next token, so late packets of the previous 
 | Manipulated host | Not detectable in a peer-to-peer game | Accepted: friendly matches, no rankings or rewards |
 | Version mismatch | Handshake | Message naming the older side when the protocol versions differ; otherwise both are asked to update |
 | No local network, or no free port | `DuelLink` before opening | Error page with the next step |
+| Wrong, used or expired room code | Close code of the service | Error page; the guest can enter another code |
+| Signalling service down or limit reached | No connection within 10 s of repeated attempts, or close code | Error page; Wi-Fi play is not affected |
+| No direct route between two networks | Not connected 20 s after the guest entered the room | Error page: change one device between Wi-Fi and mobile data |
 
 Every row ends on the error page of `MultiplayerScreen` with "host again" or "search again" and a way back; the
 text per reason is `MultiplayerScreen.ERROR_KEYS`, and a test checks that each one exists.
 
 LAN traffic is not encrypted. It contains control inputs and aircraft state only. Internet traffic uses DTLS.
+The WebRTC library writes warnings to the local log, and they can name addresses; `Diagnostics.scrub()` removes
+IP addresses from the report that players copy.
 
 ## 6. Permissions and store answers
 
-The LAN column is in place since M9-07: `tests/tools/test_store_privacy.py` pins the Android permission list, keeps
-network classes in `src/net/` and allows only `src/ui/multiplayer/` to open a link. The iOS prompt is English in
+The LAN column is in place since M9-07, the Internet column since M9-09: `tests/tools/test_store_privacy.py` pins the
+Android permission list, keeps network classes in `src/net/` (those that reach a server in one file each) and allows
+only `src/ui/multiplayer/` to open a link. The iOS prompt is English in
 the export preset and translated in `packaging/ios/<language>.lproj/`, which `addons/ios_info_strings` adds to the app.
-The other two columns are plans.
+The Bluetooth column is a plan.
 
 | Item | LAN | Internet | Bluetooth |
 |------|-----|----------|-----------|
@@ -217,8 +236,11 @@ The other two columns are plans.
 
 - Google Play defines collecting as transmitting data off the device, and exempts transfers based on a specific
   user action where the user expects them ([Data safety][play-safety]). Our reading: a LAN duel sends no user data
-  type from the form, so the answer can stay "no data collected". Signalling handles IP addresses, so the
-  Internet link needs a new assessment. Both readings must be confirmed when the forms are filled in.
+  type from the form, so the answer can stay "no data collected". Signalling handles IP addresses in memory; the
+  assessment is in [play-data-safety.md](store/play-data-safety.md). Both readings must be confirmed when the forms are
+  filled in.
+- iOS: the WebRTC library brings its own encryption, so the export compliance question is open for the owner
+  ([app-store-privacy.md](store/app-store-privacy.md)).
 - The privacy policy, terms and store texts say that the campaign is offline and that network use starts only when
   the player opens Multiplayer (docs/store/).
 - IARC and App Store questionnaires ask whether users interact. Answer yes for multiplayer; there is no chat and no
@@ -231,8 +253,9 @@ The other two columns are plans.
 |-------|----------|
 | Unit | Codec round trip, truncation at every byte, random bytes (seeded), sequence wrap, jitter buffer |
 | Integration | Two sessions in one process over `LoopbackTransport`: equal score and HP after 120 s at 0, 80 and 150 ms delay, with 0 and 5 % loss |
-| Process | `tools/duel_probe.py` (CI): two headless games on 127.0.0.1 play a duel and a rematch with AI pilots over ENet; winner, score, sides, packet size, bytes per second and script errors are checked |
-| Device | Two physical devices per platform pair (Android–Android, Android–iOS, iOS–iOS, Linux–Android): LAN, hotspot, permission denied, app in background |
+| Process | `tools/duel_probe.py` (CI): two headless games on 127.0.0.1 play a duel and a rematch with AI pilots over ENet; winner, score, sides, packet size, bytes per second and script errors are checked. With `--internet` they meet by room code on the real service, run locally, and play over WebRTC |
+| Service | `npm test` in `server/signal/` (CI): the Worker in the local Workers runtime: exchange, one use, limits, expiry, nothing stored |
+| Device | Two physical devices per platform pair (Android–Android, Android–iOS, iOS–iOS, Linux–Android): LAN, hotspot, permission denied, app in background; Internet between two Wi-Fi networks, Wi-Fi and mobile data, two mobile carriers |
 
 The iOS simulator does not implement the local network permission, so that row needs a physical iPhone.
 

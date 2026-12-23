@@ -25,7 +25,8 @@ desktop-file-validate "$src/$APP_ID.desktop"
 rm -rf build/flatpak "$bundle"
 mkdir -p "$stage"
 cp "$src/$APP_ID.yml" "$src/$APP_ID.desktop" "$src/$APP_ID.metainfo.xml" "$src/sky-clans.sh" "$stage/"
-cp build/linux/sky-clans.x86_64 LICENSE "$stage/"
+cp build/linux/sky-clans.x86_64 build/linux/libwebrtc_native.linux.template_release.x86_64.so \
+	build/linux/THIRD_PARTY_LICENSES.txt LICENSE "$stage/"
 # Icons come from the committed M8-03 set (tools/gen_app_icons.py).
 for size in 64 128 256 512; do
 	cp "assets/branding/linux/ui_neu_appicon_$size.png" "$stage/icon-$size.png"

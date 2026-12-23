@@ -16,6 +16,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 PKG = ROOT / "packaging" / "linux"
 APP_ID = "io.github.ssobol77.SkyClans"
+WEBRTC_LIB = "libwebrtc_native.linux.template_release.x86_64.so"
 
 
 def _tree(path: Path) -> set[str]:
@@ -33,6 +34,8 @@ class LinuxInstallerTest(unittest.TestCase):
             shutil.copy2(PKG / name, self.pkg / name)
         (self.pkg / "sky-clans.x86_64").write_text("#!/bin/sh\necho sky clans\n")
         (self.pkg / "sky-clans.x86_64").chmod(0o755)
+        for name in (WEBRTC_LIB, "THIRD_PARTY_LICENSES.txt"):
+            (self.pkg / name).write_text(name)
         shutil.copy2(ROOT / "icon.svg", self.pkg / "icon.svg")
         shutil.copy2(ROOT / "LICENSE", self.pkg / "LICENSE")
         (self.pkg / "README.txt").write_text("readme\n")
@@ -54,6 +57,8 @@ class LinuxInstallerTest(unittest.TestCase):
         share = self.home / ".local" / "share"
         prefix = share / "sky-clans"
         self.assertTrue(os.access(prefix / "sky-clans.x86_64", os.X_OK))
+        # Godot loads extensions from the folder of the binary.
+        self.assertTrue((prefix / WEBRTC_LIB).is_file())
         self.assertTrue((share / "icons" / "hicolor" / "scalable" / "apps" / f"{APP_ID}.svg").is_file())
         link = self.home / ".local" / "bin" / "sky-clans"
         self.assertEqual(os.readlink(link), str(prefix / "sky-clans.x86_64"))

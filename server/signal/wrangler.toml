@@ -1,0 +1,33 @@
+# SPDX-License-Identifier: GPL-2.0-only
+# Cloudflare deployment of the signalling service: server/signal/README.md.
+name = "sky-clans-signal"
+main = "src/worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+preview_urls = false
+
+# No request logs: they would contain player addresses (docs/store/privacy-policy.md).
+[observability]
+enabled = false
+
+[vars]
+STUN_URL = "stun:stun.cloudflare.com:3478"
+
+[[durable_objects.bindings]]
+name = "ROOMS"
+class_name = "Room"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Room"]
+
+# Per address and minute. Mobile carriers share addresses between customers, so not too low.
+[[ratelimits]]
+name = "HOST_LIMIT"
+namespace_id = "4761"
+simple = { limit = 10, period = 60 }
+
+[[ratelimits]]
+name = "JOIN_LIMIT"
+namespace_id = "4762"
+simple = { limit = 30, period = 60 }

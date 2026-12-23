@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-2.0-only
-## Entry of a host's address code with an own key grid, so that touch, gamepad and keyboard work
-## the same way and no system keyboard covers the screen. A hardware keyboard can also type.
+## Entry of a host's address code (LAN) or a room code (internet) with an own key grid, so that touch,
+## gamepad and keyboard work the same way and no system keyboard covers the screen. A hardware keyboard can also type.
 class_name CodeEntry
 extends VBoxContainer
 
@@ -13,12 +13,16 @@ const BACKSPACE: String = "←"
 
 var text: String = ""
 
+## True for a RoomCode, false for a LanAddress code.
+var is_room_code: bool = false
+
 var _display: Label
 var _hint: Label
 var _keys: GridContainer
 
 
-func _init() -> void:
+func _init(p_is_room_code: bool = false) -> void:
+	is_room_code = p_is_room_code
 	theme_type_variation = UiTheme.MENU_BOX
 	# One row for hint and code: the key grid needs the height on phones.
 	var row: HBoxContainer = HBoxContainer.new()
@@ -49,7 +53,7 @@ func focus_first() -> void:
 func append_character(character: String) -> void:
 	# The same substitutions as LanAddress.decode().
 	var clean: String = character.to_upper().replace("O", "0").replace("I", "1").replace("L", "1")
-	if clean.length() != 1 or not LanAddress.ALPHABET.contains(clean) or text.length() >= LanAddress.CODE_LENGTH:
+	if clean.length() != 1 or not LanAddress.ALPHABET.contains(clean) or text.length() >= _length():
 		return
 	text += clean
 	_refresh()
@@ -61,7 +65,8 @@ func erase_last() -> void:
 
 
 func code() -> String:
-	return text if not LanAddress.decode(text).is_empty() else ""
+	var is_valid: bool = RoomCode.is_valid(text) if is_room_code else not LanAddress.decode(text).is_empty()
+	return text if is_valid else ""
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
@@ -77,6 +82,10 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 
 
+func _length() -> int:
+	return RoomCode.LENGTH if is_room_code else LanAddress.CODE_LENGTH
+
+
 func _add_key(caption: String, action: Callable) -> void:
 	var key: Button = UiKit.stepper(caption, action)
 	key.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
@@ -85,9 +94,9 @@ func _add_key(caption: String, action: Callable) -> void:
 
 
 func _refresh() -> void:
-	var padded: String = text.rpad(LanAddress.CODE_LENGTH, EMPTY)
-	_display.text = padded.insert(LanAddress.GROUP_LENGTH, "-")
-	var is_wrong: bool = text.length() == LanAddress.CODE_LENGTH and code() == ""
+	var padded: String = text.rpad(_length(), EMPTY)
+	_display.text = RoomCode.format(padded) if is_room_code else padded.insert(LanAddress.GROUP_LENGTH, "-")
+	var is_wrong: bool = text.length() == _length() and code() == ""
 	_hint.text = "MP_CODE_WRONG" if is_wrong else "MP_ENTER_CODE"
 	_hint.modulate = UiTheme.DANGER if is_wrong else Color.WHITE
 	code_changed.emit(code())

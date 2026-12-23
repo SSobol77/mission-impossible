@@ -26,9 +26,11 @@ no subscriptions. Credits, stars and upgrades in the game have no monetary value
 are stored only on your device; uninstalling the game or clearing its data deletes them, and we
 cannot restore them.
 
-**Multiplayer.** Two-player duels connect your device directly to the other player's device on your
-local network. We run no game server and do not promise that a connection is possible on every
-network. Play only with people you trust to be on that network.
+**Multiplayer.** Two-player duels connect your device to the other player's device, on your local
+network or, where the version you use offers it, over the Internet with a room code. The Internet
+connection service is free; we may change, limit or end it, and we do not promise that a connection
+is possible between all networks. Do not disturb or overload the service. Your Internet provider may
+charge for data. Play only with people you trust: over the Internet they receive your IP address.
 
 **Store terms.** Downloads from Google Play or the App Store are also subject to that store's
 terms. If you install from the App Store, Apple's standard licence terms apply only to the extent
@@ -38,7 +40,7 @@ that they do not restrict the rights the GPL gives you.
 warranty of any kind, to the extent permitted by applicable law. This does not limit consumer
 rights that cannot be excluded under the law of your country.
 
-**Privacy.** See the Sky Clans privacy policy: the game collects no personal data.
+**Privacy.** See the Sky Clans privacy policy: what multiplayer transmits, and that we keep no data about you.
 
 **Changes.** We will publish changes to these terms here with a new date before the version they
 apply to is released.
@@ -65,9 +67,12 @@ subskrypcji. Kredyty, gwiazdki i ulepszenia w grze nie mają wartości pienięż
 Twoim urządzeniu; odinstalowanie gry lub wyczyszczenie jej danych usuwa je i nie możemy ich
 przywrócić.
 
-**Gra wieloosobowa.** Pojedynek dwóch graczy łączy Twoje urządzenie bezpośrednio z urządzeniem drugiego
-gracza w Twojej sieci lokalnej. Nie prowadzimy serwera gry i nie obiecujemy, że połączenie uda się
-w każdej sieci. Graj tylko z osobami, którym ufasz w tej sieci.
+**Gra wieloosobowa.** Pojedynek dwóch graczy łączy Twoje urządzenie z urządzeniem drugiego gracza: w
+sieci lokalnej albo, jeśli Twoja wersja to oferuje, przez Internet za pomocą kodu pokoju. Usługa łącząca
+graczy przez Internet jest bezpłatna; możemy ją zmienić, ograniczyć lub zakończyć i nie obiecujemy, że
+połączenie uda się między wszystkimi sieciami. Nie zakłócaj i nie przeciążaj tej usługi. Dostawca
+Internetu może naliczać opłaty za dane. Graj tylko z osobami, którym ufasz: przez Internet otrzymują
+Twój adres IP.
 
 **Regulaminy sklepów.** Pobranie z Google Play lub App Store podlega także regulaminowi sklepu.
 Przy instalacji z App Store standardowe warunki licencji Apple obowiązują tylko w zakresie, w jakim
@@ -77,7 +82,7 @@ nie ograniczają praw wynikających z GPL.
 jakiejkolwiek gwarancji, w zakresie dozwolonym przez prawo. Nie ogranicza to praw konsumenta,
 których prawo Twojego kraju nie pozwala wyłączyć.
 
-**Prywatność.** Zobacz politykę prywatności Sky Clans: gra nie zbiera danych osobowych.
+**Prywatność.** Zobacz politykę prywatności Sky Clans: co przesyła gra wieloosobowa i że nie przechowujemy danych o Tobie.
 
 **Zmiany.** Zmiany regulaminu opublikujemy tutaj z nową datą przed wydaniem wersji, której
 dotyczą.

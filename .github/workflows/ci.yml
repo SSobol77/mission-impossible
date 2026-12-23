@@ -281,6 +281,22 @@ jobs:
       - name: Two-process network duel (M9-08, ENet on 127.0.0.1, equal results, traffic budget)
         run: timeout 400 python3 tools/duel_probe.py --godot "$GODOT_BIN"
 
+      - name: Set up Node.js (signalling service)
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: server/signal/package-lock.json
+
+      - name: Signalling service tests (M9-09, local Workers runtime)
+        working-directory: server/signal
+        run: |
+          npm ci --no-audit --no-fund
+          timeout 300 npm test
+
+      - name: Two-process internet duel (M9-09, room code on the local service, WebRTC)
+        run: timeout 400 python3 tools/duel_probe.py --internet --godot "$GODOT_BIN"
+
       - name: Upload test reports
         if: always()
         uses: actions/upload-artifact@v4

@@ -13,6 +13,7 @@ on:
     paths:
       - "export_presets.cfg"
       - "project.godot"
+      - "addons/webrtc_native/**"
       - "tools/export_ios.sh"
       - "packaging/ios/**"
       - "addons/ios_info_strings/**"

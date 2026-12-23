@@ -32,6 +32,20 @@ const ERROR_KEYS: Dictionary[StringName, StringName] = {
 	REASON_OWN_BACKGROUND: &"MP_ERR_OWN_BACKGROUND",
 	DuelLink.REASON_NO_NETWORK: &"MP_ERR_NO_NETWORK",
 	DuelLink.REASON_NO_SOCKET: &"MP_ERR_NO_SOCKET",
+	WebRtcTransport.REASON_NO_ROOM: &"MP_ERR_NO_ROOM",
+	WebRtcTransport.REASON_EXPIRED: &"MP_ERR_ROOM_EXPIRED",
+	WebRtcTransport.REASON_RATE: &"MP_ERR_RATE",
+	WebRtcTransport.REASON_NO_SERVICE: &"MP_ERR_NO_SERVICE",
+	WebRtcTransport.REASON_NO_ROUTE: &"MP_ERR_NO_ROUTE",
+}
+const LINK_WIFI: StringName = &"wifi"
+const LINK_INTERNET: StringName = &"internet"
+## Connection types in the order of the buttons (docs/12 §2.4). Bluetooth is shown but cannot be chosen
+## until M9-11 (user, 2026-12-23).
+const LINK_KEYS: Dictionary[StringName, String] = {
+	LINK_WIFI: "MP_LINK_WIFI",
+	LINK_INTERNET: "MP_LINK_INTERNET",
+	&"bluetooth": "MP_LINK_BLUETOOTH",
 }
 
 ## False in tests: the way back to the main menu is only reported.
@@ -54,6 +68,9 @@ var _lobby_status: Label
 var _ready_button: Button
 var _code_entry: CodeEntry
 var _was_host: bool = false
+var _home_body: Label
+var _room_body: Label
+var _room_code: Label
 
 @onready var _background: TextureRect = %Background
 @onready var _pages: CanvasLayer = %Pages
@@ -71,6 +88,7 @@ func _ready() -> void:
 	link.accepted.connect(_on_accepted)
 	link.ended.connect(show_error)
 	link.hosts_changed.connect(_refresh_hosts)
+	link.room_opened.connect(_on_room_opened)
 	show_home()
 
 
@@ -114,8 +132,13 @@ func go_back() -> void:
 			navigation_requested.emit(MAIN_MENU)
 			if navigate:
 				SceneRouter.goto(MAIN_MENU)
-		Page.CODE, Page.CONNECTING:
+		Page.CONNECTING:
 			show_join()
+		Page.CODE:
+			if is_online():
+				show_home()
+			else:
+				show_join()
 		Page.PLAYING:
 			_show_leave_question()
 		Page.LEAVE:
@@ -124,13 +147,21 @@ func go_back() -> void:
 			show_home()
 
 
+## The player chose internet play and this build offers it.
+func is_online() -> bool:
+	return link.is_internet_available() and Settings.get_value(&"multiplayer", &"link") == LINK_INTERNET
+
+
 # --- Pages ---
 
 
 func show_home() -> void:
 	_drop_game()
 	link.stop()
-	var content: VBoxContainer = _text_page("MP_HOME_BODY")
+	var content: VBoxContainer = UiKit.vbox()
+	_home_body = _text("")
+	content.add_child(_home_body)
+	_refresh_home_body()
 	content.add_child(_link_row())
 	content.add_child(_text(tr("MP_CALL_SIGN") % DuelIdentity.call_sign_name(link.hello.call_sign)))
 	_show(
@@ -143,22 +174,35 @@ func show_home() -> void:
 
 func show_hosting() -> void:
 	_prepare(true)
-	var problem: StringName = link.host()
+	var problem: StringName = link.host_online() if is_online() else link.host()
 	if problem != &"":
 		show_error(problem)
+		return
+	if is_online():
+		_show_room()
 		return
 	var content: VBoxContainer = _text_page("MP_HOST_BODY")
 	content.add_child(_text(tr("MP_CALL_SIGN") % DuelIdentity.call_sign_name(link.hello.call_sign)))
 	for code: String in link.codes():
-		var label: Label = UiKit.label(code, UiTheme.TITLE)
-		label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		content.add_child(label)
+		content.add_child(_code_label(code))
+	_show(Page.HOSTING, "MP_HOST_TITLE", content, [_back_button("PAUSE_CANCEL")])
+
+
+## The code arrives a moment later, with `_on_room_opened()`.
+func _show_room() -> void:
+	_room_body = _text("MP_ROOM_OPENING")
+	_room_code = _code_label("")
+	var content: VBoxContainer = UiKit.vbox()
+	content.add_child(_room_body)
+	content.add_child(_room_code)
 	_show(Page.HOSTING, "MP_HOST_TITLE", content, [_back_button("PAUSE_CANCEL")])
 
 
 func show_join() -> void:
 	_prepare(false)
+	if is_online():
+		show_code()
+		return
 	var problem: StringName = link.search()
 	if problem != &"":
 		show_error(problem)
@@ -175,7 +219,7 @@ func show_join() -> void:
 
 func show_code() -> void:
 	link.stop()
-	_code_entry = CodeEntry.new()
+	_code_entry = CodeEntry.new(is_online())
 	var connect_button: Button = UiKit.button("MP_CONNECT", _join_by_code)
 	connect_button.disabled = true
 	_code_entry.code_changed.connect(
@@ -189,11 +233,18 @@ func show_code() -> void:
 
 
 func connect_to(address: String, port: int) -> void:
-	var problem: StringName = link.join(address, port)
+	_show_connecting(link.join(address, port), "MP_CONNECTING_BODY")
+
+
+func enter_room(code: String) -> void:
+	_show_connecting(link.join_online(code), "MP_CONNECTING_ONLINE")
+
+
+func _show_connecting(problem: StringName, body: String) -> void:
 	if problem != &"":
 		show_error(problem)
 		return
-	_show(Page.CONNECTING, "MP_CONNECTING", _text_page("MP_CONNECTING_BODY"), [_back_button("PAUSE_CANCEL")])
+	_show(Page.CONNECTING, "MP_CONNECTING", _text_page(body), [_back_button("PAUSE_CANCEL")])
 
 
 ## Every end of a session leads here, with a way to try again and a way back.
@@ -202,6 +253,8 @@ func show_error(reason: StringName) -> void:
 	_drop_game()
 	link.stop()
 	var key: StringName = ERROR_KEYS.get(reason, &"MP_ERR_LOST")
+	if key == &"MP_ERR_LOST" and is_online():
+		key = &"MP_ERR_LOST_ONLINE"
 	if reason == NetSession.REASON_VERSION:
 		key = &"MP_ERR_VERSION"
 		if link.last_peer_version >= 0:
@@ -210,9 +263,8 @@ func show_error(reason: StringName) -> void:
 	var content: VBoxContainer = _text_page(key)
 	if OS.has_feature("ios") and reason == EnetTransport.REASON_UNREACHABLE:
 		content.add_child(_text("MP_HINT_IOS"))
-	var again: Button = (
-		UiKit.button("MP_HOST_AGAIN", show_hosting) if _was_host else UiKit.button("MP_JOIN_AGAIN", show_join)
-	)
+	var join_key: String = "MP_ENTER_CODE" if is_online() else "MP_JOIN_AGAIN"
+	var again: Button = UiKit.button("MP_HOST_AGAIN", show_hosting) if _was_host else UiKit.button(join_key, show_join)
 	UiSounds.play(UiSounds.ERROR)
 	_show(Page.ERROR, "MP_ERROR_TITLE", content, [again, _back_button("UI_BACK")])
 
@@ -271,6 +323,12 @@ func _on_accepted() -> void:
 	_show_lobby()
 
 
+func _on_room_opened(code: String) -> void:
+	if page == Page.HOSTING and is_online():
+		_room_body.text = "MP_ROOM_BODY"
+		_room_code.text = RoomCode.format(code)
+
+
 func _on_match_started() -> void:
 	if hud != null:
 		hud.queue_free()
@@ -324,6 +382,10 @@ func _prepare(as_host: bool) -> void:
 
 
 func _join_by_code() -> void:
+	if _code_entry.is_room_code:
+		if _code_entry.code() != "":
+			enter_room(_code_entry.code())
+		return
 	var target: Dictionary[String, Variant] = LanAddress.decode(_code_entry.code())
 	if target.is_empty():
 		return
@@ -408,7 +470,13 @@ func _text(text: String) -> Label:
 	return label
 
 
-## Connection types (docs/12 §2.4). Bluetooth is shown but cannot be chosen until M9-11 (user, 2026-12-23).
+func _code_label(code: String) -> Label:
+	var label: Label = UiKit.label(code, UiTheme.TITLE)
+	label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	return label
+
+
 func _link_row() -> HBoxContainer:
 	var row: HBoxContainer = UiKit.hbox()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -416,19 +484,32 @@ func _link_row() -> HBoxContainer:
 	caption.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(caption)
 	var group: ButtonGroup = ButtonGroup.new()
-	for key: String in ["MP_LINK_WIFI", "MP_LINK_BLUETOOTH"]:
+	var has_choice: bool = link.is_internet_available()
+	for kind: StringName in LINK_KEYS:
 		var choice: Button = Button.new()
-		choice.name = key
-		choice.text = key
+		choice.name = LINK_KEYS[kind]
+		choice.text = LINK_KEYS[kind]
 		choice.custom_minimum_size = Vector2(UiKit.MIN_BUTTON.x / 2.0, UiKit.TOUCH_TARGET)
 		choice.toggle_mode = true
 		choice.button_group = group
-		choice.button_pressed = key == "MP_LINK_WIFI"
-		choice.disabled = key != "MP_LINK_WIFI"
-		# One possible choice: nothing to reach with a gamepad.
-		choice.focus_mode = Control.FOCUS_NONE
+		choice.button_pressed = kind == (LINK_INTERNET if is_online() else LINK_WIFI)
+		choice.disabled = kind != LINK_WIFI and not (kind == LINK_INTERNET and has_choice)
+		# With one possible choice there is nothing to reach with a gamepad.
+		choice.focus_mode = Control.FOCUS_ALL if has_choice and not choice.disabled else Control.FOCUS_NONE
+		choice.pressed.connect(_choose_link.bind(kind))
 		row.add_child(choice)
 	return row
+
+
+func _choose_link(kind: StringName) -> void:
+	UiSounds.play(UiSounds.CONFIRM)
+	Settings.set_value(&"multiplayer", &"link", kind)
+	_refresh_home_body()
+
+
+## The internet text also says who sees the player's IP address, before anything connects (docs/12 §6).
+func _refresh_home_body() -> void:
+	_home_body.text = "MP_HOME_BODY_ONLINE" if is_online() else "MP_HOME_BODY"
 
 
 func _back_button(key: String) -> Button:
