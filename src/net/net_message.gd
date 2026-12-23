@@ -68,28 +68,22 @@ class Hello:
 class Welcome:
 	extends NetMessage
 	var match_seed: int = 1
-	var guest_team: Team.Faction = Team.Faction.RED
 	var call_sign: int = 0
 
 	func type() -> Type:
 		return Type.WELCOME
 
 	func accepts_size(size: int, _buffer: StreamPeerBuffer) -> bool:
-		return size == 10
+		return size == 9
 
 	func write(buffer: StreamPeerBuffer) -> void:
 		buffer.put_64(match_seed)
-		buffer.put_u8(guest_team)
 		buffer.put_u8(call_sign)
 
 	func read(buffer: StreamPeerBuffer) -> bool:
 		match_seed = buffer.get_64()
-		var team_raw: int = buffer.get_u8()
 		call_sign = buffer.get_u8()
-		if match_seed == 0 or (team_raw != Team.Faction.BLUE and team_raw != Team.Faction.RED):
-			return false
-		guest_team = team_raw as Team.Faction
-		return true
+		return match_seed != 0
 
 
 ## Host -> guest: refused.
@@ -125,22 +119,25 @@ class Ready:
 		return Type.READY
 
 
-## Host -> guest: the match starts at `host_tick`.
+## Host -> guest: a match starts. Sides swap between matches.
 class Start:
 	extends NetMessage
-	var host_tick: int = 0
+	var guest_team: Team.Faction = Team.Faction.RED
 
 	func type() -> Type:
 		return Type.START
 
 	func accepts_size(size: int, _buffer: StreamPeerBuffer) -> bool:
-		return size == 4
+		return size == 1
 
 	func write(buffer: StreamPeerBuffer) -> void:
-		buffer.put_u32(host_tick)
+		buffer.put_u8(guest_team)
 
 	func read(buffer: StreamPeerBuffer) -> bool:
-		host_tick = buffer.get_u32()
+		var team_raw: int = buffer.get_u8()
+		if team_raw != Team.Faction.BLUE and team_raw != Team.Faction.RED:
+			return false
+		guest_team = team_raw as Team.Faction
 		return true
 
 

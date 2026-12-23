@@ -1,0 +1,161 @@
+# SPDX-License-Identifier: GPL-2.0-only
+## Duel rules and match flow (M9-05, docs/12-multiplayer.md §1): two DuelGame nodes, host and guest,
+## linked by the loopback transport and stepped by hand.
+extends GdUnitTestSuite
+
+const DUEL: DuelDef = preload("res://content/multiplayer/duel.tres")
+const DELTA: float = 1.0 / 60.0
+
+var _host: DuelGame
+var _guest: DuelGame
+var _host_results: Array[Team.Faction] = []
+var _guest_results: Array[Team.Faction] = []
+
+
+func before_test() -> void:
+	_host_results = []
+	_guest_results = []
+
+
+func _start(def: DuelDef) -> void:
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = 4
+	var pair: Array[LoopbackTransport] = LoopbackTransport.create_pair(rng)
+	for transport: LoopbackTransport in pair:
+		transport.set_conditions(2, 1, 0.02, 0.0)
+	var hello: NetMessage.Hello = NetMessage.Hello.new()
+	_host = _game(NetSession.new(pair[0], true, hello), def)
+	_guest = _game(NetSession.new(pair[1], false, hello), def)
+	_host.match_ended.connect(_host_results.append)
+	_guest.match_ended.connect(_guest_results.append)
+	_run(20)
+
+
+func _game(session: NetSession, def: DuelDef) -> DuelGame:
+	var game: DuelGame = auto_free(DuelGame.new(session, def, NullInputSource.new()))
+	game.process_mode = Node.PROCESS_MODE_DISABLED
+	add_child(game)
+	return game
+
+
+func _run(ticks: int) -> void:
+	for i: int in ticks:
+		for game: DuelGame in [_host, _guest]:
+			game._physics_process(DELTA)
+			if game.world.process_mode == Node.PROCESS_MODE_INHERIT:
+				game.world.blue._physics_process(DELTA)
+				game.world.red._physics_process(DELTA)
+				game.world.projectiles.step(DELTA)
+				game.world.missiles.step(DELTA)
+			game._after_tick()
+
+
+func _shoot_down(victim: Team.Faction, killer: Node) -> void:
+	var source: Team.Faction = Team.Faction.RED if victim == Team.Faction.BLUE else Team.Faction.BLUE
+	var info: DamageInfo = DamageInfo.new(1000.0, DamageInfo.Type.BULLET, source, killer)
+	_host.world.aircraft_of(victim).health.apply_damage(info)
+
+
+func _rules(score_limit: int, time_limit: float) -> DuelDef:
+	var def: DuelDef = DUEL.duplicate()
+	def.score_limit = score_limit
+	def.time_limit = time_limit
+	def.respawn_delay = 0.5
+	return def
+
+
+func test_shipped_definition_is_valid() -> void:
+	assert_array(DUEL.validate()).is_empty()
+	var bomber: DuelDef = DUEL.duplicate()
+	bomber.blue_aircraft = load("res://content/aircraft/blue_bomber_t1.tres")
+	assert_array(bomber.validate()).is_not_empty()
+
+
+func test_score_limit_ends_the_match_with_the_same_result_on_both_sides() -> void:
+	_start(_rules(2, 300.0))
+	_shoot_down(Team.Faction.RED, _host.world.blue)
+	_run(60)
+	assert_vector(_guest.score()).is_equal(Vector2i(1, 0))
+	assert_bool(_guest.world.red.is_destroyed()).is_false()
+	assert_array(_host_results).is_empty()
+	_shoot_down(Team.Faction.RED, _host.world.blue)
+	_run(20)
+	assert_array(_host_results).is_equal([Team.Faction.BLUE])
+	assert_array(_guest_results).is_equal([Team.Faction.BLUE])
+	assert_vector(_guest.score()).is_equal(_host.score())
+
+
+func test_loss_without_a_killer_gives_no_point() -> void:
+	_start(_rules(1, 300.0))
+	_shoot_down(Team.Faction.BLUE, null)
+	_run(60)
+	assert_vector(_host.score()).is_equal(Vector2i.ZERO)
+	assert_array(_host_results).is_empty()
+	assert_bool(_guest.world.blue.is_destroyed()).is_false()
+
+
+func test_time_limit_ends_with_the_leader_or_a_draw() -> void:
+	_start(_rules(5, 2.0))
+	_run(160)
+	assert_array(_host_results).is_equal([Team.Faction.NEUTRAL])
+	assert_array(_guest_results).is_equal([Team.Faction.NEUTRAL])
+	assert_float(_host.seconds_left()).is_equal(0.0)
+	_host.request_rematch()
+	_guest.request_rematch()
+	_run(40)
+	_shoot_down(Team.Faction.BLUE, _host.world.red)
+	_run(160)
+	assert_array(_host_results).is_equal([Team.Faction.NEUTRAL, Team.Faction.RED])
+	assert_array(_guest_results).is_equal([Team.Faction.NEUTRAL, Team.Faction.RED])
+
+
+func test_rematch_swaps_sides_and_starts_clean() -> void:
+	_start(_rules(1, 300.0))
+	assert_int(_host.local_team()).is_equal(Team.Faction.BLUE)
+	assert_int(_guest.local_team()).is_equal(Team.Faction.RED)
+	_shoot_down(Team.Faction.RED, _host.world.blue)
+	_run(20)
+	_host.request_rematch()
+	_run(30)
+	assert_int(_host.matches_played).is_equal(1)
+	_guest.request_rematch()
+	_run(30)
+	assert_int(_host.matches_played).is_equal(2)
+	assert_int(_guest.matches_played).is_equal(2)
+	assert_int(_host.local_team()).is_equal(Team.Faction.RED)
+	assert_int(_guest.local_team()).is_equal(Team.Faction.BLUE)
+	assert_vector(_guest.score()).is_equal(Vector2i.ZERO)
+	assert_int(_guest.guest.last_host_tick).is_greater(0)
+	assert_float(_guest.guest.own.largest_correction).is_less(AircraftPredictor.OWN_SNAP_DISTANCE)
+
+
+func test_leaving_ends_the_session_for_the_peer() -> void:
+	_start(_rules(5, 300.0))
+	var reasons: Array[StringName] = []
+	_guest.session_ended.connect(reasons.append)
+	remove_child(_host)
+	for i: int in 10:
+		_guest._physics_process(DELTA)
+	assert_array(reasons).is_equal([NetSession.REASON_QUIT])
+
+
+func test_a_duel_leaves_campaign_saves_untouched() -> void:
+	var before: String = _saves_digest()
+	_start(_rules(1, 300.0))
+	_shoot_down(Team.Faction.RED, _host.world.blue)
+	_run(30)
+	assert_str(_saves_digest()).is_equal(before)
+	# Nothing in src/net/ can reach saves, credits or upgrades.
+	for file: String in DirAccess.get_files_at("res://src/net"):
+		if file.ends_with(".gd"):
+			var source: String = FileAccess.get_file_as_string("res://src/net".path_join(file))
+			for forbidden: String in ["SaveService", "Campaign", "SlotStore", "AircraftUnlocks"]:
+				assert_bool(source.contains(forbidden)).is_false()
+
+
+func _saves_digest() -> String:
+	var parts: PackedStringArray = PackedStringArray()
+	for dir: String in ["user://", SaveService.directory]:
+		for file: String in DirAccess.get_files_at(dir):
+			parts.append(file + FileAccess.get_md5(dir.path_join(file)))
+	return "|".join(parts).md5_text()
