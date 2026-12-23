@@ -4,7 +4,7 @@
 
 Modelled on the fuselage of a retro airliner that has seen combat: flat, hard sheet metal, rows of
 small dome rivets over the frames and stringers, lap joints and access plates, with creased dents,
-scratches, gouges, worn paint and torn sheet edges. The sheet is not padded around the rivets: soft
+scratches, gouges and worn paint. The sheet is not padded around the rivets: soft
 dips there make it look like upholstery. A height field is lit from the top left. The shading is a multiplier with
 mean 1, so the average colour stays the menu colour. The picture is 4:3 and covers every screen
 shape: wider screens crop it at the top and bottom.
@@ -56,8 +56,6 @@ WAVE_DEPTH = 4.0
 DENTS = 46
 SCRATCHES = 420
 GOUGES = 34
-# Tears start at a sheet edge: u, v along the skin, length, half width, direction in degrees.
-TEARS = ((1012, 352, 110, 13, 158), (290, 1182, 105, 12, -62), (1950, 1184, 90, 11, 112))
 WEAR = 0.55
 LAP_HEIGHT = 1.8
 # Light direction (x right, y down) and strength of the relief in the final picture.
@@ -213,30 +211,6 @@ def add_scratches(rng: np.random.Generator, height: np.ndarray, tone: np.ndarray
             x, y = end[0] - 5 * np.cos(angle), end[1] - 5 * np.sin(angle)
 
 
-def add_tears(rng: np.random.Generator, height: np.ndarray, tone: np.ndarray) -> None:
-    """Ripped sheet: a jagged dark opening whose bent rim shows bare metal."""
-    for u, v, length, half_width, degrees in TEARS:
-        cx, cy = to_picture(u, v)
-        area = window(cx, cy, length * 1.3)
-        if area is None:
-            continue
-        rows, cols, dx, dy = area
-        angle = np.radians(degrees)
-        along = (dx * np.cos(angle) + dy * np.sin(angle)) / length
-        across = dy * np.cos(angle) - dx * np.sin(angle)
-        # Jagged outline: independent saw teeth on both lips, narrowing to a point.
-        knots = np.linspace(0, 1, 15)
-        lips = [np.interp(along, knots, half_width * (1 - knots) ** 0.8 * rng.uniform(0.35, 1.2, 15)) for _ in range(2)]
-        bend = np.interp(along, knots, rng.normal(0, half_width * 0.35, 15) * np.sqrt(knots))
-        side = across - bend
-        gap = np.where(side > 0, side - lips[0], -side - lips[1])
-        gap = np.where((along < 0) | (along > 1), np.maximum(gap, 0) + 60 * np.maximum(-along, along - 1), gap)
-        rim = np.exp(-np.maximum(gap, 0) / 7)
-        height[rows, cols] += np.where(gap > 0, 6.0 * rim, 0.0)
-        tone[rows, cols] += np.where(gap > 0, 1.5 * np.exp(-((gap - 1.2) / 1.5) ** 2), 0.0)
-        tone[rows, cols] -= np.where(gap <= 0, 3.0, 0.0)
-
-
 def wear(rng: np.random.Generator, x: np.ndarray, y: np.ndarray, edges: np.ndarray) -> np.ndarray:
     """Chipped paint: speckles of bare metal, denser close to the rivet rows and sheet edges."""
     fine = rng.normal(0, 1, (HEIGHT, WIDTH))
@@ -273,7 +247,6 @@ def render() -> Image.Image:
         tone += np.where(inside > 0, 0.06, 0.0)
         tone -= 0.3 * np.exp(-(((inside + 2) / 1.6) ** 2))
     add_rivets(height, tone, rivets(rng))
-    add_tears(rng, height, tone)
     slope_y, slope_x = np.gradient(height)
     lit = -(slope_x * LIGHT[0] + slope_y * LIGHT[1])
     lit = np.where(lit > 0, 1.5, 0.75) * np.tanh(lit * 1.3) * RELIEF

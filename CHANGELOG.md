@@ -5,8 +5,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [S
 
 ## [Unreleased]
 
+### Added
+- Main menu: Exit game button (not on iOS) and a Multiplayer button that announces the coming network game.
+
 ### Changed
-- Main menu: the plain background is now riveted, battle-damaged aircraft skin in the same colour.
+- Main menu: the plain background is now riveted, dented and scratched aircraft skin in the same colour.
+- Main menu: one globe button with the language code (EN, PL, RU, ZH) replaces the row of language buttons.
 
 ### Fixed
 - Main menu: the logo is the clean original picture and smaller, instead of a coarse traced version that filled half the screen.

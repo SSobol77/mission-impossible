@@ -105,8 +105,8 @@ counts as seen and can be replayed from the campaign map ("Cinematics").
 **Localisation (M7-08).** Every UI, mission, help, credits and radio text is a translation key. Each
 language is one UTF-8 file `i18n/<tag>.json`: `{"locale": "<BCP 47 tag = file name>", "name": "<native
 name>", "strings": {"KEY": "text"}}`. Shipped: English (reference and runtime fallback), Polski,
-Русский, 简体中文. The main menu shows one button per language file under the actions (native names,
-touch/keyboard/gamepad), Settings → Language shows `Automatic` plus the same list; the choice is stored
+Русский, 简体中文. The main menu shows one globe button with the current language code; it opens
+one button per language file (EN, PL, RU, ZH; touch/keyboard/gamepad; Back closes it), Settings → Language shows `Automatic` plus the same list; the choice is stored
 in `general/language` and applies to every visible control at once. On first launch (`auto`) the OS
 locale picks the language: exact tag, then the same language with a compatible script (`zh_CN`/`zh_SG`
 → 简体中文; `zh_TW`/`zh_HK`/`zh_MO` stay English), else English. Adding a language = adding a JSON file
@@ -118,6 +118,10 @@ Rule L6 (M8-09) of `check_i18n.py` rejects literal player-visible text in `src/u
 letter passed to `UiKit.button/label/stepper` or assigned to `.text`): use `tr("KEY")`, or
 `TranslationServer.translate` in static functions. Exempt: `src/ui/debug/`, `layout_audit.gd`, the title
 "Sky Clans %s" and the tier code "T%d". Text built in a variable first is not caught: review it by hand.
+
+**Leaving and multiplayer.** `Exit game` is the last main menu button (`MainMenu.exit_game()`); it is
+hidden on iOS, where Apple does not allow an app to close itself. `Multiplayer` opens a notice until
+the peer-to-peer game (Wi-Fi, Bluetooth, Internet) is implemented.
 
 **Campaign map (M5-04).** Main Menu → `Campaign` → slot → Campaign Map
 (`src/ui/campaign/campaign_map.tscn`): act header, credits, sectors held, the paper map with
