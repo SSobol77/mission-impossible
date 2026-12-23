@@ -1,3 +1,0 @@
-/* SPDX-License-Identifier: GPL-2.0-only */
-/* Text of the iOS Local Network prompt (M9-07). Keep en equal to the iOS preset. */
-"NSLocalNetworkUsageDescription" = "Sky Clans finds and connects to the other player's device on your local network, only when you open Multiplayer.";

@@ -77,7 +77,8 @@ class StorePrivacyTest(unittest.TestCase):
     def test_ios_local_network_prompt_exists_in_every_language(self) -> None:
         languages = {path.stem for path in (ROOT / "i18n").glob("*.json")}
         folders = {path.stem: path for path in (ROOT / "packaging" / "ios").glob("*.lproj")}
-        self.assertEqual(set(folders), languages)
+        # English is the text in Info.plist: the en.lproj of Godot's Xcode template replaces an own one.
+        self.assertEqual(set(folders), languages - {"en"})
         texts = {}
         for language, folder in folders.items():
             source = (folder / "InfoPlist.strings").read_text(encoding="utf-8")
@@ -85,9 +86,12 @@ class StorePrivacyTest(unittest.TestCase):
             self.assertIsNotNone(match, language)
             assert match is not None
             texts[language] = match.group(1)
-        self.assertEqual(len(set(texts.values())), len(languages), "untranslated text")
         presets = (ROOT / "export_presets.cfg").read_text(encoding="utf-8")
-        self.assertIn(f"<key>NSLocalNetworkUsageDescription</key><string>{texts['en']}</string>", presets)
+        english = re.search(r"<key>NSLocalNetworkUsageDescription</key><string>([^<]+)</string>", presets)
+        self.assertIsNotNone(english, "no English text in the iOS preset")
+        assert english is not None
+        texts["en"] = english.group(1)
+        self.assertEqual(len(set(texts.values())), len(languages), "untranslated text")
         project = (ROOT / "project.godot").read_text(encoding="utf-8")
         self.assertIn("res://addons/ios_info_strings/plugin.cfg", project)
 

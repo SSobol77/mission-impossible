@@ -114,6 +114,7 @@ check_info_strings() {
 	local app="$1" source name
 	/usr/libexec/PlistBuddy -c 'Print :NSLocalNetworkUsageDescription' "$app/Info.plist" >/dev/null ||
 		{ echo "export_ios: Info.plist has no NSLocalNetworkUsageDescription" >&2; return 1; }
+	# English is the Info.plist text itself (the template's en.lproj has no such key).
 	for source in packaging/ios/*.lproj; do
 		name=$(basename "$source")
 		plutil -extract NSLocalNetworkUsageDescription raw -o - "$app/$name/InfoPlist.strings" ||
