@@ -99,7 +99,8 @@ music layers that intensify with combat intensity (2–3 stems crossfaded).
 
 Free 3D flight, realistic flight model, user-generated missions, monetisation, cloud saves.
 All can be revisited after release. Multiplayer was on this list until M9: a 1v1 duel between two
-devices is now planned ([12-multiplayer.md](12-multiplayer.md)); co-op missions remain a non-goal.
+devices over Wi-Fi or a phone hotspot is implemented and ships in 1.0 ([12-multiplayer.md](12-multiplayer.md));
+Internet and Bluetooth play follow; co-op missions remain a non-goal.
 
 ## 12. Open decisions
 

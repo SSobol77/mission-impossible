@@ -1,8 +1,8 @@
 # 12 — Peer-to-peer multiplayer
 
-Status: design accepted for implementation (M9-01). Decision record: ADR-012 in
+Status: the Wi-Fi / hotspot duel (M9-01 to M9-08) is implemented and ships in 1.0; it still needs the test on
+physical devices (M9-12). Internet play (§2.2) and Bluetooth (§2.3) are design only. Decision record: ADR-012 in
 [02-tech-stack.md](02-tech-stack.md). Work items: [backlog/M9-multiplayer.md](backlog/M9-multiplayer.md).
-Nothing in this document is implemented until the matching M9 issue is closed.
 
 ## 1. Scope
 
