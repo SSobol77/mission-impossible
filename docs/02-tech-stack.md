@@ -114,8 +114,9 @@ Risks accepted: x.0 release is fresh → pin 4.8.x, upgrade to the first patch r
 - **Update M9-09 (2026-12-23):** The owner chose Cloudflare for the signalling service: a Worker with Durable Objects,
   free up to 100,000 requests a day. The client side is `webrtc-native` 1.2.2, the WebRTC extension of the
   Godot project; it is the first GDExtension in the project.
-- **TURN decision:** Ready but off. The service hands out Cloudflare TURN credentials as soon as the owner sets a key;
-  the client needs no update for that. It starts without a relay because the share of pairs that need one is not
-  known. Measure it in the device test (M9-12) with at least 20 attempts over Wi-Fi and mobile pairs, and turn the
-  relay on if more than 1 in 20 fails with "no direct connection". Expected cost: none (1,000 GB a month are free,
-  about 1 MB per minute of a relayed duel).
+- **TURN decision:** Off, although it is needed. The first test between two networks (2026-12-23: phone on mobile data,
+  PC on home Wi-Fi, STUN only) found no direct route; the same pair works with the phone on Wi-Fi. The service hands
+  out Cloudflare TURN credentials as soon as the owner sets a key, without a client update, but Cloudflare asks for a
+  payment card first (1,000 GB a month are free, a relayed duel uses about 1 MB per minute) and the owner has put that
+  off. Until then internet duels can fail on mobile data, and the game then suggests changing the network. The success
+  rate over more network pairs is still to be measured (M9-12).
