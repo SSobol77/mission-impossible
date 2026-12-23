@@ -86,6 +86,7 @@ python3 tools/gen_sfx.py [--check]      # procedural SFX library, 94 WAVs (asset
 python3 tools/gen_music.py [--check] [--only act1,menu]  # M7-06 adaptive soundtrack: 4-stem act tracks, menu, briefing, stingers (OGG via ffmpeg; --check needs only numpy)
 python3 tools/gen_icons.py [--check]    # icon set v1, 65 SVGs (assets/ui/icons)
 tools/capture_store_screenshots.sh [build/store]   # M8-05 store screenshots (4 devices x en/pl) + Play feature graphic; python3 tools/store_assets.py --check-listing | --check-shots DIR
+python3 tools/gen_menu_background.py [--check]  # main menu background: hammered, riveted aircraft skin (assets/ui/screens/ui_neu_menu_skin.png)
 python3 tools/gen_app_icons.py [--check]  # M8-03 app icons from icon.svg: Android adaptive/legacy, iOS 1024, Play 512, Linux 64-512 (assets/branding)
 python3 tools/gen_store_pages.py [--check]  # M8-08 Sky Clans privacy policy + terms HTML for glaeron.com (docs/store/web/sky-clans/)
 python3 tools/release.py check [--tag vX.Y.Z] | bump X.Y.Z [--date D] | notes   # M8-08 version fields + release notes (docs/release/README.md)

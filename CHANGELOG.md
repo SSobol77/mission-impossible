@@ -5,6 +5,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [S
 
 ## [Unreleased]
 
+### Changed
+- Main menu: the plain background is now hammered, riveted aircraft skin in the same colour.
+
 ### Fixed
 - Main menu: the logo is the clean original picture and smaller, instead of a coarse traced version that filled half the screen.
 - Text scale 150 %: the ammo panel stays on the screen and radio messages no longer cover the aircraft.

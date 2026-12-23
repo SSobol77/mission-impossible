@@ -70,3 +70,15 @@ func test_polish_help_and_credits_return_to_main_actions() -> void:
 	assert_str(authors).contains("Autor").contains("Siergej Sobolewski")
 	assert_bool(fits).is_true()
 	assert_bool(help.is_visible_in_tree()).is_true()
+
+
+func test_background_covers_the_screen_behind_the_menu() -> void:
+	var runner: GdUnitSceneRunner = scene_runner(MAIN_MENU)
+	await runner.simulate_frames(2)
+	var skin: TextureRect = runner.find_child("Skin") as TextureRect
+	assert_str(skin.texture.resource_path).is_equal("res://assets/ui/screens/ui_neu_menu_skin.png")
+	assert_int(skin.stretch_mode).is_equal(TextureRect.STRETCH_KEEP_ASPECT_COVERED)
+	assert_bool(skin.get_global_rect().encloses(skin.get_viewport_rect())).is_true()
+	assert_int(skin.get_index()).is_less((runner.find_child("Logo") as TextureRect).get_index())
+	# The picture never takes touches or clicks meant for the menu.
+	assert_int(skin.mouse_filter).is_equal(Control.MOUSE_FILTER_IGNORE)
