@@ -14,6 +14,7 @@ Sizes: S ≤ 0.5 day, M ≤ 2 days, L ≤ 5 days (single developer + AI assistan
 | M6 | Mobile platforms & performance | Android AAB + iOS IPA builds in CI; budgets met on the reference emulator AVDs (physical device check before release); quality tiers | [M6](backlog/M6-mobile-perf.md) |
 | M7 | Content complete | Acts II–IV (M06–M20), audio, VFX, EN/PL/RU/zh-Hans JSON localisation, accessibility | [M7](backlog/M7-content.md) |
 | M8 | Release candidate | Flatpak + store builds, QA matrix passed, store listings ready | [M8](backlog/M8-release.md) |
+| M9 | Peer-to-peer multiplayer | An Android phone and an iPhone finish a duel over Wi-Fi with the same result on both screens | [M9](backlog/M9-multiplayer.md) |
 
 ## Dependency graph
 
@@ -21,6 +22,7 @@ Sizes: S ≤ 0.5 day, M ≤ 2 days, L ≤ 5 days (single developer + AI assistan
 M0 → M1 → M2 → M3 → M4 → M5 → M7 → M8
             └──────────→ M6 ──────┘
 ```
+M9 (multiplayer) builds on M2 (Dogfight) and does not depend on open M8 issues.
 M6 can start after M3 (vertical slice exists) and runs in parallel with M4/M5.
 An Android debug build is already part of M1 to de-risk touch controls early.
 
