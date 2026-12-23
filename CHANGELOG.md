@@ -7,7 +7,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [S
 
 ### Added
 - Gunsight in missions, Dogfight and duels: aiming ring, lead marker, distance, climb/dive hint and a clear sign when a shot will hit; missile lock progress around it.
-- Loop: E, LB or the LOOP button on the touch screen.
+- Loop and barrel roll, flown with the stick: tap it, then push the same way again and hold. Back is the loop, sideways the roll. E and LB also fly a loop.
+- Ground targets can be strafed in a dive from any height; a cross shows where the rounds land.
 - Main menu: Exit game button (not on iOS) and a Multiplayer button.
 - Multiplayer: duels for two players on the same Wi-Fi network or phone hotspot. Host a game or join one from the list or by code; score, latency and rematch included.
 - Multiplayer over the Internet: the host gets a room code and the other player enters it; the connection is encrypted and goes directly from device to device.
@@ -16,7 +17,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [S
 ### Changed
 - Altitude is flown like a fighter stick: Down arrow (or right stick back) climbs, Up arrow dives, release to hold any height. Q and E no longer change altitude; E flies a loop.
 - Touch screen: the left stick flies like a fighter stick, down (back) climbs and up (forward) dives. A lever on the right sets the speed; the ▲/▼ buttons are gone.
-- Guns aim up and down, so aircraft at different heights can hit each other.
+- Guns fire along the flight path, also in a climb, dive, loop or roll, so aircraft at different heights can hit each other.
+- Campaign: the second wave of the Act III finale has 2 fighters instead of 3.
 - Smoother flight: turns, climbs and dives build up and fade instead of switching.
 - Duels need the same new version on both devices.
 - Main menu: the plain background is now riveted, dented and scratched aircraft skin in the same colour.

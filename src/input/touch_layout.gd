@@ -9,7 +9,7 @@ class_name TouchLayout
 extends RefCounted
 
 ## Named `TouchButton` because `Button` would clash with the built-in Control class.
-enum TouchButton { FIRE = 0, SECONDARY = 1, LOOP = 2, SPECIAL = 3, PAUSE = 4 }
+enum TouchButton { FIRE = 0, SECONDARY = 1, SPECIAL = 2, PAUSE = 3 }
 
 const MIN_TARGET_DP: float = 48.0
 const MARGIN_DP: float = 20.0
@@ -22,14 +22,14 @@ const STICK_RADIUS_DP: float = 52.0
 const RADIUS_DP: Dictionary[TouchButton, float] = {
 	TouchButton.FIRE: 54.0,
 	TouchButton.SECONDARY: 36.0,
-	TouchButton.LOOP: 28.0,
 	TouchButton.SPECIAL: 36.0,
 	TouchButton.PAUSE: 26.0,
 }
 ## Throttle lever (width, height); on low screens it gets shorter, but never below three 40 dp notches.
 const LEVER_DP: Vector2 = Vector2(52.0, 142.0)
 const LEVER_MIN_HEIGHT_DP: float = 120.0
-## Height of the tallest column of controls in landscape: 2nd, special and loop with their gaps.
+## Height of the tallest column of controls in landscape: 2nd, special and the wingman button of the HUD
+## with their gaps.
 const COLUMN_DP: float = MARGIN_DP + 4.0 * GAP_DP + 72.0 + 72.0 + 56.0
 const MIN_SCALE: float = 0.8
 const MAX_SCALE: float = 1.3
@@ -126,7 +126,6 @@ func _compute() -> void:
 	var fire: Vector2
 	var secondary: Vector2
 	var special: Vector2
-	var loop: Vector2
 	var lever: Vector2 = _dp(1.0) * LEVER_DP
 	lever.x = maxf(lever.x, MIN_TARGET_DP * px_per_dp)
 	var lever_x: float
@@ -136,9 +135,8 @@ func _compute() -> void:
 		fire = Vector2(action_x, bottom - m - radii[TouchButton.FIRE])
 		secondary = Vector2(action_x, fire.y - radii[TouchButton.FIRE] - gap - radii[TouchButton.SECONDARY])
 		special = Vector2(action_x, secondary.y - radii[TouchButton.SECONDARY] - gap - radii[TouchButton.SPECIAL])
-		loop = Vector2(action_x, special.y - radii[TouchButton.SPECIAL] - gap - radii[TouchButton.LOOP])
 		lever_x = action_x
-		lever_bottom = loop.y - radii[TouchButton.LOOP] - gap
+		lever_bottom = special.y - radii[TouchButton.SPECIAL] - gap
 	else:
 		fire = Vector2(right - m - radii[TouchButton.FIRE], bottom - m - radii[TouchButton.FIRE])
 		secondary = Vector2(
@@ -148,7 +146,6 @@ func _compute() -> void:
 		special = Vector2(
 			secondary.x, secondary.y - radii[TouchButton.SECONDARY] - gap - radii[TouchButton.SPECIAL] - gap
 		)
-		loop = Vector2(special.x, special.y - radii[TouchButton.SPECIAL] - gap - radii[TouchButton.LOOP])
 		lever_x = right - m - lever.x * 0.5
 		lever_bottom = fire.y - radii[TouchButton.FIRE] - gap
 	var lever_room: float = lever_bottom - safe_rect.position.y - m
@@ -159,7 +156,6 @@ func _compute() -> void:
 		TouchButton.FIRE: fire,
 		TouchButton.SECONDARY: secondary,
 		TouchButton.SPECIAL: special,
-		TouchButton.LOOP: loop,
 		TouchButton.PAUSE: pause,
 	}
 	if left_handed:

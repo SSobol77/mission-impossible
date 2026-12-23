@@ -75,6 +75,11 @@ func reset(p_ground_pos: Vector2, p_band: AltitudeBand.Band, p_height: float = N
 	vertical_speed = 0.0
 
 
+## Height at which rounds must arrive: ground units stand at 0, NAN = unknown.
+func aim_height() -> float:
+	return 0.0 if is_ground else height
+
+
 func change_threat(lock_delta: int, incoming_delta: int) -> void:
 	var new_locks: int = maxi(locks + lock_delta, 0)
 	var new_incoming: int = maxi(incoming_missiles + incoming_delta, 0)

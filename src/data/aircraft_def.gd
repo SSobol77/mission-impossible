@@ -78,12 +78,18 @@ const MAX_TURN_FACTOR: float = 1.5
 @export_group("Loop")
 ## Radius of the vertical circle; 0 = this type cannot loop.
 @export_range(0.0, 200.0, 1.0, "suffix:m") var loop_radius: float = 0.0
-## Speed needed to start, as a share of the cruise speed.
-@export_range(0.1, 2.0, 0.01) var loop_min_speed_ratio: float = 0.95
 ## Share of the speed left after one loop.
 @export_range(0.1, 1.0, 0.01) var loop_speed_kept: float = 0.75
-## Guns and seekers work in a loop while the nose is at most this far above or below the horizon.
+## Seekers and the gunsight work in a loop while the nose is at most this far above or below the horizon.
 @export_range(0.0, 90.0, 1.0, "suffix:deg") var loop_aim_limit_deg: float = 35.0
+
+@export_group("Barrel roll")
+## Time of the full roll; 0 = this type cannot fly one.
+@export_range(0.0, 5.0, 0.05, "suffix:s") var roll_time: float = 0.0
+## Radius of the corkscrew.
+@export_range(0.0, 50.0, 0.5, "suffix:m") var roll_radius: float = 7.0
+## Distance to the side at the end of the roll.
+@export_range(0.0, 100.0, 1.0, "suffix:m") var roll_shift: float = 20.0
 
 @export_group("Survivability")
 @export_range(1, 10000) var max_hp: int = 100
@@ -253,8 +259,10 @@ func _validate_manoeuvres(errors: PackedStringArray) -> void:
 		errors.append("turn_response_time and climb_response_time must be >= 0")
 	if loop_radius < 0.0:
 		errors.append("loop_radius must be >= 0 (got %s)" % loop_radius)
-	if not (loop_min_speed_ratio > 0.0) or not (loop_speed_kept > 0.0 and loop_speed_kept <= 1.0):
-		errors.append("loop_min_speed_ratio must be > 0 and loop_speed_kept within (0, 1]")
+	if not (loop_speed_kept > 0.0 and loop_speed_kept <= 1.0):
+		errors.append("loop_speed_kept must be within (0, 1] (got %s)" % loop_speed_kept)
+	if roll_time < 0.0 or roll_radius < 0.0 or roll_shift < 0.0:
+		errors.append("roll_time, roll_radius and roll_shift must be >= 0")
 
 
 func _validate_bands(errors: PackedStringArray) -> void:

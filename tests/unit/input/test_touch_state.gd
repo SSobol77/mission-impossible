@@ -143,12 +143,45 @@ func test_dead_zone_applies_to_small_stick_offsets() -> void:
 	assert_vector(_src.poll(0).steer).is_equal(Vector2.ZERO)
 
 
-func test_loop_button_flies_one_loop_per_press() -> void:
-	var at: Vector2 = _layout.centers[TouchLayout.TouchButton.LOOP]
-	_touch(0, at, true)
-	assert_bool(_src.poll(0).loop).is_true()
-	assert_bool(_src.poll(1).loop).is_false()
-	_touch(0, at, false)
-	_src.poll(2)
-	_touch(0, at, true)
-	assert_bool(_src.poll(3).loop).is_true()
+func _hold_stick(deflection: Vector2, ticks: int) -> Array[ControlIntent]:
+	_stick(deflection)
+	var out: Array[ControlIntent] = []
+	for i: int in ticks:
+		out.append(_src.poll(i))
+	return out
+
+
+func _count(intents: Array[ControlIntent]) -> Vector2i:
+	var found: Vector2i = Vector2i.ZERO
+	for intent: ControlIntent in intents:
+		found.x += int(intent.loop)
+		found.y += intent.roll
+	return found
+
+
+func test_flick_and_second_push_fly_a_loop_or_a_barrel_roll() -> void:
+	var cases: Dictionary[Vector2, Vector2i] = {
+		Vector2.DOWN: Vector2i(1, 0),
+		Vector2.LEFT: Vector2i(0, -1),
+		Vector2.RIGHT: Vector2i(0, 1),
+		Vector2.UP: Vector2i.ZERO
+	}
+	for direction: Vector2 in cases:
+		_src.reset()
+		var intents: Array[ControlIntent] = _hold_stick(direction, 6)
+		intents.append_array(_hold_stick(Vector2.ZERO, 5))
+		intents.append_array(_hold_stick(direction, 60))
+		assert_that(_count(intents)).is_equal(cases[direction])
+
+
+func test_lifting_the_finger_between_the_pushes_works_too() -> void:
+	var intents: Array[ControlIntent] = _hold_stick(Vector2.DOWN, 6)
+	_touch(0, _stick_point(), false)
+	for i: int in 6:
+		intents.append(_src.poll(i))
+	intents.append_array(_hold_stick(Vector2.DOWN, 20))
+	assert_that(_count(intents)).is_equal(Vector2i(1, 0))
+
+
+func test_there_is_no_manoeuvre_button() -> void:
+	assert_int(_layout.centers.size()).is_equal(4)

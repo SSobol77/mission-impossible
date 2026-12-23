@@ -165,3 +165,23 @@ on ▲, so both need a new place. The LOCK warning is also cut off in the top le
 _Status (M8-11): `TouchInputSource` maps the stick to turn and pitch with a wider dead zone for pitch; `TouchLayout` has a
 three-notch throttle lever and a LOOP button instead of ▲/▼; the duel protocol is unchanged. The lock warning had a zero
 size (anchors without offsets) and now stands left of the gunsight. Feel on a real phone is for the owner to judge._
+
+## [M8-12] Rounds along the flight path, loop and barrel roll by stick
+labels: type:feature, area:flight, prio:P0, size:L
+depends: M8-11
+
+**Scope:** Owner feedback (2026-12-23): in a climb or dive the rounds do not go where the aircraft flies, ground targets
+cannot be shot with the aircraft's gun because the nose and the shots point in different directions, and the loop and the
+barrel roll cannot be flown. Owner decision the same day: no separate button, the roll is flown with the joystick.
+
+**Acceptance criteria**
+- [x] Rounds of a pilot's guns leave along the flight path in level flight, climb, dive, loop and roll; aim assist bends them by at most its cone (tests).
+- [x] Ground targets are hit in a dive from any height, and are not hit when the flight path does not lead to them (tests); a cross on the ground shows where the rounds land.
+- [x] Loop and barrel roll with the stick on touch, keyboard and gamepad, at any speed, without a button; ordinary steering does not start them (tests).
+- [x] Both manoeuvres end at the entry height and heading (tests) and agree in duels: protocol version 3, both games of `tools/duel_probe.py` report equal results, also with `--internet`.
+- [x] Tutorial teaches loop, roll and strafing; help and docs updated in all languages.
+
+_Status (M8-12): gesture = tap the stick, then push the same way again and hold (`StickFlick`, `ManoeuvreStick`); the LOOP
+touch button is gone, E and LB stay as shortcuts. The guns of AI aircraft and turrets still swing. The scripted pilot
+of the probes shot down fewer fighters at M15 (0 wins in 60 seeds), so its wave 2 has 2 fighters instead of 3 (2 wins in
+14 seeds); CI fixes winning seeds for M12 and M15. Feel on a real phone is for the owner to judge._

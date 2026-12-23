@@ -3,7 +3,8 @@
 ##
 ## Reads the InputMap actions from `InputActions`, applies a radial dead zone and a power
 ## response curve (both from Settings, `controls/gamepad_*`) to the stick vector, and to the
-## elevator axis; the loop button is edge-triggered. Keyboard keys give full deflection, unaffected
+## elevator axis; `ManoeuvreStick` finds the loop and the barrel roll in them, and a loop button is an
+## edge-triggered shortcut. Keyboard keys give full deflection, unaffected
 ## by the curve. Gamepads are hot-pluggable: bindings use all devices, and connection changes are
 ## reported through `devices_changed` and EventLog.
 class_name DeviceInputSource
@@ -17,6 +18,7 @@ var dead_zone: float = 0.15
 var response_exponent: float = 1.5
 
 var _loop_was_pressed: bool = false
+var _manoeuvres: ManoeuvreStick = ManoeuvreStick.new()
 
 
 func _init() -> void:
@@ -60,11 +62,13 @@ func poll(_tick: int) -> ControlIntent:
 	var loop: bool = Input.is_action_pressed(InputActions.LOOP)
 	intent.loop = loop and not _loop_was_pressed
 	_loop_was_pressed = loop
+	_manoeuvres.apply(intent)
 	return intent.sanitize()
 
 
 func reset() -> void:
 	_loop_was_pressed = false
+	_manoeuvres.reset()
 	hold_toggle.reset()
 
 

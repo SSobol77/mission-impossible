@@ -3,7 +3,8 @@
 ##
 ## Contract (docs/03-architecture.md §4.1): produced once per physics tick by the active
 ## `InputSource`; consumed by FlightModel, weapons and abilities. Gameplay never reads devices.
-## Invariants after `sanitize()`: steer components and pitch in [-1, 1], altitude_request in {-1, 0, +1}.
+## Invariants after `sanitize()`: steer components and pitch in [-1, 1], altitude_request and
+## roll in {-1, 0, +1}.
 class_name ControlIntent
 extends RefCounted
 
@@ -15,6 +16,8 @@ const BIT_FIRE_PRIMARY: int = 1
 const BIT_FIRE_SECONDARY: int = 2
 const BIT_SPECIAL: int = 4
 const BIT_LOOP: int = 8
+const BIT_ROLL_LEFT: int = 16
+const BIT_ROLL_RIGHT: int = 32
 
 ## x: turn (-1 = full left .. +1 = full right), y: throttle delta (-1 = slow down .. +1 = speed up).
 var steer: Vector2 = Vector2.ZERO
@@ -22,6 +25,8 @@ var steer: Vector2 = Vector2.ZERO
 var pitch: float = 0.0
 ## Starts a loop. Edge-triggered: set only on the tick the request is made.
 var loop: bool = false
+## Starts a barrel roll to the left (-1) or right (+1). Edge-triggered like `loop`.
+var roll: int = 0
 var fire_primary: bool = false
 var fire_secondary: bool = false
 ## One whole band down (-1) or up (+1), used by AI pilots; ignored while `pitch` is not 0.
@@ -41,6 +46,7 @@ func sanitize() -> ControlIntent:
 	steer = Vector2(_clamp_axis(steer.x), _clamp_axis(steer.y))
 	pitch = _clamp_axis(pitch)
 	altitude_request = signi(altitude_request)
+	roll = signi(roll)
 	return self
 
 
@@ -49,6 +55,7 @@ func copy() -> ControlIntent:
 	c.steer = steer
 	c.pitch = pitch
 	c.loop = loop
+	c.roll = roll
 	c.fire_primary = fire_primary
 	c.fire_secondary = fire_secondary
 	c.altitude_request = altitude_request
@@ -63,6 +70,7 @@ func equals(other: ControlIntent) -> bool:
 		and steer == other.steer
 		and pitch == other.pitch
 		and loop == other.loop
+		and roll == other.roll
 		and fire_primary == other.fire_primary
 		and fire_secondary == other.fire_secondary
 		and altitude_request == other.altitude_request
@@ -81,6 +89,10 @@ func to_record() -> Array:
 		buttons |= BIT_SPECIAL
 	if loop:
 		buttons |= BIT_LOOP
+	if roll < 0:
+		buttons |= BIT_ROLL_LEFT
+	elif roll > 0:
+		buttons |= BIT_ROLL_RIGHT
 	return [steer.x, steer.y, buttons, altitude_request, pitch]
 
 
@@ -102,6 +114,7 @@ static func from_record(record: Array) -> ControlIntent:
 	c.fire_secondary = (buttons & BIT_FIRE_SECONDARY) != 0
 	c.special = (buttons & BIT_SPECIAL) != 0
 	c.loop = (buttons & BIT_LOOP) != 0
+	c.roll = int((buttons & BIT_ROLL_RIGHT) != 0) - int((buttons & BIT_ROLL_LEFT) != 0)
 	c.altitude_request = alt
 	if record.size() == RECORD_SIZE:
 		c.pitch = record[4]
@@ -125,8 +138,8 @@ static func is_valid_record(record: Array) -> bool:
 
 func _to_string() -> String:
 	return (
-		"ControlIntent(steer=%s, pitch=%s, loop=%s, fire=%s/%s, alt=%d, special=%s)"
-		% [steer, pitch, loop, fire_primary, fire_secondary, altitude_request, special]
+		"ControlIntent(steer=%s, pitch=%s, loop=%s, roll=%d, fire=%s/%s, alt=%d, special=%s)"
+		% [steer, pitch, loop, roll, fire_primary, fire_secondary, altitude_request, special]
 	)
 
 

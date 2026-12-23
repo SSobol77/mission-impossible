@@ -23,22 +23,23 @@ static func action_cluster_rect(layout: TouchLayout) -> Rect2:
 	return rect
 
 
-## Centre of the wingman toggle: in the gap between the loop button and the throttle lever.
-static func wingman_toggle(loop: Rect2, lever: Rect2, toggle: Vector2) -> Vector2:
-	var left: Rect2 = loop if loop.position.x < lever.position.x else lever
-	var right: Rect2 = lever if left == loop else loop
-	if right.position.x - left.end.x < toggle.x:
+## Centre of the wingman toggle: above the special button, `gap` apart.
+static func wingman_toggle(special: Rect2, lever: Rect2, toggle: Vector2, gap: float) -> Vector2:
+	var centre: Vector2 = Vector2(special.get_center().x, special.position.y - gap - toggle.y * 0.5)
+	if Rect2(centre - toggle * 0.5, toggle).intersects(lever):
 		# Portrait: the controls stand in one column.
-		return Vector2(minf(loop.position.x, lever.position.x) - toggle.x, lever.get_center().y)
-	return Vector2((left.end.x + right.position.x) * 0.5, loop.get_center().y)
+		return Vector2(minf(special.position.x, lever.position.x) - toggle.x, lever.get_center().y)
+	return centre
 
 
 ## Centre of the first of the wingman options, which stand in a column `step` apart beside the cluster, on
-## the side facing the screen centre, level with the loop button but not above `highest`.
-static func wingman_options(cluster: Rect2, frame_width: float, loop_y: float, highest: float, step: float) -> Vector2:
+## the side facing the screen centre, level with the toggle but not above `highest`.
+static func wingman_options(
+	cluster: Rect2, frame_width: float, toggle_y: float, highest: float, step: float
+) -> Vector2:
 	var side: float = -1.0 if cluster.get_center().x >= frame_width * 0.5 else 1.0
 	var edge: float = cluster.position.x if side < 0.0 else cluster.end.x
-	return Vector2(edge + side * step * 0.6, maxf(loop_y - step, highest))
+	return Vector2(edge + side * step * 0.6, maxf(toggle_y - step, highest))
 
 
 static func button_rect(layout: TouchLayout, button: TouchLayout.TouchButton) -> Rect2:
