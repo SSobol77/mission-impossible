@@ -28,9 +28,9 @@ depends: M9-02
 **Scope:** `EnetTransport`, unicast /24 discovery without broadcast or multicast, address code as fallback (docs/12 §2.1).
 
 **Acceptance criteria**
-- [ ] Two processes on one machine find each other and exchange packets on both channels.
-- [ ] Discovery sends only to private IPv4 addresses, at most 254 probes per sweep, and stops when the screen closes.
-- [ ] Address code round trip covers all private ranges and rejects typing errors.
+- [x] Two processes on one machine find each other and exchange packets on both channels.
+- [x] Discovery sends only to private IPv4 addresses, at most 254 probes per sweep, and stops when the screen closes.
+- [x] Address code round trip covers all private ranges and rejects typing errors.
 
 ## [M9-04] Host-authoritative duel session with guest prediction
 labels: type:feature, area:mission, prio:P0, size:L

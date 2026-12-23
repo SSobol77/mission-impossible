@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-2.0-only
 """Facts behind the store privacy answers (M8-04, docs/store/README.md): the release builds request
-no Android permission, game code uses no networking class, and the policy names the real log path
+no Android permission, networking classes stay inside src/net/, which no screen uses yet, and the policy names the real log path
 and stays bilingual. If one of these tests fails, the store answers are wrong until they are redone."""
 
 import configparser
@@ -10,11 +10,15 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 STORE = ROOT / "docs" / "store"
-# Godot classes that open network connections (engine 4.8 API). Game code must not use any.
+# Godot classes that open network connections (engine 4.8 API). Allowed only in src/net/ (docs/12).
 NETWORK_CLASSES = ("HTTPRequest", "HTTPClient", "StreamPeerTCP", "StreamPeerTLS", "TCPServer", "PacketPeerUDP",
                    "UDPServer", "WebSocketPeer", "WebSocketMultiplayerPeer", "ENetConnection",
                    "ENetMultiplayerPeer", "WebRTCPeerConnection", "MultiplayerPeer", "JavaScriptBridge")
 CODE_DIRS = ("src", "content")
+NET_DIR = ROOT / "src" / "net"
+# Classes of src/net/ that open a socket. Until M9-07 updates the store answers, nothing outside
+# src/net/ may use them, so the shipped game still never touches the network.
+SOCKET_CLASSES = ("EnetTransport", "LanAnnouncer", "LanScanner")
 
 
 def _presets() -> configparser.RawConfigParser:
@@ -45,17 +49,34 @@ class StorePrivacyTest(unittest.TestCase):
                     else:
                         self.assertNotEqual(value, "true", f"{section} requests {key}")
 
-    def test_game_code_uses_no_network_class(self) -> None:
-        pattern = re.compile(r"\b(" + "|".join(NETWORK_CLASSES) + r")\b")
+    def _uses_outside_net(self, classes: tuple[str, ...]) -> list[str]:
+        pattern = re.compile(r"\b(" + "|".join(classes) + r")\b")
         hits = []
         for folder in CODE_DIRS:
             for path in sorted((ROOT / folder).rglob("*")):
-                if path.suffix not in (".gd", ".tscn", ".tres"):
+                if path.suffix not in (".gd", ".tscn", ".tres") or path.is_relative_to(NET_DIR):
                     continue
                 for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
                     if pattern.search(line):
                         hits.append(f"{path.relative_to(ROOT)}:{number}: {line.strip()}")
-        self.assertEqual(hits, [], "network code invalidates docs/store answers")
+        return hits
+
+    def test_network_classes_stay_inside_the_net_layer(self) -> None:
+        self.assertEqual(self._uses_outside_net(NETWORK_CLASSES), [], "use src/net/ instead")
+
+    def test_no_game_code_opens_a_link_before_the_store_answers_change(self) -> None:
+        self.assertEqual(self._uses_outside_net(SOCKET_CLASSES), [], "finish M9-07 first")
+
+    def test_socket_class_list_is_complete(self) -> None:
+        pattern = re.compile(r"\b(" + "|".join(NETWORK_CLASSES) + r")\.new\(")
+        found = set()
+        for path in NET_DIR.glob("*.gd"):
+            source = path.read_text(encoding="utf-8")
+            if pattern.search(source):
+                match = re.search(r"^class_name (\w+)", source, re.MULTILINE)
+                assert match is not None, path
+                found.add(match.group(1))
+        self.assertEqual(found, set(SOCKET_CLASSES))
 
     def test_policy_names_the_real_log_path(self) -> None:
         source = (ROOT / "src" / "core" / "diagnostics.gd").read_text(encoding="utf-8")
