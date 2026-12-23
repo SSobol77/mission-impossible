@@ -117,5 +117,6 @@ the GitHub Actions macOS runner: workflow `test-ios-simulator.yml` (Actions → 
   artifact `sky-clans-ios-simulator` holds screenshots, logs and CSVs.
 - What it proves: the iOS build starts, renders, lays out on iPhone and iPad screen shapes and runs
   the worst-case mission without crashing. What it does not prove: device frame times, thermals,
-  touch feel, TestFlight install. The simulator renders on the Mac GPU, so its CSV is not a budget
-  measurement; the iPhone/iPad rows of the release QA matrix still need a device.
+  touch feel, TestFlight install, or the Mobile renderer: Godot's simulator library has only the
+  Compatibility renderer (OpenGL ES), so the smoke test starts the game with it. Its CSV is not a
+  budget measurement; the iPhone/iPad rows of the release QA matrix still need a device.
