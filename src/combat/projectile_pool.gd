@@ -196,15 +196,18 @@ func step(delta: float) -> void:
 		var p0: Vector2 = _pos[slot]
 		var p1: Vector2 = p0 + _vel[slot] * delta
 		var landing: float = _landing(slot, delta)
+		var round_radius: float = _weapon[slot].projectile_radius
 		var hit_index: int = -1
 		var hit_s: float = INF
 		for t: int in _targets.size():
 			var target: CombatTarget = _targets[t]
-			if not _can_hit(slot, target):
+			# The geometry comes first: nearly every pair of round and target ends here.
+			var s: float = swept_circle_hit(
+				p0 - target.previous_ground_pos, p1 - target.ground_pos, target.radius + round_radius
+			)
+			if s >= hit_s or s > landing:
 				continue
-			var radius: float = target.radius + _weapon[slot].projectile_radius
-			var s: float = swept_circle_hit(p0 - target.previous_ground_pos, p1 - target.ground_pos, radius)
-			if s < hit_s and s <= landing and _meets_height(slot, target, s, landing, delta):
+			if _can_hit(slot, target) and _meets_height(slot, target, s, landing, delta):
 				hit_s = s
 				hit_index = t
 		if hit_index >= 0:

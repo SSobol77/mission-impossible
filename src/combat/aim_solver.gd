@@ -42,11 +42,11 @@ static func intercept_time_3d(rel_pos: Vector3, rel_vel: Vector3, speed: float) 
 	var root: float = sqrt(disc)
 	var t1: float = (-b - root) / (2.0 * a)
 	var t2: float = (-b + root) / (2.0 * a)
-	var best: float = INF
-	for t: float in [t1, t2]:
-		if t > 0.0 and t < best:
-			best = t
-	return best
+	if t1 > 0.0 and t2 > 0.0:
+		return minf(t1, t2)
+	if t1 > 0.0:
+		return t1
+	return t2 if t2 > 0.0 else INF
 
 
 ## Unit aim direction that intercepts the target, or Vector2.ZERO when there is no solution.
@@ -70,10 +70,10 @@ static func lead_point(
 ## Unit direction (x, up, z) in which `weapon` must fire from `muzzle` to meet `target`, relative to
 ## the shooter; Vector3.ZERO without a solution. Unknown heights count as equal.
 static func aim_direction(muzzle: MuzzleState, weapon: WeaponDef, target: CombatTarget) -> Vector3:
-	var time: float = meeting_time(muzzle, weapon, target)
-	if time == INF:
-		return Vector3.ZERO
-	return (_offset(muzzle, weapon, target) + _closing(muzzle, weapon, target) * time).normalized()
+	var offset: Vector3 = _offset(muzzle, weapon, target)
+	var closing: Vector3 = _closing(muzzle, weapon, target)
+	var time: float = intercept_time_3d(offset, closing, weapon.projectile_speed)
+	return Vector3.ZERO if time == INF else (offset + closing * time).normalized()
 
 
 ## Flight time of a round that meets `target`, or INF.
@@ -151,10 +151,11 @@ static func pick_target(
 		if dist > max_range:
 			continue
 		var dir: Vector3 = aim_direction(muzzle, weapon, target)
-		if flat_of(dir) == Vector2.ZERO or not _reaches(reach, muzzle, weapon, target, dir, cone_deg):
+		var flat: Vector2 = flat_of(dir)
+		if flat == Vector2.ZERO:
 			continue
-		var angle: float = angle_between_deg(forward, flat_of(dir))
-		if angle > cone_deg:
+		var angle: float = angle_between_deg(forward, flat)
+		if angle > cone_deg or not _reaches(reach, muzzle, weapon, target, dir, cone_deg):
 			continue
 		if reach != Reach.SWINGING:
 			angle = Vector2(angle, rad_to_deg(elevation_of(dir) - muzzle.elevation)).length()
