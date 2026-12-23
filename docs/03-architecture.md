@@ -15,6 +15,7 @@ src/
   combat/                  # weapons, projectiles, Health, Damage, Targeting, Team
   ai/                      # behaviour states, utility scorer, pilot/ground controllers
   mission/                 # MissionDef, Objective*, Trigger*, MissionDirector, Spawner
+  net/                     # multiplayer: packet codec, transports, duel session (docs/12-multiplayer.md)
   campaign/                # CampaignDef, progression, economy, front line
   fx/                      # presentation of combat: particle bursts, trails, combat audio
   ui/                      # HUD, menus, campaign map, results
@@ -39,9 +40,10 @@ docs/
 4. `ui/` reads gameplay state through signals and read-only query methods; it never mutates
    gameplay state except via explicit command methods (e.g. `MissionDirector.request_pause()`).
 5. No global `randf()/randi()` in gameplay; use `Rng`.
-6. All gameplay mutation happens in `_physics_process` (fixed tick). `_process` is presentation only.
+6. `net/` (multiplayer, docs/12) is used only by `net/` and `ui/`; gameplay modules do not know about it.
+7. All gameplay mutation happens in `_physics_process` (fixed tick). `_process` is presentation only.
 
-CI enforces 1, 3 and 5 with a grep-based architecture check (issue M0-07).
+CI enforces 1, 3, 5 and 6 with a grep-based architecture check (issue M0-07).
 
 ## 3. Autoload services (`core/`)
 

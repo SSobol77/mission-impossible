@@ -51,6 +51,16 @@ class CheckArchitectureTest(unittest.TestCase):
         self.assertTrue(problems[0].startswith("src/core/router.gd:2: R1"))
         self.assertTrue(problems[1].startswith("src/core/router.gd:3: R1 core references FlightModel"))
 
+    def test_net_is_used_only_by_net_and_ui(self) -> None:
+        self.write("src/net/codec.gd", "class_name NetCodec\nextends RefCounted\n")
+        self.write("src/net/session.gd", "extends Node\nvar c: NetCodec\n")
+        self.write("src/ui/lobby.gd", "extends Control\nvar c: NetCodec\n")
+        self.assertEqual(check_architecture.check(self.root), [])
+        self.write("src/mission/duel.gd", "extends Node\nvar c: NetCodec\nconst P: String = 'res://src/net/codec.gd'\n")
+        problems = check_architecture.check(self.root)
+        self.assertEqual([p.split(" ")[0] + p.split(" ")[1] for p in problems],
+                         ["src/mission/duel.gd:2:R6", "src/mission/duel.gd:3:R6"])
+
     def test_hash_inside_string_is_not_comment(self) -> None:
         self.write("src/ai/x.gd", "extends Node\nvar s: String = '#' + str(randi())\n")
         self.assertEqual(len(check_architecture.check(self.root)), 1)

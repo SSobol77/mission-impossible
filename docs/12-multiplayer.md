@@ -118,10 +118,11 @@ Determinism is still used: a recorded pair of intent streams replays a duel in t
 class_name NetTransport extends RefCounted
 signal connected
 signal disconnected(reason: StringName)
-signal packet_received(channel: int, bytes: PackedByteArray)
+signal packet_received(channel: Channel, bytes: PackedByteArray)
 func poll() -> void                                       # once per physics tick
-func send(channel: int, bytes: PackedByteArray) -> Error  # UNRELIABLE or RELIABLE
+func send(channel: Channel, bytes: PackedByteArray) -> Error  # UNRELIABLE or RELIABLE
 func close(reason: StringName) -> void
+func is_link_up() -> bool
 func round_trip_ms() -> float
 ```
 
@@ -133,7 +134,9 @@ New module `src/net/` holds transports, codec, discovery and session. It may use
 signals and command methods. `tools/check_architecture.py` gets this rule in M9-02.
 
 Packets are fixed-layout little-endian binary written with `StreamPeerBuffer`: magic, protocol version, type,
-sequence, body. `var_to_bytes` with objects, RPC and `MultiplayerSynchronizer` are not used: a hostile peer must
+session token, body (`NetCodec`, `NetMessage`). Input and snapshots are ordered by tick, events by sequence number.
+Steering is sent as 8-bit steps, so the guest simulates the quantised intent (`NetMessage.InputFrame.quantize`), not
+the raw one. `var_to_bytes` with objects, RPC and `MultiplayerSynchronizer` are not used: a hostile peer must
 never reach object decoding, and the layout must stay testable byte by byte.
 
 **Handshake:** `HELLO` (protocol version, build id, content hash) → `WELCOME` (match seed, rules, sides) → `READY`

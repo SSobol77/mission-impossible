@@ -18,8 +18,8 @@ depends: M9-01
 **Scope:** `src/net/`: `NetTransport`, `LoopbackTransport` with seeded delay, jitter, loss, duplication and reordering, and the binary codec for all packet types (docs/12 §4). Architecture rule for `src/net/`.
 
 **Acceptance criteria**
-- [ ] Round-trip tests for every packet type; truncated and random input never crashes or allocates beyond the fixed limits.
-- [ ] `tools/check_architecture.py` fails when a gameplay module uses `src/net/`.
+- [x] Round-trip tests for every packet type; truncated and random input never crashes or allocates beyond the fixed limits.
+- [x] `tools/check_architecture.py` fails when a gameplay module uses `src/net/`.
 
 ## [M9-03] ENet LAN transport, host discovery and address code
 labels: type:feature, area:core, prio:P0, size:M
