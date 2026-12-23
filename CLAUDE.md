@@ -78,6 +78,7 @@ xvfb-run -a godot --rendering-driver opengl3 --resolution 2340x1080 --path . res
 python3 tools/duel_probe.py [--limit 25] [--seed 1]   # M9-08 two headless games play a duel + rematch over ENet on 127.0.0.1; equal results, traffic budget (docs/12 §7)
 python3 tools/duel_probe.py --internet   # M9-09 the same duel by room code over WebRTC, with the signalling service run locally (needs `npm ci` in server/signal)
 (cd server/signal && npm ci && npm test)   # M9-09 signalling service (Cloudflare Worker) in the local runtime; deployment: server/signal/README.md
+python3 tools/patch_webrtc_entropy.py [--check]  # M9-09 Android webrtc-native libraries read /dev/urandom (the released ones freeze the game on old kernels)
 python3 tools/cvd_sim.py --check | --image hud.png --out sheet.png   # M7-09 colour-blind palette ΔE under protan/deutan/tritan simulation; 2x2 simulator sheet (Pillow)
 PROBE_PER_SIDE=8 PROBE_TIER=medium godot --headless --path . res://tools/probe_particles.tscn  # particles (<= 2,000) + audio voices (<= 24), 16 aircraft + AA
 FX_GALLERY_AUTO=1 xvfb-run -a godot --rendering-driver opengl3 --path . res://tools/fx_gallery.tscn  # all VFX, tiers 1/2/3, F = reduce flashes
