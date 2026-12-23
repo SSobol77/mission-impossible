@@ -10,6 +10,8 @@
 ##   (environment) always apply.
 ## - Mark (scout ability, M4-01): while marked, raw damage from `marked_by` is multiplied by
 ##   `mark_multiplier` before armour. The marking ability owns the duration and clears the mark.
+## - Network duel, guest side (docs/12 §3.2): with `is_replica` local hits change nothing; HP comes
+##   from the host through `sync_hp()`.
 ## Called from gameplay code in `_physics_process` only; the node itself has no processing.
 class_name Health
 extends Node
@@ -27,6 +29,9 @@ const MIN_DAMAGE: float = 1.0
 @export var team: Team.Faction = Team.Faction.NEUTRAL
 ## Per-mission setting (MissionDef); off by default.
 @export var friendly_fire: bool = false
+
+## True when another device decides about this unit's HP.
+var is_replica: bool = false
 
 var hp: float:
 	get:
@@ -69,7 +74,7 @@ func ratio() -> float:
 
 ## Applies one hit and returns the HP removed (0 when ignored).
 func apply_damage(info: DamageInfo) -> float:
-	if info == null or _dead or not (info.amount > 0.0):
+	if info == null or _dead or is_replica or not (info.amount > 0.0):
 		return 0.0
 	if not friendly_fire and info.source_team == team and team != Team.Faction.NEUTRAL:
 		return 0.0
@@ -89,6 +94,19 @@ func apply_damage(info: DamageInfo) -> float:
 	if killed:
 		died.emit(info.source_node())
 	return applied
+
+
+## Replica only: takes over the HP decided by the host, with the same signals as a local hit.
+func sync_hp(value: float, source: Node, source_team: Team.Faction) -> void:
+	if not is_replica or _dead:
+		return
+	var lost: float = _current() - clampf(value, 0.0, max_hp)
+	_hp = clampf(value, 0.0, max_hp)
+	_dead = _hp <= 0.0
+	if lost > 0.0:
+		damaged.emit(lost, DamageInfo.new(lost, DamageInfo.Type.BULLET, source_team, source))
+	if _dead:
+		died.emit(source)
 
 
 ## Marks the unit: damage from `by_team` is multiplied by `multiplier` (>= 1) until `clear_mark()`.

@@ -87,6 +87,25 @@ func reset(ground_pos: Vector2, start_heading: float, start_band: int = -1) -> v
 	position = Vector3(p.x, bands.height_of(band), p.y)
 
 
+## Replaces the motion state without emitting signals (network reconciliation, docs/12 §3.1).
+## Values outside the aircraft's limits are clamped, so the invariants hold afterwards.
+func set_motion(
+	ground_pos: Vector2,
+	new_heading: float,
+	new_speed: float,
+	new_band: AltitudeBand.Band,
+	new_target_band: AltitudeBand.Band,
+	new_transition: float
+) -> void:
+	band = clampi(new_band, def.min_band, def.max_band) as AltitudeBand.Band
+	target_band = clampi(new_target_band, def.min_band, def.max_band) as AltitudeBand.Band
+	band_transition = clampf(new_transition, 0.0, 1.0 - PROGRESS_EPSILON) if is_transitioning() else 0.0
+	speed = clampf(new_speed, def.min_speed, def.max_speed)
+	heading = wrapf(new_heading, 0.0, 360.0)
+	var p: Vector2 = bounds.clamp_point(ground_pos) if bounds != null else ground_pos
+	position = Vector3(p.x, _current_height(), p.y)
+
+
 ## Advances the model by one fixed tick. `delta` must be the physics step (> 0).
 func step(intent: ControlIntent, delta: float) -> void:
 	if delta <= 0.0:

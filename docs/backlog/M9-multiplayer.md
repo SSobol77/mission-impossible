@@ -39,9 +39,9 @@ depends: M9-02
 **Scope:** `NetInputSource` with jitter buffer, snapshots, reliable events, prediction and reconciliation, damage on the host only (docs/12 §3).
 
 **Acceptance criteria**
-- [ ] Loopback test, 120 s: equal score, HP and life number on both sides at 0, 80 and 150 ms delay with 0 and 5 % loss.
-- [ ] At 80 ms and 5 % loss the guest's own aircraft never snaps (correction below 3 m).
-- [ ] Single-player Dogfight and mission replay hashes unchanged.
+- [x] Loopback test, 120 s: equal score, HP and life number on both sides at 0, 80 and 150 ms delay with 0 and 5 % loss.
+- [x] At 80 ms and 5 % loss the guest's own aircraft never snaps (correction below 3 m).
+- [x] Single-player Dogfight and mission replay hashes unchanged.
 
 ## [M9-05] Duel rules and match flow
 labels: type:feature, area:mission, prio:P0, size:M

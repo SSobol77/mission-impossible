@@ -152,6 +152,21 @@ func test_revive_starts_new_life_and_allows_one_more_death() -> void:
 	assert_int(_deaths).is_equal(2)
 
 
+func test_replica_takes_hp_only_from_the_host() -> void:
+	var health: Health = _health(100.0)
+	health.sync_hp(5.0, null, Team.Faction.BLUE)
+	assert_float(health.hp).is_equal(100.0)
+	health.is_replica = true
+	assert_float(health.apply_damage(_hit(50.0))).is_equal(0.0)
+	assert_float(health.hp).is_equal(100.0)
+	health.sync_hp(40.0, null, Team.Faction.BLUE)
+	assert_float(health.hp).is_equal(40.0)
+	health.sync_hp(0.0, null, Team.Faction.BLUE)
+	health.sync_hp(0.0, null, Team.Faction.BLUE)
+	assert_bool(health.is_dead()).is_true()
+	assert_int(_deaths).is_equal(1)
+
+
 func test_damage_type_names() -> void:
 	assert_str(DamageInfo.type_name(DamageInfo.Type.BULLET)).is_equal("bullet")
 	assert_str(DamageInfo.type_name(DamageInfo.Type.EXPLOSIVE)).is_equal("explosive")

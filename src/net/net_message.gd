@@ -34,26 +34,33 @@ func read(_buffer: StreamPeerBuffer) -> bool:
 ## Guest -> host: may we play together?
 class Hello:
 	extends NetMessage
+	## Control assists of the guest; its guns are fired by the host.
+	const OPTION_AIM_ASSIST: int = 1
+	const OPTION_AUTO_FIRE: int = 2
+
 	var build_id: int = 0
 	var content_hash: int = 0
 	## Index into the fixed call-sign list; free text is never sent.
 	var call_sign: int = 0
+	var options: int = 0
 
 	func type() -> Type:
 		return Type.HELLO
 
 	func accepts_size(size: int, _buffer: StreamPeerBuffer) -> bool:
-		return size == 9
+		return size == 10
 
 	func write(buffer: StreamPeerBuffer) -> void:
 		buffer.put_u32(build_id)
 		buffer.put_u32(content_hash)
 		buffer.put_u8(call_sign)
+		buffer.put_u8(options)
 
 	func read(buffer: StreamPeerBuffer) -> bool:
 		build_id = buffer.get_u32()
 		content_hash = buffer.get_u32()
 		call_sign = buffer.get_u8()
+		options = buffer.get_u8()
 		return true
 
 
@@ -238,7 +245,7 @@ class Snapshot:
 class Event:
 	extends NetMessage
 
-	enum Kind { DEATH, RESPAWN, MISSILE_LAUNCH, SCORE, MATCH_END }
+	enum Kind { DEATH, MISSILE_LAUNCH, FLARES, MATCH_END }
 
 	## Counts up by 1 per event, modulo 65536.
 	var sequence: int = 0
@@ -248,12 +255,14 @@ class Event:
 	var team: Team.Faction = Team.Faction.NEUTRAL
 	var blue_score: int = 0
 	var red_score: int = 0
+	## FLARES: number of missiles decoyed.
+	var value: int = 0
 
 	func type() -> Type:
 		return Type.EVENT
 
 	func accepts_size(size: int, _buffer: StreamPeerBuffer) -> bool:
-		return size == 10
+		return size == 11
 
 	func write(buffer: StreamPeerBuffer) -> void:
 		buffer.put_u16(sequence & 0xFFFF)
@@ -262,6 +271,7 @@ class Event:
 		buffer.put_u8(team)
 		buffer.put_u8(blue_score)
 		buffer.put_u8(red_score)
+		buffer.put_u8(value)
 
 	func read(buffer: StreamPeerBuffer) -> bool:
 		sequence = buffer.get_u16()
@@ -270,6 +280,7 @@ class Event:
 		var team_raw: int = buffer.get_u8()
 		blue_score = buffer.get_u8()
 		red_score = buffer.get_u8()
+		value = buffer.get_u8()
 		if kind_raw >= Kind.size() or team_raw >= Team.Faction.size():
 			return false
 		kind = kind_raw as Kind

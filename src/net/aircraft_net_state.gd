@@ -4,7 +4,8 @@
 class_name AircraftNetState
 extends RefCounted
 
-const BYTES: int = 32
+const BYTES: int = 34
+const STEER_SCALE: float = 127.0
 ## Sanity limits for received values; real limits are far below.
 const MAX_COORDINATE: float = 100000.0
 const MAX_SPEED: float = 5000.0
@@ -25,6 +26,33 @@ var secondary_ammo: int = 0
 var flares: int = 0
 ## Lives started so far, modulo 256: a change means a respawn.
 var life: int = 0
+## What the pilot was doing, so that the other side can continue the movement: steering and guns.
+var steer: Vector2 = Vector2.ZERO
+var is_firing: bool = false
+
+
+## State of `aircraft` after its physics tick.
+static func capture(aircraft: Aircraft, life_number: int, firing: bool) -> AircraftNetState:
+	var state: AircraftNetState = AircraftNetState.new()
+	var flight: FlightModel = aircraft.flight
+	state.ground_pos = Vector2(flight.position.x, flight.position.z)
+	state.heading = flight.heading
+	state.speed = flight.speed
+	state.band = flight.band
+	state.target_band = flight.target_band
+	state.band_transition = flight.band_transition
+	state.hp = aircraft.health.hp
+	state.gun_ammo = aircraft.primary_gun.ammo_left if aircraft.primary_gun != null else 0
+	state.secondary_ammo = aircraft.secondary_ammo_left()
+	state.flares = aircraft.flare_charges
+	state.life = life_number & 0xFF
+	state.steer = aircraft.last_intent.steer
+	state.is_firing = firing
+	return state
+
+
+func apply_motion(flight: FlightModel) -> void:
+	flight.set_motion(ground_pos, heading, speed, band, target_band, band_transition)
 
 
 func write(buffer: StreamPeerBuffer) -> void:
@@ -40,7 +68,9 @@ func write(buffer: StreamPeerBuffer) -> void:
 	buffer.put_u8(clampi(secondary_ammo, 0, 255))
 	buffer.put_u8(clampi(flares, 0, 255))
 	buffer.put_u8(life & 0xFF)
-	buffer.put_u8(0)  # reserved, must be 0
+	buffer.put_8(roundi(clampf(steer.x, -1.0, 1.0) * STEER_SCALE))
+	buffer.put_8(roundi(clampf(steer.y, -1.0, 1.0) * STEER_SCALE))
+	buffer.put_u8(1 if is_firing else 0)
 
 
 ## Reads BYTES bytes (the caller checked the length). Returns false when a value is out of range.
@@ -57,8 +87,11 @@ func read(buffer: StreamPeerBuffer) -> bool:
 	secondary_ammo = buffer.get_u8()
 	flares = buffer.get_u8()
 	life = buffer.get_u8()
-	var reserved: int = buffer.get_u8()
-	if band_raw >= AltitudeBand.COUNT or target_raw >= AltitudeBand.COUNT or reserved != 0:
+	steer.x = clampf(buffer.get_8() / STEER_SCALE, -1.0, 1.0)
+	steer.y = clampf(buffer.get_8() / STEER_SCALE, -1.0, 1.0)
+	var firing_raw: int = buffer.get_u8()
+	is_firing = firing_raw == 1
+	if band_raw >= AltitudeBand.COUNT or target_raw >= AltitudeBand.COUNT or firing_raw > 1:
 		return false
 	band = band_raw as AltitudeBand.Band
 	target_band = target_raw as AltitudeBand.Band
