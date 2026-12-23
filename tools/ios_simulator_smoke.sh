@@ -12,7 +12,9 @@
 # and frame times are not device results.
 # Usage: tools/ios_simulator_smoke.sh <app> <out_dir> [iphone] [ipad]
 # Environment: MENU_SECONDS (default 25), BENCH_SECONDS (PerfCapture length, default 60),
-#              BENCH_TIMEOUT (default 300), LAUNCH_ATTEMPTS (default 6, 20 s apart)
+#              BENCH_TIMEOUT (default 300), LAUNCH_ATTEMPTS (default 6, 20 s apart),
+#              RUN_BENCHMARK=1 (default 0: the simulator draws OpenGL ES on the CPU, one 3D frame
+#              takes seconds, so on the CI runner the benchmark does not get past loading)
 # Exit status: 0 when every device passed the menu check; 1 otherwise. A missing benchmark CSV is
 # reported in the summary but does not fail the run.
 set -euo pipefail
@@ -26,6 +28,7 @@ MENU_SECONDS="${MENU_SECONDS:-25}"
 BENCH_SECONDS="${BENCH_SECONDS:-60}"
 BENCH_TIMEOUT="${BENCH_TIMEOUT:-300}"
 LAUNCH_ATTEMPTS="${LAUNCH_ATTEMPTS:-6}"
+RUN_BENCHMARK="${RUN_BENCHMARK:-0}"
 
 [ "$(uname -s)" = Darwin ] || { echo "ios_simulator_smoke: needs macOS with Xcode" >&2; exit 2; }
 [ -d "$app" ] || { echo "ios_simulator_smoke: no app at $app" >&2; exit 2; }
@@ -76,7 +79,11 @@ if best:
 }
 
 app_running() {
-	xcrun simctl spawn "$1" launchctl list 2>/dev/null | grep -q "UIKitApplication:$bundle"
+	# No "launchctl list | grep -q": grep stops at the match, launchctl dies of SIGPIPE and pipefail
+	# would report a running app as gone.
+	local jobs
+	jobs=$(xcrun simctl spawn "$1" launchctl list 2>/dev/null || true)
+	[[ "$jobs" == *"UIKitApplication:$bundle"* ]]
 }
 
 # Prints a progress line with the elapsed time, so that a slow or stuck step shows in the CI log.
@@ -169,32 +176,35 @@ for kind in "${kinds[@]}"; do
 	xcrun simctl terminate "$udid" "$bundle" 2>/dev/null || true
 	errors=$(cat "$dir"/menu.*.log 2>/dev/null | grep -cE "SCRIPT ERROR|^ERROR:" || true)
 
-	# 2. Benchmark: Godot reads user arguments after "--" from argv.
-	bench="no CSV"
-	launch "$udid" "$dir/bench" -- --benchmark "--perf-seconds=$BENCH_SECONDS" || bench="not launched"
-	start=$(date +%s)
-	shot=0
-	while app_running "$udid"; do
-		elapsed=$(($(date +%s) - start))
-		if [ "$shot" -lt 3 ] && [ "$elapsed" -ge $((20 + shot * 25)) ]; then
-			xcrun simctl io "$udid" screenshot "$dir/bench-$shot.png" >/dev/null 2>&1 || true
-			shot=$((shot + 1))
+	# 2. Benchmark (opt-in): Godot reads user arguments after "--" from argv.
+	bench="not run"
+	if [ "$RUN_BENCHMARK" = 1 ]; then
+		bench="no CSV"
+		launch "$udid" "$dir/bench" -- --benchmark "--perf-seconds=$BENCH_SECONDS" || bench="not launched"
+		start=$(date +%s)
+		shot=0
+		while app_running "$udid"; do
+			elapsed=$(($(date +%s) - start))
+			if [ "$shot" -lt 3 ] && [ "$elapsed" -ge $((20 + shot * 25)) ]; then
+				xcrun simctl io "$udid" screenshot "$dir/bench-$shot.png" >/dev/null 2>&1 || true
+				shot=$((shot + 1))
+			fi
+			if [ "$elapsed" -ge "$BENCH_TIMEOUT" ]; then
+				bench="timeout"
+				break
+			fi
+			sleep 5
+		done
+		xcrun simctl terminate "$udid" "$bundle" 2>/dev/null || true
+		data=$(xcrun simctl get_app_container "$udid" "$bundle" data 2>/dev/null || true)
+		if [ -n "$data" ]; then
+			csv=$(find "$data" -path "*perf*" -name "*.csv" -print 2>/dev/null | sort | tail -n 1)
+			if [ -n "$csv" ]; then
+				cp "$csv" "$dir/"
+				bench="CSV \`$(basename "$csv")\`"
+			fi
+			find "$data" -name "*.log" -path "*logs*" -exec cp {} "$dir/" \; 2>/dev/null || true
 		fi
-		if [ "$elapsed" -ge "$BENCH_TIMEOUT" ]; then
-			bench="timeout"
-			break
-		fi
-		sleep 5
-	done
-	xcrun simctl terminate "$udid" "$bundle" 2>/dev/null || true
-	data=$(xcrun simctl get_app_container "$udid" "$bundle" data 2>/dev/null || true)
-	if [ -n "$data" ]; then
-		csv=$(find "$data" -path "*perf*" -name "*.csv" -print 2>/dev/null | sort | tail -n 1)
-		if [ -n "$csv" ]; then
-			cp "$csv" "$dir/"
-			bench="CSV \`$(basename "$csv")\`"
-		fi
-		find "$data" -name "*.log" -path "*logs*" -exec cp {} "$dir/" \; 2>/dev/null || true
 	fi
 	echo "| $name | $runtime | $menu | $bench | $errors error lines in the menu log |" >>"$summary"
 	step "$kind done: menu $menu, benchmark $bench"

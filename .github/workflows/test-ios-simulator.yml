@@ -3,7 +3,7 @@
 # The iOS Simulator exists only in Xcode on macOS, so iPhone/iPad checks without an Apple device
 # run here: tools/export_ios.sh --simulator builds the Xcode project for the simulator, then
 # tools/ios_simulator_smoke.sh boots the newest iPhone and iPad simulators, checks that the app
-# starts and stays up, runs the benchmark and uploads screenshots, logs and the PerfCapture CSV.
+# starts and stays up in the main menu, and uploads screenshots and logs.
 # No signing secrets are used. Simulator frame times come from the Mac GPU: not device numbers.
 name: Test iOS Simulator
 
@@ -108,7 +108,7 @@ jobs:
         run: |
           if [ -f build/ios-simulator/summary.md ]; then cat build/ios-simulator/summary.md >> "$GITHUB_STEP_SUMMARY"; fi
 
-      - name: Upload screenshots, logs and benchmark CSV
+      - name: Upload screenshots and logs
         if: always()
         uses: actions/upload-artifact@v4
         with:

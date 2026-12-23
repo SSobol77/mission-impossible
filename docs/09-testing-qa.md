@@ -112,11 +112,12 @@ the GitHub Actions macOS runner: workflow `test-ios-simulator.yml` (Actions → 
   AccessKit stubs (no screen reader). It runs on the Intel image `macos-26-intel`.
 - `tools/ios_simulator_smoke.sh <app> <out> iphone ipad` boots the newest available iPhone and
   iPad simulators of the newest iOS runtime and per device: (1) normal start, the app must still be
-  running after 25 s, main-menu screenshot; (2) start with `-- --benchmark`, screenshots during the
-  run, PerfCapture CSV copied from the app's data container. The job summary lists the results; the
-  artifact `sky-clans-ios-simulator` holds screenshots, logs and CSVs.
-- What it proves: the iOS build starts, renders, lays out on iPhone and iPad screen shapes and runs
-  the worst-case mission without crashing. What it does not prove: device frame times, thermals,
+  running after 25 s, main-menu screenshot; (2) only with `RUN_BENCHMARK=1`: start with
+  `-- --benchmark`, screenshots, PerfCapture CSV. CI leaves it off: the simulator draws OpenGL ES on
+  the CPU and does not get past loading the mission. The job summary lists the results; the
+  artifact `sky-clans-ios-simulator` holds screenshots and logs.
+- What it proves: the iOS build starts and stays up in the main menu on
+  iPhone and iPad screen shapes. What it does not prove: missions, device frame times, thermals,
   touch feel, TestFlight install, or the Mobile renderer: Godot's simulator library has only the
   Compatibility renderer (OpenGL ES), so `--simulator` exports the project with it. Its CSV is not a
   budget measurement; the iPhone/iPad rows of the release QA matrix still need a device.

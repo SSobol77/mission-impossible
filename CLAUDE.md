@@ -37,7 +37,7 @@ python3 -m unittest tests.tools.test_linux_installer   # M8-02 user-local instal
 ./tools/export_android.sh             # Android arm64 debug APK (needs JDK 17, SDK build-tools, templates)
 ./tools/export_android_release.sh [--ci-test-key]  # signed Android App Bundle (Gradle, preset "Android Release"); key from GODOT_ANDROID_KEYSTORE_RELEASE_*, docs/08 §6
 ./tools/export_ios.sh [--unsigned|--simulator]   # macOS only: Xcode project (preset "iOS") -> unsigned archive, signed IPA (IOS_TEAM_ID, IOS_PROVISIONING_PROFILE_UUID) or iOS Simulator .app, docs/08 §7
-tools/ios_simulator_smoke.sh build/ios/simulator/sky-clans.app /tmp/sim iphone ipad   # macOS only: start + benchmark on iPhone/iPad simulators (CI: test-ios-simulator.yml, docs/09 §7)
+tools/ios_simulator_smoke.sh build/ios/simulator/sky-clans.app /tmp/sim iphone ipad   # macOS only: start + main menu on iPhone/iPad simulators (CI: test-ios-simulator.yml, docs/09 §7)
 ./tools/export_android_emulator.sh    # x86_64 debug APK for the Android Studio emulator, Compatibility renderer (M6-10)
 python3 tools/sync_backlog.py --validate-only
 python3 tools/impl_index.py status      # progress, ready issues
