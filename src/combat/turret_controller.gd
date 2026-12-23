@@ -45,6 +45,7 @@ func update(
 	_muzzle.velocity = muzzle.velocity
 	_muzzle.band = muzzle.band
 	_muzzle.height = muzzle.height
+	_muzzle.climb = muzzle.climb
 	_muzzle.team = muzzle.team
 	_muzzle.shooter = muzzle.shooter
 	_muzzle.forward = rear

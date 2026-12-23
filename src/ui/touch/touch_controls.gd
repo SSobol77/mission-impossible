@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-2.0-only
-## On-screen touch controls (UI-HUD-TOUCH): radar-centered flight stick, FIRE, 2ND, LOOP, SPECIAL,
+## On-screen touch controls (UI-HUD-TOUCH): radar-centered flight stick, FIRE, 2ND, SPECIAL,
 ## throttle lever, pause.
 ##
 ## UI layer only: receives screen-touch events, feeds them into a TouchState (read by
@@ -19,7 +19,6 @@ signal layout_changed
 const LABELS: Dictionary[TouchLayout.TouchButton, String] = {
 	TouchLayout.TouchButton.FIRE: "TOUCH_FIRE",
 	TouchLayout.TouchButton.SECONDARY: "TOUCH_SECONDARY",
-	TouchLayout.TouchButton.LOOP: "TOUCH_LOOP",
 	TouchLayout.TouchButton.SPECIAL: "TOUCH_SPECIAL",
 	TouchLayout.TouchButton.PAUSE: "II",
 }

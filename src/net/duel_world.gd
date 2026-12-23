@@ -67,6 +67,8 @@ func _add_aircraft(definition: AircraftDef, node_name: String) -> Aircraft:
 	add_child(aircraft)
 	aircraft.projectile_pool = projectiles
 	aircraft.missile_pool = missiles
+	if aircraft.primary_gun != null:
+		aircraft.primary_gun.follows_path = true
 	projectiles.register_target(aircraft.combat_target)
 	combat_fx.watch_aircraft(aircraft)
 	return aircraft

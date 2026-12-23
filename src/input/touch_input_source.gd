@@ -4,7 +4,8 @@
 ## The stick flies like a fighter's: x -> turn, pulled back (down) -> climb, pushed forward (up) -> dive,
 ## released -> hold the height (M8-11). The radial dead zone comes from Settings
 ## `controls/stick_dead_zone`; the curve is linear. Climb and dive have a wider dead zone of their own,
-## because a thumb that turns never moves exactly sideways. The lever sets the throttle.
+## because a thumb that turns never moves exactly sideways. The lever sets the throttle. A
+## flick and a second push back or sideways fly a loop or a barrel roll (`ManoeuvreStick`).
 class_name TouchInputSource
 extends InputSource
 
@@ -16,7 +17,7 @@ var state: TouchState
 var hold_toggle: HoldToggle = HoldToggle.new()
 var dead_zone: float = 0.12
 
-var _loop_was_pressed: bool = false
+var _manoeuvres: ManoeuvreStick = ManoeuvreStick.new()
 
 
 func _init(touch_state: TouchState) -> void:
@@ -40,9 +41,7 @@ func poll(_tick: int) -> ControlIntent:
 	intent.special = state.is_pressed(TouchLayout.TouchButton.SPECIAL)
 	hold_toggle.sync_setting()
 	hold_toggle.apply(intent)
-	var loop: bool = state.is_pressed(TouchLayout.TouchButton.LOOP)
-	intent.loop = loop and not _loop_was_pressed
-	_loop_was_pressed = loop
+	_manoeuvres.apply(intent)
 	return intent.sanitize()
 
 
@@ -52,7 +51,7 @@ static func pitch_of(y: float) -> float:
 
 
 func reset() -> void:
-	_loop_was_pressed = false
+	_manoeuvres.reset()
 	state.release_all()
 	state.throttle = 0
 	hold_toggle.reset()

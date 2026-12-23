@@ -110,6 +110,7 @@ func test_rejects_incompatible_tutorial_and_recon_aircraft() -> void:
 	var mission: MissionDef = (load("res://content/missions/m00/mission.tres") as MissionDef).duplicate(true)
 	var tutorial: TutorialDef = mission.primary_objective() as TutorialDef
 	var step: TutorialStepDef = tutorial.steps[tutorial.steps.size() - 1]
+	step.any_band = false
 	step.band = AltitudeBand.Band.MID
 	step.required = 2
 	var findings: String = "\n".join(_validator().validate_resource(mission))

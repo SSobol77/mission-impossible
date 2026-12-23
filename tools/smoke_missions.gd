@@ -186,7 +186,8 @@ static func state_hash(sandbox: FlightSandbox, controller: MissionController) ->
 			flight.throttle,
 			flight.vertical_speed,
 			flight.anchor_height,
-			flight.loop_angle
+			flight.loop_angle,
+			flight.roll_progress
 		]
 	)
 	var targets: Array[CombatTarget] = sandbox.projectile_pool.targets()
@@ -266,7 +267,8 @@ static func _append_aircraft(state: Array, unit: Aircraft, targets: Array[Combat
 			model.throttle,
 			model.vertical_speed,
 			model.anchor_height,
-			model.loop_angle
+			model.loop_angle,
+			model.roll_progress
 		]
 	)
 	var pilot: AiInputSource = unit.input_source as AiInputSource

@@ -1,11 +1,13 @@
 # SPDX-License-Identifier: GPL-2.0-only
 ## UI-HUD gunsight (M8-10, docs/assets/14-ui.md): shows where the fixed gun shoots and where to turn.
 ##
-## - Reticle: ring ahead of the nose, at a fixed distance because the gun reaches far beyond the view.
+## - Reticle: ring on the flight path, along which the guns fire, at a fixed distance because they reach
+##   far beyond the view.
 ## - Pipper: diamond at the same distance in the lead direction of the target, joined to the reticle by
 ##   a line. Diamond inside the ring = lined up.
+## - Cross on the ground: where the rounds go in while diving.
 ## - Below the ring: distance, or an arrow with the height difference when the target is above or below
-##   the elevation of the gun (arrow up = climb, arrow down = dive).
+##   the flight path (arrow up = climb, arrow down = dive).
 ## - Rounds would hit now: second ring and the alert colour.
 ## - Arc around the reticle: lock progress of the missile seeker; a closed square = locked.
 ## States differ in shape, so colour is never the only cue. Presentation only.
@@ -36,6 +38,8 @@ var sight: GunSight = GunSight.new()
 var is_active: bool = false
 var reticle_point: Vector2 = Vector2.ZERO
 var pipper_point: Vector2 = Vector2.ZERO
+## Place on the ground that the guns point at in a dive; INF without one.
+var impact_point: Vector2 = Vector2.INF
 
 var _since_pick: float = PICK_INTERVAL_S
 var _batch: TriangleBatch = TriangleBatch.new()
@@ -51,7 +55,6 @@ func _ready() -> void:
 func bind(p_aircraft: Aircraft, p_camera: Camera3D) -> void:
 	aircraft = p_aircraft
 	camera = p_camera
-	aircraft.loop_rejected.connect(func() -> void: UiSounds.play(UiSounds.ERROR))
 
 
 func _process(delta: float) -> void:
@@ -81,7 +84,7 @@ func area() -> Rect2:
 	return Rect2(top_left, Vector2(LOCK_RADIUS * 2.0, LOCK_RADIUS + LABEL_OFFSET + LABEL_SIZE))
 
 
-## Text below the reticle: distance, or the height difference when the target is out of elevation.
+## Text below the reticle: distance, or the height difference when the target is above or below the path.
 func label_text() -> String:
 	match sight.status:
 		GunSight.Status.NO_TARGET:
@@ -103,12 +106,14 @@ func _update_state() -> void:
 		sight.pick(aircraft.primary_gun, muzzle, aircraft.projectile_pool.targets())
 	sight.update(aircraft.primary_gun, muzzle)
 	# The interpolated transform keeps the reticle steady between physics ticks.
-	var shown: Transform3D = aircraft.get_global_transform_interpolated()
-	var nose: Vector2 = CameraRig.flat_forward(shown).normalized()
-	if muzzle.forward.dot(nose) < 0.0:
-		nose = -nose
-	reticle_point = _project(shown.origin, nose)
-	pipper_point = _project(shown.origin, nose.rotated(sight.lead_offset))
+	var origin: Vector3 = aircraft.get_global_transform_interpolated().origin
+	var nose: Vector3 = aircraft.shown_nose()
+	reticle_point = camera.unproject_position(origin + nose * SIGHT_DISTANCE)
+	var flat: Vector2 = AimSolver.flat_of(nose).rotated(sight.lead_offset)
+	var elevation: float = AimSolver.elevation_of(nose) + sight.lead_elevation
+	var lead: Vector3 = Vector3(flat.x * cos(elevation), sin(elevation), flat.y * cos(elevation))
+	pipper_point = camera.unproject_position(origin + lead * SIGHT_DISTANCE)
+	_update_impact(origin, nose)
 
 
 func _can_show() -> bool:
@@ -122,9 +127,15 @@ func _can_show() -> bool:
 	)
 
 
-func _project(origin: Vector3, direction: Vector2) -> Vector2:
-	var world: Vector3 = origin + Vector3(direction.x, 0.0, direction.y) * SIGHT_DISTANCE
-	return camera.unproject_position(world)
+## Point where rounds fired now go into the ground, when they get that far.
+func _update_impact(origin: Vector3, nose: Vector3) -> void:
+	impact_point = Vector2.INF
+	var weapon: WeaponDef = aircraft.primary_gun.weapon
+	if not weapon.hits_ground or nose.y >= 0.0:
+		return
+	var path: float = origin.y / -nose.y
+	if path <= weapon.range_m:
+		impact_point = camera.unproject_position(origin + nose * path)
 
 
 func _draw() -> void:
@@ -165,6 +176,10 @@ func _add_shapes(color: Color, width: float) -> void:
 			color
 		)
 	_add_lock(color, width)
+	if impact_point.is_finite():
+		for diagonal: Vector2 in [Vector2(1.0, 1.0), Vector2(1.0, -1.0)]:
+			var arm: Vector2 = diagonal * PIPPER_RADIUS
+			_batch.add_polyline(PackedVector2Array([impact_point - arm, impact_point + arm]), width, color)
 	if sight.status == GunSight.Status.NO_TARGET:
 		return
 	if sight.status == GunSight.Status.READY:

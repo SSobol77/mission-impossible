@@ -48,6 +48,7 @@ func _ready() -> void:
 	bomb_pool.projectile_pool = projectile_pool
 	aircraft.bomb_pool = bomb_pool
 	if aircraft.primary_gun != null:
+		aircraft.primary_gun.follows_path = true
 		aircraft.primary_gun.aim_assist_enabled = Settings.get_value(&"controls", &"aim_assist")
 		aircraft.primary_gun.auto_fire_enabled = Settings.get_value(&"controls", &"auto_fire")
 	aircraft.place(start_position, start_heading)

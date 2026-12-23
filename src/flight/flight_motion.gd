@@ -13,10 +13,14 @@ var vertical_speed: float = 0.0
 var band: AltitudeBand.Band = AltitudeBand.Band.MID
 var target_band: AltitudeBand.Band = AltitudeBand.Band.MID
 var band_transition: float = 0.0
-## Height at which the running band transition or loop began.
+## Height at which the running band transition began, or on which a loop or barrel roll is based.
 var anchor_height: float = 0.0
 ## Angle flown in a loop, degrees [0, 360); 0 = no loop.
 var loop_angle: float = 0.0
+## Share flown of a barrel roll, positive = right; 0 = no roll.
+var roll_progress: float = 0.0
+## Climb rate that a loop or barrel roll took over, m/s.
+var carried_climb: float = 0.0
 
 
 static func of(flight: FlightModel) -> FlightMotion:
@@ -32,6 +36,8 @@ static func of(flight: FlightModel) -> FlightMotion:
 	motion.band_transition = flight.band_transition
 	motion.anchor_height = flight.anchor_height
 	motion.loop_angle = flight.loop_angle
+	motion.roll_progress = flight.roll_progress
+	motion.carried_climb = flight.carried_climb
 	return motion
 
 
@@ -49,4 +55,6 @@ func matches(other: FlightMotion, tolerance: float) -> bool:
 		and absf(band_transition - other.band_transition) <= tolerance
 		and absf(anchor_height - other.anchor_height) <= tolerance
 		and absf(loop_angle - other.loop_angle) <= tolerance
+		and absf(roll_progress - other.roll_progress) <= tolerance
+		and absf(carried_climb - other.carried_climb) <= tolerance
 	)

@@ -371,11 +371,13 @@ func _position_touch_radar() -> void:
 	var pause_rect: Rect2 = touch_to_frame * HudTouchGeometry.button_rect(layout, TouchLayout.TouchButton.PAUSE)
 	var frame_size: Vector2 = _frame.size
 	if wingman_radial != null:
-		var loop: Rect2 = touch_to_frame * HudTouchGeometry.button_rect(layout, TouchLayout.TouchButton.LOOP)
+		var special: Rect2 = touch_to_frame * HudTouchGeometry.button_rect(layout, TouchLayout.TouchButton.SPECIAL)
+		var toggle: Vector2 = HudTouchGeometry.wingman_toggle(
+			special, touch_to_frame * layout.lever_rect, HudWingmanRadial.BUTTON_SIZE, EDGE_PAD * 0.5
+		)
 		var step: float = HudWingmanRadial.OPTION_OFFSETS[2].x
 		wingman_radial.place_beside(
-			HudTouchGeometry.wingman_toggle(loop, touch_to_frame * layout.lever_rect, HudWingmanRadial.BUTTON_SIZE),
-			HudTouchGeometry.wingman_options(cluster, frame_size.x, loop.get_center().y, step, step)
+			toggle, HudTouchGeometry.wingman_options(cluster, frame_size.x, toggle.y, step, step)
 		)
 	if _status != null:
 		_status_row.side_by_side = true

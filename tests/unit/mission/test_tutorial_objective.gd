@@ -206,5 +206,5 @@ func test_m00_content_is_valid_and_teaches_every_control() -> void:
 	for check: int in TutorialStepDef.Check.values():
 		assert_array(checks).contains([check])
 	var last: TutorialStepDef = training.steps[training.steps.size() - 1]
-	assert_bool(last.any_band).is_false()
-	assert_int(last.band).is_equal(AltitudeBand.Band.LOW)
+	# Guns hit the ground from any height in a dive, so the last lesson leaves the band to the pilot.
+	assert_bool(last.any_band).is_true()
