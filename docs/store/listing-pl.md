@@ -45,7 +45,7 @@ Zdobywaj gwiazdki i kredyty, odblokowuj nowe samoloty i uzbrojenie, ulepszaj sil
 
 DLA TELEFONÓW I TABLETÓW
 - Misje od 5 do 12 minut, także offline.
-- Pojedynki dwóch graczy na urządzeniach w tej samej sieci Wi-Fi.
+- Pojedynki dwóch graczy w tej samej sieci Wi-Fi albo przez Internet z kodem pokoju.
 - Sterowanie dotykowe lub gamepad.
 - Jakość grafiki dopasowana do starszych urządzeń.
 - Palety dla daltonistów, skalowanie tekstu, napisy i ograniczenie błysków.

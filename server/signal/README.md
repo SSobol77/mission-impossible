@@ -21,6 +21,9 @@ node local.js 8787        # prints: signal ready ws://127.0.0.1:8787
 
 A debug build of the game uses another service with `SKY_CLANS_SIGNAL_URL=ws://127.0.0.1:8787`.
 
+Deployed 2026-12-23 at `sky-clans-signal.glaeron.workers.dev`. After a change here, only steps 1, 3 and 4 are
+needed again. The steps below are for a new account.
+
 ## Deploy (owner, about 10 minutes)
 
 Needs a Cloudflare account (free plan) and Node.js 22 or newer.
@@ -40,9 +43,9 @@ Needs a Cloudflare account (free plan) and Node.js 22 or newer.
    network/signal_url="wss://sky-clans-signal.<subdomain>.workers.dev"
    ```
 
-   Until then the setting is empty and the Internet button in the game is inactive.
-7. In the same change, name internet duels in the store texts (`docs/store/listing-en.md`, `listing-pl.md`,
-   the Flatpak metainfo): they mention only Wi-Fi while the button is inactive.
+   While the setting is empty, the Internet button in the game is inactive.
+7. The store texts (`docs/store/listing-en.md`, `listing-pl.md`, the Flatpak metainfo) name internet duels: without
+   a service, take that out.
 
 The address becomes part of every released build. Moving to an own domain later needs the old address to stay
 up until players have updated.

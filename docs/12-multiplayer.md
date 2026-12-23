@@ -1,8 +1,8 @@
 # 12 — Peer-to-peer multiplayer
 
 Status: the Wi-Fi / hotspot duel (M9-01 to M9-08) is implemented and ships in 1.0; it still needs the test on
-physical devices (M9-12). Internet play (§2.2, M9-09) is implemented and tested on one machine; its button is inactive
-until the owner deploys the signalling service. Bluetooth (§2.3) is design only. Decision record: ADR-012 in
+physical devices (M9-12). Internet play (§2.2, M9-09) is implemented and tested on one machine; its service is deployed
+(`server/signal/README.md`), the test between two networks is open. Bluetooth (§2.3) is design only. Decision record: ADR-012 in
 [02-tech-stack.md](02-tech-stack.md). Work items: [backlog/M9-multiplayer.md](backlog/M9-multiplayer.md).
 
 ## 1. Scope
