@@ -5755,6 +5755,8 @@ INSERT INTO "artifact_changes" VALUES(146,'tools/capture_screenshot.gd','modifie
 INSERT INTO "artifact_changes" VALUES(146,'tools/probe_layout.gd','modified',NULL,14,3);
 INSERT INTO "artifact_changes" VALUES(146,'tools/probe_layout.sh','modified',NULL,1,0);
 INSERT INTO "artifact_changes" VALUES(146,'tools/smoke_missions.gd','modified',NULL,4,2);
+INSERT INTO "artifact_changes" VALUES(147,'src/combat/aim_solver.gd','modified',NULL,13,12);
+INSERT INTO "artifact_changes" VALUES(147,'src/combat/projectile_pool.gd','modified',NULL,7,4);
 CREATE TABLE artifact_dependencies (
     from_path TEXT NOT NULL REFERENCES artifacts(path),
     to_path   TEXT NOT NULL,                       -- may point to a not-yet-indexed path
@@ -12075,7 +12077,7 @@ INSERT INTO "artifacts" VALUES('src/combat/damage_info.gd.uid','other','combat',
 INSERT INTO "artifacts" VALUES('src/combat/health.gd.uid','other','combat','deleted',25,25);
 INSERT INTO "artifacts" VALUES('tests/unit/combat/test_health.gd.uid','test','unit','deleted',25,25);
 INSERT INTO "artifacts" VALUES('src/combat/combat_target.gd','script','combat','active',26,146);
-INSERT INTO "artifacts" VALUES('src/combat/projectile_pool.gd','script','combat','active',26,146);
+INSERT INTO "artifacts" VALUES('src/combat/projectile_pool.gd','script','combat','active',26,147);
 INSERT INTO "artifacts" VALUES('src/data/weapon_def.gd','script','data','active',26,146);
 INSERT INTO "artifacts" VALUES('tests/integration/combat/test_projectile_pool.gd','test','integration','active',26,26);
 INSERT INTO "artifacts" VALUES('tests/unit/combat/test_swept_hit.gd','test','unit','active',26,26);
@@ -12088,7 +12090,7 @@ INSERT INTO "artifacts" VALUES('src/data/weapon_def.gd.uid','other','data','dele
 INSERT INTO "artifacts" VALUES('tests/integration/combat/test_projectile_pool.gd.uid','test','integration','deleted',26,26);
 INSERT INTO "artifacts" VALUES('tests/unit/combat/test_swept_hit.gd.uid','test','unit','deleted',26,26);
 INSERT INTO "artifacts" VALUES('tests/unit/data/test_weapon_def.gd.uid','test','unit','deleted',26,26);
-INSERT INTO "artifacts" VALUES('src/combat/aim_solver.gd','script','combat','active',27,146);
+INSERT INTO "artifacts" VALUES('src/combat/aim_solver.gd','script','combat','active',27,147);
 INSERT INTO "artifacts" VALUES('src/combat/gun_controller.gd','script','combat','active',27,146);
 INSERT INTO "artifacts" VALUES('src/combat/muzzle_state.gd','script','combat','active',27,146);
 INSERT INTO "artifacts" VALUES('tests/unit/combat/test_aim_solver.gd','test','unit','active',27,143);
@@ -14134,10 +14136,10 @@ INSERT INTO "artifacts" VALUES('src/input/manoeuvre_stick.gd','script','input','
 INSERT INTO "artifacts" VALUES('src/input/stick_flick.gd','script','input','active',146,146);
 INSERT INTO "artifacts" VALUES('tests/integration/combat/test_strafing.gd','test','integration','active',146,146);
 INSERT INTO "artifacts" VALUES('tests/unit/input/test_stick_flick.gd','test','unit','active',146,146);
-INSERT INTO "artifacts" VALUES('src/input/manoeuvre_stick.gd.uid','other','input','active',146,146);
-INSERT INTO "artifacts" VALUES('src/input/stick_flick.gd.uid','other','input','active',146,146);
-INSERT INTO "artifacts" VALUES('tests/integration/combat/test_strafing.gd.uid','test','integration','active',146,146);
-INSERT INTO "artifacts" VALUES('tests/unit/input/test_stick_flick.gd.uid','test','unit','active',146,146);
+INSERT INTO "artifacts" VALUES('src/input/manoeuvre_stick.gd.uid','other','input','deleted',146,146);
+INSERT INTO "artifacts" VALUES('src/input/stick_flick.gd.uid','other','input','deleted',146,146);
+INSERT INTO "artifacts" VALUES('tests/integration/combat/test_strafing.gd.uid','test','integration','deleted',146,146);
+INSERT INTO "artifacts" VALUES('tests/unit/input/test_stick_flick.gd.uid','test','unit','deleted',146,146);
 CREATE TABLE decisions (
     id       TEXT PRIMARY KEY,                     -- 'ADR-001', 'D-5'
     title    TEXT NOT NULL,
@@ -19714,6 +19716,8 @@ INSERT INTO "issue_artifacts" VALUES('M8-12','tools/capture_screenshot.gd',146);
 INSERT INTO "issue_artifacts" VALUES('M8-12','tools/probe_layout.gd',146);
 INSERT INTO "issue_artifacts" VALUES('M8-12','tools/probe_layout.sh',146);
 INSERT INTO "issue_artifacts" VALUES('M8-12','tools/smoke_missions.gd',146);
+INSERT INTO "issue_artifacts" VALUES('M8-12','src/combat/aim_solver.gd',147);
+INSERT INTO "issue_artifacts" VALUES('M8-12','src/combat/projectile_pool.gd',147);
 CREATE TABLE issue_dependencies (
     issue_id      TEXT NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
     depends_on_id TEXT NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
@@ -19987,7 +19991,7 @@ INSERT INTO "issues" VALUES('M9-11','M9','Bluetooth play','["area:platform", "pr
 INSERT INTO "issues" VALUES('M9-12','M9','Multiplayer device matrix','["area:platform", "prio:P0", "size:M", "type:test"]',238,'planned','2026-12-23T06:49:50+00:00');
 INSERT INTO "issues" VALUES('M8-10','M8','Stick altitude control, loop and gunsight','["area:flight", "prio:P0", "size:L", "type:feature"]',250,'done','2026-12-23T12:28:40+00:00');
 INSERT INTO "issues" VALUES('M8-11','M8','Touch flight stick on the left joystick','["area:input", "prio:P0", "size:M", "type:feature"]',253,'done','2026-12-23T20:31:11+00:00');
-INSERT INTO "issues" VALUES('M8-12','M8','Rounds along the flight path, loop and barrel roll by stick','["area:flight", "prio:P0", "size:L", "type:feature"]',NULL,'done','2026-12-23T21:27:36+00:00');
+INSERT INTO "issues" VALUES('M8-12','M8','Rounds along the flight path, loop and barrel roll by stick','["area:flight", "prio:P0", "size:L", "type:feature"]',NULL,'done','2026-12-23T21:57:34+00:00');
 CREATE TABLE meta (
     key   TEXT PRIMARY KEY,
     value TEXT NOT NULL
@@ -20175,6 +20179,7 @@ INSERT INTO "runs" VALUES(143,'M8-10','implementation','ssobol77/project-thread-
 INSERT INTO "runs" VALUES(144,'M9-09','implementation','ssobol77/project-thread-0xhb33','origin/develop','b46339e58213e57eff0f3276b78fdcbdf717f52992a730a209bf633461d66c91',NULL,'claude','2026-12-23T19:06:30+00:00','2026-12-23T19:08:01+00:00','partial','Android webrtc-native libraries read /dev/urandom: the released ones froze the game on a phone with kernel 4.14; retest on that phone and two-network result still open',258,0);
 INSERT INTO "runs" VALUES(145,'M8-11','implementation','ssobol77/project-thread-jpb1th','origin/develop','7ee5b4257631a772d725fbbd65277a5d60c49a9a75d5ec82609668c328c35205',NULL,'claude','2026-12-23T20:31:09+00:00','2026-12-23T20:31:11+00:00','done','Left touch stick flies turns and altitude, throttle lever and LOOP button replace the altitude buttons, lock warning and wingman buttons placed',509,0);
 INSERT INTO "runs" VALUES(146,'M8-12','implementation','ssobol77/project-thread-jpb1th','origin/develop','475fbeec22db7a00d2884b00eacaec43301e7bc50d4365edafb0ac809897284a',254,'claude','2026-12-23T21:27:34+00:00','2026-12-23T21:27:36+00:00','done','Pilot guns fire along the 3D flight path; ground strafing in a dive; loop at any speed and barrel roll by stick gesture on touch, keyboard and gamepad; duel protocol 3; tutorial, help and docs; M15 wave 2 eased',981,0);
+INSERT INTO "runs" VALUES(147,'M8-12','fix','ssobol77/project-thread-jpb1th','HEAD~1','a766b5ffa984bc6a3b43012df9f4bbffbc9102602768e87faf140e8fc936171e',254,'claude','2026-12-23T21:57:33+00:00','2026-12-23T21:57:34+00:00','done','Hit test and target pick check the geometry first: benchmark battle 55 s to 35 s wall, identical replay hashes',NULL,NULL);
 CREATE TABLE symbols (
     path TEXT NOT NULL REFERENCES artifacts(path),
     name TEXT NOT NULL,
@@ -20420,7 +20425,7 @@ INSERT INTO "symbols" VALUES('src/combat/aim_solver.gd','flat_of','func',106);
 INSERT INTO "symbols" VALUES('src/combat/aim_solver.gd','in_vertical_reach','func',112);
 INSERT INTO "symbols" VALUES('src/combat/aim_solver.gd','angle_between_deg','func',124);
 INSERT INTO "symbols" VALUES('src/combat/aim_solver.gd','pick_target','func',130);
-INSERT INTO "symbols" VALUES('src/combat/aim_solver.gd','_reaches','func',168);
+INSERT INTO "symbols" VALUES('src/combat/aim_solver.gd','_reaches','func',169);
 INSERT INTO "symbols" VALUES('src/combat/aim_solver.gd','GROUND_PENALTY_DEG','const',19);
 INSERT INTO "symbols" VALUES('src/combat/aim_solver.gd','Reach','enum',9);
 INSERT INTO "symbols" VALUES('src/combat/bomb_bay.gd','BombBay','class_name',10);
@@ -20659,17 +20664,17 @@ INSERT INTO "symbols" VALUES('src/combat/projectile_pool.gd','tracer_color','fun
 INSERT INTO "symbols" VALUES('src/combat/projectile_pool.gd','has_tracer','func',179);
 INSERT INTO "symbols" VALUES('src/combat/projectile_pool.gd','visible_tracer_count','func',184);
 INSERT INTO "symbols" VALUES('src/combat/projectile_pool.gd','step','func',192);
-INSERT INTO "symbols" VALUES('src/combat/projectile_pool.gd','swept_circle_hit','func',232);
-INSERT INTO "symbols" VALUES('src/combat/projectile_pool.gd','_can_hit','func',250);
-INSERT INTO "symbols" VALUES('src/combat/projectile_pool.gd','_landing','func',270);
-INSERT INTO "symbols" VALUES('src/combat/projectile_pool.gd','_meets_height','func',278);
-INSERT INTO "symbols" VALUES('src/combat/projectile_pool.gd','_drawn_height','func',294);
-INSERT INTO "symbols" VALUES('src/combat/projectile_pool.gd','_resolve_hit','func',298);
-INSERT INTO "symbols" VALUES('src/combat/projectile_pool.gd','_release','func',316);
-INSERT INTO "symbols" VALUES('src/combat/projectile_pool.gd','_allocate','func',328);
-INSERT INTO "symbols" VALUES('src/combat/projectile_pool.gd','_update_tracers','func',356);
-INSERT INTO "symbols" VALUES('src/combat/projectile_pool.gd','_tracer_transform','func',365);
-INSERT INTO "symbols" VALUES('src/combat/projectile_pool.gd','_tracer_mesh','func',377);
+INSERT INTO "symbols" VALUES('src/combat/projectile_pool.gd','swept_circle_hit','func',235);
+INSERT INTO "symbols" VALUES('src/combat/projectile_pool.gd','_can_hit','func',253);
+INSERT INTO "symbols" VALUES('src/combat/projectile_pool.gd','_landing','func',273);
+INSERT INTO "symbols" VALUES('src/combat/projectile_pool.gd','_meets_height','func',281);
+INSERT INTO "symbols" VALUES('src/combat/projectile_pool.gd','_drawn_height','func',297);
+INSERT INTO "symbols" VALUES('src/combat/projectile_pool.gd','_resolve_hit','func',301);
+INSERT INTO "symbols" VALUES('src/combat/projectile_pool.gd','_release','func',319);
+INSERT INTO "symbols" VALUES('src/combat/projectile_pool.gd','_allocate','func',331);
+INSERT INTO "symbols" VALUES('src/combat/projectile_pool.gd','_update_tracers','func',359);
+INSERT INTO "symbols" VALUES('src/combat/projectile_pool.gd','_tracer_transform','func',368);
+INSERT INTO "symbols" VALUES('src/combat/projectile_pool.gd','_tracer_mesh','func',380);
 INSERT INTO "symbols" VALUES('src/combat/projectile_pool.gd','projectile_hit','signal',17);
 INSERT INTO "symbols" VALUES('src/combat/projectile_pool.gd','flak_burst','signal',19);
 INSERT INTO "symbols" VALUES('src/combat/projectile_pool.gd','ground_struck','signal',21);
@@ -27058,5 +27063,5 @@ SELECT d.* FROM artifact_dependencies d
 LEFT JOIN artifacts a ON a.path = d.to_path AND a.status = 'active'
 WHERE a.path IS NULL;
 DELETE FROM "sqlite_sequence";
-INSERT INTO "sqlite_sequence" VALUES('runs',146);
+INSERT INTO "sqlite_sequence" VALUES('runs',147);
 COMMIT;
