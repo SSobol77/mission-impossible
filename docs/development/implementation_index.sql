@@ -4986,6 +4986,26 @@ INSERT INTO "artifact_changes" VALUES(129,'docs/10-roadmap.md','modified',NULL,2
 INSERT INTO "artifact_changes" VALUES(129,'docs/12-multiplayer.md','added',NULL,204,0);
 INSERT INTO "artifact_changes" VALUES(129,'docs/backlog/M9-multiplayer.md','added',NULL,120,0);
 INSERT INTO "artifact_changes" VALUES(129,'tools/impl_index.py','modified',NULL,1,0);
+INSERT INTO "artifact_changes" VALUES(130,'CLAUDE.md','modified',NULL,1,1);
+INSERT INTO "artifact_changes" VALUES(130,'docs/03-architecture.md','modified',NULL,4,2);
+INSERT INTO "artifact_changes" VALUES(130,'docs/12-multiplayer.md','modified',NULL,6,3);
+INSERT INTO "artifact_changes" VALUES(130,'docs/backlog/M9-multiplayer.md','modified',NULL,2,2);
+INSERT INTO "artifact_changes" VALUES(130,'src/net/aircraft_net_state.gd','added',NULL,82,0);
+INSERT INTO "artifact_changes" VALUES(130,'src/net/aircraft_net_state.gd.uid','added',NULL,1,0);
+INSERT INTO "artifact_changes" VALUES(130,'src/net/loopback_transport.gd','added',NULL,178,0);
+INSERT INTO "artifact_changes" VALUES(130,'src/net/loopback_transport.gd.uid','added',NULL,1,0);
+INSERT INTO "artifact_changes" VALUES(130,'src/net/net_codec.gd','added',NULL,83,0);
+INSERT INTO "artifact_changes" VALUES(130,'src/net/net_codec.gd.uid','added',NULL,1,0);
+INSERT INTO "artifact_changes" VALUES(130,'src/net/net_message.gd','added',NULL,328,0);
+INSERT INTO "artifact_changes" VALUES(130,'src/net/net_message.gd.uid','added',NULL,1,0);
+INSERT INTO "artifact_changes" VALUES(130,'src/net/net_transport.gd','added',NULL,49,0);
+INSERT INTO "artifact_changes" VALUES(130,'src/net/net_transport.gd.uid','added',NULL,1,0);
+INSERT INTO "artifact_changes" VALUES(130,'tests/tools/test_check_architecture.py','modified',NULL,10,0);
+INSERT INTO "artifact_changes" VALUES(130,'tests/unit/net/test_loopback_transport.gd','added',NULL,125,0);
+INSERT INTO "artifact_changes" VALUES(130,'tests/unit/net/test_loopback_transport.gd.uid','added',NULL,1,0);
+INSERT INTO "artifact_changes" VALUES(130,'tests/unit/net/test_net_codec.gd','added',NULL,207,0);
+INSERT INTO "artifact_changes" VALUES(130,'tests/unit/net/test_net_codec.gd.uid','added',NULL,1,0);
+INSERT INTO "artifact_changes" VALUES(130,'tools/check_architecture.py','modified',NULL,11,1);
 CREATE TABLE artifact_dependencies (
     from_path TEXT NOT NULL REFERENCES artifacts(path),
     to_path   TEXT NOT NULL,                       -- may point to a not-yet-indexed path
@@ -5705,6 +5725,14 @@ INSERT INTO "artifact_dependencies" VALUES('src/mission/wingman_squad.gd','src/d
 INSERT INTO "artifact_dependencies" VALUES('src/mission/wingman_squad.gd','src/flight/aircraft.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('src/mission/wingman_squad.gd','src/flight/aircraft.tscn','preload');
 INSERT INTO "artifact_dependencies" VALUES('src/mission/wingman_squad.gd','src/flight/flight_sandbox.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('src/net/aircraft_net_state.gd','src/data/altitude_band.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('src/net/loopback_transport.gd','src/net/net_transport.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('src/net/loopback_transport.gd','src/net/net_transport.gd','extends');
+INSERT INTO "artifact_dependencies" VALUES('src/net/net_codec.gd','src/net/net_message.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('src/net/net_codec.gd','src/net/net_transport.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('src/net/net_message.gd','src/data/team.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('src/net/net_message.gd','src/input/control_intent.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('src/net/net_message.gd','src/net/aircraft_net_state.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('src/ui/boot/benchmark_launcher.gd','content/missions/benchmark/mission.tres','ext_resource');
 INSERT INTO "artifact_dependencies" VALUES('src/ui/boot/benchmark_launcher.gd','src/core/scene_router.gd','autoload');
 INSERT INTO "artifact_dependencies" VALUES('src/ui/boot/benchmark_launcher.gd','src/mission/mission_controller.gd','class_ref');
@@ -7454,6 +7482,15 @@ INSERT INTO "artifact_dependencies" VALUES('tests/unit/mission/test_tutorial_obj
 INSERT INTO "artifact_dependencies" VALUES('tests/unit/mission/test_tutorial_objective.gd','src/mission/mission_director.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('tests/unit/mission/test_tutorial_objective.gd','src/mission/objective_runtime.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('tests/unit/mission/test_tutorial_objective.gd','tests/support/fake_mission_world.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tests/unit/net/test_loopback_transport.gd','src/net/loopback_transport.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tests/unit/net/test_loopback_transport.gd','src/net/net_transport.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tests/unit/net/test_net_codec.gd','src/data/altitude_band.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tests/unit/net/test_net_codec.gd','src/data/team.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tests/unit/net/test_net_codec.gd','src/input/control_intent.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tests/unit/net/test_net_codec.gd','src/net/aircraft_net_state.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tests/unit/net/test_net_codec.gd','src/net/net_codec.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tests/unit/net/test_net_codec.gd','src/net/net_message.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tests/unit/net/test_net_codec.gd','src/net/net_transport.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('tests/unit/ui/test_frame_stats.gd','src/ui/debug/frame_stats.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('tests/unit/ui/test_icon_set.gd','src/data/mission/destroy_targets_def.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('tests/unit/ui/test_icon_set.gd','src/data/mission/escort_unit_def.gd','class_ref');
@@ -9588,13 +9625,13 @@ CREATE TABLE artifacts (
     created_run  INTEGER REFERENCES runs(id),
     last_run     INTEGER REFERENCES runs(id)
 );
-INSERT INTO "artifacts" VALUES('CLAUDE.md','doc','root','active',1,127);
+INSERT INTO "artifacts" VALUES('CLAUDE.md','doc','root','active',1,130);
 INSERT INTO "artifacts" VALUES('README.md','doc','root','active',1,67);
 INSERT INTO "artifacts" VALUES('tools/impl_index.py','tool','tools','active',1,129);
 INSERT INTO "artifacts" VALUES('tools/sync_backlog.py','tool','tools','active',1,81);
 INSERT INTO "artifacts" VALUES('docs/01-game-design.md','doc','docs','active',1,129);
 INSERT INTO "artifacts" VALUES('docs/02-tech-stack.md','doc','docs','active',1,129);
-INSERT INTO "artifacts" VALUES('docs/03-architecture.md','doc','docs','active',1,124);
+INSERT INTO "artifacts" VALUES('docs/03-architecture.md','doc','docs','active',1,130);
 INSERT INTO "artifacts" VALUES('docs/04-aircraft-units.md','doc','docs','active',1,115);
 INSERT INTO "artifacts" VALUES('docs/05-campaign-missions.md','doc','docs','active',1,115);
 INSERT INTO "artifacts" VALUES('docs/06-controls-ux.md','doc','docs','active',1,128);
@@ -10776,8 +10813,8 @@ INSERT INTO "artifacts" VALUES('tests/unit/core/test_event_log.gd.uid','test','u
 INSERT INTO "artifacts" VALUES('tests/unit/core/test_game_clock.gd.uid','test','unit','deleted',7,7);
 INSERT INTO "artifacts" VALUES('tests/unit/core/test_rng.gd.uid','test','unit','deleted',7,7);
 INSERT INTO "artifacts" VALUES('.github/workflows/ci.yml','config','ci','active',8,114);
-INSERT INTO "artifacts" VALUES('tests/tools/test_check_architecture.py','test','tools','active',10,10);
-INSERT INTO "artifacts" VALUES('tools/check_architecture.py','tool','tools','active',10,10);
+INSERT INTO "artifacts" VALUES('tests/tools/test_check_architecture.py','test','tools','active',10,130);
+INSERT INTO "artifacts" VALUES('tools/check_architecture.py','tool','tools','active',10,130);
 INSERT INTO "artifacts" VALUES('export_presets.cfg','config','root','active',11,119);
 INSERT INTO "artifacts" VALUES('tools/export_linux.sh','tool','tools','active',11,100);
 INSERT INTO "artifacts" VALUES('.github/workflows/build-linux.yml','config','ci','active',11,109);
@@ -12848,8 +12885,22 @@ INSERT INTO "artifacts" VALUES('src/fx/render_warmup.gd.uid','other','fx','delet
 INSERT INTO "artifacts" VALUES('tests/integration/fx/test_render_warmup.gd.uid','test','integration','deleted',124,124);
 INSERT INTO "artifacts" VALUES('tools/ios_simulator_smoke.sh','tool','tools','active',126,127);
 INSERT INTO "artifacts" VALUES('.github/workflows/test-ios-simulator.yml','config','ci','active',126,127);
-INSERT INTO "artifacts" VALUES('docs/12-multiplayer.md','doc','docs','active',129,129);
-INSERT INTO "artifacts" VALUES('docs/backlog/M9-multiplayer.md','doc','docs','active',129,129);
+INSERT INTO "artifacts" VALUES('docs/12-multiplayer.md','doc','docs','active',129,130);
+INSERT INTO "artifacts" VALUES('docs/backlog/M9-multiplayer.md','doc','docs','active',129,130);
+INSERT INTO "artifacts" VALUES('src/net/aircraft_net_state.gd','script','net','active',130,130);
+INSERT INTO "artifacts" VALUES('src/net/loopback_transport.gd','script','net','active',130,130);
+INSERT INTO "artifacts" VALUES('src/net/net_codec.gd','script','net','active',130,130);
+INSERT INTO "artifacts" VALUES('src/net/net_message.gd','script','net','active',130,130);
+INSERT INTO "artifacts" VALUES('src/net/net_transport.gd','script','net','active',130,130);
+INSERT INTO "artifacts" VALUES('tests/unit/net/test_loopback_transport.gd','test','unit','active',130,130);
+INSERT INTO "artifacts" VALUES('tests/unit/net/test_net_codec.gd','test','unit','active',130,130);
+INSERT INTO "artifacts" VALUES('src/net/aircraft_net_state.gd.uid','other','net','active',130,130);
+INSERT INTO "artifacts" VALUES('src/net/loopback_transport.gd.uid','other','net','active',130,130);
+INSERT INTO "artifacts" VALUES('src/net/net_codec.gd.uid','other','net','active',130,130);
+INSERT INTO "artifacts" VALUES('src/net/net_message.gd.uid','other','net','active',130,130);
+INSERT INTO "artifacts" VALUES('src/net/net_transport.gd.uid','other','net','active',130,130);
+INSERT INTO "artifacts" VALUES('tests/unit/net/test_loopback_transport.gd.uid','test','unit','active',130,130);
+INSERT INTO "artifacts" VALUES('tests/unit/net/test_net_codec.gd.uid','test','unit','active',130,130);
 CREATE TABLE decisions (
     id       TEXT PRIMARY KEY,                     -- 'ADR-001', 'D-5'
     title    TEXT NOT NULL,
@@ -17657,6 +17708,26 @@ INSERT INTO "issue_artifacts" VALUES('M9-01','docs/10-roadmap.md',129);
 INSERT INTO "issue_artifacts" VALUES('M9-01','docs/12-multiplayer.md',129);
 INSERT INTO "issue_artifacts" VALUES('M9-01','docs/backlog/M9-multiplayer.md',129);
 INSERT INTO "issue_artifacts" VALUES('M9-01','tools/impl_index.py',129);
+INSERT INTO "issue_artifacts" VALUES('M9-02','CLAUDE.md',130);
+INSERT INTO "issue_artifacts" VALUES('M9-02','docs/03-architecture.md',130);
+INSERT INTO "issue_artifacts" VALUES('M9-02','docs/12-multiplayer.md',130);
+INSERT INTO "issue_artifacts" VALUES('M9-02','docs/backlog/M9-multiplayer.md',130);
+INSERT INTO "issue_artifacts" VALUES('M9-02','src/net/aircraft_net_state.gd',130);
+INSERT INTO "issue_artifacts" VALUES('M9-02','src/net/aircraft_net_state.gd.uid',130);
+INSERT INTO "issue_artifacts" VALUES('M9-02','src/net/loopback_transport.gd',130);
+INSERT INTO "issue_artifacts" VALUES('M9-02','src/net/loopback_transport.gd.uid',130);
+INSERT INTO "issue_artifacts" VALUES('M9-02','src/net/net_codec.gd',130);
+INSERT INTO "issue_artifacts" VALUES('M9-02','src/net/net_codec.gd.uid',130);
+INSERT INTO "issue_artifacts" VALUES('M9-02','src/net/net_message.gd',130);
+INSERT INTO "issue_artifacts" VALUES('M9-02','src/net/net_message.gd.uid',130);
+INSERT INTO "issue_artifacts" VALUES('M9-02','src/net/net_transport.gd',130);
+INSERT INTO "issue_artifacts" VALUES('M9-02','src/net/net_transport.gd.uid',130);
+INSERT INTO "issue_artifacts" VALUES('M9-02','tests/tools/test_check_architecture.py',130);
+INSERT INTO "issue_artifacts" VALUES('M9-02','tests/unit/net/test_loopback_transport.gd',130);
+INSERT INTO "issue_artifacts" VALUES('M9-02','tests/unit/net/test_loopback_transport.gd.uid',130);
+INSERT INTO "issue_artifacts" VALUES('M9-02','tests/unit/net/test_net_codec.gd',130);
+INSERT INTO "issue_artifacts" VALUES('M9-02','tests/unit/net/test_net_codec.gd.uid',130);
+INSERT INTO "issue_artifacts" VALUES('M9-02','tools/check_architecture.py',130);
 CREATE TABLE issue_dependencies (
     issue_id      TEXT NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
     depends_on_id TEXT NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
@@ -17912,7 +17983,7 @@ INSERT INTO "issues" VALUES('M6-10','M6','Android emulator export with Compatibi
 INSERT INTO "issues" VALUES('M8-09','M8','Localise the remaining hardcoded UI text','["area:ui", "prio:P1", "size:S", "type:bug"]',203,'in_progress','2026-12-22T06:19:29+00:00');
 INSERT INTO "issues" VALUES('M7-12','M7','Drones in campaign missions','["area:gameplay", "prio:P2", "size:M", "type:content"]',209,'done','2026-12-22T08:28:19+00:00');
 INSERT INTO "issues" VALUES('M9-01','M9','Multiplayer design and ADR-012','["area:core", "prio:P0", "size:S", "type:docs"]',227,'done','2026-12-23T06:51:55+00:00');
-INSERT INTO "issues" VALUES('M9-02','M9','Packet codec, transport interface and loopback transport','["area:core", "prio:P0", "size:M", "type:tech"]',228,'planned','2026-12-23T06:49:50+00:00');
+INSERT INTO "issues" VALUES('M9-02','M9','Packet codec, transport interface and loopback transport','["area:core", "prio:P0", "size:M", "type:tech"]',228,'done','2026-12-23T07:06:07+00:00');
 INSERT INTO "issues" VALUES('M9-03','M9','ENet LAN transport, host discovery and address code','["area:core", "prio:P0", "size:M", "type:feature"]',229,'planned','2026-12-23T06:49:50+00:00');
 INSERT INTO "issues" VALUES('M9-04','M9','Host-authoritative duel session with guest prediction','["area:mission", "prio:P0", "size:L", "type:feature"]',230,'planned','2026-12-23T06:49:50+00:00');
 INSERT INTO "issues" VALUES('M9-05','M9','Duel rules and match flow','["area:mission", "prio:P0", "size:M", "type:feature"]',231,'planned','2026-12-23T06:49:50+00:00');
@@ -18093,6 +18164,7 @@ INSERT INTO "runs" VALUES(126,'M8-07','implementation','claude/project-thread-63
 INSERT INTO "runs" VALUES(127,'M8-07','implementation','claude/project-thread-63oj7k','origin/develop','7be3476b18418239316201e0e78fb822cac185bc8a2f529f5356b548e48a79df',NULL,'claude','2026-12-23T01:35:48+00:00','2026-12-23T01:35:49+00:00','partial','iOS Simulator smoke test working on macos-26-intel: x86_64 build with no-op AccessKit stubs, Compatibility renderer as project setting for the simulator export, absolute simctl log paths, launch retries, crash stack diagnosis, SIGPIPE-safe running check, benchmark opt-in. build-ios.yml also on macos-26-intel (arm64 runner shortage).',NULL,NULL);
 INSERT INTO "runs" VALUES(128,'M8-07','fix','claude/project-thread-b95k1k','origin/develop','a25c06806eaf804fb96bbc9d0cedc5cd4fd5058405baed9a831e390b570afb73',NULL,'claude','2026-12-23T05:53:05+00:00','2026-12-23T06:07:52+00:00','done','HUD layout at 1.5x text (status panel, radio box), edge arrows clear of text, TOUCH_*/BAND_* keys in 4 languages, credits visible on 4:3 tablets; probe checks and tests',NULL,NULL);
 INSERT INTO "runs" VALUES(129,'M9-01','planning','ssobol77/project-thread-0xhb33','origin/develop','a36967d0c634923cd323e894fcfb350ce67de261390bbeed5a38ead65656be61',NULL,'claude','2026-12-23T06:49:50+00:00','2026-12-23T06:51:55+00:00','done','Multiplayer design docs/12, ADR-012, M9 backlog (12 issues)',240,0);
+INSERT INTO "runs" VALUES(130,'M9-02','implementation','ssobol77/project-thread-0xhb33','origin/develop','a7cde65e3d53627647e7f1839adf6b61bf0de26c9d66af6d99c252ddccbdcb5b',NULL,'claude','2026-12-23T07:02:14+00:00','2026-12-23T07:06:07+00:00','done','src/net: NetTransport, LoopbackTransport, NetCodec/NetMessage, architecture rule R6',15,0);
 CREATE TABLE symbols (
     path TEXT NOT NULL REFERENCES artifacts(path),
     name TEXT NOT NULL,
@@ -20529,6 +20601,69 @@ INSERT INTO "symbols" VALUES('src/mission/wingman_squad.gd','wingman_lost','sign
 INSERT INTO "symbols" VALUES('src/mission/wingman_squad.gd','AIRCRAFT_SCENE','const',16);
 INSERT INTO "symbols" VALUES('src/mission/wingman_squad.gd','TARGET_CONE_DEG','const',19);
 INSERT INTO "symbols" VALUES('src/mission/wingman_squad.gd','TARGET_RANGE_M','const',20);
+INSERT INTO "symbols" VALUES('src/net/aircraft_net_state.gd','AircraftNetState','class_name',4);
+INSERT INTO "symbols" VALUES('src/net/aircraft_net_state.gd','write','func',28);
+INSERT INTO "symbols" VALUES('src/net/aircraft_net_state.gd','read','func',47);
+INSERT INTO "symbols" VALUES('src/net/aircraft_net_state.gd','is_valid','func',70);
+INSERT INTO "symbols" VALUES('src/net/aircraft_net_state.gd','BYTES','const',6);
+INSERT INTO "symbols" VALUES('src/net/aircraft_net_state.gd','MAX_COORDINATE','const',9);
+INSERT INTO "symbols" VALUES('src/net/aircraft_net_state.gd','MAX_SPEED','const',10);
+INSERT INTO "symbols" VALUES('src/net/aircraft_net_state.gd','MAX_HP','const',11);
+INSERT INTO "symbols" VALUES('src/net/aircraft_net_state.gd','UNLIMITED_AMMO','const',13);
+INSERT INTO "symbols" VALUES('src/net/loopback_transport.gd','LoopbackTransport','class_name',7);
+INSERT INTO "symbols" VALUES('src/net/loopback_transport.gd','_init','func',44);
+INSERT INTO "symbols" VALUES('src/net/loopback_transport.gd','create_pair','func',52);
+INSERT INTO "symbols" VALUES('src/net/loopback_transport.gd','set_conditions','func',61);
+INSERT INTO "symbols" VALUES('src/net/loopback_transport.gd','poll','func',66);
+INSERT INTO "symbols" VALUES('src/net/loopback_transport.gd','send','func',85);
+INSERT INTO "symbols" VALUES('src/net/loopback_transport.gd','close','func',109);
+INSERT INTO "symbols" VALUES('src/net/loopback_transport.gd','is_link_up','func',122);
+INSERT INTO "symbols" VALUES('src/net/loopback_transport.gd','round_trip_ms','func',126);
+INSERT INTO "symbols" VALUES('src/net/loopback_transport.gd','_linked_peer','func',130);
+INSERT INTO "symbols" VALUES('src/net/loopback_transport.gd','_shut','func',135);
+INSERT INTO "symbols" VALUES('src/net/loopback_transport.gd','_draw_delay','func',141);
+INSERT INTO "symbols" VALUES('src/net/loopback_transport.gd','_retransmit_ticks','func',145);
+INSERT INTO "symbols" VALUES('src/net/loopback_transport.gd','_enqueue','func',149);
+INSERT INTO "symbols" VALUES('src/net/loopback_transport.gd','_push_reliable','func',162);
+INSERT INTO "symbols" VALUES('src/net/loopback_transport.gd','_next_due','func',171);
+INSERT INTO "symbols" VALUES('src/net/loopback_transport.gd','RETRANSMIT_MIN_TICKS','const',9);
+INSERT INTO "symbols" VALUES('src/net/loopback_transport.gd','MAX_QUEUE','const',12);
+INSERT INTO "symbols" VALUES('src/net/net_codec.gd','NetCodec','class_name',7);
+INSERT INTO "symbols" VALUES('src/net/net_codec.gd','encode','func',14);
+INSERT INTO "symbols" VALUES('src/net/net_codec.gd','decode','func',28);
+INSERT INTO "symbols" VALUES('src/net/net_codec.gd','peek_version','func',46);
+INSERT INTO "symbols" VALUES('src/net/net_codec.gd','is_newer_sequence','func',53);
+INSERT INTO "symbols" VALUES('src/net/net_codec.gd','_create','func',56);
+INSERT INTO "symbols" VALUES('src/net/net_codec.gd','MAGIC','const',9);
+INSERT INTO "symbols" VALUES('src/net/net_codec.gd','PROTOCOL_VERSION','const',12);
+INSERT INTO "symbols" VALUES('src/net/net_codec.gd','HEADER_BYTES','const',13);
+INSERT INTO "symbols" VALUES('src/net/net_message.gd','NetMessage','class_name',6);
+INSERT INTO "symbols" VALUES('src/net/net_message.gd','type','func',13);
+INSERT INTO "symbols" VALUES('src/net/net_message.gd','accepts_size','func',21);
+INSERT INTO "symbols" VALUES('src/net/net_message.gd','write','func',23);
+INSERT INTO "symbols" VALUES('src/net/net_message.gd','read','func',30);
+INSERT INTO "symbols" VALUES('src/net/net_message.gd','quantize','func',198);
+INSERT INTO "symbols" VALUES('src/net/net_message.gd','_buttons','func',203);
+INSERT INTO "symbols" VALUES('src/net/net_message.gd','MAX_INTENTS','const',143);
+INSERT INTO "symbols" VALUES('src/net/net_message.gd','INTENT_BYTES','const',145);
+INSERT INTO "symbols" VALUES('src/net/net_message.gd','STEER_SCALE','const',146);
+INSERT INTO "symbols" VALUES('src/net/net_message.gd','ALTITUDE_SHIFT','const',147);
+INSERT INTO "symbols" VALUES('src/net/net_message.gd','BUTTON_MASK','const',148);
+INSERT INTO "symbols" VALUES('src/net/net_message.gd','Type','enum',8);
+INSERT INTO "symbols" VALUES('src/net/net_message.gd','Reason','enum',91);
+INSERT INTO "symbols" VALUES('src/net/net_message.gd','Kind','enum',240);
+INSERT INTO "symbols" VALUES('src/net/net_transport.gd','NetTransport','class_name',11);
+INSERT INTO "symbols" VALUES('src/net/net_transport.gd','poll','func',22);
+INSERT INTO "symbols" VALUES('src/net/net_transport.gd','send','func',29);
+INSERT INTO "symbols" VALUES('src/net/net_transport.gd','close','func',35);
+INSERT INTO "symbols" VALUES('src/net/net_transport.gd','is_link_up','func',37);
+INSERT INTO "symbols" VALUES('src/net/net_transport.gd','round_trip_ms','func',44);
+INSERT INTO "symbols" VALUES('src/net/net_transport.gd','is_valid_size','func',46);
+INSERT INTO "symbols" VALUES('src/net/net_transport.gd','connected','signal',13);
+INSERT INTO "symbols" VALUES('src/net/net_transport.gd','disconnected','signal',15);
+INSERT INTO "symbols" VALUES('src/net/net_transport.gd','packet_received','signal',16);
+INSERT INTO "symbols" VALUES('src/net/net_transport.gd','MAX_PACKET_BYTES','const',21);
+INSERT INTO "symbols" VALUES('src/net/net_transport.gd','Channel','enum',17);
 INSERT INTO "symbols" VALUES('src/ui/boot/benchmark_launcher.gd','BenchmarkLauncher','class_name',8);
 INSERT INTO "symbols" VALUES('src/ui/boot/benchmark_launcher.gd','requested','func',14);
 INSERT INTO "symbols" VALUES('src/ui/boot/benchmark_launcher.gd','params','func',21);
@@ -22903,6 +23038,32 @@ INSERT INTO "symbols" VALUES('tests/unit/mission/test_tutorial_objective.gd','DR
 INSERT INTO "symbols" VALUES('tests/unit/mission/test_tutorial_objective.gd','DRONE_AI','const',8);
 INSERT INTO "symbols" VALUES('tests/unit/mission/test_tutorial_objective.gd','MAP','const',9);
 INSERT INTO "symbols" VALUES('tests/unit/mission/test_tutorial_objective.gd','DT','const',10);
+INSERT INTO "symbols" VALUES('tests/unit/net/test_loopback_transport.gd','before_test','func',9);
+INSERT INTO "symbols" VALUES('tests/unit/net/test_loopback_transport.gd','_pair','func',17);
+INSERT INTO "symbols" VALUES('tests/unit/net/test_loopback_transport.gd','_on_packet','func',28);
+INSERT INTO "symbols" VALUES('tests/unit/net/test_loopback_transport.gd','_on_disconnected','func',32);
+INSERT INTO "symbols" VALUES('tests/unit/net/test_loopback_transport.gd','_packet','func',36);
+INSERT INTO "symbols" VALUES('tests/unit/net/test_loopback_transport.gd','_send_all','func',43);
+INSERT INTO "symbols" VALUES('tests/unit/net/test_loopback_transport.gd','test_send_needs_a_link_and_a_valid_size','func',51);
+INSERT INTO "symbols" VALUES('tests/unit/net/test_loopback_transport.gd','test_delay_is_counted_in_receiver_polls','func',65);
+INSERT INTO "symbols" VALUES('tests/unit/net/test_loopback_transport.gd','test_reliable_packets_arrive_once_and_in_order','func',76);
+INSERT INTO "symbols" VALUES('tests/unit/net/test_loopback_transport.gd','test_unreliable_packets_are_lost_duplicated_and_reordered','func',84);
+INSERT INTO "symbols" VALUES('tests/unit/net/test_loopback_transport.gd','test_same_seed_gives_the_same_deliveries','func',101);
+INSERT INTO "symbols" VALUES('tests/unit/net/test_loopback_transport.gd','test_close_reaches_the_peer_after_pending_reliable_packets','func',112);
+INSERT INTO "symbols" VALUES('tests/unit/net/test_loopback_transport.gd','COUNT','const',4);
+INSERT INTO "symbols" VALUES('tests/unit/net/test_net_codec.gd','_state','func',7);
+INSERT INTO "symbols" VALUES('tests/unit/net/test_net_codec.gd','_intent','func',23);
+INSERT INTO "symbols" VALUES('tests/unit/net/test_net_codec.gd','_samples','func',30);
+INSERT INTO "symbols" VALUES('tests/unit/net/test_net_codec.gd','test_every_type_survives_a_round_trip','func',70);
+INSERT INTO "symbols" VALUES('tests/unit/net/test_net_codec.gd','test_decoded_values_are_the_sent_ones','func',84);
+INSERT INTO "symbols" VALUES('tests/unit/net/test_net_codec.gd','test_quantized_intent_is_what_the_host_receives','func',103);
+INSERT INTO "symbols" VALUES('tests/unit/net/test_net_codec.gd','test_input_frame_keeps_only_the_newest_intents','func',114);
+INSERT INTO "symbols" VALUES('tests/unit/net/test_net_codec.gd','test_truncated_and_extended_packets_are_refused','func',124);
+INSERT INTO "symbols" VALUES('tests/unit/net/test_net_codec.gd','test_foreign_header_is_refused','func',134);
+INSERT INTO "symbols" VALUES('tests/unit/net/test_net_codec.gd','test_values_out_of_range_are_refused','func',150);
+INSERT INTO "symbols" VALUES('tests/unit/net/test_net_codec.gd','test_random_packets_never_yield_invalid_values','func',172);
+INSERT INTO "symbols" VALUES('tests/unit/net/test_net_codec.gd','test_sequence_comparison_wraps','func',201);
+INSERT INTO "symbols" VALUES('tests/unit/net/test_net_codec.gd','RANDOM_PACKETS','const',5);
 INSERT INTO "symbols" VALUES('tests/unit/test_sanity.gd','test_physics_tick_is_60_hz','func',4);
 INSERT INTO "symbols" VALUES('tests/unit/test_sanity.gd','test_renderer_is_mobile_with_fallback','func',9);
 INSERT INTO "symbols" VALUES('tests/unit/ui/test_frame_stats.gd','test_percentiles_nearest_rank','func',3);
@@ -22967,10 +23128,10 @@ INSERT INTO "symbols" VALUES('tools/capture_screenshot.gd','_process','func',31)
 INSERT INTO "symbols" VALUES('tools/capture_screenshot.gd','_inject_touches','func',45);
 INSERT INTO "symbols" VALUES('tools/capture_screenshot.gd','_touch','func',60);
 INSERT INTO "symbols" VALUES('tools/capture_screenshot.gd','_drag','func',68);
-INSERT INTO "symbols" VALUES('tools/check_architecture.py','strip_comment','func',32);
-INSERT INTO "symbols" VALUES('tools/check_architecture.py','gameplay_class_names','func',52);
-INSERT INTO "symbols" VALUES('tools/check_architecture.py','check','func',64);
-INSERT INTO "symbols" VALUES('tools/check_architecture.py','main','func',101);
+INSERT INTO "symbols" VALUES('tools/check_architecture.py','strip_comment','func',35);
+INSERT INTO "symbols" VALUES('tools/check_architecture.py','gameplay_class_names','func',55);
+INSERT INTO "symbols" VALUES('tools/check_architecture.py','check','func',67);
+INSERT INTO "symbols" VALUES('tools/check_architecture.py','main','func',111);
 INSERT INTO "symbols" VALUES('tools/check_assets.py','glb_mesh_triangles','func',52);
 INSERT INTO "symbols" VALUES('tools/check_assets.py','glb_triangles','func',79);
 INSERT INTO "symbols" VALUES('tools/check_assets.py','tri_budget','func',84);
@@ -23957,5 +24118,5 @@ SELECT d.* FROM artifact_dependencies d
 LEFT JOIN artifacts a ON a.path = d.to_path AND a.status = 'active'
 WHERE a.path IS NULL;
 DELETE FROM "sqlite_sequence";
-INSERT INTO "sqlite_sequence" VALUES('runs',129);
+INSERT INTO "sqlite_sequence" VALUES('runs',130);
 COMMIT;
