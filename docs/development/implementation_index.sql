@@ -5192,6 +5192,20 @@ INSERT INTO "artifact_changes" VALUES(137,'tests/integration/test_main_menu_scen
 INSERT INTO "artifact_changes" VALUES(137,'tests/unit/net/test_duel_identity.gd','added',NULL,46,0);
 INSERT INTO "artifact_changes" VALUES(137,'tests/unit/net/test_duel_identity.gd.uid','added',NULL,1,0);
 INSERT INTO "artifact_changes" VALUES(137,'tools/probe_layout.gd','modified',NULL,66,1);
+INSERT INTO "artifact_changes" VALUES(138,'.github/workflows/ci.yml','modified',NULL,3,0);
+INSERT INTO "artifact_changes" VALUES(138,'CLAUDE.md','modified',NULL,1,0);
+INSERT INTO "artifact_changes" VALUES(138,'README.md','modified',NULL,3,2);
+INSERT INTO "artifact_changes" VALUES(138,'docs/01-game-design.md','modified',NULL,2,1);
+INSERT INTO "artifact_changes" VALUES(138,'docs/09-testing-qa.md','modified',NULL,1,0);
+INSERT INTO "artifact_changes" VALUES(138,'docs/10-roadmap.md','modified',NULL,2,1);
+INSERT INTO "artifact_changes" VALUES(138,'docs/12-multiplayer.md','modified',NULL,3,3);
+INSERT INTO "artifact_changes" VALUES(138,'docs/backlog/M9-multiplayer.md','modified',NULL,1,1);
+INSERT INTO "artifact_changes" VALUES(138,'src/net/net_session.gd','modified',NULL,7,1);
+INSERT INTO "artifact_changes" VALUES(138,'tests/tools/test_duel_probe.py','added',NULL,58,0);
+INSERT INTO "artifact_changes" VALUES(138,'tools/duel_peer.gd','added',NULL,115,0);
+INSERT INTO "artifact_changes" VALUES(138,'tools/duel_peer.gd.uid','added',NULL,1,0);
+INSERT INTO "artifact_changes" VALUES(138,'tools/duel_peer.tscn','added',NULL,6,0);
+INSERT INTO "artifact_changes" VALUES(138,'tools/duel_probe.py','added',NULL,112,0);
 CREATE TABLE artifact_dependencies (
     from_path TEXT NOT NULL REFERENCES artifacts(path),
     to_path   TEXT NOT NULL,                       -- may point to a not-yet-indexed path
@@ -5225,6 +5239,7 @@ INSERT INTO "artifact_dependencies" VALUES('README.md','docs/07-performance-budg
 INSERT INTO "artifact_dependencies" VALUES('README.md','docs/08-build-release.md','doc_link');
 INSERT INTO "artifact_dependencies" VALUES('README.md','docs/09-testing-qa.md','doc_link');
 INSERT INTO "artifact_dependencies" VALUES('README.md','docs/10-roadmap.md','doc_link');
+INSERT INTO "artifact_dependencies" VALUES('README.md','docs/12-multiplayer.md','doc_link');
 INSERT INTO "artifact_dependencies" VALUES('README.md','docs/Readme_first.md','doc_link');
 INSERT INTO "artifact_dependencies" VALUES('README.md','docs/assets/README.md','doc_link');
 INSERT INTO "artifact_dependencies" VALUES('README.md','docs/development/README.md','doc_link');
@@ -7483,6 +7498,7 @@ INSERT INTO "artifact_dependencies" VALUES('tests/tools/test_check_silhouettes.p
 INSERT INTO "artifact_dependencies" VALUES('tests/tools/test_check_silhouettes.py','tools/gen_placeholder_models.py','python_import');
 INSERT INTO "artifact_dependencies" VALUES('tests/tools/test_check_ui_theme.py','tools/check_ui_theme.py','python_import');
 INSERT INTO "artifact_dependencies" VALUES('tests/tools/test_cvd_sim.py','tools/cvd_sim.py','python_import');
+INSERT INTO "artifact_dependencies" VALUES('tests/tools/test_duel_probe.py','tools/duel_probe.py','python_import');
 INSERT INTO "artifact_dependencies" VALUES('tests/tools/test_gen_aircraft_lods.py','tools/check_assets.py','python_import');
 INSERT INTO "artifact_dependencies" VALUES('tests/tools/test_gen_aircraft_lods.py','tools/gen_aircraft_lods.py','python_import');
 INSERT INTO "artifact_dependencies" VALUES('tests/tools/test_gen_ash_coast_maps.py','tools/gen_ash_coast_maps.py','python_import');
@@ -9699,6 +9715,20 @@ INSERT INTO "artifact_dependencies" VALUES('tools/content_validator.gd','src/dat
 INSERT INTO "artifact_dependencies" VALUES('tools/content_validator.gd','src/data/mission/tutorial_step_def.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('tools/content_validator.gd','src/data/weapon_def.gd','class_ref');
 INSERT INTO "artifact_dependencies" VALUES('tools/content_validator.gd','src/mission/markers/map_markers.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tools/duel_peer.gd','content/ai/fighter_pilot.tres','preload');
+INSERT INTO "artifact_dependencies" VALUES('tools/duel_peer.gd','content/multiplayer/duel.tres','preload');
+INSERT INTO "artifact_dependencies" VALUES('tools/duel_peer.gd','src/ai/ai_input_source.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tools/duel_peer.gd','src/data/ai_profile_def.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tools/duel_peer.gd','src/data/duel_def.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tools/duel_peer.gd','src/data/team.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tools/duel_peer.gd','src/input/null_input_source.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tools/duel_peer.gd','src/net/duel_game.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tools/duel_peer.gd','src/net/duel_identity.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tools/duel_peer.gd','src/net/enet_transport.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tools/duel_peer.gd','src/net/net_session.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tools/duel_peer.gd','src/ui/multiplayer/duel_controls.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tools/duel_peer.gd','src/ui/multiplayer/duel_link.gd','class_ref');
+INSERT INTO "artifact_dependencies" VALUES('tools/duel_peer.tscn','tools/duel_peer.gd','ext_resource');
 INSERT INTO "artifact_dependencies" VALUES('tools/economy_report.gd','content/campaign/blue_campaign.tres','load');
 INSERT INTO "artifact_dependencies" VALUES('tools/economy_report.gd','content/campaign/economy.tres','load');
 INSERT INTO "artifact_dependencies" VALUES('tools/economy_report.gd','src/campaign/campaign_def.gd','class_ref');
@@ -10040,11 +10070,11 @@ CREATE TABLE artifacts (
     created_run  INTEGER REFERENCES runs(id),
     last_run     INTEGER REFERENCES runs(id)
 );
-INSERT INTO "artifacts" VALUES('CLAUDE.md','doc','root','active',1,131);
-INSERT INTO "artifacts" VALUES('README.md','doc','root','active',1,67);
+INSERT INTO "artifacts" VALUES('CLAUDE.md','doc','root','active',1,138);
+INSERT INTO "artifacts" VALUES('README.md','doc','root','active',1,138);
 INSERT INTO "artifacts" VALUES('tools/impl_index.py','tool','tools','active',1,129);
 INSERT INTO "artifacts" VALUES('tools/sync_backlog.py','tool','tools','active',1,81);
-INSERT INTO "artifacts" VALUES('docs/01-game-design.md','doc','docs','active',1,129);
+INSERT INTO "artifacts" VALUES('docs/01-game-design.md','doc','docs','active',1,138);
 INSERT INTO "artifacts" VALUES('docs/02-tech-stack.md','doc','docs','active',1,136);
 INSERT INTO "artifacts" VALUES('docs/03-architecture.md','doc','docs','active',1,131);
 INSERT INTO "artifacts" VALUES('docs/04-aircraft-units.md','doc','docs','active',1,115);
@@ -10052,8 +10082,8 @@ INSERT INTO "artifacts" VALUES('docs/05-campaign-missions.md','doc','docs','acti
 INSERT INTO "artifacts" VALUES('docs/06-controls-ux.md','doc','docs','active',1,137);
 INSERT INTO "artifacts" VALUES('docs/07-performance-budgets.md','doc','docs','active',1,124);
 INSERT INTO "artifacts" VALUES('docs/08-build-release.md','doc','docs','active',1,136);
-INSERT INTO "artifacts" VALUES('docs/09-testing-qa.md','doc','docs','active',1,127);
-INSERT INTO "artifacts" VALUES('docs/10-roadmap.md','doc','docs','active',1,129);
+INSERT INTO "artifacts" VALUES('docs/09-testing-qa.md','doc','docs','active',1,138);
+INSERT INTO "artifacts" VALUES('docs/10-roadmap.md','doc','docs','active',1,138);
 INSERT INTO "artifacts" VALUES('docs/backlog/M0-foundation.md','doc','docs','active',1,1);
 INSERT INTO "artifacts" VALUES('docs/backlog/M1-flight.md','doc','docs','active',1,81);
 INSERT INTO "artifacts" VALUES('docs/backlog/M2-combat.md','doc','docs','active',1,1);
@@ -11227,7 +11257,7 @@ INSERT INTO "artifacts" VALUES('tests/integration/core/test_settings.gd.uid','te
 INSERT INTO "artifacts" VALUES('tests/unit/core/test_event_log.gd.uid','test','unit','deleted',7,7);
 INSERT INTO "artifacts" VALUES('tests/unit/core/test_game_clock.gd.uid','test','unit','deleted',7,7);
 INSERT INTO "artifacts" VALUES('tests/unit/core/test_rng.gd.uid','test','unit','deleted',7,7);
-INSERT INTO "artifacts" VALUES('.github/workflows/ci.yml','config','ci','active',8,130);
+INSERT INTO "artifacts" VALUES('.github/workflows/ci.yml','config','ci','active',8,138);
 INSERT INTO "artifacts" VALUES('tests/tools/test_check_architecture.py','test','tools','active',10,131);
 INSERT INTO "artifacts" VALUES('tools/check_architecture.py','tool','tools','active',10,131);
 INSERT INTO "artifacts" VALUES('export_presets.cfg','config','root','active',11,136);
@@ -13300,8 +13330,8 @@ INSERT INTO "artifacts" VALUES('src/fx/render_warmup.gd.uid','other','fx','delet
 INSERT INTO "artifacts" VALUES('tests/integration/fx/test_render_warmup.gd.uid','test','integration','deleted',124,124);
 INSERT INTO "artifacts" VALUES('tools/ios_simulator_smoke.sh','tool','tools','active',126,127);
 INSERT INTO "artifacts" VALUES('.github/workflows/test-ios-simulator.yml','config','ci','active',126,127);
-INSERT INTO "artifacts" VALUES('docs/12-multiplayer.md','doc','docs','active',129,137);
-INSERT INTO "artifacts" VALUES('docs/backlog/M9-multiplayer.md','doc','docs','active',129,137);
+INSERT INTO "artifacts" VALUES('docs/12-multiplayer.md','doc','docs','active',129,138);
+INSERT INTO "artifacts" VALUES('docs/backlog/M9-multiplayer.md','doc','docs','active',129,138);
 INSERT INTO "artifacts" VALUES('tests/tools/test_gen_menu_background.py','test','tools','active',130,130);
 INSERT INTO "artifacts" VALUES('assets/ui/icons/ui_neu_icon_globe.svg','asset','ui','active',130,130);
 INSERT INTO "artifacts" VALUES('assets/ui/screens/ui_neu_menu_logo.png','asset','ui','active',130,130);
@@ -13348,7 +13378,7 @@ INSERT INTO "artifacts" VALUES('src/net/duel_guest.gd','script','net','active',1
 INSERT INTO "artifacts" VALUES('src/net/duel_host.gd','script','net','active',133,134);
 INSERT INTO "artifacts" VALUES('src/net/held_input_source.gd','script','net','active',133,133);
 INSERT INTO "artifacts" VALUES('src/net/net_input_source.gd','script','net','active',133,133);
-INSERT INTO "artifacts" VALUES('src/net/net_session.gd','script','net','active',133,137);
+INSERT INTO "artifacts" VALUES('src/net/net_session.gd','script','net','active',133,138);
 INSERT INTO "artifacts" VALUES('tests/integration/net/test_duel_sync.gd','test','integration','active',133,134);
 INSERT INTO "artifacts" VALUES('tests/unit/net/test_net_input_source.gd','test','unit','active',133,133);
 INSERT INTO "artifacts" VALUES('tests/unit/net/test_net_session.gd','test','unit','active',133,133);
@@ -13384,14 +13414,19 @@ INSERT INTO "artifacts" VALUES('src/ui/multiplayer/multiplayer.tscn','scene','ui
 INSERT INTO "artifacts" VALUES('src/ui/multiplayer/multiplayer_screen.gd','script','ui','active',137,137);
 INSERT INTO "artifacts" VALUES('tests/integration/net/test_multiplayer_screen.gd','test','integration','active',137,137);
 INSERT INTO "artifacts" VALUES('tests/unit/net/test_duel_identity.gd','test','unit','active',137,137);
-INSERT INTO "artifacts" VALUES('src/net/duel_identity.gd.uid','other','net','active',137,137);
-INSERT INTO "artifacts" VALUES('src/ui/multiplayer/code_entry.gd.uid','other','ui','active',137,137);
-INSERT INTO "artifacts" VALUES('src/ui/multiplayer/duel_controls.gd.uid','other','ui','active',137,137);
-INSERT INTO "artifacts" VALUES('src/ui/multiplayer/duel_hud.gd.uid','other','ui','active',137,137);
-INSERT INTO "artifacts" VALUES('src/ui/multiplayer/duel_link.gd.uid','other','ui','active',137,137);
-INSERT INTO "artifacts" VALUES('src/ui/multiplayer/multiplayer_screen.gd.uid','other','ui','active',137,137);
-INSERT INTO "artifacts" VALUES('tests/integration/net/test_multiplayer_screen.gd.uid','test','integration','active',137,137);
-INSERT INTO "artifacts" VALUES('tests/unit/net/test_duel_identity.gd.uid','test','unit','active',137,137);
+INSERT INTO "artifacts" VALUES('src/net/duel_identity.gd.uid','other','net','deleted',137,137);
+INSERT INTO "artifacts" VALUES('src/ui/multiplayer/code_entry.gd.uid','other','ui','deleted',137,137);
+INSERT INTO "artifacts" VALUES('src/ui/multiplayer/duel_controls.gd.uid','other','ui','deleted',137,137);
+INSERT INTO "artifacts" VALUES('src/ui/multiplayer/duel_hud.gd.uid','other','ui','deleted',137,137);
+INSERT INTO "artifacts" VALUES('src/ui/multiplayer/duel_link.gd.uid','other','ui','deleted',137,137);
+INSERT INTO "artifacts" VALUES('src/ui/multiplayer/multiplayer_screen.gd.uid','other','ui','deleted',137,137);
+INSERT INTO "artifacts" VALUES('tests/integration/net/test_multiplayer_screen.gd.uid','test','integration','deleted',137,137);
+INSERT INTO "artifacts" VALUES('tests/unit/net/test_duel_identity.gd.uid','test','unit','deleted',137,137);
+INSERT INTO "artifacts" VALUES('tests/tools/test_duel_probe.py','test','tools','active',138,138);
+INSERT INTO "artifacts" VALUES('tools/duel_peer.gd','tool','tools','active',138,138);
+INSERT INTO "artifacts" VALUES('tools/duel_peer.tscn','tool','tools','active',138,138);
+INSERT INTO "artifacts" VALUES('tools/duel_probe.py','tool','tools','active',138,138);
+INSERT INTO "artifacts" VALUES('tools/duel_peer.gd.uid','tool','tools','active',138,138);
 CREATE TABLE decisions (
     id       TEXT PRIMARY KEY,                     -- 'ADR-001', 'D-5'
     title    TEXT NOT NULL,
@@ -18405,6 +18440,20 @@ INSERT INTO "issue_artifacts" VALUES('M9-06','tests/integration/test_main_menu_s
 INSERT INTO "issue_artifacts" VALUES('M9-06','tests/unit/net/test_duel_identity.gd',137);
 INSERT INTO "issue_artifacts" VALUES('M9-06','tests/unit/net/test_duel_identity.gd.uid',137);
 INSERT INTO "issue_artifacts" VALUES('M9-06','tools/probe_layout.gd',137);
+INSERT INTO "issue_artifacts" VALUES('M9-08','.github/workflows/ci.yml',138);
+INSERT INTO "issue_artifacts" VALUES('M9-08','CLAUDE.md',138);
+INSERT INTO "issue_artifacts" VALUES('M9-08','README.md',138);
+INSERT INTO "issue_artifacts" VALUES('M9-08','docs/01-game-design.md',138);
+INSERT INTO "issue_artifacts" VALUES('M9-08','docs/09-testing-qa.md',138);
+INSERT INTO "issue_artifacts" VALUES('M9-08','docs/10-roadmap.md',138);
+INSERT INTO "issue_artifacts" VALUES('M9-08','docs/12-multiplayer.md',138);
+INSERT INTO "issue_artifacts" VALUES('M9-08','docs/backlog/M9-multiplayer.md',138);
+INSERT INTO "issue_artifacts" VALUES('M9-08','src/net/net_session.gd',138);
+INSERT INTO "issue_artifacts" VALUES('M9-08','tests/tools/test_duel_probe.py',138);
+INSERT INTO "issue_artifacts" VALUES('M9-08','tools/duel_peer.gd',138);
+INSERT INTO "issue_artifacts" VALUES('M9-08','tools/duel_peer.gd.uid',138);
+INSERT INTO "issue_artifacts" VALUES('M9-08','tools/duel_peer.tscn',138);
+INSERT INTO "issue_artifacts" VALUES('M9-08','tools/duel_probe.py',138);
 CREATE TABLE issue_dependencies (
     issue_id      TEXT NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
     depends_on_id TEXT NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
@@ -18666,7 +18715,7 @@ INSERT INTO "issues" VALUES('M9-04','M9','Host-authoritative duel session with g
 INSERT INTO "issues" VALUES('M9-05','M9','Duel rules and match flow','["area:mission", "prio:P0", "size:M", "type:feature"]',231,'done','2026-12-23T08:03:03+00:00');
 INSERT INTO "issues" VALUES('M9-06','M9','Multiplayer screens: host, join, lobby, duel HUD','["area:ui", "prio:P0", "size:M", "type:feature"]',232,'done','2026-12-23T08:55:37+00:00');
 INSERT INTO "issues" VALUES('M9-07','M9','Network permissions, privacy documents and store answers','["area:platform", "prio:P0", "size:M", "type:tech"]',233,'done','2026-12-23T08:28:17+00:00');
-INSERT INTO "issues" VALUES('M9-08','M9','Two-process duel probe in CI','["area:ci", "prio:P1", "size:S", "type:test"]',234,'planned','2026-12-23T06:49:50+00:00');
+INSERT INTO "issues" VALUES('M9-08','M9','Two-process duel probe in CI','["area:ci", "prio:P1", "size:S", "type:test"]',234,'done','2026-12-23T09:14:43+00:00');
 INSERT INTO "issues" VALUES('M9-09','M9','Internet play: room codes, signalling service, WebRTC','["area:core", "prio:P1", "size:L", "type:feature"]',235,'planned','2026-12-23T06:49:50+00:00');
 INSERT INTO "issues" VALUES('M9-10','M9','Bluetooth latency spike (Android and iOS)','["area:platform", "prio:P2", "size:M", "type:tech"]',236,'planned','2026-12-23T06:49:50+00:00');
 INSERT INTO "issues" VALUES('M9-11','M9','Bluetooth play','["area:platform", "prio:P2", "size:L", "type:feature"]',237,'planned','2026-12-23T06:49:50+00:00');
@@ -18849,6 +18898,7 @@ INSERT INTO "runs" VALUES(134,'M9-05','implementation','ssobol77/project-thread-
 INSERT INTO "runs" VALUES(135,'M9-07','implementation','ssobol77/project-thread-0xhb33','origin/develop','e1b7c860727e4e1933bae53d699ecb1adb97637e00a66141a9fa4030031bc51c',NULL,'claude','2026-12-23T08:19:53+00:00','2026-12-23T08:21:34+00:00','done','Android INTERNET, iOS local network text (translated), Flatpak share=network, privacy/terms/store documents, exact permission test',249,0);
 INSERT INTO "runs" VALUES(136,'M9-07','implementation','ssobol77/project-thread-0xhb33','origin/develop','a9eaf4241dfc89260ff20d146f83bd31282e8719a010e4d4c8e5a3dbd1e594e8',NULL,'claude','2026-12-23T08:27:47+00:00','2026-12-23T08:28:17+00:00','done','Fix found by the iOS CI job: the template''s en.lproj replaces an own one; English text stays in Info.plist',249,0);
 INSERT INTO "runs" VALUES(137,'M9-06','implementation','ssobol77/project-thread-0xhb33','origin/develop','cf7d7698dabb769f1d07df2b31b9bc1044d8e8027dd0cd15d5d1eaa29134a1dc',NULL,'claude','2026-12-23T08:54:13+00:00','2026-12-23T08:55:37+00:00','done','Multiplayer screens with connection row (Wi-Fi active, Bluetooth inactive), duel identity, ready state, duel HUD, all error pages, four languages, layout audit',74,0);
+INSERT INTO "runs" VALUES(138,'M9-08','implementation','ssobol77/project-thread-0xhb33','origin/develop','3c029301d36949752c15380d4a761c7b9cf3df8bf42657c3b20913b55b4dded0',NULL,'claude','2026-12-23T09:11:53+00:00','2026-12-23T09:14:43+00:00','done','tools/duel_probe.py + duel_peer: two headless games play a duel and rematch over ENet in CI; traffic counters in NetSession; project docs updated for the Wi-Fi duel in 1.0',253,0);
 CREATE TABLE symbols (
     path TEXT NOT NULL REFERENCES artifacts(path),
     name TEXT NOT NULL,
@@ -21551,26 +21601,26 @@ INSERT INTO "symbols" VALUES('src/net/net_message.gd','Type','enum',8);
 INSERT INTO "symbols" VALUES('src/net/net_message.gd','Reason','enum',92);
 INSERT INTO "symbols" VALUES('src/net/net_message.gd','Kind','enum',244);
 INSERT INTO "symbols" VALUES('src/net/net_session.gd','NetSession','class_name',9);
-INSERT INTO "symbols" VALUES('src/net/net_session.gd','_init','func',67);
-INSERT INTO "symbols" VALUES('src/net/net_session.gd','poll','func',76);
-INSERT INTO "symbols" VALUES('src/net/net_session.gd','send','func',97);
-INSERT INTO "symbols" VALUES('src/net/net_session.gd','set_ready','func',105);
-INSERT INTO "symbols" VALUES('src/net/net_session.gd','finish_match','func',115);
-INSERT INTO "symbols" VALUES('src/net/net_session.gd','is_self_ready','func',122);
-INSERT INTO "symbols" VALUES('src/net/net_session.gd','is_peer_ready','func',126);
-INSERT INTO "symbols" VALUES('src/net/net_session.gd','close','func',133);
-INSERT INTO "symbols" VALUES('src/net/net_session.gd','_on_connected','func',143);
-INSERT INTO "symbols" VALUES('src/net/net_session.gd','_on_packet','func',151);
-INSERT INTO "symbols" VALUES('src/net/net_session.gd','_has_valid_token','func',178);
-INSERT INTO "symbols" VALUES('src/net/net_session.gd','_dispatch','func',180);
-INSERT INTO "symbols" VALUES('src/net/net_session.gd','_on_hello','func',212);
-INSERT INTO "symbols" VALUES('src/net/net_session.gd','_on_welcome','func',234);
-INSERT INTO "symbols" VALUES('src/net/net_session.gd','_on_reject','func',244);
-INSERT INTO "symbols" VALUES('src/net/net_session.gd','_on_pong','func',252);
-INSERT INTO "symbols" VALUES('src/net/net_session.gd','_reject','func',259);
-INSERT INTO "symbols" VALUES('src/net/net_session.gd','_start_when_ready','func',267);
-INSERT INTO "symbols" VALUES('src/net/net_session.gd','_run','func',276);
-INSERT INTO "symbols" VALUES('src/net/net_session.gd','_end','func',282);
+INSERT INTO "symbols" VALUES('src/net/net_session.gd','_init','func',70);
+INSERT INTO "symbols" VALUES('src/net/net_session.gd','poll','func',79);
+INSERT INTO "symbols" VALUES('src/net/net_session.gd','send','func',100);
+INSERT INTO "symbols" VALUES('src/net/net_session.gd','set_ready','func',111);
+INSERT INTO "symbols" VALUES('src/net/net_session.gd','finish_match','func',121);
+INSERT INTO "symbols" VALUES('src/net/net_session.gd','is_self_ready','func',128);
+INSERT INTO "symbols" VALUES('src/net/net_session.gd','is_peer_ready','func',132);
+INSERT INTO "symbols" VALUES('src/net/net_session.gd','close','func',139);
+INSERT INTO "symbols" VALUES('src/net/net_session.gd','_on_connected','func',149);
+INSERT INTO "symbols" VALUES('src/net/net_session.gd','_on_packet','func',157);
+INSERT INTO "symbols" VALUES('src/net/net_session.gd','_has_valid_token','func',184);
+INSERT INTO "symbols" VALUES('src/net/net_session.gd','_dispatch','func',186);
+INSERT INTO "symbols" VALUES('src/net/net_session.gd','_on_hello','func',218);
+INSERT INTO "symbols" VALUES('src/net/net_session.gd','_on_welcome','func',240);
+INSERT INTO "symbols" VALUES('src/net/net_session.gd','_on_reject','func',250);
+INSERT INTO "symbols" VALUES('src/net/net_session.gd','_on_pong','func',258);
+INSERT INTO "symbols" VALUES('src/net/net_session.gd','_reject','func',265);
+INSERT INTO "symbols" VALUES('src/net/net_session.gd','_start_when_ready','func',273);
+INSERT INTO "symbols" VALUES('src/net/net_session.gd','_run','func',282);
+INSERT INTO "symbols" VALUES('src/net/net_session.gd','_end','func',288);
 INSERT INTO "symbols" VALUES('src/net/net_session.gd','accepted','signal',13);
 INSERT INTO "symbols" VALUES('src/net/net_session.gd','started','signal',14);
 INSERT INTO "symbols" VALUES('src/net/net_session.gd','message_received','signal',16);
@@ -23555,6 +23605,7 @@ INSERT INTO "symbols" VALUES('tests/support/lan_peer.gd','LIMIT_MS','const',5);
 INSERT INTO "symbols" VALUES('tests/tools/test_app_icons.py','presets','func',21);
 INSERT INTO "symbols" VALUES('tests/tools/test_check_assets.py','make_glb','func',18);
 INSERT INTO "symbols" VALUES('tests/tools/test_check_silhouettes.py','footprint_of','func',17);
+INSERT INTO "symbols" VALUES('tests/tools/test_duel_probe.py','_report','func',14);
 INSERT INTO "symbols" VALUES('tests/tools/test_export_presets.py','_parse_cfg','func',17);
 INSERT INTO "symbols" VALUES('tests/tools/test_export_presets.py','_unquote','func',35);
 INSERT INTO "symbols" VALUES('tests/tools/test_flatpak_manifest.py','_manifest','func',28);
@@ -24356,6 +24407,22 @@ INSERT INTO "symbols" VALUES('tools/cvd_sim.py','min_distances','func',91);
 INSERT INTO "symbols" VALUES('tools/cvd_sim.py','check','func',105);
 INSERT INTO "symbols" VALUES('tools/cvd_sim.py','sheet','func',115);
 INSERT INTO "symbols" VALUES('tools/cvd_sim.py','main','func',131);
+INSERT INTO "symbols" VALUES('tools/duel_peer.gd','_ready','func',24);
+INSERT INTO "symbols" VALUES('tools/duel_peer.gd','_physics_process','func',45);
+INSERT INTO "symbols" VALUES('tools/duel_peer.gd','_on_accepted','func',55);
+INSERT INTO "symbols" VALUES('tools/duel_peer.gd','_on_match_started','func',66);
+INSERT INTO "symbols" VALUES('tools/duel_peer.gd','_on_match_ended','func',74);
+INSERT INTO "symbols" VALUES('tools/duel_peer.gd','_on_ended','func',87);
+INSERT INTO "symbols" VALUES('tools/duel_peer.gd','_fail','func',97);
+INSERT INTO "symbols" VALUES('tools/duel_peer.gd','_report','func',101);
+INSERT INTO "symbols" VALUES('tools/duel_peer.gd','DUEL','const',7);
+INSERT INTO "symbols" VALUES('tools/duel_peer.gd','PILOT','const',9);
+INSERT INTO "symbols" VALUES('tools/duel_peer.gd','LOOPBACK','const',10);
+INSERT INTO "symbols" VALUES('tools/duel_peer.gd','MATCHES','const',11);
+INSERT INTO "symbols" VALUES('tools/duel_probe.py','parse_report','func',31);
+INSERT INTO "symbols" VALUES('tools/duel_probe.py','compare','func',39);
+INSERT INTO "symbols" VALUES('tools/duel_probe.py','run','func',67);
+INSERT INTO "symbols" VALUES('tools/duel_probe.py','main','func',102);
 INSERT INTO "symbols" VALUES('tools/economy_report.gd','_initialize','func',6);
 INSERT INTO "symbols" VALUES('tools/fx_gallery.gd','_ready','func',30);
 INSERT INTO "symbols" VALUES('tools/fx_gallery.gd','_process','func',61);
@@ -25309,5 +25376,5 @@ SELECT d.* FROM artifact_dependencies d
 LEFT JOIN artifacts a ON a.path = d.to_path AND a.status = 'active'
 WHERE a.path IS NULL;
 DELETE FROM "sqlite_sequence";
-INSERT INTO "sqlite_sequence" VALUES('runs',137);
+INSERT INTO "sqlite_sequence" VALUES('runs',138);
 COMMIT;
