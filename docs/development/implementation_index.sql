@@ -4996,6 +4996,14 @@ INSERT INTO "artifact_changes" VALUES(130,'source_assets/ui/screens/ui_neu_menu_
 INSERT INTO "artifact_changes" VALUES(130,'src/ui/main_menu/main_menu.gd','modified',NULL,13,2);
 INSERT INTO "artifact_changes" VALUES(130,'src/ui/main_menu/main_menu.tscn','modified',NULL,2,2);
 INSERT INTO "artifact_changes" VALUES(130,'tests/integration/test_main_menu_scene.gd','modified',NULL,7,1);
+INSERT INTO "artifact_changes" VALUES(131,'CHANGELOG.md','modified',NULL,1,0);
+INSERT INTO "artifact_changes" VALUES(131,'assets/ui/screens/ui_neu_menu_logo.png','added',NULL,3,0);
+INSERT INTO "artifact_changes" VALUES(131,'assets/ui/screens/ui_neu_menu_logo.png.import','added',NULL,43,0);
+INSERT INTO "artifact_changes" VALUES(131,'docs/06-controls-ux.md','modified',NULL,3,1);
+INSERT INTO "artifact_changes" VALUES(131,'source_assets/ui/screens/ui_neu_menu_logo.jpg','added',NULL,3,0);
+INSERT INTO "artifact_changes" VALUES(131,'src/ui/main_menu/main_menu.gd','modified',NULL,13,2);
+INSERT INTO "artifact_changes" VALUES(131,'src/ui/main_menu/main_menu.tscn','modified',NULL,2,2);
+INSERT INTO "artifact_changes" VALUES(131,'tests/integration/test_main_menu_scene.gd','modified',NULL,7,1);
 CREATE TABLE artifact_dependencies (
     from_path TEXT NOT NULL REFERENCES artifacts(path),
     to_path   TEXT NOT NULL,                       -- may point to a not-yet-indexed path
@@ -9602,7 +9610,7 @@ INSERT INTO "artifacts" VALUES('docs/02-tech-stack.md','doc','docs','active',1,1
 INSERT INTO "artifacts" VALUES('docs/03-architecture.md','doc','docs','active',1,124);
 INSERT INTO "artifacts" VALUES('docs/04-aircraft-units.md','doc','docs','active',1,115);
 INSERT INTO "artifacts" VALUES('docs/05-campaign-missions.md','doc','docs','active',1,115);
-INSERT INTO "artifacts" VALUES('docs/06-controls-ux.md','doc','docs','active',1,130);
+INSERT INTO "artifacts" VALUES('docs/06-controls-ux.md','doc','docs','active',1,131);
 INSERT INTO "artifacts" VALUES('docs/07-performance-budgets.md','doc','docs','active',1,124);
 INSERT INTO "artifacts" VALUES('docs/08-build-release.md','doc','docs','active',1,127);
 INSERT INTO "artifacts" VALUES('docs/09-testing-qa.md','doc','docs','active',1,127);
@@ -9633,12 +9641,12 @@ INSERT INTO "artifacts" VALUES('tools/make_placeholder_png.py','tool','tools','a
 INSERT INTO "artifacts" VALUES('.gitattributes','other','root','deleted',3,70);
 INSERT INTO "artifacts" VALUES('.gitignore','other','root','deleted',3,108);
 INSERT INTO "artifacts" VALUES('ASSETS_LICENSES.md','doc','root','deleted',3,96);
-INSERT INTO "artifacts" VALUES('CHANGELOG.md','doc','root','deleted',3,130);
+INSERT INTO "artifacts" VALUES('CHANGELOG.md','doc','root','deleted',3,131);
 INSERT INTO "artifacts" VALUES('project.godot','config','root','active',4,117);
 INSERT INTO "artifacts" VALUES('src/ui/boot/boot.gd','script','ui','active',4,82);
 INSERT INTO "artifacts" VALUES('src/ui/boot/boot.tscn','scene','ui','active',4,4);
-INSERT INTO "artifacts" VALUES('src/ui/main_menu/main_menu.gd','script','ui','active',4,130);
-INSERT INTO "artifacts" VALUES('src/ui/main_menu/main_menu.tscn','scene','ui','active',4,130);
+INSERT INTO "artifacts" VALUES('src/ui/main_menu/main_menu.gd','script','ui','active',4,131);
+INSERT INTO "artifacts" VALUES('src/ui/main_menu/main_menu.tscn','scene','ui','active',4,131);
 INSERT INTO "artifacts" VALUES('assets/ui/icons/ui_neu_placeholder.png.import','asset','ui','deleted',4,4);
 INSERT INTO "artifacts" VALUES('content/aircraft/.gitkeep','other','aircraft','deleted',4,4);
 INSERT INTO "artifacts" VALUES('content/campaign/.gitkeep','other','campaign','deleted',4,4);
@@ -9665,7 +9673,7 @@ INSERT INTO "artifacts" VALUES('tests/unit/.gitkeep','test','unit','deleted',4,4
 INSERT INTO "artifacts" VALUES('tools/lint.sh','tool','tools','active',5,5);
 INSERT INTO "artifacts" VALUES('gdlintrc','other','root','deleted',5,5);
 INSERT INTO "artifacts" VALUES('requirements-dev.txt','other','root','deleted',5,108);
-INSERT INTO "artifacts" VALUES('tests/integration/test_main_menu_scene.gd','test','integration','active',6,130);
+INSERT INTO "artifacts" VALUES('tests/integration/test_main_menu_scene.gd','test','integration','active',6,131);
 INSERT INTO "artifacts" VALUES('tests/unit/test_sanity.gd','test','unit','active',6,6);
 INSERT INTO "artifacts" VALUES('tools/run_tests.sh','tool','tools','active',6,6);
 INSERT INTO "artifacts" VALUES('addons/gdUnit4/LICENSE','other','addons','deleted',6,6);
@@ -12853,9 +12861,9 @@ INSERT INTO "artifacts" VALUES('src/fx/render_warmup.gd.uid','other','fx','delet
 INSERT INTO "artifacts" VALUES('tests/integration/fx/test_render_warmup.gd.uid','test','integration','deleted',124,124);
 INSERT INTO "artifacts" VALUES('tools/ios_simulator_smoke.sh','tool','tools','active',126,127);
 INSERT INTO "artifacts" VALUES('.github/workflows/test-ios-simulator.yml','config','ci','active',126,127);
-INSERT INTO "artifacts" VALUES('assets/ui/screens/ui_neu_menu_logo.png','asset','ui','active',129,130);
-INSERT INTO "artifacts" VALUES('source_assets/ui/screens/ui_neu_menu_logo.jpg','asset','source_assets','active',129,130);
-INSERT INTO "artifacts" VALUES('assets/ui/screens/ui_neu_menu_logo.png.import','asset','ui','deleted',129,130);
+INSERT INTO "artifacts" VALUES('assets/ui/screens/ui_neu_menu_logo.png','asset','ui','active',129,131);
+INSERT INTO "artifacts" VALUES('source_assets/ui/screens/ui_neu_menu_logo.jpg','asset','source_assets','active',129,131);
+INSERT INTO "artifacts" VALUES('assets/ui/screens/ui_neu_menu_logo.png.import','asset','ui','deleted',129,131);
 CREATE TABLE decisions (
     id       TEXT PRIMARY KEY,                     -- 'ADR-001', 'D-5'
     title    TEXT NOT NULL,
@@ -17672,6 +17680,14 @@ INSERT INTO "issue_artifacts" VALUES('M8-07','source_assets/ui/screens/ui_neu_me
 INSERT INTO "issue_artifacts" VALUES('M8-07','src/ui/main_menu/main_menu.gd',130);
 INSERT INTO "issue_artifacts" VALUES('M8-07','src/ui/main_menu/main_menu.tscn',130);
 INSERT INTO "issue_artifacts" VALUES('M8-07','tests/integration/test_main_menu_scene.gd',130);
+INSERT INTO "issue_artifacts" VALUES('M8-07','CHANGELOG.md',131);
+INSERT INTO "issue_artifacts" VALUES('M8-07','assets/ui/screens/ui_neu_menu_logo.png',131);
+INSERT INTO "issue_artifacts" VALUES('M8-07','assets/ui/screens/ui_neu_menu_logo.png.import',131);
+INSERT INTO "issue_artifacts" VALUES('M8-07','docs/06-controls-ux.md',131);
+INSERT INTO "issue_artifacts" VALUES('M8-07','source_assets/ui/screens/ui_neu_menu_logo.jpg',131);
+INSERT INTO "issue_artifacts" VALUES('M8-07','src/ui/main_menu/main_menu.gd',131);
+INSERT INTO "issue_artifacts" VALUES('M8-07','src/ui/main_menu/main_menu.tscn',131);
+INSERT INTO "issue_artifacts" VALUES('M8-07','tests/integration/test_main_menu_scene.gd',131);
 CREATE TABLE issue_dependencies (
     issue_id      TEXT NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
     depends_on_id TEXT NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
@@ -17893,7 +17909,7 @@ INSERT INTO "issues" VALUES('M8-03','M8','Final title, branding and icon','["are
 INSERT INTO "issues" VALUES('M8-04','M8','Privacy policy, store data-safety and age rating','["area:platform", "prio:P0", "size:S", "type:docs"]',82,'done','2026-12-19T19:57:55+00:00');
 INSERT INTO "issues" VALUES('M8-05','M8','Store listings: Google Play and App Store','["area:platform", "prio:P0", "size:M", "type:content"]',83,'done','2026-12-19T21:27:47+00:00');
 INSERT INTO "issues" VALUES('M8-06','M8','Crash and error reporting decision','["area:core", "prio:P1", "size:S", "type:tech"]',84,'done','2026-12-19T19:41:30+00:00');
-INSERT INTO "issues" VALUES('M8-07','M8','Release QA matrix pass','["area:platform", "prio:P0", "size:L", "type:test"]',85,'done','2026-12-23T06:23:09+00:00');
+INSERT INTO "issues" VALUES('M8-07','M8','Release QA matrix pass','["area:platform", "prio:P0", "size:L", "type:test"]',85,'done','2026-12-23T06:28:01+00:00');
 INSERT INTO "issues" VALUES('M8-08','M8','Tag v1.0.0 and publish','["area:ci", "prio:P0", "size:S", "type:tech"]',86,'in_progress','2026-12-22T08:13:25+00:00');
 INSERT INTO "issues" VALUES('M0-10','M0','Asset pipeline: folders, import presets, naming check','["area:art", "prio:P0", "size:M", "type:tech"]',88,'done','2026-12-13T17:40:59+00:00');
 INSERT INTO "issues" VALUES('M2-10','M2','VFX library: combat effects and FxPool','["area:art", "prio:P0", "size:L", "type:content"]',89,'done','2026-12-13T20:12:28+00:00');
@@ -18078,6 +18094,7 @@ INSERT INTO "runs" VALUES(127,'M8-07','implementation','claude/project-thread-63
 INSERT INTO "runs" VALUES(128,'M8-07','fix','claude/project-thread-b95k1k','origin/develop','a25c06806eaf804fb96bbc9d0cedc5cd4fd5058405baed9a831e390b570afb73',NULL,'claude','2026-12-23T05:53:05+00:00','2026-12-23T06:07:52+00:00','done','HUD layout at 1.5x text (status panel, radio box), edge arrows clear of text, TOUCH_*/BAND_* keys in 4 languages, credits visible on 4:3 tablets; probe checks and tests',NULL,NULL);
 INSERT INTO "runs" VALUES(129,'M8-07','fix','claude/project-thread-b95k1k','origin/develop','b31e988b5115228f4f7e8d2f33f7ee68c0c451511e340586dc90ed1534792565',NULL,'claude','2026-12-23T06:19:12+00:00','2026-12-23T06:22:24+00:00','done','Main menu logo: original picture instead of the traced SVG, size cap, horizontal factor LOGO_X_SCALE',NULL,NULL);
 INSERT INTO "runs" VALUES(130,'M8-07','fix','claude/project-thread-b95k1k','origin/develop','4af0911b8d5e9e666e0413b6ae5eab99643ed1bcf4a30fb89f21769e9a5fe6e8',NULL,'claude','2026-12-23T06:23:08+00:00','2026-12-23T06:23:09+00:00','done','Main menu logo narrowed by 15 % (owner''s choice)',NULL,NULL);
+INSERT INTO "runs" VALUES(131,'M8-07','fix','claude/project-thread-b95k1k','origin/develop','1bc4407f42b64cb4330450bc7c852fc527e057fb5eeda369ef1c1f37e6c4fd18',NULL,'claude','2026-12-23T06:27:59+00:00','2026-12-23T06:28:01+00:00','done','Main menu logo cut out, transparent around the emblem',NULL,NULL);
 CREATE TABLE symbols (
     path TEXT NOT NULL REFERENCES artifacts(path),
     name TEXT NOT NULL,
@@ -23946,5 +23963,5 @@ SELECT d.* FROM artifact_dependencies d
 LEFT JOIN artifacts a ON a.path = d.to_path AND a.status = 'active'
 WHERE a.path IS NULL;
 DELETE FROM "sqlite_sequence";
-INSERT INTO "sqlite_sequence" VALUES('runs',130);
+INSERT INTO "sqlite_sequence" VALUES('runs',131);
 COMMIT;
