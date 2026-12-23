@@ -36,7 +36,8 @@ python3 -m unittest tests.tools.test_linux_installer   # M8-02 user-local instal
 ./tools/build_flatpak.sh [--install]  # M8-01 Flatpak bundle from build/linux (after export_linux.sh; needs flatpak-builder, Flathub; icons from assets/branding)
 ./tools/export_android.sh             # Android arm64 debug APK (needs JDK 17, SDK build-tools, templates)
 ./tools/export_android_release.sh [--ci-test-key]  # signed Android App Bundle (Gradle, preset "Android Release"); key from GODOT_ANDROID_KEYSTORE_RELEASE_*, docs/08 §6
-./tools/export_ios.sh [--unsigned]   # macOS only: Xcode project (preset "iOS") -> unsigned archive or signed IPA (IOS_TEAM_ID, IOS_PROVISIONING_PROFILE_UUID), docs/08 §7
+./tools/export_ios.sh [--unsigned|--simulator]   # macOS only: Xcode project (preset "iOS") -> unsigned archive, signed IPA (IOS_TEAM_ID, IOS_PROVISIONING_PROFILE_UUID) or iOS Simulator .app, docs/08 §7
+tools/ios_simulator_smoke.sh build/ios/simulator/sky-clans.app /tmp/sim iphone ipad   # macOS only: start + main menu on iPhone/iPad simulators (CI: test-ios-simulator.yml, docs/09 §7)
 ./tools/export_android_emulator.sh    # x86_64 debug APK for the Android Studio emulator, Compatibility renderer (M6-10)
 python3 tools/sync_backlog.py --validate-only
 python3 tools/impl_index.py status      # progress, ready issues
@@ -59,7 +60,7 @@ python3 tools/gen_ash_coast_maps.py [--check]  # M7-04 Ash Coast terrain (6 km, 
 python3 tools/gen_red_citadel_maps.py [--check]  # M7-05 Red Citadel terrain (6 km valley, ridges with passes, citadel plateau), Act IV maps M16-M20 (convoy lane, SAM grid, finale with hangar stop), HQ parts + tunnel gate models
 PROBE_SCREENSHOT_DIR=/tmp/kits xvfb-run -a godot --rendering-driver opengl3 --resolution 1280x720 --path . res://tools/probe_biome_kits.tscn  # biome kit draw calls/primitives + screenshots + prop line-up; PROBE_KITS=ash_coast PROBE_TIER=low
 xvfb-run -a godot --rendering-driver opengl3 --resolution 1280x720 --path . res://tools/probe_map_render.tscn  # Act I map draw calls/primitives from 8 poses (tier HIGH); PROBE_TIER=low|medium|high, PROBE_MAPS=res://..., PROBE_SCREENSHOT_DIR=/tmp/maps
-[TEXT_SCALE=1.5] [LOCALES="en ru zh-Hans pseudo"] tools/probe_layout.sh /tmp/layout   # M6-08 layout audit of 10 screens x 6 screen shapes (dp, cutout) per language (M7-08; pseudo = +35 % pseudolocalised text), screenshots + layout.jsonl
+[TEXT_SCALE=1.5] [LOCALES="en ru zh-Hans pseudo"] tools/probe_layout.sh /tmp/layout   # M6-08 layout audit of 11 screens x 6 screen shapes (dp, cutout) per language (M7-08; pseudo = +35 % pseudolocalised text), screenshots + layout.jsonl
 xvfb-run -a godot --rendering-driver opengl3 --path . res://tools/probe_render_stats.tscn  # draw calls
 godot --headless --path . --fixed-fps 120 res://tools/probe_camera_jitter.tscn  # camera jitter (also 30, 60)
 godot --headless --path . res://tools/probe_ai_cost.tscn   # CPU cost of 12 AI fighters (budget 2 ms/frame)

@@ -210,6 +210,65 @@ func test_status_rect_sits_beside_the_action_cluster() -> void:
 			assert_float(rect.end.x).is_less_equal(cluster.position.x)
 
 
+func test_radio_box_covers_neither_status_radar_nor_buttons() -> void:
+	# QA F4. A long line on the desktop layout first, then with touch controls.
+	var message: ShowMessageActionDef = ShowMessageActionDef.new()
+	message.text_key = &"MSG_M17_RECON"
+	message.duration_s = 60.0
+	_hud.radio_box().sounds_enabled = false
+	_hud.show_message(message)
+	var status: Control = _hud.get_node(^"SafeArea/Frame/Status")
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_bool(_hud.radio_box().get_global_rect().intersects(status.get_global_rect())).is_false()
+	var menu: SandboxMenu = _sandbox.get_node(^"SandboxMenu")
+	menu.enable_touch(true)
+	_hud.apply_safe_area()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var box: Rect2 = _hud.radio_box().get_global_rect()
+	assert_bool(box.intersects(status.get_global_rect())).is_false()
+	assert_bool(box.intersects(_hud.radar().get_global_rect())).is_false()
+	var touch: TouchControls = menu.touch_controls
+	for button: TouchLayout.TouchButton in touch.layout.centers:
+		var rect: Rect2 = HudTouchGeometry.button_rect(touch.layout, button)
+		var on_screen: Rect2 = touch.get_global_transform_with_canvas() * rect
+		(
+			assert_bool(box.intersects(on_screen))
+			. override_failure_message("radio box %s covers touch button %d %s" % [box, button, on_screen])
+			. is_false()
+		)
+
+
+func test_tall_radio_box_moves_up_from_the_aircraft() -> void:
+	# QA F4 on the smallest phones: normal top 190, objectives end at 130, aircraft limit at 280.
+	assert_float(HudTouchGeometry.radio_top_above(190.0, 130.0, 280.0, 80.0)).is_equal(190.0)
+	assert_float(HudTouchGeometry.radio_top_above(190.0, 130.0, 280.0, 120.0)).is_equal(160.0)
+	# Too tall for the gap: it stops below the objectives.
+	assert_float(HudTouchGeometry.radio_top_above(190.0, 130.0, 280.0, 300.0)).is_equal(130.0)
+	# Objectives or prompt reach below the normal place: the box is never pushed down.
+	assert_float(HudTouchGeometry.radio_top_above(190.0, 240.0, 280.0, 120.0)).is_equal(190.0)
+
+
+func test_radio_rect_sits_between_radar_and_buttons() -> void:
+	var frame: Vector2 = Vector2(1460, 640)
+	var size: Vector2 = Vector2(840, 80)
+	var radar: Rect2 = Rect2(0, 340, 300, 300)
+	var cluster: Rect2 = Rect2(1100, 150, 360, 490)
+	var rect: Rect2 = HudTouchGeometry.radio_rect_between(radar, cluster, frame, 190.0, size, 16.0, 280.0)
+	assert_that(rect).is_equal(Rect2(316, 190, 768, 80))
+	# Left-handed: the radar is on the right.
+	var mirrored: Rect2 = HudTouchGeometry.radio_rect_between(
+		Rect2(1160, 340, 300, 300), Rect2(0, 150, 360, 490), frame, 190.0, size, 16.0, 280.0
+	)
+	assert_that(mirrored).is_equal(Rect2(376, 190, 768, 80))
+	# Plenty of room: full width in the middle of the frame.
+	var wide: Rect2 = HudTouchGeometry.radio_rect_between(
+		radar, Rect2(1740, 150, 360, 490), Vector2(2100, 640), 190.0, size, 16.0, 280.0
+	)
+	assert_that(wide).is_equal(Rect2(630, 190, 840, 80))
+
+
 func test_formatting_helpers() -> void:
 	assert_str(MissionHud.format_time(252.9)).is_equal("04:12")
 	assert_str(MissionHud.format_time(INF)).is_equal("--:--")

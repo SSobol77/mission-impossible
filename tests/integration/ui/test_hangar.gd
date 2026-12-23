@@ -131,6 +131,18 @@ func test_back_returns_to_the_briefing() -> void:
 	assert_array(_navigated).contains_exactly([BRIEFING])
 
 
+func test_launch_and_back_stay_visible_on_a_phone() -> void:
+	# QA F3: a 20:9 phone shows about 1500 x 675 units; the details are longer than that.
+	var params: Dictionary = {HangarScreen.PARAMS_KEY: _mission(), CampaignService.PARAM: CampaignService.new()}
+	var screen: HangarScreen = _hangar(params)
+	screen.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	screen.size = Vector2(1500, 675)
+	await await_idle_frame()
+	await await_idle_frame()
+	for button: Button in [screen.launch_button, screen.back_button]:
+		assert_bool(screen.get_global_rect().encloses(button.get_global_rect())).is_true()
+
+
 func test_stat_values_order_the_roles() -> void:
 	var fighter: Dictionary[StringName, float] = HangarScreen.stat_values(load(FIGHTER) as AircraftDef)
 	var bomber: Dictionary[StringName, float] = HangarScreen.stat_values(load(BOMBER) as AircraftDef)

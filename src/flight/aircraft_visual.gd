@@ -27,7 +27,8 @@ var damaged: bool = false
 var _players: Array[AnimationPlayer] = []
 var _engine_rates: Array[float] = []
 var _meshes: Array[MeshInstance3D] = []
-var _damaged_material: Material
+## Loaded with the scene: loading and compiling it at the first damage froze the fight for about 1 s.
+var _damaged_material: Material = load(DAMAGED_MATERIAL_PATH) as Material
 
 
 ## Binds the model and, when given, instantiates `lod1_scene` under it: LOD0 meshes draw up to
@@ -57,13 +58,16 @@ func set_speed_ratio(speed_ratio: float) -> void:
 		_players[i].speed_scale = _engine_rates[i] * maxf(speed_ratio, 0.0)
 
 
+## Material of a damaged airframe, for `RenderWarmup`.
+static func damaged_material() -> Material:
+	return load(DAMAGED_MATERIAL_PATH) as Material
+
+
 ## Charred material on (HP below the definition's ratio) or off; no work when unchanged.
 func set_damaged(on: bool) -> void:
 	if on == damaged:
 		return
 	damaged = on
-	if on and _damaged_material == null:
-		_damaged_material = load(DAMAGED_MATERIAL_PATH) as Material
 	for mesh: MeshInstance3D in _meshes:
 		mesh.material_override = _damaged_material if on else null
 

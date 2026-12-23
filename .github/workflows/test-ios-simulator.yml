@@ -1,0 +1,119 @@
+# SPDX-License-Identifier: GPL-2.0-only
+# Game smoke test in the iOS Simulator on a macOS runner (M8-07 QA, docs/09-testing-qa.md §7).
+# The iOS Simulator exists only in Xcode on macOS, so iPhone/iPad checks without an Apple device
+# run here: tools/export_ios.sh --simulator builds the Xcode project for the simulator, then
+# tools/ios_simulator_smoke.sh boots the newest iPhone and iPad simulators, checks that the app
+# starts and stays up in the main menu, and uploads screenshots and logs.
+# No signing secrets are used. Simulator frame times come from the Mac GPU: not device numbers.
+name: Test iOS Simulator
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "tools/export_ios.sh"
+      - "tools/ios_simulator_smoke.sh"
+      - ".github/workflows/test-ios-simulator.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-ios-simulator-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GODOT_VERSION: "4.8-stable"
+  # Same pinned archives as build-ios.yml.
+  GODOT_MACOS_SHA512: "17bfb243272f764d2b29e3748f102ea9a4115b8f2dd40d88b951415b996d158b70dd79f9df3236bab06084ae06123e5374b098a4f84e6b070904f17c9e9eb5f8"
+  TEMPLATES_SHA512: "1a9f118018565249d83751c9278940b08c1c00bf5c02951a55741a122cefed497fe7178832ec3818b3887f7adab03b0e4f07b0526080325292d2a08679f7e307"
+
+jobs:
+  simulator:
+    # Intel image: GitHub's macOS arm64 pool is short of capacity and cancels jobs that wait 15 min
+    # ("not acquired by Runner of type hosted"). It also runs the x86_64 simulator library of the Godot
+    # template natively, without Rosetta.
+    runs-on: macos-26-intel
+    timeout-minutes: 75
+    steps:
+      # SHA-256 object-format repository: see ci.yml for why checkout is manual.
+      - name: Checkout (SHA-256 repository, with LFS)
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          git init -q --object-format=sha256 .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          auth=$(printf 'x-access-token:%s' "$TOKEN" | base64)
+          git config http.https://github.com/.extraheader "AUTHORIZATION: basic ${auth}"
+          git fetch -q --depth=1 origin "${GITHUB_SHA}"
+          git checkout -q --detach FETCH_HEAD
+          git lfs install --local
+          git lfs pull
+
+      - name: Cache Godot and iOS export template
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/godot
+            ~/Library/Application Support/Godot/export_templates/4.8.stable
+          key: godot-ios-${{ env.GODOT_VERSION }}-${{ env.GODOT_MACOS_SHA512 }}-${{ env.TEMPLATES_SHA512 }}
+
+      - name: Download and verify Godot + iOS template
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          base="https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}"
+          mkdir -p ~/godot && cd ~/godot
+          zip="Godot_v${GODOT_VERSION}_macos.x86_64.zip"
+          curl -sSLf -o "$zip" "$base/$zip"
+          echo "${GODOT_MACOS_SHA512}  ${zip}" | shasum -a 512 -c -
+          ditto -x -k "$zip" . && rm "$zip"
+          ls -d ~/godot/*.app
+          tpz="Godot_v${GODOT_VERSION}_export_templates.tpz"
+          curl -sSLf -o "/tmp/$tpz" "$base/$tpz"
+          echo "${TEMPLATES_SHA512}  /tmp/${tpz}" | shasum -a 512 -c -
+          dest="$HOME/Library/Application Support/Godot/export_templates/4.8.stable"
+          mkdir -p "$dest"
+          unzip -q -j "/tmp/$tpz" 'templates/ios.zip' 'templates/version.txt' -d "$dest"
+          rm "/tmp/$tpz"
+
+      # Godot 4.8's iOS template links against the iOS 26 SDK (Metal tensors, CADynamicRange):
+      # Xcode 16 fails at link time, so the newest Xcode 26 on the image is selected.
+      - name: Select Xcode 26
+        run: |
+          set -euo pipefail
+          xcode=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -n 1 || true)
+          [ -n "$xcode" ] || { echo "No Xcode 26 on this runner image" >&2; ls -d /Applications/Xcode*.app; exit 1; }
+          sudo xcode-select -s "$xcode/Contents/Developer"
+
+      - name: Locate Godot
+        run: |
+          set -euo pipefail
+          app=$(ls -d ~/godot/*.app | head -n 1)
+          bin="$app/Contents/MacOS/$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$app/Contents/Info.plist")"
+          "$bin" --version
+          echo "GODOT_BIN=$bin" >> "$GITHUB_ENV"
+          xcodebuild -version
+
+      - name: Build for the iOS Simulator
+        run: ./tools/export_ios.sh --simulator
+
+      - name: Run on iPhone and iPad simulators
+        run: ./tools/ios_simulator_smoke.sh build/ios/simulator/sky-clans.app build/ios-simulator iphone ipad
+
+      - name: Job summary
+        if: always()
+        run: |
+          if [ -f build/ios-simulator/summary.md ]; then cat build/ios-simulator/summary.md >> "$GITHUB_STEP_SUMMARY"; fi
+
+      - name: Upload screenshots and logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sky-clans-ios-simulator
+          path: |
+            build/ios-simulator/
+            build/ios/xcodebuild.log
+          if-no-files-found: warn

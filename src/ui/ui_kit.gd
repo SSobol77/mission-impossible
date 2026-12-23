@@ -98,6 +98,17 @@ static func scroll_area() -> ScrollContainer:
 	return scroll
 
 
+## Column with `content` in a scroll area and `actions` pinned below it, so the main buttons of a
+## page stay visible on short (phone) screens however long the content is.
+static func pinned_column(content: Control, actions: Control) -> VBoxContainer:
+	var column: VBoxContainer = vbox()
+	var scroll: ScrollContainer = scroll_area()
+	scroll.add_child(content)
+	column.add_child(scroll)
+	column.add_child(actions)
+	return column
+
+
 ## Links the buttons into a vertical focus loop (gamepad/keyboard) and focuses the first one.
 static func focus_chain(buttons: Array[Button]) -> void:
 	for i: int in buttons.size():

@@ -104,14 +104,10 @@ func _assert_fits(screen: CampaignMap) -> void:
 		for other: Rect2 in rects:
 			assert_bool(rect.intersects(other)).override_failure_message("nodes overlap").is_false()
 		rects.append(rect)
-	# The panel content scrolls on short screens (M6-08): the buttons sit in a scroll area that the
-	# panel encloses, and they span the panel's width range.
+	# The panel text scrolls on short screens (M6-08); the buttons are pinned below it (QA F3).
 	for button: Button in [screen.fly_button, screen.back_button]:
 		var rect: Rect2 = button.get_global_rect()
-		var scroll: ScrollContainer = button.get_parent().get_parent().get_parent() as ScrollContainer
-		assert_object(scroll).is_not_null()
-		assert_bool(panel.grow(1.0).encloses(scroll.get_global_rect())).is_true()
-		assert_bool(rect.position.x >= panel.position.x and rect.end.x <= panel.end.x).is_true()
+		assert_bool(panel.encloses(rect)).is_true()
 		assert_float(button.size.y).is_greater_equal(UiKit.MIN_BUTTON.y)
 
 
@@ -180,3 +176,12 @@ func test_act_finale_opens_the_act_complete_screen_once() -> void:
 	var again: CampaignMap = _map(session)
 	await await_idle_frame()
 	assert_object(again.act_complete).is_null()
+
+
+func test_fly_and_back_stay_visible_on_a_phone() -> void:
+	# QA F3: a 20:9 phone shows about 1500 x 675 units; the panel text is longer than the panel.
+	var screen: CampaignMap = _map(_session({"m00": 2}), Vector2(1500, 675))
+	await await_idle_frame()
+	await await_idle_frame()
+	for button: Button in [screen.fly_button, screen.back_button]:
+		assert_bool(screen.get_global_rect().encloses(button.get_global_rect())).is_true()

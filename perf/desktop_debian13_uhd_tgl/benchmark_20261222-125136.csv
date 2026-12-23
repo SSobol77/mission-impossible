@@ -1,0 +1,2 @@
+label,device,os,adapter,renderer,tier,viewport,engine,frames,duration_s,p50_ms,p95_ms,p99_ms,max_ms,mean_fps,peak_static_mb,peak_video_mb,max_draw_calls,mean_draw_calls,max_primitives,peak_aircraft,peak_ground_units,peak_projectiles
+benchmark,GenericDevice,Linux 13,Intel(R) UHD Graphics (TGL GT2),mobile,MEDIUM,2084x1080,4.8-stable (official),7146,120.01,16.67,16.67,17.35,33.33,59.5,0.0,138.3,170,96.3,218186,16,60,122

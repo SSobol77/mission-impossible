@@ -111,3 +111,23 @@ func _button(parent: Control, text: String, rect: Rect2) -> Button:
 	b.position = rect.position
 	b.size = rect.size
 	return b
+
+
+func test_audit_ignores_targets_scrolled_out_of_view() -> void:
+	var root: Control = auto_free(Control.new())
+	add_child(root)
+	var scroll: ScrollContainer = ScrollContainer.new()
+	scroll.size = Vector2(300, 100)
+	root.add_child(scroll)
+	var hidden: Button = Button.new()
+	hidden.custom_minimum_size = Vector2(200, 400)
+	scroll.add_child(hidden)
+	var below: Button = Button.new()
+	below.position = Vector2(0, 150)
+	below.size = Vector2(200, 100)
+	root.add_child(below)
+	await await_idle_frame()
+	var screen: Rect2 = Rect2(0, 0, 1000, 600)
+	assert_array(LayoutAudit.audit(root, screen, screen, 1.0).issues).is_empty()
+	below.position = Vector2(0, 50)
+	assert_int(LayoutAudit.audit(root, screen, screen, 1.0).issues.size()).is_equal(1)

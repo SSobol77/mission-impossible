@@ -26,6 +26,8 @@ const SAVE_DIR: String = "user://probe_layout_save"
 const SETTLE_FRAMES: int = 30
 const AFTER_SETUP_FRAMES: int = 20
 const TIMEOUT_S: float = 30.0
+## Longest radio line in Polish and Russian.
+const LONG_RADIO_KEY: StringName = &"MSG_M17_RECON"
 ## Pseudolocalisation exposes clipped or overflowing text: every text grows by PSEUDO_EXPANSION.
 const PSEUDO_EXPANSION: float = 0.35
 
@@ -134,6 +136,7 @@ func _all_shots() -> Array[Shot]:
 		Shot.new("briefing", BRIEFING, mission),
 		Shot.new("hangar", HANGAR, mission),
 		Shot.new("mission", MISSION, mission),
+		Shot.new("mission_radio", MISSION, mission, "radio"),
 		Shot.new("pause", MISSION, mission, "pause"),
 		Shot.new("pause_settings", MISSION, mission, "pause_settings"),
 		Shot.new("results", MISSION, mission, "results"),
@@ -172,7 +175,7 @@ func _process(delta: float) -> void:
 		_frames = 0
 	elif _phase == 1 and _frames >= AFTER_SETUP_FRAMES:
 		_phase = 2
-		_capture(scene, shot)
+		await _capture(scene, shot)
 		_next()
 
 
@@ -180,6 +183,16 @@ func _setup(scene: Node, setup: String) -> void:
 	match setup:
 		"open_settings", "open_slot_picker":
 			scene.call(setup)
+		"radio":
+			var message: ShowMessageActionDef = ShowMessageActionDef.new()
+			message.text_key = LONG_RADIO_KEY
+			message.duration_s = 60.0
+			var box: HudRadioBox = (scene.get_node(^"MissionHud") as MissionHud).radio_box()
+			box.sounds_enabled = false
+			# Skip the mission's own opening lines.
+			while box.on_air != null:
+				box._process(60.0)
+			box.enqueue(message)
 		"pause":
 			(scene.get_node(^"PauseMenu") as PauseMenu).open()
 		"pause_settings":
@@ -199,14 +212,58 @@ func _setup(scene: Node, setup: String) -> void:
 
 
 func _capture(scene: Node, shot: Shot) -> void:
+	# Measure what the screenshot shows: earlier in a frame the aircraft has moved but the camera has not.
+	await RenderingServer.frame_post_draw
 	var viewport_rect: Rect2 = get_viewport().get_visible_rect()
 	var safe: Rect2 = SafeArea.rect_in(viewport_rect.size, Vector2(DisplayServer.window_get_size()))
 	var px_per_dp: float = viewport_rect.size.y / _dp_height
 	var report: LayoutAudit.Report = LayoutAudit.audit(scene, viewport_rect, safe, px_per_dp)
+	if shot.setup == "radio":
+		report.issues.append_array(_radio_issues(scene.get_node(^"MissionHud") as MissionHud))
 	if _dir != "":
 		var path: String = _dir.path_join("%s_%s.png" % [_label, shot["name"]])
 		get_viewport().get_texture().get_image().save_png(path)
 	_report(shot, report, "")
+
+
+## The radio box must not cover the radar, the status panel, a touch button or the player's aircraft (QA F4).
+func _radio_issues(hud: MissionHud) -> PackedStringArray:
+	var issues: PackedStringArray = []
+	var box: Rect2 = hud.radio_box().get_global_rect()
+	var others: Dictionary[String, Rect2] = {
+		"radar": hud.radar().get_global_rect(),
+		"status": hud.health_bar().get_global_rect().merge((hud.band_gauge() as Control).get_global_rect()),
+	}
+	var touch: TouchControls = (hud.get_parent().get_node(^"SandboxMenu") as SandboxMenu).touch_controls
+	if touch != null:
+		for button: TouchLayout.TouchButton in touch.layout.centers:
+			var rect: Rect2 = HudTouchGeometry.button_rect(touch.layout, button)
+			others["button %d" % button] = touch.get_global_transform_with_canvas() * rect
+	for other: String in others:
+		if box.intersects(others[other]):
+			issues.append("radio box covers %s" % other)
+	# Pseudolocalisation pads the line to 7 rows on 16:9, longer than any real one: not checked here.
+	if touch != null and _locale != "pseudo" and box.intersects(_aircraft_rect(hud.get_parent() as FlightSandbox)):
+		issues.append("radio box covers the player's aircraft")
+	return issues
+
+
+## Screen rectangle of the player's aircraft model (its vertices: bounding boxes are larger).
+func _aircraft_rect(sandbox: FlightSandbox) -> Rect2:
+	var camera: Camera3D = sandbox.camera_rig.camera
+	var points: PackedVector2Array = []
+	for node: Node in sandbox.aircraft.get_node(^"Model").find_children("*", "MeshInstance3D", true, false):
+		var mesh: MeshInstance3D = node as MeshInstance3D
+		if mesh.is_visible_in_tree() and mesh.mesh != null:
+			var pose: Transform3D = mesh.get_global_transform_interpolated()
+			for vertex: Vector3 in mesh.mesh.get_faces():
+				points.append(camera.unproject_position(pose * vertex))
+	if points.is_empty():
+		return Rect2()
+	var rect: Rect2 = Rect2(points[0], Vector2.ZERO)
+	for point: Vector2 in points:
+		rect = rect.expand(point)
+	return rect
 
 
 func _report(shot: Shot, report: LayoutAudit.Report, error: String) -> void:

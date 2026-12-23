@@ -105,7 +105,7 @@ Act I map cost per tier (`tools/probe_map_render.tscn`, worst of 8 poses, deskto
 | MEDIUM (1 cascade) | 34–40 | 55.4k–58.0k |
 | LOW (no shadows) | 28–34 | 53.3k–55.8k |
 
-A runtime **tier controller** steps quality down after 3 s of p95 frame time above budget and
+A runtime **tier controller** steps quality down after two 3 s windows in a row with p95 frame time above budget and
 never steps up during a mission (avoids oscillation). It lowers the tier through
 `Quality.step_down()`, which is never saved, and `Quality.reset_runtime()` clears it when the
 mission ends.
@@ -113,10 +113,21 @@ mission ends.
 How the controller works (M6-04):
 
 - `TierController` collects frame times in consecutive 3 s windows.
-- When a window's p95 (nearest rank) is above the active profile's `p95_budget_ms`, it signals one
-  step down and starts a new window. The budget is the §1 target plus 10 % for v-sync jitter: LOW
+- When the p95 (nearest rank) of two windows in a row is above the active profile's `p95_budget_ms`,
+  it signals one step down and starts over. One burst of slow frames is not enough. The budget is the §1 target plus 10 % for v-sync jitter: LOW
   36.7 ms, MEDIUM 22 ms, HIGH 18.4 ms.
 - The first 2 s of a mission, and the 2 s after a step (shader recompilation), are ignored.
+- A shader pipeline compiled during play restarts the window and its warm-up. With an empty shader
+  cache the first shots froze the game for about 1 s and 15-20 slow frames followed, which dropped
+  every first start on Linux to LOW (QA F1). OpenGL does not report compilations; there the
+  two-window rule covers it.
+- `RenderWarmup` (`src/fx/render_warmup.gd`, started by `MissionController` and `DogfightDirector`)
+  removes that freeze: it draws one microscopic proxy per distinct effect, projectile, trail, wreck,
+  parked unit and damage material in the first 8 frames, so their shaders compile while the loading
+  screen is still up. Debian 13, Intel UHD, empty shader cache: the first explosion took 974 ms
+  (Vulkan) and 1056 ms (OpenGL) before, 20 ms after. The first mission start with an empty cache
+  loads about 2 s longer; later starts are unchanged. A new effect or material that only appears in
+  combat must hang below the sandbox at setup or be passed to `RenderWarmup.start`.
 - There is no step-up path.
 - `QualityGovernor` is a child of `MissionController`. It measures real frame times in `_process`
   and skips paused frames, restarting the window after a pause. It stops when the results appear,
@@ -124,7 +135,7 @@ How the controller works (M6-04):
 - Each step is written to `EventLog` (`quality`: new tier and window p95).
 - The governor is off in headless runs.
 - The window length and warm-up are in `content/platform/quality_tiers.tres`
-  (`step_down_window_s`, `step_down_warmup_s`).
+  (`step_down_window_s`, `step_down_warmup_s`, `step_down_windows`).
 
 ### 6.1 Draw-call findings and rules (M6-06)
 
