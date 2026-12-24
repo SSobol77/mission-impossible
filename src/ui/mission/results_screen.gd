@@ -51,7 +51,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_root = ColorRect.new()
 	_root.name = "Results"
-	_root.color = UiKit.BACKDROP
+	_root.color = UiTheme.BATTLE_BACKDROP
 	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_root.visible = false
 	add_child(_root)

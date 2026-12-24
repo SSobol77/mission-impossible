@@ -30,6 +30,8 @@ func before_test() -> void:
 func after_test() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_PATH))
 	TranslationServer.set_locale(_locale)
+	# The settings scale the shared project theme.
+	Accessibility.set_text_scale(1.0)
 
 
 func _panel() -> SettingsPanel:

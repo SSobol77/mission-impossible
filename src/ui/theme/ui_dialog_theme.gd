@@ -124,7 +124,7 @@ const BUTTONS: Dictionary[StringName, Array] = {
 	SMALL_PAGE_BUTTON: ["row_panel", 120, 120, 54, 10, PAGE_SCALE, 27, UiTheme.MENU_TEXT, 78, 20],
 	SWITCH: ["row_steel", 114, 114, 54, 10, SCALE, 28, UiTheme.MENU_TEXT, 36, 32],
 	SETTING_SWITCH: ["row_panel", 120, 120, 54, 10, PAGE_SCALE, 28, UiTheme.MENU_TEXT, 60, 40],
-	CHOICE: ["row_panel", 120, 120, 54, 10, PAGE_SCALE, 25, CYAN, 380, 40],
+	CHOICE: ["row_panel", 120, 120, 54, 10, PAGE_SCALE, 25, CYAN, 380, 52],
 }
 const SWITCHES: Array[StringName] = [SWITCH, SETTING_SWITCH]
 
@@ -225,6 +225,7 @@ static func _buttons(theme: Theme, fonts: Dictionary[StringName, Font]) -> void:
 	var none: StyleBoxEmpty = StyleBoxEmpty.new()
 	none.resource_scene_unique_id = "film_chosen_focus"
 	theme.set_stylebox(&"focus", FILM_ON, none)
+	theme.set_constant(&"arrow_margin", CHOICE, 20)
 	var gap: Texture2D = UiScreenTheme.picture("switch_gap")
 	for variation: StringName in SWITCHES:
 		for icon: String in ["checked", "unchecked"]:

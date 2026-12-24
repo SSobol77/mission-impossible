@@ -185,7 +185,8 @@ func _build() -> void:
 	tabs.theme_type_variation = UiScreenTheme.small(UiDialogTheme.TABS, _compact)
 	tabs.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	tabs.tab_alignment = TabBar.ALIGNMENT_CENTER
-	tabs.custom_minimum_size = Vector2(0, 560)
+	# On phones short tabs keep Back on the screen; on large screens it stays in one place.
+	tabs.custom_minimum_size = Vector2(0, 0 if _compact else 560)
 	box.add_child(tabs)
 	for tab: Array in TABS:
 		var title: String = tab[0]

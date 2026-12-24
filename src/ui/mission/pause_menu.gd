@@ -140,7 +140,7 @@ func _build() -> void:
 func _window(panel_name: String, title: String, content: Control) -> MenuWindow:
 	var backdrop: ColorRect = ColorRect.new()
 	backdrop.name = panel_name
-	backdrop.color = UiKit.BACKDROP
+	backdrop.color = UiTheme.BATTLE_BACKDROP
 	backdrop.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(backdrop)
 	var window: MenuWindow = MenuWindow.new(MenuWindow.Style.DIALOG, _compact)
