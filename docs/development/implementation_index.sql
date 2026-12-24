@@ -7611,6 +7611,58 @@ INSERT INTO "artifact_changes" VALUES(164,'tests/integration/ui/test_screen_desi
 INSERT INTO "artifact_changes" VALUES(164,'tests/unit/ui/test_menu_focus.gd','added',NULL,90,0);
 INSERT INTO "artifact_changes" VALUES(164,'tests/unit/ui/test_menu_focus.gd.uid','added',NULL,1,0);
 INSERT INTO "artifact_changes" VALUES(164,'tools/probe_layout.gd','modified',NULL,48,1);
+INSERT INTO "artifact_changes" VALUES(165,'CHANGELOG.md','modified',NULL,3,0);
+INSERT INTO "artifact_changes" VALUES(165,'assets/ui/fonts/ui_neu_font_notosanssc_subset.ttf','modified',NULL,1,1);
+INSERT INTO "artifact_changes" VALUES(165,'docs/03-architecture.md','modified',NULL,2,0);
+INSERT INTO "artifact_changes" VALUES(165,'docs/06-controls-ux.md','modified',NULL,31,4);
+INSERT INTO "artifact_changes" VALUES(165,'docs/backlog/M8-release.md','modified',NULL,27,0);
+INSERT INTO "artifact_changes" VALUES(165,'i18n/en.json','modified',NULL,22,0);
+INSERT INTO "artifact_changes" VALUES(165,'i18n/pl.json','modified',NULL,22,0);
+INSERT INTO "artifact_changes" VALUES(165,'i18n/ru.json','modified',NULL,22,0);
+INSERT INTO "artifact_changes" VALUES(165,'i18n/zh-Hans.json','modified',NULL,22,0);
+INSERT INTO "artifact_changes" VALUES(165,'project.godot','modified',NULL,1,0);
+INSERT INTO "artifact_changes" VALUES(165,'src/core/settings.gd','modified',NULL,8,0);
+INSERT INTO "artifact_changes" VALUES(165,'src/input/device_input_source.gd','modified',NULL,43,1);
+INSERT INTO "artifact_changes" VALUES(165,'src/input/input_actions.gd','modified',NULL,118,39);
+INSERT INTO "artifact_changes" VALUES(165,'src/input/input_device.gd','modified',NULL,17,3);
+INSERT INTO "artifact_changes" VALUES(165,'src/input/joystick_layout.gd','added',NULL,80,0);
+INSERT INTO "artifact_changes" VALUES(165,'src/input/joystick_layout.gd.uid','added',NULL,1,0);
+INSERT INTO "artifact_changes" VALUES(165,'src/input/mouse_stick.gd','added',NULL,72,0);
+INSERT INTO "artifact_changes" VALUES(165,'src/input/mouse_stick.gd.uid','added',NULL,1,0);
+INSERT INTO "artifact_changes" VALUES(165,'src/ui/campaign/campaign_map.gd','modified',NULL,0,13);
+INSERT INTO "artifact_changes" VALUES(165,'src/ui/cinematic/cinematic_gallery.gd','modified',NULL,1,3);
+INSERT INTO "artifact_changes" VALUES(165,'src/ui/main_menu/help_page.gd','modified',NULL,7,2);
+INSERT INTO "artifact_changes" VALUES(165,'src/ui/main_menu/slot_picker.gd','modified',NULL,0,6);
+INSERT INTO "artifact_changes" VALUES(165,'src/ui/menu_focus.gd','added',NULL,200,0);
+INSERT INTO "artifact_changes" VALUES(165,'src/ui/menu_focus.gd.uid','added',NULL,1,0);
+INSERT INTO "artifact_changes" VALUES(165,'src/ui/menu_navigator.gd','added',NULL,73,0);
+INSERT INTO "artifact_changes" VALUES(165,'src/ui/menu_navigator.gd.uid','added',NULL,1,0);
+INSERT INTO "artifact_changes" VALUES(165,'src/ui/mission/briefing_screen.gd','modified',NULL,1,1);
+INSERT INTO "artifact_changes" VALUES(165,'src/ui/mission/hangar_overlay.gd','modified',NULL,0,1);
+INSERT INTO "artifact_changes" VALUES(165,'src/ui/mission/hangar_screen.gd','modified',NULL,4,15);
+INSERT INTO "artifact_changes" VALUES(165,'src/ui/mission/hangar_stage.gd','modified',NULL,78,17);
+INSERT INTO "artifact_changes" VALUES(165,'src/ui/mission/pause_menu.gd','modified',NULL,0,15);
+INSERT INTO "artifact_changes" VALUES(165,'src/ui/mission/results_screen.gd','modified',NULL,1,1);
+INSERT INTO "artifact_changes" VALUES(165,'src/ui/multiplayer/multiplayer_screen.gd','modified',NULL,8,0);
+INSERT INTO "artifact_changes" VALUES(165,'src/ui/sandbox/combat_hud.gd','modified',NULL,11,3);
+INSERT INTO "artifact_changes" VALUES(165,'src/ui/sandbox/flight_pointer.gd','added',NULL,89,0);
+INSERT INTO "artifact_changes" VALUES(165,'src/ui/sandbox/flight_pointer.gd.uid','added',NULL,1,0);
+INSERT INTO "artifact_changes" VALUES(165,'src/ui/sandbox/sandbox_menu.gd','modified',NULL,2,0);
+INSERT INTO "artifact_changes" VALUES(165,'src/ui/settings/settings_panel.gd','modified',NULL,20,1);
+INSERT INTO "artifact_changes" VALUES(165,'src/ui/touch/control_keys.gd','modified',NULL,13,0);
+INSERT INTO "artifact_changes" VALUES(165,'src/ui/ui_kit.gd','modified',NULL,0,15);
+INSERT INTO "artifact_changes" VALUES(165,'tests/integration/input/test_device_input_source.gd','modified',NULL,28,0);
+INSERT INTO "artifact_changes" VALUES(165,'tests/integration/test_main_menu_scene.gd','modified',NULL,1,1);
+INSERT INTO "artifact_changes" VALUES(165,'tests/integration/ui/test_menu_navigation.gd','added',NULL,64,0);
+INSERT INTO "artifact_changes" VALUES(165,'tests/integration/ui/test_menu_navigation.gd.uid','added',NULL,1,0);
+INSERT INTO "artifact_changes" VALUES(165,'tests/integration/ui/test_screen_designs.gd','modified',NULL,24,1);
+INSERT INTO "artifact_changes" VALUES(165,'tests/unit/input/test_joystick_layout.gd','added',NULL,28,0);
+INSERT INTO "artifact_changes" VALUES(165,'tests/unit/input/test_joystick_layout.gd.uid','added',NULL,1,0);
+INSERT INTO "artifact_changes" VALUES(165,'tests/unit/input/test_mouse_stick.gd','added',NULL,57,0);
+INSERT INTO "artifact_changes" VALUES(165,'tests/unit/input/test_mouse_stick.gd.uid','added',NULL,1,0);
+INSERT INTO "artifact_changes" VALUES(165,'tests/unit/ui/test_menu_focus.gd','added',NULL,90,0);
+INSERT INTO "artifact_changes" VALUES(165,'tests/unit/ui/test_menu_focus.gd.uid','added',NULL,1,0);
+INSERT INTO "artifact_changes" VALUES(165,'tools/probe_layout.gd','modified',NULL,48,1);
 CREATE TABLE artifact_dependencies (
     from_path TEXT NOT NULL REFERENCES artifacts(path),
     to_path   TEXT NOT NULL,                       -- may point to a not-yet-indexed path
@@ -13118,10 +13170,10 @@ INSERT INTO "artifacts" VALUES('tools/impl_index.py','tool','tools','active',1,1
 INSERT INTO "artifacts" VALUES('tools/sync_backlog.py','tool','tools','active',1,81);
 INSERT INTO "artifacts" VALUES('docs/01-game-design.md','doc','docs','active',1,163);
 INSERT INTO "artifacts" VALUES('docs/02-tech-stack.md','doc','docs','active',1,157);
-INSERT INTO "artifacts" VALUES('docs/03-architecture.md','doc','docs','active',1,164);
+INSERT INTO "artifacts" VALUES('docs/03-architecture.md','doc','docs','active',1,165);
 INSERT INTO "artifacts" VALUES('docs/04-aircraft-units.md','doc','docs','active',1,146);
 INSERT INTO "artifacts" VALUES('docs/05-campaign-missions.md','doc','docs','active',1,146);
-INSERT INTO "artifacts" VALUES('docs/06-controls-ux.md','doc','docs','active',1,164);
+INSERT INTO "artifacts" VALUES('docs/06-controls-ux.md','doc','docs','active',1,165);
 INSERT INTO "artifacts" VALUES('docs/07-performance-budgets.md','doc','docs','active',1,163);
 INSERT INTO "artifacts" VALUES('docs/08-build-release.md','doc','docs','active',1,150);
 INSERT INTO "artifacts" VALUES('docs/09-testing-qa.md','doc','docs','active',1,142);
@@ -13134,7 +13186,7 @@ INSERT INTO "artifacts" VALUES('docs/backlog/M4-roles-ground.md','doc','docs','a
 INSERT INTO "artifacts" VALUES('docs/backlog/M5-campaign.md','doc','docs','active',1,81);
 INSERT INTO "artifacts" VALUES('docs/backlog/M6-mobile-perf.md','doc','docs','active',1,81);
 INSERT INTO "artifacts" VALUES('docs/backlog/M7-content.md','doc','docs','active',1,115);
-INSERT INTO "artifacts" VALUES('docs/backlog/M8-release.md','doc','docs','active',1,164);
+INSERT INTO "artifacts" VALUES('docs/backlog/M8-release.md','doc','docs','active',1,165);
 INSERT INTO "artifacts" VALUES('docs/development/README.md','doc','docs','active',1,65);
 INSERT INTO "artifacts" VALUES('docs/development/implementation_index.sqlite3-journal','doc','docs','active',1,1);
 INSERT INTO "artifacts" VALUES('.github/pull_request_template.md','config','ci','active',1,1);
@@ -13152,8 +13204,8 @@ INSERT INTO "artifacts" VALUES('tools/make_placeholder_png.py','tool','tools','a
 INSERT INTO "artifacts" VALUES('.gitattributes','other','root','deleted',3,142);
 INSERT INTO "artifacts" VALUES('.gitignore','other','root','deleted',3,108);
 INSERT INTO "artifacts" VALUES('ASSETS_LICENSES.md','doc','root','deleted',3,157);
-INSERT INTO "artifacts" VALUES('CHANGELOG.md','doc','root','deleted',3,164);
-INSERT INTO "artifacts" VALUES('project.godot','config','root','active',4,164);
+INSERT INTO "artifacts" VALUES('CHANGELOG.md','doc','root','deleted',3,165);
+INSERT INTO "artifacts" VALUES('project.godot','config','root','active',4,165);
 INSERT INTO "artifacts" VALUES('src/ui/boot/boot.gd','script','ui','active',4,157);
 INSERT INTO "artifacts" VALUES('src/ui/boot/boot.tscn','scene','ui','active',4,4);
 INSERT INTO "artifacts" VALUES('src/ui/main_menu/main_menu.gd','script','ui','active',4,162);
@@ -13184,7 +13236,7 @@ INSERT INTO "artifacts" VALUES('tests/unit/.gitkeep','test','unit','deleted',4,4
 INSERT INTO "artifacts" VALUES('tools/lint.sh','tool','tools','active',5,157);
 INSERT INTO "artifacts" VALUES('gdlintrc','other','root','deleted',5,157);
 INSERT INTO "artifacts" VALUES('requirements-dev.txt','other','root','deleted',5,157);
-INSERT INTO "artifacts" VALUES('tests/integration/test_main_menu_scene.gd','test','integration','active',6,157);
+INSERT INTO "artifacts" VALUES('tests/integration/test_main_menu_scene.gd','test','integration','active',6,165);
 INSERT INTO "artifacts" VALUES('tests/unit/test_sanity.gd','test','unit','active',6,157);
 INSERT INTO "artifacts" VALUES('tools/run_tests.sh','tool','tools','active',6,157);
 INSERT INTO "artifacts" VALUES('addons/gdUnit4/LICENSE','other','addons','deleted',6,6);
@@ -14283,7 +14335,7 @@ INSERT INTO "artifacts" VALUES('src/core/event_log.gd','script','core','active',
 INSERT INTO "artifacts" VALUES('src/core/game_clock.gd','script','core','active',7,157);
 INSERT INTO "artifacts" VALUES('src/core/rng.gd','script','core','active',7,157);
 INSERT INTO "artifacts" VALUES('src/core/scene_router.gd','script','core','active',7,157);
-INSERT INTO "artifacts" VALUES('src/core/settings.gd','script','core','active',7,163);
+INSERT INTO "artifacts" VALUES('src/core/settings.gd','script','core','active',7,165);
 INSERT INTO "artifacts" VALUES('tests/integration/core/test_scene_router.gd','test','integration','active',7,157);
 INSERT INTO "artifacts" VALUES('tests/integration/core/test_settings.gd','test','integration','active',7,157);
 INSERT INTO "artifacts" VALUES('tests/unit/core/test_event_log.gd','test','unit','active',7,157);
@@ -14409,11 +14461,11 @@ INSERT INTO "artifacts" VALUES('src/mission/prop_scatter.gd.uid','other','missio
 INSERT INTO "artifacts" VALUES('tests/integration/mission/test_test_flight_map.gd.uid','test','integration','deleted',20,20);
 INSERT INTO "artifacts" VALUES('tests/unit/mission/test_prop_scatter.gd.uid','test','unit','deleted',20,20);
 INSERT INTO "artifacts" VALUES('tools/probe_render_stats.gd.uid','tool','tools','deleted',20,20);
-INSERT INTO "artifacts" VALUES('src/input/device_input_source.gd','script','input','active',21,157);
-INSERT INTO "artifacts" VALUES('src/input/input_actions.gd','script','input','active',21,162);
-INSERT INTO "artifacts" VALUES('src/ui/sandbox/sandbox_menu.gd','script','ui','active',21,163);
+INSERT INTO "artifacts" VALUES('src/input/device_input_source.gd','script','input','active',21,165);
+INSERT INTO "artifacts" VALUES('src/input/input_actions.gd','script','input','active',21,165);
+INSERT INTO "artifacts" VALUES('src/ui/sandbox/sandbox_menu.gd','script','ui','active',21,165);
 INSERT INTO "artifacts" VALUES('src/ui/sandbox/sandbox_menu.tscn','scene','ui','active',21,146);
-INSERT INTO "artifacts" VALUES('tests/integration/input/test_device_input_source.gd','test','integration','active',21,157);
+INSERT INTO "artifacts" VALUES('tests/integration/input/test_device_input_source.gd','test','integration','active',21,165);
 INSERT INTO "artifacts" VALUES('src/input/device_input_source.gd.uid','other','input','deleted',21,21);
 INSERT INTO "artifacts" VALUES('src/input/input_actions.gd.uid','other','input','deleted',21,21);
 INSERT INTO "artifacts" VALUES('src/ui/sandbox/sandbox_menu.gd.uid','other','ui','deleted',21,21);
@@ -14569,7 +14621,7 @@ INSERT INTO "artifacts" VALUES('src/data/dogfight_config.gd','script','data','ac
 INSERT INTO "artifacts" VALUES('src/mission/dogfight_director.gd','script','mission','active',33,157);
 INSERT INTO "artifacts" VALUES('src/mission/dogfight_sandbox.tscn','scene','mission','active',33,33);
 INSERT INTO "artifacts" VALUES('src/ui/main_menu/dogfight_setup.gd','script','ui','active',33,161);
-INSERT INTO "artifacts" VALUES('src/ui/sandbox/combat_hud.gd','script','ui','active',33,164);
+INSERT INTO "artifacts" VALUES('src/ui/sandbox/combat_hud.gd','script','ui','active',33,165);
 INSERT INTO "artifacts" VALUES('src/ui/sandbox/combat_hud.tscn','scene','ui','active',33,162);
 INSERT INTO "artifacts" VALUES('src/ui/sandbox/threat_markers.gd','script','ui','active',33,162);
 INSERT INTO "artifacts" VALUES('tests/integration/mission/test_dogfight_sandbox.gd','test','integration','active',33,162);
@@ -14902,11 +14954,11 @@ INSERT INTO "artifacts" VALUES('src/ui/hud/radar_view.gd.uid','other','ui','dele
 INSERT INTO "artifacts" VALUES('tests/integration/ui/test_mission_hud.gd.uid','test','integration','deleted',41,41);
 INSERT INTO "artifacts" VALUES('tools/probe_hud.gd.uid','tool','tools','deleted',41,41);
 INSERT INTO "artifacts" VALUES('src/ui/mission/briefing.tscn','scene','ui','active',42,42);
-INSERT INTO "artifacts" VALUES('src/ui/mission/briefing_screen.gd','script','ui','active',42,164);
+INSERT INTO "artifacts" VALUES('src/ui/mission/briefing_screen.gd','script','ui','active',42,165);
 INSERT INTO "artifacts" VALUES('src/ui/mission/map_preview.gd','script','ui','active',42,157);
-INSERT INTO "artifacts" VALUES('src/ui/mission/pause_menu.gd','script','ui','active',42,164);
-INSERT INTO "artifacts" VALUES('src/ui/mission/results_screen.gd','script','ui','active',42,164);
-INSERT INTO "artifacts" VALUES('src/ui/ui_kit.gd','script','ui','active',42,164);
+INSERT INTO "artifacts" VALUES('src/ui/mission/pause_menu.gd','script','ui','active',42,165);
+INSERT INTO "artifacts" VALUES('src/ui/mission/results_screen.gd','script','ui','active',42,165);
+INSERT INTO "artifacts" VALUES('src/ui/ui_kit.gd','script','ui','active',42,165);
 INSERT INTO "artifacts" VALUES('tests/integration/ui/test_mission_flow.gd','test','integration','active',42,157);
 INSERT INTO "artifacts" VALUES('tools/probe_mission_flow.gd','tool','tools','active',42,157);
 INSERT INTO "artifacts" VALUES('tools/probe_mission_flow.tscn','tool','tools','active',42,42);
@@ -14924,7 +14976,7 @@ INSERT INTO "artifacts" VALUES('tests/integration/mission/test_smoke_harness.gd.
 INSERT INTO "artifacts" VALUES('tools/smoke_missions.gd.uid','tool','tools','deleted',43,43);
 INSERT INTO "artifacts" VALUES('src/data/mission/tutorial_def.gd','script','data','active',44,157);
 INSERT INTO "artifacts" VALUES('src/data/mission/tutorial_step_def.gd','script','data','active',44,157);
-INSERT INTO "artifacts" VALUES('src/input/input_device.gd','script','input','active',44,157);
+INSERT INTO "artifacts" VALUES('src/input/input_device.gd','script','input','active',44,165);
 INSERT INTO "artifacts" VALUES('tests/integration/mission/test_m00_tutorial.gd','test','integration','active',44,157);
 INSERT INTO "artifacts" VALUES('tests/unit/input/test_input_device.gd','test','unit','active',44,157);
 INSERT INTO "artifacts" VALUES('tests/unit/mission/test_tutorial_objective.gd','test','unit','active',44,157);
@@ -15200,7 +15252,7 @@ INSERT INTO "artifacts" VALUES('tests/integration/combat/test_bomber_kit.gd.uid'
 INSERT INTO "artifacts" VALUES('src/campaign/aircraft_unlocks.gd','script','campaign','active',50,157);
 INSERT INTO "artifacts" VALUES('src/data/loadout_def.gd','script','data','active',50,157);
 INSERT INTO "artifacts" VALUES('src/ui/mission/hangar.tscn','scene','ui','active',50,50);
-INSERT INTO "artifacts" VALUES('src/ui/mission/hangar_screen.gd','script','ui','active',50,164);
+INSERT INTO "artifacts" VALUES('src/ui/mission/hangar_screen.gd','script','ui','active',50,165);
 INSERT INTO "artifacts" VALUES('tests/integration/ui/test_hangar.gd','test','integration','active',50,157);
 INSERT INTO "artifacts" VALUES('content/loadouts/bomber_t1_heavy.tres','resource','loadouts','active',50,50);
 INSERT INTO "artifacts" VALUES('content/loadouts/bomber_t1_standard.tres','resource','loadouts','active',50,50);
@@ -15508,7 +15560,7 @@ INSERT INTO "artifacts" VALUES('src/campaign/campaign_act_def.gd','script','camp
 INSERT INTO "artifacts" VALUES('src/campaign/campaign_def.gd','script','campaign','active',72,157);
 INSERT INTO "artifacts" VALUES('src/campaign/campaign_mission_def.gd','script','campaign','active',72,157);
 INSERT INTO "artifacts" VALUES('src/campaign/campaign_sector_def.gd','script','campaign','active',72,157);
-INSERT INTO "artifacts" VALUES('src/ui/campaign/campaign_map.gd','script','ui','active',72,164);
+INSERT INTO "artifacts" VALUES('src/ui/campaign/campaign_map.gd','script','ui','active',72,165);
 INSERT INTO "artifacts" VALUES('src/ui/campaign/campaign_map.tscn','scene','ui','active',72,72);
 INSERT INTO "artifacts" VALUES('src/ui/campaign/campaign_map_view.gd','script','ui','active',72,157);
 INSERT INTO "artifacts" VALUES('tests/integration/ui/test_campaign_map.gd','test','integration','active',72,157);
@@ -15522,8 +15574,8 @@ INSERT INTO "artifacts" VALUES('src/ui/campaign/campaign_map.gd.uid','other','ui
 INSERT INTO "artifacts" VALUES('src/ui/campaign/campaign_map_view.gd.uid','other','ui','deleted',72,72);
 INSERT INTO "artifacts" VALUES('tests/integration/ui/test_campaign_map.gd.uid','test','integration','deleted',72,72);
 INSERT INTO "artifacts" VALUES('tests/unit/campaign/test_campaign_def.gd.uid','test','unit','deleted',72,72);
-INSERT INTO "artifacts" VALUES('src/ui/main_menu/slot_picker.gd','script','ui','active',73,164);
-INSERT INTO "artifacts" VALUES('src/ui/settings/settings_panel.gd','script','ui','active',73,163);
+INSERT INTO "artifacts" VALUES('src/ui/main_menu/slot_picker.gd','script','ui','active',73,165);
+INSERT INTO "artifacts" VALUES('src/ui/settings/settings_panel.gd','script','ui','active',73,165);
 INSERT INTO "artifacts" VALUES('tests/integration/ui/test_main_menu_campaign.gd','test','integration','active',73,157);
 INSERT INTO "artifacts" VALUES('tests/integration/ui/test_settings_panel.gd','test','integration','active',73,157);
 INSERT INTO "artifacts" VALUES('src/ui/main_menu/slot_picker.gd.uid','other','ui','deleted',73,73);
@@ -15681,7 +15733,7 @@ INSERT INTO "artifacts" VALUES('src/ui/safe_area.gd','script','ui','active',85,1
 INSERT INTO "artifacts" VALUES('src/ui/safe_area_margin.gd','script','ui','active',85,157);
 INSERT INTO "artifacts" VALUES('src/ui/ui_scale.gd','script','ui','active',85,157);
 INSERT INTO "artifacts" VALUES('tests/unit/ui/test_layout_scale.gd','test','unit','active',85,157);
-INSERT INTO "artifacts" VALUES('tools/probe_layout.gd','tool','tools','active',85,164);
+INSERT INTO "artifacts" VALUES('tools/probe_layout.gd','tool','tools','active',85,165);
 INSERT INTO "artifacts" VALUES('tools/probe_layout.sh','tool','tools','active',85,162);
 INSERT INTO "artifacts" VALUES('tools/probe_layout.tscn','tool','tools','active',85,85);
 INSERT INTO "artifacts" VALUES('docs/assets/review/m6-08/layout.jsonl','doc','docs','active',85,85);
@@ -15987,7 +16039,7 @@ INSERT INTO "artifacts" VALUES('tests/integration/mission/test_act_three_mission
 INSERT INTO "artifacts" VALUES('src/mission/aircraft_swap.gd','script','mission','active',93,157);
 INSERT INTO "artifacts" VALUES('src/ui/campaign/credits.tscn','scene','ui','active',93,93);
 INSERT INTO "artifacts" VALUES('src/ui/campaign/credits_screen.gd','script','ui','active',93,161);
-INSERT INTO "artifacts" VALUES('src/ui/mission/hangar_overlay.gd','script','ui','active',93,164);
+INSERT INTO "artifacts" VALUES('src/ui/mission/hangar_overlay.gd','script','ui','active',93,165);
 INSERT INTO "artifacts" VALUES('tests/integration/mission/test_act_four_missions.gd','test','integration','active',93,157);
 INSERT INTO "artifacts" VALUES('tests/integration/mission/test_aircraft_swap.gd','test','integration','active',93,157);
 INSERT INTO "artifacts" VALUES('tests/integration/ui/test_campaign_end.gd','test','integration','active',93,161);
@@ -16158,13 +16210,13 @@ INSERT INTO "artifacts" VALUES('tests/tools/test_check_i18n.py','test','tools','
 INSERT INTO "artifacts" VALUES('tests/tools/test_gen_cjk_font.py','test','tools','active',96,157);
 INSERT INTO "artifacts" VALUES('tests/unit/core/test_localization.gd','test','unit','active',96,157);
 INSERT INTO "artifacts" VALUES('assets/ui/fonts/ui_neu_font_notosanssc_ofl.txt','asset','ui','active',96,96);
-INSERT INTO "artifacts" VALUES('assets/ui/fonts/ui_neu_font_notosanssc_subset.ttf','asset','ui','active',96,96);
+INSERT INTO "artifacts" VALUES('assets/ui/fonts/ui_neu_font_notosanssc_subset.ttf','asset','ui','active',96,165);
 INSERT INTO "artifacts" VALUES('tools/check_i18n.py','tool','tools','active',96,157);
 INSERT INTO "artifacts" VALUES('tools/gen_cjk_font.py','tool','tools','active',96,157);
-INSERT INTO "artifacts" VALUES('i18n/en.json','config','i18n','active',96,163);
-INSERT INTO "artifacts" VALUES('i18n/pl.json','config','i18n','active',96,163);
-INSERT INTO "artifacts" VALUES('i18n/ru.json','config','i18n','active',96,163);
-INSERT INTO "artifacts" VALUES('i18n/zh-Hans.json','config','i18n','active',96,163);
+INSERT INTO "artifacts" VALUES('i18n/en.json','config','i18n','active',96,165);
+INSERT INTO "artifacts" VALUES('i18n/pl.json','config','i18n','active',96,165);
+INSERT INTO "artifacts" VALUES('i18n/ru.json','config','i18n','active',96,165);
+INSERT INTO "artifacts" VALUES('i18n/zh-Hans.json','config','i18n','active',96,165);
 INSERT INTO "artifacts" VALUES('assets/ui/fonts/ui_neu_font_notosanssc_subset.ttf.import','asset','ui','deleted',96,96);
 INSERT INTO "artifacts" VALUES('src/core/localization.gd.uid','other','core','deleted',96,96);
 INSERT INTO "artifacts" VALUES('src/ui/language/language_picker.gd.uid','other','ui','deleted',96,96);
@@ -16197,7 +16249,7 @@ INSERT INTO "artifacts" VALUES('src/data/cinematic/cinematic_event_def.gd','scri
 INSERT INTO "artifacts" VALUES('src/data/cinematic/cinematic_line_def.gd','script','data','active',99,157);
 INSERT INTO "artifacts" VALUES('src/data/cinematic/cinematic_shot_def.gd','script','data','active',99,157);
 INSERT INTO "artifacts" VALUES('src/mission/cinematic/cinematic_player.gd','script','mission','active',99,157);
-INSERT INTO "artifacts" VALUES('src/ui/cinematic/cinematic_gallery.gd','script','ui','active',99,164);
+INSERT INTO "artifacts" VALUES('src/ui/cinematic/cinematic_gallery.gd','script','ui','active',99,165);
 INSERT INTO "artifacts" VALUES('src/ui/cinematic/cinematic_screen.gd','script','ui','active',99,157);
 INSERT INTO "artifacts" VALUES('src/ui/cinematic/cinematic_screen.tscn','scene','ui','active',99,99);
 INSERT INTO "artifacts" VALUES('tests/integration/cinematic/test_cinematic_screen.gd','test','integration','active',99,157);
@@ -16453,7 +16505,7 @@ INSERT INTO "artifacts" VALUES('src/ui/multiplayer/duel_controls.gd','script','u
 INSERT INTO "artifacts" VALUES('src/ui/multiplayer/duel_hud.gd','script','ui','active',137,163);
 INSERT INTO "artifacts" VALUES('src/ui/multiplayer/duel_link.gd','script','ui','active',137,157);
 INSERT INTO "artifacts" VALUES('src/ui/multiplayer/multiplayer.tscn','scene','ui','active',137,137);
-INSERT INTO "artifacts" VALUES('src/ui/multiplayer/multiplayer_screen.gd','script','ui','active',137,163);
+INSERT INTO "artifacts" VALUES('src/ui/multiplayer/multiplayer_screen.gd','script','ui','active',137,165);
 INSERT INTO "artifacts" VALUES('tests/integration/net/test_multiplayer_screen.gd','test','integration','active',137,157);
 INSERT INTO "artifacts" VALUES('tests/unit/net/test_duel_identity.gd','test','unit','active',137,157);
 INSERT INTO "artifacts" VALUES('src/net/duel_identity.gd.uid','other','net','deleted',137,137);
@@ -16548,12 +16600,12 @@ INSERT INTO "artifacts" VALUES('assets/ui/screens/ui_neu_menu_button_wide.png.im
 INSERT INTO "artifacts" VALUES('assets/ui/screens/ui_neu_menu_ornament.png.import','asset','ui','deleted',150,150);
 INSERT INTO "artifacts" VALUES('src/ui/theme/frame_style_box.gd.uid','other','ui','deleted',150,150);
 INSERT INTO "artifacts" VALUES('tests/unit/ui/test_frame_style_box.gd.uid','test','unit','deleted',150,150);
-INSERT INTO "artifacts" VALUES('src/ui/mission/hangar_stage.gd','script','ui','active',151,164);
+INSERT INTO "artifacts" VALUES('src/ui/mission/hangar_stage.gd','script','ui','active',151,165);
 INSERT INTO "artifacts" VALUES('src/ui/mission/turntable_hint.gd','script','ui','active',151,157);
 INSERT INTO "artifacts" VALUES('src/ui/theme/bracket_style_box.gd','script','ui','active',151,157);
 INSERT INTO "artifacts" VALUES('src/ui/theme/segment_style_box.gd','script','ui','active',151,157);
 INSERT INTO "artifacts" VALUES('src/ui/theme/ui_screen_theme.gd','script','ui','active',151,157);
-INSERT INTO "artifacts" VALUES('tests/integration/ui/test_screen_designs.gd','test','integration','active',151,164);
+INSERT INTO "artifacts" VALUES('tests/integration/ui/test_screen_designs.gd','test','integration','active',151,165);
 INSERT INTO "artifacts" VALUES('tests/tools/test_gen_screen_art.py','test','tools','active',151,157);
 INSERT INTO "artifacts" VALUES('assets/ui/briefing/ui_blu_side_blue_bomber_t1.png','asset','ui','active',151,151);
 INSERT INTO "artifacts" VALUES('assets/ui/briefing/ui_blu_side_blue_bomber_t2.png','asset','ui','active',151,151);
@@ -16810,7 +16862,7 @@ INSERT INTO "artifacts" VALUES('src/ui/controls/dialog_button.gd','script','ui',
 INSERT INTO "artifacts" VALUES('src/ui/controls/switch_button.gd','script','ui','active',155,157);
 INSERT INTO "artifacts" VALUES('src/ui/controls/tick_slider.gd','script','ui','active',155,157);
 INSERT INTO "artifacts" VALUES('src/ui/main_menu/credits_page.gd','script','ui','active',155,157);
-INSERT INTO "artifacts" VALUES('src/ui/main_menu/help_page.gd','script','ui','active',155,157);
+INSERT INTO "artifacts" VALUES('src/ui/main_menu/help_page.gd','script','ui','active',155,165);
 INSERT INTO "artifacts" VALUES('src/ui/main_menu/info_page.gd','script','ui','active',155,157);
 INSERT INTO "artifacts" VALUES('src/ui/mission/results_board.gd','script','ui','active',155,157);
 INSERT INTO "artifacts" VALUES('src/ui/theme/ui_dialog_theme.gd','script','ui','active',155,157);
@@ -16964,7 +17016,7 @@ INSERT INTO "artifacts" VALUES('src/ui/hud/components/hud_status_panel.gd','scri
 INSERT INTO "artifacts" VALUES('src/ui/hud/gold_text.gdshader','other','ui','active',158,160);
 INSERT INTO "artifacts" VALUES('src/ui/theme/ui_flight_theme.gd','script','ui','active',158,162);
 INSERT INTO "artifacts" VALUES('src/ui/touch/control_hint.gd','script','ui','active',158,160);
-INSERT INTO "artifacts" VALUES('src/ui/touch/control_keys.gd','script','ui','active',158,163);
+INSERT INTO "artifacts" VALUES('src/ui/touch/control_keys.gd','script','ui','active',158,165);
 INSERT INTO "artifacts" VALUES('src/ui/touch/control_motion.gd','script','ui','active',158,160);
 INSERT INTO "artifacts" VALUES('tests/tools/test_gen_flight_hud_art.py','test','tools','active',158,160);
 INSERT INTO "artifacts" VALUES('tests/unit/ui/test_control_motion.gd','test','unit','active',158,160);
@@ -17127,19 +17179,24 @@ INSERT INTO "artifacts" VALUES('assets/ui/hud/ui_neu_hud_icon_flares.png','asset
 INSERT INTO "artifacts" VALUES('assets/ui/hud/ui_neu_hud_icon_view.png','asset','ui','active',163,163);
 INSERT INTO "artifacts" VALUES('assets/ui/hud/ui_neu_hud_icon_flares.png.import','asset','ui','deleted',163,163);
 INSERT INTO "artifacts" VALUES('assets/ui/hud/ui_neu_hud_icon_view.png.import','asset','ui','deleted',163,163);
-INSERT INTO "artifacts" VALUES('src/input/joystick_layout.gd','script','input','active',164,164);
-INSERT INTO "artifacts" VALUES('src/input/mouse_stick.gd','script','input','active',164,164);
-INSERT INTO "artifacts" VALUES('src/ui/menu_focus.gd','script','ui','active',164,164);
-INSERT INTO "artifacts" VALUES('src/ui/menu_navigator.gd','script','ui','active',164,164);
-INSERT INTO "artifacts" VALUES('src/ui/sandbox/flight_pointer.gd','script','ui','active',164,164);
-INSERT INTO "artifacts" VALUES('tests/integration/ui/test_menu_navigation.gd','test','integration','active',164,164);
-INSERT INTO "artifacts" VALUES('tests/unit/input/test_joystick_layout.gd','test','unit','active',164,164);
-INSERT INTO "artifacts" VALUES('tests/unit/input/test_mouse_stick.gd','test','unit','active',164,164);
-INSERT INTO "artifacts" VALUES('tests/unit/ui/test_menu_focus.gd','test','unit','active',164,164);
-INSERT INTO "artifacts" VALUES('src/ui/menu_focus.gd.uid','other','ui','active',164,164);
-INSERT INTO "artifacts" VALUES('src/ui/menu_navigator.gd.uid','other','ui','active',164,164);
-INSERT INTO "artifacts" VALUES('tests/integration/ui/test_menu_navigation.gd.uid','test','integration','active',164,164);
-INSERT INTO "artifacts" VALUES('tests/unit/ui/test_menu_focus.gd.uid','test','unit','active',164,164);
+INSERT INTO "artifacts" VALUES('src/input/joystick_layout.gd','script','input','active',164,165);
+INSERT INTO "artifacts" VALUES('src/input/mouse_stick.gd','script','input','active',164,165);
+INSERT INTO "artifacts" VALUES('src/ui/menu_focus.gd','script','ui','active',164,165);
+INSERT INTO "artifacts" VALUES('src/ui/menu_navigator.gd','script','ui','active',164,165);
+INSERT INTO "artifacts" VALUES('src/ui/sandbox/flight_pointer.gd','script','ui','active',164,165);
+INSERT INTO "artifacts" VALUES('tests/integration/ui/test_menu_navigation.gd','test','integration','active',164,165);
+INSERT INTO "artifacts" VALUES('tests/unit/input/test_joystick_layout.gd','test','unit','active',164,165);
+INSERT INTO "artifacts" VALUES('tests/unit/input/test_mouse_stick.gd','test','unit','active',164,165);
+INSERT INTO "artifacts" VALUES('tests/unit/ui/test_menu_focus.gd','test','unit','active',164,165);
+INSERT INTO "artifacts" VALUES('src/ui/menu_focus.gd.uid','other','ui','deleted',164,165);
+INSERT INTO "artifacts" VALUES('src/ui/menu_navigator.gd.uid','other','ui','deleted',164,165);
+INSERT INTO "artifacts" VALUES('tests/integration/ui/test_menu_navigation.gd.uid','test','integration','deleted',164,165);
+INSERT INTO "artifacts" VALUES('tests/unit/ui/test_menu_focus.gd.uid','test','unit','deleted',164,165);
+INSERT INTO "artifacts" VALUES('src/input/joystick_layout.gd.uid','other','input','active',165,165);
+INSERT INTO "artifacts" VALUES('src/input/mouse_stick.gd.uid','other','input','active',165,165);
+INSERT INTO "artifacts" VALUES('src/ui/sandbox/flight_pointer.gd.uid','other','ui','active',165,165);
+INSERT INTO "artifacts" VALUES('tests/unit/input/test_joystick_layout.gd.uid','test','unit','active',165,165);
+INSERT INTO "artifacts" VALUES('tests/unit/input/test_mouse_stick.gd.uid','test','unit','active',165,165);
 CREATE TABLE decisions (
     id       TEXT PRIMARY KEY,                     -- 'ADR-001', 'D-5'
     title    TEXT NOT NULL,
@@ -24572,6 +24629,58 @@ INSERT INTO "issue_artifacts" VALUES('M8-23','tests/integration/ui/test_screen_d
 INSERT INTO "issue_artifacts" VALUES('M8-23','tests/unit/ui/test_menu_focus.gd',164);
 INSERT INTO "issue_artifacts" VALUES('M8-23','tests/unit/ui/test_menu_focus.gd.uid',164);
 INSERT INTO "issue_artifacts" VALUES('M8-23','tools/probe_layout.gd',164);
+INSERT INTO "issue_artifacts" VALUES('M8-24','CHANGELOG.md',165);
+INSERT INTO "issue_artifacts" VALUES('M8-24','assets/ui/fonts/ui_neu_font_notosanssc_subset.ttf',165);
+INSERT INTO "issue_artifacts" VALUES('M8-24','docs/03-architecture.md',165);
+INSERT INTO "issue_artifacts" VALUES('M8-24','docs/06-controls-ux.md',165);
+INSERT INTO "issue_artifacts" VALUES('M8-24','docs/backlog/M8-release.md',165);
+INSERT INTO "issue_artifacts" VALUES('M8-24','i18n/en.json',165);
+INSERT INTO "issue_artifacts" VALUES('M8-24','i18n/pl.json',165);
+INSERT INTO "issue_artifacts" VALUES('M8-24','i18n/ru.json',165);
+INSERT INTO "issue_artifacts" VALUES('M8-24','i18n/zh-Hans.json',165);
+INSERT INTO "issue_artifacts" VALUES('M8-24','project.godot',165);
+INSERT INTO "issue_artifacts" VALUES('M8-24','src/core/settings.gd',165);
+INSERT INTO "issue_artifacts" VALUES('M8-24','src/input/device_input_source.gd',165);
+INSERT INTO "issue_artifacts" VALUES('M8-24','src/input/input_actions.gd',165);
+INSERT INTO "issue_artifacts" VALUES('M8-24','src/input/input_device.gd',165);
+INSERT INTO "issue_artifacts" VALUES('M8-24','src/input/joystick_layout.gd',165);
+INSERT INTO "issue_artifacts" VALUES('M8-24','src/input/joystick_layout.gd.uid',165);
+INSERT INTO "issue_artifacts" VALUES('M8-24','src/input/mouse_stick.gd',165);
+INSERT INTO "issue_artifacts" VALUES('M8-24','src/input/mouse_stick.gd.uid',165);
+INSERT INTO "issue_artifacts" VALUES('M8-24','src/ui/campaign/campaign_map.gd',165);
+INSERT INTO "issue_artifacts" VALUES('M8-24','src/ui/cinematic/cinematic_gallery.gd',165);
+INSERT INTO "issue_artifacts" VALUES('M8-24','src/ui/main_menu/help_page.gd',165);
+INSERT INTO "issue_artifacts" VALUES('M8-24','src/ui/main_menu/slot_picker.gd',165);
+INSERT INTO "issue_artifacts" VALUES('M8-24','src/ui/menu_focus.gd',165);
+INSERT INTO "issue_artifacts" VALUES('M8-24','src/ui/menu_focus.gd.uid',165);
+INSERT INTO "issue_artifacts" VALUES('M8-24','src/ui/menu_navigator.gd',165);
+INSERT INTO "issue_artifacts" VALUES('M8-24','src/ui/menu_navigator.gd.uid',165);
+INSERT INTO "issue_artifacts" VALUES('M8-24','src/ui/mission/briefing_screen.gd',165);
+INSERT INTO "issue_artifacts" VALUES('M8-24','src/ui/mission/hangar_overlay.gd',165);
+INSERT INTO "issue_artifacts" VALUES('M8-24','src/ui/mission/hangar_screen.gd',165);
+INSERT INTO "issue_artifacts" VALUES('M8-24','src/ui/mission/hangar_stage.gd',165);
+INSERT INTO "issue_artifacts" VALUES('M8-24','src/ui/mission/pause_menu.gd',165);
+INSERT INTO "issue_artifacts" VALUES('M8-24','src/ui/mission/results_screen.gd',165);
+INSERT INTO "issue_artifacts" VALUES('M8-24','src/ui/multiplayer/multiplayer_screen.gd',165);
+INSERT INTO "issue_artifacts" VALUES('M8-24','src/ui/sandbox/combat_hud.gd',165);
+INSERT INTO "issue_artifacts" VALUES('M8-24','src/ui/sandbox/flight_pointer.gd',165);
+INSERT INTO "issue_artifacts" VALUES('M8-24','src/ui/sandbox/flight_pointer.gd.uid',165);
+INSERT INTO "issue_artifacts" VALUES('M8-24','src/ui/sandbox/sandbox_menu.gd',165);
+INSERT INTO "issue_artifacts" VALUES('M8-24','src/ui/settings/settings_panel.gd',165);
+INSERT INTO "issue_artifacts" VALUES('M8-24','src/ui/touch/control_keys.gd',165);
+INSERT INTO "issue_artifacts" VALUES('M8-24','src/ui/ui_kit.gd',165);
+INSERT INTO "issue_artifacts" VALUES('M8-24','tests/integration/input/test_device_input_source.gd',165);
+INSERT INTO "issue_artifacts" VALUES('M8-24','tests/integration/test_main_menu_scene.gd',165);
+INSERT INTO "issue_artifacts" VALUES('M8-24','tests/integration/ui/test_menu_navigation.gd',165);
+INSERT INTO "issue_artifacts" VALUES('M8-24','tests/integration/ui/test_menu_navigation.gd.uid',165);
+INSERT INTO "issue_artifacts" VALUES('M8-24','tests/integration/ui/test_screen_designs.gd',165);
+INSERT INTO "issue_artifacts" VALUES('M8-24','tests/unit/input/test_joystick_layout.gd',165);
+INSERT INTO "issue_artifacts" VALUES('M8-24','tests/unit/input/test_joystick_layout.gd.uid',165);
+INSERT INTO "issue_artifacts" VALUES('M8-24','tests/unit/input/test_mouse_stick.gd',165);
+INSERT INTO "issue_artifacts" VALUES('M8-24','tests/unit/input/test_mouse_stick.gd.uid',165);
+INSERT INTO "issue_artifacts" VALUES('M8-24','tests/unit/ui/test_menu_focus.gd',165);
+INSERT INTO "issue_artifacts" VALUES('M8-24','tests/unit/ui/test_menu_focus.gd.uid',165);
+INSERT INTO "issue_artifacts" VALUES('M8-24','tools/probe_layout.gd',165);
 CREATE TABLE issue_dependencies (
     issue_id      TEXT NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
     depends_on_id TEXT NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
@@ -24869,7 +24978,7 @@ INSERT INTO "issues" VALUES('M8-20','M8','Dogfight setup, campaign report, aircr
 INSERT INTO "issues" VALUES('M8-21','M8','Flight view behind the aircraft with compass, thrust gauge and map','["area:ui", "prio:P0", "size:L", "type:feature"]',274,'done','2026-12-24T14:19:08+00:00');
 INSERT INTO "issues" VALUES('M8-22','M8','View behind the aircraft on phones and tablets, view button, smaller SPECIAL','["area:ui", "prio:P0", "size:S", "type:feature"]',278,'done','2026-12-24T16:57:36+00:00');
 INSERT INTO "issues" VALUES('M8-23','M8','Arrow keys reach every menu item; whole aircraft in the hangar at every zoom','["area:ui", "prio:P0", "size:M", "type:feature"]',281,'done','2026-12-24T19:25:53+00:00');
-INSERT INTO "issues" VALUES('M8-24','M8','Joystick and mouse flight controls on computers','["area:input", "prio:P0", "size:M", "type:feature"]',282,'planned','2026-12-24T18:56:41+00:00');
+INSERT INTO "issues" VALUES('M8-24','M8','Joystick and mouse flight controls on computers','["area:input", "prio:P0", "size:M", "type:feature"]',282,'done','2026-12-24T19:25:56+00:00');
 CREATE TABLE meta (
     key   TEXT PRIMARY KEY,
     value TEXT NOT NULL
@@ -25075,6 +25184,7 @@ INSERT INTO "runs" VALUES(161,'M8-20','implementation','ssobol77/project-thread-
 INSERT INTO "runs" VALUES(162,'M8-21','implementation','ssobol77/project-thread-m2hn29','origin/develop','5252692fe7c4655fe3e0e896f2c0eb756ea37e18091ed7c5d532cf3bd99234b4',NULL,'claude','2026-12-24T13:26:58+00:00','2026-12-24T14:19:08+00:00','done','Camera behind the tail, PilotHud instruments, combat HUD for training flights, view setting and key, layout probe for the flight on computers',NULL,NULL);
 INSERT INTO "runs" VALUES(163,'M8-22','implementation','ssobol77/project-thread-m2hn29','origin/develop','f6c2ba742db232c413ed922299547ea7dcdf2a7913755cf36c8f825fc476189c',NULL,'claude','2026-12-24T16:57:34+00:00','2026-12-24T16:57:36+00:00','done','View behind the aircraft is the default in every flight on every device, VIEW button under pause, SPECIAL smaller and showing photo or flares, camera lower and further back with touch controls',1030,0);
 INSERT INTO "runs" VALUES(164,'M8-23','implementation','ssobol77/project-thread-m2hn29','origin/main','46226f467b9acf440b81c609b09a28d7747a6317c5de6fb8c2c03f52c74408d2',NULL,'claude','2026-12-24T18:56:41+00:00','2026-12-24T19:25:53+00:00','done','MenuNavigator and MenuFocus replace the focus chains of the screens: arrows work on every item and wrap at the edges; hangar 3D view covers the screen and limits the zoom to what fits; layout probe checks reachability',1058,0);
+INSERT INTO "runs" VALUES(165,'M8-24','implementation','ssobol77/project-thread-m2hn29','origin/main','d4133deb98f3fa4eef09e56ea834356de1eb1b48f5b8521caf3646216ac2645d',NULL,'claude','2026-12-24T19:25:54+00:00','2026-12-24T19:25:56+00:00','done','Flight stick layout with throttle lever, flight towards the mouse pointer, bindings per device, switches in the settings, help and prompts; both on by default',1058,0);
 CREATE TABLE symbols (
     path TEXT NOT NULL REFERENCES artifacts(path),
     name TEXT NOT NULL,
@@ -33357,5 +33467,5 @@ SELECT d.* FROM artifact_dependencies d
 LEFT JOIN artifacts a ON a.path = d.to_path AND a.status = 'active'
 WHERE a.path IS NULL;
 DELETE FROM "sqlite_sequence";
-INSERT INTO "sqlite_sequence" VALUES('runs',164);
+INSERT INTO "sqlite_sequence" VALUES('runs',165);
 COMMIT;
