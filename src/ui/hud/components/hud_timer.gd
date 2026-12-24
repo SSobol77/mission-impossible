@@ -11,6 +11,9 @@ const WATCH_SIZE: Vector2 = Vector2(30, 32)
 ## The strip reaches this far beyond the watch, and above and below the row.
 const FADE: float = 90.0
 const PAD: float = 1.0
+## On a glass panel (M8-21): size of the watch and the stars, room around the row.
+const GLASS_ICON: Vector2 = Vector2(27, 27)
+const GLASS_PAD: Vector2 = Vector2(20.0, 11.0)
 const POP_S: float = 0.4
 
 var clock: String = "--:--"
@@ -20,6 +23,23 @@ var bleed: float = 0.0:
 	set(value):
 		bleed = value
 		queue_redraw()
+## On a glass panel in the corner of the screen, `bleed_top` units below its edge, instead of the strip.
+var glass: bool = false:
+	set(value):
+		glass = value
+		_dress()
+var bleed_top: float = 0.0:
+	set(value):
+		bleed_top = value
+		queue_redraw()
+## False: only the clock (training flights have no stars).
+var with_stars: bool = true:
+	set(value):
+		with_stars = value
+		for star: TextureRect in _stars:
+			star.visible = value
+
+var _watch: TextureRect
 
 var _label: Label
 var _stars: Array[TextureRect] = []
@@ -41,6 +61,7 @@ func _ready() -> void:
 	watch.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	watch.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	add_child(watch)
+	_watch = watch
 	_label = Label.new()
 	_label.theme_type_variation = UiFlightTheme.CLOCK
 	add_child(_label)
@@ -53,6 +74,25 @@ func _ready() -> void:
 		add_child(star)
 		_stars.append(star)
 	set_state(clock, stars)
+	_dress()
+
+
+func _dress() -> void:
+	if _label == null:
+		return
+	_label.theme_type_variation = UiFlightTheme.PILOT_CLOCK if glass else UiFlightTheme.CLOCK
+	_watch.custom_minimum_size = GLASS_ICON if glass else WATCH_SIZE
+	for star: TextureRect in _stars:
+		star.custom_minimum_size = GLASS_ICON if glass else STAR_SIZE
+		star.pivot_offset = star.custom_minimum_size * 0.5
+		star.visible = with_stars
+	queue_redraw()
+
+
+## Panel around the clock on glass, own coordinates; it ends at the edges of the screen.
+func panel_rect() -> Rect2:
+	var left: float = _row_left() - GLASS_PAD.x
+	return Rect2(left, -bleed_top, size.x + bleed - left, size.y + bleed_top + GLASS_PAD.y)
 
 
 func set_state(p_clock: String, p_stars: int) -> void:
@@ -81,6 +121,9 @@ func _pop(star: TextureRect) -> void:
 
 ## Clock and stars with the strip, canvas coordinates.
 func text_rect() -> Rect2:
+	if glass:
+		var panel: Rect2 = panel_rect()
+		return Rect2(global_position + panel.position, panel.size)
 	return get_global_rect().merge(get_global_transform() * Rect2(_row_left(), 0.0, 1.0, size.y))
 
 
@@ -89,6 +132,9 @@ func _row_left() -> float:
 
 
 func _draw() -> void:
+	if glass:
+		draw_style_box(get_theme_stylebox(&"panel", UiFlightTheme.GLASS_TOP_RIGHT), panel_rect())
+		return
 	var left: float = maxf(_row_left() - FADE, 0.0)
 	# The picture fades to the right; here it is turned around.
 	draw_set_transform(Vector2(size.x + bleed, 0.0), 0.0, Vector2(-1.0, 1.0))

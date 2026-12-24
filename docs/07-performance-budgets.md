@@ -167,6 +167,10 @@ Rules that follow (apply them to new code):
 
 Result on the benchmark (xvfb + llvmpipe, `perf/desktop_llvmpipe/`):
 
+The view from behind (M8-21) sees to the horizon: 159-212 draw calls on LOW in the first 30 s of the benchmark, against 130-139 from above
+(xvfb + llvmpipe). It is over the LOW budget, so missions on phones start in the view from above; training flights there have no
+ground battle.
+
 | Run | Tier | Mean draw calls | Max draw calls |
 |-----|------|-----------------|----------------|
 | Before (M6-05) | LOW | 126 | 249 |

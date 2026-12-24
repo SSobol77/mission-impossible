@@ -22,6 +22,9 @@ var holding: bool = false
 var flash_left: float = 0.0
 var flash_interrupted: bool = false
 
+## Middle of the viewfinder; INF = middle of the screen. The view from behind puts it on the gunsight.
+var centre: Vector2 = Vector2.INF
+
 var _photos: int = -1
 
 
@@ -90,16 +93,16 @@ func _update_visibility() -> void:
 
 
 func _draw() -> void:
-	var centre: Vector2 = size * 0.5
+	var middle: Vector2 = centre if centre.is_finite() else size * 0.5
 	var bracket_color: Color = Color(UiTheme.TEXT, 0.85 if holding else 0.35)
 	for corner: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
-		var at: Vector2 = centre + corner * (RADIUS + 18.0)
+		var at: Vector2 = middle + corner * (RADIUS + 18.0)
 		draw_line(at, at - Vector2(corner.x * BRACKET, 0.0), bracket_color, 3.0)
 		draw_line(at, at - Vector2(0.0, corner.y * BRACKET), bracket_color, 3.0)
-	draw_arc(centre, RADIUS, 0.0, TAU, 64, Color(UiTheme.INK, 0.55), RING_WIDTH)
+	draw_arc(middle, RADIUS, 0.0, TAU, 64, Color(UiTheme.INK, 0.55), RING_WIDTH)
 	if flash_left > 0.0:
 		var alpha: float = flash_left / FLASH_S
 		var color: Color = UiTheme.DANGER if flash_interrupted else UiTheme.OBJECTIVE
-		draw_arc(centre, RADIUS, 0.0, TAU, 64, Color(color, alpha), RING_WIDTH)
+		draw_arc(middle, RADIUS, 0.0, TAU, 64, Color(color, alpha), RING_WIDTH)
 	elif progress > 0.0:
-		draw_arc(centre, RADIUS, -PI * 0.5, -PI * 0.5 + TAU * progress, 64, UiTheme.ACCENT, RING_WIDTH)
+		draw_arc(middle, RADIUS, -PI * 0.5, -PI * 0.5 + TAU * progress, 64, UiTheme.ACCENT, RING_WIDTH)

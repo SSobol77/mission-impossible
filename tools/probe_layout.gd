@@ -22,6 +22,8 @@ const MAIN_MENU: String = "res://src/ui/main_menu/main_menu.tscn"
 const BRIEFING: String = "res://src/ui/mission/briefing.tscn"
 const HANGAR: String = "res://src/ui/mission/hangar.tscn"
 const MISSION: String = "res://src/mission/mission_sandbox.tscn"
+const DOGFIGHT: String = "res://src/mission/dogfight_sandbox.tscn"
+const TEST_FLIGHT: String = "res://src/mission/test_flight.tscn"
 const MISSION_DEF: String = "res://content/missions/m03/mission.tres"
 ## Mission with a hangar stop.
 const SWAP_MISSION_DEF: String = "res://content/missions/m20/mission.tres"
@@ -155,6 +157,8 @@ func _all_shots() -> Array[Shot]:
 		Shot.new("hangar", HANGAR, mission),
 		Shot.new("mission", MISSION, mission),
 		Shot.new("mission_radio", MISSION, mission, "radio"),
+		Shot.new("dogfight", DOGFIGHT, {}, "feed"),
+		Shot.new("test_flight", TEST_FLIGHT, {}),
 		Shot.new("pause", MISSION, mission, "pause"),
 		Shot.new("pause_settings", MISSION, mission, "pause_settings"),
 		Shot.new("pause_quit", MISSION, mission, "pause_quit"),
@@ -300,6 +304,10 @@ func _setup(scene: Node, setup: String) -> void:
 			(scene as CampaignMap).show_gallery()
 		"open_slot_picker":
 			_open_slots(scene as MainMenu)
+		"feed":
+			var fight: CombatSession = (scene as FlightSandbox).combat_session
+			for i: int in 4:
+				fight.kill_feed.append("%s>red_fighter_t1" % CombatSession.unit_id(fight.player))
 		"radio":
 			var message: ShowMessageActionDef = ShowMessageActionDef.new()
 			message.text_key = LONG_RADIO_KEY
@@ -392,6 +400,8 @@ func _capture(scene: Node, shot: Shot) -> void:
 		report.issues.append_array(_radio_issues(scene.get_node(^"MissionHud") as MissionHud))
 	if scene.has_node(^"MissionHud") and shot.setup in ["", "radio"]:
 		report.issues.append_array(_arrow_issues(scene.get_node(^"MissionHud") as MissionHud))
+	if shot.setup in ["", "radio", "feed"]:
+		report.issues.append_array(_panel_issues(scene))
 	# Extreme text sizes scroll; at up to 150 % the credits must be readable at once (not for padded pseudo text).
 	if scene is CampaignMap and (scene as CampaignMap).is_stacked() and _locale != "pseudo":
 		if not (scene as CampaignMap).credits_visible():
@@ -451,6 +461,39 @@ func _radio_issues(hud: MissionHud) -> PackedStringArray:
 	# Pseudolocalisation pads the line to 7 rows on 16:9, longer than any real one: not checked here.
 	if touch != null and _locale != "pseudo" and box.intersects(_aircraft_rect(hud.get_parent() as FlightSandbox)):
 		issues.append("radio box covers the player's aircraft")
+	return issues
+
+
+## The panels of the view behind the aircraft must not cover each other or leave the screen (M8-21).
+func _panel_issues(scene: Node) -> PackedStringArray:
+	var issues: PackedStringArray = []
+	var panels: Dictionary[String, Control] = {}
+	var pilot: PilotHud
+	var rects: Dictionary[String, Rect2] = {}
+	if scene.has_node(^"MissionHud"):
+		var hud: MissionHud = scene.get_node(^"MissionHud")
+		pilot = hud.pilot_hud
+		panels = {"radio": hud.radio_box(), "wingman button": hud.wingman_radial.toggle_button}
+		rects = {"objectives": hud.objective_tracker().text_rect(), "clock": hud._timer.text_rect()}
+	elif scene.has_node(^"CombatHud"):
+		var hud: CombatHud = scene.get_node(^"CombatHud")
+		pilot = hud.pilot_hud
+		panels = {"feed": hud._feed}
+		rects = {"objectives": hud._objectives.text_rect(), "clock": hud._timer.text_rect()}
+	if pilot == null or not pilot.visible:
+		return issues
+	panels.merge({"gauge": pilot.gauge, "map": pilot.map, "status": pilot.status, "compass": pilot.compass})
+	for title: String in panels:
+		if panels[title].is_visible_in_tree():
+			rects[title] = panels[title].get_global_rect()
+	var screen: Rect2 = get_viewport().get_visible_rect().grow(1.0)
+	var names: Array[String] = rects.keys()
+	for i: int in names.size():
+		if not screen.encloses(rects[names[i]]):
+			issues.append("%s leaves the screen" % names[i])
+		for j: int in range(i + 1, names.size()):
+			if rects[names[i]].intersects(rects[names[j]]):
+				issues.append("%s covers %s" % [names[i], names[j]])
 	return issues
 
 

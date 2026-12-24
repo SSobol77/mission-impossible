@@ -26,6 +26,7 @@ front line of the campaign.
 
 - Full 3D scene (low-poly, flat/vertex-colour shading, ~300–2,500 tris per aircraft) rendered by a
   **fixed-pitch oblique chase camera** (≈55–65° pitch, yaw follows aircraft heading with damping).
+  Since M8-21 a second camera behind the tail shows the horizon (default in training flights and on computers).
 - Gameplay is resolved on a **horizontal plane (XZ) plus a continuous altitude** flown with the
   elevator stick (M8-10). Three bands around fixed heights decide what AA, bombs, missiles and missions see:
   - `LOW` (≈ 30 m): ground attack, bombing runs, exposed to all AA, can hide behind terrain.

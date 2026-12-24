@@ -12,6 +12,7 @@
 ## sleeping), which is the fastest exact simulation. `Engine.time_scale` is deliberately left at 1:
 ## Godot scales the physics step by it, so a scaled run would test different, coarser physics.
 ## Env: SMOKE_SECONDS (default 60), SMOKE_MISSIONS, SMOKE_BUDGET_S (wall-clock budget, 180),
+## SMOKE_PART ("1/2": every second mission from the first, "2/2" the others: parts can run side by side),
 ## SMOKE_PERTURB_POLL (invert one replayed input: the run must then report deterministic=false).
 ## Prints one JSON line per mission and a summary; exit 1 on any failure.
 class_name MissionSmokeHarness
@@ -139,11 +140,27 @@ func _ready() -> void:
 	TranslationServer.set_locale("en")
 	OS.add_logger(_errors)
 	_started_usec = Time.get_ticks_usec()
+	if OS.has_environment("SMOKE_PART"):
+		_missions = part_of(_missions, OS.get_environment("SMOKE_PART"))
 	if _missions.is_empty():
 		push_error("smoke: no missions found")
 		get_tree().quit(1)
 		return
 	_start_pass.call_deferred()
+
+
+## Part "number/count" of the missions, dealt out in turn so that heavy neighbours share the load.
+static func part_of(missions: PackedStringArray, part: String) -> PackedStringArray:
+	var numbers: PackedStringArray = part.split("/")
+	var count: int = numbers[1].to_int() if numbers.size() == 2 else 0
+	var number: int = numbers[0].to_int()
+	var chosen: PackedStringArray = PackedStringArray()
+	if number < 1 or number > count:
+		push_error("smoke_missions: SMOKE_PART '%s' is not <number>/<count>" % part)
+		return chosen
+	for i: int in range(number - 1, missions.size(), count):
+		chosen.append(missions[i])
+	return chosen
 
 
 ## Every `<dir>/<mission>/mission.tres`, sorted, so new missions are picked up automatically.

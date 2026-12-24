@@ -30,7 +30,7 @@ const SIDE_BY_SIDE_WIDTH: float = 1100.0
 const COLUMN_MARGIN: float = 24.0
 const HEADER_HEIGHT: float = 79.0
 const HEADING_HEIGHT: float = 44.0
-const FLIGHT_SANDBOX: String = "res://src/flight/flight_sandbox.tscn"
+const FLIGHT_SANDBOX: String = "res://src/mission/test_flight.tscn"
 const DOGFIGHT_SANDBOX: String = "res://src/mission/dogfight_sandbox.tscn"
 
 ## False in tests: scene changes are only reported via `navigation_requested`.

@@ -15,6 +15,12 @@ const ICON_SIZE: Vector2 = Vector2(40, 40)
 const SPEAKER_KEYS: Array[StringName] = [
 	&"RADIO_SPEAKER_COMMAND", &"RADIO_SPEAKER_WINGMAN", &"RADIO_SPEAKER_GROUND", &"RADIO_SPEAKER_RED"
 ]
+## Voice wave on the glass panel (M8-21): room, bars and the level (dB) below which the bus counts as silent.
+const WAVE_SIZE: Vector2 = Vector2(130, 26)
+## A long line on a small phone may shrink to this share of the normal text size, rather than cover the aircraft.
+const SMALLEST_SHARE: float = 0.8
+const WAVE_BARS: int = 40
+const WAVE_FLOOR_DB: float = -48.0
 ## Extra time on air after a voice recording ends.
 const VOICE_TAIL_S: float = 0.3
 ## Speaker -> [unit icon, ally].
@@ -35,6 +41,15 @@ var max_height: float = 0.0:
 		max_height = value
 		_fit_text()
 
+## On a glass panel with a headset, the speaker in colour and the wave of the voice channel.
+var glass: bool = false:
+	set(value):
+		glass = value
+		_dress()
+
+var _speaker: Label
+var _wave: Control
+var _batch: TriangleBatch = TriangleBatch.new()
 var _queue: Array[ShowMessageActionDef] = []
 var _left: float = 0.0
 var _icon: TextureRect
@@ -59,6 +74,17 @@ func _ready() -> void:
 	_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(_label)
+	# The speaker's name again, in its colour, exactly over the start of the line.
+	_speaker = Label.new()
+	_speaker.theme_type_variation = UiFlightTheme.PILOT_SPEAKER
+	_label.add_child(_speaker)
+	_wave = Control.new()
+	_wave.custom_minimum_size = WAVE_SIZE
+	_wave.size_flags_vertical = Control.SIZE_SHRINK_END
+	_wave.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_wave.draw.connect(_draw_wave)
+	row.add_child(_wave)
+	_dress()
 	resized.connect(_on_resized)
 	visible = false
 	set_process(false)
@@ -90,22 +116,24 @@ func _on_resized() -> void:
 		_fit_text()
 
 
-## Picks the largest font size, from the theme's (scaled) one down to the unscaled one, with which the
+## Picks the largest font size, from the theme's (scaled) one down to SMALLEST_SHARE of the unscaled one, with which the
 ## box is at most `max_height` tall.
 func _fit_text() -> void:
 	if _label == null:
 		return
 	_fitted_width = size.x
-	_label.remove_theme_font_size_override(&"font_size")
+	for label: Label in [_label, _speaker]:
+		label.remove_theme_font_size_override(&"font_size")
 	if max_height <= 0.0 or _label.text == "":
 		return
 	var wanted: int = _label.get_theme_font_size(&"font_size")
-	var smallest: int = mini(wanted, roundi(wanted / Accessibility.text_scale))
+	var smallest: int = mini(wanted, roundi(wanted * SMALLEST_SHARE / Accessibility.text_scale))
 	var fitted: int = wanted
 	while fitted > smallest and _height_with(fitted) > max_height:
 		fitted -= 1
 	if fitted < wanted:
-		_label.add_theme_font_size_override(&"font_size", fitted)
+		for label: Label in [_label, _speaker]:
+			label.add_theme_font_size_override(&"font_size", fitted)
 
 
 ## Height of the box when its text is drawn at `font_size`.
@@ -113,6 +141,8 @@ func _height_with(font_size: int) -> float:
 	var row: HBoxContainer = _label.get_parent() as HBoxContainer
 	var frame: Vector2 = get_theme_stylebox(&"panel").get_minimum_size()
 	var width: float = size.x - frame.x - ICON_SIZE.x - row.get_theme_constant(&"separation")
+	if glass:
+		width -= WAVE_SIZE.x + row.get_theme_constant(&"separation")
 	var paragraph: TextParagraph = TextParagraph.new()
 	paragraph.width = maxf(width, 1.0)
 	paragraph.break_flags = TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_ADAPTIVE
@@ -131,8 +161,53 @@ static func voice_stream(key: StringName) -> AudioStream:
 	return load(path) as AudioStream if ResourceLoader.exists(path) else null
 
 
+func _dress() -> void:
+	if _label == null:
+		return
+	theme_type_variation = UiFlightTheme.GLASS if glass else UiTheme.HUD_PANEL
+	_label.theme_type_variation = UiFlightTheme.PILOT_RADIO if glass else UiFlightTheme.TOUCH_RADIO
+	_speaker.visible = glass
+	_wave.visible = glass
+	if on_air != null:
+		_show_icon()
+	_fit_text()
+
+
+func _show_icon() -> void:
+	if glass:
+		_icon.texture = UiFlightTheme.picture("headset")
+		return
+	var icon: Array = SPEAKER_ICONS[clampi(on_air.speaker, 0, SPEAKER_ICONS.size() - 1)]
+	var unit: StringName = icon[0]
+	var ally: bool = icon[1]
+	_icon.texture = IconSet.unit_icon(unit, ally)
+
+
+## Loudness of the voice channel now, 0..1.
+static func voice_level() -> float:
+	var bus: int = AudioServer.get_bus_index(AudioDirector.BUS_VOICE)
+	if bus < 0:
+		return 0.0
+	return clampf(inverse_lerp(WAVE_FLOOR_DB, 0.0, AudioServer.get_bus_peak_volume_left_db(bus, 0)), 0.0, 1.0)
+
+
+func _draw_wave() -> void:
+	var level: float = voice_level()
+	var step: float = _wave.size.x / WAVE_BARS
+	_batch.clear()
+	for i: int in WAVE_BARS:
+		var along: float = float(i) / WAVE_BARS
+		var swell: float = absf(sin(along * 17.0 + _left * 9.0) * sin(along * 41.0 - _left * 13.0))
+		var height: float = maxf(2.0, (0.12 + 0.88 * level) * swell * sin(along * PI) * _wave.size.y)
+		var bar: Rect2 = Rect2(i * step, (_wave.size.y - height) * 0.5, step * 0.5, height)
+		_batch.add_rect(bar, Color(UiFlightTheme.WHITE, 0.75))
+	_batch.submit(_wave)
+
+
 func _process(delta: float) -> void:
 	_left -= delta
+	if glass and visible:
+		_wave.queue_redraw()
 	if _left <= 0.0:
 		_next()
 
@@ -151,11 +226,9 @@ func _next() -> void:
 	on_air = message
 	var speaker: int = clampi(message.speaker, 0, SPEAKER_KEYS.size() - 1)
 	_label.text = "%s: %s" % [tr(SPEAKER_KEYS[speaker]), tr(message.text_key)]
+	_speaker.text = "%s:" % tr(SPEAKER_KEYS[speaker])
 	_fit_text()
-	var icon: Array = SPEAKER_ICONS[speaker]
-	var unit: StringName = icon[0]
-	var ally: bool = icon[1]
-	_icon.texture = IconSet.unit_icon(unit, ally)
+	_show_icon()
 	subtitles_shown = subtitles_enabled()
 	visible = subtitles_shown
 	_left = message.duration_s

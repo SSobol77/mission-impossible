@@ -14,6 +14,8 @@ var _hud: MissionHud
 func before_test() -> void:
 	TranslationServer.set_locale("en")
 	SceneRouter.current_params = {}
+	# The layout around the flight controls; the view from behind has its own suite (test_pilot_hud.gd).
+	Settings.set_value(&"controls", &"flight_view", FlightView.ABOVE)
 	_sandbox = (load(SCENE) as PackedScene).instantiate()
 	_sandbox.use_device_input = false
 	add_child(_sandbox)
@@ -25,6 +27,7 @@ func before_test() -> void:
 
 
 func after_test() -> void:
+	Settings.set_value(&"controls", &"flight_view", FlightView.AUTO)
 	Accessibility.set_text_scale(1.0)
 	TranslationServer.set_locale("en")
 

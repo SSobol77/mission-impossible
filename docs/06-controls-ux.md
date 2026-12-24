@@ -51,6 +51,11 @@
   `Aircraft.last_intent`, so keyboard, mouse and gamepad all move them. `ControlKeys` writes the bound key or gamepad button
   on every control. They take no input except a click on pause and stay visible with a gamepad.
 
+- **View (M8-21, `FlightView`):** `controls/flight_view` = `auto`, `behind` or `above` (Settings → Controls → Flight camera). V
+  or a click of the right stick switches it in flight and stores the choice. `auto` = behind the aircraft in training flights
+  (dogfight, test flight) and, on a computer, in missions; from above in missions on touch screens. Duels are always
+  seen from above. The view changes the picture only: flight, aiming and replays are the same.
+
 ## 2. HUD (landscape, safe-area aware)
 
 ```
@@ -67,6 +72,14 @@
 
 - The layout follows the owner's picture (M8-19) and is the same on phones, tablets and computers. Low or narrow screens
   shrink all controls together (`TouchLayout.scale`, at least 60 %); `HudStatusPanel` fits between stick and buttons.
+- **View from behind (M8-21, `PilotHud`, after `ui_neu_training_design.webp`):** on a computer the instruments replace the
+  flight controls. Top edge: objectives and clock on glass panels, between them the compass (`CompassBand`, 120° wide) with the
+  directions of enemies and objectives and the distance to an objective. Left: `ThrustGauge` (airspeed that the throttle asks for as a
+  share of the top speed, climb rate -50 to +50 m/s). Right: `MapScope`, the radar with north up, a photograph of the terrain
+  (`MapPhoto`, one picture per flight, none headless) and the camera's field of view. Middle: gunsight with a pitch ladder and
+  `SightLabel` (weapon state, target or nearest objective with its distance). Below: radio with the voice channel's level, and `PilotStatus`
+  (health, band, height, speed in km/h, ammunition). Every value comes from the game. Beside touch controls only the compass and the
+  ladder are added; a compass narrower than 300 units is hidden and the edge arrows return.
 - The radar lies inside the stick, up to 33 dp from the side edge and 4 dp from the bottom edge. The inner ring (57 % of
   the radius) takes the stick; touches outside it are not consumed.
 - Off-screen target indicators at screen edges, colour-coded (red enemy, yellow objective, blue ally); they keep clear of texts and controls.

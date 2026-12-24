@@ -1,47 +1,18 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://src/ui/sandbox/combat_hud.gd" id="1_hud"]
-[ext_resource type="Script" path="res://src/ui/sandbox/threat_markers.gd" id="2_markers"]
+[ext_resource type="PackedScene" path="res://src/ui/hud/components/hud_offscreen_indicators.tscn" id="2_markers"]
 [ext_resource type="PackedScene" path="res://src/ui/hud/components/hud_gunsight.tscn" id="3_gunsight"]
+[ext_resource type="PackedScene" path="res://src/ui/hud/components/hud_lock_warning.tscn" id="4_lock"]
 
 [node name="CombatHud" type="CanvasLayer"]
 script = ExtResource("1_hud")
 
-[node name="Markers" type="Control" parent="."]
-layout_mode = 3
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-script = ExtResource("2_markers")
+[node name="Indicators" parent="." instance=ExtResource("2_markers")]
+
+[node name="LockWarning" parent="." instance=ExtResource("4_lock")]
 
 [node name="Gunsight" parent="." instance=ExtResource("3_gunsight")]
-
-[node name="Status" type="Label" parent="."]
-anchors_preset = 1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -900.0
-offset_top = 16.0
-offset_right = -24.0
-offset_bottom = 48.0
-grow_horizontal = 0
-theme_type_variation = &"HudSmallLabel"
-horizontal_alignment = 2
-
-[node name="KillFeed" type="Label" parent="."]
-anchors_preset = 1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -600.0
-offset_top = 56.0
-offset_right = -24.0
-offset_bottom = 220.0
-grow_horizontal = 0
-theme_type_variation = &"HudSmallLabel"
-horizontal_alignment = 2
 
 [node name="Banner" type="Label" parent="."]
 anchors_preset = 8

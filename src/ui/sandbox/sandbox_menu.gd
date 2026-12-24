@@ -8,6 +8,8 @@ extends CanvasLayer
 
 ## Touch controls or instruments have been added.
 signal controls_changed
+## The camera looks from another place now (M8-21).
+signal view_changed
 
 const MAIN_MENU: String = "res://src/ui/main_menu/main_menu.tscn"
 
@@ -15,10 +17,19 @@ var touch_controls: TouchControls
 ## Instruments of a mission on a computer; null in touch mode and in the free-flight sandboxes.
 var panel: TouchControls
 
+var _sandbox: FlightSandbox
+
 @onready var _hint: Label = $Hint
 
 
 func _ready() -> void:
+	_sandbox = get_parent() as FlightSandbox
+	if _sandbox != null:
+		if _sandbox.is_node_ready():
+			_apply_view(true)
+		else:
+			_sandbox.ready.connect(_apply_view.bind(true), CONNECT_ONE_SHOT)
+	Settings.settings_changed.connect(_on_setting_changed)
 	if TouchControls.touch_mode_requested():
 		enable_touch(not DisplayServer.is_touchscreen_available())
 
@@ -36,9 +47,10 @@ func enable_touch(emulate_with_mouse: bool) -> void:
 	add_child(touch_controls)
 	touch_controls.pause_requested.connect(_return_to_menu)
 	_hint.visible = false
-	var sandbox: FlightSandbox = get_parent() as FlightSandbox
-	if sandbox != null:
-		sandbox.set_input_source(HybridInputSource.new(touch_controls.state))
+	if _sandbox != null:
+		_sandbox.set_input_source(HybridInputSource.new(touch_controls.state))
+		if _sandbox.is_node_ready():
+			_apply_view(true)
 	controls_changed.emit()
 
 
@@ -50,6 +62,7 @@ func show_panel(aircraft: Aircraft) -> void:
 	panel.pilot = aircraft
 	add_child(panel)
 	panel.pause_requested.connect(_return_to_menu)
+	panel.visible = not is_behind()
 	controls_changed.emit()
 
 
@@ -58,7 +71,39 @@ func controls() -> TouchControls:
 	return touch_controls if touch_controls != null else panel
 
 
+## The camera flies behind the aircraft (else it looks from above).
+func is_behind() -> bool:
+	return _sandbox != null and _sandbox.is_node_ready() and _sandbox.camera_rig.view == CameraRig.View.BEHIND
+
+
+## Hides the key hint of the free flight, where a HUD stands in its place.
+func hide_hint() -> void:
+	_hint.visible = false
+
+
+## Camera of the current setting; the instruments of the view from above belong to that view.
+func _apply_view(at_once: bool) -> void:
+	var training: bool = _sandbox.get_node_or_null(^"MissionController") == null
+	var setting: StringName = Settings.get_value(&"controls", &"flight_view")
+	var wanted: CameraRig.View = FlightView.resolve(setting, training, touch_controls != null)
+	_sandbox.camera_rig.set_view(wanted, at_once)
+	if at_once:
+		_sandbox.camera_rig.snap()
+	if panel != null:
+		panel.visible = not is_behind()
+	view_changed.emit()
+
+
+func _on_setting_changed(section: StringName, key: StringName, _value: Variant) -> void:
+	if section == &"controls" and key == &"flight_view" and _sandbox != null and _sandbox.is_node_ready():
+		_apply_view(false)
+
+
 func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed(InputActions.VIEW) and _sandbox != null:
+		get_viewport().set_input_as_handled()
+		Settings.set_value(&"controls", &"flight_view", FlightView.other(_sandbox.camera_rig.view))
+		return
 	if event.is_action_pressed(InputActions.PAUSE):
 		get_viewport().set_input_as_handled()
 		_return_to_menu()

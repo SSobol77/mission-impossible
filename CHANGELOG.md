@@ -13,8 +13,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [S
 - Multiplayer: duels for two players on the same Wi-Fi network or phone hotspot. Host a game or join one from the list or by code; score, latency and rematch included.
 - Multiplayer over the Internet: the host gets a room code and the other player enters it; the connection is encrypted and goes directly from device to device.
 - Permissions for playing on the local network: Android network access, the iOS Local Network prompt in four languages, Flatpak network access. The privacy policy, terms and store answers describe it.
+- Flight view behind the aircraft with the horizon, compass, thrust and climb gauge, round terrain map, pitch ladder and status panel. Used in Dogfight and the test flight, and on computers also in missions; V, a click of the right stick or Settings > Controls switches to the view from above.
 
 ### Changed
+- A long radio message no longer covers the aircraft on small phones.
 - Muzzle flash is a round glow instead of a square, and target arrows no longer cover the aircraft or the controls.
 - Licence: the game is proprietary, © 2027 Glaeron LLC. All rights reserved. It replaces GPL-2.0; third-party parts keep their licences.
 - The game has its final title: Skies of Clans, with a new logo and new app icons. Saves from Sky Clans are kept.

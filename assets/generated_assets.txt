@@ -652,6 +652,14 @@ assets/ui/hud/ui_neu_hud_stick_arrow.png | python3 tools/gen_flight_hud_art.py
 assets/ui/hud/ui_neu_hud_stick_wave.png | python3 tools/gen_flight_hud_art.py
 assets/ui/hud/ui_neu_hud_stick_beam.png | python3 tools/gen_flight_hud_art.py
 assets/ui/hud/ui_neu_hud_strip.png | python3 tools/gen_flight_hud_art.py
+assets/ui/hud/ui_neu_hud_glass.png | python3 tools/gen_flight_hud_art.py
+assets/ui/hud/ui_neu_hud_glass_top.png | python3 tools/gen_flight_hud_art.py
+assets/ui/hud/ui_neu_hud_glass_top_right.png | python3 tools/gen_flight_hud_art.py
+assets/ui/hud/ui_neu_hud_glass_bottom.png | python3 tools/gen_flight_hud_art.py
+assets/ui/hud/ui_neu_hud_gauge.png | python3 tools/gen_flight_hud_art.py
+assets/ui/hud/ui_neu_hud_compass.png | python3 tools/gen_flight_hud_art.py
+assets/ui/hud/ui_neu_hud_map_rim.png | python3 tools/gen_flight_hud_art.py
+assets/ui/hud/ui_neu_hud_headset.png | python3 tools/gen_flight_hud_art.py
 assets/ui/hud/ui_neu_hud_star.png | python3 tools/gen_flight_hud_art.py
 assets/ui/hud/ui_neu_hud_star_empty.png | python3 tools/gen_flight_hud_art.py
 assets/ui/hud/ui_neu_hud_watch.png | python3 tools/gen_flight_hud_art.py

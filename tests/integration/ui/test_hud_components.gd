@@ -167,7 +167,7 @@ func test_enlarged_radio_text_shrinks_to_its_height_limit() -> void:
 	await get_tree().process_frame
 	assert_int(box.text_size()).is_less(enlarged)
 	assert_float(box.size.y).is_less_equal(tall - 10.0)
-	# Never smaller than the normal size.
+	# Never smaller than a fixed share of the normal size.
 	box.max_height = 1.0
-	assert_int(box.text_size()).is_equal(roundi(enlarged / 1.5))
+	assert_int(box.text_size()).is_equal(roundi(enlarged * HudRadioBox.SMALLEST_SHARE / 1.5))
 	Accessibility.set_text_scale(1.0)
