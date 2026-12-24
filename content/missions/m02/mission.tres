@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://src/data/mission/mission_def.gd" id="1_mission"]
 [ext_resource type="PackedScene" path="res://content/missions/m02/map.tscn" id="2_map"]
 [ext_resource type="Resource" path="res://content/aircraft/blue_fighter_t1.tres" id="3_blue"]
+[ext_resource type="Resource" path="res://content/aircraft/blue_biplane_t1.tres" id="90_blue_biplane_t1"]
 [ext_resource type="Resource" path="res://content/aircraft/red_bomber_t1.tres" id="4_bomber"]
 [ext_resource type="Resource" path="res://content/ai/red_bomber.tres" id="5_bomber_ai"]
 [ext_resource type="Resource" path="res://content/aircraft/red_fighter_t1.tres" id="6_red"]
@@ -130,7 +131,7 @@ title_key = &"MISSION_M02_TITLE"
 briefing_key = &"MISSION_M02_BRIEFING"
 map_scene = ExtResource("2_map")
 mission_seed = 20261216
-allowed_aircraft = Array[ExtResource("19_aircraft")]([ExtResource("3_blue")])
+allowed_aircraft = Array[ExtResource("19_aircraft")]([ExtResource("3_blue"), ExtResource("90_blue_biplane_t1")])
 player_lives = 3
 time_limit_s = 420.0
 objectives = Array[ExtResource("16_objective")]([SubResource("Objective_bombers"), SubResource("Objective_escorts")])

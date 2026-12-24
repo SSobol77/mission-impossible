@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" path="res://content/missions/m04/map.tscn" id="2_map"]
 [ext_resource type="Resource" path="res://content/aircraft/blue_bomber_t1.tres" id="3_bomber"]
 [ext_resource type="Resource" path="res://content/aircraft/blue_fighter_t1.tres" id="4_fighter"]
+[ext_resource type="Resource" path="res://content/aircraft/blue_biplane_t1.tres" id="90_blue_biplane_t1"]
 [ext_resource type="Resource" path="res://content/units/red_fuel_tank.tres" id="5_tank"]
 [ext_resource type="Resource" path="res://content/units/red_aa_gun.tres" id="6_aa"]
 [ext_resource type="Script" path="res://src/data/mission/destroy_targets_def.gd" id="7_destroy"]
@@ -124,7 +125,7 @@ title_key = &"MISSION_M04_TITLE"
 briefing_key = &"MISSION_M04_BRIEFING"
 map_scene = ExtResource("2_map")
 mission_seed = 20261218
-allowed_aircraft = Array[ExtResource("17_aircraft")]([ExtResource("3_bomber"), ExtResource("4_fighter")])
+allowed_aircraft = Array[ExtResource("17_aircraft")]([ExtResource("3_bomber"), ExtResource("4_fighter"), ExtResource("90_blue_biplane_t1")])
 recommended_role = 2
 player_lives = 3
 time_limit_s = 480.0

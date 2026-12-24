@@ -4,6 +4,7 @@
 ## carries the role's signature weapon. Each T3 ability's behaviour: test_t3_signature_weapons.gd.
 extends GdUnitTestSuite
 
+const BIPLANE: String = "res://content/aircraft/blue_biplane_t1.tres"
 const GLIDE_BOMB: String = "res://content/weapons/glide_bomb.tres"
 
 const TEAMS: Array[String] = ["blue", "red"]
@@ -97,3 +98,43 @@ func test_signature_definitions_validate_their_rules() -> void:
 	var gun: WeaponDef = (load("res://content/weapons/twin_mg.tres") as WeaponDef).duplicate()
 	gun.guided = true
 	assert_str(", ".join(gun.validate())).contains("only bombs can be guided")
+
+
+## Second tier-1 fighter from the owner's model (M8-29): a choice in the hangar, not a stronger aircraft.
+func test_biplane_is_a_lighter_and_more_agile_choice() -> void:
+	var biplane: AircraftDef = load(BIPLANE)
+	var fighter: AircraftDef = _def("blue", "fighter", 1)
+	assert_array(biplane.validate()).is_empty()
+	assert_int(biplane.role).is_equal(fighter.role)
+	assert_int(biplane.tier).is_equal(1)
+	assert_float(biplane.max_turn_rate).is_greater(fighter.max_turn_rate)
+	assert_float(biplane.loop_radius).is_less(fighter.loop_radius)
+	assert_float(biplane.max_speed).is_less(fighter.max_speed)
+	assert_int(biplane.max_hp).is_less(fighter.max_hp)
+	assert_array(biplane.loadout_ids()).is_equal(fighter.loadout_ids())
+	assert_str(tr(biplane.name_key)).is_not_equal(String(biplane.name_key))
+
+
+func test_biplane_can_be_picked_wherever_the_t1_fighter_flies_after_the_tutorial() -> void:
+	var offered: int = 0
+	for i: int in range(1, 21):
+		var mission: MissionDef = load("res://content/missions/m%02d/mission.tres" % i)
+		var ids: Array[StringName] = []
+		for def: AircraftDef in AircraftUnlocks.defaults().selectable(mission):
+			ids.append(def.id)
+		assert_bool(ids.has(&"blue_biplane_t1")).override_failure_message(String(mission.id)).is_equal(
+			ids.has(&"blue_fighter_t1")
+		)
+		offered += 1 if ids.has(&"blue_biplane_t1") else 0
+	assert_int(offered).is_equal(7)
+
+
+func test_biplane_shares_the_upgrades_of_the_fighter() -> void:
+	var economy: EconomyDef = load("res://content/campaign/economy.tres")
+	var state: CampaignState = CampaignState.new()
+	state.upgrades["blue_fighter_t1/engine"] = 2
+	var biplane: AircraftDef = load(BIPLANE)
+	assert_str(String(biplane.upgrade_id())).is_equal("blue_fighter_t1")
+	assert_float(economy.modified(biplane, state).max_speed).is_equal_approx(
+		biplane.max_speed + economy.speed_gain * 2.0, 0.001
+	)

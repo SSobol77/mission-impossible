@@ -71,7 +71,8 @@ func test_m04_validates_and_offers_bomber_and_fighter() -> void:
 	var roles: Array[int] = []
 	for def: AircraftDef in mission.allowed_aircraft:
 		roles.append(def.role)
-	assert_array(roles).contains_exactly([AircraftDef.Role.BOMBER, AircraftDef.Role.FIGHTER])
+	# The T1 fighter and, since M8-29, the biplane.
+	assert_array(roles).contains_exactly([AircraftDef.Role.BOMBER, AircraftDef.Role.FIGHTER, AircraftDef.Role.FIGHTER])
 
 
 func test_depot_spawns_structure_sites_with_model_and_rubble() -> void:

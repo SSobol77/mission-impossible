@@ -6,6 +6,7 @@
 [ext_resource type="Resource" path="res://content/aircraft/blue_fighter_t2.tres" id="4_blue_fighter_t2"]
 [ext_resource type="Resource" path="res://content/aircraft/blue_bomber_t1.tres" id="5_blue_bomber_t1"]
 [ext_resource type="Resource" path="res://content/aircraft/blue_fighter_t1.tres" id="6_blue_fighter_t1"]
+[ext_resource type="Resource" path="res://content/aircraft/blue_biplane_t1.tres" id="90_blue_biplane_t1"]
 [ext_resource type="Script" path="res://src/data/mission/destroy_targets_def.gd" id="7_destroy_targets_def"]
 [ext_resource type="Script" path="res://src/data/mission/reward_def.gd" id="8_reward_def"]
 [ext_resource type="Script" path="res://src/data/mission/spawn_group_def.gd" id="9_spawn_group_def"]
@@ -199,7 +200,7 @@ title_key = &"MISSION_M10_TITLE"
 briefing_key = &"MISSION_M10_BRIEFING"
 map_scene = ExtResource("2_map")
 mission_seed = 20261224
-allowed_aircraft = Array[ExtResource("21_aircraft_def")]([ExtResource("3_blue_bomber_t2"), ExtResource("4_blue_fighter_t2"), ExtResource("5_blue_bomber_t1"), ExtResource("6_blue_fighter_t1")])
+allowed_aircraft = Array[ExtResource("21_aircraft_def")]([ExtResource("3_blue_bomber_t2"), ExtResource("4_blue_fighter_t2"), ExtResource("5_blue_bomber_t1"), ExtResource("6_blue_fighter_t1"), ExtResource("90_blue_biplane_t1")])
 recommended_role = 2
 player_lives = 3
 wingmen = 2

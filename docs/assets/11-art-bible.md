@@ -99,6 +99,7 @@ copy per watched aircraft; 60 % of the aircraft velocity, 3–9 m/s scatter, tum
 source, see `ASSETS_LICENSES.md`): same triangle budgets, but its own 1024² atlas instead of the palette.
 Such a model brings `<model>_material.tres` (mapped in the `.import` files) and `<model>_dmg.tres`, which
 `AircraftVisual` uses for the `_dmg` state in place of the palette one.
+The Blue T1 biplane (M8-29, `assets/aircraft/blue/biplane_t1/`, CC-BY-4.0 source) follows the same rules.
 
 ## 5. Drones
 

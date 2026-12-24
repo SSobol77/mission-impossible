@@ -45,6 +45,7 @@ PAIRS: list[tuple[str, str]] = [
     (f"assets/aircraft/red/{role}_t{tier}/ac_red_{role}_t{tier}.glb", _blue_model(f"{role}_t{tier}"))
     for tier in (1, 2, 3) for role in ("fighter", "scout", "bomber")
 ] + [
+    ("assets/aircraft/red/fighter_t1/ac_red_fighter_t1.glb", "assets/aircraft/blue/biplane_t1/ac_blu_biplane_t1.glb"),
     ("assets/ground/red/tank/gu_red_tank.glb", "assets/ground/blue/tank/gu_blu_tank.glb"),
     ("assets/ground/red/truck/gu_red_truck.glb", "assets/ground/blue/truck/gu_blu_truck.glb"),
 ]

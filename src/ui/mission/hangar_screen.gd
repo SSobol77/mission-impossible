@@ -28,6 +28,8 @@ const LIST_WIDTH: Vector2 = Vector2(373, 88)
 ## Title plate of compact screens, with its chevrons.
 const COMPACT_PLATE_WIDTH: float = 236.0
 const DETAILS_WIDTH: Vector2 = Vector2(479, 340)
+## Side view on a phone button, dp.
+const SIDE_VIEW_BADGE: Vector2 = Vector2(42, 24)
 const AIRCRAFT_BUTTON_HEIGHT: Vector2 = Vector2(132, UiKit.TOUCH_TARGET)
 ## Least width of the stat bars and of their captions.
 const STAT_BAR_WIDTH: Vector2 = Vector2(80, 40)
@@ -277,8 +279,8 @@ func _refresh_details() -> void:
 		_balance.text = tr("CAMPAIGN_CREDITS") % state.credits
 		_performance.text = performance_text(def)
 		for track: String in upgrade_buttons:
-			var price: int = CampaignService.ECONOMY.price(state, def.id, track)
-			var level: int = CampaignService.ECONOMY.level(state, def.id, track)
+			var price: int = CampaignService.ECONOMY.price(state, def.upgrade_id(), track)
+			var level: int = CampaignService.ECONOMY.level(state, def.upgrade_id(), track)
 			var cost: String = tr("HANGAR_COST") % price if price > 0 else tr("HANGAR_MAX")
 			upgrade_buttons[track].text = tr("HANGAR_UPGRADE_ROW") % [tr("UPGRADE_" + track.to_upper()), level, cost]
 			upgrade_buttons[track].disabled = price <= 0 or price > state.credits
@@ -433,6 +435,7 @@ func _build_list() -> MarginContainer:
 
 ## Button of an aircraft: badge of its role on the left with "ACTIVE" under it while it is selected, or
 ## "locked". On phones only the badge, with the tier under it where a role appears twice.
+## Aircraft of the same role and tier (M8-29) show their side view there instead of the badge.
 func _aircraft_button(def: AircraftDef) -> Button:
 	var b: Button = UiScreenTheme.button(
 		"" if compact else tr(def.name_key),
@@ -454,12 +457,20 @@ func _aircraft_button(def: AircraftDef) -> Button:
 		badge.offset_right = UiScreenTheme.BADGE_WIDTH
 	# Two aircraft of one role differ by their tier.
 	var same_role: int = 0
+	var same_tier: int = 0
 	for other: AircraftDef in mission.allowed_aircraft:
 		same_role += 1 if other.role == def.role else 0
+		same_tier += 1 if other.role == def.role and other.tier == def.tier else 0
 	var show_tier: bool = compact and same_role > 1
 	var role: String = AircraftDef.Role.keys()[def.role]
 	var icon: Texture2D = IconSet.unit_icon(StringName(role.to_lower()), def.team == Team.Faction.BLUE)
-	var icon_rect: TextureRect = UiScreenTheme.image(icon, Vector2.ONE * (30.0 if show_tier else _fit(Vector2(60, 44))))
+	var icon_size: Vector2 = Vector2.ONE * (30.0 if show_tier else _fit(Vector2(60, 44)))
+	if compact and same_tier > 1:
+		var side: Texture2D = BriefingScreen.side_view(def)
+		if side != null:
+			icon = side
+			icon_size = SIDE_VIEW_BADGE
+	var icon_rect: TextureRect = UiScreenTheme.image(icon, icon_size)
 	badge.add_child(icon_rect)
 	var caption: Label = UiKit.label(tr(&"HANGAR_ACTIVE"), UiScreenTheme.BADGE)
 	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

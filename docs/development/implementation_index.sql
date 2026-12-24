@@ -25502,7 +25502,7 @@ INSERT INTO "issues" VALUES('M8-25','M8','Hangar on phones: smaller panels, whol
 INSERT INTO "issues" VALUES('M8-26','M8','Flight on phones: controls at the left edge, smaller texts','["area:ui", "prio:P0", "size:S", "type:feature"]',NULL,'done','2026-12-24T20:40:20+00:00');
 INSERT INTO "issues" VALUES('M8-27','M8','New maps from the owner''s terrain models: Green Plateau and Death Valley','["area:art", "prio:P1", "size:L", "type:content"]',NULL,'done','2026-12-24T23:37:37+00:00');
 INSERT INTO "issues" VALUES('M8-28','M8','Game builds on the owner''s computer, fewer GitHub Actions runs','["area:build", "prio:P0", "size:S", "type:infra"]',NULL,'in_progress','2026-12-24T23:53:16+00:00');
-INSERT INTO "issues" VALUES('M8-29','M8','Blue T1 biplane from the owner''s model as a choice in the hangar','["area:art", "prio:P1", "size:M", "type:content"]',NULL,'planned','2026-12-24T23:53:16+00:00');
+INSERT INTO "issues" VALUES('M8-29','M8','Blue T1 biplane from the owner''s model as a choice in the hangar','["area:art", "prio:P1", "size:M", "type:content"]',NULL,'in_progress','2026-12-24T23:53:17+00:00');
 CREATE TABLE meta (
     key   TEXT PRIMARY KEY,
     value TEXT NOT NULL
@@ -25716,6 +25716,7 @@ INSERT INTO "runs" VALUES(169,'M8-26','implementation','ssobol77/project-thread-
 INSERT INTO "runs" VALUES(170,'M8-26','fix','ssobol77/project-thread-m2hn29','origin/develop','492b960bdbc399a598dbd963a9114abb14a19dafb37d394119b85eee5eef6647',287,'claude','2026-12-24T20:40:18+00:00','2026-12-24T20:40:20+00:00','done','Status panel keeps to its free room with enlarged text and grows inwards from the corner',37,0);
 INSERT INTO "runs" VALUES(171,'M8-27','implementation','ssobol77/project-thread-m2hn29','origin/main','aab0fb38bba5af594d102f47ab19cc2617dc7a492bfbaf954971c49c8d0f34fc',NULL,'claude','2026-12-24T23:33:41+00:00','2026-12-24T23:37:37+00:00','done','Two 6 km maps from CC BY terrain models with real hills, tree pack, flight floor in FlightModel, map row in the Dogfight setup',NULL,NULL);
 INSERT INTO "runs" VALUES(172,'M8-28','implementation','ssobol77/project-thread-m2hn29',NULL,NULL,NULL,'claude','2026-12-24T23:53:16+00:00',NULL,NULL,'',NULL,NULL);
+INSERT INTO "runs" VALUES(173,'M8-29','implementation','ssobol77/project-thread-m2hn29',NULL,NULL,NULL,'claude','2026-12-24T23:53:17+00:00',NULL,NULL,'',NULL,NULL);
 CREATE TABLE symbols (
     path TEXT NOT NULL REFERENCES artifacts(path),
     name TEXT NOT NULL,
@@ -34095,5 +34096,5 @@ SELECT d.* FROM artifact_dependencies d
 LEFT JOIN artifacts a ON a.path = d.to_path AND a.status = 'active'
 WHERE a.path IS NULL;
 DELETE FROM "sqlite_sequence";
-INSERT INTO "sqlite_sequence" VALUES('runs',172);
+INSERT INTO "sqlite_sequence" VALUES('runs',173);
 COMMIT;
