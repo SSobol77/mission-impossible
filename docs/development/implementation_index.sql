@@ -23854,7 +23854,7 @@ INSERT INTO "issues" VALUES('M8-15','M8','Multiplayer windows and save slots aft
 INSERT INTO "issues" VALUES('M8-16','M8','Textured model for the Blue T1 fighter','["area:art", "prio:P1", "size:M", "type:feature"]',266,'done','2026-12-24T10:04:08+00:00');
 INSERT INTO "issues" VALUES('M8-17','M8','Pause, results, help, credits, cinematics, settings and touch controls after the owner''s pictures','["area:ui", "prio:P0", "size:L", "type:feature"]',267,'done','2026-12-24T10:53:00+00:00');
 INSERT INTO "issues" VALUES('M8-18','M8','Proprietary licence instead of GPL-2.0','["area:platform", "prio:P0", "size:S", "type:docs"]',NULL,'done','2026-12-24T11:23:29+00:00');
-INSERT INTO "issues" VALUES('M8-19','M8','Flight controls and mission HUD after the owner''s picture, on phones, tablets and computers','["area:ui", "prio:P0", "size:L", "type:feature"]',NULL,'done','2026-12-24T12:01:11+00:00');
+INSERT INTO "issues" VALUES('M8-19','M8','Flight controls and mission HUD after the owner''s picture, on phones, tablets and computers','["area:ui", "prio:P0", "size:L", "type:feature"]',NULL,'in_progress','2026-12-24T12:07:44+00:00');
 CREATE TABLE meta (
     key   TEXT PRIMARY KEY,
     value TEXT NOT NULL
@@ -24054,6 +24054,7 @@ INSERT INTO "runs" VALUES(155,'M8-17','implementation','ssobol77/project-thread-
 INSERT INTO "runs" VALUES(156,'M8-17','implementation','ssobol77/project-thread-m2hn29','origin/develop','95534371ccbe388fe0e251658a72ee0ec2abdab9fda2cd4bc1a883f81aa6781c',NULL,'claude','2026-12-24T10:52:58+00:00','2026-12-24T10:53:00+00:00','done','Review pass: battle stays visible behind pause and results, Back on the screen for short settings tabs, choice arrow inside the frame, test isolation',NULL,NULL);
 INSERT INTO "runs" VALUES(157,'M8-18','implementation','ssobol77/project-thread-m2hn29','origin/develop','5df5940834f581f727e83dc0152286330b6b7e31b6a6ce259f269a66ee09b59f',NULL,'claude','2026-12-24T11:23:27+00:00','2026-12-24T11:23:29+00:00','done','GPL-2.0 replaced by the proprietary notice of Glaeron LLC: LICENSE, SPDX lines, credits, terms, store documents, packages',358,0);
 INSERT INTO "runs" VALUES(158,'M8-19','implementation','ssobol77/project-thread-m2hn29','origin/develop','14491a922b344ab0ad4c9b8489e5b5a906c1aa080cd216b060295cf9200ecf91',NULL,'claude','2026-12-24T11:59:08+00:00','2026-12-24T12:01:11+00:00','done','Flight controls and mission HUD rebuilt 1:1 from the owner''s picture with animation; instruments with key names on computers',1175,0);
+INSERT INTO "runs" VALUES(159,'M8-19','implementation','ssobol77/project-thread-m2hn29',NULL,NULL,NULL,'claude','2026-12-24T12:07:44+00:00',NULL,NULL,'',NULL,NULL);
 CREATE TABLE symbols (
     path TEXT NOT NULL REFERENCES artifacts(path),
     name TEXT NOT NULL,
@@ -31839,5 +31840,5 @@ SELECT d.* FROM artifact_dependencies d
 LEFT JOIN artifacts a ON a.path = d.to_path AND a.status = 'active'
 WHERE a.path IS NULL;
 DELETE FROM "sqlite_sequence";
-INSERT INTO "sqlite_sequence" VALUES('runs',158);
+INSERT INTO "sqlite_sequence" VALUES('runs',159);
 COMMIT;

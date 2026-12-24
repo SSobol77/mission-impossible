@@ -380,6 +380,23 @@ func test_edge_arrows_keep_clear_of_text() -> void:
 	assert_vector(OffscreenIndicators.clear_of(at, center, label, full)).is_equal(at)
 
 
+func test_edge_arrows_cover_neither_controls_nor_the_aircraft() -> void:
+	var label: Vector2 = Vector2(90, 30)
+	for view: Vector2 in [Vector2(1456, 672), Vector2(1920, 1080), Vector2(1440, 1080)]:
+		var layout: TouchLayout = TouchLayout.new(view, Rect2(), view.y / (411.0 if view.y < 700.0 else 640.0))
+		var taken: Array[Rect2] = HudTouchGeometry.control_rects(layout, Transform2D.IDENTITY)
+		taken.append(OffscreenIndicators.aircraft_rect(view * Vector2(0.5, 0.6), view))
+		for i: int in 32:
+			var dir: Vector2 = Vector2.from_angle(TAU * i / 32.0)
+			var reach: Vector2 = view * 0.5 - Vector2.ONE * 40.0
+			var edge: Vector2 = (
+				view * 0.5 + dir * minf(reach.x / maxf(absf(dir.x), 0.001), reach.y / maxf(absf(dir.y), 0.001))
+			)
+			var at: Vector2 = OffscreenIndicators.clear_of(edge, view * 0.5, label, taken)
+			var about: String = "%s direction %d: %s" % [view, i, at]
+			assert_bool(_arrow_overlaps(at, dir, label, taken)).override_failure_message(about).is_false()
+
+
 func _arrow_overlaps(at: Vector2, dir: Vector2, label: Vector2, text: Array[Rect2]) -> bool:
 	var rect: Rect2 = OffscreenIndicators.arrow_rect(at, dir, label)
 	return text.any(func(area: Rect2) -> bool: return area.intersects(rect))

@@ -21,6 +21,9 @@ const AVOID_MAX_SHARE: float = 0.6
 ## Free circle around the centre (share of the view height): the player's aircraft is there.
 const AVOID_CENTER_SHARE: float = 0.25
 
+## Half size of the room kept free around the player's aircraft, as a share of the screen height.
+const AIRCRAFT_SHARE: float = 0.15
+
 var contacts: HudContacts
 var camera: Camera3D
 var drawn: int = 0
@@ -29,6 +32,8 @@ var avoid: Array[Rect2] = []
 ## Canvas rectangles (arrow with label) of the arrows drawn last.
 var placed: Array[Rect2] = []
 
+## `avoid` and the player's aircraft, once per frame.
+var _obstacles: Array[Rect2] = []
 var _batch: TriangleBatch = TriangleBatch.new()
 ## Deferred label draws: [TextLine, position, colour].
 var _texts: Array[Array] = []
@@ -82,6 +87,8 @@ func _draw_shapes() -> void:
 	var view: Vector2 = get_viewport_rect().size
 	var font: Font = get_theme_font(&"font", UiFlightTheme.VALUE)
 	var height: float = contacts.player.flight.position.y
+	_obstacles = avoid.duplicate()
+	_obstacles.append(aircraft_rect(camera.unproject_position(contacts.player.flight.position), view))
 	for unit: Node3D in contacts.units:
 		var aircraft: Aircraft = unit as Aircraft
 		if aircraft == null or not HudContacts.unit_alive(unit) or contacts.kind_of(unit) != HudContacts.Kind.ENEMY:
@@ -130,6 +137,12 @@ func _draw_mark(view: Vector2, height: float) -> void:
 		_batch.add_polyline(PackedVector2Array([c - Vector2(corner.x * arm, 0.0), c]), 3.0, color)
 		_batch.add_polyline(PackedVector2Array([c, c - Vector2(0.0, corner.y * arm)]), 3.0, color)
 	drawn += 1
+
+
+## Room of the player's aircraft at `at`, which no arrow may cover.
+static func aircraft_rect(at: Vector2, view: Vector2) -> Rect2:
+	var half: Vector2 = Vector2.ONE * view.y * AIRCRAFT_SHARE
+	return Rect2(at - half, half * 2.0)
 
 
 ## Shaped text for `text`, shaped once and reused across frames.
@@ -233,7 +246,7 @@ func _add_arrow(at: Vector2, dir: Vector2, color: Color) -> void:
 func _arrow(edge: Vector2, view: Vector2, font: Font, color: Color, label: String, world: Vector3) -> void:
 	var dist: String = distance_text(contacts.player.flight.position.distance_to(world))
 	var line: TextLine = shaped(font, "%s %s" % [label, dist])
-	var at: Vector2 = clear_of(edge, view * 0.5, line.get_size(), avoid)
+	var at: Vector2 = clear_of(edge, view * 0.5, line.get_size(), _obstacles)
 	var dir: Vector2 = (edge - view * 0.5).normalized()
 	_add_arrow(at, dir, color)
 	_texts.append([line, _label_position(at, dir, line.get_size()), color])
