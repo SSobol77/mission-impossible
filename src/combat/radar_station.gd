@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Radar station (M4-05, docs/04-aircraft-units.md §3): unarmed. While alive it
 ## - reveals hostile aircraft within `radar_range_m` to its team (`CombatTarget.change_radar_track`;
 ##   AI pilots of that team detect revealed targets at `radar_reveal_factor` × their range), and

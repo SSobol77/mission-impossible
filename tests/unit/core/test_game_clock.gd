@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 extends GdUnitTestSuite
 
 const ClockScript := preload("res://src/core/game_clock.gd")

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 """Comparison rules of tools/duel_probe.py (M9-08); the duel itself runs as its own CI step."""
 
 import copy

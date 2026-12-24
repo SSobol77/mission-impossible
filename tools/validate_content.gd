@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Validates all game content headless (M3-05): rules 1-5 of docs/05-campaign-missions.md §4 and
 ## every definition's `validate()` (see ContentValidator).
 ## Usage: godot --headless --path . -s tools/validate_content.gd [-- --dir res://content --i18n res://i18n]

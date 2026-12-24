@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 """Tests of tools/perf_emulator.py helpers (M6-05)."""
 
 import sys

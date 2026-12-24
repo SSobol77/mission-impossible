@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Secondary launcher for guided missiles: seeker lock (LockOnTracker), ammo, launch cadence.
 ## A missile leaves only on a trigger press (edge) while locked; holding the trigger does not
 ## ripple-fire. The launched missile guides on the locked target inside a MissilePool.

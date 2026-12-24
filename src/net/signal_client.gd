@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Connection to the signalling service (server/signal, docs/12-multiplayer.md §2.2): one WebSocket
 ## that opens or enters a room and exchanges session descriptions and ICE candidates with the peer.
 ## The service is not trusted with more than that: everything it sends is checked here.

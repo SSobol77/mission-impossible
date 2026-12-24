@@ -21,11 +21,12 @@ Building Mbed TLS with `MBEDTLS_PLATFORM_DEV_RANDOM="/dev/urandom"` has the same
 | webrtc-native (Godot Engine contributors) | MIT | `LICENSE.webrtc-native` |
 | libdatachannel (Paul-Louis Ageneau) | MPL-2.0 | `LICENSE.libdatachannel` |
 | libjuice (Paul-Louis Ageneau) | MPL-2.0 | `LICENSE.libjuice` |
-| Mbed TLS (The Mbed TLS Contributors) | GPL-2.0-or-later (offered as Apache-2.0 or GPL-2.0-or-later) | `LICENSE.mbedtls` |
+| Mbed TLS (The Mbed TLS Contributors) | Apache-2.0 (its authors offer Apache-2.0 or GPL-2.0-or-later; the game uses it under Apache-2.0) | `LICENSE.mbedtls` |
 | libsrtp (Cisco Systems) | BSD-3-Clause | `LICENSE.libsrtp` |
 | usrsctp (Randall Stewart, Michael Tuexen and others) | BSD-3-Clause | `LICENSE.usrsctp` |
 | plog (Sergey Podobry) | MIT | `LICENSE.plog` |
 
-All of them can be combined with the game's GPL-2.0-only. To update: download the new archive, check its
+All of them can be shipped with the proprietary game. MPL-2.0 asks that players can get the source of libdatachannel
+and libjuice: the unmodified source is at the link above. To update: download the new archive, check its
 hash, replace the files in `lib/` and the licence texts, set the new hashes in `tools/patch_webrtc_entropy.py` and
 run it, and change this file and `ASSETS_LICENSES.md`.

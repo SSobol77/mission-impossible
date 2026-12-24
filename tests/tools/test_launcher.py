@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 """Regression tests for the player launcher. Never touch the real user installation."""
 import os
 import re

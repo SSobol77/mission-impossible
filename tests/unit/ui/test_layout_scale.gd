@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## M6-08: UI scale by screen size, safe-area math and the layout audit rules.
 extends GdUnitTestSuite
 

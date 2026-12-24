@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Pre-allocated pool of fast projectiles (docs/03-architecture.md §4.3, docs/04 §4).
 ##
 ## Simulation is data-only (struct of arrays, no node per round): firing never instantiates.

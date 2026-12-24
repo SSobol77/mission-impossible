@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## UI scale by physical screen size (M6-08), autoload `UiScale`.
 ##
 ## Menus and the HUD are laid out in a 1920 × 1080 viewport (`canvas_items` stretch, `expand`).

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Mission M04 "Fuel Depot" (M5-07): the strike mission spawns its depot structures (StructureSite)
 ## and AA, the stars follow the order the groups fall in (the mission ends with the primary), and the
 ## scripted bomber transits high and descends only for the run. The full role runs live in

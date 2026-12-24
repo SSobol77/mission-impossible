@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 class_name EconomyDef
 extends Resource
 ## Mission-specific gross rewards come from RewardDef. Settlement and costs live here.

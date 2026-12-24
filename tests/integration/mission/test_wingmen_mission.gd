@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Wingmen in a mission (M4-06): `MissionDef.wingmen` places allied AI in formation next to the
 ## player; the HUD radial and the 1/2/3 keys issue commands and the radio acknowledges them.
 extends GdUnitTestSuite

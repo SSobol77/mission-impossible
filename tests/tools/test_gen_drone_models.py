@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 """Tests of tools/gen_drone_models.py (M4-11): Hornet, Static and recon quad within the drone budget."""
 
 from __future__ import annotations

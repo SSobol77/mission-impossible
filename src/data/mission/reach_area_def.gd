@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Fly the player aircraft into an area marker, optionally in a given altitude band.
 class_name ReachAreaDef
 extends ObjectiveDef

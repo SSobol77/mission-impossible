@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 extends GdUnitTestSuite
 
 const STREAM: String = "res://assets/audio/sfx/combat/sfx_neu_hit_metal_01.wav"

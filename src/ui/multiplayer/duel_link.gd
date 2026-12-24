@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Sockets of the multiplayer screens: hosting, searching, joining and an orderly close
 ## (docs/12-multiplayer.md §2.1, §2.2). Nothing is open before a call of `host…()`, `search()` or
 ## `join…()`, nor after `stop()` apart from the last packets to the peer. `poll()` runs once per physics tick.

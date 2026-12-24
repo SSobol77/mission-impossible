@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Flat field with corner brackets (M8-14): the mission title on the campaign map and the frames of the
 ## briefing picture. The brackets are drawn as rectangles, so they stay sharp at every scale.
 @tool

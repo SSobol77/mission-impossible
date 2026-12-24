@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 """Generate icon set v1 (M3-12, docs/assets/14-ui.md §5) as SVG: 64 dp grid, 2 dp stroke, filled glyphs.
 
 Every glyph is built from simple geometry in this file, so the icons are own work and

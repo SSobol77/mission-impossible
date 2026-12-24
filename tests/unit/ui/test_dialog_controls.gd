@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Controls and contents of the pause, results, cinematics and settings windows (M8-17).
 extends GdUnitTestSuite
 

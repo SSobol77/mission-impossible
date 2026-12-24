@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Mixer front-end (autoload `AudioDirector`): bus layout, volume settings and a fixed pool of
 ## `MAX_VOICES` (24) voices shared by every game sound (docs/assets/13-audio.md §1, §5).
 ##

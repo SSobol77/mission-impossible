@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Where a spawn group appears. Units face the marker's forward (-Z); several units are spread on a
 ## circle of `spread_radius`; aircraft start in `band`.
 @tool

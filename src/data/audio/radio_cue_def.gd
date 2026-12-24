@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## One radio chatter cue (M7-07; docs/assets/13-audio.md §4): the event that triggers it, the speaker
 ## and the lines to pick from. Each line key is both the subtitle key in i18n and the voice file name:
 ## `assets/audio/voice/<locale>/vo_<locale>_<key lowercase>.ogg` (optional; without a recording the

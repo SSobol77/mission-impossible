@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## One step of a TutorialDef: a prompt and the check that completes it (docs/05-campaign-missions.md,
 ## M3-08). Input checks read the player's ControlIntent (device independent); the prompt text
 ## adapts to the active device (`InputDevice.prompt`: `<prompt_key>_TOUCH|_PAD|_KEY` when present).

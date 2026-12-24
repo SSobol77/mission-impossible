@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Runs duels over one NetSession: builds the match, drives host or guest once per physics tick, and
 ## handles match end and rematch (docs/12-multiplayer.md §3, §4). No UI and no campaign access.
 ##

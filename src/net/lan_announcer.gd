@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Host side of LAN discovery: answers probes from the local network while a game is open.
 ## It never sends anything on its own. If the port is taken, the host is still reachable by code.
 class_name LanAnnouncer

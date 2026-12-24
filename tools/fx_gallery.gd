@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Effect gallery (M2-10): every effect of `FxCatalog` on a grid, replayed every CYCLE seconds.
 ## Tier switcher: buttons or keys 1/2/3 (LOW/MEDIUM/HIGH), F toggles "reduce flashes".
 ## Env FX_GALLERY_AUTO=1 cycles LOW → MEDIUM → HIGH each round and quits after three rounds

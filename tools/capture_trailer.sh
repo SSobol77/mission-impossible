@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 # Store trailer VID-TRAILER (M7-11, docs/assets/12-vfx-animation-video.md §6): captures the
 # `trailer` cinematic with Godot Movie Maker mode (MJPEG AVI + WAV, fixed frame rate, so the clip
 # is smooth whatever the machine's speed) and encodes it with ffmpeg to H.264 MP4 for the stores.

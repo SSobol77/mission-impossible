@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 """Tests of tools/gen_aircraft_lods.py (M4-10): LOD1 and wreck chunks derived from every LOD0."""
 
 from __future__ import annotations

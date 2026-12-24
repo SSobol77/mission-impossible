@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## UI sounds SFX-UI-* (M3-12, docs/assets/13-audio.md): procedural WAVs from `tools/gen_sfx.py`,
 ## played non-positionally on the `SFX_UI` bus through `AudioDirector` (shared voice pool).
 ## UI sounds keep playing while the tree is paused (pause menu, results): the director's voices

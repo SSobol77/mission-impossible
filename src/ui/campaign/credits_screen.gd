@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Campaign end sequence (M7-05): the epilogue followed by the scrolling credits. Opened from the
 ## campaign map after the act-complete screen of the last act (M20 finale), and from nowhere else.
 ## The roll scrolls at SCROLL_SPEED units per second and ends on the main menu; Skip, Back / Esc /
@@ -17,7 +17,7 @@ const SCROLL_SPEED: float = 60.0
 const HOLD_S: float = 6.0
 ## Sections: translated heading key, then plain lines (names are not translated).
 const SECTIONS: Array[Array] = [
-	[&"CREDITS_GAME", ["Skies of Clans", "GPL-2.0-only"]],
+	[&"CREDITS_GAME", ["Skies of Clans", "CREDITS_RIGHTS"]],
 	[&"CREDITS_DESIGN", ["SSobol77"]],
 	[&"CREDITS_CODE", ["SSobol77", "Claude (Anthropic)"]],
 	[
@@ -43,7 +43,7 @@ const SECTIONS: Array[Array] = [
 			"gdUnit4 (MIT)",
 			"webrtc-native (MIT), plog (MIT)",
 			"libdatachannel, libjuice (MPL-2.0)",
-			"Mbed TLS (GPL-2.0-or-later)",
+			"Mbed TLS (Apache-2.0)",
 			"libsrtp, usrsctp (BSD-3-Clause)",
 		],
 	],

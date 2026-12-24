@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 class_name CinematicPlayer
 extends Node3D
 ## Plays a `CinematicDef` in real time (M7-11, docs/assets/12-vfx-animation-video.md §6).

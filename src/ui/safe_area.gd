@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Display safe area (notch, punch-hole, rounded corners) in viewport units, for every screen (M6-08).
 ##
 ## One source for the main menu, campaign map, briefing, hangar, mission HUD and touch controls.

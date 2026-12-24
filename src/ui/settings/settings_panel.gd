@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Settings screen content (M5-09, look of M8-17, docs/06-controls-ux.md §3): tabs Controls, Graphics, Audio,
 ## Language and Accessibility. Every control is bound to one `Settings` key: it shows the stored
 ## value and writes each change at once (Settings saves to `user://settings.cfg` immediately).

@@ -1,3 +1,3 @@
-/* SPDX-License-Identifier: GPL-2.0-only */
+/* SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary */
 /* Text of the iOS Local Network prompt (M9-07). */
 "NSLocalNetworkUsageDescription" = "Skies of Clans ищет устройство второго игрока в вашей локальной сети и подключается к нему, только когда вы открываете сетевую игру.";

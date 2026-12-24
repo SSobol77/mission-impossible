@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 """Validate files in assets/ against docs/assets/README.md (naming, provenance) and
 docs/assets/11-art-bible.md (triangle budgets).
 

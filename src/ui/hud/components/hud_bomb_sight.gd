@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## UI-HUD bomb sight (M4-02, bomber special "Bomb sight"): the predicted ground impact point of a
 ## bomb released now (Aircraft.bomb_impact_preview, exact ballistic formula) drawn as a reticle
 ## with the blast radius. Outside the release bands (HIGH) the reticle turns grey and the caption

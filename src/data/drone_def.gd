@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Drone behaviour (M4-11, docs/04-aircraft-units.md §5): attached to a drone's AircraftDef
 ## (`AircraftDef.drone`). Flight values stay in the AircraftDef; this holds what the drone does.
 ## Values live in the drone's `content/units/drones/*.tres`.

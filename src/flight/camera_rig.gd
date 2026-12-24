@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Oblique chase camera (GDD §3, docs/backlog M1-06).
 ##
 ## Fixed pitch, yaw following the target heading through a critically damped spring, distance by

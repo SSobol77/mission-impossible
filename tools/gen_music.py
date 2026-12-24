@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 """Generate the adaptive soundtrack (M7-06) procedurally: OGG Vorbis q5, 48 kHz stereo.
 
 Tracks follow `docs/assets/13-audio.md` §3:

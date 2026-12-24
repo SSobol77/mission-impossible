@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 """Two headless games play a duel on 127.0.0.1 and must report the same results (M9-08).
 
   duel_probe.py [--limit 25] [--seed 1] [--godot godot] [--internet]

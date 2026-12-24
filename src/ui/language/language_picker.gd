@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Language button of the main menu (M7-08): a globe with the code of the language in use ("EN").
 ## Pressing it opens one button per `res://i18n/<tag>.json` (EN, PL, RU, ZH); choosing one stores
 ## `general/language` (Settings applies the locale and every translated control updates at once) and

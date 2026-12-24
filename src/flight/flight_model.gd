@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Kinematic arcade flight model (docs/03-architecture.md §4.2). Pure logic, no scene tree.
 ##
 ## Advanced once per physics tick with `step(intent, delta)`; the owning node (Aircraft scene)

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Shared logic of map markers (M3-02): `SpawnMarker3D`, `AreaMarker3D`, `CapturePoint3D` (all
 ## `MapMarker3D`) and `LanePath3D` (a `Path3D`). Missions reference them by `marker_id`, which must be
 ## unique within a map scene (docs/05-campaign-missions.md §4 rule 2).

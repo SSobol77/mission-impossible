@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Outcome of one mission run (docs/03-architecture.md §4.4) → results screen and CampaignState.
 ##
 ## Stars (docs/01-game-design.md): 0 on failure; on success 1★ for the primary, +1★ when every

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 # Store screenshots (M8-05): captures every store device profile in English and Polish, then
 # assembles the upload sets and the Play feature graphic with tools/store_assets.py.
 #   tools/capture_store_screenshots.sh [OUT_DIR]      (default build/store; raw captures in OUT_DIR/raw)

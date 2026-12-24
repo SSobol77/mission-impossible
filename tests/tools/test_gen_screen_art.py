@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 """Tests of tools/gen_screen_art.py (campaign map, briefing and hangar art, M8-14)."""
 
 from __future__ import annotations

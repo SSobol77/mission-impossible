@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Decoy drone (Scout T3 signature weapon, docs/04-aircraft-units.md §1, M4-08): a secondary press
 ## launches a small drone that flies on at the scout's band and heading for `lifetime_s`. Enemy AA
 ## guns and SAM sites in range switch to the nearest decoy (it "draws AA fire"), and each missile

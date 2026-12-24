@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Frame-time probe of the real-time cinematics (M7-11, acceptance: no frame drops below the tier
 ## target). Plays every cinematic (or PROBE_CINEMATICS=intro,finale) through CinematicScreen at the
 ## requested tier and records the frame time of every frame: mean, p95, worst, and the share of

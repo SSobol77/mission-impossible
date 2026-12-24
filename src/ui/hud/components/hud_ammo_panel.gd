@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## UI-HUD-AMMO (M3-12): weapon icons with counts: gun rounds (∞ = unlimited), missiles, flares,
 ## bombs (M4-02),
 ## and the scout's Mark with its cooldown radial (M4-01). Entries the aircraft does not carry are

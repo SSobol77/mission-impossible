@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Biome kit review probe (M7-01): renders each Act II-IV kit scene (tools/gen_biome_kits.py) from four
 ## oblique overview poses at the HIGH band and one close pose per landmark, and reports the worst draw
 ## calls and primitives per kit against the map share of the scene budget (docs/07 §3).

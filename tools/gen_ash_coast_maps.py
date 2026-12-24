@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 """Generate the Ash Coast terrain and the Act III mission maps M11-M15 (M7-04).
 
 One 6 x 6 km terrain (4 x 4 km playable, the same bounds as Acts I and II) built from the Ash Coast

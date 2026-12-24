@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## M7-01: the Act II-IV biome kit scenes (tools/gen_biome_kits.py) and the terrain material hook.
 extends GdUnitTestSuite
 

@@ -282,3 +282,17 @@ Texts and numbers stay live game data in the player's language.
 _Status (M8-17): double captions (English and Polish at once) are left out; the game shows one language. The painted slider
 values are replaced by the real settings. Credits have one more small line with the author of the third-party aircraft
 model (CC BY 4.0). Open: the store screenshots still show the old screens._
+
+## [M8-18] Proprietary licence instead of GPL-2.0
+labels: type:docs, area:platform, prio:P0, size:S
+depends: M8-17
+
+**Scope:** Owner decision 2026-12-24: GPL-2.0 is removed; the notice is "© 2027 Glaeron LLC. All rights reserved."
+
+**Acceptance criteria**
+- [x] `LICENSE`, the SPDX line of every own source file, README and package metadata name the proprietary licence.
+- [x] Third-party parts keep their licences; none of them needs the game to be GPL (Mbed TLS is used under Apache-2.0).
+- [x] Finale credits, terms of use (EN, PL), store documents and the generated web pages match.
+
+_Status (M8-18): copies taken from the public repository before the change stay under GPL-2.0. Open for the owner: a
+written copyright assignment to Glaeron LLC (docs/store/publisher.md G9), whether the repository stays public._

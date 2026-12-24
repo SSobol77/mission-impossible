@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Light AA gun (docs/04-aircraft-units.md §3): static turret that tracks the nearest hostile
 ## aircraft it can hit, leads it and fires flak rounds into the ProjectilePool.
 ##

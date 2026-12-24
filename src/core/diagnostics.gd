@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 class_name Diagnostics
 extends RefCounted
 ## Local-only error reporting (M8-06, ADR-011 in docs/02-tech-stack.md). The game sends nothing over the

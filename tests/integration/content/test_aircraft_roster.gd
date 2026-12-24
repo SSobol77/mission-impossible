@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Aircraft roster (M4-08, docs/04-aircraft-units.md §1): 2 factions × 3 roles × 3 tiers per the
 ## baseline — tiers scale speed and HP (+10 % T2, +20 % T3), Red mirrors Blue within ±15 %, T3
 ## carries the role's signature weapon. Each T3 ability's behaviour: test_t3_signature_weapons.gd.

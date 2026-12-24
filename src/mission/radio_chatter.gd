@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Mission radio chatter (M7-07; docs/assets/13-audio.md §4).
 ##
 ## Listens to mission events (objectives, mission end, player kills and hits, incoming missiles, player

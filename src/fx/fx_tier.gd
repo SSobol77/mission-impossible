@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Effect quality tiers (docs/assets/12 §0): particle count x0.4 / x1 / x1.5. The budget of
 ## 2,000 visible particles applies to MEDIUM. Follows the active graphics tier of the `Quality`
 ## autoload (setting, first-run detection, runtime step-down).

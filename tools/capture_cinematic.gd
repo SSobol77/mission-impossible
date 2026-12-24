@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Plays one cinematic through CinematicScreen and quits when it ends (M7-11). Used with Godot's
 ## Movie Maker mode to capture the store trailer (VID-TRAILER, tools/capture_trailer.sh) or any
 ## campaign cinematic for review:

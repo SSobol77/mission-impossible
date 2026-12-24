@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## One particle layer of an effect (flash, fireball, smoke, debris, dust...). Plain data; `FxPool`
 ## turns it into a one-shot GPUParticles3D per pooled effect instance.
 class_name FxLayer

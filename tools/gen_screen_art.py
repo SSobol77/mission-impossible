@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 """Art of the campaign map, briefing and hangar screens (M8-14), cut from the owner's design pictures.
 
 Sources in source_assets/ui/screens/:

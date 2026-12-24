@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 """Art of the Multiplayer windows and the save slots (M8-15), cut from the owner's design pictures.
 
 Sources in source_assets/ui/screens/: ui_neu_{mp_home,mp_host,mp_code,slots}_design.jpg, the pictures as

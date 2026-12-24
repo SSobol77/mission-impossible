@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## NetTransport over WebRTC data channels for two devices anywhere (docs/12-multiplayer.md §2.2).
 ##
 ## A SignalClient brings the two sides together; then the game talks to the peer directly (or through a

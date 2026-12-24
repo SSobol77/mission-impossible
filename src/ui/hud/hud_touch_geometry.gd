@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Touch-control geometry the mission HUD lays itself out around (M3-06): the rectangles of the
 ## on-screen buttons in TouchLayout coordinates and where the status panel goes beside them.
 ## Pure functions, no state; MissionHud converts the results into its frame units.

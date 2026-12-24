@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 # Export the x86_64 debug APK for the Android Studio emulator (preset "Android Emulator", M6-10) and verify it.
 # The preset carries the custom feature tag `emulator`, which selects the Compatibility renderer through
 # renderer/rendering_method.emulator in project.godot: Vulkan through the emulator's host GPU can crash the

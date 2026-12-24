@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Settings tabs (M5-09): every setting has a control bound to Settings, changes persist across a
 ## restart (a new Settings instance reading the same file), and the panel fits phone and tablet.
 extends GdUnitTestSuite

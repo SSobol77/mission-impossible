@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 extends GdUnitTestSuite
 
 const LOD0: String = "res://assets/aircraft/blue/bomber_t1/ac_blu_bomber_t1.glb"

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Bar fill cut into equal segments (M8-14, stat bars of the hangar). A `ProgressBar` draws its fill over the
 ## filled part only; the segments keep their length and the last one is shorter.
 @tool

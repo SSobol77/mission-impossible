@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## One act of the campaign (docs/05-campaign-missions.md §1): number, title and biome line shown
 ## in the campaign map header, and the finale mission whose first completion completes the act
 ## (act-complete screen on the campaign map, M5-08).

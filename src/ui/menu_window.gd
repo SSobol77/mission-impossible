@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Riveted window with title plate, optional status plate, scrolling contents and a row of buttons at its
 ## foot (M8-15, source_assets/ui/screens/ui_neu_mp_*_design.jpg). DIALOG and ARCHIVE are the narrower windows
 ## of the pause menu, the results and the cinematics (M8-17), which are as tall as their contents.

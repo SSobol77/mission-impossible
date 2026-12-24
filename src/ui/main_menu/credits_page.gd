@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Credits page of the main menu (M8-17, source_assets/ui/screens/ui_neu_credits_design.jpg): panel with golden
 ## corners, winged star, author and copyright line. The licence of the third-party aircraft model asks for its
 ## author's name, so one small line names them; the finale roll (`CreditsScreen`) has the full list.

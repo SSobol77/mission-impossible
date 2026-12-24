@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## UI-HUD-HP (M3-12): segmented health bar with an "HP n%" caption; flashes red under `LOW_RATIO`.
 ## With enlarged text (accessibility text scale) the caption stands beside the bar instead of above it,
 ## which keeps the status panel low enough to stay off the player's aircraft on phones.

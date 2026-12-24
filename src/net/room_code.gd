@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Room code of an internet duel: 6 characters of LanAddress.ALPHABET, drawn by the signalling service
 ## (docs/12-multiplayer.md §2.2). There is no check digit: the service answers for a mistyped code.
 class_name RoomCode

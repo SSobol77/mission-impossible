@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Compares the number of living units of a team (optionally of one spawn group) with `count`.
 class_name UnitCountConditionDef
 extends TriggerConditionDef

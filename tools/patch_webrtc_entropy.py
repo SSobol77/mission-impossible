@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 """Point the Android webrtc-native libraries at /dev/urandom instead of /dev/random (M9-09).
 
 Mbed TLS inside webrtc-native 1.2.2 seeds its random generator through the global pointer

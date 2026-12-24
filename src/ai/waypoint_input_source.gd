@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Scripted pilot: flies an Aircraft through ground waypoints in order at a fixed band, optionally
 ## holding the special input (recon camera) and the guns. Used by route probes to show a mission is
 ## completable without player skill (M3-09) and for attract-mode style demos. Deterministic: no

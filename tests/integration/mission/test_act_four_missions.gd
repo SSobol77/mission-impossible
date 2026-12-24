@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Act IV missions M16-M20 (M7-05): every mission validates on its Red Citadel map, the M17 convoy
 ## drives the pass toward the citadel gate, and the M20 finale runs through all of its stages
 ## (recon -> strike the HQ -> hold the airfield against the counter-attack) with an aircraft swap at

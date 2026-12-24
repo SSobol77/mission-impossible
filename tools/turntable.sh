@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 # Turntable GIFs of models for art review (M4-10). Renders each model with tools/turntable.tscn
 # (xvfb + OpenGL) and encodes the frames with ffmpeg (palette pass, 12 fps, loops forever).
 #   tools/turntable.sh OUT_DIR MODEL.glb [MODEL.glb ...]

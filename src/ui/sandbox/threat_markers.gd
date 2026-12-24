@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Placeholder enemy markers (final UI-HUD-OFFSCREEN: docs/assets/14-ui.md, M3-07).
 ##
 ## Every live enemy aircraft gets a marker computed from its ground position at the player's

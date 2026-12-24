@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## In-mission pause menu (M3-07, look of M8-17): Resume, Restart, Settings, Quit (with confirmation).
 ## Opened by the pause action (Esc / gamepad Start), the touch pause button (via SandboxMenu), the
 ## Android back button, and automatically when the app loses the foreground (M6-07). While open the

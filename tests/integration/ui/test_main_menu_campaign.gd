@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Main menu (M5-09): Continue resumes the last played slot on the campaign map, Campaign opens the
 ## slot picker (summaries, unreadable slots disabled), Settings opens the settings tabs.
 extends GdUnitTestSuite

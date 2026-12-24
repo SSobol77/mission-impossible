@@ -15,6 +15,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [S
 - Permissions for playing on the local network: Android network access, the iOS Local Network prompt in four languages, Flatpak network access. The privacy policy, terms and store answers describe it.
 
 ### Changed
+- Licence: the game is proprietary, © 2027 Glaeron LLC. All rights reserved. It replaces GPL-2.0; third-party parts keep their licences.
 - The game has its final title: Skies of Clans, with a new logo and new app icons. Saves from Sky Clans are kept.
 - Main menu redesigned: new emblem, gold Continue button, steel-blue framed buttons.
 - Campaign map, briefing and hangar redesigned: relief map in a metal frame, aerial picture of every mission's terrain with route and targets, and the aircraft on a turntable that can be turned and zoomed.

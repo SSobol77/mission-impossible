@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Rules and forces of one lane ground battle (M4-04, docs/04-aircraft-units.md §3). Lives in
 ## `content/ground/*.tres`; a mission enables it through `MissionDef.ground_battle`.
 ## Blue advances from the start of every lane to its end, Red the other way.

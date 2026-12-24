@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Band gauge and ammo panel of the status panel: below each other, or side by side with a short band
 ## caption on touch screens, where the panel must stay below the aircraft in the middle of a low screen.
 class_name HudStatusRow

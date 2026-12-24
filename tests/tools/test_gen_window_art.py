@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 """Tests of tools/gen_window_art.py (Multiplayer windows and save slots, M8-15)."""
 
 from __future__ import annotations

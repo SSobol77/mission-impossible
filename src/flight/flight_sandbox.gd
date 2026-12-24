@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Free-flight sandbox: a map, one player aircraft and the chase camera, no mission logic.
 ##
 ## Used for flight/camera tuning, performance probes and device tests (M1). The map scene may

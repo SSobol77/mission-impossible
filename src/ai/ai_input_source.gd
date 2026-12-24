@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## AI pilot: an InputSource that flies an Aircraft through the same FlightModel and weapons as the
 ## player (docs/03-architecture.md §4.1, docs/04-aircraft-units.md §2).
 ##

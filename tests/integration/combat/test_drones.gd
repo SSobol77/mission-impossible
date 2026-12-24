@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Drones (M4-11, docs/04-aircraft-units.md §5): Hornet contact damage and self-destruct (air and
 ## ground dive) and pursuit, Static jammer doubling the lock time inside its radius only, decoy drone
 ## luring guided missiles at its configured probability (seeded, 1,000 trials ±5 %), Watcher alert

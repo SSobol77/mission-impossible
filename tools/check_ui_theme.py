@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 """Enforce the UI theme rule of M3-12 (docs/assets/14-ui.md §7): HUD and menus get their look only
 from the project theme (`assets/ui/ui_neu_theme_main.tres`, type variations), never from
 per-control overrides.

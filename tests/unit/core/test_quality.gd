@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## M6-03: quality tiers, first-run detection rules and how the active profile is applied.
 extends GdUnitTestSuite
 

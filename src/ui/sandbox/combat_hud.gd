@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Placeholder combat HUD for the sandboxes (final HUD: docs/assets/14-ui.md, M3): lives, kills,
 ## HP, enemies left, difficulty, kill feed and the game-over banner. Read-only view of the
 ## `CombatSession` and `DogfightDirector` of the parent sandbox.

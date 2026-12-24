@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Dogfight setup panel of the placeholder main menu: difficulty, enemy fighters, AA guns.
 ## Large stepper buttons, usable with touch, mouse and gamepad focus. `start_requested` carries the
 ## scene parameters for `DogfightDirector` (`SceneRouter` key "dogfight").

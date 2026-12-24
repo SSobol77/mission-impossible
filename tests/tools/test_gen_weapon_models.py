@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 """Tests of tools/gen_weapon_models.py (M4-12): weapon and munition models within art-bible budgets."""
 
 from __future__ import annotations

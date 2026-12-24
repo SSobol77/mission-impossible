@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Mission M05 "Bridgehead" (M5-08, Act I finale): three Blue bombers take off after 20 s and fly to
 ## the bridgehead; the escort succeeds when two of them are there and fails when two are lost; the
 ## first success unlocks the tier-2 aircraft. The full role runs live in

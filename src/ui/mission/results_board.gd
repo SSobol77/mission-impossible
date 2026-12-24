@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Contents of the results window (M8-17, source_assets/ui/screens/ui_neu_results_design.jpg): plate with the
 ## earned stars, one golden row per star reason, box with kills and time, and the credits plate on its lower
 ## edge, or the reason why the progress could not be saved.

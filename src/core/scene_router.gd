@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Scene transitions with asynchronous loading and a loading overlay (autoload `SceneRouter`).
 ##
 ## Usage: SceneRouter.goto("res://.../mission_root.tscn", {"mission_id": &"m01"})

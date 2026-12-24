@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Static ground site (AA gun, SAM site, radar station; docs/04-aircraft-units.md §3): shared life
 ## cycle of the pooled, static ground units the Spawner places on markers.
 ##

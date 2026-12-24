@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Hangar stop (M7-05): the swap becomes available after landing (LOW band inside the airfield area
 ## for `swap_land_s`), swaps the aircraft type in flight with full HP and the new loadout at the same
 ## place, and needs the player to leave the area before the next swap.

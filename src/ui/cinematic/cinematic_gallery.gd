@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Replay list of the campaign cinematics the player has seen (M7-11, look of M8-17), opened from the campaign map.
 ## One button per cinematic in story order (its translated title); Back (or Esc / gamepad B) closes.
 ## The list scrolls on short screens.

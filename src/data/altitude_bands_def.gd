@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Heights of the three altitude bands above ground level, in metres (world units).
 ## Baseline v0: LOW 30 m, MID 120 m, HIGH 300 m (docs/04-aircraft-units.md, GDD §3).
 class_name AltitudeBandsDef

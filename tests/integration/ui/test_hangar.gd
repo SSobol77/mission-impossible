@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Hangar (M4-03): only allowed and unlocked aircraft are selectable, loadouts change the
 ## definition, and the choice reaches the mission scene.
 extends GdUnitTestSuite

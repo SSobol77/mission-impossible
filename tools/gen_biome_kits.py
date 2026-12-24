@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 """Generate the Act II-IV biome kits: Iron Valley, Ash Coast and Red Citadel (M7-01).
 
 Each kit follows docs/assets/11-art-bible.md §8 and docs/assets/15-mission-maps.md §2:

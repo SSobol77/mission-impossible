@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## UI theme (M3-12): the project uses the generated theme; fonts cover Polish, every character of
 ## every language file (Cyrillic, CJK via the Noto Sans SC subset, M7-08) and every symbol the UI
 ## renders (with fallbacks); every type variation in `UiTheme` exists.

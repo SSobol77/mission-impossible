@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 """Unit coverage of the launcher. Mocked adb responses do not certify a device."""
 import re
 import sys

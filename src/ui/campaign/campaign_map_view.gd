@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Drawing of the campaign map (M5-04, UI-SCR-CAMPAIGN in docs/assets/14-ui.md): the framed
 ## map of the owner's design (M8-14) with the 12 sectors coloured by owner under a relief picture, the
 ## hatched front line, prerequisite links and one button per mission node. Map space

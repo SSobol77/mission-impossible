@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 """Write a solid-colour RGBA PNG (stdlib only). Used for placeholder UI/textures.
 
 Usage: make_placeholder_png.py OUT.png WIDTH HEIGHT RRGGBB[AA]

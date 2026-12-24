@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 # Export the Android arm64-v8a debug APK (non-Gradle build from the official template) and verify it.
 # Requirements: Godot 4.8 ($GODOT_BIN or `godot`), 4.8.stable Android export templates, JDK 17+,
 # Android SDK build-tools (apksigner) configured in Godot Editor Settings -> Export -> Android.

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 """Unit tests for tools/check_assets.py and tools/gen_palette.py."""
 
 from __future__ import annotations

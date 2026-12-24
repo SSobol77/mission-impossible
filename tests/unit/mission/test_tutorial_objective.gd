@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## TutorialDef / TutorialStepDef (M3-08): step order, input holds, band steps, step targets spawned
 ## by the director, kills from the wrong band, validation. Driven by FakeMissionWorld.
 extends GdUnitTestSuite

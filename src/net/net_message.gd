@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Decoded packets of the duel protocol (docs/12-multiplayer.md §4). `NetCodec` adds the header.
 ##
 ## Every body has a fixed layout and an exact size that follows from its first bytes at most, so a

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 class_name CinematicEventDef
 extends Resource
 ## A pooled effect played during a cinematic (M7-11): `effect` (an FxCatalog id, e.g.

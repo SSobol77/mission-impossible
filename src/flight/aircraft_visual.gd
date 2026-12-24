@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Presentation of an aircraft model (M4-10, art bible §4, docs/assets/12 §5): the LOD0 model with
 ## an optional LOD1 child switched by visibility range (no per-frame code), the engine loop
 ## (`prop_spin` or `exhaust_pulse`) at a speed that follows the airspeed, and the charred `_dmg`

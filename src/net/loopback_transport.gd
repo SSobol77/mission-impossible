@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## In-process NetTransport pair with seeded network conditions, for tests and probes.
 ##
 ## Time is counted in polls of the receiving side, so runs are reproducible for a fixed seed and

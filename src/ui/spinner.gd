@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Turning cyan rings: the game waits for the other device (M8-15).
 class_name Spinner
 extends Control

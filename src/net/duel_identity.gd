@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## What a device tells the other one about itself: build, duel data and a call sign from a fixed
 ## list (docs/12-multiplayer.md §4). Nothing here comes from the player or the device.
 class_name DuelIdentity

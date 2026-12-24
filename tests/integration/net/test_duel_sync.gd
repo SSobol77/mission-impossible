@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Host-authoritative duel over the loopback transport (M9-04, docs/12-multiplayer.md §3, §7):
 ## two complete worlds in one process, both pilots are AI, network conditions are simulated.
 extends GdUnitTestSuite

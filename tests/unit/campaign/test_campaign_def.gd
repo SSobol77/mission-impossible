@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## CampaignDef (M5-04): mission availability follows prerequisites, sector owners and the front line.
 extends GdUnitTestSuite
 

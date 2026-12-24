@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Read/command interface between the MissionDirector and the mission scene (M3-03).
 ##
 ## The director never touches nodes: everything it needs about the world goes through these queries,

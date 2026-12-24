@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Shared menu for keyboard, gamepad and touch. Only one page owns focus.
 ## M5-09: Continue resumes the last played save slot on the campaign map; Campaign opens the slot
 ## picker; Settings opens the settings tabs. The last row holds the language

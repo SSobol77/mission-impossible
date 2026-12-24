@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Caption of the hangar's turntable (M8-14): "ROTATE 3D MODEL 360°" over an arc with arrowheads. Drawn only;
 ## the drag itself is handled by `HangarStage`.
 class_name TurntableHint

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Input source that never produces input (cutscenes, disconnected controller, headless tests).
 class_name NullInputSource
 extends InputSource

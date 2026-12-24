@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 class_name CinematicActorDef
 extends Resource
 ## A model that moves along a path during a cinematic (M7-11): aircraft flying past, tanks crossing a

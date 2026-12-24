@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Mission briefing (M3-07, docs/06-controls-ux.md §3; look of the owner's design since M8-14): title, briefing
 ## text, framed map preview, objectives (hidden ones are not revealed), recommended role and allowed aircraft;
 ## Start opens the hangar (M4-03: aircraft and loadout), which loads the mission scene; Back returns to the

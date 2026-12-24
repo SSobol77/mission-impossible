@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Stay alive (with reserve lives) for `duration_s` after activation.
 class_name SurviveForDef
 extends ObjectiveDef

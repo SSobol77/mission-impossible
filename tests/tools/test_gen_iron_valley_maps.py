@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 """Tests of tools/gen_iron_valley_maps.py (Act II maps M06-M10, M7-03): determinism, terrain shape
 along rails/roads and the ravine, marker placement, convoy lanes and unit model budgets."""
 

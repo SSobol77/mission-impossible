@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 """Greyscale top-down silhouette check of Red models against their Blue counterparts (M4-07).
 
 Art bible docs/assets/11-art-bible.md §1 rule 1 and §9: every role and faction must read by its

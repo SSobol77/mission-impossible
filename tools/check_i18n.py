@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 """Check the language files `i18n/<tag>.json` (M7-08, docs/06-controls-ux.md "Localisation").
 
 Format of one file::

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Fixed-size datagram of LAN discovery: a guest's PROBE and the host's REPLY to it
 ## (docs/12-multiplayer.md §2.1). Both have the same size, so a host never amplifies traffic.
 class_name LanBeacon

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Pre-allocated pool of free-fall bombs (M4-02, docs/04-aircraft-units.md §1, §6).
 ##
 ## Ballistics: a released bomb keeps the carrier's ground velocity (no drag) and falls from its

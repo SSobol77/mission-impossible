@@ -71,7 +71,7 @@ Gameplay code never waits for final art: every asset ID has a placeholder from M
 
 ## 5. Licensing and sources
 
-- Own work: GPL-2.0 like the code, unless the owner decides a separate art license (open item in D-5).
+- Own work: © 2027 Glaeron LLC, all rights reserved, like the code (D-5).
 - Third-party: only CC0 / CC-BY / OFL with attribution in `ASSETS_LICENSES.md` (author, URL, license, files).
   Candidate CC0 sources for placeholders: Kenney, Quaternius, Poly Pizza (CC0 items only), Freesound (CC0 filter), OpenGameArt (CC0 filter).
 - No assets resembling real-world military insignia, real aircraft type names or trademarked designs.

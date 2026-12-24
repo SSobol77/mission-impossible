@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Language picker (M7-08): a globe button with the current language code opens one button per
 ## language file; pressing one stores `general/language`, switches the locale at once and closes
 ## the choice; the main menu shows it.

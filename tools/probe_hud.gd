@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Mission HUD cost probe (M3-06 budget: HUD ≤ 1 ms/frame on the Android reference device).
 ##
 ## Plays the template mission (`src/mission/mission_sandbox.tscn`) with the player on autopilot

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Renders the pictures of the mission briefing (M8-14) from the game's own content, so they always show
 ## the real terrain and aircraft: `assets/ui/briefing/ui_neu_briefing_<mission>.jpg`, the mission map from
 ## above in the frame of `MapPreview` (same ground rectangle, north up), and `ui_blu_side_<aircraft>.png`, a

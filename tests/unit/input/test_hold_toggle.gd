@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Hold-to-toggle (M7-09): with the option on, a press latches fire/special until the next press;
 ## altitude steps are untouched; with it off the raw hold passes through.
 extends GdUnitTestSuite

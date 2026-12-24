@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Pure aiming math on the ground plane (XZ as Vector2), and in space for guns that hit by height:
 ## intercept solution for a projectile whose velocity is muzzle speed along the aim direction plus the
 ## shooter's velocity, and target selection inside a cone. No state; shared by player guns, AI pilots and AA.

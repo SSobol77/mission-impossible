@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Seeker lock-on for one missile launcher (docs/04-aircraft-units.md §4).
 ## The best hittable hostile inside `weapon.seeker_cone_deg` of the nose and within range is the
 ## candidate; progress accumulates while the same candidate stays in the cone and the lock is

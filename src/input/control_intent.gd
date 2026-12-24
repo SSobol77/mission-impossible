@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## One physics tick of player (or AI / replay) intent: the only thing gameplay reads from input.
 ##
 ## Contract (docs/03-architecture.md §4.1): produced once per physics tick by the active

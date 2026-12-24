@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Measures on-screen jitter of the aircraft seen through the CameraRig (M1-06 acceptance).
 ##
 ## Run with a fixed render rate; physics stays at 60 Hz, so 30/60/120 fps give 2/1/0.5 physics

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Rolling window of frame times with percentile queries (debug overlay, perf probes).
 class_name FrameStats
 extends RefCounted

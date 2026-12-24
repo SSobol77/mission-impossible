@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 # Signed Android App Bundle (Gradle build, preset "Android Release"), M6-01.
 # Upload key from repository secrets (docs/08-build-release.md §6); without them, and always on pull
 # requests, the bundle is signed with a throwaway key that proves the pipeline but cannot go to Play.

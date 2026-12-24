@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Act-complete screen (M5-08, docs/06-controls-ux.md §3): shown once on the campaign map after the
 ## first completion of an act's finale. Names the completed act, the aircraft its finale unlocked
 ## (available in the hangar from the next act on) and the next act. Continue (or Back) closes it.

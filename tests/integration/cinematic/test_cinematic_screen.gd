@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Cinematic screen and campaign hooks (M7-11): queued cinematics play in order, hold-to-skip
 ## needs a full second (a tap never skips), touch skips too, every played or skipped cinematic is
 ## saved as seen, then the next screen opens; the campaign map plays the intro once and replays.

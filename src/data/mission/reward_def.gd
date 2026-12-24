@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Mission rewards (docs/05-campaign-missions.md §4, docs/01-game-design.md): credits for completion,
 ## per star and per kill, the campaign sectors that flip to Blue on success and the aircraft unlocked
 ## by the first success (an act finale unlocks the next act's tier, docs/05-campaign-missions.md §1).

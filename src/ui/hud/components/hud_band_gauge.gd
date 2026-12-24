@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## UI-HUD-BAND (M3-12): altitude band indicator, a 3-step vertical gauge (LOW/MID/HIGH from the
 ## bottom), plus a "Band X" caption. With `aircraft` set the highlight follows its height and a second line
 ## shows it in metres; otherwise the highlight slides to the new band (`TRANSITION_S`).

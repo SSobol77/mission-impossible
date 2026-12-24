@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Bomber kit (M4-02): ballistic bombs with impact preview, LOW/MID-only release with HUD feedback,
 ## area damage with linear falloff, and the automatic rear turret.
 extends GdUnitTestSuite

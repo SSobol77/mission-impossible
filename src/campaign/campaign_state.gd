@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 class_name CampaignState
 extends RefCounted
 ## A completed mission is represented by its best nonzero star count.

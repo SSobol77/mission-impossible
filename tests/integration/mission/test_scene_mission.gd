@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## The template mission on the real test map: MissionDirector + SceneMissionWorld + Spawner with
 ## real units (M3-04 integration). Units are killed by scripted damage; flight is not simulated.
 extends GdUnitTestSuite

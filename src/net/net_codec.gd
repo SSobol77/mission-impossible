@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Binary framing of `NetMessage`s (docs/12-multiplayer.md §4), little-endian.
 ##
 ## Header (8 bytes): magic u16, protocol version u8, message type u8, session token u32.

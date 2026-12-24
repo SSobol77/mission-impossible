@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Hold-to-toggle (M7-09, docs/06-controls-ux.md §4): when `accessibility/hold_to_toggle` is on,
 ## every hold action (primary fire, secondary fire, special) latches: one press turns it on, the
 ## next press turns it off, so nothing has to be held down. Altitude and edge-triggered actions

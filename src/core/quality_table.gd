@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Quality tiers plus the first-run detection thresholds (M6-03). Pure data: detection rules are in
 ## QualityDetector, application in the `Quality` autoload.
 class_name QualityTable

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Entered code in brackets with one mark per character (M8-15): `[AB_ - _ _ _ _]`. The mark of the next
 ## character is bright. Uses the font of `UiWindowTheme.ENTRY`.
 class_name CodeSlots

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Persistent user settings (autoload `Settings`), stored in `user://settings.cfg`.
 ##
 ## Every key has a default in DEFAULTS; unknown keys are rejected so typos fail loudly.

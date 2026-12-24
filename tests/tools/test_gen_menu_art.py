@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 """Tests of tools/gen_menu_art.py (main menu art cut from the owner's design, M8-13)."""
 
 from __future__ import annotations

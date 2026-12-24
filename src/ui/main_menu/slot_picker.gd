@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Save slot selection (M5-09, look of M8-15): one card per slot with its campaign numbers (missions
 ## completed, credits, sectors held) or "Empty — new campaign". An unreadable slot is shown with its error
 ## and cannot be chosen, so a damaged save is never overwritten from the menu.

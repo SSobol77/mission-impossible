@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 """Tests of tools/gen_dialog_art.py (pause, results, settings and other windows, M8-17)."""
 
 from __future__ import annotations

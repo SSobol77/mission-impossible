@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## UI-HUD recon camera (M4-01): viewfinder brackets while the scout holds the camera and a
 ## progress ring for the photo closest to done (hold time from the mission's ReconTargetsDef).
 ## A photo that resets before completion (left the range, released the camera, died) flashes the

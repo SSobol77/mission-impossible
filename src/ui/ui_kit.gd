@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Builders for code-built screens (briefing, pause, results, menus) on top of the project theme
 ## (`UiTheme`, M3-12): looks come only from theme type variations, never from per-control
 ## overrides. Buttons are focusable so keyboard and gamepad navigate with the built-in `ui_*`

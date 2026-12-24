@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Spawns mission units from `SpawnGroupDef`s with pooled instances (M3-04, docs/03-architecture.md §4.4).
 ##
 ## Contract:

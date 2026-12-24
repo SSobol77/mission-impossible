@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 """Tests of tools/check_silhouettes.py (M4-07 greyscale silhouette check at 48 px)."""
 
 from __future__ import annotations

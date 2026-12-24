@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Multiplayer screens (M9-06): two screens in one process play over real sockets on the loopback
 ## address; every end of a session leads to a page with a next step (docs/12-multiplayer.md §5).
 extends GdUnitTestSuite

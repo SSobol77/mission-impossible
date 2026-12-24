@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## SAM site (M4-05, docs/04-aircraft-units.md §3): locks the nearest hostile aircraft in range (any
 ## band the missile may hit) and launches radar-guided missiles into the MissilePool.
 ##

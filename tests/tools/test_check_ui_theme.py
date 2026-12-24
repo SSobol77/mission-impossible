@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 """Unit tests for tools/check_ui_theme.py (run: python3 -m unittest discover -s tests/tools)."""
 
 from __future__ import annotations

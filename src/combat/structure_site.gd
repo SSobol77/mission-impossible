@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Static, unarmed structure (fuel tank, depot building, bridge section; docs/04-aircraft-units.md §3):
 ## a ground site that only takes damage. Its scene is shared by every structure type: the intact
 ## `GroundUnitDef.model` and the destroyed `GroundUnitDef.rubble_model` are instantiated once into the

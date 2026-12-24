@@ -3,7 +3,7 @@
 <component type="desktop-application">
   <id>io.github.ssobol77.SkyClans</id>
   <metadata_license>CC0-1.0</metadata_license>
-  <project_license>GPL-2.0-only</project_license>
+  <project_license>LicenseRef-proprietary=https://glaeron.com/skies-of-clans/terms/</project_license>
   <name>Skies of Clans</name>
   <summary>Fly scouts, fighters and bombers in a clan air war</summary>
   <summary xml:lang="pl">Zwiadowcy, myśliwce i bombowce w powietrznej wojnie klanów</summary>

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## A looping sound requested from `AudioDirector` (engine, gun burst, wind, warning loop).
 ##
 ## The owner keeps the handle and updates `position`/`follow`, `volume_db` and `pitch_scale` freely;

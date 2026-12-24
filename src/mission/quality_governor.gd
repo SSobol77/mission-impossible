@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Runs the runtime tier controller during a mission (M6-04). Child of MissionController: measures
 ## real frame times in `_process` (presentation only, no gameplay state), skips paused frames and
 ## asks `Quality` to step down when a TierController window says so. Leaving the mission scene

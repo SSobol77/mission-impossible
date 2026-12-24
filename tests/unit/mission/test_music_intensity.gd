@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## MusicIntensity (M7-06): the docs/assets/13-audio.md §3 rules and the release hysteresis.
 extends GdUnitTestSuite
 

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Escort a spawn group to an area: completes when `min_survivors` of it reach `destination_marker`,
 ## fails when fewer than `min_survivors` remain.
 class_name EscortUnitDef

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 """Implementation index: full map of backlog, implementation runs, files and code dependencies.
 
 Database: docs/development/implementation_index.sqlite3
@@ -197,7 +197,7 @@ DECISIONS = [
     ("D-2", "Business model", "open", "docs/01-game-design.md"),
     ("D-3", "Red campaign in v1.0 or post-launch", "open", "docs/01-game-design.md"),
     ("D-4", "Tilt controls offered", "open", "docs/01-game-design.md"),
-    ("D-5", "Code license GPL-2.0 (App Store exception pending)", "decided", "docs/01-game-design.md"),
+    ("D-5", "Code license: proprietary, Glaeron LLC, all rights reserved", "decided", "docs/01-game-design.md"),
 ]
 
 

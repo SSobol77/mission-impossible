@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Hangar stop at a friendly airfield (M7-05, the multi-stage finale; docs/05-campaign-missions.md §6).
 ##
 ## The player "lands" by staying alive in the LOW band inside `MissionDef.swap_area_marker` for

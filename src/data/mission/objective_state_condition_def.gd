@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## True when the objective `objective_id` is in `state`.
 class_name ObjectiveStateConditionDef
 extends TriggerConditionDef

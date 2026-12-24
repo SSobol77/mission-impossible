@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 class_name CinematicLineDef
 extends Resource
 ## One subtitle or title card of a cinematic (M7-11). Text comes from the language files

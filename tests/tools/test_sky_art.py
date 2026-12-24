@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 """Validate actual scene bindings and glTF contracts without starting the renderer."""
 import itertools
 import json

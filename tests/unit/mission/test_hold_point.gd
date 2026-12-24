@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## HoldPointDef (M4-09): uninterrupted ownership of a ground battle capture point for `hold_s`,
 ## progress in whole seconds, reset on losing the point, validation. Driven by FakeMissionWorld.
 extends GdUnitTestSuite

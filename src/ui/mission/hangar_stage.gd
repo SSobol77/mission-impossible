@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## The aircraft on the turntable of the hangar picture (M8-14): a transparent 3D view placed over the
 ## backdrop (`UiScreenTheme.backdrop("hangar_room")`, which covers the screen), with the model's lowest point
 ## on the painted turntable and a soft shadow under it. Dragging turns the model, `zoom_by()` brings it

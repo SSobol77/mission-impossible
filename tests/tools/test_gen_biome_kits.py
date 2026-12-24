@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 """Tests of tools/gen_biome_kits.py (Act II-IV biome kits, M7-01): budgets, palette cells, terrain
 material set, kit scene layout and provenance."""
 

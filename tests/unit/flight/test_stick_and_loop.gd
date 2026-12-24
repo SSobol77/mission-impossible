@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Continuous altitude with the elevator stick and the loop (M8-10), barrel roll and flight path (M8-12).
 extends GdUnitTestSuite
 

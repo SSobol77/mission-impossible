@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Greyscale screenshot check of the faction models at minimum zoom (M4-07, art bible §9). Places
 ## the Red models in the front row and their Blue counterparts behind, looks at them with the chase
 ## camera's pitch and field of view from the farthest gameplay distance and saves the frame in colour

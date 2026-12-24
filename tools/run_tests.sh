@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 # Run all gdUnit4 tests headless. JUnit XML + HTML reports in build/reports/.
 # Usage: tools/run_tests.sh [res://tests/path ...]   (default: res://tests)
 # Godot binary: $GODOT_BIN, else `godot` in PATH.
