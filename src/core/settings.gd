@@ -36,8 +36,8 @@ const DEFAULTS: Dictionary = {
 		&"auto_fire": true,
 		&"aim_assist": true,
 		&"tilt_steering": false,
-		## Camera of missions and training flights (M8-21): auto, behind, above (`FlightView`).
-		&"flight_view": &"auto",
+		## Camera of every flight (M8-21, M8-22): behind, above (`FlightView`).
+		&"flight_view": &"behind",
 		&"touch_scale": 1.0,
 		&"touch_opacity": 1.0,
 		&"left_handed": false,

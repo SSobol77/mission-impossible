@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
-## Flight controls on the screen (UI-HUD-TOUCH, M8-19): flight stick around the radar, FIRE, 2ND, SPECIAL, throttle
-## lever, pause. Look and places follow the owner's picture; `ControlMotion` animates them.
+## Flight controls on the screen (UI-HUD-TOUCH, M8-19): flight stick around the radar, FIRE, 2ND, SPECIAL, camera
+## view (M8-22), throttle lever, pause. Look and places follow the owner's picture; `ControlMotion` animates them.
 ##
 ## Touch screens: receives screen-touch events, feeds them into a TouchState (read by
 ## TouchInputSource each physics tick) and draws the controls. Layout comes from TouchLayout with
@@ -16,6 +16,7 @@ class_name TouchControls
 extends Control
 
 signal pause_requested
+signal view_requested
 signal layout_changed
 
 ## i18n keys of the worded buttons; the others have only their pictogram.
@@ -24,20 +25,30 @@ const LABELS: Dictionary[TouchLayout.TouchButton, String] = {
 	TouchLayout.TouchButton.SECONDARY: "TOUCH_SECONDARY",
 	TouchLayout.TouchButton.SPECIAL: "TOUCH_SPECIAL",
 	TouchLayout.TouchButton.PAUSE: "",
+	TouchLayout.TouchButton.VIEW: "TOUCH_VIEW",
 }
 ## Pictogram of each button and its look on the round metal plate: width and middle of the pictogram,
 ## middle and size of the word, all as shares of the button radius.
 const ICONS: Dictionary[TouchLayout.TouchButton, Array] = {
 	TouchLayout.TouchButton.FIRE: ["icon_bullet", 0.966, -0.126, 0.53, 0.235],
 	TouchLayout.TouchButton.SECONDARY: ["icon_rocket", 0.82, -0.17, 0.46, 0.28],
-	TouchLayout.TouchButton.SPECIAL: ["icon_camera", 0.85, -0.16, 0.46, 0.28],
+	TouchLayout.TouchButton.SPECIAL: ["icon_camera", 0.8, -0.2, 0.44, 0.34],
 	TouchLayout.TouchButton.PAUSE: ["icon_pause", 0.53, 0.0, 0.0, 0.0],
+	TouchLayout.TouchButton.VIEW: ["icon_view", 0.86, -0.2, 0.42, 0.36],
 }
+## What SPECIAL does in the aircraft flown: ability -> pictogram and word.
+const SPECIALS: Dictionary[StringName, Array] = {
+	Aircraft.RECON_CAMERA_ABILITY: ["icon_camera", "TOUCH_PHOTO"],
+	Aircraft.FLARES_ABILITY: ["icon_flares", "TOUCH_FLARES"],
+}
+## Opacity of SPECIAL when no flares are left.
+const SPENT: float = 0.4
 const PLATES: Dictionary[TouchLayout.TouchButton, String] = {
 	TouchLayout.TouchButton.FIRE: "touch_fire",
 	TouchLayout.TouchButton.SECONDARY: "touch_button",
 	TouchLayout.TouchButton.SPECIAL: "touch_button",
 	TouchLayout.TouchButton.PAUSE: "touch_pause",
+	TouchLayout.TouchButton.VIEW: "touch_button",
 }
 const PICTURES: Array[String] = [
 	"touch_fire",
@@ -54,6 +65,7 @@ const PICTURES: Array[String] = [
 	"stick_beam",
 	"icon_plus",
 	"icon_minus",
+	"icon_flares",
 ]
 ## Lever picture in picture pixels: body inside the picture, its end caps, knob radius, bracket anchor.
 const LEVER_BODY: Rect2 = Rect2(8, 8, 230, 607)
@@ -94,12 +106,20 @@ var state: TouchState
 var layout: TouchLayout
 var opacity: float = 1.0
 ## Aircraft whose control inputs are shown (computers); null = touch controls.
-var pilot: Aircraft
+var pilot: Aircraft:
+	set(value):
+		pilot = value
+		aircraft = value
+## Aircraft flown with these controls: SPECIAL shows what it does there.
+var aircraft: Aircraft
 var motion: ControlMotion = ControlMotion.new()
 ## What the tutorial asks for now, shown on the controls.
 var hint: ControlHint = ControlHint.new()
 
 var _previous_emulation: bool = false
+## Ability on the SPECIAL button and whether it can be used, as last drawn.
+var _special: StringName = &""
+var _special_ready: bool = true
 ## Pictures by name; a texture that only `_draw` knows would be freed before the frame is drawn.
 var _pictures: Dictionary[String, Texture2D] = {}
 
@@ -208,8 +228,36 @@ func _process(delta: float) -> void:
 		target = Vector2(intent.steer.x, intent.pitch).limit_length(1.0)
 		held = target != Vector2.ZERO
 		throttle = intent.steer.y
-	if motion.advance(delta, target, held, throttle, pressed_buttons(), hint.is_active()):
+	var moved: bool = motion.advance(delta, target, held, throttle, pressed_buttons(), hint.is_active())
+	if _refresh_special() or moved:
 		queue_redraw()
+
+
+## Follows the aircraft, which can be swapped in flight, and its flares. Returns true when the button changes.
+func _refresh_special() -> bool:
+	if not is_instance_valid(aircraft) or aircraft.definition == null:
+		return false
+	var ability: StringName = aircraft.definition.special_ability_id
+	var can_use: bool = ability != Aircraft.FLARES_ABILITY or aircraft.flare_charges > 0
+	if ability == _special and can_use == _special_ready:
+		return false
+	_special = ability
+	_special_ready = can_use
+	return true
+
+
+## Word on `button` (i18n key).
+func label_key(button: TouchLayout.TouchButton) -> String:
+	if button == TouchLayout.TouchButton.SPECIAL and SPECIALS.has(_special):
+		return str(SPECIALS[_special][1])
+	return LABELS[button]
+
+
+func _icon_of(button: TouchLayout.TouchButton) -> Texture2D:
+	if button == TouchLayout.TouchButton.SPECIAL and SPECIALS.has(_special):
+		return _pictures[str(SPECIALS[_special][0])]
+	var look: Array = ICONS[button]
+	return _pictures[str(look[0])]
 
 
 ## Buttons held now, by a finger or, on a computer, by key, mouse or gamepad.
@@ -258,6 +306,9 @@ func _draw_button(font: Font, button: TouchLayout.TouchButton) -> void:
 	var asked: float = hint.pulse(motion.hint_time) if hint.button == button else 0.0
 	var radius: float = layout.radii[button] * (1.0 - PRESS_DEPTH * press)
 	var tint: Color = _tint(maxf(press, asked * 0.7))
+	var face: Color = tint
+	if button == TouchLayout.TouchButton.SPECIAL and not _special_ready:
+		face.a *= SPENT
 	_draw_ripple(button, center, asked)
 	draw_texture_rect(_pictures[PLATES[button]], _square(center, radius), false, tint)
 	if button == TouchLayout.TouchButton.FIRE:
@@ -266,15 +317,15 @@ func _draw_button(font: Font, button: TouchLayout.TouchButton) -> void:
 		draw_texture_rect(_pictures["touch_fire_ring"], _square(Vector2.ZERO, radius), false, tint)
 		draw_set_transform(Vector2.ZERO)
 	var look: Array = ICONS[button]
-	var picture: Texture2D = _pictures[str(look[0])]
+	var picture: Texture2D = _icon_of(button)
 	var icon_width: float = look[1]
 	var icon_y: float = look[2]
 	var extent: Vector2 = picture.get_size() * (icon_width * radius / picture.get_width())
-	draw_texture_rect(picture, Rect2(center + Vector2(0.0, icon_y * radius) - extent * 0.5, extent), false, tint)
+	draw_texture_rect(picture, Rect2(center + Vector2(0.0, icon_y * radius) - extent * 0.5, extent), false, face)
 	if LABELS[button] != "":
 		var text_y: float = look[3]
 		var text_size: float = look[4]
-		_draw_label(font, tr(LABELS[button]), center + Vector2(0.0, text_y * radius), radius, text_size, WORD_WIDTH)
+		_draw_label(font, tr(label_key(button)), center + Vector2(0.0, text_y * radius), radius, text_size, WORD_WIDTH)
 
 
 ## Ring of light that leaves a pressed button, or comes again and again from the one the tutorial asks for.
@@ -421,8 +472,11 @@ func _draw_turned(art: String, at: Vector2, angle: float, radius: float, alpha: 
 func _on_button_pressed(button: TouchLayout.TouchButton) -> void:
 	if button == TouchLayout.TouchButton.PAUSE:
 		pause_requested.emit()
+	elif button == TouchLayout.TouchButton.VIEW:
+		view_requested.emit()
 
 
-func _on_settings_changed(section: StringName, _key: StringName, _value: Variant) -> void:
-	if section == &"controls":
+## A new layout lets go of every finger, so the camera view, which is switched in flight, must not cause one.
+func _on_settings_changed(section: StringName, key: StringName, _value: Variant) -> void:
+	if section == &"controls" and key != &"flight_view":
 		rebuild_layout()

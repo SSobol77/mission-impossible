@@ -184,4 +184,15 @@ func test_lifting_the_finger_between_the_pushes_works_too() -> void:
 
 
 func test_there_is_no_manoeuvre_button() -> void:
-	assert_int(_layout.centers.size()).is_equal(4)
+	(
+		assert_array(_layout.centers.keys())
+		. contains_exactly_in_any_order(
+			[
+				TouchLayout.TouchButton.FIRE,
+				TouchLayout.TouchButton.SECONDARY,
+				TouchLayout.TouchButton.SPECIAL,
+				TouchLayout.TouchButton.PAUSE,
+				TouchLayout.TouchButton.VIEW,
+			]
+		)
+	)

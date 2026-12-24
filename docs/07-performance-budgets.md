@@ -168,8 +168,10 @@ Rules that follow (apply them to new code):
 Result on the benchmark (xvfb + llvmpipe, `perf/desktop_llvmpipe/`):
 
 The view from behind (M8-21) sees to the horizon: 159-212 draw calls on LOW in the first 30 s of the benchmark, against 130-139 from above
-(xvfb + llvmpipe). It is over the LOW budget, so missions on phones start in the view from above; training flights there have no
-ground battle.
+(xvfb + llvmpipe). Since M8-22 phones use it in missions too, because the view from above shows threats too late. Measured with
+the touch HUD over the first 60 s of the benchmark: LOW mean 138, max 218 from behind; LOW mean 105, max 113 from above; MEDIUM mean
+157, max 255 from behind. The HUD alone is about 75 in both views. This is over the budgets of §3; the frame times on a real
+phone decide whether the HUD pictures have to move into one atlas. The view button switches to the cheaper view from above.
 
 | Run | Tier | Mean draw calls | Max draw calls |
 |-----|------|-----------------|----------------|

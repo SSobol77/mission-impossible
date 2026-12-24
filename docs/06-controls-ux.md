@@ -13,6 +13,7 @@
 | Barrel roll (M8-12) | Flight stick: tap sideways, then the same side again and hold | Left stick the same way | Tap A / D (or Left / Right arrow), then hold it |
 | Special ability | Right ring button | A / Cross | R |
 | Pause | Top-left button | Start | Esc |
+| Flight camera: behind the aircraft / from above (M8-22) | VIEW button under pause | Right stick click | V |
 | Wingman: attack my target / cover me / engage ground (M4-06) | Wingman button above SPECIAL: tap, then pick from the column beside the buttons (M8-11) | D-pad left / Y / D-pad right | 1 / 2 / 3 |
 
 - The two manoeuvres have no button (owner decision, 2026-12-23): `StickFlick` needs a quick tap past the stick's
@@ -51,10 +52,13 @@
   `Aircraft.last_intent`, so keyboard, mouse and gamepad all move them. `ControlKeys` writes the bound key or gamepad button
   on every control. They take no input except a click on pause and stay visible with a gamepad.
 
-- **View (M8-21, `FlightView`):** `controls/flight_view` = `auto`, `behind` or `above` (Settings → Controls → Flight camera). V
-  or a click of the right stick switches it in flight and stores the choice. `auto` = behind the aircraft in training flights
-  (dogfight, test flight) and, on a computer, in missions; from above in missions on touch screens. Duels are always
-  seen from above. The view changes the picture only: flight, aiming and replays are the same.
+- **View (M8-21, M8-22, `FlightView`):** `controls/flight_view` = `behind` (default) or `above` (Settings → Controls → Flight
+  camera), for missions, training flights and duels on every device. The VIEW button under pause, V or a click of the right
+  stick switches it in flight and stores the choice; fingers on the other controls keep their hold. With touch controls
+  the camera behind the aircraft is lower and further back, so that the aircraft stands above the status panel. The view
+  changes the picture only: flight, aiming and replays are the same.
+- **SPECIAL (M8-22)** is a small button that shows what it does in the aircraft flown: PHOTO (hold it over a recon target) in a
+  scout, FLARES against missiles in fighters and bombers, dimmed when none are left.
 
 ## 2. HUD (landscape, safe-area aware)
 

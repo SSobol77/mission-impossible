@@ -27,7 +27,7 @@ func before_test() -> void:
 
 
 func after_test() -> void:
-	Settings.set_value(&"controls", &"flight_view", FlightView.AUTO)
+	Settings.set_value(&"controls", &"flight_view", FlightView.BEHIND)
 	Accessibility.set_text_scale(1.0)
 	TranslationServer.set_locale("en")
 

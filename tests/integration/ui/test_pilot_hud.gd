@@ -13,11 +13,11 @@ var _sandbox: FlightSandbox
 func before_test() -> void:
 	TranslationServer.set_locale("en")
 	SceneRouter.current_params = {}
-	Settings.set_value(&"controls", &"flight_view", FlightView.AUTO)
+	Settings.set_value(&"controls", &"flight_view", FlightView.BEHIND)
 
 
 func after_test() -> void:
-	Settings.set_value(&"controls", &"flight_view", FlightView.AUTO)
+	Settings.set_value(&"controls", &"flight_view", FlightView.BEHIND)
 
 
 func _open(scene: String) -> void:
@@ -40,14 +40,53 @@ func _on_screen(world: Vector3) -> float:
 	return camera.unproject_position(world).y / camera.get_viewport().get_visible_rect().size.y
 
 
-func test_view_follows_the_setting_the_kind_of_flight_and_the_device() -> void:
-	var above: CameraRig.View = CameraRig.View.ABOVE
-	var behind: CameraRig.View = CameraRig.View.BEHIND
-	assert_int(FlightView.resolve(FlightView.AUTO, false, true)).is_equal(above)
-	assert_int(FlightView.resolve(FlightView.AUTO, true, true)).is_equal(behind)
-	assert_int(FlightView.resolve(FlightView.AUTO, false, false)).is_equal(behind)
-	assert_int(FlightView.resolve(FlightView.ABOVE, true, false)).is_equal(above)
-	assert_int(FlightView.resolve(FlightView.BEHIND, false, true)).is_equal(behind)
+func test_view_is_behind_unless_the_player_chose_the_other_one() -> void:
+	assert_int(FlightView.resolve(FlightView.ABOVE)).is_equal(CameraRig.View.ABOVE)
+	assert_int(FlightView.resolve(FlightView.BEHIND)).is_equal(CameraRig.View.BEHIND)
+	# Stored by the version before M8-22.
+	assert_int(FlightView.resolve(&"auto")).is_equal(CameraRig.View.BEHIND)
+
+
+func test_touch_missions_fly_behind_the_aircraft_and_the_view_button_switches() -> void:
+	_open(MISSION)
+	var menu: SandboxMenu = _menu()
+	menu.enable_touch(false)
+	assert_bool(menu.is_behind()).is_true()
+	assert_bool(_mission_hud().pilot_hud.compact).is_true()
+	var state: TouchState = menu.touch_controls.state
+	_press(state, 0, state.layout.centers[TouchLayout.TouchButton.FIRE])
+	_press(state, 1, state.layout.centers[TouchLayout.TouchButton.VIEW])
+	assert_bool(menu.is_behind()).is_false()
+	# The guns keep firing while the view changes.
+	assert_bool(state.is_pressed(TouchLayout.TouchButton.FIRE)).is_true()
+	_press(state, 2, state.layout.centers[TouchLayout.TouchButton.VIEW])
+	assert_bool(menu.is_behind()).is_true()
+
+
+func test_special_button_shows_what_it_does() -> void:
+	_open(MISSION)
+	var menu: SandboxMenu = _menu()
+	menu.enable_touch(false)
+	var controls: TouchControls = menu.touch_controls
+	var aircraft: Aircraft = _sandbox.aircraft
+	aircraft.definition = aircraft.definition.duplicate()
+	aircraft.definition.special_ability_id = Aircraft.RECON_CAMERA_ABILITY
+	controls._process(0.1)
+	assert_str(controls.label_key(TouchLayout.TouchButton.SPECIAL)).is_equal("TOUCH_PHOTO")
+	assert_bool(controls._special_ready).is_true()
+	aircraft.definition.special_ability_id = Aircraft.FLARES_ABILITY
+	aircraft.flare_charges = 0
+	controls._process(0.1)
+	assert_str(controls.label_key(TouchLayout.TouchButton.SPECIAL)).is_equal("TOUCH_FLARES")
+	assert_bool(controls._special_ready).is_false()
+
+
+func _press(state: TouchState, finger: int, at: Vector2) -> void:
+	var touch: InputEventScreenTouch = InputEventScreenTouch.new()
+	touch.index = finger
+	touch.position = at
+	touch.pressed = true
+	state.handle_event(touch)
 
 
 func test_camera_behind_shows_the_horizon_above_the_aircraft() -> void:
