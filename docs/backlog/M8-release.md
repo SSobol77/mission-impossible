@@ -315,3 +315,34 @@ the computer as well. The landscape and the biplane of the picture are scenery: 
 
 _Status (M8-19): the default opacity of the touch controls is 100 % as in the picture; a stored setting is kept. Not yet
 tried by hand on a phone or tablet._
+
+## [M8-20] Dogfight setup, campaign report, aircraft swap and act report after the owner's pictures
+labels: type:feature, area:ui, prio:P0, size:M
+depends: M8-19
+
+**Scope:** Owner request 2026-12-24: the dogfight setup, the end of the campaign and the aircraft swap in a mission follow
+`source_assets/ui/screens/ui_neu_{dogfight,finale,swap}_design.*` one to one. The act report, which has no picture, takes the
+same window.
+
+**Acceptance criteria**
+- [x] Dogfight setup: winged title with subtitle, three framed rows with pictogram, metal steppers and value, Back and golden Start, version line.
+- [x] End of the campaign: riveted window, golden title with winged star, report box, plates with the game and the authors, golden Skip; every credit including the third-party ones is still shown.
+- [x] Aircraft swap: window over the running mission, cyan brackets, one framed row with pictogram per aircraft, golden take-off button.
+- [x] Act report in the same window style.
+- [x] Nothing overlaps or leaves the screen on the shapes of `tools/probe_layout.sh` in four languages; touch targets stay at least 48 dp.
+
+## [M8-21] Flight view behind the aircraft with compass, thrust gauge and map
+labels: type:feature, area:ui, prio:P0, size:L
+depends: M8-20
+
+**Scope:** Owner request 2026-12-24: the flight looks as in `source_assets/ui/screens/ui_neu_training_design.jpg`: a camera
+behind the tail with the horizon in view, and its HUD. It is used in the training flights (dogfight, test flight) and, on a
+computer, in missions. Missions on touch screens keep the view and the controls of M8-19, which the picture of the
+aircraft swap repeats.
+
+**Acceptance criteria**
+- [ ] Camera behind and above the aircraft with horizon and sky; a setting and a key switch to the view from above and back.
+- [ ] HUD of the picture: objectives and clock on glass panels at the top edge, compass band with direction marks and distances, thrust gauge with a climb scale, gunsight with ladder and target label, round map with terrain, north-up letters and view cone, radio box with a wave, status panel with health, altitude band, height, speed and weapons.
+- [ ] Every number on the HUD is a real value of the game.
+- [ ] Missions stay playable with both views; HUD at most 1 ms per frame on average.
+- [ ] Nothing overlaps on the shapes of `tools/probe_layout.sh` in four languages.

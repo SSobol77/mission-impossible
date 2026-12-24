@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
-## Campaign end sequence (M7-05): the epilogue followed by the scrolling credits. Opened from the
-## campaign map after the act-complete screen of the last act (M20 finale), and from nowhere else.
-## The roll scrolls at SCROLL_SPEED units per second and ends on the main menu; Skip, Back / Esc /
-## gamepad B, or the end of the roll leave it. Credits name the people and the third-party assets
-## listed in ASSETS_LICENSES.md (aircraft model, OFL fonts, the engine).
+## Campaign end sequence (M7-05; report window of M8-20, source_assets/ui/screens/ui_neu_finale_design.webp).
+## Opened from the campaign map after the act-complete screen of the last act (M20 finale), and from nowhere else.
+## The report shows the epilogue and the game's rights; the plate beside them turns through the people and the
+## third-party assets listed in ASSETS_LICENSES.md (aircraft model, OFL fonts, the engine), one line at a time.
+## The last line, Skip, Back / Esc / gamepad B lead to the main menu.
 class_name CreditsScreen
 extends Control
 
@@ -12,14 +12,14 @@ signal navigation_requested(path: String)
 
 const PATH: String = "res://src/ui/campaign/credits.tscn"
 const MAIN_MENU: String = "res://src/ui/main_menu/main_menu.tscn"
-const SCROLL_SPEED: float = 60.0
-## Pause before the roll starts moving, so the epilogue can be read.
-const HOLD_S: float = 6.0
+## The first line stands longer, so that the epilogue can be read.
+const HOLD_S: float = 12.0
+const PAGE_S: float = 3.0
+const FADE_S: float = 0.3
 ## Sections: translated heading key, then plain lines (names are not translated).
 const SECTIONS: Array[Array] = [
-	[&"CREDITS_GAME", ["Skies of Clans", "CREDITS_RIGHTS"]],
-	[&"CREDITS_DESIGN", ["SSobol77"]],
-	[&"CREDITS_CODE", ["SSobol77", "Claude (Anthropic)"]],
+	[&"CREDITS_DESIGN", ["Siergej Sobolewski"]],
+	[&"CREDITS_CODE", ["Siergej Sobolewski", "Claude (Anthropic)"]],
 	[
 		&"CREDITS_ART",
 		[
@@ -49,68 +49,86 @@ const SECTIONS: Array[Array] = [
 	],
 	[&"CREDITS_THANKS", ["CREDITS_THANKS_PLAYERS"]],
 ]
+## Frame and title plate in pixels of the window art; role plate and Skip button in units.
+const FRAME_WIDTH: float = 1772.0
+const TITLE_WIDTH: float = 1290.0
+const PLATE_HEIGHT: float = 146.0
+const COMPACT_PLATE_HEIGHT: float = 92.0
+const ROLE_WIDTH: float = 340.0
+const ROLE_HEIGHT: float = 108.0
+const SKIP_WIDTH: float = 304.0
 
 ## False in tests: scene changes are only reported via `navigation_requested`.
 var navigate: bool = true
 var skip_button: Button
-var roll: VBoxContainer
+var epilogue: Label
+## Heading and line of the role plate.
+var role: Label
+var person: Label
+var page: int = 0
 ## Seconds since the screen opened (gameplay-independent presentation time).
 var elapsed: float = 0.0
 
-var _clip: Control
+var _compact: bool = false
+var _role_text: Control
 var _left: bool = false
+
+
+## Every line of the role plate with its heading, in order.
+static func pages() -> Array[PackedStringArray]:
+	var out: Array[PackedStringArray] = []
+	for section: Array in SECTIONS:
+		var heading: StringName = section[0]
+		var lines: Array = section[1]
+		for line: String in lines:
+			out.append(PackedStringArray([String(heading), line]))
+	return out
+
+
+## Time from the opening of the screen to the main menu.
+static func duration() -> float:
+	return HOLD_S + PAGE_S * (pages().size() - 1)
 
 
 func _ready() -> void:
 	InputActions.install()
 	Music.play_menu()
-	set_anchors_preset(Control.PRESET_FULL_RECT)
-	var backdrop: ColorRect = ColorRect.new()
-	backdrop.color = UiKit.INK
-	backdrop.set_anchors_preset(Control.PRESET_FULL_RECT)
-	backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(backdrop)
-	var safe: SafeAreaMargin = SafeAreaMargin.new()
-	add_child(safe)
-	var column: VBoxContainer = UiKit.vbox()
-	safe.add_child(column)
-	_clip = Control.new()
-	_clip.name = "Clip"
-	_clip.clip_contents = true
-	_clip.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_clip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	column.add_child(_clip)
-	roll = UiKit.vbox()
-	roll.name = "Roll"
-	_clip.add_child(roll)
-	_fill_roll()
-	skip_button = UiKit.button(tr("CREDITS_SKIP"), leave, UiSounds.BACK)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_compact = UiScreenTheme.is_compact(get_viewport_rect().size)
+	add_child(UiScreenTheme.backdrop("menu_skin"))
+	var window: MenuWindow = MenuWindow.new(MenuWindow.Style.OPEN, _compact)
+	window.title_width = TITLE_WIDTH
+	window.frame_width = FRAME_WIDTH
+	window.side = 66.0
+	window.close_wings = true
+	window.set_title("CAMPAIGN_COMPLETE")
+	window.set_star(true)
+	window.set_tab("CAMPAIGN_REPORT", "finale_tab")
+	window.foot = MenuWindow.COMPACT_OPEN_FOOT
+	window.set_content(_report())
+	window.actions.add_child(_game_plate())
+	window.actions.add_child(_over_marks(_role_plate(), "role_marks"))
+	skip_button = DialogButton.make(
+		"CREDITS_SKIP", leave, UiSounds.BACK, UiDialogTheme.GOLD_ROW, "chevrons_right", "play"
+	)
 	skip_button.name = "SkipButton"
-	skip_button.size_flags_horizontal = Control.SIZE_SHRINK_END
-	column.add_child(skip_button)
-	skip_button.grab_focus()
-	_clip.resized.connect(_layout_roll)
-	_layout_roll()
-
-
-## Total scroll distance: the roll starts below the visible area and ends above it.
-func roll_distance() -> float:
-	return _clip.size.y + roll.get_combined_minimum_size().y
+	skip_button.custom_minimum_size = Vector2(SKIP_WIDTH, UiKit.TOUCH_TARGET if _compact else 84.0)
+	window.actions.add_child(_over_marks(skip_button, "skip_marks", true))
+	add_child(window)
+	show_page(0)
+	skip_button.grab_focus(true)
 
 
 func _process(delta: float) -> void:
 	elapsed += delta
-	_layout_roll()
-	if elapsed > HOLD_S and (elapsed - HOLD_S) * SCROLL_SPEED >= roll_distance():
+	if elapsed >= duration():
 		leave()
-
-
-func _layout_roll() -> void:
-	var width: float = minf(_clip.size.x, 900.0)
-	roll.size = Vector2(width, roll.get_combined_minimum_size().y)
-	var moved: float = maxf(elapsed - HOLD_S, 0.0) * SCROLL_SPEED
-	# The epilogue sits at the top of the clip during the hold, then everything scrolls up.
-	roll.position = Vector2((_clip.size.x - width) * 0.5, 0.0 - moved)
+		return
+	var next: int = 0 if elapsed < HOLD_S else 1 + int((elapsed - HOLD_S) / PAGE_S)
+	if next != page:
+		show_page(next)
+	var since: float = elapsed if page == 0 else fmod(elapsed - HOLD_S, PAGE_S)
+	_role_text.modulate.a = clampf(since / FADE_S, 0.0, 1.0)
 
 
 ## Back to the main menu (once).
@@ -134,18 +152,83 @@ func _notification(what: int) -> void:
 		leave()
 
 
-func _fill_roll() -> void:
-	roll.add_child(UiKit.label(tr("CAMPAIGN_COMPLETE"), UiTheme.TITLE))
-	var epilogue: Label = UiKit.label(tr("CAMPAIGN_EPILOGUE"))
-	epilogue.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+func show_page(index: int) -> void:
+	page = index
+	var entry: PackedStringArray = pages()[index]
+	role.text = entry[0]
+	person.text = entry[1]
+	# Names stand in the size of the picture, long lines of the asset list in a smaller one.
+	var variation: StringName = UiReportTheme.NAME if entry[1].length() <= 20 else UiReportTheme.ASSET
+	person.theme_type_variation = UiScreenTheme.small(variation, _compact)
+
+
+func _report() -> PanelContainer:
+	epilogue = _line("CAMPAIGN_EPILOGUE", UiReportTheme.EPILOGUE)
 	epilogue.name = "Epilogue"
-	roll.add_child(epilogue)
-	for section: Array in SECTIONS:
-		var heading: StringName = section[0]
-		var lines: Array = section[1]
-		roll.add_child(UiKit.label(tr(heading), UiTheme.HEADING))
-		for line: Variant in lines:
-			var text: String = str(line)
-			var label: Label = UiKit.label(tr(text) if text.begins_with("CREDITS_") else text)
-			label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			roll.add_child(label)
+	epilogue.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	epilogue.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	return _plate(UiReportTheme.REPORT_BOX, epilogue)
+
+
+func _game_plate() -> PanelContainer:
+	var column: VBoxContainer = UiKit.vbox(UiReportTheme.PLATE_TEXT)
+	column.alignment = BoxContainer.ALIGNMENT_CENTER
+	var top: HBoxContainer = UiKit.hbox(UiScreenTheme.ROW)
+	top.add_child(_line("CREDITS_GAME", UiReportTheme.ROLE))
+	var wing: Texture2D = UiScreenTheme.picture("icon_finale_wing")
+	top.add_child(UiScreenTheme.image(wing, wing.get_size() * UiDialogTheme.PAGE_SCALE * (0.6 if _compact else 0.9)))
+	column.add_child(top)
+	column.add_child(_line("Skies of Clans", UiReportTheme.NAME))
+	column.add_child(_line("CREDITS_RIGHTS", UiReportTheme.RIGHTS))
+	var plate: PanelContainer = _plate(UiReportTheme.GAME_PLATE, column)
+	plate.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	plate.custom_minimum_size.y = COMPACT_PLATE_HEIGHT if _compact else PLATE_HEIGHT
+	return plate
+
+
+func _role_plate() -> PanelContainer:
+	var row: HBoxContainer = UiKit.hbox(UiScreenTheme.ROW)
+	var rank: Texture2D = UiScreenTheme.picture("icon_finale_rank")
+	row.add_child(UiScreenTheme.image(rank, rank.get_size() * UiDialogTheme.PAGE_SCALE * (0.75 if _compact else 1.0)))
+	var column: VBoxContainer = UiKit.vbox(UiReportTheme.PLATE_TEXT)
+	column.alignment = BoxContainer.ALIGNMENT_CENTER
+	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	role = _line("", UiReportTheme.ROLE)
+	person = _line("", UiReportTheme.NAME)
+	column.add_child(role)
+	column.add_child(person)
+	row.add_child(column)
+	_role_text = column
+	var plate: PanelContainer = _plate(UiReportTheme.ROLE_PLATE, row)
+	# Fixed size: the plates must not move when the line changes.
+	plate.custom_minimum_size = Vector2(ROLE_WIDTH, 0.0 if _compact else ROLE_HEIGHT)
+	return plate
+
+
+## `content` with the marks printed on the metal beside it; phones have no room for them.
+func _over_marks(content: Control, art: String, marks_first: bool = false) -> Control:
+	if _compact:
+		content.size_flags_vertical = Control.SIZE_SHRINK_END if marks_first else Control.SIZE_FILL
+		return content
+	var column: VBoxContainer = UiKit.vbox(UiReportTheme.PLATE_TEXT)
+	column.alignment = BoxContainer.ALIGNMENT_END if marks_first else BoxContainer.ALIGNMENT_BEGIN
+	var picture: Texture2D = UiScreenTheme.picture(art)
+	var marks: TextureRect = UiScreenTheme.image(picture, picture.get_size() * UiDialogTheme.PAGE_SCALE)
+	marks.custom_minimum_size.x = 0.0
+	column.add_child(content)
+	column.add_child(marks)
+	if marks_first:
+		column.move_child(marks, 0)
+	return column
+
+
+func _line(key: String, variation: StringName) -> Label:
+	return UiScreenTheme.label(key, UiScreenTheme.small(variation, _compact))
+
+
+func _plate(variation: StringName, content: Control) -> PanelContainer:
+	var plate: PanelContainer = PanelContainer.new()
+	plate.theme_type_variation = UiScreenTheme.small(variation, _compact)
+	plate.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	plate.add_child(content)
+	return plate

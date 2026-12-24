@@ -94,6 +94,7 @@ python3 tools/gen_menu_art.py [--check]  # M8-13 main menu background, emblem, o
 python3 tools/gen_screen_art.py [--check]  # M8-14 campaign map, briefing and hangar art cut from the owner's design pictures (needs opencv; --check does not)
 python3 tools/gen_window_art.py [--check]  # M8-15 Multiplayer windows, keys and save slot cards cut from the owner's design pictures (Pillow, numpy)
 python3 tools/gen_dialog_art.py [--check]  # M8-17 pause, results, help, credits, cinematics, settings art cut from the owner's design pictures (Pillow, numpy)
+python3 tools/gen_finale_art.py [--check]  # M8-20 dogfight setup, campaign report and aircraft swap art cut from the owner's design pictures (Pillow, numpy)
 python3 tools/gen_flight_hud_art.py [--check]  # M8-19 flight controls and mission HUD art cut from and drawn after the owner's design picture (Pillow, numpy)
 CAPTURE_LABEL=phone CAPTURE_DP=411 CAPTURE_DIR=/tmp xvfb-run -a godot --rendering-driver opengl3 --resolution 2340x1080 --path . res://tools/capture_flight_hud.tscn -- --touch  # M8-19 flight HUD screenshots at rest and in use (tutorial mission); without --touch the computer's instruments
 xvfb-run -a godot --rendering-driver opengl3 --resolution 640x360 --path . res://tools/gen_briefing_art.tscn  # M8-14 briefing terrain pictures + aircraft side views; run after changing a map, its markers or an airframe; BRIEFING_MISSIONS=m01,m02

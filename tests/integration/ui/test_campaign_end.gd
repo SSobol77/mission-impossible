@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Campaign end sequence (M7-05): the act-complete screen of the last act offers the credits, the
-## credits screen shows the epilogue, scrolls, and ends on the main menu through Skip, Back or the
-## end of the roll.
+## credits screen shows the epilogue, turns through the credits, and ends on the main menu through Skip,
+## Back or the last line.
 extends GdUnitTestSuite
 
 const MAP: String = "res://src/ui/campaign/campaign_map.tscn"
@@ -70,29 +70,37 @@ func test_an_earlier_act_continues_on_the_map() -> void:
 func test_credits_show_the_epilogue_and_every_section() -> void:
 	var screen: CreditsScreen = _credits()
 	await await_idle_frame()
-	var epilogue: Label = screen.roll.get_node(^"Epilogue")
-	assert_str(epilogue.text).is_equal(tr(&"CAMPAIGN_EPILOGUE"))
-	assert_str(epilogue.text).is_not_equal("CAMPAIGN_EPILOGUE")
+	assert_str(screen.tr(screen.epilogue.text)).is_not_equal("CAMPAIGN_EPILOGUE")
+	assert_int(screen.page).is_equal(0)
+	assert_str(screen.role.text).is_equal("CREDITS_DESIGN")
+	assert_str(screen.person.text).is_equal("Siergej Sobolewski")
+	# Every section, with the attributions of the third-party assets, passes over the role plate.
 	var texts: PackedStringArray = []
-	for child: Node in screen.roll.get_children():
-		texts.append((child as Label).text)
+	screen._process(CreditsScreen.HOLD_S - 0.1)
+	for i: int in CreditsScreen.pages().size():
+		assert_int(screen.page).is_equal(i)
+		texts.append(tr(screen.role.text))
+		texts.append(tr(screen.person.text))
+		if i < CreditsScreen.pages().size() - 1:
+			screen._process(CreditsScreen.PAGE_S)
+	assert_array(_navigated).is_empty()
 	for section: Array in CreditsScreen.SECTIONS:
 		var heading: StringName = section[0]
 		assert_bool(texts.has(tr(heading))).is_true()
-	assert_bool(texts.has("SSobol77")).is_true()
+	assert_bool(texts.has("WWII Soviet Plane (Gonzalo Sánchez, CC BY 4.0, modified)")).is_true()
 	# No untranslated key is left on screen.
 	for text: String in texts:
 		assert_bool(text.begins_with("CREDITS_") or text.begins_with("CAMPAIGN_")).is_false()
 	assert_object(screen.get_viewport().gui_get_focus_owner()).is_same(screen.skip_button)
 
 
-func test_epilogue_is_translated_to_polish() -> void:
-	TranslationServer.set_locale("pl")
-	var screen: CreditsScreen = _credits()
-	await await_idle_frame()
-	var epilogue: Label = screen.roll.get_node(^"Epilogue")
+func test_report_is_translated_to_polish() -> void:
+	for key: StringName in [&"CAMPAIGN_EPILOGUE", &"CAMPAIGN_REPORT", &"CAMPAIGN_COMPLETE"]:
+		TranslationServer.set_locale("en")
+		var english: String = tr(key)
+		TranslationServer.set_locale("pl")
+		assert_str(tr(key)).is_not_equal(english)
 	TranslationServer.set_locale("en")
-	assert_str(epilogue.text).is_not_equal(tr(&"CAMPAIGN_EPILOGUE"))
 
 
 func test_skip_leaves_to_the_main_menu_once() -> void:
@@ -113,16 +121,11 @@ func test_back_leaves_to_the_main_menu() -> void:
 	assert_array(_navigated).contains_exactly([MAIN_MENU])
 
 
-func test_roll_holds_then_scrolls_and_ends_on_the_main_menu() -> void:
+func test_report_ends_on_the_main_menu_after_the_last_line() -> void:
 	var screen: CreditsScreen = _credits()
 	await await_idle_frame()
-	screen._process(CreditsScreen.HOLD_S - 0.5)
-	assert_float(screen.roll.position.y).is_equal(0.0)
+	screen._process(CreditsScreen.duration() - 0.5)
+	assert_int(screen.page).is_equal(CreditsScreen.pages().size() - 1)
 	assert_array(_navigated).is_empty()
-	screen._process(1.5)
-	assert_float(screen.roll.position.y).is_less(0.0)
-	assert_array(_navigated).is_empty()
-	# The roll ends once everything has moved past the top edge.
-	var rest: float = screen.roll_distance() / CreditsScreen.SCROLL_SPEED
-	screen._process(rest)
+	screen._process(0.6)
 	assert_array(_navigated).contains_exactly([MAIN_MENU])

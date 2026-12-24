@@ -134,12 +134,12 @@ func play_cinematics_queue(ids: Array[StringName], next: String) -> void:
 
 ## Opens the act-complete screen over the map (modal until Continue).
 func show_act_complete(finished: CampaignActDef, unlocked: Array[StringName]) -> void:
-	var overlay: CenterContainer = CenterContainer.new()
+	var overlay: Control = Control.new()
 	overlay.name = "ActCompleteOverlay"
 	overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
 	overlay.mouse_filter = Control.MOUSE_FILTER_STOP
 	var shade: ColorRect = ColorRect.new()
-	shade.color = Color(UiKit.INK, 0.85)
+	shade.color = UiTheme.BATTLE_BACKDROP
 	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(shade)
@@ -151,7 +151,7 @@ func show_act_complete(finished: CampaignActDef, unlocked: Array[StringName]) ->
 	act_complete.continue_button.grab_focus()
 
 
-func _close_act_complete(shade: ColorRect, overlay: CenterContainer, last_act: bool, act_number: int) -> void:
+func _close_act_complete(shade: ColorRect, overlay: Control, last_act: bool, act_number: int) -> void:
 	act_complete = null
 	shade.queue_free()
 	overlay.queue_free()
@@ -201,7 +201,7 @@ func select(id: StringName) -> void:
 	for required: StringName in node.requires:
 		if not CampaignDef.completed(required, state):
 			missing.append(tr(campaign.mission(required).title_key))
-	_requires.text = tr("CAMPAIGN_REQUIRES") % ", ".join(missing) if not missing.is_empty() else error_text
+	_requires.text = (tr("CAMPAIGN_REQUIRES") % ", ".join(missing) if not missing.is_empty() else error_text)
 	_requires.visible = _requires.text != ""
 	fly_button.disabled = status == CampaignDef.Status.LOCKED or session == null
 
@@ -315,7 +315,7 @@ func _apply_layout() -> void:
 	_emblem.visible = not tight
 	for child: Node in _column.get_children():
 		if child is HSeparator:
-			(child as HSeparator).visible = not tight and (child.name != &"NameLine" or _act_name.visible)
+			(child as HSeparator).visible = (not tight and (child.name != &"NameLine" or _act_name.visible))
 	for entry: Array in _labels():
 		var label: Label = entry[0]
 		var variation: StringName = entry[1]

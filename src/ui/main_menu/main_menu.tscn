@@ -193,10 +193,9 @@ layout_mode = 2
 theme_type_variation = &"MenuVersionLabel"
 horizontal_alignment = 1
 
-[node name="DogfightSetup" type="PanelContainer" parent="PagesScroll/Pages"]
+[node name="DogfightSetup" type="VBoxContainer" parent="PagesScroll/Pages"]
 unique_name_in_owner = true
 visible = false
-custom_minimum_size = Vector2(760, 0)
 layout_mode = 2
 script = ExtResource("2_setup")
 

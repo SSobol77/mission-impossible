@@ -1,0 +1,28 @@
+{
+  "sources_sha256": "050703a9a77919f3ca717b8f0f74bda18bd724708d26fcf711df703a22033247",
+  "outputs": {
+    "ui_neu_setup_row.png": "a1e512bf0592b7eeadbce44c4a68c4867d9b385218fe365ca272c16b7e3d7160",
+    "ui_neu_setup_step.png": "ec72340483d8967f4c6a1af2a0b8304aec074d62465d54a5565b9b7dc349d503",
+    "ui_neu_setup_line.png": "e227f45ab469a02adb7fdb2608c45f09eb66515611769f7ed45bf41439045460",
+    "ui_neu_report_box.png": "a986f2733ad991f6b8af6858a81660183620cd2b59e69200ad635860d1b1414d",
+    "ui_neu_game_plate.png": "f4af5a8979320ede6b89119fd48cb20e27d64fa0fa7245c44cff722d7514f200",
+    "ui_neu_role_plate.png": "72124f1aca6b444fe648c83ed4aa63dbf4bd97787b3f12bd2356980312c7456b",
+    "ui_neu_swap_row.png": "44219f71669f95b76be00488a8b589af8f53ee183741cf3f726c29502be1fd15",
+    "ui_neu_finale_tab.png": "27e86aae0fb30b7541b7c074efa9e9ac5f49bb2f3383462d1068215f62336122",
+    "ui_neu_role_marks.png": "1bb2b0c96728671bddc1a75c983c68af974bac9217d3f92aa1feb381260509ff",
+    "ui_neu_skip_marks.png": "b766c245df22d9eca84bcf2d262cad0c1c34f6000486997cfe6a91ce9abd436b",
+    "ui_neu_icon_finale_star.png": "be627a1c0ca9697c4963b2abcd71f3793870609f61234ca5b5bbcc81a1beb8a1",
+    "ui_neu_icon_setup_rank.png": "e640008830b71ff4491fe637c67d4e48d42447d126e56efda9b0461d7211a496",
+    "ui_neu_icon_setup_fighter.png": "a0846c114913674b4faeb62a5c82d9fbfebcc49f207fa651cd5f2a1bdbcdc831",
+    "ui_neu_icon_setup_gun.png": "569f322110f2549f4ec96dee3862bdaa3919ab09fbecabe4c8dd26a3ad96f7ed",
+    "ui_neu_icon_setup_wings.png": "0713e254728fc6c985a00bf961cb57a62bdabc8d7f7ba05054f38212f0bb1254",
+    "ui_neu_icon_setup_wing.png": "f6a40c3dceb5da5eac2dece0433cf9e6b14adf476778c266f76284dff78c95c8",
+    "ui_neu_icon_take_off.png": "1cfb47ab2366a6ed1f5445f8a4f0e40d1fb59beeaf50f16bb5563d43b63387e1",
+    "ui_neu_icon_finale_wing.png": "3eac2492ae889af47e0a8ecc835034ce880941f1c8faad6164b90a6d435c68e9",
+    "ui_neu_icon_finale_rank.png": "ab17145c7c4ab7290b84ac4c31e52647858b3d2996da2845c1ecfe17e6cbaf11",
+    "ui_neu_icon_swap_fighter.png": "d8a7c8c2ec6407e4edfa854a3d603a53100a597ef50da11f1e2e559a5c17578e",
+    "ui_neu_icon_swap_bomber.png": "4056cca16b63ce97886f66c89b1e9f165cdfa0a471c8a3a07f6f1a3384324651",
+    "ui_neu_icon_chevrons_right.png": "70a1d8b2c2b80c4d6d1b6267385f26aa1f25d83304f2b4fbda56f5d7f29a5cc3",
+    "ui_neu_icon_chevrons_left.png": "feb9cfb8b3c1fb1b39a8c391d421173ee5b59acf5a2515ad29ed265c3297bb4b"
+  }
+}
