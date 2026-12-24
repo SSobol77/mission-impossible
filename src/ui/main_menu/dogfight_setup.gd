@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
-## Dogfight setup of the main menu (M8-20, source_assets/ui/screens/ui_neu_dogfight_design.jpg): map
-## (M8-27), difficulty, enemy fighters and AA guns in framed rows with stepper buttons, usable with touch, mouse, keyboard and gamepad.
+## Dogfight setup of the main menu (M8-20, source_assets/ui/screens/ui_neu_dogfight_design.jpg): map (M8-27),
+## difficulty, enemy fighters and AA guns in framed rows with stepper buttons, usable with touch, mouse, keyboard
+## and gamepad.
 ## `start_requested` carries the scene parameters for `DogfightDirector` (`SceneRouter` key "dogfight").
 class_name DogfightSetup
 extends InfoPage
