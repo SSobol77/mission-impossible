@@ -15,7 +15,8 @@
 ##      PROBE_SCREENSHOT_DIR (no screenshots when unset),
 ##      PROBE_LOCALE (M7-08: a language tag of res://i18n such as "ru" or "zh-Hans", or "pseudo" for
 ##      Godot's pseudolocalisation of English: accents plus 35 % longer texts in [brackets]),
-##      PROBE_TEXT_SCALE (M7-09 accessibility text scale, 0.8-1.5).
+##      PROBE_TEXT_SCALE (M7-09 accessibility text scale, 0.8-1.5),
+##      PROBE_FOCUS_MAP=1 (M8-23: prints where each arrow key leads from every item).
 ## Prints one JSON line per screen and a summary; exit 1 when any screen has a layout issue.
 extends Node
 
@@ -405,6 +406,7 @@ func _capture(scene: Node, shot: Shot) -> void:
 		report.issues.append_array(_arrow_issues(scene.get_node(^"MissionHud") as MissionHud))
 	if shot.setup in ["", "radio", "feed"]:
 		report.issues.append_array(_panel_issues(scene))
+	report.issues.append_array(_focus_issues(scene))
 	# Extreme text sizes scroll; at up to 150 % the credits must be readable at once (not for padded pseudo text).
 	if scene is CampaignMap and (scene as CampaignMap).is_stacked() and _locale != "pseudo":
 		if not (scene as CampaignMap).credits_visible():
@@ -428,6 +430,51 @@ static func _audited(scene: Node) -> Node:
 		return swap
 	var pause: PauseMenu = scene.get_node_or_null(^"PauseMenu") as PauseMenu
 	return pause if pause != null and pause.is_open() else scene
+
+
+## Arrow keys (M8-23): every item leads somewhere in all four directions, all items are reached from the first one,
+## and the focus stays inside an open window. A screen that is flown has no items.
+func _focus_issues(scene: Node) -> PackedStringArray:
+	var issues: PackedStringArray = []
+	var items: Array[MenuFocus.Item] = MenuFocus.items(get_tree().root)
+	var is_flight: bool = (scene is FlightSandbox or _shots[_index].setup == "mp_duel") and not GameClock.is_paused()
+	if is_flight or items.is_empty():
+		for item: MenuFocus.Item in items:
+			issues.append("%s takes the arrow keys in flight" % LayoutAudit.describe(item.control))
+		return issues
+	var first: MenuFocus.Item = MenuFocus.find(get_viewport().gui_get_focus_owner(), items)
+	if first == null:
+		issues.append("nothing has the focus")
+		first = items[0]
+	var audited: Node = _audited(scene)
+	var reached: Array[MenuFocus.Item] = [first]
+	var at: int = 0
+	while at < reached.size():
+		for direction: Vector2 in MenuNavigator.SIDES:
+			var target: MenuFocus.Item = MenuFocus.next(reached[at], direction, items)
+			if target == null:
+				if items.size() > 1:
+					issues.append("%s has no way to %s" % [LayoutAudit.describe(reached[at].control), direction])
+			elif not reached.has(target):
+				reached.append(target)
+		at += 1
+	for item: MenuFocus.Item in items:
+		if not reached.has(item):
+			issues.append("arrow keys do not reach %s" % LayoutAudit.describe(item.control))
+		if not audited.is_ancestor_of(item.control):
+			issues.append("%s under the open window takes the focus" % LayoutAudit.describe(item.control))
+	if OS.has_environment("PROBE_FOCUS_MAP"):
+		_print_focus_map(items)
+	return issues
+
+
+func _print_focus_map(items: Array[MenuFocus.Item]) -> void:
+	for item: MenuFocus.Item in items:
+		var ways: PackedStringArray = []
+		for direction: Vector2 in MenuNavigator.SIDES:
+			var target: MenuFocus.Item = MenuFocus.next(item, direction, items)
+			ways.append("-" if target == null else String(target.control.name))
+		print("  %s: left %s, right %s, up %s, down %s" % ([String(item.control.name)] + Array(ways)))
 
 
 ## Edge arrows and their distance labels must not cover the text at the top of the screen.

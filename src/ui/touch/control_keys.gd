@@ -32,6 +32,8 @@ const FILL: Color = Color(0.05, 0.09, 0.13, 0.88)
 
 ## Name of the key for `action` on the active device; "" when it has none.
 static func name_of(action: StringName) -> String:
+	if InputDevice.is_flight_stick():
+		return _stick_name(action)
 	if InputDevice.active == InputDevice.Kind.GAMEPAD:
 		return PAD.get(action, "")
 	if not InputMap.has_action(action):
@@ -42,6 +44,15 @@ static func name_of(action: StringName) -> String:
 			continue
 		var code: Key = key.physical_keycode if key.physical_keycode != KEY_NONE else key.keycode
 		return _key_name(code)
+	return ""
+
+
+## Number printed on the button of a flight stick, which counts from 1.
+static func _stick_name(action: StringName) -> String:
+	for control: Variant in InputActions.STICK.get(action, []):
+		if control is int:
+			var button: int = control
+			return "" if button >= JOY_BUTTON_DPAD_UP else str(button + 1)
 	return ""
 
 
@@ -63,6 +74,8 @@ static func draw(controls: TouchControls, font: Font) -> void:
 	for button: TouchLayout.TouchButton in BUTTON_ACTIONS:
 		var at: Vector2 = layout.centers[button] + Vector2(0.0, layout.radii[button] * 0.93)
 		_cap(controls, font, size, name_of(BUTTON_ACTIONS[button]), at)
+	if InputDevice.is_flight_stick():
+		return
 	if InputDevice.active == InputDevice.Kind.GAMEPAD:
 		_cap(controls, font, size, "LS", layout.stick_center + Vector2.LEFT * layout.radar_radius * 0.92)
 		_cap(controls, font, size, "RS", layout.stick_center + Vector2.DOWN * layout.radar_radius * 0.92)

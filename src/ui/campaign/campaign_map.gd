@@ -101,7 +101,6 @@ func _ready() -> void:
 	if session != null:
 		flipped = session.take_last_flipped()
 	view.setup(campaign, state, flipped)
-	_wire_focus()
 	var next: CampaignMissionDef = campaign.next_mission(state)
 	select(next.id if next != null else campaign.missions[0].id)
 	if view.buttons.has(selected):
@@ -427,18 +426,6 @@ static func _row(parts: Array[Control]) -> HBoxContainer:
 	for part: Control in parts:
 		row.add_child(part)
 	return row
-
-
-## Node buttons in campaign order, then Fly and Back, as one focus loop (gamepad and keyboard).
-func _wire_focus() -> void:
-	var chain: Array[Button] = []
-	for node: CampaignMissionDef in campaign.missions:
-		chain.append(view.buttons[node.id])
-	chain.append(fly_button)
-	if cinematics_button.visible:
-		chain.append(cinematics_button)
-	chain.append(back_button)
-	UiKit.focus_chain(chain)
 
 
 ## Scene change through SceneRouter; `navigate = false` only reports it (tests).

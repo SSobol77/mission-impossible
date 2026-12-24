@@ -96,7 +96,6 @@ func open() -> void:
 	take_off_button.custom_minimum_size = Vector2(TAKE_OFF_WIDTH, UiKit.TOUCH_TARGET if _compact else 82.0)
 	_window.actions.add_child(take_off_button)
 	buttons.append(take_off_button)
-	UiKit.focus_chain(buttons)
 	GameClock.set_paused(true)
 	_list.visible = true
 	_corner.visible = false

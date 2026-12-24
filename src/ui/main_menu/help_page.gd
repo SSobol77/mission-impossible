@@ -6,11 +6,13 @@ extends InfoPage
 
 ## Pictogram and text key of each panel. The texts have the form "Heading • text".
 const PANELS: Array[Array] = [
-	["touch", "HELP_TOUCH"],
 	["keyboard", "HELP_KEYS"],
 	["gamepad", "HELP_PAD"],
 	["radar", "HELP_RADAR"],
 ]
+## Panels for touch screens, and for computers.
+const TOUCH_PANELS: Array[Array] = [["touch", "HELP_TOUCH"]]
+const COMPUTER_PANELS: Array[Array] = [["gamepad", "HELP_JOYSTICK"], ["info", "HELP_MOUSE"]]
 const SEPARATOR: String = " • "
 const ICON_WIDTH: float = 62.0
 
@@ -26,7 +28,10 @@ func _build() -> void:
 	strip.add_child(_icon("info", UiDialogTheme.PAGE_SCALE))
 	strip.add_child(UiScreenTheme.label("HELP_START", UiScreenTheme.small(UiDialogTheme.INFO, compact)))
 	add_child(_panel(UiDialogTheme.INFO_STRIP, strip))
-	for entry: Array in PANELS:
+	var panels: Array[Array] = TOUCH_PANELS + PANELS if TouchControls.touch_mode_requested() else PANELS
+	if not OS.has_feature("mobile"):
+		panels = panels + COMPUTER_PANELS
+	for entry: Array in panels:
 		var icon_name: String = entry[0]
 		var key: String = entry[1]
 		add_child(_help_panel(icon_name, tr(key)))

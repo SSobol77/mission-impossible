@@ -2,12 +2,13 @@
 ## The aircraft on the turntable of the hangar picture (M8-14): a transparent 3D view placed over the
 ## backdrop (`UiScreenTheme.backdrop("hangar_room")`, which covers the screen), with the model's lowest point
 ## on the painted turntable and a soft shadow under it. Dragging turns the model, `zoom_by()` brings it
-## closer, `toggle_spin()` lets it turn by itself.
+## closer, `toggle_spin()` lets it turn by itself. The view covers the whole screen behind the panels, and the
+## largest zoom depends on the model, so that no edge ever cuts the aircraft off (M8-23).
 class_name HangarStage
 extends SubViewportContainer
 
 const PICTURE: Vector2 = Vector2(2736, 1408)
-## Part of the picture the 3D view covers, and the middle of the painted turntable in it.
+## Part of the picture that the model fills at zoom 1, and the middle of the painted turntable in the picture.
 const AREA: Rect2 = Rect2(0.17, 0.2, 0.6, 0.56)
 const GROUND: Vector2 = Vector2(0.4485, 0.648)
 ## Height of the camera over the floor in degrees; a little lower than the picture's, so the wings are seen
@@ -29,6 +30,9 @@ const DRAG_DEG_PER_UNIT: float = 0.4
 const ZOOM_STEP: float = 1.2
 const ZOOM_MIN: float = 0.7
 const ZOOM_MAX: float = 1.75
+## Steps in which `zoom_limit()` looks for the largest zoom, and points on the circle a model turns in.
+const ZOOM_SEARCH: float = 0.025
+const CIRCLE_POINTS: int = 24
 
 var model: Node3D
 var zoom: float = 1.0
@@ -39,6 +43,8 @@ var backdrop: TextureRect
 ## Space between the panels of the screen, and where the model touches the floor (both on the screen).
 var _free: Rect2 = Rect2()
 var _ground: Vector2 = Vector2.ZERO
+## AREA of the shown picture, in units of the screen.
+var _stand: Vector2 = Vector2.ZERO
 
 var _pivot: Node3D = Node3D.new()
 var _camera: Camera3D = Camera3D.new()
@@ -111,7 +117,7 @@ func turn(units: float) -> void:
 
 
 func zoom_by(factor: float) -> void:
-	zoom = clampf(zoom * factor, ZOOM_MIN, ZOOM_MAX)
+	zoom = zoom * factor
 	_frame()
 
 
@@ -168,33 +174,88 @@ func _place() -> void:
 	_ground = picture.position + GROUND * picture.size
 	var lift: float = maxf(_ground.y - _free.end.y + FLOOR_GAP * 0.4, 0.0) if _free.has_area() else 0.0
 	_ground.y -= lift
-	position = picture.position + AREA.position * picture.size - Vector2(0.0, lift)
-	size = AREA.size * picture.size
+	_stand = AREA.size * picture.size
+	position = Vector2.ZERO
+	size = screen
 	_frame()
+
+
+## Largest zoom at which the model stays on the screen while it turns once around.
+func zoom_limit() -> float:
+	var limit: float = ZOOM_MAX
+	while limit > ZOOM_MIN and not _fits(limit):
+		limit -= ZOOM_SEARCH
+	return maxf(limit, ZOOM_MIN)
 
 
 ## Puts the camera where the floor under the model meets the painted turntable.
 func _frame() -> void:
-	if size.x <= 0.0 or size.y <= 0.0:
+	if size.x <= 0.0 or size.y <= 0.0 or _stand.x <= 0.0:
 		return
-	var reach: float = 0.0
+	zoom = clampf(zoom, ZOOM_MIN, zoom_limit())
+	var distance: float = _distance(zoom)
+	_camera.transform = _view(zoom)
+	_camera.fov = rad_to_deg(2.0 * atan(_units(zoom) * size.y * 0.5 / distance))
+	_camera.near = distance * 0.05
+	_camera.far = distance * 4.0
+
+
+## Radius of the circle the model turns in.
+func _reach() -> float:
+	var reach: float = 0.5
 	for corner: int in 4:
 		var x: float = _bounds.position.x + (_bounds.size.x if corner & 1 else 0.0)
 		var z: float = _bounds.position.z + (_bounds.size.z if corner & 2 else 0.0)
 		reach = maxf(reach, Vector2(x, z).length())
-	var fill: float = FILL if _free.size.x <= 0.0 else minf(FILL, _free.size.x * OVERLAP / size.x)
-	var width: float = maxf(reach, 0.5) * 2.0 / fill / zoom
-	var height: float = width * size.y / size.x
-	var distance: float = height * 0.5 / tan(deg_to_rad(FOV_DEG * 0.5))
-	var ground: Vector2 = (_ground - position) / size
+	return reach
+
+
+## Metres per unit of the screen at the middle of the turntable.
+func _units(at_zoom: float) -> float:
+	var fill: float = FILL if _free.size.x <= 0.0 else minf(FILL, _free.size.x * OVERLAP / _stand.x)
+	return _reach() * 2.0 / fill / at_zoom / _stand.x
+
+
+func _distance(at_zoom: float) -> float:
+	return _units(at_zoom) * _stand.y * 0.5 / tan(deg_to_rad(FOV_DEG * 0.5))
+
+
+func _view(at_zoom: float) -> Transform3D:
 	var tilt: float = deg_to_rad(ELEVATION_DEG)
 	var back: Vector3 = Vector3(0.0, sin(tilt), cos(tilt))
 	var up: Vector3 = Vector3(0.0, cos(tilt), -sin(tilt))
-	var floor_point: Vector3 = Vector3(0.0, _bounds.position.y, 0.0)
-	var target: Vector3 = floor_point + up * (ground.y - 0.5) * height + Vector3.RIGHT * (0.5 - ground.x) * width
-	_camera.transform = Transform3D(Basis(Vector3.RIGHT, up, back), target + back * distance)
-	_camera.near = distance * 0.05
-	_camera.far = distance * 4.0
+	var middle: Vector2 = (_ground - Vector2(0.0, _lift(at_zoom)) - size * 0.5) * _units(at_zoom)
+	var target: Vector3 = Vector3(0.0, _bounds.position.y, 0.0) + up * middle.y + Vector3.LEFT * middle.x
+	return Transform3D(Basis(Vector3.RIGHT, up, back), target + back * _distance(at_zoom))
+
+
+## How far the turning model moves up so that the part nearest to the camera stays above the panel under it.
+func _lift(at_zoom: float) -> float:
+	if not _free.has_area():
+		return 0.0
+	var tilt: float = deg_to_rad(ELEVATION_DEG)
+	var near: float = _reach() / _units(at_zoom)
+	var distance: float = _stand.y * 0.5 / tan(deg_to_rad(FOV_DEG * 0.5))
+	var below: float = near * sin(tilt) * distance / (distance - near * cos(tilt))
+	return maxf(_ground.y + below - _free.end.y, 0.0)
+
+
+## Whether the drum around the turning model lies between the left, right and upper edge of the screen.
+func _fits(at_zoom: float) -> bool:
+	var to_camera: Transform3D = _view(at_zoom).affine_inverse()
+	var scaling: float = _distance(at_zoom) / _units(at_zoom)
+	var reach: float = _reach()
+	for i: int in CIRCLE_POINTS:
+		var side: Vector2 = Vector2.from_angle(TAU * float(i) / float(CIRCLE_POINTS)) * reach
+		for height: float in [_bounds.position.y, _bounds.end.y]:
+			var point: Vector3 = to_camera * Vector3(side.x, height, side.y)
+			if point.z >= 0.0:
+				return false
+			var x: float = size.x * 0.5 + point.x * scaling / -point.z
+			var y: float = size.y * 0.5 - point.y * scaling / -point.z
+			if x < 0.0 or x > size.x or y < 0.0:
+				return false
+	return true
 
 
 static func _shadow_material() -> StandardMaterial3D:

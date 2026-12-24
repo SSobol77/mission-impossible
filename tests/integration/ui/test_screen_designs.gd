@@ -105,6 +105,9 @@ func test_turntable_turns_zooms_and_spins() -> void:
 	var screen: HangarScreen = _open(HANGAR, {HangarScreen.PARAMS_KEY: M04})
 	var stage: HangarStage = screen.find_child("Preview", true, false)
 	assert_object(stage.model).is_not_null()
+	# The containers place the panels around the model first.
+	for i: int in 3:
+		await await_idle_frame()
 	var start: float = stage.yaw()
 	stage.turn(50.0)
 	assert_float(absf(angle_difference(start, stage.yaw()))).is_equal_approx(
@@ -112,7 +115,9 @@ func test_turntable_turns_zooms_and_spins() -> void:
 	)
 	for i: int in 20:
 		stage.zoom_by(HangarStage.ZOOM_STEP)
-	assert_float(stage.zoom).is_equal(HangarStage.ZOOM_MAX)
+	assert_float(stage.zoom).is_equal_approx(stage.zoom_limit(), 0.001)
+	assert_float(stage.zoom).is_greater(1.0)
+	_assert_model_is_whole(stage)
 	for i: int in 40:
 		stage.zoom_by(1.0 / HangarStage.ZOOM_STEP)
 	assert_float(stage.zoom).is_equal(HangarStage.ZOOM_MIN)
@@ -120,6 +125,24 @@ func test_turntable_turns_zooms_and_spins() -> void:
 	assert_bool(stage.spinning).is_true()
 	stage.turn(1.0)
 	assert_bool(stage.spinning).is_false()
+
+
+## At the largest zoom no part of the turning aircraft leaves the 3D view, which is as large as the screen (M8-23).
+func _assert_model_is_whole(stage: HangarStage) -> void:
+	assert_vector(stage.size).is_equal(stage.get_parent_control().size)
+	var camera: Camera3D = stage.find_children("*", "Camera3D", true, false)[0]
+	var view: Rect2 = Rect2(Vector2.ZERO, stage.size).grow(2.0)
+	for i: int in 12:
+		stage.turn(30.0 / HangarStage.DRAG_DEG_PER_UNIT)
+		for node: Node in stage.model.find_children("*", "MeshInstance3D", true, false):
+			var part: MeshInstance3D = node as MeshInstance3D
+			if String(part.name).match(HangarStage.PROPELLER):
+				continue
+			for corner: int in 8:
+				var at: Vector2 = camera.unproject_position(
+					part.global_transform * part.get_aabb().get_endpoint(corner)
+				)
+				assert_bool(view.has_point(at)).is_true()
 
 
 func test_hangar_picture_covers_the_screen_wherever_the_turntable_goes() -> void:
