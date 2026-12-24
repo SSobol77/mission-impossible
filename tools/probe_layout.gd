@@ -136,6 +136,12 @@ func _all_shots() -> Array[Shot]:
 	return [
 		Shot.new("menu", MAIN_MENU, {}),
 		Shot.new("menu_settings", MAIN_MENU, {}, "open_settings"),
+		Shot.new("menu_settings_graphics", MAIN_MENU, {}, "settings_tab_1"),
+		Shot.new("menu_settings_audio", MAIN_MENU, {}, "settings_tab_2"),
+		Shot.new("menu_settings_access", MAIN_MENU, {}, "settings_tab_4"),
+		Shot.new("menu_help", MAIN_MENU, {}, "help"),
+		Shot.new("menu_credits", MAIN_MENU, {}, "credits"),
+		Shot.new("gallery", CampaignMap.PATH, campaign, "gallery"),
 		Shot.new("menu_slots", MAIN_MENU, {}, "open_slot_picker"),
 		Shot.new("map", CampaignMap.PATH, campaign),
 		Shot.new("briefing", BRIEFING, mission),
@@ -144,7 +150,9 @@ func _all_shots() -> Array[Shot]:
 		Shot.new("mission_radio", MISSION, mission, "radio"),
 		Shot.new("pause", MISSION, mission, "pause"),
 		Shot.new("pause_settings", MISSION, mission, "pause_settings"),
+		Shot.new("pause_quit", MISSION, mission, "pause_quit"),
 		Shot.new("results", MISSION, mission, "results"),
+		Shot.new("results_failed", MISSION, mission, "results_failed"),
 		Shot.new("mp_home", MultiplayerScreen.PATH, {}),
 		Shot.new("mp_hosting", MultiplayerScreen.PATH, {}, "mp_hosting"),
 		Shot.new("mp_join", MultiplayerScreen.PATH, {}, "mp_join"),
@@ -258,6 +266,15 @@ func _setup(scene: Node, setup: String) -> void:
 	match setup:
 		"open_settings":
 			scene.call(setup)
+		"settings_tab_1", "settings_tab_2", "settings_tab_4":
+			(scene as MainMenu).open_settings()
+			(scene as MainMenu).settings_panel.tabs.current_tab = setup.right(1).to_int()
+		"help":
+			(scene.find_child("HelpButton") as Button).pressed.emit()
+		"credits":
+			(scene.find_child("CreditsButton") as Button).pressed.emit()
+		"gallery":
+			(scene as CampaignMap).show_gallery()
 		"open_slot_picker":
 			_open_slots(scene as MainMenu)
 		"radio":
@@ -300,6 +317,18 @@ func _setup(scene: Node, setup: String) -> void:
 		"mp_error":
 			# The longest text.
 			(scene as MultiplayerScreen).show_error(EnetTransport.REASON_UNREACHABLE)
+		"pause_quit":
+			(scene.get_node(^"PauseMenu") as PauseMenu).open()
+			(scene.get_node(^"PauseMenu") as PauseMenu).ask_quit()
+		"results_failed":
+			var lost: MissionResult = MissionResult.new()
+			lost.outcome = MissionResult.Outcome.FAILURE
+			lost.reason = MissionResult.Reason.PRIMARY_FAILED
+			lost.kills = 3
+			lost.time_s = 95.0
+			# Shows the warning in place of the credits.
+			lost.campaign_error = ERR_FILE_CANT_WRITE
+			(scene.find_child("ResultsScreen", true, false) as ResultsScreen).show_result(lost)
 		"results":
 			var result: MissionResult = MissionResult.new()
 			result.outcome = MissionResult.Outcome.SUCCESS
@@ -335,7 +364,7 @@ func _capture(scene: Node, shot: Shot) -> void:
 	var viewport_rect: Rect2 = get_viewport().get_visible_rect()
 	var safe: Rect2 = SafeArea.rect_in(viewport_rect.size, Vector2(DisplayServer.window_get_size()))
 	var px_per_dp: float = viewport_rect.size.y / _dp_height
-	var report: LayoutAudit.Report = LayoutAudit.audit(scene, viewport_rect, safe, px_per_dp)
+	var report: LayoutAudit.Report = LayoutAudit.audit(_audited(scene), viewport_rect, safe, px_per_dp)
 	if shot.setup == "radio":
 		report.issues.append_array(_radio_issues(scene.get_node(^"MissionHud") as MissionHud))
 	if scene.has_node(^"MissionHud") and shot.setup in ["", "radio"]:
@@ -348,6 +377,15 @@ func _capture(scene: Node, shot: Shot) -> void:
 		var path: String = _dir.path_join("%s_%s.png" % [_label, shot["name"]])
 		get_viewport().get_texture().get_image().save_png(path)
 	_report(shot, report, "")
+
+
+## An open film list or pause window covers the screen below, whose buttons then take no input.
+static func _audited(scene: Node) -> Node:
+	var map: CampaignMap = scene as CampaignMap
+	if map != null and map.gallery != null:
+		return map.gallery
+	var pause: PauseMenu = scene.get_node_or_null(^"PauseMenu") as PauseMenu
+	return pause if pause != null and pause.is_open() else scene
 
 
 ## Edge arrows and their distance labels must not cover the text at the top of the screen.

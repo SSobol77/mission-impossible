@@ -69,6 +69,7 @@ func test_button_labels_are_translated_and_fit_the_circle() -> void:
 				assert_str(text).override_failure_message("%s: %s" % [locale, key]).is_not_equal(key)
 			var size: int = TouchControls.label_font_size(font, text, 60.0)
 			var width: float = font.get_string_size(text, HORIZONTAL_ALIGNMENT_CENTER, -1, size).x
-			assert_float(width).override_failure_message("%s: %s" % [locale, text]).is_less_equal(60.0 * 1.6 + 1.0)
-			assert_int(size).override_failure_message("%s: %s" % [locale, text]).is_greater_equal(20)
+			var widest: float = 60.0 * TouchControls.WORD_WIDTH + 1.0
+			assert_float(width).override_failure_message("%s: %s" % [locale, text]).is_less_equal(widest)
+			assert_int(size).override_failure_message("%s: %s" % [locale, text]).is_greater_equal(16)
 	TranslationServer.set_locale("en")

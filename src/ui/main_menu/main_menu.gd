@@ -40,6 +40,8 @@ var settings_store: Node
 var slot_store: SlotStore
 var slot_picker: SlotPicker
 var settings_panel: SettingsPanel
+var help_page: HelpPage
+var credits_page: CreditsPage
 ## Globe button with the language codes (M7-08); Exit stands beside it.
 var language_picker: LanguagePicker
 
@@ -127,8 +129,14 @@ func _ready() -> void:
 	_dogfight_setup.start_requested.connect(_on_dogfight_start)
 	_dogfight_setup.closed.connect(_on_dogfight_closed)
 	_dogfight_setup.visible = false
-	_help.pressed.connect(_show_info.bind(_help))
-	_credits.pressed.connect(_show_info.bind(_credits))
+	help_page = HelpPage.new()
+	credits_page = CreditsPage.new()
+	for page: InfoPage in [help_page, credits_page]:
+		_pages.add_child(page)
+	help_page.closed.connect(_close_page.bind(_help))
+	credits_page.closed.connect(_close_page.bind(_credits))
+	_help.pressed.connect(_open_page.bind(help_page))
+	_credits.pressed.connect(_open_page.bind(credits_page))
 	_back.pressed.connect(_close_info)
 	resized.connect(_layout_menu)
 	slot_picker.visibility_changed.connect(_layout_menu)
@@ -211,23 +219,17 @@ static func logo_side(screen: Vector2) -> float:
 	return minf(screen.y * LOGO_HEIGHT, screen.x * LOGO_WIDTH)
 
 
-func _show_info(source: Button) -> void:
+func _open_page(page: InfoPage) -> void:
+	_actions.hide()
+	page.open()
+
+
+## Message page (a campaign that cannot be opened); Back returns to `source`.
+func _show_info(source: Button, text: String) -> void:
 	_return_button = source
 	_actions.hide()
 	_title.text = source.text
-	if source == _credits:
-		_body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		_body.text = (
-			"Skies of Clans • Ground & Air Warfare\n\n"
-			+ tr("MENU_AUTHOR")
-			+ "  Siergej Sobolewski\n© 2027 Siergej Sobolewski"
-		)
-	else:
-		_body.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-		var sections: PackedStringArray = [
-			tr("HELP_START"), tr("HELP_TOUCH"), tr("HELP_KEYS"), tr("HELP_PAD"), tr("HELP_RADAR")
-		]
-		_body.text = "\n\n".join(sections)
+	_body.text = text
 	_info.show()
 	_back.grab_focus()
 
@@ -249,12 +251,17 @@ func _back_to_menu() -> bool:
 	if _dogfight_setup.visible:
 		_on_dogfight_closed()
 		return true
-	if slot_picker.visible:
-		_close_page(_campaign_button)
-		return true
-	if settings_panel.visible:
-		_close_page(_settings_button)
-		return true
+	for page: Array in [
+		[slot_picker, _campaign_button],
+		[settings_panel, _settings_button],
+		[help_page, _help],
+		[credits_page, _credits]
+	]:
+		var opened: Control = page[0]
+		if opened.visible:
+			var source: Button = page[1]
+			_close_page(source)
+			return true
 	return false
 
 
@@ -295,6 +302,8 @@ func _close_page(return_to: Button) -> void:
 	UiSounds.play(UiSounds.BACK)
 	slot_picker.hide()
 	settings_panel.hide()
+	help_page.hide()
+	credits_page.hide()
 	_actions.show()
 	language_picker.refresh()
 	_continue_button.visible = continue_slot() != 0
@@ -308,8 +317,7 @@ func open_campaign(slot: int) -> void:
 	var err: Error = campaign.open_slot(slot_store, slot)
 	if err != OK:
 		slot_picker.hide()
-		_show_info(_campaign_button)
-		_body.text = tr("CAMPAIGN_LOAD_ERROR") % [slot, error_string(err)]
+		_show_info(_campaign_button, tr("CAMPAIGN_LOAD_ERROR") % [slot, error_string(err)])
 		return
 	settings_store.call("set_value", &"general", &"last_slot", slot)
 	_go(CampaignMap.PATH, {CampaignService.PARAM: campaign})

@@ -24,25 +24,28 @@ func test_game_logo_and_info_navigation() -> void:
 	assert_float(logo.size.x).is_equal_approx(logo.size.y, 0.001)
 	var screen: Vector2 = logo.get_viewport_rect().size
 	assert_vector(logo.get_global_rect().get_center()).is_equal_approx(screen * MainMenu.LOGO_CENTER, Vector2.ONE)
+	var menu: MainMenu = runner.scene() as MainMenu
 	var credits: Button = runner.find_child("CreditsButton") as Button
 	var help: Button = runner.find_child("HelpButton") as Button
-	var info: PanelContainer = runner.find_child("Info") as PanelContainer
-	var body: Label = runner.find_child("InfoBody") as Label
-	var back: Button = runner.find_child("BackButton") as Button
 	credits.pressed.emit()
-	assert_bool(info.is_visible_in_tree()).is_true()
-	assert_str(body.text).contains("© 2027 Siergej Sobolewski")
+	assert_bool(menu.credits_page.is_visible_in_tree()).is_true()
+	var authors: String = "\n".join(menu.credits_page.texts())
+	assert_str(authors).contains("© 2027 Glaeron LLC").contains("Siergej Sobolewski")
+	# CC BY asks for the name of the model's author.
+	assert_str(authors).contains("Gonzalo Sánchez").contains("CC BY 4.0")
 	assert_bool(credits.is_visible_in_tree()).is_false()
-	back.pressed.emit()
-	assert_bool(info.visible).is_false()
+	menu.credits_page.back_button.pressed.emit()
+	assert_bool(menu.credits_page.visible).is_false()
 	assert_bool(credits.has_focus()).is_true()
 	help.pressed.emit()
 	await runner.simulate_frames(2)
-	assert_str(body.text).contains("W/S").contains("Down/Up arrow").contains("hold Down: loop")
-	assert_bool(info.get_viewport_rect().encloses(info.get_global_rect())).is_true()
-	assert_bool(logo.get_global_rect().intersects(info.get_global_rect())).is_false()
-	runner.scene().notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
-	assert_bool(info.visible).is_false()
+	var manual: String = "\n".join(menu.help_page.texts())
+	assert_str(manual).contains("W/S").contains("Down/Up arrow").contains("hold Down: loop")
+	var page: Rect2 = menu.help_page.get_global_rect()
+	assert_bool(menu.get_viewport_rect().encloses(page)).is_true()
+	assert_bool(logo.get_global_rect().intersects(page)).is_false()
+	menu.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	assert_bool(menu.help_page.visible).is_false()
 	assert_bool(help.has_focus()).is_true()
 
 
@@ -51,18 +54,18 @@ func test_polish_help_and_credits_return_to_main_actions() -> void:
 	TranslationServer.set_locale("pl")
 	var runner: GdUnitSceneRunner = scene_runner(MAIN_MENU)
 	await runner.simulate_frames(2)
+	var menu: MainMenu = runner.scene() as MainMenu
 	var help: Button = runner.find_child("HelpButton") as Button
-	var back: Button = runner.find_child("BackButton") as Button
-	var body: Label = runner.find_child("InfoBody") as Label
 	var credits: Button = runner.find_child("CreditsButton") as Button
 	help.pressed.emit()
 	await runner.simulate_frames(2)
-	var text: String = body.text
+	var text: String = "\n".join(menu.help_page.texts())
+	var back: Button = menu.help_page.back_button
 	var fits: bool = back.get_viewport_rect().encloses(back.get_global_rect())
 	back.pressed.emit()
 	credits.pressed.emit()
-	var authors: String = body.text
-	back.pressed.emit()
+	var authors: String = "\n".join(menu.credits_page.texts())
+	menu.credits_page.back_button.pressed.emit()
 	TranslationServer.set_locale(locale)
 	assert_str(text).contains("Lokator").contains("Dotyk")
 	assert_str(authors).contains("Autor").contains("Siergej Sobolewski")

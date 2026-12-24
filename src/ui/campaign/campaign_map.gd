@@ -240,22 +240,17 @@ func show_gallery() -> void:
 	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(shade)
-	var overlay: CenterContainer = CenterContainer.new()
-	overlay.name = "GalleryOverlay"
-	overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
-	overlay.mouse_filter = Control.MOUSE_FILTER_STOP
-	add_child(overlay)
 	gallery = CinematicGallery.new(CinematicSchedule.replayable(state))
-	gallery.closed.connect(_close_gallery.bind(shade, overlay))
+	gallery.closed.connect(_close_gallery.bind(shade, gallery))
 	gallery.chosen.connect(_replay)
-	overlay.add_child(gallery)
+	add_child(gallery)
 	if not gallery.buttons.is_empty():
-		gallery.buttons[0].grab_focus()
+		gallery.buttons[0].grab_focus(true)
 	else:
-		gallery.back_button.grab_focus()
+		gallery.back_button.grab_focus(true)
 
 
-func _close_gallery(shade: ColorRect, overlay: CenterContainer) -> void:
+func _close_gallery(shade: ColorRect, overlay: CinematicGallery) -> void:
 	gallery = null
 	shade.queue_free()
 	overlay.queue_free()

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-2.0-only
-## In-mission pause menu (M3-07): Resume, Restart, Settings, Quit (with confirmation).
+## In-mission pause menu (M3-07, look of M8-17): Resume, Restart, Settings, Quit (with confirmation).
 ## Opened by the pause action (Esc / gamepad Start), the touch pause button (via SandboxMenu), the
 ## Android back button, and automatically when the app loses the foreground (M6-07). While open the
 ## tree is paused through `GameClock`; this layer keeps processing. Back / Esc / gamepad B: leave a
@@ -14,6 +14,7 @@ signal closed
 
 const MAIN_MENU: String = "res://src/ui/main_menu/main_menu.tscn"
 const LAYER: int = 50
+const BACK_WIDTH: float = 361.0
 
 ## False in tests: scene changes are only reported via `navigation_requested`.
 var navigate: bool = true
@@ -27,6 +28,7 @@ var confirm_yes: Button
 var confirm_no: Button
 var settings_back: Button
 
+var _compact: bool = false
 var _main: Control
 var _settings: Control
 var _confirm: Control
@@ -49,7 +51,7 @@ func open() -> void:
 		return
 	GameClock.set_paused(true)
 	_show_panel(_main)
-	resume_button.grab_focus()
+	resume_button.grab_focus(true)
 	opened.emit()
 
 
@@ -69,12 +71,12 @@ func restart() -> void:
 
 func open_settings() -> void:
 	_show_panel(_settings)
-	settings_back.grab_focus()
+	settings_back.grab_focus(true)
 
 
 func ask_quit() -> void:
 	_show_panel(_confirm)
-	confirm_no.grab_focus()
+	confirm_no.grab_focus(true)
 
 
 ## Ends the mission as aborted and returns to the main menu.
@@ -91,7 +93,7 @@ func quit_mission() -> void:
 func back() -> void:
 	if _settings.visible or _confirm.visible:
 		_show_panel(_main)
-		resume_button.grab_focus()
+		resume_button.grab_focus(true)
 	elif _main.visible:
 		resume()
 	else:
@@ -128,66 +130,137 @@ func _show_panel(panel: Control) -> void:
 
 
 func _build() -> void:
-	var main_box: VBoxContainer = UiKit.centered_panel(self, "Main")
+	_compact = UiScreenTheme.is_compact(get_viewport().get_visible_rect().size)
+	_build_main()
+	_build_settings()
+	_build_confirm()
+
+
+## Window with a dimmed background; `panel_name` names the background, which is shown and hidden.
+func _window(panel_name: String, title: String, content: Control) -> MenuWindow:
+	var backdrop: ColorRect = ColorRect.new()
+	backdrop.name = panel_name
+	backdrop.color = UiKit.BACKDROP
+	backdrop.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(backdrop)
+	var window: MenuWindow = MenuWindow.new(MenuWindow.Style.DIALOG, _compact)
+	window.set_title(title)
+	window.set_content(content)
+	backdrop.add_child(window)
+	return window
+
+
+func _column() -> VBoxContainer:
+	return UiKit.vbox(UiScreenTheme.small(UiDialogTheme.COLUMN, _compact))
+
+
+func _build_main() -> void:
+	var column: VBoxContainer = _column()
+	resume_button = DialogButton.make("PAUSE_RESUME", resume, UiSounds.TAP, UiDialogTheme.GOLD_ROW, "play", "forward")
+	restart_button = DialogButton.make("PAUSE_RESTART", restart, UiSounds.TAP, UiDialogTheme.STEEL_ROW, "restart")
+	settings_button = DialogButton.make("MENU_SETTINGS", open_settings, UiSounds.TAP, UiDialogTheme.STEEL_ROW, "gear")
+	quit_button = DialogButton.make("PAUSE_QUIT", ask_quit, UiSounds.TAP, UiDialogTheme.DANGER_ROW, "leave", "warning")
+	var buttons: Array[Button] = [resume_button, restart_button, settings_button, quit_button]
+	for button: Button in buttons:
+		column.add_child(button)
+	var window: MenuWindow = _window("Main", "PAUSE_TITLE", column)
+	window.set_tab("PAUSE_SUBTITLE")
 	_main = get_node(^"Main")
-	main_box.add_child(UiKit.label(tr("PAUSE_TITLE"), UiTheme.HEADING))
-	resume_button = UiKit.button(tr("PAUSE_RESUME"), resume)
-	restart_button = UiKit.button(tr("PAUSE_RESTART"), restart)
-	settings_button = UiKit.button(tr("MENU_SETTINGS"), open_settings)
-	quit_button = UiKit.button(tr("PAUSE_QUIT"), ask_quit)
-	for b: Button in [resume_button, restart_button, settings_button, quit_button]:
-		main_box.add_child(b)
-	UiKit.focus_chain([resume_button, restart_button, settings_button, quit_button])
-	var settings_box: VBoxContainer = UiKit.centered_panel(self, "Settings")
-	_settings = get_node(^"Settings")
-	settings_box.add_child(UiKit.label(tr("MENU_SETTINGS"), UiTheme.HEADING))
-	var toggles: Array[Button] = []
+	UiKit.focus_chain(buttons)
+
+
+func _build_settings() -> void:
+	var column: VBoxContainer = _column()
+	var rows: Array[Control] = []
 	for entry: Array in [
-		[&"controls", &"aim_assist", "Aim assist"],
-		[&"controls", &"auto_fire", "Auto fire"],
-		[&"accessibility", &"reduce_shake", "Reduce screen shake"],
-		[&"accessibility", &"reduce_flashes", "Reduce flashes"],
+		[&"controls", &"aim_assist", "SET_AIM_ASSIST"],
+		[&"controls", &"auto_fire", "SET_AUTO_FIRE"],
+		[&"accessibility", &"reduce_shake", "SET_REDUCE_SHAKE"],
+		[&"accessibility", &"reduce_flashes", "SET_REDUCE_FLASHES"],
 	]:
 		var section: StringName = entry[0]
 		var key: StringName = entry[1]
 		var text: String = entry[2]
-		var toggle: CheckButton = _toggle(section, key, text)
-		settings_box.add_child(toggle)
-		toggles.append(toggle)
-	settings_box.add_child(UiKit.label(tr("PAUSE_VOLUME")))
-	var volume: HSlider = HSlider.new()
-	volume.name = "MasterVolume"
-	volume.min_value = 0.0
-	volume.max_value = 1.0
-	volume.step = 0.05
-	volume.custom_minimum_size = Vector2(400, UiKit.TOUCH_TARGET)
-	var master: float = Settings.get_value(&"audio", &"master")
-	volume.value = master
-	volume.value_changed.connect(func(v: float) -> void: Settings.set_value(&"audio", &"master", v))
-	settings_box.add_child(volume)
-	settings_back = UiKit.button(tr("UI_BACK"), back, UiSounds.BACK)
-	settings_box.add_child(settings_back)
-	toggles.append(settings_back)
-	UiKit.focus_chain(toggles)
-	var confirm_box: VBoxContainer = UiKit.centered_panel(self, "Confirm")
+		var toggle: SwitchButton = _toggle(section, key, text)
+		column.add_child(toggle)
+		rows.append(toggle)
+	var volume: TickSlider = _volume_slider()
+	column.add_child(_volume_box(volume))
+	rows.append(volume)
+	settings_back = DialogButton.make("UI_BACK", back, UiSounds.BACK, UiDialogTheme.STEEL_ROW, "back")
+	settings_back.custom_minimum_size.x = BACK_WIDTH
+	rows.append(settings_back)
+	var window: MenuWindow = _window("Settings", "MENU_SETTINGS", column)
+	window.set_tab("PAUSE_SETTINGS_SUBTITLE")
+	# Back stands on the lower edge of the frame.
+	window.foot = 4.0
+	window.actions.add_child(settings_back)
+	_settings = get_node(^"Settings")
+	_link(rows)
+
+
+func _build_confirm() -> void:
+	var text: Label = UiScreenTheme.label("PAUSE_CONFIRM", UiScreenTheme.small(UiDialogTheme.TEXT, _compact))
+	text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var box: PanelContainer = PanelContainer.new()
+	box.theme_type_variation = UiScreenTheme.small(UiDialogTheme.STATS_BOX, _compact)
+	box.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	box.add_child(text)
+	confirm_no = DialogButton.make("PAUSE_CANCEL", back, UiSounds.BACK, UiDialogTheme.STEEL_ROW, "back")
+	confirm_yes = DialogButton.make("PAUSE_CONFIRM_QUIT", quit_mission, UiSounds.TAP, UiDialogTheme.DANGER_ROW, "leave")
+	var window: MenuWindow = _window("Confirm", "PAUSE_QUIT", box)
+	window.title_width = MenuWindow.LONG_TITLE_WIDTH
+	for button: Button in [confirm_no, confirm_yes]:
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		window.actions.add_child(button)
 	_confirm = get_node(^"Confirm")
-	confirm_box.add_child(UiKit.label(tr("PAUSE_CONFIRM")))
-	confirm_yes = UiKit.button(tr("PAUSE_CONFIRM_QUIT"), quit_mission)
-	confirm_no = UiKit.button(tr("PAUSE_CANCEL"), back, UiSounds.BACK)
-	confirm_box.add_child(confirm_yes)
-	confirm_box.add_child(confirm_no)
 	UiKit.focus_chain([confirm_no, confirm_yes])
 
 
-func _toggle(section: StringName, key: StringName, text: String) -> CheckButton:
-	var toggle: CheckButton = CheckButton.new()
+func _volume_slider() -> TickSlider:
+	var volume: TickSlider = TickSlider.new()
+	volume.name = "MasterVolume"
+	volume.ticks = 23
+	volume.major_every = 4
+	volume.min_value = 0.0
+	volume.max_value = 1.0
+	volume.step = 0.05
+	var master: float = Settings.get_value(&"audio", &"master")
+	volume.value = master
+	volume.value_changed.connect(func(v: float) -> void: Settings.set_value(&"audio", &"master", v))
+	return volume
+
+
+func _volume_box(volume: TickSlider) -> PanelContainer:
+	var box: PanelContainer = PanelContainer.new()
+	box.theme_type_variation = UiScreenTheme.small(UiDialogTheme.BOX, _compact)
+	box.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	var lines: VBoxContainer = UiKit.vbox(UiDialogTheme.VOLUME)
+	lines.add_child(UiKit.label("PAUSE_VOLUME", UiScreenTheme.small(UiDialogTheme.TEXT, _compact)))
+	var row: HBoxContainer = UiKit.hbox(UiDialogTheme.ROW)
+	var speaker: Texture2D = UiScreenTheme.picture("icon_speaker")
+	row.add_child(UiScreenTheme.image(speaker, speaker.get_size() * UiDialogTheme.SCALE))
+	volume.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(volume)
+	lines.add_child(row)
+	box.add_child(lines)
+	return box
+
+
+## Vertical focus loop; Left and Right stay free, because they move the slider.
+static func _link(rows: Array[Control]) -> void:
+	for i: int in rows.size():
+		var row: Control = rows[i]
+		row.focus_neighbor_top = row.get_path_to(rows[(i - 1 + rows.size()) % rows.size()])
+		row.focus_neighbor_bottom = row.get_path_to(rows[(i + 1) % rows.size()])
+
+
+func _toggle(section: StringName, key: StringName, text: String) -> SwitchButton:
+	var toggle: SwitchButton = SwitchButton.make(text, UiDialogTheme.SWITCH)
 	toggle.name = String(key)
-	toggle.text = text
-	toggle.focus_mode = Control.FOCUS_ALL
-	toggle.custom_minimum_size = Vector2(0, UiKit.TOUCH_TARGET)
-	toggle.toggled.connect(func(_on: bool) -> void: UiSounds.play(UiSounds.TOGGLE))
 	var on_now: bool = Settings.get_value(section, key)
 	toggle.button_pressed = on_now
+	toggle.toggled.connect(func(_on: bool) -> void: UiSounds.play(UiSounds.TOGGLE))
 	toggle.toggled.connect(func(on: bool) -> void: Settings.set_value(section, key, on))
 	return toggle
 

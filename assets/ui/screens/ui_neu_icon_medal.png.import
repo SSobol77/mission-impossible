@@ -3,11 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ffqs1ehstcvi"
-valid=false
+path="res://.godot/imported/ui_neu_icon_medal.png-5a044a2d4509824e0012812dffcb874d.ctex"
+metadata={
+"vram_texture": false
+}
 
 [deps]
 
 source_file="res://assets/ui/screens/ui_neu_icon_medal.png"
+dest_files=["res://.godot/imported/ui_neu_icon_medal.png-5a044a2d4509824e0012812dffcb874d.ctex"]
 
 [params]
 

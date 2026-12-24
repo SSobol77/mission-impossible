@@ -21180,6 +21180,7 @@ INSERT INTO "issue_dependencies" VALUES('M8-13','M8-03');
 INSERT INTO "issue_dependencies" VALUES('M8-14','M8-13');
 INSERT INTO "issue_dependencies" VALUES('M8-15','M8-14');
 INSERT INTO "issue_dependencies" VALUES('M8-16','M8-14');
+INSERT INTO "issue_dependencies" VALUES('M8-17','M8-15');
 INSERT INTO "issue_dependencies" VALUES('M9-02','M9-01');
 INSERT INTO "issue_dependencies" VALUES('M9-03','M9-02');
 INSERT INTO "issue_dependencies" VALUES('M9-04','M9-02');
@@ -21326,6 +21327,7 @@ INSERT INTO "issues" VALUES('M8-13','M8','Production title Skies of Clans: name,
 INSERT INTO "issues" VALUES('M8-14','M8','Campaign map, briefing and hangar after the owner''s pictures','["area:ui", "prio:P0", "size:L", "type:feature"]',261,'done','2026-12-24T06:58:49+00:00');
 INSERT INTO "issues" VALUES('M8-15','M8','Multiplayer windows and save slots after the owner''s pictures','["area:ui", "prio:P0", "size:L", "type:feature"]',263,'done','2026-12-24T08:57:54+00:00');
 INSERT INTO "issues" VALUES('M8-16','M8','Textured model for the Blue T1 fighter','["area:art", "prio:P1", "size:M", "type:feature"]',266,'done','2026-12-24T10:04:08+00:00');
+INSERT INTO "issues" VALUES('M8-17','M8','Pause, results, help, credits, cinematics, settings and touch controls after the owner''s pictures','["area:ui", "prio:P0", "size:L", "type:feature"]',NULL,'in_progress','2026-12-24T10:26:33+00:00');
 CREATE TABLE meta (
     key   TEXT PRIMARY KEY,
     value TEXT NOT NULL
@@ -21521,6 +21523,7 @@ INSERT INTO "runs" VALUES(151,'M8-14','implementation','ssobol77/project-thread-
 INSERT INTO "runs" VALUES(152,'M8-15','implementation','ssobol77/project-thread-m2hn29','origin/develop','4bd9cf256c250ce0610b3f35d7136299b1c409c02894fa5c6320be82f41c1d5b',NULL,'claude','2026-12-24T08:24:21+00:00','2026-12-24T08:42:10+00:00','done','Multiplayer windows, room code display, code keys and save slot cards rebuilt from the owner''s pictures (gen_window_art.py, MenuWindow, UiWindowTheme, SlotCard)',NULL,NULL);
 INSERT INTO "runs" VALUES(153,'M8-15','implementation','ssobol77/project-thread-m2hn29','ad6cd5e','c6bd20d387e0efda2232314c266b9eeb689cdd4ef02e52ea750ff390f7169a44',NULL,'claude','2026-12-24T08:57:53+00:00','2026-12-24T08:57:54+00:00','done','Connection row of the Multiplayer window wraps on small phones with large text; test',NULL,NULL);
 INSERT INTO "runs" VALUES(154,'M8-16','implementation','ssobol77/project-thread-vxu22d','origin/develop','ee21fa1e5ce232ad345c40655c08d8c12577ffb31dce669638cdf654ac019f31',NULL,'claude','2026-12-24T10:03:56+00:00','2026-12-24T10:04:08+00:00','done','Owner''s CC-BY-4.0 model replaces the Blue T1 fighter: LOD0/LOD1/wreck, atlas, damage material, hardpoints, briefing side view, credits',NULL,NULL);
+INSERT INTO "runs" VALUES(155,'M8-17','implementation','ssobol77/project-thread-m2hn29',NULL,NULL,NULL,'claude','2026-12-24T10:26:33+00:00',NULL,NULL,'',NULL,NULL);
 CREATE TABLE symbols (
     path TEXT NOT NULL REFERENCES artifacts(path),
     name TEXT NOT NULL,
@@ -28914,5 +28917,5 @@ SELECT d.* FROM artifact_dependencies d
 LEFT JOIN artifacts a ON a.path = d.to_path AND a.status = 'active'
 WHERE a.path IS NULL;
 DELETE FROM "sqlite_sequence";
-INSERT INTO "sqlite_sequence" VALUES('runs',154);
+INSERT INTO "sqlite_sequence" VALUES('runs',155);
 COMMIT;

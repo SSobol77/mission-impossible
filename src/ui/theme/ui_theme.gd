@@ -126,6 +126,7 @@ static func build() -> Theme:
 	_sliders(theme)
 	UiScreenTheme.build(theme, fonts)
 	UiWindowTheme.build(theme, fonts)
+	UiDialogTheme.build(theme, fonts)
 	return theme
 
 

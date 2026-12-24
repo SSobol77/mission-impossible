@@ -259,3 +259,26 @@ depends: M8-14
 
 _Status (M8-16): the model has its own 1024² atlas instead of the palette. Frame rate on a real phone is not measured.
 The old procedural model stays in the repository as the fallback of `aircraft.tscn`._
+
+## [M8-17] Pause, results, help, credits, cinematics, settings and touch controls after the owner's pictures
+labels: type:feature, area:ui, prio:P0, size:L
+depends: M8-15
+
+**Scope:** Owner request 2026-12-24: seven more screens follow the owner's pictures one to one
+(`source_assets/ui/screens/ui_neu_{pause,pause_settings,results,help,credits,cinematics,settings}_design.jpg`). The pause
+picture also shows the round metal touch controls of the flight (pause, fire, second weapon, special, throttle lever).
+Texts and numbers stay live game data in the player's language.
+
+**Acceptance criteria**
+- [x] Pause: riveted window with title plate and status tab, golden Resume, steel Restart and Settings, red Quit; the quit question uses the same window.
+- [x] Settings in the pause: glowing switches, volume slider with ticks, all labels translated.
+- [x] Results: title with laurels and the reason, plate with the earned stars, golden rows of star reasons, box with kills and time, credits plate, Continue and Retry; a lost mission and an unsaved result use the same window.
+- [x] Help and Credits: winged title, framed panels with pictograms; Credits panel with golden corners, emblem and ornament.
+- [x] Cinematics: list of seen films in the window, the focused one golden with its play caption.
+- [x] Settings: five tabs with pictograms, framed rows, switches, sliders with ticks and value, choices, Back and diagnostics.
+- [x] Touch controls: metal buttons and lever with pictograms; geometry, opacity and size settings unchanged.
+- [x] Touch targets stay at least 48 dp and nothing leaves the screen on the shapes of `tools/probe_layout.sh` in four languages.
+
+_Status (M8-17): double captions (English and Polish at once) are left out; the game shows one language. The painted slider
+values are replaced by the real settings. Credits have one more small line with the author of the third-party aircraft
+model (CC BY 4.0). Open: the store screenshots still show the old screens._

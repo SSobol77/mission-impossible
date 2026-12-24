@@ -159,3 +159,12 @@ func test_copy_diagnostics_puts_the_report_on_the_clipboard() -> void:
 	assert_str(text).starts_with(Diagnostics.HEADER)
 	assert_str(text).contains("quality_tier: ")
 	assert_bool(panel.diagnostics_note.visible).is_true()
+
+
+func test_sliders_show_their_value_as_percent() -> void:
+	var panel: SettingsPanel = _panel()
+	var path: String = SettingsPanel.path_of(&"audio", &"sfx")
+	(panel.control_for(&"audio", &"sfx") as HSlider).value = 0.4
+	assert_str(panel.values[path].text).contains("40")
+	(panel.control_for(&"audio", &"sfx") as HSlider).value = 1.0
+	assert_str(panel.values[path].text).contains("100")
