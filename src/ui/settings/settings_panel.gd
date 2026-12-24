@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-2.0-only
-## Settings screen content (M5-09, docs/06-controls-ux.md §3): tabs Controls, Graphics, Audio,
+## Settings screen content (M5-09, look of M8-17, docs/06-controls-ux.md §3): tabs Controls, Graphics, Audio,
 ## Language and Accessibility. Every control is bound to one `Settings` key: it shows the stored
 ## value and writes each change at once (Settings saves to `user://settings.cfg` immediately).
 ## `store` is the Settings node (the autoload by default; tests pass their own instance).
@@ -68,7 +68,13 @@ const CHOICE_TEXT: Dictionary = {
 	&"medium": "SET_VALUE_MEDIUM",
 	&"high": "SET_VALUE_HIGH",
 }
-const ROW_HEIGHT: float = UiKit.TOUCH_TARGET
+const ROW_HEIGHT: float = 84.0
+## Pictogram of each tab, in the order of TABS.
+const TAB_ICONS: Array[String] = ["icon_pad", "icon_monitor", "icon_sound", "icon_globe", "icon_access"]
+## Values that count from the lower end of their range (the response exponent has no meaning as a percentage).
+const RANGE_VALUES: Array[StringName] = [&"gamepad_response_exponent"]
+const CAPTION_WIDTH: float = 290.0
+const VALUE_WIDTH: float = 74.0
 
 var store: Node
 var tabs: TabContainer
@@ -76,8 +82,12 @@ var back_button: Button
 ## M8-06: copies `Diagnostics` report to the clipboard; `diagnostics_note` confirms it.
 var diagnostics_button: Button
 var diagnostics_note: Label
+## "section/key" -> label with the value of a slider.
+var values: Dictionary[String, Label] = {}
 ## "section/key" -> the control bound to it.
 var controls: Dictionary[String, Control] = {}
+
+var _compact: bool = false
 
 
 func _init(p_store: Node = null) -> void:
@@ -90,6 +100,8 @@ func _ready() -> void:
 	name = "SettingsPanel"
 	# Fits next to the menu art on a 20:9 phone after UiScale (M6-08).
 	custom_minimum_size = Vector2(800, 0)
+	theme_type_variation = UiDialogTheme.SETTINGS_PANEL
+	_compact = UiScreenTheme.is_compact(get_viewport_rect().size)
 	_build()
 
 
@@ -141,6 +153,8 @@ func refresh() -> void:
 			var slider: HSlider = control
 			var amount: float = value
 			slider.set_value_no_signal(amount)
+			slider.queue_redraw()
+			_show_value(section, key, slider)
 		else:
 			var choice: OptionButton = control
 			var options: Array = row[4]
@@ -148,7 +162,7 @@ func refresh() -> void:
 
 
 func focus_first() -> void:
-	tabs.get_tab_bar().grab_focus()
+	tabs.get_tab_bar().grab_focus(true)
 
 
 func close() -> void:
@@ -164,36 +178,43 @@ func copy_diagnostics() -> String:
 
 
 func _build() -> void:
-	var box: VBoxContainer = UiKit.vbox()
+	var box: VBoxContainer = UiKit.vbox(UiScreenTheme.small(UiDialogTheme.PAGE, _compact))
 	add_child(box)
-	box.add_child(UiKit.label("MENU_SETTINGS", UiTheme.HEADING))
 	tabs = TabContainer.new()
 	tabs.name = "Tabs"
-	tabs.custom_minimum_size = Vector2(0, 560)
+	tabs.theme_type_variation = UiScreenTheme.small(UiDialogTheme.TABS, _compact)
+	tabs.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	tabs.tab_alignment = TabBar.ALIGNMENT_CENTER
+	# On phones short tabs keep Back on the screen; on large screens it stays in one place.
+	tabs.custom_minimum_size = Vector2(0, 0 if _compact else 560)
 	box.add_child(tabs)
 	for tab: Array in TABS:
 		var title: String = tab[0]
-		var page: VBoxContainer = UiKit.vbox()
+		var page: VBoxContainer = UiKit.vbox(UiScreenTheme.small(UiDialogTheme.PAGE, _compact))
 		page.name = title
 		tabs.add_child(page)
+		var index: int = tabs.get_tab_count() - 1
 		# Titles, labels and items hold translation keys: they follow a language change at once.
-		tabs.set_tab_title(tabs.get_tab_count() - 1, title)
+		tabs.set_tab_title(index, title)
+		tabs.set_tab_icon(index, UiScreenTheme.picture(TAB_ICONS[index]))
 		var rows: Array = tab[1]
 		for row: Array in rows:
 			page.add_child(_row(_filled(row)))
 	var footer: HBoxContainer = UiKit.hbox()
 	box.add_child(footer)
-	back_button = UiKit.button("CAMPAIGN_BACK", close, UiSounds.BACK)
+	back_button = DialogButton.make("CAMPAIGN_BACK", close, UiSounds.BACK, UiDialogTheme.PAGE_BUTTON, "back")
 	back_button.name = "BackButton"
-	back_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	footer.add_child(back_button)
-	diagnostics_button = UiKit.button("SET_COPY_DIAGNOSTICS", copy_diagnostics)
+	diagnostics_button = DialogButton.make(
+		"SET_COPY_DIAGNOSTICS", copy_diagnostics, UiSounds.TAP, UiDialogTheme.SMALL_PAGE_BUTTON, "clipboard"
+	)
 	diagnostics_button.name = "DiagnosticsButton"
-	diagnostics_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	footer.add_child(diagnostics_button)
-	diagnostics_note = UiKit.label("SET_DIAGNOSTICS_COPIED")
+	for button: Button in [back_button, diagnostics_button]:
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		footer.add_child(button)
+	diagnostics_note = UiScreenTheme.label(
+		"SET_DIAGNOSTICS_COPIED", UiScreenTheme.small(UiDialogTheme.SETTING_VALUE, _compact)
+	)
 	diagnostics_note.name = "DiagnosticsNote"
-	diagnostics_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	diagnostics_note.visible = false
 	box.add_child(diagnostics_note)
 	refresh()
@@ -220,42 +241,62 @@ func _row(row: Array) -> Control:
 		Kind.SLIDER:
 			control = _slider(section, key, options)
 		_:
-			control = _choice(section, key, options)
+			control = _choice(section, key, text, options)
 	control.name = String(key)
-	control.focus_mode = Control.FOCUS_ALL
-	control.custom_minimum_size = Vector2(0, ROW_HEIGHT)
+	control.custom_minimum_size.y = UiKit.TOUCH_TARGET if _compact or kind == Kind.SLIDER else ROW_HEIGHT
 	controls[path_of(section, key)] = control
-	if kind == Kind.TOGGLE:
+	if kind != Kind.SLIDER:
 		return control
-	var line: HBoxContainer = UiKit.hbox()
-	var label: Label = UiKit.label(text)
-	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	control.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var line: HBoxContainer = UiKit.hbox(UiDialogTheme.ROW)
+	var label: Label = UiScreenTheme.label(text, UiScreenTheme.small(UiDialogTheme.SETTING, _compact))
+	label.custom_minimum_size.x = CAPTION_WIDTH
+	label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	line.add_child(label)
+	control.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	control.size_flags_stretch_ratio = 1.4
 	line.add_child(control)
-	return line
+	var amount: Label = UiKit.label("", UiScreenTheme.small(UiDialogTheme.SETTING_VALUE, _compact))
+	amount.name = "Value"
+	amount.custom_minimum_size.x = VALUE_WIDTH
+	amount.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	amount.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	line.add_child(amount)
+	values[path_of(section, key)] = amount
+	var box: PanelContainer = PanelContainer.new()
+	box.theme_type_variation = UiScreenTheme.small(UiDialogTheme.SETTING_BOX, _compact)
+	box.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	box.add_child(line)
+	return box
+
+
+## Percentage of a slider's value, or of its range for RANGE_VALUES.
+static func percent(key: StringName, slider: Range) -> String:
+	var share: float = slider.get_as_ratio() if key in RANGE_VALUES else slider.value
+	return "%d%%" % roundi(share * 100.0)
+
+
+func _show_value(section: StringName, key: StringName, slider: Range) -> void:
+	values[path_of(section, key)].text = percent(key, slider)
 
 
 func _toggle(section: StringName, key: StringName, text: String) -> CheckButton:
-	var toggle: CheckButton = CheckButton.new()
-	toggle.text = text
+	var toggle: SwitchButton = SwitchButton.make(text, UiDialogTheme.SETTING_SWITCH)
 	toggle.toggled.connect(func(on: bool) -> void: _write(section, key, on))
 	return toggle
 
 
 func _slider(section: StringName, key: StringName, range_def: Array) -> HSlider:
-	var slider: HSlider = HSlider.new()
+	var slider: TickSlider = TickSlider.new()
 	slider.min_value = range_def[0]
 	slider.max_value = range_def[1]
 	slider.step = range_def[2]
-	slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	slider.value_changed.connect(func(v: float) -> void: _write(section, key, v))
+	slider.value_changed.connect(func(_v: float) -> void: _show_value(section, key, slider))
 	return slider
 
 
-func _choice(section: StringName, key: StringName, options: Array) -> OptionButton:
-	var choice: OptionButton = OptionButton.new()
+func _choice(section: StringName, key: StringName, text: String, options: Array) -> OptionButton:
+	var choice: ChoiceRow = ChoiceRow.new(text, _compact)
 	for option: Variant in options:
 		var tag: String = str(option)
 		if section == &"general" and key == &"language" and Localization.has_locale(tag):

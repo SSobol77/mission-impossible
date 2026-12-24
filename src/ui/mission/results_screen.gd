@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-2.0-only
-## Mission results (M3-07): outcome and reason, stars with the reasons that earned them, kills,
+## Mission results (M3-07, look of M8-17): outcome and reason, stars with the reasons that earned them, kills,
 ## time and credits; Retry reloads the mission, Continue returns to the main menu (campaign map
 ## from M5). Shown RESULTS_DELAY_S after the mission ends (the HUD banner and explosions play
 ## first); the tree is then paused and the pause menu disabled.
@@ -41,17 +41,20 @@ var retry_button: Button
 var continue_button: Button
 var lines: PackedStringArray = PackedStringArray()
 
-var _root: Control
-var _box: VBoxContainer
+var _root: ColorRect
+var _window: MenuWindow
 
 
 func _ready() -> void:
 	InputActions.install()
 	layer = LAYER
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	_box = UiKit.centered_panel(self, "Results", 720.0)
-	_root = get_node(^"Results")
+	_root = ColorRect.new()
+	_root.name = "Results"
+	_root.color = UiTheme.BATTLE_BACKDROP
+	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_root.visible = false
+	add_child(_root)
 	var controller: MissionController = get_parent().get_node_or_null(^"MissionController") as MissionController
 	if controller != null:
 		controller.mission_finished.connect(_on_mission_finished)
@@ -81,22 +84,32 @@ static func result_lines(r: MissionResult) -> PackedStringArray:
 func show_result(p_result: MissionResult) -> void:
 	result = p_result
 	lines = result_lines(result)
-	for child: Node in _box.get_children():
-		child.queue_free()
-	for i: int in lines.size():
-		_box.add_child(UiKit.label(lines[i], _line_variation(i, lines[i])))
-	var buttons: HBoxContainer = UiKit.hbox()
-	_box.add_child(buttons)
-	retry_button = UiKit.button(tr("RESULT_RETRY"), retry)
-	continue_button = UiKit.button(tr("RESULT_CONTINUE"), continue_to_menu, UiSounds.CONFIRM)
-	buttons.add_child(continue_button)
-	buttons.add_child(retry_button)
+	if _window != null:
+		_window.queue_free()
+	var compact: bool = UiScreenTheme.is_compact(get_viewport().get_visible_rect().size)
+	_window = MenuWindow.new(MenuWindow.Style.DIALOG, compact)
+	_window.title_width = MenuWindow.LONG_TITLE_WIDTH
+	_window.emblem = MenuWindow.Emblem.LAUREL if result.succeeded() else MenuWindow.Emblem.NONE
+	_window.set_title("RESULT_COMPLETE" if result.succeeded() else "RESULT_FAILED")
+	_window.set_subtitle(REASON_KEYS[result.reason])
+	# The plate with the stars hangs from the header.
+	_window.head_gap = 0.0
+	_window.foot = 40.0 if compact else 63.0
+	_window.set_content(ResultsBoard.new(result, compact))
+	_root.add_child(_window)
+	continue_button = DialogButton.make(
+		"RESULT_CONTINUE", continue_to_menu, UiSounds.CONFIRM, UiDialogTheme.NEXT_BUTTON, "forward", "next"
+	)
+	retry_button = DialogButton.make("RESULT_RETRY", retry, UiSounds.TAP, UiDialogTheme.PLAIN_BUTTON, "restart")
+	for button: Button in [continue_button, retry_button]:
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_window.actions.add_child(button)
 	var pause_menu: PauseMenu = get_parent().get_node_or_null(^"PauseMenu") as PauseMenu
 	if pause_menu != null:
 		pause_menu.enabled = false
 	GameClock.set_paused(true)
 	_root.visible = true
-	UiKit.focus_chain([continue_button, retry_button])
+	UiKit.focus_chain([continue_button, retry_button], true)
 	_play_stars(result.stars)
 	shown.emit(result)
 
@@ -110,16 +123,6 @@ static func star_reason_text(reason: String) -> String:
 
 static func _t(key: String) -> String:
 	return String(TranslationServer.translate(key))
-
-
-## Outcome as a heading, stars and credits in Objective yellow (rewards), the rest as body text.
-static func _line_variation(index: int, line: String) -> StringName:
-	if index == 0:
-		return UiTheme.HEADING
-	var credits_prefix: String = _t("RESULT_CREDITS").get_slice("%", 0)
-	if line.begins_with("★") or line.begins_with("☆") or line.begins_with(credits_prefix):
-		return UiTheme.REWARD
-	return &""
 
 
 ## Star sounds, one per earned star, rising (the results screen runs while the tree is paused).

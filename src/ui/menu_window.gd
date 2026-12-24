@@ -1,28 +1,55 @@
 # SPDX-License-Identifier: GPL-2.0-only
 ## Riveted window with title plate, optional status plate, scrolling contents and a row of buttons at its
-## foot (M8-15, source_assets/ui/screens/ui_neu_mp_*_design.jpg).
+## foot (M8-15, source_assets/ui/screens/ui_neu_mp_*_design.jpg). DIALOG and ARCHIVE are the narrower windows
+## of the pause menu, the results and the cinematics (M8-17), which are as tall as their contents.
 ##
 ## The control covers its parent; the frame is drawn in the middle of the safe area, as tall as its
 ## contents need between the height of the design and the height of the screen. Longer contents scroll.
 class_name MenuWindow
 extends Container
 
-enum Style { FOOTER, TALL, OPEN }
+enum Style { FOOTER, TALL, OPEN, DIALOG, ARCHIVE }
+## What stands beside the title.
+enum Emblem { WINGS, LAUREL, NONE }
 
 ## Measures of the pictures in picture pixels: frame, title plate and status plate.
 const WIDTH: float = 1675.0
-const HEIGHTS: Dictionary[Style, float] = {Style.FOOTER: 962.0, Style.TALL: 1047.0, Style.OPEN: 962.0}
-const ART: Dictionary[Style, String] = {Style.FOOTER: "window", Style.TALL: "window_tall", Style.OPEN: "window_open"}
+const DIALOG_WIDTH: float = 1088.0
+const HEIGHTS: Dictionary[Style, float] = {
+	Style.FOOTER: 962.0, Style.TALL: 1047.0, Style.OPEN: 962.0, Style.DIALOG: 0.0, Style.ARCHIVE: 0.0
+}
+const ART: Dictionary[Style, String] = {
+	Style.FOOTER: "window",
+	Style.TALL: "window_tall",
+	Style.OPEN: "window_open",
+	Style.DIALOG: "window_open",
+	Style.ARCHIVE: "window",
+}
 ## Bottom of the header strip, title plate (top, height) and height of the footer strip.
-const HEADER: Dictionary[Style, float] = {Style.FOOTER: 178.0, Style.TALL: 235.0, Style.OPEN: 178.0}
+const HEADER: Dictionary[Style, float] = {
+	Style.FOOTER: 178.0, Style.TALL: 235.0, Style.OPEN: 178.0, Style.DIALOG: 178.0, Style.ARCHIVE: 178.0
+}
 const TITLE_PLATE: Dictionary[Style, Vector2] = {
-	Style.FOOTER: Vector2(32, 148), Style.TALL: Vector2(45, 114), Style.OPEN: Vector2(32, 148)
+	Style.FOOTER: Vector2(32, 148),
+	Style.TALL: Vector2(45, 114),
+	Style.OPEN: Vector2(32, 148),
+	Style.DIALOG: Vector2(31, 140),
+	Style.ARCHIVE: Vector2(31, 147),
 }
 const FOOTER: float = 228.0
 const TITLE_WIDTH: float = 1085.0
+## Plate of a DIALOG with a short title; longer ones take LONG_TITLE_WIDTH.
+const DIALOG_TITLE_WIDTH: float = 684.0
+const LONG_TITLE_WIDTH: float = 840.0
 ## Part of the title plate behind its slanted ends and screws.
 const TITLE_INSET: float = 82.0
 const WING: Vector2 = Vector2(116, 66)
+const DIALOG_WING: Vector2 = Vector2(98, 56)
+## Laurel of the results and its distance from the end of the plate.
+const LAUREL: Vector2 = Vector2(72, 108)
+const LAUREL_X: float = 96.0
+## Small plate that hangs under the title of a DIALOG: overlap with the title plate, height.
+const TAB: Vector2 = Vector2(28, 38)
 const STATUS_PLATE: Rect2 = Rect2(0, 159, 688, 79)
 const SPINNER_SIZE: float = 48.0
 ## Distances of contents and buttons from the frame.
@@ -32,6 +59,8 @@ const COMPACT_OPEN_FOOT: float = 44.0
 const GAP: float = 34.0
 ## Phones need the height for the 48 dp keys of the code page.
 const COMPACT_GAP: float = 14.0
+## Room under the header of a phone window with a small plate below its title.
+const COMPACT_TAB_GAP: float = 32.0
 ## Keeps rounding from bringing up the scroll bar.
 const SLACK: float = 4.0
 ## Smallest distance of the frame from the edge of the screen in units (large screens, phones).
@@ -39,6 +68,15 @@ const MARGINS: Vector2 = Vector2(40, 6)
 
 var style: Style
 var compact: bool
+## Width of the title plate in picture pixels.
+var title_width: float = TITLE_WIDTH
+## Distance of the contents from the header strip and of the buttons from the lower edge, in picture pixels.
+var head_gap: float
+var foot: float
+var emblem: Emblem = Emblem.WINGS:
+	set(value):
+		emblem = value
+		queue_sort()
 var scroll: ScrollContainer
 var actions: HBoxContainer
 
@@ -52,6 +90,10 @@ var _wing_rects: Array[Rect2] = [Rect2(), Rect2()]
 var _wings_inside: bool = true
 var _status_row: HBoxContainer
 var _status: Label
+## Second line on the title plate (results), and the text of the hanging tab.
+var _subtitle: Label
+var _tab: Label
+var _tab_frame: FrameStyleBox
 
 
 func _init(p_style: Style, p_compact: bool) -> void:
@@ -65,6 +107,10 @@ func _init(p_style: Style, p_compact: bool) -> void:
 	_plate = UiWindowTheme.plate_frame("window_title", 120.0, scaling)
 	_status_frame = UiWindowTheme.plate_frame("window_status", 110.0, scaling)
 	_wing = UiScreenTheme.picture("icon_title_wing")
+	head_gap = COMPACT_GAP if compact else GAP
+	foot = COMPACT_OPEN_FOOT if style == Style.OPEN and compact else FOOT
+	if is_dialog():
+		title_width = DIALOG_TITLE_WIDTH
 	_title = Label.new()
 	_title.name = "Title"
 	_title.uppercase = true
@@ -104,6 +150,41 @@ func set_title(key: String) -> void:
 	queue_sort()
 
 
+## Narrow window of the pause menu, results and cinematics.
+func is_dialog() -> bool:
+	return style in [Style.DIALOG, Style.ARCHIVE]
+
+
+## Second line under the title, on the same plate.
+func set_subtitle(key: String) -> void:
+	if _subtitle == null:
+		_subtitle = UiKit.label("", UiScreenTheme.small(UiDialogTheme.SUBTITLE, compact))
+		_subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_subtitle.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		add_child(_subtitle)
+	_subtitle.text = key
+	queue_sort()
+
+
+## Text of the small tab under the title.
+func set_tab(key: String) -> void:
+	if _tab == null:
+		_tab_frame = UiWindowTheme.plate_frame("title_tab", 0.0, UiDialogTheme.SCALE)
+		_tab_frame.border_left = 50.0
+		_tab_frame.border_right = 50.0
+		_tab_frame.border_top = 0.0
+		_tab_frame.border_bottom = 0.0
+		_tab = UiKit.label("", UiDialogTheme.TAB_TEXT)
+		_tab.uppercase = true
+		_tab.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_tab.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		add_child(_tab)
+		if compact:
+			head_gap = COMPACT_TAB_GAP
+	_tab.text = key
+	queue_sort()
+
+
 ## Text on the second plate of a TALL window.
 func set_status(key: String) -> void:
 	_status.text = key
@@ -121,13 +202,20 @@ func frame_rect() -> Rect2:
 	var scaling: float = unit_scale()
 	var window: Vector2 = Vector2(DisplayServer.window_get_size())
 	var area: Rect2 = SafeArea.rect_in(size, window).grow(-(MARGINS.y if compact else MARGINS.x))
-	var wanted: float = (HEADER[style] + 2.0 * _gap()) * scaling + _foot_height() + SLACK
-	for child: Node in scroll.get_children():
-		if child is Control and not child is ScrollBar:
-			wanted += (child as Control).get_combined_minimum_size().y
-	var frame_size: Vector2 = Vector2(minf(WIDTH * UiWindowTheme.SCALE, area.size.x), 0.0)
+	var wanted: float = (HEADER[style] + head_gap + _gap()) * scaling + _foot_height() + SLACK
+	wanted += _content_height()
+	var width: float = DIALOG_WIDTH if is_dialog() else WIDTH
+	var frame_size: Vector2 = Vector2(minf(width * UiWindowTheme.SCALE, area.size.x), 0.0)
 	frame_size.y = minf(maxf(wanted, HEIGHTS[style] * scaling), area.size.y)
 	return Rect2((area.get_center() - frame_size * 0.5).round(), frame_size)
+
+
+func _content_height() -> float:
+	var height: float = 0.0
+	for child: Node in scroll.get_children():
+		if child is Control and not child is ScrollBar:
+			height += (child as Control).get_combined_minimum_size().y
+	return height
 
 
 func _notification(what: int) -> void:
@@ -147,19 +235,19 @@ func _draw() -> void:
 	if not _wings_inside:
 		_draw_wings()
 	_plate.draw(get_canvas_item(), _title_rect(frame))
+	if _tab != null:
+		_tab_frame.draw(get_canvas_item(), _tab_rect(frame))
 	if _wings_inside:
 		_draw_wings()
 
 
 func _draw_wings() -> void:
+	if emblem == Emblem.NONE:
+		return
 	draw_texture_rect(_wing, _wing_rects[0], false)
 	# A negative width mirrors the picture.
 	var right: Rect2 = _wing_rects[1]
 	draw_texture_rect(_wing, Rect2(right.position, Vector2(-right.size.x, right.size.y)), false)
-
-
-func _foot() -> float:
-	return COMPACT_OPEN_FOOT if style == Style.OPEN and compact else FOOT
 
 
 func _gap() -> float:
@@ -168,15 +256,26 @@ func _gap() -> float:
 
 ## Height of the footer strip; buttons with two lines of text need more than the picture has.
 func _foot_height() -> float:
-	var strip: float = 0.0 if style == Style.OPEN and compact else FOOTER * unit_scale()
-	return maxf(strip, _foot() * unit_scale() + actions.get_combined_minimum_size().y + 4.0)
+	var strip: float = FOOTER * unit_scale()
+	if style == Style.DIALOG or (style == Style.OPEN and compact):
+		strip = 0.0
+	return maxf(strip, foot * unit_scale() + actions.get_combined_minimum_size().y + 4.0)
 
 
 func _title_rect(frame: Rect2) -> Rect2:
 	var scaling: float = unit_scale()
 	var plate: Vector2 = TITLE_PLATE[style] * scaling
-	var width: float = minf(TITLE_WIDTH * UiWindowTheme.SCALE, frame.size.x * 0.76)
+	var width: float = minf(title_width * UiWindowTheme.SCALE, frame.size.x * (0.8 if is_dialog() else 0.76))
 	return Rect2(frame.get_center().x - width * 0.5, frame.position.y + plate.x, width, plate.y)
+
+
+func _tab_rect(frame: Rect2) -> Rect2:
+	var plate: Rect2 = _title_rect(frame)
+	var width: float = minf(_tab.get_minimum_size().x + 60.0, plate.size.x)
+	# On phones the text needs more height than the frame's scale gives the tab.
+	var height: float = maxf(TAB.y * UiWindowTheme.SCALE, _tab.get_minimum_size().y)
+	var top: float = plate.end.y - (TAB.x if not compact else 8.0) * unit_scale()
+	return Rect2(plate.get_center().x - width * 0.5, top, width, height)
 
 
 func _status_rect(frame: Rect2) -> Rect2:
@@ -190,32 +289,53 @@ func _arrange() -> void:
 	var scaling: float = unit_scale()
 	var frame: Rect2 = frame_rect()
 	_arrange_title(_title_rect(frame))
+	if _tab != null:
+		fit_child_in_rect(_tab, _tab_rect(frame))
 	if style == Style.TALL:
 		fit_child_in_rect(_status_row, _status_rect(frame))
-	var foot: float = _foot_height()
+	var foot_height: float = _foot_height()
 	var left: float = frame.position.x + SIDE * scaling
 	var width: float = frame.size.x - 2.0 * SIDE * scaling
-	var top: float = frame.position.y + (HEADER[style] + _gap()) * scaling
+	var top: float = frame.position.y + (HEADER[style] + head_gap) * scaling
 	# The scroll area is a little wider than its contents, so that glows and focus rings are not cut off.
-	fit_child_in_rect(scroll, Rect2(left, top, width, frame.end.y - foot - _gap() * scaling - top))
+	fit_child_in_rect(scroll, Rect2(left, top, width, frame.end.y - foot_height - _gap() * scaling - top))
+	# Glowing frames reach beyond their controls: cut them only where the contents scroll.
+	scroll.clip_contents = _content_height() > scroll.size.y
 	var buttons: float = actions.get_combined_minimum_size().y
-	fit_child_in_rect(actions, Rect2(left, frame.end.y - _foot() * scaling - buttons, width, buttons))
+	fit_child_in_rect(actions, Rect2(left, frame.end.y - foot * scaling - buttons, width, buttons))
 
 
 ## The largest title that fits; long ones push the wings out over the ends of the plate, as in the design.
 func _arrange_title(plate: Rect2) -> void:
 	var scaling: float = unit_scale()
-	var wing: Vector2 = WING * scaling
+	var wing: Vector2 = (DIALOG_WING if is_dialog() else WING) * scaling
 	var room: float = plate.size.x - 2.0 * TITLE_INSET * scaling
+	if emblem == Emblem.LAUREL:
+		room = plate.size.x - 2.0 * (LAUREL_X + LAUREL.x * 0.6) * scaling
 	var text_width: float = 0.0
-	for variation: StringName in [UiWindowTheme.TITLE, UiWindowTheme.TITLE_LONG, UiWindowTheme.TITLE_LONGEST]:
+	var sizes: Array[StringName] = [UiWindowTheme.TITLE, UiWindowTheme.TITLE_LONG, UiWindowTheme.TITLE_LONGEST]
+	if is_dialog():
+		sizes[0] = UiDialogTheme.TITLE
+	for variation: StringName in sizes:
 		_title.theme_type_variation = UiScreenTheme.small(variation, compact)
 		text_width = _title.get_minimum_size().x
 		if text_width <= room and (style != Style.TALL or variation != UiWindowTheme.TITLE):
 			break
-	fit_child_in_rect(_title, plate)
-	var gap: float = 40.0 * scaling
-	_wings_inside = text_width + 2.0 * (wing.x + gap) <= room
+	var line: Rect2 = plate
+	if _subtitle != null and _subtitle.text != "":
+		line.size.y = plate.size.y * 0.68
+		var below: Rect2 = plate.grow_individual(-TITLE_INSET * scaling, 0.0, -TITLE_INSET * scaling, 0.0)
+		below.position.y = plate.position.y + plate.size.y * 0.58
+		below.size.y = plate.size.y * 0.36
+		fit_child_in_rect(_subtitle, below)
+	fit_child_in_rect(_title, line)
+	if emblem == Emblem.LAUREL:
+		_place_laurels(plate)
+		return
+	var gap: float = (24.0 if is_dialog() else 40.0) * scaling
+	# The wings of a dialog may stand on the slanted ends of its plate.
+	var wing_room: float = plate.size.x - 2.0 * 14.0 * scaling if is_dialog() else room
+	_wings_inside = text_width + 2.0 * (wing.x + gap) <= wing_room
 	for side: int in 2:
 		var direction: float = -1.0 if side == 0 else 1.0
 		var offset: float = (
@@ -223,3 +343,13 @@ func _arrange_title(plate: Rect2) -> void:
 		)
 		var center: Vector2 = plate.get_center() + Vector2(direction * offset, 0.0)
 		_wing_rects[side] = Rect2(center - wing * 0.5, wing)
+
+
+func _place_laurels(plate: Rect2) -> void:
+	_wing = UiScreenTheme.picture("icon_laurel")
+	_wings_inside = true
+	var laurel: Vector2 = LAUREL * unit_scale()
+	for side: int in 2:
+		var x: float = LAUREL_X * unit_scale()
+		var center: Vector2 = Vector2(plate.position.x + x if side == 0 else plate.end.x - x, plate.get_center().y)
+		_wing_rects[side] = Rect2(center - laurel * 0.5, laurel)

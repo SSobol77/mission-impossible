@@ -252,8 +252,28 @@ numbers are live.
   of the campaign's progress. An empty slot is a steel card with a plus sign; an unreadable one is dark, shows its
   error in red and cannot be chosen.
 
+## Pause, results, cinematics, settings, help and credits
+
+They follow the owner's pictures
+`source_assets/ui/screens/ui_neu_{pause,pause_settings,results,help,credits,cinematics,settings}_design.jpg` one to one (M8-17).
+`tools/gen_dialog_art.py` cuts plates, buttons, switches, tabs, touch controls and pictograms out of them; texts and numbers are
+live and in one language.
+
+- **Window:** `MenuWindow` with the narrower styles `DIALOG` (pause, its settings, quit question, results) and `ARCHIVE`
+  (cinematics, with a footer). They are as tall as their contents and scroll when the screen is too low.
+- **Results (`ResultsBoard`):** earned stars are golden, the others dark. A lost mission has no laurels; an unsaved
+  result shows the reason in red in place of the credits plate.
+- **Cinematics:** the film under the focus is golden and shows its play caption.
+- **Settings:** every row is framed; sliders show their value, a choice row opens its list anywhere it is touched.
+- **Help and Credits (`InfoPage`):** pages beside the emblem. Credits name the author of the third-party aircraft model,
+  as its licence (CC BY 4.0) asks.
+- **Focus:** windows open with the focus on their first button; the yellow ring appears with the first key or gamepad
+  input.
+- **Touch controls (`TouchControls`):** the metal art fills the circles and the lever of `TouchLayout`; sizes, opacity and
+  touch areas are those of the settings.
+
 Launcher icons come from the logo picture in `source_assets/branding/` through `tools/gen_app_icons.py`, which also
 traces `icon.svg` from it.
-Help and Credits share a panel with keyboard, gamepad and Android back navigation.
+Help and Credits work with keyboard, gamepad and Android back navigation.
 Back restores the previous button focus. The current build has no ad SDK.
 See the [Android placement plan](11-android-admob.md) for the proposed opt-in build variant.

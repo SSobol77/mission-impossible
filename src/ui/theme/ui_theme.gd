@@ -28,6 +28,8 @@ const FONT_CJK: String = "res://assets/ui/fonts/ui_neu_font_notosanssc_subset.tt
 const INK: Color = Color(0.0549, 0.0902, 0.149, 1.0)
 const PANEL: Color = Color(0.0549, 0.0902, 0.149, 0.8)
 const BACKDROP: Color = Color(0.0549, 0.0902, 0.149, 0.82)
+## Behind the pause and results windows: the stopped battle stays visible (M8-17).
+const BATTLE_BACKDROP: Color = Color(0.015, 0.03, 0.05, 0.5)
 const BORDER: Color = Color(0.373, 0.827, 0.953, 0.4)
 const ACCENT: Color = Color(0.373, 0.827, 0.953, 1.0)
 const TEXT: Color = Color(0.91, 0.933, 0.961, 1.0)
@@ -126,6 +128,7 @@ static func build() -> Theme:
 	_sliders(theme)
 	UiScreenTheme.build(theme, fonts)
 	UiWindowTheme.build(theme, fonts)
+	UiDialogTheme.build(theme, fonts)
 	return theme
 
 

@@ -110,7 +110,8 @@ static func pinned_column(content: Control, actions: Control) -> VBoxContainer:
 
 
 ## Links the buttons into a vertical focus loop (gamepad/keyboard) and focuses the first one.
-static func focus_chain(buttons: Array[Button]) -> void:
+## With `quiet` its focus ring stays hidden until a key or the gamepad moves the focus.
+static func focus_chain(buttons: Array[Button], quiet: bool = false) -> void:
 	for i: int in buttons.size():
 		var b: Button = buttons[i]
 		var prev: Button = buttons[(i - 1 + buttons.size()) % buttons.size()]
@@ -120,4 +121,4 @@ static func focus_chain(buttons: Array[Button]) -> void:
 		b.focus_neighbor_left = b.get_path_to(prev)
 		b.focus_neighbor_right = b.get_path_to(next)
 	if not buttons.is_empty() and buttons[0].is_inside_tree():
-		buttons[0].grab_focus()
+		buttons[0].grab_focus(quiet)

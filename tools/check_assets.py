@@ -11,6 +11,8 @@ Rules
   A3  Triangle budget of .glb files by folder (LOD0 as exported; Godot generates further LODs);
       an explicit aircraft LOD1 (`*_lod1.glb`) has its own budget of 600.
   A4  Wreck chunks (`*_wreck.glb`): 2-4 meshes, each within 150 triangles (art bible §4).
+  A5  The `.import` file does not record a failed import (`valid=false`): Godot never retries it, so the
+      asset would be missing in the game.
 
 Exit 1 with `path: An message` lines on any violation.
 """
@@ -122,6 +124,9 @@ def check(root: Path) -> list[str]:
             continue
         rel = path.relative_to(root).as_posix()
         rel_in_assets = path.relative_to(assets).as_posix()
+        record = path.with_name(path.name + ".import")
+        if record.is_file() and "\nvalid=false" in record.read_text(encoding="utf-8"):
+            problems.append(f"{rel}: A5 failed import recorded in {record.name}: restore it and import again")
         m = RE_NAME.match(path.name)
         if not m:
             problems.append(f"{rel}: A1 name must be <category>_<faction>_<name>.<ext> (lowercase, underscores)")
