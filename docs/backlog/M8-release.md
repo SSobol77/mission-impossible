@@ -223,6 +223,27 @@ _Status (M8-14): `tools/probe_layout.sh` finds no issue on the three screens on 
 pseudolocalised text. The aircraft in the hangar is the game's model, not the painted one. Phones: the turntable lies
 behind the stat bars, because the buttons keep 48 dp. Open: the store screenshots still show the old screens._
 
+## [M8-15] Multiplayer windows and save slots after the owner's pictures
+labels: type:feature, area:ui, prio:P0, size:L
+depends: M8-14
+
+**Scope:** Owner request 2026-12-24: four more windows follow the owner's pictures one to one
+(`source_assets/ui/screens/ui_neu_{mp_home,mp_host,mp_code,slots}_design.jpg`): Multiplayer, waiting with the room code,
+code entry, and the save slots of the main menu. The other Multiplayer pages use the same window. Texts, codes and
+campaign numbers stay live game data in the player's language.
+
+**Acceptance criteria**
+- [x] Multiplayer: riveted window with title plate, text box, connection buttons with the chosen one glowing, call-sign plate, three action buttons.
+- [x] Waiting: second plate with a turning indicator, code display for a room code and for one or several address codes.
+- [x] Code entry: display with one mark per character, 33 metal keys, golden key under the focus; touch, gamepad and keyboard.
+- [x] Save slots: three cards with emblem, missions, credits, sectors and campaign progress; empty and unreadable slots are told apart.
+- [x] Search, connecting, lobby, result, leave question and errors use the same window.
+- [x] Touch targets stay at least 48 dp and nothing leaves the screen on the shapes of `tools/probe_layout.sh` in four languages.
+
+_Status (M8-15): the pictures' unreadable small print and their double captions (English and Polish at once) are left out;
+the game shows one language. The bar on a slot card is the share of finished missions. An address code (Wi-Fi) has the
+form of the picture (3 + 4 characters), a room code (Internet) 3 + 3. Open: the store screenshots still show the old screens._
+
 ## [M8-16] Textured model for the Blue T1 fighter
 labels: type:feature, area:art, prio:P1, size:M
 depends: M8-14
