@@ -1,4 +1,4 @@
-# Sky Clans na Linuksie
+# Skies of Clans na Linuksie
 
 Otwórz terminal w katalogu, w którym są `SkyClans.py` i `project.godot`. Wpisz jedno polecenie w PySH lub innym terminalu.
 

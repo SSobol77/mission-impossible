@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-2.0-only
-"""Sky Clans • Linux / Android. Run python3 SkyClans.py from the project directory."""
+"""Skies of Clans • Linux / Android. Run python3 SkyClans.py from the project directory."""
 import argparse
 import http.client
 import hashlib
@@ -16,7 +16,7 @@ import urllib.request
 import zipfile
 
 if sys.version_info < (3, 11):
-    sys.exit("Sky Clans wymaga Pythona 3.11 lub nowszego.")
+    sys.exit("Skies of Clans wymaga Pythona 3.11 lub nowszego.")
 
 HOME = Path.home().resolve()
 NAME = "Godot_v4.8-stable_linux.x86_64"

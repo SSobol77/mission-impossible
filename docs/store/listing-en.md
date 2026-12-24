@@ -7,7 +7,7 @@ the heading and the next heading, without the surrounding blank lines.
 
 ## Title
 
-Sky Clans
+Skies of Clans
 
 ## Play short description
 
@@ -27,7 +27,7 @@ air combat,planes,dogfight,bomber,fighter,war,campaign,offline,arcade,flight,str
 
 ## Description
 
-Two clans. One sky. Sky Clans is a fast, readable air-war game built for touch screens. You fly for the Blue clan in a campaign of 20 missions through four regions, from the Border Skies to the Red Citadel.
+Two clans. One sky. Skies of Clans is a fast, readable air-war game built for touch screens. You fly for the Blue clan in a campaign of 20 missions through four regions, from the Border Skies to the Red Citadel.
 
 CHOOSE THE RIGHT AIRCRAFT
 - Scouts photograph targets, mark enemies for your wingmen and slip past the defences.

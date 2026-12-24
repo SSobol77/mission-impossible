@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-2.0-only
-"""Tests of tools/gen_store_pages.py (M8-08): Sky Clans legal web pages."""
+"""Tests of tools/gen_store_pages.py (M8-08): Skies of Clans legal web pages."""
 
 from __future__ import annotations
 

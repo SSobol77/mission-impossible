@@ -15,6 +15,9 @@ const PATH: String = "res://assets/ui/ui_neu_theme_main.tres"
 const FONT_INTER: String = "res://assets/ui/fonts/ui_neu_font_inter_var.ttf"
 const FONT_RAJDHANI: String = "res://assets/ui/fonts/ui_neu_font_rajdhani_semibold.ttf"
 const FONT_MONO: String = "res://assets/ui/fonts/ui_neu_font_jetbrainsmono_regular.ttf"
+## Main menu of the owner's design (M8-13): Rajdhani Bold heading, Roboto Medium buttons (Latin, Cyrillic).
+const FONT_MENU_HEADING: String = "res://assets/ui/fonts/ui_neu_font_rajdhani_bold.ttf"
+const FONT_MENU: String = "res://assets/ui/fonts/ui_neu_font_roboto_medium.ttf"
 ## Simplified Chinese fallback (M7-08): static Regular subset of Noto Sans SC, tools/gen_cjk_font.py.
 const FONT_CJK: String = "res://assets/ui/fonts/ui_neu_font_notosanssc_subset.ttf"
 
@@ -52,6 +55,39 @@ const WIDE_ROW: StringName = &"WideRow"
 const SCREEN_MARGIN: StringName = &"ScreenMargin"
 ## Margin of full-screen menus (ScreenMargin), before the safe-area insets (SafeAreaMargin).
 const SCREEN_MARGIN_PX: int = 48
+const MENU_HEADING: StringName = &"MenuHeadingLabel"
+const MENU_VERSION: StringName = &"MenuVersionLabel"
+## Column and rows of the main menu; the tight and small columns are for phones, where
+## buttons keep 48 dp.
+const MENU_COLUMN: StringName = &"MenuColumn"
+const MENU_COLUMN_TIGHT: StringName = &"MenuColumnTight"
+const MENU_COLUMN_SMALL: StringName = &"MenuColumnSmall"
+const MENU_ROW: StringName = &"MenuRow"
+const MENU_GLOBE: StringName = &"MenuGlobeButton"
+## Language choice: a small steel button, golden while it is the language in use.
+const MENU_CHOICE: StringName = &"MenuChoiceButton"
+## Main menu button variation -> [picture, left border, right border] in pixels of the design picture
+## (tools/gen_menu_art.py), rim included.
+const MENU_FRAMES: Dictionary[StringName, Array] = {
+	&"MenuGoldButton": ["gold", 152, 152],
+	&"MenuWideButton": ["wide", 126, 126],
+	&"MenuLeftButton": ["left", 112, 72],
+	&"MenuRightButton": ["right", 72, 112],
+	&"MenuSmallButton": ["small", 68, 68],
+	&"MenuFootButton": ["foot", 36, 36],
+	MENU_GLOBE: ["globe", 142, 60],
+	MENU_CHOICE: ["small", 68, 68],
+}
+const MENU_FRAME_PATH: String = "res://assets/ui/screens/ui_neu_menu_button_%s.png"
+## The design picture is 1408 pixels tall and stands for the 1080-unit viewport.
+const MENU_DESIGN_SCALE: float = 1080.0 / 1408.0
+const MENU_TEXT: Color = Color(0.95, 0.965, 0.975, 1.0)
+const MENU_CHOSEN_TINT: Color = Color(2.4, 1.6, 0.6, 1.0)
+const MENU_HEADING_COLOR: Color = Color(0.89, 0.9, 0.91, 1.0)
+## Button text of the design: 26 px capitals on its 1408-pixel height.
+const MENU_BUTTON_SIZE: int = 27
+const MENU_TEXT_DIM: Color = Color(0.66, 0.69, 0.71, 1.0)
+const MENU_GLOBE_COLOR: Color = Color(0.44, 0.76, 0.89, 1.0)
 
 ## Label variation -> [font key, size, colour, outline size]. Font keys: body, semibold, heading, mono.
 const LABELS: Dictionary[StringName, Array] = {
@@ -64,6 +100,8 @@ const LABELS: Dictionary[StringName, Array] = {
 	HUD_BANNER: [&"heading", 52, TEXT, 8],
 	HUD_PROMPT: [&"semibold", 30, OBJECTIVE, 6],
 	MONO: [&"mono", 18, TEXT, 5],
+	MENU_HEADING: [&"menu_heading", 38, MENU_HEADING_COLOR, 0],
+	MENU_VERSION: [&"menu", 18, MENU_TEXT_DIM, 0],
 }
 
 const BODY_SIZE: int = 22
@@ -78,6 +116,7 @@ static func build() -> Theme:
 	theme.default_font_size = BODY_SIZE
 	_labels(theme, fonts)
 	_buttons(theme, fonts)
+	_menu(theme, fonts)
 	_containers(theme)
 	_bars(theme)
 	_tabs(theme, fonts)
@@ -101,7 +140,18 @@ static func _fonts() -> Dictionary[StringName, Font]:
 	semibold.fallbacks = [symbols, cjk]
 	heading.fallbacks = [body, symbols]
 	code.fallbacks = [body]
-	return {&"body": body, &"semibold": semibold, &"heading": heading, &"mono": code}
+	var menu: FontVariation = _variation(&"font_menu", load(FONT_MENU) as FontFile, {})
+	var menu_heading: FontVariation = _variation(&"font_menu_heading", load(FONT_MENU_HEADING) as FontFile, {})
+	menu.fallbacks = [semibold]
+	menu_heading.fallbacks = [menu]
+	return {
+		&"body": body,
+		&"semibold": semibold,
+		&"heading": heading,
+		&"mono": code,
+		&"menu": menu,
+		&"menu_heading": menu_heading,
+	}
 
 
 static func _variation(id: StringName, base: Font, opentype: Dictionary) -> FontVariation:
@@ -177,6 +227,60 @@ static func _buttons(theme: Theme, fonts: Dictionary[StringName, Font]) -> void:
 		theme.set_stylebox(state, MAP_NODE, box)
 
 
+## Main menu buttons (M8-13): frames cut from the owner's design; every state is a tint of the same
+## frame, and keyboard or gamepad focus adds the yellow ring of the other buttons.
+static func _menu(theme: Theme, fonts: Dictionary[StringName, Font]) -> void:
+	var tints: Dictionary[StringName, Color] = {
+		&"normal": Color.WHITE,
+		&"hover": Color(1.25, 1.25, 1.25, 1.0),
+		&"pressed": Color(0.7, 0.7, 0.7, 1.0),
+		&"hover_pressed": Color(0.7, 0.7, 0.7, 1.0),
+		&"disabled": Color(0.6, 0.6, 0.6, 0.6),
+	}
+	for variation: StringName in MENU_FRAMES:
+		var spec: Array = MENU_FRAMES[variation]
+		var picture: String = spec[0]
+		var globe: bool = variation == MENU_GLOBE
+		theme.set_type_variation(variation, &"Button")
+		theme.set_font(&"font", variation, fonts[&"menu"])
+		theme.set_font_size(&"font_size", variation, MENU_BUTTON_SIZE)
+		for color: StringName in [&"font_color", &"font_hover_color", &"font_focus_color"]:
+			theme.set_color(color, variation, MENU_TEXT)
+		for color: StringName in [&"font_pressed_color", &"font_hover_pressed_color"]:
+			theme.set_color(color, variation, MENU_TEXT)
+		for state: StringName in tints:
+			var box: FrameStyleBox = FrameStyleBox.new()
+			box.texture = load(MENU_FRAME_PATH % picture)
+			box.units_per_pixel = MENU_DESIGN_SCALE
+			box.border_left = spec[1]
+			box.border_right = spec[2]
+			box.border_top = 40.0
+			box.border_bottom = 40.0
+			box.rim = 10.0
+			box.tint = tints[state]
+			if variation == MENU_CHOICE and state in [&"pressed", &"hover_pressed"]:
+				box.tint = MENU_CHOSEN_TINT
+			# The globe stands left of the dark field that holds the language code.
+			box.content_margin_left = 25.0 if globe else 14.0
+			box.content_margin_right = 28.0 if globe else 14.0
+			box.content_margin_top = 8.0
+			box.content_margin_bottom = 8.0
+			box.resource_scene_unique_id = "%s_%s" % [String(variation).to_snake_case(), state]
+			theme.set_stylebox(state, variation, box)
+		var focus: StyleBoxFlat = _box(
+			"%s_focus" % String(variation).to_snake_case(), Color(0, 0, 0, 0), OBJECTIVE, 3, 14, 8
+		)
+		focus.draw_center = false
+		focus.set_corner_radius_all(18)
+		focus.corner_detail = 1
+		focus.set_expand_margin_all(4)
+		theme.set_stylebox(&"focus", variation, focus)
+	for state: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed", &"focus"]:
+		theme.set_color(StringName("icon_%s_color" % state), MENU_GLOBE, MENU_GLOBE_COLOR)
+	theme.set_constant(&"icon_max_width", MENU_GLOBE, 52)
+	theme.set_constant(&"h_separation", MENU_GLOBE, 16)
+
+
 static func _containers(theme: Theme) -> void:
 	theme.set_stylebox(&"panel", &"PanelContainer", _box("panel", PANEL, BORDER, 1, 32, 28))
 	theme.set_stylebox(&"panel", &"Panel", _box("panel_plain", PANEL, BORDER, 1, 0, 0))
@@ -186,6 +290,14 @@ static func _containers(theme: Theme) -> void:
 	theme.set_constant(&"separation", &"HBoxContainer", 12)
 	theme.set_type_variation(MENU_BOX, &"VBoxContainer")
 	theme.set_constant(&"separation", MENU_BOX, 16)
+	theme.set_type_variation(MENU_COLUMN, &"VBoxContainer")
+	theme.set_constant(&"separation", MENU_COLUMN, 16)
+	theme.set_type_variation(MENU_COLUMN_TIGHT, &"VBoxContainer")
+	theme.set_constant(&"separation", MENU_COLUMN_TIGHT, 8)
+	theme.set_type_variation(MENU_COLUMN_SMALL, &"VBoxContainer")
+	theme.set_constant(&"separation", MENU_COLUMN_SMALL, 5)
+	theme.set_type_variation(MENU_ROW, &"HBoxContainer")
+	theme.set_constant(&"separation", MENU_ROW, 20)
 	theme.set_type_variation(WIDE_ROW, &"HBoxContainer")
 	theme.set_constant(&"separation", WIDE_ROW, 24)
 	theme.set_type_variation(SCREEN_MARGIN, &"MarginContainer")

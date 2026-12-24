@@ -162,7 +162,7 @@ def bump(root: Path, version: str, date: str, release_type: str) -> None:
         entry = (
             f'    <release version="{version}" date="{date}" type="{release_type}">\n'
             f"      <description>\n"
-            f"        <p>Sky Clans {version}. Full notes: CHANGELOG.md.</p>\n"
+            f"        <p>Skies of Clans {version}. Full notes: CHANGELOG.md.</p>\n"
             f"      </description>\n"
             f"    </release>\n"
         )

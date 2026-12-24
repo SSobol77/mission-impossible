@@ -132,7 +132,7 @@ class UiLiteralTest(unittest.TestCase):
             'UiKit.stepper("<", step)\n'
             'UiKit.label(tr("RESULT_RETRY"))\n'
             '# UiKit.button("Commented out")\n'
-            '_version.text = "Sky Clans %s" % version\n',
+            '_version.text = "Skies of Clans v%s" % version\n',
         )
         self._write("debug/overlay.gd", '_label.text = "FPS %d"\n')
         self.assertEqual(check_i18n.check_ui_sources(self.src, {"MENU_SLOTS"}), [])

@@ -1,4 +1,4 @@
-# Sky Clans | Android advertising plan
+# Skies of Clans | Android advertising plan
 
 Status — design only. The current application requests no ads. D-2 stays in effect for the
 existing build. The proposed Google Play variant is separate from Linux and the premium edition.

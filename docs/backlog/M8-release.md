@@ -185,3 +185,21 @@ _Status (M8-12): gesture = tap the stick, then push the same way again and hold 
 touch button is gone, E and LB stay as shortcuts. The guns of AI aircraft and turrets still swing. The scripted pilot
 of the probes shot down fewer fighters at M15 (0 wins in 60 seeds), so its wave 2 has 2 fighters instead of 3 (2 wins in
 14 seeds); CI fixes winning seeds for M12 and M15. Feel on a real phone is for the owner to judge._
+
+## [M8-13] Production title Skies of Clans: name, logo, icons and main menu
+labels: type:feature, area:ui, prio:P0, size:L
+depends: M8-03
+
+**Scope:** Owner decision 2026-12-23: the working title "Sky Clans" becomes "Skies of Clans" with a new logo, and the main
+menu follows the owner's picture (`source_assets/ui/screens/ui_neu_menu_design.jpg`) one to one. Application ID, Flatpak
+ID, file names, the signalling address and the save directory keep the old technical names.
+
+**Acceptance criteria**
+- [x] The new title shows in the game, launchers, store texts, privacy policy, terms and Linux packages; saves of existing installs are still found.
+- [x] App icons for Android, iOS, Google Play and Linux come from the new logo (`tools/gen_app_icons.py`, tests).
+- [x] Main menu matches the design picture: background, logo, heading ornament, gold Continue, steel-blue buttons, version line; all texts stay live in four languages.
+- [x] Every menu button stays at least 48 dp and inside the safe area on the 6 screen shapes of `tools/probe_layout.sh`.
+
+_Status (M8-13): user data stays in `app_userdata/Sky Clans` through `application/config/custom_user_dir_name`. `probe_layout`
+finds no issue in the menu, settings and slot pages on 7 screen shapes in en, pl, ru, zh-Hans and pseudolocalised text.
+Open owner steps: upload `docs/store/web/skies-of-clans/` to glaeron.com; recapture the store screenshots with the new menu._

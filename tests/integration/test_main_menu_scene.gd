@@ -19,13 +19,11 @@ func test_game_logo_and_info_navigation() -> void:
 	await runner.simulate_frames(2)
 	var logo: TextureRect = runner.find_child("Logo") as TextureRect
 	assert_str(logo.texture.resource_path).is_equal("res://assets/ui/screens/ui_neu_menu_logo.png")
-	assert_vector(logo.texture.get_size()).is_equal(Vector2(1024, 1024))
-	# Deliberately narrowed by one factor, and at most the planned share of the screen.
-	var narrowing: float = (
-		(load("res://src/ui/main_menu/main_menu.gd") as GDScript).get_script_constant_map()["LOGO_X_SCALE"]
-	)
-	assert_float(logo.size.x / logo.size.y).is_equal_approx(narrowing, 0.001)
-	assert_float(logo.size.x).is_less_equal(logo.get_viewport_rect().size.x * 0.38 + 0.5)
+	assert_vector(logo.texture.get_size()).is_equal(Vector2(1020, 1020))
+	# Undistorted, where the design has it (M8-13).
+	assert_float(logo.size.x).is_equal_approx(logo.size.y, 0.001)
+	var screen: Vector2 = logo.get_viewport_rect().size
+	assert_vector(logo.get_global_rect().get_center()).is_equal_approx(screen * MainMenu.LOGO_CENTER, Vector2.ONE)
 	var credits: Button = runner.find_child("CreditsButton") as Button
 	var help: Button = runner.find_child("HelpButton") as Button
 	var info: PanelContainer = runner.find_child("Info") as PanelContainer
@@ -120,3 +118,54 @@ func test_back_closes_the_language_choice_first() -> void:
 	assert_bool(menu.language_picker.is_open()).is_true()
 	menu.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
 	assert_bool(menu.language_picker.is_open()).is_false()
+
+
+func test_menu_column_follows_the_design() -> void:
+	var runner: GdUnitSceneRunner = scene_runner(MAIN_MENU)
+	await runner.simulate_frames(2)
+	var campaign: Button = runner.find_child("CampaignButton") as Button
+	var screen: Vector2 = campaign.get_viewport_rect().size
+	assert_float(campaign.get_global_rect().get_center().x).is_equal_approx(screen.x * MainMenu.COLUMN_CENTER_X, 1.0)
+	assert_str((runner.find_child("VersionLabel") as Label).text).starts_with("Skies of Clans v")
+	var frames: Dictionary[String, String] = {
+		"ContinueButton": "gold",
+		"CampaignButton": "wide",
+		"MultiplayerButton": "wide",
+		"DogfightButton": "left",
+		"TestFlightButton": "right",
+		"HelpButton": "small",
+		"SettingsButton": "small",
+		"CreditsButton": "small",
+		"GlobeButton": "globe",
+		"ExitButton": "foot",
+	}
+	for button_name: String in frames:
+		var button: Button = runner.find_child(button_name) as Button
+		var frame: FrameStyleBox = button.get_theme_stylebox(&"normal") as FrameStyleBox
+		assert_object(frame).override_failure_message(button_name).is_not_null()
+		assert_str(frame.texture.resource_path).is_equal(UiTheme.MENU_FRAME_PATH % frames[button_name])
+		assert_float(button.custom_minimum_size.y).is_greater_equal(UiKit.TOUCH_TARGET)
+
+
+func test_wide_pages_never_cover_the_logo() -> void:
+	var runner: GdUnitSceneRunner = scene_runner(MAIN_MENU)
+	await runner.simulate_frames(2)
+	var menu: MainMenu = runner.scene() as MainMenu
+	var logo: TextureRect = runner.find_child("Logo") as TextureRect
+	var scroll: ScrollContainer = runner.find_child("PagesScroll") as ScrollContainer
+	# 16:9 desktop, 20:9 phones of 411 and 360 dp, 4:3 tablet.
+	for screen: Vector2 in [Vector2(1920, 1080), Vector2(1457, 672), Vector2(1276, 589), Vector2(1745, 1309)]:
+		menu.set_anchors_preset(Control.PRESET_TOP_LEFT)
+		menu.size = screen
+		menu.open_settings()
+		await runner.simulate_frames(2)
+		assert_float(logo.get_rect().end.x).is_less_equal(scroll.position.x + 0.5)
+		assert_float(scroll.size.x).is_greater_equal(MainMenu.PAGE_WIDTH - 0.5)
+		menu._back_to_menu()
+		await runner.simulate_frames(2)
+		var column: VBoxContainer = runner.find_child("Actions") as VBoxContainer
+		# Relative to the menu, which does not start at the window's origin here.
+		var column_x: float = column.global_position.x - menu.global_position.x
+		assert_float(logo.get_rect().end.x).is_less_equal(column_x)
+		assert_float(column_x + column.size.x).is_less_equal(screen.x)
+		assert_float(column.size.y).override_failure_message(str(screen)).is_less_equal(screen.y)

@@ -1,17 +1,17 @@
-# Sky Clans — Privacy Policy
+# Skies of Clans — Privacy Policy
 
-_Effective date: 23 December 2026. Applies to Sky Clans 1.0 on Android, iOS and Linux. Previous
+_Effective date: 23 December 2026. Applies to Skies of Clans 1.0 on Android, iOS and Linux. Previous
 versions: 22 December 2026 (before multiplayer), 19 December 2026 (before the publisher and
 email contact were added)._
 
-Sky Clans is published on Google Play and the App Store by **Glaeron LLC**, 1209 Mountain Road
+Skies of Clans is published on Google Play and the App Store by **Glaeron LLC**, 1209 Mountain Road
 Pl NE, Ste N, Albuquerque, NM 87110, United States (<https://glaeron.com>). This notice covers
-Sky Clans only; the policy at <https://glaeron.com/privacy-policy> covers the Glaeron website and
+Skies of Clans only; the policy at <https://glaeron.com/privacy-policy> covers the Glaeron website and
 other Glaeron products.
 
 ## English
 
-**Short version: Sky Clans has no accounts, ads, analytics or tracking, and we keep no data about you.
+**Short version: Skies of Clans has no accounts, ads, analytics or tracking, and we keep no data about you.
 Only multiplayer uses the network. Over Wi-Fi it talks only to the other player's device. Over the
 Internet a connection service handles your IP address for the moment it takes to connect the two of
 you.**
@@ -96,11 +96,11 @@ protection authority. Bug reports on GitHub are public and governed by GitHub's 
 
 ## Polski
 
-Sky Clans w Google Play i App Store wydaje **Glaeron LLC**, 1209 Mountain Road Pl NE, Ste N,
-Albuquerque, NM 87110, USA (<https://glaeron.com>). Ta informacja dotyczy tylko Sky Clans;
+Skies of Clans w Google Play i App Store wydaje **Glaeron LLC**, 1209 Mountain Road Pl NE, Ste N,
+Albuquerque, NM 87110, USA (<https://glaeron.com>). Ta informacja dotyczy tylko Skies of Clans;
 polityka na <https://glaeron.com/privacy-policy> dotyczy strony Glaeron i innych produktów firmy.
 
-**W skrócie: Sky Clans nie ma kont, reklam, analityki ani śledzenia, a my nie przechowujemy danych o
+**W skrócie: Skies of Clans nie ma kont, reklam, analityki ani śledzenia, a my nie przechowujemy danych o
 Tobie. Sieci używa tylko gra wieloosobowa. Przez Wi-Fi łączy się wyłącznie z urządzeniem drugiego
 gracza. Przez Internet usługa łącząca graczy przetwarza Twój adres IP tylko przez chwilę potrzebną do
 połączenia.**

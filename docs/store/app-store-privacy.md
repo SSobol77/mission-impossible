@@ -9,7 +9,7 @@ data from this app.** The product page then shows the label **"Data Not Collecte
 
 Why this is correct under Apple's definitions: "collect" means transmitting data off the device
 in a way that lets the developer or a partner access it beyond the time needed to serve the
-request. Sky Clans has no SDKs and no accounts. A multiplayer duel exchanges game state directly with the
+request. Skies of Clans has no SDKs and no accounts. A multiplayer duel exchanges game state directly with the
 other player's device ([docs/12](../12-multiplayer.md) §6). Internet play first uses our signalling service at
 Cloudflare: it handles the IP addresses of the two devices only to answer this request, in memory, without
 logs, so it does not "collect" them in this sense. Saves, settings and the technical log stay in the app container.
@@ -37,7 +37,7 @@ required-reason API use is not declared.
 
 | Item | Answer |
 |------|--------|
-| Privacy Policy URL | Sky Clans page on glaeron.com with [privacy-policy.md](privacy-policy.md), not the company policy ([publisher.md](publisher.md) G1). |
+| Privacy Policy URL | Skies of Clans page on glaeron.com with [privacy-policy.md](privacy-policy.md), not the company policy ([publisher.md](publisher.md) G1). |
 | Seller / support | Glaeron LLC, Support URL <https://glaeron.com>, contact@glaeron.com ([publisher.md](publisher.md)). |
 | License Agreement | Custom: [terms-of-use.md](terms-of-use.md) (keeps the GPL rights; Apple's standard EULA alone would add restrictions). |
 | User Privacy Choices URL | Not needed (no data collected). |

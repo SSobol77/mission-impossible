@@ -1,6 +1,6 @@
 #!/bin/sh
 # SPDX-License-Identifier: GPL-2.0-only
-# Sky Clans portable Linux build: user-local installer (M8-02, docs/08-build-release.md §4).
+# Skies of Clans portable Linux build: user-local installer (M8-02, docs/08-build-release.md §4).
 # Installs into the user's home only (no root, no system files):
 #   $XDG_DATA_HOME/sky-clans/                     game binary and WebRTC library, icon, licences, uninstall.sh, manifest
 #   $XDG_DATA_HOME/applications/<APP_ID>.desktop  desktop entry (menu / launcher)
@@ -60,6 +60,6 @@ fi
 record "$manifest"
 mv "$manifest.tmp" "$manifest"
 
-echo "Sky Clans installed to $prefix"
+echo "Skies of Clans installed to $prefix"
 echo "Start it from the application menu or run: $prefix/sky-clans.x86_64"
 echo "Remove it with: $prefix/uninstall.sh"

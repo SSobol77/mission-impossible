@@ -1,9 +1,10 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://src/ui/main_menu/main_menu.gd" id="1_menu"]
 [ext_resource type="Script" path="res://src/ui/main_menu/dogfight_setup.gd" id="2_setup"]
 [ext_resource type="Texture2D" path="res://assets/ui/screens/ui_neu_menu_logo.png" id="3_logo"]
 [ext_resource type="Texture2D" path="res://assets/ui/screens/ui_neu_menu_skin.png" id="4_skin"]
+[ext_resource type="Texture2D" path="res://assets/ui/screens/ui_neu_menu_ornament.png" id="5_ornament"]
 
 [node name="MainMenu" type="Control"]
 layout_mode = 3
@@ -56,90 +57,140 @@ size_flags_vertical = 3
 
 [node name="Actions" type="VBoxContainer" parent="PagesScroll/Pages"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(560, 0)
+custom_minimum_size = Vector2(571, 0)
 layout_mode = 2
-theme_type_variation = &"MenuBox"
+theme_type_variation = &"MenuColumn"
 
-[node name="Heading" type="Label" parent="PagesScroll/Pages/Actions"]
+[node name="Header" type="Control" parent="PagesScroll/Pages/Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 79)
 layout_mode = 2
-theme_type_variation = &"HeadingLabel"
+mouse_filter = 2
+
+[node name="Heading" type="Label" parent="PagesScroll/Pages/Actions/Header"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = -4.0
+offset_bottom = 44.0
+grow_horizontal = 2
+theme_type_variation = &"MenuHeadingLabel"
 text = "MENU_MAIN"
 horizontal_alignment = 1
+vertical_alignment = 1
+uppercase = true
+
+[node name="Ornament" type="TextureRect" parent="PagesScroll/Pages/Actions/Header"]
+unique_name_in_owner = true
+texture_filter = 4
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -30.0
+offset_bottom = 7.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+texture = ExtResource("5_ornament")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="ContinueButton" type="Button" parent="PagesScroll/Pages/Actions"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 94)
+custom_minimum_size = Vector2(0, 88)
+texture_filter = 4
 layout_mode = 2
+theme_type_variation = &"MenuGoldButton"
 text = "MENU_CONTINUE"
 
 [node name="CampaignButton" type="Button" parent="PagesScroll/Pages/Actions"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 86)
+custom_minimum_size = Vector2(0, 85)
+texture_filter = 4
 layout_mode = 2
+theme_type_variation = &"MenuWideButton"
 text = "MENU_CAMPAIGN"
 
 [node name="MultiplayerButton" type="Button" parent="PagesScroll/Pages/Actions"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 86)
+custom_minimum_size = Vector2(0, 85)
+texture_filter = 4
 layout_mode = 2
+theme_type_variation = &"MenuWideButton"
 text = "MENU_MULTIPLAYER"
 
 [node name="Practice" type="HBoxContainer" parent="PagesScroll/Pages/Actions"]
 layout_mode = 2
-theme_type_variation = &"WideRow"
+theme_type_variation = &"MenuRow"
 
 [node name="DogfightButton" type="Button" parent="PagesScroll/Pages/Actions/Practice"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(200, 86)
+custom_minimum_size = Vector2(200, 84)
+texture_filter = 4
 layout_mode = 2
 size_flags_horizontal = 3
+theme_type_variation = &"MenuLeftButton"
 text = "MENU_DOGFIGHT"
 autowrap_mode = 3
 
 [node name="TestFlightButton" type="Button" parent="PagesScroll/Pages/Actions/Practice"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(200, 86)
+custom_minimum_size = Vector2(200, 84)
+texture_filter = 4
 layout_mode = 2
 size_flags_horizontal = 3
+theme_type_variation = &"MenuRightButton"
 text = "MENU_FLIGHT"
 autowrap_mode = 3
 
 [node name="Links" type="HBoxContainer" parent="PagesScroll/Pages/Actions"]
 layout_mode = 2
-theme_type_variation = &"WideRow"
+theme_type_variation = &"MenuRow"
 
 [node name="HelpButton" type="Button" parent="PagesScroll/Pages/Actions/Links"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 80)
+custom_minimum_size = Vector2(0, 83)
+texture_filter = 4
 layout_mode = 2
 size_flags_horizontal = 3
+theme_type_variation = &"MenuSmallButton"
 text = "MENU_HELP"
 
 [node name="SettingsButton" type="Button" parent="PagesScroll/Pages/Actions/Links"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 80)
+custom_minimum_size = Vector2(0, 83)
+texture_filter = 4
 layout_mode = 2
 size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.08
+theme_type_variation = &"MenuSmallButton"
 text = "MENU_SETTINGS"
 
 [node name="CreditsButton" type="Button" parent="PagesScroll/Pages/Actions/Links"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 80)
+custom_minimum_size = Vector2(0, 83)
+texture_filter = 4
 layout_mode = 2
 size_flags_horizontal = 3
+theme_type_variation = &"MenuSmallButton"
 text = "MENU_CREDITS"
 
 [node name="ExitButton" type="Button" parent="PagesScroll/Pages/Actions"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 80)
+texture_filter = 4
 layout_mode = 2
 size_flags_horizontal = 3
+theme_type_variation = &"MenuFootButton"
 text = "MENU_EXIT"
 
 [node name="VersionLabel" type="Label" parent="PagesScroll/Pages/Actions"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 26)
 layout_mode = 2
-theme_type_variation = &"DimLabel"
+theme_type_variation = &"MenuVersionLabel"
 horizontal_alignment = 1
 
 [node name="DogfightSetup" type="PanelContainer" parent="PagesScroll/Pages"]

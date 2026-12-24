@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-2.0-only
-"""Sky Clans art direction: procedural airframes and scenery, in metres."""
+"""Skies of Clans art direction: procedural airframes and scenery, in metres."""
 
 
 # Palette indices, defined by the art bible.

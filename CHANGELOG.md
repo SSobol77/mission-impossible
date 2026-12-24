@@ -15,19 +15,19 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [S
 - Permissions for playing on the local network: Android network access, the iOS Local Network prompt in four languages, Flatpak network access. The privacy policy, terms and store answers describe it.
 
 ### Changed
+- The game has its final title: Skies of Clans, with a new logo and new app icons. Saves from Sky Clans are kept.
+- Main menu redesigned: new emblem, gold Continue button, steel-blue framed buttons.
 - Altitude is flown like a fighter stick: Down arrow (or right stick back) climbs, Up arrow dives, release to hold any height. Q and E no longer change altitude; E flies a loop.
 - Touch screen: the left stick flies like a fighter stick, down (back) climbs and up (forward) dives. A lever on the right sets the speed; the ▲/▼ buttons are gone.
 - Guns fire along the flight path, also in a climb, dive, loop or roll, so aircraft at different heights can hit each other.
 - Campaign: the second wave of the Act III finale has 2 fighters instead of 3.
 - Smoother flight: turns, climbs and dives build up and fade instead of switching.
 - Duels need the same new version on both devices.
-- Main menu: the plain background is now riveted, dented and scratched aircraft skin in the same colour.
 - Main menu: one globe button with the language code (EN, PL, RU, ZH) replaces the row of language buttons.
 
 ### Fixed
 - The LOCK warning stands next to the gunsight instead of being cut off in the corner of the screen.
 - Phones: the HP bar no longer runs across the player's aircraft, and distance labels no longer touch their arrows.
-- Main menu: the logo is the clean original picture and smaller, instead of a coarse traced version that filled half the screen.
 - Text scale 150 %: the ammo panel stays on the screen and radio messages no longer cover the aircraft.
 - HUD: target arrows and their distance labels no longer cover the objective text.
 - HUD: weapon buttons (FIRE, 2ND, SP) and altitude band names are translated.

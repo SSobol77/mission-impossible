@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-2.0-only
-"""Sky Clans legal web pages (M8-08) from the store Markdown sources.
+"""Skies of Clans legal web pages (M8-08) from the store Markdown sources.
 
-  gen_store_pages.py           write docs/store/web/sky-clans/<page>/index.html
+  gen_store_pages.py           write docs/store/web/skies-of-clans/<page>/index.html
   gen_store_pages.py --check   fail if a committed page differs from its source
 
 The pages are self-contained HTML (inline CSS, no scripts, fonts, images or external requests), so
 they can be uploaded as they are to the publisher's website: upload the folder
-docs/store/web/sky-clans/ to the site root and the pages are served at
-https://glaeron.com/sky-clans/privacy-policy/ and https://glaeron.com/sky-clans/terms/
+docs/store/web/skies-of-clans/ to the site root and the pages are served at
+https://glaeron.com/skies-of-clans/privacy-policy/ and https://glaeron.com/skies-of-clans/terms/
 (docs/store/publisher.md). Each "## <Language>" section of the source becomes a section with its
 own lang attribute; HTML comments in the source (review notes) are not published.
 
@@ -28,7 +28,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 STORE = ROOT / "docs" / "store"
-OUT = STORE / "web" / "sky-clans"
+OUT = STORE / "web" / "skies-of-clans"
 
 
 @dataclass(frozen=True)
@@ -183,7 +183,7 @@ def render(page: Page, markdown: str) -> str:
         '<html lang="en">\n<head>\n<meta charset="utf-8">\n'
         '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
         f"<title>{html.escape(title)}</title>\n"
-        f'<link rel="canonical" href="https://glaeron.com/sky-clans/{page.slug}/">\n'
+        f'<link rel="canonical" href="https://glaeron.com/skies-of-clans/{page.slug}/">\n'
         f"<style>\n{CSS}\n</style>\n</head>\n<body>\n<main>\n"
         f"<h1>{html.escape(title)}</h1>\n{intro_html}<nav>{nav}</nav>\n"
         + "\n".join(body)

@@ -7,7 +7,7 @@ nagłówkiem a następnym nagłówkiem, bez pustych linii wokół.
 
 ## Title
 
-Sky Clans
+Skies of Clans
 
 ## Play short description
 
@@ -27,7 +27,7 @@ samoloty,walka powietrzna,myśliwiec,bombowiec,wojna,kampania,offline,zręcznoś
 
 ## Description
 
-Dwa klany. Jedno niebo. Sky Clans to szybka i czytelna gra o wojnie powietrznej, stworzona z myślą o ekranach dotykowych. Latasz dla Niebieskiego klanu w kampanii 20 misji przez cztery regiony, od Granicy nieba aż po Czerwoną Cytadelę.
+Dwa klany. Jedno niebo. Skies of Clans to szybka i czytelna gra o wojnie powietrznej, stworzona z myślą o ekranach dotykowych. Latasz dla Niebieskiego klanu w kampanii 20 misji przez cztery regiony, od Granicy nieba aż po Czerwoną Cytadelę.
 
 WYBIERZ WŁAŚCIWY SAMOLOT
 - Zwiadowcy fotografują cele, oznaczają wrogów dla skrzydłowych i przemykają obok obrony.
