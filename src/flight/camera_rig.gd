@@ -29,6 +29,9 @@ const LEVEL_LIMIT: float = 0.1
 @export_range(5.0, 50.0, 0.5, "suffix:deg") var behind_elevation_deg: float = 26.0
 @export_range(0.0, 40.0, 0.5, "suffix:deg") var behind_pitch_deg: float = 16.5
 @export_range(5.0, 100.0, 0.5, "suffix:m") var behind_distance: float = 24.0
+## BEHIND with touch controls: lower and further back, so that the smaller aircraft stands above the status panel.
+@export_range(5.0, 50.0, 0.5, "suffix:deg") var behind_touch_elevation_deg: float = 22.0
+@export_range(5.0, 100.0, 0.5, "suffix:m") var behind_touch_distance: float = 29.0
 ## Time to glide from one view to the other.
 @export_range(0.05, 3.0, 0.05, "suffix:s") var view_change_time: float = 0.6
 ## Smoothing time of the yaw spring (time to cover most of a heading change).
@@ -47,6 +50,8 @@ const LEVEL_LIMIT: float = 0.1
 var yaw: float = 0.0
 var trauma: float = 0.0
 var view: View = View.ABOVE
+## The screen carries touch controls: BEHIND uses its `touch` values.
+var has_touch_controls: bool = false
 ## 0 = ABOVE, 1 = BEHIND, between them while the view changes.
 var view_blend: float = 0.0
 
@@ -177,9 +182,11 @@ static func smooth_damp_vec3(
 func _place(target_pos: Vector3, _delta: float) -> void:
 	var share: float = smoothstep(0.0, 1.0, view_blend)
 	var focus: Vector3 = target_pos + _look * (1.0 - share)
-	var distance: float = lerpf(distance_for_height(target_pos.y), behind_distance, share)
+	var behind: float = behind_touch_distance if has_touch_controls else behind_distance
+	var elevation: float = behind_touch_elevation_deg if has_touch_controls else behind_elevation_deg
+	var distance: float = lerpf(distance_for_height(target_pos.y), behind, share)
 	var yaw_rad: float = deg_to_rad(yaw)
-	var pitch_rad: float = deg_to_rad(lerpf(pitch_deg, behind_elevation_deg, share))
+	var pitch_rad: float = deg_to_rad(lerpf(pitch_deg, elevation, share))
 	var forward_flat: Vector3 = Vector3(sin(yaw_rad), 0.0, -cos(yaw_rad))
 	var offset: Vector3 = -forward_flat * cos(pitch_rad) * distance + Vector3.UP * sin(pitch_rad) * distance
 	global_position = focus + offset

@@ -55,6 +55,8 @@ func _ready() -> void:
 	_indicators.camera = game.camera_rig.camera
 	_lock.bind(_player.combat_target)
 	_gunsight.bind(_player, game.camera_rig.camera)
+	_apply_view(true)
+	Settings.settings_changed.connect(_on_setting_changed)
 	_band.aircraft = _player
 	_player.out_of_bounds_warning.connect(func(active: bool) -> void: _out_of_bounds = active)
 	_refresh()
@@ -65,6 +67,22 @@ func _process(delta: float) -> void:
 	if _since >= 1.0 / STATUS_HZ:
 		_since = 0.0
 		_refresh()
+
+
+## Camera behind the aircraft or above it, as the player chose (M8-22).
+func _apply_view(at_once: bool) -> void:
+	var view: CameraRig.View = FlightView.chosen()
+	game.camera_rig.has_touch_controls = TouchControls.touch_mode_requested()
+	game.camera_rig.set_view(view, at_once)
+	if at_once:
+		game.camera_rig.snap()
+	var is_behind: bool = view == CameraRig.View.BEHIND
+	_gunsight.sight_distance = PilotHud.SIGHT_DISTANCE if is_behind else HudGunsight.SIGHT_DISTANCE
+
+
+func _on_setting_changed(section: StringName, key: StringName, _value: Variant) -> void:
+	if section == &"controls" and key == &"flight_view":
+		_apply_view(false)
 
 
 ## Lays the radar and the status panel around the flight controls (touch controls or instruments).

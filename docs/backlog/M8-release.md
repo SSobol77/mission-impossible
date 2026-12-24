@@ -346,3 +346,19 @@ aircraft swap repeats.
 - [x] Every number on the HUD is a real value of the game.
 - [x] Missions stay playable with both views; HUD at most 1 ms per frame on average.
 - [x] Nothing overlaps on the shapes of `tools/probe_layout.sh` in four languages.
+
+## [M8-22] View behind the aircraft on phones and tablets, view button, smaller SPECIAL
+labels: type:feature, area:ui, prio:P0, size:S
+depends: M8-21
+
+**Scope:** Owner feedback 2026-12-24 after flying missions on a phone and a tablet: from above, threats come into view too late
+to react; on the computer the view behind the aircraft is right. The SPECIAL button is too large and does not say what it is for.
+
+**Acceptance criteria**
+- [x] Missions, training flights and duels start in the view behind the aircraft on every device; the choice of the player is kept.
+- [x] A button on the touch controls switches the view in flight without letting go of the other controls.
+- [x] SPECIAL is about two thirds of its former size and shows photo or flares, dimmed when no flares are left.
+- [x] The aircraft, gunsight and the way ahead stay clear of the controls and the status panel on phones and tablets.
+- [x] Nothing overlaps on the shapes of `tools/probe_layout.sh` in four languages; touch targets stay at least 48 dp; HUD at most 1 ms per frame on average.
+
+_Status (M8-22): draw calls from behind are over the budget (docs/07 §6.1); frame times on a real phone are still to be measured._

@@ -9,12 +9,14 @@ const PAD: Dictionary[StringName, String] = {
 	InputActions.FIRE_SECONDARY: "RB",
 	InputActions.SPECIAL: "A",
 	InputActions.PAUSE: "START",
+	InputActions.VIEW: "RS",
 }
 const BUTTON_ACTIONS: Dictionary[TouchLayout.TouchButton, StringName] = {
 	TouchLayout.TouchButton.FIRE: InputActions.FIRE_PRIMARY,
 	TouchLayout.TouchButton.SECONDARY: InputActions.FIRE_SECONDARY,
 	TouchLayout.TouchButton.SPECIAL: InputActions.SPECIAL,
 	TouchLayout.TouchButton.PAUSE: InputActions.PAUSE,
+	TouchLayout.TouchButton.VIEW: InputActions.VIEW,
 }
 ## Side of the stick -> action.
 const STICK_ACTIONS: Dictionary[Vector2, StringName] = {

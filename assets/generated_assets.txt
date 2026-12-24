@@ -666,6 +666,8 @@ assets/ui/hud/ui_neu_hud_watch.png | python3 tools/gen_flight_hud_art.py
 assets/ui/hud/ui_neu_hud_icon_bullet.png | python3 tools/gen_flight_hud_art.py
 assets/ui/hud/ui_neu_hud_icon_rocket.png | python3 tools/gen_flight_hud_art.py
 assets/ui/hud/ui_neu_hud_icon_camera.png | python3 tools/gen_flight_hud_art.py
+assets/ui/hud/ui_neu_hud_icon_flares.png
 assets/ui/hud/ui_neu_hud_icon_pause.png | python3 tools/gen_flight_hud_art.py
 assets/ui/hud/ui_neu_hud_icon_plus.png | python3 tools/gen_flight_hud_art.py
 assets/ui/hud/ui_neu_hud_icon_minus.png | python3 tools/gen_flight_hud_art.py
+assets/ui/hud/ui_neu_hud_icon_view.png

@@ -582,11 +582,13 @@ func _lift_radio() -> void:
 	var highest: float = maxf(_radio_min_top, _objectives.get_rect().end.y)
 	if _prompt.visible:
 		highest = maxf(highest, _prompt.position.y + _prompt.get_minimum_size().y + EDGE_PAD)
-	_radio.max_height = maxf(limit - minf(highest, _radio_top), RADIO_SIZE.y)
+	# From behind the aircraft the player looks at what lies ahead: the box stays at the top there.
+	var normal: float = highest if pilot_hud.visible else _radio_top
+	_radio.max_height = maxf(limit - minf(highest, normal), RADIO_SIZE.y)
 	# The height the box needs, not its size: moving one edge changes the size and calls this again, and
 	# with the size each nested call found another place until the stack overflowed.
 	var height: float = maxf(_radio.get_combined_minimum_size().y, RADIO_SIZE.y)
-	var top: float = HudTouchGeometry.radio_top_above(_radio_top, highest, limit, height)
+	var top: float = HudTouchGeometry.radio_top_above(normal, highest, limit, height)
 	if is_equal_approx(top, _radio.offset_top):
 		return
 	_radio.offset_top = top

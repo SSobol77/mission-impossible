@@ -9,6 +9,7 @@ extends CanvasLayer
 const RATE_HZ: float = 5.0
 const EDGE_PAD: float = 16.0
 const FEED_SIZE: Vector2 = Vector2(420.0, 130.0)
+const TOUCH_FEED_LINES: int = 3
 const STATUS: String = "res://src/ui/hud/components/hud_%s.tscn"
 
 var session: CombatSession
@@ -182,7 +183,11 @@ func _entries() -> Array[HudObjectiveTracker.Entry]:
 func feed_text() -> String:
 	var player_id: String = String(CombatSession.unit_id(session.player))
 	var lines: PackedStringArray = PackedStringArray()
-	for entry: String in session.kill_feed:
+	var entries: PackedStringArray = session.kill_feed
+	if _menu != null and _menu.touch_controls != null:
+		# The newest ones end above the label of the gunsight.
+		entries = entries.slice(maxi(entries.size() - TOUCH_FEED_LINES, 0))
+	for entry: String in entries:
 		lines.append(format_feed_line(entry, player_id))
 	return "\n".join(lines)
 
@@ -255,7 +260,13 @@ func _place() -> void:
 	_timer.bleed = view.x - right if touch == null or right > view.x * 0.95 else 0.0
 	_timer.bleed_top = clock_top
 	_feed.size = FEED_SIZE
-	_feed.position = Vector2(right - FEED_SIZE.x, _timer.position.y + maxf(_timer.size.y, clock.y) + EDGE_PAD)
+	var feed_right: float = right
+	if touch != null:
+		# Beside the throttle lever, which stands under the clock on phones.
+		var lever: Rect2 = touch.get_global_transform_with_canvas() * touch.layout.lever_rect
+		if lever.get_center().x > view.x * 0.5:
+			feed_right = minf(right, lever.position.x - EDGE_PAD)
+	_feed.position = Vector2(feed_right - FEED_SIZE.x, _timer.position.y + maxf(_timer.size.y, clock.y) + EDGE_PAD)
 	_place_compass()
 
 

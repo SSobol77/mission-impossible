@@ -6,11 +6,11 @@ class_name HudTouchGeometry
 extends RefCounted
 
 
-## Rectangles of the action controls (every button but pause, and the throttle lever), layout coordinates.
+## Rectangles of the action controls (the buttons of the firing hand and the throttle lever), layout coordinates.
 static func action_rects(layout: TouchLayout) -> Array[Rect2]:
 	var rects: Array[Rect2] = [layout.lever_rect]
 	for button: TouchLayout.TouchButton in layout.centers:
-		if button != TouchLayout.TouchButton.PAUSE:
+		if button not in [TouchLayout.TouchButton.PAUSE, TouchLayout.TouchButton.VIEW]:
 			rects.append(button_rect(layout, button))
 	return rects
 
@@ -53,7 +53,8 @@ static func control_rects(layout: TouchLayout, to_canvas: Transform2D) -> Array[
 	var reach: Vector2 = Vector2.ONE * layout.radar_radius
 	var rects: Array[Rect2] = [
 		to_canvas * Rect2(layout.radar_center - reach, reach * 2.0),
-		to_canvas * button_rect(layout, TouchLayout.TouchButton.PAUSE)
+		to_canvas * button_rect(layout, TouchLayout.TouchButton.PAUSE),
+		to_canvas * button_rect(layout, TouchLayout.TouchButton.VIEW),
 	]
 	for control: Rect2 in action_rects(layout):
 		rects.append(to_canvas * control)

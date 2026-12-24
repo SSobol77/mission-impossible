@@ -6,7 +6,8 @@
 ## fx (CombatFx: pooled effects, wrecks), ui (CanvasLayers). Needs a renderer:
 ##   PROBE_TIER=low xvfb-run -a godot --rendering-driver opengl3 --resolution 1280x720 --path . \
 ##     res://tools/probe_draw_breakdown.tscn
-## Env: PROBE_TIER (low|medium|high, default low), PROBE_SECONDS (default 90), PROBE_EVERY_S (5).
+## Env: PROBE_TIER (low|medium|high, default low), PROBE_SECONDS (default 90), PROBE_EVERY_S (5), PROBE_VIEW
+## (behind|above, default: the player's setting). `-- --touch` measures the HUD of a phone.
 ## Prints one JSON line per sample and a summary line (mean / max per category).
 extends Node
 
@@ -32,6 +33,9 @@ func _ready() -> void:
 	var tier_name: String = OS.get_environment("PROBE_TIER")
 	var tier: int = Quality.SETTING_NAMES.find(StringName(tier_name if tier_name != "" else "low"))
 	Quality.set_session_tier(tier if tier >= 0 else QualityProfile.Tier.LOW)
+	var view: String = OS.get_environment("PROBE_VIEW")
+	if view != "":
+		Settings.set_value(&"controls", &"flight_view", StringName(view))
 	_start.call_deferred()
 
 

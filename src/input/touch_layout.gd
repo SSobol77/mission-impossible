@@ -9,14 +9,16 @@ class_name TouchLayout
 extends RefCounted
 
 ## Named `TouchButton` because `Button` would clash with the built-in Control class.
-enum TouchButton { FIRE = 0, SECONDARY = 1, SPECIAL = 2, PAUSE = 3 }
+enum TouchButton { FIRE = 0, SECONDARY = 1, SPECIAL = 2, PAUSE = 3, VIEW = 4 }
 
 const MIN_TARGET_DP: float = 48.0
 ## Sizes measured in the owner's picture (M8-19), which stands for a phone 411 dp high.
 const MARGIN_DP: float = 22.0
 const GAP_DP: float = 13.0
 ## Free room between the secondary and the special button.
-const COLUMN_GAP_DP: float = 32.0
+const COLUMN_GAP_DP: float = 20.0
+## Free room between the pause and the view button.
+const VIEW_GAP_DP: float = 11.0
 ## Smallest inset of the stick from the side edge, and the one from the bottom edge.
 const RADAR_INSET_DP: float = 4.0
 ## Insets of the stick and of the pause button from the side edge where the screen is wide enough.
@@ -31,8 +33,9 @@ const TRAVEL_DP: float = 52.0
 const RADIUS_DP: Dictionary[TouchButton, float] = {
 	TouchButton.FIRE: 73.0,
 	TouchButton.SECONDARY: 48.0,
-	TouchButton.SPECIAL: 48.0,
+	TouchButton.SPECIAL: 33.0,
 	TouchButton.PAUSE: 35.5,
+	TouchButton.VIEW: 27.0,
 }
 ## Throttle lever (width, height); in portrait it may get shorter, but never below three 40 dp notches.
 const LEVER_DP: Vector2 = Vector2(70.0, 185.0)
@@ -167,11 +170,15 @@ func _compute() -> void:
 	lever.y = clampf(room, LEVER_MIN_HEIGHT_DP * px_per_dp, maxf(lever.y, LEVER_MIN_HEIGHT_DP * px_per_dp))
 	lever_rect = Rect2(Vector2(lever_x - lever.x * 0.5, lever_bottom - lever.y), lever)
 	var pause_side: float = clampf(spare * 0.5, margin, _dp(PAUSE_SIDE_DP))
+	var pause: Vector2 = safe_rect.position + Vector2(pause_side, margin) + Vector2.ONE * radii[TouchButton.PAUSE]
+	# Under the pause button, above the stick: away from the view ahead and from the buttons that shoot.
+	var below: float = radii[TouchButton.PAUSE] + _dp(VIEW_GAP_DP) + radii[TouchButton.VIEW]
 	centers = {
 		TouchButton.FIRE: fire,
 		TouchButton.SECONDARY: secondary,
 		TouchButton.SPECIAL: special,
-		TouchButton.PAUSE: safe_rect.position + Vector2(pause_side, margin) + Vector2.ONE * radii[TouchButton.PAUSE],
+		TouchButton.VIEW: pause + Vector2(0.0, below),
+		TouchButton.PAUSE: pause,
 	}
 	if left_handed:
 		_mirror()

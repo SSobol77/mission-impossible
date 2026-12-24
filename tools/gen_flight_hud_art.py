@@ -56,6 +56,8 @@ ICONS: dict[str, Box] = {
     "plus": (2676, 212, 2756, 290),
     "minus": (2676, 636, 2756, 660),
 }
+# Colour of the pictograms that are not in the picture (flares, camera view), as bright as those that are.
+PICTOGRAM = (214, 224, 232)
 # View behind the aircraft: dark glass, its edge, and the bright pieces in its cut corners.
 GLASS = (30, 44, 56)
 GLASS_EDGE = (132, 163, 178)
@@ -373,6 +375,36 @@ def headset() -> Image.Image:
     return over(drawn((side, side), tile, (47, 104, 186)), drawn((side, side), phones, (245, 249, 252)))
 
 
+def flares() -> Image.Image:
+    """Three flares that fall away from the aircraft, each with its trail."""
+
+    def paint(draw: ImageDraw.ImageDraw, scale: int) -> None:
+        for x0, x1, y in ((52, 20, 82), (66, 66, 100), (80, 112, 82)):
+            draw.line([(x0 * scale, 14 * scale), (x1 * scale, y * scale)], fill=255, width=7 * scale)
+            for angle in range(0, 180, 45):
+                reach = 17 if angle % 90 == 0 else 11
+                along = np.array((np.cos(np.radians(angle)), np.sin(np.radians(angle)))) * reach
+                ends = [((x1 + side * along[0]) * scale, (y + side * along[1]) * scale) for side in (-1, 1)]
+                draw.line(ends, fill=255, width=6 * scale)
+            draw.ellipse([(x1 - 9) * scale, (y - 9) * scale, (x1 + 9) * scale, (y + 9) * scale], fill=255)
+
+    return drawn((132, 124), paint, PICTOGRAM)
+
+
+def view() -> Image.Image:
+    """Camera view: an eye."""
+
+    def paint(draw: ImageDraw.ImageDraw, scale: int) -> None:
+        # Two arcs that meet in the corners of the eye.
+        angles = np.linspace(-np.pi / 2 - 0.93, -np.pi / 2 + 0.93, 40)
+        lid = [(68 + 70 * np.cos(a), 86 + 70 * np.sin(a)) for a in angles]
+        outline = [*lid, *[(x, 88 - y) for x, y in reversed(lid)], *lid[:2]]
+        draw.line([(x * scale, y * scale) for x, y in outline], fill=255, width=8 * scale, joint="curve")
+        draw.ellipse([(68 - 17) * scale, (44 - 17) * scale, (68 + 17) * scale, (44 + 17) * scale], fill=255)
+
+    return drawn((136, 88), paint, PICTOGRAM)
+
+
 def soften(pixels: np.ndarray, center: tuple[float, float], radius: float) -> None:
     """Evens out a face whose words were removed row by row."""
     x0, y0, side = int(center[0] - radius) - 24, int(center[1] - radius) - 24, int(radius * 2) + 48
@@ -420,6 +452,8 @@ def build() -> dict[str, Image.Image]:
         "compass": compass(),
         "map_rim": map_rim(),
         "headset": headset(),
+        "icon_flares": flares(),
+        "icon_view": view(),
         "star": solid(source, (2592, 58, 2658, 122)),
         "star_empty": solid(source, (2800, 58, 2866, 122)),
         "watch": stencil(icon(source, (2298, 58, 2360, 124)), 40),

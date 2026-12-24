@@ -24533,6 +24533,7 @@ INSERT INTO "issue_dependencies" VALUES('M8-18','M8-17');
 INSERT INTO "issue_dependencies" VALUES('M8-19','M8-17');
 INSERT INTO "issue_dependencies" VALUES('M8-20','M8-19');
 INSERT INTO "issue_dependencies" VALUES('M8-21','M8-20');
+INSERT INTO "issue_dependencies" VALUES('M8-22','M8-21');
 INSERT INTO "issue_dependencies" VALUES('M9-02','M9-01');
 INSERT INTO "issue_dependencies" VALUES('M9-03','M9-02');
 INSERT INTO "issue_dependencies" VALUES('M9-04','M9-02');
@@ -24684,6 +24685,7 @@ INSERT INTO "issues" VALUES('M8-18','M8','Proprietary licence instead of GPL-2.0
 INSERT INTO "issues" VALUES('M8-19','M8','Flight controls and mission HUD after the owner''s picture, on phones, tablets and computers','["area:ui", "prio:P0", "size:L", "type:feature"]',NULL,'done','2026-12-24T12:36:52+00:00');
 INSERT INTO "issues" VALUES('M8-20','M8','Dogfight setup, campaign report, aircraft swap and act report after the owner''s pictures','["area:ui", "prio:P0", "size:M", "type:feature"]',NULL,'done','2026-12-24T13:26:10+00:00');
 INSERT INTO "issues" VALUES('M8-21','M8','Flight view behind the aircraft with compass, thrust gauge and map','["area:ui", "prio:P0", "size:L", "type:feature"]',NULL,'done','2026-12-24T14:19:08+00:00');
+INSERT INTO "issues" VALUES('M8-22','M8','View behind the aircraft on phones and tablets, view button, smaller SPECIAL','["area:ui", "prio:P0", "size:S", "type:feature"]',NULL,'in_progress','2026-12-24T16:57:34+00:00');
 CREATE TABLE meta (
     key   TEXT PRIMARY KEY,
     value TEXT NOT NULL
@@ -24887,6 +24889,7 @@ INSERT INTO "runs" VALUES(159,'M8-19','implementation','ssobol77/project-thread-
 INSERT INTO "runs" VALUES(160,'M8-19','implementation','ssobol77/project-thread-m2hn29','origin/develop','117957593a2e7112bc963a1ca92b11f9d5bfff74834bcfe5b1d5c8f9b3ae5867',NULL,'claude','2026-12-24T12:36:50+00:00','2026-12-24T12:36:52+00:00','done','Key names on the computer''s flight controls no longer query the headless display server; mission smoke 23/23 ok.',NULL,NULL);
 INSERT INTO "runs" VALUES(161,'M8-20','implementation','ssobol77/project-thread-m2hn29','origin/develop','c39dd18f9ed563afcb8b9a2953a1bdf253788cd75543e4be75ad1c55e10e4ef5',NULL,'claude','2026-12-24T13:13:24+00:00','2026-12-24T13:26:10+00:00','done','Dogfight setup, campaign report, aircraft swap and act report rebuilt one to one from the owner''s pictures',NULL,NULL);
 INSERT INTO "runs" VALUES(162,'M8-21','implementation','ssobol77/project-thread-m2hn29','origin/develop','5252692fe7c4655fe3e0e896f2c0eb756ea37e18091ed7c5d532cf3bd99234b4',NULL,'claude','2026-12-24T13:26:58+00:00','2026-12-24T14:19:08+00:00','done','Camera behind the tail, PilotHud instruments, combat HUD for training flights, view setting and key, layout probe for the flight on computers',NULL,NULL);
+INSERT INTO "runs" VALUES(163,'M8-22','implementation','ssobol77/project-thread-m2hn29',NULL,NULL,NULL,'claude','2026-12-24T16:57:34+00:00',NULL,NULL,'',NULL,NULL);
 CREATE TABLE symbols (
     path TEXT NOT NULL REFERENCES artifacts(path),
     name TEXT NOT NULL,
@@ -33035,5 +33038,5 @@ SELECT d.* FROM artifact_dependencies d
 LEFT JOIN artifacts a ON a.path = d.to_path AND a.status = 'active'
 WHERE a.path IS NULL;
 DELETE FROM "sqlite_sequence";
-INSERT INTO "sqlite_sequence" VALUES('runs',162);
+INSERT INTO "sqlite_sequence" VALUES('runs',163);
 COMMIT;
