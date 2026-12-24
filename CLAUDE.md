@@ -88,9 +88,11 @@ PROBE_TIER=low xvfb-run -a godot --rendering-driver opengl3 --resolution 1280x72
 tools/capture_trailer.sh /tmp/trailer.mp4 [1920x1080] [60]  # store trailer: Movie Maker capture of the trailer cinematic + ffmpeg H.264; CINEMATIC=<id> CAPTURE_LOCALE=pl
 python3 tools/gen_sfx.py [--check]      # procedural SFX library, 94 WAVs (assets/audio/sfx/{combat,engines,cockpit,ui})
 python3 tools/gen_music.py [--check] [--only act1,menu]  # M7-06 adaptive soundtrack: 4-stem act tracks, menu, briefing, stingers (OGG via ffmpeg; --check needs only numpy)
-python3 tools/gen_icons.py [--check]    # icon set v1, 66 SVGs (assets/ui/icons)
+python3 tools/gen_icons.py [--check]    # icon set v1, 69 SVGs (assets/ui/icons)
 tools/capture_store_screenshots.sh [build/store]   # M8-05 store screenshots (4 devices x en/pl) + Play feature graphic; python3 tools/store_assets.py --check-listing | --check-shots DIR
 python3 tools/gen_menu_art.py [--check]  # M8-13 main menu background, emblem, ornament and button frames cut from the owner's design picture (needs opencv; --check does not)
+python3 tools/gen_screen_art.py [--check]  # M8-14 campaign map, briefing and hangar art cut from the owner's design pictures (needs opencv; --check does not)
+xvfb-run -a godot --rendering-driver opengl3 --resolution 640x360 --path . res://tools/gen_briefing_art.tscn  # M8-14 briefing terrain pictures + aircraft side views; run after changing a map, its markers or an airframe; BRIEFING_MISSIONS=m01,m02
 python3 tools/gen_app_icons.py [--check]  # M8-03/M8-13 app icons + traced icon.svg from source_assets/branding (needs "vtracer<1"; --check does not): Android adaptive/legacy, iOS 1024, Play 512, Linux 64-512 (assets/branding)
 python3 tools/gen_store_pages.py [--check]  # M8-08 Skies of Clans privacy policy + terms HTML for glaeron.com (docs/store/web/skies-of-clans/)
 python3 tools/release.py check [--tag vX.Y.Z] | bump X.Y.Z [--date D] | notes   # M8-08 version fields + release notes (docs/release/README.md)

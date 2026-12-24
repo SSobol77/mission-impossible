@@ -17,6 +17,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [S
 ### Changed
 - The game has its final title: Skies of Clans, with a new logo and new app icons. Saves from Sky Clans are kept.
 - Main menu redesigned: new emblem, gold Continue button, steel-blue framed buttons.
+- Campaign map, briefing and hangar redesigned: relief map in a metal frame, aerial picture of every mission's terrain with route and targets, and the aircraft on a turntable that can be turned and zoomed.
 - Altitude is flown like a fighter stick: Down arrow (or right stick back) climbs, Up arrow dives, release to hold any height. Q and E no longer change altitude; E flies a loop.
 - Touch screen: the left stick flies like a fighter stick, down (back) climbs and up (forward) dives. A lever on the right sets the speed; the ▲/▼ buttons are gone.
 - Guns fire along the flight path, also in a climb, dive, loop or roll, so aircraft at different heights can hit each other.
@@ -26,6 +27,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [S
 - Main menu: one globe button with the language code (EN, PL, RU, ZH) replaces the row of language buttons.
 
 ### Fixed
+- Briefing and mission HUD: objectives to hold a place have their icon.
 - The LOCK warning stands next to the gunsight instead of being cut off in the corner of the screen.
 - Phones: the HP bar no longer runs across the player's aircraft, and distance labels no longer touch their arrows.
 - Text scale 150 %: the ammo panel stays on the screen and radio messages no longer cover the aircraft.

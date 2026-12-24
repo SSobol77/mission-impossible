@@ -36,6 +36,8 @@ static func objective_icon(objective: ObjectiveDef) -> Texture2D:
 		kind = &"objective_reach"
 	elif objective is SurviveForDef:
 		kind = &"objective_survive"
+	elif objective is HoldPointDef:
+		kind = &"objective_capture"
 	return texture(kind) if kind != &"" else null
 
 

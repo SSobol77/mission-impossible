@@ -218,6 +218,23 @@ button frames out of that picture without their texts; every text is a live labe
   cover it.
 - `Continue` has the focus when the menu opens; the yellow focus ring appears with the first key or gamepad input.
 
+## Campaign map, briefing and hangar
+
+These three screens follow the owner's pictures `source_assets/ui/screens/ui_neu_{map,briefing,hangar}_design.*` one to
+one (M8-14). `tools/gen_screen_art.py` cuts frames, panels, pictograms and backgrounds out of them without texts and
+numbers; everything that carries information is live game data in the current language.
+
+- **Campaign map:** the relief picture lies over sectors in the colour of their owner, so a won sector turns blue under
+  the same terrain. Front line, links and mission nodes are drawn from `CampaignDef`. A finished mission shows a star.
+  Sector names appear where they fit between the nodes. Narrow phones stretch the map in height (down to 1.3 : 1) so
+  that the nodes keep 48 dp without overlapping.
+- **Briefing:** the map is an aerial picture of the mission's real terrain (`assets/ui/briefing/`, rendered by
+  `tools/gen_briefing_art.tscn`; run it again after changing a map, its markers or an airframe). Rulers, compass, route,
+  numbered targets, objective areas and the count of targets come from the mission data.
+- **Hangar:** the selected aircraft is the game's own 3D model on the painted turntable. Drag or wheel turns and
+  zooms it, the three buttons zoom in, zoom out and let it rotate. The lamps on an upgrade button show its level. On
+  phones the buttons stand above the model and the turntable lies behind the stat bars.
+
 Launcher icons come from the logo picture in `source_assets/branding/` through `tools/gen_app_icons.py`, which also
 traces `icon.svg` from it.
 Help and Credits share a panel with keyboard, gamepad and Android back navigation.
