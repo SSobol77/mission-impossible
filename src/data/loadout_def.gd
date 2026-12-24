@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## One loadout variant of an aircraft (M4-03 hangar): what the secondary hardpoints and the
 ## countermeasure dispenser carry. Applied with `AircraftDef.with_loadout(id)`; the primary weapon
 ## and the airframe never change. Values are balance and live in `content/loadouts/*.tres`.

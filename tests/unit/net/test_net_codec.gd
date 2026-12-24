@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Packet codec (M9-02): every type survives a round trip, and no foreign, damaged or random
 ## packet is accepted with values out of range.
 extends GdUnitTestSuite

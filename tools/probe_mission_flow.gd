@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## End-to-end screen flow probe (M3-07 acceptance): Main Menu → Campaign map (M5-04) → Briefing →
 ## Hangar (M4-03) → Mission → (pause, resume) → Results → Campaign map, driven only by injected
 ## input events, once per device (later passes start on the campaign map):

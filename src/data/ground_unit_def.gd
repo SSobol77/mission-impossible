@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Static definition of one ground unit type (docs/04-aircraft-units.md §3). Lives in
 ## `content/units/*.tres`. Units: metres, seconds, degrees.
 class_name GroundUnitDef

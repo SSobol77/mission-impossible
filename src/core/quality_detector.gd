@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## First-run quality detection (M6-03, docs/07-performance-budgets.md §6).
 ##
 ## Inputs are gathered once by `probe()` (renderer in use, GPU adapter name, physical memory and a

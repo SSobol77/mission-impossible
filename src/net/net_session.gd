@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Handshake, keep-alive and packet hygiene of one duel over any NetTransport
 ## (docs/12-multiplayer.md §4, §5). It knows nothing about aircraft.
 ##

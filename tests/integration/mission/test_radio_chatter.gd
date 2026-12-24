@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Radio chatter (M7-07): cooldowns, the busy-radio rule, urgent lines, no immediate repeats, wingman
 ## lines spoken by Command without wingmen, mission events reaching the HUD radio box, and the
 ## subtitles toggle (text hidden, line still on air).

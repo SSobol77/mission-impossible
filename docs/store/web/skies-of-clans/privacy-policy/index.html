@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skies of Clans — Privacy Policy</title>
+<link rel="canonical" href="https://glaeron.com/skies-of-clans/privacy-policy/">
+<style>
+:root { color-scheme: light dark; --fg: #1b2330; --bg: #f7f8fa; --muted: #5a6577; --accent: #1f5fbf; }
+@media (prefers-color-scheme: dark) {
+  :root { --fg: #e6e9ef; --bg: #11161e; --muted: #9aa5b8; --accent: #7fb0ff; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg);
+  font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif; }
+main { max-width: 46rem; margin: 0 auto; padding: 2rem 1.25rem 3rem; }
+h1 { font-size: 1.8rem; line-height: 1.25; margin: 0 0 .5rem; }
+h2 { font-size: 1.3rem; margin: 2.5rem 0 .75rem; padding-top: 1rem; border-top: 1px solid var(--muted); }
+nav { font-size: .95rem; margin-bottom: 1.5rem; }
+nav a { margin-right: 1rem; }
+a { color: var(--accent); }
+code { font-family: ui-monospace, "JetBrains Mono", Menlo, Consolas, monospace; font-size: .9em;
+  overflow-wrap: anywhere; }
+.meta { color: var(--muted); }
+footer { margin-top: 3rem; font-size: .9rem; color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Skies of Clans — Privacy Policy</h1>
+<div class="meta">
+<p><em>Effective date: 23 December 2026. Applies to Skies of Clans 1.0 on Android, iOS and Linux. Previous versions: 22 December 2026 (before multiplayer), 19 December 2026 (before the publisher and email contact were added).</em></p>
+<p>Skies of Clans is published on Google Play and the App Store by <strong>Glaeron LLC</strong>, 1209 Mountain Road Pl NE, Ste N, Albuquerque, NM 87110, United States (<a href="https://glaeron.com">https://glaeron.com</a>). This notice covers Skies of Clans only; the policy at <a href="https://glaeron.com/privacy-policy">https://glaeron.com/privacy-policy</a> covers the Glaeron website and other Glaeron products.</p>
+</div>
+<nav><a href="#en">English</a> <a href="#pl">Polski</a> <a href="../terms/">Terms of Use</a></nav>
+<section id="en" lang="en">
+<h2>English</h2>
+<p><strong>Short version: Skies of Clans has no accounts, ads, analytics or tracking, and we keep no data about you. Only multiplayer uses the network. Over Wi-Fi it talks only to the other player's device. Over the Internet a connection service handles your IP address for the moment it takes to connect the two of you.</strong></p>
+<p><strong>What the game stores, and where.</strong> Everything stays on your device, in the game's own private storage:</p>
+<ul>
+<li>campaign saves (three slots: missions, stars, credits, upgrades),</li>
+<li>settings (controls, graphics, audio, language, accessibility),</li>
+<li>a technical log (<code>user://logs/godot.log</code>, the last five sessions) with errors and warnings, used only for the diagnostic report described below.</li>
+</ul>
+<p>None of this contains your name, account, contacts, location or device identifiers. The game has no accounts.</p>
+<p><strong>Network and multiplayer.</strong> The campaign and the single-player modes use no network. The game connects only when you host or join a duel in <em>Multiplayer</em>. You choose the connection there: Wi-Fi or, where this version offers it, Internet.</p>
+<p>In both cases the two devices exchange flight controls, aircraft positions, hits and the score. Call signs come from a fixed list in the game: you cannot type a name, there is no chat, and the game does not send your name, device name or device identifiers. Nothing is stored after the match.</p>
+<p><em>Over Wi-Fi</em> the game looks for the other player's device on your local network (Wi-Fi or a phone hotspot) and connects to it directly. No server is involved.</p>
+<ul>
+<li>When you search for a game, a short query goes to the addresses of your own local network. A device that hosts a game answers with its game version, a call sign and whether it is free.</li>
+<li>Each device sees the other's local network address, as with any direct connection. The address code shown to the host contains that local address.</li>
+<li>The duel data is not encrypted on the local network.</li>
+</ul>
+<p><em>Over the Internet</em> the two devices find each other with a room code.</p>
+<ul>
+<li>Our connection service, which runs at Cloudflare, Inc., passes the technical connection data of the two devices to each other. That data includes their IP addresses. The service keeps it only in memory while the room is open (10 minutes at most), writes no logs of it, and counts attempts per IP address for up to a minute to prevent abuse.</li>
+<li>To learn its own public address, each device also asks a Cloudflare server (STUN).</li>
+<li>The other player's device receives your IP address, which can show your approximate region and your Internet provider. Share the room code only with someone you trust with that.</li>
+<li>The duel then runs directly between the two devices and is encrypted. If your networks do not allow a direct connection, a Cloudflare relay may pass on the encrypted data; it cannot read it.</li>
+<li>Cloudflare processes this data for us under its own <a href="https://www.cloudflare.com/privacypolicy/">privacy policy</a>, possibly outside your country. We use it only to provide the connection you asked for (in the EU and UK: Article 6(1)(b) GDPR, and our legitimate interest in preventing abuse).</li>
+</ul>
+<p>For this the game holds the network permission on Android (granted without a question), asks for Local Network access on iOS the first time you use Multiplayer, and has network access in the Linux Flatpak. If you refuse the iOS permission, everything except Multiplayer keeps working.</p>
+<p><strong>Diagnostic report.</strong> Settings → <em>Copy diagnostic info</em> copies a short text to your clipboard: game version, operating system, device model, processor and graphics chip, graphics quality setting, language, and the last 40 lines of the technical log, with IP addresses and folder names that could contain your user name removed. The game never sends it anywhere. You decide whether to paste it into a bug report.</p>
+<p><strong>Store crash statistics.</strong> Google Play and the App Store may show us aggregated crash and performance statistics if you allowed your device to share them with app developers. That data is collected by Google or Apple under their own privacy policies, not by the game.</p>
+<p><strong>Children.</strong> The game keeps no data about anyone, including children. Internet play shows the other player your IP address, so children should use it only with people their parents know.</p>
+<p><strong>Deleting your data.</strong> Uninstalling the game deletes its saves, settings and logs (on Linux, <code>uninstall.sh --purge</code> for the tar.gz build, or <code>flatpak uninstall --delete-data io.github.ssobol77.SkyClans</code>).</p>
+<p><strong>Changes.</strong> If a future version changes any of this (for example an ad-supported edition), this policy will be updated before that version is released, and the change will be listed here.</p>
+<p><strong>If you write to us.</strong> If you email us, Glaeron LLC receives your email address, your message and anything you attach, and uses them only to answer you and to fix the problem you report. We keep the correspondence while it is needed for that, then delete it unless the law requires us to keep it. You can ask us to access, correct or delete it (in the EU and UK under the GDPR, in California under the CCPA/CPRA) at the address below, and you may complain to your data protection authority. Bug reports on GitHub are public and governed by GitHub's terms.</p>
+<p><strong>Contact.</strong> Glaeron LLC, contact@glaeron.com. Bug reports can also be filed at <a href="https://github.com/SSobol77/mission-impossible/issues">https://github.com/SSobol77/mission-impossible/issues</a>. Developer: SSobol77.</p>
+</section>
+<section id="pl" lang="pl">
+<h2>Polski</h2>
+<p>Skies of Clans w Google Play i App Store wydaje <strong>Glaeron LLC</strong>, 1209 Mountain Road Pl NE, Ste N, Albuquerque, NM 87110, USA (<a href="https://glaeron.com">https://glaeron.com</a>). Ta informacja dotyczy tylko Skies of Clans; polityka na <a href="https://glaeron.com/privacy-policy">https://glaeron.com/privacy-policy</a> dotyczy strony Glaeron i innych produktów firmy.</p>
+<p><strong>W skrócie: Skies of Clans nie ma kont, reklam, analityki ani śledzenia, a my nie przechowujemy danych o Tobie. Sieci używa tylko gra wieloosobowa. Przez Wi-Fi łączy się wyłącznie z urządzeniem drugiego gracza. Przez Internet usługa łącząca graczy przetwarza Twój adres IP tylko przez chwilę potrzebną do połączenia.</strong></p>
+<p><strong>Co gra zapisuje i gdzie.</strong> Wszystko zostaje na Twoim urządzeniu, w prywatnym katalogu gry:</p>
+<ul>
+<li>zapisy kampanii (trzy sloty: misje, gwiazdki, kredyty, ulepszenia),</li>
+<li>ustawienia (sterowanie, grafika, dźwięk, język, dostępność),</li>
+<li>dziennik techniczny (<code>user://logs/godot.log</code>, ostatnie pięć sesji) z błędami i ostrzeżeniami, używany tylko w raporcie diagnostycznym opisanym niżej.</li>
+</ul>
+<p>Nic z tego nie zawiera imienia, konta, kontaktów, lokalizacji ani identyfikatorów urządzenia. Gra nie ma kont.</p>
+<p><strong>Sieć i gra wieloosobowa.</strong> Kampania i tryby dla jednego gracza nie używają sieci. Gra łączy się dopiero wtedy, gdy w <em>Grze wieloosobowej</em> utworzysz pojedynek albo do niego dołączysz. Tam wybierasz połączenie: Wi-Fi albo, jeśli dana wersja to oferuje, Internet.</p>
+<p>W obu przypadkach urządzenia wymieniają ruchy sterów, położenie samolotów, trafienia i wynik. Znaki wywoławcze pochodzą ze stałej listy w grze: nie można wpisać nazwy, nie ma czatu, a gra nie wysyła Twojego imienia, nazwy urządzenia ani jego identyfikatorów. Po meczu nic nie jest przechowywane.</p>
+<p><em>Przez Wi-Fi</em> gra szuka urządzenia drugiego gracza w Twojej sieci lokalnej (Wi-Fi albo hotspot telefonu) i łączy się z nim bezpośrednio. Żaden serwer nie bierze w tym udziału.</p>
+<ul>
+<li>Gdy szukasz gry, krótkie zapytanie trafia na adresy Twojej własnej sieci lokalnej. Urządzenie, które prowadzi grę, odpowiada wersją gry, znakiem wywoławczym i informacją, czy jest wolne.</li>
+<li>Każde urządzenie widzi adres drugiego w sieci lokalnej, jak przy każdym bezpośrednim połączeniu. Kod adresu pokazywany prowadzącemu grę zawiera ten lokalny adres.</li>
+<li>Dane pojedynku w sieci lokalnej nie są szyfrowane.</li>
+</ul>
+<p><em>Przez Internet</em> urządzenia odnajdują się za pomocą kodu pokoju.</p>
+<ul>
+<li>Nasza usługa łącząca graczy, działająca w Cloudflare, Inc., przekazuje urządzeniom nawzajem ich techniczne dane połączenia. Są w nich adresy IP. Usługa trzyma je tylko w pamięci, dopóki pokój jest otwarty (najwyżej 10 minut), nie zapisuje ich w dziennikach i liczy próby z jednego adresu IP przez najwyżej minutę, aby zapobiegać nadużyciom.</li>
+<li>Aby poznać swój adres publiczny, każde urządzenie pyta też serwer Cloudflare (STUN).</li>
+<li>Urządzenie drugiego gracza otrzymuje Twój adres IP, który może wskazywać przybliżony region i dostawcę Internetu. Podawaj kod pokoju tylko osobie, której możesz to powierzyć.</li>
+<li>Pojedynek toczy się potem bezpośrednio między urządzeniami i jest szyfrowany. Jeśli Wasze sieci nie pozwalają na bezpośrednie połączenie, zaszyfrowane dane może przekazywać serwer pośredni Cloudflare; nie może ich odczytać.</li>
+<li>Cloudflare przetwarza te dane w naszym imieniu zgodnie ze swoją <a href="https://www.cloudflare.com/privacypolicy/">polityką prywatności</a>, także poza Twoim krajem. Używamy ich tylko do zestawienia połączenia, o które prosisz (w UE i Wielkiej Brytanii: art. 6 ust. 1 lit. b RODO oraz nasz uzasadniony interes w zapobieganiu nadużyciom).</li>
+</ul>
+<p>Do tego gra ma na Androidzie uprawnienie sieciowe (nadawane bez pytania), na iOS prosi o dostęp do sieci lokalnej przy pierwszym użyciu gry wieloosobowej, a Flatpak dla Linuksa ma dostęp do sieci. Jeśli odmówisz na iOS, działa wszystko poza grą wieloosobową.</p>
+<p><strong>Raport diagnostyczny.</strong> Ustawienia → <em>Kopiuj dane diagnostyczne</em> kopiuje do schowka krótki tekst: wersję gry, system, model urządzenia, procesor i układ graficzny, poziom jakości grafiki, język oraz ostatnie 40 linii dziennika technicznego, bez adresów IP i nazw katalogów, które mogłyby zawierać nazwę użytkownika. Gra nigdzie go nie wysyła. To Ty decydujesz, czy wkleić go do zgłoszenia błędu.</p>
+<p><strong>Statystyki awarii ze sklepów.</strong> Google Play i App Store mogą pokazywać nam zbiorcze statystyki awarii i wydajności, jeśli zgodzisz się na udostępnianie ich twórcom aplikacji. Te dane zbiera Google lub Apple zgodnie z własną polityką prywatności, nie gra.</p>
+<p><strong>Dzieci.</strong> Gra nie przechowuje danych o nikim, także o dzieciach. Gra przez Internet pokazuje drugiemu graczowi Twój adres IP, dlatego dzieci powinny z niej korzystać tylko z osobami znanymi rodzicom.</p>
+<p><strong>Usuwanie danych.</strong> Odinstalowanie gry usuwa zapisy, ustawienia i dzienniki (na Linuksie: <code>uninstall.sh --purge</code> dla wersji tar.gz albo <code>flatpak uninstall --delete-data io.github.ssobol77.SkyClans</code>).</p>
+<p><strong>Zmiany.</strong> Jeśli przyszła wersja coś z tego zmieni (np. wydanie z reklamami), ta polityka zostanie zaktualizowana przed wydaniem tej wersji, a zmiana zostanie tu opisana.</p>
+<p><strong>Jeśli do nas napiszesz.</strong> Gdy wyślesz nam e-mail, Glaeron LLC otrzymuje Twój adres, treść wiadomości i załączniki i używa ich wyłącznie, by odpowiedzieć i usunąć zgłoszony problem. Korespondencję przechowujemy tak długo, jak to do tego potrzebne, a potem ją usuwamy, chyba że prawo wymaga jej zachowania. Możesz zażądać dostępu do niej, jej sprostowania lub usunięcia (w UE i Wielkiej Brytanii na podstawie RODO) pod adresem poniżej oraz złożyć skargę do organu ochrony danych (w Polsce: Prezes UODO). Zgłoszenia na GitHubie są publiczne i podlegają zasadom GitHuba.</p>
+<p><strong>Kontakt.</strong> Glaeron LLC, contact@glaeron.com. Błędy można też zgłaszać na <a href="https://github.com/SSobol77/mission-impossible/issues">https://github.com/SSobol77/mission-impossible/issues</a>. Twórca: SSobol77.</p>
+</section>
+<footer>Glaeron LLC · 1209 Mountain Road Pl NE, Ste N, Albuquerque, NM 87110, United States · <a href="mailto:contact@glaeron.com">contact@glaeron.com</a> · <a href="https://glaeron.com">glaeron.com</a></footer>
+</main>
+<!-- Generated by tools/gen_store_pages.py from docs/store/privacy-policy.md; do not edit. -->
+</body>
+</html>

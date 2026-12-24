@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 """Contract of the Flatpak packaging (M8-01, docs/08-build-release.md section 4): manifest permissions,
 id consistency between manifest, desktop entry and AppStream metainfo, the staged sources produced by
 tools/build_flatpak.sh, and a metainfo release entry for the version in project.godot."""
@@ -55,7 +55,7 @@ class FlatpakManifestTest(unittest.TestCase):
         root = ET.parse(METAINFO).getroot()
         self.assertEqual(root.findtext("id"), APP_ID)
         self.assertEqual(root.findtext("launchable"), f"{APP_ID}.desktop")
-        self.assertEqual(root.findtext("project_license"), "GPL-2.0-only")
+        self.assertTrue(root.findtext("project_license").startswith("LicenseRef-proprietary="))
         desktop = DESKTOP.read_text(encoding="utf-8")
         self.assertIn(f"Icon={APP_ID}\n", desktop)
         self.assertIn(f"Exec={manifest['command']}\n", desktop)

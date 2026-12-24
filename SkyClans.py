@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: GPL-2.0-only
-"""Sky Clans • Linux / Android. Run python3 SkyClans.py from the project directory."""
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
+"""Skies of Clans • Linux / Android. Run python3 SkyClans.py from the project directory."""
 import argparse
 import http.client
 import hashlib
@@ -16,7 +16,7 @@ import urllib.request
 import zipfile
 
 if sys.version_info < (3, 11):
-    sys.exit("Sky Clans wymaga Pythona 3.11 lub nowszego.")
+    sys.exit("Skies of Clans wymaga Pythona 3.11 lub nowszego.")
 
 HOME = Path.home().resolve()
 NAME = "Godot_v4.8-stable_linux.x86_64"
@@ -27,7 +27,8 @@ BIN_SHA = "282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a"
 LOCAL = HOME / ".local/opt/sky-clans/godot-4.8" / NAME
 ROOT = Path(__file__).resolve().parent
 PROJECT_FILES = ("project.godot", "default_bus_layout.tres", "icon.svg", "icon.svg.import")
-PROJECT_DIRS = ("src", "assets", "content", "i18n")
+# Of the addons only the WebRTC extension runs in the game; without it Internet play is off.
+PROJECT_DIRS = ("src", "assets", "content", "i18n", "addons/webrtc_native")
 POINTER = b"version https://git-lfs.github.com/spec/v1"
 CACHE_FORMAT = b"sky-clans-runtime-v1"
 

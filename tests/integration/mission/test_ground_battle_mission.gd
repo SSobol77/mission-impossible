@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Ground battle inside a mission (M4-04): `MissionDef.ground_battle` runs on the map's lanes, its
 ## units are combat targets of the mission's projectile pool and are drawn by the view.
 extends GdUnitTestSuite

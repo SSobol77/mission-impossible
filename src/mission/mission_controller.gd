@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Runs one `MissionDef` inside the parent `FlightSandbox` (M3-06; docs/03-architecture.md §5).
 ##
 ## Setup (scene load, before any gameplay tick):

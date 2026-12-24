@@ -19,7 +19,7 @@
   threshold, a return, and a second push to the same side held for 0.1 s, so steering corrections do not start them.
 - Optional **tilt steering** (gyroscope) replaces stick X; off by default (decision D-4).
 - **Auto-fire assist** (setting): primary fires automatically when a target is inside the aim cone. Default ON on touch, OFF on gamepad/keyboard.
-- All on-screen controls: size scale 80–130 %, opacity 30–100 %, left-handed mirror layout.
+- All on-screen controls: size scale 80–130 %, opacity 30–100 % (default 100 %, M8-19), left-handed mirror layout.
 - Dead zones and curves configurable per device class; stored in `Settings`
   (`controls/stick_dead_zone` for touch, `controls/gamepad_dead_zone` 0.15 and
   `controls/gamepad_response_exponent` 1.5 for gamepads: radial dead zone, then power curve).
@@ -42,25 +42,47 @@
   stays in the HUD. Verified headless by tests; the controller check on the emulator (host
   controller forwarded to the AVD, docs/09 §6) belongs to the emulator verification pass.
 
+- **Animation (M8-19, `ControlMotion`):** presentation only, the game reads the unsmoothed `TouchState`. The knob follows
+  the finger and springs back past the middle; the lever glides between its notches; a pressed button sinks in and sends
+  one ring of light; the dashes of FIRE turn while the guns fire. Resting controls are not drawn again.
+- **Hints (M8-19, `ControlHint`):** in the tutorial the control that the current step asks for shows it: an arrow with
+  waves out of the stick, rings around a button, light at an end of the lever. "Reduce flashes" keeps them still.
+- **Computer (M8-19):** `SandboxMenu.show_panel()` shows the same `TouchControls` with `pilot` set: instruments that follow
+  `Aircraft.last_intent`, so keyboard, mouse and gamepad all move them. `ControlKeys` writes the bound key or gamepad button
+  on every control. They take no input except a click on pause and stay visible with a gamepad.
+
+- **View (M8-21, `FlightView`):** `controls/flight_view` = `auto`, `behind` or `above` (Settings → Controls → Flight camera). V
+  or a click of the right stick switches it in flight and stores the choice. `auto` = behind the aircraft in training flights
+  (dogfight, test flight) and, on a computer, in missions; from above in missions on touch screens. Duels are always
+  seen from above. The view changes the picture only: flight, aiming and replays are the same.
+
 ## 2. HUD (landscape, safe-area aware)
 
 ```
 ┌──────────────────────────────────────────────────────────────┐
-│ [II]  Objective: Destroy fuel tanks 2/4      ⏱ 04:12  ★★☆   │
-│                                                              │
-│                   (world, aim cone, lead marker)             │
-│  (RAD ⭕ / ⊙)                   HP ████░░ Band: MID  (WM) [+]│
-│                                Ammo ∞  Msl 3    (SP)  [−]   │
-│                                              (2nd) (FIRE)    │
+│ (II) ⚑ ▸ Destroy fuel tanks 2/4               ⏱ 04:12  ★★☆ │
+│      ★ ▸ Shoot down the fighter                        [ + ] │
+│              Golden tutorial prompt                    (THR) │
+│    ___            (gunsight)                    (SP)   [ − ] │
+│   /   \                                                      │
+│  ( ⊙▲  )      HP 100 % ▮▮▮▮▮▮▮▮▮▮               (2ND) (FIRE) │
+│   \___/       ▯ Band: MID 120 m  ∞  4  3                     │
 └──────────────────────────────────────────────────────────────┘
 ```
 
-- The touch radar sits 4 dp from the left and bottom safe edges at every scale. The joystick is a concentric
-  ring. The radar stays visible beneath the lightly filled stick ring; touches outside the inner
-  ring are not consumed by the stick.
-- The Linux desktop mission radar is 360 × 360 layout units, twice the previous diameter.
-  This changes presentation only. Touch mode uses the shared control geometry.
-- Off-screen target indicators at screen edges, colour-coded (red enemy, yellow objective, blue ally).
+- The layout follows the owner's picture (M8-19) and is the same on phones, tablets and computers. Low or narrow screens
+  shrink all controls together (`TouchLayout.scale`, at least 60 %); `HudStatusPanel` fits between stick and buttons.
+- **View from behind (M8-21, `PilotHud`, after `ui_neu_training_design.webp`):** on a computer the instruments replace the
+  flight controls. Top edge: objectives and clock on glass panels, between them the compass (`CompassBand`, 120° wide) with the
+  directions of enemies and objectives and the distance to an objective. Left: `ThrustGauge` (airspeed that the throttle asks for as a
+  share of the top speed, climb rate -50 to +50 m/s). Right: `MapScope`, the radar with north up, a photograph of the terrain
+  (`MapPhoto`, one picture per flight, none headless) and the camera's field of view. Middle: gunsight with a pitch ladder and
+  `SightLabel` (weapon state, target or nearest objective with its distance). Below: radio with the voice channel's level, and `PilotStatus`
+  (health, band, height, speed in km/h, ammunition). Every value comes from the game. Beside touch controls only the compass and the
+  ladder are added; a compass narrower than 300 units is hidden and the edge arrows return.
+- The radar lies inside the stick, up to 33 dp from the side edge and 4 dp from the bottom edge. The inner ring (57 % of
+  the radius) takes the stick; touches outside it are not consumed.
+- Off-screen target indicators at screen edges, colour-coded (red enemy, yellow objective, blue ally); they keep clear of texts and controls.
 - Gunsight (M8-10, `HudGunsight`): a ring on the flight path, along which the guns fire (M8-12), at a fixed place on the screen because the guns
   reach 650 m and the view about 30 m ahead. The diamond shows the lead direction at the same distance: turn until
   it is inside the ring. Double ring and red = a round fired now hits. ▲ / ▼ with metres = the target is too high
@@ -74,8 +96,8 @@ components: M3-12). Objective tracker (state icon ▸/✓/✗, `(2)` secondary, 
 time still to hold for SurviveFor; hidden objectives appear when activated), timer (remaining with a
 time limit, else elapsed) with stars preview (the stars a success now would give), HP with bar, band,
 ammo/missiles/flares, heading-up `RadarView` (1.5 km, 10 Hz; enemy red, ally blue, aircraft round,
-ground square, objectives yellow diamonds; in touch mode it shares the joystick center and hides
-its intermediate range ring), `OffscreenIndicators` (enemy aircraft and active
+ground square, objectives yellow diamonds; it shares the centre of the flight stick, which
+supplies its glass and rings), `OffscreenIndicators` (enemy aircraft and active
 objective markers: edge arrow + band letter or ◆ + distance quantised to 10 m / 0.1 km, objective
 diamond on screen), `LockWarning` (red border pulse + triangle + LOCK / SAM LOCK (M4-05) / MISSILE text), radio box
 (`SPEAKER: text`, queued, `duration_s`; on touch screens under the mission prompt, above the aircraft and clear of radar and action buttons, on desktop above the status panel) and the end banner. Updates: signals for objectives, radio,
@@ -128,7 +150,7 @@ CJK font covers every character; `validate_content` checks every content key in 
 Rule L6 (M8-09) of `check_i18n.py` rejects literal player-visible text in `src/ui/**/*.gd` (a string with a
 letter passed to `UiKit.button/label/stepper` or assigned to `.text`): use `tr("KEY")`, or
 `TranslationServer.translate` in static functions. Exempt: `src/ui/debug/`, `layout_audit.gd`, the title
-"Sky Clans %s" and the tier code "T%d". Text built in a variable first is not caught: review it by hand.
+"Skies of Clans v%s" and the tier code "T%d". Text built in a variable first is not caught: review it by hand.
 
 **Leaving and multiplayer.** `Exit game` is the last main menu button (`MainMenu.exit_game()`); it is
 hidden on iOS, where Apple does not allow an app to close itself. `Multiplayer` opens the
@@ -205,11 +227,84 @@ with each device in CI.
 
 ## Main menu
 
-The launcher icons come from the project logo `res://icon.svg`; the main menu shows the original picture of the same logo
-(`assets/ui/screens/ui_neu_menu_logo.png`, emblem cut out, transparent around it; source in `source_assets/`, both supplied by the author),
-at most 38 % of the screen width and 78 % of its height, narrowed horizontally by `LOGO_X_SCALE` in `main_menu.gd`.
-The background is a picture of riveted aircraft skin whose average colour is the menu colour
-`#172127`. It covers every screen shape and is generated by `tools/gen_menu_background.py`.
-Help and Credits share a panel with keyboard, gamepad and Android back navigation.
+The main menu follows the owner's picture `source_assets/ui/screens/ui_neu_menu_design.jpg` one to one (M8-13):
+emblem on the left, on the right the heading "SKIES OF CLANS" with its gold ornament, a gold `Continue` (only with a
+saved slot), steel-blue buttons in rows of one, two, three and three, and the version line. `tools/gen_menu_art.py` cuts the background, emblem and
+button frames out of that picture without their texts; every text is a live label in the current language.
+
+- The column is centred at 77.6 % of the width (`COLUMN_CENTER_X`), the emblem at `LOGO_CENTER`. At the design's shape
+  (2738 x 1408) the positions match the picture.
+- Phones: rows keep at least 48 dp (`UiKit.TOUCH_TARGET`), so buttons are relatively taller than in the picture. Below
+  `TIGHT_HEIGHT` and `SMALL_HEIGHT` units the gaps and the heading shrink so that the menu fits without scrolling.
+- Narrower than `SIDE_BY_SIDE_WIDTH` units the emblem stands above the column. Wide pages (Help, Credits, Settings) move it aside and never
+  cover it.
+- `Continue` has the focus when the menu opens; the yellow focus ring appears with the first key or gamepad input.
+
+## Campaign map, briefing and hangar
+
+These three screens follow the owner's pictures `source_assets/ui/screens/ui_neu_{map,briefing,hangar}_design.*` one to
+one (M8-14). `tools/gen_screen_art.py` cuts frames, panels, pictograms and backgrounds out of them without texts and
+numbers; everything that carries information is live game data in the current language.
+
+- **Campaign map:** the relief picture lies over sectors in the colour of their owner, so a won sector turns blue under
+  the same terrain. Front line, links and mission nodes are drawn from `CampaignDef`. A finished mission shows a star.
+  Sector names appear where they fit between the nodes. Narrow phones stretch the map in height (down to 1.3 : 1) so
+  that the nodes keep 48 dp without overlapping.
+- **Briefing:** the map is an aerial picture of the mission's real terrain (`assets/ui/briefing/`, rendered by
+  `tools/gen_briefing_art.tscn`; run it again after changing a map, its markers or an airframe). Rulers, compass, route,
+  numbered targets, objective areas and the count of targets come from the mission data.
+- **Hangar:** the selected aircraft is the game's own 3D model on the painted turntable. Drag or wheel turns and
+  zooms it, the three buttons zoom in, zoom out and let it rotate. The lamps on an upgrade button show its level. On
+  phones the buttons stand above the model and the turntable lies behind the stat bars.
+
+## Multiplayer windows and save slots
+
+They follow the owner's pictures `source_assets/ui/screens/ui_neu_{mp_home,mp_host,mp_code,slots}_design.jpg` one to one
+(M8-15). `tools/gen_window_art.py` cuts frames, plates, buttons, keys and pictograms out of them; texts, codes and
+numbers are live.
+
+- **Window (`MenuWindow`):** riveted frame in the middle of the safe area with title plate, contents and buttons at its
+  foot. It has the height of the picture and grows to the height of the screen; longer contents scroll. A long title
+  takes a smaller size and moves the wings out to the ends of the plate. Every Multiplayer page uses it.
+- **Waiting:** hosting, searching and connecting use the tall window with a second plate and a turning ring. Hosting
+  shows the room code (Internet) or the code of every network address of the device (Wi-Fi) on the cyan display.
+- **Code entry:** one mark per character, the next one bright; 33 keys of at least 48 dp. The key under the focus is
+  golden. A hardware keyboard types directly.
+- **Save slots (`SlotCard`):** a saved campaign is a golden card with missions done and in total, credits, sectors and a bar
+  of the campaign's progress. An empty slot is a steel card with a plus sign; an unreadable one is dark, shows its
+  error in red and cannot be chosen.
+
+## Dogfight setup, campaign report, act report and aircraft swap
+
+They follow `source_assets/ui/screens/ui_neu_{dogfight,finale,swap}_design.*` one to one (M8-20); the act report has no
+picture and takes the window of the campaign report. `tools/gen_finale_art.py` cuts the frames and pictograms.
+
+- **Campaign report (`CreditsScreen`):** the epilogue stands still. The small plate shows design and direction for 12 s and
+  then every other credit, including the third-party attributions, for 3 s each; after the last one the main menu opens.
+- **Aircraft swap (`HangarOverlay`):** a `MenuWindow` over the stopped mission. The pictogram shows the role of the aircraft.
+
+## Pause, results, cinematics, settings, help and credits
+
+They follow the owner's pictures
+`source_assets/ui/screens/ui_neu_{pause,pause_settings,results,help,credits,cinematics,settings}_design.jpg` one to one (M8-17).
+`tools/gen_dialog_art.py` cuts plates, buttons, switches, tabs and pictograms out of them; texts and numbers are
+live and in one language.
+
+- **Window:** `MenuWindow` with the narrower styles `DIALOG` (pause, its settings, quit question, results) and `ARCHIVE`
+  (cinematics, with a footer). They are as tall as their contents and scroll when the screen is too low.
+- **Results (`ResultsBoard`):** earned stars are golden, the others dark. A lost mission has no laurels; an unsaved
+  result shows the reason in red in place of the credits plate.
+- **Cinematics:** the film under the focus is golden and shows its play caption.
+- **Settings:** every row is framed; sliders show their value, a choice row opens its list anywhere it is touched.
+- **Help and Credits (`InfoPage`):** pages beside the emblem. Credits name the author of the third-party aircraft model,
+  as its licence (CC BY 4.0) asks.
+- **Focus:** windows open with the focus on their first button; the yellow ring appears with the first key or gamepad
+  input.
+- **Touch controls (`TouchControls`):** the metal art fills the circles and the lever of `TouchLayout`; sizes, opacity and
+  touch areas are those of the settings.
+
+Launcher icons come from the logo picture in `source_assets/branding/` through `tools/gen_app_icons.py`, which also
+traces `icon.svg` from it.
+Help and Credits work with keyboard, gamepad and Android back navigation.
 Back restores the previous button focus. The current build has no ad SDK.
 See the [Android placement plan](11-android-admob.md) for the proposed opt-in build variant.

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 """Tests of tools/gen_red_citadel_maps.py (Act IV maps M16-M20, M7-05): determinism, a play area low
 enough for the absolute altitude bands, marker placement, SAM and flak stand-off distances, the
 convoy lane and unit model budgets; the user's citadel model is placed but never written."""

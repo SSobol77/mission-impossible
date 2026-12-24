@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 """Generate the shared palette texture from the hex table in docs/assets/11-art-bible.md §2.
 
 Layout: 16×16 grid of 16 px swatches (256×256 PNG). Base colours are taken from the doc table

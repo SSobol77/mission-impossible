@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Moves objective `objective_id` from INACTIVE to ACTIVE (no effect in any other state).
 class_name ActivateObjectiveActionDef
 extends TriggerActionDef

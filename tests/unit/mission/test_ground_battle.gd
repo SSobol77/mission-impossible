@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Lane ground battle (M4-04): stalemate of a symmetric battle over 20 seeds, determinism, capture by
 ## presence, rock-paper-scissors, unit cap, truck losses, aircraft damage path and presentation.
 extends GdUnitTestSuite

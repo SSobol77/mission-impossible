@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Runtime state of one trigger: fires when its conditions hold and it is armed, at most
 ## `max_fires` times; after firing it re-arms only once the conditions stop holding (edge).
 class_name TriggerRuntime

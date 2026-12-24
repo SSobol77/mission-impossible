@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## True while (or once) a unit of `who` is inside the area marker.
 class_name AreaEnterConditionDef
 extends TriggerConditionDef

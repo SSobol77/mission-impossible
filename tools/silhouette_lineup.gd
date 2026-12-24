@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Greyscale screenshot check of the faction models at minimum zoom (M4-07, art bible §9). Places
 ## the Red models in the front row and their Blue counterparts behind, looks at them with the chase
 ## camera's pitch and field of view from the farthest gameplay distance and saves the frame in colour
@@ -18,7 +18,7 @@ const AIR_RED: Array[String] = [
 ]
 const AIR_BLUE: Array[String] = [
 	"res://assets/aircraft/blue/scout_t1/ac_blu_scout_t1.glb",
-	"res://assets/aircraft/blue/fighter_t1/ac_blu_fighter_t1.glb",
+	"res://assets/aircraft/blue/fighter_t1_la/ac_blu_fighter_t1_la.glb",
 	"res://assets/aircraft/blue/bomber_t1/ac_blu_bomber_t1.glb",
 ]
 const GROUND_RED: Array[String] = [

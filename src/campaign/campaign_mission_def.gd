@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## A mission node on the campaign map (M5-04): which mission it opens, where it sits, which act it
 ## belongs to and which missions must be completed first.
 class_name CampaignMissionDef

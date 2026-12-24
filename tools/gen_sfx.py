@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 """Generate the core SFX library (M2-11) procedurally: WAV 48 kHz, 16-bit, mono.
 
 Every sound is synthesised from seeded noise and oscillators, so the files are own work

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Destroy units: map-placed targets (by marker id) and/or every unit of a spawn group.
 class_name DestroyTargetsDef
 extends ObjectiveDef

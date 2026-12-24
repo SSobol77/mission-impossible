@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 class_name Diagnostics
 extends RefCounted
 ## Local-only error reporting (M8-06, ADR-011 in docs/02-tech-stack.md). The game sends nothing over the
@@ -18,7 +18,7 @@ const IP_PATTERN: String = (
 	"\\b\\d{1,3}(\\.\\d{1,3}){3}\\b"
 	+ "|(?<![\\w:])(?=[0-9a-fA-F:]*::|([0-9a-fA-F]+:){7})[0-9a-fA-F:]*[0-9a-fA-F](?![\\w:])"
 )
-const HEADER: String = "Sky Clans diagnostic report"
+const HEADER: String = "Skies of Clans diagnostic report"
 
 
 ## Engine and device facts as "key" -> text, in report order. `tier` is the effective quality tier

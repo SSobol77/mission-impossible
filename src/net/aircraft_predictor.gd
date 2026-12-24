@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Guest-side prediction and correction of one aircraft (docs/12-multiplayer.md §3.1).
 ##
 ## The host's state is always older than what the guest shows. `correct_own` replays the guest's

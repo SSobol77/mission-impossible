@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 # Store screenshots (M8-05): captures every store device profile in English and Polish, then
 # assembles the upload sets and the Play feature graphic with tools/store_assets.py.
 #   tools/capture_store_screenshots.sh [OUT_DIR]      (default build/store; raw captures in OUT_DIR/raw)
@@ -7,7 +7,7 @@
 # briefing, hangar, mission HUD with touch controls, results; throwaway save, never the player's) and
 # four stills of the trailer cinematic (tools/capture_cinematic.tscn, subtitles in that language).
 # Profiles (window pixels, UI height in dp) must match PROFILES in tools/store_assets.py.
-# Needs godot 4.8, xvfb-run, rsvg-convert and Pillow. About 2 minutes per profile and language.
+# Needs godot 4.8, xvfb-run and Pillow. About 2 minutes per profile and language.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 OUT="${1:-build/store}"

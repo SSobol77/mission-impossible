@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Spawn spike probe (M3-04 acceptance: spawning 30 ground units causes no frame spike > 4 ms).
 ##
 ## A Spawner prewarmed for one group of 30 Red AA guns (load time), a Blue aircraft circling over

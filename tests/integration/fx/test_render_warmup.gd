@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## RenderWarmup (QA F1): everything a fight can show is drawn once at mission start, without
 ## touching the pools, and the proxies are gone after a few frames.
 extends GdUnitTestSuite

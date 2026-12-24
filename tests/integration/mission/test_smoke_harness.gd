@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Building blocks of the mission smoke-test harness (M3-11, tools/smoke_missions.gd): mission
 ## discovery, intent recording and sequential replay, and the gameplay state hash.
 ## The full record/replay run over every mission is a CI step (`tools/smoke_missions.tscn`).
@@ -120,3 +120,12 @@ func test_hash_detects_partial_progress_ground_control_and_random_draws() -> voi
 	var before: String = MissionSmokeHarness.state_hash(sandbox, controller)
 	stream.randi()
 	assert_str(MissionSmokeHarness.state_hash(sandbox, controller)).is_not_equal(before)
+
+
+func test_parts_cover_every_mission_once() -> void:
+	var all: PackedStringArray = MissionSmokeHarness.discover_missions(MissionSmokeHarness.MISSIONS_DIR)
+	var joined: PackedStringArray = MissionSmokeHarness.part_of(all, "1/2")
+	joined.append_array(MissionSmokeHarness.part_of(all, "2/2"))
+	joined.sort()
+	all.sort()
+	assert_array(joined).is_equal(all)

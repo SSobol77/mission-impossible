@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 """Check the language files `i18n/<tag>.json` (M7-08, docs/06-controls-ux.md "Localisation").
 
 Format of one file::
@@ -48,7 +48,7 @@ DEFAULT_SRC = ROOT / "src" / "ui"
 UI_EXEMPT_DIRS = ("debug",)
 UI_EXEMPT_FILES = ("layout_audit.gd",)
 # Literal text that is the same in every language: the game title and the tier code (T1-T3).
-UI_ALLOWED = ('"Sky Clans %s"', '"%s · T%d"')
+UI_ALLOWED = ('"Skies of Clans v%s"', '"%s · T%d"')
 RE_PLACEHOLDER = re.compile(r"%[-+0 #]*\d*(?:\.\d+)?[sdfixXc%]|\{[A-Za-z_]\w*\}")
 
 

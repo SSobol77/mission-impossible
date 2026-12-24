@@ -26,6 +26,7 @@ front line of the campaign.
 
 - Full 3D scene (low-poly, flat/vertex-colour shading, ~300–2,500 tris per aircraft) rendered by a
   **fixed-pitch oblique chase camera** (≈55–65° pitch, yaw follows aircraft heading with damping).
+  Since M8-21 a second camera behind the tail shows the horizon (default in training flights and on computers).
 - Gameplay is resolved on a **horizontal plane (XZ) plus a continuous altitude** flown with the
   elevator stick (M8-10). Three bands around fixed heights decide what AA, bombs, missiles and missions see:
   - `LOW` (≈ 30 m): ground attack, bombing runs, exposed to all AA, can hide behind terrain.
@@ -117,8 +118,8 @@ play over the Internet by room code is implemented (M9-09); Bluetooth play follo
 
 | ID | Question | Default until decided |
 |----|----------|-----------------------|
-| D-1 | Final public title | **Decided 2026-12-19 by the owner: "Sky Clans"** (store name, launcher label, Flatpak/desktop name). The owner runs the trademark search in the target markets before submission (M8-08). Icon set: `assets/branding/` from the logo `icon.svg` (`tools/gen_app_icons.py`, M8-03). |
+| D-1 | Final public title | **Decided 2026-12-23 by the owner: "Skies of Clans"** (store name, launcher label, Flatpak/desktop name; replaces the working title "Sky Clans"). **Technical names stay (owner, 2026-12-24):** the application ID `com.glaeron.skyclans` (it cannot change after the first store upload) and the Internet play address `sky-clans-signal.glaeron.workers.dev` (it is built into installed versions). For the same reason, continuity of installs, the Flatpak ID `io.github.ssobol77.SkyClans`, file names `sky-clans*`, `SkyClans.py` and the Linux save directory `app_userdata/Sky Clans` keep the old form. The owner runs the trademark search in the target markets before submission (M8-08). Icon set: `assets/branding/` from the logo `icon.svg` (`tools/gen_app_icons.py`, M8-03). |
 | D-2 | Business model | Current build stays ad-free. Future Android AdMob placements are [planned separately](11-android-admob.md). |
 | D-3 | Red campaign in v1.0 or post-launch | Post-launch |
 | D-4 | Tilt controls offered | Optional, off by default |
-| D-5 | Code license | **Decided: GPL-2.0** (repository `LICENSE`). Risk: Apple App Store terms are widely considered incompatible with GPL distribution (precedent: VLC removed from App Store in 2011). Before iOS release (M6-02/M8-05) either confirm all copyright holders accept App Store distribution (additional permission / exception clause) or dual-license. Godot itself is MIT, no conflict. Publisher on Play and the App Store: Glaeron LLC (owner, 2026-12-22, [store/publisher.md](store/publisher.md)). |
+| D-5 | Code license | **Decided 2026-12-24 (owner): proprietary, "© 2027 Glaeron LLC. All rights reserved."** (repository `LICENSE`, SPDX `LicenseRef-Glaeron-Proprietary`, M8-18). It replaces GPL-2.0-only and removes the conflict with the App Store terms. Copies that somebody took from the public repository before that day stay under GPL-2.0; a licence that was given cannot be taken back. Third-party parts keep their licences (MIT, MPL-2.0, Apache-2.0, BSD, OFL, CC BY). Publisher on Play and the App Store: Glaeron LLC (owner, 2026-12-22, [store/publisher.md](store/publisher.md)). |

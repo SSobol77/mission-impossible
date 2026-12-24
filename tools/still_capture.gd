@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Still frames for store screenshots (M8-05): saves the viewport as PNG at given elapsed times.
 ## Env: CAPTURE_STILLS (comma list of seconds, e.g. "6,12.5"), CAPTURE_STILL_DIR (output folder),
 ## CAPTURE_STILL_PREFIX (file name prefix, default "still"). Files: <prefix>_<index>.png.

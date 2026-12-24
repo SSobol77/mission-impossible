@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 """Unit tests for tools/check_assets.py and tools/gen_palette.py."""
 
 from __future__ import annotations
@@ -40,6 +40,19 @@ class CheckAssetsTest(unittest.TestCase):
 
     def tearDown(self) -> None:
         self._tmp.cleanup()
+
+    def test_failed_import_is_reported(self) -> None:
+        picture = self.root / "assets/ui/ui_neu_lamp.png"
+        picture.parent.mkdir(parents=True)
+        picture.write_bytes(b"png")
+        (self.root / "assets/generated_assets.txt").write_text("assets/ui/ui_neu_lamp.png | tool\n")
+        record = picture.with_name(picture.name + ".import")
+        record.write_text('[remap]\nimporter="texture"\nvalid=true\n')
+        self.assertEqual(check_assets.check(self.root), [])
+        record.write_text('[remap]\nimporter="texture"\nvalid=false\n')
+        problems = check_assets.check(self.root)
+        self.assertEqual(len(problems), 1)
+        self.assertIn("A5", problems[0])
 
     def test_valid_asset_with_source(self) -> None:
         make_glb(self.root / "assets/aircraft/blue/fighter_t1/ac_blu_fighter_t1.glb", 2000)

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 extends GdUnitTestSuite
 
 ## Viewport sizes produced by stretch mode canvas_items/expand on phone and tablet aspect ratios,
@@ -130,9 +130,10 @@ func _describe(l: TouchLayout) -> String:
 func test_combined_control_hugs_safe_bottom_corner_at_all_scales() -> void:
 	for layout: TouchLayout in _all_layouts():
 		var safe: Rect2 = layout.safe_rect
-		var inset: float = 4.0 * layout.px_per_dp
+		var unit: float = layout.px_per_dp
 		var centre: Vector2 = layout.stick_center
 		var edge: float = safe.end.x - centre.x if layout.left_handed else centre.x - safe.position.x
-		assert_float(edge - layout.radar_radius).is_equal_approx(inset, 0.001)
-		assert_float(safe.end.y - centre.y - layout.radar_radius).is_equal_approx(inset, 0.001)
+		# At the bottom; at the side up to the distance of the owner's picture (M8-19) where there is room.
+		assert_float(edge - layout.radar_radius).is_between(4.0 * unit - 0.001, 33.0 * unit * layout.scale + 0.001)
+		assert_float(safe.end.y - centre.y - layout.radar_radius).is_between(2.0 * unit, 4.0 * unit + 0.001)
 		assert_bool(layout.in_stick_zone(centre)).is_true()

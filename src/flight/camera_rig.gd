@@ -1,5 +1,6 @@
-# SPDX-License-Identifier: GPL-2.0-only
-## Oblique chase camera (GDD §3, docs/backlog M1-06).
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
+## Chase camera (GDD §3, docs/backlog M1-06) with two views: ABOVE, oblique with the ground filling the screen, and
+## BEHIND (M8-21), low behind the tail with the horizon in view. Switching glides from one to the other.
 ##
 ## Fixed pitch, yaw following the target heading through a critically damped spring, distance by
 ## altitude (closer at LOW), look-ahead in the flight direction and trauma-based screen shake.
@@ -8,6 +9,8 @@
 ## The rig's own physics interpolation is off because it is moved every rendered frame.
 class_name CameraRig
 extends Node3D
+
+enum View { ABOVE = 0, BEHIND = 1 }
 
 const SHAKE_REDUCED_FACTOR: float = 0.25
 ## Vertical part of the up vector below which the nose no longer shows the heading. Climbing at full
@@ -22,6 +25,12 @@ const LEVEL_LIMIT: float = 0.1
 @export_range(5.0, 300.0, 0.5, "suffix:m") var distance_low: float = 38.0
 @export_range(5.0, 300.0, 0.5, "suffix:m") var distance_mid: float = 50.0
 @export_range(5.0, 300.0, 0.5, "suffix:m") var distance_high: float = 66.0
+## BEHIND: angle at which the camera looks down on the aircraft, its own pitch below the horizon and its distance.
+@export_range(5.0, 50.0, 0.5, "suffix:deg") var behind_elevation_deg: float = 26.0
+@export_range(0.0, 40.0, 0.5, "suffix:deg") var behind_pitch_deg: float = 16.5
+@export_range(5.0, 100.0, 0.5, "suffix:m") var behind_distance: float = 24.0
+## Time to glide from one view to the other.
+@export_range(0.05, 3.0, 0.05, "suffix:s") var view_change_time: float = 0.6
 ## Smoothing time of the yaw spring (time to cover most of a heading change).
 @export_range(0.01, 2.0, 0.01, "suffix:s") var yaw_smooth_time: float = 0.35
 ## Focus point lead along the flight direction at cruise speed, as a share of the follow distance
@@ -37,6 +46,9 @@ const LEVEL_LIMIT: float = 0.1
 
 var yaw: float = 0.0
 var trauma: float = 0.0
+var view: View = View.ABOVE
+## 0 = ABOVE, 1 = BEHIND, between them while the view changes.
+var view_blend: float = 0.0
 
 var _yaw_velocity: float = 0.0
 var _look: Vector3 = Vector3.ZERO
@@ -76,6 +88,7 @@ func snap() -> void:
 	_look_velocity = Vector3.ZERO
 	_last_target_pos = xf.origin
 	_initialized = true
+	view_blend = float(view)
 	_place(xf.origin, 0.0)
 
 
@@ -98,9 +111,17 @@ func _process(delta: float) -> void:
 	var lead_result: Array[Vector3] = smooth_damp_vec3(_look, lead, _look_velocity, look_ahead_smooth_time, delta)
 	_look = lead_result[0]
 	_look_velocity = lead_result[1]
+	view_blend = move_toward(view_blend, float(view), delta / view_change_time)
 	_shake_time += delta
 	trauma = maxf(trauma - shake_decay * delta, 0.0)
 	_place(xf.origin, delta)
+
+
+## Changes the view: glides there, or jumps with `at_once`.
+func set_view(p_view: View, at_once: bool = false) -> void:
+	view = p_view
+	if at_once:
+		view_blend = float(view)
 
 
 ## Follow distance for a target at `height`: piecewise linear between the band distances, so the
@@ -154,14 +175,15 @@ static func smooth_damp_vec3(
 
 
 func _place(target_pos: Vector3, _delta: float) -> void:
-	var focus: Vector3 = target_pos + _look
-	var distance: float = distance_for_height(target_pos.y)
+	var share: float = smoothstep(0.0, 1.0, view_blend)
+	var focus: Vector3 = target_pos + _look * (1.0 - share)
+	var distance: float = lerpf(distance_for_height(target_pos.y), behind_distance, share)
 	var yaw_rad: float = deg_to_rad(yaw)
-	var pitch_rad: float = deg_to_rad(pitch_deg)
+	var pitch_rad: float = deg_to_rad(lerpf(pitch_deg, behind_elevation_deg, share))
 	var forward_flat: Vector3 = Vector3(sin(yaw_rad), 0.0, -cos(yaw_rad))
 	var offset: Vector3 = -forward_flat * cos(pitch_rad) * distance + Vector3.UP * sin(pitch_rad) * distance
 	global_position = focus + offset
-	look_at(focus, Vector3.UP)
+	rotation = Vector3(-deg_to_rad(lerpf(pitch_deg, behind_pitch_deg, share)), -yaw_rad, 0.0)
 	_apply_shake_offset()
 
 

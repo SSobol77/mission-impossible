@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 """Generate icon set v1 (M3-12, docs/assets/14-ui.md §5) as SVG: 64 dp grid, 2 dp stroke, filled glyphs.
 
 Every glyph is built from simple geometry in this file, so the icons are own work and
@@ -466,6 +466,29 @@ def u_globe() -> str:
     return ring(32, 32, 25, 4) + meridian(11) + "".join(parallels)
 
 
+def magnifier(sign: str) -> str:
+    return ring(27, 27, 19, 4.5) + line([(41, 41), (57, 57)], 7) + sign
+
+
+def u_zoom_in() -> str:
+    return magnifier(rect(17, 25, 20, 4, 1) + rect(25, 17, 4, 20, 1))
+
+
+def u_zoom_out() -> str:
+    return magnifier(rect(17, 25, 20, 4, 1))
+
+
+def u_rotate() -> str:
+    """Two crossing orbits with arrowheads: turns the 3D model of the hangar."""
+    def orbit(rx: float, ry: float) -> str:
+        return (
+            f'<ellipse cx="32" cy="32" rx="{_f(rx)}" ry="{_f(ry)}" fill="none" stroke="{GLYPH}" '
+            f'stroke-width="{_f(STROKE * 1.5)}"/>'
+        )
+
+    return orbit(27, 11) + orbit(11, 27) + poly([(44, 36), (55, 42), (44, 50)]) + poly([(15, 14), (22, 2), (27, 15)])
+
+
 UI: dict[str, Callable[[], str]] = {
     "settings": u_settings,
     "pause": u_pause,
@@ -481,6 +504,9 @@ UI: dict[str, Callable[[], str]] = {
     "wind": u_wind,
     "night": u_night,
     "globe": u_globe,
+    "zoom_in": u_zoom_in,
+    "zoom_out": u_zoom_out,
+    "rotate": u_rotate,
 }
 
 

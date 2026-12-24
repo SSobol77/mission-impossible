@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Seeded, stream-split random number service (autoload `Rng`, ADR-009).
 ##
 ## Gameplay code must never call the global randf()/randi(); it asks for a named stream instead:

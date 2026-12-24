@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Guest side of a running duel: own aircraft predicted, everything else shown as the host decided
 ## (docs/12-multiplayer.md §3).
 ##

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Complete motion state of a FlightModel: two models with equal definitions, wind, motion and intents
 ## stay equal. Used by the network duel to restore and compare states (docs/12-multiplayer.md §3.1).
 class_name FlightMotion

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Boot scene: first scene the engine runs. Hands over to the main menu.
 ## Kept minimal so that start-up cost stays below the cold-start budget (docs/07 §5).
 extends Node

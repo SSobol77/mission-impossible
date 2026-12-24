@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Current mission weather (M7-02): the blended values of a WeatherDef target, advanced in the fixed
 ## tick by MissionWeather. Gameplay reads it through the static queries (`wind_now()`,
 ## `radar_factor()`, `tracer_emphasis_now()`), which return calm, full-range values when no mission

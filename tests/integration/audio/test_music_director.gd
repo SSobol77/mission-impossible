@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## MusicDirector (M7-06): stems play in lockstep through one AudioStreamSynchronized; intensity
 ## changes wait for the next bar line and ramp stem gains over the crossfade time without restarting
 ## the stream (no gap); track changes crossfade decks; stingers replace the track; the Music bus

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Duel rules and match flow (M9-05, docs/12-multiplayer.md §1): two DuelGame nodes, host and guest,
 ## linked by the loopback transport and stepped by hand.
 extends GdUnitTestSuite

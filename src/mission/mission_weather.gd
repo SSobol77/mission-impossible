@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Mission weather driver (M7-02): owns the mission's WeatherState, advances it in the fixed tick
 ## (before aircraft and pools, so every unit sees the same wind in a tick) and applies its
 ## presentation to the map: fog distances (visibility), sun, ambient, fog and sky colours (light

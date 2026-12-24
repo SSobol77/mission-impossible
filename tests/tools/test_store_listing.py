@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 """Tests of the M8-05 store listing: text limits (docs/store/listing-*.md) and tools/store_assets.py."""
 
 from __future__ import annotations

@@ -9,7 +9,7 @@ data from this app.** The product page then shows the label **"Data Not Collecte
 
 Why this is correct under Apple's definitions: "collect" means transmitting data off the device
 in a way that lets the developer or a partner access it beyond the time needed to serve the
-request. Sky Clans has no SDKs and no accounts. A multiplayer duel exchanges game state directly with the
+request. Skies of Clans has no SDKs and no accounts. A multiplayer duel exchanges game state directly with the
 other player's device ([docs/12](../12-multiplayer.md) §6). Internet play first uses our signalling service at
 Cloudflare: it handles the IP addresses of the two devices only to answer this request, in memory, without
 logs, so it does not "collect" them in this sense. Saves, settings and the technical log stay in the app container.
@@ -37,11 +37,11 @@ required-reason API use is not declared.
 
 | Item | Answer |
 |------|--------|
-| Privacy Policy URL | Sky Clans page on glaeron.com with [privacy-policy.md](privacy-policy.md), not the company policy ([publisher.md](publisher.md) G1). |
+| Privacy Policy URL | Skies of Clans page on glaeron.com with [privacy-policy.md](privacy-policy.md), not the company policy ([publisher.md](publisher.md) G1). |
 | Seller / support | Glaeron LLC, Support URL <https://glaeron.com>, contact@glaeron.com ([publisher.md](publisher.md)). |
-| License Agreement | Custom: [terms-of-use.md](terms-of-use.md) (keeps the GPL rights; Apple's standard EULA alone would add restrictions). |
+| License Agreement | Apple's standard EULA (no custom agreement: a custom one must repeat Apple's minimum terms). [terms-of-use.md](terms-of-use.md) is linked from the listing. |
 | User Privacy Choices URL | Not needed (no data collected). |
 | Sign in with Apple / account deletion | Not applicable (no accounts). |
 | Local Network prompt | `NSLocalNetworkUsageDescription`, English in the iOS preset, translated in `packaging/ios/<language>.lproj/` (added to the app by `addons/ios_info_strings`). Shown on the first use of Multiplayer. |
 | Notes for App Review | Multiplayer needs two devices: on the same Wi-Fi network, or on any networks with a room code (choose Internet). Bluetooth is shown as an inactive, planned option. The campaign needs no network. |
-| Export compliance (encryption) | **Owner decision for each upload.** The app contains Mbed TLS (in the engine and in the WebRTC library) and encrypts internet duels with it: a standard algorithm that is not the one in iOS. For that case [Apple's table](https://developer.apple.com/help/app-store-connect/reference/app-information/export-compliance-documentation-for-encryption/) asks for a French encryption declaration if the app is sold in France. The preset therefore no longer contains `ITSAppUsesNonExemptEncryption = false` (removed in M9-09), and App Store Connect asks the question. Options: file the declaration, or leave France out of the first release. US rules for published open-source encryption code also need a check by the publisher. |
+| Export compliance (encryption) | **Owner decision for each upload.** The app contains Mbed TLS (in the engine and in the WebRTC library) and encrypts internet duels with it: a standard algorithm that is not the one in iOS. For that case [Apple's table](https://developer.apple.com/help/app-store-connect/reference/app-information/export-compliance-documentation-for-encryption/) asks for a French encryption declaration if the app is sold in France. The preset therefore no longer contains `ITSAppUsesNonExemptEncryption = false` (removed in M9-09), and App Store Connect asks the question. Options: file the declaration, or leave France out of the first release. US export rules for the encryption also need a check by the publisher. |

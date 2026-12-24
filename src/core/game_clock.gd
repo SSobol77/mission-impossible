@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Mission time, pause and time scale (autoload `GameClock`).
 ##
 ## Mission time advances only in `_physics_process` (fixed 60 Hz tick) and only while not paused.

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 # Export the signed Android App Bundle (Gradle build, preset "Android Release") and verify it (M6-01).
 # Requirements: Godot 4.8 ($GODOT_BIN or `godot`), 4.8.stable export templates including
 # android_source.zip, JDK 17, Android SDK (platform 36, build-tools 36.1.0) configured in the Godot
@@ -53,7 +53,7 @@ if [ -z "${GODOT_ANDROID_KEYSTORE_RELEASE_PATH:-}" ]; then
 	password=$(head -c 24 /dev/urandom | base64 | tr -dc 'A-Za-z0-9')
 	keytool -genkeypair -keystore "$workdir/ci-test.keystore" -storetype PKCS12 -storepass "$password" \
 		-alias ci-test -keypass "$password" -keyalg RSA -keysize 2048 -validity 2 \
-		-dname "CN=Sky Clans CI test key (not for upload)" >/dev/null 2>&1
+		-dname "CN=Skies of Clans CI test key (not for upload)" >/dev/null 2>&1
 	export GODOT_ANDROID_KEYSTORE_RELEASE_PATH="$workdir/ci-test.keystore"
 	export GODOT_ANDROID_KEYSTORE_RELEASE_USER="ci-test"
 	export GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD="$password"

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Credit curve (M7-10): every upgrade of every Blue airframe is affordable by the end of Act IV
 ## with 70 % of the stars (first completions, expected kills), and not with clearly fewer stars.
 extends GdUnitTestSuite

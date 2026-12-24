@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Guest side of LAN discovery (docs/12-multiplayer.md §2.1): asks every address of the own /24
 ## network, one datagram each, spread over about a second and repeated while the search is open.
 ##

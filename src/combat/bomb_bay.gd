@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Bomb release logic of one aircraft (M4-02): ammo, release cadence and the band rule.
 ##
 ## Contract:

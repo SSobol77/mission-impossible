@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Role probe (M4-09): flies a CAS mission once per allowed aircraft with the scripted ground-attack
 ## pilot (StrikeInputSource): guns for scouts and fighters (the scout also taps Mark), bombs for
 ## bombers. Targets: living Red ground sites (AA, SAM, radar; nearest first) and Red ground battle

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Presentation of an aircraft model (M4-10, art bible §4, docs/assets/12 §5): the LOD0 model with
 ## an optional LOD1 child switched by visibility range (no per-frame code), the engine loop
 ## (`prop_spin` or `exhaust_pulse`) at a speed that follows the airspeed, and the charred `_dmg`
@@ -16,6 +16,8 @@ const PROP_REVS_AT_CRUISE: float = 6.0
 const EXHAUST_RATE_AT_CRUISE: float = 1.0
 const LOD1_NAME: StringName = &"ModelLOD1"
 const DAMAGED_MATERIAL_PATH: String = "res://assets/palette/pal_neu_material_dmg.tres"
+## A model with its own texture instead of the palette brings `<model>_dmg.tres` next to its LOD0 file.
+const DAMAGED_SUFFIX: String = "_dmg.tres"
 ## Hysteresis (m) around the LOD switch so a unit on the boundary does not flicker.
 const LOD_MARGIN: float = 10.0
 
@@ -35,6 +37,9 @@ var _damaged_material: Material = load(DAMAGED_MATERIAL_PATH) as Material
 ## `lod1_distance` from the camera, LOD1 meshes from there on.
 func setup(p_model: Node3D, lod1_scene: PackedScene, lod1_distance: float) -> void:
 	model = p_model
+	var own_damaged: String = model.scene_file_path.get_basename() + DAMAGED_SUFFIX
+	if model.scene_file_path != "" and ResourceLoader.exists(own_damaged):
+		_damaged_material = load(own_damaged) as Material
 	_meshes = mesh_instances(model)
 	if lod1_scene != null:
 		lod1 = lod1_scene.instantiate() as Node3D

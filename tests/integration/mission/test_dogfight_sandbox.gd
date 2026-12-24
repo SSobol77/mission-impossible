@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 extends GdUnitTestSuite
 
 const SCENE: String = "res://src/mission/dogfight_sandbox.tscn"
@@ -104,9 +104,10 @@ func test_autopilot_fight_runs_and_deals_damage() -> void:
 func test_hud_shows_status_and_feed() -> void:
 	_load({"fighters": 2, "aa_guns": 1, "difficulty": Difficulty.Level.RECRUIT})
 	var hud: CombatHud = _sandbox.get_node(^"CombatHud")
-	var text: String = hud.status_text()
-	assert_str(text).contains("Lives 2").contains("Kills 0").contains("Enemies 2/2").contains("AA 1/1")
-	assert_str(text).contains("Recruit")
+	assert_array(hud.status_lines()).contains_exactly(
+		["Enemy aircraft: 2 / 2", "AA guns: 1 / 1", "Lives: 2   Kills: 0"]
+	)
+	assert_int(hud.contacts.units.size()).is_equal(3)
 	assert_str(CombatHud.format_feed_line("blue_fighter_t1>red_fighter_t1", "blue_fighter_t1")).is_equal(
 		"You ✕ red_fighter_t1"
 	)
@@ -118,8 +119,9 @@ func test_hud_shows_status_and_feed() -> void:
 func test_markers_track_enemies_on_and_off_screen() -> void:
 	_load({"fighters": 2, "aa_guns": 0})
 	var hud: CombatHud = _sandbox.get_node(^"CombatHud")
-	var markers: ThreatMarkers = hud.get_node(^"Markers")
-	assert_int(markers.enemies.size()).is_equal(2)
+	assert_int(hud.contacts.units.size()).is_equal(2)
+	_sandbox.camera_rig.set_view(CameraRig.View.ABOVE, true)
+	_sandbox.camera_rig.snap()
 	var cam: Camera3D = _sandbox.camera_rig.camera
 	var size: Vector2 = cam.get_viewport().get_visible_rect().size
 	var player_pos: Vector3 = _sandbox.aircraft.flight.position

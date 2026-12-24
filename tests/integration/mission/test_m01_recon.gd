@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Mission M01 "Eyes on the River" (M3-09): the mission equips its scout, the recon camera is the
 ## scout's held special, photos need the camera, and the scripted route pilot reaches the fords.
 extends GdUnitTestSuite
@@ -137,6 +137,7 @@ func test_scout_marks_the_enemy_ahead_and_the_hud_shows_the_kit() -> void:
 	assert_bool(target.health.is_marked()).is_true()
 	assert_bool(hud.contacts.is_marked(enemy)).is_true()
 	hud._process(0.2)
+	hud.pilot_hud.status.refresh()
 	assert_bool(hud.camera_ring.visible).is_true()
 	var icon: HudCooldownIcon = _sandbox.get_node(^"MissionHud").find_child("Mark", true, false)
 	assert_bool(icon.visible).is_true()

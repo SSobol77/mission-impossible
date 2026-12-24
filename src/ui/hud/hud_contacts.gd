@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## What the mission HUD tracks (M3-06): the player, spawned units (from Spawner signals, no
 ## polling) and the ground positions of objective markers. Shared by the radar and the off-screen
 ## indicators; read-only.

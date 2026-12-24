@@ -1,9 +1,10 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Automatic layout checks for one screen at one viewport size (M6-08, docs/assets/14-ui.md §6).
 ##
 ## Walks the visible Controls under a root and reports, as text lines:
 ## - L1 `offscreen`: a control leaves the viewport (controls inside a ScrollContainer are checked
-##   through the container, since they may scroll);
+##   through the container, since they may scroll; pictures without input inside a control with
+##   `clip_contents` are cropped on purpose and checked through that control);
 ## - L2 `unsafe`: an interactive control leaves the safe area (display cutout, rounded corners);
 ## - L3 `small`: an interactive control is smaller than the 48 dp touch target on either axis;
 ## - L4 `overlap`: two interactive controls overlap.
@@ -40,7 +41,8 @@ static func audit(root: Node, viewport_rect: Rect2, safe_rect: Rect2, px_per_dp:
 	for control: Control in visible_controls(root):
 		report.controls += 1
 		var rect: Rect2 = canvas_rect(control)
-		if not in_scroll_container(control) and not contains(viewport_rect, rect):
+		var bounded: bool = in_scroll_container(control) or is_cropped_picture(control)
+		if not bounded and not contains(viewport_rect, rect):
 			report.issues.append("offscreen %s %s" % [describe(control), _fmt(rect)])
 		if not is_interactive(control):
 			continue
@@ -108,6 +110,12 @@ static func in_scroll_container(control: Control) -> bool:
 			return true
 		node = node.get_parent()
 	return false
+
+
+## Picture or 3D view without buttons whose parent cuts it off at its own edge, such as a backdrop.
+static func is_cropped_picture(control: Control) -> bool:
+	var parent: Control = control.get_parent_control()
+	return parent != null and parent.clip_contents and (control is TextureRect or control is SubViewportContainer)
 
 
 static func canvas_rect(control: Control) -> Rect2:

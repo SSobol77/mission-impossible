@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Abstract packet link between the two devices of a duel (docs/12-multiplayer.md §4, ADR-012).
 ##
 ## Contract:

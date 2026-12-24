@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 # Export the Linux x86_64 release build and package it as build/sky-clans-linux-x86_64.tar.gz.
 # Requires Godot 4.8 ($GODOT_BIN or `godot`) and installed 4.8.stable Linux export templates.
 set -euo pipefail
@@ -41,13 +41,14 @@ cp "$out_dir/sky-clans.x86_64" "$out_dir/$webrtc_lib" "$out_dir/THIRD_PARTY_LICE
 cp packaging/linux/install.sh packaging/linux/uninstall.sh packaging/linux/sky-clans.desktop "$pkg_dir/"
 chmod 755 "$pkg_dir/install.sh" "$pkg_dir/uninstall.sh"
 cat > "$pkg_dir/README.txt" <<TXT
-Sky Clans ${version} (Linux x86_64)
+Skies of Clans ${version} (Linux x86_64)
 Run without installing: ./sky-clans.x86_64
 Install for this user (menu entry, no root): ./install.sh
   -> ~/.local/share/sky-clans, ~/.local/share/applications, ~/.local/bin/sky-clans
 Uninstall: ~/.local/share/sky-clans/uninstall.sh  (--purge also deletes saves and settings)
 Requirements: Vulkan or OpenGL 3.3 capable GPU driver (Mesa or vendor driver).
-Source and license: https://github.com/SSobol77/mission-impossible (GPL-2.0-only)
+(c) 2027 Glaeron LLC. All rights reserved. See LICENSE, THIRD_PARTY_LICENSES.txt and
+https://glaeron.com/skies-of-clans/terms/
 TXT
 tar -C build/pkg -czf "build/sky-clans-linux-x86_64.tar.gz" "$(basename "$pkg_dir")"
 sha256sum "build/sky-clans-linux-x86_64.tar.gz" | tee "build/sky-clans-linux-x86_64.tar.gz.sha256"

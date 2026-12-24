@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## LAN link over real sockets on 127.0.0.1 (M9-03): ENet transport contract and discovery.
 ## The second process of the two-process case is tests/support/lan_peer.tscn.
 extends GdUnitTestSuite

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Death, respawn and kill accounting for one play session (sandbox now, MissionDirector later).
 ##
 ## Rules (M2-07):

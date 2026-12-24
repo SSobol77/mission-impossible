@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Multiplayer screens (M9-06): two screens in one process play over real sockets on the loopback
 ## address; every end of a session leads to a page with a next step (docs/12-multiplayer.md §5).
 extends GdUnitTestSuite
@@ -304,3 +304,16 @@ func test_every_page_gives_focus_to_a_button() -> void:
 	assert_object(_guest.get_viewport().gui_get_focus_owner()).is_not_null()
 	_guest.show_error(NetSession.REASON_LOST)
 	assert_bool(_button(_guest, "MP_JOIN_AGAIN").has_focus()).is_true()
+
+
+func test_connection_choices_fit_a_small_phone_with_large_text() -> void:
+	Accessibility.set_text_scale(1.5)
+	_host.show_home()
+	await get_tree().process_frame
+	var choice: Control = _host.find_child("MP_LINK_WIFI", true, false)
+	assert_object(choice).is_not_null()
+	if choice != null:
+		var flow: Control = choice.get_parent().get_parent()
+		# 1170 units is the width of a phone 320 dp high; the frame of the window takes about 110 of them.
+		assert_float(flow.get_combined_minimum_size().x).is_less(1060.0)
+	Accessibility.set_text_scale(1.0)

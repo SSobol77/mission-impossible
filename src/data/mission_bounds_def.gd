@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Playable area of a mission on the ground plane (X/Z), with a soft push-back margin.
 ##
 ## Inside the last `soft_margin` metres the flight model bends the aircraft back toward the

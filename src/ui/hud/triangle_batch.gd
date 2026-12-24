@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Collects coloured 2D shapes as one triangle list and submits them as a single canvas command
 ## (M6-06). Godot issues one draw call per polygon / wide-line command (draw_colored_polygon,
 ## draw_polyline / draw_arc with a width), so a HUD widget built from many such calls costs dozens

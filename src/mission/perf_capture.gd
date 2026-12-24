@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## In-game performance recorder (M6-05, docs/07-performance-budgets.md §7). Child of
 ## MissionController when recording is requested (`mode_for`):
 ##   * user argument `--perf-record` (after `--` on desktop): every mission records;

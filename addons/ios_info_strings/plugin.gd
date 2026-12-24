@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Registers the exporter that ships translated Info.plist texts on iOS (M9-07).
 @tool
 extends EditorPlugin

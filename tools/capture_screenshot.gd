@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Renders a scene and saves a screenshot (PR evidence for visual issues). Needs a renderer:
 ##   PROBE_SCENE=res://src/flight/flight_sandbox.tscn PROBE_SCREENSHOT=/tmp/shot.png \
 ##   xvfb-run -a godot --rendering-driver opengl3 --resolution 2340x1080 --path . \

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Cockpit tones of the player aircraft: own lock progress and threat warnings.
 ##
 ## Distinguishable without visuals (accessibility, docs/assets/13 §2):

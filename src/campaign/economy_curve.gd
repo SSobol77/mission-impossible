@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 class_name EconomyCurve
 extends RefCounted
 ## Campaign credit curve (M7-10, docs/05-campaign-missions.md §7). Models the credits a player has

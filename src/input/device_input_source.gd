@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Keyboard/mouse + gamepad input source (docs/06-controls-ux.md §1).
 ##
 ## Reads the InputMap actions from `InputActions`, applies a radial dead zone and a power

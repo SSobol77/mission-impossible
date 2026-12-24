@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Thin wrapper around Godot 4.8's native `Trail3D` (missile smoke, later contrails and damage smoke).
 ##
 ## Gameplay-side code only calls `configure/start/stop/clear` and moves this node; if the native

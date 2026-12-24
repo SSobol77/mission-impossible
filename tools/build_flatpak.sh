@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 # Build the Flatpak bundle build/sky-clans-linux-x86_64.flatpak (M8-01) from the Linux release export.
 # Needs: build/linux/sky-clans.x86_64 (tools/export_linux.sh), flatpak, flatpak-builder,
 # appstreamcli, desktop-file-validate, and the Flathub remote for the runtime/SDK download.

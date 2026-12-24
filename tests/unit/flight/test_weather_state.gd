@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## M7-02: WeatherState blending, static queries and FlightModel wind drift.
 extends GdUnitTestSuite
 

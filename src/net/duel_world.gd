@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## The simulated part of one match: both aircraft, pools and combat effects, built from a DuelDef.
 ## Rebuilt for every match, so nothing of the last one (missiles in flight, ammunition) survives.
 class_name DuelWorld

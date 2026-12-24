@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Draws every effect, projectile, trail, wreck and parked unit of a mission once while the loading
 ## screen is still on display, so their shaders are compiled then and not at the first shots (QA F1).
 ##

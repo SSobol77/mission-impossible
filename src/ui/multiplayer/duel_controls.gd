@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## The player's controls in a duel. While a menu lies over the match the aircraft gets a neutral
 ## intent, because a network match cannot pause.
 class_name DuelControls

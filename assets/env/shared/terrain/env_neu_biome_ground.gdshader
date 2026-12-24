@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-2.0-only
+// SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 // Biome ground material (M7-01): four splat layers chosen procedurally from the terrain itself, no
 // textures, so one shader serves every Act II-IV biome on Mobile and Compatibility renderers.
 //   base  - flat ground

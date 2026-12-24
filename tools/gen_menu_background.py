@@ -1,6 +1,5 @@
-#!/usr/bin/env python3
-# SPDX-License-Identifier: GPL-2.0-only
-"""Generate the main menu background: riveted aircraft skin in the menu colour #172127.
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
+"""Riveted aircraft skin in the menu colour #172127: the bare metal behind the main menu.
 
 Modelled on the fuselage of a retro airliner that has seen combat: flat, hard sheet metal, rows of
 small dome rivets over the frames and stringers, lap joints and access plates, with creased dents,
@@ -9,22 +8,14 @@ dips there make it look like upholstery. A height field is lit from the top left
 mean 1, so the average colour stays the menu colour. The picture is 4:3 and covers every screen
 shape: wider screens crop it at the top and bottom.
 
-Usage:
-  gen_menu_background.py            write assets/ui/screens/ui_neu_menu_skin.png
-  gen_menu_background.py --check    exit 1 if the committed picture differs from the generator (CI)
+Library of tools/gen_menu_art.py, which lays it under the owner's menu design (M8-13).
 """
 
 from __future__ import annotations
 
-import argparse
-import sys
-from pathlib import Path
-
 import numpy as np
 from PIL import Image
 
-ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / "assets" / "ui" / "screens" / "ui_neu_menu_skin.png"
 WIDTH, HEIGHT = 2048, 1536
 BASE = (0x17, 0x21, 0x27)
 SEED = 1940
@@ -63,8 +54,6 @@ LIGHT = (-0.6, -0.8)
 RELIEF = 0.95
 SHEEN = 0.2
 GRAIN = 0.02
-# Largest allowed difference per channel between two numpy versions (rounding of the last bit).
-CHECK_TOLERANCE = 1
 
 Line = tuple[int, int, int, int]
 Rivet = tuple[float, float, float]
@@ -257,37 +246,3 @@ def render() -> Image.Image:
     shade /= shade.mean()
     pixels = np.clip(np.rint(shade[..., None] * np.array(BASE)), 0, 255).astype(np.uint8)
     return Image.fromarray(pixels, "RGB")
-
-
-def check(picture: Image.Image) -> list[str]:
-    if not OUT.exists():
-        return [f"{OUT.relative_to(ROOT)} is missing: run tools/gen_menu_background.py"]
-    with Image.open(OUT) as committed:
-        if committed.size != picture.size or committed.mode != picture.mode:
-            return [f"{OUT.relative_to(ROOT)}: {committed.size} {committed.mode}, expected {picture.size} RGB"]
-        difference = np.abs(np.asarray(committed).astype(int) - np.asarray(picture).astype(int)).max()
-    if difference > CHECK_TOLERANCE:
-        return [f"{OUT.relative_to(ROOT)} differs from the generator: run tools/gen_menu_background.py"]
-    return []
-
-
-def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--check", action="store_true", help="verify instead of writing")
-    args = parser.parse_args()
-    picture = render()
-    if args.check:
-        problems = check(picture)
-        for problem in problems:
-            print(f"gen_menu_background: {problem}")
-        if not problems:
-            print("gen_menu_background: OK")
-        return 1 if problems else 0
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    picture.save(OUT)
-    print(f"gen_menu_background: wrote {OUT.relative_to(ROOT)}")
-    return 0
-
-
-if __name__ == "__main__":
-    sys.exit(main())

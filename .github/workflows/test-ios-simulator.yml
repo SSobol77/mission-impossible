@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 # Game smoke test in the iOS Simulator on a macOS runner (M8-07 QA, docs/09-testing-qa.md §7).
 # The iOS Simulator exists only in Xcode on macOS, so iPhone/iPad checks without an Apple device
 # run here: tools/export_ios.sh --simulator builds the Xcode project for the simulator, then
@@ -108,6 +108,17 @@ jobs:
         if: always()
         run: |
           if [ -f build/ios-simulator/summary.md ]; then cat build/ios-simulator/summary.md >> "$GITHUB_STEP_SUMMARY"; fi
+
+      # Zipped first: the artifact upload would drop the executable bit inside the app.
+      - name: Pack the simulator app
+        run: ditto -c -k --keepParent build/ios/simulator/sky-clans.app build/ios/sky-clans-ios-simulator-app.zip
+
+      - name: Upload the simulator app
+        uses: actions/upload-artifact@v4
+        with:
+          name: sky-clans-ios-simulator-app
+          path: build/ios/sky-clans-ios-simulator-app.zip
+          if-no-files-found: error
 
       - name: Upload screenshots and logs
         if: always()

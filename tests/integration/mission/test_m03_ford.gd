@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Mission M03 "Hold the Ford" (M4-09): the CAS mission flies every role, binds its ground battle to
 ## the ford, completes when Blue holds the ford, and the scripted ground-attack pilot
 ## (StrikeInputSource) attacks in passes. The full role runs live in tools/probe_mission_roles.tscn.

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 extends GdUnitTestSuite
 
 ## Variation counts from docs/assets/13-audio.md §2 (gun families: 3 starts + loop + 2 tails).

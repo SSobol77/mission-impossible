@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Measures the CPU cost of AI fighters (M2-06 budget: 12 AI fighters <= 2 ms per physics frame on
 ## the Linux reference machine). Spawns 6 Red and 6 Blue AI fighters (Pilot preset) that fight
 ## each other, steps the simulation manually for SAMPLE_SECONDS and times every aircraft step

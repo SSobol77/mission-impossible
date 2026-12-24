@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Trigger logic of one gun (docs/04-aircraft-units.md §4): fire-rate accumulator, ammo, optional
 ## aim assist and auto-fire, and the lead indicator for the HUD. Runs inside the owner's physics
 ## tick; rounds are emitted into a ProjectilePool.

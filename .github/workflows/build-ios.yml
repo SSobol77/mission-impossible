@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 # iOS build on a macOS runner (M6-02). Godot exports the Xcode project (preset "iOS").
 # - Pull requests, and runs without signing secrets: unsigned xcodebuild archive (compile proof).
 # - Tags / manual runs with secrets: certificate and profile go into a temporary keychain, Godot

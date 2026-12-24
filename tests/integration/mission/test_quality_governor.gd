@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## M6-04: the mission governor steps the active tier down and never up within a mission.
 extends GdUnitTestSuite
 

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## SAM site and radar station (M4-05): radar-linked lock time, slower lock after the radar is
 ## destroyed, SAM lock warning, missile launch and radar reveal of hostile aircraft.
 extends GdUnitTestSuite

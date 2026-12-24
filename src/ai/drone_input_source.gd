@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Hornet pilot (M4-11, docs/04-aircraft-units.md §5): a cheap InputSource for kamikaze drones.
 ## No states, no weapons, no randomness: every RETARGET_INTERVAL it picks the nearest hostile
 ## aircraft within `pursuit_range_m`, else the nearest hostile ground unit within

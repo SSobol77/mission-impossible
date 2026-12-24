@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 class_name SlotStore
 extends Node
 ## Synchronous single-writer storage. A failed load returns null and sets last_error.

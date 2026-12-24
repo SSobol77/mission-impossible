@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## A ground or air route (convoys, ground pushes, bomber lanes). A `Path3D`, so it cannot inherit
 ## MapMarker3D; it implements the same marker contract (`map_marker_id()`, unique id warning).
 @tool

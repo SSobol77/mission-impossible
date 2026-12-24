@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 """Unit tests for tools/check_i18n.py (run: python3 -m unittest discover -s tests/tools)."""
 
 from __future__ import annotations
@@ -132,7 +132,7 @@ class UiLiteralTest(unittest.TestCase):
             'UiKit.stepper("<", step)\n'
             'UiKit.label(tr("RESULT_RETRY"))\n'
             '# UiKit.button("Commented out")\n'
-            '_version.text = "Sky Clans %s" % version\n',
+            '_version.text = "Skies of Clans v%s" % version\n',
         )
         self._write("debug/overlay.gd", '_label.text = "FPS %d"\n')
         self.assertEqual(check_i18n.check_ui_sources(self.src, {"MENU_SLOTS"}), [])

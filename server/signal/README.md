@@ -24,6 +24,9 @@ A debug build of the game uses another service with `SKY_CLANS_SIGNAL_URL=ws://1
 Deployed 2026-12-23 at `sky-clans-signal.glaeron.workers.dev`. After a change here, only steps 1, 3 and 4 are
 needed again. The steps below are for a new account.
 
+The address keeps the former working title after the rename to Skies of Clans (owner decision 2026-12-24): it is
+built into installed versions, so another address would cut them off from Internet play.
+
 ## Deploy (owner, about 10 minutes)
 
 Needs a Cloudflare account (free plan) and Node.js 22 or newer.

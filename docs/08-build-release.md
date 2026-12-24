@@ -142,8 +142,8 @@ for the keystore and the key, so the key password must equal `ANDROID_KEYSTORE_P
   manifest, `.desktop`, AppStream metainfo (`appstreamcli validate --no-net` clean; OARS `violence-fantasy:
   moderate`, a `<release>` entry for every shipped `config/version`), and `sky-clans.sh`, the `/app/bin/sky-clans`
   launcher that passes `--display-driver wayland` when `WAYLAND_DISPLAY` is set (the X11 socket exists in the sandbox
-  only without a Wayland compositor). Icons: 64/128/256/512 px PNGs rendered from `icon.svg` with `rsvg-convert`
-  at build time (not committed; the final icon comes with M8-03). The traced 3.8 MB SVG itself is not
+  only without a Wayland compositor). Icons: 64/128/256/512 px PNGs from
+  `assets/branding/linux/` (`tools/gen_app_icons.py`). The traced 3.9 MB `icon.svg` itself is not
   installed: `appstreamcli compose` in the 26.08 SDK fails on it with `file-read-error`.
   Permissions: `--socket=wayland`, `--socket=fallback-x11`, `--share=ipc` (X11 shared memory), `--device=dri`,
   `--socket=pulseaudio`, `--device=input` (gamepads; Flatpak ≥ 1.15.6, Debian 13 ships 1.16), `--share=network` (local
@@ -188,7 +188,7 @@ and uploaded to Play by hand. Steps the owner does once:
 1. **Create the upload key** on a trusted machine and keep a backup outside the repository:
    ```bash
    keytool -genkeypair -keystore skyclans-upload.keystore -storetype PKCS12 -alias upload \
-     -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=Sky Clans upload key"
+     -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=Skies of Clans upload key"
    ```
    Use the same password for the keystore and the key (Godot passes one password).
 2. **Add the repository secrets** (Settings → Secrets and variables → Actions):

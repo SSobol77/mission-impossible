@@ -1,0 +1,213 @@
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
+## The aircraft on the turntable of the hangar picture (M8-14): a transparent 3D view placed over the
+## backdrop (`UiScreenTheme.backdrop("hangar_room")`, which covers the screen), with the model's lowest point
+## on the painted turntable and a soft shadow under it. Dragging turns the model, `zoom_by()` brings it
+## closer, `toggle_spin()` lets it turn by itself.
+class_name HangarStage
+extends SubViewportContainer
+
+const PICTURE: Vector2 = Vector2(2736, 1408)
+## Part of the picture the 3D view covers, and the middle of the painted turntable in it.
+const AREA: Rect2 = Rect2(0.17, 0.2, 0.6, 0.56)
+const GROUND: Vector2 = Vector2(0.4485, 0.648)
+## Height of the camera over the floor in degrees; a little lower than the picture's, so the wings are seen
+## from the side.
+const ELEVATION_DEG: float = 6.0
+## Distance of the floor point under the model from the panel below it.
+const FLOOR_GAP: float = 72.0
+const FOV_DEG: float = 26.0
+## Width of the model turned once around, as a part of the view's width.
+const FILL: float = 1.06
+## The model may reach this far behind the panels beside it.
+const OVERLAP: float = 1.25
+const START_YAW_DEG: float = 150.0
+const PROPELLER: String = "Propeller*"
+## Propellers rest with their blades across, clear of the floor.
+const PROPELLER_REST_DEG: float = 52.0
+const SPIN_DEG_S: float = 24.0
+const DRAG_DEG_PER_UNIT: float = 0.4
+const ZOOM_STEP: float = 1.2
+const ZOOM_MIN: float = 0.7
+const ZOOM_MAX: float = 1.75
+
+var model: Node3D
+var zoom: float = 1.0
+var spinning: bool = false
+## The picture behind the model; it is shifted so that the turntable stands in the free space.
+var backdrop: TextureRect
+
+## Space between the panels of the screen, and where the model touches the floor (both on the screen).
+var _free: Rect2 = Rect2()
+var _ground: Vector2 = Vector2.ZERO
+
+var _pivot: Node3D = Node3D.new()
+var _camera: Camera3D = Camera3D.new()
+var _shadow: MeshInstance3D = MeshInstance3D.new()
+var _bounds: AABB = AABB(Vector3.ONE * -1.0, Vector3.ONE * 2.0)
+
+
+func _init() -> void:
+	stretch = true
+	var viewport: SubViewport = SubViewport.new()
+	viewport.own_world_3d = true
+	viewport.transparent_bg = true
+	viewport.msaa_3d = Viewport.MSAA_4X
+	add_child(viewport)
+	var environment: WorldEnvironment = WorldEnvironment.new()
+	environment.environment = Environment.new()
+	environment.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	environment.environment.ambient_light_color = Color(0.72, 0.78, 0.86)
+	environment.environment.ambient_light_energy = 0.42
+	environment.environment.tonemap_mode = Environment.TONE_MAPPER_ACES
+	environment.environment.tonemap_exposure = 1.05
+	viewport.add_child(environment)
+	# Daylight from the roof windows and the open gate on the right.
+	for sun: Array in [
+		[Vector3(-62.0, 20.0, 0.0), Color(1.0, 0.95, 0.86), 0.95],
+		[Vector3(-12.0, 75.0, 0.0), Color(0.8, 0.9, 1.0), 0.4]
+	]:
+		var light: DirectionalLight3D = DirectionalLight3D.new()
+		light.rotation_degrees = sun[0]
+		light.light_color = sun[1]
+		light.light_energy = sun[2]
+		viewport.add_child(light)
+	_pivot.name = "Turntable"
+	_pivot.rotation_degrees.y = START_YAW_DEG
+	viewport.add_child(_pivot)
+	_shadow.mesh = PlaneMesh.new()
+	_shadow.material_override = _shadow_material()
+	_pivot.add_child(_shadow)
+	_camera.fov = FOV_DEG
+	viewport.add_child(_camera)
+
+
+func _ready() -> void:
+	get_parent_control().resized.connect(_place)
+	resized.connect(_frame)
+	_place()
+
+
+func _process(delta: float) -> void:
+	if spinning:
+		_pivot.rotate_y(deg_to_rad(SPIN_DEG_S) * delta)
+
+
+func _gui_input(event: InputEvent) -> void:
+	# Touch drags arrive as emulated mouse motion.
+	if event is InputEventMouseMotion and (event as InputEventMouseMotion).button_mask & MOUSE_BUTTON_MASK_LEFT:
+		turn((event as InputEventMouseMotion).relative.x)
+	elif event is InputEventMouseButton and event.is_pressed():
+		var button: MouseButton = (event as InputEventMouseButton).button_index
+		if button == MOUSE_BUTTON_WHEEL_UP:
+			zoom_by(ZOOM_STEP)
+		elif button == MOUSE_BUTTON_WHEEL_DOWN:
+			zoom_by(1.0 / ZOOM_STEP)
+
+
+## Turns the model as if it was dragged `units` to the right.
+func turn(units: float) -> void:
+	spinning = false
+	_pivot.rotate_y(deg_to_rad(units * DRAG_DEG_PER_UNIT))
+
+
+func zoom_by(factor: float) -> void:
+	zoom = clampf(zoom * factor, ZOOM_MIN, ZOOM_MAX)
+	_frame()
+
+
+func toggle_spin() -> void:
+	spinning = not spinning
+
+
+func yaw() -> float:
+	return _pivot.rotation.y
+
+
+func show_model(scene: PackedScene) -> void:
+	if model != null:
+		_pivot.remove_child(model)
+		model.queue_free()
+	model = scene.instantiate() as Node3D
+	_pivot.add_child(model)
+	for propeller: Node in model.find_children(PROPELLER, "Node3D", true, false):
+		(propeller as Node3D).rotate_object_local(Vector3.BACK, deg_to_rad(PROPELLER_REST_DEG))
+	_bounds = AABB()
+	for child: Node in model.find_children("*", "MeshInstance3D", true, false):
+		var part: MeshInstance3D = child as MeshInstance3D
+		if String(part.name).match(PROPELLER):
+			continue
+		var box: AABB = _pivot.global_transform.affine_inverse() * part.global_transform * part.get_aabb()
+		_bounds = box if not _bounds.has_volume() else _bounds.merge(box)
+	(_shadow.mesh as PlaneMesh).size = Vector2(_bounds.size.x, _bounds.size.z) * 1.12
+	_shadow.position = Vector3(_bounds.get_center().x, _bounds.position.y, _bounds.get_center().z)
+	_frame()
+
+
+## Keeps the model in `free`, the space between the panels in screen coordinates.
+func arrange(free: Rect2) -> void:
+	_free = free
+	_place()
+
+
+## Where the picture lies on a screen that it covers, with the turntable as near to `wanted` as its edges allow.
+static func picture_rect(screen: Vector2, wanted: Vector2) -> Rect2:
+	var picture: Vector2 = PICTURE * maxf(screen.x / PICTURE.x, screen.y / PICTURE.y)
+	return Rect2((wanted - GROUND * picture).clamp(screen - picture, Vector2.ZERO), picture)
+
+
+func _place() -> void:
+	var screen: Vector2 = get_parent_control().size
+	var wanted: Vector2 = GROUND * screen
+	if _free.has_area():
+		wanted = Vector2(_free.get_center().x, _free.end.y - FLOOR_GAP)
+	var picture: Rect2 = picture_rect(screen, wanted)
+	if backdrop != null:
+		backdrop.set_anchors_preset(Control.PRESET_TOP_LEFT)
+		backdrop.position = picture.position
+		backdrop.size = picture.size
+	_ground = picture.position + GROUND * picture.size
+	var lift: float = maxf(_ground.y - _free.end.y + FLOOR_GAP * 0.4, 0.0) if _free.has_area() else 0.0
+	_ground.y -= lift
+	position = picture.position + AREA.position * picture.size - Vector2(0.0, lift)
+	size = AREA.size * picture.size
+	_frame()
+
+
+## Puts the camera where the floor under the model meets the painted turntable.
+func _frame() -> void:
+	if size.x <= 0.0 or size.y <= 0.0:
+		return
+	var reach: float = 0.0
+	for corner: int in 4:
+		var x: float = _bounds.position.x + (_bounds.size.x if corner & 1 else 0.0)
+		var z: float = _bounds.position.z + (_bounds.size.z if corner & 2 else 0.0)
+		reach = maxf(reach, Vector2(x, z).length())
+	var fill: float = FILL if _free.size.x <= 0.0 else minf(FILL, _free.size.x * OVERLAP / size.x)
+	var width: float = maxf(reach, 0.5) * 2.0 / fill / zoom
+	var height: float = width * size.y / size.x
+	var distance: float = height * 0.5 / tan(deg_to_rad(FOV_DEG * 0.5))
+	var ground: Vector2 = (_ground - position) / size
+	var tilt: float = deg_to_rad(ELEVATION_DEG)
+	var back: Vector3 = Vector3(0.0, sin(tilt), cos(tilt))
+	var up: Vector3 = Vector3(0.0, cos(tilt), -sin(tilt))
+	var floor_point: Vector3 = Vector3(0.0, _bounds.position.y, 0.0)
+	var target: Vector3 = floor_point + up * (ground.y - 0.5) * height + Vector3.RIGHT * (0.5 - ground.x) * width
+	_camera.transform = Transform3D(Basis(Vector3.RIGHT, up, back), target + back * distance)
+	_camera.near = distance * 0.05
+	_camera.far = distance * 4.0
+
+
+static func _shadow_material() -> StandardMaterial3D:
+	var gradient: Gradient = Gradient.new()
+	gradient.colors = PackedColorArray([Color(0, 0, 0, 0.75), Color(0, 0, 0, 0.4), Color(0, 0, 0, 0)])
+	gradient.offsets = PackedFloat32Array([0.0, 0.45, 1.0])
+	var blob: GradientTexture2D = GradientTexture2D.new()
+	blob.gradient = gradient
+	blob.fill = GradientTexture2D.FILL_RADIAL
+	blob.fill_from = Vector2(0.5, 0.5)
+	blob.fill_to = Vector2(1.0, 0.5)
+	var out: StandardMaterial3D = StandardMaterial3D.new()
+	out.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	out.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	out.albedo_texture = blob
+	return out

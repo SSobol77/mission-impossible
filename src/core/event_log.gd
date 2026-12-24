@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Ring buffer of gameplay events for debugging (autoload `EventLog`). Local only, no network.
 ##
 ## Usage: EventLog.record(&"combat", {"event": "kill", "victim": victim.name})

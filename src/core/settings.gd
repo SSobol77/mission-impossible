@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Persistent user settings (autoload `Settings`), stored in `user://settings.cfg`.
 ##
 ## Every key has a default in DEFAULTS; unknown keys are rejected so typos fail loudly.
@@ -36,8 +36,10 @@ const DEFAULTS: Dictionary = {
 		&"auto_fire": true,
 		&"aim_assist": true,
 		&"tilt_steering": false,
+		## Camera of missions and training flights (M8-21): auto, behind, above (`FlightView`).
+		&"flight_view": &"auto",
 		&"touch_scale": 1.0,
-		&"touch_opacity": 0.8,
+		&"touch_opacity": 1.0,
 		&"left_handed": false,
 		&"stick_dead_zone": 0.12,
 		&"gamepad_dead_zone": 0.15,

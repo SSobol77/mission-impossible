@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Combat effect library (M2-10), ids and composition per docs/assets/12-vfx-animation-video.md
 ## §1–§3. Effects are layered one-shot particle bursts built in code (no binary assets): flash,
 ## fireball, smoke, debris, dust, water. Sizes are the doc's nominal diameters at scale 1.

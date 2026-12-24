@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Weapon stores (M4-12): symmetric hardpoint layout, one draw call for all stores, stores
 ## disappear as ammo is spent, and every weapon with a store model resolves it per team.
 extends GdUnitTestSuite

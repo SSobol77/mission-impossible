@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Mission music intensity (M7-06; docs/assets/13-audio.md §3 table).
 ##
 ## - combat: the player is locked by an aircraft or SAM, a missile is incoming, the player took damage

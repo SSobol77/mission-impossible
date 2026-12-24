@@ -11,7 +11,7 @@ depends: —
 **Scope**
 - `.gitignore` for Godot 4 (`.godot/`, `export_credentials.cfg`, `build/`, `.venv/`, `*.tmp`).
 - `.gitattributes`: LF line endings for text; LFS for `*.glb *.gltf *.png *.jpg *.webp *.ogg *.wav *.blend *.ttf *.otf`.
-- Keep existing GPL-2.0 `LICENSE`; add SPDX header convention (`# SPDX-License-Identifier: GPL-2.0-only`) for source files; add an App Store distribution exception note per decision D-5 if the owner approves.
+- Keep existing GPL-2.0 `LICENSE`; add SPDX header convention (`# SPDX-License-Identifier: GPL-2.0-only`) for source files; add an App Store distribution exception note per decision D-5 if the owner approves. (Superseded 2026-12-24 by M8-18: the game is proprietary.)
 - `ASSETS_LICENSES.md` table (asset, author, source URL, license).
 - `CHANGELOG.md` (Keep a Changelog).
 

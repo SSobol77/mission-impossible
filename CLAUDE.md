@@ -19,7 +19,7 @@ Every implementation pass is recorded in `docs/development/implementation_index.
 - Gameplay mutation only in `_physics_process`; `_process` is presentation.
 - Respect layering in `docs/03-architecture.md` §2. Input devices are read only in `src/input/` and `src/ui/`.
 - Numbers that are balance go into `content/**/*.tres`, never into code.
-- Source files start with `# SPDX-License-Identifier: GPL-2.0-only`.
+- Source files start with `# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary`.
 
 ## Commands
 ```bash
@@ -88,11 +88,18 @@ PROBE_TIER=low xvfb-run -a godot --rendering-driver opengl3 --resolution 1280x72
 tools/capture_trailer.sh /tmp/trailer.mp4 [1920x1080] [60]  # store trailer: Movie Maker capture of the trailer cinematic + ffmpeg H.264; CINEMATIC=<id> CAPTURE_LOCALE=pl
 python3 tools/gen_sfx.py [--check]      # procedural SFX library, 94 WAVs (assets/audio/sfx/{combat,engines,cockpit,ui})
 python3 tools/gen_music.py [--check] [--only act1,menu]  # M7-06 adaptive soundtrack: 4-stem act tracks, menu, briefing, stingers (OGG via ffmpeg; --check needs only numpy)
-python3 tools/gen_icons.py [--check]    # icon set v1, 66 SVGs (assets/ui/icons)
+python3 tools/gen_icons.py [--check]    # icon set v1, 69 SVGs (assets/ui/icons)
 tools/capture_store_screenshots.sh [build/store]   # M8-05 store screenshots (4 devices x en/pl) + Play feature graphic; python3 tools/store_assets.py --check-listing | --check-shots DIR
-python3 tools/gen_menu_background.py [--check]  # main menu background: riveted aircraft skin (assets/ui/screens/ui_neu_menu_skin.png)
-python3 tools/gen_app_icons.py [--check]  # M8-03 app icons from icon.svg: Android adaptive/legacy, iOS 1024, Play 512, Linux 64-512 (assets/branding)
-python3 tools/gen_store_pages.py [--check]  # M8-08 Sky Clans privacy policy + terms HTML for glaeron.com (docs/store/web/sky-clans/)
+python3 tools/gen_menu_art.py [--check]  # M8-13 main menu background, emblem, ornament and button frames cut from the owner's design picture (needs opencv; --check does not)
+python3 tools/gen_screen_art.py [--check]  # M8-14 campaign map, briefing and hangar art cut from the owner's design pictures (needs opencv; --check does not)
+python3 tools/gen_window_art.py [--check]  # M8-15 Multiplayer windows, keys and save slot cards cut from the owner's design pictures (Pillow, numpy)
+python3 tools/gen_dialog_art.py [--check]  # M8-17 pause, results, help, credits, cinematics, settings art cut from the owner's design pictures (Pillow, numpy)
+python3 tools/gen_finale_art.py [--check]  # M8-20 dogfight setup, campaign report and aircraft swap art cut from the owner's design pictures (Pillow, numpy)
+python3 tools/gen_flight_hud_art.py [--check]  # M8-19 flight controls and mission HUD art cut from and drawn after the owner's design picture (Pillow, numpy)
+CAPTURE_LABEL=phone CAPTURE_DP=411 CAPTURE_DIR=/tmp xvfb-run -a godot --rendering-driver opengl3 --resolution 2340x1080 --path . res://tools/capture_flight_hud.tscn -- --touch  # M8-19 flight HUD screenshots at rest and in use (tutorial mission); without --touch the computer's instruments
+xvfb-run -a godot --rendering-driver opengl3 --resolution 640x360 --path . res://tools/gen_briefing_art.tscn  # M8-14 briefing terrain pictures + aircraft side views; run after changing a map, its markers or an airframe; BRIEFING_MISSIONS=m01,m02
+python3 tools/gen_app_icons.py [--check]  # M8-03/M8-13 app icons + traced icon.svg from source_assets/branding (needs "vtracer<1"; --check does not): Android adaptive/legacy, iOS 1024, Play 512, Linux 64-512 (assets/branding)
+python3 tools/gen_store_pages.py [--check]  # M8-08 Skies of Clans privacy policy + terms HTML for glaeron.com (docs/store/web/skies-of-clans/)
 python3 tools/release.py check [--tag vX.Y.Z] | bump X.Y.Z [--date D] | notes   # M8-08 version fields + release notes (docs/release/README.md)
 python3 tools/check_ui_theme.py         # no per-control theme overrides (T1, docs/assets/14-ui.md §7)
 godot --headless --path . -s tools/gen_theme.gd [-- --check]   # assets/ui/ui_neu_theme_main.tres from UiTheme.build()

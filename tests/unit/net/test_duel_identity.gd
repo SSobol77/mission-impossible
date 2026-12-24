@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Build id, content hash and call signs of the handshake (M9-06).
 extends GdUnitTestSuite
 

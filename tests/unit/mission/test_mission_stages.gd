@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Multi-stage missions (M7-05): STAGE objectives lead to an inactive primary through triggers, a
 ## failed stage fails the mission, and the validator only accepts an inactive primary behind stages.
 extends GdUnitTestSuite

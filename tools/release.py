@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 """Release version consistency and release notes (M8-08, docs/08-build-release.md §5).
 
 The single source of truth is project.godot application/config/version (SemVer MAJOR.MINOR.PATCH).
@@ -162,7 +162,7 @@ def bump(root: Path, version: str, date: str, release_type: str) -> None:
         entry = (
             f'    <release version="{version}" date="{date}" type="{release_type}">\n'
             f"      <description>\n"
-            f"        <p>Sky Clans {version}. Full notes: CHANGELOG.md.</p>\n"
+            f"        <p>Skies of Clans {version}. Full notes: CHANGELOG.md.</p>\n"
             f"      </description>\n"
             f"    </release>\n"
         )

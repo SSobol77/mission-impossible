@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 # Linux x86_64 release export -> tar.gz + Flatpak bundle artifacts. Runs on main, tags, manual and PRs touching export inputs.
 # On a vX.Y.Z tag the release job publishes the GitHub Release with these artifacts (M8-08).
 name: Build Linux
@@ -163,4 +163,4 @@ jobs:
             [ "$want" = "$have" ] || { echo "checksum mismatch: ${sum%.sha256}" >&2; exit 1; }
           done
           gh release create "${GITHUB_REF_NAME}" dist/* --repo "${GITHUB_REPOSITORY}" \
-            --title "Sky Clans ${GITHUB_REF_NAME#v}" --notes-file /tmp/notes.md --verify-tag
+            --title "Skies of Clans ${GITHUB_REF_NAME#v}" --notes-file /tmp/notes.md --verify-tag

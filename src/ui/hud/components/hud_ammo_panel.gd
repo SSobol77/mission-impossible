@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## UI-HUD-AMMO (M3-12): weapon icons with counts: gun rounds (∞ = unlimited), missiles, flares,
 ## bombs (M4-02),
 ## and the scout's Mark with its cooldown radial (M4-01). Entries the aircraft does not carry are
@@ -6,8 +6,12 @@
 class_name HudAmmoPanel
 extends HBoxContainer
 
-const ICON_SIZE: Vector2 = Vector2(30, 30)
+const ICON_SIZE: Vector2 = Vector2(36, 36)
 const ENTRIES: Array[StringName] = [&"weapon_mg", &"weapon_missile_ir", &"weapon_flares", &"weapon_bomb"]
+
+## Look of the entries; set before the panel enters the tree.
+var icon_size: Vector2 = ICON_SIZE
+var count_variation: StringName = UiFlightTheme.COUNT
 
 var _labels: Array[Label] = []
 var _groups: Array[HBoxContainer] = []
@@ -22,12 +26,12 @@ func _ready() -> void:
 		group.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var icon: TextureRect = TextureRect.new()
 		icon.texture = IconSet.texture(icon_name)
-		icon.custom_minimum_size = ICON_SIZE
+		icon.custom_minimum_size = icon_size
 		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		group.add_child(icon)
 		var label: Label = Label.new()
-		label.theme_type_variation = UiTheme.HUD
+		label.theme_type_variation = count_variation
 		group.add_child(label)
 		add_child(group)
 		_groups.append(group)
@@ -35,7 +39,7 @@ func _ready() -> void:
 	_mark = HudCooldownIcon.new()
 	_mark.name = "Mark"
 	_mark.texture = IconSet.texture(&"weapon_mark")
-	_mark.custom_minimum_size = ICON_SIZE
+	_mark.custom_minimum_size = icon_size
 	_mark.visible = false
 	add_child(_mark)
 

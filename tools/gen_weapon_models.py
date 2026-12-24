@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 """Generate the weapon and munition models WP-* of docs/assets/11-art-bible.md §7 (M4-12) as binary
 glTF without Blender, with the mesh helpers of gen_placeholder_models.py.
 

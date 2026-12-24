@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Static definition of one weapon (docs/04-aircraft-units.md §4, §6). Lives in
 ## `content/weapons/*.tres`; referenced from AircraftDef / unit definitions by `id`.
 ## Units: metres, seconds, degrees; damage in abstract HP.

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## One side of the two-process duel probe (M9-08, started by tools/duel_probe.py): plays MATCHES short
 ## matches on 127.0.0.1 with an AI pilot and prints one JSON report with what this side saw.
 ## Env: DUEL_ROLE = host | guest, DUEL_SEED (pilot randomness), DUEL_LIMIT_S (time limit of a match),

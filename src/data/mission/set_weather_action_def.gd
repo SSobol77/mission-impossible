@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Blends the mission weather to `weather` over `transition_s` (M7-02): wind, visibility, radar range
 ## and light (WeatherDef). `preset` overrides the named weather with a custom WeatherDef; otherwise
 ## the preset `WeatherDef.preset_path(weather)` (content/weather/) is used.

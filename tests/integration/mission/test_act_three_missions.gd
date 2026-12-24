@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Act III missions M11-M15 (M7-04): every mission validates on its Ash Coast map, the M11 SAM locks
 ## fast only while its radar lives, M14 patrol boats sail their sea lane at sea level and sinking the
 ## four ships wins, and the M15 escort fails once two of the three bombers are down. The full role

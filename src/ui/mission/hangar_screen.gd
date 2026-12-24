@@ -1,7 +1,8 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Pre-mission hangar (M4-03, docs/06-controls-ux.md §3): the mission's allowed aircraft (locked
-## ones shown but not selectable), a turntable 3D preview, stat bars and the loadout variants of
-## the selected aircraft. Launch starts the mission with the choice in the SceneRouter params
+## ones shown but not selectable), the selected aircraft as a 3D model on the turntable of the hangar
+## picture (look of the owner's design since M8-14; HangarStage), stat bars and its loadout variants.
+## Launch starts the mission with the choice in the SceneRouter params
 ## (`MissionController.AIRCRAFT_KEY` = AircraftDef path, `LOADOUT_KEY` = loadout id); Back returns
 ## to the briefing (also Esc, gamepad B/Start, Android back).
 ## Mission: `SceneRouter.current_params["mission"]`; unlocks: `AircraftUnlocks.UNLOCKS_KEY` param
@@ -13,7 +14,7 @@ extends Control
 signal navigation_requested(path: String)
 signal selection_changed(aircraft_id: StringName, loadout_id: StringName)
 
-## Below this viewport width the hangar uses two columns (M6-08).
+## Below this viewport width the side columns are narrow and the text is small (M6-08).
 const COMPACT_BELOW_WIDTH: float = 1500.0
 const PARAMS_KEY: String = "mission"
 const DEFAULT_MISSION: String = "res://content/missions/_template/mission.tres"
@@ -21,7 +22,12 @@ const MISSION_SCENE: String = "res://src/mission/mission_sandbox.tscn"
 const BRIEFING: String = "res://src/ui/mission/briefing.tscn"
 ## Model shown for definitions without their own `model_scene` (the aircraft scene's default).
 const DEFAULT_MODEL: String = "res://assets/aircraft/blue/fighter_t1/ac_blu_fighter_t1.glb"
-const TURNTABLE_DEG_S: float = 24.0
+## Widths of the side columns on wide and on compact screens.
+const LIST_WIDTH: Vector2 = Vector2(373, 324)
+const DETAILS_WIDTH: Vector2 = Vector2(479, 400)
+const AIRCRAFT_BUTTON_HEIGHT: Vector2 = Vector2(132, 96)
+## Least width of the captions of the stat bars.
+const CAPTION_WIDTH: Vector2 = Vector2(126, 104)
 const STATS: Array[StringName] = [&"speed", &"agility", &"armor", &"firepower", &"ordnance", &"radar"]
 const STAT_KEYS: PackedStringArray = [
 	"HANGAR_STAT_SPEED",
@@ -35,11 +41,15 @@ const STAT_KEYS: PackedStringArray = [
 const STAT_FULL: Dictionary[StringName, float] = {
 	&"speed": 180.0, &"agility": 130.0, &"armor": 330.0, &"firepower": 140.0, &"ordnance": 1600.0, &"radar": 1600.0
 }
+## Badge of a locked aircraft.
+const LOCKED_TINT: Color = Color(0.5, 0.5, 0.55, 0.8)
+## Lamps of an upgrade button ("n/3" in its text).
+const UPGRADE_LEVELS: int = 3
 const WEAPON_PATH: String = "res://content/weapons/%s.tres"
 
-## False in tests: scene changes are only reported via `navigation_requested`.
-## Two-column layout (preview inside the details column), chosen from the viewport width.
+## Narrow columns and small text, chosen from the viewport size.
 var compact: bool = false
+## False in tests: scene changes are only reported via `navigation_requested`.
 var navigate: bool = true
 var mission_path: String = DEFAULT_MISSION
 var mission: MissionDef
@@ -63,11 +73,16 @@ var _name: Label
 var _role: Label
 var _weapons: Label
 var _bars: Dictionary[StringName, ProgressBar] = {}
-var _loadout_box: HFlowContainer
+var _loadout_box: VBoxContainer
 var _loadout_group: ButtonGroup
-var _pivot: Node3D
-var _camera: Camera3D
-var _model: Node3D
+var _captions: Dictionary[StringName, Label] = {}
+var _lamps: Dictionary[String, Array] = {}
+var _stage: HangarStage
+var _stats: PanelContainer
+var _stage_buttons: Array[Button] = []
+var _details: VBoxContainer
+var _details_panel: PanelContainer
+var _actions: BoxContainer
 
 
 func _ready() -> void:
@@ -92,11 +107,6 @@ func _ready() -> void:
 	if not choices.is_empty():
 		select_aircraft(choices[0].id)
 	_focus()
-
-
-func _process(delta: float) -> void:
-	if _pivot != null:
-		_pivot.rotate_y(deg_to_rad(TURNTABLE_DEG_S) * delta)
 
 
 # --- Pure helpers (tested) ---
@@ -175,6 +185,7 @@ func select_aircraft(aircraft_id: StringName) -> bool:
 			_show_model(def)
 			for id: StringName in aircraft_buttons:
 				aircraft_buttons[id].button_pressed = id == aircraft_id
+				_captions[id].visible = id == aircraft_id or aircraft_buttons[id].disabled
 			return true
 	return false
 
@@ -265,6 +276,9 @@ func _refresh_details() -> void:
 			var cost: String = tr("HANGAR_COST") % price if price > 0 else tr("HANGAR_MAX")
 			upgrade_buttons[track].text = tr("HANGAR_UPGRADE_ROW") % [tr("UPGRADE_" + track.to_upper()), level, cost]
 			upgrade_buttons[track].disabled = price <= 0 or price > state.credits
+			for i: int in _lamps[track].size():
+				var lamp: Panel = _lamps[track][i]
+				lamp.theme_type_variation = UiScreenTheme.LAMP_ON if i < level else UiScreenTheme.LAMP
 	_name.text = tr(def.name_key)
 	_role.text = "%s · T%d" % [tr(BriefingScreen.role_key(def.role)), def.tier]
 	_weapons.text = weapons_line(def)
@@ -280,8 +294,12 @@ func _rebuild_loadouts() -> void:
 	loadout_buttons.clear()
 	_loadout_group = ButtonGroup.new()
 	for loadout: LoadoutDef in selected.loadouts:
-		var b: Button = UiKit.button(tr(loadout.name_key), select_loadout.bind(loadout.id), UiSounds.TOGGLE)
+		var b: Button = UiScreenTheme.button(
+			tr(loadout.name_key), select_loadout.bind(loadout.id), UiSounds.TOGGLE, UiScreenTheme.CHOICE_BUTTON
+		)
 		b.name = "Loadout_%s" % loadout.id
+		b.custom_minimum_size.x = 0.0
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.toggle_mode = true
 		b.button_group = _loadout_group
 		_loadout_box.add_child(b)
@@ -291,36 +309,19 @@ func _rebuild_loadouts() -> void:
 
 
 func _show_model(def: AircraftDef) -> void:
-	if _model != null:
-		_pivot.remove_child(_model)
-		_model.queue_free()
-		_model = null
-	var scene: PackedScene = def.model_scene if def.model_scene != null else load(DEFAULT_MODEL)
-	_model = scene.instantiate() as Node3D
-	_pivot.add_child(_model)
-	# Fit the visual model through a complete turn, independently of the gameplay hit radius.
-	var radius: float = 0.0
-	for child: Node in _model.find_children("*", "MeshInstance3D", true, false):
-		var part: MeshInstance3D = child as MeshInstance3D
-		var bounds: AABB = part.get_aabb()
-		for corner: int in 8:
-			var point: Vector3 = _pivot.to_local(part.to_global(bounds.get_endpoint(corner)))
-			radius = maxf(radius, point.length())
-	var distance: float = maxf(radius, 1.0) / sin(deg_to_rad(_camera.fov * 0.5))
-	_camera.position = Vector3(0.0, distance * 0.45, distance)
-	_camera.look_at(Vector3.ZERO)
+	_stage.show_model(def.model_scene if def.model_scene != null else load(DEFAULT_MODEL) as PackedScene)
 	_show_stores()
 
 
 ## Hangs the secondary weapon of the effective definition (aircraft + loadout) under the preview.
 func _show_stores() -> void:
-	if _model == null or selected == null:
+	if _stage.model == null or selected == null:
 		return
 	var def: AircraftDef = effective_definition()
 	var weapon: WeaponDef = _weapon(def.secondary_weapon_id)
 	if weapon != null and weapon.kind != WeaponDef.Kind.MISSILE and weapon.kind != WeaponDef.Kind.BOMB:
 		weapon = null
-	stores.build(_model, weapon, def.secondary_ammo, def.team, def.hardpoints)
+	stores.build(_stage.model, weapon, def.secondary_ammo, def.team, def.hardpoints)
 
 
 func _focus() -> void:
@@ -335,6 +336,7 @@ func _focus() -> void:
 	for button: Button in upgrade_buttons.values():
 		if not button.disabled:
 			chain.append(button)
+	chain.append_array(_stage_buttons)
 	chain.append(launch_button)
 	chain.append(back_button)
 	UiKit.focus_chain(chain)
@@ -343,141 +345,299 @@ func _focus() -> void:
 
 
 func _build() -> void:
-	var background: ColorRect = ColorRect.new()
-	background.color = UiKit.INK
-	background.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(background)
+	compact = is_compact(get_viewport_rect().size.x) or UiScreenTheme.is_compact(get_viewport_rect().size)
+	var room: TextureRect = UiScreenTheme.backdrop("hangar_room")
+	var scene: Control = Control.new()
+	scene.name = "Scene"
+	scene.clip_contents = true
+	scene.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	scene.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(scene)
+	scene.add_child(room)
+	_stage = HangarStage.new()
+	_stage.backdrop = room
+	_stage.name = "Preview"
+	scene.add_child(_stage)
 	var margin: SafeAreaMargin = SafeAreaMargin.new()
 	add_child(margin)
 	var columns: HBoxContainer = UiKit.hbox()
 	margin.add_child(columns)
-	# List and details scroll on short (phone) screens. Narrow viewports (phones after UiScale) get
-	# two columns: the preview and stats move to the top of the details column (M6-08).
-	var list_scroll: ScrollContainer = UiKit.scroll_area()
-	list_scroll.size_flags_horizontal = Control.SIZE_FILL
-	list_scroll.add_child(_build_list())
-	columns.add_child(list_scroll)
-	var preview: VBoxContainer = _build_preview()
-	var details: VBoxContainer = _build_details()
-	compact = is_compact(get_viewport_rect().size.x)
-	if compact:
-		preview.size_flags_horizontal = Control.SIZE_FILL
-		details.add_child(preview)
-		details.move_child(preview, 0)
-	else:
-		columns.add_child(preview)
-	# Launch and Back stay visible under the scrolling details (QA F3).
-	# The wide compact column has room for both side by side, which leaves more height for the details.
-	var actions: BoxContainer = UiKit.hbox() if compact else UiKit.vbox()
-	for button: Button in [launch_button, back_button]:
-		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		actions.add_child(button)
-	var details_column: VBoxContainer = UiKit.pinned_column(details, actions)
-	details_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL if compact else Control.SIZE_FILL
-	columns.add_child(details_column)
+	columns.add_child(_build_list())
+	var middle: VBoxContainer = _build_middle()
+	columns.add_child(middle)
+	columns.add_child(_build_side())
+	# Drags between the columns reach the model behind them.
+	for passive: Control in [margin, columns, middle]:
+		passive.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
-## True when a viewport `width` units wide is too narrow for list, preview and details side by side.
+## True when a viewport `width` units wide is too narrow for the columns of the design.
 static func is_compact(width: float) -> bool:
 	return width < COMPACT_BELOW_WIDTH
 
 
-func _build_list() -> VBoxContainer:
+## Wide (x) or compact (y) value of a pair.
+func _fit(pair: Vector2) -> float:
+	return pair.y if compact else pair.x
+
+
+func _label(text: String, variation: StringName) -> Label:
+	return UiScreenTheme.label(text, UiScreenTheme.small(variation, compact))
+
+
+## Title plate and the scrolling aircraft list; both start at the left edge of the screen.
+func _build_list() -> MarginContainer:
+	var bleed: MarginContainer = MarginContainer.new()
+	bleed.theme_type_variation = UiScreenTheme.BLEED_MARGIN
+	bleed.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var column: VBoxContainer = UiKit.vbox(UiScreenTheme.TIGHT_COLUMN)
+	column.custom_minimum_size.x = _fit(LIST_WIDTH)
+	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bleed.add_child(column)
+	var plate: PanelContainer = PanelContainer.new()
+	plate.theme_type_variation = UiScreenTheme.TITLE_PLATE
+	plate.add_child(_label(tr(&"HANGAR_TITLE"), UiScreenTheme.PLATE))
+	column.add_child(plate)
+	var panel: PanelContainer = PanelContainer.new()
+	panel.theme_type_variation = UiScreenTheme.LIST_PANEL
+	column.add_child(panel)
+	var scroll: ScrollContainer = UiKit.scroll_area()
+	panel.add_child(scroll)
+	var inner: MarginContainer = MarginContainer.new()
+	inner.theme_type_variation = UiScreenTheme.LIST_MARGIN
+	inner.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(inner)
 	var list: VBoxContainer = UiKit.vbox()
-	list.add_child(UiKit.label(tr(&"HANGAR_TITLE"), UiTheme.TITLE))
+	inner.add_child(list)
 	for def: AircraftDef in mission.allowed_aircraft:
-		var b: Button = UiKit.button(tr(def.name_key), _on_aircraft_pressed.bind(def.id))
-		b.name = "Aircraft_%s" % def.id
-		b.toggle_mode = true
-		var role: String = AircraftDef.Role.keys()[def.role]
-		b.icon = IconSet.unit_icon(StringName(role.to_lower()), def.team == Team.Faction.BLUE)
-		b.expand_icon = false
-		if not unlocks.is_unlocked(def):
-			b.disabled = true
-			b.text = "%s · %s" % [tr(def.name_key), tr(&"HANGAR_LOCKED_SHORT")]
-			b.tooltip_text = tr(&"HANGAR_LOCKED")
-		list.add_child(b)
-		aircraft_buttons[def.id] = b
-	return list
+		list.add_child(_aircraft_button(def))
+	# The panel is as tall as the list, or as the screen allows; then the list scrolls.
+	var fit: Callable = func() -> void:
+		var room: float = bleed.size.y - plate.size.y - 40.0
+		scroll.custom_minimum_size.y = clampf(inner.get_combined_minimum_size().y, 0.0, maxf(room, 0.0))
+	inner.minimum_size_changed.connect(fit)
+	bleed.resized.connect(fit)
+	return bleed
 
 
-func _build_preview() -> VBoxContainer:
-	var box: VBoxContainer = UiKit.vbox()
-	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var container: SubViewportContainer = SubViewportContainer.new()
-	container.name = "Preview"
-	container.stretch = true
-	container.custom_minimum_size = Vector2(420, 300)
-	box.add_child(container)
-	var viewport: SubViewport = SubViewport.new()
-	viewport.own_world_3d = true
-	viewport.transparent_bg = true
-	container.add_child(viewport)
-	var environment: WorldEnvironment = WorldEnvironment.new()
-	environment.environment = Environment.new()
-	environment.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.environment.ambient_light_color = Color(0.75, 0.82, 0.95)
-	environment.environment.ambient_light_energy = 0.72
-	environment.environment.tonemap_mode = Environment.TONE_MAPPER_ACES
-	environment.environment.tonemap_exposure = 1.08
-	viewport.add_child(environment)
-	var light: DirectionalLight3D = DirectionalLight3D.new()
-	light.light_color = Color(1.0, 0.904, 0.755)
-	light.light_energy = 1.62
-	light.rotation_degrees = Vector3(-50.0, 35.0, 0.0)
-	viewport.add_child(light)
-	_pivot = Node3D.new()
-	_pivot.name = "Turntable"
-	viewport.add_child(_pivot)
-	_camera = Camera3D.new()
-	_camera.fov = 40.0
-	viewport.add_child(_camera)
+## Button of an aircraft: badge of its role on the left with "ACTIVE" under it while it is selected, or
+## "locked".
+func _aircraft_button(def: AircraftDef) -> Button:
+	var b: Button = UiScreenTheme.button(
+		tr(def.name_key),
+		_on_aircraft_pressed.bind(def.id),
+		UiSounds.TAP,
+		UiScreenTheme.AIRCRAFT_BUTTON_SMALL if compact else UiScreenTheme.AIRCRAFT_BUTTON
+	)
+	b.name = "Aircraft_%s" % def.id
+	b.toggle_mode = true
+	b.custom_minimum_size = Vector2(0, _fit(AIRCRAFT_BUTTON_HEIGHT))
+	var badge: VBoxContainer = UiKit.vbox(UiScreenTheme.TIGHT_COLUMN)
+	badge.alignment = BoxContainer.ALIGNMENT_CENTER
+	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	badge.set_anchors_and_offsets_preset(Control.PRESET_LEFT_WIDE)
+	badge.offset_left = 8.0
+	badge.offset_right = _fit(UiScreenTheme.BADGE_WIDTHS)
+	var role: String = AircraftDef.Role.keys()[def.role]
+	var icon: Texture2D = IconSet.unit_icon(StringName(role.to_lower()), def.team == Team.Faction.BLUE)
+	var icon_rect: TextureRect = UiScreenTheme.image(icon, Vector2.ONE * _fit(Vector2(60, 46)))
+	badge.add_child(icon_rect)
+	var caption: Label = UiKit.label(tr(&"HANGAR_ACTIVE"), UiScreenTheme.BADGE)
+	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	caption.visible = false
+	badge.add_child(caption)
+	b.add_child(badge)
+	_captions[def.id] = caption
+	if not unlocks.is_unlocked(def):
+		b.disabled = true
+		caption.text = tr(&"HANGAR_LOCKED_SHORT")
+		caption.visible = true
+		icon_rect.modulate = LOCKED_TINT
+		b.tooltip_text = tr(&"HANGAR_LOCKED")
+	aircraft_buttons[def.id] = b
+	return b
+
+
+## Free space for the model, its controls and the stat bars under it.
+func _build_middle() -> VBoxContainer:
+	var middle: VBoxContainer = UiKit.vbox()
+	middle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	middle.alignment = BoxContainer.ALIGNMENT_END
+	var row: HBoxContainer = UiKit.hbox()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if not compact:
+		var hint: TurntableHint = TurntableHint.new()
+		hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		hint.size_flags_stretch_ratio = 2.0
+		hint.size_flags_vertical = Control.SIZE_SHRINK_END
+		row.add_child(hint)
+	var tools: VBoxContainer = UiKit.vbox(UiScreenTheme.TIGHT_COLUMN)
+	tools.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var icons: HBoxContainer = UiKit.hbox(UiScreenTheme.ROW)
+	icons.alignment = BoxContainer.ALIGNMENT_CENTER
+	icons.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tools.add_child(icons)
+	var actions: Dictionary[StringName, Callable] = {
+		&"icon_zoom_in": _stage.zoom_by.bind(HangarStage.ZOOM_STEP),
+		&"icon_zoom_out": _stage.zoom_by.bind(1.0 / HangarStage.ZOOM_STEP),
+		&"icon_rotate": _stage.toggle_spin,
+	}
+	for icon: StringName in actions:
+		var b: Button = UiScreenTheme.button("", actions[icon], UiSounds.TAP, UiScreenTheme.ICON_BUTTON)
+		b.name = "Stage_%s" % icon
+		b.custom_minimum_size = Vector2(UiKit.TOUCH_TARGET, UiKit.TOUCH_TARGET)
+		b.icon = IconSet.texture(icon)
+		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		icons.add_child(b)
+		_stage_buttons.append(b)
+	if not compact:
+		var caption: Label = UiKit.label(tr(&"HANGAR_VIEW"), UiScreenTheme.NOTE)
+		caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		tools.add_child(caption)
+	row.add_child(tools)
+	if not compact:
+		var gap: Control = Control.new()
+		gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_child(gap)
+	middle.add_child(row)
+	if compact:
+		# The controls stand above the model, where a phone has room for them.
+		var space: Control = Control.new()
+		space.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		space.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		middle.add_child(space)
+	_stats = _build_stats()
+	middle.add_child(_stats)
+	# Deferred: the container has placed its children only after this signal.
+	middle.sort_children.connect(_arrange_stage, CONNECT_DEFERRED)
+	return middle
+
+
+## Puts the model into the space above the stat bars.
+func _arrange_stage() -> void:
+	var middle: Control = _stats.get_parent_control()
+	_stage.arrange(Rect2(middle.global_position - global_position, Vector2(middle.size.x, _stats.position.y)))
+
+
+func _build_stats() -> PanelContainer:
+	var panel: PanelContainer = PanelContainer.new()
+	panel.theme_type_variation = UiScreenTheme.STATS_PANEL
+	var rows: VBoxContainer = UiKit.vbox(UiScreenTheme.TIGHT_COLUMN)
+	panel.add_child(rows)
 	for i: int in STATS.size():
-		var row: HBoxContainer = UiKit.hbox()
-		var caption: Label = UiKit.label(tr(STAT_KEYS[i]), UiTheme.DIM)
-		caption.custom_minimum_size = Vector2(180, 0)
+		var row: HBoxContainer = UiKit.hbox(UiScreenTheme.ROW)
+		var caption: Label = UiKit.label(tr(STAT_KEYS[i]), UiScreenTheme.small(UiScreenTheme.STAT, compact))
 		row.add_child(caption)
 		var bar: ProgressBar = ProgressBar.new()
 		bar.name = "Stat_%s" % STATS[i]
+		bar.theme_type_variation = UiScreenTheme.STAT_BAR
 		bar.show_percentage = false
-		bar.custom_minimum_size = Vector2(200, 18)
+		bar.custom_minimum_size = Vector2(80, 18)
 		bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(bar)
-		box.add_child(row)
+		rows.add_child(row)
 		_bars[STATS[i]] = bar
-	return box
+	# All bars start at the end of the longest caption, in every language and text size.
+	var align: Callable = func() -> void:
+		var widest: float = 0.0
+		for row: Node in rows.get_children():
+			widest = maxf(widest, (row.get_child(0) as Label).get_minimum_size().x)
+		for row: Node in rows.get_children():
+			(row.get_child(0) as Label).custom_minimum_size.x = maxf(widest, _fit(CAPTION_WIDTH))
+	panel.ready.connect(align)
+	return panel
+
+
+## Details of the selected aircraft (scrolling when they are longer than the panel); Launch and Back stay
+## visible under them (QA F3).
+func _build_side() -> VBoxContainer:
+	var side: VBoxContainer = UiKit.vbox()
+	side.custom_minimum_size.x = _fit(DETAILS_WIDTH)
+	side.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_details = _build_details()
+	_details.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_details_panel = PanelContainer.new()
+	_details_panel.theme_type_variation = UiScreenTheme.DETAILS_PANEL
+	var scroll: ScrollContainer = UiKit.scroll_area()
+	scroll.add_child(_details)
+	_details_panel.add_child(scroll)
+	side.add_child(_details_panel)
+	var gap: Control = Control.new()
+	gap.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	side.add_child(gap)
+	launch_button = UiScreenTheme.button(tr(&"HANGAR_LAUNCH"), launch, UiSounds.CONFIRM, UiScreenTheme.GOLD_BUTTON)
+	launch_button.name = "LaunchButton"
+	back_button = UiScreenTheme.button(tr(&"HANGAR_BACK"), go_back, UiSounds.BACK, UiScreenTheme.STEEL_BUTTON, "back")
+	back_button.name = "BackButton"
+	_actions = UiKit.vbox()
+	_actions.add_child(launch_button)
+	_actions.add_child(back_button)
+	side.add_child(_actions)
+	var fit: Callable = func() -> void:
+		var room: float = side.size.y - _actions.get_combined_minimum_size().y - 90.0
+		scroll.custom_minimum_size.y = clampf(_details.get_combined_minimum_size().y, 0.0, maxf(room, 0.0))
+	_details.minimum_size_changed.connect(fit)
+	side.resized.connect(fit)
+	return side
 
 
 func _build_details() -> VBoxContainer:
-	var box: VBoxContainer = UiKit.vbox()
-	box.custom_minimum_size = Vector2(440, 0)
-	_name = UiKit.label("", UiTheme.HEADING)
+	var box: VBoxContainer = UiKit.vbox(UiScreenTheme.COLUMN)
+	_name = _label("", UiScreenTheme.NAME)
 	box.add_child(_name)
-	_role = UiKit.label("", UiTheme.DIM)
+	box.add_child(HSeparator.new())
+	_role = _label("", UiScreenTheme.DIM_NOTE)
 	box.add_child(_role)
-	_weapons = UiKit.label("")
-	_weapons.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_weapons = _label("", UiScreenTheme.STAT)
 	box.add_child(_weapons)
-	box.add_child(UiKit.label(tr(&"HANGAR_LOADOUT"), UiTheme.HEADING))
-	_loadout_box = HFlowContainer.new()
+	box.add_child(_label(tr(&"HANGAR_LOADOUT"), UiScreenTheme.NAME))
+	box.add_child(HSeparator.new())
+	_loadout_box = UiKit.vbox(UiScreenTheme.COLUMN)
 	_loadout_box.name = "Loadouts"
 	box.add_child(_loadout_box)
 	if campaign != null:
-		_performance = UiKit.label("", UiTheme.DIM)
+		_performance = _label("", UiScreenTheme.DIM_NOTE)
 		box.add_child(_performance)
-		_balance = UiKit.label("", UiTheme.REWARD)
-		box.add_child(_balance)
+		var credits: HBoxContainer = UiKit.hbox(UiScreenTheme.ROW)
+		_balance = UiKit.label("", UiScreenTheme.small(UiScreenTheme.REWARD, compact))
+		credits.add_child(_balance)
+		credits.add_child(UiScreenTheme.image(UiScreenTheme.picture("icon_medal"), Vector2(30, 42)))
+		box.add_child(credits)
 		for track: String in EconomyDef.TRACKS:
-			var upgrade: Button = UiKit.button("", _buy.bind(track))
+			var upgrade: Button = UiScreenTheme.button(
+				"", _buy.bind(track), UiSounds.TAP, UiScreenTheme.UPGRADE_BUTTON, track
+			)
+			upgrade.name = "Upgrade_%s" % track
+			upgrade.custom_minimum_size.x = 0.0
 			upgrade.disabled = true
 			upgrade_buttons[track] = upgrade
+			_lamps[track] = _add_lamps(upgrade)
 			box.add_child(upgrade)
-	launch_button = UiKit.button(tr(&"HANGAR_LAUNCH"), launch, UiSounds.CONFIRM)
-	launch_button.name = "LaunchButton"
-	back_button = UiKit.button(tr(&"HANGAR_BACK"), go_back, UiSounds.BACK)
-	back_button.name = "BackButton"
 	return box
+
+
+## Three level lamps at the right end of an upgrade button.
+static func _add_lamps(button: Button) -> Array[Panel]:
+	var column: VBoxContainer = UiKit.vbox(UiScreenTheme.TIGHT_COLUMN)
+	column.alignment = BoxContainer.ALIGNMENT_CENTER
+	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.set_anchors_and_offsets_preset(Control.PRESET_RIGHT_WIDE)
+	column.offset_left = -48.0
+	column.offset_right = -24.0
+	button.add_child(column)
+	var out: Array[Panel] = []
+	for i: int in UPGRADE_LEVELS:
+		var lamp: Panel = Panel.new()
+		lamp.theme_type_variation = UiScreenTheme.LAMP
+		lamp.custom_minimum_size = Vector2(24, 10)
+		lamp.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		column.add_child(lamp)
+		out.append(lamp)
+	return out
 
 
 func _buy(track: String) -> void:

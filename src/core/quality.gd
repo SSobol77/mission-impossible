@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Graphics quality service (autoload `Quality`, M6-03, docs/07-performance-budgets.md §6).
 ##
 ## Resolves the active tier from `graphics/quality_tier`: an explicit low/medium/high wins; `auto`

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Ground battle cost probe (M4-04 acceptance: 60 ground units <= 1.5 ms/frame on the Linux reference).
 ##
 ## The standard battle (content/ground/battle_standard.tres) on two lanes, run until both sides are at

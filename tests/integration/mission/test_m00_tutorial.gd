@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Mission M00 "First Flight" (M3-08) in the real mission scene: every step completed in order by
 ## the player's intent / band / kills, targets spawned by the steps, HUD prompts per input device.
 ## The mission is stepped manually (spawner + director); the player's intent is set directly as the

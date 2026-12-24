@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 class_name WeaponModels
 extends RefCounted
 ## Meshes of the WP-* weapon models (M4-12, art bible §7, `tools/gen_weapon_models.py`). A model file

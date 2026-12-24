@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 # Format check + lint for all project GDScript (excluding addons). Non-zero exit on any problem.
 set -euo pipefail
 cd "$(dirname "$0")/.."

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Scripted ground-attack pilot (M4-09): attacks ground targets in passes with the guns (scout,
 ## fighter) or the bomb bay (bomber), the way a player flies close air support. Used by the role probe
 ## (`tools/probe_mission_roles.tscn`) to show that a CAS mission is completable with every role

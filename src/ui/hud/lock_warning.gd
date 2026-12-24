@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Lock-on / missile warning (M3-06, docs/06-controls-ux.md §2): red border pulse plus a warning
 ## triangle with text, so the cue is never colour-only (audio comes from ThreatAudio). Driven by
 ## `CombatTarget.threat_changed`; animates only while a threat is active.

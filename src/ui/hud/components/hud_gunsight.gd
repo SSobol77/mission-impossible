@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## UI-HUD gunsight (M8-10, docs/assets/14-ui.md): shows where the fixed gun shoots and where to turn.
 ##
 ## - Reticle: ring on the flight path, along which the guns fire, at a fixed distance because they reach
@@ -17,9 +17,10 @@ extends Control
 ## Distance ahead of the aircraft at which reticle and pipper are placed (m).
 const SIGHT_DISTANCE: float = 15.0
 const PICK_INTERVAL_S: float = 0.1
-const RING_RADIUS: float = 22.0
-const READY_RADIUS: float = 29.0
-const LOCK_RADIUS: float = 37.0
+const RING_RADIUS: float = 28.0
+const EYE_RADIUS: float = 5.0
+const READY_RADIUS: float = 35.0
+const LOCK_RADIUS: float = 43.0
 const PIPPER_RADIUS: float = 11.0
 const TICK: float = 9.0
 const LINE: float = 2.5
@@ -27,10 +28,14 @@ const LINE: float = 2.5
 const OUTLINE: float = 2.5
 const SEGMENTS: int = 28
 const LABEL_SIZE: int = 22
-const LABEL_OFFSET: float = 44.0
+const LABEL_OFFSET: float = 50.0
 const ARROW: float = 9.0
 const LABEL_CACHE_MAX: int = 128
 
+## Distance ahead (m) at which reticle and pipper are drawn; larger in the view from behind.
+var sight_distance: float = SIGHT_DISTANCE
+## A label beside the sight already names the target with its distance (`SightLabel`).
+var has_label: bool = false
 var aircraft: Aircraft
 var camera: Camera3D
 var sight: GunSight = GunSight.new()
@@ -91,7 +96,7 @@ func label_text() -> String:
 			return ""
 		GunSight.Status.CLIMB, GunSight.Status.DIVE:
 			return OffscreenIndicators.distance_text(absf(sight.height_difference))
-	return OffscreenIndicators.distance_text(sight.distance)
+	return "" if has_label else OffscreenIndicators.distance_text(sight.distance)
 
 
 func _update_state() -> void:
@@ -108,11 +113,11 @@ func _update_state() -> void:
 	# The interpolated transform keeps the reticle steady between physics ticks.
 	var origin: Vector3 = aircraft.get_global_transform_interpolated().origin
 	var nose: Vector3 = aircraft.shown_nose()
-	reticle_point = camera.unproject_position(origin + nose * SIGHT_DISTANCE)
+	reticle_point = camera.unproject_position(origin + nose * sight_distance)
 	var flat: Vector2 = AimSolver.flat_of(nose).rotated(sight.lead_offset)
 	var elevation: float = AimSolver.elevation_of(nose) + sight.lead_elevation
 	var lead: Vector3 = Vector3(flat.x * cos(elevation), sin(elevation), flat.y * cos(elevation))
-	pipper_point = camera.unproject_position(origin + lead * SIGHT_DISTANCE)
+	pipper_point = camera.unproject_position(origin + lead * sight_distance)
 	_update_impact(origin, nose)
 
 
@@ -151,10 +156,15 @@ func _draw() -> void:
 	var text: String = label_text()
 	if text != "":
 		var line: TextLine = _shaped(text)
-		var at: Vector2 = reticle_point + Vector2(-line.get_size().x * 0.5, LABEL_OFFSET)
+		var at: Vector2 = reticle_point + Vector2(_label_left(line.get_size().x), LABEL_OFFSET)
 		line.draw_outline(get_canvas_item(), at, 6, UiTheme.INK)
 		line.draw(get_canvas_item(), at, color)
 	_draw_usec += Time.get_ticks_usec() - t0
+
+
+## The text stands under the reticle, or left of the ladder that comes with a label.
+func _label_left(width: float) -> float:
+	return -width - ARROW * 2.5 if has_label else -width * 0.5
 
 
 func _color() -> Color:
@@ -168,7 +178,7 @@ func _color() -> Color:
 
 func _add_shapes(color: Color, width: float) -> void:
 	_batch.add_ring(reticle_point, RING_RADIUS, width, SEGMENTS, color)
-	_batch.add_circle(reticle_point, width, 8, color)
+	_batch.add_ring(reticle_point, EYE_RADIUS, width * 0.7, 14, color)
 	for side: Vector2 in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
 		_batch.add_polyline(
 			PackedVector2Array([reticle_point + side * RING_RADIUS, reticle_point + side * (RING_RADIUS + TICK)]),
@@ -222,7 +232,7 @@ func _add_pipper(color: Color, width: float) -> void:
 func _add_arrow(up_or_down: Vector2, color: Color, width: float) -> void:
 	var size_px: float = ARROW + (width - LINE)
 	var at: Vector2 = (
-		reticle_point + Vector2(-_shaped(label_text()).get_size().x * 0.5 - ARROW * 2.0, LABEL_OFFSET + 14.0)
+		reticle_point + Vector2(_label_left(_shaped(label_text()).get_size().x) - ARROW * 2.0, LABEL_OFFSET + 14.0)
 	)
 	(
 		_batch

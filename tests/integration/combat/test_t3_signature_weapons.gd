@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## T3 signature weapons (M4-08, docs/04-aircraft-units.md §1): Scout T3 decoy drone draws AA and
 ## SAM fire for its lifetime, Fighter T3 radar missiles lock (slower) and hit in any band, Bomber T3
 ## guided glide bombs are steered after release by the carrier's turn input.

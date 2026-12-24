@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Runtime state of one objective: the one-way state machine INACTIVE → ACTIVE → COMPLETED | FAILED
 ## (docs/03-architecture.md §4.4) and its progress. Evaluation per kind lives in `evaluate()`.
 class_name ObjectiveRuntime

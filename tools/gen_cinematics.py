@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 """Generate the real-time cinematics (M7-11): `content/cinematics/<id>.tres` (CinematicDef).
 
 Cinematics follow `docs/assets/12-vfx-animation-video.md` §6: VID-INTRO, VID-ACT1..4,

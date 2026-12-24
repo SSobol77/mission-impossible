@@ -1,10 +1,11 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 extends GdUnitTestSuite
 
 
 func test_steppers_clamp_and_emit_params() -> void:
 	var setup: DogfightSetup = auto_free(DogfightSetup.new())
 	add_child(setup)
+	setup.open()
 	var down: Button = setup.find_child("DifficultyDown", true, false)
 	var up: Button = setup.find_child("DifficultyUp", true, false)
 	var fighters_up: Button = setup.find_child("EnemyfightersUp", true, false)

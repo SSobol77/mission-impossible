@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Layout pass probe (M6-08): opens every screen at the current window size, runs LayoutAudit
 ## (offscreen, safe area, 48 dp touch targets, overlapping controls) and saves a screenshot.
 ## Screens: main menu (+ settings, slot picker), campaign map, briefing, hangar, mission HUD with
@@ -22,7 +22,11 @@ const MAIN_MENU: String = "res://src/ui/main_menu/main_menu.tscn"
 const BRIEFING: String = "res://src/ui/mission/briefing.tscn"
 const HANGAR: String = "res://src/ui/mission/hangar.tscn"
 const MISSION: String = "res://src/mission/mission_sandbox.tscn"
+const DOGFIGHT: String = "res://src/mission/dogfight_sandbox.tscn"
+const TEST_FLIGHT: String = "res://src/mission/test_flight.tscn"
 const MISSION_DEF: String = "res://content/missions/m03/mission.tres"
+## Mission with a hangar stop.
+const SWAP_MISSION_DEF: String = "res://content/missions/m20/mission.tres"
 const MP_ADDRESS: String = "192.168.100.200"
 const SAVE_DIR: String = "user://probe_layout_save"
 const SETTLE_FRAMES: int = 30
@@ -46,6 +50,7 @@ var _failures: int = 0
 var _store: SlotStore
 var _campaign: CampaignService
 ## Second player of the multiplayer shots.
+var _slots: SlotStore = SlotStore.new()
 var _peer: DuelLink
 
 
@@ -132,18 +137,34 @@ func _open_campaign() -> void:
 func _all_shots() -> Array[Shot]:
 	var campaign: Dictionary = {CampaignService.PARAM: _campaign}
 	var mission: Dictionary = {MissionController.PARAMS_KEY: MISSION_DEF, CampaignService.PARAM: _campaign}
+	var swap: Dictionary = {MissionController.PARAMS_KEY: SWAP_MISSION_DEF, CampaignService.PARAM: _campaign}
 	return [
 		Shot.new("menu", MAIN_MENU, {}),
 		Shot.new("menu_settings", MAIN_MENU, {}, "open_settings"),
+		Shot.new("menu_settings_graphics", MAIN_MENU, {}, "settings_tab_1"),
+		Shot.new("menu_settings_audio", MAIN_MENU, {}, "settings_tab_2"),
+		Shot.new("menu_settings_access", MAIN_MENU, {}, "settings_tab_4"),
+		Shot.new("menu_help", MAIN_MENU, {}, "help"),
+		Shot.new("menu_credits", MAIN_MENU, {}, "credits"),
+		Shot.new("menu_dogfight", MAIN_MENU, {}, "dogfight"),
+		Shot.new("gallery", CampaignMap.PATH, campaign, "gallery"),
 		Shot.new("menu_slots", MAIN_MENU, {}, "open_slot_picker"),
 		Shot.new("map", CampaignMap.PATH, campaign),
+		Shot.new("act_complete", CampaignMap.PATH, campaign, "act_complete"),
+		Shot.new("campaign_report", CreditsScreen.PATH, {}),
+		Shot.new("campaign_end", CreditsScreen.PATH, {}, "campaign_end"),
 		Shot.new("briefing", BRIEFING, mission),
 		Shot.new("hangar", HANGAR, mission),
 		Shot.new("mission", MISSION, mission),
 		Shot.new("mission_radio", MISSION, mission, "radio"),
+		Shot.new("dogfight", DOGFIGHT, {}, "feed"),
+		Shot.new("test_flight", TEST_FLIGHT, {}),
 		Shot.new("pause", MISSION, mission, "pause"),
 		Shot.new("pause_settings", MISSION, mission, "pause_settings"),
+		Shot.new("pause_quit", MISSION, mission, "pause_quit"),
+		Shot.new("swap", MISSION, swap, "swap"),
 		Shot.new("results", MISSION, mission, "results"),
+		Shot.new("results_failed", MISSION, mission, "results_failed"),
 		Shot.new("mp_home", MultiplayerScreen.PATH, {}),
 		Shot.new("mp_hosting", MultiplayerScreen.PATH, {}, "mp_hosting"),
 		Shot.new("mp_join", MultiplayerScreen.PATH, {}, "mp_join"),
@@ -236,10 +257,57 @@ func _process(delta: float) -> void:
 		_next()
 
 
+## Slots with a campaign, a damaged file and nothing, in a folder of the probe's own.
+func _open_slots(menu: MainMenu) -> void:
+	_slots.directory = "user://probe_slots_%d" % OS.get_process_id()
+	var state: CampaignState = CampaignState.new()
+	state.stars = {"m00": 3, "m01": 2, "m02": 3, "m03": 1, "m04": 2}
+	state.credits = 12480
+	_slots.save_slot(1, SaveData.new(state.to_dict()))
+	var broken: FileAccess = FileAccess.open(_slots.directory.path_join("slot_2.json"), FileAccess.WRITE)
+	broken.store_string("{")
+	broken.close()
+	menu.slot_picker.store = _slots
+	menu.open_slot_picker()
+	for file: String in DirAccess.get_files_at(_slots.directory):
+		DirAccess.remove_absolute(_slots.directory.path_join(file))
+	DirAccess.remove_absolute(_slots.directory)
+
+
 func _setup(scene: Node, setup: String) -> void:
 	match setup:
-		"open_settings", "open_slot_picker":
+		"open_settings":
 			scene.call(setup)
+		"settings_tab_1", "settings_tab_2", "settings_tab_4":
+			(scene as MainMenu).open_settings()
+			(scene as MainMenu).settings_panel.tabs.current_tab = setup.right(1).to_int()
+		"help":
+			(scene.find_child("HelpButton") as Button).pressed.emit()
+		"credits":
+			(scene.find_child("CreditsButton") as Button).pressed.emit()
+		"dogfight":
+			(scene.find_child("DogfightButton") as Button).pressed.emit()
+		"act_complete":
+			var map: CampaignMap = scene as CampaignMap
+			var unlocked: Array[StringName] = [&"blue_scout_t2", &"blue_fighter_t2", &"blue_bomber_t2"]
+			map.show_act_complete(map.campaign.act(1), unlocked)
+		"campaign_end":
+			# The longest line of the credits.
+			(scene as CreditsScreen).set_process(false)
+			(scene as CreditsScreen).show_page(3)
+		"swap":
+			var controller: MissionController = scene.get_node(^"MissionController") as MissionController
+			controller.aircraft_swap.set_physics_process(false)
+			controller.aircraft_swap.available = true
+			(scene.find_child("HangarOverlay") as HangarOverlay).open()
+		"gallery":
+			(scene as CampaignMap).show_gallery()
+		"open_slot_picker":
+			_open_slots(scene as MainMenu)
+		"feed":
+			var fight: CombatSession = (scene as FlightSandbox).combat_session
+			for i: int in 4:
+				fight.kill_feed.append("%s>red_fighter_t1" % CombatSession.unit_id(fight.player))
 		"radio":
 			var message: ShowMessageActionDef = ShowMessageActionDef.new()
 			message.text_key = LONG_RADIO_KEY
@@ -260,6 +328,8 @@ func _setup(scene: Node, setup: String) -> void:
 		"mp_hosting", "mp_lobby", "mp_duel", "mp_leave", "mp_result":
 			var screen: MultiplayerScreen = scene as MultiplayerScreen
 			screen.fixed_addresses = [MP_ADDRESS]
+			# An earlier run may have left the online choice behind.
+			Settings.set_value(&"multiplayer", &"link", MultiplayerScreen.LINK_WIFI)
 			screen.show_hosting()
 			if setup != "mp_hosting":
 				_peer = DuelLink.new(DuelIdentity.hello(screen.def, 1, 0))
@@ -268,14 +338,28 @@ func _setup(scene: Node, setup: String) -> void:
 				_peer.join("127.0.0.1", port)
 		"mp_join":
 			(scene as MultiplayerScreen).fixed_addresses = [MP_ADDRESS]
+			Settings.set_value(&"multiplayer", &"link", MultiplayerScreen.LINK_WIFI)
 			(scene as MultiplayerScreen).show_join()
 		"mp_code":
+			Settings.set_value(&"multiplayer", &"link", MultiplayerScreen.LINK_WIFI)
 			(scene as MultiplayerScreen).show_code()
 		"mp_home_online", "mp_room", "mp_room_code", "mp_error_online":
 			_setup_online(scene as MultiplayerScreen, setup)
 		"mp_error":
 			# The longest text.
 			(scene as MultiplayerScreen).show_error(EnetTransport.REASON_UNREACHABLE)
+		"pause_quit":
+			(scene.get_node(^"PauseMenu") as PauseMenu).open()
+			(scene.get_node(^"PauseMenu") as PauseMenu).ask_quit()
+		"results_failed":
+			var lost: MissionResult = MissionResult.new()
+			lost.outcome = MissionResult.Outcome.FAILURE
+			lost.reason = MissionResult.Reason.PRIMARY_FAILED
+			lost.kills = 3
+			lost.time_s = 95.0
+			# Shows the warning in place of the credits.
+			lost.campaign_error = ERR_FILE_CANT_WRITE
+			(scene.find_child("ResultsScreen", true, false) as ResultsScreen).show_result(lost)
 		"results":
 			var result: MissionResult = MissionResult.new()
 			result.outcome = MissionResult.Outcome.SUCCESS
@@ -311,11 +395,13 @@ func _capture(scene: Node, shot: Shot) -> void:
 	var viewport_rect: Rect2 = get_viewport().get_visible_rect()
 	var safe: Rect2 = SafeArea.rect_in(viewport_rect.size, Vector2(DisplayServer.window_get_size()))
 	var px_per_dp: float = viewport_rect.size.y / _dp_height
-	var report: LayoutAudit.Report = LayoutAudit.audit(scene, viewport_rect, safe, px_per_dp)
+	var report: LayoutAudit.Report = LayoutAudit.audit(_audited(scene), viewport_rect, safe, px_per_dp)
 	if shot.setup == "radio":
 		report.issues.append_array(_radio_issues(scene.get_node(^"MissionHud") as MissionHud))
 	if scene.has_node(^"MissionHud") and shot.setup in ["", "radio"]:
 		report.issues.append_array(_arrow_issues(scene.get_node(^"MissionHud") as MissionHud))
+	if shot.setup in ["", "radio", "feed"]:
+		report.issues.append_array(_panel_issues(scene))
 	# Extreme text sizes scroll; at up to 150 % the credits must be readable at once (not for padded pseudo text).
 	if scene is CampaignMap and (scene as CampaignMap).is_stacked() and _locale != "pseudo":
 		if not (scene as CampaignMap).credits_visible():
@@ -324,6 +410,21 @@ func _capture(scene: Node, shot: Shot) -> void:
 		var path: String = _dir.path_join("%s_%s.png" % [_label, shot["name"]])
 		get_viewport().get_texture().get_image().save_png(path)
 	_report(shot, report, "")
+
+
+## An open film list, act report, aircraft swap or pause window covers the screen below, whose buttons then
+## take no input.
+static func _audited(scene: Node) -> Node:
+	var map: CampaignMap = scene as CampaignMap
+	if map != null and map.gallery != null:
+		return map.gallery
+	if map != null and map.act_complete != null:
+		return map.act_complete
+	var swap: HangarOverlay = scene.find_child("HangarOverlay") as HangarOverlay
+	if swap != null and swap.is_open():
+		return swap
+	var pause: PauseMenu = scene.get_node_or_null(^"PauseMenu") as PauseMenu
+	return pause if pause != null and pause.is_open() else scene
 
 
 ## Edge arrows and their distance labels must not cover the text at the top of the screen.
@@ -360,6 +461,39 @@ func _radio_issues(hud: MissionHud) -> PackedStringArray:
 	# Pseudolocalisation pads the line to 7 rows on 16:9, longer than any real one: not checked here.
 	if touch != null and _locale != "pseudo" and box.intersects(_aircraft_rect(hud.get_parent() as FlightSandbox)):
 		issues.append("radio box covers the player's aircraft")
+	return issues
+
+
+## The panels of the view behind the aircraft must not cover each other or leave the screen (M8-21).
+func _panel_issues(scene: Node) -> PackedStringArray:
+	var issues: PackedStringArray = []
+	var panels: Dictionary[String, Control] = {}
+	var pilot: PilotHud
+	var rects: Dictionary[String, Rect2] = {}
+	if scene.has_node(^"MissionHud"):
+		var hud: MissionHud = scene.get_node(^"MissionHud")
+		pilot = hud.pilot_hud
+		panels = {"radio": hud.radio_box(), "wingman button": hud.wingman_radial.toggle_button}
+		rects = {"objectives": hud.objective_tracker().text_rect(), "clock": hud._timer.text_rect()}
+	elif scene.has_node(^"CombatHud"):
+		var hud: CombatHud = scene.get_node(^"CombatHud")
+		pilot = hud.pilot_hud
+		panels = {"feed": hud._feed}
+		rects = {"objectives": hud._objectives.text_rect(), "clock": hud._timer.text_rect()}
+	if pilot == null or not pilot.visible:
+		return issues
+	panels.merge({"gauge": pilot.gauge, "map": pilot.map, "status": pilot.status, "compass": pilot.compass})
+	for title: String in panels:
+		if panels[title].is_visible_in_tree():
+			rects[title] = panels[title].get_global_rect()
+	var screen: Rect2 = get_viewport().get_visible_rect().grow(1.0)
+	var names: Array[String] = rects.keys()
+	for i: int in names.size():
+		if not screen.encloses(rects[names[i]]):
+			issues.append("%s leaves the screen" % names[i])
+		for j: int in range(i + 1, names.size()):
+			if rects[names[i]].intersects(rects[names[j]]):
+				issues.append("%s covers %s" % [names[i], names[j]])
 	return issues
 
 
@@ -404,6 +538,7 @@ func _report(shot: Shot, report: LayoutAudit.Report, error: String) -> void:
 
 
 func _finish() -> void:
+	_slots.free()
 	print("probe_layout %s (%s): %d screens, %d with issues" % [_label, _locale, _shots.size(), _failures])
 	TranslationServer.pseudolocalization_enabled = false
 	Accessibility.set_text_scale(1.0)

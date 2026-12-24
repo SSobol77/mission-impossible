@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## The template mission played by a script against FakeMissionWorld: objectives, triggers and the
 ## result must come out exactly as designed (M3-03 integration acceptance).
 extends GdUnitTestSuite

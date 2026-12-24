@@ -1,0 +1,15 @@
+{
+  "sources_sha256": "dd1c88e264f4c48286f48d6ee28828c019df507f658758446d8521b9bd5c986d",
+  "outputs": {
+    "ui_neu_menu_skin.png": "65b208358579a33e2eab239e59d40fee5beedb5527604a0791d8d5de780ab09d",
+    "ui_neu_menu_logo.png": "814033e71185b508d0ca0e47d0c652be448c1c1d2a9233d6844bbbd859658f64",
+    "ui_neu_menu_ornament.png": "b607297d38206a68ae9388989bd49c7e13045c780e79eff5c9e937239b503063",
+    "ui_neu_menu_button_gold.png": "c28d201da0ce82094a43da80da4aa6f99bffbb3af8ccd87dc94184680eff20bc",
+    "ui_neu_menu_button_wide.png": "3bfcfd9d7d1567ed3cc53ae92e83aee5563e67abc30f29ab6a73047553ae6844",
+    "ui_neu_menu_button_left.png": "b29b3e91d90ebc4fae6f4054aa2e3e01edafe2481fcf974148b3fe2838e195c4",
+    "ui_neu_menu_button_right.png": "1d0f95cade4c67e26f16ec5ee50902a4788eeedb0707a8279cace6a18f783167",
+    "ui_neu_menu_button_small.png": "0b3a3628c59f16c18f5e82cf808973c12a3c48f2fa313ce066fc272c874fae5e",
+    "ui_neu_menu_button_foot.png": "bda2758d9de1b297cf2f92da0436172ec2b72532eff51d0aca3afd58016a6743",
+    "ui_neu_menu_button_globe.png": "450905a3de9c1323b6f0b0832e56b8943dce8441ef313728bd6aab88c445033d"
+  }
+}

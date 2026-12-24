@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## When campaign cinematics play (M7-11): intro + act 1 on a new campaign, each act intro once,
 ## outro (+ finale) after an act, replay list in story order, seen ids saved with the campaign.
 extends GdUnitTestSuite

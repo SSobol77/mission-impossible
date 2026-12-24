@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 """Isolated Godot debug export and deployment to an Android Studio AVD."""
 import hashlib
 import json
@@ -308,4 +308,4 @@ def deploy(env, name, serial, apk):
     time.sleep(4)
     if not command(env, *adb, "shell", "pidof", PACKAGE, probe=True):
         raise RuntimeError(f"Gra zakończyła pracę przy starcie. Sprawdź adb -s {serial} logcat -d -b crash")
-    print("Sky Clans działa na", name, serial)
+    print("Skies of Clans działa na", name, serial)

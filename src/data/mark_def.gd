@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Scout "Mark" ability (docs/04-aircraft-units.md §1, M4-01): pressing the special input paints
 ## the hostile closest to the nose inside `cone_deg` and `range_m`. A marked unit takes
 ## `damage_multiplier` × damage from the marking team for `duration_s`; the ability then needs

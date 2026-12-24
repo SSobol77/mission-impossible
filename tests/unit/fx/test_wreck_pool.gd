@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 extends GdUnitTestSuite
 
 const WRECK: String = "res://assets/aircraft/blue/fighter_t1/ac_blu_fighter_t1_wreck.glb"

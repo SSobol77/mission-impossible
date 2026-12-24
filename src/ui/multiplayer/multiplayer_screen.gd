@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Multiplayer screens (M9-06): host, join, address code, lobby, duel, result and every failure of
 ## docs/12-multiplayer.md §5. One page at a time; the duel runs in a DuelGame child under the pages.
 ##
@@ -18,7 +18,6 @@ const MAIN_MENU: String = "res://src/ui/main_menu/main_menu.tscn"
 const DUEL: DuelDef = preload("res://content/multiplayer/duel.tres")
 ## This side sent the app to the background, which ends a duel.
 const REASON_OWN_BACKGROUND: StringName = &"own_background"
-const PAGE_WIDTH: float = 1000.0
 ## Next step for each end of a session; unknown reasons read as a lost connection.
 const ERROR_KEYS: Dictionary[StringName, StringName] = {
 	NetSession.REASON_LOST: &"MP_ERR_LOST",
@@ -38,6 +37,12 @@ const ERROR_KEYS: Dictionary[StringName, StringName] = {
 	WebRtcTransport.REASON_NO_SERVICE: &"MP_ERR_NO_SERVICE",
 	WebRtcTransport.REASON_NO_ROUTE: &"MP_ERR_NO_ROUTE",
 }
+## Heights of the owner's pictures in viewport units; phones use what the contents need.
+const TEXT_BOX_HEIGHT: float = 136.0
+const LINK_BOX_HEIGHT: float = 163.0
+const COMPACT_LINK_BOX_HEIGHT: float = 124.0
+const ACTION_HEIGHT: float = 87.0
+const SINGLE_ACTION_WIDTH: float = 382.0
 const LINK_WIFI: StringName = &"wifi"
 const LINK_INTERNET: StringName = &"internet"
 ## Connection types in the order of the buttons (docs/12 §2.4). Bluetooth is shown but cannot be chosen
@@ -46,6 +51,9 @@ const LINK_KEYS: Dictionary[StringName, String] = {
 	LINK_WIFI: "MP_LINK_WIFI",
 	LINK_INTERNET: "MP_LINK_INTERNET",
 	&"bluetooth": "MP_LINK_BLUETOOTH",
+}
+const LINK_ICONS: Dictionary[StringName, String] = {
+	LINK_WIFI: "icon_wifi", LINK_INTERNET: "icon_globe", &"bluetooth": "icon_bluetooth"
 }
 
 ## False in tests: the way back to the main menu is only reported.
@@ -61,6 +69,10 @@ var page: Page = Page.HOME
 var error_reason: StringName = &""
 
 var _controls: DuelControls
+## Phones show smaller frames and texts.
+var _compact: bool:
+	get:
+		return UiScreenTheme.is_compact(get_viewport_rect().size)
 var _touch_controls: TouchControls
 var _root: Control
 var _host_list: VBoxContainer
@@ -158,18 +170,23 @@ func is_online() -> bool:
 func show_home() -> void:
 	_drop_game()
 	link.stop()
-	var content: VBoxContainer = UiKit.vbox()
+	var content: VBoxContainer = _page_column()
 	_home_body = _text("")
-	content.add_child(_home_body)
+	content.add_child(_box(_home_body))
 	_refresh_home_body()
-	content.add_child(_link_row())
-	content.add_child(_text(tr("MP_CALL_SIGN") % DuelIdentity.call_sign_name(link.hello.call_sign)))
-	_show(
-		Page.HOME,
-		"MENU_MULTIPLAYER",
-		content,
-		[UiKit.button("MP_HOST", show_hosting), UiKit.button("MP_JOIN", show_join), _back_button("UI_BACK")]
-	)
+	# The call-sign plate sits on the lower edge of the connection box.
+	var group: VBoxContainer = VBoxContainer.new()
+	group.theme_type_variation = UiScreenTheme.small(UiWindowTheme.OVERLAP, _compact)
+	var link_row: HFlowContainer = _link_row()
+	var links: PanelContainer = _box(link_row, true)
+	links.custom_minimum_size.y = COMPACT_LINK_BOX_HEIGHT if _compact else LINK_BOX_HEIGHT
+	link_row.size_flags_vertical = Control.SIZE_SHRINK_BEGIN if _compact else Control.SIZE_SHRINK_CENTER
+	group.add_child(links)
+	group.add_child(_call_sign_plate())
+	content.add_child(group)
+	var host_button: Button = _action("MP_HOST", show_hosting, UiWindowTheme.HOST_BUTTON, "icon_host")
+	var join_button: Button = _action("MP_JOIN", show_join, UiWindowTheme.GOLD_BUTTON, "icon_join")
+	_show(Page.HOME, "MENU_MULTIPLAYER", content, [host_button, join_button, _back_button("UI_BACK")])
 
 
 func show_hosting() -> void:
@@ -181,21 +198,26 @@ func show_hosting() -> void:
 	if is_online():
 		_show_room()
 		return
-	var content: VBoxContainer = _text_page("MP_HOST_BODY")
-	content.add_child(_text(tr("MP_CALL_SIGN") % DuelIdentity.call_sign_name(link.hello.call_sign)))
-	for code: String in link.codes():
-		content.add_child(_code_label(code))
-	_show(Page.HOSTING, "MP_HOST_TITLE", content, [_back_button("PAUSE_CANCEL")])
+	var content: VBoxContainer = _page_column()
+	content.add_child(_box(_text("MP_HOST_BODY")))
+	content.add_child(_call_sign_plate())
+	var codes: PackedStringArray = link.codes()
+	var column: VBoxContainer = UiKit.vbox(UiScreenTheme.TIGHT_COLUMN)
+	for code: String in codes:
+		column.add_child(_code_label(code, codes.size() > 1))
+	content.add_child(_code_display("MP_GAME_CODE", column))
+	_show(Page.HOSTING, "MP_HOST_TITLE", content, [_cancel_button()], "MP_AWAITING")
 
 
 ## The code arrives a moment later, with `_on_room_opened()`.
 func _show_room() -> void:
 	_room_body = _text("MP_ROOM_OPENING")
-	_room_code = _code_label("")
-	var content: VBoxContainer = UiKit.vbox()
-	content.add_child(_room_body)
-	content.add_child(_room_code)
-	_show(Page.HOSTING, "MP_HOST_TITLE", content, [_back_button("PAUSE_CANCEL")])
+	_room_code = _code_label("", false)
+	var content: VBoxContainer = _page_column()
+	content.add_child(_box(_room_body))
+	content.add_child(_call_sign_plate())
+	content.add_child(_code_display("MP_ROOM_CODE", _room_code))
+	_show(Page.HOSTING, "MP_HOST_TITLE", content, [_cancel_button()], "MP_AWAITING")
 
 
 func show_join() -> void:
@@ -207,20 +229,24 @@ func show_join() -> void:
 	if problem != &"":
 		show_error(problem)
 		return
-	var content: VBoxContainer = UiKit.vbox()
+	var content: VBoxContainer = _page_column()
 	_host_list = UiKit.vbox()
 	content.add_child(_host_list)
-	content.add_child(_text("MP_JOIN_HINT"))
+	var hints: VBoxContainer = UiKit.vbox()
+	hints.alignment = BoxContainer.ALIGNMENT_CENTER
+	hints.add_child(_text("MP_JOIN_HINT"))
 	if OS.has_feature("ios"):
-		content.add_child(_text("MP_HINT_IOS"))
-	_show(Page.JOIN, "MP_JOIN_TITLE", content, [UiKit.button("MP_ENTER_CODE", show_code), _back_button("UI_BACK")])
+		hints.add_child(_text("MP_HINT_IOS"))
+	content.add_child(_box(hints))
+	var code_button: Button = _action("MP_ENTER_CODE", show_code, UiWindowTheme.GOLD_BUTTON, "icon_network")
+	_show(Page.JOIN, "MP_JOIN_TITLE", content, [code_button, _back_button("UI_BACK")], "MP_SEARCHING")
 	_refresh_hosts()
 
 
 func show_code() -> void:
 	link.stop()
-	_code_entry = CodeEntry.new(is_online())
-	var connect_button: Button = UiKit.button("MP_CONNECT", _join_by_code)
+	_code_entry = CodeEntry.new(is_online(), get_viewport_rect().size)
+	var connect_button: Button = _action("MP_CONNECT", _join_by_code, UiWindowTheme.CONNECT_BUTTON, "icon_network")
 	connect_button.disabled = true
 	_code_entry.code_changed.connect(
 		func(code: String) -> void:
@@ -228,7 +254,8 @@ func show_code() -> void:
 			if code != "":
 				connect_button.grab_focus()
 	)
-	_show(Page.CODE, "", _code_entry, [connect_button, _back_button("UI_BACK")])
+	var title: String = "MP_ROOM_CODE_TITLE" if is_online() else "MP_GAME_CODE_TITLE"
+	_show(Page.CODE, title, _code_entry, [connect_button, _back_button("UI_BACK")])
 	_code_entry.focus_first()
 
 
@@ -244,7 +271,7 @@ func _show_connecting(problem: StringName, body: String) -> void:
 	if problem != &"":
 		show_error(problem)
 		return
-	_show(Page.CONNECTING, "MP_CONNECTING", _text_page(body), [_back_button("PAUSE_CANCEL")])
+	_show(Page.CONNECTING, "MP_CONNECTING", _text_page(body), [_cancel_button()], "MP_AWAITING")
 
 
 ## Every end of a session leads here, with a way to try again and a way back.
@@ -262,17 +289,17 @@ func show_error(reason: StringName) -> void:
 			key = &"MP_ERR_VERSION_OWN" if is_older else &"MP_ERR_VERSION_PEER"
 	var content: VBoxContainer = _text_page(key)
 	if OS.has_feature("ios") and reason == EnetTransport.REASON_UNREACHABLE:
-		content.add_child(_text("MP_HINT_IOS"))
+		content.add_child(_box(_text("MP_HINT_IOS")))
 	var join_key: String = "MP_ENTER_CODE" if is_online() else "MP_JOIN_AGAIN"
-	var again: Button = UiKit.button("MP_HOST_AGAIN", show_hosting) if _was_host else UiKit.button(join_key, show_join)
+	var again: Button = _primary("MP_HOST_AGAIN", show_hosting) if _was_host else _primary(join_key, show_join)
 	UiSounds.play(UiSounds.ERROR)
 	_show(Page.ERROR, "MP_ERROR_TITLE", content, [again, _back_button("UI_BACK")])
 
 
 func _show_lobby() -> void:
-	var content: VBoxContainer = UiKit.vbox()
+	var content: VBoxContainer = _page_column()
 	var minutes: int = roundi(def.time_limit / 60.0)
-	content.add_child(_text(tr("MP_RULES") % [def.score_limit, minutes]))
+	content.add_child(_box(_text(tr("MP_RULES") % [def.score_limit, minutes])))
 	_add_ready_line(content)
 	_show(Page.LOBBY, "MP_LOBBY_TITLE", content, [_ready_button, _back_button("MP_LEAVE")])
 	_refresh_ready()
@@ -284,11 +311,8 @@ func _show_result(winner: Team.Faction) -> void:
 		var won: bool = winner == game.local_team()
 		title = "MP_VICTORY" if won else "MP_DEFEAT"
 		Music.play_stinger(won)
-	var content: VBoxContainer = UiKit.vbox()
-	var score: Label = UiKit.label(hud.score_text(), UiTheme.HEADING)
-	score.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	score.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	content.add_child(score)
+	var content: VBoxContainer = _page_column()
+	content.add_child(_code_display("MP_SCORE", _code_label(hud.score_text(), true)))
 	_add_ready_line(content)
 	_ready_button.text = "MP_REMATCH"
 	_set_controls(false)
@@ -299,8 +323,13 @@ func _show_result(winner: Team.Faction) -> void:
 
 func _show_leave_question() -> void:
 	_set_controls(false)
-	var resume: Button = UiKit.button("PAUSE_RESUME", _resume)
-	_show(Page.LEAVE, "MP_LEAVE_TITLE", _text_page("MP_LEAVE_BODY"), [resume, UiKit.button("MP_LEAVE", show_home)])
+	var resume: Button = _primary("PAUSE_RESUME", _resume)
+	_show(
+		Page.LEAVE,
+		"MP_LEAVE_TITLE",
+		_text_page("MP_LEAVE_BODY"),
+		[resume, _action("MP_LEAVE", show_home, UiWindowTheme.BACK_BUTTON)]
+	)
 
 
 func _resume() -> void:
@@ -360,13 +389,17 @@ func _set_controls(active: bool) -> void:
 	if _controls == null:
 		return
 	_controls.enabled = active
-	if not active or not TouchControls.touch_mode_requested():
+	if not active:
 		return
 	_touch_controls = TouchControls.new()
-	_touch_controls.emulate_with_mouse = not DisplayServer.is_touchscreen_available()
+	if TouchControls.touch_mode_requested():
+		_touch_controls.emulate_with_mouse = not DisplayServer.is_touchscreen_available()
+		_controls.replace(HybridInputSource.new(_touch_controls.state))
+	else:
+		_touch_controls.pilot = game.local_aircraft()
 	hud.add_child(_touch_controls)
+	hud.move_child(_touch_controls, 0)
 	_touch_controls.pause_requested.connect(go_back)
-	_controls.replace(HybridInputSource.new(_touch_controls.state))
 	hud.set_touch_controls(_touch_controls)
 
 
@@ -410,10 +443,9 @@ func _refresh_hosts() -> void:
 		_host_list.remove_child(child)
 		child.queue_free()
 	var hosts: Array[LanScanner.Host] = link.hosts()
-	if hosts.is_empty():
-		_host_list.add_child(_text("MP_SEARCHING"))
 	for host: LanScanner.Host in hosts:
-		var entry: Button = UiKit.button(_host_text(host.info), connect_to.bind(host.address, host.info.game_port))
+		var join: Callable = connect_to.bind(host.address, host.info.game_port)
+		var entry: Button = _action(_host_text(host.info), join, UiWindowTheme.LINK_BUTTON, "icon_antenna")
 		entry.name = host.address.replace(".", "-")
 		entry.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 		entry.disabled = host.info.is_busy or not _is_same_game(host.info)
@@ -441,8 +473,8 @@ func _is_same_game(info: LanBeacon) -> bool:
 
 func _add_ready_line(content: VBoxContainer) -> void:
 	_lobby_status = _text("")
-	content.add_child(_lobby_status)
-	_ready_button = UiKit.button("MP_READY", _press_ready)
+	content.add_child(_box(_lobby_status))
+	_ready_button = _primary("MP_READY", _press_ready)
 
 
 func _refresh_ready() -> void:
@@ -457,39 +489,131 @@ func _refresh_ready() -> void:
 		_focus_first(_root)
 
 
+func _page_column() -> VBoxContainer:
+	var column: VBoxContainer = UiKit.vbox(UiScreenTheme.small(UiWindowTheme.PAGE, _compact))
+	column.alignment = BoxContainer.ALIGNMENT_CENTER
+	return column
+
+
 func _text_page(key: String) -> VBoxContainer:
-	var content: VBoxContainer = UiKit.vbox()
-	content.add_child(_text(key))
+	var content: VBoxContainer = _page_column()
+	content.add_child(_box(_text(key)))
 	return content
 
 
+## Bracketed box; it takes the free height of the page unless it is `fixed`.
+func _box(content: Control, fixed: bool = false) -> PanelContainer:
+	var panel: PanelContainer = _panel(UiWindowTheme.BOX)
+	if not fixed:
+		panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		panel.custom_minimum_size.y = 0.0 if _compact else TEXT_BOX_HEIGHT
+	panel.add_child(content)
+	return panel
+
+
+func _panel(variation: StringName) -> PanelContainer:
+	var panel: PanelContainer = PanelContainer.new()
+	panel.theme_type_variation = UiScreenTheme.small(variation, _compact)
+	panel.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	return panel
+
+
 func _text(text: String) -> Label:
-	var label: Label = UiKit.label(text)
-	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var label: Label = UiScreenTheme.label(text, UiScreenTheme.small(UiWindowTheme.TEXT, _compact))
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	return label
 
 
-func _code_label(code: String) -> Label:
-	var label: Label = UiKit.label(code, UiTheme.TITLE)
+## Small riveted plate with the player's own call sign in gold.
+func _call_sign_plate() -> PanelContainer:
+	var plate: PanelContainer = _panel(UiWindowTheme.NAMEPLATE)
+	plate.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	var row: HBoxContainer = UiKit.hbox(UiScreenTheme.ROW)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	plate.add_child(row)
+	row.add_child(_icon("icon_callsign"))
+	var parts: PackedStringArray = tr("MP_CALL_SIGN").split("%s")
+	var texts: Array[Label] = [
+		UiKit.label(parts[0].strip_edges(), UiScreenTheme.small(UiWindowTheme.PLATE, _compact)),
+		UiKit.label(
+			DuelIdentity.call_sign_name(link.hello.call_sign), UiScreenTheme.small(UiWindowTheme.PLATE_NAME, _compact)
+		),
+	]
+	for label: Label in texts:
+		label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		row.add_child(label)
+	return plate
+
+
+func _icon(art: String) -> TextureRect:
+	var texture: Texture2D = UiScreenTheme.picture(art)
+	var scaling: float = UiWindowTheme.COMPACT_SCALE if _compact else UiWindowTheme.SCALE
+	return UiScreenTheme.image(texture, texture.get_size() * scaling)
+
+
+func _code_label(code: String, small: bool) -> Label:
+	var variation: StringName = UiWindowTheme.CODE_SMALL if small else UiWindowTheme.CODE
+	var label: Label = UiKit.label(code, UiScreenTheme.small(variation, _compact))
 	label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	return label
 
 
-func _link_row() -> HBoxContainer:
-	var row: HBoxContainer = UiKit.hbox()
+## Cyan display with a caption and the code between glowing brackets.
+func _code_display(caption: String, code: Control) -> PanelContainer:
+	var display: PanelContainer = _panel(UiWindowTheme.DISPLAY)
+	var row: HBoxContainer = UiKit.hbox(UiScreenTheme.ROW)
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	var caption: Label = UiKit.label("MP_CONNECTION")
+	display.add_child(row)
+	var brackets: PanelContainer = _panel(UiWindowTheme.CODE_BRACKETS)
+	brackets.theme_type_variation = UiWindowTheme.CODE_BRACKETS
+	var column: VBoxContainer = VBoxContainer.new()
+	column.theme_type_variation = UiScreenTheme.TIGHT_COLUMN
+	brackets.add_child(column)
+	var heading: Label = UiKit.label(caption, UiScreenTheme.small(UiWindowTheme.CODE_CAPTION, _compact))
+	heading.uppercase = true
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(heading)
+	column.add_child(code)
+	for side: int in 2:
+		var arc: TextureRect = _icon("icon_display_arc")
+		arc.flip_h = side == 1
+		row.add_child(arc)
+	row.add_child(brackets)
+	row.move_child(brackets, 1)
+	return display
+
+
+## Caption and choices side by side; large text on a small screen puts the caption above the choices.
+func _link_row() -> HFlowContainer:
+	var flow: HFlowContainer = HFlowContainer.new()
+	flow.theme_type_variation = UiWindowTheme.LINK_FLOW
+	flow.alignment = FlowContainer.ALIGNMENT_CENTER
+	var heading: HBoxContainer = UiKit.hbox()
+	flow.add_child(heading)
+	heading.add_child(_icon("icon_antenna"))
+	(heading.get_child(0) as CanvasItem).self_modulate = UiWindowTheme.GREY
+	var caption: Label = UiKit.label("MP_CONNECTION", UiScreenTheme.small(UiWindowTheme.CAPTION, _compact))
+	caption.uppercase = true
 	caption.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	row.add_child(caption)
+	heading.add_child(caption)
+	heading.add_child(VSeparator.new())
+	var row: HBoxContainer = UiKit.hbox()
+	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	flow.add_child(row)
 	var group: ButtonGroup = ButtonGroup.new()
 	var has_choice: bool = link.is_internet_available()
 	for kind: StringName in LINK_KEYS:
 		var choice: Button = Button.new()
 		choice.name = LINK_KEYS[kind]
 		choice.text = LINK_KEYS[kind]
-		choice.custom_minimum_size = Vector2(UiKit.MIN_BUTTON.x / 2.0, UiKit.TOUCH_TARGET)
+		choice.icon = UiScreenTheme.picture(LINK_ICONS[kind])
+		choice.theme_type_variation = UiWindowTheme.LINK_BUTTON
+		choice.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		choice.custom_minimum_size.y = UiKit.TOUCH_TARGET
+		choice.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		choice.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		choice.toggle_mode = true
 		choice.button_group = group
 		choice.button_pressed = kind == (LINK_INTERNET if is_online() else LINK_WIFI)
@@ -498,7 +622,7 @@ func _link_row() -> HBoxContainer:
 		choice.focus_mode = Control.FOCUS_ALL if has_choice and not choice.disabled else Control.FOCUS_NONE
 		choice.pressed.connect(_choose_link.bind(kind))
 		row.add_child(choice)
-	return row
+	return flow
 
 
 func _choose_link(kind: StringName) -> void:
@@ -512,13 +636,32 @@ func _refresh_home_body() -> void:
 	_home_body.text = "MP_HOME_BODY_ONLINE" if is_online() else "MP_HOME_BODY"
 
 
+func _action(
+	text: String, on_pressed: Callable, variation: StringName, art: String = "", sound: StringName = UiSounds.TAP
+) -> Button:
+	var button: Button = UiKit.button(text, on_pressed, sound)
+	button.theme_type_variation = variation
+	button.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	if art != "":
+		button.icon = UiScreenTheme.picture(art)
+	return button
+
+
+func _primary(key: String, on_pressed: Callable) -> Button:
+	return _action(key, on_pressed, UiWindowTheme.GOLD_BUTTON)
+
+
 func _back_button(key: String) -> Button:
-	return UiKit.button(key, go_back, UiSounds.BACK)
+	return _action(key, go_back, UiWindowTheme.BACK_BUTTON, "icon_back", UiSounds.BACK)
 
 
-## Replaces the page; `content` brings its own heading when `title` is empty.
-## The background hides the 3D world in menus; over a duel it is only dimmed.
-func _show(next: Page, title: String, content: Control, buttons: Array[Button]) -> void:
+func _cancel_button() -> Button:
+	return _action("PAUSE_CANCEL", go_back, UiWindowTheme.CANCEL_BUTTON, "icon_undo", UiSounds.BACK)
+
+
+## Replaces the page. A `status` puts the page into the tall window with the waiting plate. The background
+## hides the 3D world in menus; over a duel it is only dimmed.
+func _show(next: Page, title: String, content: Control, buttons: Array[Button], status: String = "") -> void:
 	_clear_page()
 	var over_match: bool = next == Page.LEAVE or next == Page.RESULT
 	_root = Control.new()
@@ -529,30 +672,32 @@ func _show(next: Page, title: String, content: Control, buttons: Array[Button]) 
 		backdrop.color = UiTheme.BACKDROP
 		backdrop.set_anchors_preset(Control.PRESET_FULL_RECT)
 		_root.add_child(backdrop)
-	var margin: SafeAreaMargin = SafeAreaMargin.new()
-	_root.add_child(margin)
-	var panel: PanelContainer = PanelContainer.new()
-	panel.custom_minimum_size.x = PAGE_WIDTH
-	panel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	margin.add_child(panel)
-	var body: VBoxContainer = UiKit.vbox()
-	body.alignment = BoxContainer.ALIGNMENT_CENTER
-	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	if title != "":
-		var heading: Label = UiKit.label(title, UiTheme.HEADING)
-		heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		body.add_child(heading)
-	body.add_child(content)
-	var row: HBoxContainer = UiKit.hbox()
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	var style: MenuWindow.Style = MenuWindow.Style.FOOTER
+	if status != "":
+		style = MenuWindow.Style.TALL
+	elif next == Page.CODE:
+		style = MenuWindow.Style.OPEN
+	var window: MenuWindow = MenuWindow.new(style, _compact)
+	window.set_title(title)
+	if status != "":
+		window.set_status(status)
+	window.set_content(content)
 	for button: Button in buttons:
-		button.custom_minimum_size.x = 0.0
+		button.custom_minimum_size = Vector2(0.0, UiKit.TOUCH_TARGET if _compact else ACTION_HEIGHT)
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row.add_child(button)
-	panel.add_child(UiKit.pinned_column(body, row))
+		window.actions.add_child(button)
+	if buttons.size() == 1:
+		buttons[0].custom_minimum_size.x = SINGLE_ACTION_WIDTH
+		buttons[0].size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	elif buttons.size() == 2:
+		# Two buttons stand at the ends of the row.
+		var middle: Control = Control.new()
+		middle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		window.actions.add_child(middle)
+		window.actions.move_child(middle, 1)
+	_root.add_child(window)
 	_set_page(next)
-	_focus_first(row)
+	_focus_first(window.actions)
 
 
 func _clear_page() -> void:
@@ -573,5 +718,6 @@ func _focus_first(root: Node) -> void:
 	for node: Node in root.find_children("*", "Button", true, false):
 		var button: Button = node as Button
 		if not button.disabled and button.focus_mode == Control.FOCUS_ALL:
-			button.grab_focus()
+			# The ring appears with the first key press or gamepad button.
+			button.grab_focus(true)
 			return

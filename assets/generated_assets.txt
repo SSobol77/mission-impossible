@@ -453,5 +453,219 @@ assets/branding/linux/ui_neu_appicon_64.png | python3 tools/gen_app_icons.py
 assets/branding/linux/ui_neu_appicon_128.png | python3 tools/gen_app_icons.py
 assets/branding/linux/ui_neu_appicon_256.png | python3 tools/gen_app_icons.py
 assets/branding/linux/ui_neu_appicon_512.png | python3 tools/gen_app_icons.py
-assets/ui/screens/ui_neu_menu_skin.png | python3 tools/gen_menu_background.py
 assets/ui/icons/ui_neu_icon_globe.svg | python3 tools/gen_icons.py
+assets/ui/screens/ui_neu_menu_skin.png | python3 tools/gen_menu_art.py
+assets/ui/screens/ui_neu_menu_logo.png | python3 tools/gen_menu_art.py
+assets/ui/screens/ui_neu_menu_ornament.png | python3 tools/gen_menu_art.py
+assets/ui/screens/ui_neu_menu_button_gold.png | python3 tools/gen_menu_art.py
+assets/ui/screens/ui_neu_menu_button_wide.png | python3 tools/gen_menu_art.py
+assets/ui/screens/ui_neu_menu_button_left.png | python3 tools/gen_menu_art.py
+assets/ui/screens/ui_neu_menu_button_right.png | python3 tools/gen_menu_art.py
+assets/ui/screens/ui_neu_menu_button_small.png | python3 tools/gen_menu_art.py
+assets/ui/screens/ui_neu_menu_button_foot.png | python3 tools/gen_menu_art.py
+assets/ui/screens/ui_neu_menu_button_globe.png | python3 tools/gen_menu_art.py
+assets/ui/icons/ui_neu_icon_rotate.svg | python3 tools/gen_icons.py
+assets/ui/icons/ui_neu_icon_zoom_in.svg | python3 tools/gen_icons.py
+assets/ui/icons/ui_neu_icon_zoom_out.svg | python3 tools/gen_icons.py
+assets/ui/screens/ui_neu_briefing_frame.png | python3 tools/gen_screen_art.py
+assets/ui/screens/ui_neu_briefing_text.png | python3 tools/gen_screen_art.py
+assets/ui/screens/ui_neu_button_gold.png | python3 tools/gen_screen_art.py
+assets/ui/screens/ui_neu_button_steel.png | python3 tools/gen_screen_art.py
+assets/ui/screens/ui_neu_hangar_active.png | python3 tools/gen_screen_art.py
+assets/ui/screens/ui_neu_hangar_details.png | python3 tools/gen_screen_art.py
+assets/ui/screens/ui_neu_hangar_room.png | python3 tools/gen_screen_art.py
+assets/ui/screens/ui_neu_hangar_stats.png | python3 tools/gen_screen_art.py
+assets/ui/screens/ui_neu_hangar_title.png | python3 tools/gen_screen_art.py
+assets/ui/screens/ui_neu_icon_armor.png | python3 tools/gen_screen_art.py
+assets/ui/screens/ui_neu_icon_back.png | python3 tools/gen_screen_art.py
+assets/ui/screens/ui_neu_icon_camera.png | python3 tools/gen_screen_art.py
+assets/ui/screens/ui_neu_icon_chevrons.png | python3 tools/gen_screen_art.py
+assets/ui/screens/ui_neu_icon_crosshair.png | python3 tools/gen_screen_art.py
+assets/ui/screens/ui_neu_icon_eagle.png | python3 tools/gen_screen_art.py
+assets/ui/screens/ui_neu_icon_emblem.png | python3 tools/gen_screen_art.py
+assets/ui/screens/ui_neu_icon_engine.png | python3 tools/gen_screen_art.py
+assets/ui/screens/ui_neu_icon_film.png | python3 tools/gen_screen_art.py
+assets/ui/screens/ui_neu_icon_medal.png | python3 tools/gen_screen_art.py
+assets/ui/screens/ui_neu_icon_star.png | python3 tools/gen_screen_art.py
+assets/ui/screens/ui_neu_icon_target.png | python3 tools/gen_screen_art.py
+assets/ui/screens/ui_neu_icon_weapons.png | python3 tools/gen_screen_art.py
+assets/ui/screens/ui_neu_map_frame.png | python3 tools/gen_screen_art.py
+assets/ui/screens/ui_neu_map_node.png | python3 tools/gen_screen_art.py
+assets/ui/screens/ui_neu_map_node_selected.png | python3 tools/gen_screen_art.py
+assets/ui/screens/ui_neu_map_panel.png | python3 tools/gen_screen_art.py
+assets/ui/screens/ui_neu_map_shield.png | python3 tools/gen_screen_art.py
+assets/ui/screens/ui_neu_map_terrain.png | python3 tools/gen_screen_art.py
+assets/ui/screens/ui_neu_screen_wall.png | python3 tools/gen_screen_art.py
+assets/ui/screens/ui_neu_button_back.png | python3 tools/gen_window_art.py
+assets/ui/screens/ui_neu_button_cancel.png | python3 tools/gen_window_art.py
+assets/ui/screens/ui_neu_button_connect.png | python3 tools/gen_window_art.py
+assets/ui/screens/ui_neu_button_host.png | python3 tools/gen_window_art.py
+assets/ui/screens/ui_neu_button_join.png | python3 tools/gen_window_art.py
+assets/ui/screens/ui_neu_button_link.png | python3 tools/gen_window_art.py
+assets/ui/screens/ui_neu_button_link_on.png | python3 tools/gen_window_art.py
+assets/ui/screens/ui_neu_card_gold.png | python3 tools/gen_window_art.py
+assets/ui/screens/ui_neu_card_steel.png | python3 tools/gen_window_art.py
+assets/ui/screens/ui_neu_icon_antenna.png | python3 tools/gen_window_art.py
+assets/ui/screens/ui_neu_icon_bluetooth.png | python3 tools/gen_window_art.py
+assets/ui/screens/ui_neu_icon_callsign.png | python3 tools/gen_window_art.py
+assets/ui/screens/ui_neu_icon_code_mark.png | python3 tools/gen_window_art.py
+assets/ui/screens/ui_neu_icon_display_arc.png | python3 tools/gen_window_art.py
+assets/ui/screens/ui_neu_icon_globe.png | python3 tools/gen_window_art.py
+assets/ui/screens/ui_neu_icon_host.png | python3 tools/gen_window_art.py
+assets/ui/screens/ui_neu_icon_join.png | python3 tools/gen_window_art.py
+assets/ui/screens/ui_neu_icon_network.png | python3 tools/gen_window_art.py
+assets/ui/screens/ui_neu_icon_slot_emblem.png | python3 tools/gen_window_art.py
+assets/ui/screens/ui_neu_icon_slot_empty.png | python3 tools/gen_window_art.py
+assets/ui/screens/ui_neu_icon_slot_medal.png | python3 tools/gen_window_art.py
+assets/ui/screens/ui_neu_icon_slot_sectors.png | python3 tools/gen_window_art.py
+assets/ui/screens/ui_neu_icon_title_wing.png | python3 tools/gen_window_art.py
+assets/ui/screens/ui_neu_icon_undo.png | python3 tools/gen_window_art.py
+assets/ui/screens/ui_neu_icon_wifi.png | python3 tools/gen_window_art.py
+assets/ui/screens/ui_neu_key.png | python3 tools/gen_window_art.py
+assets/ui/screens/ui_neu_key_focus.png | python3 tools/gen_window_art.py
+assets/ui/screens/ui_neu_window.png | python3 tools/gen_window_art.py
+assets/ui/screens/ui_neu_window_box.png | python3 tools/gen_window_art.py
+assets/ui/screens/ui_neu_window_code.png | python3 tools/gen_window_art.py
+assets/ui/screens/ui_neu_window_display.png | python3 tools/gen_window_art.py
+assets/ui/screens/ui_neu_window_nameplate.png | python3 tools/gen_window_art.py
+assets/ui/screens/ui_neu_window_open.png | python3 tools/gen_window_art.py
+assets/ui/screens/ui_neu_window_status.png | python3 tools/gen_window_art.py
+assets/ui/screens/ui_neu_window_tall.png | python3 tools/gen_window_art.py
+assets/ui/screens/ui_neu_window_title.png | python3 tools/gen_window_art.py
+assets/ui/screens/ui_neu_about_panel.png | python3 tools/gen_dialog_art.py
+assets/ui/screens/ui_neu_button_next.png | python3 tools/gen_dialog_art.py
+assets/ui/screens/ui_neu_credits_plate.png | python3 tools/gen_dialog_art.py
+assets/ui/screens/ui_neu_film_gold.png | python3 tools/gen_dialog_art.py
+assets/ui/screens/ui_neu_film_steel.png | python3 tools/gen_dialog_art.py
+assets/ui/screens/ui_neu_icon_access.png | python3 tools/gen_dialog_art.py
+assets/ui/screens/ui_neu_icon_archive_line.png | python3 tools/gen_dialog_art.py
+assets/ui/screens/ui_neu_icon_clipboard.png | python3 tools/gen_dialog_art.py
+assets/ui/screens/ui_neu_icon_coin.png | python3 tools/gen_dialog_art.py
+assets/ui/screens/ui_neu_icon_credits_line.png | python3 tools/gen_dialog_art.py
+assets/ui/screens/ui_neu_icon_credits_mark.png | python3 tools/gen_dialog_art.py
+assets/ui/screens/ui_neu_icon_credits_wing.png | python3 tools/gen_dialog_art.py
+assets/ui/screens/ui_neu_icon_film_gold.png | python3 tools/gen_dialog_art.py
+assets/ui/screens/ui_neu_icon_film_steel.png | python3 tools/gen_dialog_art.py
+assets/ui/screens/ui_neu_icon_forward.png | python3 tools/gen_dialog_art.py
+assets/ui/screens/ui_neu_icon_gamepad.png | python3 tools/gen_dialog_art.py
+assets/ui/screens/ui_neu_icon_gear.png | python3 tools/gen_dialog_art.py
+assets/ui/screens/ui_neu_icon_help_wing.png | python3 tools/gen_dialog_art.py
+assets/ui/screens/ui_neu_icon_info.png | python3 tools/gen_dialog_art.py
+assets/ui/screens/ui_neu_icon_keyboard.png | python3 tools/gen_dialog_art.py
+assets/ui/screens/ui_neu_icon_kills.png | python3 tools/gen_dialog_art.py
+assets/ui/screens/ui_neu_icon_laurel.png | python3 tools/gen_dialog_art.py
+assets/ui/screens/ui_neu_icon_leave.png | python3 tools/gen_dialog_art.py
+assets/ui/screens/ui_neu_icon_monitor.png | python3 tools/gen_dialog_art.py
+assets/ui/screens/ui_neu_icon_next.png | python3 tools/gen_dialog_art.py
+assets/ui/screens/ui_neu_icon_pad.png | python3 tools/gen_dialog_art.py
+assets/ui/screens/ui_neu_icon_pilot_wings.png | python3 tools/gen_dialog_art.py
+assets/ui/screens/ui_neu_icon_play.png | python3 tools/gen_dialog_art.py
+assets/ui/screens/ui_neu_icon_radar.png | python3 tools/gen_dialog_art.py
+assets/ui/screens/ui_neu_icon_restart.png | python3 tools/gen_dialog_art.py
+assets/ui/screens/ui_neu_icon_sound.png | python3 tools/gen_dialog_art.py
+assets/ui/screens/ui_neu_icon_speaker.png | python3 tools/gen_dialog_art.py
+assets/ui/screens/ui_neu_icon_star_gold.png | python3 tools/gen_dialog_art.py
+assets/ui/screens/ui_neu_icon_star_small.png | python3 tools/gen_dialog_art.py
+assets/ui/screens/ui_neu_icon_stars_wing.png | python3 tools/gen_dialog_art.py
+assets/ui/screens/ui_neu_icon_stopwatch.png | python3 tools/gen_dialog_art.py
+assets/ui/screens/ui_neu_icon_touch.png | python3 tools/gen_dialog_art.py
+assets/ui/screens/ui_neu_icon_warning.png | python3 tools/gen_dialog_art.py
+assets/ui/screens/ui_neu_info_strip.png | python3 tools/gen_dialog_art.py
+assets/ui/screens/ui_neu_row_danger.png | python3 tools/gen_dialog_art.py
+assets/ui/screens/ui_neu_row_gold.png | python3 tools/gen_dialog_art.py
+assets/ui/screens/ui_neu_row_panel.png | python3 tools/gen_dialog_art.py
+assets/ui/screens/ui_neu_row_steel.png | python3 tools/gen_dialog_art.py
+assets/ui/screens/ui_neu_slider_gap.png | python3 tools/gen_dialog_art.py
+assets/ui/screens/ui_neu_slider_knob.png | python3 tools/gen_dialog_art.py
+assets/ui/screens/ui_neu_stars_plate.png | python3 tools/gen_dialog_art.py
+assets/ui/screens/ui_neu_stats_box.png | python3 tools/gen_dialog_art.py
+assets/ui/screens/ui_neu_strip_gold.png | python3 tools/gen_dialog_art.py
+assets/ui/screens/ui_neu_switch_gap.png | python3 tools/gen_dialog_art.py
+assets/ui/screens/ui_neu_switch_off.png | python3 tools/gen_dialog_art.py
+assets/ui/screens/ui_neu_switch_on.png | python3 tools/gen_dialog_art.py
+assets/ui/screens/ui_neu_tab.png | python3 tools/gen_dialog_art.py
+assets/ui/screens/ui_neu_tab_on.png | python3 tools/gen_dialog_art.py
+assets/ui/screens/ui_neu_title_tab.png | python3 tools/gen_dialog_art.py
+assets/ui/screens/ui_neu_finale_tab.png | python3 tools/gen_finale_art.py
+assets/ui/screens/ui_neu_game_plate.png | python3 tools/gen_finale_art.py
+assets/ui/screens/ui_neu_icon_chevrons_left.png | python3 tools/gen_finale_art.py
+assets/ui/screens/ui_neu_icon_chevrons_right.png | python3 tools/gen_finale_art.py
+assets/ui/screens/ui_neu_icon_finale_rank.png | python3 tools/gen_finale_art.py
+assets/ui/screens/ui_neu_icon_finale_star.png | python3 tools/gen_finale_art.py
+assets/ui/screens/ui_neu_icon_finale_wing.png | python3 tools/gen_finale_art.py
+assets/ui/screens/ui_neu_icon_setup_fighter.png | python3 tools/gen_finale_art.py
+assets/ui/screens/ui_neu_icon_setup_gun.png | python3 tools/gen_finale_art.py
+assets/ui/screens/ui_neu_icon_setup_rank.png | python3 tools/gen_finale_art.py
+assets/ui/screens/ui_neu_icon_setup_wing.png | python3 tools/gen_finale_art.py
+assets/ui/screens/ui_neu_icon_setup_wings.png | python3 tools/gen_finale_art.py
+assets/ui/screens/ui_neu_icon_swap_bomber.png | python3 tools/gen_finale_art.py
+assets/ui/screens/ui_neu_icon_swap_fighter.png | python3 tools/gen_finale_art.py
+assets/ui/screens/ui_neu_icon_take_off.png | python3 tools/gen_finale_art.py
+assets/ui/screens/ui_neu_report_box.png | python3 tools/gen_finale_art.py
+assets/ui/screens/ui_neu_role_marks.png | python3 tools/gen_finale_art.py
+assets/ui/screens/ui_neu_role_plate.png | python3 tools/gen_finale_art.py
+assets/ui/screens/ui_neu_setup_line.png | python3 tools/gen_finale_art.py
+assets/ui/screens/ui_neu_setup_row.png | python3 tools/gen_finale_art.py
+assets/ui/screens/ui_neu_setup_step.png | python3 tools/gen_finale_art.py
+assets/ui/screens/ui_neu_skip_marks.png | python3 tools/gen_finale_art.py
+assets/ui/screens/ui_neu_swap_row.png | python3 tools/gen_finale_art.py
+assets/ui/briefing/ui_blu_side_blue_bomber_t1.png | res://tools/gen_briefing_art.tscn
+assets/ui/briefing/ui_blu_side_blue_bomber_t2.png | res://tools/gen_briefing_art.tscn
+assets/ui/briefing/ui_blu_side_blue_bomber_t3.png | res://tools/gen_briefing_art.tscn
+assets/ui/briefing/ui_blu_side_blue_fighter_t1.png | res://tools/gen_briefing_art.tscn
+assets/ui/briefing/ui_blu_side_blue_fighter_t2.png | res://tools/gen_briefing_art.tscn
+assets/ui/briefing/ui_blu_side_blue_fighter_t3.png | res://tools/gen_briefing_art.tscn
+assets/ui/briefing/ui_blu_side_blue_scout_t1.png | res://tools/gen_briefing_art.tscn
+assets/ui/briefing/ui_blu_side_blue_scout_t2.png | res://tools/gen_briefing_art.tscn
+assets/ui/briefing/ui_blu_side_blue_scout_t3.png | res://tools/gen_briefing_art.tscn
+assets/ui/briefing/ui_neu_briefing_m00.jpg | res://tools/gen_briefing_art.tscn
+assets/ui/briefing/ui_neu_briefing_m01.jpg | res://tools/gen_briefing_art.tscn
+assets/ui/briefing/ui_neu_briefing_m02.jpg | res://tools/gen_briefing_art.tscn
+assets/ui/briefing/ui_neu_briefing_m03.jpg | res://tools/gen_briefing_art.tscn
+assets/ui/briefing/ui_neu_briefing_m04.jpg | res://tools/gen_briefing_art.tscn
+assets/ui/briefing/ui_neu_briefing_m05.jpg | res://tools/gen_briefing_art.tscn
+assets/ui/briefing/ui_neu_briefing_m06.jpg | res://tools/gen_briefing_art.tscn
+assets/ui/briefing/ui_neu_briefing_m07.jpg | res://tools/gen_briefing_art.tscn
+assets/ui/briefing/ui_neu_briefing_m08.jpg | res://tools/gen_briefing_art.tscn
+assets/ui/briefing/ui_neu_briefing_m09.jpg | res://tools/gen_briefing_art.tscn
+assets/ui/briefing/ui_neu_briefing_m10.jpg | res://tools/gen_briefing_art.tscn
+assets/ui/briefing/ui_neu_briefing_m11.jpg | res://tools/gen_briefing_art.tscn
+assets/ui/briefing/ui_neu_briefing_m12.jpg | res://tools/gen_briefing_art.tscn
+assets/ui/briefing/ui_neu_briefing_m13.jpg | res://tools/gen_briefing_art.tscn
+assets/ui/briefing/ui_neu_briefing_m14.jpg | res://tools/gen_briefing_art.tscn
+assets/ui/briefing/ui_neu_briefing_m15.jpg | res://tools/gen_briefing_art.tscn
+assets/ui/briefing/ui_neu_briefing_m16.jpg | res://tools/gen_briefing_art.tscn
+assets/ui/briefing/ui_neu_briefing_m17.jpg | res://tools/gen_briefing_art.tscn
+assets/ui/briefing/ui_neu_briefing_m18.jpg | res://tools/gen_briefing_art.tscn
+assets/ui/briefing/ui_neu_briefing_m19.jpg | res://tools/gen_briefing_art.tscn
+assets/ui/briefing/ui_neu_briefing_m20.jpg | res://tools/gen_briefing_art.tscn
+assets/ui/hud/ui_neu_hud_touch_fire.png | python3 tools/gen_flight_hud_art.py
+assets/ui/hud/ui_neu_hud_touch_button.png | python3 tools/gen_flight_hud_art.py
+assets/ui/hud/ui_neu_hud_touch_knob.png | python3 tools/gen_flight_hud_art.py
+assets/ui/hud/ui_neu_hud_touch_pause.png | python3 tools/gen_flight_hud_art.py
+assets/ui/hud/ui_neu_hud_touch_fire_ring.png | python3 tools/gen_flight_hud_art.py
+assets/ui/hud/ui_neu_hud_touch_lever.png | python3 tools/gen_flight_hud_art.py
+assets/ui/hud/ui_neu_hud_touch_lever_bracket.png | python3 tools/gen_flight_hud_art.py
+assets/ui/hud/ui_neu_hud_stick_base.png | python3 tools/gen_flight_hud_art.py
+assets/ui/hud/ui_neu_hud_stick_knob.png | python3 tools/gen_flight_hud_art.py
+assets/ui/hud/ui_neu_hud_stick_arrow.png | python3 tools/gen_flight_hud_art.py
+assets/ui/hud/ui_neu_hud_stick_wave.png | python3 tools/gen_flight_hud_art.py
+assets/ui/hud/ui_neu_hud_stick_beam.png | python3 tools/gen_flight_hud_art.py
+assets/ui/hud/ui_neu_hud_strip.png | python3 tools/gen_flight_hud_art.py
+assets/ui/hud/ui_neu_hud_glass.png | python3 tools/gen_flight_hud_art.py
+assets/ui/hud/ui_neu_hud_glass_top.png | python3 tools/gen_flight_hud_art.py
+assets/ui/hud/ui_neu_hud_glass_top_right.png | python3 tools/gen_flight_hud_art.py
+assets/ui/hud/ui_neu_hud_glass_bottom.png | python3 tools/gen_flight_hud_art.py
+assets/ui/hud/ui_neu_hud_gauge.png | python3 tools/gen_flight_hud_art.py
+assets/ui/hud/ui_neu_hud_compass.png | python3 tools/gen_flight_hud_art.py
+assets/ui/hud/ui_neu_hud_map_rim.png | python3 tools/gen_flight_hud_art.py
+assets/ui/hud/ui_neu_hud_headset.png | python3 tools/gen_flight_hud_art.py
+assets/ui/hud/ui_neu_hud_star.png | python3 tools/gen_flight_hud_art.py
+assets/ui/hud/ui_neu_hud_star_empty.png | python3 tools/gen_flight_hud_art.py
+assets/ui/hud/ui_neu_hud_watch.png | python3 tools/gen_flight_hud_art.py
+assets/ui/hud/ui_neu_hud_icon_bullet.png | python3 tools/gen_flight_hud_art.py
+assets/ui/hud/ui_neu_hud_icon_rocket.png | python3 tools/gen_flight_hud_art.py
+assets/ui/hud/ui_neu_hud_icon_camera.png | python3 tools/gen_flight_hud_art.py
+assets/ui/hud/ui_neu_hud_icon_pause.png | python3 tools/gen_flight_hud_art.py
+assets/ui/hud/ui_neu_hud_icon_plus.png | python3 tools/gen_flight_hud_art.py
+assets/ui/hud/ui_neu_hud_icon_minus.png | python3 tools/gen_flight_hud_art.py

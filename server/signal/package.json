@@ -2,8 +2,8 @@
   "name": "sky-clans-signal",
   "version": "1.0.0",
   "private": true,
-  "description": "Room-code signalling for Sky Clans internet duels (docs/12-multiplayer.md section 2.2)",
-  "license": "GPL-2.0-only",
+  "description": "Room-code signalling for Skies of Clans internet duels (docs/12-multiplayer.md section 2.2)",
+  "license": "UNLICENSED",
   "type": "module",
   "engines": {
     "node": ">=22"

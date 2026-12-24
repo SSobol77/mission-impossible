@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## UI-HUD-WING wingman command radial (M4-06, docs/assets/14-ui.md §4): a toggle button opens three
 ## command buttons (Attack my target, Cover me, Engage ground) arranged around it, or on touch screens in a
 ## column beside the action buttons (`place_beside`). Keyboard 1/2/3
@@ -115,6 +115,8 @@ func _make_button(texture: Texture2D, tooltip: String) -> Button:
 	var b: Button = Button.new()
 	b.icon = texture
 	b.expand_icon = true
+	b.theme_type_variation = UiFlightTheme.ROUND
+	b.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	b.tooltip_text = tooltip
 	b.custom_minimum_size = BUTTON_SIZE

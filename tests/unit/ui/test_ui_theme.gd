@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## UI theme (M3-12): the project uses the generated theme; fonts cover Polish, every character of
 ## every language file (Cyrillic, CJK via the Noto Sans SC subset, M7-08) and every symbol the UI
 ## renders (with fallbacks); every type variation in `UiTheme` exists.
@@ -69,6 +69,12 @@ func test_every_variation_exists_with_its_base_type() -> void:
 		UiTheme.MENU_BOX: &"VBoxContainer",
 		UiTheme.WIDE_ROW: &"HBoxContainer",
 		UiTheme.SCREEN_MARGIN: &"MarginContainer",
+		UiTheme.MENU_COLUMN: &"VBoxContainer",
+		UiTheme.MENU_COLUMN_TIGHT: &"VBoxContainer",
+		UiTheme.MENU_COLUMN_SMALL: &"VBoxContainer",
+		UiTheme.MENU_ROW: &"HBoxContainer",
+		UiTheme.MENU_GLOBE: &"Button",
+		UiTheme.MENU_CHOICE: &"Button",
 	}
 	for variation: StringName in bases:
 		assert_str(String(theme.get_type_variation_base(variation))).is_equal(String(bases[variation]))

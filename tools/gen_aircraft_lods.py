@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 """Generate the LOD1 and wreck-chunk models of every aircraft from its LOD0 (M4-10).
 
 Reads each committed `assets/aircraft/<team>/<role>_t<n>/ac_<tm>_<role>_t<n>.glb` (built by

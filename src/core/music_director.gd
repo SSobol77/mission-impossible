@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Adaptive music (M7-06; docs/assets/13-audio.md §3). Autoload `Music`.
 ##
 ## - A track plays on a "deck": one `AudioStreamPlayer` on the Music bus. An adaptive track (several

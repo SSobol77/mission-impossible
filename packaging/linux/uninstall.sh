@@ -1,6 +1,6 @@
 #!/bin/sh
-# SPDX-License-Identifier: GPL-2.0-only
-# Removes a user-local Sky Clans install made by install.sh (M8-02): exactly the paths listed in
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
+# Removes a user-local Skies of Clans install made by install.sh (M8-02): exactly the paths listed in
 # $XDG_DATA_HOME/sky-clans/installed-files.txt, then the directories install.sh created if they are
 # empty. Saves and settings (~/.local/share/godot/app_userdata/Sky Clans) are kept unless --purge.
 # Usage: ~/.local/share/sky-clans/uninstall.sh [--purge] [--quiet]
@@ -19,7 +19,7 @@ for arg in "$@"; do
 	esac
 done
 
-[ -f "$manifest" ] || { echo "uninstall.sh: no Sky Clans install found ($manifest)" >&2; exit 1; }
+[ -f "$manifest" ] || { echo "uninstall.sh: no Skies of Clans install found ($manifest)" >&2; exit 1; }
 
 # Only paths inside the user's home are ever removed, whatever the manifest says.
 while IFS= read -r path; do
@@ -44,4 +44,4 @@ if [ "$purge" = 1 ]; then
 	# Godot creates these parents on first run; drop them only when no other game uses them.
 	rmdir "$data_home/godot/app_userdata" "$data_home/godot" 2>/dev/null || true
 fi
-[ "$quiet" = 1 ] || echo "Sky Clans removed."
+[ "$quiet" = 1 ] || echo "Skies of Clans removed."

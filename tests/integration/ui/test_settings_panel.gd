@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Settings tabs (M5-09): every setting has a control bound to Settings, changes persist across a
 ## restart (a new Settings instance reading the same file), and the panel fits phone and tablet.
 extends GdUnitTestSuite
@@ -30,6 +30,8 @@ func before_test() -> void:
 func after_test() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_PATH))
 	TranslationServer.set_locale(_locale)
+	# The settings scale the shared project theme.
+	Accessibility.set_text_scale(1.0)
 
 
 func _panel() -> SettingsPanel:
@@ -159,3 +161,12 @@ func test_copy_diagnostics_puts_the_report_on_the_clipboard() -> void:
 	assert_str(text).starts_with(Diagnostics.HEADER)
 	assert_str(text).contains("quality_tier: ")
 	assert_bool(panel.diagnostics_note.visible).is_true()
+
+
+func test_sliders_show_their_value_as_percent() -> void:
+	var panel: SettingsPanel = _panel()
+	var path: String = SettingsPanel.path_of(&"audio", &"sfx")
+	(panel.control_for(&"audio", &"sfx") as HSlider).value = 0.4
+	assert_str(panel.values[path].text).contains("40")
+	(panel.control_for(&"audio", &"sfx") as HSlider).value = 1.0
+	assert_str(panel.values[path].text).contains("100")

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Allied AI wingmen of the player (M4-06, docs/04-aircraft-units.md §2): 1–2 aircraft flown by
 ## AiInputSource in wingman mode, holding formation slots beside the leader and obeying commands.
 ##

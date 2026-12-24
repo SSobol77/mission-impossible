@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Frame statistics for the performance benchmark (M6-05, docs/07-performance-budgets.md §7).
 ##
 ## Collects one sample per rendered frame (frame time, draw calls, primitives, memory) plus peak

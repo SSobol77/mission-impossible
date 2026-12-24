@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-2.0-only
+// SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 /**
  * Signalling for internet duels (docs/12-multiplayer.md section 2.2).
  *

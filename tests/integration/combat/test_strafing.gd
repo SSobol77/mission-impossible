@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## A pilot's guns fire along the flight path (M8-12): strafing in a dive, tracers in climbs and dives.
 extends GdUnitTestSuite
 

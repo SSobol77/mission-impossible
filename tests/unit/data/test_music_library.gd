@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Shipped music (M7-06): the library and every track validate (stem lengths match the bar grid, so
 ## bar-quantised changes line up with the loop), adaptive tracks have the four stems of
 ## docs/assets/13-audio.md §3, every mission has a track, and intensity maps to levels.

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Mission M02 "Morning Raid" (M3-10): AI bomber waves with escorts fly to the town; the primary
 ## fails when three bombers have reached it and completes when every bomber is shot down.
 extends GdUnitTestSuite

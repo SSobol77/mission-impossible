@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 """Run the performance benchmark (M6-05) on an Android Studio emulator and collect its CSV.
 
 The game must already be installed on the emulator (``python3 SkyClans.py --android``, debug

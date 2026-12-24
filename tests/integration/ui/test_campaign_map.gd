@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Campaign map screen (M5-04): node states follow prerequisites, Fly opens the briefing of the
 ## selected mission inside the campaign, mission screens return to the map, and the layout fits
 ## phone (19.5:9) and tablet (4:3) screens.
@@ -58,8 +58,8 @@ func test_nodes_follow_prerequisites_and_fly_opens_the_briefing() -> void:
 	await await_idle_frame()
 	assert_str(String(screen.selected)).is_equal("m01")
 	assert_bool(screen.fly_button.disabled).is_false()
-	assert_object(screen.view.buttons[&"m00"].icon).is_equal(IconSet.texture(&"icon_star_full"))
-	assert_object(screen.view.buttons[&"m02"].icon).is_equal(IconSet.texture(&"icon_lock"))
+	assert_object(screen.view.buttons[&"m00"].icon).is_equal(UiScreenTheme.picture("icon_star"))
+	assert_object(screen.view.buttons[&"m02"].icon).is_equal(UiScreenTheme.picture("icon_target"))
 	screen.select(&"m02")
 	assert_bool(screen.fly_button.disabled).is_true()
 	assert_str(screen._requires.text).contains("Eyes on the River")
@@ -84,7 +84,7 @@ func test_flipped_sectors_animate_once() -> void:
 	assert_float(screen.view.flip_progress).is_less(1.0)
 	await await_millis(int(CampaignMap.FLIP_TIME_S * 1000.0) + 300)
 	assert_float(screen.view.flip_progress).is_equal(1.0)
-	assert_object(screen.view.owner_colour(&"sector_a2")).is_equal(UiTheme.ALLY)
+	assert_object(screen.view.owner_colour(&"sector_a2")).is_equal(CampaignMapView.BLUE_LAND)
 	assert_array(session.take_last_flipped()).is_empty()
 
 

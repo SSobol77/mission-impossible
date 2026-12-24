@@ -185,3 +185,164 @@ _Status (M8-12): gesture = tap the stick, then push the same way again and hold 
 touch button is gone, E and LB stay as shortcuts. The guns of AI aircraft and turrets still swing. The scripted pilot
 of the probes shot down fewer fighters at M15 (0 wins in 60 seeds), so its wave 2 has 2 fighters instead of 3 (2 wins in
 14 seeds); CI fixes winning seeds for M12 and M15. Feel on a real phone is for the owner to judge._
+
+## [M8-13] Production title Skies of Clans: name, logo, icons and main menu
+labels: type:feature, area:ui, prio:P0, size:L
+depends: M8-03
+
+**Scope:** Owner decision 2026-12-23: the working title "Sky Clans" becomes "Skies of Clans" with a new logo, and the main
+menu follows the owner's picture (`source_assets/ui/screens/ui_neu_menu_design.jpg`) one to one. Application ID, Flatpak
+ID, file names, the signalling address and the save directory keep the old technical names.
+
+**Acceptance criteria**
+- [x] The new title shows in the game, launchers, store texts, privacy policy, terms and Linux packages; saves of existing installs are still found.
+- [x] App icons for Android, iOS, Google Play and Linux come from the new logo (`tools/gen_app_icons.py`, tests).
+- [x] Main menu matches the design picture: background, logo, heading ornament, gold Continue, steel-blue buttons, version line; all texts stay live in four languages.
+- [x] Every menu button stays at least 48 dp and inside the safe area on the 6 screen shapes of `tools/probe_layout.sh`.
+
+_Status (M8-13): user data stays in `app_userdata/Sky Clans` through `application/config/custom_user_dir_name`. `probe_layout`
+finds no issue in the menu, settings and slot pages on 7 screen shapes in en, pl, ru, zh-Hans and pseudolocalised text.
+Open owner steps: upload `docs/store/web/skies-of-clans/` to glaeron.com; recapture the store screenshots with the new menu._
+
+## [M8-14] Campaign map, briefing and hangar after the owner's pictures
+labels: type:feature, area:ui, prio:P0, size:L
+depends: M8-13
+
+**Scope:** Owner request 2026-12-24: the next menu pages follow the owner's pictures one to one
+(`source_assets/ui/screens/ui_neu_{map,briefing,hangar}_design.*`). Texts, numbers, sector colours, mission terrain and
+aircraft stay live game data; what the pictures only suggest (unreadable small print, hidden names) comes from the game.
+
+**Acceptance criteria**
+- [x] Campaign map: framed relief map with sectors in the colour of their owner, front line, mission nodes, details panel with stars, rewards and credits, gold and steel-blue buttons.
+- [x] Briefing: aerial picture of the mission's real terrain with rulers, compass, route, numbered targets and recon area; title, text, objectives, recommended role and aircraft on the metal wall.
+- [x] Hangar: the selected aircraft as a 3D model on the turntable (drag, zoom, rotate), aircraft list with the active badge, segmented stat bars, details with upgrades and level lamps.
+- [x] All texts are live in four languages; touch targets stay at least 48 dp and nothing leaves the screen on the shapes of `tools/probe_layout.sh`.
+- [x] Every campaign mission and Blue aircraft has its briefing picture (test).
+
+_Status (M8-14): `tools/probe_layout.sh` finds no issue on the three screens on 7 screen shapes in en, pl, ru, zh-Hans and
+pseudolocalised text. The aircraft in the hangar is the game's model, not the painted one. Phones: the turntable lies
+behind the stat bars, because the buttons keep 48 dp. Open: the store screenshots still show the old screens._
+
+## [M8-15] Multiplayer windows and save slots after the owner's pictures
+labels: type:feature, area:ui, prio:P0, size:L
+depends: M8-14
+
+**Scope:** Owner request 2026-12-24: four more windows follow the owner's pictures one to one
+(`source_assets/ui/screens/ui_neu_{mp_home,mp_host,mp_code,slots}_design.jpg`): Multiplayer, waiting with the room code,
+code entry, and the save slots of the main menu. The other Multiplayer pages use the same window. Texts, codes and
+campaign numbers stay live game data in the player's language.
+
+**Acceptance criteria**
+- [x] Multiplayer: riveted window with title plate, text box, connection buttons with the chosen one glowing, call-sign plate, three action buttons.
+- [x] Waiting: second plate with a turning indicator, code display for a room code and for one or several address codes.
+- [x] Code entry: display with one mark per character, 33 metal keys, golden key under the focus; touch, gamepad and keyboard.
+- [x] Save slots: three cards with emblem, missions, credits, sectors and campaign progress; empty and unreadable slots are told apart.
+- [x] Search, connecting, lobby, result, leave question and errors use the same window.
+- [x] Touch targets stay at least 48 dp and nothing leaves the screen on the shapes of `tools/probe_layout.sh` in four languages.
+
+_Status (M8-15): the pictures' unreadable small print and their double captions (English and Polish at once) are left out;
+the game shows one language. The bar on a slot card is the share of finished missions. An address code (Wi-Fi) has the
+form of the picture (3 + 4 characters), a room code (Internet) 3 + 3. Open: the store screenshots still show the old screens._
+
+## [M8-16] Textured model for the Blue T1 fighter
+labels: type:feature, area:art, prio:P1, size:M
+depends: M8-14
+
+**Scope:** Owner request 2026-12-24: the Blue T1 fighter gets the owner's model "WWII Soviet Plane (with interior)"
+(Gonzalo Sánchez, CC-BY-4.0), adapted to the mobile budgets and to the Blue clan.
+
+**Acceptance criteria**
+- [x] LOD0 <= 2,500 and LOD1 <= 600 triangles, wreck chunks, spinning propeller, damaged state (tests, `tools/check_assets.py`).
+- [x] Blue clan paint without real-world insignia; silhouette differs from the Red T1 fighter (`tools/check_silhouettes.py`).
+- [x] Author and licence in `ASSETS_LICENSES.md` and in the game credits.
+- [x] Hangar, flight and briefing side view show the new model.
+
+_Status (M8-16): the model has its own 1024² atlas instead of the palette. Frame rate on a real phone is not measured.
+The old procedural model stays in the repository as the fallback of `aircraft.tscn`._
+
+## [M8-17] Pause, results, help, credits, cinematics, settings and touch controls after the owner's pictures
+labels: type:feature, area:ui, prio:P0, size:L
+depends: M8-15
+
+**Scope:** Owner request 2026-12-24: seven more screens follow the owner's pictures one to one
+(`source_assets/ui/screens/ui_neu_{pause,pause_settings,results,help,credits,cinematics,settings}_design.jpg`). The pause
+picture also shows the round metal touch controls of the flight (pause, fire, second weapon, special, throttle lever).
+Texts and numbers stay live game data in the player's language.
+
+**Acceptance criteria**
+- [x] Pause: riveted window with title plate and status tab, golden Resume, steel Restart and Settings, red Quit; the quit question uses the same window.
+- [x] Settings in the pause: glowing switches, volume slider with ticks, all labels translated.
+- [x] Results: title with laurels and the reason, plate with the earned stars, golden rows of star reasons, box with kills and time, credits plate, Continue and Retry; a lost mission and an unsaved result use the same window.
+- [x] Help and Credits: winged title, framed panels with pictograms; Credits panel with golden corners, emblem and ornament.
+- [x] Cinematics: list of seen films in the window, the focused one golden with its play caption.
+- [x] Settings: five tabs with pictograms, framed rows, switches, sliders with ticks and value, choices, Back and diagnostics.
+- [x] Touch controls: metal buttons and lever with pictograms; geometry, opacity and size settings unchanged.
+- [x] Touch targets stay at least 48 dp and nothing leaves the screen on the shapes of `tools/probe_layout.sh` in four languages.
+
+_Status (M8-17): double captions (English and Polish at once) are left out; the game shows one language. The painted slider
+values are replaced by the real settings. Credits have one more small line with the author of the third-party aircraft
+model (CC BY 4.0). Open: the store screenshots still show the old screens._
+
+## [M8-18] Proprietary licence instead of GPL-2.0
+labels: type:docs, area:platform, prio:P0, size:S
+depends: M8-17
+
+**Scope:** Owner decision 2026-12-24: GPL-2.0 is removed; the notice is "© 2027 Glaeron LLC. All rights reserved."
+
+**Acceptance criteria**
+- [x] `LICENSE`, the SPDX line of every own source file, README and package metadata name the proprietary licence.
+- [x] Third-party parts keep their licences; none of them needs the game to be GPL (Mbed TLS is used under Apache-2.0).
+- [x] Finale credits, terms of use (EN, PL), store documents and the generated web pages match.
+
+_Status (M8-18): copies taken from the public repository before the change stay under GPL-2.0. Open for the owner: a
+written copyright assignment to Glaeron LLC (docs/store/publisher.md G9), whether the repository stays public._
+
+## [M8-19] Flight controls and mission HUD after the owner's picture, on phones, tablets and computers
+labels: type:feature, area:ui, prio:P0, size:L
+depends: M8-17
+
+**Scope:** Owner request 2026-12-24: the controls of the flight follow
+`source_assets/ui/screens/ui_neu_flight_hud_design.jpg` one to one on phones and tablets, with fitting animation, and come to
+the computer as well. The landscape and the biplane of the picture are scenery: camera and aircraft stay.
+
+**Acceptance criteria**
+- [x] Glass flight stick with the radar in it, metal FIRE, 2ND, SPECIAL and pause buttons, throttle lever with cyan brackets, at the places and sizes of the picture on a phone 411 dp high.
+- [x] Objectives on dark strips beside pause, clock with watch and stars on a strip at the screen edge, golden tutorial prompt, framed health bar, band gauge with three lines, ammunition, arrow with distance, gunsight.
+- [x] Animation: the stick springs back, the lever glides, buttons sink in and send a ring of light, the dashes of FIRE turn while firing, the tutorial shows on the controls what to do; "Reduce flashes" keeps the hints still.
+- [x] Computer: the same controls as instruments that show the real inputs and the bound keys or gamepad buttons; pause can be clicked.
+- [x] Duels use the same controls.
+- [x] Nothing overlaps on six screen shapes, in four languages and with text at 150 % (`tools/probe_layout.sh`); touch targets stay at least 48 dp; HUD at most 1 ms per frame on average.
+
+_Status (M8-19): the default opacity of the touch controls is 100 % as in the picture; a stored setting is kept. Not yet
+tried by hand on a phone or tablet._
+
+## [M8-20] Dogfight setup, campaign report, aircraft swap and act report after the owner's pictures
+labels: type:feature, area:ui, prio:P0, size:M
+depends: M8-19
+
+**Scope:** Owner request 2026-12-24: the dogfight setup, the end of the campaign and the aircraft swap in a mission follow
+`source_assets/ui/screens/ui_neu_{dogfight,finale,swap}_design.*` one to one. The act report, which has no picture, takes the
+same window.
+
+**Acceptance criteria**
+- [x] Dogfight setup: winged title with subtitle, three framed rows with pictogram, metal steppers and value, Back and golden Start, version line.
+- [x] End of the campaign: riveted window, golden title with winged star, report box, plates with the game and the authors, golden Skip; every credit including the third-party ones is still shown.
+- [x] Aircraft swap: window over the running mission, cyan brackets, one framed row with pictogram per aircraft, golden take-off button.
+- [x] Act report in the same window style.
+- [x] Nothing overlaps or leaves the screen on the shapes of `tools/probe_layout.sh` in four languages; touch targets stay at least 48 dp.
+
+## [M8-21] Flight view behind the aircraft with compass, thrust gauge and map
+labels: type:feature, area:ui, prio:P0, size:L
+depends: M8-20
+
+**Scope:** Owner request 2026-12-24: the flight looks as in `source_assets/ui/screens/ui_neu_training_design.webp`: a camera
+behind the tail with the horizon in view, and its HUD. It is used in the training flights (dogfight, test flight) and, on a
+computer, in missions. Missions on touch screens keep the view and the controls of M8-19, which the picture of the
+aircraft swap repeats.
+
+**Acceptance criteria**
+- [x] Camera behind and above the aircraft with horizon and sky; a setting and a key switch to the view from above and back.
+- [x] HUD of the picture: objectives and clock on glass panels at the top edge, compass band with direction marks and distances, thrust gauge with a climb scale, gunsight with ladder and target label, round map with terrain, north-up letters and view cone, radio box with a wave, status panel with health, altitude band, height, speed and weapons.
+- [x] Every number on the HUD is a real value of the game.
+- [x] Missions stay playable with both views; HUD at most 1 ms per frame on average.
+- [x] Nothing overlaps on the shapes of `tools/probe_layout.sh` in four languages.

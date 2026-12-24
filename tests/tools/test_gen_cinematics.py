@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 """Tests of tools/gen_cinematics.py (M7-11): the committed cinematics match the generator, the set
 and lengths follow docs/assets/12 §6, every text key exists in every language file, every map
 marker a cinematic uses exists in its map, and shots cover the whole cinematic without gaps."""

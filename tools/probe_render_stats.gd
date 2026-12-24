@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Renders the flight sandbox and reports draw calls, primitives and frame rate (M1-07 budget:
 ## draw calls <= 80 on the test map). Needs a real renderer, not --headless, e.g. on CI or a
 ## server: xvfb-run godot --rendering-driver opengl3 --path . res://tools/probe_render_stats.tscn

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Engine, gun and wind sound of one aircraft (child `Audio` of the aircraft scene).
 ##
 ## Presentation only: reads flight state and the gun counter in `_process`; all voices come from

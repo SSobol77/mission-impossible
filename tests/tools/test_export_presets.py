@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 """Contract tests for export_presets.cfg (run: python3 -m unittest discover -s tests/tools).
 
 The presets are edited by hand and by the Godot editor; these tests pin the properties that

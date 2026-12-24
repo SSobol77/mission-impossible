@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Renders many copies of one prop as a single MultiMesh (one draw call per prop type).
 ##
 ## `instances` is a flat array of 5 floats per copy: x, y, z (world metres), yaw (degrees) and

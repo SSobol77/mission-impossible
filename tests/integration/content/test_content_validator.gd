@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Content validator (M3-05): shipped content is clean, and every rule of docs/05 §4 plus
 ## AircraftDef.validate() fails on its fixture in tests/fixtures/invalid_content/ with exactly that error.
 extends GdUnitTestSuite

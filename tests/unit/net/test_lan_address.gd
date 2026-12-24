@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Address code and private-range rules of the LAN link (M9-03).
 extends GdUnitTestSuite
 

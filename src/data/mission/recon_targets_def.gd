@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Photograph map points: stay within `photo_range_m` of a target for `photo_time_s` (Scout camera).
 class_name ReconTargetsDef
 extends ObjectiveDef

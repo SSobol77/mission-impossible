@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Writes the main UI theme (`UiTheme.build()`) to `assets/ui/ui_neu_theme_main.tres` (M3-12).
 ## Sub-resources carry stable ids; external-resource ids get a random suffix on every save, so files
 ## are compared with those suffixes removed and an equivalent committed file is left untouched.

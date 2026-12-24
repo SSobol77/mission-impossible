@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-2.0-only
+// SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 /**
  * The service on this computer, for tests and tools/duel_probe.py --internet:
  *   node local.js [port]     prints "signal ready ws://127.0.0.1:<port>"

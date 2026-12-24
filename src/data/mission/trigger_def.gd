@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Condition(s) → actions (docs/03-architecture.md §4.4). Fires when its conditions hold (all, or any
 ## with `require_all = false`), at most `max_fires` times; after firing it re-arms only once the
 ## conditions have been false for a tick (edge-triggered), so a held condition fires once.

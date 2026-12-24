@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Allied AI wingmen (M4-06): formation within 50 m in level flight, commands switch AI states.
 extends GdUnitTestSuite
 

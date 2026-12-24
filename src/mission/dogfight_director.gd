@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Dogfight sandbox (M2-09): spawns the configured enemy fighters and AA guns into the parent
 ## `FlightSandbox` and keeps the fight going by respawning destroyed enemy fighters.
 ##

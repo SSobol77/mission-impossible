@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 """Store listing assets (M8-05): listing text limits, screenshot sets and the Play feature graphic.
 
   store_assets.py --check-listing
@@ -8,7 +8,7 @@
       Takes the raw captures of tools/capture_store_screenshots.sh (RAW_DIR/<profile>/<locale>/*.png),
       converts them to opaque RGB PNG in store order (OUT_DIR/<profile>/<locale>/NN_<shot>.png) and
       writes the Play feature graphic (OUT_DIR/play_feature_graphic_<locale>.png, 1024 x 500) from the
-      key-art still plus the logo icon.svg. Then runs the check below.
+      key-art still plus the emblem of source_assets/branding. Then runs the check below.
   store_assets.py --check-shots OUT_DIR
       Sizes, count and format of every screenshot set against the store rules in PROFILES.
 
@@ -25,12 +25,11 @@ from __future__ import annotations
 
 import argparse
 import re
-import subprocess
 import sys
-import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
+import gen_app_icons
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -115,8 +114,8 @@ def listing_problems() -> list[str]:
         keywords = fields.get("App Store keywords", "")
         if ", " in keywords:
             problems.append(f"listing-{locale}: App Store keywords are comma-separated without spaces")
-        if fields.get("Title") != "Sky Clans":
-            problems.append(f"listing-{locale}: title must be the decided name 'Sky Clans' (docs/01 D-1)")
+        if fields.get("Title") != "Skies of Clans":
+            problems.append(f"listing-{locale}: title must be the decided name 'Skies of Clans' (docs/01 D-1)")
     return problems
 
 
@@ -159,20 +158,9 @@ def cover(image: Image.Image, size: tuple[int, int]) -> Image.Image:
 
 
 def feature_graphic(key_art: Path, logo_px: int = 440) -> Image.Image:
-    """Key-art still filling 1024 x 500 with the logo (without its background square) on the right."""
+    """Key-art still filling 1024 x 500 with the logo (emblem alone) on the right."""
     base = cover(Image.open(key_art).convert("RGB"), FEATURE_SIZE)
-    with tempfile.TemporaryDirectory() as tmp:
-        svg = ROOT / "icon.svg"
-        text = svg.read_text(encoding="utf-8")
-        match = re.search(r"<path\b[^>]*/>", text)
-        stripped = Path(tmp) / "logo.svg"
-        stripped.write_text(text[:match.start()] + text[match.end():] if match else text, encoding="utf-8")
-        png = subprocess.run(["rsvg-convert", "-w", str(logo_px), "-h", str(logo_px), str(stripped)],
-                             check=True, capture_output=True).stdout
-        logo_path = Path(tmp) / "logo.png"
-        logo_path.write_bytes(png)
-        logo = Image.open(logo_path).convert("RGBA")
-        logo.load()
+    logo = gen_app_icons.emblem(logo_px)
     canvas = base.convert("RGBA")
     canvas.alpha_composite(logo, (FEATURE_SIZE[0] - logo_px - 40, (FEATURE_SIZE[1] - logo_px) // 2))
     return canvas.convert("RGB")

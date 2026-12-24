@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## The signalling service of server/signal reduced to one room without limits, for tests in one process:
 ## it relays text frames between its two sockets.
 class_name ScriptedSignalService

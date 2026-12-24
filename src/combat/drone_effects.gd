@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Area effects of living drones (M4-11, rules in DroneDef), read from the shared target registry
 ## (`ProjectilePool.targets()`): no extra registry, no per-frame allocation. Every query is a linear
 ## scan over the registered targets, which is cheap at mission scale (< 200 targets).

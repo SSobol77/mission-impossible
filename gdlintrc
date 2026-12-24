@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 # gdlint configuration (gdtoolkit 4.8). Based on `gdlint -d` defaults; changes: line length 120,
 # max public methods 30, addons/.godot excluded.
 class-definitions-order:

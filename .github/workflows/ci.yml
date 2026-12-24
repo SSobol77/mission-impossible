@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 # Lint, import, content/index checks and gdUnit4 tests on every PR and on main.
 name: CI
 
@@ -23,7 +23,7 @@ env:
 jobs:
   checks:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       # The repository uses the SHA-256 object format, which actions/checkout does not
       # initialise; check out manually with the same object format.
@@ -121,7 +121,12 @@ jobs:
           python3 tools/gen_music.py --check
           python3 tools/gen_cinematics.py --check
           python3 tools/gen_icons.py --check
-          python3 tools/gen_menu_background.py --check
+          python3 tools/gen_menu_art.py --check
+          python3 tools/gen_screen_art.py --check
+          python3 tools/gen_window_art.py --check
+          python3 tools/gen_dialog_art.py --check
+          python3 tools/gen_finale_art.py --check
+          python3 tools/gen_flight_hud_art.py --check
           python3 tools/gen_app_icons.py --check
           python3 tools/patch_webrtc_entropy.py --check
           python3 tools/store_assets.py --check-listing
@@ -200,9 +205,18 @@ jobs:
 
       - name: Mission smoke tests (autopilot 60 s per mission, record + replay determinism hash)
         run: |
-          SMOKE_BUDGET_S=180 timeout 600 "$GODOT_BIN" --headless --fixed-fps 60 --path . res://tools/smoke_missions.tscn 2>&1 \
-            | grep -E '"mission"|mission smoke'
-          test "${PIPESTATUS[0]}" -eq 0
+          # Two halves side by side: together every mission, within the 3 minutes of docs/09 §2.
+          run_part() {
+            SMOKE_PART="$1/2" SMOKE_BUDGET_S=180 timeout 600 "$GODOT_BIN" --headless --fixed-fps 60 --path . \
+              res://tools/smoke_missions.tscn > "/tmp/smoke_$1.log" 2>&1
+          }
+          run_part 1 & first=$!
+          run_part 2 & second=$!
+          status=0
+          wait "$first" || status=1
+          wait "$second" || status=1
+          grep -hE '"mission"|mission smoke' /tmp/smoke_1.log /tmp/smoke_2.log
+          exit "$status"
 
       - name: M01 route probe (scripted scout at HIGH band photographs all fords, Pilot difficulty)
         run: |

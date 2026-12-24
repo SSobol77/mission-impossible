@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## True once mission time reaches `after_s`.
 class_name TimeConditionDef
 extends TriggerConditionDef
