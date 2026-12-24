@@ -95,7 +95,7 @@ Runtime: `AircraftVisual` shows LOD1 beyond `AircraftDef.lod1_distance` (default
 hysteresis) through visibility ranges; `WreckPool` in `CombatFx` throws the wreck chunks (one pooled
 copy per watched aircraft; 60 % of the aircraft velocity, 3–9 m/s scatter, tumble, 3 s).
 
-**Textured model on trial.** The Blue T1 fighter uses `assets/aircraft/blue/fighter_t1_la/` (CC-BY-4.0
+**Textured third-party model (M8-16).** By owner decision of 2026-12-24 the Blue T1 fighter uses `assets/aircraft/blue/fighter_t1_la/` (CC-BY-4.0
 source, see `ASSETS_LICENSES.md`): same triangle budgets, but its own 1024² atlas instead of the palette.
 Such a model brings `<model>_material.tres` (mapped in the `.import` files) and `<model>_dmg.tres`, which
 `AircraftVisual` uses for the `_dmg` state in place of the palette one.

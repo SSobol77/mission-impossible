@@ -32,9 +32,17 @@ SIZE_PX = 48
 MAX_IOU = 0.80
 
 # Compare each faction against the same aircraft role and tier.
+# Blue aircraft whose model folder and file name differ from `<role>_t<tier>` (M8-16).
+BLUE_MODELS: dict[str, str] = {"fighter_t1": "fighter_t1_la"}
+
+
+def _blue_model(name: str) -> str:
+    model = BLUE_MODELS.get(name, name)
+    return f"assets/aircraft/blue/{model}/ac_blu_{model}.glb"
+
+
 PAIRS: list[tuple[str, str]] = [
-    (f"assets/aircraft/red/{role}_t{tier}/ac_red_{role}_t{tier}.glb",
-     f"assets/aircraft/blue/{role}_t{tier}/ac_blu_{role}_t{tier}.glb")
+    (f"assets/aircraft/red/{role}_t{tier}/ac_red_{role}_t{tier}.glb", _blue_model(f"{role}_t{tier}"))
     for tier in (1, 2, 3) for role in ("fighter", "scout", "bomber")
 ] + [
     ("assets/ground/red/tank/gu_red_tank.glb", "assets/ground/blue/tank/gu_blu_tank.glb"),
