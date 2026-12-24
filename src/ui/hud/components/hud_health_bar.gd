@@ -2,19 +2,27 @@
 ## UI-HUD-HP (M3-12): segmented health bar with an "HP n%" caption; flashes red under `LOW_RATIO`.
 ## With enlarged text (accessibility text scale) the caption stands beside the bar instead of above it,
 ## which keeps the status panel low enough to stay off the player's aircraft on phones.
-## Redraws only when the value or the flash phase changes.
+## Damage drains the bar smoothly and leaves a light trail for a moment (M8-19).
+## Redraws only while something changes.
 class_name HudHealthBar
 extends BoxContainer
 
 const SEGMENTS: int = 10
-const GAP: float = 3.0
-const BAR_SIZE: Vector2 = Vector2(240, 16)
+const GAP: float = 4.0
+const BAR_SIZE: Vector2 = Vector2(240, 25)
+## Thin frame around the segments and its distance from them.
+const FRAME: float = 1.5
+const INSET: float = 4.0
 ## Smallest bar width beside the caption.
 const BAR_MIN_WIDTH_ROW: float = 160.0
 const LOW_RATIO: float = 0.25
 const FLASH_HZ: float = 3.0
+## Share of the bar that the trail loses per second.
+const TRAIL_RATE: float = 0.6
 
 var ratio: float = 1.0
+## Where the trail of the last damage ends.
+var trail: float = 1.0
 
 var _batch: TriangleBatch = TriangleBatch.new()
 var _label: Label
@@ -26,7 +34,7 @@ var _flash_on: bool = false
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_label = Label.new()
-	_label.theme_type_variation = UiTheme.HUD_SMALL
+	_label.theme_type_variation = UiFlightTheme.VALUE
 	add_child(_label)
 	_bar = Control.new()
 	_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -51,7 +59,9 @@ func _arrange() -> void:
 func set_ratio(value: float) -> void:
 	ratio = clampf(value, 0.0, 1.0)
 	_label.text = tr("HUD_HP") % roundi(ratio * 100.0)
-	set_process(is_low())
+	if not is_inside_tree() or trail < ratio:
+		trail = ratio
+	set_process(is_low() or trail > ratio)
 	if not is_low():
 		_flash_on = false
 	_bar.queue_redraw()
@@ -71,6 +81,13 @@ static func lit_segments(value: float) -> int:
 
 
 func _process(delta: float) -> void:
+	if trail > ratio:
+		trail = maxf(trail - TRAIL_RATE * delta, ratio)
+		_bar.queue_redraw()
+		if trail <= ratio and not is_low():
+			set_process(false)
+	if not is_low():
+		return
 	_flash_time += delta
 	var on: bool = fmod(_flash_time * FLASH_HZ, 1.0) < 0.5
 	if on != _flash_on:
@@ -79,16 +96,23 @@ func _process(delta: float) -> void:
 
 
 func _draw_bar() -> void:
-	var size: Vector2 = _bar.size
-	var seg_w: float = (size.x - GAP * (SEGMENTS - 1)) / SEGMENTS
+	var inner: Rect2 = Rect2(Vector2.ZERO, _bar.size).grow(-INSET)
+	var segment: float = (inner.size.x - GAP * (SEGMENTS - 1)) / SEGMENTS
 	var lit: int = lit_segments(ratio)
-	var fill: Color = UiTheme.ACCENT
+	var fading: int = lit_segments(trail)
+	var fill: Color = UiFlightTheme.CYAN
 	if is_low():
 		fill = UiTheme.DANGER if _flash_on else UiTheme.DANGER.darkened(0.45)
 	# One triangle batch: one draw call instead of two per segment (M6-06).
 	_batch.clear()
+	_batch.add_rect(Rect2(Vector2.ZERO, _bar.size), Color(UiTheme.INK, 0.45))
+	_batch.add_rect_outline(Rect2(Vector2.ZERO, _bar.size), FRAME, fill)
 	for i: int in SEGMENTS:
-		var rect: Rect2 = Rect2(Vector2(i * (seg_w + GAP), 0.0), Vector2(seg_w, size.y))
-		_batch.add_rect(rect, fill if i < lit else Color(UiTheme.INK, 0.65))
-		_batch.add_rect_outline(rect, 1.0, UiTheme.BORDER)
+		var at: Vector2 = inner.position + Vector2(i * (segment + GAP), 0.0)
+		var color: Color = Color(UiTheme.INK, 0.55)
+		if i < lit:
+			color = fill
+		elif i < fading:
+			color = Color(UiFlightTheme.WHITE, 0.75)
+		_batch.add_rect(Rect2(at, Vector2(segment, inner.size.y)), color)
 	_batch.submit(_bar)

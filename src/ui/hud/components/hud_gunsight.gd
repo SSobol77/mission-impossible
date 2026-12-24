@@ -17,9 +17,10 @@ extends Control
 ## Distance ahead of the aircraft at which reticle and pipper are placed (m).
 const SIGHT_DISTANCE: float = 15.0
 const PICK_INTERVAL_S: float = 0.1
-const RING_RADIUS: float = 22.0
-const READY_RADIUS: float = 29.0
-const LOCK_RADIUS: float = 37.0
+const RING_RADIUS: float = 28.0
+const EYE_RADIUS: float = 5.0
+const READY_RADIUS: float = 35.0
+const LOCK_RADIUS: float = 43.0
 const PIPPER_RADIUS: float = 11.0
 const TICK: float = 9.0
 const LINE: float = 2.5
@@ -27,7 +28,7 @@ const LINE: float = 2.5
 const OUTLINE: float = 2.5
 const SEGMENTS: int = 28
 const LABEL_SIZE: int = 22
-const LABEL_OFFSET: float = 44.0
+const LABEL_OFFSET: float = 50.0
 const ARROW: float = 9.0
 const LABEL_CACHE_MAX: int = 128
 
@@ -168,7 +169,7 @@ func _color() -> Color:
 
 func _add_shapes(color: Color, width: float) -> void:
 	_batch.add_ring(reticle_point, RING_RADIUS, width, SEGMENTS, color)
-	_batch.add_circle(reticle_point, width, 8, color)
+	_batch.add_ring(reticle_point, EYE_RADIUS, width * 0.7, 14, color)
 	for side: Vector2 in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
 		_batch.add_polyline(
 			PackedVector2Array([reticle_point + side * RING_RADIUS, reticle_point + side * (RING_RADIUS + TICK)]),

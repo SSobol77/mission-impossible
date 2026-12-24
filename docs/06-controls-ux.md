@@ -19,7 +19,7 @@
   threshold, a return, and a second push to the same side held for 0.1 s, so steering corrections do not start them.
 - Optional **tilt steering** (gyroscope) replaces stick X; off by default (decision D-4).
 - **Auto-fire assist** (setting): primary fires automatically when a target is inside the aim cone. Default ON on touch, OFF on gamepad/keyboard.
-- All on-screen controls: size scale 80–130 %, opacity 30–100 %, left-handed mirror layout.
+- All on-screen controls: size scale 80–130 %, opacity 30–100 % (default 100 %, M8-19), left-handed mirror layout.
 - Dead zones and curves configurable per device class; stored in `Settings`
   (`controls/stick_dead_zone` for touch, `controls/gamepad_dead_zone` 0.15 and
   `controls/gamepad_response_exponent` 1.5 for gamepads: radial dead zone, then power curve).
@@ -42,25 +42,34 @@
   stays in the HUD. Verified headless by tests; the controller check on the emulator (host
   controller forwarded to the AVD, docs/09 §6) belongs to the emulator verification pass.
 
+- **Animation (M8-19, `ControlMotion`):** presentation only, the game reads the unsmoothed `TouchState`. The knob follows
+  the finger and springs back past the middle; the lever glides between its notches; a pressed button sinks in and sends
+  one ring of light; the dashes of FIRE turn while the guns fire. Resting controls are not drawn again.
+- **Hints (M8-19, `ControlHint`):** in the tutorial the control that the current step asks for shows it: an arrow with
+  waves out of the stick, rings around a button, light at an end of the lever. "Reduce flashes" keeps them still.
+- **Computer (M8-19):** `SandboxMenu.show_panel()` shows the same `TouchControls` with `pilot` set: instruments that follow
+  `Aircraft.last_intent`, so keyboard, mouse and gamepad all move them. `ControlKeys` writes the bound key or gamepad button
+  on every control. They take no input except a click on pause and stay visible with a gamepad.
+
 ## 2. HUD (landscape, safe-area aware)
 
 ```
 ┌──────────────────────────────────────────────────────────────┐
-│ [II]  Objective: Destroy fuel tanks 2/4      ⏱ 04:12  ★★☆   │
-│                                                              │
-│                   (world, aim cone, lead marker)             │
-│  (RAD ⭕ / ⊙)                   HP ████░░ Band: MID  (WM) [+]│
-│                                Ammo ∞  Msl 3    (SP)  [−]   │
-│                                              (2nd) (FIRE)    │
+│ (II) ⚑ ▸ Destroy fuel tanks 2/4               ⏱ 04:12  ★★☆ │
+│      ★ ▸ Shoot down the fighter                        [ + ] │
+│              Golden tutorial prompt                    (THR) │
+│    ___            (gunsight)                    (SP)   [ − ] │
+│   /   \                                                      │
+│  ( ⊙▲  )      HP 100 % ▮▮▮▮▮▮▮▮▮▮               (2ND) (FIRE) │
+│   \___/       ▯ Band: MID 120 m  ∞  4  3                     │
 └──────────────────────────────────────────────────────────────┘
 ```
 
-- The touch radar sits 4 dp from the left and bottom safe edges at every scale. The joystick is a concentric
-  ring. The radar stays visible beneath the lightly filled stick ring; touches outside the inner
-  ring are not consumed by the stick.
-- The Linux desktop mission radar is 360 × 360 layout units, twice the previous diameter.
-  This changes presentation only. Touch mode uses the shared control geometry.
-- Off-screen target indicators at screen edges, colour-coded (red enemy, yellow objective, blue ally).
+- The layout follows the owner's picture (M8-19) and is the same on phones, tablets and computers. Low or narrow screens
+  shrink all controls together (`TouchLayout.scale`, at least 60 %); `HudStatusPanel` fits between stick and buttons.
+- The radar lies inside the stick, up to 33 dp from the side edge and 4 dp from the bottom edge. The inner ring (57 % of
+  the radius) takes the stick; touches outside it are not consumed.
+- Off-screen target indicators at screen edges, colour-coded (red enemy, yellow objective, blue ally); they keep clear of texts and controls.
 - Gunsight (M8-10, `HudGunsight`): a ring on the flight path, along which the guns fire (M8-12), at a fixed place on the screen because the guns
   reach 650 m and the view about 30 m ahead. The diamond shows the lead direction at the same distance: turn until
   it is inside the ring. Double ring and red = a round fired now hits. ▲ / ▼ with metres = the target is too high
@@ -74,8 +83,8 @@ components: M3-12). Objective tracker (state icon ▸/✓/✗, `(2)` secondary, 
 time still to hold for SurviveFor; hidden objectives appear when activated), timer (remaining with a
 time limit, else elapsed) with stars preview (the stars a success now would give), HP with bar, band,
 ammo/missiles/flares, heading-up `RadarView` (1.5 km, 10 Hz; enemy red, ally blue, aircraft round,
-ground square, objectives yellow diamonds; in touch mode it shares the joystick center and hides
-its intermediate range ring), `OffscreenIndicators` (enemy aircraft and active
+ground square, objectives yellow diamonds; it shares the centre of the flight stick, which
+supplies its glass and rings), `OffscreenIndicators` (enemy aircraft and active
 objective markers: edge arrow + band letter or ◆ + distance quantised to 10 m / 0.1 km, objective
 diamond on screen), `LockWarning` (red border pulse + triangle + LOCK / SAM LOCK (M4-05) / MISSILE text), radio box
 (`SPEAKER: text`, queued, `duration_s`; on touch screens under the mission prompt, above the aircraft and clear of radar and action buttons, on desktop above the status panel) and the end banner. Updates: signals for objectives, radio,
@@ -256,7 +265,7 @@ numbers are live.
 
 They follow the owner's pictures
 `source_assets/ui/screens/ui_neu_{pause,pause_settings,results,help,credits,cinematics,settings}_design.jpg` one to one (M8-17).
-`tools/gen_dialog_art.py` cuts plates, buttons, switches, tabs, touch controls and pictograms out of them; texts and numbers are
+`tools/gen_dialog_art.py` cuts plates, buttons, switches, tabs and pictograms out of them; texts and numbers are
 live and in one language.
 
 - **Window:** `MenuWindow` with the narrower styles `DIALOG` (pause, its settings, quit question, results) and `ARCHIVE`

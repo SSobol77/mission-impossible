@@ -621,6 +621,8 @@
   "HANGAR_MARK": "标记",
   "HANGAR_PERFORMANCE": "%.1f 米/秒   ·   %d 耐久   ·   功率 %d%%",
   "HUD_BAND": "高度层 %s",
+  "HUD_BAND_CAPTION": "高度层：",
+  "KEY_SPACE": "空格",
   "TOUCH_FIRE": "开火",
   "TOUCH_SECONDARY": "副武器",
   "TOUCH_SPECIAL": "特殊",

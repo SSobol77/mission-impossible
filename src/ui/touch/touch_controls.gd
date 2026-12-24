@@ -1,14 +1,17 @@
 # SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
-## On-screen touch controls (UI-HUD-TOUCH): radar-centered flight stick, FIRE, 2ND, SPECIAL,
-## throttle lever, pause.
+## Flight controls on the screen (UI-HUD-TOUCH, M8-19): flight stick around the radar, FIRE, 2ND, SPECIAL, throttle
+## lever, pause. Look and places follow the owner's picture; `ControlMotion` animates them.
 ##
-## UI layer only: receives screen-touch events, feeds them into a TouchState (read by
+## Touch screens: receives screen-touch events, feeds them into a TouchState (read by
 ## TouchInputSource each physics tick) and draws the controls. Layout comes from TouchLayout with
 ## the safe area, screen density and the user's size / opacity / handedness settings; it is rebuilt
 ## on resize and settings change. On desktop the controls can be tried with the mouse
 ## (`emulate_with_mouse`, one finger) — start the game with `-- --touch` to enable them.
 ## Gamepad on mobile (M6-09): while a gamepad is the active input device (`InputDevice`) the controls
 ## are hidden and release every finger; the next touch shows them again. The radar stays in the HUD.
+##
+## Computers: with a `pilot` the same controls are instruments. They show what keyboard, mouse or gamepad
+## ask of the aircraft, each with its key (`ControlKeys`), and take no input except a click on pause.
 class_name TouchControls
 extends Control
 
@@ -22,37 +25,79 @@ const LABELS: Dictionary[TouchLayout.TouchButton, String] = {
 	TouchLayout.TouchButton.SPECIAL: "TOUCH_SPECIAL",
 	TouchLayout.TouchButton.PAUSE: "",
 }
-## Pictogram of each button and its look on the round metal plate (M8-17): width and middle of the pictogram,
+## Pictogram of each button and its look on the round metal plate: width and middle of the pictogram,
 ## middle and size of the word, all as shares of the button radius.
 const ICONS: Dictionary[TouchLayout.TouchButton, Array] = {
-	TouchLayout.TouchButton.FIRE: ["icon_touch_bullet", 0.96, -0.12, 0.62, 0.25],
-	TouchLayout.TouchButton.SECONDARY: ["icon_touch_rocket", 0.8, -0.18, 0.6, 0.33],
-	TouchLayout.TouchButton.SPECIAL: ["icon_touch_camera", 0.82, -0.18, 0.6, 0.33],
-	TouchLayout.TouchButton.PAUSE: ["icon_touch_pause", 0.5, 0.0, 0.0, 0.0],
+	TouchLayout.TouchButton.FIRE: ["icon_bullet", 0.966, -0.126, 0.53, 0.235],
+	TouchLayout.TouchButton.SECONDARY: ["icon_rocket", 0.82, -0.17, 0.46, 0.28],
+	TouchLayout.TouchButton.SPECIAL: ["icon_camera", 0.85, -0.16, 0.46, 0.28],
+	TouchLayout.TouchButton.PAUSE: ["icon_pause", 0.53, 0.0, 0.0, 0.0],
 }
-## Lever picture in picture pixels: body inside the picture, its end caps, knob radius.
-const LEVER_BODY: Rect2 = Rect2(32, 10, 213, 569)
-const LEVER_CAP: float = 205.0
-const KNOB_RADIUS: float = 92.0
-const PRESSED_TINT: Color = Color(1.5, 1.6, 1.7, 1.0)
+const PLATES: Dictionary[TouchLayout.TouchButton, String] = {
+	TouchLayout.TouchButton.FIRE: "touch_fire",
+	TouchLayout.TouchButton.SECONDARY: "touch_button",
+	TouchLayout.TouchButton.SPECIAL: "touch_button",
+	TouchLayout.TouchButton.PAUSE: "touch_pause",
+}
+const PICTURES: Array[String] = [
+	"touch_fire",
+	"touch_button",
+	"touch_pause",
+	"touch_knob",
+	"touch_lever",
+	"touch_lever_bracket",
+	"touch_fire_ring",
+	"stick_base",
+	"stick_knob",
+	"stick_arrow",
+	"stick_wave",
+	"stick_beam",
+	"icon_plus",
+	"icon_minus",
+]
+## Lever picture in picture pixels: body inside the picture, its end caps, knob radius, bracket anchor.
+const LEVER_BODY: Rect2 = Rect2(8, 8, 230, 607)
+const LEVER_CAP: float = 200.0
+const KNOB_RADIUS: float = 98.0
+const LEVER_ICON: float = 0.35
+const BRACKET_EDGE: float = 47.0
+## Stick pictures: half sides that stand for the radar radius and for the knob's ring, sizes and places as
+## shares of the radar radius.
+const BASE_HALF: float = 360.0 / 346.7
+const KNOB_SHARE: float = 0.262
+const KNOB_HALF: float = 122.0 / 90.0
+const PICTURE_UNIT: float = 1.0 / 346.7
+const ARROW_PLACE: float = 0.43
+const WAVE_PLACE: float = 0.64
+const WAVE_SPREAD: float = 0.2
+const WAVES: int = 3
+const HINT_PERIOD_S: float = 1.4
+## Deflection from which the arrow in front of the knob shows.
+const ARROW_FROM: float = 0.2
+const PRESS_DEPTH: float = 0.06
+const RIPPLE_REACH: float = 0.22
+const PRESSED_TINT: Color = Color(1.35, 1.45, 1.5, 1.0)
 const LEVER_LABEL: String = "TOUCH_THROTTLE"
 ## Desktop preview: lay out as on a phone whose landscape height is this many dp (typical phones
 ## are 360-412 dp tall in landscape); real desktop DPI would make the controls tiny.
 const PREVIEW_HEIGHT_DP: float = 380.0
+## Instruments of a computer screen: as on a tablet this many dp high.
+const PANEL_HEIGHT_DP: float = 640.0
 ## Text size on the lever's knob and largest width of a word as shares of the radius (a long word gets smaller).
-const KNOB_TEXT: float = 0.5
+const KNOB_TEXT: float = 0.45
 const WORD_WIDTH: float = 1.12
-const COLOR_FILL: Color = Color(0.106, 0.165, 0.29)  # Blue dark #1B2A4A
-const COLOR_EDGE: Color = Color(0.373, 0.827, 0.953)  # Blue accent #5FD3F3
-const COLOR_PRESSED: Color = Color(0.176, 0.424, 0.875)  # Blue primary #2D6CDF
-const COLOR_WORD: Color = Color(0.74, 0.8, 0.84)
 
 ## Lets the mouse act as one finger (desktop testing). Restored when the controls leave the tree.
 @export var emulate_with_mouse: bool = false
 
 var state: TouchState
 var layout: TouchLayout
-var opacity: float = 0.8
+var opacity: float = 1.0
+## Aircraft whose control inputs are shown (computers); null = touch controls.
+var pilot: Aircraft
+var motion: ControlMotion = ControlMotion.new()
+## What the tutorial asks for now, shown on the controls.
+var hint: ControlHint = ControlHint.new()
 
 var _previous_emulation: bool = false
 ## Pictures by name; a texture that only `_draw` knows would be freed before the frame is drawn.
@@ -63,11 +108,11 @@ func _init() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	for art: String in ["touch_button", "touch_fire", "touch_knob", "touch_lever"]:
-		_pictures[art] = UiScreenTheme.picture(art)
+	for art: String in PICTURES:
+		_pictures[art] = UiFlightTheme.picture(art)
 	for look: Array in ICONS.values():
 		var icon: String = look[0]
-		_pictures[icon] = UiScreenTheme.picture(icon)
+		_pictures[icon] = UiFlightTheme.picture(icon)
 	state = TouchState.new(TouchLayout.new(Vector2(1920.0, 1080.0), Rect2(), 1.0))
 
 
@@ -102,7 +147,9 @@ func rebuild_layout() -> void:
 	var vp_size: Vector2 = get_viewport_rect().size
 	var window_size: Vector2 = Vector2(DisplayServer.window_get_size())
 	var density: float = TouchLayout.density(DisplayServer.screen_get_dpi(), window_size.y, vp_size.y)
-	if emulate_with_mouse:
+	if pilot != null:
+		density = vp_size.y / PANEL_HEIGHT_DP
+	elif emulate_with_mouse:
 		density = vp_size.y / PREVIEW_HEIGHT_DP
 	var user_scale: float = Settings.get_value(&"controls", &"touch_scale")
 	var mirror: bool = Settings.get_value(&"controls", &"left_handed")
@@ -120,7 +167,12 @@ static func safe_area_in_viewport(vp_size: Vector2, window_size: Vector2) -> Rec
 
 
 func _input(event: InputEvent) -> void:
-	InputDevice.observe(event)
+	var changed: bool = InputDevice.observe(event)
+	if pilot != null:
+		if changed:
+			queue_redraw()
+		_click_pause(event as InputEventMouseButton)
+		return
 	if update_visibility_for(InputDevice.active):
 		return
 	if state.handle_event(event):
@@ -131,11 +183,55 @@ func _input(event: InputEvent) -> void:
 ## Hides the controls while `device` is a gamepad. Returns true when they are hidden (the event is
 ## then not a touch-control event). Hiding releases held fingers so no intent sticks.
 func update_visibility_for(device: InputDevice.Kind) -> bool:
-	var hide_controls: bool = device == InputDevice.Kind.GAMEPAD
+	var hide_controls: bool = device == InputDevice.Kind.GAMEPAD and pilot == null
 	if hide_controls and visible:
 		state.release_all()
 	visible = not hide_controls
 	return hide_controls
+
+
+## The guns fire with the left mouse button, so only a click on the pause button is taken.
+func _click_pause(event: InputEventMouseButton) -> void:
+	if event == null or not event.pressed or event.button_index != MOUSE_BUTTON_LEFT:
+		return
+	if layout.button_at(event.position) == TouchLayout.TouchButton.PAUSE:
+		get_viewport().set_input_as_handled()
+		pause_requested.emit()
+
+
+func _process(delta: float) -> void:
+	var target: Vector2 = state.stick_vector
+	var held: bool = state.is_stick_active()
+	var throttle: float = state.throttle
+	if pilot != null:
+		var intent: ControlIntent = pilot.last_intent
+		target = Vector2(intent.steer.x, intent.pitch).limit_length(1.0)
+		held = target != Vector2.ZERO
+		throttle = intent.steer.y
+	if motion.advance(delta, target, held, throttle, pressed_buttons(), hint.is_active()):
+		queue_redraw()
+
+
+## Buttons held now, by a finger or, on a computer, by key, mouse or gamepad.
+func pressed_buttons() -> Array[TouchLayout.TouchButton]:
+	var out: Array[TouchLayout.TouchButton] = []
+	for button: TouchLayout.TouchButton in TouchLayout.RADIUS_DP:
+		if state.is_pressed(button):
+			out.append(button)
+	if pilot != null:
+		if pilot.last_intent.fire_primary:
+			out.append(TouchLayout.TouchButton.FIRE)
+		if pilot.last_intent.fire_secondary:
+			out.append(TouchLayout.TouchButton.SECONDARY)
+		if pilot.last_intent.special:
+			out.append(TouchLayout.TouchButton.SPECIAL)
+	return out
+
+
+## Shows what a tutorial step asks of a player in `band`; null = nothing.
+func set_hint(step: TutorialStepDef, band: AltitudeBand.Band) -> void:
+	if hint.set_step(step, band):
+		queue_redraw()
 
 
 func _notification(what: int) -> void:
@@ -147,19 +243,28 @@ func _notification(what: int) -> void:
 func _draw() -> void:
 	if layout == null:
 		return
+	var font: Font = get_theme_font(&"font", UiFlightTheme.WORD)
 	_draw_stick()
-	var font: Font = get_theme_font(&"font", UiDialogTheme.REASON)
+	_draw_lever(font)
 	for button: TouchLayout.TouchButton in layout.centers:
 		_draw_button(font, button)
-	_draw_lever(font)
+	if pilot != null:
+		ControlKeys.draw(self, font)
 
 
 func _draw_button(font: Font, button: TouchLayout.TouchButton) -> void:
 	var center: Vector2 = layout.centers[button]
-	var radius: float = layout.radii[button]
-	var tint: Color = _tint(state.is_pressed(button))
-	var plate: String = "touch_fire" if button == TouchLayout.TouchButton.FIRE else "touch_button"
-	draw_texture_rect(_pictures[plate], _square(center, radius), false, tint)
+	var press: float = motion.press_of(button)
+	var asked: float = hint.pulse(motion.hint_time) if hint.button == button else 0.0
+	var radius: float = layout.radii[button] * (1.0 - PRESS_DEPTH * press)
+	var tint: Color = _tint(maxf(press, asked * 0.7))
+	_draw_ripple(button, center, asked)
+	draw_texture_rect(_pictures[PLATES[button]], _square(center, radius), false, tint)
+	if button == TouchLayout.TouchButton.FIRE:
+		# The dashes turn while the guns fire; the metal around them stays where it is.
+		draw_set_transform(center, motion.ring_angle)
+		draw_texture_rect(_pictures["touch_fire_ring"], _square(Vector2.ZERO, radius), false, tint)
+		draw_set_transform(Vector2.ZERO)
 	var look: Array = ICONS[button]
 	var picture: Texture2D = _pictures[str(look[0])]
 	var icon_width: float = look[1]
@@ -172,9 +277,21 @@ func _draw_button(font: Font, button: TouchLayout.TouchButton) -> void:
 		_draw_label(font, tr(LABELS[button]), center + Vector2(0.0, text_y * radius), radius, text_size, WORD_WIDTH)
 
 
-## Colour factor of the metal parts: the opacity of the settings, brighter under a finger.
-func _tint(pressed: bool) -> Color:
-	return Color(PRESSED_TINT if pressed else Color.WHITE, opacity)
+## Ring of light that leaves a pressed button, or comes again and again from the one the tutorial asks for.
+func _draw_ripple(button: TouchLayout.TouchButton, center: Vector2, asked: float) -> void:
+	var progress: float = motion.ripple_of(button)
+	if progress >= 1.0 and asked > 0.0:
+		progress = 1.0 - asked
+	if progress >= 1.0:
+		return
+	var radius: float = layout.radii[button] * (1.0 + RIPPLE_REACH * progress)
+	var width: float = layout.radii[button] * 0.07 * (1.0 - progress * 0.5)
+	draw_arc(center, radius, 0.0, TAU, 64, Color(UiFlightTheme.CYAN, (1.0 - progress) * opacity), width, true)
+
+
+## Colour factor of the metal parts: the opacity of the settings, brighter the further a finger presses.
+func _tint(press: float) -> Color:
+	return Color(Color.WHITE.lerp(PRESSED_TINT, press), opacity)
 
 
 static func _square(center: Vector2, radius: float) -> Rect2:
@@ -184,20 +301,40 @@ static func _square(center: Vector2, radius: float) -> Rect2:
 func _draw_label(font: Font, text: String, center: Vector2, radius: float, share: float, width_share: float) -> void:
 	var font_size: int = label_font_size(font, text, radius, share, width_share)
 	var width: float = font.get_string_size(text, HORIZONTAL_ALIGNMENT_CENTER, -1, font_size).x
-	var baseline: Vector2 = center + Vector2(-width * 0.5, font_size * 0.35)
-	draw_string(font, baseline, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color(COLOR_WORD, opacity))
+	var baseline: Vector2 = center + Vector2(-width * 0.5, font_size * 0.355)
+	var color: Color = Color(UiFlightTheme.METAL, opacity)
+	draw_string(font, baseline, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, color)
 
 
-## Throttle lever: a slot with + at the fast end, - at the slow end and the knob on its notch.
+## Throttle lever: a slot with + at the fast end, - at the slow end and the knob, which glides to its notch
+## between two glowing brackets.
 func _draw_lever(font: Font) -> void:
 	var slot: Rect2 = layout.lever_rect
 	var scaling: float = slot.size.x / LEVER_BODY.size.x
+	var half: float = slot.size.x * 0.5
+	var knob: Vector2 = slot.get_center() - Vector2(0.0, motion.lever * slot.size.y / 3.0)
+	var held: float = 1.0 if state.lever_finger != TouchState.NO_FINGER else 0.0
+	_draw_brackets(slot, knob.y, scaling, maxf(held, hint.pulse(motion.hint_time) if hint.lever != 0 else 0.0))
+	_draw_lever_body(slot, scaling)
+	for notch: int in [-1, 1]:
+		var icon: Texture2D = _pictures["icon_plus" if notch > 0 else "icon_minus"]
+		var extent: Vector2 = icon.get_size() * (LEVER_ICON * slot.size.x / icon.get_width())
+		var shown: float = clampf(absf(motion.lever - notch), 0.0, 1.0) * opacity
+		var asked: float = hint.pulse(motion.hint_time) if hint.lever == notch else 0.0
+		var tint: Color = Color(Color.WHITE.lerp(PRESSED_TINT, asked), shown)
+		draw_texture_rect(icon, Rect2(layout.lever_knob(notch) - extent * 0.5, extent), false, tint)
+	var radius: float = half * KNOB_RADIUS * 2.0 / LEVER_BODY.size.x
+	draw_texture_rect(_pictures["touch_knob"], _square(knob, radius), false, _tint(held))
+	_draw_label(font, tr(LEVER_LABEL), knob, radius, KNOB_TEXT, WORD_WIDTH)
+
+
+## The caps of the body keep their form; only the rails between them follow the length of the slot.
+func _draw_lever_body(slot: Rect2, scaling: float) -> void:
 	var picture: Texture2D = _pictures["touch_lever"]
 	var extent: Vector2 = picture.get_size()
 	var left: float = slot.position.x - LEVER_BODY.position.x * scaling
 	var top: float = slot.position.y - LEVER_BODY.position.y * scaling
 	var bottom: float = slot.end.y + (extent.y - LEVER_BODY.end.y) * scaling
-	# The caps keep their form; only the rails between them follow the length of the slot.
 	var cap: float = minf(LEVER_CAP * scaling, (bottom - top) * 0.5)
 	var source: PackedFloat32Array = [0.0, LEVER_CAP, extent.y - LEVER_CAP, extent.y]
 	var target: PackedFloat32Array = [top, top + cap, bottom - cap, bottom]
@@ -205,25 +342,20 @@ func _draw_lever(font: Font) -> void:
 		var to: Rect2 = Rect2(left, target[part], extent.x * scaling, target[part + 1] - target[part])
 		var from: Rect2 = Rect2(0.0, source[part], extent.x, source[part + 1] - source[part])
 		if to.has_area():
-			draw_texture_rect_region(picture, to, from, _tint(false))
-	var half: float = slot.size.x * 0.5
-	var mark: Vector2 = Vector2(half * 0.31, 0.0)
-	var color: Color = Color(COLOR_WORD, opacity)
-	for notch: int in [-1, 1]:
-		if notch == state.throttle:
-			continue
-		var at: Vector2 = layout.lever_knob(notch)
-		draw_line(at - mark, at + mark, color, half * 0.12)
-		if notch > 0:
-			draw_line(at - mark.orthogonal(), at + mark.orthogonal(), color, half * 0.12)
-	var knob: Vector2 = layout.lever_knob(state.throttle)
-	var radius: float = KNOB_RADIUS * scaling
-	var held: bool = state.lever_finger != TouchState.NO_FINGER
-	draw_texture_rect(_pictures["touch_knob"], _square(knob, radius), false, _tint(held))
-	_draw_label(font, tr(LEVER_LABEL), knob, radius, KNOB_TEXT, WORD_WIDTH)
+			draw_texture_rect_region(picture, to, from, _tint(0.0))
 
 
-## Font size of a word: `share` of the radius, smaller when it would be wider than `width_share` of it.
+func _draw_brackets(slot: Rect2, y: float, scaling: float, light: float) -> void:
+	var picture: Texture2D = _pictures["touch_lever_bracket"]
+	var extent: Vector2 = picture.get_size()
+	for side: int in [-1, 1]:
+		var edge: float = slot.position.x if side < 0 else slot.end.x
+		draw_set_transform(Vector2(edge, y), 0.0, Vector2(-side, 1.0) * scaling)
+		draw_texture_rect(picture, Rect2(Vector2(-BRACKET_EDGE, -extent.y * 0.5), extent), false, _tint(light))
+	draw_set_transform(Vector2.ZERO)
+
+
+## Text size of a word: `share` of the radius, smaller when it would be wider than `width_share` of it.
 static func label_font_size(
 	font: Font, text: String, radius: float, share: float = KNOB_TEXT, width_share: float = WORD_WIDTH
 ) -> int:
@@ -233,12 +365,57 @@ static func label_font_size(
 
 
 func _draw_stick() -> void:
-	var alpha: float = opacity * (0.9 if state.is_stick_active() else 0.35)
 	var origin: Vector2 = layout.stick_center
-	draw_circle(origin, layout.stick_radius, COLOR_FILL * Color(1, 1, 1, alpha * 0.18))
-	draw_arc(origin, layout.stick_radius, 0.0, TAU, 64, COLOR_EDGE * Color(1, 1, 1, alpha), 3.0, true)
-	var knob: Vector2 = origin + state.stick_vector * layout.stick_radius
-	draw_circle(knob, layout.stick_radius * 0.42, COLOR_PRESSED * Color(1, 1, 1, alpha))
+	var radius: float = layout.radar_radius
+	var knob: Vector2 = origin + motion.knob * layout.stick_travel
+	var light: float = lerpf(1.0, 1.25, motion.glow)
+	var tint: Color = Color(light, light, light, opacity)
+	draw_texture_rect(_pictures["stick_base"], _square(origin, radius * BASE_HALF), false, tint)
+	if motion.knob.length() >= ARROW_FROM:
+		_draw_deflection(origin, knob, radius)
+	elif hint.stick != Vector2.ZERO:
+		_draw_stick_hint(origin, radius)
+	draw_texture_rect(_pictures["stick_knob"], _square(knob, radius * KNOB_SHARE * KNOB_HALF), false, tint)
+
+
+## Moved stick: a trail of light from the middle to the knob and an arrow in front of it.
+func _draw_deflection(origin: Vector2, knob: Vector2, radius: float) -> void:
+	var angle: float = motion.knob.angle()
+	var strength: float = clampf((motion.knob.length() - ARROW_FROM) / 0.4, 0.0, 1.0) * opacity
+	var trail: Vector2 = Vector2(knob.distance_to(origin), radius * KNOB_SHARE * 2.0)
+	# The beam fades away from the knob, back to the middle.
+	draw_set_transform(knob, angle + PI)
+	var beam: Rect2 = Rect2(Vector2(0.0, -trail.y * 0.5), trail)
+	draw_texture_rect(_pictures["stick_beam"], beam, false, Color(1.0, 1.0, 1.0, strength))
+	draw_set_transform(Vector2.ZERO)
+	_draw_turned("stick_arrow", knob + motion.knob.normalized() * radius * 0.37, angle, radius, strength)
+
+
+## Tutorial: the arrow slides out of the knob and waves run ahead of it, as in the owner's picture.
+func _draw_stick_hint(origin: Vector2, radius: float) -> void:
+	var angle: float = hint.stick.angle()
+	var phase: float = fmod(motion.hint_time / HINT_PERIOD_S, 1.0)
+	if hint.is_calm():
+		phase = 0.5
+	var height: float = radius * KNOB_SHARE * 2.0
+	draw_set_transform(origin, angle)
+	var beam: Rect2 = Rect2(0.0, -height * 0.5, radius * 0.65, height)
+	draw_texture_rect(_pictures["stick_beam"], beam, false, Color(1.0, 1.0, 1.0, opacity))
+	draw_set_transform(Vector2.ZERO)
+	var slide: float = 0.05 * sin(phase * TAU)
+	_draw_turned("stick_arrow", origin + hint.stick * radius * (ARROW_PLACE + slide), angle, radius, opacity)
+	for i: int in WAVES:
+		var place: float = fmod(phase + float(i) / WAVES, 1.0)
+		var at: Vector2 = origin + hint.stick * radius * (WAVE_PLACE + WAVE_SPREAD * place)
+		_draw_turned("stick_wave", at, angle, radius * (1.0 - 0.35 * place), opacity * sin(place * PI))
+
+
+## Picture of the stick at `at`, turned by `angle`; its pixels are parts of the radar `radius`.
+func _draw_turned(art: String, at: Vector2, angle: float, radius: float, alpha: float) -> void:
+	var picture: Texture2D = _pictures[art]
+	draw_set_transform(at, angle, Vector2.ONE * radius * PICTURE_UNIT)
+	draw_texture(picture, picture.get_size() * -0.5, Color(1.0, 1.0, 1.0, alpha))
+	draw_set_transform(Vector2.ZERO)
 
 
 func _on_button_pressed(button: TouchLayout.TouchButton) -> void:

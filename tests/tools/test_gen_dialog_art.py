@@ -39,14 +39,6 @@ class DialogArtTest(unittest.TestCase):
             with Image.open(art.OUT / f"ui_neu_{name}.png") as picture:
                 self.assertIsNone(picture.getchannel("A").getbbox(), name)
 
-    def test_touch_buttons_are_round(self) -> None:
-        for name in ("touch_button", "touch_fire"):
-            with Image.open(art.OUT / f"ui_neu_{name}.png") as picture:
-                alpha = picture.getchannel("A")
-                self.assertAlmostEqual(picture.width, picture.height, delta=4)
-                self.assertEqual(alpha.getpixel((0, 0)), 0, name)
-                self.assertGreater(alpha.getpixel((picture.width // 2, picture.height // 8)), 200, name)
-
 
 if __name__ == "__main__":
     unittest.main()

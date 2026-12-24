@@ -10,7 +10,7 @@ extends Control
 
 const ARROW_SIZE: float = 22.0
 const BAND_LETTERS: PackedStringArray = ["L", "M", "H"]
-const LABEL_SIZE: int = 20
+const LABEL_SIZE: int = 25
 const LABEL_GAP: float = 2.0
 const LABEL_OUTLINE: int = 6
 ## Shaped labels kept for reuse; cleared when full (labels are short and repeat).
@@ -21,6 +21,9 @@ const AVOID_MAX_SHARE: float = 0.6
 ## Free circle around the centre (share of the view height): the player's aircraft is there.
 const AVOID_CENTER_SHARE: float = 0.25
 
+## Half size of the room kept free around the player's aircraft, as a share of the screen height.
+const AIRCRAFT_SHARE: float = 0.15
+
 var contacts: HudContacts
 var camera: Camera3D
 var drawn: int = 0
@@ -29,6 +32,8 @@ var avoid: Array[Rect2] = []
 ## Canvas rectangles (arrow with label) of the arrows drawn last.
 var placed: Array[Rect2] = []
 
+## `avoid` and the player's aircraft, once per frame.
+var _obstacles: Array[Rect2] = []
 var _batch: TriangleBatch = TriangleBatch.new()
 ## Deferred label draws: [TextLine, position, colour].
 var _texts: Array[Array] = []
@@ -80,8 +85,10 @@ func _draw_shapes() -> void:
 	if contacts == null or camera == null or contacts.player == null or contacts.player.is_destroyed():
 		return
 	var view: Vector2 = get_viewport_rect().size
-	var font: Font = get_theme_default_font()
+	var font: Font = get_theme_font(&"font", UiFlightTheme.VALUE)
 	var height: float = contacts.player.flight.position.y
+	_obstacles = avoid.duplicate()
+	_obstacles.append(aircraft_rect(camera.unproject_position(contacts.player.flight.position), view))
 	for unit: Node3D in contacts.units:
 		var aircraft: Aircraft = unit as Aircraft
 		if aircraft == null or not HudContacts.unit_alive(unit) or contacts.kind_of(unit) != HudContacts.Kind.ENEMY:
@@ -132,6 +139,12 @@ func _draw_mark(view: Vector2, height: float) -> void:
 	drawn += 1
 
 
+## Room of the player's aircraft at `at`, which no arrow may cover.
+static func aircraft_rect(at: Vector2, view: Vector2) -> Rect2:
+	var half: Vector2 = Vector2.ONE * view.y * AIRCRAFT_SHARE
+	return Rect2(at - half, half * 2.0)
+
+
 ## Shaped text for `text`, shaped once and reused across frames.
 func shaped(font: Font, text: String) -> TextLine:
 	var line: TextLine = _labels.get(text, null)
@@ -175,10 +188,17 @@ static func clear_of(at: Vector2, center: Vector2, label_size: Vector2, obstacle
 	while travelled <= way.length() * AVOID_MAX_SHARE:
 		var candidate: Vector2 = at - dir * travelled
 		var rect: Rect2 = arrow_rect(candidate, dir, label_size)
-		if not obstacles.any(func(obstacle: Rect2) -> bool: return obstacle.intersects(rect)):
+		if not _covers_any(rect, obstacles):
 			return candidate
 		travelled += AVOID_STEP
 	return _beside(at, center, label_size, obstacles)
+
+
+static func _covers_any(rect: Rect2, obstacles: Array[Rect2]) -> bool:
+	for obstacle: Rect2 in obstacles:
+		if obstacle.intersects(rect):
+			return true
+	return false
 
 
 ## Place nearest to `at` right next to the edges of `obstacles` where arrow and label are free, inside
@@ -204,22 +224,31 @@ static func _beside(at: Vector2, center: Vector2, label_size: Vector2, obstacles
 				continue
 			if rect.get_center().distance_to(center) < view.size.y * AVOID_CENTER_SHARE:
 				continue
-			if obstacles.any(func(obstacle: Rect2) -> bool: return obstacle.intersects(rect)):
+			if _covers_any(rect, obstacles):
 				continue
 			best = at + shift
 			best_distance = shift.length()
 	return best
 
 
+## Arrow head with a notched foot: dark rim, clear fill and a bright outline.
+func _add_arrow(at: Vector2, dir: Vector2, color: Color) -> void:
+	var tip: Vector2 = at + dir * ARROW_SIZE * 0.7
+	var side: Vector2 = dir.orthogonal() * ARROW_SIZE * 0.62
+	var foot: Vector2 = at - dir * ARROW_SIZE * 0.85
+	var notch: Vector2 = at - dir * ARROW_SIZE * 0.4
+	var outline: PackedVector2Array = [tip, foot + side, notch, foot - side, tip]
+	_batch.add_polyline(outline, 6.5, Color(UiTheme.INK, 0.55))
+	_batch.add_polygon(PackedVector2Array([tip, foot + side, notch, foot - side]), Color(color, 0.6))
+	_batch.add_polyline(outline, 3.0, color.lightened(0.15))
+
+
 func _arrow(edge: Vector2, view: Vector2, font: Font, color: Color, label: String, world: Vector3) -> void:
 	var dist: String = distance_text(contacts.player.flight.position.distance_to(world))
 	var line: TextLine = shaped(font, "%s %s" % [label, dist])
-	var at: Vector2 = clear_of(edge, view * 0.5, line.get_size(), avoid)
+	var at: Vector2 = clear_of(edge, view * 0.5, line.get_size(), _obstacles)
 	var dir: Vector2 = (edge - view * 0.5).normalized()
-	var tip: Vector2 = at + dir * ARROW_SIZE * 0.5
-	var side: Vector2 = dir.orthogonal() * ARROW_SIZE * 0.6
-	var base: Vector2 = at - dir * ARROW_SIZE
-	_batch.add_polygon(PackedVector2Array([tip, base + side, base - side]), color)
+	_add_arrow(at, dir, color)
 	_texts.append([line, _label_position(at, dir, line.get_size()), color])
 	placed.append(arrow_rect(at, dir, line.get_size()))
 	drawn += 1

@@ -15,10 +15,6 @@
     "ui_neu_icon_star_gold.png": "e014a7dc0f7591c531a32de45f0d3eae82aa191b2bf87082aeda28aab9952315",
     "ui_neu_icon_star_small.png": "06a9cbb59120609a37a6e51c601b29231fe74df31838f25700ca40cbd51ab94a",
     "ui_neu_icon_coin.png": "208cca31e59c2e22d9613107bad5fd6ae2958d7c22cb440bc5fc9840e6fae74b",
-    "ui_neu_touch_button.png": "dabd89aaa52f3a544fd32935b5fb1dfe7e28acb8b103a6c16656cef20672bf80",
-    "ui_neu_touch_fire.png": "d6b805258b54d96e31847bb884b1d69de03e51699be5cf81cf275981b941c626",
-    "ui_neu_touch_knob.png": "6f56d1d520bdef84fc9643666a835daab0e9627cdd447fbd999a6fc23e7daf14",
-    "ui_neu_touch_lever.png": "833da8dde260cdd12c16ca015c7d41b12d40d58417980020061dfd9dcdcfe13c",
     "ui_neu_title_tab.png": "1f3d2845ba6f472c83bc7cc4509dcca99c8bfa8817e0da401bc0325132afb6b1",
     "ui_neu_about_panel.png": "18de1fbc1b117f1e73a523f5b6814f0ff08d2e981ff9184a9506d6f8455962da",
     "ui_neu_tab.png": "c7ca0935bedfc8f76387cb551df108d5b62147c40e91057a471d6ac39eda199e",
@@ -58,10 +54,6 @@
     "ui_neu_icon_sound.png": "dd10edc8c617b18217f7fd0002be7b2790b08f835c429d2df434a4edba81548f",
     "ui_neu_icon_access.png": "ddf5ff8bd39e24e6ce201a72d1301a2bb5e34d8eaf376d7ca9d007434a005801",
     "ui_neu_icon_clipboard.png": "30c8e8174ba3de6dde6829686837e48c621565dcbdddf7feb0b9cb307259bbbe",
-    "ui_neu_icon_touch_pause.png": "0a23c92e08dcb4f92f7c691d2bbb0b5289cce2654368157521173d7c059407ed",
-    "ui_neu_icon_touch_camera.png": "b8f20b75ff3cf56e2b7bd6784ef45e12fe4acc0c1a45fca0c20e124a14798441",
-    "ui_neu_icon_touch_rocket.png": "904d3748afb11b89b69e7219f5e7f3c220fefc1fe21f3987380a4b1ccff952ae",
-    "ui_neu_icon_touch_bullet.png": "b424271302ba6f3b46f331a669d4000656fed3a529f05c021ccf50c564f4e4dd",
     "ui_neu_icon_pad.png": "e6934881927b68e9248550a140f74447ab5a4ce9f6c767f2b275db23212791ad"
   }
 }

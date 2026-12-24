@@ -6,7 +6,7 @@
 class_name HudAmmoPanel
 extends HBoxContainer
 
-const ICON_SIZE: Vector2 = Vector2(30, 30)
+const ICON_SIZE: Vector2 = Vector2(36, 36)
 const ENTRIES: Array[StringName] = [&"weapon_mg", &"weapon_missile_ir", &"weapon_flares", &"weapon_bomb"]
 
 var _labels: Array[Label] = []
@@ -27,7 +27,7 @@ func _ready() -> void:
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		group.add_child(icon)
 		var label: Label = Label.new()
-		label.theme_type_variation = UiTheme.HUD
+		label.theme_type_variation = UiFlightTheme.COUNT
 		group.add_child(label)
 		add_child(group)
 		_groups.append(group)

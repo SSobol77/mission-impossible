@@ -11,6 +11,9 @@ func before_test() -> void:
 	InputDevice.active = InputDevice.Kind.TOUCH
 	_controls = auto_free(TouchControls.new())
 	add_child(_controls)
+	# The headless window is 64 px high: no screen on which the controls have room.
+	_controls.layout = TouchLayout.new(Vector2(1920.0, 1080.0), Rect2(), 2.6)
+	_controls.state.set_layout(_controls.layout)
 
 
 func after_test() -> void:

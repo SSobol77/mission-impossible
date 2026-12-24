@@ -296,3 +296,22 @@ depends: M8-17
 
 _Status (M8-18): copies taken from the public repository before the change stay under GPL-2.0. Open for the owner: a
 written copyright assignment to Glaeron LLC (docs/store/publisher.md G9), whether the repository stays public._
+
+## [M8-19] Flight controls and mission HUD after the owner's picture, on phones, tablets and computers
+labels: type:feature, area:ui, prio:P0, size:L
+depends: M8-17
+
+**Scope:** Owner request 2026-12-24: the controls of the flight follow
+`source_assets/ui/screens/ui_neu_flight_hud_design.jpg` one to one on phones and tablets, with fitting animation, and come to
+the computer as well. The landscape and the biplane of the picture are scenery: camera and aircraft stay.
+
+**Acceptance criteria**
+- [x] Glass flight stick with the radar in it, metal FIRE, 2ND, SPECIAL and pause buttons, throttle lever with cyan brackets, at the places and sizes of the picture on a phone 411 dp high.
+- [x] Objectives on dark strips beside pause, clock with watch and stars on a strip at the screen edge, golden tutorial prompt, framed health bar, band gauge with three lines, ammunition, arrow with distance, gunsight.
+- [x] Animation: the stick springs back, the lever glides, buttons sink in and send a ring of light, the dashes of FIRE turn while firing, the tutorial shows on the controls what to do; "Reduce flashes" keeps the hints still.
+- [x] Computer: the same controls as instruments that show the real inputs and the bound keys or gamepad buttons; pause can be clicked.
+- [x] Duels use the same controls.
+- [x] Nothing overlaps on six screen shapes, in four languages and with text at 150 % (`tools/probe_layout.sh`); touch targets stay at least 48 dp; HUD at most 1 ms per frame on average.
+
+_Status (M8-19): the default opacity of the touch controls is 100 % as in the picture; a stored setting is kept. Not yet
+tried by hand on a phone or tablet._
