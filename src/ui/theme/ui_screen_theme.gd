@@ -45,6 +45,10 @@ const GOLD_BUTTON_LARGE: StringName = &"ScreenGoldLargeButton"
 const STEEL_BUTTON_LARGE: StringName = &"ScreenSteelLargeButton"
 ## Steel button that turns into the glowing cyan frame while it is chosen (aircraft, loadout).
 const CHOICE_BUTTON: StringName = &"ScreenChoiceButton"
+## Narrow twins for the columns of a phone (M8-25).
+const GOLD_BUTTON_SMALL: StringName = &"ScreenGoldButtonSmall"
+const CHOICE_BUTTON_SMALL: StringName = &"ScreenChoiceButtonSmall"
+const UPGRADE_BUTTON_SMALL: StringName = &"ScreenUpgradeButtonSmall"
 ## Aircraft of the hangar list: a choice button with room for its badge on the left.
 const AIRCRAFT_BUTTON: StringName = &"ScreenAircraftButton"
 const AIRCRAFT_BUTTON_SMALL: StringName = &"ScreenAircraftSmallButton"
@@ -72,6 +76,7 @@ const COLUMN: StringName = &"ScreenColumn"
 const LOOSE_COLUMN: StringName = &"ScreenLooseColumn"
 ## Rows of the stat bars.
 const TIGHT_COLUMN: StringName = &"ScreenTightColumn"
+const STATS_GRID: StringName = &"ScreenStatsGrid"
 const ROW: StringName = &"ScreenRow"
 ## Columns of the briefing.
 const WIDE_COLUMNS: StringName = &"ScreenWideColumns"
@@ -111,7 +116,9 @@ const PANELS: Dictionary[StringName, Array] = {
 	TITLE_PLATE: ["hangar_title", 66, 50, 140, 50, 50, 8],
 }
 ## Left part of an aircraft button (wide, compact screens) and right part of an upgrade button that hold no text.
-const BADGE_WIDTHS: Vector2 = Vector2(112, 88)
+const BADGE_WIDTH: float = 112.0
+## The frame of an aircraft icon on phones is smaller than its touch area (in picture pixels).
+const AIRCRAFT_ICON_INSET: float = 9.0
 const LAMP_WIDTH: float = 50.0
 ## The hangar's left column starts this far before the screen margin, and its plates at the screen edge.
 const BLEED: float = 24.0
@@ -126,6 +133,9 @@ const BUTTON_FRAMES: Dictionary[StringName, Array] = {
 	AIRCRAFT_BUTTON: ["button_steel", 90, 44, 10],
 	AIRCRAFT_BUTTON_SMALL: ["button_steel", 90, 44, 10],
 	UPGRADE_BUTTON: ["button_steel", 90, 44, 10],
+	GOLD_BUTTON_SMALL: ["button_gold", 120, 44, 10],
+	CHOICE_BUTTON_SMALL: ["button_steel", 90, 44, 10],
+	UPGRADE_BUTTON_SMALL: ["button_steel", 90, 44, 10],
 	UiTheme.MAP_NODE: ["map_node", 48, 44, 10],
 }
 const BUTTON_TINTS: Dictionary[StringName, Color] = {
@@ -244,25 +254,36 @@ static func _buttons(theme: Theme, fonts: Dictionary[StringName, Font]) -> void:
 			var box: FrameStyleBox = _frame("%s_%s" % [variation, state], spec)
 			box.tint = BUTTON_TINTS[state]
 			# The chevrons of the golden frame stay free of text.
-			set_margins(box, 76.0 if variation in [GOLD_BUTTON, GOLD_BUTTON_LARGE] else 24.0, 8.0)
+			set_margins(
+				box,
+				(
+					72.0
+					if variation == GOLD_BUTTON_SMALL
+					else 76.0 if variation in [GOLD_BUTTON, GOLD_BUTTON_LARGE] else 24.0
+				),
+				8.0
+			)
 			theme.set_stylebox(state, variation, box)
 		theme.set_stylebox(&"focus", variation, focus_ring(variation))
 	# A chosen aircraft or loadout glows in cyan (the picture carries its indicator bar on the left).
-	for variation: StringName in [CHOICE_BUTTON, AIRCRAFT_BUTTON, AIRCRAFT_BUTTON_SMALL]:
+	for variation: StringName in [CHOICE_BUTTON, CHOICE_BUTTON_SMALL, AIRCRAFT_BUTTON, AIRCRAFT_BUTTON_SMALL]:
 		for state: StringName in [&"pressed", &"hover_pressed"]:
 			var chosen: FrameStyleBox = _frame("%s_%s" % [variation, state], ["hangar_active", 80, 70, 24])
 			set_margins(chosen, 24.0, 8.0)
 			theme.set_stylebox(state, variation, chosen)
 	for state: StringName in BUTTON_TINTS:
-		for variation: StringName in [AIRCRAFT_BUTTON, AIRCRAFT_BUTTON_SMALL]:
-			var small_badge: bool = variation == AIRCRAFT_BUTTON_SMALL
-			theme.get_stylebox(state, variation).content_margin_left = BADGE_WIDTHS.y if small_badge else BADGE_WIDTHS.x
-			theme.get_stylebox(state, variation).content_margin_right = 14.0
-		theme.get_stylebox(state, UPGRADE_BUTTON).content_margin_left = 20.0
-		theme.get_stylebox(state, UPGRADE_BUTTON).content_margin_right = LAMP_WIDTH
+		theme.get_stylebox(state, AIRCRAFT_BUTTON).content_margin_left = BADGE_WIDTH
+		theme.get_stylebox(state, AIRCRAFT_BUTTON).content_margin_right = 14.0
+		(theme.get_stylebox(state, AIRCRAFT_BUTTON_SMALL) as FrameStyleBox).rim -= AIRCRAFT_ICON_INSET
+		for variation: StringName in [UPGRADE_BUTTON, UPGRADE_BUTTON_SMALL]:
+			theme.get_stylebox(state, variation).content_margin_left = 20.0
+			theme.get_stylebox(state, variation).content_margin_right = LAMP_WIDTH
 	theme.set_font_size(&"font_size", UPGRADE_BUTTON, 26)
-	theme.set_font_size(&"font_size", AIRCRAFT_BUTTON_SMALL, 22)
 	theme.set_constant(&"h_separation", UPGRADE_BUTTON, 2)
+	theme.set_font_size(&"font_size", UPGRADE_BUTTON_SMALL, 20)
+	theme.set_constant(&"h_separation", UPGRADE_BUTTON_SMALL, 2)
+	theme.set_font_size(&"font_size", GOLD_BUTTON_SMALL, 22)
+	theme.set_font_size(&"font_size", CHOICE_BUTTON_SMALL, 20)
 	theme.set_type_variation(ICON_BUTTON, &"Button")
 	for state: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed", &"disabled"]:
 		var empty: StyleBoxEmpty = StyleBoxEmpty.new()
@@ -331,6 +352,9 @@ static func _small_parts(theme: Theme) -> void:
 	theme.set_constant(&"separation", ROW, 12)
 	theme.set_type_variation(TIGHT_COLUMN, &"VBoxContainer")
 	theme.set_constant(&"separation", TIGHT_COLUMN, 4)
+	theme.set_type_variation(STATS_GRID, &"GridContainer")
+	theme.set_constant(&"h_separation", STATS_GRID, 20)
+	theme.set_constant(&"v_separation", STATS_GRID, 4)
 	theme.set_type_variation(BLEED_MARGIN, &"MarginContainer")
 	theme.set_constant(&"margin_left", BLEED_MARGIN, -roundi(BLEED))
 	theme.set_type_variation(LIST_MARGIN, &"MarginContainer")
