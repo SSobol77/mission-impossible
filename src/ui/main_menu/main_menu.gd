@@ -72,8 +72,7 @@ var _design_heights: Dictionary[Button, float] = {}
 
 func _ready() -> void:
 	Music.play_menu()
-	var version: String = str(ProjectSettings.get_setting("application/config/version", "0.0.0"))
-	_version_label.text = "Skies of Clans v%s" % version
+	_version_label.text = version_text()
 	if settings_store == null:
 		settings_store = Settings
 	if slot_store == null:
@@ -132,6 +131,7 @@ func _ready() -> void:
 	_credits.pressed.connect(_show_info.bind(_credits))
 	_back.pressed.connect(_close_info)
 	resized.connect(_layout_menu)
+	slot_picker.visibility_changed.connect(_layout_menu)
 	_actions.visibility_changed.connect(_layout_menu)
 	# The scroll area is never narrower than its page, and learns only later that a wide page has closed.
 	_pages_scroll.minimum_size_changed.connect(_layout_menu, CONNECT_DEFERRED)
@@ -143,6 +143,11 @@ func _ready() -> void:
 		_continue_button.grab_focus(true)
 	else:
 		_campaign_button.grab_focus()
+
+
+## Line under the menu.
+static func version_text() -> String:
+	return "Skies of Clans v%s" % str(ProjectSettings.get_setting("application/config/version", "0.0.0"))
 
 
 func _remember_heights(buttons: Array[Button]) -> void:
@@ -161,12 +166,15 @@ func _layout_menu() -> void:
 		_pages_scroll.position = safe.position + Vector2(0, art.size.y)
 		_pages_scroll.size = safe.size - Vector2(0, art.size.y)
 		return
-	var menu_open: bool = _actions.visible
+	# The save slots stand in the column of the menu; other pages take more room.
+	var menu_open: bool = _actions.visible or slot_picker.visible
 	var side: float = logo_side(safe.size)
 	var center: Vector2 = safe.position + safe.size * LOGO_CENTER
 	var pages: Rect2 = Rect2(safe.position, safe.size)
 	if menu_open:
-		var half: float = _actions.custom_minimum_size.x * 0.5 + COLUMN_MARGIN
+		var half: float = (
+			maxf(_actions.custom_minimum_size.x, slot_picker.get_combined_minimum_size().x) * 0.5 + COLUMN_MARGIN
+		)
 		pages.position.x = safe.end.x - 2.0 * maxf(safe.size.x * (1.0 - COLUMN_CENTER_X), half)
 	else:
 		pages.position.x = safe.end.x - maxf(PAGE_WIDTH, safe.size.x * 0.45)

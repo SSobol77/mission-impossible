@@ -8,7 +8,8 @@ extends VBoxContainer
 signal code_changed(code: String)
 
 const COLUMNS: int = 11
-const EMPTY: String = "_"
+## Below this height (phones with an enlarged display) all keys fit only with hint and code side by side.
+const ONE_ROW_HEIGHT: float = 570.0
 const BACKSPACE: String = "←"
 
 var text: String = ""
@@ -16,27 +17,49 @@ var text: String = ""
 ## True for a RoomCode, false for a LanAddress code.
 var is_room_code: bool = false
 
-var _display: Label
+var _slots: CodeSlots
 var _hint: Label
+## Looks of the hint: normal and after a wrong code.
+var _hint_types: Array[StringName] = []
 var _keys: GridContainer
 
 
-func _init(p_is_room_code: bool = false) -> void:
+## `view` is the size of the viewport: phones get smaller parts, and very low ones hint and code in one row.
+func _init(p_is_room_code: bool = false, view: Vector2 = Vector2(1920, 1080)) -> void:
 	is_room_code = p_is_room_code
-	theme_type_variation = UiTheme.MENU_BOX
-	# One row for hint and code: the key grid needs the height on phones.
-	var row: HBoxContainer = HBoxContainer.new()
-	add_child(row)
-	_hint = UiKit.label("MP_ENTER_CODE")
-	_hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var compact: bool = UiScreenTheme.is_compact(view)
+	theme_type_variation = UiScreenTheme.small(UiWindowTheme.PAGE, compact)
+	for type: StringName in [UiWindowTheme.CODE_CAPTION, UiWindowTheme.CODE_WRONG]:
+		_hint_types.append(UiScreenTheme.small(type, compact))
+	alignment = BoxContainer.ALIGNMENT_CENTER
+	var panel: PanelContainer = PanelContainer.new()
+	panel.theme_type_variation = UiScreenTheme.small(UiWindowTheme.ENTRY_PANEL, compact)
+	panel.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	add_child(panel)
+	var one_row: bool = view.y < ONE_ROW_HEIGHT
+	var column: BoxContainer = UiKit.hbox() if one_row else UiKit.vbox(UiScreenTheme.TIGHT_COLUMN)
+	column.alignment = BoxContainer.ALIGNMENT_CENTER
+	panel.add_child(column)
+	_hint = UiKit.label("MP_ENTER_CODE", UiScreenTheme.small(UiWindowTheme.CODE_CAPTION, compact))
+	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_hint.size_flags_vertical = Control.SIZE_FILL
-	row.add_child(_hint)
-	_display = UiKit.label("", UiTheme.HEADING)
-	_display.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	_display.autowrap_mode = TextServer.AUTOWRAP_OFF
-	row.add_child(_display)
+	_hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	column.add_child(_hint)
+	var row: HBoxContainer = UiKit.hbox(UiScreenTheme.ROW)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	column.add_child(row)
+	_slots = CodeSlots.new(_length(), RoomCode.GROUP_LENGTH if is_room_code else LanAddress.GROUP_LENGTH, compact)
+	var texture: Texture2D = UiScreenTheme.picture("icon_code_mark")
+	var mark_size: Vector2 = texture.get_size() * (UiWindowTheme.COMPACT_SCALE if compact else UiWindowTheme.SCALE)
+	for side: int in 2:
+		var mark: TextureRect = UiScreenTheme.image(texture, mark_size)
+		mark.flip_h = side == 1
+		row.add_child(mark)
+	row.add_child(_slots)
+	row.move_child(_slots, 1)
 	_keys = GridContainer.new()
+	_keys.theme_type_variation = UiWindowTheme.KEYS
 	_keys.columns = COLUMNS
 	_keys.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	add_child(_keys)
@@ -89,14 +112,15 @@ func _length() -> int:
 func _add_key(caption: String, action: Callable) -> void:
 	var key: Button = UiKit.stepper(caption, action)
 	key.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	key.theme_type_variation = UiWindowTheme.KEY
+	key.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	key.custom_minimum_size = Vector2.ONE * UiKit.TOUCH_TARGET
 	_keys.add_child(key)
 
 
 func _refresh() -> void:
-	var padded: String = text.rpad(_length(), EMPTY)
-	_display.text = RoomCode.format(padded) if is_room_code else padded.insert(LanAddress.GROUP_LENGTH, "-")
+	_slots.set_text(text)
 	var is_wrong: bool = text.length() == _length() and code() == ""
 	_hint.text = "MP_CODE_WRONG" if is_wrong else "MP_ENTER_CODE"
-	_hint.modulate = UiTheme.DANGER if is_wrong else Color.WHITE
+	_hint.theme_type_variation = _hint_types[1 if is_wrong else 0]
 	code_changed.emit(code())

@@ -235,6 +235,23 @@ numbers; everything that carries information is live game data in the current la
   zooms it, the three buttons zoom in, zoom out and let it rotate. The lamps on an upgrade button show its level. On
   phones the buttons stand above the model and the turntable lies behind the stat bars.
 
+## Multiplayer windows and save slots
+
+They follow the owner's pictures `source_assets/ui/screens/ui_neu_{mp_home,mp_host,mp_code,slots}_design.jpg` one to one
+(M8-15). `tools/gen_window_art.py` cuts frames, plates, buttons, keys and pictograms out of them; texts, codes and
+numbers are live.
+
+- **Window (`MenuWindow`):** riveted frame in the middle of the safe area with title plate, contents and buttons at its
+  foot. It has the height of the picture and grows to the height of the screen; longer contents scroll. A long title
+  takes a smaller size and moves the wings out to the ends of the plate. Every Multiplayer page uses it.
+- **Waiting:** hosting, searching and connecting use the tall window with a second plate and a turning ring. Hosting
+  shows the room code (Internet) or the code of every network address of the device (Wi-Fi) on the cyan display.
+- **Code entry:** one mark per character, the next one bright; 33 keys of at least 48 dp. The key under the focus is
+  golden. A hardware keyboard types directly.
+- **Save slots (`SlotCard`):** a saved campaign is a golden card with missions done and in total, credits, sectors and a bar
+  of the campaign's progress. An empty slot is a steel card with a plus sign; an unreadable one is dark, shows its
+  error in red and cannot be chosen.
+
 Launcher icons come from the logo picture in `source_assets/branding/` through `tools/gen_app_icons.py`, which also
 traces `icon.svg` from it.
 Help and Credits share a panel with keyboard, gamepad and Android back navigation.
