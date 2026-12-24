@@ -117,7 +117,7 @@ play over the Internet by room code is implemented (M9-09); Bluetooth play follo
 
 | ID | Question | Default until decided |
 |----|----------|-----------------------|
-| D-1 | Final public title | **Decided 2026-12-19 by the owner: "Sky Clans"** (store name, launcher label, Flatpak/desktop name). The owner runs the trademark search in the target markets before submission (M8-08). Icon set: `assets/branding/` from the logo `icon.svg` (`tools/gen_app_icons.py`, M8-03). |
+| D-1 | Final public title | **Decided 2026-12-23 by the owner: "Skies of Clans"** (store name, launcher label, Flatpak/desktop name; replaces the working title "Sky Clans"). **Technical names stay (owner, 2026-12-24):** the application ID `com.glaeron.skyclans` (it cannot change after the first store upload) and the Internet play address `sky-clans-signal.glaeron.workers.dev` (it is built into installed versions). For the same reason, continuity of installs, the Flatpak ID `io.github.ssobol77.SkyClans`, file names `sky-clans*`, `SkyClans.py` and the Linux save directory `app_userdata/Sky Clans` keep the old form. The owner runs the trademark search in the target markets before submission (M8-08). Icon set: `assets/branding/` from the logo `icon.svg` (`tools/gen_app_icons.py`, M8-03). |
 | D-2 | Business model | Current build stays ad-free. Future Android AdMob placements are [planned separately](11-android-admob.md). |
 | D-3 | Red campaign in v1.0 or post-launch | Post-launch |
 | D-4 | Tilt controls offered | Optional, off by default |

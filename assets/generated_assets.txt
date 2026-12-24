@@ -453,5 +453,14 @@ assets/branding/linux/ui_neu_appicon_64.png | python3 tools/gen_app_icons.py
 assets/branding/linux/ui_neu_appicon_128.png | python3 tools/gen_app_icons.py
 assets/branding/linux/ui_neu_appicon_256.png | python3 tools/gen_app_icons.py
 assets/branding/linux/ui_neu_appicon_512.png | python3 tools/gen_app_icons.py
-assets/ui/screens/ui_neu_menu_skin.png | python3 tools/gen_menu_background.py
 assets/ui/icons/ui_neu_icon_globe.svg | python3 tools/gen_icons.py
+assets/ui/screens/ui_neu_menu_skin.png | python3 tools/gen_menu_art.py
+assets/ui/screens/ui_neu_menu_logo.png | python3 tools/gen_menu_art.py
+assets/ui/screens/ui_neu_menu_ornament.png | python3 tools/gen_menu_art.py
+assets/ui/screens/ui_neu_menu_button_gold.png | python3 tools/gen_menu_art.py
+assets/ui/screens/ui_neu_menu_button_wide.png | python3 tools/gen_menu_art.py
+assets/ui/screens/ui_neu_menu_button_left.png | python3 tools/gen_menu_art.py
+assets/ui/screens/ui_neu_menu_button_right.png | python3 tools/gen_menu_art.py
+assets/ui/screens/ui_neu_menu_button_small.png | python3 tools/gen_menu_art.py
+assets/ui/screens/ui_neu_menu_button_foot.png | python3 tools/gen_menu_art.py
+assets/ui/screens/ui_neu_menu_button_globe.png | python3 tools/gen_menu_art.py

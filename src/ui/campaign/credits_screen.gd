@@ -17,7 +17,7 @@ const SCROLL_SPEED: float = 60.0
 const HOLD_S: float = 6.0
 ## Sections: translated heading key, then plain lines (names are not translated).
 const SECTIONS: Array[Array] = [
-	[&"CREDITS_GAME", ["Sky Clans", "GPL-2.0-only"]],
+	[&"CREDITS_GAME", ["Skies of Clans", "GPL-2.0-only"]],
 	[&"CREDITS_DESIGN", ["SSobol77"]],
 	[&"CREDITS_CODE", ["SSobol77", "Claude (Anthropic)"]],
 	[&"CREDITS_ART", ["Procedural art tools in tools/ (sky_art, biome kits, maps)"]],

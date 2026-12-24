@@ -77,7 +77,7 @@ func test_subtitles_show_the_translated_line_and_speaker() -> void:
 	assert_str(screen.subtitle.text).is_equal(tr("CIN_INTRO_L3"))
 	assert_str(screen.speaker.text).is_equal("Command")
 	screen.show_line(&"CIN_INTRO_TITLE", &"", CinematicLineDef.Style.TITLE)
-	assert_str(screen.title_card.text).is_equal("Sky Clans")
+	assert_str(screen.title_card.text).is_equal("Skies of Clans")
 	screen.show_line(&"", &"", CinematicLineDef.Style.SUBTITLE)
 	assert_str(screen.subtitle.text).is_empty()
 	assert_str(screen.title_card.text).is_empty()
@@ -116,7 +116,7 @@ func test_new_campaign_map_opens_the_intro_once_and_offers_replays() -> void:
 	assert_bool(again.cinematics_button.visible).is_true()
 	again.show_gallery()
 	assert_int(again.gallery.buttons.size()).is_equal(2)
-	assert_str(again.gallery.buttons[0].text).is_equal("Sky Clans")
+	assert_str(again.gallery.buttons[0].text).is_equal("Skies of Clans")
 	again.gallery.buttons[1].pressed.emit()
 	assert_array(_navigated).contains_exactly([CampaignMap.CINEMATIC])
 

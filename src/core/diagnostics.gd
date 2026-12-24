@@ -18,7 +18,7 @@ const IP_PATTERN: String = (
 	"\\b\\d{1,3}(\\.\\d{1,3}){3}\\b"
 	+ "|(?<![\\w:])(?=[0-9a-fA-F:]*::|([0-9a-fA-F]+:){7})[0-9a-fA-F:]*[0-9a-fA-F](?![\\w:])"
 )
-const HEADER: String = "Sky Clans diagnostic report"
+const HEADER: String = "Skies of Clans diagnostic report"
 
 
 ## Engine and device facts as "key" -> text, in report order. `tier` is the effective quality tier

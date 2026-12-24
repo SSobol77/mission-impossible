@@ -1,4 +1,4 @@
-# Sky Clans (working title)
+# Skies of Clans
 
 Pseudo-3D (2.5D) air-combat game built with **Godot 4.8**. Two clans, **Blue** and **Red**, fight a
 war in the air and on the ground. The player flies scouts, fighters and bombers through a
@@ -7,9 +7,9 @@ mission-based campaign, alone, or a duel against a second player on the same Wi-
 Target platforms: **Android** (phones, tablets), **iOS / iPadOS**, **Linux desktop**
 (Debian 12+/13, Fedora 40+; x86_64, arm64 optional).
 
-> "Sky Clans" is a working codename. The repository name `mission-impossible` is internal only and must
-> not become the public product name (registered film franchise trademark). Final title: decision D-1 in
-> `docs/01-game-design.md` §12.
+> The repository name `mission-impossible` is internal only and must not become the public product name
+> (registered film franchise trademark). Title decision: D-1 in `docs/01-game-design.md` §12. File names and IDs with
+> `SkyClans` / `sky-clans` come from the former working title and stay.
 
 ## Play on Linux
 
@@ -34,7 +34,7 @@ python3 SkyClans.py --android
 ```
 
 With the [Android SDK and a phone image](docs/08-build-release.md) installed, this builds a
-signed debug APK, starts or reuses an emulator, installs the update and opens Sky Clans.
+signed debug APK, starts or reuses an emulator, installs the update and opens Skies of Clans.
 Use `--avd Pixel_8` to choose a specific virtual device. This mode skips USB phones.
 
 ## Documentation map

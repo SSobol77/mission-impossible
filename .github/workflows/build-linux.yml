@@ -163,4 +163,4 @@ jobs:
             [ "$want" = "$have" ] || { echo "checksum mismatch: ${sum%.sha256}" >&2; exit 1; }
           done
           gh release create "${GITHUB_REF_NAME}" dist/* --repo "${GITHUB_REPOSITORY}" \
-            --title "Sky Clans ${GITHUB_REF_NAME#v}" --notes-file /tmp/notes.md --verify-tag
+            --title "Skies of Clans ${GITHUB_REF_NAME#v}" --notes-file /tmp/notes.md --verify-tag

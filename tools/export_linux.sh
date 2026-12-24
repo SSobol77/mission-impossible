@@ -41,7 +41,7 @@ cp "$out_dir/sky-clans.x86_64" "$out_dir/$webrtc_lib" "$out_dir/THIRD_PARTY_LICE
 cp packaging/linux/install.sh packaging/linux/uninstall.sh packaging/linux/sky-clans.desktop "$pkg_dir/"
 chmod 755 "$pkg_dir/install.sh" "$pkg_dir/uninstall.sh"
 cat > "$pkg_dir/README.txt" <<TXT
-Sky Clans ${version} (Linux x86_64)
+Skies of Clans ${version} (Linux x86_64)
 Run without installing: ./sky-clans.x86_64
 Install for this user (menu entry, no root): ./install.sh
   -> ~/.local/share/sky-clans, ~/.local/share/applications, ~/.local/bin/sky-clans

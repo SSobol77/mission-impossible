@@ -5,3 +5,4 @@ numpy>=2.0,<3
 fonttools>=4.50,<5
 PyYAML>=6.0,<7
 Pillow>=10.0,<14
+opencv-python-headless>=4.10,<6

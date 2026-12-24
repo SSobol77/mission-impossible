@@ -1,4 +1,7 @@
 {
-  "source": "icon.svg",
-  "source_sha256": "8a35d9747881a250333aea0d1c3cb992d47267fe372900fc969f59c881f36d90"
+  "sha256": {
+    "source_assets/branding/ui_neu_logo.jpg": "266006fcb464c38f6b63b4b7da45acef2ef86b9979ee77972f1a38566abbeaad",
+    "source_assets/branding/ui_neu_logo_cutout.png": "359bd8aa3e71de93ff7ebae85f6760bee4b65a8ac67091b3d455eff384892f54",
+    "icon.svg": "2f73af37e97a1ca1ec03a6a9204ae29d18507fe62ecf2941fede64b4d7a7d714"
+  }
 }
