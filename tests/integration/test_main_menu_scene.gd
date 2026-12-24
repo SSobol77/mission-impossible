@@ -67,7 +67,7 @@ func test_polish_help_and_credits_return_to_main_actions() -> void:
 	var authors: String = "\n".join(menu.credits_page.texts())
 	menu.credits_page.back_button.pressed.emit()
 	TranslationServer.set_locale(locale)
-	assert_str(text).contains("Lokator").contains("Dotyk")
+	assert_str(text).contains("Lokator").contains("Klawiatura").contains("Mysz")
 	assert_str(authors).contains("Autor").contains("Siergej Sobolewski")
 	assert_bool(fits).is_true()
 	assert_bool(help.is_visible_in_tree()).is_true()

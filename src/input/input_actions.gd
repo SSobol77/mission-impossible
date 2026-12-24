@@ -3,8 +3,9 @@
 ##
 ## Installed from code rather than project.godot so that the bindings live in one reviewed
 ## place and later rebinding (M5) can restore defaults. `install()` is idempotent and never
-## overwrites an action that already exists (user rebinding wins).
-## Gamepad bindings use device -1 (all devices), so hot-plugged pads work without re-binding.
+## overwrites the keys of an action that already exists (user rebinding wins).
+## Gamepad bindings use device -1 (all devices), so hot-plugged pads work without re-binding. While a flight stick is
+## connected each device has bindings of its own (M8-24).
 class_name InputActions
 extends RefCounted
 
@@ -33,6 +34,74 @@ const VIEW: StringName = &"flight_view"
 ## and response curve from Settings to the stick vector instead.
 const ANALOG_DEADZONE: float = 0.0
 const DIGITAL_DEADZONE: float = 0.5
+const ALL_DEVICES: int = -1
+const ANALOG: Array[StringName] = [STEER_LEFT, STEER_RIGHT, THROTTLE_UP, THROTTLE_DOWN, ALTITUDE_UP, ALTITUDE_DOWN]
+
+## Like a fighter stick, the Down arrow raises the nose.
+const KEYS: Dictionary[StringName, Array] = {
+	STEER_LEFT: [KEY_A, KEY_LEFT],
+	STEER_RIGHT: [KEY_D, KEY_RIGHT],
+	THROTTLE_UP: [KEY_W],
+	THROTTLE_DOWN: [KEY_S],
+	FIRE_PRIMARY: [KEY_SPACE],
+	FIRE_SECONDARY: [KEY_F],
+	ALTITUDE_UP: [KEY_DOWN],
+	ALTITUDE_DOWN: [KEY_UP],
+	LOOP: [KEY_E],
+	SPECIAL: [KEY_R],
+	PAUSE: [KEY_ESCAPE],
+	WINGMAN_ATTACK: [KEY_1],
+	WINGMAN_COVER: [KEY_2],
+	WINGMAN_GROUND: [KEY_3],
+	HANGAR: [KEY_H],
+	VIEW: [KEY_V],
+}
+const MOUSE: Dictionary[StringName, MouseButton] = {
+	FIRE_PRIMARY: MOUSE_BUTTON_LEFT,
+	FIRE_SECONDARY: MOUSE_BUTTON_RIGHT,
+	SPECIAL: MOUSE_BUTTON_MIDDLE,
+	LOOP: MOUSE_BUTTON_XBUTTON1,
+	VIEW: MOUSE_BUTTON_XBUTTON2,
+}
+## Gamepad: buttons as numbers, axes as Vector2i(axis, direction). The right stick toward the pilot raises the nose.
+const PAD: Dictionary[StringName, Array] = {
+	STEER_LEFT: [Vector2i(JOY_AXIS_LEFT_X, -1)],
+	STEER_RIGHT: [Vector2i(JOY_AXIS_LEFT_X, 1)],
+	THROTTLE_UP: [Vector2i(JOY_AXIS_LEFT_Y, -1)],
+	THROTTLE_DOWN: [Vector2i(JOY_AXIS_LEFT_Y, 1)],
+	FIRE_PRIMARY: [Vector2i(JOY_AXIS_TRIGGER_RIGHT, 1)],
+	FIRE_SECONDARY: [JOY_BUTTON_RIGHT_SHOULDER],
+	ALTITUDE_UP: [Vector2i(JOY_AXIS_RIGHT_Y, 1), JOY_BUTTON_DPAD_UP],
+	ALTITUDE_DOWN: [Vector2i(JOY_AXIS_RIGHT_Y, -1), JOY_BUTTON_DPAD_DOWN],
+	LOOP: [JOY_BUTTON_LEFT_SHOULDER],
+	SPECIAL: [JOY_BUTTON_A],
+	PAUSE: [JOY_BUTTON_START],
+	WINGMAN_ATTACK: [JOY_BUTTON_DPAD_LEFT],
+	WINGMAN_COVER: [JOY_BUTTON_Y],
+	WINGMAN_GROUND: [JOY_BUTTON_DPAD_RIGHT],
+	HANGAR: [JOY_BUTTON_BACK],
+	VIEW: [JOY_BUTTON_RIGHT_STICK],
+}
+## Flight stick: first two axes = stick, button 0 = trigger (printed as 1 on the device), hat = speed and wingman. The
+## lever is read by `JoystickLayout.throttle()`, because it stays where it is.
+const STICK: Dictionary[StringName, Array] = {
+	STEER_LEFT: [Vector2i(0, -1)],
+	STEER_RIGHT: [Vector2i(0, 1)],
+	ALTITUDE_UP: [Vector2i(1, 1)],
+	ALTITUDE_DOWN: [Vector2i(1, -1)],
+	FIRE_PRIMARY: [0],
+	FIRE_SECONDARY: [1],
+	SPECIAL: [2],
+	LOOP: [3],
+	VIEW: [4],
+	WINGMAN_COVER: [5],
+	PAUSE: [6],
+	HANGAR: [7],
+	THROTTLE_UP: [JOY_BUTTON_DPAD_UP],
+	THROTTLE_DOWN: [JOY_BUTTON_DPAD_DOWN],
+	WINGMAN_ATTACK: [JOY_BUTTON_DPAD_LEFT],
+	WINGMAN_GROUND: [JOY_BUTTON_DPAD_RIGHT],
+}
 
 
 ## All gameplay actions in a stable order (used by tests and the rebinding UI).
@@ -57,38 +126,57 @@ static func all() -> Array[StringName]:
 	]
 
 
-## Adds any missing default action. Returns the number of actions created.
+## Adds any missing default action with its keys, then the buttons and axes of the devices that are switched on.
+## Returns the number of actions created.
 static func install() -> int:
 	var created: int = 0
-	created += _ensure(STEER_LEFT, ANALOG_DEADZONE, [_key(KEY_A), _key(KEY_LEFT), _axis(JOY_AXIS_LEFT_X, -1.0)])
-	created += _ensure(STEER_RIGHT, ANALOG_DEADZONE, [_key(KEY_D), _key(KEY_RIGHT), _axis(JOY_AXIS_LEFT_X, 1.0)])
-	created += _ensure(THROTTLE_UP, ANALOG_DEADZONE, [_key(KEY_W), _axis(JOY_AXIS_LEFT_Y, -1.0)])
-	created += _ensure(THROTTLE_DOWN, ANALOG_DEADZONE, [_key(KEY_S), _axis(JOY_AXIS_LEFT_Y, 1.0)])
-	created += _ensure(
-		FIRE_PRIMARY, DIGITAL_DEADZONE, [_key(KEY_SPACE), _mouse(MOUSE_BUTTON_LEFT), _axis(JOY_AXIS_TRIGGER_RIGHT, 1.0)]
-	)
-	created += _ensure(
-		FIRE_SECONDARY, DIGITAL_DEADZONE, [_key(KEY_F), _mouse(MOUSE_BUTTON_RIGHT), _button(JOY_BUTTON_RIGHT_SHOULDER)]
-	)
-	# Like a fighter stick: Down arrow and right stick toward the pilot raise the nose.
-	created += _ensure(
-		ALTITUDE_UP, ANALOG_DEADZONE, [_key(KEY_DOWN), _axis(JOY_AXIS_RIGHT_Y, 1.0), _button(JOY_BUTTON_DPAD_UP)]
-	)
-	created += _ensure(
-		ALTITUDE_DOWN, ANALOG_DEADZONE, [_key(KEY_UP), _axis(JOY_AXIS_RIGHT_Y, -1.0), _button(JOY_BUTTON_DPAD_DOWN)]
-	)
-	created += _ensure(LOOP, DIGITAL_DEADZONE, [_key(KEY_E), _button(JOY_BUTTON_LEFT_SHOULDER)])
-	created += _ensure(SPECIAL, DIGITAL_DEADZONE, [_key(KEY_R), _button(JOY_BUTTON_A)])
-	created += _ensure(PAUSE, DIGITAL_DEADZONE, [_key(KEY_ESCAPE), _button(JOY_BUTTON_START)])
-	created += _ensure(WINGMAN_ATTACK, DIGITAL_DEADZONE, [_key(KEY_1), _button(JOY_BUTTON_DPAD_LEFT)])
-	created += _ensure(WINGMAN_COVER, DIGITAL_DEADZONE, [_key(KEY_2), _button(JOY_BUTTON_Y)])
-	created += _ensure(WINGMAN_GROUND, DIGITAL_DEADZONE, [_key(KEY_3), _button(JOY_BUTTON_DPAD_RIGHT)])
-	created += _ensure(HANGAR, DIGITAL_DEADZONE, [_key(KEY_H), _button(JOY_BUTTON_BACK)])
-	created += _ensure(VIEW, DIGITAL_DEADZONE, [_key(KEY_V), _button(JOY_BUTTON_RIGHT_STICK)])
+	for action: StringName in all():
+		if InputMap.has_action(action):
+			continue
+		InputMap.add_action(action, ANALOG_DEADZONE if action in ANALOG else DIGITAL_DEADZONE)
+		for key: Key in KEYS[action]:
+			InputMap.action_add_event(action, _key(key))
+		created += 1
 	# Godot's built-in UI actions carry no face buttons: menus need A = accept, B = cancel.
 	_ensure_event(&"ui_accept", _button(JOY_BUTTON_A))
 	_ensure_event(&"ui_cancel", _button(JOY_BUTTON_B))
+	if created > 0:
+		bind_devices()
 	return created
+
+
+## Binds joysticks, gamepads and mouse buttons as the settings and the connected devices ask for (M8-24): each flight
+## stick gets the stick layout, everything else the gamepad layout. Pause works even with a joystick switched off.
+static func bind_devices() -> void:
+	var with_joystick: bool = Settings.get_value(&"controls", &"joystick")
+	var with_mouse: bool = Settings.get_value(&"controls", &"mouse_flight")
+	var sticks: Array[int] = JoystickLayout.connected_sticks()
+	for action: StringName in all():
+		for event: InputEvent in InputMap.action_get_events(action):
+			if not event is InputEventKey:
+				InputMap.action_erase_event(action, event)
+		if with_mouse and MOUSE.has(action):
+			InputMap.action_add_event(action, _mouse(MOUSE[action]))
+		if not with_joystick and action != PAUSE:
+			continue
+		if sticks.is_empty():
+			_bind_joypad(action, PAD, ALL_DEVICES)
+			continue
+		for id: int in Input.get_connected_joypads():
+			_bind_joypad(action, STICK if sticks.has(id) else PAD, id)
+
+
+static func _bind_joypad(action: StringName, layout: Dictionary, device: int) -> void:
+	for control: Variant in layout.get(action, []):
+		var event: InputEvent
+		if control is Vector2i:
+			var axis: Vector2i = control
+			event = _axis(axis.x as JoyAxis, float(axis.y))
+		else:
+			var button: int = control
+			event = _button(button as JoyButton)
+		event.device = device
+		InputMap.action_add_event(action, event)
 
 
 ## Adds `event` to an existing action unless an equal binding is already there.
@@ -96,15 +184,6 @@ static func _ensure_event(action: StringName, event: InputEvent) -> void:
 	if not InputMap.has_action(action) or InputMap.action_has_event(action, event):
 		return
 	InputMap.action_add_event(action, event)
-
-
-static func _ensure(action: StringName, deadzone: float, events: Array[InputEvent]) -> int:
-	if InputMap.has_action(action):
-		return 0
-	InputMap.add_action(action, deadzone)
-	for event: InputEvent in events:
-		InputMap.action_add_event(action, event)
-	return 1
 
 
 static func _key(keycode: Key) -> InputEvent:
@@ -122,14 +201,14 @@ static func _mouse(button: MouseButton) -> InputEvent:
 
 static func _button(button: JoyButton) -> InputEvent:
 	var e: InputEventJoypadButton = InputEventJoypadButton.new()
-	e.device = -1
+	e.device = ALL_DEVICES
 	e.button_index = button
 	return e
 
 
 static func _axis(axis: JoyAxis, direction: float) -> InputEvent:
 	var e: InputEventJoypadMotion = InputEventJoypadMotion.new()
-	e.device = -1
+	e.device = ALL_DEVICES
 	e.axis = axis
 	e.axis_value = direction
 	return e

@@ -32,6 +32,8 @@ func _ready() -> void:
 	Settings.settings_changed.connect(_on_setting_changed)
 	if TouchControls.touch_mode_requested():
 		enable_touch(not DisplayServer.is_touchscreen_available())
+	elif _sandbox != null:
+		add_child(FlightPointer.new(func() -> InputSource: return _sandbox.aircraft.input_source))
 
 
 ## Shows the touch controls and switches the sandbox aircraft to touch input (a gamepad takes over

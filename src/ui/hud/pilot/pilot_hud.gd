@@ -65,6 +65,8 @@ func bind(aircraft: Aircraft, contacts: HudContacts, camera: Camera3D, gunsight:
 func place(insets: Vector4, left_end: float, right_start: float) -> void:
 	var middle: float = size.x * 0.5
 	var room: float = (minf(middle - left_end, right_start - middle) - EDGE_GAP) * 2.0
+	var small: bool = compact and UiScreenTheme.is_compact(size)
+	sight_label.text_size = SightLabel.SMALL_FONT_SIZE if small else SightLabel.FONT_SIZE
 	var narrowest: float = COMPACT_COMPASS if compact else CompassBand.NARROWEST
 	compass.visible = room >= narrowest - EDGE_GAP
 	var width: float = clampf(room, narrowest, CompassBand.WIDEST)

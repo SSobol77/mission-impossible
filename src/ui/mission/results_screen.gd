@@ -109,7 +109,7 @@ func show_result(p_result: MissionResult) -> void:
 		pause_menu.enabled = false
 	GameClock.set_paused(true)
 	_root.visible = true
-	UiKit.focus_chain([continue_button, retry_button], true)
+	continue_button.grab_focus(true)
 	_play_stars(result.stars)
 	shown.emit(result)
 

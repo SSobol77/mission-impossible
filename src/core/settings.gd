@@ -44,6 +44,14 @@ const DEFAULTS: Dictionary = {
 		&"stick_dead_zone": 0.12,
 		&"gamepad_dead_zone": 0.15,
 		&"gamepad_response_exponent": 1.5,
+		## Joysticks and gamepads (M8-24); layout: auto, stick, gamepad; throttle: axis_3, axis_4, off (`JoystickLayout`).
+		&"joystick": true,
+		&"joystick_layout": &"auto",
+		&"joystick_throttle": &"axis_4",
+		## Flight with the mouse on computers (M8-24, `MouseStick`).
+		&"mouse_flight": true,
+		&"mouse_sensitivity": 1.0,
+		&"mouse_inverted": false,
 	},
 	&"accessibility":
 	{

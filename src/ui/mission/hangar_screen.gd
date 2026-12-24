@@ -22,12 +22,16 @@ const MISSION_SCENE: String = "res://src/mission/mission_sandbox.tscn"
 const BRIEFING: String = "res://src/ui/mission/briefing.tscn"
 ## Model shown for definitions without their own `model_scene` (the aircraft scene's default).
 const DEFAULT_MODEL: String = "res://assets/aircraft/blue/fighter_t1/ac_blu_fighter_t1.glb"
-## Widths of the side columns on wide and on compact screens.
-const LIST_WIDTH: Vector2 = Vector2(373, 324)
-const DETAILS_WIDTH: Vector2 = Vector2(479, 400)
-const AIRCRAFT_BUTTON_HEIGHT: Vector2 = Vector2(132, 96)
-## Least width of the captions of the stat bars.
-const CAPTION_WIDTH: Vector2 = Vector2(126, 104)
+## Widths of the side columns on wide and on compact screens. Phones list the aircraft as small icons (M8-25); the
+## name of the chosen one stands in the details.
+const LIST_WIDTH: Vector2 = Vector2(373, 88)
+## Title plate of compact screens, with its chevrons.
+const COMPACT_PLATE_WIDTH: float = 236.0
+const DETAILS_WIDTH: Vector2 = Vector2(479, 340)
+const AIRCRAFT_BUTTON_HEIGHT: Vector2 = Vector2(132, UiKit.TOUCH_TARGET)
+## Least width of the stat bars and of their captions.
+const STAT_BAR_WIDTH: Vector2 = Vector2(80, 40)
+const CAPTION_WIDTH: Vector2 = Vector2(126, 84)
 const STATS: Array[StringName] = [&"speed", &"agility", &"armor", &"firepower", &"ordnance", &"radar"]
 const STAT_KEYS: PackedStringArray = [
 	"HANGAR_STAT_SPEED",
@@ -78,6 +82,7 @@ var _loadout_group: ButtonGroup
 var _captions: Dictionary[StringName, Label] = {}
 var _lamps: Dictionary[String, Array] = {}
 var _stage: HangarStage
+var _tools: Control
 var _stats: PanelContainer
 var _stage_buttons: Array[Button] = []
 var _details: VBoxContainer
@@ -185,7 +190,8 @@ func select_aircraft(aircraft_id: StringName) -> bool:
 			_show_model(def)
 			for id: StringName in aircraft_buttons:
 				aircraft_buttons[id].button_pressed = id == aircraft_id
-				_captions[id].visible = id == aircraft_id or aircraft_buttons[id].disabled
+				if not compact:
+					_captions[id].visible = id == aircraft_id or aircraft_buttons[id].disabled
 			return true
 	return false
 
@@ -295,7 +301,10 @@ func _rebuild_loadouts() -> void:
 	_loadout_group = ButtonGroup.new()
 	for loadout: LoadoutDef in selected.loadouts:
 		var b: Button = UiScreenTheme.button(
-			tr(loadout.name_key), select_loadout.bind(loadout.id), UiSounds.TOGGLE, UiScreenTheme.CHOICE_BUTTON
+			tr(loadout.name_key),
+			select_loadout.bind(loadout.id),
+			UiSounds.TOGGLE,
+			UiScreenTheme.small(UiScreenTheme.CHOICE_BUTTON, compact)
 		)
 		b.name = "Loadout_%s" % loadout.id
 		b.custom_minimum_size.x = 0.0
@@ -324,23 +333,12 @@ func _show_stores() -> void:
 	stores.build(_stage.model, weapon, def.secondary_ammo, def.team, def.hardpoints)
 
 
+## Keeps the focus where it is while that button can still be pressed, else moves it to the launch button.
 func _focus() -> void:
-	if launch_button == null:
+	if launch_button == null or not is_inside_tree():
 		return
-	var chain: Array[Button] = []
-	for id: StringName in aircraft_buttons:
-		if not aircraft_buttons[id].disabled:
-			chain.append(aircraft_buttons[id])
-	for id: StringName in loadout_buttons:
-		chain.append(loadout_buttons[id])
-	for button: Button in upgrade_buttons.values():
-		if not button.disabled:
-			chain.append(button)
-	chain.append_array(_stage_buttons)
-	chain.append(launch_button)
-	chain.append(back_button)
-	UiKit.focus_chain(chain)
-	if is_inside_tree():
+	var focused: BaseButton = get_viewport().gui_get_focus_owner() as BaseButton
+	if focused == null or focused.disabled or focused.is_queued_for_deletion():
 		launch_button.grab_focus()
 
 
@@ -357,6 +355,7 @@ func _build() -> void:
 	_stage = HangarStage.new()
 	_stage.backdrop = room
 	_stage.name = "Preview"
+	_stage.confined = compact
 	scene.add_child(_stage)
 	var margin: SafeAreaMargin = SafeAreaMargin.new()
 	add_child(margin)
@@ -396,24 +395,36 @@ func _build_list() -> MarginContainer:
 	bleed.add_child(column)
 	var plate: PanelContainer = PanelContainer.new()
 	plate.theme_type_variation = UiScreenTheme.TITLE_PLATE
-	plate.add_child(_label(tr(&"HANGAR_TITLE"), UiScreenTheme.PLATE))
-	column.add_child(plate)
+	var title: Label = _label(tr(&"HANGAR_TITLE"), UiScreenTheme.NAME if compact else UiScreenTheme.PLATE)
+	plate.add_child(title)
+	if compact:
+		# The title is wider than the icons under it; the column stays as narrow as they are.
+		title.autowrap_mode = TextServer.AUTOWRAP_OFF
+		plate.custom_minimum_size.x = COMPACT_PLATE_WIDTH
+		var holder: Control = Control.new()
+		holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		holder.add_child(plate)
+		var keep_height: Callable = func() -> void: holder.custom_minimum_size.y = plate.size.y
+		plate.resized.connect(keep_height)
+		column.add_child(holder)
+	else:
+		column.add_child(plate)
 	var panel: PanelContainer = PanelContainer.new()
 	panel.theme_type_variation = UiScreenTheme.LIST_PANEL
 	column.add_child(panel)
 	var scroll: ScrollContainer = UiKit.scroll_area()
 	panel.add_child(scroll)
 	var inner: MarginContainer = MarginContainer.new()
-	inner.theme_type_variation = UiScreenTheme.LIST_MARGIN
+	inner.theme_type_variation = &"" if compact else UiScreenTheme.LIST_MARGIN
 	inner.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(inner)
-	var list: VBoxContainer = UiKit.vbox()
+	var list: VBoxContainer = UiKit.vbox(UiScreenTheme.TIGHT_COLUMN if compact else &"")
 	inner.add_child(list)
 	for def: AircraftDef in mission.allowed_aircraft:
 		list.add_child(_aircraft_button(def))
 	# The panel is as tall as the list, or as the screen allows; then the list scrolls.
 	var fit: Callable = func() -> void:
-		var room: float = bleed.size.y - plate.size.y - 40.0
+		var room: float = bleed.size.y - plate.get_combined_minimum_size().y - 40.0
 		scroll.custom_minimum_size.y = clampf(inner.get_combined_minimum_size().y, 0.0, maxf(room, 0.0))
 	inner.minimum_size_changed.connect(fit)
 	bleed.resized.connect(fit)
@@ -421,37 +432,50 @@ func _build_list() -> MarginContainer:
 
 
 ## Button of an aircraft: badge of its role on the left with "ACTIVE" under it while it is selected, or
-## "locked".
+## "locked". On phones only the badge, with the tier under it where a role appears twice.
 func _aircraft_button(def: AircraftDef) -> Button:
 	var b: Button = UiScreenTheme.button(
-		tr(def.name_key),
+		"" if compact else tr(def.name_key),
 		_on_aircraft_pressed.bind(def.id),
 		UiSounds.TAP,
 		UiScreenTheme.AIRCRAFT_BUTTON_SMALL if compact else UiScreenTheme.AIRCRAFT_BUTTON
 	)
 	b.name = "Aircraft_%s" % def.id
 	b.toggle_mode = true
-	b.custom_minimum_size = Vector2(0, _fit(AIRCRAFT_BUTTON_HEIGHT))
+	b.custom_minimum_size = Vector2(UiKit.TOUCH_TARGET if compact else 0.0, _fit(AIRCRAFT_BUTTON_HEIGHT))
 	var badge: VBoxContainer = UiKit.vbox(UiScreenTheme.TIGHT_COLUMN)
 	badge.alignment = BoxContainer.ALIGNMENT_CENTER
 	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	badge.set_anchors_and_offsets_preset(Control.PRESET_LEFT_WIDE)
-	badge.offset_left = 8.0
-	badge.offset_right = _fit(UiScreenTheme.BADGE_WIDTHS)
+	if compact:
+		badge.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	else:
+		badge.set_anchors_and_offsets_preset(Control.PRESET_LEFT_WIDE)
+		badge.offset_left = 8.0
+		badge.offset_right = UiScreenTheme.BADGE_WIDTH
+	# Two aircraft of one role differ by their tier.
+	var same_role: int = 0
+	for other: AircraftDef in mission.allowed_aircraft:
+		same_role += 1 if other.role == def.role else 0
+	var show_tier: bool = compact and same_role > 1
 	var role: String = AircraftDef.Role.keys()[def.role]
 	var icon: Texture2D = IconSet.unit_icon(StringName(role.to_lower()), def.team == Team.Faction.BLUE)
-	var icon_rect: TextureRect = UiScreenTheme.image(icon, Vector2.ONE * _fit(Vector2(60, 46)))
+	var icon_rect: TextureRect = UiScreenTheme.image(icon, Vector2.ONE * (30.0 if show_tier else _fit(Vector2(60, 44))))
 	badge.add_child(icon_rect)
 	var caption: Label = UiKit.label(tr(&"HANGAR_ACTIVE"), UiScreenTheme.BADGE)
 	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	caption.visible = false
+	if compact:
+		b.tooltip_text = tr(def.name_key)
+		caption.text = "T%d" % def.tier
+		caption.visible = show_tier
 	badge.add_child(caption)
 	b.add_child(badge)
 	_captions[def.id] = caption
 	if not unlocks.is_unlocked(def):
 		b.disabled = true
-		caption.text = tr(&"HANGAR_LOCKED_SHORT")
-		caption.visible = true
+		if not compact:
+			caption.text = tr(&"HANGAR_LOCKED_SHORT")
+			caption.visible = true
 		icon_rect.modulate = LOCKED_TINT
 		b.tooltip_text = tr(&"HANGAR_LOCKED")
 	aircraft_buttons[def.id] = b
@@ -502,6 +526,7 @@ func _build_middle() -> VBoxContainer:
 		gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		row.add_child(gap)
 	middle.add_child(row)
+	_tools = row
 	if compact:
 		# The controls stand above the model, where a phone has room for them.
 		var space: Control = Control.new()
@@ -518,13 +543,19 @@ func _build_middle() -> VBoxContainer:
 ## Puts the model into the space above the stat bars.
 func _arrange_stage() -> void:
 	var middle: Control = _stats.get_parent_control()
-	_stage.arrange(Rect2(middle.global_position - global_position, Vector2(middle.size.x, _stats.position.y)))
+	var top: float = _tools.position.y + _tools.size.y if compact else 0.0
+	var free: Rect2 = Rect2(0.0, top, middle.size.x, _stats.position.y - top)
+	free.position += middle.global_position - global_position
+	_stage.arrange(free)
 
 
 func _build_stats() -> PanelContainer:
 	var panel: PanelContainer = PanelContainer.new()
 	panel.theme_type_variation = UiScreenTheme.STATS_PANEL
-	var rows: VBoxContainer = UiKit.vbox(UiScreenTheme.TIGHT_COLUMN)
+	# Phones get two columns, so that the panel leaves the height to the aircraft (M8-25).
+	var rows: GridContainer = GridContainer.new()
+	rows.theme_type_variation = UiScreenTheme.STATS_GRID
+	rows.columns = 2 if compact else 1
 	panel.add_child(rows)
 	for i: int in STATS.size():
 		var row: HBoxContainer = UiKit.hbox(UiScreenTheme.ROW)
@@ -534,19 +565,21 @@ func _build_stats() -> PanelContainer:
 		bar.name = "Stat_%s" % STATS[i]
 		bar.theme_type_variation = UiScreenTheme.STAT_BAR
 		bar.show_percentage = false
-		bar.custom_minimum_size = Vector2(80, 18)
+		bar.custom_minimum_size = Vector2(_fit(STAT_BAR_WIDTH), 18)
+		row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(bar)
 		rows.add_child(row)
 		_bars[STATS[i]] = bar
-	# All bars start at the end of the longest caption, in every language and text size.
+	# The bars of a column start at the end of its longest caption, in every language and text size.
 	var align: Callable = func() -> void:
-		var widest: float = 0.0
-		for row: Node in rows.get_children():
-			widest = maxf(widest, (row.get_child(0) as Label).get_minimum_size().x)
-		for row: Node in rows.get_children():
-			(row.get_child(0) as Label).custom_minimum_size.x = maxf(widest, _fit(CAPTION_WIDTH))
+		for column: int in rows.columns:
+			var widest: float = _fit(CAPTION_WIDTH)
+			for i: int in range(column, STATS.size(), rows.columns):
+				widest = maxf(widest, (rows.get_child(i).get_child(0) as Label).get_minimum_size().x)
+			for i: int in range(column, STATS.size(), rows.columns):
+				(rows.get_child(i).get_child(0) as Label).custom_minimum_size.x = widest
 	panel.ready.connect(align)
 	return panel
 
@@ -569,13 +602,26 @@ func _build_side() -> VBoxContainer:
 	gap.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	side.add_child(gap)
-	launch_button = UiScreenTheme.button(tr(&"HANGAR_LAUNCH"), launch, UiSounds.CONFIRM, UiScreenTheme.GOLD_BUTTON)
+	launch_button = UiScreenTheme.button(
+		tr(&"HANGAR_LAUNCH"), launch, UiSounds.CONFIRM, UiScreenTheme.small(UiScreenTheme.GOLD_BUTTON, compact)
+	)
 	launch_button.name = "LaunchButton"
 	back_button = UiScreenTheme.button(tr(&"HANGAR_BACK"), go_back, UiSounds.BACK, UiScreenTheme.STEEL_BUTTON, "back")
 	back_button.name = "BackButton"
-	_actions = UiKit.vbox()
-	_actions.add_child(launch_button)
-	_actions.add_child(back_button)
+	# Side by side on phones: the details get the height of a button.
+	_actions = UiKit.hbox() if compact else UiKit.vbox()
+	if compact:
+		back_button.text = ""
+		back_button.tooltip_text = tr(&"HANGAR_BACK")
+		back_button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		back_button.custom_minimum_size.x = UiKit.TOUCH_TARGET
+		_actions.add_child(back_button)
+		launch_button.custom_minimum_size.x = 0.0
+		launch_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_actions.add_child(launch_button)
+	else:
+		_actions.add_child(launch_button)
+		_actions.add_child(back_button)
 	side.add_child(_actions)
 	var fit: Callable = func() -> void:
 		var room: float = side.size.y - _actions.get_combined_minimum_size().y - 90.0
@@ -594,8 +640,9 @@ func _build_details() -> VBoxContainer:
 	box.add_child(_role)
 	_weapons = _label("", UiScreenTheme.STAT)
 	box.add_child(_weapons)
-	box.add_child(_label(tr(&"HANGAR_LOADOUT"), UiScreenTheme.NAME))
-	box.add_child(HSeparator.new())
+	if not compact:
+		box.add_child(_label(tr(&"HANGAR_LOADOUT"), UiScreenTheme.NAME))
+		box.add_child(HSeparator.new())
 	_loadout_box = UiKit.vbox(UiScreenTheme.COLUMN)
 	_loadout_box.name = "Loadouts"
 	box.add_child(_loadout_box)
@@ -609,7 +656,7 @@ func _build_details() -> VBoxContainer:
 		box.add_child(credits)
 		for track: String in EconomyDef.TRACKS:
 			var upgrade: Button = UiScreenTheme.button(
-				"", _buy.bind(track), UiSounds.TAP, UiScreenTheme.UPGRADE_BUTTON, track
+				"", _buy.bind(track), UiSounds.TAP, UiScreenTheme.small(UiScreenTheme.UPGRADE_BUTTON, compact), track
 			)
 			upgrade.name = "Upgrade_%s" % track
 			upgrade.custom_minimum_size.x = 0.0

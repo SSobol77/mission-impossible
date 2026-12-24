@@ -25,6 +25,14 @@ const CLOCK: StringName = &"FlightClockLabel"
 const PROMPT: StringName = &"FlightPromptLabel"
 const PROMPT_SMALL: StringName = &"FlightPromptSmallLabel"
 const PROMPT_TINY: StringName = &"FlightPromptTinyLabel"
+## Texts of a flight on a phone: small, so that they do not cover the picture (M8-26).
+const PHONE_PROMPT: StringName = &"PhonePromptLabel"
+const PHONE_PROMPT_SMALL: StringName = &"PhonePromptSmallLabel"
+const PHONE_WARNING: StringName = &"PhoneWarningLabel"
+const PHONE_BANNER: StringName = &"PhoneBannerLabel"
+const PHONE_LINE: StringName = &"PhoneLineLabel"
+const PHONE_LINE_SMALL: StringName = &"PhoneLineSmallLabel"
+const PHONE_RADIO: StringName = &"PhoneRadioLabel"
 const VALUE: StringName = &"FlightValueLabel"
 const CAPTION: StringName = &"FlightCaptionLabel"
 const COUNT: StringName = &"FlightCountLabel"
@@ -62,10 +70,16 @@ const LABELS: Dictionary[StringName, Array] = {
 	LINE: [27, WHITE, DARK, 6],
 	LINE_SMALL: [23, WHITE, DARK, 6],
 	LINE_TINY: [19, WHITE, DARK, 5],
+	PHONE_LINE: [18, WHITE, DARK, 5],
+	PHONE_LINE_SMALL: [16, WHITE, DARK, 4],
 	CLOCK: [33, WHITE, DARK, 7],
 	PROMPT: [38, GOLD, BROWN, 8],
 	PROMPT_SMALL: [32, GOLD, BROWN, 7],
 	PROMPT_TINY: [26, GOLD, BROWN, 6],
+	PHONE_PROMPT: [22, GOLD, BROWN, 5],
+	PHONE_PROMPT_SMALL: [20, GOLD, BROWN, 5],
+	PHONE_WARNING: [21, WHITE, DARK, 5],
+	PHONE_BANNER: [36, WHITE, DARK, 7],
 	VALUE: [26, WHITE, DARK, 6],
 	CAPTION: [21, DIM, DARK, 5],
 	COUNT: [30, WHITE, DARK, 6],
@@ -76,6 +90,7 @@ const LABELS: Dictionary[StringName, Array] = {
 	PILOT_VALUE: [21, WHITE, DARK, 3],
 	PILOT_RADIO: [20, WHITE, DARK, 3],
 	TOUCH_RADIO: [21, WHITE, DARK, 4],
+	PHONE_RADIO: [18, WHITE, DARK, 4],
 	PILOT_SPEAKER: [20, CYAN, DARK, 3],
 }
 
@@ -97,7 +112,9 @@ static func build(theme: Theme, fonts: Dictionary[StringName, Font]) -> void:
 		theme.set_color(&"font_color", variation, color)
 		theme.set_color(&"font_outline_color", variation, outline)
 		theme.set_constant(&"outline_size", variation, width)
-		theme.set_constant(&"line_spacing", variation, TOUCH_RADIO_SPACING if variation == TOUCH_RADIO else 0)
+		theme.set_constant(
+			&"line_spacing", variation, TOUCH_RADIO_SPACING if variation in [TOUCH_RADIO, PHONE_RADIO] else 0
+		)
 	theme.set_type_variation(STRIP, &"PanelContainer")
 	var strip: StyleBoxTexture = StyleBoxTexture.new()
 	strip.texture = picture("strip")

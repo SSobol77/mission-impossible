@@ -74,6 +74,8 @@ var _compact: bool:
 	get:
 		return UiScreenTheme.is_compact(get_viewport_rect().size)
 var _touch_controls: TouchControls
+## Mouse of a flight on a computer.
+var _pointer: FlightPointer
 var _root: Control
 var _host_list: VBoxContainer
 var _lobby_status: Label
@@ -394,6 +396,10 @@ func _set_controls(active: bool) -> void:
 			hud.set_touch_controls(null)
 		_touch_controls.queue_free()
 		_touch_controls = null
+	if _pointer != null:
+		_pointer.queue_free()
+		_pointer.is_flying = false
+		_pointer = null
 	if _controls == null:
 		return
 	_controls.enabled = active
@@ -406,6 +412,8 @@ func _set_controls(active: bool) -> void:
 		_controls.replace(HybridInputSource.new(_touch_controls.state))
 	else:
 		_touch_controls.pilot = game.local_aircraft()
+		_pointer = FlightPointer.new(func() -> InputSource: return _controls.inner)
+		hud.add_child(_pointer)
 	hud.add_child(_touch_controls)
 	hud.move_child(_touch_controls, 0)
 	_touch_controls.pause_requested.connect(go_back)

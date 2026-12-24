@@ -10,6 +10,9 @@ extends VBoxContainer
 const MAX_LINES: int = 3
 const ICON_SIZE: Vector2 = Vector2(38, 38)
 const VARIATIONS: Array[StringName] = [UiFlightTheme.LINE, UiFlightTheme.LINE_SMALL, UiFlightTheme.LINE_TINY]
+## On a phone (M8-26).
+const PHONE_VARIATIONS: Array[StringName] = [UiFlightTheme.PHONE_LINE, UiFlightTheme.PHONE_LINE_SMALL]
+const PHONE_ICON: Vector2 = Vector2(28, 28)
 ## On a glass panel (M8-21): smaller texts, icons and gaps, and the panel's margins around the lines.
 const GLASS_VARIATIONS: Array[StringName] = [UiFlightTheme.PILOT_LINE, UiFlightTheme.PILOT_LINE_SMALL]
 const GLASS_ICON: Vector2 = Vector2(28, 28)
@@ -44,6 +47,13 @@ var max_width: float = 0.0:
 		for row: HBoxContainer in _rows:
 			_fit(row)
 
+## Smaller texts and icons for phones.
+var small: bool = false:
+	set(value):
+		small = value
+		for row: HBoxContainer in _rows:
+			(row.get_child(0) as Control).custom_minimum_size = _icon_size()
+			_fit(row)
 ## Lines on one glass panel that hangs from the top edge of the screen, `bleed` units above the tracker.
 var glass: bool = false:
 	set(value):
@@ -152,7 +162,7 @@ static func glass_text(text: String) -> String:
 ## Look of the rows: strips beside the flight controls, or bare lines on one glass panel.
 func _dress() -> void:
 	for row: HBoxContainer in _rows:
-		(row.get_child(0) as Control).custom_minimum_size = GLASS_ICON if glass else ICON_SIZE
+		(row.get_child(0) as Control).custom_minimum_size = _icon_size()
 		(row.get_child(1) as Control).visible = glass
 		(row.get_child(2) as Control).visible = false
 		(row.get_child(3) as Control).theme_type_variation = UiFlightTheme.BARE if glass else UiFlightTheme.STRIP
@@ -185,9 +195,21 @@ func _draw() -> void:
 			)
 
 
+func _variations() -> Array[StringName]:
+	if glass:
+		return GLASS_VARIATIONS
+	return PHONE_VARIATIONS if small else VARIATIONS
+
+
+func _icon_size() -> Vector2:
+	if glass:
+		return GLASS_ICON
+	return PHONE_ICON if small else ICON_SIZE
+
+
 func _fit(row: HBoxContainer) -> void:
 	var label: Label = _label_of(row)
-	for variation: StringName in GLASS_VARIATIONS if glass else VARIATIONS:
+	for variation: StringName in _variations():
 		label.theme_type_variation = variation
 		if max_width <= 0.0 or row.get_combined_minimum_size().x <= max_width:
 			return

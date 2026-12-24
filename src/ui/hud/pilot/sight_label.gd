@@ -8,6 +8,8 @@ extends Control
 
 const RATE_HZ: float = 10.0
 const FONT_SIZE: int = 21
+## Text size on a phone.
+const SMALL_FONT_SIZE: int = 16
 const REACH: float = 133.0
 const GAP: float = 40.0
 const STEP: float = 18.0
@@ -26,6 +28,10 @@ var photo_progress: float = 0.0
 var lines_scale: float = 1.0:
 	set(value):
 		lines_scale = value
+		queue_redraw()
+var text_size: int = FONT_SIZE:
+	set(value):
+		text_size = value
 		queue_redraw()
 var state_line: String = ""
 var target_line: String = ""
@@ -136,10 +142,10 @@ func _draw() -> void:
 	_add_lines(Color(UiFlightTheme.WHITE, 0.9), 2.0)
 	_batch.submit(self)
 	var room: float = minf(LABEL_WIDTH, get_viewport_rect().size.x)
-	var height: float = _texts.line(state_line, FONT_SIZE).get_size().y
-	_texts.draw(self, state_line, FONT_SIZE, Vector2(_text_left() + 14.0, -height - 1.0), UiFlightTheme.WHITE)
+	var height: float = _texts.line(state_line, text_size).get_size().y
+	_texts.draw(self, state_line, text_size, Vector2(_text_left() + 14.0, -height - 1.0), UiFlightTheme.WHITE)
 	if target_line != "":
-		var font_size: int = FONT_SIZE
+		var font_size: int = text_size
 		while font_size > 14 and _texts.line(target_line, font_size).get_size().x > room:
 			font_size -= 1
 		_texts.draw(self, target_line, font_size, Vector2(_text_left() + 14.0, 1.0), UiFlightTheme.GOLD)

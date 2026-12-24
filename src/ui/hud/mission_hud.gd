@@ -49,6 +49,8 @@ const PILOT_WARNING_TOP: float = 116.0
 const PILOT_PROMPT_TOP: float = 0.15
 const PILOT_RADIO: Vector2 = Vector2(850.0, 212.0)
 const PILOT_WING_TOP: float = 118.0
+const PROMPTS: Array[StringName] = [UiFlightTheme.PROMPT, UiFlightTheme.PROMPT_SMALL, UiFlightTheme.PROMPT_TINY]
+const PHONE_PROMPTS: Array[StringName] = [UiFlightTheme.PHONE_PROMPT, UiFlightTheme.PHONE_PROMPT_SMALL]
 const STATE_ICONS: PackedStringArray = ["·", "▸", "✓", "✗"]
 ## Indexed by ObjectiveDef.Role: primary, secondary, bonus, stage.
 const ROLE_PREFIX: PackedStringArray = ["", "(2) ", "★ ", "» "]
@@ -85,6 +87,8 @@ var pilot_hud: PilotHud
 
 ## The glass layout is shown.
 var _pilot: bool = false
+## The screen is a phone's: smaller texts (M8-26).
+var _small: bool = false
 var _status_since: float = 0.0
 var _out_of_bounds: bool = false
 var _safe: MarginContainer
@@ -395,6 +399,7 @@ func _apply_view() -> void:
 		_rebuild_objectives()
 	if _pilot:
 		_control_rects.clear()
+		_apply_text_size()
 		_place_pilot()
 	else:
 		_place_around_controls()
@@ -464,6 +469,7 @@ func _sandbox_menu() -> SandboxMenu:
 func _place_around_controls() -> void:
 	if _radar == null:
 		return
+	_apply_text_size()
 	if _pilot:
 		_place_pilot()
 		return
@@ -524,6 +530,18 @@ func _place_around_controls() -> void:
 	_place_instruments()
 
 
+## Small texts on a phone with touch controls; a tablet and a computer keep the larger ones.
+func _apply_text_size() -> void:
+	var small: bool = not _pilot and UiScreenTheme.is_compact(_safe.get_viewport_rect().size)
+	if small == _small:
+		return
+	_small = small
+	_objectives.small = small
+	_radio.small = small
+	_warning.small = small
+	_banner.theme_type_variation = UiFlightTheme.PHONE_BANNER if small else UiTheme.HUD_BANNER
+
+
 ## Objectives beside the pause button, the clock on a strip that ends at the edge of the screen. The left-handed
 ## layout has pause on the right and the lever on the left.
 func _place_top_row(pause_rect: Rect2, lever_rect: Rect2) -> void:
@@ -559,7 +577,7 @@ func _place_top_row(pause_rect: Rect2, lever_rect: Rect2) -> void:
 func _fit_prompt() -> void:
 	_prompt.offset_left = -_prompt_room * 0.5
 	_prompt.offset_right = _prompt_room * 0.5
-	for variation: StringName in [UiFlightTheme.PROMPT, UiFlightTheme.PROMPT_SMALL, UiFlightTheme.PROMPT_TINY]:
+	for variation: StringName in PHONE_PROMPTS if _small else PROMPTS:
 		_prompt.theme_type_variation = variation
 		var font: Font = _prompt.get_theme_font(&"font")
 		var font_size: int = _prompt.get_theme_font_size(&"font_size")

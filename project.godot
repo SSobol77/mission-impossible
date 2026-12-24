@@ -28,6 +28,7 @@ Music="*res://src/core/music_director.gd"
 SceneRouter="*res://src/core/scene_router.gd"
 DebugOverlay="*res://src/ui/debug/debug_overlay.gd"
 UiScale="*res://src/ui/ui_scale.gd"
+MenuNavigator="*res://src/ui/menu_navigator.gd"
 
 [debug]
 

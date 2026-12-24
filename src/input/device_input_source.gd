@@ -6,7 +6,8 @@
 ## elevator axis; `ManoeuvreStick` finds the loop and the barrel roll in them, and a loop button is an
 ## edge-triggered shortcut. Keyboard keys give full deflection, unaffected
 ## by the curve. Gamepads are hot-pluggable: bindings use all devices, and connection changes are
-## reported through `devices_changed` and EventLog.
+## reported through `devices_changed` and EventLog. The lever of a flight stick and the mouse (`MouseStick`) fly while
+## keys and sticks are at rest (M8-24).
 class_name DeviceInputSource
 extends InputSource
 
@@ -14,9 +15,12 @@ signal devices_changed(connected: PackedInt32Array)
 
 ## Hold-to-toggle latch for fire and special (M7-09).
 var hold_toggle: HoldToggle = HoldToggle.new()
+## Fed by `FlightPointer`; without it (duel lobby, tests) the mouse stays at rest.
+var mouse: MouseStick = MouseStick.new()
 var dead_zone: float = 0.15
 var response_exponent: float = 1.5
 
+var _with_lever: bool = true
 var _loop_was_pressed: bool = false
 var _manoeuvres: ManoeuvreStick = ManoeuvreStick.new()
 
@@ -26,6 +30,8 @@ func _init() -> void:
 	reload_settings()
 	if not Input.joy_connection_changed.is_connected(_on_joy_connection_changed):
 		Input.joy_connection_changed.connect(_on_joy_connection_changed)
+	if not Settings.settings_changed.is_connected(_on_setting_changed):
+		Settings.settings_changed.connect(_on_setting_changed)
 
 
 ## Re-reads dead zone and curve (call after the user changes controls settings).
@@ -34,6 +40,13 @@ func reload_settings() -> void:
 	var exponent: float = Settings.get_value(&"controls", &"gamepad_response_exponent")
 	dead_zone = clampf(zone, 0.0, 0.9)
 	response_exponent = clampf(exponent, 0.5, 4.0)
+	mouse.enabled = Settings.get_value(&"controls", &"mouse_flight")
+	mouse.sensitivity = Settings.get_value(&"controls", &"mouse_sensitivity")
+	mouse.inverted = Settings.get_value(&"controls", &"mouse_inverted")
+	_with_lever = Settings.get_value(&"controls", &"joystick")
+	if not mouse.enabled:
+		mouse.reset()
+	InputActions.bind_devices()
 
 
 func poll(_tick: int) -> ControlIntent:
@@ -63,13 +76,35 @@ func poll(_tick: int) -> ControlIntent:
 	intent.loop = loop and not _loop_was_pressed
 	_loop_was_pressed = loop
 	_manoeuvres.apply(intent)
+	_add_lever(intent, raw.y)
+	_add_mouse(intent)
 	return intent.sanitize()
+
+
+## The throttle of a lever or the mouse wheel counts until a key or stick asks for another speed.
+func _add_lever(intent: ControlIntent, throttle: float) -> void:
+	if absf(throttle) > dead_zone:
+		mouse.throttle = 0
+		return
+	intent.steer.y = JoystickLayout.throttle() if _with_lever else 0.0
+	if mouse.throttle != 0:
+		intent.steer.y = float(mouse.throttle)
+
+
+func _add_mouse(intent: ControlIntent) -> void:
+	if intent.steer.x != 0.0 or intent.pitch != 0.0:
+		mouse.rest()
+		return
+	var pull: Vector2 = mouse.deflection()
+	intent.steer.x = pull.x
+	intent.pitch = pull.y
 
 
 func reset() -> void:
 	_loop_was_pressed = false
 	_manoeuvres.reset()
 	hold_toggle.reset()
+	mouse.reset()
 
 
 ## Currently connected gamepad device ids.
@@ -94,5 +129,12 @@ func _on_joy_connection_changed(device: int, connected: bool) -> void:
 	EventLog.record(
 		&"input", {"event": "joypad", "device": device, "connected": connected, "name": Input.get_joy_name(device)}
 	)
+	InputActions.bind_devices()
 	reset()
 	devices_changed.emit(connected_gamepads())
+
+
+func _on_setting_changed(section: StringName, key: StringName, _value: Variant) -> void:
+	var name: String = String(key)
+	if section == &"controls" and (name.begins_with("joystick") or name.begins_with("mouse")):
+		reload_settings()

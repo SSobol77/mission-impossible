@@ -6,8 +6,8 @@
 |--------|-----------------|---------|--------------------------|
 | Steer (turn) | Flight stick in the bottom-left radar, sideways | Left stick X | A / D or Left / Right arrow |
 | Throttle | Lever on the right edge: + fast, middle cruise, − slow; stays where it is set (M8-11) | Left stick Y | W / S |
-| Fire primary | Right big button (hold) | RT / R2 | Space / LMB |
-| Fire secondary | Right small button | RB / R1 | F / RMB |
+| Fire primary | Right big button (hold) | RT / R2 | Space / left button |
+| Fire secondary | Right small button | RB / R1 | F / right button |
 | Climb (stick back) / dive (stick forward), hold (M8-10) | Flight stick: down (back) climbs, up (forward) dives (M8-11) | Right stick back / forward, or D-pad up / down | Down arrow / Up arrow |
 | Loop (M8-12) | Flight stick: tap down (back), then down again and hold | Right stick or D-pad the same way, or LB / L1 | Tap Down arrow, then hold it; or E |
 | Barrel roll (M8-12) | Flight stick: tap sideways, then the same side again and hold | Left stick the same way | Tap A / D (or Left / Right arrow), then hold it |
@@ -57,6 +57,26 @@
   stick switches it in flight and stores the choice; fingers on the other controls keep their hold. With touch controls
   the camera behind the aircraft is lower and further back, so that the aircraft stands above the status panel. The view
   changes the picture only: flight, aiming and replays are the same.
+- **Flight stick and mouse on computers (M8-24):** both are switched on by default and have a switch in Settings → Controls;
+  a device that is switched off neither flies nor fires (pause on a joystick always works).
+
+  | Intent | Flight stick (`InputActions.STICK`) | Mouse (`InputActions.MOUSE`) |
+  |---|---|---|
+  | Turn, climb / dive | Stick; pulled back = climb | Pointer sideways / above and below the middle; "invert" swaps up and down |
+  | Speed | Throttle lever (axis 4, 3 or off in Settings), or hat up / down | Wheel: fast, cruise, slow |
+  | Fire primary / secondary | Button 1 (trigger) / 2 | Left / right button |
+  | Special / loop / view | Button 3 / 4 / 5 | Middle / back / forward button |
+  | Wingman attack / cover / ground | Hat left / button 6 / hat right | keys 1 / 2 / 3 |
+  | Pause / hangar | Button 7 / 8 | Esc / H |
+
+  - `JoystickLayout` takes a device for a flight stick by its name, or when the engine has no gamepad mapping for it; the
+    setting "Device type" overrides that. Every other device keeps the gamepad layout. With a flight stick
+    connected each device has bindings of its own, so a stick and a gamepad work side by side.
+  - `MouseStick` lets the aircraft turn and climb towards the pointer, harder the further it is from the middle (dead zone 5 %
+    sideways, 12 % up and down). It does nothing until the mouse is moved, and keys, joystick or gamepad take over at once.
+  - `FlightPointer` draws a ring at the pointer and keeps it inside the window during flight only; in pause, results
+    and every menu the normal pointer is free.
+  - Not tried on real joysticks yet: axis and button numbers follow the common order of Linux joystick drivers.
 - **SPECIAL (M8-22)** is a small button that shows what it does in the aircraft flown: PHOTO (hold it over a recon target) in a
   scout, FLARES against missiles in fighters and bombers, dimmed when none are left.
 
@@ -84,7 +104,7 @@
   `SightLabel` (weapon state, target or nearest objective with its distance). Below: radio with the voice channel's level, and `PilotStatus`
   (health, band, height, speed in km/h, ammunition). Every value comes from the game. Beside touch controls only the compass and the
   ladder are added; a compass narrower than 300 units is hidden and the edge arrows return.
-- The radar lies inside the stick, up to 33 dp from the side edge and 4 dp from the bottom edge. The inner ring (57 % of
+- The radar lies inside the stick, 4 dp from the side and the bottom edge; pause and view stand 10 dp from the side edge. The inner ring (57 % of
   the radius) takes the stick; touches outside it are not consumed.
 - Off-screen target indicators at screen edges, colour-coded (red enemy, yellow objective, blue ally); they keep clear of texts and controls.
 - Gunsight (M8-10, `HudGunsight`): a ring on the flight path, along which the guns fire (M8-12), at a fixed place on the screen because the guns
@@ -94,6 +114,9 @@
   missile lock, a closed square = locked. The band gauge follows the height and shows it in metres.
 - Lock-on warning: audio + red border pulse; never colour-only (shape icon too).
 - Respect iOS notch / Android cutouts via `DisplayServer.get_display_safe_area()`.
+- The stick, pause and view also use the strip beside a camera hole (M8-26): `SafeArea.cutouts_in()` gives the holes, and
+  `TouchLayout` moves the controls to the edge as far as the holes stay clear. iOS names no holes, so the safe area holds there.
+- On phones (`UiScreenTheme.is_compact`) the texts of a flight use the `PHONE_*` label variations of `UiFlightTheme`.
 
 Implementation (M3-06, `src/ui/hud/`): `MissionHud` builds the layout in code (final theme and
 components: M3-12). Objective tracker (state icon ▸/✓/✗, `(2)` secondary, `★` bonus, `n/goal` or the
@@ -191,6 +214,12 @@ preview, six stat bars (speed, turn, armour, guns, ordnance, specials) and one t
 | Back / cancel | Android back | B | Esc |
 | Pause in mission | on-screen pause, Android back | Start | Esc |
 
+**Arrow navigation (M8-23, `MenuNavigator`, `MenuFocus`):** arrow keys, D-pad and stick work on every item of every screen.
+The focus goes to the nearest item in that direction; at the edge it goes round to the other side of the same row or
+column, and when there is none, to the item before or after. Sliders keep left and right for their value. The focus stays
+inside an open window. Screens need no focus chains of their own; the layout probe checks that every item leads
+somewhere and that every item can be reached.
+
 The pause menu (Resume, Restart, Settings, Quit with confirmation) freezes `GameClock`; Android
 back walks back one level (sub-panel → pause → resume) and never quits the app inside a mission
 (`application/config/quit_on_go_back=false`; only the main menu quits). Quitting aborts the
@@ -225,7 +254,7 @@ with each device in CI.
     (`display/window/energy_saving/keep_screen_on` is off; `MissionController` turns it on).
   - Settings → Graphics → Battery saver caps the game at 30 fps.
 - Mobile: no mandatory accounts, works offline, handles back button on Android (pause / back navigation, never exit mid-mission without confirm).
-- Desktop Linux: windowed/fullscreen toggle, resolution scale, vsync, mouse capture only in mission.
+- Desktop Linux: windowed/fullscreen toggle, resolution scale, vsync, mouse confined to the window only in flight.
 - Tablets: HUD scales by physical size (dp), not pixels.
 
 
@@ -259,7 +288,10 @@ numbers; everything that carries information is live game data in the current la
   numbered targets, objective areas and the count of targets come from the mission data.
 - **Hangar:** the selected aircraft is the game's own 3D model on the painted turntable. Drag or wheel turns and
   zooms it, the three buttons zoom in, zoom out and let it rotate. The lamps on an upgrade button show its level. On
-  phones the buttons stand above the model and the turntable lies behind the stat bars.
+  phones the buttons stand above the model and the turntable lies behind the stat bars. The 3D view covers the whole
+  screen and the zoom ends where the aircraft would leave it at any turn (M8-23, `HangarStage.zoom_limit()`).
+  On phones (M8-25) the aircraft are a narrow strip of icons (48 dp each, the name stands in the details), the stat bars stand in two columns and Back is a square button beside Launch;
+  the aircraft stays between the panels at every zoom and turn (`HangarStage.confined`).
 
 ## Multiplayer windows and save slots
 

@@ -7,6 +7,8 @@ extends VBoxContainer
 
 ## Widest panel and its least height, viewport units.
 const WIDEST: Vector2 = Vector2(476.0, 165.0)
+## Widest panel on a phone: the picture under the aircraft stays free.
+const WIDEST_ON_PHONE: float = 330.0
 const SMALLEST_SCALE: float = 0.55
 const GAP: float = 16.0
 
@@ -28,6 +30,8 @@ func _init() -> void:
 func place_in_corner() -> void:
 	_room = Rect2()
 	scale = Vector2.ONE
+	# Enlarged text widens the panel towards the middle of the screen.
+	grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	_anchor_bottom(1.0, -WIDEST.x, 0.0)
 
 
@@ -36,6 +40,7 @@ func place_between(radar: Rect2, cluster: Rect2) -> void:
 	_keep_right = radar.position.x < cluster.position.x
 	var left: Rect2 = radar if _keep_right else cluster
 	var right: Rect2 = cluster if _keep_right else radar
+	grow_horizontal = Control.GROW_DIRECTION_END
 	_room = Rect2(left.end.x + GAP, 0.0, maxf(right.position.x - left.end.x - 2.0 * GAP, 1.0), 0.0)
 	_fit()
 
@@ -43,8 +48,12 @@ func place_between(radar: Rect2, cluster: Rect2) -> void:
 func _fit() -> void:
 	if _room.size.x <= 0.0:
 		return
-	var width: float = minf(_room.size.x, WIDEST.x)
-	var factor: float = clampf(width / maxf(get_combined_minimum_size().x, 1.0), SMALLEST_SCALE, 1.0)
+	var phone: bool = is_inside_tree() and UiScreenTheme.is_compact(get_viewport_rect().size)
+	var needed: float = maxf(get_combined_minimum_size().x, 1.0)
+	# Enlarged text (accessibility) may take more, up to the whole room.
+	var widest: float = WIDEST_ON_PHONE * Accessibility.text_scale if phone else WIDEST.x
+	var width: float = minf(_room.size.x, maxf(widest, needed * SMALLEST_SCALE))
+	var factor: float = clampf(width / needed, SMALLEST_SCALE, 1.0)
 	scale = Vector2.ONE * factor
 	var left: float = _room.end.x - width if _keep_right else _room.position.x
 	_anchor_bottom(0.0, left, left + width / factor)

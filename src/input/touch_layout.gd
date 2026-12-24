@@ -19,11 +19,14 @@ const GAP_DP: float = 13.0
 const COLUMN_GAP_DP: float = 20.0
 ## Free room between the pause and the view button.
 const VIEW_GAP_DP: float = 11.0
-## Smallest inset of the stick from the side edge, and the one from the bottom edge.
+## Inset of the stick from the side and the bottom edge, and of the pause button from the side edge: close to the
+## corner, so that the hands leave the picture free (owner's request, M8-26).
 const RADAR_INSET_DP: float = 4.0
-## Insets of the stick and of the pause button from the side edge where the screen is wide enough.
-const RADAR_SIDE_DP: float = 33.0
-const PAUSE_SIDE_DP: float = 51.0
+const PAUSE_SIDE_DP: float = 10.0
+## Share of a control's radius that has to stay clear of a camera hole when it moves into the strip beside the hole.
+const CUTOUT_CLEAR_SHARE: float = 0.92
+## Steps in which a control is tried between the edge of the screen and the safe area.
+const EDGE_STEPS: int = 16
 const RADAR_RADIUS_DP: float = 118.0
 ## Inner ring: the zone in which a finger takes the stick, as a share of the radar radius.
 const STICK_SHARE: float = 0.5685
@@ -70,7 +73,16 @@ var stick_travel: float
 var lever_rect: Rect2
 
 
-func _init(size: Vector2, safe: Rect2, density_px_per_dp: float, user_scale: float = 1.0, mirror: bool = false) -> void:
+## `cutouts` are the camera holes and notches (viewport px) where the display names them. Then the stick, pause and
+## view may stand beside them in the strip outside `safe`; without them they keep to the safe area.
+func _init(
+	size: Vector2,
+	safe: Rect2,
+	density_px_per_dp: float,
+	user_scale: float = 1.0,
+	mirror: bool = false,
+	cutouts: Array[Rect2] = []
+) -> void:
 	viewport_size = size
 	safe_rect = safe if safe.has_area() else Rect2(Vector2.ZERO, size)
 	px_per_dp = maxf(density_px_per_dp, 0.1)
@@ -81,6 +93,8 @@ func _init(size: Vector2, safe: Rect2, density_px_per_dp: float, user_scale: flo
 		scale = maxf(minf(scale, fitting), FITTING_SCALE)
 	left_handed = mirror
 	_compute()
+	if not cutouts.is_empty():
+		_move_to_edge(cutouts)
 
 
 ## Viewport pixels per dp for a screen of `screen_dpi` shown in a window `window_height_px` tall
@@ -139,7 +153,6 @@ func _compute() -> void:
 	var special: Vector2
 	var lever_x: float
 	var lever_bottom: float
-	var spare: float = 0.0
 	if safe_rect.size.y > safe_rect.size.x:
 		secondary = Vector2(fire.x, fire.y - radii[TouchButton.FIRE] - gap - radii[TouchButton.SECONDARY])
 		special = Vector2(fire.x, secondary.y - radii[TouchButton.SECONDARY] - gap - radii[TouchButton.SPECIAL])
@@ -158,19 +171,17 @@ func _compute() -> void:
 		lever_x = safe_rect.end.x - _dp(LEVER_RIGHT_DP) - lever.x * 0.5
 		lever_bottom = fire.y - radii[TouchButton.FIRE] - gap
 		radar_radius = _dp(RADAR_RADIUS_DP)
-		spare = maxf(safe_rect.size.x - _dp(ROW_DP), 0.0)
 	stick_radius = radar_radius * STICK_SHARE
 	stick_travel = minf(_dp(TRAVEL_DP), stick_radius)
-	# A wide screen has the stick and the pause button further from the edge.
 	var inset: float = RADAR_INSET_DP * px_per_dp
-	var side: float = clampf(spare * 0.5, inset, maxf(_dp(RADAR_SIDE_DP), inset))
-	radar_center = Vector2(safe_rect.position.x + side + radar_radius, safe_rect.end.y - inset - radar_radius)
+	radar_center = Vector2(safe_rect.position.x + inset + radar_radius, safe_rect.end.y - inset - radar_radius)
 	stick_center = radar_center
 	var room: float = lever_bottom - safe_rect.position.y - margin
 	lever.y = clampf(room, LEVER_MIN_HEIGHT_DP * px_per_dp, maxf(lever.y, LEVER_MIN_HEIGHT_DP * px_per_dp))
 	lever_rect = Rect2(Vector2(lever_x - lever.x * 0.5, lever_bottom - lever.y), lever)
-	var pause_side: float = clampf(spare * 0.5, margin, _dp(PAUSE_SIDE_DP))
-	var pause: Vector2 = safe_rect.position + Vector2(pause_side, margin) + Vector2.ONE * radii[TouchButton.PAUSE]
+	var pause: Vector2 = (
+		safe_rect.position + Vector2(_dp(PAUSE_SIDE_DP), margin) + Vector2.ONE * radii[TouchButton.PAUSE]
+	)
 	# Under the pause button, above the stick: away from the view ahead and from the buttons that shoot.
 	var below: float = radii[TouchButton.PAUSE] + _dp(VIEW_GAP_DP) + radii[TouchButton.VIEW]
 	centers = {
@@ -182,6 +193,42 @@ func _compute() -> void:
 	}
 	if left_handed:
 		_mirror()
+
+
+## Moves pause and view, then the stick, from the safe area towards the edge of the screen, as far as the cutouts allow.
+func _move_to_edge(cutouts: Array[Rect2]) -> void:
+	var strip: float = viewport_size.x - safe_rect.end.x if left_handed else -safe_rect.position.x
+	if is_zero_approx(strip):
+		return
+	var pause: Vector2 = centers[TouchButton.PAUSE]
+	var view: Vector2 = centers[TouchButton.VIEW]
+	for step: int in EDGE_STEPS:
+		var shift: Vector2 = Vector2(strip * (1.0 - float(step) / EDGE_STEPS), 0.0)
+		if (
+			_clear_of(cutouts, pause + shift, radii[TouchButton.PAUSE])
+			and _clear_of(cutouts, view + shift, radii[TouchButton.VIEW])
+		):
+			centers[TouchButton.PAUSE] = pause + shift
+			centers[TouchButton.VIEW] = view + shift
+			break
+	var view_room: float = radar_radius + radii[TouchButton.VIEW]
+	for step: int in EDGE_STEPS:
+		var centre: Vector2 = radar_center + Vector2(strip * (1.0 - float(step) / EDGE_STEPS), 0.0)
+		if (
+			_clear_of(cutouts, centre, radar_radius)
+			and centre.distance_to(centers[TouchButton.VIEW]) >= view_room
+			and centre.distance_to(centers[TouchButton.PAUSE]) >= radar_radius + radii[TouchButton.PAUSE]
+		):
+			radar_center = centre
+			stick_center = centre
+			break
+
+
+static func _clear_of(cutouts: Array[Rect2], centre: Vector2, radius: float) -> bool:
+	for cutout: Rect2 in cutouts:
+		if centre.distance_to(centre.clamp(cutout.position, cutout.end)) < radius * CUTOUT_CLEAR_SHARE:
+			return false
+	return true
 
 
 func _mirror() -> void:

@@ -47,6 +47,12 @@ var glass: bool = false:
 		glass = value
 		_dress()
 
+## Smaller text for phones.
+var small: bool = false:
+	set(value):
+		small = value
+		_dress()
+
 var _speaker: Label
 var _wave: Control
 var _batch: TriangleBatch = TriangleBatch.new()
@@ -165,7 +171,8 @@ func _dress() -> void:
 	if _label == null:
 		return
 	theme_type_variation = UiFlightTheme.GLASS if glass else UiTheme.HUD_PANEL
-	_label.theme_type_variation = UiFlightTheme.PILOT_RADIO if glass else UiFlightTheme.TOUCH_RADIO
+	var plain: StringName = UiFlightTheme.PHONE_RADIO if small else UiFlightTheme.TOUCH_RADIO
+	_label.theme_type_variation = UiFlightTheme.PILOT_RADIO if glass else plain
 	_speaker.visible = glass
 	_wave.visible = glass
 	if on_air != null:

@@ -166,12 +166,10 @@ func _build_main() -> void:
 	var window: MenuWindow = _window("Main", "PAUSE_TITLE", column)
 	window.set_tab("PAUSE_SUBTITLE")
 	_main = get_node(^"Main")
-	UiKit.focus_chain(buttons)
 
 
 func _build_settings() -> void:
 	var column: VBoxContainer = _column()
-	var rows: Array[Control] = []
 	for entry: Array in [
 		[&"controls", &"aim_assist", "SET_AIM_ASSIST"],
 		[&"controls", &"auto_fire", "SET_AUTO_FIRE"],
@@ -183,20 +181,16 @@ func _build_settings() -> void:
 		var text: String = entry[2]
 		var toggle: SwitchButton = _toggle(section, key, text)
 		column.add_child(toggle)
-		rows.append(toggle)
 	var volume: TickSlider = _volume_slider()
 	column.add_child(_volume_box(volume))
-	rows.append(volume)
 	settings_back = DialogButton.make("UI_BACK", back, UiSounds.BACK, UiDialogTheme.STEEL_ROW, "back")
 	settings_back.custom_minimum_size.x = BACK_WIDTH
-	rows.append(settings_back)
 	var window: MenuWindow = _window("Settings", "MENU_SETTINGS", column)
 	window.set_tab("PAUSE_SETTINGS_SUBTITLE")
 	# Back stands on the lower edge of the frame.
 	window.foot = 4.0
 	window.actions.add_child(settings_back)
 	_settings = get_node(^"Settings")
-	_link(rows)
 
 
 func _build_confirm() -> void:
@@ -214,7 +208,6 @@ func _build_confirm() -> void:
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		window.actions.add_child(button)
 	_confirm = get_node(^"Confirm")
-	UiKit.focus_chain([confirm_no, confirm_yes])
 
 
 func _volume_slider() -> TickSlider:
@@ -245,14 +238,6 @@ func _volume_box(volume: TickSlider) -> PanelContainer:
 	lines.add_child(row)
 	box.add_child(lines)
 	return box
-
-
-## Vertical focus loop; Left and Right stay free, because they move the slider.
-static func _link(rows: Array[Control]) -> void:
-	for i: int in rows.size():
-		var row: Control = rows[i]
-		row.focus_neighbor_top = row.get_path_to(rows[(i - 1 + rows.size()) % rows.size()])
-		row.focus_neighbor_bottom = row.get_path_to(rows[(i + 1) % rows.size()])
 
 
 func _toggle(section: StringName, key: StringName, text: String) -> SwitchButton:

@@ -5,6 +5,7 @@
 ## Without `--touch` the desktop version is shown. Env: CAPTURE_MISSION (default M00), CAPTURE_LOCALE (en),
 ## CAPTURE_DIR (/tmp/hud), CAPTURE_LABEL (file name prefix), CAPTURE_DP (landscape screen height in dp, 411),
 ## CAPTURE_HOLD=1 holds the stick to the left, fires and opens the throttle for the second picture.
+## CAPTURE_CUTOUT=41 puts a camera hole into a strip of that many window pixels at the left edge.
 ## Pictures: <label>_rest.png and, with CAPTURE_HOLD, <label>_hold.png.
 extends Node
 
@@ -24,6 +25,10 @@ func _ready() -> void:
 	_folder = _environment("CAPTURE_DIR", _folder)
 	DirAccess.make_dir_recursive_absolute(_folder)
 	UiScale.emulate(_environment("CAPTURE_DP", "411").to_float())
+	var strip: float = _environment("CAPTURE_CUTOUT", "0").to_float()
+	if strip > 0.0:
+		var middle: float = DisplayServer.window_get_size().y * 0.5
+		SafeArea.simulate(Vector4(strip, 0.0, 0.0, 0.0), [Rect2(0.0, middle - strip * 0.5, strip, strip)])
 	TranslationServer.set_locale(Localization.godot_locale(_environment("CAPTURE_LOCALE", "en")))
 	SceneRouter.current_params = {MissionController.PARAMS_KEY: _environment("CAPTURE_MISSION", MISSION)}
 	_sandbox = (load(SCENE) as PackedScene).instantiate()

@@ -116,6 +116,34 @@ func test_settings_drive_dead_zone() -> void:
 	Settings.set_value(&"controls", &"gamepad_dead_zone", previous)
 
 
+func test_mouse_flies_until_a_key_takes_over() -> void:
+	var screen: Vector2 = Vector2(1920, 1080)
+	_src.mouse.point(screen * 0.5, screen)
+	_src.mouse.point(Vector2(1900, 540), screen)
+	_src.mouse.scroll(1)
+	assert_vector(_src.poll(0).steer).is_equal(Vector2(1.0, 1.0))
+	Input.action_press(InputActions.STEER_LEFT)
+	assert_vector(_src.poll(1).steer).is_equal(Vector2(-1.0, 1.0))
+	Input.action_release(InputActions.STEER_LEFT)
+	assert_float(_src.poll(2).steer.x).is_equal(0.0)
+	Input.action_press(InputActions.THROTTLE_DOWN)
+	assert_float(_src.poll(3).steer.y).is_equal(-1.0)
+	Input.action_release(InputActions.THROTTLE_DOWN)
+	assert_float(_src.poll(4).steer.y).is_equal(0.0)
+
+
+func test_switched_off_devices_have_no_bindings() -> void:
+	for setting: StringName in [&"mouse_flight", &"joystick"]:
+		Settings.set_value(&"controls", setting, false)
+	for action: StringName in InputActions.all():
+		for event: InputEvent in InputMap.action_get_events(action):
+			assert_bool(event is InputEventKey or action == InputActions.PAUSE).is_true()
+	assert_bool(_src.mouse.enabled).is_false()
+	for setting: StringName in [&"mouse_flight", &"joystick"]:
+		Settings.set_value(&"controls", setting, true)
+	assert_int(InputMap.action_get_events(InputActions.FIRE_PRIMARY).size()).is_equal(3)
+
+
 func test_hot_plug_is_logged_and_signalled() -> void:
 	var seen: Array[PackedInt32Array] = []
 	_src.devices_changed.connect(func(ids: PackedInt32Array) -> void: seen.append(ids))
