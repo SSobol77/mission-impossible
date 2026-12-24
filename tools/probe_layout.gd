@@ -46,6 +46,7 @@ var _failures: int = 0
 var _store: SlotStore
 var _campaign: CampaignService
 ## Second player of the multiplayer shots.
+var _slots: SlotStore = SlotStore.new()
 var _peer: DuelLink
 
 
@@ -236,10 +237,29 @@ func _process(delta: float) -> void:
 		_next()
 
 
+## Slots with a campaign, a damaged file and nothing, in a folder of the probe's own.
+func _open_slots(menu: MainMenu) -> void:
+	_slots.directory = "user://probe_slots_%d" % OS.get_process_id()
+	var state: CampaignState = CampaignState.new()
+	state.stars = {"m00": 3, "m01": 2, "m02": 3, "m03": 1, "m04": 2}
+	state.credits = 12480
+	_slots.save_slot(1, SaveData.new(state.to_dict()))
+	var broken: FileAccess = FileAccess.open(_slots.directory.path_join("slot_2.json"), FileAccess.WRITE)
+	broken.store_string("{")
+	broken.close()
+	menu.slot_picker.store = _slots
+	menu.open_slot_picker()
+	for file: String in DirAccess.get_files_at(_slots.directory):
+		DirAccess.remove_absolute(_slots.directory.path_join(file))
+	DirAccess.remove_absolute(_slots.directory)
+
+
 func _setup(scene: Node, setup: String) -> void:
 	match setup:
-		"open_settings", "open_slot_picker":
+		"open_settings":
 			scene.call(setup)
+		"open_slot_picker":
+			_open_slots(scene as MainMenu)
 		"radio":
 			var message: ShowMessageActionDef = ShowMessageActionDef.new()
 			message.text_key = LONG_RADIO_KEY
@@ -260,6 +280,8 @@ func _setup(scene: Node, setup: String) -> void:
 		"mp_hosting", "mp_lobby", "mp_duel", "mp_leave", "mp_result":
 			var screen: MultiplayerScreen = scene as MultiplayerScreen
 			screen.fixed_addresses = [MP_ADDRESS]
+			# An earlier run may have left the online choice behind.
+			Settings.set_value(&"multiplayer", &"link", MultiplayerScreen.LINK_WIFI)
 			screen.show_hosting()
 			if setup != "mp_hosting":
 				_peer = DuelLink.new(DuelIdentity.hello(screen.def, 1, 0))
@@ -268,8 +290,10 @@ func _setup(scene: Node, setup: String) -> void:
 				_peer.join("127.0.0.1", port)
 		"mp_join":
 			(scene as MultiplayerScreen).fixed_addresses = [MP_ADDRESS]
+			Settings.set_value(&"multiplayer", &"link", MultiplayerScreen.LINK_WIFI)
 			(scene as MultiplayerScreen).show_join()
 		"mp_code":
+			Settings.set_value(&"multiplayer", &"link", MultiplayerScreen.LINK_WIFI)
 			(scene as MultiplayerScreen).show_code()
 		"mp_home_online", "mp_room", "mp_room_code", "mp_error_online":
 			_setup_online(scene as MultiplayerScreen, setup)
@@ -404,6 +428,7 @@ func _report(shot: Shot, report: LayoutAudit.Report, error: String) -> void:
 
 
 func _finish() -> void:
+	_slots.free()
 	print("probe_layout %s (%s): %d screens, %d with issues" % [_label, _locale, _shots.size(), _failures])
 	TranslationServer.pseudolocalization_enabled = false
 	Accessibility.set_text_scale(1.0)

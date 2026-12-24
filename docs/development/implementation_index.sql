@@ -20728,6 +20728,7 @@ INSERT INTO "issue_dependencies" VALUES('M8-11','M8-10');
 INSERT INTO "issue_dependencies" VALUES('M8-12','M8-11');
 INSERT INTO "issue_dependencies" VALUES('M8-13','M8-03');
 INSERT INTO "issue_dependencies" VALUES('M8-14','M8-13');
+INSERT INTO "issue_dependencies" VALUES('M8-15','M8-14');
 INSERT INTO "issue_dependencies" VALUES('M9-02','M9-01');
 INSERT INTO "issue_dependencies" VALUES('M9-03','M9-02');
 INSERT INTO "issue_dependencies" VALUES('M9-04','M9-02');
@@ -20871,7 +20872,8 @@ INSERT INTO "issues" VALUES('M8-10','M8','Stick altitude control, loop and gunsi
 INSERT INTO "issues" VALUES('M8-11','M8','Touch flight stick on the left joystick','["area:input", "prio:P0", "size:M", "type:feature"]',253,'done','2026-12-23T20:31:11+00:00');
 INSERT INTO "issues" VALUES('M8-12','M8','Rounds along the flight path, loop and barrel roll by stick','["area:flight", "prio:P0", "size:L", "type:feature"]',256,'done','2026-12-23T21:57:34+00:00');
 INSERT INTO "issues" VALUES('M8-13','M8','Production title Skies of Clans: name, logo, icons and main menu','["area:ui", "prio:P0", "size:L", "type:feature"]',259,'done','2026-12-24T00:35:05+00:00');
-INSERT INTO "issues" VALUES('M8-14','M8','Campaign map, briefing and hangar after the owner''s pictures','["area:ui", "prio:P0", "size:L", "type:feature"]',NULL,'done','2026-12-24T06:58:49+00:00');
+INSERT INTO "issues" VALUES('M8-14','M8','Campaign map, briefing and hangar after the owner''s pictures','["area:ui", "prio:P0", "size:L", "type:feature"]',261,'done','2026-12-24T06:58:49+00:00');
+INSERT INTO "issues" VALUES('M8-15','M8','Multiplayer windows and save slots after the owner''s pictures','["area:ui", "prio:P0", "size:L", "type:feature"]',263,'in_progress','2026-12-24T08:24:21+00:00');
 CREATE TABLE meta (
     key   TEXT PRIMARY KEY,
     value TEXT NOT NULL
@@ -21064,6 +21066,7 @@ INSERT INTO "runs" VALUES(148,'M9-09','implementation','ssobol77/project-thread-
 INSERT INTO "runs" VALUES(149,'M9-09','implementation','ssobol77/project-thread-0xhb33','origin/develop','780c5d155b23376f16ba2f526c2aefd47c6f3b1a1e7047ee132138d1773802d0',NULL,'claude','2026-12-23T23:30:13+00:00','2026-12-23T23:30:59+00:00','partial','SkyClans.py copies addons/webrtc_native into its runtime snapshot; Internet play was missing in games started by the launcher',25,0);
 INSERT INTO "runs" VALUES(150,'M8-13','implementation','ssobol77/project-thread-m2hn29','origin/develop','4d6a7311a79f567dfdfae7b29281614b8c4153da352d0a809d50a0e6efe37d49',NULL,'claude','2026-12-24T00:34:55+00:00','2026-12-24T00:35:05+00:00','done','Production title Skies of Clans, new logo and app icons, main menu rebuilt from the owner''s design (gen_menu_art.py, FrameStyleBox); technical names unchanged',1254,0);
 INSERT INTO "runs" VALUES(151,'M8-14','implementation','ssobol77/project-thread-m2hn29','origin/develop','9d0c02ae6e475f05cd6fdc62d4323a157240f3dc7c4e5b0dfa013006643d9a21',NULL,'claude','2026-12-24T06:58:47+00:00','2026-12-24T06:58:49+00:00','done','Campaign map, briefing and hangar rebuilt one to one after the owner''s pictures: UiScreenTheme, gen_screen_art, gen_briefing_art (21 terrain pictures, 9 side views), HangarStage; 1000 gdUnit and 271 Python tests, layout probe clean in 5 languages',NULL,NULL);
+INSERT INTO "runs" VALUES(152,'M8-15','implementation','ssobol77/project-thread-m2hn29',NULL,NULL,NULL,'claude','2026-12-24T08:24:21+00:00',NULL,NULL,'',NULL,NULL);
 CREATE TABLE symbols (
     path TEXT NOT NULL REFERENCES artifacts(path),
     name TEXT NOT NULL,
@@ -28271,5 +28274,5 @@ SELECT d.* FROM artifact_dependencies d
 LEFT JOIN artifacts a ON a.path = d.to_path AND a.status = 'active'
 WHERE a.path IS NULL;
 DELETE FROM "sqlite_sequence";
-INSERT INTO "sqlite_sequence" VALUES('runs',151);
+INSERT INTO "sqlite_sequence" VALUES('runs',152);
 COMMIT;

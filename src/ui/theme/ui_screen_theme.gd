@@ -161,7 +161,7 @@ static func build(theme: Theme, fonts: Dictionary[StringName, Font]) -> void:
 		box.border_bottom = spec[4]
 		var horizontal: float = spec[5]
 		var vertical: float = spec[6]
-		_margins(box, horizontal, vertical)
+		set_margins(box, horizontal, vertical)
 		if variation == TITLE_PLATE:
 			box.bleed_left = UiTheme.SCREEN_MARGIN_PX - BLEED
 			box.content_margin_left = BLEED
@@ -244,14 +244,14 @@ static func _buttons(theme: Theme, fonts: Dictionary[StringName, Font]) -> void:
 			var box: FrameStyleBox = _frame("%s_%s" % [variation, state], spec)
 			box.tint = BUTTON_TINTS[state]
 			# The chevrons of the golden frame stay free of text.
-			_margins(box, 76.0 if variation in [GOLD_BUTTON, GOLD_BUTTON_LARGE] else 24.0, 8.0)
+			set_margins(box, 76.0 if variation in [GOLD_BUTTON, GOLD_BUTTON_LARGE] else 24.0, 8.0)
 			theme.set_stylebox(state, variation, box)
-		theme.set_stylebox(&"focus", variation, _focus_ring(variation))
+		theme.set_stylebox(&"focus", variation, focus_ring(variation))
 	# A chosen aircraft or loadout glows in cyan (the picture carries its indicator bar on the left).
 	for variation: StringName in [CHOICE_BUTTON, AIRCRAFT_BUTTON, AIRCRAFT_BUTTON_SMALL]:
 		for state: StringName in [&"pressed", &"hover_pressed"]:
 			var chosen: FrameStyleBox = _frame("%s_%s" % [variation, state], ["hangar_active", 80, 70, 24])
-			_margins(chosen, 24.0, 8.0)
+			set_margins(chosen, 24.0, 8.0)
 			theme.set_stylebox(state, variation, chosen)
 	for state: StringName in BUTTON_TINTS:
 		for variation: StringName in [AIRCRAFT_BUTTON, AIRCRAFT_BUTTON_SMALL]:
@@ -268,7 +268,7 @@ static func _buttons(theme: Theme, fonts: Dictionary[StringName, Font]) -> void:
 		var empty: StyleBoxEmpty = StyleBoxEmpty.new()
 		empty.resource_scene_unique_id = "screen_icon_%s" % state
 		theme.set_stylebox(state, ICON_BUTTON, empty)
-	theme.set_stylebox(&"focus", ICON_BUTTON, _focus_ring(ICON_BUTTON))
+	theme.set_stylebox(&"focus", ICON_BUTTON, focus_ring(ICON_BUTTON))
 	theme.set_constant(&"icon_max_width", ICON_BUTTON, 44)
 	theme.set_color(&"icon_normal_color", ICON_BUTTON, Color(0.86, 0.88, 0.88, 1.0))
 	theme.set_color(&"icon_hover_color", ICON_BUTTON, Color.WHITE)
@@ -291,7 +291,7 @@ static func _map_nodes(theme: Theme) -> void:
 		var box: FrameStyleBox = _frame("map_node_%s" % state, spec)
 		if not chosen:
 			box.tint = BUTTON_TINTS[state]
-		_margins(box, 8.0, 6.0)
+		set_margins(box, 8.0, 6.0)
 		theme.set_stylebox(state, type, box)
 	for prefix: String in ["font", "icon"]:
 		for state: String in ["pressed", "hover_pressed", "focus"]:
@@ -304,7 +304,7 @@ static func _small_parts(theme: Theme) -> void:
 	strip.fill = Color(0.035, 0.055, 0.07, 0.75)
 	strip.color = GOLD_BRIGHT
 	strip.resource_scene_unique_id = "screen_brackets"
-	_margins(strip, 10.0, 3.0)
+	set_margins(strip, 10.0, 3.0)
 	theme.set_stylebox(&"panel", BRACKETS, strip)
 	var line: StyleBoxLine = StyleBoxLine.new()
 	line.color = LINE
@@ -346,7 +346,7 @@ static func _small_parts(theme: Theme) -> void:
 	list.expand_margin_left = UiTheme.SCREEN_MARGIN_PX - BLEED
 	list.expand_margin_top = 4.0
 	list.resource_scene_unique_id = "screen_list_panel"
-	_margins(list, 0.0, 16.0)
+	set_margins(list, 0.0, 16.0)
 	list.content_margin_right = 14.0
 	theme.set_stylebox(&"panel", LIST_PANEL, list)
 	for on: bool in [false, true]:
@@ -395,14 +395,14 @@ static func _frame(id: String, spec: Array) -> FrameStyleBox:
 	return box
 
 
-static func _margins(box: StyleBox, horizontal: float, vertical: float) -> void:
+static func set_margins(box: StyleBox, horizontal: float, vertical: float) -> void:
 	box.content_margin_left = horizontal
 	box.content_margin_right = horizontal
 	box.content_margin_top = vertical
 	box.content_margin_bottom = vertical
 
 
-static func _focus_ring(variation: StringName) -> StyleBoxFlat:
+static func focus_ring(variation: StringName) -> StyleBoxFlat:
 	var ring: StyleBoxFlat = StyleBoxFlat.new()
 	ring.draw_center = false
 	ring.border_color = UiTheme.OBJECTIVE

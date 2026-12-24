@@ -496,6 +496,42 @@ assets/ui/screens/ui_neu_map_panel.png | python3 tools/gen_screen_art.py
 assets/ui/screens/ui_neu_map_shield.png | python3 tools/gen_screen_art.py
 assets/ui/screens/ui_neu_map_terrain.png | python3 tools/gen_screen_art.py
 assets/ui/screens/ui_neu_screen_wall.png | python3 tools/gen_screen_art.py
+assets/ui/screens/ui_neu_button_back.png | python3 tools/gen_window_art.py
+assets/ui/screens/ui_neu_button_cancel.png | python3 tools/gen_window_art.py
+assets/ui/screens/ui_neu_button_connect.png | python3 tools/gen_window_art.py
+assets/ui/screens/ui_neu_button_host.png | python3 tools/gen_window_art.py
+assets/ui/screens/ui_neu_button_join.png | python3 tools/gen_window_art.py
+assets/ui/screens/ui_neu_button_link.png | python3 tools/gen_window_art.py
+assets/ui/screens/ui_neu_button_link_on.png | python3 tools/gen_window_art.py
+assets/ui/screens/ui_neu_card_gold.png | python3 tools/gen_window_art.py
+assets/ui/screens/ui_neu_card_steel.png | python3 tools/gen_window_art.py
+assets/ui/screens/ui_neu_icon_antenna.png | python3 tools/gen_window_art.py
+assets/ui/screens/ui_neu_icon_bluetooth.png | python3 tools/gen_window_art.py
+assets/ui/screens/ui_neu_icon_callsign.png | python3 tools/gen_window_art.py
+assets/ui/screens/ui_neu_icon_code_mark.png | python3 tools/gen_window_art.py
+assets/ui/screens/ui_neu_icon_display_arc.png | python3 tools/gen_window_art.py
+assets/ui/screens/ui_neu_icon_globe.png | python3 tools/gen_window_art.py
+assets/ui/screens/ui_neu_icon_host.png | python3 tools/gen_window_art.py
+assets/ui/screens/ui_neu_icon_join.png | python3 tools/gen_window_art.py
+assets/ui/screens/ui_neu_icon_network.png | python3 tools/gen_window_art.py
+assets/ui/screens/ui_neu_icon_slot_emblem.png | python3 tools/gen_window_art.py
+assets/ui/screens/ui_neu_icon_slot_empty.png | python3 tools/gen_window_art.py
+assets/ui/screens/ui_neu_icon_slot_medal.png | python3 tools/gen_window_art.py
+assets/ui/screens/ui_neu_icon_slot_sectors.png | python3 tools/gen_window_art.py
+assets/ui/screens/ui_neu_icon_title_wing.png | python3 tools/gen_window_art.py
+assets/ui/screens/ui_neu_icon_undo.png | python3 tools/gen_window_art.py
+assets/ui/screens/ui_neu_icon_wifi.png | python3 tools/gen_window_art.py
+assets/ui/screens/ui_neu_key.png | python3 tools/gen_window_art.py
+assets/ui/screens/ui_neu_key_focus.png | python3 tools/gen_window_art.py
+assets/ui/screens/ui_neu_window.png | python3 tools/gen_window_art.py
+assets/ui/screens/ui_neu_window_box.png | python3 tools/gen_window_art.py
+assets/ui/screens/ui_neu_window_code.png | python3 tools/gen_window_art.py
+assets/ui/screens/ui_neu_window_display.png | python3 tools/gen_window_art.py
+assets/ui/screens/ui_neu_window_nameplate.png | python3 tools/gen_window_art.py
+assets/ui/screens/ui_neu_window_open.png | python3 tools/gen_window_art.py
+assets/ui/screens/ui_neu_window_status.png | python3 tools/gen_window_art.py
+assets/ui/screens/ui_neu_window_tall.png | python3 tools/gen_window_art.py
+assets/ui/screens/ui_neu_window_title.png | python3 tools/gen_window_art.py
 assets/ui/briefing/ui_blu_side_blue_bomber_t1.png | res://tools/gen_briefing_art.tscn
 assets/ui/briefing/ui_blu_side_blue_bomber_t2.png | res://tools/gen_briefing_art.tscn
 assets/ui/briefing/ui_blu_side_blue_bomber_t3.png | res://tools/gen_briefing_art.tscn

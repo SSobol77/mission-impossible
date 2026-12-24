@@ -16,6 +16,7 @@ const FONT_INTER: String = "res://assets/ui/fonts/ui_neu_font_inter_var.ttf"
 const FONT_RAJDHANI: String = "res://assets/ui/fonts/ui_neu_font_rajdhani_semibold.ttf"
 const FONT_MONO: String = "res://assets/ui/fonts/ui_neu_font_jetbrainsmono_regular.ttf"
 ## Main menu of the owner's design (M8-13): Rajdhani Bold heading, Roboto Medium buttons (Latin, Cyrillic).
+const FONT_STENCIL: String = "res://assets/ui/fonts/ui_neu_font_sairastencil_regular.ttf"
 const FONT_MENU_HEADING: String = "res://assets/ui/fonts/ui_neu_font_rajdhani_bold.ttf"
 const FONT_MENU: String = "res://assets/ui/fonts/ui_neu_font_roboto_medium.ttf"
 ## Running text of the campaign map, briefing and hangar (M8-14, UiScreenTheme).
@@ -124,6 +125,7 @@ static func build() -> Theme:
 	_tabs(theme, fonts)
 	_sliders(theme)
 	UiScreenTheme.build(theme, fonts)
+	UiWindowTheme.build(theme, fonts)
 	return theme
 
 
@@ -146,9 +148,14 @@ static func _fonts() -> Dictionary[StringName, Font]:
 	var menu: FontVariation = _variation(&"font_menu", load(FONT_MENU) as FontFile, {})
 	var menu_heading: FontVariation = _variation(&"font_menu_heading", load(FONT_MENU_HEADING) as FontFile, {})
 	var screen_body: FontVariation = _variation(&"font_screen_body", load(FONT_SCREEN_BODY) as FontFile, {})
+	var stencil: FontVariation = _variation(&"font_stencil", load(FONT_STENCIL) as FontFile, {})
 	menu.fallbacks = [semibold]
 	screen_body.fallbacks = [body]
 	menu_heading.fallbacks = [menu]
+	# The font leaves much air above and below its capitals.
+	stencil.spacing_top = -14
+	stencil.spacing_bottom = -14
+	stencil.fallbacks = [menu_heading]
 	return {
 		&"body": body,
 		&"semibold": semibold,
@@ -157,6 +164,7 @@ static func _fonts() -> Dictionary[StringName, Font]:
 		&"menu": menu,
 		&"menu_heading": menu_heading,
 		&"screen_body": screen_body,
+		&"stencil": stencil,
 	}
 
 

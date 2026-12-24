@@ -51,6 +51,10 @@ func _save_campaign(slot: int, stars: Dictionary, credits: int) -> void:
 	assert_int(_slots.save_slot(slot, SaveData.new(state.to_dict()))).is_equal(OK)
 
 
+func _summary(card: Button) -> String:
+	return (card as SlotCard).summary()
+
+
 func test_new_player_has_no_continue_and_picks_a_slot() -> void:
 	var menu: MainMenu = _menu()
 	var continue_button: Button = menu.get_node(^"%ContinueButton")
@@ -60,7 +64,7 @@ func test_new_player_has_no_continue_and_picks_a_slot() -> void:
 	campaign_button.pressed.emit()
 	assert_bool(menu.slot_picker.visible).is_true()
 	assert_int(menu.slot_picker.buttons.size()).is_equal(3)
-	assert_str(menu.slot_picker.buttons[0].text).contains("Empty")
+	assert_str(_summary(menu.slot_picker.buttons[0])).contains("Empty")
 	assert_bool(menu.slot_picker.buttons[0].has_focus()).is_true()
 	menu.slot_picker.buttons[1].pressed.emit()
 	assert_array(_navigated).contains_exactly([CampaignMap.PATH])
@@ -92,11 +96,11 @@ func test_slot_summary_and_unreadable_slot() -> void:
 	var menu: MainMenu = _menu()
 	menu.open_slot_picker()
 	var buttons: Array[Button] = menu.slot_picker.buttons
-	assert_str(buttons[0].text).contains("1 missions, 150 credits, 4 sectors")
+	assert_str(_summary(buttons[0])).is_equal("Slot 1 1/21 missions · 150 credits · 4 sectors SLOT_LOAD")
 	assert_bool(buttons[0].disabled).is_false()
 	assert_bool(buttons[1].disabled).is_true()
-	assert_str(buttons[1].text).contains("Unreadable")
-	assert_str(buttons[2].text).contains("Empty")
+	assert_str(_summary(buttons[1])).contains("Unreadable")
+	assert_str(_summary(buttons[2])).contains("Empty")
 	# A broken last slot hides Continue instead of opening it.
 	_settings.call("set_value", &"general", &"last_slot", 2)
 	assert_int(menu.continue_slot()).is_equal(0)
