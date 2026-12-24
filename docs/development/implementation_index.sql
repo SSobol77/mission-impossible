@@ -7681,6 +7681,16 @@ INSERT INTO "artifact_changes" VALUES(167,'src/ui/mission/hangar_screen.gd','mod
 INSERT INTO "artifact_changes" VALUES(167,'src/ui/mission/hangar_stage.gd','modified',NULL,25,4);
 INSERT INTO "artifact_changes" VALUES(167,'src/ui/theme/ui_screen_theme.gd','modified',NULL,34,10);
 INSERT INTO "artifact_changes" VALUES(167,'tests/integration/ui/test_screen_designs.gd','modified',NULL,36,0);
+INSERT INTO "artifact_changes" VALUES(168,'CHANGELOG.md','modified',NULL,1,0);
+INSERT INTO "artifact_changes" VALUES(168,'assets/ui/ui_neu_theme_main.tres','modified',NULL,374,16);
+INSERT INTO "artifact_changes" VALUES(168,'docs/06-controls-ux.md','modified',NULL,3,1);
+INSERT INTO "artifact_changes" VALUES(168,'docs/backlog/M8-release.md','modified',NULL,11,0);
+INSERT INTO "artifact_changes" VALUES(168,'i18n/ru.json','modified',NULL,1,1);
+INSERT INTO "artifact_changes" VALUES(168,'src/ui/mission/hangar_screen.gd','modified',NULL,96,38);
+INSERT INTO "artifact_changes" VALUES(168,'src/ui/mission/hangar_stage.gd','modified',NULL,25,4);
+INSERT INTO "artifact_changes" VALUES(168,'src/ui/theme/ui_screen_theme.gd','modified',NULL,34,10);
+INSERT INTO "artifact_changes" VALUES(168,'tests/integration/ui/test_screen_designs.gd','modified',NULL,36,0);
+INSERT INTO "artifact_changes" VALUES(168,'tools/check_i18n.py','modified',NULL,1,1);
 CREATE TABLE artifact_dependencies (
     from_path TEXT NOT NULL REFERENCES artifacts(path),
     to_path   TEXT NOT NULL,                       -- may point to a not-yet-indexed path
@@ -13200,7 +13210,7 @@ INSERT INTO "artifacts" VALUES('docs/02-tech-stack.md','doc','docs','active',1,1
 INSERT INTO "artifacts" VALUES('docs/03-architecture.md','doc','docs','active',1,165);
 INSERT INTO "artifacts" VALUES('docs/04-aircraft-units.md','doc','docs','active',1,146);
 INSERT INTO "artifacts" VALUES('docs/05-campaign-missions.md','doc','docs','active',1,146);
-INSERT INTO "artifacts" VALUES('docs/06-controls-ux.md','doc','docs','active',1,167);
+INSERT INTO "artifacts" VALUES('docs/06-controls-ux.md','doc','docs','active',1,168);
 INSERT INTO "artifacts" VALUES('docs/07-performance-budgets.md','doc','docs','active',1,163);
 INSERT INTO "artifacts" VALUES('docs/08-build-release.md','doc','docs','active',1,150);
 INSERT INTO "artifacts" VALUES('docs/09-testing-qa.md','doc','docs','active',1,142);
@@ -13213,7 +13223,7 @@ INSERT INTO "artifacts" VALUES('docs/backlog/M4-roles-ground.md','doc','docs','a
 INSERT INTO "artifacts" VALUES('docs/backlog/M5-campaign.md','doc','docs','active',1,81);
 INSERT INTO "artifacts" VALUES('docs/backlog/M6-mobile-perf.md','doc','docs','active',1,81);
 INSERT INTO "artifacts" VALUES('docs/backlog/M7-content.md','doc','docs','active',1,115);
-INSERT INTO "artifacts" VALUES('docs/backlog/M8-release.md','doc','docs','active',1,167);
+INSERT INTO "artifacts" VALUES('docs/backlog/M8-release.md','doc','docs','active',1,168);
 INSERT INTO "artifacts" VALUES('docs/development/README.md','doc','docs','active',1,65);
 INSERT INTO "artifacts" VALUES('docs/development/implementation_index.sqlite3-journal','doc','docs','active',1,1);
 INSERT INTO "artifacts" VALUES('.github/pull_request_template.md','config','ci','active',1,1);
@@ -13231,7 +13241,7 @@ INSERT INTO "artifacts" VALUES('tools/make_placeholder_png.py','tool','tools','a
 INSERT INTO "artifacts" VALUES('.gitattributes','other','root','deleted',3,142);
 INSERT INTO "artifacts" VALUES('.gitignore','other','root','deleted',3,108);
 INSERT INTO "artifacts" VALUES('ASSETS_LICENSES.md','doc','root','deleted',3,157);
-INSERT INTO "artifacts" VALUES('CHANGELOG.md','doc','root','deleted',3,167);
+INSERT INTO "artifacts" VALUES('CHANGELOG.md','doc','root','deleted',3,168);
 INSERT INTO "artifacts" VALUES('project.godot','config','root','active',4,165);
 INSERT INTO "artifacts" VALUES('src/ui/boot/boot.gd','script','ui','active',4,157);
 INSERT INTO "artifacts" VALUES('src/ui/boot/boot.tscn','scene','ui','active',4,4);
@@ -15147,7 +15157,7 @@ INSERT INTO "artifacts" VALUES('assets/ui/icons/ui_red_unit_scout.svg','asset','
 INSERT INTO "artifacts" VALUES('assets/ui/icons/ui_red_unit_ship.svg','asset','ui','active',47,47);
 INSERT INTO "artifacts" VALUES('assets/ui/icons/ui_red_unit_tank.svg','asset','ui','active',47,47);
 INSERT INTO "artifacts" VALUES('assets/ui/icons/ui_red_unit_truck.svg','asset','ui','active',47,47);
-INSERT INTO "artifacts" VALUES('assets/ui/ui_neu_theme_main.tres','asset','ui','active',47,167);
+INSERT INTO "artifacts" VALUES('assets/ui/ui_neu_theme_main.tres','asset','ui','active',47,168);
 INSERT INTO "artifacts" VALUES('tools/check_ui_theme.py','tool','tools','active',47,157);
 INSERT INTO "artifacts" VALUES('tools/gen_icons.py','tool','tools','active',47,157);
 INSERT INTO "artifacts" VALUES('tools/gen_theme.gd','tool','tools','active',47,157);
@@ -15279,7 +15289,7 @@ INSERT INTO "artifacts" VALUES('tests/integration/combat/test_bomber_kit.gd.uid'
 INSERT INTO "artifacts" VALUES('src/campaign/aircraft_unlocks.gd','script','campaign','active',50,157);
 INSERT INTO "artifacts" VALUES('src/data/loadout_def.gd','script','data','active',50,157);
 INSERT INTO "artifacts" VALUES('src/ui/mission/hangar.tscn','scene','ui','active',50,50);
-INSERT INTO "artifacts" VALUES('src/ui/mission/hangar_screen.gd','script','ui','active',50,167);
+INSERT INTO "artifacts" VALUES('src/ui/mission/hangar_screen.gd','script','ui','active',50,168);
 INSERT INTO "artifacts" VALUES('tests/integration/ui/test_hangar.gd','test','integration','active',50,157);
 INSERT INTO "artifacts" VALUES('content/loadouts/bomber_t1_heavy.tres','resource','loadouts','active',50,50);
 INSERT INTO "artifacts" VALUES('content/loadouts/bomber_t1_standard.tres','resource','loadouts','active',50,50);
@@ -16238,11 +16248,11 @@ INSERT INTO "artifacts" VALUES('tests/tools/test_gen_cjk_font.py','test','tools'
 INSERT INTO "artifacts" VALUES('tests/unit/core/test_localization.gd','test','unit','active',96,157);
 INSERT INTO "artifacts" VALUES('assets/ui/fonts/ui_neu_font_notosanssc_ofl.txt','asset','ui','active',96,96);
 INSERT INTO "artifacts" VALUES('assets/ui/fonts/ui_neu_font_notosanssc_subset.ttf','asset','ui','active',96,165);
-INSERT INTO "artifacts" VALUES('tools/check_i18n.py','tool','tools','active',96,157);
+INSERT INTO "artifacts" VALUES('tools/check_i18n.py','tool','tools','active',96,168);
 INSERT INTO "artifacts" VALUES('tools/gen_cjk_font.py','tool','tools','active',96,157);
 INSERT INTO "artifacts" VALUES('i18n/en.json','config','i18n','active',96,165);
 INSERT INTO "artifacts" VALUES('i18n/pl.json','config','i18n','active',96,165);
-INSERT INTO "artifacts" VALUES('i18n/ru.json','config','i18n','active',96,167);
+INSERT INTO "artifacts" VALUES('i18n/ru.json','config','i18n','active',96,168);
 INSERT INTO "artifacts" VALUES('i18n/zh-Hans.json','config','i18n','active',96,165);
 INSERT INTO "artifacts" VALUES('assets/ui/fonts/ui_neu_font_notosanssc_subset.ttf.import','asset','ui','deleted',96,96);
 INSERT INTO "artifacts" VALUES('src/core/localization.gd.uid','other','core','deleted',96,96);
@@ -16627,12 +16637,12 @@ INSERT INTO "artifacts" VALUES('assets/ui/screens/ui_neu_menu_button_wide.png.im
 INSERT INTO "artifacts" VALUES('assets/ui/screens/ui_neu_menu_ornament.png.import','asset','ui','deleted',150,150);
 INSERT INTO "artifacts" VALUES('src/ui/theme/frame_style_box.gd.uid','other','ui','deleted',150,150);
 INSERT INTO "artifacts" VALUES('tests/unit/ui/test_frame_style_box.gd.uid','test','unit','deleted',150,150);
-INSERT INTO "artifacts" VALUES('src/ui/mission/hangar_stage.gd','script','ui','active',151,167);
+INSERT INTO "artifacts" VALUES('src/ui/mission/hangar_stage.gd','script','ui','active',151,168);
 INSERT INTO "artifacts" VALUES('src/ui/mission/turntable_hint.gd','script','ui','active',151,157);
 INSERT INTO "artifacts" VALUES('src/ui/theme/bracket_style_box.gd','script','ui','active',151,157);
 INSERT INTO "artifacts" VALUES('src/ui/theme/segment_style_box.gd','script','ui','active',151,157);
-INSERT INTO "artifacts" VALUES('src/ui/theme/ui_screen_theme.gd','script','ui','active',151,167);
-INSERT INTO "artifacts" VALUES('tests/integration/ui/test_screen_designs.gd','test','integration','active',151,167);
+INSERT INTO "artifacts" VALUES('src/ui/theme/ui_screen_theme.gd','script','ui','active',151,168);
+INSERT INTO "artifacts" VALUES('tests/integration/ui/test_screen_designs.gd','test','integration','active',151,168);
 INSERT INTO "artifacts" VALUES('tests/tools/test_gen_screen_art.py','test','tools','active',151,157);
 INSERT INTO "artifacts" VALUES('assets/ui/briefing/ui_blu_side_blue_bomber_t1.png','asset','ui','active',151,151);
 INSERT INTO "artifacts" VALUES('assets/ui/briefing/ui_blu_side_blue_bomber_t2.png','asset','ui','active',151,151);
@@ -24726,6 +24736,16 @@ INSERT INTO "issue_artifacts" VALUES('M8-25','src/ui/mission/hangar_screen.gd',1
 INSERT INTO "issue_artifacts" VALUES('M8-25','src/ui/mission/hangar_stage.gd',167);
 INSERT INTO "issue_artifacts" VALUES('M8-25','src/ui/theme/ui_screen_theme.gd',167);
 INSERT INTO "issue_artifacts" VALUES('M8-25','tests/integration/ui/test_screen_designs.gd',167);
+INSERT INTO "issue_artifacts" VALUES('M8-25','CHANGELOG.md',168);
+INSERT INTO "issue_artifacts" VALUES('M8-25','assets/ui/ui_neu_theme_main.tres',168);
+INSERT INTO "issue_artifacts" VALUES('M8-25','docs/06-controls-ux.md',168);
+INSERT INTO "issue_artifacts" VALUES('M8-25','docs/backlog/M8-release.md',168);
+INSERT INTO "issue_artifacts" VALUES('M8-25','i18n/ru.json',168);
+INSERT INTO "issue_artifacts" VALUES('M8-25','src/ui/mission/hangar_screen.gd',168);
+INSERT INTO "issue_artifacts" VALUES('M8-25','src/ui/mission/hangar_stage.gd',168);
+INSERT INTO "issue_artifacts" VALUES('M8-25','src/ui/theme/ui_screen_theme.gd',168);
+INSERT INTO "issue_artifacts" VALUES('M8-25','tests/integration/ui/test_screen_designs.gd',168);
+INSERT INTO "issue_artifacts" VALUES('M8-25','tools/check_i18n.py',168);
 CREATE TABLE issue_dependencies (
     issue_id      TEXT NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
     depends_on_id TEXT NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
@@ -25025,7 +25045,7 @@ INSERT INTO "issues" VALUES('M8-21','M8','Flight view behind the aircraft with c
 INSERT INTO "issues" VALUES('M8-22','M8','View behind the aircraft on phones and tablets, view button, smaller SPECIAL','["area:ui", "prio:P0", "size:S", "type:feature"]',278,'done','2026-12-24T16:57:36+00:00');
 INSERT INTO "issues" VALUES('M8-23','M8','Arrow keys reach every menu item; whole aircraft in the hangar at every zoom','["area:ui", "prio:P0", "size:M", "type:feature"]',281,'done','2026-12-24T19:25:53+00:00');
 INSERT INTO "issues" VALUES('M8-24','M8','Joystick and mouse flight controls on computers','["area:input", "prio:P0", "size:M", "type:feature"]',282,'done','2026-12-24T19:25:56+00:00');
-INSERT INTO "issues" VALUES('M8-25','M8','Hangar on phones: smaller panels, whole aircraft between them','["area:ui", "prio:P0", "size:S", "type:feature"]',NULL,'done','2026-12-24T20:12:21+00:00');
+INSERT INTO "issues" VALUES('M8-25','M8','Hangar on phones: smaller panels, whole aircraft between them','["area:ui", "prio:P0", "size:S", "type:feature"]',NULL,'done','2026-12-24T20:15:00+00:00');
 CREATE TABLE meta (
     key   TEXT PRIMARY KEY,
     value TEXT NOT NULL
@@ -25234,6 +25254,7 @@ INSERT INTO "runs" VALUES(164,'M8-23','implementation','ssobol77/project-thread-
 INSERT INTO "runs" VALUES(165,'M8-24','implementation','ssobol77/project-thread-m2hn29','origin/main','d4133deb98f3fa4eef09e56ea834356de1eb1b48f5b8521caf3646216ac2645d',NULL,'claude','2026-12-24T19:25:54+00:00','2026-12-24T19:25:56+00:00','done','Flight stick layout with throttle lever, flight towards the mouse pointer, bindings per device, switches in the settings, help and prompts; both on by default',1058,0);
 INSERT INTO "runs" VALUES(166,'M8-25','implementation','ssobol77/project-thread-m2hn29','origin/develop','805469408d0b19bbf25c0988d9f5c9bb3b0b3bc38116cdc69b5a71f5dadddd4e',NULL,'claude','2026-12-24T19:59:47+00:00','2026-12-24T20:04:47+00:00','done','Compact hangar: narrow list and details, stat bars in two columns, square Back beside Launch; HangarStage.confined keeps the turning aircraft between the panels',706,0);
 INSERT INTO "runs" VALUES(167,'M8-25','fix','ssobol77/project-thread-m2hn29','origin/develop','4c1ec16c5f035cafc3306b680cc0598111bcb44bc59b99897ef1a1ef16921432',NULL,'claude','2026-12-24T20:12:19+00:00','2026-12-24T20:12:21+00:00','done','Owner feedback: aircraft buttons on phones are icons of 48 dp instead of wide tiles, small title plate; the aircraft gets the freed width',203,0);
+INSERT INTO "runs" VALUES(168,'M8-25','fix','ssobol77/project-thread-m2hn29','origin/develop','6809d849e362410a6e21fb45b32ad9ba42d4af9df3764ea7b0907c580f7f60fe',NULL,'claude','2026-12-24T20:14:58+00:00','2026-12-24T20:15:00+00:00','done','check_i18n L6 knows the tier code T1-T3 alone, as it already does after a role name',13,0);
 CREATE TABLE symbols (
     path TEXT NOT NULL REFERENCES artifacts(path),
     name TEXT NOT NULL,
@@ -33526,5 +33547,5 @@ SELECT d.* FROM artifact_dependencies d
 LEFT JOIN artifacts a ON a.path = d.to_path AND a.status = 'active'
 WHERE a.path IS NULL;
 DELETE FROM "sqlite_sequence";
-INSERT INTO "sqlite_sequence" VALUES('runs',167);
+INSERT INTO "sqlite_sequence" VALUES('runs',168);
 COMMIT;
