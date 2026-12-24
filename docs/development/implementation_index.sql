@@ -7672,6 +7672,15 @@ INSERT INTO "artifact_changes" VALUES(166,'src/ui/mission/hangar_screen.gd','mod
 INSERT INTO "artifact_changes" VALUES(166,'src/ui/mission/hangar_stage.gd','modified',NULL,25,4);
 INSERT INTO "artifact_changes" VALUES(166,'src/ui/theme/ui_screen_theme.gd','modified',NULL,31,7);
 INSERT INTO "artifact_changes" VALUES(166,'tests/integration/ui/test_screen_designs.gd','modified',NULL,36,0);
+INSERT INTO "artifact_changes" VALUES(167,'CHANGELOG.md','modified',NULL,1,0);
+INSERT INTO "artifact_changes" VALUES(167,'assets/ui/ui_neu_theme_main.tres','modified',NULL,374,16);
+INSERT INTO "artifact_changes" VALUES(167,'docs/06-controls-ux.md','modified',NULL,3,1);
+INSERT INTO "artifact_changes" VALUES(167,'docs/backlog/M8-release.md','modified',NULL,11,0);
+INSERT INTO "artifact_changes" VALUES(167,'i18n/ru.json','modified',NULL,1,1);
+INSERT INTO "artifact_changes" VALUES(167,'src/ui/mission/hangar_screen.gd','modified',NULL,96,38);
+INSERT INTO "artifact_changes" VALUES(167,'src/ui/mission/hangar_stage.gd','modified',NULL,25,4);
+INSERT INTO "artifact_changes" VALUES(167,'src/ui/theme/ui_screen_theme.gd','modified',NULL,34,10);
+INSERT INTO "artifact_changes" VALUES(167,'tests/integration/ui/test_screen_designs.gd','modified',NULL,36,0);
 CREATE TABLE artifact_dependencies (
     from_path TEXT NOT NULL REFERENCES artifacts(path),
     to_path   TEXT NOT NULL,                       -- may point to a not-yet-indexed path
@@ -13191,7 +13200,7 @@ INSERT INTO "artifacts" VALUES('docs/02-tech-stack.md','doc','docs','active',1,1
 INSERT INTO "artifacts" VALUES('docs/03-architecture.md','doc','docs','active',1,165);
 INSERT INTO "artifacts" VALUES('docs/04-aircraft-units.md','doc','docs','active',1,146);
 INSERT INTO "artifacts" VALUES('docs/05-campaign-missions.md','doc','docs','active',1,146);
-INSERT INTO "artifacts" VALUES('docs/06-controls-ux.md','doc','docs','active',1,166);
+INSERT INTO "artifacts" VALUES('docs/06-controls-ux.md','doc','docs','active',1,167);
 INSERT INTO "artifacts" VALUES('docs/07-performance-budgets.md','doc','docs','active',1,163);
 INSERT INTO "artifacts" VALUES('docs/08-build-release.md','doc','docs','active',1,150);
 INSERT INTO "artifacts" VALUES('docs/09-testing-qa.md','doc','docs','active',1,142);
@@ -13204,7 +13213,7 @@ INSERT INTO "artifacts" VALUES('docs/backlog/M4-roles-ground.md','doc','docs','a
 INSERT INTO "artifacts" VALUES('docs/backlog/M5-campaign.md','doc','docs','active',1,81);
 INSERT INTO "artifacts" VALUES('docs/backlog/M6-mobile-perf.md','doc','docs','active',1,81);
 INSERT INTO "artifacts" VALUES('docs/backlog/M7-content.md','doc','docs','active',1,115);
-INSERT INTO "artifacts" VALUES('docs/backlog/M8-release.md','doc','docs','active',1,166);
+INSERT INTO "artifacts" VALUES('docs/backlog/M8-release.md','doc','docs','active',1,167);
 INSERT INTO "artifacts" VALUES('docs/development/README.md','doc','docs','active',1,65);
 INSERT INTO "artifacts" VALUES('docs/development/implementation_index.sqlite3-journal','doc','docs','active',1,1);
 INSERT INTO "artifacts" VALUES('.github/pull_request_template.md','config','ci','active',1,1);
@@ -13222,7 +13231,7 @@ INSERT INTO "artifacts" VALUES('tools/make_placeholder_png.py','tool','tools','a
 INSERT INTO "artifacts" VALUES('.gitattributes','other','root','deleted',3,142);
 INSERT INTO "artifacts" VALUES('.gitignore','other','root','deleted',3,108);
 INSERT INTO "artifacts" VALUES('ASSETS_LICENSES.md','doc','root','deleted',3,157);
-INSERT INTO "artifacts" VALUES('CHANGELOG.md','doc','root','deleted',3,166);
+INSERT INTO "artifacts" VALUES('CHANGELOG.md','doc','root','deleted',3,167);
 INSERT INTO "artifacts" VALUES('project.godot','config','root','active',4,165);
 INSERT INTO "artifacts" VALUES('src/ui/boot/boot.gd','script','ui','active',4,157);
 INSERT INTO "artifacts" VALUES('src/ui/boot/boot.tscn','scene','ui','active',4,4);
@@ -15138,7 +15147,7 @@ INSERT INTO "artifacts" VALUES('assets/ui/icons/ui_red_unit_scout.svg','asset','
 INSERT INTO "artifacts" VALUES('assets/ui/icons/ui_red_unit_ship.svg','asset','ui','active',47,47);
 INSERT INTO "artifacts" VALUES('assets/ui/icons/ui_red_unit_tank.svg','asset','ui','active',47,47);
 INSERT INTO "artifacts" VALUES('assets/ui/icons/ui_red_unit_truck.svg','asset','ui','active',47,47);
-INSERT INTO "artifacts" VALUES('assets/ui/ui_neu_theme_main.tres','asset','ui','active',47,166);
+INSERT INTO "artifacts" VALUES('assets/ui/ui_neu_theme_main.tres','asset','ui','active',47,167);
 INSERT INTO "artifacts" VALUES('tools/check_ui_theme.py','tool','tools','active',47,157);
 INSERT INTO "artifacts" VALUES('tools/gen_icons.py','tool','tools','active',47,157);
 INSERT INTO "artifacts" VALUES('tools/gen_theme.gd','tool','tools','active',47,157);
@@ -15270,7 +15279,7 @@ INSERT INTO "artifacts" VALUES('tests/integration/combat/test_bomber_kit.gd.uid'
 INSERT INTO "artifacts" VALUES('src/campaign/aircraft_unlocks.gd','script','campaign','active',50,157);
 INSERT INTO "artifacts" VALUES('src/data/loadout_def.gd','script','data','active',50,157);
 INSERT INTO "artifacts" VALUES('src/ui/mission/hangar.tscn','scene','ui','active',50,50);
-INSERT INTO "artifacts" VALUES('src/ui/mission/hangar_screen.gd','script','ui','active',50,166);
+INSERT INTO "artifacts" VALUES('src/ui/mission/hangar_screen.gd','script','ui','active',50,167);
 INSERT INTO "artifacts" VALUES('tests/integration/ui/test_hangar.gd','test','integration','active',50,157);
 INSERT INTO "artifacts" VALUES('content/loadouts/bomber_t1_heavy.tres','resource','loadouts','active',50,50);
 INSERT INTO "artifacts" VALUES('content/loadouts/bomber_t1_standard.tres','resource','loadouts','active',50,50);
@@ -16233,7 +16242,7 @@ INSERT INTO "artifacts" VALUES('tools/check_i18n.py','tool','tools','active',96,
 INSERT INTO "artifacts" VALUES('tools/gen_cjk_font.py','tool','tools','active',96,157);
 INSERT INTO "artifacts" VALUES('i18n/en.json','config','i18n','active',96,165);
 INSERT INTO "artifacts" VALUES('i18n/pl.json','config','i18n','active',96,165);
-INSERT INTO "artifacts" VALUES('i18n/ru.json','config','i18n','active',96,166);
+INSERT INTO "artifacts" VALUES('i18n/ru.json','config','i18n','active',96,167);
 INSERT INTO "artifacts" VALUES('i18n/zh-Hans.json','config','i18n','active',96,165);
 INSERT INTO "artifacts" VALUES('assets/ui/fonts/ui_neu_font_notosanssc_subset.ttf.import','asset','ui','deleted',96,96);
 INSERT INTO "artifacts" VALUES('src/core/localization.gd.uid','other','core','deleted',96,96);
@@ -16618,12 +16627,12 @@ INSERT INTO "artifacts" VALUES('assets/ui/screens/ui_neu_menu_button_wide.png.im
 INSERT INTO "artifacts" VALUES('assets/ui/screens/ui_neu_menu_ornament.png.import','asset','ui','deleted',150,150);
 INSERT INTO "artifacts" VALUES('src/ui/theme/frame_style_box.gd.uid','other','ui','deleted',150,150);
 INSERT INTO "artifacts" VALUES('tests/unit/ui/test_frame_style_box.gd.uid','test','unit','deleted',150,150);
-INSERT INTO "artifacts" VALUES('src/ui/mission/hangar_stage.gd','script','ui','active',151,166);
+INSERT INTO "artifacts" VALUES('src/ui/mission/hangar_stage.gd','script','ui','active',151,167);
 INSERT INTO "artifacts" VALUES('src/ui/mission/turntable_hint.gd','script','ui','active',151,157);
 INSERT INTO "artifacts" VALUES('src/ui/theme/bracket_style_box.gd','script','ui','active',151,157);
 INSERT INTO "artifacts" VALUES('src/ui/theme/segment_style_box.gd','script','ui','active',151,157);
-INSERT INTO "artifacts" VALUES('src/ui/theme/ui_screen_theme.gd','script','ui','active',151,166);
-INSERT INTO "artifacts" VALUES('tests/integration/ui/test_screen_designs.gd','test','integration','active',151,166);
+INSERT INTO "artifacts" VALUES('src/ui/theme/ui_screen_theme.gd','script','ui','active',151,167);
+INSERT INTO "artifacts" VALUES('tests/integration/ui/test_screen_designs.gd','test','integration','active',151,167);
 INSERT INTO "artifacts" VALUES('tests/tools/test_gen_screen_art.py','test','tools','active',151,157);
 INSERT INTO "artifacts" VALUES('assets/ui/briefing/ui_blu_side_blue_bomber_t1.png','asset','ui','active',151,151);
 INSERT INTO "artifacts" VALUES('assets/ui/briefing/ui_blu_side_blue_bomber_t2.png','asset','ui','active',151,151);
@@ -24708,6 +24717,15 @@ INSERT INTO "issue_artifacts" VALUES('M8-25','src/ui/mission/hangar_screen.gd',1
 INSERT INTO "issue_artifacts" VALUES('M8-25','src/ui/mission/hangar_stage.gd',166);
 INSERT INTO "issue_artifacts" VALUES('M8-25','src/ui/theme/ui_screen_theme.gd',166);
 INSERT INTO "issue_artifacts" VALUES('M8-25','tests/integration/ui/test_screen_designs.gd',166);
+INSERT INTO "issue_artifacts" VALUES('M8-25','CHANGELOG.md',167);
+INSERT INTO "issue_artifacts" VALUES('M8-25','assets/ui/ui_neu_theme_main.tres',167);
+INSERT INTO "issue_artifacts" VALUES('M8-25','docs/06-controls-ux.md',167);
+INSERT INTO "issue_artifacts" VALUES('M8-25','docs/backlog/M8-release.md',167);
+INSERT INTO "issue_artifacts" VALUES('M8-25','i18n/ru.json',167);
+INSERT INTO "issue_artifacts" VALUES('M8-25','src/ui/mission/hangar_screen.gd',167);
+INSERT INTO "issue_artifacts" VALUES('M8-25','src/ui/mission/hangar_stage.gd',167);
+INSERT INTO "issue_artifacts" VALUES('M8-25','src/ui/theme/ui_screen_theme.gd',167);
+INSERT INTO "issue_artifacts" VALUES('M8-25','tests/integration/ui/test_screen_designs.gd',167);
 CREATE TABLE issue_dependencies (
     issue_id      TEXT NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
     depends_on_id TEXT NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
@@ -25007,7 +25025,7 @@ INSERT INTO "issues" VALUES('M8-21','M8','Flight view behind the aircraft with c
 INSERT INTO "issues" VALUES('M8-22','M8','View behind the aircraft on phones and tablets, view button, smaller SPECIAL','["area:ui", "prio:P0", "size:S", "type:feature"]',278,'done','2026-12-24T16:57:36+00:00');
 INSERT INTO "issues" VALUES('M8-23','M8','Arrow keys reach every menu item; whole aircraft in the hangar at every zoom','["area:ui", "prio:P0", "size:M", "type:feature"]',281,'done','2026-12-24T19:25:53+00:00');
 INSERT INTO "issues" VALUES('M8-24','M8','Joystick and mouse flight controls on computers','["area:input", "prio:P0", "size:M", "type:feature"]',282,'done','2026-12-24T19:25:56+00:00');
-INSERT INTO "issues" VALUES('M8-25','M8','Hangar on phones: smaller panels, whole aircraft between them','["area:ui", "prio:P0", "size:S", "type:feature"]',NULL,'done','2026-12-24T20:04:47+00:00');
+INSERT INTO "issues" VALUES('M8-25','M8','Hangar on phones: smaller panels, whole aircraft between them','["area:ui", "prio:P0", "size:S", "type:feature"]',NULL,'done','2026-12-24T20:12:21+00:00');
 CREATE TABLE meta (
     key   TEXT PRIMARY KEY,
     value TEXT NOT NULL
@@ -25215,6 +25233,7 @@ INSERT INTO "runs" VALUES(163,'M8-22','implementation','ssobol77/project-thread-
 INSERT INTO "runs" VALUES(164,'M8-23','implementation','ssobol77/project-thread-m2hn29','origin/main','46226f467b9acf440b81c609b09a28d7747a6317c5de6fb8c2c03f52c74408d2',NULL,'claude','2026-12-24T18:56:41+00:00','2026-12-24T19:25:53+00:00','done','MenuNavigator and MenuFocus replace the focus chains of the screens: arrows work on every item and wrap at the edges; hangar 3D view covers the screen and limits the zoom to what fits; layout probe checks reachability',1058,0);
 INSERT INTO "runs" VALUES(165,'M8-24','implementation','ssobol77/project-thread-m2hn29','origin/main','d4133deb98f3fa4eef09e56ea834356de1eb1b48f5b8521caf3646216ac2645d',NULL,'claude','2026-12-24T19:25:54+00:00','2026-12-24T19:25:56+00:00','done','Flight stick layout with throttle lever, flight towards the mouse pointer, bindings per device, switches in the settings, help and prompts; both on by default',1058,0);
 INSERT INTO "runs" VALUES(166,'M8-25','implementation','ssobol77/project-thread-m2hn29','origin/develop','805469408d0b19bbf25c0988d9f5c9bb3b0b3bc38116cdc69b5a71f5dadddd4e',NULL,'claude','2026-12-24T19:59:47+00:00','2026-12-24T20:04:47+00:00','done','Compact hangar: narrow list and details, stat bars in two columns, square Back beside Launch; HangarStage.confined keeps the turning aircraft between the panels',706,0);
+INSERT INTO "runs" VALUES(167,'M8-25','fix','ssobol77/project-thread-m2hn29','origin/develop','4c1ec16c5f035cafc3306b680cc0598111bcb44bc59b99897ef1a1ef16921432',NULL,'claude','2026-12-24T20:12:19+00:00','2026-12-24T20:12:21+00:00','done','Owner feedback: aircraft buttons on phones are icons of 48 dp instead of wide tiles, small title plate; the aircraft gets the freed width',203,0);
 CREATE TABLE symbols (
     path TEXT NOT NULL REFERENCES artifacts(path),
     name TEXT NOT NULL,
@@ -29319,42 +29338,42 @@ INSERT INTO "symbols" VALUES('src/ui/mission/hangar_overlay.gd','ROW_HEIGHT','co
 INSERT INTO "symbols" VALUES('src/ui/mission/hangar_overlay.gd','ROW_ICON_X','const',19);
 INSERT INTO "symbols" VALUES('src/ui/mission/hangar_overlay.gd','TAKE_OFF_WIDTH','const',20);
 INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','HangarScreen','class_name',10);
-INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','_ready','func',88);
-INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','stat_values','func',120);
-INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','weapons_line','func',142);
-INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','performance_text','func',163);
-INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','_weapon','func',167);
-INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','select_aircraft','func',180);
-INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','select_loadout','func',197);
-INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','effective_definition','func',212);
-INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','launch_params','func',220);
-INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','launch','func',226);
-INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','go_back','func',233);
-INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','briefing_params','func',237);
-INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','_unhandled_input','func',246);
-INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','_notification','func',252);
-INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','stat_bar','func',260);
-INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','weapons_text','func',264);
-INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','_refresh_details','func',268);
-INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','_rebuild_loadouts','func',291);
-INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','_show_model','func',315);
-INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','_show_stores','func',323);
-INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','_focus','func',334);
-INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','_build','func',340);
-INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','is_compact','func',371);
-INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','_fit','func',376);
-INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','_label','func',378);
-INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','_build_list','func',385);
-INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','_aircraft_button','func',421);
-INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','_build_middle','func',458);
-INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','_arrange_stage','func',516);
-INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','_build_stats','func',522);
-INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','_build_side','func',561);
-INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','_build_details','func',604);
-INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','_add_lamps','func',643);
-INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','_buy','func',660);
-INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','_on_aircraft_pressed','func',669);
-INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','_go','func',677);
+INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','_ready','func',91);
+INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','stat_values','func',123);
+INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','weapons_line','func',145);
+INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','performance_text','func',166);
+INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','_weapon','func',170);
+INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','select_aircraft','func',183);
+INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','select_loadout','func',200);
+INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','effective_definition','func',215);
+INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','launch_params','func',223);
+INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','launch','func',229);
+INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','go_back','func',236);
+INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','briefing_params','func',240);
+INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','_unhandled_input','func',249);
+INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','_notification','func',255);
+INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','stat_bar','func',263);
+INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','weapons_text','func',267);
+INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','_refresh_details','func',271);
+INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','_rebuild_loadouts','func',294);
+INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','_show_model','func',318);
+INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','_show_stores','func',326);
+INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','_focus','func',337);
+INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','_build','func',343);
+INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','is_compact','func',374);
+INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','_fit','func',379);
+INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','_label','func',381);
+INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','_build_list','func',388);
+INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','_aircraft_button','func',436);
+INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','_build_middle','func',486);
+INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','_arrange_stage','func',544);
+INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','_build_stats','func',550);
+INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','_build_side','func',589);
+INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','_build_details','func',632);
+INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','_add_lamps','func',671);
+INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','_buy','func',688);
+INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','_on_aircraft_pressed','func',697);
+INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','_go','func',705);
 INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','navigation_requested','signal',14);
 INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','selection_changed','signal',15);
 INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','COMPACT_BELOW_WIDTH','const',18);
@@ -29363,17 +29382,18 @@ INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','DEFAULT_MISSION'
 INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','MISSION_SCENE','const',21);
 INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','BRIEFING','const',22);
 INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','DEFAULT_MODEL','const',24);
-INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','LIST_WIDTH','const',26);
-INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','DETAILS_WIDTH','const',27);
-INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','AIRCRAFT_BUTTON_HEIGHT','const',28);
-INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','STAT_BAR_WIDTH','const',30);
-INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','CAPTION_WIDTH','const',31);
-INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','STATS','const',32);
-INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','STAT_KEYS','const',33);
-INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','STAT_FULL','const',42);
-INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','LOCKED_TINT','const',46);
-INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','UPGRADE_LEVELS','const',48);
-INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','WEAPON_PATH','const',49);
+INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','LIST_WIDTH','const',27);
+INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','COMPACT_PLATE_WIDTH','const',29);
+INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','DETAILS_WIDTH','const',30);
+INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','AIRCRAFT_BUTTON_HEIGHT','const',31);
+INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','STAT_BAR_WIDTH','const',33);
+INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','CAPTION_WIDTH','const',34);
+INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','STATS','const',35);
+INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','STAT_KEYS','const',36);
+INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','STAT_FULL','const',45);
+INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','LOCKED_TINT','const',49);
+INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','UPGRADE_LEVELS','const',51);
+INSERT INTO "symbols" VALUES('src/ui/mission/hangar_screen.gd','WEAPON_PATH','const',52);
 INSERT INTO "symbols" VALUES('src/ui/mission/hangar_stage.gd','HangarStage','class_name',7);
 INSERT INTO "symbols" VALUES('src/ui/mission/hangar_stage.gd','_init','func',61);
 INSERT INTO "symbols" VALUES('src/ui/mission/hangar_stage.gd','_ready','func',96);
@@ -29980,15 +30000,15 @@ INSERT INTO "symbols" VALUES('src/ui/theme/ui_report_theme.gd','LABELS','const',
 INSERT INTO "symbols" VALUES('src/ui/theme/ui_report_theme.gd','PANELS','const',60);
 INSERT INTO "symbols" VALUES('src/ui/theme/ui_report_theme.gd','RIM','const',66);
 INSERT INTO "symbols" VALUES('src/ui/theme/ui_screen_theme.gd','UiScreenTheme','class_name',7);
-INSERT INTO "symbols" VALUES('src/ui/theme/ui_screen_theme.gd','build','func',146);
-INSERT INTO "symbols" VALUES('src/ui/theme/ui_screen_theme.gd','small','func',184);
-INSERT INTO "symbols" VALUES('src/ui/theme/ui_screen_theme.gd','is_compact','func',186);
-INSERT INTO "symbols" VALUES('src/ui/theme/ui_screen_theme.gd','picture','func',190);
-INSERT INTO "symbols" VALUES('src/ui/theme/ui_screen_theme.gd','backdrop','func',197);
-INSERT INTO "symbols" VALUES('src/ui/theme/ui_screen_theme.gd','image','func',206);
-INSERT INTO "symbols" VALUES('src/ui/theme/ui_screen_theme.gd','label','func',219);
-INSERT INTO "symbols" VALUES('src/ui/theme/ui_screen_theme.gd','button','func',227);
-INSERT INTO "symbols" VALUES('src/ui/theme/ui_screen_theme.gd','_buttons','func',235);
+INSERT INTO "symbols" VALUES('src/ui/theme/ui_screen_theme.gd','build','func',148);
+INSERT INTO "symbols" VALUES('src/ui/theme/ui_screen_theme.gd','small','func',186);
+INSERT INTO "symbols" VALUES('src/ui/theme/ui_screen_theme.gd','is_compact','func',188);
+INSERT INTO "symbols" VALUES('src/ui/theme/ui_screen_theme.gd','picture','func',192);
+INSERT INTO "symbols" VALUES('src/ui/theme/ui_screen_theme.gd','backdrop','func',199);
+INSERT INTO "symbols" VALUES('src/ui/theme/ui_screen_theme.gd','image','func',208);
+INSERT INTO "symbols" VALUES('src/ui/theme/ui_screen_theme.gd','label','func',221);
+INSERT INTO "symbols" VALUES('src/ui/theme/ui_screen_theme.gd','button','func',229);
+INSERT INTO "symbols" VALUES('src/ui/theme/ui_screen_theme.gd','_buttons','func',237);
 INSERT INTO "symbols" VALUES('src/ui/theme/ui_screen_theme.gd','_map_nodes','func',301);
 INSERT INTO "symbols" VALUES('src/ui/theme/ui_screen_theme.gd','_small_parts','func',320);
 INSERT INTO "symbols" VALUES('src/ui/theme/ui_screen_theme.gd','_frame','func',408);
@@ -30052,12 +30072,13 @@ INSERT INTO "symbols" VALUES('src/ui/theme/ui_screen_theme.gd','DOT','const',86)
 INSERT INTO "symbols" VALUES('src/ui/theme/ui_screen_theme.gd','STAT_BAR','const',87);
 INSERT INTO "symbols" VALUES('src/ui/theme/ui_screen_theme.gd','LABELS','const',91);
 INSERT INTO "symbols" VALUES('src/ui/theme/ui_screen_theme.gd','PANELS','const',111);
-INSERT INTO "symbols" VALUES('src/ui/theme/ui_screen_theme.gd','BADGE_WIDTHS','const',119);
-INSERT INTO "symbols" VALUES('src/ui/theme/ui_screen_theme.gd','LAMP_WIDTH','const',120);
-INSERT INTO "symbols" VALUES('src/ui/theme/ui_screen_theme.gd','BLEED','const',122);
-INSERT INTO "symbols" VALUES('src/ui/theme/ui_screen_theme.gd','RIM','const',123);
-INSERT INTO "symbols" VALUES('src/ui/theme/ui_screen_theme.gd','BUTTON_FRAMES','const',125);
-INSERT INTO "symbols" VALUES('src/ui/theme/ui_screen_theme.gd','BUTTON_TINTS','const',139);
+INSERT INTO "symbols" VALUES('src/ui/theme/ui_screen_theme.gd','BADGE_WIDTH','const',119);
+INSERT INTO "symbols" VALUES('src/ui/theme/ui_screen_theme.gd','AIRCRAFT_ICON_INSET','const',121);
+INSERT INTO "symbols" VALUES('src/ui/theme/ui_screen_theme.gd','LAMP_WIDTH','const',122);
+INSERT INTO "symbols" VALUES('src/ui/theme/ui_screen_theme.gd','BLEED','const',124);
+INSERT INTO "symbols" VALUES('src/ui/theme/ui_screen_theme.gd','RIM','const',125);
+INSERT INTO "symbols" VALUES('src/ui/theme/ui_screen_theme.gd','BUTTON_FRAMES','const',127);
+INSERT INTO "symbols" VALUES('src/ui/theme/ui_screen_theme.gd','BUTTON_TINTS','const',141);
 INSERT INTO "symbols" VALUES('src/ui/theme/ui_theme.gd','UiTheme','class_name',11);
 INSERT INTO "symbols" VALUES('src/ui/theme/ui_theme.gd','build','func',117);
 INSERT INTO "symbols" VALUES('src/ui/theme/ui_theme.gd','_fonts','func',135);
@@ -33505,5 +33526,5 @@ SELECT d.* FROM artifact_dependencies d
 LEFT JOIN artifacts a ON a.path = d.to_path AND a.status = 'active'
 WHERE a.path IS NULL;
 DELETE FROM "sqlite_sequence";
-INSERT INTO "sqlite_sequence" VALUES('runs',166);
+INSERT INTO "sqlite_sequence" VALUES('runs',167);
 COMMIT;
