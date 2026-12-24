@@ -104,7 +104,7 @@
   `SightLabel` (weapon state, target or nearest objective with its distance). Below: radio with the voice channel's level, and `PilotStatus`
   (health, band, height, speed in km/h, ammunition). Every value comes from the game. Beside touch controls only the compass and the
   ladder are added; a compass narrower than 300 units is hidden and the edge arrows return.
-- The radar lies inside the stick, up to 33 dp from the side edge and 4 dp from the bottom edge. The inner ring (57 % of
+- The radar lies inside the stick, 4 dp from the side and the bottom edge; pause and view stand 10 dp from the side edge. The inner ring (57 % of
   the radius) takes the stick; touches outside it are not consumed.
 - Off-screen target indicators at screen edges, colour-coded (red enemy, yellow objective, blue ally); they keep clear of texts and controls.
 - Gunsight (M8-10, `HudGunsight`): a ring on the flight path, along which the guns fire (M8-12), at a fixed place on the screen because the guns
@@ -114,6 +114,9 @@
   missile lock, a closed square = locked. The band gauge follows the height and shows it in metres.
 - Lock-on warning: audio + red border pulse; never colour-only (shape icon too).
 - Respect iOS notch / Android cutouts via `DisplayServer.get_display_safe_area()`.
+- The stick, pause and view also use the strip beside a camera hole (M8-26): `SafeArea.cutouts_in()` gives the holes, and
+  `TouchLayout` moves the controls to the edge as far as the holes stay clear. iOS names no holes, so the safe area holds there.
+- On phones (`UiScreenTheme.is_compact`) the texts of a flight use the `PHONE_*` label variations of `UiFlightTheme`.
 
 Implementation (M3-06, `src/ui/hud/`): `MissionHud` builds the layout in code (final theme and
 components: M3-12). Objective tracker (state icon ▸/✓/✗, `(2)` secondary, `★` bonus, `n/goal` or the

@@ -12,6 +12,9 @@ extends RefCounted
 ## Window-pixel insets that replace the display safe area while not ZERO (tools, tests).
 static var simulated_insets_px: Vector4 = Vector4.ZERO
 
+## Window-pixel cutouts that belong to `simulated_insets_px` (tools, tests).
+static var simulated_cutouts_px: Array[Rect2] = []
+
 static var _notifier: SafeAreaNotifier
 
 
@@ -22,8 +25,9 @@ class SafeAreaNotifier:
 
 
 ## Sets (or clears with Vector4.ZERO) the simulated cutout and notifies the screens.
-static func simulate(insets_px: Vector4) -> void:
+static func simulate(insets_px: Vector4, cutouts_px: Array[Rect2] = []) -> void:
 	simulated_insets_px = insets_px
+	simulated_cutouts_px = cutouts_px
 	notifier().insets_changed.emit()
 
 
@@ -84,3 +88,22 @@ static func rect_in(viewport_size: Vector2, window_size: Vector2) -> Rect2:
 	var full: Rect2 = Rect2(Vector2.ZERO, viewport_size)
 	var safe: Rect2 = Rect2(Vector2(m.x, m.y), viewport_size - Vector2(m.x + m.z, m.y + m.w))
 	return safe if safe.has_area() else full
+
+
+## Camera holes and notches in units of a viewport of `viewport_size` shown in a window of `window_size` pixels. Empty
+## where the display names none (iOS does not), so a caller cannot tell where the strip beside them is free.
+static func cutouts_in(viewport_size: Vector2, window_size: Vector2) -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	if window_size.x <= 0.0 or window_size.y <= 0.0:
+		return out
+	var found: Array[Rect2] = simulated_cutouts_px
+	var origin: Vector2 = Vector2.ZERO
+	if simulated_insets_px == Vector4.ZERO:
+		if not applies():
+			return out
+		found = DisplayServer.get_display_cutouts()
+		origin = Vector2(DisplayServer.window_get_position())
+	var scale: Vector2 = viewport_size / window_size
+	for cutout: Rect2 in found:
+		out.append(Rect2((cutout.position - origin) * scale, cutout.size * scale))
+	return out

@@ -17,6 +17,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [S
 - Computers: flight with a joystick (stick, throttle lever, trigger, buttons, hat) and with the mouse (fly towards the pointer, wheel for the speed). Each has a switch in Settings > Controls.
 
 ### Changed
+- Flight on phones: stick, pause and view stand at the left edge, and the texts on the screen are smaller.
 - The SP button is smaller and shows what it does: photo in scouts, flares in fighters and bombers.
 - A long radio message no longer covers the aircraft on small phones.
 - Muzzle flash is a round glow instead of a square, and target arrows no longer cover the aircraft or the controls.

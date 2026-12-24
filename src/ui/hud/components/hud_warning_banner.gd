@@ -9,9 +9,18 @@ enum Warning { NONE, BOUNDS, LOW_HP, MISSILE }
 
 const TEXT: PackedStringArray = ["", "RETURN TO THE BATTLE AREA", "LOW HP", "MISSILE"]
 const ICON_SIZE: Vector2 = Vector2(36, 36)
+const SMALL_ICON_SHARE: float = 0.72
 const PULSE_HZ: float = 2.0
 
 var warning: Warning = Warning.NONE
+
+## Small text and icon for phones.
+var small: bool = false:
+	set(value):
+		small = value
+		if _label != null:
+			_label.theme_type_variation = UiFlightTheme.PHONE_WARNING if small else UiTheme.HUD
+			_icon.custom_minimum_size = ICON_SIZE * (SMALL_ICON_SHARE if small else 1.0)
 
 var _icon: TextureRect
 var _label: Label

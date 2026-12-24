@@ -400,3 +400,15 @@ depends: M8-23
 - [x] List, details, stat bars and buttons take less room on phones; every button keeps 48 dp.
 - [x] At every zoom and turn the whole aircraft is visible between the panels.
 - [x] No layout issue on phones down to 320 dp in all four languages; tablet and computer look as before.
+
+## [M8-26] Flight on phones: controls at the left edge, smaller texts
+labels: type:feature, area:ui, prio:P0, size:S
+depends: M8-25
+
+**Scope:** Owner feedback 2026-12-24 with a phone picture: the stick, pause and view stand too far from the left edge, and the
+texts that come up during a flight cover half of the screen.
+
+**Acceptance criteria**
+- [x] Stick, pause and view stand at the left edge, also beside a camera hole where the display names its place; no control lies under the hole.
+- [x] Tutorial prompt, objectives, gunsight label, radio, warnings, result and status panel are smaller on phones.
+- [x] Tablets and computers keep their text sizes.
