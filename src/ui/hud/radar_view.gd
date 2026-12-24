@@ -85,17 +85,14 @@ func _draw() -> void:
 ## (polygon and wide-line commands each cost a draw call; the radar alone cost 44 in the benchmark).
 func _draw_content() -> void:
 	redraws += 1
-	var radius: float = minf(size.x, size.y) * 0.5
+	var radius: float = _radius()
 	var centre: Vector2 = size * 0.5
 	_batch.clear()
-	# Inside the flight stick (compact) the glass and the rings belong to the stick.
-	if not compact_mode:
-		_batch.add_circle(centre, radius, 48, BACKGROUND)
-		_batch.add_ring(centre, radius, 2.0, 48, RIM)
-		_batch.add_ring(centre, radius * 0.5, 1.0, 32, Color(RIM, 0.25))
+	_draw_ground(centre, radius)
+	_add_background(centre, radius)
 	if contacts != null and contacts.player != null:
 		var origin: Vector2 = contacts.player_ground()
-		var heading: float = contacts.player.flight.heading
+		var heading: float = _up_heading()
 		# Weather (M7-02) shortens what the radar sees; the scale stays, a ring marks the reach.
 		var reach: float = range_m * WeatherState.radar_factor()
 		if reach < range_m:
@@ -124,6 +121,8 @@ func _draw_content() -> void:
 			# carry a ring, so friend and foe differ without colour.
 			var shapes: bool = Accessibility.shapes_enabled() and kind == HudContacts.Kind.ENEMY
 			var aircraft: Aircraft = unit as Aircraft
+			if kind == HudContacts.Kind.ENEMY and aircraft == null:
+				_add_glow(at, color)
 			if aircraft != null:
 				_add_arrow(at, aircraft.flight.heading - heading, radius * 0.075, color)
 				if shapes:
@@ -142,12 +141,42 @@ func _draw_content() -> void:
 				at + Vector2(0, -d), at + Vector2(d, 0), at + Vector2(0, d), at + Vector2(-d, 0)
 			]
 			_batch.add_polygon(diamond, HudContacts.color(HudContacts.Kind.OBJECTIVE))
-	# Keep the flight direction visible at the shared joystick center.
+		_add_player(centre, radius)
+	_batch.submit(self)
+
+
+## Radius of the dial, heading that points up, and the parts that `MapScope` replaces.
+func _radius() -> float:
+	return minf(size.x, size.y) * 0.5
+
+
+func _up_heading() -> float:
+	return contacts.player.flight.heading
+
+
+func _draw_ground(_centre: Vector2, _dial_radius: float) -> void:
+	pass
+
+
+## Inside the flight stick (compact) the glass and the rings belong to the stick.
+func _add_background(centre: Vector2, radius: float) -> void:
+	if compact_mode:
+		return
+	_batch.add_circle(centre, radius, 48, BACKGROUND)
+	_batch.add_ring(centre, radius, 2.0, 48, RIM)
+	_batch.add_ring(centre, radius * 0.5, 1.0, 32, Color(RIM, 0.25))
+
+
+func _add_glow(_at: Vector2, _color: Color) -> void:
+	pass
+
+
+## Keeps the flight direction visible at the shared joystick centre.
+func _add_player(centre: Vector2, radius: float) -> void:
 	if compact_mode:
 		_add_own_arrow(centre, radius)
 	else:
 		_add_arrow(centre, 0.0, radius * 0.1, Color.WHITE)
-	_batch.submit(self)
 
 
 ## Jammer noise (M4-11): specks at pseudo-random spots that change every redraw (hash of the redraw

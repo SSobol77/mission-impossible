@@ -11,10 +11,12 @@ var _enemy: Aircraft
 
 func after_test() -> void:
 	SceneRouter.current_params = {}
+	Settings.set_value(&"controls", &"flight_view", FlightView.AUTO)
 
 
 func before_test() -> void:
 	Rng.seed_mission(42)
+	Settings.set_value(&"controls", &"flight_view", FlightView.ABOVE)
 	SceneRouter.current_params = {}
 	_sandbox = (load(SANDBOX) as PackedScene).instantiate()
 	_sandbox.use_device_input = false
@@ -49,6 +51,9 @@ func test_lined_up_target_is_ready_with_distance() -> void:
 	_enemy.place(Vector2(0.0, -300.0), 0.0)
 	_look()
 	assert_int(_sight.sight.status).is_equal(GunSight.Status.READY)
+	# The label beside the sight has the distance; without it the sight shows it.
+	assert_str(_sight.label_text()).is_equal("")
+	_sight.has_label = false
 	assert_str(_sight.label_text()).is_equal("300m")
 	assert_float(_sight.pipper_point.distance_to(_sight.reticle_point)).is_less(HudGunsight.RING_RADIUS)
 

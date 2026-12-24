@@ -19,6 +19,7 @@ const TABS: Array[Array] = [
 			[&"controls", &"auto_fire", "SET_AUTO_FIRE", Kind.TOGGLE, []],
 			[&"controls", &"aim_assist", "SET_AIM_ASSIST", Kind.TOGGLE, []],
 			[&"controls", &"tilt_steering", "SET_TILT_STEERING", Kind.TOGGLE, []],
+			[&"controls", &"flight_view", "SET_FLIGHT_VIEW", Kind.CHOICE, [&"auto", &"behind", &"above"]],
 			[&"controls", &"left_handed", "SET_LEFT_HANDED", Kind.TOGGLE, []],
 			[&"controls", &"touch_scale", "SET_TOUCH_SCALE", Kind.SLIDER, [0.75, 1.5, 0.05]],
 			[&"controls", &"touch_opacity", "SET_TOUCH_OPACITY", Kind.SLIDER, [0.3, 1.0, 0.05]],
@@ -67,6 +68,8 @@ const CHOICE_TEXT: Dictionary = {
 	&"low": "SET_VALUE_LOW",
 	&"medium": "SET_VALUE_MEDIUM",
 	&"high": "SET_VALUE_HIGH",
+	&"behind": "SET_VALUE_BEHIND",
+	&"above": "SET_VALUE_ABOVE",
 }
 const ROW_HEIGHT: float = 84.0
 ## Pictogram of each tab, in the order of TABS.

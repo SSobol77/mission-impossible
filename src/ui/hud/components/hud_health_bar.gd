@@ -10,6 +10,8 @@ extends BoxContainer
 const SEGMENTS: int = 10
 const GAP: float = 4.0
 const BAR_SIZE: Vector2 = Vector2(240, 25)
+## Height of the bar without a frame on a glass panel (M8-21).
+const PLAIN_HEIGHT: float = 20.0
 ## Thin frame around the segments and its distance from them.
 const FRAME: float = 1.5
 const INSET: float = 4.0
@@ -20,6 +22,8 @@ const FLASH_HZ: float = 3.0
 ## Share of the bar that the trail loses per second.
 const TRAIL_RATE: float = 0.6
 
+## False: no frame and a small caption, for a glass panel; set before the bar enters the tree.
+var framed: bool = true
 var ratio: float = 1.0
 ## Where the trail of the last damage ends.
 var trail: float = 1.0
@@ -34,7 +38,7 @@ var _flash_on: bool = false
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_label = Label.new()
-	_label.theme_type_variation = UiFlightTheme.VALUE
+	_label.theme_type_variation = UiFlightTheme.VALUE if framed else UiFlightTheme.PILOT_VALUE
 	add_child(_label)
 	_bar = Control.new()
 	_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -53,7 +57,8 @@ func _notification(what: int) -> void:
 
 func _arrange() -> void:
 	vertical = Accessibility.text_scale <= 1.0
-	_bar.custom_minimum_size = Vector2(BAR_SIZE.x if vertical else BAR_MIN_WIDTH_ROW, BAR_SIZE.y)
+	var height: float = BAR_SIZE.y if framed else PLAIN_HEIGHT
+	_bar.custom_minimum_size = Vector2(BAR_SIZE.x if vertical else BAR_MIN_WIDTH_ROW, height)
 
 
 func set_ratio(value: float) -> void:
@@ -96,7 +101,7 @@ func _process(delta: float) -> void:
 
 
 func _draw_bar() -> void:
-	var inner: Rect2 = Rect2(Vector2.ZERO, _bar.size).grow(-INSET)
+	var inner: Rect2 = Rect2(Vector2.ZERO, _bar.size).grow(-INSET if framed else 0.0)
 	var segment: float = (inner.size.x - GAP * (SEGMENTS - 1)) / SEGMENTS
 	var lit: int = lit_segments(ratio)
 	var fading: int = lit_segments(trail)
@@ -105,8 +110,9 @@ func _draw_bar() -> void:
 		fill = UiTheme.DANGER if _flash_on else UiTheme.DANGER.darkened(0.45)
 	# One triangle batch: one draw call instead of two per segment (M6-06).
 	_batch.clear()
-	_batch.add_rect(Rect2(Vector2.ZERO, _bar.size), Color(UiTheme.INK, 0.45))
-	_batch.add_rect_outline(Rect2(Vector2.ZERO, _bar.size), FRAME, fill)
+	if framed:
+		_batch.add_rect(Rect2(Vector2.ZERO, _bar.size), Color(UiTheme.INK, 0.45))
+		_batch.add_rect_outline(Rect2(Vector2.ZERO, _bar.size), FRAME, fill)
 	for i: int in SEGMENTS:
 		var at: Vector2 = inner.position + Vector2(i * (segment + GAP), 0.0)
 		var color: Color = Color(UiTheme.INK, 0.55)

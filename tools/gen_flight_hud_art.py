@@ -6,6 +6,8 @@ Source: source_assets/ui/screens/ui_neu_flight_hud_design.jpg, the picture as de
 listed in the manifest. The metal parts are cut out and their words and pictograms removed. The glass parts (flight
 stick, glowing rings, bars), through which the landscape shows, are drawn with the sizes measured in the picture.
 Parts that move in the game (dashes of the fire button, brackets of the lever, arrow and waves) are files of their own.
+The glass panels, compass, thrust gauge, map rim and headset of the view behind the aircraft (M8-21) are drawn with the
+sizes measured in source_assets/ui/screens/ui_neu_training_design.webp, which is too small to cut them out.
 
 Usage:
   gen_flight_hud_art.py            write every picture and the manifest
@@ -54,6 +56,21 @@ ICONS: dict[str, Box] = {
     "plus": (2676, 212, 2756, 290),
     "minus": (2676, 636, 2756, 660),
 }
+# View behind the aircraft: dark glass, its edge, and the bright pieces in its cut corners.
+GLASS = (30, 44, 56)
+GLASS_EDGE = (132, 163, 178)
+GLASS_CORNER = (206, 226, 234)
+GLASS_SIDE = 64
+GLASS_CUT = 11
+# Sides of a panel that lie on the edge of the screen: no line and no cut corner there.
+GLASS_PANELS: dict[str, str] = {"glass": "", "glass_top": "t", "glass_top_right": "tr", "glass_bottom": "b"}
+# Thrust gauge, viewport units; the pictures of this view have two pixels per unit.
+GAUGE_SIZE = (132, 344)
+GAUGE_TAB = (4, 50, 294, 340)
+GAUGE_NECK = (84.0, 110.0)
+GAUGE_BAR = (41.0, 61.0, 25.0)
+MAP_SIDE = 376
+MAP_RADIUS = 181.0
 # Largest size of the drawn parts: four samples per pixel keep their edges smooth.
 OVERSAMPLE = 4
 
@@ -239,6 +256,123 @@ def strip() -> Image.Image:
     return picture(np.broadcast_to(np.array(SLATE, np.float32), (height, width, 3)), alpha)
 
 
+def glass(edges: str) -> Image.Image:
+    """Nine-patch panel with cut corners; `edges` names the sides (t, r, b, l) that touch the edge of the screen."""
+    side, cut = GLASS_SIDE, GLASS_CUT
+    reach = 40
+    left, right = (-reach if "l" in edges else 1), (side + reach if "r" in edges else side - 2)
+    top, bottom = (-reach if "t" in edges else 1), (side + reach if "b" in edges else side - 2)
+    outline = [(left + cut, top), (right - cut, top), (right, top + cut), (right, bottom - cut), (right - cut, bottom),
+               (left + cut, bottom), (left, bottom - cut), (left, top + cut)]
+
+    def scaled(points: list[tuple[float, float]], scale: int) -> list[tuple[float, float]]:
+        return [(x * scale, y * scale) for x, y in points]
+
+    def corners(draw: ImageDraw.ImageDraw, scale: int) -> None:
+        for first in (1, 3, 5, 7):
+            a, b = outline[first], outline[(first + 1) % 8]
+            before, after = outline[first - 1], outline[(first + 2) % 8]
+            start = tuple(p + float(np.sign(q - p)) * 5 for p, q in zip(a, before))
+            end = tuple(p + float(np.sign(q - p)) * 5 for p, q in zip(b, after))
+            draw.line(scaled([start, a, b, end], scale), fill=255, width=round(2.4 * scale), joint="curve")
+
+    body = drawn((side, side), lambda d, k: d.polygon(scaled(outline, k), fill=200), GLASS)
+    edge = drawn((side, side), lambda d, k: d.line(scaled([*outline, outline[0]], k), fill=190, width=round(1.5 * k)),
+                 GLASS_EDGE)
+    return over(body, edge, drawn((side, side), corners, GLASS_CORNER))
+
+
+def bow(start: float, depth: float, y: float) -> float:
+    """Horizontal place of a line of the thrust gauge that bends towards the edge of the screen in the middle."""
+    middle = GAUGE_SIZE[1] / 2
+    return start + depth * ((y - middle) / (middle - GAUGE_TAB[1])) ** 2
+
+
+def gauge() -> Image.Image:
+    """Plate of the thrust gauge: two tabs joined by a bent neck with the empty frame of the bar."""
+    width, height = GAUGE_SIZE
+    top0, top1, low0, low1 = GAUGE_TAB
+    neck, wide = GAUGE_NECK
+    steps = np.linspace(top1, low0, 40)
+    side = [(bow(neck, wide - neck, y), y) for y in steps]
+    right = width - 5
+    outline = [(-9, top0), (right - 6, top0), (right, top0 + 6), (right, top1 - 6), (right - 6, top1), *side,
+               (right - 6, low0), (right, low0 + 6), (right, low1 - 6), (right - 6, low1), (-9, low1)]
+    inner, outer, depth = GAUGE_BAR
+    bar_rows = np.linspace(top1 + 3, low0 - 3, 40)
+    bar = [(bow(inner, depth, y), y) for y in bar_rows] + [(bow(outer, depth, y), y) for y in bar_rows[::-1]]
+    middle = height / 2
+
+    def at(points: list[tuple[float, float]], scale: int) -> list[tuple[float, float]]:
+        return [(x * 2 * scale, y * 2 * scale) for x, y in points]
+
+    size = (width * 2, height * 2)
+    body = drawn(size, lambda d, k: d.polygon(at(outline, k), fill=205), GLASS)
+    edge = drawn(size, lambda d, k: d.line(at([*outline, outline[0]], k), fill=190, width=3 * k), GLASS_EDGE)
+    hollow = drawn(size, lambda d, k: d.polygon(at(bar, k), fill=150), (12, 20, 28))
+    frame = drawn(size, lambda d, k: d.line(at([*bar, bar[0]], k), fill=235, width=3 * k), GLASS_CORNER)
+
+    def zero(draw: ImageDraw.ImageDraw, scale: int) -> None:
+        for x0, x1 in ((20, 37), (67, 78)):
+            draw.line(at([(x0, middle), (x1, middle)], scale), fill=130, width=3 * scale)
+
+    return over(body, edge, hollow, frame, drawn(size, zero, GLASS_EDGE))
+
+
+def compass() -> Image.Image:
+    """Glass of the compass band: fades out to both sides, a light line bends along its lower edge."""
+    width, height, line_ends, sag = 1024, 88, 58.0, 14.0
+    ys, xs = np.mgrid[0:height, 0:width].astype(np.float32)
+    off = np.abs(xs / (width - 1) * 2 - 1)
+    line = line_ends + sag * (1 - off ** 2)
+    fade = np.interp(off, (0, 0.55, 1), (1, 0.85, 0))
+    body = np.clip(line - ys + 0.5, 0, 1) * np.interp(ys, (0, 30, 72), (0.74, 0.62, 0.42)) * fade
+    glow = np.clip(1.6 - np.abs(ys - line), 0, 1) * np.interp(off, (0, 0.6, 1), (0.95, 0.75, 0))
+    under = np.broadcast_to(np.array(GLASS, np.float32) * 1.25, (height, width, 3))
+    over_line = np.broadcast_to(np.array(GLASS_CORNER, np.float32), (height, width, 3))
+    return over(picture(under, body), picture(over_line, glow))
+
+
+def map_rim() -> Image.Image:
+    """Rim, distance rings, ticks and cross lines of the round map."""
+    side = MAP_SIDE * 2
+    middle, radius = side / 2 - 0.5, MAP_RADIUS * 2
+
+    def rings(draw: ImageDraw.ImageDraw, scale: int) -> None:
+        for share in (0.25, 0.5, 0.75):
+            circle(draw, scale, middle, radius * share, 2.2)
+        for angle in range(0, 180, 90):
+            tick(draw, scale, middle, angle, -radius, radius, 2.0)
+
+    def ticks(draw: ImageDraw.ImageDraw, scale: int) -> None:
+        for step in range(72):
+            length = 26.0 if step % 18 == 0 else 20.0 if step % 6 == 0 else 11.0
+            tick(draw, scale, middle, step * 5.0, radius - length, radius, 3.4 if step % 6 == 0 else 2.0)
+
+    faint = drawn((side, side), rings, GLASS_CORNER)
+    alpha = np.asarray(faint).copy()
+    alpha[..., 3] = (alpha[..., 3] * 0.32).astype(np.uint8)
+    return over(Image.fromarray(alpha), drawn((side, side), ticks, GLASS_CORNER),
+                drawn((side, side), lambda d, k: circle(d, k, middle, radius, 4.5), (190, 224, 236), 5.0, 0.5))
+
+
+def headset() -> Image.Image:
+    """Radio pictogram: white headset on a blue tile."""
+    side = 80
+
+    def tile(draw: ImageDraw.ImageDraw, scale: int) -> None:
+        draw.rounded_rectangle((scale, scale, (side - 1) * scale, (side - 1) * scale), 11 * scale, fill=255)
+
+    def phones(draw: ImageDraw.ImageDraw, scale: int) -> None:
+        draw.arc([v * scale for v in (18, 16, 62, 60)], 180, 360, fill=255, width=6 * scale)
+        for x in (15, 53):
+            draw.rounded_rectangle([v * scale for v in (x, 36, x + 12, 55)], 5 * scale, fill=255)
+        draw.arc([v * scale for v in (28, 38, 60, 66)], 20, 100, fill=255, width=4 * scale)
+        draw.ellipse([v * scale for v in (36, 60, 47, 69)], fill=255)
+
+    return over(drawn((side, side), tile, (47, 104, 186)), drawn((side, side), phones, (245, 249, 252)))
+
+
 def soften(pixels: np.ndarray, center: tuple[float, float], radius: float) -> None:
     """Evens out a face whose words were removed row by row."""
     x0, y0, side = int(center[0] - radius) - 24, int(center[1] - radius) - 24, int(radius * 2) + 48
@@ -281,6 +415,11 @@ def build() -> dict[str, Image.Image]:
         **{f"touch_{name}": image for name, image in lever(source).items()},
         **stick(),
         "strip": strip(),
+        **{name: glass(edges) for name, edges in GLASS_PANELS.items()},
+        "gauge": gauge(),
+        "compass": compass(),
+        "map_rim": map_rim(),
+        "headset": headset(),
         "star": solid(source, (2592, 58, 2658, 122)),
         "star_empty": solid(source, (2800, 58, 2866, 122)),
         "watch": stencil(icon(source, (2298, 58, 2360, 124)), 40),

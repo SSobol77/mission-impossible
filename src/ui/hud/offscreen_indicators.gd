@@ -10,6 +10,8 @@ extends Control
 
 const ARROW_SIZE: float = 22.0
 const BAND_LETTERS: PackedStringArray = ["L", "M", "H"]
+## Ring around an enemy aircraft in the view from behind, where a distant one is only a dot.
+const ENEMY_RING: float = 20.0
 const LABEL_SIZE: int = 25
 const LABEL_GAP: float = 2.0
 const LABEL_OUTLINE: int = 6
@@ -26,6 +28,9 @@ const AIRCRAFT_SHARE: float = 0.15
 
 var contacts: HudContacts
 var camera: Camera3D
+## False: no arrows at the edges, because a compass shows the directions (view from behind, M8-21). Then objectives
+## are marked on the ground and enemy aircraft at their own height.
+var edge_arrows: bool = true
 var drawn: int = 0
 ## Canvas rectangles of HUD text the arrows and their labels must not cover (set by MissionHud).
 var avoid: Array[Rect2] = []
@@ -93,16 +98,22 @@ func _draw_shapes() -> void:
 		var aircraft: Aircraft = unit as Aircraft
 		if aircraft == null or not HudContacts.unit_alive(unit) or contacts.kind_of(unit) != HudContacts.Kind.ENEMY:
 			continue
-		var placed: Array = ThreatMarkers.place(camera, view, height, aircraft.flight.position)
-		if not placed[1]:
+		var level: float = height if edge_arrows else aircraft.flight.position.y
+		var placed: Array = ThreatMarkers.place(camera, view, level, aircraft.flight.position)
+		if placed[1] and not edge_arrows:
+			var middle: Vector2 = placed[0]
+			_batch.add_ring(middle, ENEMY_RING, 2.5, 20, HudContacts.color(HudContacts.Kind.ENEMY))
+			drawn += 1
+		elif not placed[1] and edge_arrows:
 			var edge: Vector2 = placed[0]
 			var letter: String = BAND_LETTERS[aircraft.combat_target.band]
 			_arrow(edge, view, font, HudContacts.color(HudContacts.Kind.ENEMY), letter, aircraft.flight.position)
 	_draw_mark(view, height)
 	for marker_id: StringName in contacts.objective_points:
 		var ground: Vector2 = contacts.objective_points[marker_id]
-		var world: Vector3 = Vector3(ground.x, height, ground.y)
-		var placed: Array = ThreatMarkers.place(camera, view, height, world)
+		var level: float = height if edge_arrows else 0.0
+		var world: Vector3 = Vector3(ground.x, level, ground.y)
+		var placed: Array = ThreatMarkers.place(camera, view, level, world)
 		var color: Color = HudContacts.color(HudContacts.Kind.OBJECTIVE)
 		if placed[1]:
 			var at: Vector2 = placed[0]
@@ -112,7 +123,7 @@ func _draw_shapes() -> void:
 			]
 			_batch.add_polyline(diamond, 3.0, color)
 			drawn += 1
-		else:
+		elif edge_arrows:
 			var edge_point: Vector2 = placed[0]
 			_arrow(edge_point, view, font, color, "◆", world)
 

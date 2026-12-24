@@ -21,6 +21,14 @@ PROFILES=(
   "tablet_16x10      2560x1600  800  -"
   "tablet_4x3        2048x1536  768  -"
 )
+# Computer screens (M8-21): only the flight, with the instruments of the view behind the aircraft.
+FLIGHT_SHOTS="mission,mission_radio,dogfight,test_flight"
+PROFILES+=(
+  "computer_16x9     1920x1080  1080 -"
+  "computer_small    1366x768   768  -"
+  "computer_21x9     2560x1080  1080 -"
+  "computer_4x3      1600x1200  1200 -"
+)
 read -r -a LOCALE_LIST <<< "${LOCALES:-en}"
 for locale in "${LOCALE_LIST[@]}"; do
 for profile in "${PROFILES[@]}"; do
@@ -29,10 +37,14 @@ for profile in "${PROFILES[@]}"; do
   if [ -n "${TEXT_SCALE:-}" ]; then label="${label}_x${TEXT_SCALE}"; fi
   cut_env=()
   if [ "$cutout" != "-" ]; then cut_env=(PROBE_CUTOUT_PX="$cutout"); fi
+  touch=(--touch)
+  shots="${PROBE_SHOTS:-}"
+  if [[ "$label" == computer_* ]]; then touch=(); shots="${shots:-$FLIGHT_SHOTS}"; fi
+  if [ -n "$shots" ]; then cut_env+=(PROBE_SHOTS="$shots"); fi
   log="$OUT/$label.log"
   env PROBE_LABEL="$label" PROBE_LOCALE="$locale" PROBE_TEXT_SCALE="${TEXT_SCALE:-}" PROBE_DP_HEIGHT="$dp" PROBE_SCREENSHOT_DIR="$OUT" "${cut_env[@]}" \
     xvfb-run -a -s "-screen 0 ${window}x24" godot --rendering-driver opengl3 --resolution "$window" \
-    --path . res://tools/probe_layout.tscn -- --touch > "$log" 2>&1 || status=1
+    --path . res://tools/probe_layout.tscn -- "${touch[@]}" > "$log" 2>&1 || status=1
   grep '^{' "$log" >> "$OUT/layout.jsonl"
   grep '^probe_layout' "$log" || { echo "probe_layout $label: no summary (see $log)"; status=1; }
 done

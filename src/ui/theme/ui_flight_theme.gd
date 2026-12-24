@@ -29,10 +29,31 @@ const VALUE: StringName = &"FlightValueLabel"
 const CAPTION: StringName = &"FlightCaptionLabel"
 const COUNT: StringName = &"FlightCountLabel"
 const WORD: StringName = &"FlightWordLabel"
+## Texts on the glass panels of the view behind the aircraft (M8-21): objectives, clock, values, radio and its speaker.
+const PILOT_LINE: StringName = &"PilotLineLabel"
+const PILOT_LINE_SMALL: StringName = &"PilotLineSmallLabel"
+const PILOT_CLOCK: StringName = &"PilotClockLabel"
+const PILOT_VALUE: StringName = &"PilotValueLabel"
+const PILOT_RADIO: StringName = &"PilotRadioLabel"
+## Radio line beside the touch controls, with close rows.
+## Objectives on the glass panel and the gap between them.
+const GLASS_LINES: StringName = &"GlassLines"
+const GLASS_GAP: int = 14
+const TOUCH_RADIO_SPACING: int = -6
+const TOUCH_RADIO: StringName = &"TouchRadioLabel"
+const PILOT_SPEAKER: StringName = &"PilotSpeakerLabel"
 
 const STRIP: StringName = &"FlightStrip"
 ## Small round metal button with a pictogram (wingman orders).
 const ROUND: StringName = &"FlightRoundButton"
+## Glass panels: free on all sides, or lying on the top edge, the top right corner or the bottom edge of the screen.
+const GLASS: StringName = &"FlightGlass"
+const GLASS_TOP: StringName = &"FlightGlassTop"
+const GLASS_TOP_RIGHT: StringName = &"FlightGlassTopRight"
+const GLASS_BOTTOM: StringName = &"FlightGlassBottom"
+## Panel container without a look of its own, and the thin line between two rows of a glass panel.
+const BARE: StringName = &"FlightBare"
+const RULE: StringName = &"FlightRule"
 const LINES: StringName = &"FlightLines"
 const TIGHT: StringName = &"FlightTightColumn"
 
@@ -49,6 +70,13 @@ const LABELS: Dictionary[StringName, Array] = {
 	CAPTION: [21, DIM, DARK, 5],
 	COUNT: [30, WHITE, DARK, 6],
 	WORD: [28, METAL, DARK, 0],
+	PILOT_LINE: [22, WHITE, DARK, 3],
+	PILOT_LINE_SMALL: [18, WHITE, DARK, 3],
+	PILOT_CLOCK: [23, WHITE, DARK, 3],
+	PILOT_VALUE: [21, WHITE, DARK, 3],
+	PILOT_RADIO: [20, WHITE, DARK, 3],
+	TOUCH_RADIO: [21, WHITE, DARK, 4],
+	PILOT_SPEAKER: [20, CYAN, DARK, 3],
 }
 
 
@@ -69,7 +97,7 @@ static func build(theme: Theme, fonts: Dictionary[StringName, Font]) -> void:
 		theme.set_color(&"font_color", variation, color)
 		theme.set_color(&"font_outline_color", variation, outline)
 		theme.set_constant(&"outline_size", variation, width)
-		theme.set_constant(&"line_spacing", variation, 0)
+		theme.set_constant(&"line_spacing", variation, TOUCH_RADIO_SPACING if variation == TOUCH_RADIO else 0)
 	theme.set_type_variation(STRIP, &"PanelContainer")
 	var strip: StyleBoxTexture = StyleBoxTexture.new()
 	strip.texture = picture("strip")
@@ -82,6 +110,7 @@ static func build(theme: Theme, fonts: Dictionary[StringName, Font]) -> void:
 	strip.content_margin_bottom = 5.0
 	strip.resource_scene_unique_id = "flight_strip"
 	theme.set_stylebox(&"panel", STRIP, strip)
+	_build_glass(theme)
 	theme.set_type_variation(ROUND, &"Button")
 	for state: StringName in [&"normal", &"hover", &"pressed", &"focus", &"disabled"]:
 		var plate: StyleBoxTexture = StyleBoxTexture.new()
@@ -93,5 +122,35 @@ static func build(theme: Theme, fonts: Dictionary[StringName, Font]) -> void:
 		theme.set_stylebox(state, ROUND, plate)
 	theme.set_type_variation(LINES, &"VBoxContainer")
 	theme.set_constant(&"separation", LINES, 6)
+	theme.set_type_variation(GLASS_LINES, &"VBoxContainer")
+	theme.set_constant(&"separation", GLASS_LINES, GLASS_GAP)
 	theme.set_type_variation(TIGHT, &"VBoxContainer")
 	theme.set_constant(&"separation", TIGHT, -8)
+
+
+static func _build_glass(theme: Theme) -> void:
+	var panels: Dictionary[StringName, String] = {
+		GLASS: "glass", GLASS_TOP: "glass_top", GLASS_TOP_RIGHT: "glass_top_right", GLASS_BOTTOM: "glass_bottom"
+	}
+	for variation: StringName in panels:
+		theme.set_type_variation(variation, &"PanelContainer")
+		var glass: StyleBoxTexture = StyleBoxTexture.new()
+		glass.texture = picture(panels[variation])
+		glass.set_texture_margin_all(20.0)
+		glass.content_margin_left = 20.0
+		glass.content_margin_right = 20.0
+		glass.content_margin_top = 10.0
+		glass.content_margin_bottom = 12.0
+		glass.resource_scene_unique_id = "flight_%s" % panels[variation]
+		theme.set_stylebox(&"panel", variation, glass)
+	theme.set_type_variation(BARE, &"PanelContainer")
+	var bare: StyleBoxEmpty = StyleBoxEmpty.new()
+	bare.resource_scene_unique_id = "flight_bare"
+	theme.set_stylebox(&"panel", BARE, bare)
+	theme.set_type_variation(RULE, &"HSeparator")
+	var rule: StyleBoxLine = StyleBoxLine.new()
+	rule.color = Color(0.52, 0.64, 0.7, 0.55)
+	rule.thickness = 2
+	rule.resource_scene_unique_id = "flight_rule"
+	theme.set_stylebox(&"separator", RULE, rule)
+	theme.set_constant(&"separation", RULE, 3)

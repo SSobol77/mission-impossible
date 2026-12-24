@@ -335,14 +335,14 @@ same window.
 labels: type:feature, area:ui, prio:P0, size:L
 depends: M8-20
 
-**Scope:** Owner request 2026-12-24: the flight looks as in `source_assets/ui/screens/ui_neu_training_design.jpg`: a camera
+**Scope:** Owner request 2026-12-24: the flight looks as in `source_assets/ui/screens/ui_neu_training_design.webp`: a camera
 behind the tail with the horizon in view, and its HUD. It is used in the training flights (dogfight, test flight) and, on a
 computer, in missions. Missions on touch screens keep the view and the controls of M8-19, which the picture of the
 aircraft swap repeats.
 
 **Acceptance criteria**
-- [ ] Camera behind and above the aircraft with horizon and sky; a setting and a key switch to the view from above and back.
-- [ ] HUD of the picture: objectives and clock on glass panels at the top edge, compass band with direction marks and distances, thrust gauge with a climb scale, gunsight with ladder and target label, round map with terrain, north-up letters and view cone, radio box with a wave, status panel with health, altitude band, height, speed and weapons.
-- [ ] Every number on the HUD is a real value of the game.
-- [ ] Missions stay playable with both views; HUD at most 1 ms per frame on average.
-- [ ] Nothing overlaps on the shapes of `tools/probe_layout.sh` in four languages.
+- [x] Camera behind and above the aircraft with horizon and sky; a setting and a key switch to the view from above and back.
+- [x] HUD of the picture: objectives and clock on glass panels at the top edge, compass band with direction marks and distances, thrust gauge with a climb scale, gunsight with ladder and target label, round map with terrain, north-up letters and view cone, radio box with a wave, status panel with health, altitude band, height, speed and weapons.
+- [x] Every number on the HUD is a real value of the game.
+- [x] Missions stay playable with both views; HUD at most 1 ms per frame on average.
+- [x] Nothing overlaps on the shapes of `tools/probe_layout.sh` in four languages.

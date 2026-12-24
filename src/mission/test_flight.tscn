@@ -1,0 +1,8 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://src/flight/flight_sandbox.tscn" id="1_sandbox"]
+[ext_resource type="PackedScene" path="res://src/ui/sandbox/combat_hud.tscn" id="2_hud"]
+
+[node name="TestFlight" instance=ExtResource("1_sandbox")]
+
+[node name="CombatHud" parent="." instance=ExtResource("2_hud")]
