@@ -18,6 +18,8 @@ const FONT_MONO: String = "res://assets/ui/fonts/ui_neu_font_jetbrainsmono_regul
 ## Main menu of the owner's design (M8-13): Rajdhani Bold heading, Roboto Medium buttons (Latin, Cyrillic).
 const FONT_MENU_HEADING: String = "res://assets/ui/fonts/ui_neu_font_rajdhani_bold.ttf"
 const FONT_MENU: String = "res://assets/ui/fonts/ui_neu_font_roboto_medium.ttf"
+## Running text of the campaign map, briefing and hangar (M8-14, UiScreenTheme).
+const FONT_SCREEN_BODY: String = "res://assets/ui/fonts/ui_neu_font_roboto_regular.ttf"
 ## Simplified Chinese fallback (M7-08): static Regular subset of Noto Sans SC, tools/gen_cjk_font.py.
 const FONT_CJK: String = "res://assets/ui/fonts/ui_neu_font_notosanssc_subset.ttf"
 
@@ -47,7 +49,7 @@ const HUD_BANNER: StringName = &"HudBannerLabel"
 const HUD_PROMPT: StringName = &"HudPromptLabel"
 const MONO: StringName = &"MonoLabel"
 const STEPPER: StringName = &"StepperButton"
-## Compact campaign map node (M6-08): small icon and margins so nodes do not overlap on phones.
+## Campaign map node (M6-08), styled in UiScreenTheme.
 const MAP_NODE: StringName = &"MapNodeButton"
 const HUD_PANEL: StringName = &"HudPanel"
 const MENU_BOX: StringName = &"MenuBox"
@@ -121,6 +123,7 @@ static func build() -> Theme:
 	_bars(theme)
 	_tabs(theme, fonts)
 	_sliders(theme)
+	UiScreenTheme.build(theme, fonts)
 	return theme
 
 
@@ -142,7 +145,9 @@ static func _fonts() -> Dictionary[StringName, Font]:
 	code.fallbacks = [body]
 	var menu: FontVariation = _variation(&"font_menu", load(FONT_MENU) as FontFile, {})
 	var menu_heading: FontVariation = _variation(&"font_menu_heading", load(FONT_MENU_HEADING) as FontFile, {})
+	var screen_body: FontVariation = _variation(&"font_screen_body", load(FONT_SCREEN_BODY) as FontFile, {})
 	menu.fallbacks = [semibold]
+	screen_body.fallbacks = [body]
 	menu_heading.fallbacks = [menu]
 	return {
 		&"body": body,
@@ -151,6 +156,7 @@ static func _fonts() -> Dictionary[StringName, Font]:
 		&"mono": code,
 		&"menu": menu,
 		&"menu_heading": menu_heading,
+		&"screen_body": screen_body,
 	}
 
 
@@ -215,16 +221,6 @@ static func _buttons(theme: Theme, fonts: Dictionary[StringName, Font]) -> void:
 	theme.set_type_variation(STEPPER, &"Button")
 	theme.set_font(&"font", STEPPER, fonts[&"heading"])
 	theme.set_font_size(&"font_size", STEPPER, 34)
-	theme.set_type_variation(MAP_NODE, &"Button")
-	theme.set_font_size(&"font_size", MAP_NODE, 24)
-	theme.set_constant(&"icon_max_width", MAP_NODE, 28)
-	theme.set_constant(&"h_separation", MAP_NODE, 6)
-	for state: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed", &"disabled", &"focus"]:
-		var box: StyleBoxFlat = theme.get_stylebox(state, &"Button").duplicate() as StyleBoxFlat
-		box.content_margin_left = 10
-		box.content_margin_right = 10
-		box.resource_scene_unique_id = "map_node_%s" % state
-		theme.set_stylebox(state, MAP_NODE, box)
 
 
 ## Main menu buttons (M8-13): frames cut from the owner's design; every state is a tint of the same

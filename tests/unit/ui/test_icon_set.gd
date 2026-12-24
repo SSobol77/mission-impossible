@@ -54,6 +54,9 @@ const NEUTRAL: PackedStringArray = [
 	"icon_wind",
 	"icon_night",
 	"icon_globe",
+	"icon_zoom_in",
+	"icon_zoom_out",
+	"icon_rotate",
 ]
 const LEGIBLE_PX: int = 32
 
@@ -69,7 +72,7 @@ func test_every_icon_exists_as_texture() -> void:
 
 func test_objective_kinds_have_icons() -> void:
 	for kind: GDScript in [
-		DestroyTargetsDef, ReconTargetsDef, ProtectAssetDef, SurviveForDef, ReachAreaDef, EscortUnitDef
+		DestroyTargetsDef, ReconTargetsDef, ProtectAssetDef, SurviveForDef, ReachAreaDef, EscortUnitDef, HoldPointDef
 	]:
 		var objective: ObjectiveDef = kind.new()
 		assert_object(IconSet.objective_icon(objective)).is_not_null()

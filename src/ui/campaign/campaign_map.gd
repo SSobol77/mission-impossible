@@ -28,8 +28,13 @@ const CINEMATIC: String = "res://src/ui/cinematic/cinematic_screen.tscn"
 const DEFAULT_SLOT: int = 1
 ## Screens narrower than this width / height ratio stack the panel under the map.
 const STACK_BELOW_ASPECT: float = 1.6
-const PANEL_WIDTH: float = 420.0
+const PANEL_WIDTH: float = 432.0
 const PANEL_HEIGHT: float = 420.0
+## The panel follows the height of the map frame, but never gets lower than this.
+const PANEL_MIN_HEIGHT: float = 780.0
+## The act title is set in two lines, split after this dash ("Act I — Border Skies").
+const TITLE_DASH: String = "—"
+const STATUS_COLORS: Array[Color] = [Color(0.55, 0.6, 0.62), Color(0.45, 0.8, 0.36), Color(1.0, 0.79, 0.35)]
 const FLIP_TIME_S: float = 1.4
 const STATUS_KEYS: PackedStringArray = [
 	"CAMPAIGN_STATUS_LOCKED", "CAMPAIGN_STATUS_AVAILABLE", "CAMPAIGN_STATUS_COMPLETED"
@@ -57,6 +62,11 @@ var _layout: BoxContainer
 var _panel: PanelContainer
 var _actions: BoxContainer
 var _act_title: Label
+## Second line of the act title; empty when the title stays in one line.
+var _act_name: Label
+var _emblem: TextureRect
+var _column: VBoxContainer
+var _status_dot: Panel
 var _act_subtitle: Label
 var _credits: Label
 var _sectors: Label
@@ -182,6 +192,8 @@ func select(id: StringName) -> void:
 	var status: CampaignDef.Status = campaign.status(id, state)
 	_mission_title.text = tr(node.title_key)
 	_status.text = tr(STATUS_KEYS[status])
+	_status_dot.self_modulate = STATUS_COLORS[status]
+	view.show_selected(id)
 	var stars: int = state.stars.get(String(id), 0)
 	_stars.text = MissionHud.stars_text(stars)
 	_stars.visible = status == CampaignDef.Status.COMPLETED
@@ -268,7 +280,6 @@ func _notification(what: int) -> void:
 		go_back()
 
 
-## True when the panel sits under the map (tall screens such as 4:3 tablets).
 ## True when the credits line is inside the visible part of the panel text (no scrolling needed).
 func credits_visible() -> bool:
 	var scroll: Control = _credits
@@ -277,6 +288,7 @@ func credits_visible() -> bool:
 	return scroll.get_global_rect().encloses(_credits.get_global_rect())
 
 
+## True when the panel sits under the map (tall screens such as 4:3 tablets).
 func is_stacked() -> bool:
 	return size.y > 0.0 and size.x / size.y < STACK_BELOW_ASPECT
 
@@ -285,21 +297,62 @@ func panel_rect() -> Rect2:
 	return _panel.get_global_rect()
 
 
+## Low panels (phones, and the one under the map on tablets) use small text and one line for the act title.
+func is_tight() -> bool:
+	return is_stacked() or UiScreenTheme.is_compact(size)
+
+
 func _apply_layout() -> void:
 	var stacked: bool = is_stacked()
+	var tight: bool = is_tight()
 	_layout.vertical = stacked
 	# The low, wide panel has Fly and Back side by side, which leaves room for the text above them.
 	_actions.vertical = not stacked
-	_panel.custom_minimum_size = Vector2(0, PANEL_HEIGHT) if stacked else Vector2(PANEL_WIDTH, 0)
 	_panel.size_flags_horizontal = Control.SIZE_FILL if stacked else Control.SIZE_SHRINK_END
-	_panel.size_flags_vertical = Control.SIZE_SHRINK_END if stacked else Control.SIZE_FILL
+	_panel.size_flags_vertical = Control.SIZE_SHRINK_END if stacked else Control.SIZE_SHRINK_CENTER
+	_fit_panel()
+	var act: CampaignActDef = campaign.act(campaign.current_act(state))
+	var title: String = tr(act.title_key) if act != null else ""
+	var split: int = -1 if tight else title.find(TITLE_DASH)
+	_act_title.text = title if split < 0 else title.left(split + TITLE_DASH.length())
+	_act_name.text = "" if split < 0 else title.substr(split + TITLE_DASH.length()).strip_edges()
+	_act_name.visible = _act_name.text != ""
+	_emblem.visible = not tight
+	for child: Node in _column.get_children():
+		if child is HSeparator:
+			(child as HSeparator).visible = not tight and (child.name != &"NameLine" or _act_name.visible)
+	for entry: Array in _labels():
+		var label: Label = entry[0]
+		var variation: StringName = entry[1]
+		label.theme_type_variation = UiScreenTheme.small(variation, tight)
+
+
+func _labels() -> Array[Array]:
+	return [
+		[_act_title, UiScreenTheme.TITLE],
+		[_act_name, UiScreenTheme.TITLE],
+		[_act_subtitle, UiScreenTheme.CYAN_NOTE],
+		[_credits, UiScreenTheme.REWARD],
+		[_sectors, UiScreenTheme.NOTE],
+		[_mission_title, UiScreenTheme.HEADING],
+		[_status, UiScreenTheme.NOTE],
+		[_stars, UiScreenTheme.REWARD],
+		[_requires, UiScreenTheme.DIM_NOTE],
+	]
+
+
+## Beside the map the panel is as tall as the map frame.
+func _fit_panel() -> void:
+	if is_stacked():
+		_panel.custom_minimum_size = Vector2(0, PANEL_HEIGHT)
+		return
+	var room: float = _layout.size.y
+	var height: float = clampf(view.frame_rect().size.y, minf(PANEL_MIN_HEIGHT, room), maxf(room, 0.0))
+	_panel.custom_minimum_size = Vector2(PANEL_WIDTH, height)
 
 
 func _build() -> void:
-	var background: ColorRect = ColorRect.new()
-	background.color = UiKit.INK
-	background.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(background)
+	add_child(UiScreenTheme.backdrop("screen_wall"))
 	var margin: SafeAreaMargin = SafeAreaMargin.new()
 	add_child(margin)
 	_layout = BoxContainer.new()
@@ -311,42 +364,74 @@ func _build() -> void:
 	view.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	view.node_selected.connect(select)
 	view.node_activated.connect(_on_node_activated)
+	view.resized.connect(_fit_panel)
 	_layout.add_child(view)
 	_panel = PanelContainer.new()
 	_panel.name = "Panel"
+	_panel.theme_type_variation = UiScreenTheme.MAP_PANEL
 	_layout.add_child(_panel)
 	# The text scrolls on short (phone) screens; Fly and Back stack so the panel stays narrow (M6-08)
 	# and are pinned under it, always visible (QA F3).
-	var box: VBoxContainer = UiKit.vbox()
-	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_column = UiKit.vbox(UiScreenTheme.COLUMN)
+	_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var act: CampaignActDef = campaign.act(campaign.current_act(state))
-	_act_title = UiKit.label(tr(act.title_key) if act != null else "", UiTheme.TITLE)
-	_act_subtitle = UiKit.label(tr(act.subtitle_key) if act != null else "", UiTheme.DIM)
-	_credits = UiKit.label(tr("CAMPAIGN_CREDITS") % state.credits, UiTheme.REWARD)
 	var held: int = campaign.owners(state).values().count(CampaignDef.BLUE)
-	_sectors = UiKit.label(tr("CAMPAIGN_SECTORS") % [held, campaign.sectors.size()], UiTheme.DIM)
-	_mission_title = UiKit.label("", UiTheme.HEADING)
-	_status = UiKit.label("")
-	_stars = UiKit.label("", UiTheme.REWARD)
-	_requires = UiKit.label("", UiTheme.DIM)
-	for wrapped: Label in [_act_title, _act_subtitle, _credits, _sectors, _mission_title, _status, _stars, _requires]:
-		wrapped.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	for label: Label in [_act_title, _act_subtitle, _credits, _sectors, _mission_title, _status, _stars, _requires]:
-		box.add_child(label)
-	fly_button = UiKit.button(tr("CAMPAIGN_FLY"), fly, UiSounds.CONFIRM)
+	_act_title = UiScreenTheme.label("", UiScreenTheme.TITLE)
+	_act_name = UiScreenTheme.label("", UiScreenTheme.TITLE)
+	_act_subtitle = UiScreenTheme.label(tr(act.subtitle_key) if act != null else "", UiScreenTheme.CYAN_NOTE)
+	_credits = UiKit.label(tr("CAMPAIGN_CREDITS") % state.credits, UiScreenTheme.REWARD)
+	_sectors = UiScreenTheme.label(tr("CAMPAIGN_SECTORS") % [held, campaign.sectors.size()], UiScreenTheme.NOTE)
+	_mission_title = UiScreenTheme.label("", UiScreenTheme.HEADING)
+	_status = UiScreenTheme.label("", UiScreenTheme.NOTE)
+	_stars = UiScreenTheme.label("", UiScreenTheme.REWARD)
+	_requires = UiScreenTheme.label("", UiScreenTheme.DIM_NOTE)
+	_emblem = UiScreenTheme.image(UiScreenTheme.picture("icon_emblem"), Vector2(104, 76))
+	_emblem.modulate = Color(1, 1, 1, 0.6)
+	_column.add_child(_row([_act_title, _emblem]))
+	_column.add_child(HSeparator.new())
+	_column.add_child(_act_name)
+	var name_line: HSeparator = HSeparator.new()
+	name_line.name = "NameLine"
+	_column.add_child(name_line)
+	_column.add_child(_act_subtitle)
+	_column.add_child(HSeparator.new())
+	_column.add_child(_row([_credits, UiScreenTheme.image(UiScreenTheme.picture("icon_medal"), Vector2(30, 42))]))
+	_column.add_child(HSeparator.new())
+	_column.add_child(_sectors)
+	var strip: PanelContainer = PanelContainer.new()
+	strip.theme_type_variation = UiScreenTheme.BRACKETS
+	strip.add_child(_mission_title)
+	_column.add_child(strip)
+	_status_dot = Panel.new()
+	_status_dot.theme_type_variation = UiScreenTheme.DOT
+	_status_dot.custom_minimum_size = Vector2(13, 13)
+	_status_dot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_column.add_child(_row([_status_dot, _status]))
+	_column.add_child(_stars)
+	_column.add_child(_requires)
+	fly_button = UiScreenTheme.button(tr("CAMPAIGN_FLY"), fly, UiSounds.CONFIRM, UiScreenTheme.GOLD_BUTTON)
 	fly_button.name = "FlyButton"
-	back_button = UiKit.button(tr("CAMPAIGN_BACK"), go_back, UiSounds.BACK)
+	back_button = UiScreenTheme.button(tr("CAMPAIGN_BACK"), go_back, UiSounds.BACK, UiScreenTheme.STEEL_BUTTON, "back")
 	back_button.name = "BackButton"
-	cinematics_button = UiKit.button(tr("CAMPAIGN_CINEMATICS"), show_gallery)
+	cinematics_button = UiScreenTheme.button(
+		tr("CAMPAIGN_CINEMATICS"), show_gallery, UiSounds.TAP, UiScreenTheme.STEEL_BUTTON, "film"
+	)
 	cinematics_button.name = "CinematicsButton"
 	cinematics_button.visible = not CinematicSchedule.replayable(state).is_empty()
-	box.add_child(cinematics_button)
+	_column.add_child(cinematics_button)
 	_actions = BoxContainer.new()
 	_actions.theme_type_variation = UiTheme.MENU_BOX
 	for button: Button in [fly_button, back_button]:
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		_actions.add_child(button)
-	_panel.add_child(UiKit.pinned_column(box, _actions))
+	_panel.add_child(UiKit.pinned_column(_column, _actions))
+
+
+static func _row(parts: Array[Control]) -> HBoxContainer:
+	var row: HBoxContainer = UiKit.hbox(UiScreenTheme.ROW)
+	for part: Control in parts:
+		row.add_child(part)
+	return row
 
 
 ## Node buttons in campaign order, then Fly and Back, as one focus loop (gamepad and keyboard).

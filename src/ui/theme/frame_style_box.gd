@@ -18,6 +18,8 @@ extends StyleBox
 @export var border_right: float = 0.0
 @export var border_bottom: float = 0.0
 @export var rim: float = 0.0
+## The picture reaches this far beyond the control's left edge (a plate that starts at the screen edge).
+@export var bleed_left: float = 0.0
 @export var tint: Color = Color.WHITE
 
 
@@ -43,7 +45,7 @@ func _draw(to_canvas_item: RID, rect: Rect2) -> void:
 
 
 func _get_draw_rect(rect: Rect2) -> Rect2:
-	return rect.grow(rim * units_per_pixel)
+	return rect.grow(rim * units_per_pixel).grow_side(SIDE_LEFT, bleed_left)
 
 
 func _get_minimum_size() -> Vector2:

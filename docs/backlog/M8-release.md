@@ -203,3 +203,22 @@ ID, file names, the signalling address and the save directory keep the old techn
 _Status (M8-13): user data stays in `app_userdata/Sky Clans` through `application/config/custom_user_dir_name`. `probe_layout`
 finds no issue in the menu, settings and slot pages on 7 screen shapes in en, pl, ru, zh-Hans and pseudolocalised text.
 Open owner steps: upload `docs/store/web/skies-of-clans/` to glaeron.com; recapture the store screenshots with the new menu._
+
+## [M8-14] Campaign map, briefing and hangar after the owner's pictures
+labels: type:feature, area:ui, prio:P0, size:L
+depends: M8-13
+
+**Scope:** Owner request 2026-12-24: the next menu pages follow the owner's pictures one to one
+(`source_assets/ui/screens/ui_neu_{map,briefing,hangar}_design.*`). Texts, numbers, sector colours, mission terrain and
+aircraft stay live game data; what the pictures only suggest (unreadable small print, hidden names) comes from the game.
+
+**Acceptance criteria**
+- [x] Campaign map: framed relief map with sectors in the colour of their owner, front line, mission nodes, details panel with stars, rewards and credits, gold and steel-blue buttons.
+- [x] Briefing: aerial picture of the mission's real terrain with rulers, compass, route, numbered targets and recon area; title, text, objectives, recommended role and aircraft on the metal wall.
+- [x] Hangar: the selected aircraft as a 3D model on the turntable (drag, zoom, rotate), aircraft list with the active badge, segmented stat bars, details with upgrades and level lamps.
+- [x] All texts are live in four languages; touch targets stay at least 48 dp and nothing leaves the screen on the shapes of `tools/probe_layout.sh`.
+- [x] Every campaign mission and Blue aircraft has its briefing picture (test).
+
+_Status (M8-14): `tools/probe_layout.sh` finds no issue on the three screens on 7 screen shapes in en, pl, ru, zh-Hans and
+pseudolocalised text. The aircraft in the hangar is the game's model, not the painted one. Phones: the turntable lies
+behind the stat bars, because the buttons keep 48 dp. Open: the store screenshots still show the old screens._

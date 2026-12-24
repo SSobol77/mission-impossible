@@ -464,3 +464,65 @@ assets/ui/screens/ui_neu_menu_button_right.png | python3 tools/gen_menu_art.py
 assets/ui/screens/ui_neu_menu_button_small.png | python3 tools/gen_menu_art.py
 assets/ui/screens/ui_neu_menu_button_foot.png | python3 tools/gen_menu_art.py
 assets/ui/screens/ui_neu_menu_button_globe.png | python3 tools/gen_menu_art.py
+assets/ui/icons/ui_neu_icon_rotate.svg | python3 tools/gen_icons.py
+assets/ui/icons/ui_neu_icon_zoom_in.svg | python3 tools/gen_icons.py
+assets/ui/icons/ui_neu_icon_zoom_out.svg | python3 tools/gen_icons.py
+assets/ui/screens/ui_neu_briefing_frame.png | python3 tools/gen_screen_art.py
+assets/ui/screens/ui_neu_briefing_text.png | python3 tools/gen_screen_art.py
+assets/ui/screens/ui_neu_button_gold.png | python3 tools/gen_screen_art.py
+assets/ui/screens/ui_neu_button_steel.png | python3 tools/gen_screen_art.py
+assets/ui/screens/ui_neu_hangar_active.png | python3 tools/gen_screen_art.py
+assets/ui/screens/ui_neu_hangar_details.png | python3 tools/gen_screen_art.py
+assets/ui/screens/ui_neu_hangar_room.png | python3 tools/gen_screen_art.py
+assets/ui/screens/ui_neu_hangar_stats.png | python3 tools/gen_screen_art.py
+assets/ui/screens/ui_neu_hangar_title.png | python3 tools/gen_screen_art.py
+assets/ui/screens/ui_neu_icon_armor.png | python3 tools/gen_screen_art.py
+assets/ui/screens/ui_neu_icon_back.png | python3 tools/gen_screen_art.py
+assets/ui/screens/ui_neu_icon_camera.png | python3 tools/gen_screen_art.py
+assets/ui/screens/ui_neu_icon_chevrons.png | python3 tools/gen_screen_art.py
+assets/ui/screens/ui_neu_icon_crosshair.png | python3 tools/gen_screen_art.py
+assets/ui/screens/ui_neu_icon_eagle.png | python3 tools/gen_screen_art.py
+assets/ui/screens/ui_neu_icon_emblem.png | python3 tools/gen_screen_art.py
+assets/ui/screens/ui_neu_icon_engine.png | python3 tools/gen_screen_art.py
+assets/ui/screens/ui_neu_icon_film.png | python3 tools/gen_screen_art.py
+assets/ui/screens/ui_neu_icon_medal.png | python3 tools/gen_screen_art.py
+assets/ui/screens/ui_neu_icon_star.png | python3 tools/gen_screen_art.py
+assets/ui/screens/ui_neu_icon_target.png | python3 tools/gen_screen_art.py
+assets/ui/screens/ui_neu_icon_weapons.png | python3 tools/gen_screen_art.py
+assets/ui/screens/ui_neu_map_frame.png | python3 tools/gen_screen_art.py
+assets/ui/screens/ui_neu_map_node.png | python3 tools/gen_screen_art.py
+assets/ui/screens/ui_neu_map_node_selected.png | python3 tools/gen_screen_art.py
+assets/ui/screens/ui_neu_map_panel.png | python3 tools/gen_screen_art.py
+assets/ui/screens/ui_neu_map_shield.png | python3 tools/gen_screen_art.py
+assets/ui/screens/ui_neu_map_terrain.png | python3 tools/gen_screen_art.py
+assets/ui/screens/ui_neu_screen_wall.png | python3 tools/gen_screen_art.py
+assets/ui/briefing/ui_blu_side_blue_bomber_t1.png | res://tools/gen_briefing_art.tscn
+assets/ui/briefing/ui_blu_side_blue_bomber_t2.png | res://tools/gen_briefing_art.tscn
+assets/ui/briefing/ui_blu_side_blue_bomber_t3.png | res://tools/gen_briefing_art.tscn
+assets/ui/briefing/ui_blu_side_blue_fighter_t1.png | res://tools/gen_briefing_art.tscn
+assets/ui/briefing/ui_blu_side_blue_fighter_t2.png | res://tools/gen_briefing_art.tscn
+assets/ui/briefing/ui_blu_side_blue_fighter_t3.png | res://tools/gen_briefing_art.tscn
+assets/ui/briefing/ui_blu_side_blue_scout_t1.png | res://tools/gen_briefing_art.tscn
+assets/ui/briefing/ui_blu_side_blue_scout_t2.png | res://tools/gen_briefing_art.tscn
+assets/ui/briefing/ui_blu_side_blue_scout_t3.png | res://tools/gen_briefing_art.tscn
+assets/ui/briefing/ui_neu_briefing_m00.jpg | res://tools/gen_briefing_art.tscn
+assets/ui/briefing/ui_neu_briefing_m01.jpg | res://tools/gen_briefing_art.tscn
+assets/ui/briefing/ui_neu_briefing_m02.jpg | res://tools/gen_briefing_art.tscn
+assets/ui/briefing/ui_neu_briefing_m03.jpg | res://tools/gen_briefing_art.tscn
+assets/ui/briefing/ui_neu_briefing_m04.jpg | res://tools/gen_briefing_art.tscn
+assets/ui/briefing/ui_neu_briefing_m05.jpg | res://tools/gen_briefing_art.tscn
+assets/ui/briefing/ui_neu_briefing_m06.jpg | res://tools/gen_briefing_art.tscn
+assets/ui/briefing/ui_neu_briefing_m07.jpg | res://tools/gen_briefing_art.tscn
+assets/ui/briefing/ui_neu_briefing_m08.jpg | res://tools/gen_briefing_art.tscn
+assets/ui/briefing/ui_neu_briefing_m09.jpg | res://tools/gen_briefing_art.tscn
+assets/ui/briefing/ui_neu_briefing_m10.jpg | res://tools/gen_briefing_art.tscn
+assets/ui/briefing/ui_neu_briefing_m11.jpg | res://tools/gen_briefing_art.tscn
+assets/ui/briefing/ui_neu_briefing_m12.jpg | res://tools/gen_briefing_art.tscn
+assets/ui/briefing/ui_neu_briefing_m13.jpg | res://tools/gen_briefing_art.tscn
+assets/ui/briefing/ui_neu_briefing_m14.jpg | res://tools/gen_briefing_art.tscn
+assets/ui/briefing/ui_neu_briefing_m15.jpg | res://tools/gen_briefing_art.tscn
+assets/ui/briefing/ui_neu_briefing_m16.jpg | res://tools/gen_briefing_art.tscn
+assets/ui/briefing/ui_neu_briefing_m17.jpg | res://tools/gen_briefing_art.tscn
+assets/ui/briefing/ui_neu_briefing_m18.jpg | res://tools/gen_briefing_art.tscn
+assets/ui/briefing/ui_neu_briefing_m19.jpg | res://tools/gen_briefing_art.tscn
+assets/ui/briefing/ui_neu_briefing_m20.jpg | res://tools/gen_briefing_art.tscn
