@@ -7265,6 +7265,10 @@ INSERT INTO "artifact_changes" VALUES(158,'tools/gen_dialog_art.py','modified',N
 INSERT INTO "artifact_changes" VALUES(158,'tools/gen_dialog_art_manifest.json','modified',NULL,0,8);
 INSERT INTO "artifact_changes" VALUES(158,'tools/gen_flight_hud_art.py','added',NULL,335,0);
 INSERT INTO "artifact_changes" VALUES(158,'tools/gen_flight_hud_art_manifest.json','added',NULL,27,0);
+INSERT INTO "artifact_changes" VALUES(159,'CHANGELOG.md','modified',NULL,1,0);
+INSERT INTO "artifact_changes" VALUES(159,'src/flight/aircraft.tscn','modified',NULL,12,1);
+INSERT INTO "artifact_changes" VALUES(159,'src/ui/hud/offscreen_indicators.gd','modified',NULL,14,1);
+INSERT INTO "artifact_changes" VALUES(159,'tests/integration/ui/test_mission_hud.gd','modified',NULL,17,0);
 CREATE TABLE artifact_dependencies (
     from_path TEXT NOT NULL REFERENCES artifacts(path),
     to_path   TEXT NOT NULL,                       -- may point to a not-yet-indexed path
@@ -12608,7 +12612,7 @@ INSERT INTO "artifacts" VALUES('tools/make_placeholder_png.py','tool','tools','a
 INSERT INTO "artifacts" VALUES('.gitattributes','other','root','deleted',3,142);
 INSERT INTO "artifacts" VALUES('.gitignore','other','root','deleted',3,108);
 INSERT INTO "artifacts" VALUES('ASSETS_LICENSES.md','doc','root','deleted',3,157);
-INSERT INTO "artifacts" VALUES('CHANGELOG.md','doc','root','deleted',3,158);
+INSERT INTO "artifacts" VALUES('CHANGELOG.md','doc','root','deleted',3,159);
 INSERT INTO "artifacts" VALUES('project.godot','config','root','active',4,150);
 INSERT INTO "artifacts" VALUES('src/ui/boot/boot.gd','script','ui','active',4,157);
 INSERT INTO "artifacts" VALUES('src/ui/boot/boot.tscn','scene','ui','active',4,4);
@@ -13803,7 +13807,7 @@ INSERT INTO "artifacts" VALUES('tests/unit/flight/test_flight_model.gd.uid','tes
 INSERT INTO "artifacts" VALUES('tests/unit/flight/test_altitude_transitions.gd','test','unit','active',17,157);
 INSERT INTO "artifacts" VALUES('tests/unit/flight/test_altitude_transitions.gd.uid','test','unit','deleted',17,17);
 INSERT INTO "artifacts" VALUES('src/flight/aircraft.gd','script','flight','active',18,157);
-INSERT INTO "artifacts" VALUES('src/flight/aircraft.tscn','scene','flight','active',18,32);
+INSERT INTO "artifacts" VALUES('src/flight/aircraft.tscn','scene','flight','active',18,159);
 INSERT INTO "artifacts" VALUES('tests/integration/flight/test_aircraft_scene.gd','test','integration','active',18,157);
 INSERT INTO "artifacts" VALUES('assets/aircraft/blue/fighter_t1/ac_blu_fighter_t1.glb','asset','aircraft','active',18,63);
 INSERT INTO "artifacts" VALUES('assets/palette/pal_neu_material.tres','asset','palette','active',18,63);
@@ -14344,9 +14348,9 @@ INSERT INTO "artifacts" VALUES('src/mission/mission_sandbox.tscn','scene','missi
 INSERT INTO "artifacts" VALUES('src/ui/hud/hud_contacts.gd','script','ui','active',41,157);
 INSERT INTO "artifacts" VALUES('src/ui/hud/lock_warning.gd','script','ui','active',41,157);
 INSERT INTO "artifacts" VALUES('src/ui/hud/mission_hud.gd','script','ui','active',41,158);
-INSERT INTO "artifacts" VALUES('src/ui/hud/offscreen_indicators.gd','script','ui','active',41,158);
+INSERT INTO "artifacts" VALUES('src/ui/hud/offscreen_indicators.gd','script','ui','active',41,159);
 INSERT INTO "artifacts" VALUES('src/ui/hud/radar_view.gd','script','ui','active',41,158);
-INSERT INTO "artifacts" VALUES('tests/integration/ui/test_mission_hud.gd','test','integration','active',41,158);
+INSERT INTO "artifacts" VALUES('tests/integration/ui/test_mission_hud.gd','test','integration','active',41,159);
 INSERT INTO "artifacts" VALUES('tools/probe_hud.gd','tool','tools','active',41,157);
 INSERT INTO "artifacts" VALUES('tools/probe_hud.tscn','tool','tools','active',41,41);
 INSERT INTO "artifacts" VALUES('src/mission/mission_controller.gd.uid','other','mission','deleted',41,41);
@@ -16451,36 +16455,36 @@ INSERT INTO "artifacts" VALUES('tools/capture_flight_hud.gd','tool','tools','act
 INSERT INTO "artifacts" VALUES('tools/capture_flight_hud.tscn','tool','tools','active',158,158);
 INSERT INTO "artifacts" VALUES('tools/gen_flight_hud_art.py','tool','tools','active',158,158);
 INSERT INTO "artifacts" VALUES('tools/gen_flight_hud_art_manifest.json','tool','tools','active',158,158);
-INSERT INTO "artifacts" VALUES('assets/ui/hud/ui_neu_hud_icon_bullet.png.import','asset','ui','active',158,158);
-INSERT INTO "artifacts" VALUES('assets/ui/hud/ui_neu_hud_icon_camera.png.import','asset','ui','active',158,158);
-INSERT INTO "artifacts" VALUES('assets/ui/hud/ui_neu_hud_icon_minus.png.import','asset','ui','active',158,158);
-INSERT INTO "artifacts" VALUES('assets/ui/hud/ui_neu_hud_icon_pause.png.import','asset','ui','active',158,158);
-INSERT INTO "artifacts" VALUES('assets/ui/hud/ui_neu_hud_icon_plus.png.import','asset','ui','active',158,158);
-INSERT INTO "artifacts" VALUES('assets/ui/hud/ui_neu_hud_icon_rocket.png.import','asset','ui','active',158,158);
-INSERT INTO "artifacts" VALUES('assets/ui/hud/ui_neu_hud_star.png.import','asset','ui','active',158,158);
-INSERT INTO "artifacts" VALUES('assets/ui/hud/ui_neu_hud_star_empty.png.import','asset','ui','active',158,158);
-INSERT INTO "artifacts" VALUES('assets/ui/hud/ui_neu_hud_stick_arrow.png.import','asset','ui','active',158,158);
-INSERT INTO "artifacts" VALUES('assets/ui/hud/ui_neu_hud_stick_base.png.import','asset','ui','active',158,158);
-INSERT INTO "artifacts" VALUES('assets/ui/hud/ui_neu_hud_stick_beam.png.import','asset','ui','active',158,158);
-INSERT INTO "artifacts" VALUES('assets/ui/hud/ui_neu_hud_stick_knob.png.import','asset','ui','active',158,158);
-INSERT INTO "artifacts" VALUES('assets/ui/hud/ui_neu_hud_stick_wave.png.import','asset','ui','active',158,158);
-INSERT INTO "artifacts" VALUES('assets/ui/hud/ui_neu_hud_strip.png.import','asset','ui','active',158,158);
-INSERT INTO "artifacts" VALUES('assets/ui/hud/ui_neu_hud_touch_button.png.import','asset','ui','active',158,158);
-INSERT INTO "artifacts" VALUES('assets/ui/hud/ui_neu_hud_touch_fire.png.import','asset','ui','active',158,158);
-INSERT INTO "artifacts" VALUES('assets/ui/hud/ui_neu_hud_touch_fire_ring.png.import','asset','ui','active',158,158);
-INSERT INTO "artifacts" VALUES('assets/ui/hud/ui_neu_hud_touch_knob.png.import','asset','ui','active',158,158);
-INSERT INTO "artifacts" VALUES('assets/ui/hud/ui_neu_hud_touch_lever.png.import','asset','ui','active',158,158);
-INSERT INTO "artifacts" VALUES('assets/ui/hud/ui_neu_hud_touch_lever_bracket.png.import','asset','ui','active',158,158);
-INSERT INTO "artifacts" VALUES('assets/ui/hud/ui_neu_hud_touch_pause.png.import','asset','ui','active',158,158);
-INSERT INTO "artifacts" VALUES('assets/ui/hud/ui_neu_hud_watch.png.import','asset','ui','active',158,158);
-INSERT INTO "artifacts" VALUES('src/ui/hud/components/hud_status_panel.gd.uid','other','ui','active',158,158);
-INSERT INTO "artifacts" VALUES('src/ui/hud/gold_text.gdshader.uid','other','ui','active',158,158);
-INSERT INTO "artifacts" VALUES('src/ui/theme/ui_flight_theme.gd.uid','other','ui','active',158,158);
-INSERT INTO "artifacts" VALUES('src/ui/touch/control_hint.gd.uid','other','ui','active',158,158);
-INSERT INTO "artifacts" VALUES('src/ui/touch/control_keys.gd.uid','other','ui','active',158,158);
-INSERT INTO "artifacts" VALUES('src/ui/touch/control_motion.gd.uid','other','ui','active',158,158);
-INSERT INTO "artifacts" VALUES('tests/unit/ui/test_control_motion.gd.uid','test','unit','active',158,158);
-INSERT INTO "artifacts" VALUES('tools/capture_flight_hud.gd.uid','tool','tools','active',158,158);
+INSERT INTO "artifacts" VALUES('assets/ui/hud/ui_neu_hud_icon_bullet.png.import','asset','ui','deleted',158,158);
+INSERT INTO "artifacts" VALUES('assets/ui/hud/ui_neu_hud_icon_camera.png.import','asset','ui','deleted',158,158);
+INSERT INTO "artifacts" VALUES('assets/ui/hud/ui_neu_hud_icon_minus.png.import','asset','ui','deleted',158,158);
+INSERT INTO "artifacts" VALUES('assets/ui/hud/ui_neu_hud_icon_pause.png.import','asset','ui','deleted',158,158);
+INSERT INTO "artifacts" VALUES('assets/ui/hud/ui_neu_hud_icon_plus.png.import','asset','ui','deleted',158,158);
+INSERT INTO "artifacts" VALUES('assets/ui/hud/ui_neu_hud_icon_rocket.png.import','asset','ui','deleted',158,158);
+INSERT INTO "artifacts" VALUES('assets/ui/hud/ui_neu_hud_star.png.import','asset','ui','deleted',158,158);
+INSERT INTO "artifacts" VALUES('assets/ui/hud/ui_neu_hud_star_empty.png.import','asset','ui','deleted',158,158);
+INSERT INTO "artifacts" VALUES('assets/ui/hud/ui_neu_hud_stick_arrow.png.import','asset','ui','deleted',158,158);
+INSERT INTO "artifacts" VALUES('assets/ui/hud/ui_neu_hud_stick_base.png.import','asset','ui','deleted',158,158);
+INSERT INTO "artifacts" VALUES('assets/ui/hud/ui_neu_hud_stick_beam.png.import','asset','ui','deleted',158,158);
+INSERT INTO "artifacts" VALUES('assets/ui/hud/ui_neu_hud_stick_knob.png.import','asset','ui','deleted',158,158);
+INSERT INTO "artifacts" VALUES('assets/ui/hud/ui_neu_hud_stick_wave.png.import','asset','ui','deleted',158,158);
+INSERT INTO "artifacts" VALUES('assets/ui/hud/ui_neu_hud_strip.png.import','asset','ui','deleted',158,158);
+INSERT INTO "artifacts" VALUES('assets/ui/hud/ui_neu_hud_touch_button.png.import','asset','ui','deleted',158,158);
+INSERT INTO "artifacts" VALUES('assets/ui/hud/ui_neu_hud_touch_fire.png.import','asset','ui','deleted',158,158);
+INSERT INTO "artifacts" VALUES('assets/ui/hud/ui_neu_hud_touch_fire_ring.png.import','asset','ui','deleted',158,158);
+INSERT INTO "artifacts" VALUES('assets/ui/hud/ui_neu_hud_touch_knob.png.import','asset','ui','deleted',158,158);
+INSERT INTO "artifacts" VALUES('assets/ui/hud/ui_neu_hud_touch_lever.png.import','asset','ui','deleted',158,158);
+INSERT INTO "artifacts" VALUES('assets/ui/hud/ui_neu_hud_touch_lever_bracket.png.import','asset','ui','deleted',158,158);
+INSERT INTO "artifacts" VALUES('assets/ui/hud/ui_neu_hud_touch_pause.png.import','asset','ui','deleted',158,158);
+INSERT INTO "artifacts" VALUES('assets/ui/hud/ui_neu_hud_watch.png.import','asset','ui','deleted',158,158);
+INSERT INTO "artifacts" VALUES('src/ui/hud/components/hud_status_panel.gd.uid','other','ui','deleted',158,158);
+INSERT INTO "artifacts" VALUES('src/ui/hud/gold_text.gdshader.uid','other','ui','deleted',158,158);
+INSERT INTO "artifacts" VALUES('src/ui/theme/ui_flight_theme.gd.uid','other','ui','deleted',158,158);
+INSERT INTO "artifacts" VALUES('src/ui/touch/control_hint.gd.uid','other','ui','deleted',158,158);
+INSERT INTO "artifacts" VALUES('src/ui/touch/control_keys.gd.uid','other','ui','deleted',158,158);
+INSERT INTO "artifacts" VALUES('src/ui/touch/control_motion.gd.uid','other','ui','deleted',158,158);
+INSERT INTO "artifacts" VALUES('tests/unit/ui/test_control_motion.gd.uid','test','unit','deleted',158,158);
+INSERT INTO "artifacts" VALUES('tools/capture_flight_hud.gd.uid','tool','tools','deleted',158,158);
 CREATE TABLE decisions (
     id       TEXT PRIMARY KEY,                     -- 'ADR-001', 'D-5'
     title    TEXT NOT NULL,
@@ -23567,6 +23571,10 @@ INSERT INTO "issue_artifacts" VALUES('M8-19','tools/gen_dialog_art.py',158);
 INSERT INTO "issue_artifacts" VALUES('M8-19','tools/gen_dialog_art_manifest.json',158);
 INSERT INTO "issue_artifacts" VALUES('M8-19','tools/gen_flight_hud_art.py',158);
 INSERT INTO "issue_artifacts" VALUES('M8-19','tools/gen_flight_hud_art_manifest.json',158);
+INSERT INTO "issue_artifacts" VALUES('M8-19','CHANGELOG.md',159);
+INSERT INTO "issue_artifacts" VALUES('M8-19','src/flight/aircraft.tscn',159);
+INSERT INTO "issue_artifacts" VALUES('M8-19','src/ui/hud/offscreen_indicators.gd',159);
+INSERT INTO "issue_artifacts" VALUES('M8-19','tests/integration/ui/test_mission_hud.gd',159);
 CREATE TABLE issue_dependencies (
     issue_id      TEXT NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
     depends_on_id TEXT NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
@@ -23854,7 +23862,7 @@ INSERT INTO "issues" VALUES('M8-15','M8','Multiplayer windows and save slots aft
 INSERT INTO "issues" VALUES('M8-16','M8','Textured model for the Blue T1 fighter','["area:art", "prio:P1", "size:M", "type:feature"]',266,'done','2026-12-24T10:04:08+00:00');
 INSERT INTO "issues" VALUES('M8-17','M8','Pause, results, help, credits, cinematics, settings and touch controls after the owner''s pictures','["area:ui", "prio:P0", "size:L", "type:feature"]',267,'done','2026-12-24T10:53:00+00:00');
 INSERT INTO "issues" VALUES('M8-18','M8','Proprietary licence instead of GPL-2.0','["area:platform", "prio:P0", "size:S", "type:docs"]',NULL,'done','2026-12-24T11:23:29+00:00');
-INSERT INTO "issues" VALUES('M8-19','M8','Flight controls and mission HUD after the owner''s picture, on phones, tablets and computers','["area:ui", "prio:P0", "size:L", "type:feature"]',NULL,'in_progress','2026-12-24T12:07:44+00:00');
+INSERT INTO "issues" VALUES('M8-19','M8','Flight controls and mission HUD after the owner''s picture, on phones, tablets and computers','["area:ui", "prio:P0", "size:L", "type:feature"]',NULL,'done','2026-12-24T12:07:46+00:00');
 CREATE TABLE meta (
     key   TEXT PRIMARY KEY,
     value TEXT NOT NULL
@@ -24054,7 +24062,7 @@ INSERT INTO "runs" VALUES(155,'M8-17','implementation','ssobol77/project-thread-
 INSERT INTO "runs" VALUES(156,'M8-17','implementation','ssobol77/project-thread-m2hn29','origin/develop','95534371ccbe388fe0e251658a72ee0ec2abdab9fda2cd4bc1a883f81aa6781c',NULL,'claude','2026-12-24T10:52:58+00:00','2026-12-24T10:53:00+00:00','done','Review pass: battle stays visible behind pause and results, Back on the screen for short settings tabs, choice arrow inside the frame, test isolation',NULL,NULL);
 INSERT INTO "runs" VALUES(157,'M8-18','implementation','ssobol77/project-thread-m2hn29','origin/develop','5df5940834f581f727e83dc0152286330b6b7e31b6a6ce259f269a66ee09b59f',NULL,'claude','2026-12-24T11:23:27+00:00','2026-12-24T11:23:29+00:00','done','GPL-2.0 replaced by the proprietary notice of Glaeron LLC: LICENSE, SPDX lines, credits, terms, store documents, packages',358,0);
 INSERT INTO "runs" VALUES(158,'M8-19','implementation','ssobol77/project-thread-m2hn29','origin/develop','14491a922b344ab0ad4c9b8489e5b5a906c1aa080cd216b060295cf9200ecf91',NULL,'claude','2026-12-24T11:59:08+00:00','2026-12-24T12:01:11+00:00','done','Flight controls and mission HUD rebuilt 1:1 from the owner''s picture with animation; instruments with key names on computers',1175,0);
-INSERT INTO "runs" VALUES(159,'M8-19','implementation','ssobol77/project-thread-m2hn29',NULL,NULL,NULL,'claude','2026-12-24T12:07:44+00:00',NULL,NULL,'',NULL,NULL);
+INSERT INTO "runs" VALUES(159,'M8-19','implementation','ssobol77/project-thread-m2hn29','HEAD~1','87489c2dbd37b8918695c0386a947d751cda0e9e5633cb898b8b7ac3b901628f',NULL,'claude','2026-12-24T12:07:44+00:00','2026-12-24T12:07:46+00:00','done','Target arrows keep clear of the aircraft and the controls; round muzzle flash',164,0);
 CREATE TABLE symbols (
     path TEXT NOT NULL REFERENCES artifacts(path),
     name TEXT NOT NULL,
@@ -27531,22 +27539,23 @@ INSERT INTO "symbols" VALUES('src/ui/hud/mission_hud.gd','SPEAKER_KEYS','const',
 INSERT INTO "symbols" VALUES('src/ui/hud/mission_hud.gd','GOLD_TEXT','const',44);
 INSERT INTO "symbols" VALUES('src/ui/hud/mission_hud.gd','COMPONENTS','const',45);
 INSERT INTO "symbols" VALUES('src/ui/hud/offscreen_indicators.gd','OffscreenIndicators','class_name',8);
-INSERT INTO "symbols" VALUES('src/ui/hud/offscreen_indicators.gd','_ready','func',38);
-INSERT INTO "symbols" VALUES('src/ui/hud/offscreen_indicators.gd','_process','func',43);
-INSERT INTO "symbols" VALUES('src/ui/hud/offscreen_indicators.gd','take_draw_usec','func',50);
-INSERT INTO "symbols" VALUES('src/ui/hud/offscreen_indicators.gd','_draw','func',54);
-INSERT INTO "symbols" VALUES('src/ui/hud/offscreen_indicators.gd','_draw_content','func',64);
-INSERT INTO "symbols" VALUES('src/ui/hud/offscreen_indicators.gd','_draw_shapes','func',77);
-INSERT INTO "symbols" VALUES('src/ui/hud/offscreen_indicators.gd','_draw_mark','func',114);
-INSERT INTO "symbols" VALUES('src/ui/hud/offscreen_indicators.gd','shaped','func',136);
-INSERT INTO "symbols" VALUES('src/ui/hud/offscreen_indicators.gd','distance_text','func',150);
-INSERT INTO "symbols" VALUES('src/ui/hud/offscreen_indicators.gd','arrow_rect','func',157);
-INSERT INTO "symbols" VALUES('src/ui/hud/offscreen_indicators.gd','_label_position','func',163);
-INSERT INTO "symbols" VALUES('src/ui/hud/offscreen_indicators.gd','clear_of','func',171);
-INSERT INTO "symbols" VALUES('src/ui/hud/offscreen_indicators.gd','_covers_any','func',182);
-INSERT INTO "symbols" VALUES('src/ui/hud/offscreen_indicators.gd','_beside','func',193);
-INSERT INTO "symbols" VALUES('src/ui/hud/offscreen_indicators.gd','_add_arrow','func',222);
-INSERT INTO "symbols" VALUES('src/ui/hud/offscreen_indicators.gd','_arrow','func',231);
+INSERT INTO "symbols" VALUES('src/ui/hud/offscreen_indicators.gd','_ready','func',43);
+INSERT INTO "symbols" VALUES('src/ui/hud/offscreen_indicators.gd','_process','func',48);
+INSERT INTO "symbols" VALUES('src/ui/hud/offscreen_indicators.gd','take_draw_usec','func',55);
+INSERT INTO "symbols" VALUES('src/ui/hud/offscreen_indicators.gd','_draw','func',59);
+INSERT INTO "symbols" VALUES('src/ui/hud/offscreen_indicators.gd','_draw_content','func',69);
+INSERT INTO "symbols" VALUES('src/ui/hud/offscreen_indicators.gd','_draw_shapes','func',82);
+INSERT INTO "symbols" VALUES('src/ui/hud/offscreen_indicators.gd','_draw_mark','func',121);
+INSERT INTO "symbols" VALUES('src/ui/hud/offscreen_indicators.gd','aircraft_rect','func',143);
+INSERT INTO "symbols" VALUES('src/ui/hud/offscreen_indicators.gd','shaped','func',149);
+INSERT INTO "symbols" VALUES('src/ui/hud/offscreen_indicators.gd','distance_text','func',163);
+INSERT INTO "symbols" VALUES('src/ui/hud/offscreen_indicators.gd','arrow_rect','func',170);
+INSERT INTO "symbols" VALUES('src/ui/hud/offscreen_indicators.gd','_label_position','func',176);
+INSERT INTO "symbols" VALUES('src/ui/hud/offscreen_indicators.gd','clear_of','func',184);
+INSERT INTO "symbols" VALUES('src/ui/hud/offscreen_indicators.gd','_covers_any','func',195);
+INSERT INTO "symbols" VALUES('src/ui/hud/offscreen_indicators.gd','_beside','func',206);
+INSERT INTO "symbols" VALUES('src/ui/hud/offscreen_indicators.gd','_add_arrow','func',235);
+INSERT INTO "symbols" VALUES('src/ui/hud/offscreen_indicators.gd','_arrow','func',244);
 INSERT INTO "symbols" VALUES('src/ui/hud/offscreen_indicators.gd','ARROW_SIZE','const',10);
 INSERT INTO "symbols" VALUES('src/ui/hud/offscreen_indicators.gd','BAND_LETTERS','const',12);
 INSERT INTO "symbols" VALUES('src/ui/hud/offscreen_indicators.gd','LABEL_SIZE','const',13);
@@ -27556,6 +27565,7 @@ INSERT INTO "symbols" VALUES('src/ui/hud/offscreen_indicators.gd','LABEL_CACHE_M
 INSERT INTO "symbols" VALUES('src/ui/hud/offscreen_indicators.gd','AVOID_STEP','const',19);
 INSERT INTO "symbols" VALUES('src/ui/hud/offscreen_indicators.gd','AVOID_MAX_SHARE','const',20);
 INSERT INTO "symbols" VALUES('src/ui/hud/offscreen_indicators.gd','AVOID_CENTER_SHARE','const',22);
+INSERT INTO "symbols" VALUES('src/ui/hud/offscreen_indicators.gd','AIRCRAFT_SHARE','const',25);
 INSERT INTO "symbols" VALUES('src/ui/hud/radar_view.gd','RadarView','class_name',10);
 INSERT INTO "symbols" VALUES('src/ui/hud/radar_view.gd','_ready','func',31);
 INSERT INTO "symbols" VALUES('src/ui/hud/radar_view.gd','_process','func',35);
@@ -29739,9 +29749,10 @@ INSERT INTO "symbols" VALUES('tests/integration/ui/test_mission_hud.gd','test_ra
 INSERT INTO "symbols" VALUES('tests/integration/ui/test_mission_hud.gd','test_enlarged_text_keeps_the_status_panel_on_screen','func',338);
 INSERT INTO "symbols" VALUES('tests/integration/ui/test_mission_hud.gd','test_wrong_band_hint_uses_the_translated_band_name','func',351);
 INSERT INTO "symbols" VALUES('tests/integration/ui/test_mission_hud.gd','test_edge_arrows_keep_clear_of_text','func',360);
-INSERT INTO "symbols" VALUES('tests/integration/ui/test_mission_hud.gd','_arrow_overlaps','func',381);
-INSERT INTO "symbols" VALUES('tests/integration/ui/test_mission_hud.gd','test_formatting_helpers','func',386);
-INSERT INTO "symbols" VALUES('tests/integration/ui/test_mission_hud.gd','test_computer_shows_the_controls_as_instruments','func',400);
+INSERT INTO "symbols" VALUES('tests/integration/ui/test_mission_hud.gd','test_edge_arrows_cover_neither_controls_nor_the_aircraft','func',381);
+INSERT INTO "symbols" VALUES('tests/integration/ui/test_mission_hud.gd','_arrow_overlaps','func',398);
+INSERT INTO "symbols" VALUES('tests/integration/ui/test_mission_hud.gd','test_formatting_helpers','func',403);
+INSERT INTO "symbols" VALUES('tests/integration/ui/test_mission_hud.gd','test_computer_shows_the_controls_as_instruments','func',417);
 INSERT INTO "symbols" VALUES('tests/integration/ui/test_mission_hud.gd','SCENE','const',5);
 INSERT INTO "symbols" VALUES('tests/integration/ui/test_mission_hud.gd','DT','const',7);
 INSERT INTO "symbols" VALUES('tests/integration/ui/test_mobile_lifecycle.gd','before_test','func',7);
