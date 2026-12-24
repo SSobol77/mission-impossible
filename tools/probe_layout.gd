@@ -11,7 +11,8 @@
 ##     res://tools/probe_layout.tscn -- --touch
 ## Env: PROBE_DP_HEIGHT (landscape height of the emulated screen in dp, default 411),
 ##      PROBE_CUTOUT_PX ("left,top,right,bottom" window pixels: simulated display cutout),
-##      PROBE_SHOTS (comma list to run a subset), PROBE_SCREENSHOT_DIR (no screenshots when unset),
+##      PROBE_SHOTS (comma list to run a subset), PROBE_VIEW (behind, above),
+##      PROBE_SCREENSHOT_DIR (no screenshots when unset),
 ##      PROBE_LOCALE (M7-08: a language tag of res://i18n such as "ru" or "zh-Hans", or "pseudo" for
 ##      Godot's pseudolocalisation of English: accents plus 35 % longer texts in [brackets]),
 ##      PROBE_TEXT_SCALE (M7-09 accessibility text scale, 0.8-1.5).
@@ -85,6 +86,8 @@ func _ready() -> void:
 		SafeArea.simulate(
 			Vector4(cutout[0].to_float(), cutout[1].to_float(), cutout[2].to_float(), cutout[3].to_float())
 		)
+	var view: String = OS.get_environment("PROBE_VIEW")
+	Settings.set_value(&"controls", &"flight_view", StringName(view) if view != "" else FlightView.BEHIND)
 	_open_campaign()
 	_shots = _all_shots()
 	if OS.has_environment("PROBE_SHOTS"):

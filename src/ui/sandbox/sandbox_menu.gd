@@ -46,8 +46,10 @@ func enable_touch(emulate_with_mouse: bool) -> void:
 	touch_controls.emulate_with_mouse = emulate_with_mouse
 	add_child(touch_controls)
 	touch_controls.pause_requested.connect(_return_to_menu)
+	touch_controls.view_requested.connect(_switch_view)
 	_hint.visible = false
 	if _sandbox != null:
+		touch_controls.aircraft = _sandbox.aircraft
 		_sandbox.set_input_source(HybridInputSource.new(touch_controls.state))
 		if _sandbox.is_node_ready():
 			_apply_view(true)
@@ -83,15 +85,20 @@ func hide_hint() -> void:
 
 ## Camera of the current setting; the instruments of the view from above belong to that view.
 func _apply_view(at_once: bool) -> void:
-	var training: bool = _sandbox.get_node_or_null(^"MissionController") == null
-	var setting: StringName = Settings.get_value(&"controls", &"flight_view")
-	var wanted: CameraRig.View = FlightView.resolve(setting, training, touch_controls != null)
-	_sandbox.camera_rig.set_view(wanted, at_once)
+	_sandbox.camera_rig.has_touch_controls = touch_controls != null
+	_sandbox.camera_rig.set_view(FlightView.chosen(), at_once)
+	if touch_controls != null:
+		touch_controls.aircraft = _sandbox.aircraft
 	if at_once:
 		_sandbox.camera_rig.snap()
 	if panel != null:
 		panel.visible = not is_behind()
 	view_changed.emit()
+
+
+func _switch_view() -> void:
+	if _sandbox != null:
+		FlightView.switch_from(_sandbox.camera_rig.view)
 
 
 func _on_setting_changed(section: StringName, key: StringName, _value: Variant) -> void:
@@ -102,7 +109,7 @@ func _on_setting_changed(section: StringName, key: StringName, _value: Variant) 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(InputActions.VIEW) and _sandbox != null:
 		get_viewport().set_input_as_handled()
-		Settings.set_value(&"controls", &"flight_view", FlightView.other(_sandbox.camera_rig.view))
+		_switch_view()
 		return
 	if event.is_action_pressed(InputActions.PAUSE):
 		get_viewport().set_input_as_handled()

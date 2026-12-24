@@ -116,7 +116,15 @@ func _input(event: InputEvent) -> void:
 	InputDevice.observe(event)
 
 
+func _switch_view() -> void:
+	FlightView.switch_from(game.camera_rig.view)
+
+
 func _unhandled_input(event: InputEvent) -> void:
+	if page == Page.PLAYING and event.is_action_pressed(InputActions.VIEW):
+		get_viewport().set_input_as_handled()
+		_switch_view()
+		return
 	# In flight the gamepad's cancel button is a weapon button; only Pause opens the menu there.
 	if event.is_action_pressed(InputActions.PAUSE if page == Page.PLAYING else &"ui_cancel"):
 		get_viewport().set_input_as_handled()
@@ -393,6 +401,7 @@ func _set_controls(active: bool) -> void:
 		return
 	_touch_controls = TouchControls.new()
 	if TouchControls.touch_mode_requested():
+		_touch_controls.aircraft = game.local_aircraft()
 		_touch_controls.emulate_with_mouse = not DisplayServer.is_touchscreen_available()
 		_controls.replace(HybridInputSource.new(_touch_controls.state))
 	else:
@@ -400,6 +409,7 @@ func _set_controls(active: bool) -> void:
 	hud.add_child(_touch_controls)
 	hud.move_child(_touch_controls, 0)
 	_touch_controls.pause_requested.connect(go_back)
+	_touch_controls.view_requested.connect(_switch_view)
 	hud.set_touch_controls(_touch_controls)
 
 

@@ -11,7 +11,7 @@ var _enemy: Aircraft
 
 func after_test() -> void:
 	SceneRouter.current_params = {}
-	Settings.set_value(&"controls", &"flight_view", FlightView.AUTO)
+	Settings.set_value(&"controls", &"flight_view", FlightView.BEHIND)
 
 
 func before_test() -> void:
