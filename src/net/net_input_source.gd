@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Host side of the guest's controls: jitter buffer over received InputFrames
 ## (docs/12-multiplayer.md §3.1).
 ##

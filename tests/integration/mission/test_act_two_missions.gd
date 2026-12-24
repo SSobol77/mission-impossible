@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Act II missions M06-M10 (M7-03): every mission validates on its Iron Valley map, the M06 convoy
 ## spawns lane-driven ConvoyVehicles and its primary counts trucks and wagons together across
 ## groups, and M10 completes once two of the three bridge spans are down. The full role runs live

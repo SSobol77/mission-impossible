@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Sandbox overlay: controls hint, touch controls in touch mode, return to the main menu on pause
 ## (or open the mission's PauseMenu when the scene has one).
 ## Lives in the UI layer because it reads input devices; it hands the chosen InputSource to the

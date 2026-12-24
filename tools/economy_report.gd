@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Prints the M7-10 credit curve: cumulative first-completion income per act at several star shares
 ## against the price of every upgrade (EconomyCurve), plus the break-even star share.
 ## Usage: godot --headless --path . -s tools/economy_report.gd

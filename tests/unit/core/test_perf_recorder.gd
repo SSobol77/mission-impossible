@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## M6-05: benchmark statistics and the CSV row.
 extends GdUnitTestSuite
 

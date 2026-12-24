@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 class_name Accessibility
 extends RefCounted
 ## Accessibility options that change presentation everywhere (M7-09, docs/06-controls-ux.md §4).

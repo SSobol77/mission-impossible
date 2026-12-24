@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Mission HUD (M3-06, docs/06-controls-ux.md §2): objective tracker, timer, stars preview, HP,
 ## band, ammo/missiles, radar, off-screen indicators, lock warning, radio box with subtitles and
 ## the end banner, warnings. Built from the reusable HUD component scenes of M3-12

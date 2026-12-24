@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Aiming solution of the pilot's fixed gun for the gunsight (M8-10): which target the gun can be
 ## brought onto, how far the nose is off the lead direction, and whether a round fired now would hit.
 ## `pick` searches the target list (call it a few times per second), `update` refreshes the solution

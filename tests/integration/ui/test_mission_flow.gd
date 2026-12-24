@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Briefing, pause menu and results screen (M3-07). Scene changes are not performed: every screen
 ## runs with `navigate = false` and reports its target through `navigation_requested`.
 ## The end-to-end flow over real scene changes is covered by tools/probe_mission_flow.tscn.

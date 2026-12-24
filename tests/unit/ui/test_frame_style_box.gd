@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Nine-patch frame of the main menu buttons (M8-13): borders keep their size in viewport units, only the
 ## middle stretches, and small controls shrink the borders instead of overlapping them.
 extends GdUnitTestSuite

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 """Tests of tools/gen_ash_coast_maps.py (Act III maps M11-M15, M7-04): determinism, coastline and
 warped terrain grid, ships on water, marker placement, beach lanes and unit model budgets."""
 

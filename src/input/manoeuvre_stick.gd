@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Loop and barrel roll with the flight stick alone, the same for keyboard, gamepad and touch: flick
 ## the stick and push it the same way again (`StickFlick`). Back = loop, sideways = barrel roll.
 class_name ManoeuvreStick

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Ground battle objective (M4-09, CAS missions): `team` must own a capture point of the mission's
 ## `GroundBattle` for `hold_s` seconds without interruption. Losing the point (any other owner)
 ## restarts the count. Needs `MissionDef.ground_battle` and a CapturePoint3D marker on one of the

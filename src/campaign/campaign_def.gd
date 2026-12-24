@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## The campaign as data (docs/05-campaign-missions.md §1, M5-04): acts, the 12 map sectors and the
 ## mission nodes with their prerequisites. Progress lives in `CampaignState`; this resource only
 ## answers questions about it (mission status, sector owners, the front line).

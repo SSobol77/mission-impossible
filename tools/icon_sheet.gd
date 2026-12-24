@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Icon contact sheet (M3-12): rasterises every SVG of icon set v1 at a given size, in colour and in
 ## greyscale, on the HUD panel colour, and writes a PNG for review (legibility at 32 dp; ally vs
 ## enemy distinguishable without colour).

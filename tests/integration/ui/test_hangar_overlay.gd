@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Hangar overlay (M7-05): the Hangar button shows only while the swap is available, the list
 ## pauses the mission and offers the other allowed aircraft, choosing one swaps and resumes, and
 ## leaving the airfield closes it.

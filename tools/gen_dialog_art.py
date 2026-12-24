@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 """Art of the pause window, results, cinematics, help, credits, settings and the touch controls (M8-17), cut from
 the owner's pictures.
 

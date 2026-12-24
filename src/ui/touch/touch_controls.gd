@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## On-screen touch controls (UI-HUD-TOUCH): radar-centered flight stick, FIRE, 2ND, SPECIAL,
 ## throttle lever, pause.
 ##

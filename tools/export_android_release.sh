@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 # Export the signed Android App Bundle (Gradle build, preset "Android Release") and verify it (M6-01).
 # Requirements: Godot 4.8 ($GODOT_BIN or `godot`), 4.8.stable export templates including
 # android_source.zip, JDK 17, Android SDK (platform 36, build-tools 36.1.0) configured in the Godot

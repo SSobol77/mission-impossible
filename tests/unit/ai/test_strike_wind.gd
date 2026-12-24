@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 extends GdUnitTestSuite
 ## StrikeInputSource.wind_corrected_heading (M7-03): bomb runs crab into the wind so that the
 ## ground track passes upwind of the drop point by the bomb's own drift.

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Pooled wreck chunks (M4-10, docs/assets/12 §2 FX-EXP-AIR-M/L): when an aircraft is destroyed its
 ## charred `_wreck` model (meshes `Chunk1..n`) is thrown apart from the aircraft's pose, the chunks
 ## keep part of its velocity, scatter outwards, tumble and fall under gravity, then park again.

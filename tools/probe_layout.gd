@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Layout pass probe (M6-08): opens every screen at the current window size, runs LayoutAudit
 ## (offscreen, safe area, 48 dp touch targets, overlapping controls) and saves a screenshot.
 ## Screens: main menu (+ settings, slot picker), campaign map, briefing, hangar, mission HUD with

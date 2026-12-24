@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 """Tests of tools/gen_menu_background.py (bare metal of the main menu)."""
 
 from __future__ import annotations

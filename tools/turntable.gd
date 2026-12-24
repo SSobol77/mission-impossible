@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Turntable frames of one model for art review (M4-10, art bible §10). Shows the model at three
 ## quarter view, rotating once about +Y, with its looping engine animation playing; with
 ## TURNTABLE_ANIM set, that action (e.g. gear_down) is played from the first frame. Needs a renderer:

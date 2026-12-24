@@ -1,5 +1,5 @@
 #!/bin/sh
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 # Skies of Clans portable Linux build: user-local installer (M8-02, docs/08-build-release.md §4).
 # Installs into the user's home only (no root, no system files):
 #   $XDG_DATA_HOME/sky-clans/                     game binary and WebRTC library, icon, licences, uninstall.sh, manifest

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Framed button with a pictogram at its left end and an optional one at its right end (M8-17). A `Button` icon
 ## would move the text and has only one place; the content margins of the theme variation keep the text clear.
 class_name DialogButton

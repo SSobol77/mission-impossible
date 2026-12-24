@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Slider with a scale of ticks above and below its groove and a glowing knob (M8-17). The groove and the light
 ## come from the theme variation; ticks and knob are drawn here at the resolution of the screen.
 class_name TickSlider

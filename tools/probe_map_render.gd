@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Map render budget probe (docs/assets/15-mission-maps.md §5): renders each map without units from a
 ## set of camera poses (HIGH band over the centre and the four playable corners looking across the map,
 ## LOW band along the diagonals) and reports the worst draw calls and primitives per map.

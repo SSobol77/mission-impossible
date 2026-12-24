@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Route probe (M3-09, M3-10): flies the player of a recon mission through its primary objective's
 ## photo targets with WaypointInputSource (camera held, fixed band); for an interception mission
 ## (DestroyTargets primary with a fail area) the standard AI fighter pilot (Pilot difficulty)

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 class_name Localization
 extends RefCounted
 ## Data-driven UI languages (M7-08). Every `res://i18n/<tag>.json` file is one language:

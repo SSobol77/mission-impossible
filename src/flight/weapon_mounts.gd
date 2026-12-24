@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 class_name WeaponMounts
 extends RefCounted
 ## Stores hung under an aircraft (M4-12, art bible §7): one MultiMeshInstance3D under the model draws

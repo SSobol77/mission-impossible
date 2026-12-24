@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 """Generate the app icon set (M8-03, new logo M8-13) from the owner's logo.
 
 Sources in source_assets/branding/: `ui_neu_logo.jpg` (the logo on its dark background, 2048 px, as

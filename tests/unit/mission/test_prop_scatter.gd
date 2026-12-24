@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 extends GdUnitTestSuite
 
 const ROCK: String = "res://assets/env/test/props/env_neu_rock_a.glb"

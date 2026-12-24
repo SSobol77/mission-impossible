@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Flick gesture that starts a loop or a barrel roll (M8-12).
 extends GdUnitTestSuite
 

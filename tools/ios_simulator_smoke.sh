@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 # Smoke test of the iOS build in the iOS Simulator (macOS + Xcode only; docs/09-testing-qa.md §7).
 # For each device class (iPhone, iPad) it picks the newest available simulator of the newest iOS
 # runtime, boots it, installs the app built by `tools/export_ios.sh --simulator` and runs:

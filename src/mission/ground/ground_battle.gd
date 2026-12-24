@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Lane ground battle (M4-04, docs/04-aircraft-units.md §3): tanks and trucks follow lanes between
 ## capture points, fight with simple rock-paper-scissors rules and capture points by presence.
 ##

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Icon set v1 (M3-12, docs/assets/14-ui.md §5): complete, imported, legible at 32 px and ally vs
 ## enemy distinguishable in greyscale (frame shape, not only colour).
 extends GdUnitTestSuite

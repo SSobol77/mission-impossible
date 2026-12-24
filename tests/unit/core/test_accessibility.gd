@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Accessibility (M7-09): colour-blind palette by role, theme text scale without compounding, and
 ## Settings pushes `accessibility/*` changes at once.
 extends GdUnitTestSuite

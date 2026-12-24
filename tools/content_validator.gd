@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Headless content validation (M3-05; docs/05-campaign-missions.md §4, docs/09-testing-qa.md).
 ##
 ## Checks every `.tres` under a directory:

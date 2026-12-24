@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Hit-test record of one unit, owned and refreshed by the unit every physics tick (flight runs
 ## before combat in the tick order, docs/03-architecture.md §4.4). ProjectilePool reads it.
 ## Ground positions are XZ (Vector2(x, z)); hit tests are 2D plus band rules.

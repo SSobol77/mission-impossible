@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## A region of the ground plane (circle or rotated box) for ReachArea / EscortUnit objectives and
 ## AreaEnter conditions. Height is ignored: areas are columns through every altitude band.
 @tool

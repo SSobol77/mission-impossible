@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Base of the polymorphic mission objectives (docs/05-campaign-missions.md §4,
 ## docs/03-architecture.md §4.4). Data only: the runtime state machine
 ## INACTIVE → ACTIVE → COMPLETED | FAILED lives in the MissionDirector (M3-03).

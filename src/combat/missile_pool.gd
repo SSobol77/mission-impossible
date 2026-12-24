@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Pre-allocated pool of guided missiles (docs/04-aircraft-units.md §4).
 ##
 ## Guidance: proportional navigation on the ground plane at constant speed. Each tick the

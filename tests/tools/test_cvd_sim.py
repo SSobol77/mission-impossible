@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 """Unit tests for tools/cvd_sim.py (run: python3 -m unittest discover -s tests/tools)."""
 
 from __future__ import annotations

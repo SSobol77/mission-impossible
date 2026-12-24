@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## A ground objective that changes owner when one side's ground units hold it (CAS missions, M4).
 ## `team` is the initial owner (NEUTRAL = uncontested).
 @tool

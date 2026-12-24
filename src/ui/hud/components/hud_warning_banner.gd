@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## UI-HUD-WARN (M3-12): warning banner (missile, low HP, out of bounds) with the warning icon; the
 ## most urgent active warning is shown and pulses. Text + icon + pulse: colour is never the only
 ## carrier of meaning (docs/assets/14-ui.md §6).

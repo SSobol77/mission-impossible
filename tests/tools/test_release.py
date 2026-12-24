@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 """M8-08: tools/release.py keeps every version field in step with project.godot."""
 
 from __future__ import annotations

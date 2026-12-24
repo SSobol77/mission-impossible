@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Detects "flick, then push again and hold" on one stick axis (docs/06-controls-ux.md §1): the stick
 ## is pushed to the side and let go, then pushed the same way again and held. That is how a pilot asks
 ## for a manoeuvre without a button. The hold keeps short correcting taps of a key from counting.

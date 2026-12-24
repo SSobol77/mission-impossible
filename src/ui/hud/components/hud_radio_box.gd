@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## UI-HUD-RADIO (M3-12): radio message box with the speaker's icon and the subtitle text; queued
 ## messages are shown one after another, each for its duration (4 s default in mission data).
 ## M7-07: every line is framed by the radio squelch (key-up / un-key on the Voice bus) and plays its

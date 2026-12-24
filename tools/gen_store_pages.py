@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 """Skies of Clans legal web pages (M8-08) from the store Markdown sources.
 
   gen_store_pages.py           write docs/store/web/skies-of-clans/<page>/index.html

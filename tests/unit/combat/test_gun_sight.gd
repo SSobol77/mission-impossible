@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Aiming solution shown by the gunsight, and gun hits across heights (M8-10).
 extends GdUnitTestSuite
 

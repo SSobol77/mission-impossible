@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 """Main menu art of "Skies of Clans" (M8-13), cut from the owner's design picture.
 
 Source: source_assets/ui/screens/ui_neu_menu_design.jpg (2738 x 1408, the whole menu in one picture)

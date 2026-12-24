@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Second game process of test_lan_link.gd: finds the host on 127.0.0.1 through discovery, joins it
 ## and sends every packet back on the channel it came from. Exit code 0 when the host said goodbye.
 extends Node

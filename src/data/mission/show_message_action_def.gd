@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Radio message box line with subtitles (docs/assets/13-audio.md §4); voice line optional later.
 class_name ShowMessageActionDef
 extends TriggerActionDef

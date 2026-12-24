@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Drones in campaign missions (M7-12): the M4-11 drones each fly in at least one campaign mission.
 ## Every drone group spawns on its delay with its team and count, Hornets fly the drone pilot and the
 ## other drones the AI, and the mission announces them with a localised message at the same time.

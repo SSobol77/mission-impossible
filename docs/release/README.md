@@ -29,7 +29,7 @@ personally; the developer accounts are created later together with the owner.
 | 6 | Upload `docs/store/web/skies-of-clans/` (HTML of `privacy-policy.md` and `terms-of-use.md`, `tools/gen_store_pages.py`) to glaeron.com so it serves `/skies-of-clans/privacy-policy/` and `/skies-of-clans/terms/`, link them from the company pages, enter the URLs in both consoles; fix the website footer link `github.com/SSobo177` and the terms year 2027 | `docs/store/publisher.md` G1-G7 | store submission |
 | 7 | Enter Data safety / App privacy / age-rating answers | `docs/store/play-data-safety.md`, `app-store-privacy.md`, `age-rating.md` | store submission |
 | 8 | Upload listing text, screenshots, feature graphic and trailer | `docs/store/listing-*.md`, `tools/capture_store_screenshots.sh`, `tools/capture_trailer.sh` (M8-05) | store submission |
-| 9 | Licence check for the App Store: GPL-2.0-only code and Apple's terms (docs/01 D-5); copyright licence or assignment from SSobol77 to Glaeron LLC as publisher (publisher.md G9); counsel review of `docs/store/terms-of-use.md` | owner / counsel | App Store submission |
+| 9 | Written copyright assignment of the game from its author (SSobol77) to Glaeron LLC (publisher.md G9); counsel review of `docs/store/terms-of-use.md` | owner / counsel | App Store submission |
 
 ## 3. Cutting the release
 

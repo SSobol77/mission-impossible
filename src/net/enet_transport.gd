@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## NetTransport over ENet (UDP) for two devices on one local network (docs/12-multiplayer.md §2.1).
 ##
 ## The host side binds the first free port of GAME_PORT .. GAME_PORT + PORT_COUNT - 1 and accepts one

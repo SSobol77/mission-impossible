@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 # iOS build on macOS (M6-02): Godot exports the Xcode project (preset "iOS"), then
 #   --unsigned  xcodebuild archives it without code signing: proves that the project compiles for
 #               arm64 iPhone/iPad; the .xcarchive cannot be installed.

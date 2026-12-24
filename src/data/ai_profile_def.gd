@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Behaviour tuning of an AI pilot (docs/04-aircraft-units.md §2). One resource per difficulty
 ## preset (`content/ai/*_recruit|pilot|ace.tres`); the flight itself comes from the AircraftDef.
 class_name AiProfileDef

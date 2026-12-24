@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Hangar overlay of the in-flight aircraft swap (M7-05; gameplay in src/mission/aircraft_swap.gd).
 ##
 ## Hidden unless the mission has a hangar stop. While the player is landed on the airfield

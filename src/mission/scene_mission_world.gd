@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## MissionWorld of a real mission scene (M3-04): answers the MissionDirector's queries from the
 ## player aircraft, the CombatSession, the map markers and the Spawner, and forwards spawn
 ## commands to the Spawner.

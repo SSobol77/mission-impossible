@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Snapshot of a shooter for one tick: where it is, how it moves and who it is. Filled by the
 ## owner (Aircraft, AA unit, AI) before calling a weapon controller; reused between ticks.
 class_name MuzzleState

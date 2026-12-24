@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Altitude bands of the 2.5D world (docs/01-game-design.md, docs/03-architecture.md §4.2).
 ##
 ## Aircraft never fly at arbitrary heights: they occupy one of three discrete bands and move between

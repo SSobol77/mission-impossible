@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## One of the campaign map's sectors (docs/05-campaign-missions.md §1, M5-04): a polygon in the map's
 ## normalised space (x and y in 0..1, north up) with its owner at the start of the campaign.
 ## Missions flip sectors to Blue through `RewardDef.sectors_flipped` (`CampaignState.sectors`).

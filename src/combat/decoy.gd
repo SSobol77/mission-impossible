@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## One decoy drone (Scout T3, M4-08; rules in DecoyDef). Pre-built by DecoyLauncher when its
 ## aircraft spawns and reused for every launch: no nodes are created in combat.
 ## While flying it is a hostile-air CombatTarget flagged `is_decoy` in the ProjectilePool registry,

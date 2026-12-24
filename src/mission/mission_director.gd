@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Runs one mission (docs/03-architecture.md §4.4): objective state machines, triggers and the
 ## outcome, once per physics tick.
 ##

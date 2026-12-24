@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Radio chatter catalogue and tuning (M7-07; docs/assets/13-audio.md §4); content/audio/radio_chatter.tres.
 class_name RadioChatterDef
 extends Resource

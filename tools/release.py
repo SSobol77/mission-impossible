@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 """Release version consistency and release notes (M8-08, docs/08-build-release.md §5).
 
 The single source of truth is project.godot application/config/version (SemVer MAJOR.MINOR.PATCH).

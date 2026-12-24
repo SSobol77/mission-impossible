@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Measures the CPU cost of a Hornet swarm (M4-11 budget: 6 Hornets <= 0.5 ms per physics frame on
 ## the Linux reference machine). Six Red Hornets with their pursuit pilot chase a Blue aircraft that
 ## circles the arena in HIGH (out of their reach, so the swarm lives through the whole sample) among

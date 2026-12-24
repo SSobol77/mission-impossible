@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Entry of a host's address code (LAN) or a room code (internet) with an own key grid, so that touch,
 ## gamepad and keyboard work the same way and no system keyboard covers the screen. A hardware keyboard can also type.
 class_name CodeEntry

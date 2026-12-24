@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## HUD of one duel match: score, time left, latency, connection trouble, own aircraft status, radar,
 ## gunsight, off-screen indicator and lock warning, built from the mission HUD components (M3-12). A new one
 ## is created for every match, because every match has new aircraft.

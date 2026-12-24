@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Step-by-step training objective (M3-08 tutorial): steps run in order, each shown as a prompt and
 ## completed by its check (TutorialStepDef). Progress is steps done of `steps.size()`; the objective
 ## completes after the last step. A step may start a spawn group (its target) when it begins.

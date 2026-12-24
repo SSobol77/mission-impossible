@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Touch + gamepad input source for phones and tablets (M6-09).
 ##
 ## Wraps a TouchInputSource and a DeviceInputSource and polls the one that matches the active input

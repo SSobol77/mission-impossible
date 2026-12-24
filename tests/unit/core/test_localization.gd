@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Localization (M7-08): JSON language files are discovered, registered with the TranslationServer,
 ## named natively and matched to OS locales; a fifth language needs only a JSON file (fixture).
 extends GdUnitTestSuite

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Aircraft node: owns a FlightModel, feeds it one ControlIntent per physics tick from its
 ## InputSource and maps the kinematic state onto the node transform.
 ##

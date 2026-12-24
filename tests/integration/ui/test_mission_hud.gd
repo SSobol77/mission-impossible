@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Mission HUD (M3-06) on the template mission: tracker, timer/stars, status, radio, lock warning,
 ## radar, end banner, safe area. The mission is stepped manually (spawner + director).
 extends GdUnitTestSuite

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## A group of identical units spawned at a map marker (docs/05-campaign-missions.md §4): unit def,
 ## count, marker, team, AI profile, delay and interval. Spawned at mission start
 ## (`spawn_at_start`) or by a SpawnGroup trigger action; the Spawner pools instances (M3-04).

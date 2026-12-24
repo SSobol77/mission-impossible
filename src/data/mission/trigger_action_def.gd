@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Base of trigger actions: spawn group, activate objective, show message, set weather.
 @abstract class_name TriggerActionDef
 extends Resource

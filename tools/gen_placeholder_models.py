@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 """Generate low-poly placeholder models as binary glTF (.glb) without Blender.
 
 The models follow the art-bible contract (docs/assets/11-art-bible.md §4, 12 §5):

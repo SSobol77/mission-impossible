@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Base of point/area markers placed in mission maps (M3-02). `marker_id` must be unique per map.
 ## In the editor the marker draws a team-coloured visual (`_build_visual`) and warns about empty or
 ## duplicate ids; at runtime it is a plain Node3D with data.

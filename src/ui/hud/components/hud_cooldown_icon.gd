@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Ability icon with a cooldown radial (UI-HUD-AMMO "cooldown radial on special", M4-01): the
 ## part still cooling down is shaded clockwise from 12 o'clock; a ready ability shows a thin accent
 ## ring. Presentation only.

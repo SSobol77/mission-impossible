@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## One graphics quality tier (docs/07-performance-budgets.md §6). The values live in
 ## `content/platform/quality_tiers.tres`; `Quality` applies them to the root viewport, to every
 ## DirectionalLight3D that enters the tree and to `Engine.max_fps`.

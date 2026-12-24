@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Private IPv4 addresses and the address code a guest types when discovery finds nothing
 ## (docs/12-multiplayer.md §2.1).
 ##

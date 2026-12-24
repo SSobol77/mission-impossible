@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Base of trigger conditions (docs/03-architecture.md §4.4): time, area enter, objective state,
 ## unit count. Data only; the MissionDirector evaluates them once per tick (M3-03).
 @abstract class_name TriggerConditionDef

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 # Layout pass (M6-08) for the emulator AVD set of docs/09-testing-qa.md §6: runs
 # tools/probe_layout.tscn once per screen shape (landscape window pixels, height in dp, cutout).
 # Usage: [LOCALES="en ru zh-Hans pseudo"] tools/probe_layout.sh [OUT_DIR]

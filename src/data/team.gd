@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Factions of the war (docs/03-architecture.md §4.3). Friendly fire is off by default.
 class_name Team
 extends RefCounted

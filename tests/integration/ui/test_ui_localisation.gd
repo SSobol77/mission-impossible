@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## M8-09: screens that used to show hardcoded English follow the active language (Polish here).
 extends GdUnitTestSuite
 

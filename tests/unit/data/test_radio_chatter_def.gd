@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Radio chatter catalogue (M7-07): it validates, covers every event, every voice line has a subtitle
 ## key with a translation in every locale, speaker names are localised, and voice files (when they are
 ## recorded) can only use line keys of the catalogue or of scripted mission messages.

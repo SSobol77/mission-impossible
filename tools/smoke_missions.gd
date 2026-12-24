@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Mission smoke-test harness (M3-11). Loads every mission headless in the real mission scene,
 ## flies the player with the AI autopilot (an InputSource like any other) and simulates
 ## SMOKE_SECONDS of mission time as fast as the CPU allows. A mission fails the smoke test on:

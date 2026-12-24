@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## M7-03 convoy vehicles: the Spawner places trucks and tanks of a spawn group at the start of the
 ## group's lane (`patrol_marker`), they drive it at the definition's speed, are LOW ground targets
 ## that move with them, stop at the lane end and count for an exit area; destroyed ones stop.

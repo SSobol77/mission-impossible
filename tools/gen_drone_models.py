@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 """Generate the drone models of docs/assets/11-art-bible.md §5 that the placeholder set lacks
 (M4-11): DR-RED-KAMI Hornet, DR-RED-JAM Static and DR-BLU-RECON recon quadcopter, as binary glTF
 with the mesh helpers of gen_placeholder_models.py (which keeps the target drone, Watcher and decoy).

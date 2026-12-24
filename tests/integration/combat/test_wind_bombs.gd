@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## M7-02 acceptance: wind moves aircraft and bombs, and the bomb sight preview predicts the wind-
 ## shifted impact exactly as the bomb then falls (same fixed-tick setup as test_bomber_kit.gd).
 extends GdUnitTestSuite

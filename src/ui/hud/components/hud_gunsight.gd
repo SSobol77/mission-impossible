@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## UI-HUD gunsight (M8-10, docs/assets/14-ui.md): shows where the fixed gun shoots and where to turn.
 ##
 ## - Reticle: ring on the flight path, along which the guns fire, at a fixed distance because they reach

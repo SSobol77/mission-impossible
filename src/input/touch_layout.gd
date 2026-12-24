@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Geometry of the on-screen touch controls (docs/06-controls-ux.md §1, UI-HUD-TOUCH).
 ##
 ## Pure computation: given viewport size, safe area, density, user size scale and handedness, it

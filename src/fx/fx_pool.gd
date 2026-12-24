@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Pooled combat effects (docs/assets/12 §0–§3): `play(id, transform, scale)`.
 ##
 ## For every `FxEffect` of `FxCatalog`, `pool_size` instances are built up front (one one-shot

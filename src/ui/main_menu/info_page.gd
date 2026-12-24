@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Page of the main menu with a winged title, contents, a wide Back button and the version line (M8-17):
 ## base of Help and Credits.
 class_name InfoPage

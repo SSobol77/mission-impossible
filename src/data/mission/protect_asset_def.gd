@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Keep units alive: map-placed assets (markers) and/or a spawn group. Fails as soon as fewer than
 ## `min_survivors` remain; completes after `duration_s` (0 = when the mission ends otherwise).
 class_name ProtectAssetDef

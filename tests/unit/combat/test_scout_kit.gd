@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Scout kit (M4-01): Mark ability (selection, cooldown, duration, damage multiplier) and the recon
 ## camera progress that resets when the photo is interrupted.
 extends GdUnitTestSuite

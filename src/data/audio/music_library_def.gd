@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Music tracks of the game screens and the adaptive-music tuning (M7-06; docs/assets/13-audio.md §3).
 ##
 ## Intensity 0..1 picks a level: below `engage_threshold` = explore (base stem only), below

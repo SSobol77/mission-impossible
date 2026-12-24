@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Convoy vehicle (truck, tank; M7-03 CONVOY HUNT, docs/05-campaign-missions.md §2): an unarmed
 ## ground target that drives along a LanePath3D at `GroundUnitDef.move_speed` and stops at the lane
 ## end, where the mission's exit area counts it as escaped (DestroyTargets `fail_area_marker`).

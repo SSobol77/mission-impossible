@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## M6-09: the touch controls hide while a gamepad is the active device and come back on touch.
 extends GdUnitTestSuite
 

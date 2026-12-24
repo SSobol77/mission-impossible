@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Theme part of the pause menu, results, cinematics, help, credits and settings (M8-17, docs/assets/14-ui.md
 ## §2), rebuilt from the owner's pictures: frames cut out by `tools/gen_dialog_art.py`, Rajdhani Bold titles and
 ## Roboto text. `UiTheme.build()` calls `build()`.

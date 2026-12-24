@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Campaign end sequence (M7-05): the act-complete screen of the last act offers the credits, the
 ## credits screen shows the epilogue, scrolls, and ends on the main menu through Skip, Back or the
 ## end of the roll.

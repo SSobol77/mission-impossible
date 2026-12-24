@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 """Generate the Iron Valley terrain and the Act II mission maps M06-M10 (M7-03).
 
 One 6 x 6 km terrain (4 x 4 km playable, the same bounds as Act I) built from the Iron Valley kit

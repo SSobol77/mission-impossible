@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Loopback transport (M9-02): the NetTransport contract under delay, jitter, loss and duplication.
 extends GdUnitTestSuite
 

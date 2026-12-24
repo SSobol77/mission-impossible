@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Theme part of the Multiplayer windows and the save slots (M8-15, docs/assets/14-ui.md §2), rebuilt from
 ## the owner's pictures: frames cut out by `tools/gen_window_art.py`, Rajdhani Bold titles, Roboto text and
 ## Saira Stencil for the room code. `UiTheme.build()` calls `build()`; `MenuWindow` and `SlotCard` use it.

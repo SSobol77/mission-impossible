@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Theme part of the campaign map, the briefing and the hangar (M8-14, docs/assets/14-ui.md §2), rebuilt
 ## from the owner's pictures: frames cut out by `tools/gen_screen_art.py`, Rajdhani Bold titles and Roboto
 ## text. `UiTheme.build()` calls `build()`; screens pick the looks with `theme_type_variation`.

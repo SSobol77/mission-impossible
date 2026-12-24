@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Multiplayer screens (M9-06): host, join, address code, lobby, duel, result and every failure of
 ## docs/12-multiplayer.md §5. One page at a time; the duel runs in a DuelGame child under the pages.
 ##

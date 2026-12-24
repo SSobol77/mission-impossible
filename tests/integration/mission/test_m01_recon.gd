@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Mission M01 "Eyes on the River" (M3-09): the mission equips its scout, the recon camera is the
 ## scout's held special, photos need the camera, and the scripted route pilot reaches the fords.
 extends GdUnitTestSuite

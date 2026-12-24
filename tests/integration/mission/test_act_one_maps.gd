@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Act I maps (M5-11): Border Skies kit on every map, one landmark, lighting preset from
 ## docs/assets/15-mission-maps.md §3, and the GU-*-DEPOT / FACTORY / AIRFIELD structures.
 extends GdUnitTestSuite

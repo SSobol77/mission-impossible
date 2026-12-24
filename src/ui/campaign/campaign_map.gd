@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Campaign map screen (M5-04, UI-SCR-CAMPAIGN, docs/06-controls-ux.md §3): act header, credits,
 ## the sector map with mission nodes (CampaignMapView) and a panel for the selected mission with
 ## Fly and Back. Mission availability comes from `CampaignDef` prerequisites. Wide screens (phones)

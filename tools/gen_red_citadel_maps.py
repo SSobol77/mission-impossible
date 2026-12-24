@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 """Generate the Red Citadel terrain and the Act IV mission maps M16-M20 (M7-05).
 
 One 6 x 6 km terrain (4 x 4 km playable, the same bounds as Acts I-III) built from the Red Citadel

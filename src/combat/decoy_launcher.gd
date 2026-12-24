@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Decoy drone launcher of one aircraft (Scout T3 signature weapon, M4-08; rules in DecoyDef).
 ##
 ## Contract:

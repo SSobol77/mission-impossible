@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## One mission (docs/05-campaign-missions.md §4): `content/missions/<id>/mission.tres` + map scene.
 ##
 ## `validate()` checks the definition on its own: field ranges, unique ids, rule 1 (exactly one

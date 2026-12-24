@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 """Tests of tools/gen_store_pages.py (M8-08): Skies of Clans legal web pages."""
 
 from __future__ import annotations
@@ -36,7 +36,7 @@ class StorePagesTest(unittest.TestCase):
     def test_review_comments_are_not_published(self) -> None:
         terms = gen_store_pages.render(gen_store_pages.PAGES[1], (gen_store_pages.STORE / "terms-of-use.md").read_text())
         self.assertNotIn("counsel review", terms)
-        self.assertIn("GPL-2.0-only", terms)
+        self.assertIn("© 2027 Glaeron LLC. All rights reserved.", terms)
 
     def test_no_markdown_left_in_the_html(self) -> None:
         for content in gen_store_pages.build().values():

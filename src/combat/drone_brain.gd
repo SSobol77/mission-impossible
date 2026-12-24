@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Per-drone gameplay of one Aircraft (M4-11, rules in DroneDef). Owned by the Aircraft and stepped
 ## in its `_physics_process` right after the flight step and the CombatTarget refresh, so it sees
 ## this tick's positions. Area effects of jammers and recon drones are passive (DroneEffects reads

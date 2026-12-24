@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 """Facts behind the store privacy answers (M8-04, M9-07, docs/store/README.md): the release builds
 request only the Android INTERNET permission, networking classes stay inside src/net/, only the
 multiplayer screens open a link, the iOS Local Network prompt exists in every language, and the
@@ -169,12 +169,15 @@ class StorePrivacyTest(unittest.TestCase):
             self.assertIn("## English", text)
             self.assertIn("## Polski", text)
 
-    def test_terms_keep_the_gpl_rights(self) -> None:
+    def test_the_game_is_proprietary(self) -> None:
+        # Owner decision of 2026-12-24 (docs/01-game-design.md, D-5).
         terms = (STORE / "terms-of-use.md").read_text(encoding="utf-8")
-        self.assertIn("GPL-2.0-only", terms)
-        self.assertIn("Nothing in these terms limits the rights the GPL", terms)
-        # A store-style licence clause would add restrictions the GPL forbids (section 6).
-        self.assertNotRegex(terms.lower(), r"non-transferable|may not (copy|modify|reverse engineer|redistribute)")
+        self.assertIn("© 2027 Glaeron LLC. All rights reserved.", terms)
+        self.assertIn("© 2027 Glaeron LLC. Wszelkie prawa zastrzeżone.", terms)
+        self.assertNotIn("GPL", terms)
+        notice = (STORE.parent.parent / "LICENSE").read_text(encoding="utf-8")
+        self.assertIn("Copyright (c) 2027 Glaeron LLC. All rights reserved.", notice)
+        self.assertNotIn("GNU", notice)
 
     def test_ios_preset_declares_no_tracking_and_leaves_encryption_to_the_owner(self) -> None:
         parser = _presets()

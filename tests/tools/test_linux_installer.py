@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 """Tests of the portable Linux installer (M8-02): packaging/linux/install.sh installs into the
 user's home only (data dir, desktop entry, icon, ~/.local/bin link), the desktop entry points at the
 installed binary, a second run upgrades in place, and uninstall.sh removes exactly what was

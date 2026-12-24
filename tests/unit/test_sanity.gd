@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Smoke test that the test runner itself works and project settings match docs/02.
 extends GdUnitTestSuite
 

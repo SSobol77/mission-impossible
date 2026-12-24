@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Copies packaging/ios/<language>.lproj into the iOS app bundle. iOS reads the text of the Local
 ## Network prompt from there in the device language; Godot itself writes such folders only for the
 ## permissions it knows and only when the project uses imported translations. English has no folder:

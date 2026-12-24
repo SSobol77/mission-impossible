@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Static definition of one aircraft type and tier (player, AI and drones share it).
 ##
 ## Values are balance baseline v0 from docs/04-aircraft-units.md §1 and live in

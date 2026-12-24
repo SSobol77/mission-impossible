@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Active input device (keyboard/mouse, gamepad, touch) for device-specific prompts (M3-08).
 ##
 ## UI layers feed every input event to `observe()`; the device of the last meaningful event becomes

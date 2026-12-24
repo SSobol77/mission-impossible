@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Setup of the dogfight sandbox (M2-09): enemy count, AA guns, difficulty and the arena layout.
 ## Defaults live in `content/missions/test_flight/dogfight.tres`; the menu overrides the counts and
 ## difficulty through scene parameters (`apply_params`).

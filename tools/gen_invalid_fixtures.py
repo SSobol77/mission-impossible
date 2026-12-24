@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 """Generate the invalid-content fixtures of the content validator (M3-05).
 
 Each fixture under tests/fixtures/invalid_content/<name>/ is a copy of a valid content file with one

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 """Skies of Clans • Linux / Android. Run python3 SkyClans.py from the project directory."""
 import argparse
 import http.client

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Effect definition (docs/assets/12 §1–§3): particle layers plus optional ground decal, camera
 ## shake and light flash. Plain data built by `FxCatalog`.
 class_name FxEffect

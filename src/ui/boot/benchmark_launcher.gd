@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Starts the performance benchmark (M6-05) instead of the main menu when the user argument
 ## `--benchmark` is given (desktop: `godot --path . -- --benchmark`; exported build:
 ## `SkyClans.x86_64 -- --benchmark`), or when `user://perf/benchmark.flag` exists (Android:

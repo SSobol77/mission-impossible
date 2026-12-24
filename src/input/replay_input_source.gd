@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Plays back a recorded sequence of intents, one per physics tick.
 ##
 ## Record `i` is returned for tick `start_tick + i`; ticks before the start or after the end yield

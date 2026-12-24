@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Abstract producer of `ControlIntent`, polled exactly once per physics tick.
 ##
 ## Implementations: NullInputSource, ReplayInputSource, DeviceInputSource (keyboard/gamepad),

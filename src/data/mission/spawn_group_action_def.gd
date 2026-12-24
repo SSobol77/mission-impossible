@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Starts spawning the spawn group `group_id` (its own delay/interval apply).
 class_name SpawnGroupActionDef
 extends TriggerActionDef

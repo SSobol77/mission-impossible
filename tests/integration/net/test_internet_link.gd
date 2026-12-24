@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Internet link on 127.0.0.1 (M9-09): signalling client against a scripted service, and two
 ## WebRtcTransports that connect directly. tools/duel_probe.py --internet uses the real service.
 extends GdUnitTestSuite

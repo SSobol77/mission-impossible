@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 """Tests of the M8-03 app icon set (tools/gen_app_icons.py) and its use by the export presets."""
 
 from __future__ import annotations

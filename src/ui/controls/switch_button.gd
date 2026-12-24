@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Framed row with a glowing switch at its right end (M8-17). `CheckButton` draws its icons at one texture
 ## pixel per unit, which blurs on phones: the theme only keeps their place and this control draws the picture.
 class_name SwitchButton

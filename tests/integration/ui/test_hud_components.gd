@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## HUD components (M3-12, docs/assets/14-ui.md §4) as reusable scenes, and UI sounds.
 extends GdUnitTestSuite
 

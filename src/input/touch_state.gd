@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Multi-touch state machine of the on-screen controls (radar-anchored stick, buttons, throttle lever).
 ##
 ## Fed with InputEventScreenTouch / InputEventScreenDrag by the UI layer (TouchControls), read

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 """The Android WebRTC libraries must never wait for /dev/random (M9-09)."""
 
 from __future__ import annotations

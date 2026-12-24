@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Replicated state of one aircraft inside a snapshot (docs/12-multiplayer.md §3.1).
 ## Units follow FlightModel: metres, m/s, degrees [0, 360), band transition [0, 1).
 class_name AircraftNetState

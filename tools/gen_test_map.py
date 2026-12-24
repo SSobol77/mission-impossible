@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 """Generate the M1 flight test map: terrain chunks, river water, prop meshes and the map scene.
 
 Everything is deterministic (fixed seed), so `--check` can verify in CI that the committed files

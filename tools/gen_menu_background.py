@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 """Riveted aircraft skin in the menu colour #172127: the bare metal behind the main menu.
 
 Modelled on the fuselage of a retro airliner that has seen combat: flat, hard sheet metal, rows of

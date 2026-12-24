@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Draw-call breakdown of the benchmark mission (M6-06): which part of the scene costs draw calls.
 ## Runs the benchmark with the autopilot and, every PROBE_EVERY_S seconds, hides one category at a
 ## time for two frames and records how many draw calls disappear. Categories: map, aircraft,

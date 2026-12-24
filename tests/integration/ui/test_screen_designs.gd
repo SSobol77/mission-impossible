@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Screens after the owner's pictures (M8-14): every mission and Blue aircraft has its briefing picture, the
 ## tactical map shows real mission data, and the hangar's turntable, lamps and layout work.
 extends GdUnitTestSuite

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 """Generate the Border Skies biome kit (ENV-BORDER) and the Act I mission maps M00-M05 (M5-11).
 
 The kit follows docs/assets/11-art-bible.md §6 and §8 and docs/assets/15-mission-maps.md §2-§3:

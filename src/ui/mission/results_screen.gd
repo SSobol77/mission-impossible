@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Mission results (M3-07, look of M8-17): outcome and reason, stars with the reasons that earned them, kills,
 ## time and credits; Retry reloads the mission, Continue returns to the main menu (campaign map
 ## from M5). Shown RESULTS_DELAY_S after the mission ends (the HUD banner and explosions play

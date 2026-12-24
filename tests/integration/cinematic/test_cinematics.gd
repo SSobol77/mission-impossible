@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Real-time cinematics (M7-11): every shipped cinematic is valid and localised, the player bakes the
 ## camera, actors, subtitles and effects into one AnimationPlayer animation, and skip ends it.
 extends GdUnitTestSuite

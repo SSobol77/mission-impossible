@@ -19,7 +19,7 @@ Every implementation pass is recorded in `docs/development/implementation_index.
 - Gameplay mutation only in `_physics_process`; `_process` is presentation.
 - Respect layering in `docs/03-architecture.md` §2. Input devices are read only in `src/input/` and `src/ui/`.
 - Numbers that are balance go into `content/**/*.tres`, never into code.
-- Source files start with `# SPDX-License-Identifier: GPL-2.0-only`.
+- Source files start with `# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary`.
 
 ## Commands
 ```bash

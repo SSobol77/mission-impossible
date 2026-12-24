@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Continuous damage states of one aircraft (docs/assets/12 §2): FX-DMG-SMOKE below 50 % HP,
 ## FX-DMG-FIRE (+ black smoke) below 25 %. Child of the aircraft, created when the aircraft is
 ## watched by `CombatFx` (spawn time). Emitters run in world space so the smoke trails behind.

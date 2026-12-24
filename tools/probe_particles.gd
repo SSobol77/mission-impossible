@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Combat presentation budget probe: particles (M2-08 / M2-10: <= 2,000 visible particles on MEDIUM
 ## in the 16-aircraft benchmark; no node instantiated during combat) and audio (M2-11: never more
 ## than 24 voices; the first Blue fighter is the player and listener, with cockpit warnings).

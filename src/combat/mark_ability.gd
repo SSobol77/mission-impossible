@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Runtime of one aircraft's Mark ability (MarkDef, M4-01, docs/04-aircraft-units.md §1).
 ##
 ## Contract:

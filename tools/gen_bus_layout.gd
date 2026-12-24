@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Writes `res://default_bus_layout.tres` from `AudioDirector.ensure_buses()` (one source of truth).
 ## Usage: godot --headless --path . -s tools/gen_bus_layout.gd
 extends SceneTree

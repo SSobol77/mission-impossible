@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Particle budget shared by all pooled bursts (docs/assets/12 §0: <= 2,000 visible particles on MEDIUM).
 ##
 ## Every burst is accounted with its full particle count for its whole lifetime (upper bound of what

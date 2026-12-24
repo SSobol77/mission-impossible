@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Rules and layout of the network duel (docs/12-multiplayer.md §1), `content/multiplayer/duel.tres`.
 class_name DuelDef
 extends Resource

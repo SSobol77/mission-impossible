@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## The three central valley chunks intersect the water sheet. Both meshes
 ## receive object shadows but must not project the coarse riverbed onto each other.
 ## The flat road ribbon (Border Skies maps) only receives shadows as well.

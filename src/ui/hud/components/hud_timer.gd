@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## UI-HUD-TIMER (M3-12): stopwatch icon + mission clock and the star preview (three star icons).
 ## The project fonts have no ⏱ glyph, so the clock symbol is an icon; `display_text()` keeps it as text.
 class_name HudTimer

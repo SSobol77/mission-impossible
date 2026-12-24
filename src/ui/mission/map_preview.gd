@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Framed reconnaissance picture of the briefing (M3-07, M8-14 after the owner's design): the mission's real
 ## terrain from above (`tools/gen_briefing_art.gd`; plain ground for missions without a picture) under a
 ## live overlay read from the map scene (`MapMarkers.points_in_packed_scene`, no instantiation). North (-Z) up.

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## M6-07: app switch / incoming call during a mission, audio focus, battery saver, keep-screen-on.
 extends GdUnitTestSuite
 

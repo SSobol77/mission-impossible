@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Card of one save slot (M8-15, source_assets/ui/screens/ui_neu_slots_design.jpg): golden with emblem,
 ## campaign numbers and progress for a saved campaign, steel with a plus sign for an empty or unreadable slot.
 class_name SlotCard

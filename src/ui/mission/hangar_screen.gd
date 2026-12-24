@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Pre-mission hangar (M4-03, docs/06-controls-ux.md §3): the mission's allowed aircraft (locked
 ## ones shown but not selectable), the selected aircraft as a 3D model on the turntable of the hangar
 ## picture (look of the owner's design since M8-14; HangarStage), stat bars and its loadout variants.

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Default InputMap actions for keyboard/mouse and gamepad (docs/06-controls-ux.md §1).
 ##
 ## Installed from code rather than project.godot so that the bindings live in one reviewed

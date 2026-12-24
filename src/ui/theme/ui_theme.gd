@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Builder of the main UI theme (M3-12, docs/assets/14-ui.md §1-2). `tools/gen_theme.gd` saves
 ## `build()` to `assets/ui/ui_neu_theme_main.tres`, which `project.godot` sets as the project theme
 ## (`gui/theme/custom`), so every Control uses it without per-control overrides.

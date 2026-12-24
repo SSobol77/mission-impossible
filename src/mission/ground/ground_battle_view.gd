@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Presentation of a GroundBattle (M4-04): one MultiMesh per side and unit kind (tank, truck),
 ## positions interpolated between battle ticks, units beyond `GroundBattleDef.draw_distance_m` from
 ## the active camera culled (LOD). Each layer draws the `GroundUnitDef.model` of the first unit of

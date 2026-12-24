@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Cinematic screen (M7-11, docs/assets/12-vfx-animation-video.md §6): plays a queue of cinematics
 ## (`CinematicSchedule` ids) with subtitles, then opens the next screen.
 ## Params: `QUEUE_KEY` (Array of ids), `NEXT_KEY` (scene path, default the main menu),

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Scriptable MissionWorld for director tests: every query reads a plain field or dictionary that the
 ## test sets; spawn requests are recorded and make the whole group alive at once.
 class_name FakeMissionWorld

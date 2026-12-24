@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Debug overlay (docs/03-architecture.md §7), autoload `DebugOverlay`, debug builds only.
 ##
 ## Toggle with F3 or a three-finger tap on empty screen space. Shows FPS, frame time p50/p95 over

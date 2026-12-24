@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Framed row with a caption on the left and the chosen value on the right; the whole row opens the list of
 ## values (M8-17).
 class_name ChoiceRow

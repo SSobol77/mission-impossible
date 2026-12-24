@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Heading-up radar (M3-06, UI-HUD-RADAR): player at the centre pointing up, living units within
 ## `range_m` as dots (red enemy, blue ally; aircraft round, ground units square), active objective
 ## markers as yellow diamonds clamped to the rim; the unit painted by the player's Mark gets a ring.

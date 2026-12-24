@@ -1,5 +1,5 @@
 #!/bin/sh
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 # Removes a user-local Skies of Clans install made by install.sh (M8-02): exactly the paths listed in
 # $XDG_DATA_HOME/sky-clans/installed-files.txt, then the directories install.sh created if they are
 # empty. Saves and settings (~/.local/share/godot/app_userdata/Sky Clans) are kept unless --purge.

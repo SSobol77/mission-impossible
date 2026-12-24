@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Campaign map screen (M5-04): node states follow prerequisites, Fly opens the briefing of the
 ## selected mission inside the campaign, mission screens return to the map, and the layout fits
 ## phone (19.5:9) and tablet (4:3) screens.

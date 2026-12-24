@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Spawner (M3-04): pooling, scheduling, placement on markers, despawn, counting queries.
 extends GdUnitTestSuite
 

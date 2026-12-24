@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Host side of a running duel: the real simulation (docs/12-multiplayer.md §3).
 ##
 ## Per physics tick: `session.poll()`, `before_tick()`; when it returns true the world moves (aircraft, then pools);

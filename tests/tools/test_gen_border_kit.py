@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 """Tests of tools/gen_border_kit.py (Border Skies kit budgets, Act I map layout, landmark visibility)."""
 
 from __future__ import annotations

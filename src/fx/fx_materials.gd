@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Shared generated resources of the effect library: particle process materials, billboard quads
 ## with a soft round sprite, and ground-mark materials. No texture files: sprites are
 ## GradientTexture2D, so the library has no binary assets until authored flipbooks arrive (M7).

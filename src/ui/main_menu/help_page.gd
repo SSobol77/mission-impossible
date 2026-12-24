@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Help page of the main menu (M8-17, source_assets/ui/screens/ui_neu_help_design.jpg): golden strip with the
 ## first step and one framed panel per way of control.
 class_name HelpPage

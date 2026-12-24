@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 class_name CampaignService
 extends RefCounted
 ## A session travels with the campaign scene parameters. Standalone flights have no session.

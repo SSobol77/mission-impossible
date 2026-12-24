@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Riveted window of the Multiplayer pages and the save cards (M8-15): frame, title and buttons keep
 ## their places on every screen shape.
 extends GdUnitTestSuite

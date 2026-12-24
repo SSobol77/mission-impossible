@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Handshake, keep-alive and packet hygiene of a duel session (M9-04).
 extends GdUnitTestSuite
 

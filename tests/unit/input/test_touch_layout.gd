@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 extends GdUnitTestSuite
 
 ## Viewport sizes produced by stretch mode canvas_items/expand on phone and tablet aspect ratios,

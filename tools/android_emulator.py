@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 """Isolated Godot debug export and deployment to an Android Studio AVD."""
 import hashlib
 import json

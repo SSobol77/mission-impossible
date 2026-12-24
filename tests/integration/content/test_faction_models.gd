@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Red faction models and the Blue ground vehicles (M4-07): node contract (aircraft `Propeller` +
 ## `prop_spin`, ground `Turret` yaw pivot), one shared palette material, triangle budgets.
 ## Silhouette distinctness is checked by tools/check_silhouettes.py (tests/tools).

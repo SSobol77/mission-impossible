@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Local diagnostic report (M8-06, ADR-011): facts in order, bounded log tail, no user paths, and
 ## file logging switched on for every platform in project.godot.
 extends GdUnitTestSuite

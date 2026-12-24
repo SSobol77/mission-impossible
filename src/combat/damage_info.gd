@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## One damage event delivered to a Health component (docs/03-architecture.md §4.3).
 ## Immutable by convention after construction: producers create one per hit and never reuse it.
 class_name DamageInfo

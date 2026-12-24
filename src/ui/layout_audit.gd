@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Automatic layout checks for one screen at one viewport size (M6-08, docs/assets/14-ui.md §6).
 ##
 ## Walks the visible Controls under a root and reports, as text lines:

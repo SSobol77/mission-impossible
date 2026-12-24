@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Presentation listener for combat events: pooled effects (`FxPool`) and positional one-shot
 ## sounds from `SfxBank` through `AudioDirector` (shared 24-voice pool, priorities).
 ##

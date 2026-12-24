@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Building blocks of the mission smoke-test harness (M3-11, tools/smoke_missions.gd): mission
 ## discovery, intent recording and sequential replay, and the gameplay state hash.
 ## The full record/replay run over every mission is a CI step (`tools/smoke_missions.tscn`).

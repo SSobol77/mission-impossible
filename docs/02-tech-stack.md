@@ -87,7 +87,7 @@ Risks accepted: x.0 release is fresh → pin 4.8.x, upgrade to the first patch r
 - **Context:** v1.0 is offline, has no accounts and promises no data collection (`docs/store/`, M8-04). An opt-in
   remote reporter (Sentry-style SDK or a self-hosted endpoint) would need a GDExtension or HTTP client, the
   Android `INTERNET` permission, a consent screen, a privacy policy and store data-safety answers that declare
-  crash data, plus a server to run and keep — for a GPL hobby release with a small player base.
+  crash data, plus a server to run and keep — for a free release with a small player base.
 - **Decision:** No remote reporting. Godot file logging is on for every platform (`debug/file_logging/*`:
   `user://logs/godot.log`, 5 files kept); release builds write errors, warnings and the engine crash backtrace
   there. Settings has **Copy diagnostic info**: `Diagnostics` (`src/core/diagnostics.gd`) puts a report on the

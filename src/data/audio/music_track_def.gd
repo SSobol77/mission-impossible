@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## One music track (M7-06; docs/assets/13-audio.md §3).
 ##
 ## An adaptive mission track has up to `MAX_STEMS` stems in the fixed order base, perc_low,

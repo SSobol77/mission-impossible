@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Mission difficulty presets (docs/04-aircraft-units.md §2). Numbers that depend on difficulty are
 ## balance data indexed by this enum inside the unit/AI definitions, never constants in code.
 class_name Difficulty

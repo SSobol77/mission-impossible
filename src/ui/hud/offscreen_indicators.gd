@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Off-screen indicators (M3-06, UI-HUD-OFFSCREEN): enemy aircraft (red) and active objective
 ## markers (yellow) outside the view get an edge arrow with distance; objective markers on screen
 ## get a diamond. Placement follows the camera every frame (presentation only, ThreatMarkers.place).

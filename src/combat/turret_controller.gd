@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Automatic rear turret (M4-02, bomber primary): AI aim within `arc_deg` around the tail.
 ##
 ## Each tick the turret picks the best hittable hostile inside the rear arc and range

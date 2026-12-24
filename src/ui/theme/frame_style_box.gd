@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Nine-patch style box whose picture has a higher resolution than the layout (M8-13).
 ##
 ## `StyleBoxTexture` draws its corners at one texture pixel per viewport unit, so a frame would blur on

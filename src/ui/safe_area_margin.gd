@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Full-screen margin of a menu screen that keeps content inside the display safe area (M6-08).
 ##
 ## Starts from the theme's `ScreenMargin` margin (UiTheme.SCREEN_MARGIN_PX) and adds the safe-area insets (SafeArea) on

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Gunsight on the Dogfight HUD, and the height shown by the band gauge (M8-10).
 extends GdUnitTestSuite
 

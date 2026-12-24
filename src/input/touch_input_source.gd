@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Touch input source: turns the TouchState into one ControlIntent per physics tick.
 ##
 ## The stick flies like a fighter's: x -> turn, pulled back (down) -> climb, pushed forward (up) -> dive,

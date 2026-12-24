@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## UI-HUD-OBJ (M3-12, docs/assets/14-ui.md §4): objective tracker, top-left, at most `MAX_LINES`
 ## lines. Each line: objective icon + "state, role, title, progress" text. Active objectives in
 ## Objective yellow, completed ones get a yellow tick, failed ones are dimmed red.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 """Build the Simplified Chinese UI fallback font (M7-08) from Noto Sans SC.
 
 Inter (body), Rajdhani (headings) and JetBrains Mono (symbols) have no CJK glyphs. The full Noto Sans

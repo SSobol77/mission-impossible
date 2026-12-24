@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Mission weather and light (M7-02): wind, visibility, radar degradation and a lighting override.
 ##
 ## Gameplay values (fixed tick, deterministic):

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Runtime quality step-down decision (M6-04, docs/07-performance-budgets.md §6).
 ##
 ## Frame times are collected in consecutive windows of `window_s` seconds. When a full window's
