@@ -48,8 +48,10 @@ static func _key_name(code: Key) -> String:
 		return TranslationServer.translate(&"KEY_SPACE")
 	if NAMES.has(code):
 		return NAMES[code]
-	# The letter on the player's own keyboard layout, where the system knows it.
-	var label: Key = DisplayServer.keyboard_get_label_from_physical(code)
+	# The letter on the player's own keyboard layout, where there is a keyboard to ask.
+	var label: Key = KEY_NONE
+	if DisplayServer.get_name() != "headless":
+		label = DisplayServer.keyboard_get_label_from_physical(code)
 	return OS.get_keycode_string(label if label != KEY_NONE else code).to_upper()
 
 
