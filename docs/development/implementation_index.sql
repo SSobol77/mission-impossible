@@ -6071,6 +6071,27 @@ INSERT INTO "artifact_changes" VALUES(152,'src/flight/aircraft_visual.gd','modif
 INSERT INTO "artifact_changes" VALUES(152,'src/ui/campaign/credits_screen.gd','modified',NULL,8,2);
 INSERT INTO "artifact_changes" VALUES(152,'tests/tools/test_sky_art.py','modified',NULL,3,1);
 INSERT INTO "artifact_changes" VALUES(152,'tests/unit/flight/test_aircraft_visual.gd','modified',NULL,11,0);
+INSERT INTO "artifact_changes" VALUES(153,'ASSETS_LICENSES.md','modified',NULL,1,0);
+INSERT INTO "artifact_changes" VALUES(153,'assets/aircraft/blue/fighter_t1_la/ac_blu_fighter_t1_la.glb','added',NULL,3,0);
+INSERT INTO "artifact_changes" VALUES(153,'assets/aircraft/blue/fighter_t1_la/ac_blu_fighter_t1_la.glb.import','added',NULL,54,0);
+INSERT INTO "artifact_changes" VALUES(153,'assets/aircraft/blue/fighter_t1_la/ac_blu_fighter_t1_la_atlas.png','added',NULL,3,0);
+INSERT INTO "artifact_changes" VALUES(153,'assets/aircraft/blue/fighter_t1_la/ac_blu_fighter_t1_la_atlas.png.import','added',NULL,45,0);
+INSERT INTO "artifact_changes" VALUES(153,'assets/aircraft/blue/fighter_t1_la/ac_blu_fighter_t1_la_dmg.tres','added',NULL,10,0);
+INSERT INTO "artifact_changes" VALUES(153,'assets/aircraft/blue/fighter_t1_la/ac_blu_fighter_t1_la_lod1.glb','added',NULL,3,0);
+INSERT INTO "artifact_changes" VALUES(153,'assets/aircraft/blue/fighter_t1_la/ac_blu_fighter_t1_la_lod1.glb.import','added',NULL,54,0);
+INSERT INTO "artifact_changes" VALUES(153,'assets/aircraft/blue/fighter_t1_la/ac_blu_fighter_t1_la_material.tres','added',NULL,9,0);
+INSERT INTO "artifact_changes" VALUES(153,'assets/aircraft/blue/fighter_t1_la/ac_blu_fighter_t1_la_wreck.glb','added',NULL,3,0);
+INSERT INTO "artifact_changes" VALUES(153,'assets/aircraft/blue/fighter_t1_la/ac_blu_fighter_t1_la_wreck.glb.import','added',NULL,54,0);
+INSERT INTO "artifact_changes" VALUES(153,'assets/ui/briefing/ui_blu_side_blue_fighter_t1.png','modified',NULL,2,2);
+INSERT INTO "artifact_changes" VALUES(153,'content/aircraft/blue_fighter_t1.tres','modified',NULL,4,3);
+INSERT INTO "artifact_changes" VALUES(153,'docs/assets/11-art-bible.md','modified',NULL,5,0);
+INSERT INTO "artifact_changes" VALUES(153,'docs/backlog/M8-release.md','modified',NULL,16,0);
+INSERT INTO "artifact_changes" VALUES(153,'src/flight/aircraft_visual.gd','modified',NULL,5,0);
+INSERT INTO "artifact_changes" VALUES(153,'src/ui/campaign/credits_screen.gd','modified',NULL,8,2);
+INSERT INTO "artifact_changes" VALUES(153,'tests/tools/test_sky_art.py','modified',NULL,3,1);
+INSERT INTO "artifact_changes" VALUES(153,'tests/unit/flight/test_aircraft_visual.gd','modified',NULL,11,0);
+INSERT INTO "artifact_changes" VALUES(153,'tools/check_silhouettes.py','modified',NULL,10,2);
+INSERT INTO "artifact_changes" VALUES(153,'tools/silhouette_lineup.gd','modified',NULL,1,1);
 CREATE TABLE artifact_dependencies (
     from_path TEXT NOT NULL REFERENCES artifacts(path),
     to_path   TEXT NOT NULL,                       -- may point to a not-yet-indexed path
@@ -11172,13 +11193,13 @@ INSERT INTO "artifacts" VALUES('docs/backlog/M4-roles-ground.md','doc','docs','a
 INSERT INTO "artifacts" VALUES('docs/backlog/M5-campaign.md','doc','docs','active',1,81);
 INSERT INTO "artifacts" VALUES('docs/backlog/M6-mobile-perf.md','doc','docs','active',1,81);
 INSERT INTO "artifacts" VALUES('docs/backlog/M7-content.md','doc','docs','active',1,115);
-INSERT INTO "artifacts" VALUES('docs/backlog/M8-release.md','doc','docs','active',1,151);
+INSERT INTO "artifacts" VALUES('docs/backlog/M8-release.md','doc','docs','active',1,153);
 INSERT INTO "artifacts" VALUES('docs/development/README.md','doc','docs','active',1,65);
 INSERT INTO "artifacts" VALUES('docs/development/implementation_index.sqlite3-journal','doc','docs','active',1,1);
 INSERT INTO "artifacts" VALUES('.github/pull_request_template.md','config','ci','active',1,1);
 INSERT INTO "artifacts" VALUES('assets/README.md','asset','assets','active',2,2);
 INSERT INTO "artifacts" VALUES('source_assets/README.md','asset','source_assets','active',2,2);
-INSERT INTO "artifacts" VALUES('docs/assets/11-art-bible.md','doc','docs','active',2,152);
+INSERT INTO "artifacts" VALUES('docs/assets/11-art-bible.md','doc','docs','active',2,153);
 INSERT INTO "artifacts" VALUES('docs/assets/12-vfx-animation-video.md','doc','docs','active',2,99);
 INSERT INTO "artifacts" VALUES('docs/assets/13-audio.md','doc','docs','active',2,95);
 INSERT INTO "artifacts" VALUES('docs/assets/14-ui.md','doc','docs','active',2,151);
@@ -11189,7 +11210,7 @@ INSERT INTO "artifacts" VALUES('assets/ui/icons/ui_neu_placeholder.png','asset',
 INSERT INTO "artifacts" VALUES('tools/make_placeholder_png.py','tool','tools','active',3,3);
 INSERT INTO "artifacts" VALUES('.gitattributes','other','root','deleted',3,142);
 INSERT INTO "artifacts" VALUES('.gitignore','other','root','deleted',3,108);
-INSERT INTO "artifacts" VALUES('ASSETS_LICENSES.md','doc','root','deleted',3,152);
+INSERT INTO "artifacts" VALUES('ASSETS_LICENSES.md','doc','root','deleted',3,153);
 INSERT INTO "artifacts" VALUES('CHANGELOG.md','doc','root','deleted',3,151);
 INSERT INTO "artifacts" VALUES('project.godot','config','root','active',4,150);
 INSERT INTO "artifacts" VALUES('src/ui/boot/boot.gd','script','ui','active',4,82);
@@ -12359,7 +12380,7 @@ INSERT INTO "artifacts" VALUES('src/data/altitude_band.gd','script','data','acti
 INSERT INTO "artifacts" VALUES('src/data/altitude_bands_def.gd','script','data','active',14,143);
 INSERT INTO "artifacts" VALUES('src/data/team.gd','script','data','active',14,14);
 INSERT INTO "artifacts" VALUES('tests/unit/data/test_aircraft_def.gd','test','unit','active',14,50);
-INSERT INTO "artifacts" VALUES('content/aircraft/blue_fighter_t1.tres','resource','aircraft','active',14,152);
+INSERT INTO "artifacts" VALUES('content/aircraft/blue_fighter_t1.tres','resource','aircraft','active',14,153);
 INSERT INTO "artifacts" VALUES('content/flight/altitude_bands.tres','resource','flight','active',14,14);
 INSERT INTO "artifacts" VALUES('src/data/aircraft_def.gd.uid','other','data','deleted',14,14);
 INSERT INTO "artifacts" VALUES('src/data/altitude_band.gd.uid','other','data','deleted',14,14);
@@ -13308,8 +13329,8 @@ INSERT INTO "artifacts" VALUES('assets/ground/red/tank/gu_red_tank.glb','asset',
 INSERT INTO "artifacts" VALUES('assets/ground/red/tank/gu_red_tank_destroyed.glb','asset','ground','active',54,63);
 INSERT INTO "artifacts" VALUES('assets/ground/red/truck/gu_red_truck.glb','asset','ground','active',54,63);
 INSERT INTO "artifacts" VALUES('assets/ground/red/truck/gu_red_truck_destroyed.glb','asset','ground','active',54,63);
-INSERT INTO "artifacts" VALUES('tools/check_silhouettes.py','tool','tools','active',54,63);
-INSERT INTO "artifacts" VALUES('tools/silhouette_lineup.gd','tool','tools','active',54,63);
+INSERT INTO "artifacts" VALUES('tools/check_silhouettes.py','tool','tools','active',54,153);
+INSERT INTO "artifacts" VALUES('tools/silhouette_lineup.gd','tool','tools','active',54,153);
 INSERT INTO "artifacts" VALUES('tools/silhouette_lineup.tscn','tool','tools','active',54,54);
 INSERT INTO "artifacts" VALUES('assets/aircraft/red/scout_t1/ac_red_scout_t1.glb.import','asset','aircraft','deleted',54,54);
 INSERT INTO "artifacts" VALUES('assets/ground/blue/tank/gu_blu_tank.glb.import','asset','ground','deleted',54,54);
@@ -13364,7 +13385,7 @@ INSERT INTO "artifacts" VALUES('src/data/mission/hold_point_def.gd.uid','other',
 INSERT INTO "artifacts" VALUES('tests/integration/mission/test_m03_ford.gd.uid','test','integration','deleted',56,56);
 INSERT INTO "artifacts" VALUES('tests/unit/mission/test_hold_point.gd.uid','test','unit','deleted',56,56);
 INSERT INTO "artifacts" VALUES('tools/probe_mission_roles.gd.uid','tool','tools','deleted',56,56);
-INSERT INTO "artifacts" VALUES('tests/tools/test_sky_art.py','test','tools','active',57,152);
+INSERT INTO "artifacts" VALUES('tests/tools/test_sky_art.py','test','tools','active',57,153);
 INSERT INTO "artifacts" VALUES('assets/aircraft/blue/bomber_t2/ac_blu_bomber_t2.glb','asset','aircraft','active',57,63);
 INSERT INTO "artifacts" VALUES('assets/aircraft/blue/bomber_t3/ac_blu_bomber_t3.glb','asset','aircraft','active',57,63);
 INSERT INTO "artifacts" VALUES('assets/aircraft/blue/fighter_t2/ac_blu_fighter_t2.glb','asset','aircraft','active',57,63);
@@ -13435,10 +13456,10 @@ INSERT INTO "artifacts" VALUES('src/campaign/campaign_service.gd.uid','other','c
 INSERT INTO "artifacts" VALUES('src/campaign/campaign_state.gd.uid','other','campaign','deleted',69,69);
 INSERT INTO "artifacts" VALUES('tests/unit/campaign/test_campaign_service.gd.uid','test','unit','deleted',69,69);
 INSERT INTO "artifacts" VALUES('src/campaign/economy_def.gd','script','campaign','active',70,98);
-INSERT INTO "artifacts" VALUES('src/flight/aircraft_visual.gd','script','flight','active',70,152);
+INSERT INTO "artifacts" VALUES('src/flight/aircraft_visual.gd','script','flight','active',70,153);
 INSERT INTO "artifacts" VALUES('src/fx/wreck_pool.gd','script','fx','active',70,70);
 INSERT INTO "artifacts" VALUES('tests/tools/test_gen_aircraft_lods.py','test','tools','active',70,70);
-INSERT INTO "artifacts" VALUES('tests/unit/flight/test_aircraft_visual.gd','test','unit','active',70,152);
+INSERT INTO "artifacts" VALUES('tests/unit/flight/test_aircraft_visual.gd','test','unit','active',70,153);
 INSERT INTO "artifacts" VALUES('tests/unit/fx/test_wreck_pool.gd','test','unit','active',70,70);
 INSERT INTO "artifacts" VALUES('content/campaign/economy.tres','resource','campaign','active',70,98);
 INSERT INTO "artifacts" VALUES('assets/aircraft/blue/bomber_t1/ac_blu_bomber_t1_lod1.glb','asset','aircraft','active',70,70);
@@ -14024,7 +14045,7 @@ INSERT INTO "artifacts" VALUES('assets/ground/red/patrol_boat/gu_red_patrol_boat
 INSERT INTO "artifacts" VALUES('tests/integration/mission/test_act_three_missions.gd.uid','test','integration','deleted',92,92);
 INSERT INTO "artifacts" VALUES('src/mission/aircraft_swap.gd','script','mission','active',93,93);
 INSERT INTO "artifacts" VALUES('src/ui/campaign/credits.tscn','scene','ui','active',93,93);
-INSERT INTO "artifacts" VALUES('src/ui/campaign/credits_screen.gd','script','ui','active',93,152);
+INSERT INTO "artifacts" VALUES('src/ui/campaign/credits_screen.gd','script','ui','active',93,153);
 INSERT INTO "artifacts" VALUES('src/ui/mission/hangar_overlay.gd','script','ui','active',93,93);
 INSERT INTO "artifacts" VALUES('tests/integration/mission/test_act_four_missions.gd','test','integration','active',93,94);
 INSERT INTO "artifacts" VALUES('tests/integration/mission/test_aircraft_swap.gd','test','integration','active',93,93);
@@ -14596,7 +14617,7 @@ INSERT INTO "artifacts" VALUES('tests/tools/test_gen_screen_art.py','test','tool
 INSERT INTO "artifacts" VALUES('assets/ui/briefing/ui_blu_side_blue_bomber_t1.png','asset','ui','active',151,151);
 INSERT INTO "artifacts" VALUES('assets/ui/briefing/ui_blu_side_blue_bomber_t2.png','asset','ui','active',151,151);
 INSERT INTO "artifacts" VALUES('assets/ui/briefing/ui_blu_side_blue_bomber_t3.png','asset','ui','active',151,151);
-INSERT INTO "artifacts" VALUES('assets/ui/briefing/ui_blu_side_blue_fighter_t1.png','asset','ui','active',151,151);
+INSERT INTO "artifacts" VALUES('assets/ui/briefing/ui_blu_side_blue_fighter_t1.png','asset','ui','active',151,153);
 INSERT INTO "artifacts" VALUES('assets/ui/briefing/ui_blu_side_blue_fighter_t2.png','asset','ui','active',151,151);
 INSERT INTO "artifacts" VALUES('assets/ui/briefing/ui_blu_side_blue_fighter_t3.png','asset','ui','active',151,151);
 INSERT INTO "artifacts" VALUES('assets/ui/briefing/ui_blu_side_blue_scout_t1.png','asset','ui','active',151,151);
@@ -14739,16 +14760,16 @@ INSERT INTO "artifacts" VALUES('src/ui/theme/segment_style_box.gd.uid','other','
 INSERT INTO "artifacts" VALUES('src/ui/theme/ui_screen_theme.gd.uid','other','ui','deleted',151,151);
 INSERT INTO "artifacts" VALUES('tests/integration/ui/test_screen_designs.gd.uid','test','integration','deleted',151,151);
 INSERT INTO "artifacts" VALUES('tools/gen_briefing_art.gd.uid','tool','tools','deleted',151,151);
-INSERT INTO "artifacts" VALUES('assets/aircraft/blue/fighter_t1_la/ac_blu_fighter_t1_la.glb','asset','aircraft','active',152,152);
-INSERT INTO "artifacts" VALUES('assets/aircraft/blue/fighter_t1_la/ac_blu_fighter_t1_la_atlas.png','asset','aircraft','active',152,152);
-INSERT INTO "artifacts" VALUES('assets/aircraft/blue/fighter_t1_la/ac_blu_fighter_t1_la_dmg.tres','asset','aircraft','active',152,152);
-INSERT INTO "artifacts" VALUES('assets/aircraft/blue/fighter_t1_la/ac_blu_fighter_t1_la_lod1.glb','asset','aircraft','active',152,152);
-INSERT INTO "artifacts" VALUES('assets/aircraft/blue/fighter_t1_la/ac_blu_fighter_t1_la_material.tres','asset','aircraft','active',152,152);
-INSERT INTO "artifacts" VALUES('assets/aircraft/blue/fighter_t1_la/ac_blu_fighter_t1_la_wreck.glb','asset','aircraft','active',152,152);
-INSERT INTO "artifacts" VALUES('assets/aircraft/blue/fighter_t1_la/ac_blu_fighter_t1_la.glb.import','asset','aircraft','active',152,152);
-INSERT INTO "artifacts" VALUES('assets/aircraft/blue/fighter_t1_la/ac_blu_fighter_t1_la_atlas.png.import','asset','aircraft','active',152,152);
-INSERT INTO "artifacts" VALUES('assets/aircraft/blue/fighter_t1_la/ac_blu_fighter_t1_la_lod1.glb.import','asset','aircraft','active',152,152);
-INSERT INTO "artifacts" VALUES('assets/aircraft/blue/fighter_t1_la/ac_blu_fighter_t1_la_wreck.glb.import','asset','aircraft','active',152,152);
+INSERT INTO "artifacts" VALUES('assets/aircraft/blue/fighter_t1_la/ac_blu_fighter_t1_la.glb','asset','aircraft','active',152,153);
+INSERT INTO "artifacts" VALUES('assets/aircraft/blue/fighter_t1_la/ac_blu_fighter_t1_la_atlas.png','asset','aircraft','active',152,153);
+INSERT INTO "artifacts" VALUES('assets/aircraft/blue/fighter_t1_la/ac_blu_fighter_t1_la_dmg.tres','asset','aircraft','active',152,153);
+INSERT INTO "artifacts" VALUES('assets/aircraft/blue/fighter_t1_la/ac_blu_fighter_t1_la_lod1.glb','asset','aircraft','active',152,153);
+INSERT INTO "artifacts" VALUES('assets/aircraft/blue/fighter_t1_la/ac_blu_fighter_t1_la_material.tres','asset','aircraft','active',152,153);
+INSERT INTO "artifacts" VALUES('assets/aircraft/blue/fighter_t1_la/ac_blu_fighter_t1_la_wreck.glb','asset','aircraft','active',152,153);
+INSERT INTO "artifacts" VALUES('assets/aircraft/blue/fighter_t1_la/ac_blu_fighter_t1_la.glb.import','asset','aircraft','deleted',152,153);
+INSERT INTO "artifacts" VALUES('assets/aircraft/blue/fighter_t1_la/ac_blu_fighter_t1_la_atlas.png.import','asset','aircraft','deleted',152,153);
+INSERT INTO "artifacts" VALUES('assets/aircraft/blue/fighter_t1_la/ac_blu_fighter_t1_la_lod1.glb.import','asset','aircraft','deleted',152,153);
+INSERT INTO "artifacts" VALUES('assets/aircraft/blue/fighter_t1_la/ac_blu_fighter_t1_la_wreck.glb.import','asset','aircraft','deleted',152,153);
 CREATE TABLE decisions (
     id       TEXT PRIMARY KEY,                     -- 'ADR-001', 'D-5'
     title    TEXT NOT NULL,
@@ -20624,6 +20645,27 @@ INSERT INTO "issue_artifacts" VALUES('M8-14','tools/gen_briefing_art.tscn',151);
 INSERT INTO "issue_artifacts" VALUES('M8-14','tools/gen_icons.py',151);
 INSERT INTO "issue_artifacts" VALUES('M8-14','tools/gen_screen_art.py',151);
 INSERT INTO "issue_artifacts" VALUES('M8-14','tools/gen_screen_art_manifest.json',151);
+INSERT INTO "issue_artifacts" VALUES('M8-16','ASSETS_LICENSES.md',153);
+INSERT INTO "issue_artifacts" VALUES('M8-16','assets/aircraft/blue/fighter_t1_la/ac_blu_fighter_t1_la.glb',153);
+INSERT INTO "issue_artifacts" VALUES('M8-16','assets/aircraft/blue/fighter_t1_la/ac_blu_fighter_t1_la.glb.import',153);
+INSERT INTO "issue_artifacts" VALUES('M8-16','assets/aircraft/blue/fighter_t1_la/ac_blu_fighter_t1_la_atlas.png',153);
+INSERT INTO "issue_artifacts" VALUES('M8-16','assets/aircraft/blue/fighter_t1_la/ac_blu_fighter_t1_la_atlas.png.import',153);
+INSERT INTO "issue_artifacts" VALUES('M8-16','assets/aircraft/blue/fighter_t1_la/ac_blu_fighter_t1_la_dmg.tres',153);
+INSERT INTO "issue_artifacts" VALUES('M8-16','assets/aircraft/blue/fighter_t1_la/ac_blu_fighter_t1_la_lod1.glb',153);
+INSERT INTO "issue_artifacts" VALUES('M8-16','assets/aircraft/blue/fighter_t1_la/ac_blu_fighter_t1_la_lod1.glb.import',153);
+INSERT INTO "issue_artifacts" VALUES('M8-16','assets/aircraft/blue/fighter_t1_la/ac_blu_fighter_t1_la_material.tres',153);
+INSERT INTO "issue_artifacts" VALUES('M8-16','assets/aircraft/blue/fighter_t1_la/ac_blu_fighter_t1_la_wreck.glb',153);
+INSERT INTO "issue_artifacts" VALUES('M8-16','assets/aircraft/blue/fighter_t1_la/ac_blu_fighter_t1_la_wreck.glb.import',153);
+INSERT INTO "issue_artifacts" VALUES('M8-16','assets/ui/briefing/ui_blu_side_blue_fighter_t1.png',153);
+INSERT INTO "issue_artifacts" VALUES('M8-16','content/aircraft/blue_fighter_t1.tres',153);
+INSERT INTO "issue_artifacts" VALUES('M8-16','docs/assets/11-art-bible.md',153);
+INSERT INTO "issue_artifacts" VALUES('M8-16','docs/backlog/M8-release.md',153);
+INSERT INTO "issue_artifacts" VALUES('M8-16','src/flight/aircraft_visual.gd',153);
+INSERT INTO "issue_artifacts" VALUES('M8-16','src/ui/campaign/credits_screen.gd',153);
+INSERT INTO "issue_artifacts" VALUES('M8-16','tests/tools/test_sky_art.py',153);
+INSERT INTO "issue_artifacts" VALUES('M8-16','tests/unit/flight/test_aircraft_visual.gd',153);
+INSERT INTO "issue_artifacts" VALUES('M8-16','tools/check_silhouettes.py',153);
+INSERT INTO "issue_artifacts" VALUES('M8-16','tools/silhouette_lineup.gd',153);
 CREATE TABLE issue_dependencies (
     issue_id      TEXT NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
     depends_on_id TEXT NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
@@ -20758,6 +20800,7 @@ INSERT INTO "issue_dependencies" VALUES('M8-11','M8-10');
 INSERT INTO "issue_dependencies" VALUES('M8-12','M8-11');
 INSERT INTO "issue_dependencies" VALUES('M8-13','M8-03');
 INSERT INTO "issue_dependencies" VALUES('M8-14','M8-13');
+INSERT INTO "issue_dependencies" VALUES('M8-16','M8-14');
 INSERT INTO "issue_dependencies" VALUES('M9-02','M9-01');
 INSERT INTO "issue_dependencies" VALUES('M9-03','M9-02');
 INSERT INTO "issue_dependencies" VALUES('M9-04','M9-02');
@@ -20901,7 +20944,8 @@ INSERT INTO "issues" VALUES('M8-10','M8','Stick altitude control, loop and gunsi
 INSERT INTO "issues" VALUES('M8-11','M8','Touch flight stick on the left joystick','["area:input", "prio:P0", "size:M", "type:feature"]',253,'done','2026-12-23T20:31:11+00:00');
 INSERT INTO "issues" VALUES('M8-12','M8','Rounds along the flight path, loop and barrel roll by stick','["area:flight", "prio:P0", "size:L", "type:feature"]',256,'done','2026-12-23T21:57:34+00:00');
 INSERT INTO "issues" VALUES('M8-13','M8','Production title Skies of Clans: name, logo, icons and main menu','["area:ui", "prio:P0", "size:L", "type:feature"]',259,'done','2026-12-24T00:35:05+00:00');
-INSERT INTO "issues" VALUES('M8-14','M8','Campaign map, briefing and hangar after the owner''s pictures','["area:ui", "prio:P0", "size:L", "type:feature"]',NULL,'done','2026-12-24T06:58:49+00:00');
+INSERT INTO "issues" VALUES('M8-14','M8','Campaign map, briefing and hangar after the owner''s pictures','["area:ui", "prio:P0", "size:L", "type:feature"]',261,'done','2026-12-24T06:58:49+00:00');
+INSERT INTO "issues" VALUES('M8-16','M8','Textured model for the Blue T1 fighter','["area:art", "prio:P1", "size:M", "type:feature"]',266,'done','2026-12-24T09:47:13+00:00');
 CREATE TABLE meta (
     key   TEXT PRIMARY KEY,
     value TEXT NOT NULL
@@ -21095,6 +21139,7 @@ INSERT INTO "runs" VALUES(149,'M9-09','implementation','ssobol77/project-thread-
 INSERT INTO "runs" VALUES(150,'M8-13','implementation','ssobol77/project-thread-m2hn29','origin/develop','4d6a7311a79f567dfdfae7b29281614b8c4153da352d0a809d50a0e6efe37d49',NULL,'claude','2026-12-24T00:34:55+00:00','2026-12-24T00:35:05+00:00','done','Production title Skies of Clans, new logo and app icons, main menu rebuilt from the owner''s design (gen_menu_art.py, FrameStyleBox); technical names unchanged',1254,0);
 INSERT INTO "runs" VALUES(151,'M8-14','implementation','ssobol77/project-thread-m2hn29','origin/develop','9d0c02ae6e475f05cd6fdc62d4323a157240f3dc7c4e5b0dfa013006643d9a21',NULL,'claude','2026-12-24T06:58:47+00:00','2026-12-24T06:58:49+00:00','done','Campaign map, briefing and hangar rebuilt one to one after the owner''s pictures: UiScreenTheme, gen_screen_art, gen_briefing_art (21 terrain pictures, 9 side views), HangarStage; 1000 gdUnit and 271 Python tests, layout probe clean in 5 languages',NULL,NULL);
 INSERT INTO "runs" VALUES(152,NULL,'maintenance','ssobol77/project-thread-vxu22d','origin/develop','3a1643e9b02d31c17be6f3b07547dc4d77297e5e02352bf854ef64533f934613',NULL,'claude','2026-12-24T09:41:52+00:00','2026-12-24T09:42:23+00:00','partial','Trial of a CC-BY-4.0 textured model for the Blue T1 fighter; waits for the owner''s decision',NULL,NULL);
+INSERT INTO "runs" VALUES(153,'M8-16','implementation','ssobol77/project-thread-vxu22d','origin/develop','1e2b553d2678d21f75d39c9589e9a64c80aa8f199fdb81104f47319ab6bf050d',NULL,'claude','2026-12-24T09:47:12+00:00','2026-12-24T09:47:13+00:00','done','Owner''s CC-BY-4.0 model replaces the Blue T1 fighter: LOD0/LOD1/wreck, atlas, damage material, hardpoints, briefing side view, credits',NULL,NULL);
 CREATE TABLE symbols (
     path TEXT NOT NULL REFERENCES artifacts(path),
     name TEXT NOT NULL,
@@ -27240,14 +27285,15 @@ INSERT INTO "symbols" VALUES('tools/check_i18n.py','check_against_reference','fu
 INSERT INTO "symbols" VALUES('tools/check_i18n.py','check_dir','func',136);
 INSERT INTO "symbols" VALUES('tools/check_i18n.py','check_ui_sources','func',161);
 INSERT INTO "symbols" VALUES('tools/check_i18n.py','main','func',183);
-INSERT INTO "symbols" VALUES('tools/check_silhouettes.py','load_footprint','func',47);
-INSERT INTO "symbols" VALUES('tools/check_silhouettes.py','bounds','func',81);
-INSERT INTO "symbols" VALUES('tools/check_silhouettes.py','rasterise','func',96);
-INSERT INTO "symbols" VALUES('tools/check_silhouettes.py','iou','func',126);
-INSERT INTO "symbols" VALUES('tools/check_silhouettes.py','pair_masks','func',132);
-INSERT INTO "symbols" VALUES('tools/check_silhouettes.py','write_png','func',142);
-INSERT INTO "symbols" VALUES('tools/check_silhouettes.py','write_sheet','func',154);
-INSERT INTO "symbols" VALUES('tools/check_silhouettes.py','main','func',172);
+INSERT INTO "symbols" VALUES('tools/check_silhouettes.py','_blue_model','func',39);
+INSERT INTO "symbols" VALUES('tools/check_silhouettes.py','load_footprint','func',55);
+INSERT INTO "symbols" VALUES('tools/check_silhouettes.py','bounds','func',89);
+INSERT INTO "symbols" VALUES('tools/check_silhouettes.py','rasterise','func',104);
+INSERT INTO "symbols" VALUES('tools/check_silhouettes.py','iou','func',134);
+INSERT INTO "symbols" VALUES('tools/check_silhouettes.py','pair_masks','func',140);
+INSERT INTO "symbols" VALUES('tools/check_silhouettes.py','write_png','func',150);
+INSERT INTO "symbols" VALUES('tools/check_silhouettes.py','write_sheet','func',162);
+INSERT INTO "symbols" VALUES('tools/check_silhouettes.py','main','func',180);
 INSERT INTO "symbols" VALUES('tools/check_ui_theme.py','check','func',39);
 INSERT INTO "symbols" VALUES('tools/check_ui_theme.py','main','func',61);
 INSERT INTO "symbols" VALUES('tools/content_validator.gd','ContentValidator','class_name',14);
@@ -28304,5 +28350,5 @@ SELECT d.* FROM artifact_dependencies d
 LEFT JOIN artifacts a ON a.path = d.to_path AND a.status = 'active'
 WHERE a.path IS NULL;
 DELETE FROM "sqlite_sequence";
-INSERT INTO "sqlite_sequence" VALUES('runs',152);
+INSERT INTO "sqlite_sequence" VALUES('runs',153);
 COMMIT;
