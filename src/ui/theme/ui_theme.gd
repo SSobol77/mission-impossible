@@ -129,6 +129,7 @@ static func build() -> Theme:
 	UiScreenTheme.build(theme, fonts)
 	UiWindowTheme.build(theme, fonts)
 	UiDialogTheme.build(theme, fonts)
+	UiFlightTheme.build(theme, fonts)
 	return theme
 
 

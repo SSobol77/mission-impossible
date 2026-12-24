@@ -21,7 +21,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [S
 - Campaign map, briefing and hangar redesigned: relief map in a metal frame, aerial picture of every mission's terrain with route and targets, and the aircraft on a turntable that can be turned and zoomed.
 - Multiplayer windows and save slots redesigned: riveted window with glowing buttons, large room code display, metal keys for the code, and slot cards with campaign progress.
 - Pause, settings, mission results, cinematics, help and credits redesigned: riveted windows, golden and steel buttons with pictograms, glowing switches, sliders with a scale and their value.
-- Touch controls are round metal buttons with pictograms and a metal throttle lever; size, opacity and places are unchanged.
+- Flight controls and in-flight display redesigned for phones, tablets and computers: glass flight stick with the radar inside, metal buttons and throttle lever, objectives and clock on dark strips, golden tutorial prompt. The controls move: the stick springs back, buttons light up, and the tutorial shows on them what to do. On a computer they show the real inputs with their keys.
 - The settings of the pause menu are translated.
 - Altitude is flown like a fighter stick: Down arrow (or right stick back) climbs, Up arrow dives, release to hold any height. Q and E no longer change altitude; E flies a loop.
 - Touch screen: the left stick flies like a fighter stick, down (back) climbs and up (forward) dives. A lever on the right sets the speed; the ▲/▼ buttons are gone.

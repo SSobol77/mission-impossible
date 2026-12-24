@@ -48,20 +48,16 @@ static func button_rect(layout: TouchLayout, button: TouchLayout.TouchButton) ->
 	return Rect2(center - Vector2.ONE * radius, Vector2.ONE * radius * 2.0)
 
 
-## Status panel rectangle (frame units) at the bottom of the frame, beside the action buttons on
-## the side facing the screen centre, so no button is covered whichever hand the layout is for.
-static func status_rect_beside(cluster: Rect2, frame_size: Vector2, panel: Vector2, gap: float) -> Rect2:
-	var y: float = frame_size.y - panel.y
-	if cluster.get_center().x >= frame_size.x * 0.5:
-		return Rect2(Vector2(cluster.position.x - gap - panel.x, y), panel)
-	return Rect2(Vector2(cluster.end.x + gap, y), panel)
-
-
-## Direction in which a status panel wider than planned (larger text) grows: away from the buttons.
-static func growth_beside(cluster: Rect2, frame_size: Vector2) -> Control.GrowDirection:
-	if cluster.get_center().x >= frame_size.x * 0.5:
-		return Control.GROW_DIRECTION_BEGIN
-	return Control.GROW_DIRECTION_END
+## Stick, lever and every button, moved by `to_canvas`.
+static func control_rects(layout: TouchLayout, to_canvas: Transform2D) -> Array[Rect2]:
+	var reach: Vector2 = Vector2.ONE * layout.radar_radius
+	var rects: Array[Rect2] = [
+		to_canvas * Rect2(layout.radar_center - reach, reach * 2.0),
+		to_canvas * button_rect(layout, TouchLayout.TouchButton.PAUSE)
+	]
+	for control: Rect2 in action_rects(layout):
+		rects.append(to_canvas * control)
+	return rects
 
 
 ## Free horizontal span (x = from, y = to; frame units) for a box between the heights `top` and

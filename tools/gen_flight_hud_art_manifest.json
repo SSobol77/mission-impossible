@@ -1,0 +1,27 @@
+{
+  "source_sha256": "dc909b4dc863eb1af4796a8bf95263f918111be3985ed185ceaf9210bd505b75",
+  "outputs": {
+    "ui_neu_hud_touch_fire.png": "b8618e525943e0bd097e81c335299f1a7d6cc1c193410702181f0542b4be96fa",
+    "ui_neu_hud_touch_button.png": "893607e26c021858cc14587a29624542a88899d78d3c44d9380483bb4f9114ec",
+    "ui_neu_hud_touch_knob.png": "59d2fd922d151d96c327d137d1ab2add4c6f7c1195547656be066db3298c086e",
+    "ui_neu_hud_touch_pause.png": "cc050f1242c7c389a30701667e7c83c0e2d7af447f2401fb9c9a4c9a1efe96d9",
+    "ui_neu_hud_touch_fire_ring.png": "ab257124a7b1a7ec648fa9e2c3d13807fa67c420a36fe8074590620d3513f14e",
+    "ui_neu_hud_touch_lever.png": "fbc1f40021c8eaa4f1bd6e6a0720dec7bcc52d71a87d6a29c987fa9b6109c125",
+    "ui_neu_hud_touch_lever_bracket.png": "14a8870e72bcc65e3bc5f24b40a442c2536a71d51a168dc664fba76ee9a4b666",
+    "ui_neu_hud_stick_base.png": "f1beb66133cc261e781d5718838aab3aee24b0877f8cb1ede640ef8fc7032674",
+    "ui_neu_hud_stick_knob.png": "c28a0ffcb9266830eb14f7de535471d18f04a3a90aaecb2b1a9d1e8e7d705976",
+    "ui_neu_hud_stick_arrow.png": "bb99efc45a48c7007759ead6f5dcb910ff7edb2cf57aa1d661ac1e72485671bd",
+    "ui_neu_hud_stick_wave.png": "a2550ed80576bb2e7a33c1e09aa53a956eef0bcb5799a3e5641d0a2911cf77d4",
+    "ui_neu_hud_stick_beam.png": "f1587a4afeb54b4fa43291cc74b56e4c8b0368f90be91860c9e44eb3dff1c48d",
+    "ui_neu_hud_strip.png": "e35e37926ea0945cc7437bcdbeeb88a5e4c6ea84cf18055f978f9f368d2d8bad",
+    "ui_neu_hud_star.png": "29acbcb1bfeb87fbecf58f2cca34e291f54c594a4d82a4bb55c613975ada2538",
+    "ui_neu_hud_star_empty.png": "e4ce31b3a5aebee1c9fc2327d4a9b786942ebe2f3a472fb9c93ebaa984233be9",
+    "ui_neu_hud_watch.png": "5352aea204332425a62f0aff01026b58fb42d839e0a11ecb0cfa426558bfa13b",
+    "ui_neu_hud_icon_bullet.png": "00b7bfee20daaeb1910c77a5c8b9ca2f4ab72876feab037d9d77932f97367b87",
+    "ui_neu_hud_icon_rocket.png": "52215277c0141659b02fa8dc5d61ffb7bd9db923f021e0d47eec7f1762fe030e",
+    "ui_neu_hud_icon_camera.png": "e595e3a770b83414c74fb2f6a5869010c3e382ec1a52ca0b648fab595adc30bd",
+    "ui_neu_hud_icon_pause.png": "45481bdf983fffecef80e0b2baba52ad02396480b4ada4c07b8a70a8c794dd8a",
+    "ui_neu_hud_icon_plus.png": "34551f818fcab8ca8af272885ef94842312d0639ba227b71e0105aba68f5564e",
+    "ui_neu_hud_icon_minus.png": "42c8c0bd0ef809a7c0e6e1cc639d691980b6be52f1eed1e068a2b7daa67e14dc"
+  }
+}

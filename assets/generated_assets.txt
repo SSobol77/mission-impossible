@@ -569,10 +569,6 @@ assets/ui/screens/ui_neu_icon_star_small.png | python3 tools/gen_dialog_art.py
 assets/ui/screens/ui_neu_icon_stars_wing.png | python3 tools/gen_dialog_art.py
 assets/ui/screens/ui_neu_icon_stopwatch.png | python3 tools/gen_dialog_art.py
 assets/ui/screens/ui_neu_icon_touch.png | python3 tools/gen_dialog_art.py
-assets/ui/screens/ui_neu_icon_touch_bullet.png | python3 tools/gen_dialog_art.py
-assets/ui/screens/ui_neu_icon_touch_camera.png | python3 tools/gen_dialog_art.py
-assets/ui/screens/ui_neu_icon_touch_pause.png | python3 tools/gen_dialog_art.py
-assets/ui/screens/ui_neu_icon_touch_rocket.png | python3 tools/gen_dialog_art.py
 assets/ui/screens/ui_neu_icon_warning.png | python3 tools/gen_dialog_art.py
 assets/ui/screens/ui_neu_info_strip.png | python3 tools/gen_dialog_art.py
 assets/ui/screens/ui_neu_row_danger.png | python3 tools/gen_dialog_art.py
@@ -590,10 +586,6 @@ assets/ui/screens/ui_neu_switch_on.png | python3 tools/gen_dialog_art.py
 assets/ui/screens/ui_neu_tab.png | python3 tools/gen_dialog_art.py
 assets/ui/screens/ui_neu_tab_on.png | python3 tools/gen_dialog_art.py
 assets/ui/screens/ui_neu_title_tab.png | python3 tools/gen_dialog_art.py
-assets/ui/screens/ui_neu_touch_button.png | python3 tools/gen_dialog_art.py
-assets/ui/screens/ui_neu_touch_fire.png | python3 tools/gen_dialog_art.py
-assets/ui/screens/ui_neu_touch_knob.png | python3 tools/gen_dialog_art.py
-assets/ui/screens/ui_neu_touch_lever.png | python3 tools/gen_dialog_art.py
 assets/ui/briefing/ui_blu_side_blue_bomber_t1.png | res://tools/gen_briefing_art.tscn
 assets/ui/briefing/ui_blu_side_blue_bomber_t2.png | res://tools/gen_briefing_art.tscn
 assets/ui/briefing/ui_blu_side_blue_bomber_t3.png | res://tools/gen_briefing_art.tscn
@@ -624,3 +616,25 @@ assets/ui/briefing/ui_neu_briefing_m17.jpg | res://tools/gen_briefing_art.tscn
 assets/ui/briefing/ui_neu_briefing_m18.jpg | res://tools/gen_briefing_art.tscn
 assets/ui/briefing/ui_neu_briefing_m19.jpg | res://tools/gen_briefing_art.tscn
 assets/ui/briefing/ui_neu_briefing_m20.jpg | res://tools/gen_briefing_art.tscn
+assets/ui/hud/ui_neu_hud_touch_fire.png | python3 tools/gen_flight_hud_art.py
+assets/ui/hud/ui_neu_hud_touch_button.png | python3 tools/gen_flight_hud_art.py
+assets/ui/hud/ui_neu_hud_touch_knob.png | python3 tools/gen_flight_hud_art.py
+assets/ui/hud/ui_neu_hud_touch_pause.png | python3 tools/gen_flight_hud_art.py
+assets/ui/hud/ui_neu_hud_touch_fire_ring.png | python3 tools/gen_flight_hud_art.py
+assets/ui/hud/ui_neu_hud_touch_lever.png | python3 tools/gen_flight_hud_art.py
+assets/ui/hud/ui_neu_hud_touch_lever_bracket.png | python3 tools/gen_flight_hud_art.py
+assets/ui/hud/ui_neu_hud_stick_base.png | python3 tools/gen_flight_hud_art.py
+assets/ui/hud/ui_neu_hud_stick_knob.png | python3 tools/gen_flight_hud_art.py
+assets/ui/hud/ui_neu_hud_stick_arrow.png | python3 tools/gen_flight_hud_art.py
+assets/ui/hud/ui_neu_hud_stick_wave.png | python3 tools/gen_flight_hud_art.py
+assets/ui/hud/ui_neu_hud_stick_beam.png | python3 tools/gen_flight_hud_art.py
+assets/ui/hud/ui_neu_hud_strip.png | python3 tools/gen_flight_hud_art.py
+assets/ui/hud/ui_neu_hud_star.png | python3 tools/gen_flight_hud_art.py
+assets/ui/hud/ui_neu_hud_star_empty.png | python3 tools/gen_flight_hud_art.py
+assets/ui/hud/ui_neu_hud_watch.png | python3 tools/gen_flight_hud_art.py
+assets/ui/hud/ui_neu_hud_icon_bullet.png | python3 tools/gen_flight_hud_art.py
+assets/ui/hud/ui_neu_hud_icon_rocket.png | python3 tools/gen_flight_hud_art.py
+assets/ui/hud/ui_neu_hud_icon_camera.png | python3 tools/gen_flight_hud_art.py
+assets/ui/hud/ui_neu_hud_icon_pause.png | python3 tools/gen_flight_hud_art.py
+assets/ui/hud/ui_neu_hud_icon_plus.png | python3 tools/gen_flight_hud_art.py
+assets/ui/hud/ui_neu_hud_icon_minus.png | python3 tools/gen_flight_hud_art.py

@@ -389,13 +389,17 @@ func _set_controls(active: bool) -> void:
 	if _controls == null:
 		return
 	_controls.enabled = active
-	if not active or not TouchControls.touch_mode_requested():
+	if not active:
 		return
 	_touch_controls = TouchControls.new()
-	_touch_controls.emulate_with_mouse = not DisplayServer.is_touchscreen_available()
+	if TouchControls.touch_mode_requested():
+		_touch_controls.emulate_with_mouse = not DisplayServer.is_touchscreen_available()
+		_controls.replace(HybridInputSource.new(_touch_controls.state))
+	else:
+		_touch_controls.pilot = game.local_aircraft()
 	hud.add_child(_touch_controls)
+	hud.move_child(_touch_controls, 0)
 	_touch_controls.pause_requested.connect(go_back)
-	_controls.replace(HybridInputSource.new(_touch_controls.state))
 	hud.set_touch_controls(_touch_controls)
 
 

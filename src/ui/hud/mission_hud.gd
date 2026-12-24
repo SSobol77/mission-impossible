@@ -17,13 +17,10 @@ extends CanvasLayer
 
 ## Radio acknowledgements per AiInputSource.Command.
 const WING_ACK_KEYS: Array[StringName] = [&"HUD_WING_ACK_COVER", &"HUD_WING_ACK_ATTACK", &"HUD_WING_ACK_GROUND"]
-const DESKTOP_RADAR_SIZE: float = 180.0
 const STATUS_HZ: float = 10.0
 const EDGE_PAD: float = 16.0
 ## Group of the live HUD (the debug overlay reads its self-measured cost).
 const GROUP: StringName = &"mission_hud"
-## Status panel (HP, band, ammo) size and objective tracker placement, viewport units.
-const STATUS_SIZE: Vector2 = Vector2(380, 190)
 ## Radio box size and, on touch screens, its smallest width and its place under the mission prompt.
 const RADIO_SIZE: Vector2 = Vector2(840, 80)
 ## Widest radio box on touch screens: a long line needs fewer rows above the aircraft.
@@ -34,11 +31,17 @@ const RADIO_TOUCH_TOP: float = 190.0
 ## phones a long radio line starts higher instead of reaching it.
 const RADIO_TOUCH_LIMIT: float = 0.5
 const OBJECTIVES_LEFT: float = 110.0
-const OBJECTIVES_WIDTH: float = 790.0
+## The clock's strip stands closer to the top edge than the other texts, clear of the throttle lever.
+const TIMER_TOP: float = -7.0
+## Top edge of the tutorial prompt as a share of the screen height.
+const PROMPT_TOP: float = 0.225
+const PROMPT_WIDTH: float = 1100.0
+const PROMPT_SLIDE_S: float = 0.3
 const STATE_ICONS: PackedStringArray = ["·", "▸", "✓", "✗"]
 ## Indexed by ObjectiveDef.Role: primary, secondary, bonus, stage.
 const ROLE_PREFIX: PackedStringArray = ["", "(2) ", "★ ", "» "]
 const SPEAKER_KEYS: PackedStringArray = HudRadioBox.SPEAKER_KEYS
+const GOLD_TEXT: String = "res://src/ui/hud/gold_text.gdshader"
 const COMPONENTS: String = "res://src/ui/hud/components/"
 
 var controller: MissionController
@@ -68,6 +71,8 @@ var wingman_radial: HudWingmanRadial
 var _status_since: float = 0.0
 var _out_of_bounds: bool = false
 var _safe: MarginContainer
+## Flight controls on the canvas, which the edge arrows keep clear of.
+var _control_rects: Array[Rect2] = []
 var _frame: Control
 var _objectives: HudObjectiveTracker
 var _timer: HudTimer
@@ -75,7 +80,7 @@ var _hp: HudHealthBar
 var _band: HudBandGauge
 var _ammo: HudAmmoPanel
 var _ammo_text: String = ""
-var _status: VBoxContainer
+var _status: HudStatusPanel
 var _status_row: HudStatusRow
 var _radio: HudRadioBox
 ## Touch layout only (0 = desktop): normal and highest allowed top edge of the radio box.
@@ -84,6 +89,7 @@ var _radio_min_top: float = 0.0
 var _warning: HudWarningBanner
 var _banner: Label
 var _prompt: Label
+var _prompt_room: float = PROMPT_WIDTH
 var _radar: RadarView
 var _indicators: OffscreenIndicators
 var _lock: LockWarning
@@ -114,13 +120,17 @@ func bind(p_controller: MissionController) -> void:
 	controller = p_controller
 	director = controller.director
 	player = controller.sandbox.aircraft
+	var menu: SandboxMenu = _sandbox_menu()
+	if menu != null:
+		menu.controls_changed.connect(_place_around_controls)
+		menu.show_panel(player)
 	contacts.player = player
 	contacts.player_team = player.definition.team
 	contacts.bind_spawner(controller.spawner)
 	_radar.contacts = contacts
 	_bind_aircraft_type()
 	player.definition_changed.connect(func(_def: AircraftDef) -> void: _bind_aircraft_type())
-	_position_touch_radar()
+	_place_around_controls()
 	_indicators.contacts = contacts
 	_indicators.camera = controller.sandbox.camera_rig.camera
 	bomb_sight.bind(player, controller.sandbox.camera_rig.camera)
@@ -342,25 +352,32 @@ func indicators() -> OffscreenIndicators:
 func apply_safe_area() -> void:
 	# SafeArea ignores the display value in a desktop window (it is reported for the whole screen).
 	set_safe_margins(SafeArea.insets(_safe.get_viewport()))
-	_position_touch_radar()
+	_place_around_controls()
 
 
-func _position_touch_radar() -> void:
+func _sandbox_menu() -> SandboxMenu:
+	return get_parent().get_node_or_null(^"SandboxMenu") as SandboxMenu
+
+
+## Lays the HUD around the flight controls: radar inside the stick, status panel between stick and buttons.
+func _place_around_controls() -> void:
 	if _radar == null:
 		return
-	var sandbox_menu: SandboxMenu = get_parent().get_node_or_null(^"SandboxMenu") as SandboxMenu
-	if sandbox_menu == null or sandbox_menu.touch_controls == null:
+	var sandbox_menu: SandboxMenu = _sandbox_menu()
+	if sandbox_menu == null or sandbox_menu.controls() == null:
 		return
-	var touch_controls: TouchControls = sandbox_menu.touch_controls
-	if not touch_controls.layout_changed.is_connected(_position_touch_radar):
-		touch_controls.layout_changed.connect(_position_touch_radar)
+	var touch_controls: TouchControls = sandbox_menu.controls()
+	if not touch_controls.layout_changed.is_connected(_place_around_controls):
+		touch_controls.layout_changed.connect(_place_around_controls)
+		touch_controls.visibility_changed.connect(_place_around_controls)
 	var layout: TouchLayout = touch_controls.layout
 	var touch_to_frame: Transform2D = (
 		_frame.get_global_transform_with_canvas().affine_inverse() * touch_controls.get_global_transform_with_canvas()
 	)
 	var radar_top_left: Vector2 = touch_to_frame * (layout.radar_center - Vector2.ONE * layout.radar_radius)
 	var radar_bottom_right: Vector2 = touch_to_frame * (layout.radar_center + Vector2.ONE * layout.radar_radius)
-	_radar.compact_mode = true
+	# A gamepad hides the touch controls: then the radar brings its own glass.
+	_radar.compact_mode = touch_controls.visible
 	_radar.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	_radar.position = radar_top_left
 	_radar.size = radar_bottom_right - radar_top_left
@@ -369,6 +386,7 @@ func _position_touch_radar() -> void:
 	# 20:9 emulator AVD: the panel covered 2ND, the tracker covered pause).
 	var cluster: Rect2 = touch_to_frame * HudTouchGeometry.action_cluster_rect(layout)
 	var pause_rect: Rect2 = touch_to_frame * HudTouchGeometry.button_rect(layout, TouchLayout.TouchButton.PAUSE)
+	_control_rects = HudTouchGeometry.control_rects(layout, touch_controls.get_global_transform_with_canvas())
 	var frame_size: Vector2 = _frame.size
 	if wingman_radial != null:
 		var special: Rect2 = touch_to_frame * HudTouchGeometry.button_rect(layout, TouchLayout.TouchButton.SPECIAL)
@@ -380,16 +398,7 @@ func _position_touch_radar() -> void:
 			toggle, HudTouchGeometry.wingman_options(cluster, frame_size.x, toggle.y, step, step)
 		)
 	if _status != null:
-		_status_row.side_by_side = true
-		var status_rect: Rect2 = HudTouchGeometry.status_rect_beside(cluster, frame_size, STATUS_SIZE, EDGE_PAD)
-		_status.grow_horizontal = HudTouchGeometry.growth_beside(cluster, frame_size)
-		# Anchored to the bottom edge: larger text (text scale) grows the panel upwards.
-		_anchor(
-			_status,
-			Control.PRESET_BOTTOM_LEFT,
-			Vector2(status_rect.position.x, -status_rect.size.y),
-			Vector2(status_rect.end.x, 0.0)
-		)
+		_status.place_between(Rect2(radar_top_left, radar_bottom_right - radar_top_left), cluster)
 		if _radio != null:
 			var obstacles: Array[Rect2] = [Rect2(radar_top_left, radar_bottom_right - radar_top_left)]
 			for control: Rect2 in HudTouchGeometry.action_rects(layout):
@@ -407,12 +416,45 @@ func _position_touch_radar() -> void:
 			_radio_top = radio_top
 			_radio_min_top = pause_rect.end.y + EDGE_PAD
 			_lift_radio()
-	if _objectives != null:
-		var left: float = OBJECTIVES_LEFT
-		if pause_rect.position.x < frame_size.x * 0.5:
-			left = maxf(OBJECTIVES_LEFT, pause_rect.end.x + EDGE_PAD)
-		_objectives.offset_left = left
-		_objectives.offset_right = left + OBJECTIVES_WIDTH
+	_place_top_row(pause_rect, touch_to_frame * layout.lever_rect)
+
+
+## Objectives beside the pause button, the clock on a strip that ends at the edge of the screen. The left-handed
+## layout has pause on the right and the lever on the left.
+func _place_top_row(pause_rect: Rect2, lever_rect: Rect2) -> void:
+	if _objectives == null or _timer == null:
+		return
+	var middle: float = _frame.size.x * 0.5
+	var pause_left: bool = pause_rect.get_center().x < middle
+	var left: float = maxf(OBJECTIVES_LEFT, (pause_rect if pause_left else lever_rect).end.x + EDGE_PAD)
+	var right: float = 0.0 if pause_left else pause_rect.position.x - EDGE_PAD - _frame.size.x
+	_timer.offset_right = right
+	_timer.offset_left = right - _timer.get_combined_minimum_size().x - HudTimer.FADE
+	_timer.bleed = _safe.get_theme_constant(&"margin_right") if pause_left else 0
+	_objectives.max_width = maxf(_frame.size.x + _timer.offset_left - left, 200.0)
+	_objectives.offset_left = left
+	_objectives.offset_right = left + _objectives.max_width
+	# The prompt keeps clear of the lever, which reaches this high on phones.
+	_prompt_room = PROMPT_WIDTH
+	var lever_side: float = minf(absf(lever_rect.position.x - middle), absf(lever_rect.end.x - middle)) - EDGE_PAD * 1.5
+	if lever_rect.position.y < _frame.size.y * PROMPT_TOP + 60.0:
+		_prompt_room = minf(PROMPT_WIDTH, lever_side * 2.0)
+	_fit_prompt()
+	_prompt.offset_top = _safe.get_viewport_rect().size.y * PROMPT_TOP - _frame.global_position.y
+	_prompt.offset_bottom = _prompt.offset_top + 60.0
+
+
+## The largest size that keeps the prompt on one line; the smallest one may wrap.
+func _fit_prompt() -> void:
+	_prompt.offset_left = -_prompt_room * 0.5
+	_prompt.offset_right = _prompt_room * 0.5
+	for variation: StringName in [UiFlightTheme.PROMPT, UiFlightTheme.PROMPT_SMALL, UiFlightTheme.PROMPT_TINY]:
+		_prompt.theme_type_variation = variation
+		var font: Font = _prompt.get_theme_font(&"font")
+		var font_size: int = _prompt.get_theme_font_size(&"font_size")
+		if font.get_string_size(_prompt.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size).x <= _prompt_room:
+			break
+	(_prompt.material as ShaderMaterial).set_shader_parameter(&"line_height", float(_prompt.get_line_height()))
 
 
 ## Lowest bottom edge of the radio box on touch screens (frame units): above the player's aircraft.
@@ -480,11 +522,15 @@ func _refresh_status() -> void:
 	_lock.keep_below(_indicators.avoid)
 	_indicators.avoid.append(_lock.label_rect())
 	_indicators.avoid.append(gunsight.area())
+	_indicators.avoid.append_array(_control_rects)
+	_indicators.avoid.append(_status.get_global_rect())
+	if wingman_radial != null and wingman_radial.visible:
+		_indicators.avoid.append(wingman_radial.get_global_rect())
 
 
 ## Canvas rectangles of the text at the top of the screen, which the edge arrows keep clear of.
 func _text_rects() -> Array[Rect2]:
-	var rects: Array[Rect2] = [_objectives.text_rect(), _timer.get_global_rect()]
+	var rects: Array[Rect2] = [_objectives.text_rect(), _timer.text_rect()]
 	if _radio.visible:
 		rects.append(_radio.get_global_rect())
 	if _prompt.visible:
@@ -531,8 +577,25 @@ func _refresh_prompt() -> void:
 	prompt_text = tutorial_prompt(director.objectives())
 	if prompt_text == "":
 		prompt_text = camera_status(director.objectives())
+	_show_hint()
+	if _prompt.text == prompt_text and _prompt.visible == (prompt_text != ""):
+		return
+	var is_new: bool = prompt_text != "" and not _prompt.visible
 	_set_text(_prompt, prompt_text)
+	_fit_prompt()
 	_prompt.visible = prompt_text != ""
+	if is_new and is_inside_tree():
+		_prompt.pivot_offset = Vector2(_prompt.size.x * 0.5, 0.0)
+		var tween: Tween = _prompt.create_tween().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
+		tween.tween_property(_prompt, ^"scale", Vector2.ONE, PROMPT_SLIDE_S).from(Vector2.ONE * 0.85)
+		tween.parallel().tween_property(_prompt, ^"modulate:a", 1.0, PROMPT_SLIDE_S * 0.6).from(0.0)
+
+
+## The flight controls point at what the tutorial asks for.
+func _show_hint() -> void:
+	var menu: SandboxMenu = _sandbox_menu()
+	if menu != null and menu.controls() != null:
+		menu.controls().set_hint(ControlHint.step_of(director.objectives()), player.flight.effective_band())
 
 
 ## Assigns only on change: a new text re-shapes the label.
@@ -611,45 +674,29 @@ func _build() -> void:
 	_frame.name = "Frame"
 	_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_safe.add_child(_frame)
-	_frame.item_rect_changed.connect(_position_touch_radar)
+	_frame.item_rect_changed.connect(_place_around_controls)
 	_objectives = _component("hud_objective_tracker")
-	_anchor(
-		_objectives,
-		Control.PRESET_TOP_LEFT,
-		Vector2(OBJECTIVES_LEFT, 0),
-		Vector2(OBJECTIVES_LEFT + OBJECTIVES_WIDTH, 120)
-	)
+	_anchor(_objectives, Control.PRESET_TOP_LEFT, Vector2(OBJECTIVES_LEFT, 0), Vector2(OBJECTIVES_LEFT + 790.0, 120))
 	_frame.add_child(_objectives)
 	_timer = _component("hud_timer")
-	_anchor(_timer, Control.PRESET_TOP_RIGHT, Vector2(-420, 0), Vector2(0, 40))
+	_anchor(_timer, Control.PRESET_TOP_RIGHT, Vector2(-420, TIMER_TOP), Vector2(0, TIMER_TOP + 44.0))
 	_frame.add_child(_timer)
 	_radar = _component("hud_radar")
-	# Keep the original centre height and right edge. Touch layout takes precedence.
-	var diameter: float = DESKTOP_RADAR_SIZE * (2.0 if OS.has_feature("linux") else 1.0)
-	_anchor(
-		_radar,
-		Control.PRESET_CENTER_RIGHT,
-		Vector2(-diameter, -60.0 - diameter * 0.5),
-		Vector2(0, -60.0 + diameter * 0.5)
-	)
+	# Without flight controls (sandboxes); a mission puts the radar inside the stick.
+	_anchor(_radar, Control.PRESET_CENTER_RIGHT, Vector2(-180, -150), Vector2(0, 30))
 	_frame.add_child(_radar)
-	var status: VBoxContainer = VBoxContainer.new()
-	status.name = "Status"
-	_anchor(status, Control.PRESET_BOTTOM_RIGHT, Vector2(-640, -190), Vector2(-260, 0))
-	status.alignment = BoxContainer.ALIGNMENT_END
-	# Larger text (accessibility text scale, M7-09) grows the panel upwards, never off the bottom.
-	status.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	_frame.add_child(status)
-	_status = status
+	_status = HudStatusPanel.new()
+	_status.place_in_corner()
+	_frame.add_child(_status)
 	_hp = _component("hud_health_bar")
 	_band = _component("hud_band_gauge")
 	_ammo = _component("hud_ammo_panel")
 	_status_row = HudStatusRow.new(_band, _ammo)
 	for node: Control in [_hp, _status_row]:
-		status.add_child(node)
+		_status.add_child(node)
 	_radio = _component("hud_radio_box")
 	# Above the status panel, which it would cover otherwise (QA F4); a long line grows it upwards.
-	var radio_bottom: float = -STATUS_SIZE.y - EDGE_PAD
+	var radio_bottom: float = -HudStatusPanel.WIDEST.y - EDGE_PAD
 	_anchor(
 		_radio,
 		Control.PRESET_CENTER_BOTTOM,
@@ -668,13 +715,16 @@ func _build() -> void:
 	_banner.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_banner.visible = false
 	_frame.add_child(_banner)
-	_prompt = _label("", UiTheme.HUD_PROMPT)
+	_prompt = _label("", UiFlightTheme.PROMPT)
 	_prompt.name = "TutorialPrompt"
-	_anchor(_prompt, Control.PRESET_CENTER_TOP, Vector2(-520, 110), Vector2(520, 220))
+	_anchor(_prompt, Control.PRESET_CENTER_TOP, Vector2(-PROMPT_WIDTH * 0.5, 110), Vector2(PROMPT_WIDTH * 0.5, 170))
 	_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_prompt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_prompt.visible = false
 	_frame.add_child(_prompt)
+	var gold: ShaderMaterial = ShaderMaterial.new()
+	gold.shader = load(GOLD_TEXT)
+	_prompt.material = gold
 	wingman_radial = _component("hud_wingman_radial")
 	wingman_radial.name = "WingmanRadial"
 	_anchor(wingman_radial, Control.PRESET_TOP_RIGHT, Vector2(-300, 70), Vector2(-40, 260))

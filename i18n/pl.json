@@ -621,6 +621,8 @@
   "HANGAR_MARK": "Znacznik",
   "HANGAR_PERFORMANCE": "%.1f m/s   ·   %d HP   ·   moc %d%%",
   "HUD_BAND": "Pułap %s",
+  "HUD_BAND_CAPTION": "PUŁAP:",
+  "KEY_SPACE": "SPACJA",
   "TOUCH_FIRE": "OGIEŃ",
   "TOUCH_SECONDARY": "BROŃ 2",
   "TOUCH_SPECIAL": "SPEC.",

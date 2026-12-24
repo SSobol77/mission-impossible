@@ -61,17 +61,13 @@ ICONS: dict[str, tuple[str, Box]] = {
     "sound": ("settings", (2083, 48, 2124, 83)),
     "access": ("settings", (2457, 46, 2497, 86)),
     "clipboard": ("settings", (2228, 1349, 2277, 1404)),
-    "touch_pause": ("pause", (150, 146, 214, 220)),
-    "touch_camera": ("pause", (1914, 814, 2046, 920)),
-    "touch_rocket": ("pause", (1914, 1202, 2040, 1326)),
-    "touch_bullet": ("pause", (2286, 1082, 2504, 1300)),
 }
 # Pictograms of the settings tabs take the colour of their caption.
 TAB_ICONS = ("monitor", "sound", "access")
 # Pictograms on a scratched or lined ground, whose traces have to go.
 ON_SKIN = ("help_wing", "credits_wing", "info", "laurel", "stars_wing", "archive_line", "radar", "gamepad", "credits_line")
 # Round ones: whatever lies in the corners of their boxes is not theirs.
-ROUND = ("radar", "touch_bullet", "kills")
+ROUND = ("radar", "kills")
 # The ornament of the credits is a faint one.
 CREDITS_LINE_STRENGTH = 0.6
 
@@ -152,39 +148,6 @@ def empty(pixels: np.ndarray, center: tuple[int, int], radius: int) -> None:
             clean(pixels, (center[0] - half, y, center[0] + half, y + 1))
 
 
-def touch_parts(pause: np.ndarray) -> dict[str, Image.Image]:
-    """Round buttons, throttle lever and its knob without their pictograms and words."""
-    pixels = pause.copy()
-    for center, radius in (((1980, 1291), 118), ((2394, 1219), 160), ((2504, 666), 51)):
-        empty(pixels, center, radius)
-    clean(pixels, (2466, 442, 2542, 518))
-    clean(pixels, (2466, 842, 2542, 866))
-    x0, y0, x1, y1 = 2366, 372, 2644, 962
-    lever = pixels[y0:y1, x0:x1].copy()
-    # The rails pass behind the knob: rows between the plates and the knob, repeated.
-    top, bottom = 570 - y0, 762 - y0
-    t = np.linspace(0, 1, bottom - top)[:, None, None]
-    lever[top:bottom] = lever[top - 2:top].mean(0) * (1 - t) + lever[bottom:bottom + 2].mean(0) * t
-    size = (x1 - x0, y1 - y0)
-    big = Image.new("L", (size[0] * 4, size[1] * 4), 0)
-    body = [v * 4 for v in (2398 - x0, 382 - y0, 2611 - x0, 951 - y0)]
-    ImageDraw.Draw(big).rounded_rectangle(body, 107 * 4, fill=255)
-    inside = np.asarray(big.resize(size, Image.LANCZOS)).astype(np.float32) / 255
-    # The two cyan brackets shine beside the body.
-    sides = pixels[y0:y1, x0:x1]
-    light = np.clip((sides[..., 2] - sides[..., 0] - 24) / 110, 0, 1)
-    light[:580 - y0] = 0
-    light[752 - y0:] = 0
-    cyan = np.broadcast_to(np.array((108, 216, 240), np.float32), lever.shape)
-    colour = lever * inside[..., None] + cyan * (1 - inside[..., None])
-    return {
-        "touch_button": disc(pixels, (1980, 1290.7), 148.0),
-        "touch_fire": disc(pixels, (2394.3, 1219.3), 224.0),
-        "touch_knob": disc(pixels, (2504.3, 666.4), 92.0),
-        "touch_lever": picture(colour, np.maximum(inside, light * (1 - inside))),
-    }
-
-
 def results_parts(results: np.ndarray) -> dict[str, Image.Image]:
     pixels = results.copy()
     clean(pixels, (1172, 556, 1516, 636))
@@ -260,7 +223,6 @@ def build() -> dict[str, Image.Image]:
     out: dict[str, Image.Image] = {
         **rows(source["pause"], source["settings"], source["cinematics"]),
         **results_parts(source["results"]),
-        **touch_parts(source["pause"]),
         "title_tab": title_tab(source["pause"]),
         "about_panel": about_panel(source["credits"]),
         "tab": tab(source["settings"], (1868, 32, 2058, 95), None),

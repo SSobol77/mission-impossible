@@ -5,7 +5,7 @@
 ## once per physics tick by TouchInputSource. Each finger (event index) is bound at touch-down to
 ## at most one control and keeps it until release, so stick + fire + throttle with three fingers
 ## work independently. The stick stays centered in the radar; its vector is the finger offset
-## divided by the inner-ring radius, length <= 1. The throttle lever keeps its notch after release.
+## divided by the stick travel, length <= 1. The throttle lever keeps its notch after release.
 class_name TouchState
 extends RefCounted
 
@@ -111,5 +111,5 @@ func _on_drag(index: int, position: Vector2) -> bool:
 
 
 func _update_stick(position: Vector2) -> void:
-	var offset: Vector2 = (position - stick_origin) / maxf(layout.stick_radius, 1.0)
+	var offset: Vector2 = (position - stick_origin) / maxf(layout.stick_travel, 1.0)
 	stick_vector = offset.limit_length(1.0)

@@ -88,9 +88,10 @@ func _draw_content() -> void:
 	var radius: float = minf(size.x, size.y) * 0.5
 	var centre: Vector2 = size * 0.5
 	_batch.clear()
-	_batch.add_circle(centre, radius, 48, BACKGROUND)
-	_batch.add_ring(centre, radius, 2.0, 48, RIM)
+	# Inside the flight stick (compact) the glass and the rings belong to the stick.
 	if not compact_mode:
+		_batch.add_circle(centre, radius, 48, BACKGROUND)
+		_batch.add_ring(centre, radius, 2.0, 48, RIM)
 		_batch.add_ring(centre, radius * 0.5, 1.0, 32, Color(RIM, 0.25))
 	if contacts != null and contacts.player != null:
 		var origin: Vector2 = contacts.player_ground()
@@ -142,7 +143,10 @@ func _draw_content() -> void:
 			]
 			_batch.add_polygon(diamond, HudContacts.color(HudContacts.Kind.OBJECTIVE))
 	# Keep the flight direction visible at the shared joystick center.
-	_add_arrow(centre, 0.0, radius * 0.1, Color.WHITE)
+	if compact_mode:
+		_add_own_arrow(centre, radius)
+	else:
+		_add_arrow(centre, 0.0, radius * 0.1, Color.WHITE)
 	_batch.submit(self)
 
 
@@ -155,6 +159,16 @@ func _add_noise(centre: Vector2, radius: float) -> void:
 		var dist: float = sqrt(float((h >> 16) & 0xFFFF) / 65535.0) * radius * 0.95
 		var at: Vector2 = centre + Vector2.from_angle(angle) * dist
 		_batch.add_rect(Rect2(at - Vector2(1.5, 1.5), Vector2(3.0, 3.0)), NOISE)
+
+
+## The player in the middle of the stick: a wide arrow, lighter on its left half.
+func _add_own_arrow(centre: Vector2, radius: float) -> void:
+	var tip: Vector2 = centre - Vector2(0.0, radius * 0.105)
+	var foot: Vector2 = centre + Vector2(0.0, radius * 0.08)
+	var half: Vector2 = Vector2(radius * 0.09, 0.0)
+	_batch.add_polyline(PackedVector2Array([tip, foot + half, foot - half, tip]), radius * 0.03, Color(OUTLINE, 0.5))
+	_batch.add_polygon(PackedVector2Array([tip, foot, foot - half]), Color.WHITE)
+	_batch.add_polygon(PackedVector2Array([tip, foot + half, foot]), Color(0.78, 0.9, 0.97))
 
 
 ## Filled heading arrow with a dark outline.

@@ -37,7 +37,7 @@ const DEFAULTS: Dictionary = {
 		&"aim_assist": true,
 		&"tilt_steering": false,
 		&"touch_scale": 1.0,
-		&"touch_opacity": 0.8,
+		&"touch_opacity": 1.0,
 		&"left_handed": false,
 		&"stick_dead_zone": 0.12,
 		&"gamepad_dead_zone": 0.15,

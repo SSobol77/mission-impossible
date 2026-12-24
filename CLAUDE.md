@@ -93,7 +93,9 @@ tools/capture_store_screenshots.sh [build/store]   # M8-05 store screenshots (4 
 python3 tools/gen_menu_art.py [--check]  # M8-13 main menu background, emblem, ornament and button frames cut from the owner's design picture (needs opencv; --check does not)
 python3 tools/gen_screen_art.py [--check]  # M8-14 campaign map, briefing and hangar art cut from the owner's design pictures (needs opencv; --check does not)
 python3 tools/gen_window_art.py [--check]  # M8-15 Multiplayer windows, keys and save slot cards cut from the owner's design pictures (Pillow, numpy)
-python3 tools/gen_dialog_art.py [--check]  # M8-17 pause, results, help, credits, cinematics, settings and touch control art cut from the owner's design pictures (Pillow, numpy)
+python3 tools/gen_dialog_art.py [--check]  # M8-17 pause, results, help, credits, cinematics, settings art cut from the owner's design pictures (Pillow, numpy)
+python3 tools/gen_flight_hud_art.py [--check]  # M8-19 flight controls and mission HUD art cut from and drawn after the owner's design picture (Pillow, numpy)
+CAPTURE_LABEL=phone CAPTURE_DP=411 CAPTURE_DIR=/tmp xvfb-run -a godot --rendering-driver opengl3 --resolution 2340x1080 --path . res://tools/capture_flight_hud.tscn -- --touch  # M8-19 flight HUD screenshots at rest and in use (tutorial mission); without --touch the computer's instruments
 xvfb-run -a godot --rendering-driver opengl3 --resolution 640x360 --path . res://tools/gen_briefing_art.tscn  # M8-14 briefing terrain pictures + aircraft side views; run after changing a map, its markers or an airframe; BRIEFING_MISSIONS=m01,m02
 python3 tools/gen_app_icons.py [--check]  # M8-03/M8-13 app icons + traced icon.svg from source_assets/branding (needs "vtracer<1"; --check does not): Android adaptive/legacy, iOS 1024, Play 512, Linux 64-512 (assets/branding)
 python3 tools/gen_store_pages.py [--check]  # M8-08 Skies of Clans privacy policy + terms HTML for glaeron.com (docs/store/web/skies-of-clans/)

@@ -66,6 +66,11 @@ func test_health_bar_segments_and_low_flash() -> void:
 	bar.set_ratio(0.7)
 	assert_str(bar.caption()).is_equal("HP 70%")
 	assert_bool(bar.is_low()).is_false()
+	# The lost part stays lit for a moment and then runs out; a resting bar costs nothing.
+	assert_float(bar.trail).is_equal(1.0)
+	assert_bool(bar.is_processing()).is_true()
+	bar._process(1.0)
+	assert_float(bar.trail).is_equal_approx(0.7, 0.0001)
 	assert_bool(bar.is_processing()).is_false()
 	bar.set_ratio(0.2)
 	assert_bool(bar.is_low()).is_true()
@@ -77,10 +82,10 @@ func test_health_bar_segments_and_low_flash() -> void:
 func test_band_gauge_slides_to_the_new_band() -> void:
 	var gauge: HudBandGauge = _make("hud_band_gauge")
 	gauge.set_band(AltitudeBand.Band.MID, false)
-	assert_str(gauge.caption()).is_equal("Band MID")
+	assert_str(gauge.caption()).is_equal("MID")
 	assert_float(gauge.highlight).is_equal(1.0)
 	gauge.set_band(AltitudeBand.Band.HIGH)
-	assert_str(gauge.caption()).is_equal("Band HIGH")
+	assert_str(gauge.caption()).is_equal("HIGH")
 	await get_tree().create_timer(HudBandGauge.TRANSITION_S + 0.15).timeout
 	assert_float(gauge.highlight).is_equal_approx(2.0, 0.001)
 
@@ -94,8 +99,8 @@ func test_timer_shows_clock_and_star_icons() -> void:
 		if child is TextureRect:
 			stars.append(child)
 	assert_int(stars.size()).is_equal(4)
-	assert_object(stars[1].texture).is_equal(IconSet.texture(&"icon_star_full"))
-	assert_object(stars[3].texture).is_equal(IconSet.texture(&"icon_star_empty"))
+	assert_object(stars[1].texture).is_equal(UiFlightTheme.picture("star"))
+	assert_object(stars[3].texture).is_equal(UiFlightTheme.picture("star_empty"))
 
 
 func test_warning_banner_shows_the_most_urgent_with_text() -> void:

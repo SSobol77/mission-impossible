@@ -8,7 +8,6 @@ extends CanvasLayer
 const COMPONENTS: String = "res://src/ui/hud/components/"
 const STATUS_HZ: float = 10.0
 const EDGE_PAD: float = 16.0
-const RADAR_SIZE: float = 180.0
 ## Round trip above which the latency is shown as a warning (docs/12 §3.2).
 const LATENCY_WARNING_MS: float = 150.0
 
@@ -27,7 +26,7 @@ var _clock: Label
 var _latency: Label
 var _notice: Label
 var _top: VBoxContainer
-var _status: VBoxContainer
+var _status: HudStatusPanel
 var _status_row: HudStatusRow
 var _hp: HudHealthBar
 var _band: HudBandGauge
@@ -68,11 +67,12 @@ func _process(delta: float) -> void:
 		_refresh()
 
 
-## Lays the radar and the status panel around the on-screen buttons; null = keyboard or gamepad.
+## Lays the radar and the status panel around the flight controls (touch controls or instruments).
 func set_touch_controls(controls: TouchControls) -> void:
 	touch_controls = controls
 	if controls != null:
 		controls.layout_changed.connect(_place_around_touch)
+		controls.visibility_changed.connect(_place_around_touch)
 	_place_around_touch()
 
 
@@ -111,28 +111,23 @@ func _refresh() -> void:
 	_notice.visible = is_down or game.session.in_trouble
 	_notice.text = tr("MP_TROUBLE") if game.session.in_trouble else tr("MP_RESPAWN")
 	_lock.keep_below([_top.get_global_rect()])
-	_indicators.avoid = [_top.get_global_rect(), _gunsight.area(), _lock.label_rect()]
+	_indicators.avoid = [_top.get_global_rect(), _gunsight.area(), _lock.label_rect(), _status.get_global_rect()]
+	if touch_controls != null:
+		var to_canvas: Transform2D = touch_controls.get_global_transform_with_canvas()
+		_indicators.avoid.append_array(HudTouchGeometry.control_rects(touch_controls.layout, to_canvas))
 
 
 func _place_around_touch() -> void:
-	_status_row.side_by_side = touch_controls != null
 	if touch_controls == null:
-		_radar.compact_mode = false
-		_anchor(
-			_radar,
-			Control.PRESET_CENTER_RIGHT,
-			Vector2(-RADAR_SIZE, -60.0 - RADAR_SIZE * 0.5),
-			Vector2(0.0, -60.0 + RADAR_SIZE * 0.5)
-		)
-		var width: float = MissionHud.STATUS_SIZE.x
-		_anchor(_status, Control.PRESET_BOTTOM_RIGHT, Vector2(-width, -MissionHud.STATUS_SIZE.y), Vector2.ZERO)
+		_anchor(_radar, Control.PRESET_CENTER_RIGHT, Vector2(-180.0, -150.0), Vector2(0.0, 30.0))
+		_status.place_in_corner()
 		return
 	var layout: TouchLayout = touch_controls.layout
 	var to_frame: Transform2D = (
 		_frame.get_global_transform_with_canvas().affine_inverse() * touch_controls.get_global_transform_with_canvas()
 	)
 	var radius: Vector2 = Vector2.ONE * layout.radar_radius
-	_radar.compact_mode = true
+	_radar.compact_mode = touch_controls.visible
 	_anchor(
 		_radar,
 		Control.PRESET_TOP_LEFT,
@@ -140,9 +135,7 @@ func _place_around_touch() -> void:
 		to_frame * (layout.radar_center + radius)
 	)
 	var cluster: Rect2 = to_frame * HudTouchGeometry.action_cluster_rect(layout)
-	var beside: Rect2 = HudTouchGeometry.status_rect_beside(cluster, _frame.size, MissionHud.STATUS_SIZE, EDGE_PAD)
-	_status.grow_horizontal = HudTouchGeometry.growth_beside(cluster, _frame.size)
-	_anchor(_status, Control.PRESET_BOTTOM_LEFT, Vector2(beside.position.x, -beside.size.y), Vector2(beside.end.x, 0.0))
+	_status.place_between(to_frame * Rect2(layout.radar_center - radius, radius * 2.0), cluster)
 
 
 func _build() -> void:
@@ -161,9 +154,7 @@ func _build() -> void:
 	_build_top()
 	_radar = _component("hud_radar")
 	_frame.add_child(_radar)
-	_status = VBoxContainer.new()
-	_status.alignment = BoxContainer.ALIGNMENT_END
-	_status.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_status = HudStatusPanel.new()
 	_frame.add_child(_status)
 	_hp = _component("hud_health_bar")
 	_band = _component("hud_band_gauge")
@@ -186,9 +177,9 @@ func _build_top() -> void:
 	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	line.alignment = BoxContainer.ALIGNMENT_CENTER
 	_top.add_child(line)
-	_own_score = _label(UiTheme.HUD)
-	_clock = _label(UiTheme.HUD)
-	_peer_score = _label(UiTheme.HUD)
+	_own_score = _label(UiFlightTheme.CLOCK)
+	_clock = _label(UiFlightTheme.CLOCK)
+	_peer_score = _label(UiFlightTheme.CLOCK)
 	_latency = _label(UiTheme.HUD_SMALL)
 	for label: Label in [_own_score, _clock, _peer_score, _latency]:
 		line.add_child(label)

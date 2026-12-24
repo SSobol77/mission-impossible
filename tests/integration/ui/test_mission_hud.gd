@@ -76,7 +76,7 @@ func test_clock_stars_and_status() -> void:
 	_tick(1.0)
 	# 600 s limit: remaining time; one star while nothing optional is done.
 	assert_str(_hud.clock_text()).is_equal("⏱ 09:59   ★☆☆")
-	assert_str(_hud.band_text()).is_equal("Band MID")
+	assert_str(_hud.band_text()).is_equal("MID")
 	assert_str(_hud.hp_text()).is_equal("HP 100%")
 	var player: Aircraft = _sandbox.aircraft
 	player.health.apply_damage(DamageInfo.new(30.0 + player.health.armor, DamageInfo.Type.BULLET, Team.Faction.RED))
@@ -170,6 +170,7 @@ func test_lock_warning_covers_the_screen_and_stays_below_the_texts() -> void:
 func test_touch_radar_is_concentric_and_refreshes() -> void:
 	var menu: SandboxMenu = _sandbox.get_node(^"SandboxMenu")
 	menu.enable_touch(true)
+	menu.touch_controls.update_visibility_for(InputDevice.Kind.TOUCH)
 	_hud.set_safe_margins(Vector4(24.0, 18.0, 32.0, 12.0))
 	await get_tree().process_frame
 	var touch: TouchControls = menu.touch_controls
@@ -192,6 +193,15 @@ func test_touch_radar_is_concentric_and_refreshes() -> void:
 	var heading_north: Vector2 = RadarView.to_radar(origin, 0.0, contact, radar.range_m, layout.radar_radius)
 	var heading_east: Vector2 = RadarView.to_radar(origin, 90.0, contact, radar.range_m, layout.radar_radius)
 	assert_float(heading_north.distance_to(heading_east)).is_greater(1.0)
+
+
+func test_gamepad_gives_the_radar_its_own_glass() -> void:
+	var menu: SandboxMenu = _sandbox.get_node(^"SandboxMenu")
+	menu.enable_touch(true)
+	menu.touch_controls.update_visibility_for(InputDevice.Kind.TOUCH)
+	assert_bool(_hud.radar().compact_mode).is_true()
+	menu.touch_controls.update_visibility_for(InputDevice.Kind.GAMEPAD)
+	assert_bool(_hud.radar().compact_mode).is_false()
 
 
 func test_touch_buttons_stay_clear_of_status_and_objectives() -> void:
@@ -239,21 +249,30 @@ func test_wingman_buttons_stay_clear_of_the_touch_controls() -> void:
 				)
 
 
-func test_status_rect_sits_beside_the_action_cluster() -> void:
-	# 20:9 phone (the emulator AVD where the overlap was found), right- and left-handed.
-	var frame: Vector2 = Vector2(2390, 1048)
-	var panel: Vector2 = MissionHud.STATUS_SIZE
-	for mirror: bool in [false, true]:
-		var layout: TouchLayout = TouchLayout.new(Vector2(2422, 1080), Rect2(), 2.6, 1.0, mirror)
-		var cluster: Rect2 = HudTouchGeometry.action_cluster_rect(layout)
-		var rect: Rect2 = HudTouchGeometry.status_rect_beside(cluster, frame, panel, 16.0)
-		assert_bool(rect.intersects(cluster)).is_false()
-		assert_vector(rect.size).is_equal(panel)
-		assert_float(rect.end.y).is_equal_approx(frame.y, 0.001)
-		if mirror:
-			assert_float(rect.position.x).is_greater_equal(cluster.end.x)
-		else:
-			assert_float(rect.end.x).is_less_equal(cluster.position.x)
+func test_status_panel_fits_between_stick_and_buttons() -> void:
+	# 20:9 phone, tablet and a phone with an enlarged display (320 dp), right- and left-handed.
+	var content: Control = Control.new()
+	content.custom_minimum_size = Vector2(420.0, 150.0)
+	var panel: HudStatusPanel = HudStatusPanel.new()
+	panel.add_child(content)
+	var frame: Control = auto_free(Control.new())
+	add_child(frame)
+	frame.add_child(panel)
+	for screen: Vector3 in [Vector3(1456, 672, 411), Vector3(1440, 1080, 768), Vector3(960, 540, 320)]:
+		frame.size = Vector2(screen.x, screen.y)
+		for mirror: bool in [false, true]:
+			var layout: TouchLayout = TouchLayout.new(frame.size, Rect2(), screen.y / screen.z, 1.0, mirror)
+			var cluster: Rect2 = HudTouchGeometry.action_cluster_rect(layout)
+			var reach: Vector2 = Vector2.ONE * layout.radar_radius
+			var radar: Rect2 = Rect2(layout.radar_center - reach, reach * 2.0)
+			panel.place_between(radar, cluster)
+			await get_tree().process_frame
+			var rect: Rect2 = panel.get_global_rect()
+			var about: String = "%s mirror %s: %s" % [screen, mirror, rect]
+			assert_bool(rect.intersects(cluster)).override_failure_message(about).is_false()
+			assert_bool(rect.intersects(radar)).override_failure_message(about).is_false()
+			assert_float(rect.end.y).is_equal_approx(frame.size.y, 0.1)
+			assert_float(panel.scale.x).is_greater_equal(HudStatusPanel.SMALLEST_SCALE)
 
 
 func test_radio_box_covers_neither_status_radar_nor_buttons() -> void:
@@ -380,11 +399,20 @@ func test_formatting_helpers() -> void:
 	assert_int(MissionHud.preview_stars(runtimes)).is_equal(0)
 
 
-func test_desktop_radar_size_and_aircraft_range() -> void:
+func test_computer_shows_the_controls_as_instruments() -> void:
 	if TouchControls.touch_mode_requested():
 		return
+	var menu: SandboxMenu = _sandbox.get_node(^"SandboxMenu")
+	var panel: TouchControls = menu.controls()
+	assert_object(menu.touch_controls).is_null()
+	assert_object(panel.pilot).is_same(_sandbox.aircraft)
+	# They show the real inputs and stay on the screen with a gamepad.
+	panel.pilot.last_intent.fire_primary = true
+	assert_array(panel.pressed_buttons()).contains([TouchLayout.TouchButton.FIRE])
+	panel.pilot.last_intent.fire_primary = false
+	assert_bool(panel.update_visibility_for(InputDevice.Kind.GAMEPAD)).is_false()
+	assert_bool(panel.visible).is_true()
 	var radar: RadarView = _hud.radar()
-	var diameter: float = 360.0 if OS.has_feature("linux") else 180.0
-	assert_vector(radar.size).is_equal(Vector2.ONE * diameter)
-	assert_bool(radar.compact_mode).is_false()
+	assert_bool(radar.compact_mode).is_true()
+	assert_vector(radar.size).is_equal_approx(Vector2.ONE * panel.layout.radar_radius * 2.0, Vector2.ONE * 0.01)
 	assert_float(radar.range_m).is_equal(_sandbox.aircraft.definition.radar_range)

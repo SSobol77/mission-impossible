@@ -621,6 +621,8 @@
   "HANGAR_MARK": "Mark",
   "HANGAR_PERFORMANCE": "%.1f m/s   ·   %d HP   ·   %d%% power",
   "HUD_BAND": "Band %s",
+  "HUD_BAND_CAPTION": "BAND:",
+  "KEY_SPACE": "SPACE",
   "TOUCH_FIRE": "FIRE",
   "TOUCH_SECONDARY": "2ND",
   "TOUCH_SPECIAL": "SP",
