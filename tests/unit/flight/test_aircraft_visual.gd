@@ -66,6 +66,17 @@ func test_damaged_material_toggles_on_every_mesh() -> void:
 		assert_object(mesh.material_override).is_null()
 
 
+func test_textured_model_uses_its_own_damaged_material() -> void:
+	var def: AircraftDef = load("res://content/aircraft/blue_fighter_t1.tres") as AircraftDef
+	var path: String = def.model_scene.resource_path
+	var model: Node3D = _model(path)
+	var visual: AircraftVisual = AircraftVisual.new()
+	visual.setup(model, def.model_lod1, 250.0)
+	visual.set_damaged(true)
+	for mesh: MeshInstance3D in AircraftVisual.mesh_instances(model):
+		assert_str(mesh.material_override.resource_path).is_equal(path.get_basename() + AircraftVisual.DAMAGED_SUFFIX)
+
+
 func test_every_aircraft_definition_has_lod0_lod1_and_wreck() -> void:
 	var count: int = 0
 	for file: String in DirAccess.get_files_at(AIRCRAFT_DIR):

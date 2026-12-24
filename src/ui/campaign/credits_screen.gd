@@ -3,7 +3,7 @@
 ## campaign map after the act-complete screen of the last act (M20 finale), and from nowhere else.
 ## The roll scrolls at SCROLL_SPEED units per second and ends on the main menu; Skip, Back / Esc /
 ## gamepad B, or the end of the roll leave it. Credits name the people and the third-party assets
-## listed in ASSETS_LICENSES.md (OFL fonts, the engine).
+## listed in ASSETS_LICENSES.md (aircraft model, OFL fonts, the engine).
 class_name CreditsScreen
 extends Control
 
@@ -20,7 +20,13 @@ const SECTIONS: Array[Array] = [
 	[&"CREDITS_GAME", ["Skies of Clans", "GPL-2.0-only"]],
 	[&"CREDITS_DESIGN", ["SSobol77"]],
 	[&"CREDITS_CODE", ["SSobol77", "Claude (Anthropic)"]],
-	[&"CREDITS_ART", ["Procedural art tools in tools/ (sky_art, biome kits, maps)"]],
+	[
+		&"CREDITS_ART",
+		[
+			"Procedural art tools in tools/ (sky_art, biome kits, maps)",
+			"WWII Soviet Plane (Gonzalo Sánchez, CC BY 4.0, modified)",
+		],
+	],
 	[&"CREDITS_AUDIO", ["Procedural sound library (tools/gen_sfx.py)"]],
 	[
 		&"CREDITS_FONTS",

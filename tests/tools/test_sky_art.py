@@ -18,7 +18,9 @@ class SkyArtTests(unittest.TestCase):
         for team, role, tier in itertools.product(SPANS, ROLES, (1, 2, 3)):
             stem = f'{role}_t{tier}'
             data = (ROOT / f'content/aircraft/{team}_{stem}.tres').read_text()
-            path = f'assets/aircraft/{team}/{stem}/ac_{team[:3]}_{stem}.glb'
+            # Third-party model on trial for the Blue T1 fighter (ASSETS_LICENSES.md).
+            model = f'{stem}_la' if (team, stem) == ('blue', 'fighter_t1') else stem
+            path = f'assets/aircraft/{team}/{model}/ac_{team[:3]}_{model}.glb'
             key = re.search(r'model_scene = ExtResource\("([^"]+)"\)', data)[1]
             self.assertIn(f'path="res://{path}" id="{key}"', data)
             buf = (ROOT / path).read_bytes()
