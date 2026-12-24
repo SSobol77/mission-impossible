@@ -133,7 +133,35 @@ func test_combined_control_hugs_safe_bottom_corner_at_all_scales() -> void:
 		var unit: float = layout.px_per_dp
 		var centre: Vector2 = layout.stick_center
 		var edge: float = safe.end.x - centre.x if layout.left_handed else centre.x - safe.position.x
-		# At the bottom; at the side up to the distance of the owner's picture (M8-19) where there is room.
-		assert_float(edge - layout.radar_radius).is_between(4.0 * unit - 0.001, 33.0 * unit * layout.scale + 0.001)
+		# In the corner on every screen (M8-26).
+		assert_float(edge - layout.radar_radius).is_equal_approx(4.0 * unit, 0.01)
 		assert_float(safe.end.y - centre.y - layout.radar_radius).is_between(2.0 * unit, 4.0 * unit + 0.001)
 		assert_bool(layout.in_stick_zone(centre)).is_true()
+
+
+## A phone 320 dp high with a camera hole in the middle of its left edge: the owner's phone in M8-26.
+func test_left_controls_stand_beside_a_camera_hole() -> void:
+	var size: Vector2 = Vector2(1280.0, 591.0)
+	var hole: Array[Rect2] = [Rect2(0.0, 275.0, 41.0, 41.0)]
+	var safe: Rect2 = Rect2(41.0, 0.0, 1239.0, 591.0)
+	var kept: TouchLayout = TouchLayout.new(size, safe, 591.0 / 320.0)
+	var moved: TouchLayout = TouchLayout.new(size, safe, 591.0 / 320.0, 1.0, false, hole)
+	assert_float(kept.radar_center.x - kept.radar_radius).is_greater(41.0)
+	assert_float(moved.radar_center.x - moved.radar_radius).is_between(0.0, 12.0)
+	assert_vector(moved.stick_center).is_equal(moved.radar_center)
+	for button: TouchLayout.TouchButton in [TouchLayout.TouchButton.PAUSE, TouchLayout.TouchButton.VIEW]:
+		assert_float(moved.centers[button].x).is_equal_approx(kept.centers[button].x - 41.0, 0.01)
+	assert_vector(moved.centers[TouchLayout.TouchButton.FIRE]).is_equal(kept.centers[TouchLayout.TouchButton.FIRE])
+
+
+func test_controls_keep_clear_of_a_long_notch() -> void:
+	var size: Vector2 = Vector2(1280.0, 591.0)
+	var notch: Array[Rect2] = [Rect2(1239.0, 60.0, 41.0, 470.0)]
+	var safe: Rect2 = Rect2(0.0, 0.0, 1239.0, 591.0)
+	var layout: TouchLayout = TouchLayout.new(size, safe, 591.0 / 320.0, 1.0, true, notch)
+	var nearest: Vector2 = layout.radar_center.clamp(notch[0].position, notch[0].end)
+	var clear: float = layout.radar_radius * TouchLayout.CUTOUT_CLEAR_SHARE
+	assert_float(layout.radar_center.distance_to(nearest)).is_greater_equal(clear)
+	for button: TouchLayout.TouchButton in [TouchLayout.TouchButton.PAUSE, TouchLayout.TouchButton.VIEW]:
+		var room: float = layout.radar_radius + layout.radii[button]
+		assert_float(layout.radar_center.distance_to(layout.centers[button])).is_greater_equal(room - 0.01)
