@@ -125,6 +125,7 @@ jobs:
           python3 tools/gen_screen_art.py --check
           python3 tools/gen_window_art.py --check
           python3 tools/gen_dialog_art.py --check
+          python3 tools/gen_finale_art.py --check
           python3 tools/gen_flight_hud_art.py --check
           python3 tools/gen_app_icons.py --check
           python3 tools/patch_webrtc_entropy.py --check

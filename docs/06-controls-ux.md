@@ -261,6 +261,15 @@ numbers are live.
   of the campaign's progress. An empty slot is a steel card with a plus sign; an unreadable one is dark, shows its
   error in red and cannot be chosen.
 
+## Dogfight setup, campaign report, act report and aircraft swap
+
+They follow `source_assets/ui/screens/ui_neu_{dogfight,finale,swap}_design.*` one to one (M8-20); the act report has no
+picture and takes the window of the campaign report. `tools/gen_finale_art.py` cuts the frames and pictograms.
+
+- **Campaign report (`CreditsScreen`):** the epilogue stands still. The small plate shows design and direction for 12 s and
+  then every other credit, including the third-party attributions, for 3 s each; after the last one the main menu opens.
+- **Aircraft swap (`HangarOverlay`):** a `MenuWindow` over the stopped mission. The pictogram shows the role of the aircraft.
+
 ## Pause, results, cinematics, settings, help and credits
 
 They follow the owner's pictures

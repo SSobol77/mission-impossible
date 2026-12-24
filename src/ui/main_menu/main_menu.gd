@@ -348,8 +348,8 @@ func _on_test_flight_pressed() -> void:
 
 
 func _on_dogfight_pressed() -> void:
-	_dogfight_setup.visible = true
 	_actions.hide()
+	_dogfight_setup.open()
 	_dogfight_setup.focus_start()
 
 

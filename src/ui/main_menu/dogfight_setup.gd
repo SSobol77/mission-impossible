@@ -1,14 +1,19 @@
 # SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
-## Dogfight setup panel of the placeholder main menu: difficulty, enemy fighters, AA guns.
-## Large stepper buttons, usable with touch, mouse and gamepad focus. `start_requested` carries the
-## scene parameters for `DogfightDirector` (`SceneRouter` key "dogfight").
+## Dogfight setup of the main menu (M8-20, source_assets/ui/screens/ui_neu_dogfight_design.jpg): difficulty, enemy
+## fighters and AA guns in framed rows with stepper buttons, usable with touch, mouse, keyboard and gamepad.
+## `start_requested` carries the scene parameters for `DogfightDirector` (`SceneRouter` key "dogfight").
 class_name DogfightSetup
-extends PanelContainer
+extends InfoPage
 
 signal start_requested(params: Dictionary)
-signal closed
 
 const MAX_AA: int = 6
+const ROW_HEIGHT: float = 127.0
+const COMPACT_ROW_HEIGHT: float = 88.0
+## Extra room between the rows and the buttons.
+const BUTTON_GAP: float = 6.0
+const ICON_WIDTH: float = 68.0
+const VALUE_WIDTH: float = 160.0
 
 var difficulty: Difficulty.Level = Difficulty.Level.PILOT
 var fighters: int = 3
@@ -17,39 +22,124 @@ var aa_guns: int = 2
 var _difficulty_label: Label
 var _fighters_label: Label
 var _aa_label: Label
-var _start: Button
+var _start: DialogButton
 
 
-func _ready() -> void:
-	var box: VBoxContainer = UiKit.vbox()
-	add_child(box)
-	var title: Label = UiKit.label(tr("MENU_DOGFIGHT"), UiTheme.HEADING)
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(title)
-	_difficulty_label = _row(box, "Difficulty", tr("DOGFIGHT_DIFFICULTY"), _step_difficulty)
-	_fighters_label = _row(box, "Enemy fighters", tr("DOGFIGHT_FIGHTERS"), _step_fighters)
-	_aa_label = _row(box, "AA guns", tr("DOGFIGHT_AA"), _step_aa)
-	var actions: HBoxContainer = UiKit.hbox()
-	actions.alignment = BoxContainer.ALIGNMENT_CENTER
-	box.add_child(actions)
-	var back: Button = UiKit.button(tr("UI_BACK"), func() -> void: closed.emit(), UiSounds.BACK)
-	actions.add_child(back)
-	_start = UiKit.button(tr("DOGFIGHT_START"), func() -> void: start_requested.emit(params()), UiSounds.CONFIRM)
-	_start.name = "Start"
-	actions.add_child(_start)
-	_refresh()
+func _init() -> void:
+	super()
+	name = "DogfightSetup"
 
 
 func focus_start() -> void:
-	_start.grab_focus()
+	_start.grab_focus(true)
 
 
 func params() -> Dictionary:
 	return {"fighters": fighters, "aa_guns": aa_guns, "difficulty": int(difficulty)}
 
 
+func _build() -> void:
+	_add_title()
+	_difficulty_label = _row("Difficulty", "DOGFIGHT_DIFFICULTY", "setup_rank", _step_difficulty)
+	_fighters_label = _row("Enemyfighters", "DOGFIGHT_FIGHTERS", "setup_fighter", _step_fighters)
+	_aa_label = _row("AAguns", "DOGFIGHT_AA", "setup_gun", _step_aa)
+	_add_buttons()
+	_refresh()
+
+
+func _add_title() -> void:
+	_add_header("MENU_DOGFIGHT", "", "setup_wing")
+	var heading: HBoxContainer = get_child(0) as HBoxContainer
+	var title: Label = heading.get_child(1) as Label
+	var is_long: bool = tr(title.text).length() > UiReportTheme.SETUP_TITLE_LETTERS
+	var variation: StringName = UiReportTheme.SETUP_TITLE_LONG if is_long else UiReportTheme.SETUP_TITLE
+	title.theme_type_variation = UiScreenTheme.small(variation, compact)
+	var below: Label = get_child(1) as Label
+	remove_child(below)
+	below.text = "DOGFIGHT_SUBTITLE"
+	below.autowrap_mode = TextServer.AUTOWRAP_OFF
+	below.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	var line: HBoxContainer = UiKit.hbox(UiDialogTheme.ROW)
+	line.alignment = BoxContainer.ALIGNMENT_CENTER
+	for side: int in 2:
+		var ray: TextureRect = UiScreenTheme.image(UiScreenTheme.picture("setup_line"), Vector2(84, 4))
+		ray.flip_h = side == 1
+		line.add_child(ray)
+	line.add_child(below)
+	line.move_child(below, 1)
+	var top: VBoxContainer = UiKit.vbox(UiReportTheme.PLATE_TEXT)
+	add_child(top)
+	heading.reparent(top, false)
+	top.add_child(line)
+
+
+## `node_name` names the stepper buttons (stable for tests).
+func _row(node_name: String, caption: String, icon_name: String, step: Callable) -> Label:
+	var row: HBoxContainer = UiKit.hbox(UiDialogTheme.ROW)
+	var picture: TextureRect = _icon(icon_name, UiDialogTheme.PAGE_SCALE * (0.8 if compact else 1.0))
+	picture.custom_minimum_size.x = ICON_WIDTH
+	row.add_child(picture)
+	var text: Label = UiScreenTheme.label(caption, UiScreenTheme.small(UiReportTheme.SETUP_NAME, compact))
+	row.add_child(text)
+	var stepping: HBoxContainer = UiKit.hbox(UiReportTheme.STEPS)
+	var down: SetupStepper = SetupStepper.new(false, step.bind(-1))
+	down.name = node_name + "Down"
+	stepping.add_child(down)
+	var value: Label = UiKit.label("", UiScreenTheme.small(UiReportTheme.SETUP_NUMBER, compact))
+	value.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	value.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	if node_name == "Difficulty":
+		value.theme_type_variation = UiScreenTheme.small(UiReportTheme.SETUP_WORD, compact)
+		var column: VBoxContainer = UiKit.vbox(UiReportTheme.PLATE_TEXT)
+		column.alignment = BoxContainer.ALIGNMENT_CENTER
+		column.custom_minimum_size.x = VALUE_WIDTH
+		column.add_child(_icon("setup_wings", UiDialogTheme.PAGE_SCALE * (0.8 if compact else 1.0)))
+		column.add_child(value)
+		stepping.add_child(column)
+	else:
+		var field: PanelContainer = PanelContainer.new()
+		field.theme_type_variation = UiReportTheme.SETUP_VALUE
+		field.custom_minimum_size = Vector2(VALUE_WIDTH, 70)
+		field.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		field.add_child(value)
+		stepping.add_child(field)
+	var up: SetupStepper = SetupStepper.new(true, step.bind(1))
+	up.name = node_name + "Up"
+	stepping.add_child(up)
+	row.add_child(stepping)
+	var panel: PanelContainer = _panel(UiReportTheme.SETUP_ROW, row)
+	panel.custom_minimum_size.y = COMPACT_ROW_HEIGHT if compact else ROW_HEIGHT
+	add_child(panel)
+	return value
+
+
+func _add_buttons() -> void:
+	_add_footer(0.0)
+	var gap: Control = Control.new()
+	gap.custom_minimum_size.y = 0.0 if compact else BUTTON_GAP
+	add_child(gap)
+	move_child(gap, back_button.get_index())
+	var actions: HBoxContainer = UiKit.hbox(UiTheme.WIDE_ROW)
+	add_child(actions)
+	move_child(actions, back_button.get_index())
+	back_button.reparent(actions, false)
+	_start = DialogButton.make(
+		"DOGFIGHT_START",
+		func() -> void: start_requested.emit(params()),
+		UiSounds.CONFIRM,
+		UiDialogTheme.GOLD_ROW,
+		"chevrons_right",
+		"take_off"
+	)
+	_start.name = "Start"
+	_start.custom_minimum_size.y = back_button.custom_minimum_size.y
+	actions.add_child(_start)
+	for button: Button in [back_button, _start]:
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+
+
 func _step_difficulty(direction: int) -> void:
-	difficulty = clampi(difficulty + direction, Difficulty.Level.RECRUIT, Difficulty.Level.ACE) as Difficulty.Level
+	difficulty = (clampi(difficulty + direction, Difficulty.Level.RECRUIT, Difficulty.Level.ACE) as Difficulty.Level)
 	_refresh()
 
 
@@ -67,23 +157,3 @@ func _refresh() -> void:
 	_difficulty_label.text = tr("DIFFICULTY_" + Difficulty.name_of(difficulty))
 	_fighters_label.text = str(fighters)
 	_aa_label.text = str(aa_guns)
-
-
-## `node_name` names the stepper buttons (stable for tests); `caption` is the translated label.
-func _row(box: VBoxContainer, node_name: String, caption: String, step: Callable) -> Label:
-	var row: HBoxContainer = UiKit.hbox()
-	box.add_child(row)
-	var name_label: Label = UiKit.label(caption)
-	name_label.custom_minimum_size = Vector2(300, 0)
-	row.add_child(name_label)
-	var minus: Button = UiKit.stepper("<", step.bind(-1))
-	minus.name = node_name.replace(" ", "") + "Down"
-	row.add_child(minus)
-	var value: Label = UiKit.label("", UiTheme.HEADING)
-	value.custom_minimum_size = Vector2(160, 0)
-	value.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	row.add_child(value)
-	var plus: Button = UiKit.stepper(">", step.bind(1))
-	plus.name = node_name.replace(" ", "") + "Up"
-	row.add_child(plus)
-	return value

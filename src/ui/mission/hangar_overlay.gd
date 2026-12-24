@@ -5,8 +5,8 @@
 ## (`AircraftSwap.available`) a "Hangar" button shows at the bottom of the screen; it, the hangar
 ## action (H / gamepad Back) or a tap opens the list of the other allowed aircraft with the tree
 ## paused through `GameClock`. Choosing one swaps the aircraft and resumes; "Take off" resumes
-## without a swap; Back / Esc / gamepad B closes the list. The overlay closes by itself when the
-## swap stops being available (the player left the airfield before choosing).
+## without a swap; Back / Esc / gamepad B closes the list, a window over the stopped battle (M8-20).
+## The overlay closes by itself when the swap stops being available (the player left the airfield before choosing).
 class_name HangarOverlay
 extends CanvasLayer
 
@@ -14,6 +14,10 @@ signal opened
 signal closed
 
 const LAYER: int = 45
+## Measures of source_assets/ui/screens/ui_neu_swap_design.webp in units.
+const ROW_HEIGHT: float = 92.0
+const ROW_ICON_X: float = 52.0
+const TAKE_OFF_WIDTH: float = 346.0
 
 var controller: MissionController
 var swap: AircraftSwap
@@ -22,7 +26,9 @@ var take_off_button: Button
 ## Mission aircraft id -> its choice button in the open list.
 var choice_buttons: Dictionary[StringName, Button] = {}
 
+var _compact: bool = false
 var _list: Control
+var _window: MenuWindow
 var _list_box: VBoxContainer
 var _corner: Control
 
@@ -65,20 +71,30 @@ func is_open() -> bool:
 func open() -> void:
 	if swap == null or not swap.available or is_open() or GameClock.is_paused():
 		return
-	for child: Node in _list_box.get_children():
-		if child is Button:
+	for box: Node in [_list_box, _window.actions]:
+		for child: Node in box.get_children():
+			box.remove_child(child)
 			child.queue_free()
 	choice_buttons.clear()
 	var buttons: Array[Button] = []
 	for def: AircraftDef in swap.choices():
-		var button: Button = UiKit.button(ActCompletePanel.aircraft_name(def.id), choose.bind(def))
+		var icon_name: String = "swap_bomber" if def.role == AircraftDef.Role.BOMBER else "swap_fighter"
+		var button: DialogButton = DialogButton.make(
+			ActCompletePanel.aircraft_name(def.id), choose.bind(def), UiSounds.TAP, UiReportTheme.SWAP_ROW, icon_name
+		)
 		button.name = "Choice_%s" % def.id
+		button.icon_scale = UiDialogTheme.PAGE_SCALE
+		button.left_x = ROW_ICON_X
+		button.custom_minimum_size.y = UiKit.TOUCH_TARGET if _compact else ROW_HEIGHT
 		_list_box.add_child(button)
 		choice_buttons[def.id] = button
 		buttons.append(button)
-	take_off_button = UiKit.button(tr("HANGAR_TAKE_OFF"), _close.bind(true), UiSounds.BACK)
+	take_off_button = DialogButton.make(
+		"HANGAR_TAKE_OFF", _close.bind(true), UiSounds.BACK, UiDialogTheme.GOLD_ROW, "chevrons_right", "chevrons_left"
+	)
 	take_off_button.name = "TakeOff"
-	_list_box.add_child(take_off_button)
+	take_off_button.custom_minimum_size = Vector2(TAKE_OFF_WIDTH, UiKit.TOUCH_TARGET if _compact else 82.0)
+	_window.actions.add_child(take_off_button)
 	buttons.append(take_off_button)
 	UiKit.focus_chain(buttons)
 	GameClock.set_paused(true)
@@ -136,7 +152,22 @@ func _build() -> void:
 	hangar_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	hangar_button.size_flags_vertical = Control.SIZE_SHRINK_END
 	safe.add_child(hangar_button)
-	_list_box = UiKit.centered_panel(self, "List")
-	_list = get_node(^"List")
-	_list_box.add_child(UiKit.label(tr("HANGAR_SWAP_TITLE"), UiTheme.HEADING))
+	_compact = UiScreenTheme.is_compact(get_viewport().get_visible_rect().size)
+	var shade: ColorRect = ColorRect.new()
+	shade.name = "List"
+	shade.color = UiTheme.BATTLE_BACKDROP
+	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(shade)
+	_list = shade
+	_window = MenuWindow.new(MenuWindow.Style.DIALOG, _compact)
+	_window.title_width = MenuWindow.DIALOG_WIDTH
+	_window.title_plate = false
+	_window.set_title("HANGAR_SWAP_TITLE")
+	_window.set_tab("HANGAR_SWAP_SUBTITLE")
+	var frame: TargetFrame = TargetFrame.new()
+	_list_box = UiKit.vbox(UiScreenTheme.small(UiDialogTheme.COLUMN, _compact))
+	_list_box.alignment = BoxContainer.ALIGNMENT_CENTER
+	frame.add_child(_list_box)
+	_window.set_content(frame)
+	shade.add_child(_window)
 	_list.visible = false

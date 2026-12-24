@@ -586,6 +586,29 @@ assets/ui/screens/ui_neu_switch_on.png | python3 tools/gen_dialog_art.py
 assets/ui/screens/ui_neu_tab.png | python3 tools/gen_dialog_art.py
 assets/ui/screens/ui_neu_tab_on.png | python3 tools/gen_dialog_art.py
 assets/ui/screens/ui_neu_title_tab.png | python3 tools/gen_dialog_art.py
+assets/ui/screens/ui_neu_finale_tab.png | python3 tools/gen_finale_art.py
+assets/ui/screens/ui_neu_game_plate.png | python3 tools/gen_finale_art.py
+assets/ui/screens/ui_neu_icon_chevrons_left.png | python3 tools/gen_finale_art.py
+assets/ui/screens/ui_neu_icon_chevrons_right.png | python3 tools/gen_finale_art.py
+assets/ui/screens/ui_neu_icon_finale_rank.png | python3 tools/gen_finale_art.py
+assets/ui/screens/ui_neu_icon_finale_star.png | python3 tools/gen_finale_art.py
+assets/ui/screens/ui_neu_icon_finale_wing.png | python3 tools/gen_finale_art.py
+assets/ui/screens/ui_neu_icon_setup_fighter.png | python3 tools/gen_finale_art.py
+assets/ui/screens/ui_neu_icon_setup_gun.png | python3 tools/gen_finale_art.py
+assets/ui/screens/ui_neu_icon_setup_rank.png | python3 tools/gen_finale_art.py
+assets/ui/screens/ui_neu_icon_setup_wing.png | python3 tools/gen_finale_art.py
+assets/ui/screens/ui_neu_icon_setup_wings.png | python3 tools/gen_finale_art.py
+assets/ui/screens/ui_neu_icon_swap_bomber.png | python3 tools/gen_finale_art.py
+assets/ui/screens/ui_neu_icon_swap_fighter.png | python3 tools/gen_finale_art.py
+assets/ui/screens/ui_neu_icon_take_off.png | python3 tools/gen_finale_art.py
+assets/ui/screens/ui_neu_report_box.png | python3 tools/gen_finale_art.py
+assets/ui/screens/ui_neu_role_marks.png | python3 tools/gen_finale_art.py
+assets/ui/screens/ui_neu_role_plate.png | python3 tools/gen_finale_art.py
+assets/ui/screens/ui_neu_setup_line.png | python3 tools/gen_finale_art.py
+assets/ui/screens/ui_neu_setup_row.png | python3 tools/gen_finale_art.py
+assets/ui/screens/ui_neu_setup_step.png | python3 tools/gen_finale_art.py
+assets/ui/screens/ui_neu_skip_marks.png | python3 tools/gen_finale_art.py
+assets/ui/screens/ui_neu_swap_row.png | python3 tools/gen_finale_art.py
 assets/ui/briefing/ui_blu_side_blue_bomber_t1.png | res://tools/gen_briefing_art.tscn
 assets/ui/briefing/ui_blu_side_blue_bomber_t2.png | res://tools/gen_briefing_art.tscn
 assets/ui/briefing/ui_blu_side_blue_bomber_t3.png | res://tools/gen_briefing_art.tscn

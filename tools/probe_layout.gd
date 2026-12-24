@@ -23,6 +23,8 @@ const BRIEFING: String = "res://src/ui/mission/briefing.tscn"
 const HANGAR: String = "res://src/ui/mission/hangar.tscn"
 const MISSION: String = "res://src/mission/mission_sandbox.tscn"
 const MISSION_DEF: String = "res://content/missions/m03/mission.tres"
+## Mission with a hangar stop.
+const SWAP_MISSION_DEF: String = "res://content/missions/m20/mission.tres"
 const MP_ADDRESS: String = "192.168.100.200"
 const SAVE_DIR: String = "user://probe_layout_save"
 const SETTLE_FRAMES: int = 30
@@ -133,6 +135,7 @@ func _open_campaign() -> void:
 func _all_shots() -> Array[Shot]:
 	var campaign: Dictionary = {CampaignService.PARAM: _campaign}
 	var mission: Dictionary = {MissionController.PARAMS_KEY: MISSION_DEF, CampaignService.PARAM: _campaign}
+	var swap: Dictionary = {MissionController.PARAMS_KEY: SWAP_MISSION_DEF, CampaignService.PARAM: _campaign}
 	return [
 		Shot.new("menu", MAIN_MENU, {}),
 		Shot.new("menu_settings", MAIN_MENU, {}, "open_settings"),
@@ -141,9 +144,13 @@ func _all_shots() -> Array[Shot]:
 		Shot.new("menu_settings_access", MAIN_MENU, {}, "settings_tab_4"),
 		Shot.new("menu_help", MAIN_MENU, {}, "help"),
 		Shot.new("menu_credits", MAIN_MENU, {}, "credits"),
+		Shot.new("menu_dogfight", MAIN_MENU, {}, "dogfight"),
 		Shot.new("gallery", CampaignMap.PATH, campaign, "gallery"),
 		Shot.new("menu_slots", MAIN_MENU, {}, "open_slot_picker"),
 		Shot.new("map", CampaignMap.PATH, campaign),
+		Shot.new("act_complete", CampaignMap.PATH, campaign, "act_complete"),
+		Shot.new("campaign_report", CreditsScreen.PATH, {}),
+		Shot.new("campaign_end", CreditsScreen.PATH, {}, "campaign_end"),
 		Shot.new("briefing", BRIEFING, mission),
 		Shot.new("hangar", HANGAR, mission),
 		Shot.new("mission", MISSION, mission),
@@ -151,6 +158,7 @@ func _all_shots() -> Array[Shot]:
 		Shot.new("pause", MISSION, mission, "pause"),
 		Shot.new("pause_settings", MISSION, mission, "pause_settings"),
 		Shot.new("pause_quit", MISSION, mission, "pause_quit"),
+		Shot.new("swap", MISSION, swap, "swap"),
 		Shot.new("results", MISSION, mission, "results"),
 		Shot.new("results_failed", MISSION, mission, "results_failed"),
 		Shot.new("mp_home", MultiplayerScreen.PATH, {}),
@@ -273,6 +281,21 @@ func _setup(scene: Node, setup: String) -> void:
 			(scene.find_child("HelpButton") as Button).pressed.emit()
 		"credits":
 			(scene.find_child("CreditsButton") as Button).pressed.emit()
+		"dogfight":
+			(scene.find_child("DogfightButton") as Button).pressed.emit()
+		"act_complete":
+			var map: CampaignMap = scene as CampaignMap
+			var unlocked: Array[StringName] = [&"blue_scout_t2", &"blue_fighter_t2", &"blue_bomber_t2"]
+			map.show_act_complete(map.campaign.act(1), unlocked)
+		"campaign_end":
+			# The longest line of the credits.
+			(scene as CreditsScreen).set_process(false)
+			(scene as CreditsScreen).show_page(3)
+		"swap":
+			var controller: MissionController = scene.get_node(^"MissionController") as MissionController
+			controller.aircraft_swap.set_physics_process(false)
+			controller.aircraft_swap.available = true
+			(scene.find_child("HangarOverlay") as HangarOverlay).open()
 		"gallery":
 			(scene as CampaignMap).show_gallery()
 		"open_slot_picker":
@@ -379,11 +402,17 @@ func _capture(scene: Node, shot: Shot) -> void:
 	_report(shot, report, "")
 
 
-## An open film list or pause window covers the screen below, whose buttons then take no input.
+## An open film list, act report, aircraft swap or pause window covers the screen below, whose buttons then
+## take no input.
 static func _audited(scene: Node) -> Node:
 	var map: CampaignMap = scene as CampaignMap
 	if map != null and map.gallery != null:
 		return map.gallery
+	if map != null and map.act_complete != null:
+		return map.act_complete
+	var swap: HangarOverlay = scene.find_child("HangarOverlay") as HangarOverlay
+	if swap != null and swap.is_open():
+		return swap
 	var pause: PauseMenu = scene.get_node_or_null(^"PauseMenu") as PauseMenu
 	return pause if pause != null and pause.is_open() else scene
 

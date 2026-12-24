@@ -50,6 +50,9 @@ const LAUREL: Vector2 = Vector2(72, 108)
 const LAUREL_X: float = 96.0
 ## Small plate that hangs under the title of a DIALOG: overlap with the title plate, height.
 const TAB: Vector2 = Vector2(28, 38)
+## Tab drawn as a line, with its ends beside the text, and the winged star that hangs on the title plate.
+const LINE_TAB_HEIGHT: float = 56.0
+const STAR: Vector2 = Vector2(340, 62)
 const STATUS_PLATE: Rect2 = Rect2(0, 159, 688, 79)
 const SPINNER_SIZE: float = 48.0
 ## Distances of contents and buttons from the frame.
@@ -73,6 +76,13 @@ var title_width: float = TITLE_WIDTH
 ## Distance of the contents from the header strip and of the buttons from the lower edge, in picture pixels.
 var head_gap: float
 var foot: float
+## Width of the frame and distance of its contents from the sides, in picture pixels.
+var frame_width: float = WIDTH
+var side: float = SIDE
+## The wings stand next to the title and may reach over the slanted ends of the plate.
+var close_wings: bool = false
+## False when the title stands on the header strip itself (aircraft swap).
+var title_plate: bool = true
 var emblem: Emblem = Emblem.WINGS:
 	set(value):
 		emblem = value
@@ -94,6 +104,8 @@ var _status: Label
 var _subtitle: Label
 var _tab: Label
 var _tab_frame: FrameStyleBox
+var _tab_is_line: bool = false
+var _star: Texture2D
 
 
 func _init(p_style: Style, p_compact: bool) -> void:
@@ -111,6 +123,8 @@ func _init(p_style: Style, p_compact: bool) -> void:
 	foot = COMPACT_OPEN_FOOT if style == Style.OPEN and compact else FOOT
 	if is_dialog():
 		title_width = DIALOG_TITLE_WIDTH
+		frame_width = DIALOG_WIDTH
+		close_wings = true
 	_title = Label.new()
 	_title.name = "Title"
 	_title.uppercase = true
@@ -166,20 +180,38 @@ func set_subtitle(key: String) -> void:
 	queue_sort()
 
 
-## Text of the small tab under the title.
-func set_tab(key: String) -> void:
+## Picture beside the title, mirrored on the right.
+func set_wing(art: String) -> void:
+	_wing = UiScreenTheme.picture(art)
+
+
+## Winged star on the lower edge of the title plate.
+func set_star(shown: bool) -> void:
+	_star = UiScreenTheme.picture("icon_finale_star") if shown else null
+	queue_redraw()
+
+
+## Text of the small tab under the title; `art` = "finale_tab" gives the line of the campaign report.
+func set_tab(key: String, art: String = "title_tab") -> void:
 	if _tab == null:
-		_tab_frame = UiWindowTheme.plate_frame("title_tab", 0.0, UiDialogTheme.SCALE)
+		_tab_is_line = art == "finale_tab"
+		_tab_frame = UiWindowTheme.plate_frame(art, 0.0, UiDialogTheme.SCALE)
 		_tab_frame.border_left = 50.0
 		_tab_frame.border_right = 50.0
 		_tab_frame.border_top = 0.0
 		_tab_frame.border_bottom = 0.0
 		_tab = UiKit.label("", UiDialogTheme.TAB_TEXT)
+		if _tab_is_line:
+			_tab_frame.border_left = 205.0
+			_tab_frame.border_right = 205.0
+			_tab.theme_type_variation = UiScreenTheme.small(UiReportTheme.TAB_LINE, compact)
 		_tab.uppercase = true
 		_tab.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		_tab.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		add_child(_tab)
-		if compact:
+		if _tab_is_line:
+			head_gap = 88.0 if compact else 80.0
+		elif compact:
 			head_gap = COMPACT_TAB_GAP
 	_tab.text = key
 	queue_sort()
@@ -204,8 +236,7 @@ func frame_rect() -> Rect2:
 	var area: Rect2 = SafeArea.rect_in(size, window).grow(-(MARGINS.y if compact else MARGINS.x))
 	var wanted: float = (HEADER[style] + head_gap + _gap()) * scaling + _foot_height() + SLACK
 	wanted += _content_height()
-	var width: float = DIALOG_WIDTH if is_dialog() else WIDTH
-	var frame_size: Vector2 = Vector2(minf(width * UiWindowTheme.SCALE, area.size.x), 0.0)
+	var frame_size: Vector2 = Vector2(minf(frame_width * UiWindowTheme.SCALE, area.size.x), 0.0)
 	frame_size.y = minf(maxf(wanted, HEIGHTS[style] * scaling), area.size.y)
 	return Rect2((area.get_center() - frame_size * 0.5).round(), frame_size)
 
@@ -234,9 +265,14 @@ func _draw() -> void:
 		_status_frame.draw(get_canvas_item(), _status_rect(frame))
 	if not _wings_inside:
 		_draw_wings()
-	_plate.draw(get_canvas_item(), _title_rect(frame))
+	if title_plate:
+		_plate.draw(get_canvas_item(), _title_rect(frame))
 	if _tab != null:
 		_tab_frame.draw(get_canvas_item(), _tab_rect(frame))
+	if _star != null:
+		var extent: Vector2 = STAR * unit_scale()
+		var at: Vector2 = Vector2(frame.get_center().x, _title_rect(frame).end.y - 4.0 * unit_scale())
+		draw_texture_rect(_star, Rect2(at - extent * 0.5, extent), false)
 	if _wings_inside:
 		_draw_wings()
 
@@ -266,16 +302,27 @@ func _title_rect(frame: Rect2) -> Rect2:
 	var scaling: float = unit_scale()
 	var plate: Vector2 = TITLE_PLATE[style] * scaling
 	var width: float = minf(title_width * UiWindowTheme.SCALE, frame.size.x * (0.8 if is_dialog() else 0.76))
+	if not title_plate:
+		width = frame.size.x * 0.9
 	return Rect2(frame.get_center().x - width * 0.5, frame.position.y + plate.x, width, plate.y)
 
 
 func _tab_rect(frame: Rect2) -> Rect2:
 	var plate: Rect2 = _title_rect(frame)
+	if _tab_is_line:
+		return _line_tab_rect(frame, plate)
 	var width: float = minf(_tab.get_minimum_size().x + 60.0, plate.size.x)
 	# On phones the text needs more height than the frame's scale gives the tab.
 	var height: float = maxf(TAB.y * UiWindowTheme.SCALE, _tab.get_minimum_size().y)
 	var top: float = plate.end.y - (TAB.x if not compact else 8.0) * unit_scale()
 	return Rect2(plate.get_center().x - width * 0.5, top, width, height)
+
+
+func _line_tab_rect(frame: Rect2, plate: Rect2) -> Rect2:
+	var ends: float = 2.0 * 205.0 * UiDialogTheme.SCALE
+	var width: float = minf(_tab.get_minimum_size().x + ends, frame.size.x - 160.0 * unit_scale())
+	var height: float = maxf(LINE_TAB_HEIGHT * UiDialogTheme.SCALE, _tab.get_minimum_size().y + 6.0)
+	return Rect2(plate.get_center().x - width * 0.5, plate.end.y + 18.0 * unit_scale(), width, height)
 
 
 func _status_rect(frame: Rect2) -> Rect2:
@@ -294,8 +341,8 @@ func _arrange() -> void:
 	if style == Style.TALL:
 		fit_child_in_rect(_status_row, _status_rect(frame))
 	var foot_height: float = _foot_height()
-	var left: float = frame.position.x + SIDE * scaling
-	var width: float = frame.size.x - 2.0 * SIDE * scaling
+	var left: float = frame.position.x + side * scaling
+	var width: float = frame.size.x - 2.0 * side * scaling
 	var top: float = frame.position.y + (HEADER[style] + head_gap) * scaling
 	# The scroll area is a little wider than its contents, so that glows and focus rings are not cut off.
 	fit_child_in_rect(scroll, Rect2(left, top, width, frame.end.y - foot_height - _gap() * scaling - top))
@@ -308,10 +355,12 @@ func _arrange() -> void:
 ## The largest title that fits; long ones push the wings out over the ends of the plate, as in the design.
 func _arrange_title(plate: Rect2) -> void:
 	var scaling: float = unit_scale()
-	var wing: Vector2 = (DIALOG_WING if is_dialog() else WING) * scaling
+	var wing: Vector2 = (DIALOG_WING if close_wings else WING) * scaling
 	var room: float = plate.size.x - 2.0 * TITLE_INSET * scaling
 	if emblem == Emblem.LAUREL:
 		room = plate.size.x - 2.0 * (LAUREL_X + LAUREL.x * 0.6) * scaling
+	elif not title_plate:
+		room = plate.size.x - 2.0 * (wing.x + 24.0 * scaling)
 	var text_width: float = 0.0
 	var sizes: Array[StringName] = [UiWindowTheme.TITLE, UiWindowTheme.TITLE_LONG, UiWindowTheme.TITLE_LONGEST]
 	if is_dialog():
@@ -332,9 +381,9 @@ func _arrange_title(plate: Rect2) -> void:
 	if emblem == Emblem.LAUREL:
 		_place_laurels(plate)
 		return
-	var gap: float = (24.0 if is_dialog() else 40.0) * scaling
+	var gap: float = (24.0 if close_wings else 40.0) * scaling
 	# The wings of a dialog may stand on the slanted ends of its plate.
-	var wing_room: float = plate.size.x - 2.0 * 14.0 * scaling if is_dialog() else room
+	var wing_room: float = plate.size.x - 2.0 * 14.0 * scaling if close_wings else room
 	_wings_inside = text_width + 2.0 * (wing.x + gap) <= wing_room
 	for side: int in 2:
 		var direction: float = -1.0 if side == 0 else 1.0
