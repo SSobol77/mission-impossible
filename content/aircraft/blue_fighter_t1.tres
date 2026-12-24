@@ -4,9 +4,9 @@
 [ext_resource type="Resource" path="res://content/loadouts/fighter_t1_standard.tres" id="10_lo"]
 [ext_resource type="Resource" path="res://content/loadouts/fighter_t1_flares.tres" id="11_lo"]
 
-[ext_resource type="PackedScene" path="res://assets/aircraft/blue/fighter_t1/ac_blu_fighter_t1.glb" id="visual"]
-[ext_resource type="PackedScene" path="res://assets/aircraft/blue/fighter_t1/ac_blu_fighter_t1_lod1.glb" id="lod1_model"]
-[ext_resource type="PackedScene" path="res://assets/aircraft/blue/fighter_t1/ac_blu_fighter_t1_wreck.glb" id="wreck_model"]
+[ext_resource type="PackedScene" path="res://assets/aircraft/blue/fighter_t1_la/ac_blu_fighter_t1_la.glb" id="visual"]
+[ext_resource type="PackedScene" path="res://assets/aircraft/blue/fighter_t1_la/ac_blu_fighter_t1_la_lod1.glb" id="lod1_model"]
+[ext_resource type="PackedScene" path="res://assets/aircraft/blue/fighter_t1_la/ac_blu_fighter_t1_la_wreck.glb" id="wreck_model"]
 
 [resource]
 script = ExtResource("1_def")
@@ -18,6 +18,7 @@ tier = 1
 model_scene = ExtResource("visual")
 model_lod1 = ExtResource("lod1_model")
 wreck_scene = ExtResource("wreck_model")
+hardpoints = PackedVector3Array(1.8, -0.62, -0.7, 2.8, -0.51, -0.7)
 is_drone = false
 min_speed = 50.0
 cruise_speed = 80.0

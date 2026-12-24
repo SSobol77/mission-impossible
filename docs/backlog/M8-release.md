@@ -243,3 +243,19 @@ campaign numbers stay live game data in the player's language.
 _Status (M8-15): the pictures' unreadable small print and their double captions (English and Polish at once) are left out;
 the game shows one language. The bar on a slot card is the share of finished missions. An address code (Wi-Fi) has the
 form of the picture (3 + 4 characters), a room code (Internet) 3 + 3. Open: the store screenshots still show the old screens._
+
+## [M8-16] Textured model for the Blue T1 fighter
+labels: type:feature, area:art, prio:P1, size:M
+depends: M8-14
+
+**Scope:** Owner request 2026-12-24: the Blue T1 fighter gets the owner's model "WWII Soviet Plane (with interior)"
+(Gonzalo Sánchez, CC-BY-4.0), adapted to the mobile budgets and to the Blue clan.
+
+**Acceptance criteria**
+- [x] LOD0 <= 2,500 and LOD1 <= 600 triangles, wreck chunks, spinning propeller, damaged state (tests, `tools/check_assets.py`).
+- [x] Blue clan paint without real-world insignia; silhouette differs from the Red T1 fighter (`tools/check_silhouettes.py`).
+- [x] Author and licence in `ASSETS_LICENSES.md` and in the game credits.
+- [x] Hangar, flight and briefing side view show the new model.
+
+_Status (M8-16): the model has its own 1024² atlas instead of the palette. Frame rate on a real phone is not measured.
+The old procedural model stays in the repository as the fallback of `aircraft.tscn`._
