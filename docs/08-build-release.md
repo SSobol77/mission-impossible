@@ -107,12 +107,12 @@ workflow initialises the clone manually with `git init --object-format=sha256` (
 
 | Workflow | Trigger | Runner | Steps |
 |----------|---------|--------|-------|
-| `ci.yml` | push, PR | ubuntu-latest | checkout (LFS) → cache Godot + templates → `gdformat --check` + `gdlint` → `godot --headless --import` → architecture check → content validation → gdUnit4 tests → JUnit report |
-| `build-linux.yml` | push to `main`, tags, manual, PRs touching export inputs | ubuntu-24.04 | Linux templates (SHA-512 verified, cached) → `tools/export_linux.sh` (export Release, headless smoke run, `.tar.gz` + `.sha256`) → `tools/build_flatpak.sh --install` (`.flatpak` bundle, installed for the runner user, `flatpak run … --headless` smoke run) → artifact (tar.gz + flatpak + checksums) |
-| `build-android.yml` | push to `main`, tags, manual, PRs touching export inputs | ubuntu-24.04 | JDK 17 (Temurin) + SDK build-tools 36.1.0 → Android templates (SHA-512 verified, cached) → `tools/export_android.sh` (arm64 debug APK, content + signature check) → artifact |
-| `build-android-release.yml` | push to `main`, tags, manual, PRs touching export inputs | ubuntu-24.04 | JDK 17 + SDK platform 36, build-tools 36.1.0, NDK 29.0.14206865 → templates incl. `android_source.zip` → upload key from secrets (never on PRs) → `tools/export_android_release.sh` (Gradle build, signed arm64 AAB, content + signature check) → artifact; §6 |
-| `build-ios.yml` | tags, manual, PRs touching export inputs | macos-26-intel | Godot 4.8 macOS x86_64 + `ios.zip` template (SHA-512 verified, cached) → `tools/export_ios.sh`: Xcode project from preset `iOS`; without signing secrets (always on PRs) an unsigned `xcodebuild archive` (compile proof: arm64 executable, `.pck` inside); with secrets a temporary keychain, signed App Store IPA, `codesign --verify`, optional TestFlight upload; keychain and key files deleted in `always()` steps; §7 |
-| `test-ios-simulator.yml` | manual, PRs touching the simulator tools | macos-26-intel | Same Godot + template + Xcode 26 setup → `tools/export_ios.sh --simulator` (Xcode project built for the iOS Simulator, x86_64 with the 4.8 template, ad-hoc signed `.app`) → `tools/ios_simulator_smoke.sh` on the newest iPhone and iPad simulators: start + stay-up check, main-menu screenshot → job summary + artifact; docs/09 §7 |
+| `ci.yml` | PR ready for review, manual | ubuntu-latest | checkout (LFS) → cache Godot + templates → `gdformat --check` + `gdlint` → `godot --headless --import` → architecture check → content validation → gdUnit4 tests → JUnit report |
+| `build-linux.yml` | tags, manual | ubuntu-24.04 | Linux templates (SHA-512 verified, cached) → `tools/export_linux.sh` (export Release, headless smoke run, `.tar.gz` + `.sha256`) → `tools/build_flatpak.sh --install` (`.flatpak` bundle, installed for the runner user, `flatpak run … --headless` smoke run) → artifact (tar.gz + flatpak + checksums) |
+| `build-android.yml` | tags, manual | ubuntu-24.04 | JDK 17 (Temurin) + SDK build-tools 36.1.0 → Android templates (SHA-512 verified, cached) → `tools/export_android.sh` (arm64 debug APK, content + signature check) → artifact |
+| `build-android-release.yml` | tags, manual | ubuntu-24.04 | JDK 17 + SDK platform 36, build-tools 36.1.0, NDK 29.0.14206865 → templates incl. `android_source.zip` → upload key from secrets → `tools/export_android_release.sh` (Gradle build, signed arm64 AAB, content + signature check) → artifact; §6 |
+| `build-ios.yml` | tags, manual | macos-26-intel | Godot 4.8 macOS x86_64 + `ios.zip` template (SHA-512 verified, cached) → `tools/export_ios.sh`: Xcode project from preset `iOS`; without signing secrets an unsigned `xcodebuild archive` (compile proof: arm64 executable, `.pck` inside); with secrets a temporary keychain, signed App Store IPA, `codesign --verify`, optional TestFlight upload; keychain and key files deleted in `always()` steps; §7 |
+| `test-ios-simulator.yml` | manual | macos-26-intel | Same Godot + template + Xcode 26 setup → `tools/export_ios.sh --simulator` (Xcode project built for the iOS Simulator, x86_64 with the 4.8 template, ad-hoc signed `.app`) → `tools/ios_simulator_smoke.sh` on the newest iPhone and iPad simulators: start + stay-up check, main-menu screenshot → job summary + artifact; docs/09 §7 |
 
 Godot binaries in CI are downloaded from the official `godotengine/godot-builds` GitHub releases
 and verified by SHA-512 checksum pinned in the workflow.
@@ -256,3 +256,24 @@ export and the file is restored afterwards.
 
 Local unsigned build on a Mac: `GODOT_BIN=/Applications/Godot.app/Contents/MacOS/Godot ./tools/export_ios.sh --unsigned`.
 
+## 8. Where the game is built (M8-28)
+
+The owner builds the game on the own computer, in the local repository; GitHub Actions minutes and artifact
+storage are limited in a private repository, so the hosted runners do only what the computer cannot.
+
+| What | Where | Command |
+|------|-------|---------|
+| Linux archive | owner's computer | `./tools/export_linux.sh` |
+| Android phone and tablet APK | owner's computer | `./tools/export_android.sh` |
+| Signed Android App Bundle | owner's computer, or a version tag | `./tools/export_android_release.sh` |
+| iOS | GitHub (`build-ios.yml`, by hand): needs macOS and Xcode | `./tools/export_ios.sh` |
+| Full test run | GitHub (`ci.yml`), once per pull request | see `.github/workflows/ci.yml` |
+
+Rules:
+- Build workflows start by hand or by a `v*` tag, never on a push or a pull request.
+- A pull request stays a draft while it is worked on: drafts skip `ci.yml`. It is marked ready when the local
+  checks pass, which starts the one full run; a merge does not start another. `ci.yml` must be green, not
+  skipped, before a merge.
+- A change to `export_presets.cfg`, `project.godot`, `addons/webrtc_native/` or an export script needs a local
+  Linux and Android build before the merge; one iOS run by hand before a release.
+- Build artifacts are kept for 7 days, test reports for 3.

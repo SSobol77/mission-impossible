@@ -427,3 +427,31 @@ Dogfight setup.
 - [x] The Dogfight setup has a map row with a picture and a name in all four languages; every map has six AA sites.
 - [x] The map alone stays within 100 draw calls and 100k primitives (LOW and HIGH).
 - [x] Authors are named in `ASSETS_LICENSES.md` and in the credits.
+
+## [M8-28] Game builds on the owner's computer, fewer GitHub Actions runs
+labels: type:infra, area:build, prio:P0, size:S
+depends: M8-27
+
+**Scope:** Owner decision 2026-12-24: the repository becomes private, the use of GitHub for builds must be minimal, and the
+game is built in the local repository on the owner's computer.
+
+**Acceptance criteria**
+- [x] Build workflows start by hand or by a version tag only.
+- [x] The full test run starts once per pull request, when it is marked ready, and not again after the merge.
+- [x] Artifacts are kept for 7 days, test reports for 3.
+- [x] `docs/08-build-release.md` §8 names where each build runs.
+
+## [M8-29] Blue T1 biplane from the owner's model as a choice in the hangar
+labels: type:content, area:art, prio:P1, size:M
+depends: M8-27
+
+**Scope:** Owner request 2026-12-24 with three models: put the new ones into the hangar as a choice. The Soviet fighter is
+already in the game; "Stylized WW1 Plane" (CC BY 4.0) becomes the Blue biplane. "Fighter Plane" (Sketchfab Standard licence)
+follows separately, once the repository is private.
+
+**Acceptance criteria**
+- [x] The model keeps the budgets (LOD0 2,500, LOD1 600, wreck chunk 150 triangles) and carries no national markings.
+- [x] The hangar offers it in every fighter mission of Acts I and II after the tutorial, with name and picture in four languages.
+- [x] It flies differently from the Lancer: slower, lighter, tighter turns.
+- [x] It shares the Lancer's upgrades; the credit curve stays at 70 % of the stars.
+- [x] The author is named in `ASSETS_LICENSES.md` and in the credits.
