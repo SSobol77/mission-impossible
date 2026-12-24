@@ -93,12 +93,6 @@ func refresh() -> void:
 		var version: Label = UiKit.label(MainMenu.version_text(), UiTheme.MENU_VERSION)
 		version.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		add_child(version)
-	var chain: Array[Button] = []
-	for button: Button in buttons:
-		if not button.disabled:
-			chain.append(button)
-	chain.append(back_button)
-	UiKit.focus_chain(chain)
 
 
 func focus_first() -> void:

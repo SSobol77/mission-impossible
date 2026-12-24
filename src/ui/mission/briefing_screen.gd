@@ -199,7 +199,7 @@ func _build() -> void:
 	_columns.resized.connect(_apply_layout)
 	text.minimum_size_changed.connect(_apply_layout, CONNECT_DEFERRED)
 	_apply_layout()
-	UiKit.focus_chain([start_button, back_button])
+	start_button.grab_focus()
 
 
 func _title_row() -> HBoxContainer:

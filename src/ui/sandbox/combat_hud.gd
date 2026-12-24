@@ -8,7 +8,6 @@ extends CanvasLayer
 
 const RATE_HZ: float = 5.0
 const EDGE_PAD: float = 16.0
-const FEED_SIZE: Vector2 = Vector2(420.0, 130.0)
 const TOUCH_FEED_LINES: int = 3
 const STATUS: String = "res://src/ui/hud/components/hud_%s.tscn"
 
@@ -24,6 +23,8 @@ var _since: float = 0.0
 var _objectives: HudObjectiveTracker
 var _timer: HudTimer
 var _feed: Label
+## Right upper corner of the feed.
+var _feed_corner: Vector2 = Vector2.ZERO
 var _frame: Control
 ## Beside touch controls: radar in the stick, status panel between stick and buttons.
 var _radar: RadarView
@@ -143,6 +144,7 @@ func _refresh() -> void:
 	if _feed.text != feed:
 		_feed.text = feed
 		_feed.visible = feed != ""
+		_place_feed()
 	if _status.visible:
 		var aircraft: Aircraft = _sandbox.aircraft
 		if not is_equal_approx(_hp.ratio, aircraft.health.ratio()):
@@ -259,15 +261,21 @@ func _place() -> void:
 	_timer.position = Vector2(right - _timer.size.x, clock_top)
 	_timer.bleed = view.x - right if touch == null or right > view.x * 0.95 else 0.0
 	_timer.bleed_top = clock_top
-	_feed.size = FEED_SIZE
 	var feed_right: float = right
 	if touch != null:
 		# Beside the throttle lever, which stands under the clock on phones.
 		var lever: Rect2 = touch.get_global_transform_with_canvas() * touch.layout.lever_rect
 		if lever.get_center().x > view.x * 0.5:
 			feed_right = minf(right, lever.position.x - EDGE_PAD)
-	_feed.position = Vector2(feed_right - FEED_SIZE.x, _timer.position.y + maxf(_timer.size.y, clock.y) + EDGE_PAD)
+	_feed_corner = Vector2(feed_right, _timer.position.y + maxf(_timer.size.y, clock.y) + EDGE_PAD)
+	_place_feed()
 	_place_compass()
+
+
+## The feed is as wide as its text and grows to the left.
+func _place_feed() -> void:
+	_feed.size = _feed.get_combined_minimum_size()
+	_feed.position = _feed_corner - Vector2(_feed.size.x, 0.0)
 
 
 ## Compass between the panels; without room for it the edge arrows show the directions.

@@ -362,3 +362,30 @@ to react; on the computer the view behind the aircraft is right. The SPECIAL but
 - [x] Nothing overlaps on the shapes of `tools/probe_layout.sh` in four languages; touch targets stay at least 48 dp; HUD at most 1 ms per frame on average.
 
 _Status (M8-22): draw calls from behind are over the budget (docs/07 §6.1); frame times on a real phone are still to be measured._
+
+## [M8-23] Arrow keys reach every menu item; whole aircraft in the hangar at every zoom
+labels: type:feature, area:ui, prio:P0, size:M
+depends: M8-22
+
+**Scope:** Owner feedback 2026-12-24: in several menus the left arrow does nothing on the leftmost items and the right arrow
+nothing on the rightmost ones. In the hangar the enlarged aircraft is cut off by the edge of its 3D view.
+
+**Acceptance criteria**
+- [x] On every screen each arrow (keyboard, D-pad, stick) moves the focus from every item: to the next item in that direction, else around to the other side. Sliders keep left and right for their value.
+- [x] From the first focused item every item that can be pressed is reached with the arrows alone; the focus never leaves an open window for the screen under it.
+- [x] A probe checks both rules on all screens of the layout probe.
+- [x] The enlarged aircraft in the hangar is never cut off by the edge of the 3D view or of the screen, at any turn.
+
+## [M8-24] Joystick and mouse flight controls on computers
+labels: type:feature, area:input, prio:P0, size:M
+depends: M8-23
+
+**Scope:** Owner request 2026-12-24: the computer version (Linux) can be flown with a joystick and with the mouse; both can be
+switched on and off in the settings.
+
+**Acceptance criteria**
+- [x] Flight stick: stick turns and climbs, throttle lever sets the speed, trigger and buttons fire; the layout is recognised from the device and can be chosen in the settings.
+- [x] Mouse: the aircraft turns and climbs towards the pointer, buttons fire, the wheel sets the speed; keys take over at once and nothing moves until the mouse is used.
+- [x] Settings → Controls has a switch for each; a device that is switched off does not fly or fire.
+- [x] The pointer stays in the window only during flight and is free in every menu.
+- [x] Help and the controls document describe both.

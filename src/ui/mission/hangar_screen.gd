@@ -324,23 +324,12 @@ func _show_stores() -> void:
 	stores.build(_stage.model, weapon, def.secondary_ammo, def.team, def.hardpoints)
 
 
+## Keeps the focus where it is while that button can still be pressed, else moves it to the launch button.
 func _focus() -> void:
-	if launch_button == null:
+	if launch_button == null or not is_inside_tree():
 		return
-	var chain: Array[Button] = []
-	for id: StringName in aircraft_buttons:
-		if not aircraft_buttons[id].disabled:
-			chain.append(aircraft_buttons[id])
-	for id: StringName in loadout_buttons:
-		chain.append(loadout_buttons[id])
-	for button: Button in upgrade_buttons.values():
-		if not button.disabled:
-			chain.append(button)
-	chain.append_array(_stage_buttons)
-	chain.append(launch_button)
-	chain.append(back_button)
-	UiKit.focus_chain(chain)
-	if is_inside_tree():
+	var focused: BaseButton = get_viewport().gui_get_focus_owner() as BaseButton
+	if focused == null or focused.disabled or focused.is_queued_for_deletion():
 		launch_button.grab_focus()
 
 

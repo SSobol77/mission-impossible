@@ -44,9 +44,7 @@ func _ready() -> void:
 	back_button.custom_minimum_size.x = BACK_WIDTH
 	window.actions.add_child(back_button)
 	add_child(window)
-	var chain: Array[Button] = buttons.duplicate()
-	chain.append(back_button)
-	UiKit.focus_chain(chain, true)
+	(buttons[0] if not buttons.is_empty() else back_button).grab_focus(true)
 
 
 ## Translated title of a cinematic (its id when the file is missing).
