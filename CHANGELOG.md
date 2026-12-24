@@ -40,6 +40,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [S
 ### Fixed
 - Arrow keys, D-pad and stick reach every item of every menu and go round at the edges.
 - The enlarged aircraft in the hangar is no longer cut off.
+- Hangar on phones: smaller panels, and they no longer cover the aircraft.
 - The credits on the campaign map and in the hangar show their medal again.
 - Briefing and mission HUD: objectives to hold a place have their icon.
 - The LOCK warning stands next to the gunsight instead of being cut off in the corner of the screen.

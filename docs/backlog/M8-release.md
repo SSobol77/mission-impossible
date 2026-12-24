@@ -389,3 +389,14 @@ switched on and off in the settings.
 - [x] Settings → Controls has a switch for each; a device that is switched off does not fly or fire.
 - [x] The pointer stays in the window only during flight and is free in every menu.
 - [x] Help and the controls document describe both.
+
+## [M8-25] Hangar on phones: smaller panels, whole aircraft between them
+labels: type:feature, area:ui, prio:P0, size:S
+depends: M8-23
+
+**Scope:** Owner feedback 2026-12-24 with two phone pictures: in the hangar the panels cover the aircraft; they must be smaller.
+
+**Acceptance criteria**
+- [x] List, details, stat bars and buttons take less room on phones; every button keeps 48 dp.
+- [x] At every zoom and turn the whole aircraft is visible between the panels.
+- [x] No layout issue on phones down to 320 dp in all four languages; tablet and computer look as before.

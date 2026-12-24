@@ -145,6 +145,42 @@ func _assert_model_is_whole(stage: HangarStage) -> void:
 				assert_bool(view.has_point(at)).is_true()
 
 
+## On a phone the aircraft stays between the panels at the largest zoom (M8-25).
+func test_a_confined_model_stays_in_the_free_space() -> void:
+	var parent: Control = auto_free(Control.new())
+	parent.size = Vector2(1170, 540)
+	add_child(parent)
+	var stage: HangarStage = HangarStage.new()
+	stage.confined = true
+	parent.add_child(stage)
+	var free: Rect2 = Rect2(308, 128, 450, 230)
+	stage.arrange(free)
+	# The 3D view takes the size of its container first.
+	for i: int in 3:
+		await await_idle_frame()
+	var room: Rect2 = free.grow(HangarStage.CONFINED_GAP + 1.0)
+	for id: String in ["scout_t1", "scout_t3", "fighter_t1", "fighter_t2", "bomber_t1", "bomber_t3"]:
+		var def: AircraftDef = load("res://content/aircraft/blue_%s.tres" % id)
+		stage.show_model(def.model_scene)
+		for i: int in 20:
+			stage.zoom_by(HangarStage.ZOOM_STEP)
+		# Projection follows the interpolated camera, which arrives a few physics ticks later.
+		for i: int in 3:
+			await get_tree().physics_frame
+		var camera: Camera3D = stage.find_children("*", "Camera3D", true, false)[0]
+		var outside: int = 0
+		for turn: int in 12:
+			stage.turn(30.0 / HangarStage.DRAG_DEG_PER_UNIT)
+			for node: Node in stage.model.find_children("*", "MeshInstance3D", true, false):
+				var part: MeshInstance3D = node as MeshInstance3D
+				if String(part.name).match(HangarStage.PROPELLER):
+					continue
+				for point: Vector3 in part.mesh.get_faces():
+					if not room.has_point(camera.unproject_position(part.global_transform * point)):
+						outside += 1
+		assert_int(outside).override_failure_message("%s: %d points outside" % [id, outside]).is_equal(0)
+
+
 func test_hangar_picture_covers_the_screen_wherever_the_turntable_goes() -> void:
 	for screen: Vector2 in [Vector2(1500, 675), Vector2(2100, 1080), Vector2(1675, 1256)]:
 		for wanted: Vector2 in [Vector2.ZERO, screen * 0.5, screen]:
