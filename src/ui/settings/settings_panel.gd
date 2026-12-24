@@ -20,6 +20,12 @@ const TABS: Array[Array] = [
 			[&"controls", &"aim_assist", "SET_AIM_ASSIST", Kind.TOGGLE, []],
 			[&"controls", &"tilt_steering", "SET_TILT_STEERING", Kind.TOGGLE, []],
 			[&"controls", &"flight_view", "SET_FLIGHT_VIEW", Kind.CHOICE, [&"behind", &"above"]],
+			[&"controls", &"joystick", "SET_JOYSTICK", Kind.TOGGLE, []],
+			[&"controls", &"joystick_layout", "SET_JOYSTICK_LAYOUT", Kind.CHOICE, [&"auto", &"stick", &"gamepad"]],
+			[&"controls", &"joystick_throttle", "SET_JOYSTICK_THROTTLE", Kind.CHOICE, [&"axis_3", &"axis_4", &"off"]],
+			[&"controls", &"mouse_flight", "SET_MOUSE_FLIGHT", Kind.TOGGLE, []],
+			[&"controls", &"mouse_sensitivity", "SET_MOUSE_SENSITIVITY", Kind.SLIDER, [0.5, 2.0, 0.05]],
+			[&"controls", &"mouse_inverted", "SET_MOUSE_INVERTED", Kind.TOGGLE, []],
 			[&"controls", &"left_handed", "SET_LEFT_HANDED", Kind.TOGGLE, []],
 			[&"controls", &"touch_scale", "SET_TOUCH_SCALE", Kind.SLIDER, [0.75, 1.5, 0.05]],
 			[&"controls", &"touch_opacity", "SET_TOUCH_OPACITY", Kind.SLIDER, [0.3, 1.0, 0.05]],
@@ -70,7 +76,16 @@ const CHOICE_TEXT: Dictionary = {
 	&"high": "SET_VALUE_HIGH",
 	&"behind": "SET_VALUE_BEHIND",
 	&"above": "SET_VALUE_ABOVE",
+	&"stick": "SET_VALUE_STICK",
+	&"gamepad": "SET_VALUE_GAMEPAD",
+	&"axis_3": "SET_VALUE_AXIS_3",
+	&"axis_4": "SET_VALUE_AXIS_4",
+	&"off": "SET_VALUE_OFF",
 }
+## Rows for a mouse and a flight stick, which phones and tablets do not have.
+const COMPUTER_ONLY: Array[StringName] = [
+	&"joystick_layout", &"joystick_throttle", &"mouse_flight", &"mouse_sensitivity", &"mouse_inverted"
+]
 const ROW_HEIGHT: float = 84.0
 ## Pictogram of each tab, in the order of TABS.
 const TAB_ICONS: Array[String] = ["icon_pad", "icon_monitor", "icon_sound", "icon_globe", "icon_access"]
@@ -202,7 +217,11 @@ func _build() -> void:
 		tabs.set_tab_icon(index, UiScreenTheme.picture(TAB_ICONS[index]))
 		var rows: Array = tab[1]
 		for row: Array in rows:
-			page.add_child(_row(_filled(row)))
+			var line: Control = _row(_filled(row))
+			page.add_child(line)
+			line.visible = not (
+				(OS.has_feature("mobile") or OS.get_cmdline_user_args().has("--touch")) and row[1] in COMPUTER_ONLY
+			)
 	var footer: HBoxContainer = UiKit.hbox()
 	box.add_child(footer)
 	back_button = DialogButton.make("CAMPAIGN_BACK", close, UiSounds.BACK, UiDialogTheme.PAGE_BUTTON, "back")
