@@ -177,11 +177,10 @@ func show_home() -> void:
 	# The call-sign plate sits on the lower edge of the connection box.
 	var group: VBoxContainer = VBoxContainer.new()
 	group.theme_type_variation = UiScreenTheme.small(UiWindowTheme.OVERLAP, _compact)
-	var link_row: HBoxContainer = _link_row()
+	var link_row: HFlowContainer = _link_row()
 	var links: PanelContainer = _box(link_row, true)
 	links.custom_minimum_size.y = COMPACT_LINK_BOX_HEIGHT if _compact else LINK_BOX_HEIGHT
-	if _compact:
-		link_row.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	link_row.size_flags_vertical = Control.SIZE_SHRINK_BEGIN if _compact else Control.SIZE_SHRINK_CENTER
 	group.add_child(links)
 	group.add_child(_call_sign_plate())
 	content.add_child(group)
@@ -582,16 +581,23 @@ func _code_display(caption: String, code: Control) -> PanelContainer:
 	return display
 
 
-func _link_row() -> HBoxContainer:
-	var row: HBoxContainer = UiKit.hbox()
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_child(_icon("icon_antenna"))
-	(row.get_child(0) as CanvasItem).self_modulate = UiWindowTheme.GREY
+## Caption and choices side by side; large text on a small screen puts the caption above the choices.
+func _link_row() -> HFlowContainer:
+	var flow: HFlowContainer = HFlowContainer.new()
+	flow.theme_type_variation = UiWindowTheme.LINK_FLOW
+	flow.alignment = FlowContainer.ALIGNMENT_CENTER
+	var heading: HBoxContainer = UiKit.hbox()
+	flow.add_child(heading)
+	heading.add_child(_icon("icon_antenna"))
+	(heading.get_child(0) as CanvasItem).self_modulate = UiWindowTheme.GREY
 	var caption: Label = UiKit.label("MP_CONNECTION", UiScreenTheme.small(UiWindowTheme.CAPTION, _compact))
 	caption.uppercase = true
 	caption.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	row.add_child(caption)
-	row.add_child(VSeparator.new())
+	heading.add_child(caption)
+	heading.add_child(VSeparator.new())
+	var row: HBoxContainer = UiKit.hbox()
+	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	flow.add_child(row)
 	var group: ButtonGroup = ButtonGroup.new()
 	var has_choice: bool = link.is_internet_available()
 	for kind: StringName in LINK_KEYS:
@@ -612,7 +618,7 @@ func _link_row() -> HBoxContainer:
 		choice.focus_mode = Control.FOCUS_ALL if has_choice and not choice.disabled else Control.FOCUS_NONE
 		choice.pressed.connect(_choose_link.bind(kind))
 		row.add_child(choice)
-	return row
+	return flow
 
 
 func _choose_link(kind: StringName) -> void:

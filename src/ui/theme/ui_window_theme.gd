@@ -44,6 +44,7 @@ const ENTRY_PANEL: StringName = &"WindowEntryPanel"
 const PAGE: StringName = &"WindowPage"
 ## Lets the call-sign plate sit on the lower edge of the box above it.
 const OVERLAP: StringName = &"WindowOverlap"
+const LINK_FLOW: StringName = &"WindowLinkFlow"
 const KEYS: StringName = &"WindowKeys"
 const ACTIONS: StringName = &"WindowActions"
 const CARD_BAR: StringName = &"CardProgressBar"
@@ -249,6 +250,9 @@ static func _containers(theme: Theme) -> void:
 	theme.set_type_variation(CARD_ROW, &"HFlowContainer")
 	theme.set_constant(&"h_separation", CARD_ROW, 6)
 	theme.set_constant(&"v_separation", CARD_ROW, 0)
+	theme.set_type_variation(LINK_FLOW, &"HFlowContainer")
+	theme.set_constant(&"h_separation", LINK_FLOW, 24)
+	theme.set_constant(&"v_separation", LINK_FLOW, 8)
 	theme.set_type_variation(CARD_ITEM, &"HBoxContainer")
 	theme.set_constant(&"separation", CARD_ITEM, 5)
 	theme.set_type_variation(KEYS, &"GridContainer")
