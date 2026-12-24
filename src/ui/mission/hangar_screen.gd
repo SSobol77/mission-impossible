@@ -22,10 +22,13 @@ const MISSION_SCENE: String = "res://src/mission/mission_sandbox.tscn"
 const BRIEFING: String = "res://src/ui/mission/briefing.tscn"
 ## Model shown for definitions without their own `model_scene` (the aircraft scene's default).
 const DEFAULT_MODEL: String = "res://assets/aircraft/blue/fighter_t1/ac_blu_fighter_t1.glb"
-## Widths of the side columns on wide and on compact screens.
-const LIST_WIDTH: Vector2 = Vector2(373, 284)
+## Widths of the side columns on wide and on compact screens. Phones list the aircraft as small icons (M8-25); the
+## name of the chosen one stands in the details.
+const LIST_WIDTH: Vector2 = Vector2(373, 88)
+## Title plate of compact screens, with its chevrons.
+const COMPACT_PLATE_WIDTH: float = 236.0
 const DETAILS_WIDTH: Vector2 = Vector2(479, 340)
-const AIRCRAFT_BUTTON_HEIGHT: Vector2 = Vector2(132, 96)
+const AIRCRAFT_BUTTON_HEIGHT: Vector2 = Vector2(132, UiKit.TOUCH_TARGET)
 ## Least width of the stat bars and of their captions.
 const STAT_BAR_WIDTH: Vector2 = Vector2(80, 40)
 const CAPTION_WIDTH: Vector2 = Vector2(126, 84)
@@ -187,8 +190,8 @@ func select_aircraft(aircraft_id: StringName) -> bool:
 			_show_model(def)
 			for id: StringName in aircraft_buttons:
 				aircraft_buttons[id].button_pressed = id == aircraft_id
-				# On phones the glow of the chosen button says it.
-				_captions[id].visible = (id == aircraft_id and not compact) or aircraft_buttons[id].disabled
+				if not compact:
+					_captions[id].visible = id == aircraft_id or aircraft_buttons[id].disabled
 			return true
 	return false
 
@@ -392,18 +395,30 @@ func _build_list() -> MarginContainer:
 	bleed.add_child(column)
 	var plate: PanelContainer = PanelContainer.new()
 	plate.theme_type_variation = UiScreenTheme.TITLE_PLATE
-	plate.add_child(_label(tr(&"HANGAR_TITLE"), UiScreenTheme.PLATE))
-	column.add_child(plate)
+	var title: Label = _label(tr(&"HANGAR_TITLE"), UiScreenTheme.NAME if compact else UiScreenTheme.PLATE)
+	plate.add_child(title)
+	if compact:
+		# The title is wider than the icons under it; the column stays as narrow as they are.
+		title.autowrap_mode = TextServer.AUTOWRAP_OFF
+		plate.custom_minimum_size.x = COMPACT_PLATE_WIDTH
+		var holder: Control = Control.new()
+		holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		holder.add_child(plate)
+		var keep_height: Callable = func() -> void: holder.custom_minimum_size.y = plate.size.y
+		plate.resized.connect(keep_height)
+		column.add_child(holder)
+	else:
+		column.add_child(plate)
 	var panel: PanelContainer = PanelContainer.new()
 	panel.theme_type_variation = UiScreenTheme.LIST_PANEL
 	column.add_child(panel)
 	var scroll: ScrollContainer = UiKit.scroll_area()
 	panel.add_child(scroll)
 	var inner: MarginContainer = MarginContainer.new()
-	inner.theme_type_variation = UiScreenTheme.LIST_MARGIN
+	inner.theme_type_variation = &"" if compact else UiScreenTheme.LIST_MARGIN
 	inner.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(inner)
-	var list: VBoxContainer = UiKit.vbox()
+	var list: VBoxContainer = UiKit.vbox(UiScreenTheme.TIGHT_COLUMN if compact else &"")
 	inner.add_child(list)
 	for def: AircraftDef in mission.allowed_aircraft:
 		list.add_child(_aircraft_button(def))
@@ -417,37 +432,50 @@ func _build_list() -> MarginContainer:
 
 
 ## Button of an aircraft: badge of its role on the left with "ACTIVE" under it while it is selected, or
-## "locked".
+## "locked". On phones only the badge, with the tier under it where a role appears twice.
 func _aircraft_button(def: AircraftDef) -> Button:
 	var b: Button = UiScreenTheme.button(
-		tr(def.name_key),
+		"" if compact else tr(def.name_key),
 		_on_aircraft_pressed.bind(def.id),
 		UiSounds.TAP,
 		UiScreenTheme.AIRCRAFT_BUTTON_SMALL if compact else UiScreenTheme.AIRCRAFT_BUTTON
 	)
 	b.name = "Aircraft_%s" % def.id
 	b.toggle_mode = true
-	b.custom_minimum_size = Vector2(0, _fit(AIRCRAFT_BUTTON_HEIGHT))
+	b.custom_minimum_size = Vector2(UiKit.TOUCH_TARGET if compact else 0.0, _fit(AIRCRAFT_BUTTON_HEIGHT))
 	var badge: VBoxContainer = UiKit.vbox(UiScreenTheme.TIGHT_COLUMN)
 	badge.alignment = BoxContainer.ALIGNMENT_CENTER
 	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	badge.set_anchors_and_offsets_preset(Control.PRESET_LEFT_WIDE)
-	badge.offset_left = 8.0
-	badge.offset_right = _fit(UiScreenTheme.BADGE_WIDTHS)
+	if compact:
+		badge.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	else:
+		badge.set_anchors_and_offsets_preset(Control.PRESET_LEFT_WIDE)
+		badge.offset_left = 8.0
+		badge.offset_right = UiScreenTheme.BADGE_WIDTH
+	# Two aircraft of one role differ by their tier.
+	var same_role: int = 0
+	for other: AircraftDef in mission.allowed_aircraft:
+		same_role += 1 if other.role == def.role else 0
+	var show_tier: bool = compact and same_role > 1
 	var role: String = AircraftDef.Role.keys()[def.role]
 	var icon: Texture2D = IconSet.unit_icon(StringName(role.to_lower()), def.team == Team.Faction.BLUE)
-	var icon_rect: TextureRect = UiScreenTheme.image(icon, Vector2.ONE * _fit(Vector2(60, 40)))
+	var icon_rect: TextureRect = UiScreenTheme.image(icon, Vector2.ONE * (30.0 if show_tier else _fit(Vector2(60, 44))))
 	badge.add_child(icon_rect)
 	var caption: Label = UiKit.label(tr(&"HANGAR_ACTIVE"), UiScreenTheme.BADGE)
 	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	caption.visible = false
+	if compact:
+		b.tooltip_text = tr(def.name_key)
+		caption.text = "T%d" % def.tier
+		caption.visible = show_tier
 	badge.add_child(caption)
 	b.add_child(badge)
 	_captions[def.id] = caption
 	if not unlocks.is_unlocked(def):
 		b.disabled = true
-		caption.text = tr(&"HANGAR_LOCKED_SHORT")
-		caption.visible = true
+		if not compact:
+			caption.text = tr(&"HANGAR_LOCKED_SHORT")
+			caption.visible = true
 		icon_rect.modulate = LOCKED_TINT
 		b.tooltip_text = tr(&"HANGAR_LOCKED")
 	aircraft_buttons[def.id] = b

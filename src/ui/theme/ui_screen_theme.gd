@@ -116,7 +116,9 @@ const PANELS: Dictionary[StringName, Array] = {
 	TITLE_PLATE: ["hangar_title", 66, 50, 140, 50, 50, 8],
 }
 ## Left part of an aircraft button (wide, compact screens) and right part of an upgrade button that hold no text.
-const BADGE_WIDTHS: Vector2 = Vector2(112, 68)
+const BADGE_WIDTH: float = 112.0
+## The frame of an aircraft icon on phones is smaller than its touch area (in picture pixels).
+const AIRCRAFT_ICON_INSET: float = 9.0
 const LAMP_WIDTH: float = 50.0
 ## The hangar's left column starts this far before the screen margin, and its plates at the screen edge.
 const BLEED: float = 24.0
@@ -270,15 +272,13 @@ static func _buttons(theme: Theme, fonts: Dictionary[StringName, Font]) -> void:
 			set_margins(chosen, 24.0, 8.0)
 			theme.set_stylebox(state, variation, chosen)
 	for state: StringName in BUTTON_TINTS:
-		for variation: StringName in [AIRCRAFT_BUTTON, AIRCRAFT_BUTTON_SMALL]:
-			var small_badge: bool = variation == AIRCRAFT_BUTTON_SMALL
-			theme.get_stylebox(state, variation).content_margin_left = BADGE_WIDTHS.y if small_badge else BADGE_WIDTHS.x
-			theme.get_stylebox(state, variation).content_margin_right = 6.0 if small_badge else 14.0
+		theme.get_stylebox(state, AIRCRAFT_BUTTON).content_margin_left = BADGE_WIDTH
+		theme.get_stylebox(state, AIRCRAFT_BUTTON).content_margin_right = 14.0
+		(theme.get_stylebox(state, AIRCRAFT_BUTTON_SMALL) as FrameStyleBox).rim -= AIRCRAFT_ICON_INSET
 		for variation: StringName in [UPGRADE_BUTTON, UPGRADE_BUTTON_SMALL]:
 			theme.get_stylebox(state, variation).content_margin_left = 20.0
 			theme.get_stylebox(state, variation).content_margin_right = LAMP_WIDTH
 	theme.set_font_size(&"font_size", UPGRADE_BUTTON, 26)
-	theme.set_font_size(&"font_size", AIRCRAFT_BUTTON_SMALL, 18)
 	theme.set_constant(&"h_separation", UPGRADE_BUTTON, 2)
 	theme.set_font_size(&"font_size", UPGRADE_BUTTON_SMALL, 20)
 	theme.set_constant(&"h_separation", UPGRADE_BUTTON_SMALL, 2)

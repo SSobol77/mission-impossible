@@ -3204,9 +3204,9 @@ rim = 24.0
 [sub_resource type="StyleBox" id="screen_aircraft_small_button_disabled"]
 resource_local_to_scene = false
 resource_name = ""
-content_margin_left = 68.0
+content_margin_left = 24.0
 content_margin_top = 8.0
-content_margin_right = 6.0
+content_margin_right = 24.0
 content_margin_bottom = 8.0
 script = ExtResource("7_j3smu")
 texture = ExtResource("42_u533b")
@@ -3215,7 +3215,7 @@ border_left = 90.0
 border_top = 44.0
 border_right = 90.0
 border_bottom = 44.0
-rim = 10.0
+rim = 1.0
 tint = Color(0.62, 0.62, 0.62, 0.85)
 
 [sub_resource type="StyleBoxFlat" id="screen_aircraft_small_button_focus"]
@@ -3238,9 +3238,9 @@ expand_margin_bottom = 4.0
 [sub_resource type="StyleBox" id="screen_aircraft_small_button_hover"]
 resource_local_to_scene = false
 resource_name = ""
-content_margin_left = 68.0
+content_margin_left = 24.0
 content_margin_top = 8.0
-content_margin_right = 6.0
+content_margin_right = 24.0
 content_margin_bottom = 8.0
 script = ExtResource("7_j3smu")
 texture = ExtResource("42_u533b")
@@ -3249,15 +3249,15 @@ border_left = 90.0
 border_top = 44.0
 border_right = 90.0
 border_bottom = 44.0
-rim = 10.0
+rim = 1.0
 tint = Color(1.25, 1.25, 1.25, 1)
 
 [sub_resource type="StyleBox" id="screen_aircraft_small_button_hover_pressed"]
 resource_local_to_scene = false
 resource_name = ""
-content_margin_left = 68.0
+content_margin_left = 24.0
 content_margin_top = 8.0
-content_margin_right = 6.0
+content_margin_right = 24.0
 content_margin_bottom = 8.0
 script = ExtResource("7_j3smu")
 texture = ExtResource("43_ru7ya")
@@ -3266,14 +3266,14 @@ border_left = 80.0
 border_top = 70.0
 border_right = 80.0
 border_bottom = 70.0
-rim = 24.0
+rim = 15.0
 
 [sub_resource type="StyleBox" id="screen_aircraft_small_button_normal"]
 resource_local_to_scene = false
 resource_name = ""
-content_margin_left = 68.0
+content_margin_left = 24.0
 content_margin_top = 8.0
-content_margin_right = 6.0
+content_margin_right = 24.0
 content_margin_bottom = 8.0
 script = ExtResource("7_j3smu")
 texture = ExtResource("42_u533b")
@@ -3282,14 +3282,14 @@ border_left = 90.0
 border_top = 44.0
 border_right = 90.0
 border_bottom = 44.0
-rim = 10.0
+rim = 1.0
 
 [sub_resource type="StyleBox" id="screen_aircraft_small_button_pressed"]
 resource_local_to_scene = false
 resource_name = ""
-content_margin_left = 68.0
+content_margin_left = 24.0
 content_margin_top = 8.0
-content_margin_right = 6.0
+content_margin_right = 24.0
 content_margin_bottom = 8.0
 script = ExtResource("7_j3smu")
 texture = ExtResource("43_ru7ya")
@@ -3298,7 +3298,7 @@ border_left = 80.0
 border_top = 70.0
 border_right = 80.0
 border_bottom = 70.0
-rim = 24.0
+rim = 15.0
 
 [sub_resource type="StyleBox" id="screen_brackets"]
 resource_local_to_scene = false
@@ -7055,7 +7055,7 @@ ScreenAircraftSmallButton/colors/font_pressed_color = Color(0.95, 0.965, 0.975, 
 ScreenAircraftSmallButton/colors/icon_disabled_color = Color(1, 1, 1, 0.55)
 ScreenAircraftSmallButton/constants/h_separation = 10
 ScreenAircraftSmallButton/constants/icon_max_width = 44
-ScreenAircraftSmallButton/font_sizes/font_size = 18
+ScreenAircraftSmallButton/font_sizes/font_size = 28
 ScreenAircraftSmallButton/fonts/font = SubResource("font_menu")
 ScreenAircraftSmallButton/styles/disabled = SubResource("screen_aircraft_small_button_disabled")
 ScreenAircraftSmallButton/styles/focus = SubResource("screen_aircraft_small_button_focus")

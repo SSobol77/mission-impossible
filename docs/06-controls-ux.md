@@ -287,7 +287,7 @@ numbers; everything that carries information is live game data in the current la
   zooms it, the three buttons zoom in, zoom out and let it rotate. The lamps on an upgrade button show its level. On
   phones the buttons stand above the model and the turntable lies behind the stat bars. The 3D view covers the whole
   screen and the zoom ends where the aircraft would leave it at any turn (M8-23, `HangarStage.zoom_limit()`).
-  On phones (M8-25) the panels are narrow, the stat bars stand in two columns and Back is a square button beside Launch;
+  On phones (M8-25) the aircraft are a narrow strip of icons (48 dp each, the name stands in the details), the stat bars stand in two columns and Back is a square button beside Launch;
   the aircraft stays between the panels at every zoom and turn (`HangarStage.confined`).
 
 ## Multiplayer windows and save slots
