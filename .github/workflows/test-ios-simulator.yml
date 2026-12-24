@@ -109,6 +109,17 @@ jobs:
         run: |
           if [ -f build/ios-simulator/summary.md ]; then cat build/ios-simulator/summary.md >> "$GITHUB_STEP_SUMMARY"; fi
 
+      # Zipped first: the artifact upload would drop the executable bit inside the app.
+      - name: Pack the simulator app
+        run: ditto -c -k --keepParent build/ios/simulator/sky-clans.app build/ios/sky-clans-ios-simulator-app.zip
+
+      - name: Upload the simulator app
+        uses: actions/upload-artifact@v4
+        with:
+          name: sky-clans-ios-simulator-app
+          path: build/ios/sky-clans-ios-simulator-app.zip
+          if-no-files-found: error
+
       - name: Upload screenshots and logs
         if: always()
         uses: actions/upload-artifact@v4
