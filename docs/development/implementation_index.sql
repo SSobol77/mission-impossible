@@ -24966,6 +24966,7 @@ INSERT INTO "issue_dependencies" VALUES('M8-23','M8-22');
 INSERT INTO "issue_dependencies" VALUES('M8-24','M8-23');
 INSERT INTO "issue_dependencies" VALUES('M8-25','M8-23');
 INSERT INTO "issue_dependencies" VALUES('M8-26','M8-25');
+INSERT INTO "issue_dependencies" VALUES('M8-27','M8-26');
 INSERT INTO "issue_dependencies" VALUES('M9-02','M9-01');
 INSERT INTO "issue_dependencies" VALUES('M9-03','M9-02');
 INSERT INTO "issue_dependencies" VALUES('M9-04','M9-02');
@@ -25122,6 +25123,7 @@ INSERT INTO "issues" VALUES('M8-23','M8','Arrow keys reach every menu item; whol
 INSERT INTO "issues" VALUES('M8-24','M8','Joystick and mouse flight controls on computers','["area:input", "prio:P0", "size:M", "type:feature"]',282,'done','2026-12-24T19:25:56+00:00');
 INSERT INTO "issues" VALUES('M8-25','M8','Hangar on phones: smaller panels, whole aircraft between them','["area:ui", "prio:P0", "size:S", "type:feature"]',NULL,'done','2026-12-24T20:15:00+00:00');
 INSERT INTO "issues" VALUES('M8-26','M8','Flight on phones: controls at the left edge, smaller texts','["area:ui", "prio:P0", "size:S", "type:feature"]',NULL,'done','2026-12-24T20:40:20+00:00');
+INSERT INTO "issues" VALUES('M8-27','M8','New maps from the owner''s terrain models: Green Plateau and Death Valley','["area:art", "prio:P1", "size:L", "type:content"]',NULL,'in_progress','2026-12-24T23:33:41+00:00');
 CREATE TABLE meta (
     key   TEXT PRIMARY KEY,
     value TEXT NOT NULL
@@ -25333,6 +25335,7 @@ INSERT INTO "runs" VALUES(167,'M8-25','fix','ssobol77/project-thread-m2hn29','or
 INSERT INTO "runs" VALUES(168,'M8-25','fix','ssobol77/project-thread-m2hn29','origin/develop','6809d849e362410a6e21fb45b32ad9ba42d4af9df3764ea7b0907c580f7f60fe',NULL,'claude','2026-12-24T20:14:58+00:00','2026-12-24T20:15:00+00:00','done','check_i18n L6 knows the tier code T1-T3 alone, as it already does after a role name',13,0);
 INSERT INTO "runs" VALUES(169,'M8-26','implementation','ssobol77/project-thread-m2hn29','origin/develop','9117691bf7d22a5f540aa9d0d658b4a8c4fef875dd4214c3aa8dca3fd2713b85',287,'claude','2026-12-24T20:33:20+00:00','2026-12-24T20:33:22+00:00','done','Phone flight screen: stick, pause and view at the left edge beside camera holes, smaller PHONE_* flight texts and status panel',261,0);
 INSERT INTO "runs" VALUES(170,'M8-26','fix','ssobol77/project-thread-m2hn29','origin/develop','492b960bdbc399a598dbd963a9114abb14a19dafb37d394119b85eee5eef6647',287,'claude','2026-12-24T20:40:18+00:00','2026-12-24T20:40:20+00:00','done','Status panel keeps to its free room with enlarged text and grows inwards from the corner',37,0);
+INSERT INTO "runs" VALUES(171,'M8-27','implementation','ssobol77/project-thread-m2hn29',NULL,NULL,NULL,'claude','2026-12-24T23:33:41+00:00',NULL,NULL,'',NULL,NULL);
 CREATE TABLE symbols (
     path TEXT NOT NULL REFERENCES artifacts(path),
     name TEXT NOT NULL,
@@ -33648,5 +33651,5 @@ SELECT d.* FROM artifact_dependencies d
 LEFT JOIN artifacts a ON a.path = d.to_path AND a.status = 'active'
 WHERE a.path IS NULL;
 DELETE FROM "sqlite_sequence";
-INSERT INTO "sqlite_sequence" VALUES('runs',170);
+INSERT INTO "sqlite_sequence" VALUES('runs',171);
 COMMIT;

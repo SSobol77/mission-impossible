@@ -25,6 +25,9 @@ const SECTIONS: Array[Array] = [
 		[
 			"Procedural art tools in tools/ (sky_art, biome kits, maps)",
 			"WWII Soviet Plane (Gonzalo Sánchez, CC BY 4.0, modified)",
+			"Big Terrain (Dogus, CC BY 4.0, modified)",
+			"Death Valley - Terrain (artfromheath, CC BY 4.0, modified)",
+			"Trees and bush Pack LOWPOLY (EFX, CC BY 4.0, modified)",
 		],
 	],
 	[&"CREDITS_AUDIO", ["Procedural sound library (tools/gen_sfx.py)"]],

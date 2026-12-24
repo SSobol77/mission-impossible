@@ -4,7 +4,8 @@
 ##   xvfb-run -a godot --rendering-driver opengl3 --resolution 1280x720 --fixed-fps 30 \
 ##     --write-movie /tmp/dogfight.avi --path . res://tools/capture_dogfight.tscn
 ## Env: CAPTURE_SECONDS (default 25), CAPTURE_FIGHTERS (3), CAPTURE_AA (2), CAPTURE_DIFFICULTY (1),
-## CAPTURE_SEED (2026), CAPTURE_LOCALE (HUD language). Quits after the given time.
+## CAPTURE_MAP (id of a SkirmishMapDef), CAPTURE_SEED (2026), CAPTURE_LOCALE (HUD language). Quits after the given time.
+## CAPTURE_HUD=0 hides all displays (pictures of the maps, assets/ui/maps/).
 ## Store stills (M8-05): CAPTURE_STILLS / CAPTURE_STILL_DIR / CAPTURE_STILL_PREFIX, see StillCapture.
 extends Node
 
@@ -24,6 +25,7 @@ func _ready() -> void:
 	SceneRouter.current_params = {
 		DogfightDirector.PARAMS_KEY:
 		{
+			"map": OS.get_environment("CAPTURE_MAP"),
 			"fighters": roundi(_env_float("CAPTURE_FIGHTERS", 3.0)),
 			"aa_guns": roundi(_env_float("CAPTURE_AA", 2.0)),
 			"difficulty": roundi(_env_float("CAPTURE_DIFFICULTY", 1.0)),
@@ -37,6 +39,9 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_elapsed += delta
+	if OS.get_environment("CAPTURE_HUD") == "0":
+		for layer: Node in find_children("*", "CanvasLayer", true, false):
+			(layer as CanvasLayer).hide()
 	_stills.update(_elapsed, get_viewport())
 	if _elapsed >= _seconds or _stills.done():
 		get_tree().quit()

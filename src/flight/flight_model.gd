@@ -23,6 +23,8 @@
 ## Wind (M7-02): `wind` (m/s on the ground plane, set by the owner each tick from WeatherState)
 ## moves the aircraft over the ground on top of its airspeed: ground velocity = forward·speed + wind.
 ## Heading, airspeed and turn limits are unaffected, so the pilot crabs to hold a track.
+## Hills (M8-27): with a `terrain` the lowest height follows the relief. The aircraft is lifted early enough to
+## clear a ridge and stays at that height until the pilot descends. Without one the floor is flat.
 class_name FlightModel
 extends RefCounted
 
@@ -51,6 +53,8 @@ var def: AircraftDef
 var bands: AltitudeBandsDef
 ## Optional; null means unbounded (tests, menus).
 var bounds: MissionBoundsDef
+## Optional; null means flat ground (missions, duels, tests).
+var terrain: TerrainFloorDef
 
 var position: Vector3 = Vector3.ZERO
 var heading: float = 0.0
@@ -118,6 +122,7 @@ func reset(ground_pos: Vector2, start_heading: float, start_band: int = -1) -> v
 	in_warning_zone = false
 	var p: Vector2 = bounds.clamp_point(ground_pos) if bounds != null else ground_pos
 	position = Vector3(p.x, bands.height_of(band), p.y)
+	_clear_terrain()
 
 
 ## Replaces the motion state without emitting signals (network reconciliation, docs/12 §3.1).
@@ -137,14 +142,15 @@ func set_motion(motion: FlightMotion) -> void:
 		roll_progress = clampf(motion.roll_progress, PROGRESS_EPSILON - 1.0, 1.0 - PROGRESS_EPSILON)
 	carried_climb = clampf(motion.carried_climb, -def.climb_rate, def.climb_rate) if is_manoeuvring() else 0.0
 	side_speed = _roll_velocity(roll_progress).x if is_rolling() else 0.0
+	var p: Vector2 = bounds.clamp_point(motion.ground_pos) if bounds != null else motion.ground_pos
+	position = Vector3(p.x, position.y, p.y)
 	anchor_height = clampf(motion.anchor_height, floor_height(), ceiling_height())
 	var height: float = clampf(motion.height, floor_height(), ceiling_height())
 	if is_looping():
 		height = _loop_height()
 	elif is_rolling():
 		height = anchor_height + _roll_offset(roll_progress).y
-	var p: Vector2 = bounds.clamp_point(motion.ground_pos) if bounds != null else motion.ground_pos
-	position = Vector3(p.x, height, p.y)
+	position.y = height
 	_update_pitch()
 
 
@@ -305,19 +311,22 @@ func _integrate_position(ground_speed: float, delta: float, aside: float = 0.0) 
 	if bounds != null:
 		p = bounds.clamp_point(p)
 	position = Vector3(p.x, position.y, p.y)
+	_clear_terrain()
 
 
 ## Climb or dive with the stick; without stick the height is held. Near the lowest and highest
 ## allowed height the rate shrinks with the distance left, so the aircraft levels off softly.
 func _fly_stick(stick: float, delta: float) -> void:
-	if stick == 0.0 and vertical_speed == 0.0:
+	if stick == 0.0 and vertical_speed == 0.0 and terrain == null:
 		return
 	var wanted: float = stick * def.climb_rate
 	vertical_speed = _approach(vertical_speed, wanted, def.climb_response_time, delta)
 	var soft: float = maxf(def.climb_response_time, delta)
 	var up_limit: float = (ceiling_height() - position.y) / soft
-	var down_limit: float = (floor_height() - position.y) / soft
-	vertical_speed = clampf(vertical_speed, minf(down_limit, 0.0), maxf(up_limit, 0.0))
+	var down_limit: float = (_floor_ahead(soft) - position.y) / soft
+	if terrain == null:
+		down_limit = minf(down_limit, 0.0)
+	vertical_speed = clampf(vertical_speed, down_limit, maxf(maxf(up_limit, 0.0), down_limit))
 	if absf(vertical_speed) < RATE_EPSILON:
 		vertical_speed = 0.0
 	position.y = clampf(position.y + vertical_speed * delta, floor_height(), ceiling_height())
@@ -348,13 +357,28 @@ func _cancel_transition() -> void:
 	_follow_height()
 
 
-## Lowest and highest height this aircraft may hold.
+## Lowest and highest height this aircraft may hold here.
 func floor_height() -> float:
-	return bands.height_of(def.min_band)
+	var lowest: float = bands.height_of(def.min_band)
+	return lowest if terrain == null else maxf(lowest, terrain.height_at(position.x, position.z))
 
 
 func ceiling_height() -> float:
-	return bands.height_of(def.max_band)
+	var highest: float = bands.height_of(def.max_band)
+	return highest if terrain == null else maxf(highest, floor_height())
+
+
+## Floor where the aircraft will be in `seconds`, so it is lifted before it reaches the slope.
+func _floor_ahead(seconds: float) -> float:
+	if terrain == null:
+		return floor_height()
+	var ahead: Vector3 = position + velocity() * seconds
+	return maxf(floor_height(), terrain.height_at(ahead.x, ahead.z))
+
+
+func _clear_terrain() -> void:
+	if terrain != null:
+		position.y = maxf(position.y, floor_height())
 
 
 func is_looping() -> bool:

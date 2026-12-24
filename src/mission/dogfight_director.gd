@@ -34,7 +34,11 @@ func _ready() -> void:
 	if params is Dictionary:
 		var overrides: Dictionary = params
 		config = config.with_params(overrides)
-	# The sandbox (parent) becomes ready after its children.
+	# The sandbox (parent) becomes ready after its children, so it still loads the map chosen here.
+	if not sandbox.is_node_ready() and config.validate().is_empty():
+		sandbox.map_scene = load(config.map().map_path)
+		sandbox.start_position = config.map().player_spawn
+		sandbox.start_heading = config.map().player_heading
 	if sandbox.is_node_ready():
 		setup()
 	else:
@@ -53,7 +57,7 @@ func setup() -> void:
 		_spawn_aa(i)
 	if config.player_autopilot:
 		var pilot: AiInputSource = AiInputSource.new(sandbox.aircraft, profile, Rng.stream(&"ai_player"))
-		pilot.set_patrol_area(config.arena_center)
+		pilot.set_patrol_area(config.map().arena_center)
 		sandbox.set_input_source(pilot)
 	# Dogfight is a constant fight: the default mission track at combat level (M7-06).
 	Music.play_mission(null)
@@ -65,6 +69,7 @@ func setup() -> void:
 			&"mission",
 			{
 				"event": "dogfight_start",
+				"map": String(config.map().id),
 				"fighters": config.enemy_fighters,
 				"aa_guns": config.aa_guns,
 				"difficulty": Difficulty.name_of(config.difficulty),
@@ -82,7 +87,7 @@ func _physics_process(delta: float) -> void:
 		_dead_time[i] += delta
 		if config.enemy_respawn_delay > 0.0 and _dead_time[i] >= config.enemy_respawn_delay:
 			_dead_time[i] = 0.0
-			enemies[i].respawn(config.enemy_spawn_point(i), config.enemy_heading)
+			enemies[i].respawn(config.enemy_spawn_point(i), config.map().enemy_heading)
 			enemy_respawns += 1
 
 
@@ -108,13 +113,14 @@ func _spawn_enemy(index: int, profile: AiProfileDef) -> void:
 	enemy.name = "Enemy%d" % index
 	sandbox.add_child(enemy)
 	enemy.flight.bounds = sandbox.aircraft.flight.bounds
-	enemy.place(config.enemy_spawn_point(index), config.enemy_heading)
+	enemy.flight.terrain = sandbox.aircraft.flight.terrain
+	enemy.place(config.enemy_spawn_point(index), config.map().enemy_heading)
 	enemy.projectile_pool = sandbox.projectile_pool
 	enemy.missile_pool = sandbox.missile_pool
 	enemy.bomb_pool = sandbox.bomb_pool
 	sandbox.projectile_pool.register_target(enemy.combat_target)
 	var ai: AiInputSource = AiInputSource.new(enemy, profile, Rng.stream(StringName("ai_%d" % index)))
-	ai.set_patrol_area(config.arena_center)
+	ai.set_patrol_area(config.map().arena_center)
 	enemy.input_source = ai
 	sandbox.combat_session.register_unit(enemy, enemy.health)
 	sandbox.combat_fx.watch_aircraft(enemy)
@@ -127,9 +133,9 @@ func _spawn_aa(index: int) -> void:
 	gun.definition = config.aa_unit
 	gun.difficulty = config.difficulty
 	gun.name = "AaGun%d" % index
-	var site: Vector3 = config.aa_positions[index]
+	var site: Vector3 = config.map().aa_positions[index]
 	# Face the arena centre (FlightModel yaw convention, read by AaGun._ready).
-	var to_center: Vector2 = config.arena_center - Vector2(site.x, site.z)
+	var to_center: Vector2 = config.map().arena_center - Vector2(site.x, site.z)
 	gun.position = site
 	gun.rotation.y = -atan2(to_center.x, -to_center.y)
 	sandbox.add_child(gun)

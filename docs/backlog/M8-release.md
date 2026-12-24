@@ -412,3 +412,18 @@ texts that come up during a flight cover half of the screen.
 - [x] Stick, pause and view stand at the left edge, also beside a camera hole where the display names its place; no control lies under the hole.
 - [x] Tutorial prompt, objectives, gunsight label, radio, warnings, result and status panel are smaller on phones.
 - [x] Tablets and computers keep their text sizes.
+
+## [M8-27] New maps from the owner's terrain models: Green Plateau and Death Valley
+labels: type:content, area:art, prio:P1, size:L
+depends: M8-26
+
+**Scope:** Owner request 2026-12-24 with three models (Big Terrain, Death Valley, tree and bush pack, all CC BY 4.0): introduce
+additional maps. Both terrains become 6 x 6 km maps with real hills in the flying area, trees from the pack, and a place in the
+Dogfight setup.
+
+**Acceptance criteria**
+- [x] `tools/gen_terrain_maps.py` builds both maps from reduced sources; `--check` runs in CI; terrain chunks stay within 8,000 triangles.
+- [x] Aircraft of the player and of the AI are lifted over hills instead of flying through them; flat maps, missions and duels behave as before.
+- [x] The Dogfight setup has a map row with a picture and a name in all four languages; every map has six AA sites.
+- [x] The map alone stays within 100 draw calls and 100k primitives (LOW and HIGH).
+- [x] Authors are named in `ASSETS_LICENSES.md` and in the credits.
