@@ -89,12 +89,13 @@ func test_choices_are_the_other_allowed_aircraft() -> void:
 	var ids: Array = _swap.choices().map(func(d: AircraftDef) -> StringName: return d.id)
 	assert_array(ids).contains_exactly([&"blue_bomber_t1", &"blue_scout_t1", &"blue_scout_t2"])
 	# Tier 1 is always unlocked; higher tiers only when the campaign unlocked them.
+	var others: Array = [&"blue_biplane_t1", &"blue_falcon_t1", &"blue_goshawk_t1", &"blue_stork_t1", &"blue_condor_t1"]
 	_swap.unlocks = AircraftUnlocks.new()
 	ids = _swap.choices().map(func(d: AircraftDef) -> StringName: return d.id)
-	assert_array(ids).contains_exactly([&"blue_bomber_t1", &"blue_scout_t1"])
+	assert_array(ids).contains_exactly(([&"blue_bomber_t1", &"blue_scout_t1"] as Array) + others)
 	_swap.unlocks.unlock(&"blue_scout_t2")
 	ids = _swap.choices().map(func(d: AircraftDef) -> StringName: return d.id)
-	assert_array(ids).contains_exactly([&"blue_bomber_t1", &"blue_scout_t1", &"blue_scout_t2"])
+	assert_array(ids).contains_exactly(([&"blue_bomber_t1", &"blue_scout_t1", &"blue_scout_t2"] as Array) + others)
 
 
 func test_swap_replaces_the_aircraft_in_place_with_full_hp_and_loadout() -> void:

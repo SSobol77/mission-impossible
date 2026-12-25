@@ -133,3 +133,25 @@ func test_markers_track_enemies_on_and_off_screen() -> void:
 	# Right next to the player in the HIGH band: on screen thanks to the ground-plane anchor.
 	var near: Array = ThreatMarkers.place(cam, size, player_pos.y, player_pos + Vector3(5, 180, 0))
 	assert_bool(near[1]).is_true()
+
+
+func test_chosen_map_with_hills_keeps_every_aircraft_above_them() -> void:
+	for id: String in ["green_plateau", "death_valley"]:
+		_load({"map": id, "fighters": 4, "aa_guns": 6, "autopilot": true})
+		assert_str(_sandbox.map.scene_file_path).contains(id)
+		var hills: TerrainFloorDef = _sandbox.aircraft.flight.terrain
+		assert_object(hills).is_not_null()
+		assert_array(Array(hills.validate())).is_empty()
+		for part: int in 10:
+			_step(1.0)
+			for unit: Aircraft in [_sandbox.aircraft] + _director.enemies:
+				var here: Vector3 = unit.flight.position
+				assert_object(unit.flight.terrain).is_same(hills)
+				assert_float(here.y).is_greater_equal(hills.height_at(here.x, here.z) - 0.001)
+		_sandbox.free()
+
+
+func test_default_map_is_flat() -> void:
+	_load({"fighters": 1})
+	assert_str(_sandbox.map.scene_file_path).is_equal("res://content/missions/test_flight/map.tscn")
+	assert_object(_sandbox.aircraft.flight.terrain).is_null()

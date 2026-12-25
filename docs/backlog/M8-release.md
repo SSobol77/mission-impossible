@@ -412,3 +412,74 @@ texts that come up during a flight cover half of the screen.
 - [x] Stick, pause and view stand at the left edge, also beside a camera hole where the display names its place; no control lies under the hole.
 - [x] Tutorial prompt, objectives, gunsight label, radio, warnings, result and status panel are smaller on phones.
 - [x] Tablets and computers keep their text sizes.
+
+## [M8-27] New maps from the owner's terrain models: Green Plateau and Death Valley
+labels: type:content, area:art, prio:P1, size:L
+depends: M8-26
+
+**Scope:** Owner request 2026-12-24 with three models (Big Terrain, Death Valley, tree and bush pack, all CC BY 4.0): introduce
+additional maps. Both terrains become 6 x 6 km maps with real hills in the flying area, trees from the pack, and a place in the
+Dogfight setup.
+
+**Acceptance criteria**
+- [x] `tools/gen_terrain_maps.py` builds both maps from reduced sources; `--check` runs in CI; terrain chunks stay within 8,000 triangles.
+- [x] Aircraft of the player and of the AI are lifted over hills instead of flying through them; flat maps, missions and duels behave as before.
+- [x] The Dogfight setup has a map row with a picture and a name in all four languages; every map has six AA sites.
+- [x] The map alone stays within 100 draw calls and 100k primitives (LOW and HIGH).
+- [x] Authors are named in `ASSETS_LICENSES.md` and in the credits.
+
+## [M8-28] Game builds on the owner's computer, fewer GitHub Actions runs
+labels: type:infra, area:build, prio:P0, size:S
+depends: M8-27
+
+**Scope:** Owner decision 2026-12-24: the use of GitHub for builds must be minimal, and the game is built in the local
+repository on the owner's computer. The repository stays public (decision 2026-12-25).
+
+**Acceptance criteria**
+- [x] Build workflows start by hand or by a version tag only.
+- [x] The full test run starts once per pull request, when it is marked ready, and not again after the merge.
+- [x] Artifacts are kept for 7 days, test reports for 3.
+- [x] `docs/08-build-release.md` §8 names where each build runs.
+
+## [M8-29] Blue T1 biplane from the owner's model as a choice in the hangar
+labels: type:content, area:art, prio:P1, size:M
+depends: M8-27
+
+**Scope:** Owner request 2026-12-24 with three models: put the new ones into the hangar as a choice. The Soviet fighter is
+already in the game; "Stylized WW1 Plane" (CC BY 4.0) becomes the Blue biplane. "Fighter Plane" (Sketchfab Standard licence)
+was rejected by the owner on 2026-12-25.
+
+**Acceptance criteria**
+- [x] The model keeps the budgets (LOD0 2,500, LOD1 600, wreck chunk 150 triangles) and carries no national markings.
+- [x] The hangar offers it in every fighter mission of Acts I and II after the tutorial, with name and picture in four languages.
+- [x] It flies differently from the Lancer: slower, lighter, tighter turns.
+- [x] It shares the Lancer's upgrades; the credit curve stays at 70 % of the stars.
+- [x] The author is named in `ASSETS_LICENSES.md` and in the credits.
+
+## [M8-30] Free choice of aircraft in the hangar, with a recommended one
+labels: type:feature, area:ui, prio:P0, size:M
+depends: M8-29
+
+**Scope:** Owner request 2026-12-25: the hangar offered a single aircraft in the first missions. The player chooses the aircraft;
+the game recommends one, and the decision stays with the player.
+
+**Acceptance criteria**
+- [x] In every mission the hangar offers every aircraft the player owns, also at the hangar stop of the finale.
+- [x] The recommended aircraft is marked and selected first, on phones, tablets and computers, in four languages.
+- [x] Photo missions can be won without the scout: other aircraft photograph automatically, slower than the scout.
+- [x] Missions against aircraft can be won with a bomber: a loadout with front guns, selected first there.
+- [x] Wingmen fly the recommended type when the player's choice is not one of the recommended aircraft.
+
+## [M8-31] Four new Blue aircraft from the owner's CC0 models
+labels: type:content, area:art, prio:P1, size:L
+depends: M8-30
+
+**Scope:** Owner request 2026-12-25 with five models, all CC0 by the owner's statement: a fighter with a laminar wing, a fighter with
+an elliptical wing, a light high-wing scout and a four-engine bomber join the hangar. The fifth model is a second, weaker version of the
+elliptical-wing fighter and stays out unless the owner asks for it.
+
+**Acceptance criteria**
+- [x] Every model keeps the budgets (LOD0 2,500, LOD1 600, wreck chunk 150 triangles) and carries no national markings.
+- [x] The player owns all four from the start and can choose them in every mission; no existing aircraft is replaced.
+- [x] Each flies differently from the aircraft whose upgrades it shares; the credit curve does not change.
+- [x] Names and pictures in four languages; sources and licence in `ASSETS_LICENSES.md`.

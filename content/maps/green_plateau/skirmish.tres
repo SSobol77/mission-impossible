@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="SkirmishMapDef" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://src/data/skirmish_map_def.gd" id="1_def"]
+[ext_resource type="Texture2D" path="res://assets/ui/maps/ui_neu_map_green_plateau.jpg" id="2_picture"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"green_plateau"
+name_key = "MAP_GREEN_PLATEAU"
+picture = ExtResource("2_picture")
+map_path = "res://content/maps/green_plateau/map.tscn"
+player_spawn = Vector2(0, 1200)
+player_heading = 0.0
+enemy_spawn = Vector2(0, -900)
+enemy_heading = 180.0
+arena_center = Vector2(0, 0)
+aa_positions = PackedVector3Array(198, 114.38, -203, 652, 41.10, 386, -319, 78.25, -855, -973, 14.47, 616, -370, 85.19, 368, -926, 62.59, -276)

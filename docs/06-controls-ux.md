@@ -202,7 +202,8 @@ three Blue tier-2 aircraft) and the next act. Continue, Back / Esc / gamepad B /
 it; focus starts on Continue and returns to the selected node.
 
 **Implementation (M4-03).** Briefing `Start` → Hangar (`src/ui/mission/hangar.tscn`): one button per
-aircraft in `MissionDef.allowed_aircraft` (locked ones disabled, shown as "name · locked"; unlock rule in
+aircraft the player owns, the mission's recommended ones first and the best of them under a gold star (M8-30; recommended
+but locked ones disabled, shown as "locked"; unlock rule in
 `AircraftUnlocks`: tier 1 always, higher tiers from the `unlocked_aircraft` param), a lit turntable
 preview, six stat bars (speed, turn, armour, guns, ordnance, specials) and one toggle per `LoadoutDef`.
 `Launch` passes `aircraft` + `loadout` to the mission scene; `MissionController` applies
@@ -313,7 +314,8 @@ numbers are live.
 ## Dogfight setup, campaign report, act report and aircraft swap
 
 They follow `source_assets/ui/screens/ui_neu_{dogfight,finale,swap}_design.*` one to one (M8-20); the act report has no
-picture and takes the window of the campaign report. `tools/gen_finale_art.py` cuts the frames and pictograms.
+picture and takes the window of the campaign report. `tools/gen_finale_art.py` cuts the frames and pictograms. Since M8-27 the Dogfight setup has a fourth row above the others:
+the map, with a small picture of it in place of the pictogram.
 
 - **Campaign report (`CreditsScreen`):** the epilogue stands still. The small plate shows design and direction for 12 s and
   then every other credit, including the third-party attributions, for 3 s each; after the last one the main menu opens.

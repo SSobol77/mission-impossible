@@ -19,6 +19,24 @@ in code. Units: speed m/s (world units = metres), turn rate deg/s, HP abstract.
 | Loop radius (M8-10; at any speed, keeps 75 % of it) | 36 m | 32 m | 34 m |
 | Barrel roll (M8-12): duration / radius / shift sideways | 1.2 s / 6 m / 24 m | 1.3 s / 7 m / 22 m | 1.9 s / 8 m / 16 m |
 
+**Blue T1 biplane "Skylark" (M8-29, `blue_biplane_t1`):** a second tier-1 fighter the player can pick in the hangar
+instead of the Lancer, in every fighter mission of Acts I and II after the tutorial. Slower and lighter, but it turns
+tighter: speed 40 / 70 / 105, turn rate 140, HP 85, armour 1, loop radius 26 m, radar 700 m; same guns, missiles and
+loadouts. It shares the upgrades of the Lancer (`AircraftDef.upgrade_family`), so it adds nothing to the credit curve.
+
+**Four more tier-1 aircraft (M8-31)**, owned from the start and free to choose in every mission. None is stronger than the
+aircraft whose upgrades it shares; each trades one quality for another:
+
+| Aircraft (`id`) | Shares upgrades with | Speed min / cruise / max | Turn rate | HP / armour | Loop radius | Radar | Difference |
+|---|---|---|---|---|---|---|---|
+| Falcon (`blue_falcon_t1`) | Lancer | 55 / 90 / 135 | 95 | 105 / 2 | 37 m | 800 m | Fast, wide turns |
+| Goshawk (`blue_goshawk_t1`) | Lancer | 48 / 78 / 115 | 125 | 92 / 2 | 29 m | 750 m | Agile, climbs well |
+| Stork (`blue_stork_t1`) | Żubr-2 | 42 / 75 / 112 | 115 | 55 / 0 | 29 m | 1,300 m | Slow and steady for photographs, sees farther |
+| Condor (`blue_condor_t1`) | Pelican | 36 / 54 / 75 | 42 | 290 / 6 | 38 m | 600 m | Slow and heavy: 12 bombs (heavy 16, front guns 6) |
+
+**Bomber loadouts (M8-30):** each Blue bomber has a "Front guns" loadout: `twin_mg` in the nose and three flares for half
+of the bombs (`LoadoutDef.primary_weapon_id`), for missions whose targets fly.
+
 **Scout kit (M4-01):** *Recon Camera*: hold special; a photo needs the mission's hold time
 (`ReconTargetsDef.photo_time_s`, 1.5 s baseline) continuously within `photo_range_m` (250 m);
 leaving the range, releasing the camera or dying restarts it. *Mark* (`MarkDef`,

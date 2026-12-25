@@ -1,0 +1,12 @@
+[gd_resource type="ShaderMaterial" load_steps=3 format=3]
+
+[ext_resource type="Shader" path="res://assets/env/shared/terrain/env_neu_photo_ground.gdshader" id="1_ground"]
+[ext_resource type="Texture2D" path="res://assets/env/death_valley/terrain/env_neu_death_valley_ground_albedo.jpg" id="2_albedo"]
+
+[resource]
+resource_name = "env_neu_death_valley_ground"
+shader = ExtResource("1_ground")
+shader_parameter/albedo_map = ExtResource("2_albedo")
+shader_parameter/brightness = 1.2
+shader_parameter/saturation = 1.2
+shader_parameter/detail_strength = 0.6

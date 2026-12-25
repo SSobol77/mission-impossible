@@ -144,13 +144,18 @@ func _destroy(world: MissionWorld, mission: MissionDef, d: DestroyTargetsDef) ->
 func _recon(world: MissionWorld, d: ReconTargetsDef, delta: float) -> ObjectiveDef.State:
 	var alive: bool = world.player_alive()
 	var at: Vector2 = world.player_ground_position()
+	var rate: float = 1.0
+	if d.requires_camera and not world.player_has_recon_camera():
+		rate = d.pod_rate
+	elif d.requires_camera and not world.player_camera_active():
+		rate = 0.0
 	for marker: StringName in d.target_markers:
 		if photographed.has(marker):
 			continue
 		var in_range: bool = alive and at.distance_to(world.marker_position(marker)) <= d.photo_range_m
-		in_range = in_range and (not d.requires_camera or world.player_camera_active())
+		in_range = in_range and rate > 0.0
 		# Leaving the range (or dying) restarts that photo.
-		photo_timers[marker] = photo_timers.get(marker, 0.0) + delta if in_range else 0.0
+		photo_timers[marker] = photo_timers.get(marker, 0.0) + delta * rate if in_range else 0.0
 		if photo_timers[marker] >= d.photo_time_s:
 			photographed[marker] = true
 	goal = d.required if d.required > 0 else d.target_markers.size()

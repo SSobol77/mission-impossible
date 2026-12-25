@@ -7,7 +7,7 @@ const CONFIG: String = "res://content/missions/test_flight/dogfight.tres"
 func test_default_config_is_valid() -> void:
 	var config: DogfightConfig = load(CONFIG)
 	assert_array(Array(config.validate())).is_empty()
-	assert_int(config.aa_positions.size()).is_equal(6)
+	assert_int(config.map().aa_positions.size()).is_equal(6)
 	assert_str(String(config.profile().id)).contains("pilot")
 
 
@@ -39,3 +39,21 @@ func test_enemy_spawns_are_centred_rows() -> void:
 	assert_vector(config.enemy_spawn_point(0)).is_equal(Vector2(-90, -900))
 	assert_vector(config.enemy_spawn_point(1)).is_equal(Vector2(0, -900))
 	assert_vector(config.enemy_spawn_point(2)).is_equal(Vector2(90, -900))
+
+
+func test_every_map_offers_the_full_fight() -> void:
+	var config: DogfightConfig = load(CONFIG)
+	(
+		assert_array(config.maps.map(func(m: SkirmishMapDef) -> String: return String(m.id)))
+		. is_equal(["border_fields", "green_plateau", "death_valley"])
+	)
+	for map: SkirmishMapDef in config.maps:
+		assert_array(Array(map.validate())).is_empty()
+		assert_int(map.aa_positions.size()).is_equal(DogfightSetup.MAX_AA)
+
+
+func test_map_param_picks_the_map_and_unknown_ids_keep_the_default() -> void:
+	var config: DogfightConfig = load(CONFIG)
+	assert_str(String(config.with_params({"map": "death_valley"}).map().id)).is_equal("death_valley")
+	assert_str(String(config.with_params({"map": "nowhere"}).map().id)).is_equal("border_fields")
+	assert_str(String(config.with_params({}).map().id)).is_equal("border_fields")

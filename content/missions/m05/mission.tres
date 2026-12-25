@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://src/data/mission/mission_def.gd" id="1_mission"]
 [ext_resource type="PackedScene" path="res://content/missions/m05/map.tscn" id="2_map"]
 [ext_resource type="Resource" path="res://content/aircraft/blue_fighter_t1.tres" id="3_fighter"]
+[ext_resource type="Resource" path="res://content/aircraft/blue_biplane_t1.tres" id="90_blue_biplane_t1"]
 [ext_resource type="Resource" path="res://content/aircraft/blue_scout_t1.tres" id="4_scout"]
 [ext_resource type="Resource" path="res://content/aircraft/blue_bomber_t1.tres" id="5_bomber"]
 [ext_resource type="Resource" path="res://content/ai/red_bomber.tres" id="6_bomber_ai"]
@@ -167,7 +168,7 @@ title_key = &"MISSION_M05_TITLE"
 briefing_key = &"MISSION_M05_BRIEFING"
 map_scene = ExtResource("2_map")
 mission_seed = 20261219
-allowed_aircraft = Array[ExtResource("22_aircraft")]([ExtResource("3_fighter"), ExtResource("4_scout"), ExtResource("5_bomber")])
+allowed_aircraft = Array[ExtResource("22_aircraft")]([ExtResource("3_fighter"), ExtResource("90_blue_biplane_t1"), ExtResource("4_scout"), ExtResource("5_bomber")])
 recommended_role = 1
 player_lives = 3
 wingmen = 2

@@ -78,7 +78,11 @@ func _ready() -> void:
 	var ids: PackedStringArray = PackedStringArray()
 	if OS.has_environment("PROBE_AIRCRAFT"):
 		ids = OS.get_environment("PROBE_AIRCRAFT").split(",", false)
-	for def: AircraftDef in mission.allowed_aircraft:
+	# Named aircraft may be any of the player's roster (M8-30), else the mission's recommended ones.
+	var candidates: Array[AircraftDef] = mission.allowed_aircraft
+	if not ids.is_empty():
+		candidates = AircraftUnlocks.roster().aircraft
+	for def: AircraftDef in candidates:
 		if not wanted.is_empty() and not wanted.has(ROLE_NAMES[def.role]):
 			continue
 		if not ids.is_empty() and not ids.has(String(def.id)):

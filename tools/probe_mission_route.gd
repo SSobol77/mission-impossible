@@ -9,6 +9,7 @@
 ## Run: PROBE_MISSION=res://content/missions/m01/mission.tres \
 ##      godot --headless --fixed-fps 60 --path . res://tools/probe_mission_route.tscn
 ## Env: PROBE_MISSION (required), PROBE_BAND (0 LOW, 1 MID, 2 HIGH; default 2), PROBE_TIMEOUT_S (600),
+## PROBE_AIRCRAFT (e.g. blue_bomber_t1; default the recommended aircraft),
 ## PROBE_PILOT ("auto" default; "none" = the player holds neutral input, to check the fail path).
 ## Prints one JSON line; exit 0 only when the mission ended in success.
 extends Node
@@ -32,6 +33,9 @@ func _ready() -> void:
 		_timeout_s = OS.get_environment("PROBE_TIMEOUT_S").to_float()
 	var band: int = OS.get_environment("PROBE_BAND").to_int() if OS.has_environment("PROBE_BAND") else 2
 	SceneRouter.current_params = {MissionController.PARAMS_KEY: mission_path}
+	if OS.has_environment("PROBE_AIRCRAFT"):
+		var aircraft: String = "res://content/aircraft/%s.tres" % OS.get_environment("PROBE_AIRCRAFT")
+		SceneRouter.current_params[MissionController.AIRCRAFT_KEY] = aircraft
 	_sandbox = (load(SCENE) as PackedScene).instantiate()
 	_sandbox.use_device_input = false
 	var results: Node = _sandbox.get_node(^"ResultsScreen")
