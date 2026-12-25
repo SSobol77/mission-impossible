@@ -122,6 +122,10 @@ func test_host_chooses_side_and_map() -> void:
 	_press(_host, "MP_HOST")
 	assert_int(_host.page).is_equal(MultiplayerScreen.Page.SETUP)
 	assert_bool(_button(_host, "TEAM_BLUE").button_pressed).is_true()
+	for map: SkirmishMapDef in _host.def.maps:
+		var pictures: Array[Node] = _button(_host, map.name_key).find_children("*", "TextureRect", true, false)
+		assert_int(pictures.size()).is_equal(1)
+		assert_object((pictures[0] as TextureRect).texture).is_same(map.picture)
 	_press(_host, "TEAM_RED")
 	_press(_host, "MAP_DEATH_VALLEY")
 	_press(_host, "MP_CREATE")

@@ -45,6 +45,8 @@ const PAGE: StringName = &"WindowPage"
 ## Lets the call-sign plate sit on the lower edge of the box above it.
 const OVERLAP: StringName = &"WindowOverlap"
 const LINK_FLOW: StringName = &"WindowLinkFlow"
+## Distance of a picture from the edge of its button (maps of a duel).
+const PICTURE_MARGIN: StringName = &"WindowPictureMargin"
 const KEYS: StringName = &"WindowKeys"
 const ACTIONS: StringName = &"WindowActions"
 const CARD_BAR: StringName = &"CardProgressBar"
@@ -253,6 +255,9 @@ static func _containers(theme: Theme) -> void:
 	theme.set_type_variation(LINK_FLOW, &"HFlowContainer")
 	theme.set_constant(&"h_separation", LINK_FLOW, 24)
 	theme.set_constant(&"v_separation", LINK_FLOW, 8)
+	theme.set_type_variation(PICTURE_MARGIN, &"MarginContainer")
+	for side: String in ["left", "top", "right", "bottom"]:
+		theme.set_constant(StringName("margin_" + side), PICTURE_MARGIN, 6 if side == "bottom" else 12)
 	theme.set_type_variation(CARD_ITEM, &"HBoxContainer")
 	theme.set_constant(&"separation", CARD_ITEM, 5)
 	theme.set_type_variation(KEYS, &"GridContainer")

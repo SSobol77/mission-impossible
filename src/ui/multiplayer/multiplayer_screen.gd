@@ -209,7 +209,9 @@ func show_setup() -> void:
 	_drop_game()
 	link.stop()
 	var content: VBoxContainer = _page_column()
-	content.add_child(_box(_text("MP_SETUP_BODY")))
+	# A phone gives the height of the explanation to the pictures of the maps.
+	if not _compact:
+		content.add_child(_box(_text("MP_SETUP_BODY")))
 	var sides: DuelChoiceRow = DuelChoiceRow.new("TEAM_SIDE", "icon_callsign", _compact)
 	for side: Team.Faction in SIDES:
 		var icon: Texture2D = IconSet.unit_icon(&"fighter", side == Team.Faction.BLUE)
@@ -217,7 +219,7 @@ func show_setup() -> void:
 	content.add_child(_box(sides, true))
 	var maps: DuelChoiceRow = DuelChoiceRow.new("DOGFIGHT_MAP", "icon_globe", _compact)
 	for i: int in def.maps.size():
-		maps.add(def.maps[i].name_key, null, i == chosen_map(), _choose_map.bind(i))
+		maps.add_picture(def.maps[i].name_key, def.maps[i].picture, i == chosen_map(), _choose_map.bind(i))
 	content.add_child(_box(maps, true))
 	var open_button: Button = _action("MP_CREATE", show_hosting, UiWindowTheme.HOST_BUTTON, "icon_host")
 	_show(Page.SETUP, "MP_SETUP_TITLE", content, [open_button, _back_button("UI_BACK")])
