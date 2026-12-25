@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="SkirmishMapDef" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://src/data/skirmish_map_def.gd" id="1_def"]
+[ext_resource type="Texture2D" path="res://assets/ui/maps/ui_neu_map_border_fields.jpg" id="2_picture"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"border_fields"
+name_key = "MAP_BORDER_FIELDS"
+picture = ExtResource("2_picture")
+map_path = "res://content/missions/test_flight/map.tscn"
+player_spawn = Vector2(0, 1200)
+player_heading = 0.0
+enemy_spawn = Vector2(0, -900)
+enemy_heading = 180.0
+arena_center = Vector2(0, 0)
+aa_positions = PackedVector3Array(168, 2.83, -828, 628, 18.67, -368, 460, 15.05, 260, -168, 8.86, 428, -628, -0.93, -32, -160, 2.8, -660)

@@ -671,3 +671,6 @@ assets/ui/hud/ui_neu_hud_icon_pause.png | python3 tools/gen_flight_hud_art.py
 assets/ui/hud/ui_neu_hud_icon_plus.png | python3 tools/gen_flight_hud_art.py
 assets/ui/hud/ui_neu_hud_icon_minus.png | python3 tools/gen_flight_hud_art.py
 assets/ui/hud/ui_neu_hud_icon_view.png | python3 tools/gen_flight_hud_art.py
+assets/ui/maps/ui_neu_map_border_fields.jpg | CAPTURE_MAP=border_fields CAPTURE_HUD=0 CAPTURE_AA=0 CAPTURE_STILLS=12 tools/capture_dogfight.tscn, cropped to 240x136
+assets/ui/maps/ui_neu_map_green_plateau.jpg | CAPTURE_MAP=green_plateau CAPTURE_HUD=0 CAPTURE_AA=0 CAPTURE_STILLS=12 tools/capture_dogfight.tscn, cropped to 240x136
+assets/ui/maps/ui_neu_map_death_valley.jpg | CAPTURE_MAP=death_valley CAPTURE_HUD=0 CAPTURE_AA=0 CAPTURE_STILLS=12 tools/capture_dogfight.tscn, cropped to 240x136

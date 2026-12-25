@@ -313,7 +313,8 @@ numbers are live.
 ## Dogfight setup, campaign report, act report and aircraft swap
 
 They follow `source_assets/ui/screens/ui_neu_{dogfight,finale,swap}_design.*` one to one (M8-20); the act report has no
-picture and takes the window of the campaign report. `tools/gen_finale_art.py` cuts the frames and pictograms.
+picture and takes the window of the campaign report. `tools/gen_finale_art.py` cuts the frames and pictograms. Since M8-27 the Dogfight setup has a fourth row above the others:
+the map, with a small picture of it in place of the pictogram.
 
 - **Campaign report (`CreditsScreen`):** the epilogue stands still. The small plate shows design and direction for 12 s and
   then every other credit, including the third-party attributions, for 3 s each; after the last one the main menu opens.

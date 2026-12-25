@@ -2,7 +2,8 @@
 ## Free-flight sandbox: a map, one player aircraft and the chase camera, no mission logic.
 ##
 ## Used for flight/camera tuning, performance probes and device tests (M1). The map scene may
-## carry its `MissionBoundsDef` in the `bounds` metadata of its root node. With `use_device_input`
+## carry its `MissionBoundsDef` in the `bounds` metadata of its root node and, if it has hills in the flying
+## area, their `TerrainFloorDef` in `flight_floor`. With `use_device_input`
 ## the player flies with keyboard/gamepad (`DeviceInputSource`); otherwise (probes, attract mode)
 ## the aircraft flies a scripted weave. Leaving the sandbox (pause action) is handled by the UI
 ## child `SandboxMenu`, because gameplay modules must not read input devices.
@@ -39,6 +40,9 @@ func _ready() -> void:
 		var bounds: Variant = map.get_meta(&"bounds", null)
 		if bounds is MissionBoundsDef:
 			aircraft.flight.bounds = bounds
+		var terrain: Variant = map.get_meta(&"flight_floor") if map.has_meta(&"flight_floor") else null
+		if terrain is TerrainFloorDef:
+			aircraft.flight.terrain = terrain
 	aircraft.add_to_group(&"player_aircraft")
 	projectile_pool.band_heights = aircraft.band_heights
 	projectile_pool.register_target(aircraft.combat_target)

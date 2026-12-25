@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="SkirmishMapDef" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://src/data/skirmish_map_def.gd" id="1_def"]
+[ext_resource type="Texture2D" path="res://assets/ui/maps/ui_neu_map_death_valley.jpg" id="2_picture"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"death_valley"
+name_key = "MAP_DEATH_VALLEY"
+picture = ExtResource("2_picture")
+map_path = "res://content/maps/death_valley/map.tscn"
+player_spawn = Vector2(0, 1200)
+player_heading = 0.0
+enemy_spawn = Vector2(0, -900)
+enemy_heading = 180.0
+arena_center = Vector2(0, 0)
+aa_positions = PackedVector3Array(36, 3.03, -178, 552, 0.00, 530, 893, 11.08, -1017, 798, 0.00, -211, 302, 0.07, -639, -999, 102.17, -276)

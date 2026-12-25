@@ -117,6 +117,7 @@ jobs:
           python3 tools/gen_iron_valley_maps.py --check
           python3 tools/gen_ash_coast_maps.py --check
           python3 tools/gen_red_citadel_maps.py --check
+          python3 tools/gen_terrain_maps.py --check
           python3 tools/gen_sfx.py --check
           python3 tools/gen_music.py --check
           python3 tools/gen_cinematics.py --check

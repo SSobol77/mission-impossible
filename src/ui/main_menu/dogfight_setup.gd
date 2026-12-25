@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
-## Dogfight setup of the main menu (M8-20, source_assets/ui/screens/ui_neu_dogfight_design.jpg): difficulty, enemy
-## fighters and AA guns in framed rows with stepper buttons, usable with touch, mouse, keyboard and gamepad.
+## Dogfight setup of the main menu (M8-20, source_assets/ui/screens/ui_neu_dogfight_design.jpg): map (M8-27),
+## difficulty, enemy fighters and AA guns in framed rows with stepper buttons, usable with touch, mouse, keyboard
+## and gamepad.
 ## `start_requested` carries the scene parameters for `DogfightDirector` (`SceneRouter` key "dogfight").
 class_name DogfightSetup
 extends InfoPage
@@ -8,17 +9,25 @@ extends InfoPage
 signal start_requested(params: Dictionary)
 
 const MAX_AA: int = 6
-const ROW_HEIGHT: float = 127.0
-const COMPACT_ROW_HEIGHT: float = 88.0
+const CONFIG: String = "res://content/missions/test_flight/dogfight.tres"
+const ROW_HEIGHT: float = 96.0
+const COMPACT_ROW_HEIGHT: float = 66.0
+## Height of the map picture; its width follows from the picture.
+const PICTURE_HEIGHT: float = 76.0
+const COMPACT_PICTURE_HEIGHT: float = 50.0
 ## Extra room between the rows and the buttons.
 const BUTTON_GAP: float = 6.0
 const ICON_WIDTH: float = 68.0
 const VALUE_WIDTH: float = 160.0
 
+var maps: Array[SkirmishMapDef] = (load(CONFIG) as DogfightConfig).maps
+var map_index: int = 0
 var difficulty: Difficulty.Level = Difficulty.Level.PILOT
 var fighters: int = 3
 var aa_guns: int = 2
 
+var _map_label: Label
+var _map_picture: TextureRect
 var _difficulty_label: Label
 var _fighters_label: Label
 var _aa_label: Label
@@ -35,11 +44,17 @@ func focus_start() -> void:
 
 
 func params() -> Dictionary:
-	return {"fighters": fighters, "aa_guns": aa_guns, "difficulty": int(difficulty)}
+	return {
+		"map": String(maps[map_index].id),
+		"fighters": fighters,
+		"aa_guns": aa_guns,
+		"difficulty": int(difficulty),
+	}
 
 
 func _build() -> void:
 	_add_title()
+	_map_label = _row("Map", "DOGFIGHT_MAP", "", _step_map)
 	_difficulty_label = _row("Difficulty", "DOGFIGHT_DIFFICULTY", "setup_rank", _step_difficulty)
 	_fighters_label = _row("Enemyfighters", "DOGFIGHT_FIGHTERS", "setup_fighter", _step_fighters)
 	_aa_label = _row("AAguns", "DOGFIGHT_AA", "setup_gun", _step_aa)
@@ -76,9 +91,12 @@ func _add_title() -> void:
 ## `node_name` names the stepper buttons (stable for tests).
 func _row(node_name: String, caption: String, icon_name: String, step: Callable) -> Label:
 	var row: HBoxContainer = UiKit.hbox(UiDialogTheme.ROW)
-	var picture: TextureRect = _icon(icon_name, UiDialogTheme.PAGE_SCALE * (0.8 if compact else 1.0))
-	picture.custom_minimum_size.x = ICON_WIDTH
-	row.add_child(picture)
+	if icon_name == "":
+		_map_picture = _add_map_picture(row)
+	else:
+		var picture: TextureRect = _icon(icon_name, UiDialogTheme.PAGE_SCALE * (0.8 if compact else 1.0))
+		picture.custom_minimum_size.x = ICON_WIDTH
+		row.add_child(picture)
 	var text: Label = UiScreenTheme.label(caption, UiScreenTheme.small(UiReportTheme.SETUP_NAME, compact))
 	row.add_child(text)
 	var stepping: HBoxContainer = UiKit.hbox(UiReportTheme.STEPS)
@@ -88,7 +106,13 @@ func _row(node_name: String, caption: String, icon_name: String, step: Callable)
 	var value: Label = UiKit.label("", UiScreenTheme.small(UiReportTheme.SETUP_NUMBER, compact))
 	value.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	value.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	if node_name == "Difficulty":
+	if node_name == "Map":
+		value.theme_type_variation = UiScreenTheme.small(UiReportTheme.SETUP_WORD, compact)
+		value.custom_minimum_size.x = VALUE_WIDTH
+		value.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		value.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		stepping.add_child(value)
+	elif node_name == "Difficulty":
 		value.theme_type_variation = UiScreenTheme.small(UiReportTheme.SETUP_WORD, compact)
 		var column: VBoxContainer = UiKit.vbox(UiReportTheme.PLATE_TEXT)
 		column.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -111,6 +135,14 @@ func _row(node_name: String, caption: String, icon_name: String, step: Callable)
 	panel.custom_minimum_size.y = COMPACT_ROW_HEIGHT if compact else ROW_HEIGHT
 	add_child(panel)
 	return value
+
+
+func _add_map_picture(row: HBoxContainer) -> TextureRect:
+	var size: Vector2 = maps[0].picture.get_size()
+	var height: float = COMPACT_PICTURE_HEIGHT if compact else PICTURE_HEIGHT
+	var picture: TextureRect = UiScreenTheme.image(maps[0].picture, Vector2(size.x / size.y, 1.0) * height)
+	row.add_child(picture)
+	return picture
 
 
 func _add_buttons() -> void:
@@ -138,6 +170,11 @@ func _add_buttons() -> void:
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
 
+func _step_map(direction: int) -> void:
+	map_index = wrapi(map_index + direction, 0, maps.size())
+	_refresh()
+
+
 func _step_difficulty(direction: int) -> void:
 	difficulty = (clampi(difficulty + direction, Difficulty.Level.RECRUIT, Difficulty.Level.ACE) as Difficulty.Level)
 	_refresh()
@@ -154,6 +191,8 @@ func _step_aa(direction: int) -> void:
 
 
 func _refresh() -> void:
+	_map_label.text = maps[map_index].name_key
+	_map_picture.texture = maps[map_index].picture
 	_difficulty_label.text = tr("DIFFICULTY_" + Difficulty.name_of(difficulty))
 	_fighters_label.text = str(fighters)
 	_aa_label.text = str(aa_guns)

@@ -170,6 +170,17 @@ Design intent: targets D5 and G3 are covered by AA at F6/H4; the player learns t
 from HIGH (safe from AA, but range 250 m requires diving to MID briefly) and to use the hills at
 C1–C2 for cover in LOW.
 
+## 4a. Dogfight maps from terrain models (M8-27)
+
+| Map | Source | Relief in the flying area | Look |
+|-----|--------|---------------------------|------|
+| Green Plateau (`content/maps/green_plateau`) | "Big Terrain" by Dogus | up to about 160 m, a high plateau in the middle | grass, grey rock, clusters of pines and leafy trees |
+| Death Valley (`content/maps/death_valley`) | "Death Valley - Terrain" by artfromheath | flat ground with single mesas up to about 180 m | sand, dark rock, dry shrubs |
+
+Both are 6 x 6 km in 3 x 3 chunks of 7,688 triangles, coloured by one 4096² texture
+(`env_neu_photo_ground.gdshader`), with mountains around the flying area. `tools/gen_terrain_maps.py` writes them.
+A new terrain model needs one more extract function and one more `TerrainMap` entry.
+
 ## 5. Map acceptance checklist
 
 - [ ] Validator passes (markers, bounds, objectives).
