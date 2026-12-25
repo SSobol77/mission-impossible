@@ -2,7 +2,7 @@
 
 ## 1. Campaign structure (Blue campaign, MVP)
 
-4 acts × 5 missions = **20 missions**, plus 1 tutorial (M00). Each act has its own biome and
+4 acts × 5 missions = **20 missions**, plus 1 tutorial (M00) and 4 side missions (M21-M24, M8-34). Each act has its own biome and
 unlocks one aircraft tier. Campaign map shows 12 sectors; each completed mission flips 1–2 sectors.
 
 | Act | Biome | Story beat | Unlocks |
@@ -43,6 +43,23 @@ screen offers "Credits" instead of "Continue" (`ActCompletePanel`, `next_act == 
 roll (design, code, procedural art and audio tools, OFL fonts, engine), which holds 6 s, scrolls
 at 60 units/s and ends on the main menu; Skip, Back/Esc/gamepad B and the Android back gesture
 leave at once.
+
+**Side missions on the maps with hills (M8-34).** `CampaignMissionDef.optional` marks a mission beside the story: no story
+mission may require it (validated), `next_mission` offers it only when no story mission is open, and it does not change
+`current_act`. The four fill the last free slots of the 5 × 5 map grid and pay about half of a story mission; the economy curve
+(§7) leaves them out, so they are extra money and the balance target stays.
+
+| Mission | Map | Opens after | Type | Aircraft |
+|---------|-----|-------------|------|----------|
+| M21 Behind the Plateau | Green Plateau | M03 | Strike: 2 depots, flak on the rim, fuel tanks | Bomber T1, T1 fighters |
+| M22 Shield of the Plateau | Green Plateau | M05, M21 | Interception: 2 bomber waves, 2 wingmen | Fighter T2, T1 fighters |
+| M23 Column in Death Valley | Death Valley | M22 | Convoy hunt: 11 of 16 vehicles | T2 and T1 bomber and fighters |
+| M24 Eyes in the Valley | Death Valley | M12 | Recon: 4 photo targets, radar-guided SAM | Scout T3, T2 |
+
+Hills work as in the Dogfight: `MissionController` hands `flight_floor` to spawned aircraft (`Spawner.terrain`) and wingmen,
+rounds and lines of sight use `relief`, and ground units stand at the height of the ground (convoys follow it while they drive).
+`tools/gen_terrain_maps.py` generates the map scenes. All four are won by the scripted pilots in CI; M22 is an open
+fight, so with other mission seeds (`PROBE_SEED`) the scripted pilot loses about half of the runs.
 
 **Cinematics (M7-11).** Real-time cinematics (`content/cinematics/<id>.tres`, docs/assets/12 §6)
 play from the campaign map, once per save slot (`CampaignState.cinematics`), by

@@ -470,19 +470,92 @@ def skirmish_resource(spec: TerrainMap) -> str:
     )
 
 
-def map_text(spec: TerrainMap) -> str:
+def map_text(spec: TerrainMap, mission: iv.MapSpec | None = None) -> str:
+    """Scene of the map; with `mission` the scene of a mission on it, with its markers and light."""
     def height(x: float, z: float) -> float:
         return float(bilinear(spec.grid, np.array([x]), np.array([z]), HALF)[0])
 
-    trees = {f"{key}": items for key, items in scatter(spec).items()}
+    trees = scatter(spec) if mission is None else mission_trees(spec, mission)
+    scene = mission or iv.MapSpec(spec.key, spec.title, "day", [])
+    scene.landmark_height_m = float(spec.grid.max())
     site = iv.Site(spec.key, "tree_pack", TREES, lambda ci, cj: chunk_path(spec.key, ci, cj), [],
-                   f"assets/env/{spec.key}/terrain/env_neu_{spec.key}_ground.tres", {"day": spec.lighting},
+                   f"assets/env/{spec.key}/terrain/env_neu_{spec.key}_ground.tres", {"day": spec.lighting, "dusk": gb.LIGHTING["dusk"]},
                    height, height, list(trees), set())
-    text = iv.map_scene(iv.MapSpec(spec.key, spec.title, "day", [], landmark_height_m=float(spec.grid.max())), trees, site)
+    text = iv.map_scene(scene, trees, site)
     floor = f'[ext_resource type="Resource" path="res://content/maps/{spec.key}/flight_floor.tres" id="floor_r"]\n'
     floor += f'[ext_resource type="Resource" path="res://content/maps/{spec.key}/relief.tres" id="relief_r"]\n\n'
     text = text.replace("\n\n[sub_resource", "\n" + floor + "[sub_resource", 1)
     return text.replace("metadata/biome", 'metadata/flight_floor = ExtResource("floor_r")\nmetadata/relief = ExtResource("relief_r")\nmetadata/biome', 1)
+
+
+# --- Mission maps (M8-34) --------------------------------------------------------------------------
+
+LANE_CLEARANCE = 14.0  # no trees on the way of a convoy
+CONVOY_VALLEY = [(800.0, -1950.0), (650.0, -1500.0), (520.0, -1000.0), (450.0, -500.0), (620.0, -100.0), (700.0, 300.0),
+                 (600.0, 800.0)]
+
+
+def mission_maps() -> dict[str, list[iv.MapSpec]]:
+    """Missions flown on the terrain maps: map key -> scenes with markers and lanes."""
+    ground, air, area = iv.ground, iv.air, iv.area
+    return {
+        "green_plateau": [
+            iv.MapSpec("m21", "M21PlateauDepotMap", "day", [
+                iv.player(-100.0, 1700.0, 0.0),
+                ground("Depots", "depots", -1100.0, -1450.0, 120.0),
+                ground("FuelTanks", "fuel_tanks", -820.0, -1720.0, 40.0),
+                ground("AaRim", "aa_rim", -330.0, -1250.0, 170.0),
+                ground("AaDepot", "aa_depot", -1100.0, -1450.0, 330.0),
+                area("AreaDepot", "area_depot", -1050.0, -1500.0, 500.0),
+                air("SpawnRedFighters", "spawn_red_fighters", 1700.0, -1700.0, 225.0),
+            ]),
+            iv.MapSpec("m22", "M22PlateauShieldMap", "dusk", [
+                iv.player(-160.0, 860.0, 0.0),
+                ground("DepotAsset", "depot_asset", -160.0, 560.0, 0.0, 0, 0.0),
+                area("AreaDepot", "area_depot", -160.0, 560.0, 300.0, 0),
+                air("SpawnWaveNorth", "spawn_wave_north", 200.0, -1900.0, 193.0),
+                air("SpawnEscortNorth", "spawn_escort_north", 420.0, -1950.0, 193.0),
+                air("SpawnWaveWest", "spawn_wave_west", -1950.0, -1250.0, 137.0),
+                air("SpawnEscortWest", "spawn_escort_west", -1950.0, -1450.0, 137.0),
+                air("SpawnWatcher", "spawn_watcher", 1100.0, -700.0, 270.0),
+            ]),
+        ],
+        "death_valley": [
+            iv.MapSpec("m23", "M23ValleyConvoyMap", "dusk", [
+                iv.player(450.0, 1850.0, 0.0),
+                ground("ConvoyStart", "convoy_start", *CONVOY_VALLEY[0], 0.0, 1, 195.0),
+                area("AreaExitSouth", "area_exit_south", *CONVOY_VALLEY[-1], 130.0),
+                area("AreaConvoy", "area_convoy", 550.0, -500.0, 900.0),
+                ground("AaNorth", "aa_north", 380.0, -1250.0, 40.0),
+                ground("AaSouth", "aa_south", 480.0, 420.0, 40.0),
+                air("SpawnRedFighters", "spawn_red_fighters", -1700.0, -1700.0, 135.0),
+            ], [("LaneConvoy", "lane_convoy_curve", "lane_convoy", 1, CONVOY_VALLEY)]),
+            iv.MapSpec("m24", "M24ValleyReconMap", "day", [
+                iv.player(-200.0, 1700.0, 0.0),
+                ground("RadarNorth", "radar_north", 700.0, -1700.0, 0.0),
+                ground("SamNorth", "sam_north", -520.0, -1470.0, 0.0),
+                ground("CampWest", "camp_west", -1850.0, -250.0, 0.0),
+                ground("AaWest", "aa_west", -1780.0, -90.0, 40.0),
+                ground("DepotCentre", "depot_centre", 350.0, -300.0, 0.0),
+                ground("AaCentre", "aa_centre", 480.0, -160.0, 40.0),
+                ground("FuelEast", "fuel_east", 1750.0, -220.0, 35.0),
+                area("TargetRadar", "target_radar", 700.0, -1700.0, 60.0),
+                area("TargetCamp", "target_camp", -1850.0, -250.0, 60.0),
+                area("TargetDepot", "target_depot", 350.0, -300.0, 60.0),
+                area("TargetFuel", "target_fuel", 1750.0, -220.0, 60.0),
+                air("SpawnWatcher", "spawn_watcher", 1200.0, -1000.0, 225.0),
+            ]),
+        ],
+    }
+
+
+def mission_trees(spec: TerrainMap, mission: iv.MapSpec) -> dict[str, list[tuple[float, float, float, float, float]]]:
+    """The woods of the map without the trees on unit sites and convoy lanes."""
+    keep_out = iv.marker_clearances(mission.markers)
+    for _node, _curve, _marker, _team, points in mission.lanes:
+        keep_out += [(x, z, LANE_CLEARANCE) for x, z in gb.polyline_points(points, 10.0)]
+    return {key: [tree for tree in items if all(math.hypot(tree[0] - x, tree[2] - z) > r for x, z, r in keep_out)]
+            for key, items in scatter(spec).items()}
 
 
 def outputs() -> dict[str, bytes]:
@@ -501,6 +574,8 @@ def outputs() -> dict[str, bytes]:
         out[f"content/maps/{spec.key}/relief.tres"] = height_resource(ground_grid(spec.grid), RELIEF_CELL).encode()
         out[f"content/maps/{spec.key}/skirmish.tres"] = skirmish_resource(spec).encode()
         out[f"content/maps/{spec.key}/map.tscn"] = map_text(spec).encode()
+        for mission in mission_maps()[spec.key]:
+            out[f"content/missions/{mission.mission}/map.tscn"] = map_text(spec, mission).encode()
     return out
 
 

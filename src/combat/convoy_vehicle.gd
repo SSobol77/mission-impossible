@@ -65,6 +65,7 @@ func _place(velocity: Vector2, teleport: bool) -> void:
 	global_position = at
 	var ground_pos: Vector2 = Vector2(at.x, at.z)
 	_muzzle.origin = ground_pos
+	_stand_at(at.y)
 	if teleport:
 		combat_target.reset(ground_pos, AltitudeBand.Band.LOW)
 	else:

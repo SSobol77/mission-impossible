@@ -46,11 +46,12 @@ static func red_units(mission: MissionDef) -> int:
 	return count
 
 
-## Per mission up to `last_act`: [base credits, credits for three stars, credits per kill × Red units].
+## Per story mission up to `last_act`; side missions (M8-34) are extra money outside the curve:
+## [base credits, credits for three stars, credits per kill × Red units].
 static func mission_terms(campaign: CampaignDef, last_act: int = 4) -> Array[Vector3]:
 	var out: Array[Vector3] = []
 	for node: CampaignMissionDef in campaign.missions:
-		if node.act > last_act:
+		if node.act > last_act or node.optional:
 			continue
 		var mission: MissionDef = load(node.mission_path) as MissionDef
 		if mission == null or mission.rewards == null:

@@ -27,7 +27,7 @@ samoloty,walka powietrzna,myśliwiec,bombowiec,wojna,kampania,offline,zręcznoś
 
 ## Description
 
-Dwa klany. Jedno niebo. Skies of Clans to szybka i czytelna gra o wojnie powietrznej, stworzona z myślą o ekranach dotykowych. Latasz dla Niebieskiego klanu w kampanii 20 misji przez cztery regiony, od Granicy nieba aż po Czerwoną Cytadelę.
+Dwa klany. Jedno niebo. Skies of Clans to szybka i czytelna gra o wojnie powietrznej, stworzona z myślą o ekranach dotykowych. Latasz dla Niebieskiego klanu w kampanii 20 misji i 4 misji pobocznych przez cztery regiony, od Granicy nieba aż po Czerwoną Cytadelę.
 
 WYBIERZ WŁAŚCIWY SAMOLOT
 - Zwiadowcy fotografują cele, oznaczają wrogów dla skrzydłowych i przemykają obok obrony.
@@ -55,4 +55,4 @@ Bez reklam, bez zakupów w aplikacji, bez konta, bez zbierania danych.
 
 ## Release notes
 
-Pierwsze wydanie: pełna kampania Niebieskich w 20 misjach, 9 samolotów w trzech rolach, cztery regiony, adaptacyjna muzyka i cztery języki.
+Pierwsze wydanie: pełna kampania Niebieskich w 20 misjach, 4 misje poboczne, 14 samolotów w trzech rolach, cztery regiony, adaptacyjna muzyka i cztery języki.

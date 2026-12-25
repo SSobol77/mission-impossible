@@ -1,0 +1,204 @@
+[gd_resource type="Resource" script_class="MissionDef" format=3]
+
+[ext_resource type="Script" path="res://src/data/mission/destroy_targets_def.gd" id="1_destroy_targets_def"]
+[ext_resource type="Resource" path="res://content/units/blue_depot.tres" id="2_blue_depot"]
+[ext_resource type="Script" path="res://src/data/mission/spawn_group_def.gd" id="3_spawn_group_def"]
+[ext_resource type="Resource" path="res://content/aircraft/red_bomber_t1.tres" id="4_red_bomber_t1"]
+[ext_resource type="Resource" path="res://content/ai/red_bomber.tres" id="5_red_bomber"]
+[ext_resource type="Resource" path="res://content/aircraft/red_fighter_t1.tres" id="6_red_fighter_t1"]
+[ext_resource type="Resource" path="res://content/ai/fighter_pilot.tres" id="7_fighter_pilot"]
+[ext_resource type="Resource" path="res://content/aircraft/red_bomber_t2.tres" id="8_red_bomber_t2"]
+[ext_resource type="Resource" path="res://content/units/drones/red_watcher.tres" id="9_red_watcher"]
+[ext_resource type="Resource" path="res://content/ai/red_watcher.tres" id="10_red_watcher"]
+[ext_resource type="Script" path="res://src/data/mission/show_message_action_def.gd" id="11_show_message_action_def"]
+[ext_resource type="Script" path="res://src/data/mission/time_condition_def.gd" id="12_time_condition_def"]
+[ext_resource type="Script" path="res://src/data/mission/trigger_condition_def.gd" id="13_trigger_condition_def"]
+[ext_resource type="Script" path="res://src/data/mission/trigger_action_def.gd" id="14_trigger_action_def"]
+[ext_resource type="Script" path="res://src/data/mission/trigger_def.gd" id="15_trigger_def"]
+[ext_resource type="Script" path="res://src/data/mission/objective_state_condition_def.gd" id="16_objective_state_condition_def"]
+[ext_resource type="Script" path="res://src/data/mission/reward_def.gd" id="17_reward_def"]
+[ext_resource type="Script" path="res://src/data/mission/mission_def.gd" id="18_mission_def"]
+[ext_resource type="Resource" path="res://content/audio/music/act2.tres" id="19_act2"]
+[ext_resource type="PackedScene" path="res://content/missions/m22/map.tscn" id="20_map"]
+[ext_resource type="Script" path="res://src/data/aircraft_def.gd" id="21_aircraft_def"]
+[ext_resource type="Resource" path="res://content/aircraft/blue_fighter_t2.tres" id="22_blue_fighter_t2"]
+[ext_resource type="Resource" path="res://content/aircraft/blue_fighter_t1.tres" id="23_blue_fighter_t1"]
+[ext_resource type="Resource" path="res://content/aircraft/blue_biplane_t1.tres" id="24_blue_biplane_t1"]
+[ext_resource type="Resource" path="res://content/ai/wingman.tres" id="25_wingman"]
+[ext_resource type="Script" path="res://src/data/mission/objective_def.gd" id="26_objective_def"]
+
+[sub_resource type="Resource" id="Objective_raids"]
+script = ExtResource("1_destroy_targets_def")
+target_group = &"raid_north"
+extra_groups = Array[StringName]([&"raid_west"])
+fail_area_marker = &"area_depot"
+fail_count = 3
+id = &"raids"
+title_key = &"OBJ_M22_RAIDS"
+
+[sub_resource type="Resource" id="Objective_escorts_down"]
+script = ExtResource("1_destroy_targets_def")
+target_group = &"escort_north"
+extra_groups = Array[StringName]([&"escort_west"])
+id = &"escorts_down"
+role = 1
+title_key = &"OBJ_M22_ESCORTS"
+
+[sub_resource type="Resource" id="Objective_watcher_down"]
+script = ExtResource("1_destroy_targets_def")
+target_group = &"watcher"
+id = &"watcher_down"
+role = 2
+title_key = &"OBJ_M22_WATCHER"
+
+[sub_resource type="Resource" id="Group_depot"]
+script = ExtResource("3_spawn_group_def")
+id = &"depot"
+unit = ExtResource("2_blue_depot")
+spawn_marker = &"depot_asset"
+team = 0
+spawn_at_start = true
+
+[sub_resource type="Resource" id="Group_raid_north"]
+script = ExtResource("3_spawn_group_def")
+id = &"raid_north"
+unit = ExtResource("4_red_bomber_t1")
+count = 3
+spawn_marker = &"spawn_wave_north"
+ai_profile = ExtResource("5_red_bomber")
+patrol_marker = &"area_depot"
+spawn_at_start = true
+delay_s = 15.0
+interval_s = 20.0
+
+[sub_resource type="Resource" id="Group_escort_north"]
+script = ExtResource("3_spawn_group_def")
+id = &"escort_north"
+unit = ExtResource("6_red_fighter_t1")
+spawn_marker = &"spawn_escort_north"
+ai_profile = ExtResource("7_fighter_pilot")
+patrol_marker = &"area_depot"
+spawn_at_start = true
+delay_s = 15.0
+interval_s = 1.5
+
+[sub_resource type="Resource" id="Group_raid_west"]
+script = ExtResource("3_spawn_group_def")
+id = &"raid_west"
+unit = ExtResource("8_red_bomber_t2")
+count = 3
+spawn_marker = &"spawn_wave_west"
+ai_profile = ExtResource("5_red_bomber")
+patrol_marker = &"area_depot"
+spawn_at_start = true
+delay_s = 110.0
+interval_s = 20.0
+
+[sub_resource type="Resource" id="Group_escort_west"]
+script = ExtResource("3_spawn_group_def")
+id = &"escort_west"
+unit = ExtResource("6_red_fighter_t1")
+count = 2
+spawn_marker = &"spawn_escort_west"
+ai_profile = ExtResource("7_fighter_pilot")
+patrol_marker = &"area_depot"
+spawn_at_start = true
+delay_s = 110.0
+interval_s = 1.5
+
+[sub_resource type="Resource" id="Group_watcher"]
+script = ExtResource("3_spawn_group_def")
+id = &"watcher"
+unit = ExtResource("9_red_watcher")
+spawn_marker = &"spawn_watcher"
+ai_profile = ExtResource("10_red_watcher")
+spawn_at_start = true
+delay_s = 30.0
+
+[sub_resource type="Resource" id="Act_start"]
+script = ExtResource("11_show_message_action_def")
+text_key = &"MSG_M22_START"
+duration_s = 5.0
+
+[sub_resource type="Resource" id="Cond_start"]
+script = ExtResource("12_time_condition_def")
+after_s = 0.5
+
+[sub_resource type="Resource" id="Trigger_start"]
+script = ExtResource("15_trigger_def")
+id = &"start"
+conditions = Array[ExtResource("13_trigger_condition_def")]([SubResource("Cond_start")])
+actions = Array[ExtResource("14_trigger_action_def")]([SubResource("Act_start")])
+
+[sub_resource type="Resource" id="Act_watcher"]
+script = ExtResource("11_show_message_action_def")
+text_key = &"MSG_M22_WATCHER"
+speaker = 1
+duration_s = 4.0
+
+[sub_resource type="Resource" id="Cond_watcher"]
+script = ExtResource("12_time_condition_def")
+after_s = 30.0
+
+[sub_resource type="Resource" id="Trigger_watcher"]
+script = ExtResource("15_trigger_def")
+id = &"watcher"
+conditions = Array[ExtResource("13_trigger_condition_def")]([SubResource("Cond_watcher")])
+actions = Array[ExtResource("14_trigger_action_def")]([SubResource("Act_watcher")])
+
+[sub_resource type="Resource" id="Act_wave_west"]
+script = ExtResource("11_show_message_action_def")
+text_key = &"MSG_M22_WEST"
+speaker = 2
+duration_s = 5.0
+
+[sub_resource type="Resource" id="Cond_wave_west"]
+script = ExtResource("12_time_condition_def")
+after_s = 110.0
+
+[sub_resource type="Resource" id="Trigger_wave_west"]
+script = ExtResource("15_trigger_def")
+id = &"wave_west"
+conditions = Array[ExtResource("13_trigger_condition_def")]([SubResource("Cond_wave_west")])
+actions = Array[ExtResource("14_trigger_action_def")]([SubResource("Act_wave_west")])
+
+[sub_resource type="Resource" id="Act_raids_done"]
+script = ExtResource("11_show_message_action_def")
+text_key = &"MSG_M22_DONE"
+duration_s = 4.0
+
+[sub_resource type="Resource" id="Cond_raids_done"]
+script = ExtResource("16_objective_state_condition_def")
+objective_id = &"raids"
+
+[sub_resource type="Resource" id="Trigger_raids_done"]
+script = ExtResource("15_trigger_def")
+id = &"raids_done"
+conditions = Array[ExtResource("13_trigger_condition_def")]([SubResource("Cond_raids_done")])
+actions = Array[ExtResource("14_trigger_action_def")]([SubResource("Act_raids_done")])
+
+[sub_resource type="Resource" id="Rewards"]
+script = ExtResource("17_reward_def")
+base_credits = 115
+per_star_credits = 45
+per_kill_credits = 4
+sectors_flipped = Array[StringName]([])
+
+[resource]
+script = ExtResource("18_mission_def")
+music = ExtResource("19_act2")
+id = &"m22"
+title_key = &"MISSION_M22_TITLE"
+briefing_key = &"MISSION_M22_BRIEFING"
+map_scene = ExtResource("20_map")
+mission_seed = 20270122
+allowed_aircraft = Array[ExtResource("21_aircraft_def")]([ExtResource("22_blue_fighter_t2"), ExtResource("23_blue_fighter_t1"), ExtResource("24_blue_biplane_t1")])
+recommended_role = 1
+player_lives = 3
+wingmen = 2
+wingman_profile = ExtResource("25_wingman")
+time_limit_s = 420.0
+objectives = Array[ExtResource("26_objective_def")]([SubResource("Objective_raids"), SubResource("Objective_escorts_down"), SubResource("Objective_watcher_down")])
+triggers = Array[ExtResource("15_trigger_def")]([SubResource("Trigger_start"), SubResource("Trigger_watcher"), SubResource("Trigger_wave_west"), SubResource("Trigger_raids_done")])
+spawn_groups = Array[ExtResource("3_spawn_group_def")]([SubResource("Group_depot"), SubResource("Group_raid_north"), SubResource("Group_escort_north"), SubResource("Group_raid_west"), SubResource("Group_escort_west"), SubResource("Group_watcher")])
+rewards = SubResource("Rewards")

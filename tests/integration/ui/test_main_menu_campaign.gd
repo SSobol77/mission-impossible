@@ -96,7 +96,7 @@ func test_slot_summary_and_unreadable_slot() -> void:
 	var menu: MainMenu = _menu()
 	menu.open_slot_picker()
 	var buttons: Array[Button] = menu.slot_picker.buttons
-	assert_str(_summary(buttons[0])).is_equal("Slot 1 1/21 missions · 150 credits · 4 sectors SLOT_LOAD")
+	assert_str(_summary(buttons[0])).is_equal("Slot 1 1/25 missions · 150 credits · 4 sectors SLOT_LOAD")
 	assert_bool(buttons[0].disabled).is_false()
 	assert_bool(buttons[1].disabled).is_true()
 	assert_str(_summary(buttons[1])).contains("Unreadable")

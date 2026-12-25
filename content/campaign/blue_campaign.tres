@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="CampaignDef" load_steps=42 format=3]
+[gd_resource type="Resource" script_class="CampaignDef" load_steps=46 format=3]
 
 [ext_resource type="Script" path="res://src/campaign/campaign_def.gd" id="1"]
 [ext_resource type="Script" path="res://src/campaign/campaign_sector_def.gd" id="2"]
@@ -300,8 +300,47 @@ act = 4
 position = Vector2(0.1, 0.12)
 requires = Array[StringName]([&"m19"])
 
+[sub_resource type="Resource" id="mission_m21"]
+script = ExtResource("4")
+id = &"m21"
+mission_path = "res://content/missions/m21/mission.tres"
+title_key = &"MISSION_M21_TITLE"
+position = Vector2(0.3, 0.69)
+requires = Array[StringName]([&"m03"])
+optional = true
+
+[sub_resource type="Resource" id="mission_m22"]
+script = ExtResource("4")
+id = &"m22"
+mission_path = "res://content/missions/m22/mission.tres"
+title_key = &"MISSION_M22_TITLE"
+act = 2
+position = Vector2(0.1, 0.69)
+requires = Array[StringName]([&"m05", &"m21"])
+optional = true
+
+[sub_resource type="Resource" id="mission_m23"]
+script = ExtResource("4")
+id = &"m23"
+mission_path = "res://content/missions/m23/mission.tres"
+title_key = &"MISSION_M23_TITLE"
+act = 2
+position = Vector2(0.1, 0.88)
+requires = Array[StringName]([&"m22"])
+optional = true
+
+[sub_resource type="Resource" id="mission_m24"]
+script = ExtResource("4")
+id = &"m24"
+mission_path = "res://content/missions/m24/mission.tres"
+title_key = &"MISSION_M24_TITLE"
+act = 3
+position = Vector2(0.7, 0.88)
+requires = Array[StringName]([&"m12"])
+optional = true
+
 [resource]
 script = ExtResource("1")
 acts = Array[ExtResource("3")]([SubResource("act_1"), SubResource("act_2"), SubResource("act_3"), SubResource("act_4")])
 sectors = Array[ExtResource("2")]([SubResource("sector_h1"), SubResource("sector_h2"), SubResource("sector_h3"), SubResource("sector_a1"), SubResource("sector_a2"), SubResource("sector_a3"), SubResource("sector_b1"), SubResource("sector_b2"), SubResource("sector_b3"), SubResource("sector_c1"), SubResource("sector_c2"), SubResource("sector_c3")])
-missions = Array[ExtResource("4")]([SubResource("mission_m00"), SubResource("mission_m01"), SubResource("mission_m02"), SubResource("mission_m03"), SubResource("mission_m04"), SubResource("mission_m05"), SubResource("mission_m06"), SubResource("mission_m07"), SubResource("mission_m08"), SubResource("mission_m09"), SubResource("mission_m10"), SubResource("mission_m11"), SubResource("mission_m12"), SubResource("mission_m13"), SubResource("mission_m14"), SubResource("mission_m15"), SubResource("mission_m16"), SubResource("mission_m17"), SubResource("mission_m18"), SubResource("mission_m19"), SubResource("mission_m20")])
+missions = Array[ExtResource("4")]([SubResource("mission_m00"), SubResource("mission_m01"), SubResource("mission_m02"), SubResource("mission_m03"), SubResource("mission_m04"), SubResource("mission_m05"), SubResource("mission_m06"), SubResource("mission_m07"), SubResource("mission_m08"), SubResource("mission_m09"), SubResource("mission_m10"), SubResource("mission_m11"), SubResource("mission_m12"), SubResource("mission_m13"), SubResource("mission_m14"), SubResource("mission_m15"), SubResource("mission_m16"), SubResource("mission_m17"), SubResource("mission_m18"), SubResource("mission_m19"), SubResource("mission_m20"), SubResource("mission_m21"), SubResource("mission_m22"), SubResource("mission_m23"), SubResource("mission_m24")])

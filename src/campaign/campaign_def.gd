@@ -76,22 +76,36 @@ func playable(state: CampaignState) -> Array[CampaignMissionDef]:
 	return out
 
 
-## The mission the player most likely wants next: the first available one, else the last completed.
+## The mission the player most likely wants next: the first available one of the story, then an open side
+## mission, else the last completed one of the story.
 func next_mission(state: CampaignState) -> CampaignMissionDef:
+	var story: CampaignMissionDef = _next_in_story(state)
+	if story != null and status(story.id, state) == Status.AVAILABLE:
+		return story
+	for node: CampaignMissionDef in missions:
+		if node.optional and status(node.id, state) == Status.AVAILABLE:
+			return node
+	return story
+
+
+## Act of the next story mission (1 when the campaign has not started).
+func current_act(state: CampaignState) -> int:
+	var node: CampaignMissionDef = _next_in_story(state)
+	return node.act if node != null else 1
+
+
+## First available mission of the story, else the last completed one.
+func _next_in_story(state: CampaignState) -> CampaignMissionDef:
 	var fallback: CampaignMissionDef = null
 	for node: CampaignMissionDef in missions:
+		if node.optional:
+			continue
 		var current: Status = status(node.id, state)
 		if current == Status.AVAILABLE:
 			return node
 		if current == Status.COMPLETED:
 			fallback = node
 	return fallback
-
-
-## Act of the next mission (1 when the campaign has not started).
-func current_act(state: CampaignState) -> int:
-	var node: CampaignMissionDef = next_mission(state)
-	return node.act if node != null else 1
 
 
 ## "blue" or "red" for every sector id: saved ownership wins over the initial owner.
@@ -207,10 +221,21 @@ func _validate_missions(errors: PackedStringArray, sector_ids: Dictionary) -> vo
 		for required: StringName in node.requires:
 			if not ids.has(required):
 				errors.append("campaign: mission %s requires unknown mission %s" % [node.id, required])
+		_validate_story(node, errors)
 	if _has_cycle():
 		errors.append("campaign: mission prerequisites form a cycle")
 	if not missions.is_empty() and missions[0] != null and not missions[0].requires.is_empty():
 		errors.append("campaign: the first mission must have no prerequisites")
+
+
+## The story never waits for a side mission.
+func _validate_story(node: CampaignMissionDef, errors: PackedStringArray) -> void:
+	if node.optional:
+		return
+	for required: StringName in node.requires:
+		var before: CampaignMissionDef = mission(required)
+		if before != null and before.optional:
+			errors.append("campaign: story mission %s requires the side mission %s" % [node.id, required])
 
 
 func _validate_mission_resource(node: CampaignMissionDef, errors: PackedStringArray, sector_ids: Dictionary) -> void:

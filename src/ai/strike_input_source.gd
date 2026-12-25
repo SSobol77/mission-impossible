@@ -136,6 +136,8 @@ func poll(tick: int) -> ControlIntent:
 		var cone: float = maxf(rad_to_deg(atan2(target.radius + 2.0, maxf(aim.length(), 1.0))), min_fire_cone_deg)
 		intent.fire_primary = absf(err) <= cone and dist <= gun_range_m
 		fire_ticks += int(intent.fire_primary)
+		if flight.terrain != null and dist <= gun_range_m:
+			_point_at_height(intent, target.ground_height, aim.length())
 		if dist <= break_off_m:
 			_extending = true
 	else:
@@ -145,9 +147,14 @@ func poll(tick: int) -> ControlIntent:
 			if intent.fire_secondary:
 				releases += 1
 				_extending = true
-		elif dist <= break_off_m:
+		elif dist <= _bomb_break_off(impact.distance_to(at)):
 			_extending = true
 	return _finish(intent)
+
+
+## Low over a hill a bomb falls short of `break_off_m` (M8-34): there the run goes on to half the bomb's throw.
+func _bomb_break_off(throw_m: float) -> float:
+	return break_off_m if aircraft.flight.terrain == null else minf(break_off_m, throw_m * 0.5)
 
 
 ## True while glide bombs (`WeaponDef.guided`) released by this aircraft are still falling: they
@@ -203,8 +210,14 @@ func _aim_in_height(intent: ControlIntent) -> void:
 	if absf(wrapf(FlightModel.heading_of(rel) - flight.heading, -180.0, 180.0)) > AIM_AHEAD_DEG:
 		return
 	var arrival: float = dist / maxf(projectile_speed, 1.0)
-	var height: float = ai.target.height + ai.target.vertical_speed * arrival
-	var climb: float = (height - flight.position.y) / dist * flight.speed
+	_point_at_height(intent, ai.target.height + ai.target.vertical_speed * arrival, dist)
+
+
+## Climbs or dives so that the flight path, and the rounds with it, reaches `height` after `dist` metres. Ground
+## targets need it only among hills, where the lowest flight height can be far above a valley (M8-34).
+func _point_at_height(intent: ControlIntent, height: float, dist: float) -> void:
+	var flight: FlightModel = aircraft.flight
+	var climb: float = (height - flight.position.y) / maxf(dist, 1.0) * flight.speed
 	intent.pitch = clampf(climb / flight.def.climb_rate, -1.0, 1.0)
 
 

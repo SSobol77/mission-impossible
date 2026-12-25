@@ -26,7 +26,6 @@ func validate() -> PackedStringArray:
 	return errors
 
 
-## Height at a ground-plane point, interpolated; outside the grid the nearest border value.
 ## Grid `key` ("flight_floor" or "relief") of a map scene; null when the map is flat.
 static func of_map(map: Node, key: StringName) -> TerrainFloorDef:
 	if map == null or not map.has_meta(key):
@@ -35,6 +34,7 @@ static func of_map(map: Node, key: StringName) -> TerrainFloorDef:
 	return grid if grid is TerrainFloorDef else null
 
 
+## Height at a ground-plane point, interpolated; outside the grid the nearest border value.
 func height_at(x: float, z: float) -> float:
 	var rows: int = heights.size() / columns
 	var u: float = clampf((x - origin.x) / cell_size, 0.0, columns - 1.0)

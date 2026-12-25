@@ -646,6 +646,10 @@ assets/ui/briefing/ui_neu_briefing_m17.jpg | res://tools/gen_briefing_art.tscn
 assets/ui/briefing/ui_neu_briefing_m18.jpg | res://tools/gen_briefing_art.tscn
 assets/ui/briefing/ui_neu_briefing_m19.jpg | res://tools/gen_briefing_art.tscn
 assets/ui/briefing/ui_neu_briefing_m20.jpg | res://tools/gen_briefing_art.tscn
+assets/ui/briefing/ui_neu_briefing_m21.jpg | res://tools/gen_briefing_art.tscn
+assets/ui/briefing/ui_neu_briefing_m22.jpg | res://tools/gen_briefing_art.tscn
+assets/ui/briefing/ui_neu_briefing_m23.jpg | res://tools/gen_briefing_art.tscn
+assets/ui/briefing/ui_neu_briefing_m24.jpg | res://tools/gen_briefing_art.tscn
 assets/ui/hud/ui_neu_hud_touch_fire.png | python3 tools/gen_flight_hud_art.py
 assets/ui/hud/ui_neu_hud_touch_button.png | python3 tools/gen_flight_hud_art.py
 assets/ui/hud/ui_neu_hud_touch_knob.png | python3 tools/gen_flight_hud_art.py

@@ -379,9 +379,12 @@ func _floor_ahead(seconds: float) -> float:
 	return maxf(floor_height(), terrain.height_at(ahead.x, ahead.z))
 
 
+## An aircraft that a hill lifted over its highest band comes down with the hill behind it.
 func _clear_terrain() -> void:
-	if terrain != null:
-		position.y = maxf(position.y, floor_height())
+	if terrain == null:
+		return
+	var highest: float = position.y if is_manoeuvring() else minf(position.y, ceiling_height())
+	position.y = maxf(highest, floor_height())
 
 
 func is_looping() -> bool:

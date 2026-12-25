@@ -518,7 +518,7 @@ depends: M8-33
 M21-M24 use them; hills carry aircraft and give cover in missions as in the Dogfight.
 
 **Acceptance criteria**
-- [ ] Two missions on Green Plateau and two on Death Valley can be opened from the campaign map, with briefings in four languages.
-- [ ] They are optional: the story, its finales and "Continue" do not wait for them.
-- [ ] Aircraft of the player, wingmen and spawned units fly over the hills; ground units stand on them and are hit there.
-- [ ] Every new mission can be won by the scripted role probe and runs in the mission smoke test.
+- [x] Two missions on Green Plateau and two on Death Valley can be opened from the campaign map, with briefings in four languages.
+- [x] They are optional: the story, its finales and "Continue" do not wait for them.
+- [x] Aircraft of the player, wingmen and spawned units fly over the hills; ground units stand on them and are hit there.
+- [x] Every new mission can be won by the scripted role probe and runs in the mission smoke test.

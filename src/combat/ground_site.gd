@@ -84,6 +84,7 @@ func activate(site: Vector3, heading: float) -> void:
 	global_position = site
 	var ground_pos: Vector2 = Vector2(site.x, site.z)
 	combat_target.reset(ground_pos, AltitudeBand.Band.LOW)
+	_stand_at(site.y)
 	_muzzle.origin = ground_pos
 	yaw = wrapf(heading, 0.0, 360.0)
 	health.revive()
@@ -154,6 +155,11 @@ func is_hostile_aircraft(t: CombatTarget, weapon: WeaponDef) -> bool:
 	if not Team.is_hostile(definition.team, t.team()):
 		return false
 	return weapon == null or weapon.can_hit_band(t.band, t.band)
+
+
+## Height of the ground under the unit; only maps with hills use it (M8-32).
+func _stand_at(height: float) -> void:
+	combat_target.ground_height = height if projectile_pool != null and projectile_pool.relief != null else 0.0
 
 
 func ground_origin() -> Vector2:

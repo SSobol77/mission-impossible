@@ -14,3 +14,5 @@ extends Resource
 @export var position: Vector2 = Vector2(0.5, 0.5)
 ## Missions (ids) that must be completed (at least one star) before this one is available.
 @export var requires: Array[StringName] = []
+## Side mission (M8-34): the story, the acts and the next recommended mission do not wait for it.
+@export var optional: bool = false
