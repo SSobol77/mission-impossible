@@ -14,12 +14,16 @@
 ## player spawn (own rear) before the next run.
 ## Escort missions (EscortUnitDef): the pilot loiters over the first living escorted unit and the
 ## threat range also counts around every escorted unit.
+## Interception (M8-37): when the primary objective is to shoot down raid aircraft, or to bring escorted units
+## through, scouts and fighters fly InterceptInputSource: raid aircraft nearest to the defended area first, or the
+## hostile aircraft nearest to an escorted unit. The wingmen then get "attack my target" once it is ahead.
 ## Run: godot --headless --fixed-fps 60 --path . res://tools/probe_mission_roles.tscn
 ## Env: PROBE_MISSION (default res://content/missions/m03/mission.tres), PROBE_ROLES (comma list of
 ## scout, fighter, bomber; default all allowed), PROBE_AIRCRAFT (comma list of AircraftDef ids, e.g.
 ## blue_bomber_t2; default all allowed), PROBE_TIMEOUT_S (default: the mission's time limit
 ## + 5 s), PROBE_TRACE=1 (one state line every 2 s), PROBE_NO_WEAPONS=1 (control run: same passes
 ## without firing, auto fire, releasing or wingman orders; the mission is expected to fail),
+## PROBE_PROFILE=fighter_ace (air combat skill of the scripted pilot, default the Pilot profile),
 ## PROBE_SEED (replaces the mission seed, to tell a balance change from one unlucky fight),
 ## PROBE_PRIMARY=first|last (sites of the primary DestroyTargets groups, extra groups and target
 ## markers are attacked before / only after every other site; "last"
@@ -33,6 +37,10 @@ const GROUND_RADIUS_M: float = 1500.0
 const THREAT_RANGE_M: float = 1200.0
 ## Bombers descend from the HIGH transit band to the MID bomb band this far from the target.
 const BOMBER_RUN_IN_M: float = 450.0
+## Hostile aircraft this close to an escorted unit are attacked first.
+const ESCORT_GUARD_M: float = 2500.0
+## A hostile fighter this close to the pilot is fought before anything else.
+const SELF_DEFENCE_M: float = 700.0
 const DEFENDER_PROFILE: String = "res://content/ai/fighter_pilot.tres"
 const ROLE_NAMES: Dictionary[int, String] = {
 	AircraftDef.Role.SCOUT: "scout", AircraftDef.Role.FIGHTER: "fighter", AircraftDef.Role.BOMBER: "bomber"
@@ -54,6 +62,8 @@ var _hold_marker: StringName = &""
 var _failures: int = 0
 ## Last command given to the wingmen (-1 = none yet).
 var _wing_command: int = -1
+## Target of the last "attack my target" order (null = none).
+var _wing_target: CombatTarget
 var _trace: bool = OS.get_environment("PROBE_TRACE") == "1"
 var _no_weapons: bool = OS.get_environment("PROBE_NO_WEAPONS") == "1"
 ## "first", "last" or "" (primary sites sorted with the others by distance).
@@ -63,6 +73,8 @@ var _primary_groups: Array[StringName] = []
 ## Group of the mission's EscortUnit objective (empty without one): the pilot loiters over it and
 ## turns to fight hostile aircraft near it, as an escort does.
 var _escort_group: StringName = &""
+## Area that raid aircraft must not reach (interception missions, else empty).
+var _raid_marker: StringName = &""
 
 
 func _ready() -> void:
@@ -97,6 +109,9 @@ func _ready() -> void:
 		if objective is EscortUnitDef:
 			_escort_group = (objective as EscortUnitDef).escort_group
 		var destroy: DestroyTargetsDef = objective as DestroyTargetsDef
+		if destroy != null and destroy.role == ObjectiveDef.Role.PRIMARY and _is_raid(mission, destroy):
+			_raid_marker = destroy.fail_area_marker
+			_hold_marker = _raid_marker
 		# Stage targets (M7-05 finale) lead to the primary, so they count as primary sites too.
 		if destroy != null and destroy.role in [ObjectiveDef.Role.PRIMARY, ObjectiveDef.Role.STAGE]:
 			_primary_groups.append_array(destroy.target_groups())
@@ -107,6 +122,16 @@ func _ready() -> void:
 	_start_next()
 
 
+## True when the targets of `destroy` are aircraft that must not reach an area (convoys have the same rule).
+func _is_raid(mission: MissionDef, destroy: DestroyTargetsDef) -> bool:
+	if destroy.fail_area_marker == &"":
+		return false
+	for group: SpawnGroupDef in mission.spawn_groups:
+		if group.id == destroy.target_group:
+			return group.unit is AircraftDef
+	return false
+
+
 func _start_next() -> void:
 	if _queue.is_empty():
 		get_tree().quit(1 if _failures > 0 else 0)
@@ -115,6 +140,7 @@ func _start_next() -> void:
 	_elapsed = 0.0
 	_result = null
 	_wing_command = -1
+	_wing_target = null
 	SceneRouter.current_params = {
 		MissionController.PARAMS_KEY: _mission_path, MissionController.AIRCRAFT_KEY: _aircraft
 	}
@@ -147,9 +173,18 @@ func _start_next() -> void:
 	if not bombs:
 		# A bomber keeps bombing under attack (turret, flares and wingmen defend it); others turn to fight.
 		# A player with a damaged aircraft and no wingmen fights on; the AI profile would keep away for good.
-		var profile: AiProfileDef = (load(DEFENDER_PROFILE) as AiProfileDef).duplicate() as AiProfileDef
+		var profile: AiProfileDef = (load(_defender_profile()) as AiProfileDef).duplicate() as AiProfileDef
 		profile.break_off_hp_ratio = 0.0
-		_pilot.defender = AiInputSource.new(_sandbox.aircraft, profile, Rng.stream(&"probe_defender"))
+		if _raid_marker != &"" or _escort_group != &"":
+			var defender: InterceptInputSource = InterceptInputSource.new(
+				_sandbox.aircraft, profile, Rng.stream(&"probe_defender")
+			)
+			defender.priority_provider = _air_priorities
+			defender.hold_fire = _no_weapons
+			defender.set_patrol_area(_hold_point)
+			_pilot.defender = defender
+		else:
+			_pilot.defender = AiInputSource.new(_sandbox.aircraft, profile, Rng.stream(&"probe_defender"))
 		_pilot.threat_check = _air_threat
 		_pilot.defender_patrols = _escort_group != &""
 	if _no_weapons:
@@ -167,8 +202,23 @@ func _command_wingmen() -> void:
 	var wanted: AiInputSource.Command = AiInputSource.Command.ENGAGE_GROUND
 	if _air_threat():
 		wanted = AiInputSource.Command.COVER
+		var ai: AiInputSource = _pilot.defender as AiInputSource
+		if ai != null and ai.target != null and _air_priorities().has(ai.target):
+			if ai.target == _wing_target:
+				return
+			if _controller.wingmen.player_target() == ai.target:
+				_wing_target = ai.target
+				_wing_command = _controller.wingmen.command_all(AiInputSource.Command.ATTACK_TARGET)
+				return
+	_wing_target = null
 	if wanted != _wing_command:
 		_wing_command = _controller.wingmen.command_all(wanted)
+
+
+## The fighting skill of the scripted pilot: PROBE_PROFILE (e.g. fighter_ace) or the Pilot profile.
+func _defender_profile() -> String:
+	var id: String = OS.get_environment("PROBE_PROFILE")
+	return DEFENDER_PROFILE if id == "" else "res://content/ai/%s.tres" % id
 
 
 func _gun() -> WeaponDef:
@@ -178,8 +228,41 @@ func _gun() -> WeaponDef:
 	return load(path) as WeaponDef
 
 
-## True while a hostile aircraft is within `THREAT_RANGE_M` of the player or of an escorted unit.
+## Hostile aircraft that decide the mission, most urgent first: the raid aircraft of an interception mission
+## (nearest to the defended area), or the ones around an escorted unit. Empty in other missions.
+func _air_priorities() -> Array[CombatTarget]:
+	var out: Array[CombatTarget] = []
+	var close: Array[CombatTarget] = []
+	var guarded: Array[Vector2] = _escort_positions()
+	var intercept: bool = _raid_marker != &""
+	if not intercept and guarded.is_empty():
+		return out
+	var from: Vector2 = _hold_point if intercept else guarded[0]
+	var me: Vector2 = _sandbox.aircraft.combat_target.ground_pos
+	for node: Node3D in _controller.spawner.active_units():
+		var other: Aircraft = node as Aircraft
+		if other == null or other.is_destroyed() or other.definition.team != Team.Faction.RED:
+			continue
+		if other.definition.role != AircraftDef.Role.BOMBER:
+			if other.combat_target.ground_pos.distance_to(me) <= SELF_DEFENCE_M:
+				close.append(other.combat_target)
+				continue
+		if intercept and not _primary_groups.has(_controller.spawner.group_of(other)):
+			continue
+		if not intercept and other.combat_target.ground_pos.distance_to(from) > ESCORT_GUARD_M:
+			continue
+		out.append(other.combat_target)
+	_sort_by_distance(close, me)
+	_sort_by_distance(out, from)
+	close.append_array(out)
+	return close
+
+
+## True while a hostile aircraft is within `THREAT_RANGE_M` of the player or of an escorted unit, or while an
+## aircraft that decides the mission is in the air (scouts and fighters fly to it).
 func _air_threat() -> bool:
+	if not _air_priorities().is_empty():
+		return true
 	var a: Aircraft = _sandbox.aircraft
 	var guarded: Array[Vector2] = [Vector2(a.flight.position.x, a.flight.position.z)]
 	guarded.append_array(_escort_positions())

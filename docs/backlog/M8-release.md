@@ -550,3 +550,18 @@ over hills automatically and flew through buildings.
 - [x] AI aircraft and wingmen keep clear of hills and tall buildings by themselves.
 - [x] Duels use the same rules; both devices see the same crash.
 - [x] The cost of the detection stays below 0.2 ms per frame for a full mission.
+
+## [M8-37] Interception and escort missions an average player can win
+labels: type:feature, area:mission, prio:P1, size:M
+depends: M8-36
+
+**Scope:** M02, M09, M13, M15 and M18 were only marked "needs a human run": the role probe had no pilot for interceptions. A probe
+pilot that goes for the raid shows that they were hardly winnable even with the skill of an ace, because the Red escorts shoot the
+player down every 15-20 seconds. M02, M09, M13, M15 and M18 are story missions, so a player who cannot win one is stuck.
+
+**Acceptance criteria**
+- [x] The role probe flies interceptions (raid aircraft first) and escorts (attackers of the escorted unit first).
+- [x] With the skill of a Pilot AI, each of the five missions is won with at least one allowed aircraft in at least a third of the seeds.
+- [x] The missions still fail when the player does not fight (control run).
+- [x] Balance changes are made only in `.tres` files; the credit curve test still holds.
+- [x] CI flies one of these missions of every act.
