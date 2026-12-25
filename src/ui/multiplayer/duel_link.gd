@@ -17,6 +17,9 @@ const REASON_NO_NETWORK: StringName = &"no_network"
 const REASON_NO_SOCKET: StringName = &"no_socket"
 
 var hello: NetMessage.Hello
+## The host's choice for the next opened game (`NetSession.guest_team`, `map_index`).
+var guest_team: Team.Faction = Team.Faction.RED
+var map_index: int = 0
 ## Local network addresses of this device; tests replace them.
 var own_addresses: PackedStringArray = PackedStringArray()
 ## Signalling service for internet play; "" = this build has none.
@@ -156,6 +159,8 @@ func _open(transport: NetTransport, as_host: bool) -> void:
 	last_peer_version = -1
 	_transport = transport
 	session = NetSession.new(transport, as_host, hello)
+	session.guest_team = guest_team
+	session.map_index = map_index
 	session.accepted.connect(accepted.emit)
 	session.ended.connect(_on_ended)
 

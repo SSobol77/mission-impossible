@@ -40,7 +40,7 @@ func test_every_mission_and_blue_aircraft_has_its_briefing_picture() -> void:
 			. override_failure_message("no briefing picture of %s: run tools/gen_briefing_art.tscn" % id)
 			. is_true()
 		)
-	assert_int(missions).is_greater_equal(21)
+	assert_int(missions).is_greater_equal(25)
 	for file: String in ResourceLoader.list_directory(AIRCRAFT_DIR):
 		var def: AircraftDef = load(AIRCRAFT_DIR + file) as AircraftDef
 		if def != null and def.team == Team.Faction.BLUE:

@@ -12,6 +12,8 @@ const NOT_IN_PANEL: Array[String] = [
 	"graphics/detected_tier",
 	"graphics/detected_adapter",
 	"multiplayer/link",
+	"multiplayer/side",
+	"multiplayer/map",
 ]
 
 var _store: Node

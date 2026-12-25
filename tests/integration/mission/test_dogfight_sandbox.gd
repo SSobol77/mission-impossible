@@ -66,6 +66,17 @@ func test_spawns_configured_enemies_and_aa() -> void:
 	assert_int(_sandbox.projectile_pool.target_count()).is_equal(6)
 
 
+func test_player_may_fly_for_red() -> void:
+	_load({"side": "red", "fighters": 2, "aa_guns": 1})
+	assert_int(_sandbox.aircraft.definition.team).is_equal(Team.Faction.RED)
+	for enemy: Aircraft in _director.enemies:
+		assert_int(enemy.combat_target.team()).is_equal(Team.Faction.BLUE)
+	var gun: AaGun = _director.aa_guns[0]
+	assert_int(gun.combat_target.team()).is_equal(Team.Faction.BLUE)
+	assert_str(gun.get_node(^"Model").scene_file_path).ends_with("gu_blu_aa_gun.glb")
+	assert_int((_sandbox.get_node(^"CombatHud") as CombatHud).contacts.player_team).is_equal(Team.Faction.RED)
+
+
 func test_aa_guns_face_the_arena_centre() -> void:
 	_load({"fighters": 1, "aa_guns": 6})
 	for gun: AaGun in _director.aa_guns:

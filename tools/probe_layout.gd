@@ -170,6 +170,7 @@ func _all_shots() -> Array[Shot]:
 		Shot.new("results", MISSION, mission, "results"),
 		Shot.new("results_failed", MISSION, mission, "results_failed"),
 		Shot.new("mp_home", MultiplayerScreen.PATH, {}),
+		Shot.new("mp_setup", MultiplayerScreen.PATH, {}, "mp_setup"),
 		Shot.new("mp_hosting", MultiplayerScreen.PATH, {}, "mp_hosting"),
 		Shot.new("mp_join", MultiplayerScreen.PATH, {}, "mp_join"),
 		Shot.new("mp_code", MultiplayerScreen.PATH, {}, "mp_code"),
@@ -329,6 +330,8 @@ func _setup(scene: Node, setup: String) -> void:
 			var pause: PauseMenu = scene.get_node(^"PauseMenu") as PauseMenu
 			pause.open()
 			pause.open_settings()
+		"mp_setup":
+			(scene as MultiplayerScreen).show_setup()
 		"mp_hosting", "mp_lobby", "mp_duel", "mp_leave", "mp_result":
 			var screen: MultiplayerScreen = scene as MultiplayerScreen
 			screen.fixed_addresses = [MP_ADDRESS]

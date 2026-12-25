@@ -30,6 +30,8 @@ func after_test() -> void:
 		_service.stop()
 		_service = null
 	Settings.set_value(&"multiplayer", &"link", MultiplayerScreen.LINK_WIFI)
+	Settings.set_value(&"multiplayer", &"side", &"blue")
+	Settings.set_value(&"multiplayer", &"map", &"border_fields")
 	await get_tree().process_frame
 
 
@@ -46,7 +48,7 @@ func _step() -> void:
 	if _service != null:
 		_service.poll()
 	for screen: MultiplayerScreen in [_host, _guest]:
-		screen.link.poll()
+		screen._physics_process(0.0)
 	await get_tree().physics_frame
 
 
@@ -111,8 +113,28 @@ func test_host_and_guest_play_a_match_and_a_rematch() -> void:
 	_press(_host, "MP_REMATCH")
 	await _reach(_host, MultiplayerScreen.Page.PLAYING)
 	await _reach(_guest, MultiplayerScreen.Page.PLAYING)
-	assert_int(_host.game.local_team()).is_equal(Team.Faction.RED)
+	assert_int(_host.game.local_team()).is_equal(Team.Faction.BLUE)
 	assert_bool(_host.hud.is_inside_tree()).is_true()
+
+
+func test_host_chooses_side_and_map() -> void:
+	_host.show_home()
+	_press(_host, "MP_HOST")
+	assert_int(_host.page).is_equal(MultiplayerScreen.Page.SETUP)
+	assert_bool(_button(_host, "TEAM_BLUE").button_pressed).is_true()
+	_press(_host, "TEAM_RED")
+	_press(_host, "MAP_DEATH_VALLEY")
+	_press(_host, "MP_CREATE")
+	assert_int(_host.page).is_equal(MultiplayerScreen.Page.HOSTING)
+	_guest.connect_to("127.0.0.1", EnetTransport.GAME_PORT)
+	await _reach(_host, MultiplayerScreen.Page.LOBBY)
+	await _reach(_guest, MultiplayerScreen.Page.LOBBY)
+	assert_int(_host.game.local_team()).is_equal(Team.Faction.RED)
+	assert_int(_guest.game.local_team()).is_equal(Team.Faction.BLUE)
+	assert_str(_guest.game.map.scene_file_path).contains("death_valley")
+	_host.show_setup()
+	assert_bool(_button(_host, "TEAM_RED").button_pressed).is_true()
+	assert_bool(_button(_host, "MAP_DEATH_VALLEY").button_pressed).is_true()
 
 
 func test_leaving_a_match_asks_first_and_tells_the_other_player() -> void:
@@ -244,6 +266,7 @@ func test_internet_is_offered_only_with_a_service() -> void:
 func test_internet_duel_by_room_code() -> void:
 	_go_online()
 	_press(_host, "MP_HOST")
+	_press(_host, "MP_CREATE")
 	assert_str(_host._room_body.text).is_equal("MP_ROOM_OPENING")
 	assert_bool(await _until(func() -> bool: return _host._room_code.text != "")).is_true()
 	assert_str(_host._room_code.text).is_equal("ABC-234")

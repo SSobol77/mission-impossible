@@ -47,6 +47,7 @@ func setup(
 		if sandbox != null:
 			wingman.mission_bounds = leader.mission_bounds
 		unit_parent.add_child(wingman)
+		wingman.flight.terrain = leader.flight.terrain
 		var slot: Vector2 = _slot_position(offset)
 		wingman.place(slot, leader.flight.heading, leader.flight.effective_band())
 		wingman.flight.speed = leader.flight.speed

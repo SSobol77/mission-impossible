@@ -336,8 +336,8 @@ def blue_fighter_t1_glb() -> bytes:
                      [SpinAnimation("prop_spin", "Propeller")])
 
 
-def build_red_aa_gun() -> tuple[Mesh, Mesh, Vec3, Mesh]:
-    """GU-RED-AA light AA gun: sandbag ring base, yaw turret with twin barrels (art bible §6).
+def build_aa_gun(primary: int, accent: int, dark: int) -> tuple[Mesh, Mesh, Vec3, Mesh]:
+    """GU-RED-AA / GU-BLU-AA light AA gun: sandbag ring base, yaw turret with twin barrels (art bible §6).
 
     Returns (base, turret, turret_origin, rubble). The turret part is the yaw
     pivot; barrels point along -Z at a fixed 35 degree elevation (pitch is visual only in 2.5D).
@@ -353,14 +353,14 @@ def build_red_aa_gun() -> tuple[Mesh, Mesh, Vec3, Mesh]:
         r_in, r_out, h = 1.9, 2.3, 0.7
         p = [(math.cos(a) * r, y, math.sin(a) * r) for a in (a0, a1) for r in (r_in, r_out) for y in (0.15, h)]
         # p: (a0,in,lo) (a0,in,hi) (a0,out,lo) (a0,out,hi) (a1,in,lo) (a1,in,hi) (a1,out,lo) (a1,out,hi)
-        base.quad(p[2], p[6], p[7], p[3], RED_DARK, None, (math.cos((a0 + a1) / 2), 0.0, math.sin((a0 + a1) / 2)))
-        base.quad(p[1], p[3], p[7], p[5], RED_DARK, None, (0.0, 1.0, 0.0))
-        base.quad(p[0], p[1], p[5], p[4], RED_DARK, None, (-math.cos((a0 + a1) / 2), 0.0, -math.sin((a0 + a1) / 2)))
+        base.quad(p[2], p[6], p[7], p[3], dark, None, (math.cos((a0 + a1) / 2), 0.0, math.sin((a0 + a1) / 2)))
+        base.quad(p[1], p[3], p[7], p[5], dark, None, (0.0, 1.0, 0.0))
+        base.quad(p[0], p[1], p[5], p[4], dark, None, (-math.cos((a0 + a1) / 2), 0.0, -math.sin((a0 + a1) / 2)))
     turret = Mesh()
     # Rotating mount, shield and twin barrels around the yaw pivot.
-    loft(turret, [ring(0.0, 0.9, 0.9, sides, 0.0)], RED_PRIMARY, None, cap_front=False, cap_back=False)
-    box(turret, (-0.9, 0.0, -0.9), (0.9, 0.5, 0.9), RED_PRIMARY)
-    box(turret, (-1.0, 0.5, -1.0), (1.0, 1.3, -0.8), RED_ACCENT)
+    loft(turret, [ring(0.0, 0.9, 0.9, sides, 0.0)], primary, None, cap_front=False, cap_back=False)
+    box(turret, (-0.9, 0.0, -0.9), (0.9, 0.5, 0.9), primary)
+    box(turret, (-1.0, 0.5, -1.0), (1.0, 1.3, -0.8), accent)
     box(turret, (-0.35, 0.5, -0.4), (0.35, 1.1, 0.6), METAL_DARK)
     elev = math.radians(35.0)
     for side in (-0.22, 0.22):
@@ -380,20 +380,30 @@ def build_red_aa_gun() -> tuple[Mesh, Mesh, Vec3, Mesh]:
     rubble = Mesh()
     # Destroyed state: flattened ring, tilted shield plate and a broken barrel stub.
     box(rubble, (-2.4, 0.0, -2.4), (2.4, 0.12, 2.4), METAL_DARK)
-    box(rubble, (-1.6, 0.12, -1.2), (0.4, 0.45, 0.6), RED_DARK)
+    box(rubble, (-1.6, 0.12, -1.2), (0.4, 0.45, 0.6), dark)
     box(rubble, (0.2, 0.12, -0.6), (1.4, 0.3, 1.5), METAL_DARK)
-    box(rubble, (-0.6, 0.12, 0.8), (0.3, 0.55, 1.1), RED_DARK)
+    box(rubble, (-0.6, 0.12, 0.8), (0.3, 0.55, 1.1), dark)
     return base, turret, turret_origin, rubble
 
 
 def red_aa_gun_glb() -> bytes:
-    base, turret, origin, _rubble = build_red_aa_gun()
+    base, turret, origin, _rubble = build_aa_gun(RED_PRIMARY, RED_ACCENT, RED_DARK)
     return build_glb("gu_red_aa_gun", [Part("Base", base), Part("Turret", turret, origin)])
 
 
 def red_aa_gun_destroyed_glb() -> bytes:
-    _base, _turret, _origin, rubble = build_red_aa_gun()
+    _base, _turret, _origin, rubble = build_aa_gun(RED_PRIMARY, RED_ACCENT, RED_DARK)
     return build_glb("gu_red_aa_gun_destroyed", [Part("Rubble", rubble)])
+
+
+def blue_aa_gun_glb() -> bytes:
+    base, turret, origin, _rubble = build_aa_gun(BLUE_PRIMARY, BLUE_ACCENT, BLUE_DARK)
+    return build_glb("gu_blu_aa_gun", [Part("Base", base), Part("Turret", turret, origin)])
+
+
+def blue_aa_gun_destroyed_glb() -> bytes:
+    _base, _turret, _origin, rubble = build_aa_gun(BLUE_PRIMARY, BLUE_ACCENT, BLUE_DARK)
+    return build_glb("gu_blu_aa_gun_destroyed", [Part("Rubble", rubble)])
 
 
 def build_red_sam_site() -> tuple[Mesh, Mesh, Vec3, Mesh]:
@@ -1000,6 +1010,8 @@ MODELS = {
     "assets/aircraft/red/fighter_t1/ac_red_fighter_t1.glb": red_fighter_t1_glb,
     "assets/ground/red/aa/gu_red_aa_gun.glb": red_aa_gun_glb,
     "assets/ground/red/aa/gu_red_aa_gun_destroyed.glb": red_aa_gun_destroyed_glb,
+    "assets/ground/blue/aa/gu_blu_aa_gun.glb": blue_aa_gun_glb,
+    "assets/ground/blue/aa/gu_blu_aa_gun_destroyed.glb": blue_aa_gun_destroyed_glb,
     "assets/ground/red/sam/gu_red_sam_site.glb": red_sam_site_glb,
     "assets/ground/red/sam/gu_red_sam_site_destroyed.glb": red_sam_site_destroyed_glb,
     "assets/ground/red/radar/gu_red_radar.glb": red_radar_glb,

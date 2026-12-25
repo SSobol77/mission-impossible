@@ -1,0 +1,194 @@
+[gd_resource type="Resource" script_class="MissionDef" format=3]
+
+[ext_resource type="Script" path="res://src/data/mission/recon_targets_def.gd" id="1_recon_targets_def"]
+[ext_resource type="Script" path="res://src/data/mission/destroy_targets_def.gd" id="2_destroy_targets_def"]
+[ext_resource type="Resource" path="res://content/units/red_radar.tres" id="3_red_radar"]
+[ext_resource type="Script" path="res://src/data/mission/spawn_group_def.gd" id="4_spawn_group_def"]
+[ext_resource type="Resource" path="res://content/units/red_sam_site.tres" id="5_red_sam_site"]
+[ext_resource type="Resource" path="res://content/units/red_depot.tres" id="6_red_depot"]
+[ext_resource type="Resource" path="res://content/units/red_aa_gun.tres" id="7_red_aa_gun"]
+[ext_resource type="Resource" path="res://content/units/red_fuel_tank.tres" id="8_red_fuel_tank"]
+[ext_resource type="Resource" path="res://content/units/drones/red_watcher.tres" id="9_red_watcher"]
+[ext_resource type="Resource" path="res://content/ai/red_watcher.tres" id="10_red_watcher"]
+[ext_resource type="Script" path="res://src/data/mission/show_message_action_def.gd" id="11_show_message_action_def"]
+[ext_resource type="Script" path="res://src/data/mission/time_condition_def.gd" id="12_time_condition_def"]
+[ext_resource type="Script" path="res://src/data/mission/trigger_condition_def.gd" id="13_trigger_condition_def"]
+[ext_resource type="Script" path="res://src/data/mission/trigger_action_def.gd" id="14_trigger_action_def"]
+[ext_resource type="Script" path="res://src/data/mission/trigger_def.gd" id="15_trigger_def"]
+[ext_resource type="Script" path="res://src/data/mission/objective_state_condition_def.gd" id="16_objective_state_condition_def"]
+[ext_resource type="Script" path="res://src/data/mission/reward_def.gd" id="17_reward_def"]
+[ext_resource type="Script" path="res://src/data/mission/mission_def.gd" id="18_mission_def"]
+[ext_resource type="Resource" path="res://content/audio/music/act3.tres" id="19_act3"]
+[ext_resource type="PackedScene" path="res://content/missions/m24/map.tscn" id="20_map"]
+[ext_resource type="Script" path="res://src/data/aircraft_def.gd" id="21_aircraft_def"]
+[ext_resource type="Resource" path="res://content/aircraft/blue_scout_t3.tres" id="22_blue_scout_t3"]
+[ext_resource type="Resource" path="res://content/aircraft/blue_scout_t2.tres" id="23_blue_scout_t2"]
+[ext_resource type="Script" path="res://src/data/mission/objective_def.gd" id="24_objective_def"]
+
+[sub_resource type="Resource" id="Objective_photos"]
+script = ExtResource("1_recon_targets_def")
+target_markers = Array[StringName]([&"target_camp", &"target_depot", &"target_fuel", &"target_radar"])
+photo_range_m = 250.0
+photo_time_s = 1.5
+requires_camera = true
+id = &"photos"
+title_key = &"OBJ_M24_PHOTOS"
+
+[sub_resource type="Resource" id="Objective_radar_down"]
+script = ExtResource("2_destroy_targets_def")
+target_group = &"radar_north"
+id = &"radar_down"
+role = 1
+title_key = &"OBJ_M24_RADAR"
+
+[sub_resource type="Resource" id="Objective_watcher_down"]
+script = ExtResource("2_destroy_targets_def")
+target_group = &"watcher"
+id = &"watcher_down"
+role = 2
+title_key = &"OBJ_M24_WATCHER"
+
+[sub_resource type="Resource" id="Group_radar_north"]
+script = ExtResource("4_spawn_group_def")
+id = &"radar_north"
+unit = ExtResource("3_red_radar")
+spawn_marker = &"radar_north"
+spawn_at_start = true
+
+[sub_resource type="Resource" id="Group_sam_north"]
+script = ExtResource("4_spawn_group_def")
+id = &"sam_north"
+unit = ExtResource("5_red_sam_site")
+spawn_marker = &"sam_north"
+spawn_at_start = true
+
+[sub_resource type="Resource" id="Group_camp_west"]
+script = ExtResource("4_spawn_group_def")
+id = &"camp_west"
+unit = ExtResource("6_red_depot")
+spawn_marker = &"camp_west"
+spawn_at_start = true
+
+[sub_resource type="Resource" id="Group_aa_west"]
+script = ExtResource("4_spawn_group_def")
+id = &"aa_west"
+unit = ExtResource("7_red_aa_gun")
+count = 2
+spawn_marker = &"aa_west"
+spawn_at_start = true
+
+[sub_resource type="Resource" id="Group_depot_centre"]
+script = ExtResource("4_spawn_group_def")
+id = &"depot_centre"
+unit = ExtResource("6_red_depot")
+spawn_marker = &"depot_centre"
+spawn_at_start = true
+
+[sub_resource type="Resource" id="Group_aa_centre"]
+script = ExtResource("4_spawn_group_def")
+id = &"aa_centre"
+unit = ExtResource("7_red_aa_gun")
+count = 2
+spawn_marker = &"aa_centre"
+spawn_at_start = true
+
+[sub_resource type="Resource" id="Group_fuel_east"]
+script = ExtResource("4_spawn_group_def")
+id = &"fuel_east"
+unit = ExtResource("8_red_fuel_tank")
+count = 3
+spawn_marker = &"fuel_east"
+spawn_at_start = true
+
+[sub_resource type="Resource" id="Group_watcher"]
+script = ExtResource("4_spawn_group_def")
+id = &"watcher"
+unit = ExtResource("9_red_watcher")
+spawn_marker = &"spawn_watcher"
+ai_profile = ExtResource("10_red_watcher")
+spawn_at_start = true
+
+[sub_resource type="Resource" id="Act_start"]
+script = ExtResource("11_show_message_action_def")
+text_key = &"MSG_M24_START"
+duration_s = 6.0
+
+[sub_resource type="Resource" id="Cond_start"]
+script = ExtResource("12_time_condition_def")
+after_s = 0.5
+
+[sub_resource type="Resource" id="Trigger_start"]
+script = ExtResource("15_trigger_def")
+id = &"start"
+conditions = Array[ExtResource("13_trigger_condition_def")]([SubResource("Cond_start")])
+actions = Array[ExtResource("14_trigger_action_def")]([SubResource("Act_start")])
+
+[sub_resource type="Resource" id="Act_hills"]
+script = ExtResource("11_show_message_action_def")
+text_key = &"MSG_M24_HILLS"
+speaker = 1
+duration_s = 6.0
+
+[sub_resource type="Resource" id="Cond_hills"]
+script = ExtResource("12_time_condition_def")
+after_s = 12.0
+
+[sub_resource type="Resource" id="Trigger_hills"]
+script = ExtResource("15_trigger_def")
+id = &"hills"
+conditions = Array[ExtResource("13_trigger_condition_def")]([SubResource("Cond_hills")])
+actions = Array[ExtResource("14_trigger_action_def")]([SubResource("Act_hills")])
+
+[sub_resource type="Resource" id="Act_radar_done"]
+script = ExtResource("11_show_message_action_def")
+text_key = &"MSG_M24_RADAR_DOWN"
+duration_s = 5.0
+
+[sub_resource type="Resource" id="Cond_radar_done"]
+script = ExtResource("16_objective_state_condition_def")
+objective_id = &"radar_down"
+
+[sub_resource type="Resource" id="Trigger_radar_done"]
+script = ExtResource("15_trigger_def")
+id = &"radar_done"
+conditions = Array[ExtResource("13_trigger_condition_def")]([SubResource("Cond_radar_done")])
+actions = Array[ExtResource("14_trigger_action_def")]([SubResource("Act_radar_done")])
+
+[sub_resource type="Resource" id="Act_photos_done"]
+script = ExtResource("11_show_message_action_def")
+text_key = &"MSG_M24_DONE"
+duration_s = 4.0
+
+[sub_resource type="Resource" id="Cond_photos_done"]
+script = ExtResource("16_objective_state_condition_def")
+objective_id = &"photos"
+
+[sub_resource type="Resource" id="Trigger_photos_done"]
+script = ExtResource("15_trigger_def")
+id = &"photos_done"
+conditions = Array[ExtResource("13_trigger_condition_def")]([SubResource("Cond_photos_done")])
+actions = Array[ExtResource("14_trigger_action_def")]([SubResource("Act_photos_done")])
+
+[sub_resource type="Resource" id="Rewards"]
+script = ExtResource("17_reward_def")
+base_credits = 120
+per_star_credits = 45
+per_kill_credits = 3
+sectors_flipped = Array[StringName]([])
+
+[resource]
+script = ExtResource("18_mission_def")
+music = ExtResource("19_act3")
+id = &"m24"
+title_key = &"MISSION_M24_TITLE"
+briefing_key = &"MISSION_M24_BRIEFING"
+map_scene = ExtResource("20_map")
+mission_seed = 20270124
+allowed_aircraft = Array[ExtResource("21_aircraft_def")]([ExtResource("22_blue_scout_t3"), ExtResource("23_blue_scout_t2")])
+recommended_role = 0
+player_lives = 2
+time_limit_s = 540.0
+objectives = Array[ExtResource("24_objective_def")]([SubResource("Objective_photos"), SubResource("Objective_radar_down"), SubResource("Objective_watcher_down")])
+triggers = Array[ExtResource("15_trigger_def")]([SubResource("Trigger_start"), SubResource("Trigger_hills"), SubResource("Trigger_radar_done"), SubResource("Trigger_photos_done")])
+spawn_groups = Array[ExtResource("4_spawn_group_def")]([SubResource("Group_radar_north"), SubResource("Group_sam_north"), SubResource("Group_camp_west"), SubResource("Group_aa_west"), SubResource("Group_depot_centre"), SubResource("Group_aa_centre"), SubResource("Group_fuel_east"), SubResource("Group_watcher")])
+rewards = SubResource("Rewards")

@@ -1,0 +1,174 @@
+[gd_resource type="Resource" script_class="MissionDef" format=3]
+
+[ext_resource type="Script" path="res://src/data/mission/destroy_targets_def.gd" id="1_destroy_targets_def"]
+[ext_resource type="Resource" path="res://content/units/red_depot.tres" id="2_red_depot"]
+[ext_resource type="Script" path="res://src/data/mission/spawn_group_def.gd" id="3_spawn_group_def"]
+[ext_resource type="Resource" path="res://content/units/red_fuel_tank.tres" id="4_red_fuel_tank"]
+[ext_resource type="Resource" path="res://content/units/red_aa_gun.tres" id="5_red_aa_gun"]
+[ext_resource type="Resource" path="res://content/aircraft/red_fighter_t1.tres" id="6_red_fighter_t1"]
+[ext_resource type="Resource" path="res://content/ai/fighter_recruit.tres" id="7_fighter_recruit"]
+[ext_resource type="Script" path="res://src/data/mission/show_message_action_def.gd" id="8_show_message_action_def"]
+[ext_resource type="Script" path="res://src/data/mission/time_condition_def.gd" id="9_time_condition_def"]
+[ext_resource type="Script" path="res://src/data/mission/trigger_condition_def.gd" id="10_trigger_condition_def"]
+[ext_resource type="Script" path="res://src/data/mission/trigger_action_def.gd" id="11_trigger_action_def"]
+[ext_resource type="Script" path="res://src/data/mission/trigger_def.gd" id="12_trigger_def"]
+[ext_resource type="Script" path="res://src/data/mission/objective_state_condition_def.gd" id="13_objective_state_condition_def"]
+[ext_resource type="Script" path="res://src/data/mission/reward_def.gd" id="14_reward_def"]
+[ext_resource type="Script" path="res://src/data/mission/mission_def.gd" id="15_mission_def"]
+[ext_resource type="Resource" path="res://content/audio/music/act1.tres" id="16_act1"]
+[ext_resource type="PackedScene" path="res://content/missions/m21/map.tscn" id="17_map"]
+[ext_resource type="Script" path="res://src/data/aircraft_def.gd" id="18_aircraft_def"]
+[ext_resource type="Resource" path="res://content/aircraft/blue_bomber_t1.tres" id="19_blue_bomber_t1"]
+[ext_resource type="Resource" path="res://content/aircraft/blue_fighter_t1.tres" id="20_blue_fighter_t1"]
+[ext_resource type="Resource" path="res://content/aircraft/blue_biplane_t1.tres" id="21_blue_biplane_t1"]
+[ext_resource type="Script" path="res://src/data/mission/objective_def.gd" id="22_objective_def"]
+
+[sub_resource type="Resource" id="Objective_depots"]
+script = ExtResource("1_destroy_targets_def")
+target_group = &"depots"
+id = &"depots"
+title_key = &"OBJ_M21_DEPOTS"
+
+[sub_resource type="Resource" id="Objective_rim_down"]
+script = ExtResource("1_destroy_targets_def")
+target_group = &"aa_rim"
+id = &"rim_down"
+role = 1
+title_key = &"OBJ_M21_RIM"
+
+[sub_resource type="Resource" id="Objective_fuel_down"]
+script = ExtResource("1_destroy_targets_def")
+target_group = &"fuel_tanks"
+id = &"fuel_down"
+role = 2
+title_key = &"OBJ_M21_FUEL"
+
+[sub_resource type="Resource" id="Group_depots"]
+script = ExtResource("3_spawn_group_def")
+id = &"depots"
+unit = ExtResource("2_red_depot")
+count = 2
+spawn_marker = &"depots"
+spawn_at_start = true
+
+[sub_resource type="Resource" id="Group_fuel_tanks"]
+script = ExtResource("3_spawn_group_def")
+id = &"fuel_tanks"
+unit = ExtResource("4_red_fuel_tank")
+count = 3
+spawn_marker = &"fuel_tanks"
+spawn_at_start = true
+
+[sub_resource type="Resource" id="Group_aa_rim"]
+script = ExtResource("3_spawn_group_def")
+id = &"aa_rim"
+unit = ExtResource("5_red_aa_gun")
+count = 2
+spawn_marker = &"aa_rim"
+spawn_at_start = true
+
+[sub_resource type="Resource" id="Group_aa_depot"]
+script = ExtResource("3_spawn_group_def")
+id = &"aa_depot"
+unit = ExtResource("5_red_aa_gun")
+count = 2
+spawn_marker = &"aa_depot"
+spawn_at_start = true
+
+[sub_resource type="Resource" id="Group_red_fighters"]
+script = ExtResource("3_spawn_group_def")
+id = &"red_fighters"
+unit = ExtResource("6_red_fighter_t1")
+count = 2
+spawn_marker = &"spawn_red_fighters"
+ai_profile = ExtResource("7_fighter_recruit")
+patrol_marker = &"area_depot"
+spawn_at_start = true
+delay_s = 100.0
+interval_s = 1.5
+
+[sub_resource type="Resource" id="Act_start"]
+script = ExtResource("8_show_message_action_def")
+text_key = &"MSG_M21_START"
+duration_s = 5.0
+
+[sub_resource type="Resource" id="Cond_start"]
+script = ExtResource("9_time_condition_def")
+after_s = 0.5
+
+[sub_resource type="Resource" id="Trigger_start"]
+script = ExtResource("12_trigger_def")
+id = &"start"
+conditions = Array[ExtResource("10_trigger_condition_def")]([SubResource("Cond_start")])
+actions = Array[ExtResource("11_trigger_action_def")]([SubResource("Act_start")])
+
+[sub_resource type="Resource" id="Act_rim_done"]
+script = ExtResource("8_show_message_action_def")
+text_key = &"MSG_M21_RIM_DOWN"
+speaker = 2
+duration_s = 5.0
+
+[sub_resource type="Resource" id="Cond_rim_done"]
+script = ExtResource("13_objective_state_condition_def")
+objective_id = &"rim_down"
+
+[sub_resource type="Resource" id="Trigger_rim_done"]
+script = ExtResource("12_trigger_def")
+id = &"rim_done"
+conditions = Array[ExtResource("10_trigger_condition_def")]([SubResource("Cond_rim_done")])
+actions = Array[ExtResource("11_trigger_action_def")]([SubResource("Act_rim_done")])
+
+[sub_resource type="Resource" id="Act_fighters"]
+script = ExtResource("8_show_message_action_def")
+text_key = &"MSG_M21_FIGHTERS"
+speaker = 2
+duration_s = 4.0
+
+[sub_resource type="Resource" id="Cond_fighters"]
+script = ExtResource("9_time_condition_def")
+after_s = 100.0
+
+[sub_resource type="Resource" id="Trigger_fighters"]
+script = ExtResource("12_trigger_def")
+id = &"fighters"
+conditions = Array[ExtResource("10_trigger_condition_def")]([SubResource("Cond_fighters")])
+actions = Array[ExtResource("11_trigger_action_def")]([SubResource("Act_fighters")])
+
+[sub_resource type="Resource" id="Act_depots_done"]
+script = ExtResource("8_show_message_action_def")
+text_key = &"MSG_M21_DONE"
+duration_s = 4.0
+
+[sub_resource type="Resource" id="Cond_depots_done"]
+script = ExtResource("13_objective_state_condition_def")
+objective_id = &"depots"
+
+[sub_resource type="Resource" id="Trigger_depots_done"]
+script = ExtResource("12_trigger_def")
+id = &"depots_done"
+conditions = Array[ExtResource("10_trigger_condition_def")]([SubResource("Cond_depots_done")])
+actions = Array[ExtResource("11_trigger_action_def")]([SubResource("Act_depots_done")])
+
+[sub_resource type="Resource" id="Rewards"]
+script = ExtResource("14_reward_def")
+base_credits = 100
+per_star_credits = 40
+per_kill_credits = 3
+sectors_flipped = Array[StringName]([])
+
+[resource]
+script = ExtResource("15_mission_def")
+music = ExtResource("16_act1")
+id = &"m21"
+title_key = &"MISSION_M21_TITLE"
+briefing_key = &"MISSION_M21_BRIEFING"
+map_scene = ExtResource("17_map")
+mission_seed = 20270121
+allowed_aircraft = Array[ExtResource("18_aircraft_def")]([ExtResource("19_blue_bomber_t1"), ExtResource("20_blue_fighter_t1"), ExtResource("21_blue_biplane_t1")])
+recommended_role = 2
+player_lives = 3
+time_limit_s = 540.0
+objectives = Array[ExtResource("22_objective_def")]([SubResource("Objective_depots"), SubResource("Objective_rim_down"), SubResource("Objective_fuel_down")])
+triggers = Array[ExtResource("12_trigger_def")]([SubResource("Trigger_start"), SubResource("Trigger_rim_done"), SubResource("Trigger_fighters"), SubResource("Trigger_depots_done")])
+spawn_groups = Array[ExtResource("3_spawn_group_def")]([SubResource("Group_depots"), SubResource("Group_fuel_tanks"), SubResource("Group_aa_rim"), SubResource("Group_aa_depot"), SubResource("Group_red_fighters")])
+rewards = SubResource("Rewards")

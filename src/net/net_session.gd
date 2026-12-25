@@ -44,8 +44,10 @@ var is_host: bool = false
 var state: State = State.CONNECTING
 var in_trouble: bool = false
 var match_seed: int = 0
-## Side of the guest in the current or last match; swaps on every rematch.
-var guest_team: Team.Faction = Team.Faction.BLUE
+## Side of the guest and index in `DuelDef.maps` for all matches of this session. The host sets both before
+## the guest arrives; the guest learns them from WELCOME.
+var guest_team: Team.Faction = Team.Faction.RED
+var map_index: int = 0
 ## Peer's HELLO (host side) or WELCOME (guest side) data.
 var peer_call_sign: int = 0
 var peer_options: int = 0
@@ -200,7 +202,6 @@ func _dispatch(message: NetMessage) -> void:
 				_start_when_ready()
 		NetMessage.Type.START:
 			if not is_host and state == State.LOADING and _self_ready:
-				guest_team = (message as NetMessage.Start).guest_team
 				_run()
 		NetMessage.Type.PING:
 			var pong: NetMessage.Pong = NetMessage.Pong.new()
@@ -233,6 +234,8 @@ func _on_hello(hello: NetMessage.Hello) -> void:
 	var welcome: NetMessage.Welcome = NetMessage.Welcome.new()
 	welcome.match_seed = match_seed
 	welcome.call_sign = _hello.call_sign
+	welcome.guest_team = guest_team
+	welcome.map_index = map_index
 	_token = maxi(random.decode_u32(8), 1)
 	send(welcome, NetTransport.Channel.RELIABLE)
 	state = State.LOADING
@@ -245,6 +248,8 @@ func _on_welcome(welcome: NetMessage.Welcome) -> void:
 	_token = welcome.token
 	match_seed = welcome.match_seed
 	peer_call_sign = welcome.call_sign
+	guest_team = welcome.guest_team
+	map_index = welcome.map_index
 	state = State.LOADING
 	accepted.emit()
 
@@ -274,10 +279,7 @@ func _reject(wire: NetMessage.Reject.Reason, reason: StringName) -> void:
 
 func _start_when_ready() -> void:
 	if is_host and _self_ready and _peer_ready:
-		guest_team = Team.Faction.RED if guest_team == Team.Faction.BLUE else Team.Faction.BLUE
-		var start: NetMessage.Start = NetMessage.Start.new()
-		start.guest_team = guest_team
-		send(start, NetTransport.Channel.RELIABLE)
+		send(NetMessage.Start.new(), NetTransport.Channel.RELIABLE)
 		_run()
 
 

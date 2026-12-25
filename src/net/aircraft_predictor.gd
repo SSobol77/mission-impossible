@@ -35,6 +35,7 @@ var _blend_left: int = 0
 func _init(p_aircraft: Aircraft) -> void:
 	aircraft = p_aircraft
 	_shadow = FlightModel.new(aircraft.definition, aircraft.band_heights, aircraft.flight.bounds)
+	_shadow.terrain = aircraft.flight.terrain
 	_intents.resize(HISTORY_TICKS)
 	_motions.resize(HISTORY_TICKS)
 

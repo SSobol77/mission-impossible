@@ -44,6 +44,7 @@ max_hp = 264
 armor = 5
 collision_radius = 11.0
 radar_range = 600.0
+primary_weapon_id = &"twin_mg"
 secondary_weapon_id = &"glide_bomb"
 secondary_ammo = 6
 turret_weapon_id = &"turret_mg"

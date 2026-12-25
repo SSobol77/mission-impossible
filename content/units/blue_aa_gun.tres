@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="GroundUnitDef" format=3]
+
+[ext_resource type="Script" path="res://src/data/ground_unit_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"blue_aa_gun"
+name_key = &"UNIT_BLUE_AA_GUN"
+kind = 0
+team = 0
+max_hp = 80
+armor = 0
+collision_radius = 3.0
+weapon_id = &"flak_gun"
+traverse_speed = 60.0
+fire_tolerance_deg = 4.0
+aim_error_deg = PackedFloat32Array(6, 3.5, 1.5)
+reaction_time = 0.6

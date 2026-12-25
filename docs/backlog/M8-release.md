@@ -497,3 +497,28 @@ ignored the hills, and guns standing on a hill were hit as if they stood at heig
 - [x] AA guns, seekers, aim assist, the mark and AI pilots need a free line of sight to the target.
 - [x] AA guns on a hill are hit at their real height, and their rounds rise from the gun to the target.
 - [x] Maps without relief (missions, duels) behave exactly as before.
+
+## [M8-33] Every bomber loadout has front guns
+labels: type:bug, area:combat, prio:P1, size:S
+depends: M8-32
+
+**Scope:** The owner found that the most heavily armed aircraft does not shoot: only the "Front guns" loadout of a Blue
+bomber had a gun, so the fire button did nothing with the standard and heavy loadouts.
+
+**Acceptance criteria**
+- [x] The fire button shoots in every loadout of every Blue bomber, also after a hangar stop.
+- [x] The front gun loadout stays a real choice: four machine guns instead of two, for half of the bombs.
+- [x] AI bombers under escort hold their course as before (same mission replay hashes).
+
+## [M8-34] Campaign missions on Green Plateau and Death Valley
+labels: type:feature, area:mission, prio:P1, size:L
+depends: M8-33
+
+**Scope:** The maps from the owner's terrain models (M8-27) were only used in the Dogfight. Four optional campaign missions
+M21-M24 use them; hills carry aircraft and give cover in missions as in the Dogfight.
+
+**Acceptance criteria**
+- [x] Two missions on Green Plateau and two on Death Valley can be opened from the campaign map, with briefings in four languages.
+- [x] They are optional: the story, its finales and "Continue" do not wait for them.
+- [x] Aircraft of the player, wingmen and spawned units fly over the hills; ground units stand on them and are hit there.
+- [x] Every new mission can be won by the scripted role probe and runs in the mission smoke test.

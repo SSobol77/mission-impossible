@@ -7,8 +7,8 @@
 Without --internet they use the Wi-Fi link (ENet). With it (M9-09) they meet by room code on the real
 signalling service, run locally from server/signal (needs `npm ci` there), and play over WebRTC.
 
-Both processes run tools/duel_peer.tscn: AI pilots, two matches (the second is the rematch with swapped
-sides). Fails on a different winner or score, equal sides, a script error in either log, an early end,
+Both processes run tools/duel_peer.tscn: AI pilots, two matches (the second is the rematch with the same
+sides). Fails on a different winner or score, equal sides, different maps, a script error in either log, an early end,
 a timeout, or traffic above the budget of docs/12-multiplayer.md section 3.3.
 """
 
@@ -68,6 +68,8 @@ def compare(host: dict | None, guest: dict | None) -> list[str]:
                 problems.append(f"match {number}: {key} is {left[key]} on the host, {right[key]} on the guest")
         if left["own_side"] == right["own_side"]:
             problems.append(f"match {number}: both sides fly for team {left['own_side']}")
+        if left["map"] != right["map"]:
+            problems.append(f"match {number}: {left['map']} against {right['map']}")
     return problems
 
 

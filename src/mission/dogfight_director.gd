@@ -12,7 +12,8 @@ extends Node
 signal setup_done
 
 const AIRCRAFT_SCENE: PackedScene = preload("res://src/flight/aircraft.tscn")
-const AA_SCENE: PackedScene = preload("res://src/combat/aa_gun.tscn")
+const RED_AA_SCENE: PackedScene = preload("res://src/combat/aa_gun.tscn")
+const BLUE_AA_SCENE: PackedScene = preload("res://src/combat/aa_gun_blue.tscn")
 const PARAMS_KEY: String = "dogfight"
 
 @export var config: DogfightConfig
@@ -25,15 +26,22 @@ var enemy_respawns: int = 0
 var _dead_time: PackedFloat32Array = PackedFloat32Array()
 
 
+## Runs before the sibling Aircraft's `_ready`, so the player's side can still be chosen here.
+func _enter_tree() -> void:
+	var params: Variant = SceneRouter.current_params.get(PARAMS_KEY, {})
+	if params is Dictionary:
+		var overrides: Dictionary = params
+		config = config.with_params(overrides)
+	var player: Aircraft = get_parent().get_node_or_null(^"Aircraft") as Aircraft
+	if player != null and not player.is_node_ready() and config.validate().is_empty():
+		player.definition = config.player_aircraft()
+
+
 func _ready() -> void:
 	sandbox = get_parent() as FlightSandbox
 	if sandbox == null:
 		push_error("DogfightDirector must be a child of a FlightSandbox")
 		return
-	var params: Variant = SceneRouter.current_params.get(PARAMS_KEY, {})
-	if params is Dictionary:
-		var overrides: Dictionary = params
-		config = config.with_params(overrides)
 	# The sandbox (parent) becomes ready after its children, so it still loads the map chosen here.
 	if not sandbox.is_node_ready() and config.validate().is_empty():
 		sandbox.map_scene = load(config.map().map_path)
@@ -70,6 +78,7 @@ func setup() -> void:
 			{
 				"event": "dogfight_start",
 				"map": String(config.map().id),
+				"side": Team.name_of(config.player_team),
 				"fighters": config.enemy_fighters,
 				"aa_guns": config.aa_guns,
 				"difficulty": Difficulty.name_of(config.difficulty),
@@ -109,7 +118,7 @@ func aa_alive() -> int:
 
 func _spawn_enemy(index: int, profile: AiProfileDef) -> void:
 	var enemy: Aircraft = AIRCRAFT_SCENE.instantiate()
-	enemy.definition = config.enemy_aircraft
+	enemy.definition = config.enemy_aircraft()
 	enemy.name = "Enemy%d" % index
 	sandbox.add_child(enemy)
 	enemy.flight.bounds = sandbox.aircraft.flight.bounds
@@ -129,8 +138,9 @@ func _spawn_enemy(index: int, profile: AiProfileDef) -> void:
 
 
 func _spawn_aa(index: int) -> void:
-	var gun: AaGun = AA_SCENE.instantiate()
-	gun.definition = config.aa_unit
+	var scene: PackedScene = BLUE_AA_SCENE if config.player_team == Team.Faction.RED else RED_AA_SCENE
+	var gun: AaGun = scene.instantiate()
+	gun.definition = config.enemy_aa_unit()
 	gun.difficulty = config.difficulty
 	gun.name = "AaGun%d" % index
 	var site: Vector3 = config.map().aa_positions[index]

@@ -118,3 +118,17 @@ depends: M9-06, M9-07, M9-08
 
 **Acceptance criteria**
 - [ ] Device rows of docs/12 §7 executed on physical devices; results in `docs/qa/`; zero open P0/P1 bugs.
+
+## [M9-13] The host chooses side and map
+labels: type:feature, area:gameplay, prio:P1, size:M
+depends: M8-33
+
+**Scope:** Owner request: a player chooses to fly for Red or Blue at the start; in a network duel the host decides. The maps of
+the Dogfight are also available in the duel.
+
+**Acceptance criteria**
+- [x] The host chooses Blue or Red and the map before opening the game; both are remembered.
+- [x] The guest sees the host's choice in the lobby and gets the other side; a rematch keeps the sides.
+- [x] Duels run on Border Fields, Green Plateau and Death Valley; hills carry aircraft and stop rounds and missiles on both devices.
+- [x] Devices with different protocol versions refuse the connection with the existing message.
+- [x] The Dogfight setup offers the same choice of side.

@@ -123,6 +123,33 @@ func test_primary_gun_fires_into_pool_on_trigger() -> void:
 	assert_int(aircraft.primary_gun.rounds_fired_total).is_equal(pool.active_count())
 
 
+## The fire button must shoot in every loadout of every bomber the player can fly (M8-33).
+func test_bombers_fire_front_guns_in_every_loadout() -> void:
+	for def: AircraftDef in AircraftUnlocks.roster().aircraft:
+		if def.role != AircraftDef.Role.BOMBER:
+			continue
+		var choices: Array[StringName] = def.loadout_ids()
+		choices.append(&"")
+		for loadout_id: StringName in choices:
+			var aircraft: Aircraft = auto_free((load(SCENE) as PackedScene).instantiate())
+			aircraft.definition = def.with_loadout(loadout_id)
+			add_child(aircraft)
+			aircraft.set_physics_process(false)
+			var pool: ProjectilePool = auto_free(ProjectilePool.new())
+			add_child(pool)
+			pool.set_physics_process(false)
+			aircraft.projectile_pool = pool
+			var trigger: ControlIntent = ControlIntent.new()
+			trigger.fire_primary = true
+			aircraft.input_source = ReplayInputSource.new([trigger, trigger, trigger])
+			_run(aircraft, 3)
+			(
+				assert_int(aircraft.primary_gun.rounds_fired_total)
+				. override_failure_message("%s %s" % [def.id, loadout_id])
+				. is_greater(0)
+			)
+
+
 func test_dead_aircraft_does_not_fire() -> void:
 	var aircraft: Aircraft = _spawn()
 	var pool: ProjectilePool = auto_free(ProjectilePool.new())

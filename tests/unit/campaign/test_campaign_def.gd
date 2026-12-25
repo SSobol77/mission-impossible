@@ -37,15 +37,18 @@ func test_shipped_campaign_is_valid() -> void:
 	assert_int(campaign.sectors.size()).is_equal(12)
 	assert_int(campaign.acts.size()).is_equal(4)
 	var expected_ids: Array[StringName] = []
-	for i: int in 21:
+	for i: int in 25:
 		expected_ids.append(StringName("m%02d" % i))
 	(
 		assert_array(campaign.missions.map(func(n: CampaignMissionDef) -> StringName: return n.id))
 		. contains_exactly(expected_ids)
 	)
 	# Act II (M7-03) is M06-M10 with finale M10; Act III (M7-04) M11-M15 with finale M15; Act IV
-	# (M7-05) M16-M20 with finale M20, the end of the campaign.
+	# (M7-05) M16-M20 with finale M20, the end of the campaign. M21-M24 are side missions (M8-34).
 	for node: CampaignMissionDef in campaign.missions:
+		assert_bool(node.optional).override_failure_message(String(node.id)).is_equal(String(node.id) > "m20")
+		if node.optional:
+			continue
 		var number: int = String(node.id).substr(1).to_int()
 		var expected_act: int = 1 + int(number >= 6) + int(number >= 11) + int(number >= 16)
 		assert_int(node.act).override_failure_message(String(node.id)).is_equal(expected_act)
@@ -83,6 +86,30 @@ func test_next_mission_falls_back_to_last_completed() -> void:
 	for node: CampaignMissionDef in campaign.missions:
 		stars[String(node.id)] = 1
 	assert_str(String(campaign.next_mission(_state(stars)).id)).is_equal("m20")
+
+
+## Side missions (M8-34) open beside the story, which neither waits for them nor starts an act with them.
+func test_side_missions_do_not_hold_the_story() -> void:
+	var stars: Dictionary = {"m00": 1, "m01": 1, "m03": 1}
+	assert_int(campaign.status(&"m21", _state({"m00": 1, "m01": 1}))).is_equal(CampaignDef.Status.LOCKED)
+	assert_int(campaign.status(&"m21", _state(stars))).is_equal(CampaignDef.Status.AVAILABLE)
+	assert_str(String(campaign.next_mission(_state(stars)).id)).is_equal("m02")
+	for number: int in 21:
+		stars["m%02d" % number] = 1
+	# After the story the open side missions come next; the act stays the last one.
+	assert_str(String(campaign.next_mission(_state(stars)).id)).is_equal("m21")
+	assert_int(campaign.current_act(_state(stars))).is_equal(4)
+	assert_int(campaign.status(&"m23", _state(stars))).is_equal(CampaignDef.Status.LOCKED)
+	stars["m21"] = 1
+	stars["m22"] = 2
+	assert_int(campaign.status(&"m23", _state(stars))).is_equal(CampaignDef.Status.AVAILABLE)
+
+
+func test_story_mission_may_not_require_a_side_mission() -> void:
+	var broken: CampaignDef = campaign.duplicate(true)
+	broken.mission(&"m21").optional = true
+	broken.mission(&"m05").requires = [&"m04", &"m21"]
+	assert_str("\n".join(broken.validate())).contains("story mission m05 requires the side mission m21")
 
 
 func test_act_two_graph() -> void:
