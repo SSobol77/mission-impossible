@@ -213,7 +213,7 @@ language file). Error lines are `res://path: message (rule N)`. CLI: `tools/vali
 the player owns (`content/campaign/player_roster.tres`: tier 1 always, higher tiers once unlocked), marks and preselects the
 first owned aircraft of `allowed_aircraft`, and leaves the choice to the player. So that every mission can be won with every
 type: aircraft without the scout's camera carry a camera pod that photographs by itself in range, slower than the scout
-(`ReconTargetsDef.pod_rate`, 0.75); bombers have a loadout with front guns, preselected when the primary objective is to
+(`ReconTargetsDef.pod_rate`, 0.75); bombers have front guns and a loadout with four of them, preselected when the primary objective is to
 shoot down aircraft (`MissionDef.needs_air_kills()`); wingmen fly the recommended type when the player's is not recommended.
 
 The player's aircraft is the mission's first recommended aircraft unless the `aircraft` SceneRouter param

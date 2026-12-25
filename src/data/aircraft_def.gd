@@ -146,12 +146,11 @@ func find_loadout(loadout_id: StringName) -> LoadoutDef:
 	return null
 
 
-## Id of the first loadout with a forward gun; empty when the aircraft has its own gun or no such loadout.
+## Id of the first loadout with another forward gun than the aircraft's own; empty when there is none.
 func gun_loadout_id() -> StringName:
-	if primary_weapon_id == &"":
-		for loadout: LoadoutDef in loadouts:
-			if loadout.primary_weapon_id != &"":
-				return loadout.id
+	for loadout: LoadoutDef in loadouts:
+		if loadout.primary_weapon_id != &"" and loadout.primary_weapon_id != primary_weapon_id:
+			return loadout.id
 	return &""
 
 

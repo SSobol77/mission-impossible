@@ -10,7 +10,7 @@ in code. Units: speed m/s (world units = metres), turn rate deg/s, HP abstract.
 | Min / cruise / max speed | 60 / 95 / 140 | 50 / 80 / 120 | 40 / 60 / 85 |
 | Max turn rate (at cruise) | 95 | 110 | 55 |
 | HP / armor | 60 / 0 | 100 / 2 | 220 / 5 |
-| Primary | Light MG (6 dmg, 12 rps, 600 m) | Twin MG (8 dmg, 14 rps, 650 m) | — (rear turret auto, 6 dmg, 8 rps, 500 m, 120° arc) |
+| Primary | Light MG (6 dmg, 12 rps, 600 m) | Twin MG (8 dmg, 14 rps, 650 m) | Twin MG (or four guns, 20 rps) + rear turret auto (6 dmg, 8 rps, 500 m, 120° arc) |
 | Secondary | — | IR missiles ×4 (60 dmg, lock 1.2 s, ±1 band) | Bombs ×8 (120 dmg, 25 m radius, LOW/MID only) |
 | Special | Recon Camera (hold 1.5 s within 250 m), Mark (cd 12 s) | Flares ×3 (break lock) | Bomb sight (ground impact preview) |
 | Radar range | 1,200 m | 800 m | 600 m |
@@ -34,8 +34,10 @@ aircraft whose upgrades it shares; each trades one quality for another:
 | Stork (`blue_stork_t1`) | Żubr-2 | 42 / 75 / 112 | 115 | 55 / 0 | 29 m | 1,300 m | Slow and steady for photographs, sees farther |
 | Condor (`blue_condor_t1`) | Pelican | 36 / 54 / 75 | 42 | 290 / 6 | 38 m | 600 m | Slow and heavy: 12 bombs (heavy 16, front guns 6) |
 
-**Bomber loadouts (M8-30):** each Blue bomber has a "Front guns" loadout: `twin_mg` in the nose and three flares for half
-of the bombs (`LoadoutDef.primary_weapon_id`), for missions whose targets fly.
+**Bomber guns and loadouts (M8-30, M8-33):** every Blue bomber has `twin_mg` in the nose (`primary_weapon_id`), so the fire
+button shoots in every loadout. The "Four front guns" loadout trades half of the bombs for `quad_mg` (8 dmg, 20 rps, 650 m)
+and three flares (`LoadoutDef.primary_weapon_id`), for missions whose targets fly. AI bombers under escort have the guns but
+a profile with `aggression` 0, which never attacks.
 
 **Scout kit (M4-01):** *Recon Camera*: hold special; a photo needs the mission's hold time
 (`ReconTargetsDef.photo_time_s`, 1.5 s baseline) continuously within `photo_range_m` (250 m);

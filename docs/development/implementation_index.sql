@@ -27042,6 +27042,8 @@ INSERT INTO "issue_dependencies" VALUES('M8-29','M8-27');
 INSERT INTO "issue_dependencies" VALUES('M8-30','M8-29');
 INSERT INTO "issue_dependencies" VALUES('M8-31','M8-30');
 INSERT INTO "issue_dependencies" VALUES('M8-32','M8-31');
+INSERT INTO "issue_dependencies" VALUES('M8-33','M8-32');
+INSERT INTO "issue_dependencies" VALUES('M8-34','M8-33');
 INSERT INTO "issue_dependencies" VALUES('M9-02','M9-01');
 INSERT INTO "issue_dependencies" VALUES('M9-03','M9-02');
 INSERT INTO "issue_dependencies" VALUES('M9-04','M9-02');
@@ -27060,6 +27062,8 @@ INSERT INTO "issue_dependencies" VALUES('M9-11','M9-07');
 INSERT INTO "issue_dependencies" VALUES('M9-12','M9-06');
 INSERT INTO "issue_dependencies" VALUES('M9-12','M9-07');
 INSERT INTO "issue_dependencies" VALUES('M9-12','M9-08');
+INSERT INTO "issue_dependencies" VALUES('M9-13','M9-09');
+INSERT INTO "issue_dependencies" VALUES('M9-13','M8-33');
 CREATE TABLE issues (
     id           TEXT PRIMARY KEY,                 -- 'M1-03'
     milestone_id TEXT NOT NULL REFERENCES milestones(id),
@@ -27204,6 +27208,9 @@ INSERT INTO "issues" VALUES('M8-29','M8','Blue T1 biplane from the owner''s mode
 INSERT INTO "issues" VALUES('M8-30','M8','Free choice of aircraft in the hangar, with a recommended one','["area:ui", "prio:P0", "size:M", "type:feature"]',NULL,'done','2026-12-25T01:07:06+00:00');
 INSERT INTO "issues" VALUES('M8-31','M8','Four new Blue aircraft from the owner''s CC0 models','["area:art", "prio:P1", "size:L", "type:content"]',NULL,'done','2026-12-25T01:48:06+00:00');
 INSERT INTO "issues" VALUES('M8-32','M8','Hills give cover on the new Dogfight maps','["area:combat", "prio:P1", "size:M", "type:feature"]',NULL,'done','2026-12-25T07:05:48+00:00');
+INSERT INTO "issues" VALUES('M8-33','M8','Every bomber loadout has front guns','["area:combat", "prio:P1", "size:S", "type:bug"]',NULL,'in_progress','2026-12-25T08:11:09+00:00');
+INSERT INTO "issues" VALUES('M8-34','M8','Campaign missions on Green Plateau and Death Valley','["area:mission", "prio:P1", "size:L", "type:feature"]',NULL,'planned','2026-12-25T08:11:09+00:00');
+INSERT INTO "issues" VALUES('M9-13','M9','The host chooses side and map','["area:gameplay", "prio:P1", "size:M", "type:feature"]',NULL,'planned','2026-12-25T08:11:09+00:00');
 CREATE TABLE meta (
     key   TEXT PRIMARY KEY,
     value TEXT NOT NULL
@@ -27421,6 +27428,7 @@ INSERT INTO "runs" VALUES(173,'M8-29','implementation','ssobol77/project-thread-
 INSERT INTO "runs" VALUES(174,'M8-30','implementation','ssobol77/project-thread-m2hn29','origin/main','dc8f781f3743e5b9d785980940d367986b454f92725d6d4c633f5c5c6ff9096c',NULL,'claude','2026-12-25T01:01:33+00:00','2026-12-25T01:07:06+00:00','done','Hangar offers every owned aircraft in every mission and marks the recommended one; camera pod for non-scouts, front-gun loadouts for bombers, wingmen of the recommended type; repo stays public in docs',NULL,NULL);
 INSERT INTO "runs" VALUES(175,'M8-31','implementation','ssobol77/project-thread-m2hn29','origin/main','c7c48fc7cf6ac2b25a863a66846d64c9328eb926f3c3ac227e7c1ae3786516a7',NULL,'claude','2026-12-25T01:30:57+00:00','2026-12-25T01:48:06+00:00','done','Four new Blue tier-1 aircraft from the owner''s CC0 models (Falcon, Goshawk, Stork, Condor): reduced meshes with baked atlases, definitions, loadouts, names, side views, hangar list with side views that scrolls to the selection',NULL,NULL);
 INSERT INTO "runs" VALUES(176,'M8-32','implementation','ssobol77/project-thread-m2hn29','origin/main','3f91501d38c13ea7c6dd071aca10f5830339f00c11b002cdb351a347637e2fd1',NULL,'claude','2026-12-25T07:05:34+00:00','2026-12-25T07:05:48+00:00','done','Relief grid for Dogfight maps: rounds, missiles, bombs stop at hills; line of sight for guns, seekers, mark, AI fire',NULL,NULL);
+INSERT INTO "runs" VALUES(177,'M8-33','implementation','ssobol77/project-thread-m2hn29',NULL,NULL,NULL,'claude','2026-12-25T08:11:09+00:00',NULL,NULL,'',NULL,NULL);
 CREATE TABLE symbols (
     path TEXT NOT NULL REFERENCES artifacts(path),
     name TEXT NOT NULL,
@@ -35870,5 +35878,5 @@ SELECT d.* FROM artifact_dependencies d
 LEFT JOIN artifacts a ON a.path = d.to_path AND a.status = 'active'
 WHERE a.path IS NULL;
 DELETE FROM "sqlite_sequence";
-INSERT INTO "sqlite_sequence" VALUES('runs',176);
+INSERT INTO "sqlite_sequence" VALUES('runs',177);
 COMMIT;

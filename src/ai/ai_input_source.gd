@@ -202,6 +202,9 @@ func score(candidate: State) -> float:
 func _attack_score() -> float:
 	if target == null or target.is_ground or aircraft.primary_gun == null:
 		return 0.0
+	# Bombers under escort carry front guns too, but hold their course.
+	if profile.aggression <= 0.0:
+		return 0.0
 	var dist: float = target.ground_pos.distance_to(aircraft.combat_target.ground_pos)
 	if dist > aircraft.primary_gun.weapon.range_m * ATTACK_RANGE_FACTOR:
 		return 0.0
