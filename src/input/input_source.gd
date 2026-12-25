@@ -16,6 +16,12 @@ func poll(_tick: int) -> ControlIntent:
 	return ControlIntent.neutral()
 
 
+## True when a person flies: then the aircraft can hit the ground and buildings (M8-36), unless the player switched
+## the automatic pull-up on. AI, replays and scripted flights keep clear by themselves.
+func is_human() -> bool:
+	return false
+
+
 ## Called when the source becomes inactive (e.g. pause, device switch). Default: nothing.
 func reset() -> void:
 	pass

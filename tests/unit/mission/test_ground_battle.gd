@@ -320,3 +320,19 @@ func test_offset_and_tangent_points_can_be_captured() -> void:
 		gb.spawn_unit(load(BLUE_TANK) as GroundUnitDef, Team.Faction.BLUE, lane, start)
 		_run(gb, 5.0)
 		assert_int(gb.owner_of(point)).is_equal(Team.Faction.BLUE)
+
+
+## Guns aim at the ground a lane unit stands on, not at height 0 (M8-36). Below 0 rounds would fall short.
+func test_lane_units_stand_at_the_height_of_their_lane() -> void:
+	var gb: GroundBattle = auto_free(GroundBattle.new())
+	add_child(gb)
+	gb.setup(load(BATTLE) as GroundBattleDef, 7)
+	var hill: int = gb.add_lane(PackedVector3Array([Vector3(0, 30, 500), Vector3(0, 30, -500)]))
+	var shore: int = gb.add_lane(PackedVector3Array([Vector3(200, -3, 500), Vector3(200, -3, -500)]))
+	var tank: GroundUnitDef = load(BLUE_TANK) as GroundUnitDef
+	var high: int = gb.spawn_unit(tank, Team.Faction.BLUE, hill, 100.0)
+	var low: int = gb.spawn_unit(tank, Team.Faction.BLUE, shore, 100.0)
+	assert_float(gb.slot_combat_target(high).aim_height()).is_equal(30.0)
+	assert_float(gb.slot_combat_target(low).aim_height()).is_equal(0.0)
+	gb.step(DT)
+	assert_float(gb.slot_combat_target(high).aim_height()).is_equal(30.0)

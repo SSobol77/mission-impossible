@@ -18,6 +18,7 @@ const TABS: Array[Array] = [
 		[
 			[&"controls", &"auto_fire", "SET_AUTO_FIRE", Kind.TOGGLE, []],
 			[&"controls", &"aim_assist", "SET_AIM_ASSIST", Kind.TOGGLE, []],
+			[&"controls", &"ground_assist", "SET_GROUND_ASSIST", Kind.TOGGLE, []],
 			[&"controls", &"tilt_steering", "SET_TILT_STEERING", Kind.TOGGLE, []],
 			[&"controls", &"flight_view", "SET_FLIGHT_VIEW", Kind.CHOICE, [&"behind", &"above"]],
 			[&"controls", &"joystick", "SET_JOYSTICK", Kind.TOGGLE, []],

@@ -105,12 +105,13 @@ func test_timer_shows_clock_and_star_icons() -> void:
 
 func test_warning_banner_shows_the_most_urgent_with_text() -> void:
 	var banner: HudWarningBanner = _make("hud_warning_banner")
-	assert_int(HudWarningBanner.most_urgent(true, true, true)).is_equal(HudWarningBanner.Warning.MISSILE)
-	assert_int(HudWarningBanner.most_urgent(false, true, true)).is_equal(HudWarningBanner.Warning.LOW_HP)
-	assert_int(HudWarningBanner.most_urgent(false, false, true)).is_equal(HudWarningBanner.Warning.BOUNDS)
-	assert_int(HudWarningBanner.most_urgent(false, false, false)).is_equal(HudWarningBanner.Warning.NONE)
+	assert_int(HudWarningBanner.most_urgent(true, true, true, true)).is_equal(HudWarningBanner.Warning.PULL_UP)
+	assert_int(HudWarningBanner.most_urgent(false, true, true, true)).is_equal(HudWarningBanner.Warning.MISSILE)
+	assert_int(HudWarningBanner.most_urgent(false, false, true, true)).is_equal(HudWarningBanner.Warning.LOW_HP)
+	assert_int(HudWarningBanner.most_urgent(false, false, false, true)).is_equal(HudWarningBanner.Warning.BOUNDS)
+	assert_int(HudWarningBanner.most_urgent(false, false, false, false)).is_equal(HudWarningBanner.Warning.NONE)
 	banner.set_warning(HudWarningBanner.Warning.LOW_HP)
-	assert_str(banner.current_text()).is_equal("LOW HP")
+	assert_str(banner.current_text()).is_equal(tr("HUD_WARN_LOW_HP"))
 	banner.set_warning(HudWarningBanner.Warning.NONE)
 	assert_str(banner.current_text()).is_empty()
 

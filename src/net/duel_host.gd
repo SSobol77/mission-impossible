@@ -59,6 +59,7 @@ func _init(p_session: NetSession, p_world: DuelWorld) -> void:
 		var options: int = session.peer_options
 		guest_aircraft.primary_gun.aim_assist_enabled = (options & NetMessage.Hello.OPTION_AIM_ASSIST) != 0
 		guest_aircraft.primary_gun.auto_fire_enabled = (options & NetMessage.Hello.OPTION_AUTO_FIRE) != 0
+	world.set_ground_assist(guest_aircraft, (session.peer_options & NetMessage.Hello.OPTION_GROUND_ASSIST) != 0)
 	session.message_received.connect(_on_message)
 	for aircraft: Aircraft in [world.blue, world.red]:
 		var team: Team.Faction = aircraft.definition.team
@@ -120,14 +121,13 @@ func _on_message(message: NetMessage) -> void:
 		guest_input.receive(message as NetMessage.InputFrame)
 
 
-func _on_destroyed(killer: Node, team: Team.Faction) -> void:
-	# Without a killer nobody gets the point.
-	var point: int = 1 if killer != null else 0
+func _on_destroyed(_killer: Node, team: Team.Faction) -> void:
+	# The opponent gets the point also when the pilot flew into the ground or a building.
 	if team == Team.Faction.BLUE:
-		red_score = mini(red_score + point, MAX_SCORE)
+		red_score = mini(red_score + 1, MAX_SCORE)
 		_blue_respawn = tick + _respawn_ticks
 	else:
-		blue_score = mini(blue_score + point, MAX_SCORE)
+		blue_score = mini(blue_score + 1, MAX_SCORE)
 		_red_respawn = tick + _respawn_ticks
 	send_event(NetMessage.Event.Kind.DEATH, team)
 	score_changed.emit(blue_score, red_score)

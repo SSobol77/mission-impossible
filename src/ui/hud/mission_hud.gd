@@ -645,7 +645,8 @@ func _refresh_status() -> void:
 	_ammo.set_mark(mark != null and not player.is_destroyed(), mark.cooldown_ratio() if mark != null else 1.0)
 	_ammo_text = ammo_text(player)
 	var missile: bool = player.combat_target.incoming_missiles > 0
-	_warning.set_warning(HudWarningBanner.most_urgent(missile, _hp.is_low(), _out_of_bounds))
+	var pull_up: bool = player.must_pull_up()
+	_warning.set_warning(HudWarningBanner.most_urgent(pull_up, missile, _hp.is_low(), _out_of_bounds))
 	_refresh_prompt()
 	pilot_hud.sight_label.muted = not _pilot and _radio.visible
 	_indicators.avoid = _text_rects()

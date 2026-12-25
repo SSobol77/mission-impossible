@@ -157,9 +157,27 @@ func is_hostile_aircraft(t: CombatTarget, weapon: WeaponDef) -> bool:
 	return weapon == null or weapon.can_hit_band(t.band, t.band)
 
 
-## Height of the ground under the unit; only maps with hills use it (M8-32).
 func _stand_at(height: float) -> void:
-	combat_target.ground_height = height if projectile_pool != null and projectile_pool.relief != null else 0.0
+	combat_target.stand_at(height, projectile_pool)
+
+
+## True while the intact model stands on the map.
+func is_standing() -> bool:
+	return active and _model.visible
+
+
+## Boxes of the model's parts that reach at least `min_height` above the ground, relative to the unit (M8-36).
+## The turret counts in its present direction; units with one are small.
+func solid_boxes(min_height: float) -> Array[AABB]:
+	var boxes: Array[AABB] = []
+	for node: Node in _model.find_children("*", "MeshInstance3D", true, false):
+		var part: MeshInstance3D = node as MeshInstance3D
+		if part.mesh == null:
+			continue
+		var box: AABB = global_transform.affine_inverse() * part.global_transform * part.get_aabb()
+		if box.end.y >= min_height:
+			boxes.append(box)
+	return boxes
 
 
 func ground_origin() -> Vector2:

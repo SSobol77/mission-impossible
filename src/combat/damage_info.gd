@@ -4,7 +4,7 @@
 class_name DamageInfo
 extends RefCounted
 
-enum Type { BULLET = 0, EXPLOSIVE = 1, MISSILE = 2 }
+enum Type { BULLET = 0, EXPLOSIVE = 1, MISSILE = 2, COLLISION = 3 }
 
 ## Raw damage before armor; must be > 0 to have any effect.
 var amount: float
@@ -45,4 +45,6 @@ static func type_name(value: Type) -> String:
 			return "explosive"
 		Type.MISSILE:
 			return "missile"
+		Type.COLLISION:
+			return "collision"
 	return "unknown"

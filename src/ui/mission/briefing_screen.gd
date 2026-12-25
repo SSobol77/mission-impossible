@@ -15,8 +15,8 @@ const PREVIEW_MIN: float = 380.0
 ## Largest part of the width the preview may take (tablets).
 const PREVIEW_SHARE: float = 0.45
 const TEXT_MIN_WIDTH: float = 440.0
-## Side view of an aircraft (tools/gen_briefing_art.gd), "%s" = aircraft id.
-const SIDE_VIEW: String = "res://assets/ui/briefing/ui_blu_side_%s.png"
+## Side view of an aircraft (tools/gen_briefing_art.gd), "%s" = clan and aircraft id.
+const SIDE_VIEW: String = "res://assets/ui/briefing/ui_%s_side_%s.png"
 ## Height of the text column beside the frame, and of its buttons, on the 1080-unit design.
 const COLUMN_SHARE: float = 0.9
 ## Text columns narrower than this keep the normal button text.
@@ -78,9 +78,13 @@ static func shown_objectives(def: MissionDef) -> Array[ObjectiveDef]:
 	return out
 
 
-## Side view of an aircraft (tools/gen_briefing_art.gd), or null.
+static func side_view_path(aircraft: AircraftDef) -> String:
+	return SIDE_VIEW % ["red" if aircraft.team == Team.Faction.RED else "blu", aircraft.id]
+
+
+## Side view of an aircraft as the player sees it (`HomeSide.look`), or null.
 static func side_view(aircraft: AircraftDef) -> Texture2D:
-	var path: String = SIDE_VIEW % aircraft.id
+	var path: String = side_view_path(HomeSide.look(aircraft))
 	return load(path) as Texture2D if ResourceLoader.exists(path) else null
 
 

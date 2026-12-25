@@ -98,6 +98,7 @@ jobs:
       - name: Language files (i18n/*.json, M7-08) and CJK font coverage
         run: |
           python3 tools/check_i18n.py
+          python3 tools/gen_side_texts.py --check
           python3 tools/gen_cjk_font.py --check
 
       - name: Colour-blind palette (M7-09, simulated protan/deutan/tritan)
@@ -108,6 +109,7 @@ jobs:
           python3 tools/check_assets.py
           python3 tools/check_silhouettes.py
           python3 tools/gen_palette.py --check
+          python3 tools/gen_red_liveries.py --check
           python3 tools/gen_placeholder_models.py --check
           python3 tools/gen_aircraft_lods.py --check
           python3 tools/gen_weapon_models.py --check
@@ -143,6 +145,12 @@ jobs:
 
       - name: UI theme up to date (UiTheme.build() vs assets/ui/ui_neu_theme_main.tres)
         run: timeout 120 godot --headless --path . -s tools/gen_theme.gd -- --check
+
+      - name: Collision maps up to date (tools/gen_collision_maps.gd)
+        run: timeout 300 godot --headless --path . -s tools/gen_collision_maps.gd -- --check
+
+      - name: Collision detection cost (budget 0.2 ms per tick)
+        run: timeout 120 godot --headless --path . res://tools/probe_collisions.tscn
 
       - name: Content validation (docs/05 §4 rules 1-5, definition validate())
         run: timeout 300 godot --headless --path . -s tools/validate_content.gd
@@ -266,7 +274,7 @@ jobs:
           # M12 (fighter) is won with 1 of 4 seeds, before M8-10 and since M8-12. M15 is only won by the autopilot with
           # the T3 fighter, with 2 of 14 seeds since M8-12: the probe shows that the mission can be completed,
           # not how hard it is.
-          for run in m12:blue_fighter_t3,blue_bomber_t2::3 m14:blue_bomber_t2:first: m15:blue_fighter_t3::1; do
+          for run in m12:blue_fighter_t3,blue_bomber_t2::3 m14:blue_bomber_t2:first: m15:blue_fighter_t3::21; do
             IFS=: read -r m aircraft order seed <<< "$run"
             export PROBE_SEED=$seed
             PROBE_MISSION=res://content/missions/$m/mission.tres PROBE_PRIMARY=$order PROBE_AIRCRAFT=$aircraft \

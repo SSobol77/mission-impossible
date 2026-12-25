@@ -341,7 +341,8 @@ func _rebuild_loadouts() -> void:
 
 
 func _show_model(def: AircraftDef) -> void:
-	_stage.show_model(def.model_scene if def.model_scene != null else load(DEFAULT_MODEL) as PackedScene)
+	var look: AircraftDef = HomeSide.look(def)
+	_stage.show_model(look.model_scene if look.model_scene != null else load(DEFAULT_MODEL) as PackedScene)
 	_show_stores()
 
 
@@ -353,7 +354,7 @@ func _show_stores() -> void:
 	var weapon: WeaponDef = _weapon(def.secondary_weapon_id)
 	if weapon != null and weapon.kind != WeaponDef.Kind.MISSILE and weapon.kind != WeaponDef.Kind.BOMB:
 		weapon = null
-	stores.build(_stage.model, weapon, def.secondary_ammo, def.team, def.hardpoints)
+	stores.build(_stage.model, weapon, def.secondary_ammo, def.team, HomeSide.look(def).hardpoints)
 
 
 ## Keeps the focus where it is while that button can still be pressed, else moves it to the launch button.

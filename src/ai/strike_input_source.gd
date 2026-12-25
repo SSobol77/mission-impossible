@@ -25,6 +25,7 @@
 ##   incoming missile since the last tap).
 ## - Air threat: while `threat_check.call()` is true and a `defender` is set (e.g. an AiInputSource
 ##   with a fighter profile), the defender flies instead (a player turns to fight attacking fighters).
+##   Without `defender_patrols` a defender that has not found anyone to fight leaves the aircraft to the attack run.
 ##   The defender thinks in bands, but a pilot's guns fire along the flight path (M8-12), so the nose
 ##   is also held on the attacker in height while it is ahead and within `gun_range_m`.
 class_name StrikeInputSource
@@ -38,6 +39,8 @@ const FULL_STICK_ERROR_DEG: float = 25.0
 const AIM_AHEAD_DEG: float = 45.0
 const RETARGET_TICKS: int = 30
 const MARK_TICKS: int = 120
+## Height above the attack band from which the pilot points the nose down at a ground target (M8-36).
+const LIFTED_M: float = 5.0
 
 var aircraft: Aircraft
 var attack: Attack = Attack.GUNS
@@ -59,6 +62,8 @@ var egress_point: Vector2 = Vector2.INF
 var mark: bool = false
 var defender: InputSource
 var threat_check: Callable
+## True: the defender also flies while it only searches (keeps a pilot near the units it escorts).
+var defender_patrols: bool = true
 ## Ticks flown by the defender (probe report).
 var defend_ticks: int = 0
 ## Current target (null when none); read by probes and tests.
@@ -85,12 +90,14 @@ func _init(p_aircraft: Aircraft, p_attack: Attack, p_provider: Callable) -> void
 func poll(tick: int) -> ControlIntent:
 	var flare: bool = _flare_needed()
 	if defender != null and threat_check.is_valid() and threat_check.call():
-		defend_ticks += 1
-		_extending = false
 		var defend: ControlIntent = defender.poll(tick)
-		defend.special = defend.special or flare
-		_aim_in_height(defend)
-		return _finish(defend)
+		var ai: AiInputSource = defender as AiInputSource
+		if defender_patrols or ai == null or ai.state != AiInputSource.State.PATROL:
+			defend_ticks += 1
+			_extending = false
+			defend.special = defend.special or flare
+			_aim_in_height(defend)
+			return _finish(defend)
 	var intent: ControlIntent = ControlIntent.neutral()
 	intent.special = flare
 	var flight: FlightModel = aircraft.flight
@@ -136,7 +143,7 @@ func poll(tick: int) -> ControlIntent:
 		var cone: float = maxf(rad_to_deg(atan2(target.radius + 2.0, maxf(aim.length(), 1.0))), min_fire_cone_deg)
 		intent.fire_primary = absf(err) <= cone and dist <= gun_range_m
 		fire_ticks += int(intent.fire_primary)
-		if flight.terrain != null and dist <= gun_range_m:
+		if dist <= gun_range_m and _is_lifted():
 			_point_at_height(intent, target.ground_height, aim.length())
 		if dist <= break_off_m:
 			_extending = true
@@ -152,9 +159,16 @@ func poll(tick: int) -> ControlIntent:
 	return _finish(intent)
 
 
+## True when a hill or a building holds the aircraft above the height of the attack run: level rounds pass over the
+## target there. On flat ground the aim assist lowers the barrel far enough.
+func _is_lifted() -> bool:
+	var flight: FlightModel = aircraft.flight
+	return aircraft.relief() != null or flight.position.y > flight.bands.height_of(attack_band) + LIFTED_M
+
+
 ## Low over a hill a bomb falls short of `break_off_m` (M8-34): there the run goes on to half the bomb's throw.
 func _bomb_break_off(throw_m: float) -> float:
-	return break_off_m if aircraft.flight.terrain == null else minf(break_off_m, throw_m * 0.5)
+	return break_off_m if aircraft.relief() == null else minf(break_off_m, throw_m * 0.5)
 
 
 ## True while glide bombs (`WeaponDef.guided`) released by this aircraft are still falling: they

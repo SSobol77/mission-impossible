@@ -328,6 +328,7 @@
   "SET_DIAGNOSTICS_COPIED": "Diagnostic info copied. Paste it into your bug report.",
   "SET_AUTO_FIRE": "Auto fire",
   "SET_AIM_ASSIST": "Aim assist",
+  "SET_GROUND_ASSIST": "Automatic pull-up",
   "SET_TILT_STEERING": "Tilt steering",
   "SET_LEFT_HANDED": "Left-handed layout",
   "SET_TOUCH_SCALE": "Touch control size",
@@ -672,6 +673,10 @@
   "SIGHT_MISSILES": "MISSILES: SEEKING",
   "SIGHT_MISSILES_LOCKING": "MISSILES: LOCKING %d%%",
   "SIGHT_MISSILES_LOCKED": "MISSILES: LOCKED",
+  "HUD_WARN_BOUNDS": "RETURN TO THE BATTLE AREA",
+  "HUD_WARN_LOW_HP": "LOW HP",
+  "HUD_WARN_MISSILE": "MISSILE",
+  "HUD_WARN_PULL_UP": "PULL UP!",
   "SIGHT_BOMBS": "BOMBS: %d",
   "SIGHT_GUNS": "GUNS: READY",
   "SIGHT_TARGET": "TARGET: %s (%s)",
@@ -756,6 +761,8 @@
   "MSG_M24_START": "Death Valley ahead. Cameras ready.",
   "MSG_M24_HILLS": "Keep a ridge between you and the SAM. It cannot see through rock.",
   "MSG_M24_RADAR_DOWN": "Radar down: the SAM now needs much longer to lock.",
-  "MSG_M24_DONE": "All four sites photographed. Come home."
+  "MSG_M24_DONE": "All four sites photographed. Come home.",
+  "SIDE_TITLE": "Choose your clan",
+  "SIDE_NOTE": "Both clans fly the same missions, each seen from its own side of the river. You can change the clan whenever you open the save."
  }
 }

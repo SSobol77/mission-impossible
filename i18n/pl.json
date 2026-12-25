@@ -328,6 +328,7 @@
   "SET_DIAGNOSTICS_COPIED": "Dane diagnostyczne skopiowane. Wklej je do zgłoszenia błędu.",
   "SET_AUTO_FIRE": "Automatyczny ogień",
   "SET_AIM_ASSIST": "Wspomaganie celowania",
+  "SET_GROUND_ASSIST": "Automatyczne wznoszenie",
   "SET_TILT_STEERING": "Sterowanie przechyłem",
   "SET_LEFT_HANDED": "Układ dla leworęcznych",
   "SET_TOUCH_SCALE": "Rozmiar przycisków dotykowych",
@@ -672,6 +673,10 @@
   "SIGHT_MISSILES": "RAKIETY: SZUKAM CELU",
   "SIGHT_MISSILES_LOCKING": "RAKIETY: NAMIERZANIE %d%%",
   "SIGHT_MISSILES_LOCKED": "RAKIETY: CEL NAMIERZONY",
+  "HUD_WARN_BOUNDS": "WRÓĆ DO STREFY WALKI",
+  "HUD_WARN_LOW_HP": "MAŁO HP",
+  "HUD_WARN_MISSILE": "RAKIETA",
+  "HUD_WARN_PULL_UP": "W GÓRĘ!",
   "SIGHT_BOMBS": "BOMBY: %d",
   "SIGHT_GUNS": "KARABINY: GOTOWE",
   "SIGHT_TARGET": "CEL: %s (%s)",
@@ -756,6 +761,8 @@
   "MSG_M24_START": "Przed nami Dolina Śmierci. Kamery gotowe.",
   "MSG_M24_HILLS": "Trzymaj grzbiet między sobą a SAM-em. Przez skałę nie widzi.",
   "MSG_M24_RADAR_DOWN": "Radar zniszczony: SAM potrzebuje teraz dużo więcej czasu na namiar.",
-  "MSG_M24_DONE": "Wszystkie cztery miejsca sfotografowane. Wracaj do bazy."
+  "MSG_M24_DONE": "Wszystkie cztery miejsca sfotografowane. Wracaj do bazy.",
+  "SIDE_TITLE": "Wybierz swój klan",
+  "SIDE_NOTE": "Oba klany latają te same misje, każdy ze swojej strony rzeki. Klan możesz zmienić przy każdym otwarciu zapisu."
  }
 }

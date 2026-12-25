@@ -150,9 +150,9 @@ func _spawn_aa(index: int) -> void:
 	gun.rotation.y = -atan2(to_center.x, -to_center.y)
 	sandbox.add_child(gun)
 	gun.projectile_pool = sandbox.projectile_pool
-	if gun.projectile_pool.relief != null:
-		gun.combat_target.ground_height = site.y
+	gun.combat_target.ground_height = site.y
 	sandbox.projectile_pool.register_target(gun.combat_target)
 	sandbox.combat_session.register_unit(gun, gun.health)
 	sandbox.combat_fx.watch_ground_unit(gun)
+	sandbox.obstacles.add_site(gun)
 	aa_guns.append(gun)

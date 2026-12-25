@@ -17,6 +17,8 @@ signal band_change_started(from_band: AltitudeBand.Band, to_band: AltitudeBand.B
 signal band_request_rejected(direction: int)
 signal loop_started
 signal roll_started
+## The pilot touched the ground or an obstacle and survived.
+signal grazed
 signal flares_released(charges_left: int, missiles_decoyed: int)
 ## A bomb release was refused (`BombBay.REASON_*`), e.g. pressed in the HIGH band.
 signal bomb_rejected(reason: StringName)
@@ -65,6 +67,8 @@ var mark_ability: MarkAbility
 var flare_charges: int = 0
 var input_source: InputSource = NullInputSource.new()
 var tick: int = 0
+## Collisions with the ground and obstacles; null for aircraft that keep clear by themselves (AI).
+var crash: CrashDetector
 ## Intent consumed in the last physics tick (read by missions, e.g. tutorial input checks).
 var last_intent: ControlIntent = ControlIntent.neutral()
 ## False while the instance is parked in a Spawner pool.
@@ -129,7 +133,10 @@ func _build_from_definition() -> void:
 	var errors: PackedStringArray = definition.validate()
 	if not errors.is_empty():
 		push_error("Aircraft %s: invalid definition: %s" % [definition.id, ", ".join(errors)])
+	var before: FlightModel = flight
 	flight = FlightModel.new(definition, band_heights, mission_bounds)
+	if before != null:
+		flight.take_map(before)
 	health.configure(float(definition.max_hp), float(definition.armor), definition.team)
 	combat_target.radius = definition.collision_radius
 	var old_gun: GunController = primary_gun
@@ -163,18 +170,20 @@ func _build_from_definition() -> void:
 	var sphere: SphereShape3D = SphereShape3D.new()
 	sphere.radius = definition.collision_radius
 	_collision_shape.shape = sphere
-	_apply_model()
+	var look: AircraftDef = HomeSide.look(definition)
+	_apply_model(look.model_scene)
 	_model_rest = _model.basis
 	visual = AircraftVisual.new()
-	visual.setup(_model, definition.model_lod1, definition.lod1_distance)
+	visual.setup(_model, look.model_lod1, look.lod1_distance)
+	HomeSide.paint(_model)
 	mounts = WeaponMounts.new()
 	mounts.build(
 		_model,
 		secondary_weapon(),
 		secondary_ammo_left(),
 		definition.team,
-		definition.hardpoints,
-		definition.lod1_distance if definition.model_lod1 != null else 0.0
+		look.hardpoints,
+		look.lod1_distance if look.model_lod1 != null else 0.0
 	)
 
 
@@ -183,6 +192,8 @@ func _build_from_definition() -> void:
 func place(ground_pos: Vector2, heading: float, start_band: int = -1) -> void:
 	flight.reset(ground_pos, heading, start_band)
 	tick = 0
+	if crash != null:
+		crash.reset()
 	combat_target.reset(ground_pos, flight.effective_band(), flight.position.y)
 	_apply_state()
 	reset_physics_interpolation()
@@ -226,6 +237,19 @@ func activate(ground_pos: Vector2, heading: float, start_band: int = -1) -> void
 	activation_changed.emit(true)
 
 
+## Switches collisions with the ground and with `obstacles` on (a pilot) or off (null: keeps clear by itself).
+func set_collisions(obstacles: ObstacleField) -> void:
+	crash = CrashDetector.new(obstacles) if obstacles != null else null
+	flight.guard = obstacles == null
+	if crash != null:
+		crash.grazed.connect(grazed.emit)
+
+
+## True when the pilot has to pull up now (HUD, cockpit tone).
+func must_pull_up() -> bool:
+	return crash != null and crash.pull_up and not is_destroyed()
+
+
 ## True while the special input is held on an aircraft whose ability is the recon camera.
 func camera_active() -> bool:
 	return definition.special_ability_id == RECON_CAMERA_ABILITY and last_intent.special and not is_destroyed()
@@ -248,6 +272,8 @@ func _physics_process(delta: float) -> void:
 	var velocity: Vector3 = flight.velocity()
 	combat_target.update(ground_pos, flight.effective_band(), Vector2(velocity.x, velocity.z))
 	combat_target.update_height(flight.position.y, flight.vertical_speed)
+	if crash != null:
+		crash.update(self, delta)
 	if drone != null and projectile_pool != null:
 		drone.update(delta, self, projectile_pool.targets())
 	if not health.is_dead():
@@ -479,11 +505,11 @@ func shown_nose() -> Vector3:
 	return -_model.get_global_transform_interpolated().basis.z.normalized()
 
 
-## Replaces the default `Model` child by the definition's model (spawn time, never in combat).
-func _apply_model() -> void:
-	if definition.model_scene == null:
+## Replaces the default `Model` child by `scene` (spawn time, never in combat).
+func _apply_model(scene: PackedScene) -> void:
+	if scene == null:
 		return
-	var replacement: Node3D = definition.model_scene.instantiate() as Node3D
+	var replacement: Node3D = scene.instantiate() as Node3D
 	if replacement == null:
 		push_error("Aircraft %s: model_scene root is not a Node3D" % definition.id)
 		return

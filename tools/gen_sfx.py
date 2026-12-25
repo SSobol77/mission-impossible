@@ -363,6 +363,18 @@ def lock_warn() -> Samples:
     return _normalize(_fade(tone, 0.005, 0.02), -7.0)
 
 
+def pull_up() -> Samples:
+    """Ground or obstacle ahead: two quick rising sweeps 500 -> 1100 Hz (upwards = pull up)."""
+    count = _n(0.13)
+    phase = 0.0
+    sweep: Samples = []
+    for i in range(count):
+        phase += 2.0 * math.pi * (500.0 + 600.0 * i / count) / RATE
+        sweep.append(math.sin(phase) + 0.3 * math.sin(2.0 * phase))
+    sweep = _fade(sweep, 0.005, 0.015)
+    return _normalize(sweep + [0.0] * _n(0.04) + sweep, -5.0)
+
+
 def msl_warn_loop() -> Samples:
     """Missile incoming: continuous fast two-tone warble 1600/1150 Hz, 0.4 s loop (4 x 0.1 s)."""
     seg = _n(0.1)
@@ -512,6 +524,7 @@ def _catalogue() -> dict[str, Callable[[], Samples]]:
     c["cockpit/sfx_neu_lock_tone.wav"] = lock_tone
     c["cockpit/sfx_neu_lock_warn.wav"] = lock_warn
     c["cockpit/sfx_neu_msl_warn_loop.wav"] = msl_warn_loop
+    c["cockpit/sfx_neu_pull_up.wav"] = pull_up
     c["cockpit/sfx_neu_radio_squelch_on.wav"] = radio_squelch_on
     c["cockpit/sfx_neu_radio_squelch_off.wav"] = radio_squelch_off
     for name, fn in (

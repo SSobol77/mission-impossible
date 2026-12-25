@@ -1,13 +1,13 @@
 # SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
-## UI-HUD-WARN (M3-12): warning banner (missile, low HP, out of bounds) with the warning icon; the
+## UI-HUD-WARN (M3-12): warning banner (pull up, missile, low HP, out of bounds) with the warning icon; the
 ## most urgent active warning is shown and pulses. Text + icon + pulse: colour is never the only
 ## carrier of meaning (docs/assets/14-ui.md §6).
 class_name HudWarningBanner
 extends HBoxContainer
 
-enum Warning { NONE, BOUNDS, LOW_HP, MISSILE }
+enum Warning { NONE, BOUNDS, LOW_HP, MISSILE, PULL_UP }
 
-const TEXT: PackedStringArray = ["", "RETURN TO THE BATTLE AREA", "LOW HP", "MISSILE"]
+const TEXT: PackedStringArray = ["", "HUD_WARN_BOUNDS", "HUD_WARN_LOW_HP", "HUD_WARN_MISSILE", "HUD_WARN_PULL_UP"]
 const ICON_SIZE: Vector2 = Vector2(36, 36)
 const SMALL_ICON_SHARE: float = 0.72
 const PULSE_HZ: float = 2.0
@@ -44,8 +44,10 @@ func _ready() -> void:
 	set_process(false)
 
 
-## Most urgent of the active warnings (MISSILE > LOW_HP > BOUNDS).
-static func most_urgent(missile: bool, low_hp: bool, out_of_bounds: bool) -> Warning:
+## Most urgent of the active warnings (PULL_UP > MISSILE > LOW_HP > BOUNDS).
+static func most_urgent(pull_up: bool, missile: bool, low_hp: bool, out_of_bounds: bool) -> Warning:
+	if pull_up:
+		return Warning.PULL_UP
 	if missile:
 		return Warning.MISSILE
 	if low_hp:
@@ -66,7 +68,7 @@ func set_warning(value: Warning) -> void:
 
 
 func current_text() -> String:
-	return _label.text if visible else ""
+	return tr(_label.text) if visible else ""
 
 
 func _process(delta: float) -> void:

@@ -104,8 +104,12 @@ func _switch_view() -> void:
 
 
 func _on_setting_changed(section: StringName, key: StringName, _value: Variant) -> void:
-	if section == &"controls" and key == &"flight_view" and _sandbox != null and _sandbox.is_node_ready():
+	if section != &"controls" or _sandbox == null or not _sandbox.is_node_ready():
+		return
+	if key == &"flight_view":
 		_apply_view(false)
+	elif key == &"ground_assist":
+		_sandbox.update_collisions()
 
 
 func _unhandled_input(event: InputEvent) -> void:

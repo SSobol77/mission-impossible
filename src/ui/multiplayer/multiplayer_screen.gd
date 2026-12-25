@@ -102,6 +102,8 @@ func _ready() -> void:
 		options |= NetMessage.Hello.OPTION_AIM_ASSIST
 	if Settings.get_value(&"controls", &"auto_fire"):
 		options |= NetMessage.Hello.OPTION_AUTO_FIRE
+	if Settings.get_value(&"controls", &"ground_assist"):
+		options |= NetMessage.Hello.OPTION_GROUND_ASSIST
 	link = DuelLink.new(DuelIdentity.hello(def, DuelIdentity.random_call_sign(), options))
 	link.accepted.connect(_on_accepted)
 	link.ended.connect(show_error)
@@ -209,7 +211,9 @@ func show_setup() -> void:
 	_drop_game()
 	link.stop()
 	var content: VBoxContainer = _page_column()
-	content.add_child(_box(_text("MP_SETUP_BODY")))
+	# A phone gives the height of the explanation to the pictures of the maps.
+	if not _compact:
+		content.add_child(_box(_text("MP_SETUP_BODY")))
 	var sides: DuelChoiceRow = DuelChoiceRow.new("TEAM_SIDE", "icon_callsign", _compact)
 	for side: Team.Faction in SIDES:
 		var icon: Texture2D = IconSet.unit_icon(&"fighter", side == Team.Faction.BLUE)
@@ -217,7 +221,7 @@ func show_setup() -> void:
 	content.add_child(_box(sides, true))
 	var maps: DuelChoiceRow = DuelChoiceRow.new("DOGFIGHT_MAP", "icon_globe", _compact)
 	for i: int in def.maps.size():
-		maps.add(def.maps[i].name_key, null, i == chosen_map(), _choose_map.bind(i))
+		maps.add_picture(def.maps[i].name_key, def.maps[i].picture, i == chosen_map(), _choose_map.bind(i))
 	content.add_child(_box(maps, true))
 	var open_button: Button = _action("MP_CREATE", show_hosting, UiWindowTheme.HOST_BUTTON, "icon_host")
 	_show(Page.SETUP, "MP_SETUP_TITLE", content, [open_button, _back_button("UI_BACK")])

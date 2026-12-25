@@ -180,6 +180,8 @@ func _open_session() -> void:
 			# Never replace an unreadable save: show the map read-only with the error.
 			error_text = tr("CAMPAIGN_LOAD_ERROR") % [slot, error_string(err)]
 	state = session.snapshot() if session != null else CampaignState.new()
+	# Already done by SceneRouter unless the map opened the slot itself.
+	HomeSide.apply(state.side)
 
 
 ## Shows `id` in the panel; Fly is enabled only for available or completed missions.
