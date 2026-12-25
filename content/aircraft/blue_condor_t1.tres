@@ -1,0 +1,55 @@
+[gd_resource type="Resource" script_class="AircraftDef" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://src/data/aircraft_def.gd" id="1_def"]
+[ext_resource type="PackedScene" path="res://assets/aircraft/blue/condor_t1/ac_blu_condor_t1.glb" id="2_model"]
+[ext_resource type="PackedScene" path="res://assets/aircraft/blue/condor_t1/ac_blu_condor_t1_lod1.glb" id="lod1_model"]
+[ext_resource type="PackedScene" path="res://assets/aircraft/blue/condor_t1/ac_blu_condor_t1_wreck.glb" id="wreck_model"]
+[ext_resource type="Resource" path="res://content/loadouts/condor_t1_standard.tres" id="10_lo"]
+[ext_resource type="Resource" path="res://content/loadouts/condor_t1_heavy.tres" id="11_lo"]
+[ext_resource type="Resource" path="res://content/loadouts/condor_t1_gunship.tres" id="12_lo"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"blue_condor_t1"
+name_key = &"AIRCRAFT_BLUE_CONDOR_T1"
+role = 2
+team = 0
+tier = 1
+upgrade_family = &"blue_bomber_t1"
+is_drone = false
+model_scene = ExtResource("2_model")
+model_lod1 = ExtResource("lod1_model")
+wreck_scene = ExtResource("wreck_model")
+min_speed = 36.0
+cruise_speed = 54.0
+max_speed = 75.0
+acceleration = 8.0
+deceleration = 10.0
+speed_return_rate = 6.0
+max_turn_rate = 42.0
+turn_factor_at_min_speed = 0.8
+turn_factor_at_max_speed = 0.7
+turn_response_time = 0.2
+max_bank_angle = 35.0
+bank_response_time = 0.3
+band_change_time = 1.6
+min_band = 0
+max_band = 2
+start_band = 1
+climb_rate = 50.0
+climb_response_time = 0.4
+loop_radius = 38.0
+roll_time = 2.2
+roll_radius = 8.0
+roll_shift = 16.0
+max_hp = 290
+armor = 6
+collision_radius = 12.0
+radar_range = 600.0
+secondary_weapon_id = &"bomb_250"
+secondary_ammo = 12
+turret_weapon_id = &"turret_mg"
+turret_arc_deg = 120.0
+special_ability_id = &"flares"
+special_charges = 2
+loadouts = Array[Resource]([ExtResource("10_lo"), ExtResource("11_lo"), ExtResource("12_lo")])

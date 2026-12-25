@@ -26376,6 +26376,7 @@ INSERT INTO "issue_dependencies" VALUES('M8-27','M8-26');
 INSERT INTO "issue_dependencies" VALUES('M8-28','M8-27');
 INSERT INTO "issue_dependencies" VALUES('M8-29','M8-27');
 INSERT INTO "issue_dependencies" VALUES('M8-30','M8-29');
+INSERT INTO "issue_dependencies" VALUES('M8-31','M8-30');
 INSERT INTO "issue_dependencies" VALUES('M9-02','M9-01');
 INSERT INTO "issue_dependencies" VALUES('M9-03','M9-02');
 INSERT INTO "issue_dependencies" VALUES('M9-04','M9-02');
@@ -26536,6 +26537,7 @@ INSERT INTO "issues" VALUES('M8-27','M8','New maps from the owner''s terrain mod
 INSERT INTO "issues" VALUES('M8-28','M8','Game builds on the owner''s computer, fewer GitHub Actions runs','["area:build", "prio:P0", "size:S", "type:infra"]',NULL,'done','2026-12-24T23:53:18+00:00');
 INSERT INTO "issues" VALUES('M8-29','M8','Blue T1 biplane from the owner''s model as a choice in the hangar','["area:art", "prio:P1", "size:M", "type:content"]',NULL,'done','2026-12-24T23:53:19+00:00');
 INSERT INTO "issues" VALUES('M8-30','M8','Free choice of aircraft in the hangar, with a recommended one','["area:ui", "prio:P0", "size:M", "type:feature"]',NULL,'done','2026-12-25T01:07:06+00:00');
+INSERT INTO "issues" VALUES('M8-31','M8','Four new Blue aircraft from the owner''s CC0 models','["area:art", "prio:P1", "size:L", "type:content"]',NULL,'in_progress','2026-12-25T01:30:57+00:00');
 CREATE TABLE meta (
     key   TEXT PRIMARY KEY,
     value TEXT NOT NULL
@@ -26751,6 +26753,7 @@ INSERT INTO "runs" VALUES(171,'M8-27','implementation','ssobol77/project-thread-
 INSERT INTO "runs" VALUES(172,'M8-28','implementation','ssobol77/project-thread-m2hn29','origin/main','2b693775f7124114ea3c99bea0d5a318817bcb05c6781cf47192ce98092543b9',NULL,'claude','2026-12-24T23:53:16+00:00','2026-12-24T23:53:18+00:00','done','Build workflows by hand or tag only, CI once per ready PR, short retention, docs/08 §8',NULL,NULL);
 INSERT INTO "runs" VALUES(173,'M8-29','implementation','ssobol77/project-thread-m2hn29','origin/main','2b693775f7124114ea3c99bea0d5a318817bcb05c6781cf47192ce98092543b9',NULL,'claude','2026-12-24T23:53:17+00:00','2026-12-24T23:53:19+00:00','done','Biplane from the owner''s model: model, definition with shared upgrades, hangar choice in 7 missions, names, credits, tests',NULL,NULL);
 INSERT INTO "runs" VALUES(174,'M8-30','implementation','ssobol77/project-thread-m2hn29','origin/main','dc8f781f3743e5b9d785980940d367986b454f92725d6d4c633f5c5c6ff9096c',NULL,'claude','2026-12-25T01:01:33+00:00','2026-12-25T01:07:06+00:00','done','Hangar offers every owned aircraft in every mission and marks the recommended one; camera pod for non-scouts, front-gun loadouts for bombers, wingmen of the recommended type; repo stays public in docs',NULL,NULL);
+INSERT INTO "runs" VALUES(175,'M8-31','implementation','ssobol77/project-thread-m2hn29',NULL,NULL,NULL,'claude','2026-12-25T01:30:57+00:00',NULL,NULL,'',NULL,NULL);
 CREATE TABLE symbols (
     path TEXT NOT NULL REFERENCES artifacts(path),
     name TEXT NOT NULL,
@@ -35165,5 +35168,5 @@ SELECT d.* FROM artifact_dependencies d
 LEFT JOIN artifacts a ON a.path = d.to_path AND a.status = 'active'
 WHERE a.path IS NULL;
 DELETE FROM "sqlite_sequence";
-INSERT INTO "sqlite_sequence" VALUES('runs',174);
+INSERT INTO "sqlite_sequence" VALUES('runs',175);
 COMMIT;

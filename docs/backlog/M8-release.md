@@ -469,3 +469,17 @@ the game recommends one, and the decision stays with the player.
 - [x] Photo missions can be won without the scout: other aircraft photograph automatically, slower than the scout.
 - [x] Missions against aircraft can be won with a bomber: a loadout with front guns, selected first there.
 - [x] Wingmen fly the recommended type when the player's choice is not one of the recommended aircraft.
+
+## [M8-31] Four new Blue aircraft from the owner's CC0 models
+labels: type:content, area:art, prio:P1, size:L
+depends: M8-30
+
+**Scope:** Owner request 2026-12-25 with five models, all CC0 by the owner's statement: a fighter with a laminar wing, a fighter with
+an elliptical wing, a light high-wing scout and a four-engine bomber join the hangar. The fifth model is a second, weaker version of the
+elliptical-wing fighter and stays out unless the owner asks for it.
+
+**Acceptance criteria**
+- [x] Every model keeps the budgets (LOD0 2,500, LOD1 600, wreck chunk 150 triangles) and carries no national markings.
+- [x] The player owns all four from the start and can choose them in every mission; no existing aircraft is replaced.
+- [x] Each flies differently from the aircraft whose upgrades it shares; the credit curve does not change.
+- [x] Names and pictures in four languages; sources and licence in `ASSETS_LICENSES.md`.

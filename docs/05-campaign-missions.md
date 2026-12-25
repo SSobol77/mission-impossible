@@ -304,7 +304,7 @@ rewards or prices change.
 
 - Cost side: every level of every track (engine, armour, weapons) of every Blue airframe the
   campaign gives the player: the tier-1 aircraft plus each `RewardDef.unlocks` entry (9 airframes).
-  Aircraft that share the upgrades of another one (`upgrade_family`, the biplane) are not counted.
+  Aircraft that share the upgrades of another one (`upgrade_family`: the biplane, Falcon, Goshawk, Stork and Condor) are not counted.
   With `economy.tres` costs 70, 120 and 200 that is 9 x 3 x 390 = 10,530 credits.
 - Income side: first completions only. Per mission: `base_credits + stars x per_star_credits +
   kills x per_kill_credits`, with stars at the star share being tested (3 stars x share) and kills

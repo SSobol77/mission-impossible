@@ -136,3 +136,28 @@ func test_biplane_shares_the_upgrades_of_the_fighter() -> void:
 	assert_float(economy.modified(biplane, state).max_speed).is_equal_approx(
 		biplane.max_speed + economy.speed_gain * 2.0, 0.001
 	)
+
+
+## Four more tier-1 aircraft (M8-31): each is better in one thing and worse in another than the aircraft of its family.
+func test_new_tier_one_aircraft_trade_one_quality_for_another() -> void:
+	var family: Dictionary[String, String] = {
+		"falcon": "fighter", "goshawk": "fighter", "stork": "scout", "condor": "bomber"
+	}
+	for aircraft_name: String in family:
+		var def: AircraftDef = load("res://content/aircraft/blue_%s_t1.tres" % aircraft_name)
+		var base: AircraftDef = _def("blue", family[aircraft_name], 1)
+		assert_array(def.validate()).override_failure_message(aircraft_name).is_empty()
+		assert_int(def.role).is_equal(base.role)
+		assert_int(def.tier).is_equal(1)
+		assert_str(String(def.upgrade_id())).is_equal(String(base.id))
+		assert_bool(AircraftUnlocks.has_id(AircraftUnlocks.roster().aircraft, def.id)).is_true()
+		assert_str(tr(def.name_key)).is_not_equal(String(def.name_key))
+		var faster: bool = def.max_speed > base.max_speed
+		assert_bool(def.max_turn_rate < base.max_turn_rate).override_failure_message(aircraft_name).is_equal(
+			faster or def.max_hp > base.max_hp
+		)
+	var condor: AircraftDef = load("res://content/aircraft/blue_condor_t1.tres")
+	var pelican: AircraftDef = _def("blue", "bomber", 1)
+	assert_int(condor.secondary_ammo).is_greater(pelican.secondary_ammo)
+	assert_float(condor.max_speed).is_less(pelican.max_speed)
+	assert_str(String(condor.gun_loadout_id())).is_equal("condor_t1_gunship")

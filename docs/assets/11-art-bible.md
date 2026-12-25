@@ -100,6 +100,9 @@ source, see `ASSETS_LICENSES.md`): same triangle budgets, but its own 1024² atl
 Such a model brings `<model>_material.tres` (mapped in the `.import` files) and `<model>_dmg.tres`, which
 `AircraftVisual` uses for the `_dmg` state in place of the palette one.
 The Blue T1 biplane (M8-29, `assets/aircraft/blue/biplane_t1/`, CC-BY-4.0 source) follows the same rules.
+So do the Falcon, Goshawk, Stork and Condor (M8-31, `assets/aircraft/blue/{falcon,goshawk,stork,condor}_t1/`, CC0 sources).
+Their colours and ambient occlusion are baked from the detailed source model into the atlas. The game uses its own names:
+the names of real aircraft can be trademarks.
 
 ## 5. Drones
 

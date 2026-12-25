@@ -31,6 +31,7 @@ const COMPACT_PLATE_WIDTH: float = 236.0
 const DETAILS_WIDTH: Vector2 = Vector2(479, 340)
 ## Side view on a phone button, dp.
 const SIDE_VIEW_BADGE: Vector2 = Vector2(42, 24)
+const SIDE_VIEW_WIDE: Vector2 = Vector2(58, 33)
 const AIRCRAFT_BUTTON_HEIGHT: Vector2 = Vector2(132, UiKit.TOUCH_TARGET)
 ## Least width of the stat bars and of their captions.
 const STAT_BAR_WIDTH: Vector2 = Vector2(80, 40)
@@ -89,6 +90,7 @@ var _weapons: Label
 var _bars: Dictionary[StringName, ProgressBar] = {}
 var _loadout_box: VBoxContainer
 var _loadout_group: ButtonGroup
+var _list_scroll: ScrollContainer = null
 var _captions: Dictionary[StringName, Label] = {}
 var _lamps: Dictionary[String, Array] = {}
 var _stage: HangarStage
@@ -205,6 +207,8 @@ func select_aircraft(aircraft_id: StringName) -> bool:
 			_show_model(def)
 			for id: StringName in aircraft_buttons:
 				aircraft_buttons[id].button_pressed = id == aircraft_id
+				if id == aircraft_id and _list_scroll != null and _list_scroll.is_inside_tree():
+					_list_scroll.ensure_control_visible.call_deferred(aircraft_buttons[id])
 				if not compact:
 					_captions[id].visible = id == aircraft_id or aircraft_buttons[id].disabled
 			return true
@@ -432,6 +436,7 @@ func _build_list() -> MarginContainer:
 	panel.theme_type_variation = UiScreenTheme.LIST_PANEL
 	column.add_child(panel)
 	var scroll: ScrollContainer = UiKit.scroll_area()
+	_list_scroll = scroll
 	panel.add_child(scroll)
 	var inner: MarginContainer = MarginContainer.new()
 	inner.theme_type_variation = &"" if compact else UiScreenTheme.LIST_MARGIN
@@ -484,11 +489,11 @@ func _aircraft_button(def: AircraftDef) -> Button:
 	var role: String = AircraftDef.Role.keys()[def.role]
 	var icon: Texture2D = IconSet.unit_icon(StringName(role.to_lower()), def.team == Team.Faction.BLUE)
 	var icon_size: Vector2 = Vector2.ONE * (30.0 if show_tier else _fit(Vector2(60, 44)))
-	if compact and same_tier > 1:
+	if same_tier > 1:
 		var side: Texture2D = BriefingScreen.side_view(def)
 		if side != null:
 			icon = side
-			icon_size = SIDE_VIEW_BADGE
+			icon_size = SIDE_VIEW_BADGE if compact else SIDE_VIEW_WIDE
 	var icon_rect: TextureRect = UiScreenTheme.image(icon, icon_size)
 	badge.add_child(icon_rect)
 	var caption: Label = UiKit.label(tr(&"HANGAR_ACTIVE"), UiScreenTheme.BADGE)
