@@ -127,6 +127,7 @@ static func angle_between_deg(a: Vector2, b: Vector2) -> float:
 
 ## Hostile, alive target that `weapon` can hit, within `max_range` and whose intercept direction
 ## is within `cone_deg` of `forward`; the smallest angle wins (ties: nearest). Null if none.
+## Targets behind a hill do not count.
 static func pick_target(
 	muzzle: MuzzleState,
 	forward: Vector2,
@@ -161,7 +162,8 @@ static func pick_target(
 			angle = Vector2(angle, rad_to_deg(elevation_of(dir) - muzzle.elevation)).length()
 		if reach == Reach.ANY_HEIGHT and target.is_ground:
 			angle += GROUND_PENALTY_DEG
-		if angle < best_angle or (is_equal_approx(angle, best_angle) and dist < best_dist):
+		var better: bool = angle < best_angle or (is_equal_approx(angle, best_angle) and dist < best_dist)
+		if better and muzzle.sees(target):
 			best = target
 			best_angle = angle
 			best_dist = dist

@@ -33,6 +33,16 @@ class TerrainMapsTest(unittest.TestCase):
             # Below the HIGH band (300 m), so every aircraft can still climb and dive over the peaks.
             self.assertLess(floor.max(), 280.0, spec.key)
 
+    def test_ground_heights_follow_the_terrain_below_the_flight_floor(self) -> None:
+        for spec in self.maps:
+            ground = gt.ground_grid(spec.grid)
+            axis = np.arange(-2100.0, 2101.0, 13.0)
+            x, z = np.meshgrid(axis, axis)
+            here = gt.bilinear(ground, x, z, gt.FLOOR_HALF)
+            error = np.abs(here - gt.bilinear(spec.grid, x, z, gt.HALF))
+            self.assertLess(np.percentile(error, 99), 3.0, spec.key)
+            self.assertGreater((gt.bilinear(gt.flight_floor(spec.grid), x, z, gt.FLOOR_HALF) - here).min(), 12.0, spec.key)
+
     def test_relief_has_hills_in_the_flying_area(self) -> None:
         for spec in self.maps:
             inner = spec.grid[32:-32, 32:-32]

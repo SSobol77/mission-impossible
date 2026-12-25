@@ -361,7 +361,12 @@ func _fly_attack(intent: ControlIntent) -> void:
 	var nose: Vector2 = Vector2(aircraft.flight.forward().x, aircraft.flight.forward().z)
 	var off_angle: float = AimSolver.angle_between_deg(nose, aim)
 	var same_band: bool = weapon.can_hit_band(aircraft.flight.effective_band(), target.band)
-	intent.fire_primary = same_band and dist <= weapon.range_m and off_angle <= profile.gun_fire_cone_deg
+	intent.fire_primary = (
+		same_band
+		and dist <= weapon.range_m
+		and off_angle <= profile.gun_fire_cone_deg
+		and (aircraft.relief() == null or aircraft.muzzle_now().sees(target))
+	)
 	var launcher: MissileLauncher = aircraft.missile_launcher
 	if (
 		profile.uses_missiles

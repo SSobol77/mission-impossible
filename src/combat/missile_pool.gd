@@ -17,6 +17,8 @@ extends Node3D
 signal missile_hit(target: CombatTarget, applied: float, weapon: WeaponDef, at: Vector2)
 signal missile_expired(at: Vector2)
 signal missile_decoyed(at: Vector2)
+## A missile flew into a hillside (M8-32).
+signal ground_struck(at: Vector2)
 
 const PHYSICS_PRIORITY: int = 100
 ## Vertical speed used to follow a target into an adjacent band (presentation and band switch).
@@ -36,6 +38,8 @@ const TRAIL_WIDTH_TAIL: float = 2.5
 ## A missile launched while the cap is full flies without a trail. 0 = unlimited.
 @export_range(0, 512) var max_trails: int = 0
 
+## Hills of the map (M8-32); null = missiles never meet the ground.
+var relief: TerrainFloorDef
 var dropped_count: int = 0
 
 var _pos: PackedVector2Array
@@ -258,6 +262,10 @@ func step(delta: float) -> void:
 				_resolve_hit(slot, target, p0.lerp(p1, s))
 				_release(i)
 				continue
+		if relief != null and _height[slot] <= relief.height_at(p1.x, p1.y):
+			ground_struck.emit(p1)
+			_release(i)
+			continue
 		_pos[slot] = p1
 		_life[slot] -= delta
 		if _life[slot] <= 0.0:

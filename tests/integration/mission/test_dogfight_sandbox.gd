@@ -155,3 +155,41 @@ func test_default_map_is_flat() -> void:
 	_load({"fighters": 1})
 	assert_str(_sandbox.map.scene_file_path).is_equal("res://content/missions/test_flight/map.tscn")
 	assert_object(_sandbox.aircraft.flight.terrain).is_null()
+
+
+func test_hills_reach_every_weapon_and_a_gun_behind_a_hill_holds_fire() -> void:
+	_load({"map": "green_plateau", "fighters": 1, "aa_guns": 6})
+	var relief: TerrainFloorDef = _sandbox.projectile_pool.relief
+	assert_object(relief).is_not_null()
+	assert_object(_sandbox.missile_pool.relief).is_same(relief)
+	assert_object(_sandbox.aircraft.relief()).is_same(relief)
+	var hidden: int = 0
+	var fired: int = 0
+	for gun: AaGun in _director.aa_guns:
+		assert_float(gun.combat_target.ground_height).is_equal(gun.global_position.y)
+		var pilot: CombatTarget = _sandbox.aircraft.combat_target
+		for step: int in 24:
+			var at: Vector2 = gun.ground_origin() + Vector2.from_angle(step * TAU / 24.0) * 450.0
+			var height: float = _sandbox.aircraft.flight.terrain.height_at(at.x, at.y)
+			pilot.reset(at, AltitudeBand.Band.LOW, height)
+			_director.enemies[0].combat_target.reset(Vector2(9000, 9000), AltitudeBand.Band.LOW, 30.0)
+			gun.current_target = null
+			var before: int = gun.gun.rounds_fired_total
+			var struck: Array[Vector2] = []
+			var count_strike: Callable = func(where: Vector2) -> void: struck.append(where)
+			_sandbox.projectile_pool.ground_struck.connect(count_strike)
+			for i: int in 240:
+				gun._physics_process(DT)
+				_sandbox.projectile_pool.step(DT)
+			_sandbox.projectile_pool.ground_struck.disconnect(count_strike)
+			var shots: int = gun.gun.rounds_fired_total - before
+			fired += shots
+			if not gun.sees(pilot):
+				hidden += 1
+				assert_int(shots).is_equal(0)
+			else:
+				# Aimed rounds clear the ground the line of sight clears; a few graze a slope.
+				assert_int(struck.size()).is_less_equal(maxi(shots / 4, 1))
+			_sandbox.aircraft.health.revive()
+	assert_int(fired).is_greater(0)
+	assert_int(hidden).is_greater(0)

@@ -48,6 +48,7 @@ func update(
 	_muzzle.climb = muzzle.climb
 	_muzzle.team = muzzle.team
 	_muzzle.shooter = muzzle.shooter
+	_muzzle.relief = muzzle.relief
 	_muzzle.forward = rear
 	if target != null:
 		var dir: Vector2 = AimSolver.intercept_direction(

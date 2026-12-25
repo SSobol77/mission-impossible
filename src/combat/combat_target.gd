@@ -28,6 +28,8 @@ var locks: int = 0
 var incoming_missiles: int = 0
 ## True for ground units (hit by bombs and ground-attack weapons, not by air-to-air rules).
 var is_ground: bool = false
+## Height of the ground under a ground unit on a map with hills (M8-32); 0 on flat maps.
+var ground_height: float = 0.0
 ## SAM sites currently locked on this unit; a subset of `locks` (HUD says "SAM LOCK", M4-05).
 var sam_locks: int = 0
 ## Radar stations of each team (index = Team.Faction) currently tracking this unit (M4-05).
@@ -75,9 +77,14 @@ func reset(p_ground_pos: Vector2, p_band: AltitudeBand.Band, p_height: float = N
 	vertical_speed = 0.0
 
 
-## Height at which rounds must arrive: ground units stand at 0, NAN = unknown.
+## Height at which rounds must arrive: the ground for ground units, NAN = unknown.
 func aim_height() -> float:
-	return 0.0 if is_ground else height
+	return ground_height if is_ground else height
+
+
+## Position in space at which rounds must arrive.
+func aim_point() -> Vector3:
+	return Vector3(ground_pos.x, aim_height(), ground_pos.y)
 
 
 func change_threat(lock_delta: int, incoming_delta: int) -> void:

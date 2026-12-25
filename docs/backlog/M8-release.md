@@ -483,3 +483,17 @@ elliptical-wing fighter and stays out unless the owner asks for it.
 - [x] The player owns all four from the start and can choose them in every mission; no existing aircraft is replaced.
 - [x] Each flies differently from the aircraft whose upgrades it shares; the credit curve does not change.
 - [x] Names and pictures in four languages; sources and licence in `ASSETS_LICENSES.md`.
+
+## [M8-32] Hills give cover on the new Dogfight maps
+labels: type:feature, area:combat, prio:P1, size:M
+depends: M8-31
+
+**Scope:** Follow-up of M8-27 (known gap in `docs/03-architecture.md` §4.3.4): on Green Plateau and Death Valley guns, missiles and bombs
+ignored the hills, and guns standing on a hill were hit as if they stood at height 0.
+
+**Acceptance criteria**
+- [x] Rounds and missiles end at a hillside, with an effect at the height of the ground.
+- [x] Bombs land on the slope they meet; the bomb sight shows that point.
+- [x] AA guns, seekers, aim assist, the mark and AI pilots need a free line of sight to the target.
+- [x] AA guns on a hill are hit at their real height, and their rounds rise from the gun to the target.
+- [x] Maps without relief (missions, duels) behave exactly as before.

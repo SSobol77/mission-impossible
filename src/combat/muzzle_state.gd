@@ -18,7 +18,16 @@ var height: float = NAN
 var team: Team.Faction = Team.Faction.NEUTRAL
 ## Node that owns the weapon (kill credit, self-hit exclusion); may be null in tests.
 var shooter: Node
+## Hills of the map (M8-32); null on flat maps.
+var relief: TerrainFloorDef
 
 
 func shooter_id() -> int:
 	return shooter.get_instance_id() if shooter != null else 0
+
+
+## False when a hill stands between the shooter and `target`. Unknown heights count as free.
+func sees(target: CombatTarget) -> bool:
+	if relief == null or is_nan(height + target.aim_height()):
+		return true
+	return not relief.hides(Vector3(origin.x, height, origin.y), target.aim_point())

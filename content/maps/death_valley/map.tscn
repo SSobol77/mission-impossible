@@ -17,6 +17,7 @@
 [ext_resource type="PackedScene" path="res://assets/env/tree_pack/props/env_neu_tree_pack_bush_a.glb" id="15_r"]
 [ext_resource type="PackedScene" path="res://assets/env/tree_pack/props/env_neu_tree_pack_bush_b.glb" id="16_r"]
 [ext_resource type="Resource" path="res://content/maps/death_valley/flight_floor.tres" id="floor_r"]
+[ext_resource type="Resource" path="res://content/maps/death_valley/relief.tres" id="relief_r"]
 
 [sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
 sky_top_color = Color(0.25, 0.42, 0.68, 1)
@@ -48,6 +49,7 @@ fog_sky_affect = 0.0
 [node name="DeathValley" type="Node3D"]
 metadata/bounds = ExtResource("3_r")
 metadata/flight_floor = ExtResource("floor_r")
+metadata/relief = ExtResource("relief_r")
 metadata/biome = "death_valley"
 metadata/lighting = "day"
 metadata/landmark_height_m = 287.7
