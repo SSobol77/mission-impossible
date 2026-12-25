@@ -33,6 +33,7 @@ const EXP_GND_L: StringName = &"SFX-EXP-GND-L"
 const LOCK_TONE: StringName = &"SFX-LOCK-TONE"
 const LOCK_WARN: StringName = &"SFX-LOCK-WARN"
 const MSL_WARN: StringName = &"SFX-MSL-WARN"
+const PULL_UP: StringName = &"SFX-PULL-UP"
 ## Radio key-up / un-key around every radio line (M7-07), on the Voice bus.
 const RADIO_SQUELCH_ON: StringName = &"SFX-RADIO-SQUELCH-ON"
 const RADIO_SQUELCH_OFF: StringName = &"SFX-RADIO-SQUELCH-OFF"
@@ -262,6 +263,7 @@ static func _build() -> void:
 	_add(LOCK_TONE, _files("cockpit/sfx_neu_lock_tone", 0), AudioDirector.Priority.THREAT, cockpit, -10.0, 0.0)
 	_add(LOCK_WARN, _files("cockpit/sfx_neu_lock_warn", 0), AudioDirector.Priority.THREAT, cockpit, -8.0, 0.0)
 	_add(MSL_WARN, _files("cockpit/sfx_neu_msl_warn_loop", 0), AudioDirector.Priority.THREAT, cockpit, -8.0, 0.0)
+	_add(PULL_UP, _files("cockpit/sfx_neu_pull_up", 0), AudioDirector.Priority.THREAT, cockpit, -6.0, 0.0)
 	var voice: StringName = AudioDirector.BUS_VOICE
 	var radio: int = AudioDirector.Priority.PLAYER
 	_add(RADIO_SQUELCH_ON, _files("cockpit/sfx_neu_radio_squelch_on", 0), radio, voice, -6.0, 0.03)

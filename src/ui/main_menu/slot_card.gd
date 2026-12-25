@@ -44,6 +44,8 @@ func _init(slot: int, p_info: SlotPicker.SlotInfo, compact: bool) -> void:
 	add_child(_column)
 	var title: Label = _label(tr("SLOT_TITLE") % slot, UiWindowTheme.CARD_TITLE)
 	title.uppercase = true
+	if info.has_campaign():
+		title.text = "%s · %s" % [title.text, tr(Team.name_key(info.side))]
 	_column.add_child(title)
 	if info.has_campaign():
 		_add_campaign()

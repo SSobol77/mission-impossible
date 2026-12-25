@@ -146,9 +146,12 @@ func _start_next() -> void:
 		_pilot.projectile_speed = gun.projectile_speed
 	if not bombs:
 		# A bomber keeps bombing under attack (turret, flares and wingmen defend it); others turn to fight.
-		var profile: AiProfileDef = load(DEFENDER_PROFILE) as AiProfileDef
+		# A player with a damaged aircraft and no wingmen fights on; the AI profile would keep away for good.
+		var profile: AiProfileDef = (load(DEFENDER_PROFILE) as AiProfileDef).duplicate() as AiProfileDef
+		profile.break_off_hp_ratio = 0.0
 		_pilot.defender = AiInputSource.new(_sandbox.aircraft, profile, Rng.stream(&"probe_defender"))
 		_pilot.threat_check = _air_threat
+		_pilot.defender_patrols = _escort_group != &""
 	if _no_weapons:
 		_pilot.gun_range_m = 0.0
 		_pilot.release_radius_m = -1.0

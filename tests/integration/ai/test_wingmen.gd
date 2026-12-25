@@ -168,3 +168,14 @@ func test_attack_without_a_target_falls_back_to_cover() -> void:
 	assert_int(_squad.alive_count()).is_equal(1)
 	_squad.wingmen[0].health.apply_damage(DamageInfo.new(100000.0, DamageInfo.Type.EXPLOSIVE, Team.Faction.RED))
 	assert_int(_squad.alive_count()).is_equal(0)
+
+
+## Bombers under escort carry front guns (M8-33), but their peaceful profile never attacks.
+func test_escorted_bomber_holds_its_course() -> void:
+	var bomber: Aircraft = _spawn("res://content/aircraft/blue_bomber_t1.tres", Vector2.ZERO, 0.0)
+	var enemy: Aircraft = _spawn(RED_FIGHTER, Vector2(0.0, -40.0), 0.0)
+	var profile: AiProfileDef = load("res://content/ai/red_bomber.tres")
+	var pilot: AiInputSource = AiInputSource.new(bomber, profile, Rng.stream(&"escort"))
+	pilot.target = enemy.combat_target
+	assert_object(bomber.primary_gun).is_not_null()
+	assert_float(pilot.score(AiInputSource.State.ATTACK)).is_equal(0.0)

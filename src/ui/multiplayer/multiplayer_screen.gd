@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
-## Multiplayer screens (M9-06): host, join, address code, lobby, duel, result and every failure of
+## Multiplayer screens (M9-06): host, side and map (M9-13), join, address code, lobby, duel, result and every failure of
 ## docs/12-multiplayer.md §5. One page at a time; the duel runs in a DuelGame child under the pages.
 ##
 ## Sockets are open only while this screen needs them: hosting, searching, or a session. A network
@@ -11,7 +11,7 @@ extends Control
 signal navigation_requested(path: String)
 signal page_changed(page: Page)
 
-enum Page { HOME, HOSTING, JOIN, CODE, CONNECTING, LOBBY, PLAYING, LEAVE, RESULT, ERROR }
+enum Page { HOME, SETUP, HOSTING, JOIN, CODE, CONNECTING, LOBBY, PLAYING, LEAVE, RESULT, ERROR }
 
 const PATH: String = "res://src/ui/multiplayer/multiplayer.tscn"
 const MAIN_MENU: String = "res://src/ui/main_menu/main_menu.tscn"
@@ -56,6 +56,8 @@ const LINK_ICONS: Dictionary[StringName, String] = {
 	LINK_WIFI: "icon_wifi", LINK_INTERNET: "icon_globe", &"bluetooth": "icon_bluetooth"
 }
 
+const SIDES: Array[Team.Faction] = [Team.Faction.BLUE, Team.Faction.RED]
+
 ## False in tests: the way back to the main menu is only reported.
 var navigate: bool = true
 var def: DuelDef = DUEL
@@ -85,6 +87,8 @@ var _was_host: bool = false
 var _home_body: Label
 var _room_body: Label
 var _room_code: Label
+## Map scene that loads in the background after the handshake; "" = none.
+var _loading_map: String = ""
 
 @onready var _background: TextureRect = %Background
 @onready var _pages: CanvasLayer = %Pages
@@ -98,6 +102,8 @@ func _ready() -> void:
 		options |= NetMessage.Hello.OPTION_AIM_ASSIST
 	if Settings.get_value(&"controls", &"auto_fire"):
 		options |= NetMessage.Hello.OPTION_AUTO_FIRE
+	if Settings.get_value(&"controls", &"ground_assist"):
+		options |= NetMessage.Hello.OPTION_GROUND_ASSIST
 	link = DuelLink.new(DuelIdentity.hello(def, DuelIdentity.random_call_sign(), options))
 	link.accepted.connect(_on_accepted)
 	link.ended.connect(show_error)
@@ -112,6 +118,7 @@ func _exit_tree() -> void:
 
 func _physics_process(_delta: float) -> void:
 	link.poll()
+	_poll_map()
 
 
 func _input(event: InputEvent) -> void:
@@ -187,20 +194,66 @@ func show_home() -> void:
 	# The call-sign plate sits on the lower edge of the connection box.
 	var group: VBoxContainer = VBoxContainer.new()
 	group.theme_type_variation = UiScreenTheme.small(UiWindowTheme.OVERLAP, _compact)
-	var link_row: HFlowContainer = _link_row()
+	var link_row: DuelChoiceRow = _link_row()
 	var links: PanelContainer = _box(link_row, true)
 	links.custom_minimum_size.y = COMPACT_LINK_BOX_HEIGHT if _compact else LINK_BOX_HEIGHT
 	link_row.size_flags_vertical = Control.SIZE_SHRINK_BEGIN if _compact else Control.SIZE_SHRINK_CENTER
 	group.add_child(links)
 	group.add_child(_call_sign_plate())
 	content.add_child(group)
-	var host_button: Button = _action("MP_HOST", show_hosting, UiWindowTheme.HOST_BUTTON, "icon_host")
+	var host_button: Button = _action("MP_HOST", show_setup, UiWindowTheme.HOST_BUTTON, "icon_host")
 	var join_button: Button = _action("MP_JOIN", show_join, UiWindowTheme.GOLD_BUTTON, "icon_join")
 	_show(Page.HOME, "MENU_MULTIPLAYER", content, [host_button, join_button, _back_button("UI_BACK")])
 
 
+## The host chooses for both players; the choice is kept for the next game.
+func show_setup() -> void:
+	_drop_game()
+	link.stop()
+	var content: VBoxContainer = _page_column()
+	# A phone gives the height of the explanation to the pictures of the maps.
+	if not _compact:
+		content.add_child(_box(_text("MP_SETUP_BODY")))
+	var sides: DuelChoiceRow = DuelChoiceRow.new("TEAM_SIDE", "icon_callsign", _compact)
+	for side: Team.Faction in SIDES:
+		var icon: Texture2D = IconSet.unit_icon(&"fighter", side == Team.Faction.BLUE)
+		sides.add(Team.name_key(side), icon, side == chosen_side(), _choose_side.bind(side))
+	content.add_child(_box(sides, true))
+	var maps: DuelChoiceRow = DuelChoiceRow.new("DOGFIGHT_MAP", "icon_globe", _compact)
+	for i: int in def.maps.size():
+		maps.add_picture(def.maps[i].name_key, def.maps[i].picture, i == chosen_map(), _choose_map.bind(i))
+	content.add_child(_box(maps, true))
+	var open_button: Button = _action("MP_CREATE", show_hosting, UiWindowTheme.HOST_BUTTON, "icon_host")
+	_show(Page.SETUP, "MP_SETUP_TITLE", content, [open_button, _back_button("UI_BACK")])
+
+
+func chosen_side() -> Team.Faction:
+	return Team.side_of(str(Settings.get_value(&"multiplayer", &"side")))
+
+
+## Index in `def.maps`; an id that is gone falls back to the first map.
+func chosen_map() -> int:
+	var id: String = str(Settings.get_value(&"multiplayer", &"map"))
+	for i: int in def.maps.size():
+		if String(def.maps[i].id) == id:
+			return i
+	return 0
+
+
+func _choose_side(side: Team.Faction) -> void:
+	UiSounds.play(UiSounds.CONFIRM)
+	Settings.set_value(&"multiplayer", &"side", StringName(Team.name_of(side)))
+
+
+func _choose_map(index: int) -> void:
+	UiSounds.play(UiSounds.CONFIRM)
+	Settings.set_value(&"multiplayer", &"map", def.maps[index].id)
+
+
 func show_hosting() -> void:
 	_prepare(true)
+	link.guest_team = Team.opponent(chosen_side())
+	link.map_index = chosen_map()
 	var problem: StringName = link.host_online() if is_online() else link.host()
 	if problem != &"":
 		show_error(problem)
@@ -309,7 +362,8 @@ func show_error(reason: StringName) -> void:
 func _show_lobby() -> void:
 	var content: VBoxContainer = _page_column()
 	var minutes: int = roundi(def.time_limit / 60.0)
-	content.add_child(_box(_text(tr("MP_RULES") % [def.score_limit, minutes])))
+	var choice: Array[String] = [tr(def.map(game.session.map_index).name_key), tr(Team.name_key(game.local_team()))]
+	content.add_child(_box(_text(tr("MP_LOBBY_CHOICE") % choice + "\n" + tr("MP_RULES") % [def.score_limit, minutes])))
 	_add_ready_line(content)
 	_show(Page.LOBBY, "MP_LOBBY_TITLE", content, [_ready_button, _back_button("MP_LEAVE")])
 	_refresh_ready()
@@ -351,7 +405,34 @@ func _resume() -> void:
 # --- Session ---
 
 
+## Both sides know the map now. It loads in the background, so that the link stays alive; until then
+## the waiting page stays.
 func _on_accepted() -> void:
+	_loading_map = def.map(link.session.map_index).map_path
+	if ResourceLoader.load_threaded_request(_loading_map, "PackedScene") != OK:
+		_loading_map = ""
+		link.stop()
+		show_error(NetSession.REASON_CONTENT)
+
+
+func _poll_map() -> void:
+	if _loading_map == "":
+		return
+	if ResourceLoader.load_threaded_get_status(_loading_map) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+		return
+	# Also collects a load whose session has ended meanwhile.
+	var scene: PackedScene = ResourceLoader.load_threaded_get(_loading_map) as PackedScene
+	_loading_map = ""
+	if link.session == null or link.session.state != NetSession.State.LOADING:
+		return
+	if scene == null:
+		link.stop()
+		show_error(NetSession.REASON_CONTENT)
+		return
+	_open_lobby()
+
+
+func _open_lobby() -> void:
 	link.is_session_driven = true
 	_controls = DuelControls.new(DeviceInputSource.new())
 	game = DuelGame.new(link.session, def, _controls)
@@ -603,44 +684,17 @@ func _code_display(caption: String, code: Control) -> PanelContainer:
 	return display
 
 
-## Caption and choices side by side; large text on a small screen puts the caption above the choices.
-func _link_row() -> HFlowContainer:
-	var flow: HFlowContainer = HFlowContainer.new()
-	flow.theme_type_variation = UiWindowTheme.LINK_FLOW
-	flow.alignment = FlowContainer.ALIGNMENT_CENTER
-	var heading: HBoxContainer = UiKit.hbox()
-	flow.add_child(heading)
-	heading.add_child(_icon("icon_antenna"))
-	(heading.get_child(0) as CanvasItem).self_modulate = UiWindowTheme.GREY
-	var caption: Label = UiKit.label("MP_CONNECTION", UiScreenTheme.small(UiWindowTheme.CAPTION, _compact))
-	caption.uppercase = true
-	caption.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	heading.add_child(caption)
-	heading.add_child(VSeparator.new())
-	var row: HBoxContainer = UiKit.hbox()
-	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	flow.add_child(row)
-	var group: ButtonGroup = ButtonGroup.new()
+func _link_row() -> DuelChoiceRow:
+	var row: DuelChoiceRow = DuelChoiceRow.new("MP_CONNECTION", "icon_antenna", _compact)
 	var has_choice: bool = link.is_internet_available()
+	var current: StringName = LINK_INTERNET if is_online() else LINK_WIFI
 	for kind: StringName in LINK_KEYS:
-		var choice: Button = Button.new()
-		choice.name = LINK_KEYS[kind]
-		choice.text = LINK_KEYS[kind]
-		choice.icon = UiScreenTheme.picture(LINK_ICONS[kind])
-		choice.theme_type_variation = UiWindowTheme.LINK_BUTTON
-		choice.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-		choice.custom_minimum_size.y = UiKit.TOUCH_TARGET
-		choice.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		choice.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		choice.toggle_mode = true
-		choice.button_group = group
-		choice.button_pressed = kind == (LINK_INTERNET if is_online() else LINK_WIFI)
+		var icon: Texture2D = UiScreenTheme.picture(LINK_ICONS[kind])
+		var choice: Button = row.add(LINK_KEYS[kind], icon, kind == current, _choose_link.bind(kind))
 		choice.disabled = kind != LINK_WIFI and not (kind == LINK_INTERNET and has_choice)
 		# With one possible choice there is nothing to reach with a gamepad.
 		choice.focus_mode = Control.FOCUS_ALL if has_choice and not choice.disabled else Control.FOCUS_NONE
-		choice.pressed.connect(_choose_link.bind(kind))
-		row.add_child(choice)
-	return flow
+	return row
 
 
 func _choose_link(kind: StringName) -> void:

@@ -43,10 +43,11 @@ func _samples() -> Array[NetMessage]:
 	var welcome: NetMessage.Welcome = NetMessage.Welcome.new()
 	welcome.match_seed = -5000000000
 	welcome.call_sign = 4
+	welcome.guest_team = Team.Faction.BLUE
+	welcome.map_index = 2
 	var reject: NetMessage.Reject = NetMessage.Reject.new()
 	reject.reason = NetMessage.Reject.Reason.CONTENT
 	var start: NetMessage.Start = NetMessage.Start.new()
-	start.guest_team = Team.Faction.BLUE
 	var input: NetMessage.InputFrame = NetMessage.InputFrame.new()
 	input.newest_tick = 1200
 	input.intents = [_intent(-1.0, 0.0, -1, 31), _intent(1.0, -1.0, 1, 34), _intent(0.0, 1.0, 0, 5)]
@@ -175,9 +176,9 @@ func test_values_out_of_range_are_refused() -> void:
 		var snapshot: NetMessage.Snapshot = NetMessage.Snapshot.new()
 		snapshot.red = state
 		assert_object(NetCodec.decode(NetCodec.encode(snapshot))).is_null()
-	var start: PackedByteArray = NetCodec.encode(NetMessage.Start.new())
-	start[NetCodec.HEADER_BYTES] = Team.Faction.NEUTRAL
-	assert_object(NetCodec.decode(start)).is_null()
+	var welcome: NetMessage.Welcome = NetMessage.Welcome.new()
+	welcome.guest_team = Team.Faction.NEUTRAL
+	assert_object(NetCodec.decode(NetCodec.encode(welcome))).is_null()
 
 
 ## Seeded fuzzing: random bodies behind a valid header. Accepted packets must obey the ranges.

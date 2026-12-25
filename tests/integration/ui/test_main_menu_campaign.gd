@@ -67,7 +67,18 @@ func test_new_player_has_no_continue_and_picks_a_slot() -> void:
 	assert_str(_summary(menu.slot_picker.buttons[0])).contains("Empty")
 	assert_bool(menu.slot_picker.buttons[0].has_focus()).is_true()
 	menu.slot_picker.buttons[1].pressed.emit()
+	# A new campaign asks for the clan first; back returns to the slots.
+	assert_array(_navigated).is_empty()
+	assert_int(menu.slot_picker.side_buttons.size()).is_equal(2)
+	assert_bool(menu.slot_picker.side_buttons[0].has_focus()).is_true()
+	menu.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	assert_bool(menu.slot_picker.visible).is_true()
+	menu.slot_picker.buttons[1].pressed.emit()
+	menu.slot_picker.side_buttons[1].pressed.emit()
 	assert_array(_navigated).contains_exactly([CampaignMap.PATH])
+	var session: CampaignService = CampaignService.new()
+	assert_int(session.open_slot(_slots, 2)).is_equal(OK)
+	assert_int(session.side()).is_equal(Team.Faction.RED)
 	assert_int(_settings.call("get_value", &"general", &"last_slot")).is_equal(2)
 
 
@@ -96,7 +107,7 @@ func test_slot_summary_and_unreadable_slot() -> void:
 	var menu: MainMenu = _menu()
 	menu.open_slot_picker()
 	var buttons: Array[Button] = menu.slot_picker.buttons
-	assert_str(_summary(buttons[0])).is_equal("Slot 1 1/21 missions · 150 credits · 4 sectors SLOT_LOAD")
+	assert_str(_summary(buttons[0])).is_equal("Slot 1 · Blue 1/25 missions · 150 credits · 4 sectors SLOT_LOAD")
 	assert_bool(buttons[0].disabled).is_false()
 	assert_bool(buttons[1].disabled).is_true()
 	assert_str(_summary(buttons[1])).contains("Unreadable")
@@ -118,3 +129,16 @@ func test_settings_page_opens_and_back_returns() -> void:
 	menu.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
 	assert_bool(menu.settings_panel.visible).is_false()
 	assert_bool(settings_button.has_focus()).is_true()
+
+
+func test_saved_campaign_can_change_its_clan_and_keeps_its_progress() -> void:
+	_save_campaign(1, {"m00": 3}, 150)
+	var menu: MainMenu = _menu()
+	menu.open_slot_picker()
+	menu.slot_picker.buttons[0].pressed.emit()
+	menu.slot_picker.side_buttons[1].pressed.emit()
+	menu.slot_picker.refresh()
+	assert_str(_summary(menu.slot_picker.buttons[0])).contains("Slot 1 · Red 1/25 missions · 150 credits")
+	menu.slot_picker.buttons[0].pressed.emit()
+	assert_bool(menu.slot_picker.side_buttons[1].has_focus()).is_true()
+	assert_that(menu.slot_picker.side_buttons[1].theme_type_variation).is_equal(UiWindowTheme.CARD)

@@ -125,3 +125,10 @@ func team() -> Team.Faction:
 
 func is_alive() -> bool:
 	return is_instance_valid(health) and not health.is_dead()
+
+
+## Height of the ground under a unit (M8-32, on every map since M8-36). Without `ProjectilePool.relief` rounds land at
+## height 0, so a unit on a shore or river bank below that counts as standing at 0: rounds would fall short of it.
+func stand_at(height_m: float, pool: ProjectilePool) -> void:
+	var hills: bool = pool != null and pool.relief != null
+	ground_height = height_m if hills else maxf(height_m, 0.0)

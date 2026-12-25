@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
-## Dogfight setup of the main menu (M8-20, source_assets/ui/screens/ui_neu_dogfight_design.jpg): map (M8-27),
-## difficulty, enemy fighters and AA guns in framed rows with stepper buttons, usable with touch, mouse, keyboard
-## and gamepad.
+## Dogfight setup of the main menu (M8-20, source_assets/ui/screens/ui_neu_dogfight_design.jpg): side (M9-13),
+## map (M8-27), difficulty, enemy fighters and AA guns in framed rows with stepper buttons, usable with touch,
+## mouse, keyboard and gamepad.
 ## `start_requested` carries the scene parameters for `DogfightDirector` (`SceneRouter` key "dogfight").
 class_name DogfightSetup
 extends InfoPage
@@ -19,19 +19,25 @@ const COMPACT_PICTURE_HEIGHT: float = 50.0
 const BUTTON_GAP: float = 6.0
 const ICON_WIDTH: float = 68.0
 const VALUE_WIDTH: float = 160.0
+## Rows that always stay in view on a very low screen; the others scroll.
+const MIN_ROWS_HEIGHT: float = 190.0
 
 var maps: Array[SkirmishMapDef] = (load(CONFIG) as DogfightConfig).maps
+var side: Team.Faction = Team.Faction.BLUE
 var map_index: int = 0
 var difficulty: Difficulty.Level = Difficulty.Level.PILOT
 var fighters: int = 3
 var aa_guns: int = 2
 
+var _side_label: Label
 var _map_label: Label
 var _map_picture: TextureRect
 var _difficulty_label: Label
 var _fighters_label: Label
 var _aa_label: Label
 var _start: DialogButton
+var _rows: VBoxContainer
+var _rows_scroll: ScrollContainer
 
 
 func _init() -> void:
@@ -45,6 +51,7 @@ func focus_start() -> void:
 
 func params() -> Dictionary:
 	return {
+		"side": Team.name_of(side),
 		"map": String(maps[map_index].id),
 		"fighters": fighters,
 		"aa_guns": aa_guns,
@@ -54,12 +61,46 @@ func params() -> Dictionary:
 
 func _build() -> void:
 	_add_title()
+	_rows = UiKit.vbox(theme_type_variation)
+	_rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_rows_scroll = ScrollContainer.new()
+	_rows_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_rows_scroll.follow_focus = true
+	_rows_scroll.add_child(_rows)
+	add_child(_rows_scroll)
+	_side_label = _row("Side", "TEAM_SIDE", "setup_fighter", _step_side)
 	_map_label = _row("Map", "DOGFIGHT_MAP", "", _step_map)
 	_difficulty_label = _row("Difficulty", "DOGFIGHT_DIFFICULTY", "setup_rank", _step_difficulty)
 	_fighters_label = _row("Enemyfighters", "DOGFIGHT_FIGHTERS", "setup_fighter", _step_fighters)
 	_aa_label = _row("AAguns", "DOGFIGHT_AA", "setup_gun", _step_aa)
 	_add_buttons()
 	_refresh()
+	var page: ScrollContainer = _page_scroll()
+	if page != null and not page.resized.is_connected(_fit_rows):
+		page.resized.connect(_fit_rows)
+	_fit_rows()
+	# Wrapped texts know their height only after the first layout. Not on every layout: a new height starts one.
+	get_tree().process_frame.connect(_fit_rows, CONNECT_ONE_SHOT)
+
+
+## The rows take the height that the page leaves, so the title and the buttons are always in view.
+func _fit_rows() -> void:
+	if not visible:
+		return
+	var wanted: float = _rows.get_combined_minimum_size().y
+	var others: float = get_combined_minimum_size().y - _rows_scroll.get_combined_minimum_size().y
+	var page: ScrollContainer = _page_scroll()
+	var free: float = floorf(page.size.y - others) - 1.0 if page != null else wanted
+	var height: float = minf(wanted, maxf(free, MIN_ROWS_HEIGHT))
+	if not is_equal_approx(height, _rows_scroll.custom_minimum_size.y):
+		_rows_scroll.custom_minimum_size.y = height
+
+
+func _page_scroll() -> ScrollContainer:
+	var node: Node = get_parent()
+	while node != null and not node is ScrollContainer:
+		node = node.get_parent()
+	return node as ScrollContainer
 
 
 func _add_title() -> void:
@@ -112,6 +153,10 @@ func _row(node_name: String, caption: String, icon_name: String, step: Callable)
 		value.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		value.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		stepping.add_child(value)
+	elif node_name == "Side":
+		value.theme_type_variation = UiScreenTheme.small(UiReportTheme.SETUP_WORD, compact)
+		value.custom_minimum_size.x = VALUE_WIDTH
+		stepping.add_child(value)
 	elif node_name == "Difficulty":
 		value.theme_type_variation = UiScreenTheme.small(UiReportTheme.SETUP_WORD, compact)
 		var column: VBoxContainer = UiKit.vbox(UiReportTheme.PLATE_TEXT)
@@ -133,7 +178,7 @@ func _row(node_name: String, caption: String, icon_name: String, step: Callable)
 	row.add_child(stepping)
 	var panel: PanelContainer = _panel(UiReportTheme.SETUP_ROW, row)
 	panel.custom_minimum_size.y = COMPACT_ROW_HEIGHT if compact else ROW_HEIGHT
-	add_child(panel)
+	_rows.add_child(panel)
 	return value
 
 
@@ -147,6 +192,8 @@ func _add_map_picture(row: HBoxContainer) -> TextureRect:
 
 func _add_buttons() -> void:
 	_add_footer(0.0)
+	# A low screen gives the room of the version line to the rows.
+	(get_child(-1) as Control).visible = not compact
 	var gap: Control = Control.new()
 	gap.custom_minimum_size.y = 0.0 if compact else BUTTON_GAP
 	add_child(gap)
@@ -170,6 +217,12 @@ func _add_buttons() -> void:
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
 
+## Two sides: both steppers switch.
+func _step_side(_direction: int) -> void:
+	side = Team.opponent(side)
+	_refresh()
+
+
 func _step_map(direction: int) -> void:
 	map_index = wrapi(map_index + direction, 0, maps.size())
 	_refresh()
@@ -191,6 +244,7 @@ func _step_aa(direction: int) -> void:
 
 
 func _refresh() -> void:
+	_side_label.text = Team.name_key(side)
 	_map_label.text = maps[map_index].name_key
 	_map_picture.texture = maps[map_index].picture
 	_difficulty_label.text = tr("DIFFICULTY_" + Difficulty.name_of(difficulty))

@@ -186,12 +186,14 @@ func test_unlocked_aircraft_are_free_to_choose() -> void:
 	assert_array(ids).not_contains([&"blue_scout_t3"])
 
 
-func test_bombers_can_carry_a_forward_gun() -> void:
+func test_every_bomber_loadout_has_forward_guns() -> void:
 	for tier: int in [1, 2, 3]:
 		var bomber: AircraftDef = load("res://content/aircraft/blue_bomber_t%d.tres" % tier)
-		assert_str(String(bomber.primary_weapon_id)).is_empty()
+		for loadout_id: StringName in bomber.loadout_ids():
+			assert_str(String(bomber.with_loadout(loadout_id).primary_weapon_id)).is_not_empty()
+		assert_str(String(bomber.primary_weapon_id)).is_equal("twin_mg")
 		var gunship: AircraftDef = bomber.with_loadout(bomber.gun_loadout_id())
-		assert_str(String(gunship.primary_weapon_id)).is_equal("twin_mg")
+		assert_str(String(gunship.primary_weapon_id)).is_equal("quad_mg")
 		assert_int(gunship.secondary_ammo).is_less(bomber.secondary_ammo)
 		assert_array(gunship.validate()).is_empty()
 		# The first loadout is the aircraft as it is defined.

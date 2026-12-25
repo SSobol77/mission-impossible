@@ -117,14 +117,14 @@ func test_biplane_is_a_lighter_and_more_agile_choice() -> void:
 
 func test_biplane_is_recommended_wherever_the_t1_fighter_is_after_the_tutorial() -> void:
 	var offered: int = 0
-	for i: int in range(1, 21):
+	for i: int in range(1, 25):
 		var mission: MissionDef = load("res://content/missions/m%02d/mission.tres" % i)
 		var has_biplane: bool = AircraftUnlocks.has_id(mission.allowed_aircraft, &"blue_biplane_t1")
 		assert_bool(has_biplane).override_failure_message(String(mission.id)).is_equal(
 			AircraftUnlocks.has_id(mission.allowed_aircraft, &"blue_fighter_t1")
 		)
 		offered += 1 if has_biplane else 0
-	assert_int(offered).is_equal(7)
+	assert_int(offered).is_equal(10)
 
 
 func test_biplane_shares_the_upgrades_of_the_fighter() -> void:

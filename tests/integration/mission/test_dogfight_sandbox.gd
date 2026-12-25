@@ -66,6 +66,17 @@ func test_spawns_configured_enemies_and_aa() -> void:
 	assert_int(_sandbox.projectile_pool.target_count()).is_equal(6)
 
 
+func test_player_may_fly_for_red() -> void:
+	_load({"side": "red", "fighters": 2, "aa_guns": 1})
+	assert_int(_sandbox.aircraft.definition.team).is_equal(Team.Faction.RED)
+	for enemy: Aircraft in _director.enemies:
+		assert_int(enemy.combat_target.team()).is_equal(Team.Faction.BLUE)
+	var gun: AaGun = _director.aa_guns[0]
+	assert_int(gun.combat_target.team()).is_equal(Team.Faction.BLUE)
+	assert_str(gun.get_node(^"Model").scene_file_path).ends_with("gu_blu_aa_gun.glb")
+	assert_int((_sandbox.get_node(^"CombatHud") as CombatHud).contacts.player_team).is_equal(Team.Faction.RED)
+
+
 func test_aa_guns_face_the_arena_centre() -> void:
 	_load({"fighters": 1, "aa_guns": 6})
 	for gun: AaGun in _director.aa_guns:
@@ -151,10 +162,12 @@ func test_chosen_map_with_hills_keeps_every_aircraft_above_them() -> void:
 		_sandbox.free()
 
 
-func test_default_map_is_flat() -> void:
+## Border Fields has collisions like every map (M8-36), but no relief that stops rounds.
+func test_default_map_has_no_relief() -> void:
 	_load({"fighters": 1})
 	assert_str(_sandbox.map.scene_file_path).is_equal("res://content/missions/test_flight/map.tscn")
-	assert_object(_sandbox.aircraft.flight.terrain).is_null()
+	assert_object(_sandbox.projectile_pool.relief).is_null()
+	assert_object(_sandbox.aircraft.flight.ground).is_not_null()
 
 
 func test_hills_reach_every_weapon_and_a_gun_behind_a_hill_holds_fire() -> void:

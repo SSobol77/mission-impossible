@@ -497,3 +497,56 @@ ignored the hills, and guns standing on a hill were hit as if they stood at heig
 - [x] AA guns, seekers, aim assist, the mark and AI pilots need a free line of sight to the target.
 - [x] AA guns on a hill are hit at their real height, and their rounds rise from the gun to the target.
 - [x] Maps without relief (missions, duels) behave exactly as before.
+
+## [M8-33] Every bomber loadout has front guns
+labels: type:bug, area:combat, prio:P1, size:S
+depends: M8-32
+
+**Scope:** The owner found that the most heavily armed aircraft does not shoot: only the "Front guns" loadout of a Blue
+bomber had a gun, so the fire button did nothing with the standard and heavy loadouts.
+
+**Acceptance criteria**
+- [x] The fire button shoots in every loadout of every Blue bomber, also after a hangar stop.
+- [x] The front gun loadout stays a real choice: four machine guns instead of two, for half of the bombs.
+- [x] AI bombers under escort hold their course as before (same mission replay hashes).
+
+## [M8-34] Campaign missions on Green Plateau and Death Valley
+labels: type:feature, area:mission, prio:P1, size:L
+depends: M8-33
+
+**Scope:** The maps from the owner's terrain models (M8-27) were only used in the Dogfight. Four optional campaign missions
+M21-M24 use them; hills carry aircraft and give cover in missions as in the Dogfight.
+
+**Acceptance criteria**
+- [x] Two missions on Green Plateau and two on Death Valley can be opened from the campaign map, with briefings in four languages.
+- [x] They are optional: the story, its finales and "Continue" do not wait for them.
+- [x] Aircraft of the player, wingmen and spawned units fly over the hills; ground units stand on them and are hit there.
+- [x] Every new mission can be won by the scripted role probe and runs in the mission smoke test.
+
+## [M8-35] Campaign for the Red clan
+labels: type:feature, area:gameplay, prio:P1, size:L
+depends: M8-34
+
+**Scope:** Owner request: the player decides for whom to fight. A new campaign asks for Blue or Red. The Red campaign is the same
+war seen from the other side (`HomeSide`): colours, aircraft, units, names and texts change sides, rules and balance do not.
+
+**Acceptance criteria**
+- [x] A new campaign in an empty save slot asks for the side; the slot list shows it; saves from before stay Blue.
+- [x] In the Red campaign the map, briefings, radio messages, HUD, hangar and results show the player as Red in all four languages.
+- [x] The hangar of the Red campaign offers a Red aircraft for each of the 14 Blue ones.
+- [x] Every mission runs identically for both sides (equal replay hashes in the smoke test).
+- [x] Duels, Dogfight and test flight are not affected by the side of a campaign.
+
+## [M8-36] Collisions with ground, hills and buildings
+labels: type:feature, area:gameplay, prio:P1, size:L
+depends: M8-35
+
+**Scope:** Owner request: a solid collision detection with the ground and obstacles (hills, buildings). Until now pilots were lifted
+over hills automatically and flew through buildings.
+
+**Acceptance criteria**
+- [x] A pilot can fly into the ground, a hill, a building or a tall tree; a hard impact destroys the aircraft, a graze damages it.
+- [x] A warning on the HUD and by sound comes in time to pull up.
+- [x] AI aircraft and wingmen keep clear of hills and tall buildings by themselves.
+- [x] Duels use the same rules; both devices see the same crash.
+- [x] The cost of the detection stays below 0.2 ms per frame for a full mission.

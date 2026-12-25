@@ -47,6 +47,8 @@ python3 tools/impl_index.py check       # index integrity + dump in sync
 python3 tools/check_architecture.py     # layering rules R1/R3/R5/R6
 python3 tools/check_assets.py           # asset naming, provenance, triangle budgets
 python3 tools/gen_palette.py [--check]  # palette texture from docs/assets/11-art-bible.md
+python3 tools/gen_red_liveries.py [--check]  # M8-35 red paint for the aircraft without a Red counterpart + campaign map shield (Pillow, numpy)
+python3 tools/gen_side_texts.py [--check]  # M8-35 texts of a Red campaign i18n/red/<tag>.json; run after changing any i18n/<tag>.json
 python3 tools/gen_placeholder_models.py [--check]  # procedural placeholder .glb models
 python3 tools/gen_aircraft_lods.py [--check]  # aircraft LOD1 + wreck chunks from each LOD0 (M4-10)
 python3 tools/gen_weapon_models.py [--check]  # M4-12 WP-* weapon and munition meshes (art bible §7)
@@ -61,9 +63,11 @@ python3 tools/gen_iron_valley_maps.py [--check]  # M7-03 Iron Valley terrain (6 
 python3 tools/gen_ash_coast_maps.py [--check]  # M7-04 Ash Coast terrain (6 km, coast-following grid), Act III maps M11-M15 (sea spawns, beach lanes, patrol boat lane), ship/patrol boat/crane/bunker models
 python3 tools/gen_red_citadel_maps.py [--check]  # M7-05 Red Citadel terrain (6 km valley, ridges with passes, citadel plateau), Act IV maps M16-M20 (convoy lane, SAM grid, finale with hangar stop), HQ parts + tunnel gate models
 python3 tools/gen_terrain_maps.py [--check]  # M8-27 Dogfight maps Green Plateau and Death Valley from the owner's terrain models (height fields in source_assets/env, numpy, Pillow); --extract reads the original .glb files (scipy)
+godot --headless --path . -s tools/gen_collision_maps.gd [-- --check] [-- m03 ...]  # M8-36 collision.tres of every map + content/maps/ground; run after changing a map, a prop or a landmark
+godot --headless --path . res://tools/probe_collisions.tscn   # M8-36 collision detection cost (budget 0.2 ms/tick)
 PROBE_SCREENSHOT_DIR=/tmp/kits xvfb-run -a godot --rendering-driver opengl3 --resolution 1280x720 --path . res://tools/probe_biome_kits.tscn  # biome kit draw calls/primitives + screenshots + prop line-up; PROBE_KITS=ash_coast PROBE_TIER=low
 xvfb-run -a godot --rendering-driver opengl3 --resolution 1280x720 --path . res://tools/probe_map_render.tscn  # Act I map draw calls/primitives from 8 poses (tier HIGH); PROBE_TIER=low|medium|high, PROBE_MAPS=res://..., PROBE_SCREENSHOT_DIR=/tmp/maps
-[TEXT_SCALE=1.5] [LOCALES="en ru zh-Hans pseudo"] tools/probe_layout.sh /tmp/layout   # M6-08 layout audit of 11 screens x 6 screen shapes (dp, cutout) per language (M7-08; pseudo = +35 % pseudolocalised text), screenshots + layout.jsonl
+[PROBE_SIDE=red] [TEXT_SCALE=1.5] [LOCALES="en ru zh-Hans pseudo"] tools/probe_layout.sh /tmp/layout   # M6-08 layout audit of 11 screens x 6 screen shapes (dp, cutout) per language (M7-08; pseudo = +35 % pseudolocalised text), screenshots + layout.jsonl
 xvfb-run -a godot --rendering-driver opengl3 --path . res://tools/probe_render_stats.tscn  # draw calls
 godot --headless --path . --fixed-fps 120 res://tools/probe_camera_jitter.tscn  # camera jitter (also 30, 60)
 godot --headless --path . res://tools/probe_ai_cost.tscn   # CPU cost of 12 AI fighters (budget 2 ms/frame)
@@ -89,7 +93,7 @@ CAPTURE_SECONDS=45 xvfb-run -a godot --rendering-driver opengl3 --fixed-fps 30 -
 python3 tools/gen_cinematics.py [--check]  # M7-11 real-time cinematics content/cinematics/*.tres (intro, act intros/outros, finale, trailer)
 PROBE_TIER=low xvfb-run -a godot --rendering-driver opengl3 --resolution 1280x720 --path . res://tools/probe_cinematics.tscn  # cinematic frame times vs tier budget; PROBE_CINEMATICS=intro,finale PROBE_SCREENSHOT_DIR=/tmp/cin
 tools/capture_trailer.sh /tmp/trailer.mp4 [1920x1080] [60]  # store trailer: Movie Maker capture of the trailer cinematic + ffmpeg H.264; CINEMATIC=<id> CAPTURE_LOCALE=pl
-python3 tools/gen_sfx.py [--check]      # procedural SFX library, 94 WAVs (assets/audio/sfx/{combat,engines,cockpit,ui})
+python3 tools/gen_sfx.py [--check]      # procedural SFX library, 95 WAVs (assets/audio/sfx/{combat,engines,cockpit,ui})
 python3 tools/gen_music.py [--check] [--only act1,menu]  # M7-06 adaptive soundtrack: 4-stem act tracks, menu, briefing, stingers (OGG via ffmpeg; --check needs only numpy)
 python3 tools/gen_icons.py [--check]    # icon set v1, 69 SVGs (assets/ui/icons)
 tools/capture_store_screenshots.sh [build/store]   # M8-05 store screenshots (4 devices x en/pl) + Play feature graphic; python3 tools/store_assets.py --check-listing | --check-shots DIR
@@ -101,6 +105,7 @@ python3 tools/gen_finale_art.py [--check]  # M8-20 dogfight setup, campaign repo
 python3 tools/gen_flight_hud_art.py [--check]  # M8-19 flight controls and mission HUD art cut from and drawn after the owner's design picture (Pillow, numpy)
 CAPTURE_LABEL=phone CAPTURE_DP=411 CAPTURE_DIR=/tmp xvfb-run -a godot --rendering-driver opengl3 --resolution 2340x1080 --path . res://tools/capture_flight_hud.tscn -- --touch  # M8-19 flight HUD screenshots at rest and in use (tutorial mission); without --touch the computer's instruments
 xvfb-run -a godot --rendering-driver opengl3 --resolution 640x360 --path . res://tools/gen_briefing_art.tscn  # M8-14 briefing terrain pictures + aircraft side views; run after changing a map, its markers or an airframe; BRIEFING_MISSIONS=m01,m02
+xvfb-run -a godot --rendering-driver opengl3 --resolution 640x360 --path . res://tools/gen_map_pictures.tscn  # M9-14 pictures of the skirmish maps (duel and Dogfight setup)
 python3 tools/gen_app_icons.py [--check]  # M8-03/M8-13 app icons + traced icon.svg from source_assets/branding (needs "vtracer<1"; --check does not): Android adaptive/legacy, iOS 1024, Play 512, Linux 64-512 (assets/branding)
 python3 tools/gen_store_pages.py [--check]  # M8-08 Skies of Clans privacy policy + terms HTML for glaeron.com (docs/store/web/skies-of-clans/)
 python3 tools/release.py check [--tag vX.Y.Z] | bump X.Y.Z [--date D] | notes   # M8-08 version fields + release notes (docs/release/README.md)

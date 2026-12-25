@@ -37,6 +37,7 @@ class Hello:
 	## Control assists of the guest; its guns are fired by the host.
 	const OPTION_AIM_ASSIST: int = 1
 	const OPTION_AUTO_FIRE: int = 2
+	const OPTION_GROUND_ASSIST: int = 4
 
 	var build_id: int = 0
 	var content_hash: int = 0
@@ -69,21 +70,31 @@ class Welcome:
 	extends NetMessage
 	var match_seed: int = 1
 	var call_sign: int = 0
+	## The host's choice: the side left for the guest and the index in `DuelDef.maps`.
+	var guest_team: Team.Faction = Team.Faction.RED
+	var map_index: int = 0
 
 	func type() -> Type:
 		return Type.WELCOME
 
 	func accepts_size(size: int, _buffer: StreamPeerBuffer) -> bool:
-		return size == 9
+		return size == 11
 
 	func write(buffer: StreamPeerBuffer) -> void:
 		buffer.put_64(match_seed)
 		buffer.put_u8(call_sign)
+		buffer.put_u8(guest_team)
+		buffer.put_u8(map_index)
 
 	func read(buffer: StreamPeerBuffer) -> bool:
 		match_seed = buffer.get_64()
 		call_sign = buffer.get_u8()
-		return match_seed != 0
+		var team_raw: int = buffer.get_u8()
+		map_index = buffer.get_u8()
+		if match_seed == 0 or (team_raw != Team.Faction.BLUE and team_raw != Team.Faction.RED):
+			return false
+		guest_team = team_raw as Team.Faction
+		return true
 
 
 ## Host -> guest: refused.
@@ -119,26 +130,12 @@ class Ready:
 		return Type.READY
 
 
-## Host -> guest: a match starts. Sides swap between matches.
+## Host -> guest: a match starts, with the sides of WELCOME.
 class Start:
 	extends NetMessage
-	var guest_team: Team.Faction = Team.Faction.RED
 
 	func type() -> Type:
 		return Type.START
-
-	func accepts_size(size: int, _buffer: StreamPeerBuffer) -> bool:
-		return size == 1
-
-	func write(buffer: StreamPeerBuffer) -> void:
-		buffer.put_u8(guest_team)
-
-	func read(buffer: StreamPeerBuffer) -> bool:
-		var team_raw: int = buffer.get_u8()
-		if team_raw != Team.Faction.BLUE and team_raw != Team.Faction.RED:
-			return false
-		guest_team = team_raw as Team.Faction
-		return true
 
 
 ## Guest -> host: the last intents, oldest first; the last one belongs to `newest_tick`.

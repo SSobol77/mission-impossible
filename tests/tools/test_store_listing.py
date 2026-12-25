@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import shutil
+import re
 import sys
 import tempfile
 import unittest
@@ -35,7 +36,11 @@ class TestListingText(unittest.TestCase):
         languages = sorted(p.stem for p in (ROOT / "i18n").glob("*.json"))
         self.assertEqual(languages, ["en", "pl", "ru", "zh-Hans"])
         missions = [p for p in (ROOT / "content/missions").glob("m[0-9][0-9]") if p.name != "m00"]
-        self.assertEqual(len(missions), 20, "the listing says 20 missions")
+        self.assertEqual(len(missions), 24, "the listing says 20 missions and 4 side missions")
+        campaign = (ROOT / "content/campaign/blue_campaign.tres").read_text(encoding="utf-8")
+        self.assertEqual(campaign.count("optional = true"), 4, "the listing says 4 side missions")
+        roster = (ROOT / "content/campaign/player_roster.tres").read_text(encoding="utf-8")
+        self.assertEqual(len(set(re.findall(r"content/aircraft/(blue_\w+)\.tres", roster))), 14, "14 aircraft")
 
     def test_limits_are_detected(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

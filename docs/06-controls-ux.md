@@ -19,6 +19,8 @@
 - The two manoeuvres have no button (owner decision, 2026-12-23): `StickFlick` needs a quick tap past the stick's
   threshold, a return, and a second push to the same side held for 0.1 s, so steering corrections do not start them.
 - Optional **tilt steering** (gyroscope) replaces stick X; off by default (decision D-4).
+- **Automatic pull-up** (setting `controls/ground_assist`, M8-36): off by default, the pilot can fly into the ground, hills and buildings.
+  On, the aircraft keeps clear by itself. The warning "PULL UP" (banner and sound) comes about 2 s before an impact.
 - **Auto-fire assist** (setting): primary fires automatically when a target is inside the aim cone. Default ON on touch, OFF on gamepad/keyboard.
 - All on-screen controls: size scale 80–130 %, opacity 30–100 % (default 100 %, M8-19), left-handed mirror layout.
 - Dead zones and curves configurable per device class; stored in `Settings`
@@ -149,7 +151,8 @@ reason, stars, kills, time, credits; `Continue` / `Retry`) → Main Menu.
 still holds a readable campaign; it has focus then) opens that slot's campaign map. `Campaign`
 opens the slot picker: three slots with missions completed, credits and sectors held, or
 "Empty — new campaign"; an unreadable slot shows its error and is disabled, so the menu never
-overwrites it. Choosing a slot remembers it for Continue. `Settings` opens five tabs (Controls,
+overwrites it. Choosing a slot asks for the clan (`SideCard`, M8-35; the clan of a saved campaign has the focus) and
+remembers the slot for Continue. `Settings` opens five tabs (Controls,
 Graphics, Audio, Language, Accessibility); every control is bound to one `Settings` key and is
 saved on change, so all settings survive a restart. A language change applies at once.
 Under the tabs, next to Back, **Copy diagnostic info** (M8-06, ADR-011) copies a local diagnostic report
@@ -181,7 +184,7 @@ letter passed to `UiKit.button/label/stepper` or assigned to `.text`): use `tr("
 
 **Leaving and multiplayer.** `Exit game` is the last main menu button (`MainMenu.exit_game()`); it is
 hidden on iOS, where Apple does not allow an app to close itself. `Multiplayer` opens the
-duel screens (`src/ui/multiplayer/`, [12-multiplayer.md](12-multiplayer.md) §4): host, join, address code, lobby,
+duel screens (`src/ui/multiplayer/`, [12-multiplayer.md](12-multiplayer.md) §4): host (side and map, then the code), join, address code, lobby,
 result, errors. The code page has its own key grid, so touch, gamepad and keyboard work the same. In a duel Pause
 opens a leave question while the match goes on.
 
@@ -314,8 +317,9 @@ numbers are live.
 ## Dogfight setup, campaign report, act report and aircraft swap
 
 They follow `source_assets/ui/screens/ui_neu_{dogfight,finale,swap}_design.*` one to one (M8-20); the act report has no
-picture and takes the window of the campaign report. `tools/gen_finale_art.py` cuts the frames and pictograms. Since M8-27 the Dogfight setup has a fourth row above the others:
-the map, with a small picture of it in place of the pictogram.
+picture and takes the window of the campaign report. `tools/gen_finale_art.py` cuts the frames and pictograms. Since M8-27 the Dogfight setup has a row for the map, with a small picture
+of it in place of the pictogram, and since M9-13 a row for the side (Blue or Red). On low screens the rows scroll between the title and
+the buttons, so Start is always in view.
 
 - **Campaign report (`CreditsScreen`):** the epilogue stands still. The small plate shows design and direction for 12 s and
   then every other credit, including the third-party attributions, for 3 s each; after the last one the main menu opens.

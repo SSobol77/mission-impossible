@@ -183,6 +183,7 @@ A new terrain model needs one more extract function and one more `TerrainMap` en
 
 ## 5. Map acceptance checklist
 
+- [ ] `godot --headless --path . -s tools/gen_collision_maps.gd` was run after the last change (M8-36, collisions of docs/03 §4.2).
 - [ ] Validator passes (markers, bounds, objectives).
 - [ ] Draw calls / tris within budget from the worst camera position.
 - [ ] Landmark visible from HIGH band at any point of the playable area.

@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## The simulated part of one match: both aircraft, pools and combat effects, built from a DuelDef.
 ## Rebuilt for every match, so nothing of the last one (missiles in flight, ammunition) survives.
+## The hills of `map` stop aircraft, rounds and missiles, and its buildings and trees aircraft, on both devices alike.
 class_name DuelWorld
 extends Node3D
 
@@ -9,22 +10,34 @@ const AIRCRAFT_SCENE: PackedScene = preload("res://src/flight/aircraft.tscn")
 var def: DuelDef
 ## The side flown by the host of the session; the guest has the other one.
 var host_team: Team.Faction = Team.Faction.BLUE
+## Map scene of the duel; null = flat ground (tests).
+var map: Node3D
 var blue: Aircraft
 var red: Aircraft
 var projectiles: ProjectilePool = ProjectilePool.new()
 var missiles: MissilePool = MissilePool.new()
 var combat_fx: CombatFx = CombatFx.new()
+var obstacles: ObstacleField
+
+var _solid: CollisionMapDef
 
 
-func _init(p_def: DuelDef, p_host_team: Team.Faction) -> void:
+func _init(p_def: DuelDef, p_host_team: Team.Faction, p_map: Node3D = null) -> void:
 	def = p_def
 	host_team = p_host_team
+	map = p_map
 
 
 func _ready() -> void:
 	projectiles.band_heights = def.band_heights
 	missiles.band_heights = def.band_heights
 	combat_fx.band_heights = def.band_heights
+	_solid = CollisionMapDef.of_map(map)
+	obstacles = ObstacleField.new(_solid)
+	var relief: TerrainFloorDef = TerrainFloorDef.of_map(map, &"relief")
+	projectiles.relief = relief
+	missiles.relief = relief
+	combat_fx.relief = relief
 	add_child(projectiles)
 	add_child(missiles)
 	add_child(combat_fx)
@@ -58,6 +71,11 @@ func respawn(team: Team.Faction) -> void:
 		red.respawn(def.red_spawn, def.red_heading)
 
 
+## With `assisted` the aircraft of this pilot pulls up by itself, else it can crash.
+func set_ground_assist(aircraft: Aircraft, assisted: bool) -> void:
+	aircraft.set_collisions(null if assisted else obstacles)
+
+
 func _add_aircraft(definition: AircraftDef, node_name: String) -> Aircraft:
 	var aircraft: Aircraft = AIRCRAFT_SCENE.instantiate()
 	aircraft.name = node_name
@@ -65,6 +83,9 @@ func _add_aircraft(definition: AircraftDef, node_name: String) -> Aircraft:
 	aircraft.band_heights = def.band_heights
 	aircraft.mission_bounds = def.bounds
 	add_child(aircraft)
+	aircraft.flight.use_map(_solid)
+	aircraft.flight.keeps_band = false
+	aircraft.set_collisions(obstacles)
 	aircraft.projectile_pool = projectiles
 	aircraft.missile_pool = missiles
 	if aircraft.primary_gun != null:

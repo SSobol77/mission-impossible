@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="DogfightConfig" load_steps=11 format=3]
+[gd_resource type="Resource" script_class="DogfightConfig" load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://src/data/dogfight_config.gd" id="1_config"]
 [ext_resource type="Resource" path="res://content/aircraft/red_fighter_t1.tres" id="2_red"]
@@ -10,6 +10,8 @@
 [ext_resource type="Resource" path="res://content/maps/border_fields/skirmish.tres" id="8_fields"]
 [ext_resource type="Resource" path="res://content/maps/green_plateau/skirmish.tres" id="9_plateau"]
 [ext_resource type="Resource" path="res://content/maps/death_valley/skirmish.tres" id="10_valley"]
+[ext_resource type="Resource" path="res://content/aircraft/blue_fighter_t1.tres" id="11_blue"]
+[ext_resource type="Resource" path="res://content/units/blue_aa_gun.tres" id="12_blue_aa"]
 
 [resource]
 script = ExtResource("1_config")
@@ -17,8 +19,11 @@ enemy_fighters = 3
 aa_guns = 2
 difficulty = 1
 enemy_respawn_delay = 6.0
-enemy_aircraft = ExtResource("2_red")
-aa_unit = ExtResource("3_aa")
+player_team = 0
+blue_aircraft = ExtResource("11_blue")
+red_aircraft = ExtResource("2_red")
+blue_aa_unit = ExtResource("12_blue_aa")
+red_aa_unit = ExtResource("3_aa")
 ai_profiles = Array[Resource]([ExtResource("4_recruit"), ExtResource("5_pilot"), ExtResource("6_ace")])
 maps = Array[ExtResource("7_map")]([ExtResource("8_fields"), ExtResource("9_plateau"), ExtResource("10_valley")])
 map_index = 0

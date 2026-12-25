@@ -3,7 +3,8 @@
 ##
 ## Used for flight/camera tuning, performance probes and device tests (M1). The map scene may
 ## carry its `MissionBoundsDef` in the `bounds` metadata of its root node and, if it has hills in the flying
-## area, their two `TerrainFloorDef` grids in `flight_floor` and `relief`. With `use_device_input`
+## area, their two `TerrainFloorDef` grids in `flight_floor` and `relief`; `CollisionMapDef` beside the map tells
+## what is solid (M8-36). With `use_device_input`
 ## the player flies with keyboard/gamepad (`DeviceInputSource`); otherwise (probes, attract mode)
 ## the aircraft flies a scripted weave. Leaving the sandbox (pause action) is handled by the UI
 ## child `SandboxMenu`, because gameplay modules must not read input devices.
@@ -18,6 +19,8 @@ const DEMO_SECONDS: int = 600
 @export var use_device_input: bool = true
 
 var map: Node3D
+## What stands on the map; the Spawner adds the ground units.
+var obstacles: ObstacleField = ObstacleField.new()
 
 ## Source handed over before `_ready` (child UI nodes become ready before their parent).
 var _requested_source: InputSource
@@ -40,14 +43,13 @@ func _ready() -> void:
 		var bounds: Variant = map.get_meta(&"bounds", null)
 		if bounds is MissionBoundsDef:
 			aircraft.flight.bounds = bounds
-		var terrain: Variant = map.get_meta(&"flight_floor") if map.has_meta(&"flight_floor") else null
-		if terrain is TerrainFloorDef:
-			aircraft.flight.terrain = terrain
-		var relief: Variant = map.get_meta(&"relief") if map.has_meta(&"relief") else null
-		if relief is TerrainFloorDef:
-			projectile_pool.relief = relief
-			missile_pool.relief = relief
-			combat_fx.relief = relief
+		var solid: CollisionMapDef = CollisionMapDef.of_map(map)
+		aircraft.flight.use_map(solid)
+		obstacles = ObstacleField.new(solid)
+		var relief: TerrainFloorDef = TerrainFloorDef.of_map(map, &"relief")
+		projectile_pool.relief = relief
+		missile_pool.relief = relief
+		combat_fx.relief = relief
 	aircraft.add_to_group(&"player_aircraft")
 	projectile_pool.band_heights = aircraft.band_heights
 	projectile_pool.register_target(aircraft.combat_target)
@@ -65,6 +67,7 @@ func _ready() -> void:
 		aircraft.input_source = _requested_source
 	else:
 		aircraft.input_source = DeviceInputSource.new() if use_device_input else demo_input()
+	update_collisions()
 	combat_session.start(aircraft, start_position, start_heading)
 	combat_fx.band_heights = aircraft.band_heights
 	combat_fx.bind_pools(projectile_pool, missile_pool)
@@ -80,8 +83,18 @@ func _ready() -> void:
 func set_input_source(source: InputSource) -> void:
 	if is_node_ready():
 		aircraft.input_source = source
+		update_collisions()
 	else:
 		_requested_source = source
+
+
+## A person can crash, unless the automatic pull-up is on. Called again when that setting changes.
+func update_collisions() -> void:
+	var assisted: bool = Settings.get_value(&"controls", &"ground_assist")
+	var crashes: bool = aircraft.input_source.is_human() and not assisted
+	aircraft.flight.keeps_band = not aircraft.input_source.is_human()
+	if crashes != (aircraft.crash != null):
+		aircraft.set_collisions(obstacles if crashes else null)
 
 
 ## Deterministic weaving flight used when no device input is attached.

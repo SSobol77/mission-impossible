@@ -48,6 +48,7 @@ func prewarm(scene: PackedScene, copies: int = 1) -> void:
 		var wreck: Wreck = Wreck.new()
 		wreck.scene = scene
 		wreck.root = scene.instantiate() as Node3D
+		HomeSide.paint(wreck.root)
 		wreck.root.visible = false
 		add_child(wreck.root)
 		for node: Node in wreck.root.find_children("Chunk*", "Node3D", true, false):

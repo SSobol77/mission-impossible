@@ -38,6 +38,9 @@ func _ready() -> void:
 	_deadline_ms = Time.get_ticks_msec() + roundi((_def.time_limit * MATCHES + 40.0) * 1000.0)
 	_link = DuelLink.new(DuelIdentity.hello(_def, 1 if _is_host else 2, 0))
 	_link.own_addresses = [LOOPBACK]
+	# Not the defaults, so that the probe shows that the guest follows the host's choice.
+	_link.guest_team = Team.Faction.BLUE
+	_link.map_index = 1
 	_link.accepted.connect(_on_accepted)
 	_link.ended.connect(_on_ended)
 	_link.room_opened.connect(func(code: String) -> void: print("duel_room " + code))
@@ -84,6 +87,7 @@ func _on_match_started() -> void:
 func _on_match_ended(winner: Team.Faction) -> void:
 	var score: Vector2i = _game.score()
 	var result: Dictionary = {"winner": winner, "blue": score.x, "red": score.y, "own_side": _game.local_team()}
+	result["map"] = _game.map.scene_file_path
 	if _game.guest != null:
 		result["largest_correction_m"] = snappedf(_game.guest.own.largest_correction, 0.01)
 	_results.append(result)

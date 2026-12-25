@@ -27,7 +27,7 @@ air combat,planes,dogfight,bomber,fighter,war,campaign,offline,arcade,flight,str
 
 ## Description
 
-Two clans. One sky. Skies of Clans is a fast, readable air-war game built for touch screens. You fly for the Blue clan in a campaign of 20 missions through four regions, from the Border Skies to the Red Citadel.
+Two clans. One sky. Skies of Clans is a fast, readable air-war game built for touch screens. You fly for the Blue clan in a campaign of 20 missions through four regions, from the Border Skies to the Red Citadel, with 4 side missions over hills and canyons.
 
 CHOOSE THE RIGHT AIRCRAFT
 - Scouts photograph targets, mark enemies for your wingmen and slip past the defences.
@@ -55,4 +55,4 @@ No ads, no in-app purchases, no account, no data collection.
 
 ## Release notes
 
-First release: the full Blue campaign of 20 missions, 9 aircraft in three roles, four regions, adaptive music and four languages.
+First release: the full Blue campaign of 20 missions, 4 side missions, 14 aircraft in three roles, four regions, adaptive music and four languages.

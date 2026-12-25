@@ -155,6 +155,20 @@ func take_first_completion() -> StringName:
 	return out
 
 
+## The clan the player fights for; `HomeSide` reads it from the scene parameters.
+func side() -> Team.Faction:
+	return _state.side
+
+
+## Changes the clan and saves the slot. Allowed at any time: progress does not depend on it.
+func choose_side(chosen: Team.Faction) -> Error:
+	if chosen != Team.Faction.BLUE and chosen != Team.Faction.RED:
+		return ERR_INVALID_PARAMETER
+	var candidate: CampaignState = snapshot()
+	candidate.side = chosen
+	return _commit(candidate)
+
+
 func slot() -> int:
 	return _slot
 

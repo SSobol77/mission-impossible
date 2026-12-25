@@ -100,7 +100,7 @@ func bind_bombs(bombs: BombPool) -> void:
 
 ## Explosion and wreck chunks on death, launch flash, flares and damage smoke/fire for `aircraft`.
 func watch_aircraft(aircraft: Aircraft) -> void:
-	wrecks.prewarm(aircraft.definition.wreck_scene)
+	wrecks.prewarm(HomeSide.look(aircraft.definition).wreck_scene)
 	aircraft.destroyed.connect(_on_aircraft_destroyed.bind(aircraft))
 	aircraft.flares_released.connect(_on_flares_released.bind(aircraft))
 	if aircraft.missile_launcher != null:
@@ -226,7 +226,9 @@ func _on_aircraft_destroyed(_killer: Node, aircraft: Aircraft) -> void:
 	play(FxCatalog.EXP_AIR_L if big else FxCatalog.EXP_AIR_M, point)
 	_sound(SfxBank.EXP_AIR_L if big else SfxBank.EXP_AIR_M, point)
 	var pose: Transform3D = Transform3D(aircraft.global_basis, point)
-	wrecks.spawn(aircraft.definition.wreck_scene, pose, aircraft.flight.forward() * aircraft.flight.speed)
+	wrecks.spawn(
+		HomeSide.look(aircraft.definition).wreck_scene, pose, aircraft.flight.forward() * aircraft.flight.speed
+	)
 
 
 func _on_ground_unit_destroyed(_killer: Node, unit: GroundSite) -> void:

@@ -145,6 +145,8 @@ func setup() -> void:
 	spawner.combat_session = sandbox.combat_session
 	spawner.combat_fx = sandbox.combat_fx
 	spawner.bounds = player.flight.bounds
+	spawner.terrain = player.flight.terrain
+	spawner.obstacles = sandbox.obstacles
 	add_child(spawner)
 	spawner.setup_markers(sandbox.map if sandbox.map != null else sandbox)
 	_place_player(player)

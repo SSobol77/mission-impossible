@@ -89,6 +89,7 @@ func fade() -> void:
 
 
 func _load(state: AircraftNetState) -> void:
+	_shadow.take_map(aircraft.flight)
 	_shadow.wind = aircraft.flight.wind
 	_shadow.set_motion(state.motion)
 

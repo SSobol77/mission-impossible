@@ -14,8 +14,8 @@ import duel_probe  # noqa: E402
 def _report(role: str, sides: tuple[int, int]) -> dict:
     return {
         "role": role, "error": "", "bytes_per_second": 2300, "largest_packet": 81, "bad_packets": 0,
-        "matches": [{"winner": 1, "blue": 2, "red": 1, "own_side": sides[0]},
-                    {"winner": 0, "blue": 1, "red": 1, "own_side": sides[1]}],
+        "matches": [{"winner": 1, "blue": 2, "red": 1, "own_side": sides[0], "map": "border"},
+                    {"winner": 0, "blue": 1, "red": 1, "own_side": sides[1], "map": "border"}],
     }
 
 
@@ -46,6 +46,10 @@ class DuelProbeTest(unittest.TestCase):
 
     def test_sides_must_differ(self) -> None:
         self.guest["matches"][0]["own_side"] = 1
+        self.assertEqual(len(duel_probe.compare(self.host, self.guest)), 1)
+
+    def test_maps_must_be_equal(self) -> None:
+        self.guest["matches"][1]["map"] = "death_valley"
         self.assertEqual(len(duel_probe.compare(self.host, self.guest)), 1)
 
     def test_report_is_found_in_a_log(self) -> None:

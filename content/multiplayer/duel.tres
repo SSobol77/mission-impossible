@@ -1,10 +1,13 @@
-[gd_resource type="Resource" script_class="DuelDef" load_steps=7 format=3]
+[gd_resource type="Resource" script_class="DuelDef" load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://src/data/duel_def.gd" id="1_def"]
 [ext_resource type="Resource" path="res://content/aircraft/blue_fighter_t1.tres" id="2_blue"]
 [ext_resource type="Resource" path="res://content/aircraft/red_fighter_t1.tres" id="3_red"]
 [ext_resource type="Resource" path="res://content/flight/altitude_bands.tres" id="4_bands"]
-[ext_resource type="PackedScene" path="res://content/missions/test_flight/map.tscn" id="5_map"]
+[ext_resource type="Script" path="res://src/data/skirmish_map_def.gd" id="5_map"]
+[ext_resource type="Resource" path="res://content/maps/border_fields/skirmish.tres" id="7_fields"]
+[ext_resource type="Resource" path="res://content/maps/green_plateau/skirmish.tres" id="8_plateau"]
+[ext_resource type="Resource" path="res://content/maps/death_valley/skirmish.tres" id="9_valley"]
 [ext_resource type="Resource" path="res://content/missions/test_flight/bounds.tres" id="6_bounds"]
 
 [resource]
@@ -15,7 +18,7 @@ respawn_delay = 2.0
 blue_aircraft = ExtResource("2_blue")
 red_aircraft = ExtResource("3_red")
 band_heights = ExtResource("4_bands")
-map_scene = ExtResource("5_map")
+maps = Array[ExtResource("5_map")]([ExtResource("7_fields"), ExtResource("8_plateau"), ExtResource("9_valley")])
 bounds = ExtResource("6_bounds")
 blue_spawn = Vector2(0, 700)
 blue_heading = 0.0

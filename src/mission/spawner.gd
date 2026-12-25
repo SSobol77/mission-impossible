@@ -46,6 +46,10 @@ var combat_session: CombatSession
 var combat_fx: CombatFx
 ## Optional flight bounds of spawned aircraft.
 var bounds: MissionBoundsDef
+## Lowest flight heights of a map with hills; null on flat maps.
+var terrain: TerrainFloorDef
+## Optional: ground units are added, so that pilots can hit them (M8-36).
+var obstacles: ObstacleField
 var difficulty: Difficulty.Level = Difficulty.Level.PILOT
 ## AI patrol centre of spawned aircraft; Vector2.INF = their spawn position.
 var ai_patrol_center: Vector2 = Vector2.INF
@@ -367,7 +371,7 @@ func _spawn_one(group: SpawnGroupDef, index: int) -> void:
 		unit.target = aircraft.combat_target
 	else:
 		var site: GroundSite = node as GroundSite
-		site.activate(Vector3(ground_pos.x, at.global_position.y, ground_pos.y), heading)
+		site.activate(Vector3(ground_pos.x, _ground_height(at, ground_pos), ground_pos.y), heading)
 		var vehicle: ConvoyVehicle = site as ConvoyVehicle
 		if vehicle != null:
 			vehicle.follow(marker(group.patrol_marker) as LanePath3D)
@@ -380,6 +384,13 @@ func _spawn_one(group: SpawnGroupDef, index: int) -> void:
 	_group_spawned[group.id] = group_spawned(group.id) + 1
 	_marker_total[group.spawn_marker] = marker_units_total(group.spawn_marker) + 1
 	unit_spawned.emit(node, group.id)
+
+
+## Units of one marker stand apart: on a map with hills each has its own ground height.
+func _ground_height(at: Node3D, ground_pos: Vector2) -> float:
+	if projectile_pool == null or projectile_pool.relief == null:
+		return at.global_position.y
+	return projectile_pool.relief.height_at(ground_pos.x, ground_pos.y)
 
 
 func _activate_aircraft(
@@ -449,6 +460,7 @@ func _create_aircraft(def: AircraftDef) -> Aircraft:
 	aircraft.mission_bounds = bounds
 	aircraft.name = "%s_%d" % [def.id, instances_created]
 	unit_parent.add_child(aircraft)
+	aircraft.flight.terrain = terrain
 	aircraft.projectile_pool = projectile_pool
 	aircraft.missile_pool = missile_pool
 	aircraft.bomb_pool = bomb_pool
@@ -480,6 +492,8 @@ func _create_ground(def: GroundUnitDef) -> GroundSite:
 		combat_session.register_unit(site, site.health)
 	if combat_fx != null:
 		combat_fx.watch_ground_unit(site)
+	if obstacles != null and not _is_vehicle(def):
+		obstacles.add_site(site)
 	return site
 
 

@@ -84,6 +84,7 @@ func activate(site: Vector3, heading: float) -> void:
 	global_position = site
 	var ground_pos: Vector2 = Vector2(site.x, site.z)
 	combat_target.reset(ground_pos, AltitudeBand.Band.LOW)
+	_stand_at(site.y)
 	_muzzle.origin = ground_pos
 	yaw = wrapf(heading, 0.0, 360.0)
 	health.revive()
@@ -154,6 +155,29 @@ func is_hostile_aircraft(t: CombatTarget, weapon: WeaponDef) -> bool:
 	if not Team.is_hostile(definition.team, t.team()):
 		return false
 	return weapon == null or weapon.can_hit_band(t.band, t.band)
+
+
+func _stand_at(height: float) -> void:
+	combat_target.stand_at(height, projectile_pool)
+
+
+## True while the intact model stands on the map.
+func is_standing() -> bool:
+	return active and _model.visible
+
+
+## Boxes of the model's parts that reach at least `min_height` above the ground, relative to the unit (M8-36).
+## The turret counts in its present direction; units with one are small.
+func solid_boxes(min_height: float) -> Array[AABB]:
+	var boxes: Array[AABB] = []
+	for node: Node in _model.find_children("*", "MeshInstance3D", true, false):
+		var part: MeshInstance3D = node as MeshInstance3D
+		if part.mesh == null:
+			continue
+		var box: AABB = global_transform.affine_inverse() * part.global_transform * part.get_aabb()
+		if box.end.y >= min_height:
+			boxes.append(box)
+	return boxes
 
 
 func ground_origin() -> Vector2:

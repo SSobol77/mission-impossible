@@ -44,6 +44,7 @@ func test_height_is_interpolated_and_clamped_to_the_grid() -> void:
 
 func test_level_flight_is_lifted_over_a_ridge_without_a_jolt() -> void:
 	var model: FlightModel = _model(AltitudeBand.Band.LOW)
+	model.keeps_band = false
 	var intent: ControlIntent = ControlIntent.new()
 	var before: float = model.position.y
 	var highest: float = 0.0
@@ -57,6 +58,38 @@ func test_level_flight_is_lifted_over_a_ridge_without_a_jolt() -> void:
 	assert_float(highest).is_greater_equal(198.0)
 	# Behind the ridge the height is held until the pilot descends.
 	assert_float(model.position.y).is_equal_approx(highest, 0.01)
+
+
+## An AI aircraft comes down to the height of the band the ridge lifted it into (M8-36); its pilot asks for a lower one.
+func test_ai_aircraft_comes_down_behind_the_ridge() -> void:
+	var model: FlightModel = _model(AltitudeBand.Band.LOW)
+	var highest: float = 0.0
+	for i: int in 60 * 60:
+		model.step(ControlIntent.new(), DT)
+		assert_array(Array(model.check_invariants())).is_empty()
+		highest = maxf(highest, model.position.y)
+	assert_float(highest).is_greater_equal(198.0)
+	assert_float(model.position.y).is_equal_approx(_bands.height_of(AltitudeBand.Band.MID), 1.0)
+
+
+## An aircraft whose highest band is below the ridge is lifted out of it and comes down behind (M8-34).
+func test_aircraft_returns_to_its_highest_band_behind_the_ridge() -> void:
+	var low_flyer: AircraftDef = _def.duplicate()
+	low_flyer.min_band = AltitudeBand.Band.MID
+	low_flyer.max_band = AltitudeBand.Band.MID
+	var model: FlightModel = FlightModel.new(low_flyer, _bands)
+	model.terrain = _ridge()
+	model.reset(Vector2(0.0, 300.0), 0.0, AltitudeBand.Band.MID)
+	var level: float = _bands.height_of(AltitudeBand.Band.MID)
+	var highest: float = 0.0
+	var intent: ControlIntent = ControlIntent.new()
+	for i: int in 60 * 60:
+		model.step(intent, DT)
+		assert_array(Array(model.check_invariants())).is_empty()
+		highest = maxf(highest, model.position.y)
+	assert_float(highest).is_greater(level + 50.0)
+	assert_float(model.position.z).is_less(-1300.0)
+	assert_float(model.position.y).is_equal_approx(level, 0.01)
 
 
 func test_dive_ends_above_the_hill() -> void:

@@ -16,9 +16,10 @@ static func texture(icon_name: StringName) -> Texture2D:
 	return _load("%s/ui_neu_%s.svg" % [DIR, icon_name])
 
 
-## Unit icon of the ally (Blue, rounded frame) or enemy (Red, diamond frame) variant, or null.
+## Unit icon of the ally (Blue, rounded frame) or enemy (Red, diamond frame) variant, or null. In a Red
+## campaign the allies are Red: they get the Red icons.
 static func unit_icon(unit: StringName, ally: bool) -> Texture2D:
-	return _load("%s/ui_%s_unit_%s.svg" % [DIR, "blu" if ally else "red", unit])
+	return _load("%s/ui_%s_unit_%s.svg" % [DIR, "blu" if ally == (HomeSide.side == Team.Faction.BLUE) else "red", unit])
 
 
 ## Icon of an objective kind (`ObjectiveDef.kind_name()`), null when the kind has none.

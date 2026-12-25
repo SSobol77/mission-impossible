@@ -25,6 +25,8 @@
 ## Heading, airspeed and turn limits are unaffected, so the pilot crabs to hold a track.
 ## Hills (M8-27): with a `terrain` the lowest height follows the relief. The aircraft is lifted early enough to
 ## clear a ridge and stays at that height until the pilot descends. Without one the floor is flat.
+## Collisions (M8-36): `guard` = true is this automatic pull-up, used by AI and by pilots who switch it on. Without it
+## only the ground itself stops the aircraft: `impact` tells how hard it touched in the last step (CrashDetector).
 class_name FlightModel
 extends RefCounted
 
@@ -48,6 +50,12 @@ const PROGRESS_EPSILON: float = 1e-6
 const RATE_EPSILON: float = 0.05
 ## Sanity limit for restored states; the fastest band transition stays far below.
 const MAX_VERTICAL_SPEED: float = 2000.0
+## Height of the aircraft's centre when its belly touches the ground.
+const BELLY: float = 1.5
+## Climb rate away from the ground after touching it, m/s.
+const BOUNCE: float = 7.0
+## Share of the climb rate used to come down again behind a hill.
+const RETURN_SHARE: float = 0.35
 
 var def: AircraftDef
 var bands: AltitudeBandsDef
@@ -55,6 +63,14 @@ var bands: AltitudeBandsDef
 var bounds: MissionBoundsDef
 ## Optional; null means flat ground (missions, duels, tests).
 var terrain: TerrainFloorDef
+## The ground itself; null means flat ground at height 0.
+var ground: TerrainFloorDef
+## True: the aircraft keeps clear of the ground by itself. False: the pilot can fly into it.
+var guard: bool = true
+## True for AI: behind a hill that lifted it the aircraft comes back to the height of its band. Pilots hold any height.
+var keeps_band: bool = true
+## Speed towards the ground at which the aircraft touched it in the last step, m/s; 0 = no contact.
+var impact: float = 0.0
 
 var position: Vector3 = Vector3.ZERO
 var heading: float = 0.0
@@ -98,6 +114,21 @@ func _init(aircraft: AircraftDef, band_heights: AltitudeBandsDef, mission_bounds
 	reset(Vector2.ZERO, 0.0)
 
 
+## Same map and collision rule as `other` (another aircraft type for the same pilot, prediction).
+func take_map(other: FlightModel) -> void:
+	bounds = other.bounds
+	terrain = other.terrain
+	ground = other.ground
+	guard = other.guard
+	keeps_band = other.keeps_band
+
+
+## Uses the grids of `map` (null = flat).
+func use_map(map: CollisionMapDef) -> void:
+	terrain = map.flight_floor if map != null else null
+	ground = map.ground if map != null else null
+
+
 ## Places the aircraft at ground-plane point `ground_pos` (x, z) with `start_heading`, cruise
 ## speed and the definition's start band.
 ## `start_band` < 0 uses the definition's start band; otherwise it is clamped to [min_band, max_band].
@@ -120,9 +151,13 @@ func reset(ground_pos: Vector2, start_heading: float, start_band: int = -1) -> v
 	turn_rate = 0.0
 	ticks = 0
 	in_warning_zone = false
+	impact = 0.0
 	var p: Vector2 = bounds.clamp_point(ground_pos) if bounds != null else ground_pos
 	position = Vector3(p.x, bands.height_of(band), p.y)
+	if terrain != null:
+		position.y = maxf(position.y, terrain.height_at(p.x, p.y))
 	_clear_terrain()
+	impact = 0.0
 
 
 ## Replaces the motion state without emitting signals (network reconciliation, docs/12 §3.1).
@@ -144,7 +179,10 @@ func set_motion(motion: FlightMotion) -> void:
 	side_speed = _roll_velocity(roll_progress).x if is_rolling() else 0.0
 	var p: Vector2 = bounds.clamp_point(motion.ground_pos) if bounds != null else motion.ground_pos
 	position = Vector3(p.x, position.y, p.y)
-	anchor_height = clampf(motion.anchor_height, floor_height(), ceiling_height())
+	anchor_height = maxf(motion.anchor_height, bands.height_of(def.min_band) if guard else 0.0)
+	if terrain == null:
+		# Over hills the manoeuvre may have begun above or below the ground that is here now.
+		anchor_height = minf(anchor_height, ceiling_height())
 	var height: float = clampf(motion.height, floor_height(), ceiling_height())
 	if is_looping():
 		height = _loop_height()
@@ -158,6 +196,7 @@ func set_motion(motion: FlightMotion) -> void:
 func step(intent: ControlIntent, delta: float) -> void:
 	if delta <= 0.0:
 		return
+	impact = 0.0
 	throttle = clampf(intent.steer.y, -1.0, 1.0)
 	if not is_manoeuvring():
 		_start_manoeuvre(intent)
@@ -317,19 +356,23 @@ func _integrate_position(ground_speed: float, delta: float, aside: float = 0.0) 
 ## Climb or dive with the stick; without stick the height is held. Near the lowest and highest
 ## allowed height the rate shrinks with the distance left, so the aircraft levels off softly.
 func _fly_stick(stick: float, delta: float) -> void:
-	if stick == 0.0 and vertical_speed == 0.0 and terrain == null:
+	if stick == 0.0 and vertical_speed == 0.0 and (terrain == null or not guard):
 		return
 	var wanted: float = stick * def.climb_rate
+	if stick == 0.0 and terrain != null and guard and keeps_band:
+		wanted = clampf(bands.height_of(band) - position.y, -def.climb_rate * RETURN_SHARE, 0.0)
 	vertical_speed = _approach(vertical_speed, wanted, def.climb_response_time, delta)
 	var soft: float = maxf(def.climb_response_time, delta)
 	var up_limit: float = (ceiling_height() - position.y) / soft
-	var down_limit: float = (_floor_ahead(soft) - position.y) / soft
+	var down_limit: float = (_floor_ahead(soft) - position.y) / soft if guard else -INF
 	if terrain == null:
 		down_limit = minf(down_limit, 0.0)
 	vertical_speed = clampf(vertical_speed, down_limit, maxf(maxf(up_limit, 0.0), down_limit))
 	if absf(vertical_speed) < RATE_EPSILON:
 		vertical_speed = 0.0
-	position.y = clampf(position.y + vertical_speed * delta, floor_height(), ceiling_height())
+	position.y = minf(position.y + vertical_speed * delta, ceiling_height())
+	if guard:
+		position.y = maxf(position.y, floor_height())
 	_follow_height()
 
 
@@ -359,13 +402,22 @@ func _cancel_transition() -> void:
 
 ## Lowest and highest height this aircraft may hold here.
 func floor_height() -> float:
+	if not guard:
+		return surface_at(position.x, position.z)
 	var lowest: float = bands.height_of(def.min_band)
 	return lowest if terrain == null else maxf(lowest, terrain.height_at(position.x, position.z))
 
 
 func ceiling_height() -> float:
 	var highest: float = bands.height_of(def.max_band)
-	return highest if terrain == null else maxf(highest, floor_height())
+	if ground != null:
+		highest = maxf(highest, surface_at(position.x, position.z))
+	return highest if terrain == null else maxf(highest, terrain.height_at(position.x, position.z))
+
+
+## Height of the aircraft's centre when it touches the ground at this place.
+func surface_at(x: float, z: float) -> float:
+	return BELLY if ground == null else ground.height_at(x, z) + BELLY
 
 
 ## Floor where the aircraft will be in `seconds`, so it is lifted before it reaches the slope.
@@ -376,9 +428,30 @@ func _floor_ahead(seconds: float) -> float:
 	return maxf(floor_height(), terrain.height_at(ahead.x, ahead.z))
 
 
+## An aircraft that a hill lifted over its highest band comes down with the hill behind it.
 func _clear_terrain() -> void:
-	if terrain != null:
-		position.y = maxf(position.y, floor_height())
+	if terrain == null and guard:
+		return
+	var highest: float = position.y if is_manoeuvring() else minf(position.y, ceiling_height())
+	var lowest: float = floor_height()
+	position.y = maxf(highest, lowest)
+	if not guard and highest < lowest:
+		_touch_ground()
+
+
+## The aircraft slides over the ground and jumps off again. How hard it touched is the part of its speed that
+## points into the slope; in a loop or roll there is no soft touch.
+func _touch_ground() -> void:
+	var along: Vector3 = velocity()
+	var ahead: Vector3 = position + along.normalized()
+	var rise: float = (surface_at(ahead.x, ahead.z) - position.y) * along.length()
+	if is_manoeuvring():
+		impact = maxf(speed, PROGRESS_EPSILON)
+		anchor_height = maxf(anchor_height, position.y)
+		return
+	var slope: float = rise / maxf(along.length(), 1.0)
+	impact = maxf((rise - vertical_speed) / sqrt(1.0 + slope * slope), PROGRESS_EPSILON)
+	vertical_speed = clampf(rise + BOUNCE, 0.0, def.climb_rate)
 
 
 func is_looping() -> bool:
@@ -415,7 +488,8 @@ func _step_manoeuvre_base(delta: float) -> void:
 	var limit: float = def.turn_rate_limit(speed)
 	turn_rate = clampf(_approach(turn_rate, 0.0, def.turn_response_time, delta), -limit, limit)
 	carried_climb = _approach(carried_climb, 0.0, def.climb_response_time, delta)
-	var base: float = clampf(anchor_height + carried_climb * delta, floor_height(), ceiling_height())
+	var lowest: float = floor_height() if guard else 0.0
+	var base: float = clampf(anchor_height + carried_climb * delta, lowest, ceiling_height())
 	carried_climb = (base - anchor_height) / delta
 	anchor_height = base
 

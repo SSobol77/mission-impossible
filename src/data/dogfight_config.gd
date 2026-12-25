@@ -13,8 +13,12 @@ const MAX_FIGHTERS: int = 8
 @export var difficulty: Difficulty.Level = Difficulty.Level.PILOT
 ## Seconds before a destroyed enemy fighter re-enters at its spawn point (keeps the fight going).
 @export_range(0.0, 60.0, 0.5, "suffix:s") var enemy_respawn_delay: float = 6.0
-@export var enemy_aircraft: AircraftDef
-@export var aa_unit: GroundUnitDef
+## Side of the player; the enemy fighters and AA guns belong to the other one.
+@export var player_team: Team.Faction = Team.Faction.BLUE
+@export var blue_aircraft: AircraftDef
+@export var red_aircraft: AircraftDef
+@export var blue_aa_unit: GroundUnitDef
+@export var red_aa_unit: GroundUnitDef
 ## AI profile per difficulty, indexed by `Difficulty.Level`.
 @export var ai_profiles: Array[AiProfileDef] = []
 ## Maps to choose from; the first one is the default.
@@ -28,10 +32,16 @@ const MAX_FIGHTERS: int = 8
 
 func validate() -> PackedStringArray:
 	var errors: PackedStringArray = PackedStringArray()
-	if enemy_aircraft == null:
-		errors.append("enemy_aircraft missing")
-	if aa_guns > 0 and aa_unit == null:
-		errors.append("aa_unit missing")
+	if player_team != Team.Faction.BLUE and player_team != Team.Faction.RED:
+		errors.append("player_team must be BLUE or RED")
+	if blue_aircraft == null or blue_aircraft.team != Team.Faction.BLUE:
+		errors.append("blue_aircraft missing or not blue")
+	if red_aircraft == null or red_aircraft.team != Team.Faction.RED:
+		errors.append("red_aircraft missing or not red")
+	if blue_aa_unit == null or blue_aa_unit.team != Team.Faction.BLUE:
+		errors.append("blue_aa_unit missing or not blue")
+	if red_aa_unit == null or red_aa_unit.team != Team.Faction.RED:
+		errors.append("red_aa_unit missing or not red")
 	if ai_profiles.size() != Difficulty.COUNT:
 		errors.append("ai_profiles needs one profile per difficulty")
 	if map_index < 0 or map_index >= maps.size():
@@ -42,6 +52,18 @@ func validate() -> PackedStringArray:
 		if aa_guns > map.aa_positions.size():
 			errors.append("map %s: aa_guns exceeds aa_positions" % map.id)
 	return errors
+
+
+func player_aircraft() -> AircraftDef:
+	return red_aircraft if player_team == Team.Faction.RED else blue_aircraft
+
+
+func enemy_aircraft() -> AircraftDef:
+	return blue_aircraft if player_team == Team.Faction.RED else red_aircraft
+
+
+func enemy_aa_unit() -> GroundUnitDef:
+	return blue_aa_unit if player_team == Team.Faction.RED else red_aa_unit
 
 
 func profile() -> AiProfileDef:
@@ -57,13 +79,14 @@ func enemy_spawn_point(index: int) -> Vector2:
 	return map().enemy_spawn + Vector2(offset, 0.0)
 
 
-## Copy with `params` applied (keys: map, fighters, aa_guns, difficulty, autopilot), values clamped.
+## Copy with `params` applied (keys: side, map, fighters, aa_guns, difficulty, autopilot), values clamped.
 func with_params(params: Dictionary) -> DogfightConfig:
 	var copy: DogfightConfig = duplicate() as DogfightConfig
 	var wanted: String = str(params.get("map", ""))
 	for i: int in maps.size():
 		if String(maps[i].id) == wanted:
 			copy.map_index = i
+	copy.player_team = Team.side_of(str(params.get("side", Team.name_of(player_team))))
 	copy.enemy_fighters = clampi(_int_param(params, "fighters", enemy_fighters), 1, MAX_FIGHTERS)
 	copy.aa_guns = clampi(_int_param(params, "aa_guns", aa_guns), 0, copy.map().aa_positions.size())
 	var level: int = _int_param(params, "difficulty", difficulty)

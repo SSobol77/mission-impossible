@@ -5,7 +5,8 @@
 ## - any engine/script error or failed assert logged while it runs (captured by a Logger),
 ## - non-finite player state, or a mission that never started,
 ## - a determinism mismatch: the run is recorded (player intents, one per poll) and replayed from
-##   the same mission seed; the state hash after the same number of physics ticks must match.
+##   the same mission seed; the state hash after the same number of physics ticks must match. The replay
+##   shows the war from the Red side (`HomeSide`, M8-35), so the match also proves that both sides play alike.
 ## Missions: every res://content/missions/*/mission.tres, or SMOKE_MISSIONS (comma list of paths).
 ## Run: godot --headless --fixed-fps 60 --path . res://tools/smoke_missions.tscn
 ## `--fixed-fps 60` decouples the frame loop from wall time (one 1/60 s physics tick per frame, no
@@ -392,6 +393,7 @@ func _start_pass() -> void:
 	_mission_usec = Time.get_ticks_usec() if _pass == Pass.RECORD else _mission_usec
 	var path: String = _missions[_index]
 	SceneRouter.current_params = {MissionController.PARAMS_KEY: path}
+	HomeSide.apply(Team.Faction.RED if _pass == Pass.REPLAY else Team.Faction.BLUE)
 	GameClock.set_paused(false)
 	_sandbox = (load(SCENE) as PackedScene).instantiate()
 	_sandbox.use_device_input = false
@@ -497,6 +499,7 @@ func _finish() -> void:
 		)
 	)
 	OS.remove_logger(_errors)
+	HomeSide.apply(Team.Faction.BLUE)
 	# Let the audio mixer release loop playbacks from the final sandbox before shutdown.
 	var deadline: int = Time.get_ticks_msec() + 100
 	while Time.get_ticks_msec() < deadline:
