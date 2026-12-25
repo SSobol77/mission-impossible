@@ -10,7 +10,7 @@ The models are far too large for the repository, so `--extract` reduces them onc
   assets/env/<map>/terrain/env_neu_<map>_ground_albedo.jpg   colour of the whole map from above
   assets/env/tree_pack/env_neu_tree_pack_atlas.png
 Everything else is generated from these files and compared by `--check`:
-  terrain chunks (3 x 3, 2 km each, <= 8,000 triangles), tree meshes, map scenes, flight floors.
+  terrain chunks (3 x 3, 2 km each, <= 8,000 triangles), tree meshes, map scenes, flight floors, ground heights.
 
 Usage: gen_terrain_maps.py [--check]
        gen_terrain_maps.py --extract big_terrain.glb death_valley.glb trees.glb   (needs scipy)
@@ -45,6 +45,7 @@ ALBEDO_PX = 4096
 # Flight floor (TerrainFloorDef): lowest flight height over the relief, reached and left on a gentle slope.
 FLOOR_HALF = 2160.0
 FLOOR_CELL = 60.0
+RELIEF_CELL = 30.0  # ground heights for rounds, missiles, bombs and lines of sight (M8-32)
 FLOOR_CLEARANCE = 24.0
 FLOOR_SLOPE = 0.22
 
@@ -435,13 +436,20 @@ def tree_material() -> str:
     )
 
 
-def floor_resource(spec: TerrainMap) -> str:
-    floor = flight_floor(spec.grid)
+def ground_grid(grid: np.ndarray) -> np.ndarray:
+    """Height of the ground on a 30 m grid over the flying area."""
+    axis = np.linspace(-FLOOR_HALF, FLOOR_HALF, int(2 * FLOOR_HALF / RELIEF_CELL) + 1)
+    x, z = np.meshgrid(axis, axis)
+    return np.round(bilinear(grid, x, z, HALF), 1)
+
+
+def height_resource(floor: np.ndarray, cell: float) -> str:
+    """A TerrainFloorDef over the flying area."""
     values = ", ".join(f"{v:g}" for v in floor.ravel())
     return (
         '[gd_resource type="Resource" script_class="TerrainFloorDef" load_steps=2 format=3]\n\n'
         '[ext_resource type="Script" path="res://src/data/terrain_floor_def.gd" id="1_floor"]\n\n[resource]\n'
-        f'script = ExtResource("1_floor")\norigin = Vector2({-FLOOR_HALF:g}, {-FLOOR_HALF:g})\ncell_size = {FLOOR_CELL}\n'
+        f'script = ExtResource("1_floor")\norigin = Vector2({-FLOOR_HALF:g}, {-FLOOR_HALF:g})\ncell_size = {cell}\n'
         f"columns = {floor.shape[1]}\nheights = PackedFloat32Array({values})\n"
     )
 
@@ -471,9 +479,10 @@ def map_text(spec: TerrainMap) -> str:
                    f"assets/env/{spec.key}/terrain/env_neu_{spec.key}_ground.tres", {"day": spec.lighting},
                    height, height, list(trees), set())
     text = iv.map_scene(iv.MapSpec(spec.key, spec.title, "day", [], landmark_height_m=float(spec.grid.max())), trees, site)
-    floor = f'[ext_resource type="Resource" path="res://content/maps/{spec.key}/flight_floor.tres" id="floor_r"]\n\n'
+    floor = f'[ext_resource type="Resource" path="res://content/maps/{spec.key}/flight_floor.tres" id="floor_r"]\n'
+    floor += f'[ext_resource type="Resource" path="res://content/maps/{spec.key}/relief.tres" id="relief_r"]\n\n'
     text = text.replace("\n\n[sub_resource", "\n" + floor + "[sub_resource", 1)
-    return text.replace("metadata/biome", 'metadata/flight_floor = ExtResource("floor_r")\nmetadata/biome', 1)
+    return text.replace("metadata/biome", 'metadata/flight_floor = ExtResource("floor_r")\nmetadata/relief = ExtResource("relief_r")\nmetadata/biome', 1)
 
 
 def outputs() -> dict[str, bytes]:
@@ -488,7 +497,8 @@ def outputs() -> dict[str, bytes]:
             for cj in range(CHUNKS):
                 out[chunk_path(spec.key, ci, cj)] = terrain_chunk(spec, ci, cj)
         out[f"assets/env/{spec.key}/terrain/env_neu_{spec.key}_ground.tres"] = ground_material(spec).encode()
-        out[f"content/maps/{spec.key}/flight_floor.tres"] = floor_resource(spec).encode()
+        out[f"content/maps/{spec.key}/flight_floor.tres"] = height_resource(flight_floor(spec.grid), FLOOR_CELL).encode()
+        out[f"content/maps/{spec.key}/relief.tres"] = height_resource(ground_grid(spec.grid), RELIEF_CELL).encode()
         out[f"content/maps/{spec.key}/skirmish.tres"] = skirmish_resource(spec).encode()
         out[f"content/maps/{spec.key}/map.tscn"] = map_text(spec).encode()
     return out

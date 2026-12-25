@@ -11,6 +11,7 @@
 ## `weapon.damage × (1 − d / radius)` (linear falloff, at least Health.MIN_DAMAGE after armour).
 ## Friendly units are spared by Health's friendly-fire rule. Targets come from the bound
 ## ProjectilePool's registry. No nodes are created after `_ready`; one MultiMesh draws the bombs.
+## Hills (M8-32): with the pool's `relief` a bomb lands where its path meets the slope (`landing_time`).
 ## Guided glide bombs (`weapon.guided`, Bomber T3, M4-08) add a sideways displacement on top of
 ## that path: each tick the carrier passes its turn input (`steer_guided`), which accelerates the
 ## bomb perpendicular to its release velocity (right = +1) by up to `steer_accel`, the sideways
@@ -23,6 +24,8 @@ signal bomb_impact(at: Vector2, weapon: WeaponDef, hits: int)
 
 const PHYSICS_PRIORITY: int = 100
 const HIDDEN: Transform3D = Transform3D(Basis(Vector3.ZERO, Vector3.ZERO, Vector3.ZERO), Vector3.ZERO)
+## Longest step along the path when looking for the slope it meets.
+const RELIEF_STEP_S: float = 0.1
 const BODY_LENGTH: float = 1.8
 const BODY_WIDTH: float = 0.45
 
@@ -107,6 +110,25 @@ static func predict_impact(origin: Vector2, velocity: Vector2, height: float, gr
 	return origin + velocity * fall_time(height, gravity)
 
 
+## Seconds until a bomb on the path of `predict_impact` meets the hills of `relief` (null = flat ground).
+static func landing_time(
+	origin: Vector2, velocity: Vector2, height: float, gravity: float, relief: TerrainFloorDef
+) -> float:
+	var flat: float = fall_time(height, gravity)
+	if relief == null or flat <= 0.0:
+		return flat
+	var steps: int = ceili(flat / RELIEF_STEP_S)
+	var before: float = maxf(height - relief.height_at(origin.x, origin.y), 0.0)
+	for i: int in steps:
+		var t: float = flat * (i + 1) / steps
+		var at: Vector2 = origin + velocity * t
+		var after: float = height - 0.5 * gravity * t * t - relief.height_at(at.x, at.y)
+		if after <= 0.0:
+			return flat * (i + (before / (before - after) if before > 0.0 else 0.0)) / steps
+		before = after
+	return flat
+
+
 ## Ground velocity of a bomb released by a carrier moving at `carrier_velocity` (XZ) in `wind`.
 static func release_velocity(carrier_velocity: Vector2, weapon: WeaponDef, wind: Vector2) -> Vector2:
 	return carrier_velocity + wind * weapon.wind_drift
@@ -148,7 +170,9 @@ func drop(weapon: WeaponDef, muzzle: MuzzleState, height: float) -> int:
 	_vel[slot] = release_velocity(muzzle.velocity, weapon, WeatherState.wind_now())
 	_height0[slot] = maxf(height, 0.0)
 	_time[slot] = 0.0
-	_fall[slot] = fall_time(height, weapon.fall_gravity)
+	# A guided bomb leaves the predicted path, so `step` looks for its slope every tick.
+	var hills: TerrainFloorDef = null if weapon.guided else _relief()
+	_fall[slot] = landing_time(_origin[slot], _vel[slot], _height0[slot], weapon.fall_gravity, hills)
 	_team[slot] = muzzle.team
 	_steer_offset[slot] = Vector2.ZERO
 	_steer_vel[slot] = Vector2.ZERO
@@ -194,6 +218,8 @@ func step(delta: float) -> void:
 		if _weapon[slot].guided:
 			_steer(slot, minf(delta, _fall[slot] - _time[slot]))
 		_time[slot] += delta
+		if _weapon[slot].guided and _is_in_slope(slot):
+			_fall[slot] = minf(_time[slot], _fall[slot])
 		if _time[slot] >= _fall[slot]:
 			# Land exactly at the ballistic impact point (sub-tick accurate).
 			_time[slot] = _fall[slot]
@@ -201,6 +227,18 @@ func step(delta: float) -> void:
 			_release(i)
 			continue
 		i += 1
+
+
+func _relief() -> TerrainFloorDef:
+	return projectile_pool.relief if projectile_pool != null else null
+
+
+func _is_in_slope(slot: int) -> bool:
+	var hills: TerrainFloorDef = _relief()
+	if hills == null:
+		return false
+	var at: Vector2 = position_of(slot)
+	return height_of(slot) <= hills.height_at(at.x, at.y)
 
 
 func _steer(slot: int, dt: float) -> void:

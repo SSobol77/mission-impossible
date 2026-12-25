@@ -76,7 +76,7 @@ func _update_state() -> void:
 		return
 	release_allowed = aircraft.bomb_bay.can_release(aircraft.flight.effective_band())
 	var impact: Vector2 = aircraft.bomb_impact_preview()
-	var world: Vector3 = Vector3(impact.x, 0.0, impact.y)
+	var world: Vector3 = Vector3(impact.x, _ground_at(impact), impact.y)
 	if not camera.is_position_behind(world):
 		screen_point = camera.unproject_position(world)
 		on_screen = get_viewport_rect().has_point(screen_point)
@@ -88,11 +88,16 @@ func _update_state() -> void:
 		_caption.modulate = UiTheme.DANGER if warn else UiTheme.TEXT_DIM
 
 
+func _ground_at(point: Vector2) -> float:
+	var hills: TerrainFloorDef = aircraft.relief()
+	return hills.height_at(point.x, point.y) if hills != null else 0.0
+
+
 func _draw() -> void:
 	if not _active() or not on_screen:
 		return
 	var impact: Vector2 = aircraft.bomb_impact_preview()
-	var edge: Vector3 = Vector3(impact.x + aircraft.bomb_bay.weapon.blast_radius_m, 0.0, impact.y)
+	var edge: Vector3 = Vector3(impact.x + aircraft.bomb_bay.weapon.blast_radius_m, _ground_at(impact), impact.y)
 	var radius: float = MIN_RING
 	if not camera.is_position_behind(edge):
 		radius = maxf(screen_point.distance_to(camera.unproject_position(edge)), MIN_RING)

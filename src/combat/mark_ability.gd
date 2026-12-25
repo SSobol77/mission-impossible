@@ -90,7 +90,8 @@ func pick(muzzle: MuzzleState, targets: Array[CombatTarget]) -> CombatTarget:
 		var angle: float = absf(forward.angle_to(rel)) if dist > 0.0 else 0.0
 		if angle > half_cone:
 			continue
-		if angle < best_angle - 1e-4 or (absf(angle - best_angle) <= 1e-4 and dist < best_dist):
+		var better: bool = angle < best_angle - 1e-4 or (absf(angle - best_angle) <= 1e-4 and dist < best_dist)
+		if better and muzzle.sees(candidate):
 			best = candidate
 			best_angle = angle
 			best_dist = dist

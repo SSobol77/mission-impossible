@@ -22,6 +22,8 @@ const PLAYER_GROUP: StringName = &"player_aircraft"
 ## Read the quality tier and flash option from Settings (off in tests/probes that set them).
 @export var follow_settings: bool = true
 
+## Hills of the map (M8-32); null = effects on the ground sit at height 0.
+var relief: TerrainFloorDef
 var pool: FxPool
 ## Charred break-up chunks of destroyed aircraft (M4-10).
 var wrecks: WreckPool
@@ -86,6 +88,7 @@ func bind_pools(projectiles: ProjectilePool, missiles: MissilePool) -> void:
 	if missiles != null and not missiles.missile_hit.is_connected(_on_missile_hit):
 		missiles.missile_hit.connect(_on_missile_hit)
 		missiles.missile_expired.connect(_on_missile_missed)
+		missiles.ground_struck.connect(_on_missile_in_ground)
 		missiles.missile_decoyed.connect(_on_missile_missed)
 
 
@@ -138,7 +141,7 @@ func live_particles() -> int:
 
 
 func world_point(target: CombatTarget, at: Vector2) -> Vector3:
-	var height: float = GROUND_HIT_HEIGHT
+	var height: float = target.ground_height + GROUND_HIT_HEIGHT
 	if not target.is_ground and not is_nan(target.height):
 		height = target.height
 	elif not target.is_ground and band_heights != null:
@@ -188,13 +191,25 @@ func _on_flak_burst(at: Vector3) -> void:
 
 
 func _on_ground_struck(at: Vector2) -> void:
-	play(FxCatalog.HIT_GROUND, Vector3(at.x, GROUND_HIT_HEIGHT, at.y))
+	play(FxCatalog.HIT_GROUND, _on_ground(at, GROUND_HIT_HEIGHT))
 
 
 func _on_missile_hit(target: CombatTarget, _applied: float, _weapon: WeaponDef, at: Vector2) -> void:
 	var point: Vector3 = world_point(target, at)
 	play(FxCatalog.EXP_AIR_S, point)
 	_sound(SfxBank.EXP_AIR_S, point)
+
+
+func _on_missile_in_ground(at: Vector2) -> void:
+	var point: Vector3 = _on_ground(at)
+	play(FxCatalog.EXP_GND_S, point)
+	_sound(SfxBank.EXP_GND_S, point)
+
+
+## Point `above` metres over the ground, on a slope of the map if it has hills.
+func _on_ground(at: Vector2, above: float = 0.0) -> Vector3:
+	var ground: float = relief.height_at(at.x, at.y) if relief != null else 0.0
+	return Vector3(at.x, ground + above, at.y)
 
 
 ## Missile that ran out of fuel or chased a flare: flyby whoosh where it ended.
@@ -221,7 +236,7 @@ func _on_ground_unit_destroyed(_killer: Node, unit: GroundSite) -> void:
 
 
 func _on_bomb_impact(at: Vector2, _weapon: WeaponDef, _hits: int) -> void:
-	var point: Vector3 = Vector3(at.x, 0.0, at.y)
+	var point: Vector3 = _on_ground(at)
 	play(FxCatalog.EXP_GND_M, point)
 	_sound(SfxBank.EXP_GND_M, point)
 
