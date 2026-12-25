@@ -9,7 +9,8 @@ extends Resource
 @export var blue_aircraft: AircraftDef
 @export var red_aircraft: AircraftDef
 @export var band_heights: AltitudeBandsDef
-@export var map_scene: PackedScene
+## Maps the host chooses from; the first one is the default. Append only: the index is sent and stored.
+@export var maps: Array[SkirmishMapDef] = []
 @export var bounds: MissionBoundsDef
 ## Spawn points (XZ); each side always starts and respawns at its own.
 @export var blue_spawn: Vector2 = Vector2.ZERO
@@ -20,8 +21,11 @@ extends Resource
 
 func validate() -> PackedStringArray:
 	var errors: PackedStringArray = PackedStringArray()
-	if band_heights == null or map_scene == null or bounds == null:
-		errors.append("band_heights, map_scene and bounds are required")
+	for map: SkirmishMapDef in maps:
+		for error: String in map.validate():
+			errors.append("map %s: %s" % [map.id, error])
+	if band_heights == null or maps.is_empty() or bounds == null:
+		errors.append("band_heights, maps and bounds are required")
 	elif bounds.push_back_factor(blue_spawn) > 0.0 or bounds.push_back_factor(red_spawn) > 0.0:
 		errors.append("spawns must lie inside the soft margin of the bounds")
 	if blue_aircraft == null or red_aircraft == null:
@@ -35,6 +39,12 @@ func validate() -> PackedStringArray:
 		if not _is_replicated(aircraft):
 			errors.append("%s has equipment that the duel does not replicate" % aircraft.id)
 	return errors
+
+
+## Map of a received index; the content hash has already compared the lists, so a wrong index only
+## comes from a broken peer and wraps around.
+func map(index: int) -> SkirmishMapDef:
+	return maps[posmod(index, maps.size())]
 
 
 ## The protocol carries guns, missiles and flares; bombs, turrets, marks, decoys and drones are not.

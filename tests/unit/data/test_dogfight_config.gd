@@ -23,6 +23,16 @@ func test_params_override_and_clamp() -> void:
 	assert_int(config.enemy_fighters).is_equal(3)
 
 
+func test_side_param_swaps_aircraft_and_guns() -> void:
+	var config: DogfightConfig = load(CONFIG)
+	assert_int(config.with_params({}).player_team).is_equal(Team.Faction.BLUE)
+	var red: DogfightConfig = config.with_params({"side": "red"})
+	assert_int(red.player_aircraft().team).is_equal(Team.Faction.RED)
+	assert_int(red.enemy_aircraft().team).is_equal(Team.Faction.BLUE)
+	assert_int(red.enemy_aa_unit().team).is_equal(Team.Faction.BLUE)
+	assert_array(Array(red.validate())).is_empty()
+
+
 func test_bad_params_fall_back() -> void:
 	var config: DogfightConfig = load(CONFIG)
 	var custom: DogfightConfig = config.with_params({"fighters": "x", "difficulty": 7, "autopilot": "yes"})

@@ -40,14 +40,11 @@ func _ready() -> void:
 		var bounds: Variant = map.get_meta(&"bounds", null)
 		if bounds is MissionBoundsDef:
 			aircraft.flight.bounds = bounds
-		var terrain: Variant = map.get_meta(&"flight_floor") if map.has_meta(&"flight_floor") else null
-		if terrain is TerrainFloorDef:
-			aircraft.flight.terrain = terrain
-		var relief: Variant = map.get_meta(&"relief") if map.has_meta(&"relief") else null
-		if relief is TerrainFloorDef:
-			projectile_pool.relief = relief
-			missile_pool.relief = relief
-			combat_fx.relief = relief
+		aircraft.flight.terrain = TerrainFloorDef.of_map(map, &"flight_floor")
+		var relief: TerrainFloorDef = TerrainFloorDef.of_map(map, &"relief")
+		projectile_pool.relief = relief
+		missile_pool.relief = relief
+		combat_fx.relief = relief
 	aircraft.add_to_group(&"player_aircraft")
 	projectile_pool.band_heights = aircraft.band_heights
 	projectile_pool.register_target(aircraft.combat_target)

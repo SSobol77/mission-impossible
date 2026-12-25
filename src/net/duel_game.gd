@@ -37,6 +37,8 @@ class TickEnd:
 var session: NetSession
 var def: DuelDef
 var controls: InputSource
+## The host's choice, known on both sides after the handshake.
+var map: Node3D
 var world: DuelWorld
 var camera_rig: CameraRig
 var host: DuelHost
@@ -55,7 +57,8 @@ func _init(p_session: NetSession, p_def: DuelDef, p_controls: InputSource) -> vo
 
 
 func _ready() -> void:
-	add_child(def.map_scene.instantiate())
+	map = (load(def.map(session.map_index).map_path) as PackedScene).instantiate()
+	add_child(map)
 	camera_rig = CAMERA_SCENE.instantiate()
 	camera_rig.band_heights = def.band_heights
 	add_child(camera_rig)
@@ -65,7 +68,7 @@ func _ready() -> void:
 	session.started.connect(_start_match)
 	session.ended.connect(_on_session_ended)
 	# The first world exists before the match, so that the lobby has a background and START costs little.
-	_build_world(Team.Faction.BLUE)
+	_build_world(host_team())
 
 
 func _exit_tree() -> void:
@@ -74,6 +77,10 @@ func _exit_tree() -> void:
 
 func is_playing() -> bool:
 	return host != null or guest != null
+
+
+func host_team() -> Team.Faction:
+	return Team.opponent(session.guest_team)
 
 
 func local_team() -> Team.Faction:
@@ -123,13 +130,10 @@ func _after_tick() -> void:
 
 ## The world built for the lobby serves the first match; later matches get a new one.
 func _start_match() -> void:
-	var host_team: Team.Faction = Team.Faction.BLUE
-	if session.guest_team == Team.Faction.BLUE:
-		host_team = Team.Faction.RED
 	host = null
 	guest = null
-	if matches_played > 0 or world.host_team != host_team:
-		_build_world(host_team)
+	if matches_played > 0:
+		_build_world(host_team())
 	matches_played += 1
 	controls.reset()
 	if session.is_host:
@@ -144,13 +148,13 @@ func _start_match() -> void:
 	match_started.emit()
 
 
-func _build_world(host_team: Team.Faction) -> void:
+func _build_world(side: Team.Faction) -> void:
 	if world != null:
 		remove_child(world)
 		world.queue_free()
 	if _threat_audio != null:
 		_threat_audio.queue_free()
-	world = DuelWorld.new(def, host_team)
+	world = DuelWorld.new(def, side, map)
 	world.process_mode = Node.PROCESS_MODE_DISABLED
 	add_child(world)
 	var aircraft: Aircraft = local_aircraft()

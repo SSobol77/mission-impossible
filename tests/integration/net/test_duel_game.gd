@@ -17,15 +17,23 @@ func before_test() -> void:
 	_guest_results = []
 
 
-func _start(def: DuelDef) -> void:
+func _start(def: DuelDef, guest_team: Team.Faction = Team.Faction.RED, map_index: int = 0) -> void:
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.seed = 4
 	var pair: Array[LoopbackTransport] = LoopbackTransport.create_pair(rng)
 	for transport: LoopbackTransport in pair:
 		transport.set_conditions(2, 1, 0.02, 0.0)
 	var hello: NetMessage.Hello = NetMessage.Hello.new()
-	_host = _game(NetSession.new(pair[0], true, hello), def)
-	_guest = _game(NetSession.new(pair[1], false, hello), def)
+	var host_session: NetSession = NetSession.new(pair[0], true, hello)
+	host_session.guest_team = guest_team
+	host_session.map_index = map_index
+	var guest_session: NetSession = NetSession.new(pair[1], false, hello)
+	# The guest learns side and map in the handshake, before its arena is built.
+	for i: int in 20:
+		host_session.poll()
+		guest_session.poll()
+	_host = _game(host_session, def)
+	_guest = _game(guest_session, def)
 	_host.match_ended.connect(_host_results.append)
 	_guest.match_ended.connect(_guest_results.append)
 	_run(20)
@@ -113,7 +121,7 @@ func test_time_limit_ends_with_the_leader_or_a_draw() -> void:
 	assert_array(_guest_results).is_equal([Team.Faction.NEUTRAL, Team.Faction.RED])
 
 
-func test_rematch_swaps_sides_and_starts_clean() -> void:
+func test_rematch_keeps_sides_and_starts_clean() -> void:
 	_start(_rules(1, 300.0))
 	assert_int(_host.local_team()).is_equal(Team.Faction.BLUE)
 	assert_int(_guest.local_team()).is_equal(Team.Faction.RED)
@@ -126,11 +134,36 @@ func test_rematch_swaps_sides_and_starts_clean() -> void:
 	_run(30)
 	assert_int(_host.matches_played).is_equal(2)
 	assert_int(_guest.matches_played).is_equal(2)
-	assert_int(_host.local_team()).is_equal(Team.Faction.RED)
-	assert_int(_guest.local_team()).is_equal(Team.Faction.BLUE)
+	assert_int(_host.local_team()).is_equal(Team.Faction.BLUE)
+	assert_int(_guest.local_team()).is_equal(Team.Faction.RED)
 	assert_vector(_guest.score()).is_equal(Vector2i.ZERO)
 	assert_int(_guest.guest.last_host_tick).is_greater(0)
 	assert_float(_guest.guest.own.largest_correction).is_less(AircraftPredictor.OWN_SNAP_DISTANCE)
+
+
+func test_host_chooses_side_and_map_for_both() -> void:
+	_start(_rules(1, 300.0), Team.Faction.BLUE, 1)
+	assert_int(_host.local_team()).is_equal(Team.Faction.RED)
+	assert_int(_guest.local_team()).is_equal(Team.Faction.BLUE)
+	for game: DuelGame in [_host, _guest]:
+		assert_str(game.map.scene_file_path).is_equal(DUEL.maps[1].map_path)
+		assert_object(game.world.projectiles.relief).is_not_null()
+		assert_object(game.world.missiles.relief).is_not_null()
+		assert_object(game.world.blue.flight.terrain).is_not_null()
+
+
+## The guest predicts over the same hills as the host: corrections stay within the way of a tick or two that a
+## late packet costs, as on flat ground.
+func test_guest_prediction_follows_the_hills() -> void:
+	_start(_rules(5, 300.0), Team.Faction.RED, 1)
+	var lowest: float = INF
+	var highest: float = -INF
+	for i: int in 30:
+		_run(20)
+		lowest = minf(lowest, _guest.world.red.flight.position.y)
+		highest = maxf(highest, _guest.world.red.flight.position.y)
+	assert_float(highest - lowest).is_greater(5.0)
+	assert_float(_guest.guest.own.largest_correction).is_less(3.0)
 
 
 func test_leaving_ends_the_session_for_the_peer() -> void:

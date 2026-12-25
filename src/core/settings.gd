@@ -73,6 +73,9 @@ const DEFAULTS: Dictionary = {
 	{
 		## Connection chosen on the multiplayer home page: wifi or internet (M9-09).
 		&"link": &"wifi",
+		## The host's last choice for a duel: side (blue or red) and SkirmishMapDef id (M9-13).
+		&"side": &"blue",
+		&"map": &"border_fields",
 	},
 }
 

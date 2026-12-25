@@ -144,7 +144,10 @@ func set_motion(motion: FlightMotion) -> void:
 	side_speed = _roll_velocity(roll_progress).x if is_rolling() else 0.0
 	var p: Vector2 = bounds.clamp_point(motion.ground_pos) if bounds != null else motion.ground_pos
 	position = Vector3(p.x, position.y, p.y)
-	anchor_height = clampf(motion.anchor_height, floor_height(), ceiling_height())
+	anchor_height = maxf(motion.anchor_height, bands.height_of(def.min_band))
+	if terrain == null:
+		# Over hills the manoeuvre may have begun above or below the ground that is here now.
+		anchor_height = minf(anchor_height, ceiling_height())
 	var height: float = clampf(motion.height, floor_height(), ceiling_height())
 	if is_looping():
 		height = _loop_height()
