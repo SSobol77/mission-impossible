@@ -173,6 +173,7 @@ func _build_settings() -> void:
 	for entry: Array in [
 		[&"controls", &"aim_assist", "SET_AIM_ASSIST"],
 		[&"controls", &"auto_fire", "SET_AUTO_FIRE"],
+		[&"controls", &"ground_assist", "SET_GROUND_ASSIST"],
 		[&"accessibility", &"reduce_shake", "SET_REDUCE_SHAKE"],
 		[&"accessibility", &"reduce_flashes", "SET_REDUCE_FLASHES"],
 	]:

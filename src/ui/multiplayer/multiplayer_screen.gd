@@ -102,6 +102,8 @@ func _ready() -> void:
 		options |= NetMessage.Hello.OPTION_AIM_ASSIST
 	if Settings.get_value(&"controls", &"auto_fire"):
 		options |= NetMessage.Hello.OPTION_AUTO_FIRE
+	if Settings.get_value(&"controls", &"ground_assist"):
+		options |= NetMessage.Hello.OPTION_GROUND_ASSIST
 	link = DuelLink.new(DuelIdentity.hello(def, DuelIdentity.random_call_sign(), options))
 	link.accepted.connect(_on_accepted)
 	link.ended.connect(show_error)

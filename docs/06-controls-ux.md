@@ -19,6 +19,8 @@
 - The two manoeuvres have no button (owner decision, 2026-12-23): `StickFlick` needs a quick tap past the stick's
   threshold, a return, and a second push to the same side held for 0.1 s, so steering corrections do not start them.
 - Optional **tilt steering** (gyroscope) replaces stick X; off by default (decision D-4).
+- **Automatic pull-up** (setting `controls/ground_assist`, M8-36): off by default, the pilot can fly into the ground, hills and buildings.
+  On, the aircraft keeps clear by itself. The warning "PULL UP" (banner and sound) comes about 2 s before an impact.
 - **Auto-fire assist** (setting): primary fires automatically when a target is inside the aim cone. Default ON on touch, OFF on gamepad/keyboard.
 - All on-screen controls: size scale 80–130 %, opacity 30–100 % (default 100 %, M8-19), left-handed mirror layout.
 - Dead zones and curves configurable per device class; stored in `Settings`

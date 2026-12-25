@@ -161,6 +161,8 @@ func _build_world(side: Team.Faction) -> void:
 	if aircraft.primary_gun != null:
 		aircraft.primary_gun.aim_assist_enabled = Settings.get_value(&"controls", &"aim_assist")
 		aircraft.primary_gun.auto_fire_enabled = Settings.get_value(&"controls", &"auto_fire")
+	var assisted: bool = Settings.get_value(&"controls", &"ground_assist")
+	world.set_ground_assist(aircraft, assisted)
 	_threat_audio = ThreatAudio.new()
 	_threat_audio.bind(aircraft)
 	add_child(_threat_audio)

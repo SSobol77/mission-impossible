@@ -31,6 +31,10 @@ func current() -> InputSource:
 	return touch if _using_touch else device
 
 
+func is_human() -> bool:
+	return true
+
+
 func poll(tick: int) -> ControlIntent:
 	var want_touch: bool = uses_touch(InputDevice.active)
 	if want_touch != _using_touch:

@@ -25,5 +25,9 @@ func poll(tick: int) -> ControlIntent:
 	return inner.poll(tick) if enabled else ControlIntent.neutral()
 
 
+func is_human() -> bool:
+	return inner.is_human()
+
+
 func reset() -> void:
 	inner.reset()

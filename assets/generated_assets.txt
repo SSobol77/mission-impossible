@@ -105,6 +105,7 @@ assets/audio/sfx/combat/sfx_neu_exp_gnd_l_03.wav | python3 tools/gen_sfx.py
 assets/audio/sfx/cockpit/sfx_neu_lock_tone.wav | python3 tools/gen_sfx.py
 assets/audio/sfx/cockpit/sfx_neu_lock_warn.wav | python3 tools/gen_sfx.py
 assets/audio/sfx/cockpit/sfx_neu_msl_warn_loop.wav | python3 tools/gen_sfx.py
+assets/audio/sfx/cockpit/sfx_neu_pull_up.wav | python3 tools/gen_sfx.py
 assets/ui/icons/ui_blu_unit_aa.svg | python3 tools/gen_icons.py
 assets/ui/icons/ui_blu_unit_airfield.svg | python3 tools/gen_icons.py
 assets/ui/icons/ui_blu_unit_apc.svg | python3 tools/gen_icons.py

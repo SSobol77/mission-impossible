@@ -17,6 +17,10 @@ func before_test() -> void:
 	_guest_results = []
 
 
+func after_test() -> void:
+	Settings.set_value(&"controls", &"ground_assist", false)
+
+
 func _start(def: DuelDef, guest_team: Team.Faction = Team.Faction.RED, map_index: int = 0) -> void:
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.seed = 4
@@ -24,6 +28,8 @@ func _start(def: DuelDef, guest_team: Team.Faction = Team.Faction.RED, map_index
 	for transport: LoopbackTransport in pair:
 		transport.set_conditions(2, 1, 0.02, 0.0)
 	var hello: NetMessage.Hello = NetMessage.Hello.new()
+	if Settings.get_value(&"controls", &"ground_assist"):
+		hello.options = NetMessage.Hello.OPTION_GROUND_ASSIST
 	var host_session: NetSession = NetSession.new(pair[0], true, hello)
 	host_session.guest_team = guest_team
 	host_session.map_index = map_index
@@ -44,7 +50,7 @@ func _start(def: DuelDef, guest_team: Team.Faction = Team.Faction.RED, map_index
 
 
 func _game(session: NetSession, def: DuelDef) -> DuelGame:
-	var game: DuelGame = auto_free(DuelGame.new(session, def, NullInputSource.new()))
+	var game: DuelGame = auto_free(DuelGame.new(session, def, DuelControls.new(NullInputSource.new())))
 	game.process_mode = Node.PROCESS_MODE_DISABLED
 	add_child(game)
 	return game
@@ -97,13 +103,48 @@ func test_score_limit_ends_the_match_with_the_same_result_on_both_sides() -> voi
 	assert_vector(_guest.score()).is_equal(_host.score())
 
 
-func test_loss_without_a_killer_gives_no_point() -> void:
-	_start(_rules(1, 300.0))
-	_shoot_down(Team.Faction.BLUE, null)
-	_run(60)
-	assert_vector(_host.score()).is_equal(Vector2i.ZERO)
-	assert_array(_host_results).is_empty()
-	assert_bool(_guest.world.blue.is_destroyed()).is_false()
+## Input of a pilot who dives (M8-36).
+class DivePilot:
+	extends InputSource
+
+	func poll(_tick: int) -> ControlIntent:
+		var intent: ControlIntent = ControlIntent.new()
+		intent.pitch = -1.0
+		return intent
+
+
+func test_a_crash_is_the_same_on_both_sides_and_a_point_for_the_opponent() -> void:
+	_start(_rules(3, 300.0))
+	for diver: DuelGame in [_guest, _host]:
+		var other: DuelGame = _host if diver == _guest else _guest
+		var before: Vector2i = _host.score()
+		(diver.controls as DuelControls).replace(DivePilot.new())
+		var ticks: int = 0
+		while _host.score() == before and ticks < 900:
+			_run(1)
+			ticks += 1
+		(diver.controls as DuelControls).replace(NullInputSource.new())
+		var point: Vector2i = Vector2i(1, 0) if diver.local_team() == Team.Faction.RED else Vector2i(0, 1)
+		assert_vector(_host.score() - before).is_equal(point)
+		_run(10)
+		assert_vector(_guest.score()).is_equal(_host.score())
+		assert_bool(other.world.aircraft_of(diver.local_team()).is_destroyed()).is_true()
+		assert_bool(diver.local_aircraft().is_destroyed()).is_true()
+		var crash_at: Vector3 = _host.world.aircraft_of(diver.local_team()).flight.position
+		assert_vector(_guest.world.aircraft_of(diver.local_team()).flight.position).is_equal_approx(
+			crash_at, Vector3.ONE * 12.0
+		)
+		_run(60)
+		assert_bool(diver.local_aircraft().is_destroyed()).is_false()
+
+
+func test_the_automatic_pull_up_of_the_guest_reaches_the_host() -> void:
+	_start(_rules(3, 300.0))
+	assert_object(_host.world.guest_aircraft().crash).is_not_null()
+	_host.session.peer_options = NetMessage.Hello.OPTION_GROUND_ASSIST
+	_host._start_match()
+	assert_object(_host.world.guest_aircraft().crash).is_null()
+	assert_object(_host.world.host_aircraft().crash).is_not_null()
 
 
 func test_time_limit_ends_with_the_leader_or_a_draw() -> void:
@@ -155,6 +196,7 @@ func test_host_chooses_side_and_map_for_both() -> void:
 ## The guest predicts over the same hills as the host: corrections stay within the way of a tick or two that a
 ## late packet costs, as on flat ground.
 func test_guest_prediction_follows_the_hills() -> void:
+	Settings.set_value(&"controls", &"ground_assist", true)
 	_start(_rules(5, 300.0), Team.Faction.RED, 1)
 	var lowest: float = INF
 	var highest: float = -INF

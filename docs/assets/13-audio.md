@@ -32,7 +32,7 @@ Positional audio: `AudioStreamPlayer3D` for world sounds, max 24 simultaneous vo
 | SFX-EXP-GND-S / M / L | Ground explosions | 4 / 4 / 3 | L includes secondary cook-offs |
 | SFX-EXP-WATER | Water explosion | 2 | |
 | SFX-DEBRIS | Debris rattle, metal creak | 4 | |
-| SFX-LOCK-TONE / LOCK-WARN / MSL-WARN | Own lock progress, being locked, missile incoming | 1 each | Must be distinct in rhythm and pitch (accessibility) |
+| SFX-LOCK-TONE / LOCK-WARN / MSL-WARN / PULL-UP | Own lock progress, being locked, missile incoming, ground or obstacle ahead | 1 each | Must be distinct in rhythm and pitch (accessibility) |
 | SFX-CAMERA-SHUTTER / RECON-DONE | Recon camera progress + complete | 1 + 1 | |
 | SFX-BAND-UP / BAND-DOWN | Altitude change whoosh | 1 + 1 | |
 | SFX-STALL-WARN / BOUNDS-WARN | Warnings | 1 + 1 | |

@@ -125,7 +125,8 @@ func _refresh() -> void:
 	var is_down: bool = _player.is_destroyed()
 	var missile: bool = _player.combat_target.incoming_missiles > 0
 	var low_hp: bool = _hp.is_low() and not is_down
-	_warning.set_warning(HudWarningBanner.most_urgent(missile, low_hp, _out_of_bounds))
+	var pull_up: bool = _player.must_pull_up()
+	_warning.set_warning(HudWarningBanner.most_urgent(pull_up, missile, low_hp, _out_of_bounds))
 	_notice.visible = is_down or game.session.in_trouble
 	_notice.text = tr("MP_TROUBLE") if game.session.in_trouble else tr("MP_RESPAWN")
 	_lock.keep_below([_top.get_global_rect()])

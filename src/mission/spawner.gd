@@ -48,6 +48,8 @@ var combat_fx: CombatFx
 var bounds: MissionBoundsDef
 ## Lowest flight heights of a map with hills; null on flat maps.
 var terrain: TerrainFloorDef
+## Optional: ground units are added, so that pilots can hit them (M8-36).
+var obstacles: ObstacleField
 var difficulty: Difficulty.Level = Difficulty.Level.PILOT
 ## AI patrol centre of spawned aircraft; Vector2.INF = their spawn position.
 var ai_patrol_center: Vector2 = Vector2.INF
@@ -490,6 +492,8 @@ func _create_ground(def: GroundUnitDef) -> GroundSite:
 		combat_session.register_unit(site, site.health)
 	if combat_fx != null:
 		combat_fx.watch_ground_unit(site)
+	if obstacles != null and not _is_vehicle(def):
+		obstacles.add_site(site)
 	return site
 
 

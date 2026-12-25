@@ -75,7 +75,7 @@ mission may require it (validated), `next_mission` offers it only when no story 
 | M24 Eyes in the Valley | Death Valley | M12 | Recon: 4 photo targets, radar-guided SAM | Scout T3, T2 |
 
 Hills work as in the Dogfight: `MissionController` hands `flight_floor` to spawned aircraft (`Spawner.terrain`) and wingmen,
-rounds and lines of sight use `relief`, and ground units stand at the height of the ground (convoys follow it while they drive).
+rounds and lines of sight use `relief` (only these maps have one; collisions work on every map, M8-36), and ground units stand at the height of the ground (convoys follow it while they drive).
 `tools/gen_terrain_maps.py` generates the map scenes. All four are won by the scripted pilots in CI; M22 is an open
 fight, so with other mission seeds (`PROBE_SEED`) the scripted pilot loses about half of the runs.
 

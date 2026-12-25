@@ -35,6 +35,8 @@ const DEFAULTS: Dictionary = {
 	{
 		&"auto_fire": true,
 		&"aim_assist": true,
+		## Automatic pull-up: the aircraft does not hit the ground or buildings (M8-36).
+		&"ground_assist": false,
 		&"tilt_steering": false,
 		## Camera of every flight (M8-21, M8-22): behind, above (`FlightView`).
 		&"flight_view": &"behind",

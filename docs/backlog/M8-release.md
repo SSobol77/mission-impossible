@@ -545,8 +545,8 @@ depends: M8-35
 over hills automatically and flew through buildings.
 
 **Acceptance criteria**
-- [ ] A pilot can fly into the ground, a hill, a building or a tall tree; a hard impact destroys the aircraft, a graze damages it.
-- [ ] A warning on the HUD and by sound comes in time to pull up.
-- [ ] AI aircraft and wingmen keep clear of hills and tall buildings by themselves.
-- [ ] Duels use the same rules; both devices see the same crash.
-- [ ] The cost of the detection stays below 0.2 ms per frame for a full mission.
+- [x] A pilot can fly into the ground, a hill, a building or a tall tree; a hard impact destroys the aircraft, a graze damages it.
+- [x] A warning on the HUD and by sound comes in time to pull up.
+- [x] AI aircraft and wingmen keep clear of hills and tall buildings by themselves.
+- [x] Duels use the same rules; both devices see the same crash.
+- [x] The cost of the detection stays below 0.2 ms per frame for a full mission.

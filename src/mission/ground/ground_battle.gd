@@ -315,6 +315,7 @@ func spawn_unit(def: GroundUnitDef, team: Team.Faction, lane: int, distance: flo
 	var target: CombatTarget = CombatTarget.new(health, def.collision_radius, AltitudeBand.Band.LOW, ground)
 	target.is_ground = true
 	_target[slot] = target
+	target.stand_at(_pos[slot].y, projectile_pool)
 	if projectile_pool != null:
 		projectile_pool.register_target(target)
 	_active.append(slot)
@@ -347,6 +348,7 @@ func _tick(dt: float) -> void:
 	for slot: int in _active:
 		var p: Vector3 = _pos[slot]
 		var v: Vector3 = (p - _prev_pos[slot]) / dt
+		_target[slot].stand_at(p.y, projectile_pool)
 		_target[slot].update(Vector2(p.x, p.z), AltitudeBand.Band.LOW, Vector2(v.x, v.z))
 
 

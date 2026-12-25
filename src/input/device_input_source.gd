@@ -49,6 +49,10 @@ func reload_settings() -> void:
 	InputActions.bind_devices()
 
 
+func is_human() -> bool:
+	return true
+
+
 func poll(_tick: int) -> ControlIntent:
 	var intent: ControlIntent = ControlIntent.new()
 	var raw: Vector2 = Vector2(

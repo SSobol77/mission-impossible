@@ -37,6 +37,7 @@ class Hello:
 	## Control assists of the guest; its guns are fired by the host.
 	const OPTION_AIM_ASSIST: int = 1
 	const OPTION_AUTO_FIRE: int = 2
+	const OPTION_GROUND_ASSIST: int = 4
 
 	var build_id: int = 0
 	var content_hash: int = 0

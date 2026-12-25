@@ -30,6 +30,10 @@ func reload_settings() -> void:
 	dead_zone = clampf(zone, 0.0, 0.9)
 
 
+func is_human() -> bool:
+	return true
+
+
 func poll(_tick: int) -> ControlIntent:
 	var intent: ControlIntent = ControlIntent.new()
 	# Screen y points down, which is the direction of pulling the stick back.

@@ -17,6 +17,8 @@ signal band_change_started(from_band: AltitudeBand.Band, to_band: AltitudeBand.B
 signal band_request_rejected(direction: int)
 signal loop_started
 signal roll_started
+## The pilot touched the ground or an obstacle and survived.
+signal grazed
 signal flares_released(charges_left: int, missiles_decoyed: int)
 ## A bomb release was refused (`BombBay.REASON_*`), e.g. pressed in the HIGH band.
 signal bomb_rejected(reason: StringName)
@@ -65,6 +67,8 @@ var mark_ability: MarkAbility
 var flare_charges: int = 0
 var input_source: InputSource = NullInputSource.new()
 var tick: int = 0
+## Collisions with the ground and obstacles; null for aircraft that keep clear by themselves (AI).
+var crash: CrashDetector
 ## Intent consumed in the last physics tick (read by missions, e.g. tutorial input checks).
 var last_intent: ControlIntent = ControlIntent.neutral()
 ## False while the instance is parked in a Spawner pool.
@@ -129,7 +133,10 @@ func _build_from_definition() -> void:
 	var errors: PackedStringArray = definition.validate()
 	if not errors.is_empty():
 		push_error("Aircraft %s: invalid definition: %s" % [definition.id, ", ".join(errors)])
+	var before: FlightModel = flight
 	flight = FlightModel.new(definition, band_heights, mission_bounds)
+	if before != null:
+		flight.take_map(before)
 	health.configure(float(definition.max_hp), float(definition.armor), definition.team)
 	combat_target.radius = definition.collision_radius
 	var old_gun: GunController = primary_gun
@@ -185,6 +192,8 @@ func _build_from_definition() -> void:
 func place(ground_pos: Vector2, heading: float, start_band: int = -1) -> void:
 	flight.reset(ground_pos, heading, start_band)
 	tick = 0
+	if crash != null:
+		crash.reset()
 	combat_target.reset(ground_pos, flight.effective_band(), flight.position.y)
 	_apply_state()
 	reset_physics_interpolation()
@@ -228,6 +237,19 @@ func activate(ground_pos: Vector2, heading: float, start_band: int = -1) -> void
 	activation_changed.emit(true)
 
 
+## Switches collisions with the ground and with `obstacles` on (a pilot) or off (null: keeps clear by itself).
+func set_collisions(obstacles: ObstacleField) -> void:
+	crash = CrashDetector.new(obstacles) if obstacles != null else null
+	flight.guard = obstacles == null
+	if crash != null:
+		crash.grazed.connect(grazed.emit)
+
+
+## True when the pilot has to pull up now (HUD, cockpit tone).
+func must_pull_up() -> bool:
+	return crash != null and crash.pull_up and not is_destroyed()
+
+
 ## True while the special input is held on an aircraft whose ability is the recon camera.
 func camera_active() -> bool:
 	return definition.special_ability_id == RECON_CAMERA_ABILITY and last_intent.special and not is_destroyed()
@@ -250,6 +272,8 @@ func _physics_process(delta: float) -> void:
 	var velocity: Vector3 = flight.velocity()
 	combat_target.update(ground_pos, flight.effective_band(), Vector2(velocity.x, velocity.z))
 	combat_target.update_height(flight.position.y, flight.vertical_speed)
+	if crash != null:
+		crash.update(self, delta)
 	if drone != null and projectile_pool != null:
 		drone.update(delta, self, projectile_pool.targets())
 	if not health.is_dead():
