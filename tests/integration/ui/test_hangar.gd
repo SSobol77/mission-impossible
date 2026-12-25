@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
-## Hangar (M4-03): only allowed and unlocked aircraft are selectable, loadouts change the
+## Hangar (M4-03, M8-30): every unlocked aircraft is selectable, the recommended one is marked, loadouts change the
 ## definition, and the choice reaches the mission scene.
 extends GdUnitTestSuite
 
@@ -44,16 +44,21 @@ func _hangar(params: Dictionary) -> HangarScreen:
 	return screen
 
 
-func test_only_allowed_and_unlocked_aircraft_are_selectable() -> void:
+func test_every_unlocked_aircraft_is_selectable() -> void:
 	var screen: HangarScreen = _hangar({HangarScreen.PARAMS_KEY: _mission()})
-	assert_int(screen.aircraft_buttons.size()).is_equal(3)
+	assert_int(screen.aircraft_buttons.size()).is_equal(5)
 	assert_bool(screen.aircraft_buttons[&"blue_fighter_t2_test"].disabled).is_true()
 	assert_bool(screen.aircraft_buttons[&"blue_bomber_t1"].disabled).is_false()
 	# First selectable aircraft is preselected.
 	assert_str(String(screen.selected.id)).is_equal("blue_fighter_t1")
 	assert_bool(screen.select_aircraft(&"blue_fighter_t2_test")).is_false()
-	assert_bool(screen.select_aircraft(&"blue_scout_t1")).is_false()
 	assert_str(String(screen.selected.id)).is_equal("blue_fighter_t1")
+	# Not named by the mission, but the player owns it (M8-30).
+	assert_bool(screen.select_aircraft(&"blue_scout_t1")).is_true()
+	assert_str(String(screen.selected.id)).is_equal("blue_scout_t1")
+	assert_str(str(screen.launch_params()[MissionController.AIRCRAFT_KEY])).is_equal(SCOUT)
+	# Locked aircraft that the mission does not recommend stay out of the list.
+	assert_bool(screen.aircraft_buttons.has(&"blue_scout_t2")).is_false()
 	assert_bool(screen.select_aircraft(&"blue_bomber_t1")).is_true()
 	assert_str(String(screen.selected.id)).is_equal("blue_bomber_t1")
 
@@ -70,8 +75,12 @@ func test_unlocked_tier_two_becomes_selectable() -> void:
 func test_loadout_changes_the_definition_and_the_stats() -> void:
 	var screen: HangarScreen = _hangar({HangarScreen.PARAMS_KEY: _mission()})
 	screen.select_aircraft(&"blue_bomber_t1")
-	assert_array(screen.loadout_buttons.keys()).contains_exactly([&"bomber_t1_standard", &"bomber_t1_heavy"])
-	assert_str(String(screen.selected_loadout)).is_equal("bomber_t1_standard")
+	assert_array(screen.loadout_buttons.keys()).contains_exactly(
+		[&"bomber_t1_standard", &"bomber_t1_heavy", &"bomber_t1_gunship"]
+	)
+	# The template mission is an interception: the front guns are preselected (M8-30).
+	assert_str(String(screen.selected_loadout)).is_equal("bomber_t1_gunship")
+	assert_bool(screen.select_loadout(&"bomber_t1_standard")).is_true()
 	var standard: float = screen.stat_bar(&"ordnance").value
 	assert_bool(screen.select_loadout(&"bomber_t1_heavy")).is_true()
 	var def: AircraftDef = screen.effective_definition()
@@ -216,3 +225,23 @@ func test_loadout_changes_the_stores_under_the_preview() -> void:
 	assert_int(screen.stores.visible_count()).is_equal(
 		(load("res://content/weapons/bomb_250.tres") as WeaponDef).max_visible_stores
 	)
+
+
+func test_recommended_aircraft_is_marked_and_selected_first() -> void:
+	var screen: HangarScreen = _hangar({HangarScreen.PARAMS_KEY: "res://content/missions/m01/mission.tres"})
+	assert_str(String(screen.recommended.id)).is_equal("blue_scout_t1")
+	assert_object(screen.selected).is_same(screen.recommended)
+	assert_int(screen.aircraft_buttons.size()).is_equal(4)
+	assert_int(screen.find_children(HangarScreen.RECOMMENDED_MARK, "", true, false).size()).is_equal(1)
+	assert_str(screen.weapons_text()).not_contains(tr(&"HANGAR_CAMERA_POD"))
+	assert_bool(screen.select_aircraft(&"blue_fighter_t1")).is_true()
+	assert_str(screen.weapons_text()).contains(tr(&"HANGAR_CAMERA_POD"))
+
+
+func test_bomber_takes_front_guns_against_aircraft() -> void:
+	var intercept: HangarScreen = _hangar({HangarScreen.PARAMS_KEY: "res://content/missions/m02/mission.tres"})
+	assert_bool(intercept.select_aircraft(&"blue_bomber_t1")).is_true()
+	assert_str(String(intercept.selected_loadout)).is_equal("bomber_t1_gunship")
+	var strike: HangarScreen = _hangar({HangarScreen.PARAMS_KEY: "res://content/missions/m04/mission.tres"})
+	assert_bool(strike.select_aircraft(&"blue_bomber_t1")).is_true()
+	assert_str(String(strike.selected_loadout)).is_equal("bomber_t1_standard")

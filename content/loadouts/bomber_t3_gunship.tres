@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="LoadoutDef" format=3]
+
+[ext_resource type="Script" path="res://src/data/loadout_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"bomber_t3_gunship"
+name_key = &"LOADOUT_BOMBER_T3_GUNSHIP"
+primary_weapon_id = &"twin_mg"
+secondary_weapon_id = &"glide_bomb"
+secondary_ammo = 3
+special_charges = 3

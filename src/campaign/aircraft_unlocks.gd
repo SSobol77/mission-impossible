@@ -8,6 +8,7 @@ class_name AircraftUnlocks
 extends RefCounted
 
 const UNLOCKS_KEY: String = "unlocked_aircraft"
+const ROSTER: String = "res://content/campaign/player_roster.tres"
 
 var unlocked_ids: Dictionary[StringName, bool] = {}
 
@@ -35,12 +36,47 @@ func is_unlocked(def: AircraftDef) -> bool:
 	return def != null and (def.tier <= 1 or unlocked_ids.has(def.id))
 
 
-## Allowed aircraft of `mission` the player may pick, in mission order.
-func selectable(mission: MissionDef) -> Array[AircraftDef]:
+## Aircraft the hangar lists for `mission`: first the ones the mission recommends (`allowed_aircraft`, best
+## first, locked ones included as a goal), then every other aircraft the player owns (M8-30).
+func listed(mission: MissionDef) -> Array[AircraftDef]:
 	var out: Array[AircraftDef] = []
 	if mission == null:
 		return out
-	for def: AircraftDef in mission.allowed_aircraft:
+	out.append_array(mission.allowed_aircraft)
+	for def: AircraftDef in roster().aircraft:
+		if is_unlocked(def) and not has_id(out, def.id):
+			out.append(def)
+	return out
+
+
+## Aircraft the player may fly in `mission`: everything they own, the recommended ones first.
+func selectable(mission: MissionDef) -> Array[AircraftDef]:
+	var out: Array[AircraftDef] = []
+	for def: AircraftDef in listed(mission):
 		if is_unlocked(def):
 			out.append(def)
 	return out
+
+
+## The best aircraft for `mission` that the player owns; null when they own none of its recommended ones.
+func recommended(mission: MissionDef) -> AircraftDef:
+	if mission != null:
+		for def: AircraftDef in mission.allowed_aircraft:
+			if is_unlocked(def):
+				return def
+	return null
+
+
+static func roster() -> PlayerRosterDef:
+	return load(ROSTER) as PlayerRosterDef
+
+
+static func has_id(aircraft: Array[AircraftDef], id: StringName) -> bool:
+	return find(aircraft, id) != null
+
+
+static func find(aircraft: Array[AircraftDef], id: StringName) -> AircraftDef:
+	for def: AircraftDef in aircraft:
+		if def.id == id:
+			return def
+	return null

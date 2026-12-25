@@ -45,6 +45,10 @@ func player_camera_active() -> bool:
 	return player.camera_active()
 
 
+func player_has_recon_camera() -> bool:
+	return player.definition.special_ability_id == Aircraft.RECON_CAMERA_ABILITY
+
+
 func capture_owner(marker_id: StringName) -> Team.Faction:
 	if ground_battle == null:
 		return Team.Faction.NEUTRAL

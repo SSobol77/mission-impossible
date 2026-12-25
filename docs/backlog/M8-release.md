@@ -432,8 +432,8 @@ Dogfight setup.
 labels: type:infra, area:build, prio:P0, size:S
 depends: M8-27
 
-**Scope:** Owner decision 2026-12-24: the repository becomes private, the use of GitHub for builds must be minimal, and the
-game is built in the local repository on the owner's computer.
+**Scope:** Owner decision 2026-12-24: the use of GitHub for builds must be minimal, and the game is built in the local
+repository on the owner's computer. The repository stays public (decision 2026-12-25).
 
 **Acceptance criteria**
 - [x] Build workflows start by hand or by a version tag only.
@@ -447,7 +447,7 @@ depends: M8-27
 
 **Scope:** Owner request 2026-12-24 with three models: put the new ones into the hangar as a choice. The Soviet fighter is
 already in the game; "Stylized WW1 Plane" (CC BY 4.0) becomes the Blue biplane. "Fighter Plane" (Sketchfab Standard licence)
-follows separately, once the repository is private.
+was rejected by the owner on 2026-12-25.
 
 **Acceptance criteria**
 - [x] The model keeps the budgets (LOD0 2,500, LOD1 600, wreck chunk 150 triangles) and carries no national markings.
@@ -455,3 +455,17 @@ follows separately, once the repository is private.
 - [x] It flies differently from the Lancer: slower, lighter, tighter turns.
 - [x] It shares the Lancer's upgrades; the credit curve stays at 70 % of the stars.
 - [x] The author is named in `ASSETS_LICENSES.md` and in the credits.
+
+## [M8-30] Free choice of aircraft in the hangar, with a recommended one
+labels: type:feature, area:ui, prio:P0, size:M
+depends: M8-29
+
+**Scope:** Owner request 2026-12-25: the hangar offered a single aircraft in the first missions. The player chooses the aircraft;
+the game recommends one, and the decision stays with the player.
+
+**Acceptance criteria**
+- [x] In every mission the hangar offers every aircraft the player owns, also at the hangar stop of the finale.
+- [x] The recommended aircraft is marked and selected first, on phones, tablets and computers, in four languages.
+- [x] Photo missions can be won without the scout: other aircraft photograph automatically, slower than the scout.
+- [x] Missions against aircraft can be won with a bomber: a loadout with front guns, selected first there.
+- [x] Wingmen fly the recommended type when the player's choice is not one of the recommended aircraft.

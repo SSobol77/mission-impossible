@@ -4,6 +4,8 @@
 [ext_resource type="PackedScene" path="res://assets/aircraft/blue/bomber_t3/ac_blu_bomber_t3.glb" id="2_model"]
 [ext_resource type="PackedScene" path="res://assets/aircraft/blue/bomber_t3/ac_blu_bomber_t3_lod1.glb" id="lod1_model"]
 [ext_resource type="PackedScene" path="res://assets/aircraft/blue/bomber_t3/ac_blu_bomber_t3_wreck.glb" id="wreck_model"]
+[ext_resource type="Resource" path="res://content/loadouts/bomber_t3_standard.tres" id="10_lo"]
+[ext_resource type="Resource" path="res://content/loadouts/bomber_t3_gunship.tres" id="11_lo"]
 
 [resource]
 script = ExtResource("1_def")
@@ -48,3 +50,4 @@ turret_weapon_id = &"turret_mg"
 turret_arc_deg = 120.0
 special_ability_id = &"flares"
 special_charges = 2
+loadouts = Array[Resource]([ExtResource("10_lo"), ExtResource("11_lo")])

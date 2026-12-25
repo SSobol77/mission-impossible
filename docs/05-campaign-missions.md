@@ -62,7 +62,7 @@ with "» ".
 **Hangar stop (M7-05).** `MissionDef.swap_area_marker` (a Blue area, usually the airfield) and
 `swap_land_s` (default 3 s) enable an in-flight aircraft swap: landed means inside the area, alive
 and in the LOW band; after `swap_land_s` the `AircraftSwap` node (`src/mission/aircraft_swap.gd`)
-offers the other allowed aircraft (higher tiers only when unlocked, campaign upgrades applied) and
+offers every other aircraft the player owns, recommended ones first (M8-30, campaign upgrades applied), and
 the `HangarOverlay` (`src/ui/mission/hangar_overlay.gd`) shows a Hangar button (H / gamepad Back).
 The list pauses the mission; choosing swaps `Aircraft.swap_definition()` in place with full HP and
 the new loadout, "Take off" resumes without a swap. The player must leave the area before the next
@@ -163,8 +163,8 @@ Validation rules (enforced by `tools/validate_content.gd` in CI):
 2. Every referenced marker exists in `map_scene`. Spawn, area, lane and hold references require
    compatible marker types. A hold point must intersect a selected baked lane in XZ.
 3. Every trigger references existing objectives/spawn groups.
-4. `allowed_aircraft` is non-empty and `mission_seed != 0`. Camera objectives require camera-capable
-   choices. The validator checks tutorial group counts and base aircraft compatibility for fixed-band
+4. `allowed_aircraft` (the recommended aircraft, best first) is non-empty and `mission_seed != 0`. Camera objectives
+   recommend camera-capable aircraft only. The validator checks tutorial group counts and base aircraft compatibility for fixed-band
    ground steps. It does not simulate alternate loadouts or the complete trigger graph.
 5. All `*_key` exist with a non-blank text in every shipped language file `i18n/<tag>.json`.
 
@@ -209,8 +209,15 @@ language file). Error lines are `res://path: message (rule N)`. CLI: `tools/vali
 | M18 | `content/missions/m18/` | DEFEND, the last airfield (M7-05), dusk. Fighter T3 or T2, 2 AI wingmen, 3 lives, 8 min. Raids of 3 Red bombers from the north (T2, 15 s), east (T2, 120 s) and west (T3, 225 s), each with a 2-fighter escort (the west escort flies the ace profile), to the Blue airfield; 6 Hornets (M7-12) come with the west raid and dive on the airfield; primary on all raid groups, fails when 3 bombers reach the airfield area. Secondary: the airfield stands to the end (`ProtectAssetDef`, no duration). Bonus: all escorts. |
 | M19 | `content/missions/m19/` | STRIKE at night (M7-05), `night` weather. Bomber T3 (recommended), fighter T3 or bomber T2, 2 AI wingmen, 3 lives, 10 min. Primary: the four grid radars (west and east ridges, north, citadel). Secondary: the four SAM sites, each beside a radar (M7-10 removed the two citadel-gate SAMs; the map keeps their markers). Bonus: the Watcher. Two T3 night fighters at 150 s. Flips `sector_h2`. |
 | M20 | `content/missions/m20/` | FINALE, Red Citadel (M7-05), dusk. Bomber T3 (recommended), scout T3 or fighter T3, 2 AI wingmen, 3 lives, 15 min, hangar stop on `area_airfield`. Stage 1 `recon`: fly over the three HQ buildings (300 m, 1.5 s, no camera needed). Stage 2 `strike` (activated by stage 1): destroy `red_hq_command`, `red_hq_comms` and `red_hq_power` on the citadel plateau. Primary `hold` (activated by stage 2, which also launches the counter-attack: 3 T2 bombers + 2 T2 fighters at once, 3 more bombers 60 s later): the airfield stands for 150 s. Secondary: the two flank SAMs (> 1 km from the HQ, no radar: the grid fell in M19, so they lock in 5 s). Bonus: the counter-attack bombers. Two T2 fighters patrol the citadel from 120 s; flak pairs stand > 500 m from the HQ. Flips `sector_h1`; completing it ends the campaign (credits). |
-The player's aircraft is the mission's first allowed aircraft unless the `aircraft` SceneRouter param
-(hangar, M4) names another allowed one (`MissionController.player_aircraft`, applied before the
+**Free choice of aircraft (M8-30).** `allowed_aircraft` recommends, it does not limit: the hangar offers every aircraft
+the player owns (`content/campaign/player_roster.tres`: tier 1 always, higher tiers once unlocked), marks and preselects the
+first owned aircraft of `allowed_aircraft`, and leaves the choice to the player. So that every mission can be won with every
+type: aircraft without the scout's camera carry a camera pod that photographs by itself in range, slower than the scout
+(`ReconTargetsDef.pod_rate`, 0.75); bombers have a loadout with front guns, preselected when the primary objective is to
+shoot down aircraft (`MissionDef.needs_air_kills()`); wingmen fly the recommended type when the player's is not recommended.
+
+The player's aircraft is the mission's first recommended aircraft unless the `aircraft` SceneRouter param
+(hangar, M4) names another one of the roster (`MissionController.player_aircraft`, applied before the
 aircraft node is ready). Completability evidence: `tools/probe_mission_route.tscn` flies a scripted,
 skill-free route (`WaypointInputSource`) and must end in success; M01 at the HIGH band succeeds in
 about 24 s with full HP, while the same route at MID or LOW is shot down by the AA (the intended

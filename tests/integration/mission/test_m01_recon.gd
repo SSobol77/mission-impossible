@@ -44,16 +44,20 @@ func test_mission_equips_its_allowed_aircraft() -> void:
 	assert_int(_sandbox.aircraft.flare_charges).is_equal(0)
 
 
-func test_player_aircraft_choice_respects_the_mission() -> void:
+func test_player_aircraft_is_the_players_choice() -> void:
 	var m01: MissionDef = load(M01)
 	var fighter: AircraftDef = load(FIGHTER)
 	var scout: AircraftDef = load(SCOUT)
 	assert_str(String(MissionController.player_aircraft(m01, null).id)).is_equal("blue_scout_t1")
-	# A fighter is not allowed in M01: the first allowed aircraft is used.
-	assert_str(String(MissionController.player_aircraft(m01, fighter).id)).is_equal("blue_scout_t1")
+	# The scout is recommended, the choice is the player's (M8-30).
+	assert_str(String(MissionController.player_aircraft(m01, fighter).id)).is_equal("blue_fighter_t1")
+	# Aircraft outside the player's roster are refused.
+	var red: AircraftDef = load("res://content/aircraft/red_fighter_t1.tres")
+	assert_str(String(MissionController.player_aircraft(m01, red).id)).is_equal("blue_scout_t1")
 	assert_str(String(MissionController.player_aircraft(m01, SCOUT).id)).is_equal("blue_scout_t1")
 	var m00: MissionDef = load(M00)
-	assert_str(String(MissionController.player_aircraft(m00, scout).id)).is_equal("blue_fighter_t1")
+	assert_str(String(MissionController.player_aircraft(m00, null).id)).is_equal("blue_fighter_t1")
+	assert_str(String(MissionController.player_aircraft(m00, scout).id)).is_equal("blue_scout_t1")
 	assert_object(MissionController.player_aircraft(null, scout)).is_null()
 
 
@@ -82,6 +86,30 @@ func test_photo_over_a_ford_needs_the_camera() -> void:
 	_tick(1.6)
 	assert_int(photos.progress).is_equal(1)
 	assert_int(photos.goal).is_equal(4)
+
+
+## Aircraft without the recon camera photograph by themselves, slower than the scout (M8-30).
+func test_camera_pod_photographs_without_the_special_input() -> void:
+	_load(M01, {MissionController.AIRCRAFT_KEY: FIGHTER})
+	var player: Aircraft = _sandbox.aircraft
+	assert_str(String(player.definition.id)).is_equal("blue_fighter_t1")
+	var ford: Node3D = _controller.spawner.marker(&"ford_1") as Node3D
+	player.place(Vector2(ford.global_position.x, ford.global_position.z), 0.0, AltitudeBand.Band.HIGH)
+	var photos: ObjectiveRuntime = _controller.director.objective_runtime(&"photos")
+	var recon: ReconTargetsDef = photos.def
+	_tick(recon.photo_time_s + 0.1)
+	assert_int(photos.progress).is_equal(0)
+	assert_float(HudCameraRing.progress_of(_controller.director.objectives())).is_greater(0.5)
+	_tick(recon.photo_time_s / recon.pod_rate - recon.photo_time_s)
+	assert_int(photos.progress).is_equal(1)
+	assert_int(player.flare_charges).is_equal(player.definition.special_charges)
+
+
+func test_wingmen_fly_the_recommended_type_beside_another_choice() -> void:
+	var m09: String = "res://content/missions/m09/mission.tres"
+	_load(m09, {MissionController.AIRCRAFT_KEY: "res://content/aircraft/blue_bomber_t1.tres"})
+	assert_str(String(_sandbox.aircraft.definition.id)).is_equal("blue_bomber_t1")
+	assert_str(String(_controller.wingmen.wingmen[0].definition.id)).is_equal("blue_fighter_t1")
 
 
 func test_waypoint_pilot_steers_to_its_waypoints_in_order() -> void:

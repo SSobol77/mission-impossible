@@ -20,7 +20,7 @@ var world: MissionWorld
 var player: Aircraft
 ## Optional: applies campaign upgrades to the chosen aircraft (same as the hangar before the mission).
 var modifier: Callable = Callable()
-## Which aircraft the player owns (same param as the hangar); null = every allowed aircraft.
+## Which aircraft the player owns (same param as the hangar); null = every recommended aircraft.
 var unlocks: AircraftUnlocks
 ## Seconds landed so far in the current stop.
 var landed_s: float = 0.0
@@ -41,13 +41,13 @@ func enabled() -> bool:
 	return mission != null and mission.swap_area_marker != &""
 
 
-## Allowed aircraft other than the one flown now (the overlay lists these).
+## Aircraft the player owns other than the one flown now, recommended ones first (the overlay lists these).
 func choices() -> Array[AircraftDef]:
 	var out: Array[AircraftDef] = []
 	if mission == null or player == null:
 		return out
-	for def: AircraftDef in mission.allowed_aircraft:
-		if def.id != player.definition.id and (unlocks == null or unlocks.is_unlocked(def)):
+	for def: AircraftDef in mission.allowed_aircraft if unlocks == null else unlocks.selectable(mission):
+		if def.id != player.definition.id:
 			out.append(def)
 	return out
 

@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
-## Pre-mission hangar (M4-03, docs/06-controls-ux.md §3): the mission's allowed aircraft (locked
-## ones shown but not selectable), the selected aircraft as a 3D model on the turntable of the hangar
-## picture (look of the owner's design since M8-14; HangarStage), stat bars and its loadout variants.
+## Pre-mission hangar (M4-03, docs/06-controls-ux.md §3): every aircraft the player owns, the mission's
+## recommended ones first and the best of them marked (M8-30; locked ones shown but not selectable), the selected
+## aircraft as a 3D model on the turntable of the hangar picture (look of the owner's design since M8-14;
+## HangarStage), stat bars and its loadout variants.
 ## Launch starts the mission with the choice in the SceneRouter params
 ## (`MissionController.AIRCRAFT_KEY` = AircraftDef path, `LOADOUT_KEY` = loadout id); Back returns
 ## to the briefing (also Esc, gamepad B/Start, Android back).
@@ -49,6 +50,9 @@ const STAT_FULL: Dictionary[StringName, float] = {
 }
 ## Badge of a locked aircraft.
 const LOCKED_TINT: Color = Color(0.5, 0.5, 0.55, 0.8)
+## Name of the mark of the recommended aircraft's button, and the size of its star.
+const RECOMMENDED_MARK: String = "Recommended"
+const STAR_SIZE: float = 24.0
 ## Lamps of an upgrade button ("n/3" in its text).
 const UPGRADE_LEVELS: int = 3
 const WEAPON_PATH: String = "res://content/weapons/%s.tres"
@@ -61,6 +65,8 @@ var mission_path: String = DEFAULT_MISSION
 var mission: MissionDef
 var unlocks: AircraftUnlocks
 var selected: AircraftDef
+## The aircraft this mission suits best (M8-30); it is marked and selected first, the choice stays with the player.
+var recommended: AircraftDef
 var campaign: CampaignService
 var upgrade_buttons: Dictionary[String, Button] = {}
 var selected_loadout: StringName = &""
@@ -73,6 +79,8 @@ var aircraft_buttons: Dictionary[StringName, Button] = {}
 ## Loadout id -> its toggle button (rebuilt for each aircraft).
 var loadout_buttons: Dictionary[StringName, Button] = {}
 
+## Aircraft of the list, recommended ones first.
+var _listed: Array[AircraftDef] = []
 var _balance: Label
 var _performance: Label
 var _name: Label
@@ -109,6 +117,8 @@ func _ready() -> void:
 	var active: Variant = SceneRouter.current_params.get(CampaignService.PARAM)
 	if active is CampaignService:
 		campaign = active
+	recommended = unlocks.recommended(mission)
+	_listed = unlocks.listed(mission)
 	_build()
 	var choices: Array[AircraftDef] = unlocks.selectable(mission)
 	if not choices.is_empty():
@@ -181,14 +191,17 @@ static func _weapon(weapon_id: StringName) -> WeaponDef:
 # --- Selection ---
 
 
-## Selects an allowed, unlocked aircraft; false (no change) otherwise.
+## Selects any aircraft the player owns; false (no change) otherwise.
 func select_aircraft(aircraft_id: StringName) -> bool:
-	for def: AircraftDef in unlocks.selectable(mission):
-		if def.id == aircraft_id:
+	for def: AircraftDef in _listed:
+		if def.id == aircraft_id and unlocks.is_unlocked(def):
 			selected = def
 			_rebuild_loadouts()
 			var ids: Array[StringName] = def.loadout_ids()
-			select_loadout(ids[0] if not ids.is_empty() else &"")
+			var first: StringName = def.gun_loadout_id() if mission.needs_air_kills() else &""
+			if first == &"" and not ids.is_empty():
+				first = ids[0]
+			select_loadout(first)
 			_show_model(def)
 			for id: StringName in aircraft_buttons:
 				aircraft_buttons[id].button_pressed = id == aircraft_id
@@ -289,7 +302,11 @@ func _refresh_details() -> void:
 				lamp.theme_type_variation = UiScreenTheme.LAMP_ON if i < level else UiScreenTheme.LAMP
 	_name.text = tr(def.name_key)
 	_role.text = "%s · T%d" % [tr(BriefingScreen.role_key(def.role)), def.tier]
+	if recommended != null and def.id == recommended.id:
+		_role.text += " · " + tr(&"HANGAR_RECOMMENDED_SHORT")
 	_weapons.text = weapons_line(def)
+	if mission.needs_camera() and def.special_ability_id != Aircraft.RECON_CAMERA_ABILITY:
+		_weapons.text += "   " + tr(&"HANGAR_CAMERA_POD")
 	var values: Dictionary[StringName, float] = stat_values(def)
 	for stat: StringName in STATS:
 		_bars[stat].value = values[stat] * 100.0
@@ -422,7 +439,9 @@ func _build_list() -> MarginContainer:
 	scroll.add_child(inner)
 	var list: VBoxContainer = UiKit.vbox(UiScreenTheme.TIGHT_COLUMN if compact else &"")
 	inner.add_child(list)
-	for def: AircraftDef in mission.allowed_aircraft:
+	for def: AircraftDef in _listed:
+		if not compact and def == recommended:
+			list.add_child(_recommended_line())
 		list.add_child(_aircraft_button(def))
 	# The panel is as tall as the list, or as the screen allows; then the list scrolls.
 	var fit: Callable = func() -> void:
@@ -458,7 +477,7 @@ func _aircraft_button(def: AircraftDef) -> Button:
 	# Two aircraft of one role differ by their tier.
 	var same_role: int = 0
 	var same_tier: int = 0
-	for other: AircraftDef in mission.allowed_aircraft:
+	for other: AircraftDef in _listed:
 		same_role += 1 if other.role == def.role else 0
 		same_tier += 1 if other.role == def.role and other.tier == def.tier else 0
 	var show_tier: bool = compact and same_role > 1
@@ -489,8 +508,32 @@ func _aircraft_button(def: AircraftDef) -> Button:
 			caption.visible = true
 		icon_rect.modulate = LOCKED_TINT
 		b.tooltip_text = tr(&"HANGAR_LOCKED")
+	if compact and def == recommended:
+		b.add_child(_recommended_star())
 	aircraft_buttons[def.id] = b
 	return b
+
+
+## Star in the corner of the recommended aircraft's button (phones).
+func _recommended_star() -> TextureRect:
+	var star: TextureRect = UiScreenTheme.image(UiScreenTheme.picture("icon_star"), Vector2.ONE * STAR_SIZE)
+	star.name = RECOMMENDED_MARK
+	star.modulate = UiScreenTheme.GOLD
+	star.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	star.position += Vector2(4.0, -4.0)
+	return star
+
+
+## Star and word over the recommended aircraft's button (wide screens).
+func _recommended_line() -> HBoxContainer:
+	var line: HBoxContainer = UiKit.hbox(UiScreenTheme.ROW)
+	line.name = RECOMMENDED_MARK
+	line.modulate = UiScreenTheme.GOLD
+	line.alignment = BoxContainer.ALIGNMENT_CENTER
+	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	line.add_child(UiScreenTheme.image(UiScreenTheme.picture("icon_star"), Vector2.ONE * STAR_SIZE))
+	line.add_child(UiKit.label(tr(&"HANGAR_RECOMMENDED"), UiScreenTheme.CAPTION))
+	return line
 
 
 ## Free space for the model, its controls and the stat bars under it.

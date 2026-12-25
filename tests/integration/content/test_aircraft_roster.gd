@@ -115,17 +115,15 @@ func test_biplane_is_a_lighter_and_more_agile_choice() -> void:
 	assert_str(tr(biplane.name_key)).is_not_equal(String(biplane.name_key))
 
 
-func test_biplane_can_be_picked_wherever_the_t1_fighter_flies_after_the_tutorial() -> void:
+func test_biplane_is_recommended_wherever_the_t1_fighter_is_after_the_tutorial() -> void:
 	var offered: int = 0
 	for i: int in range(1, 21):
 		var mission: MissionDef = load("res://content/missions/m%02d/mission.tres" % i)
-		var ids: Array[StringName] = []
-		for def: AircraftDef in AircraftUnlocks.defaults().selectable(mission):
-			ids.append(def.id)
-		assert_bool(ids.has(&"blue_biplane_t1")).override_failure_message(String(mission.id)).is_equal(
-			ids.has(&"blue_fighter_t1")
+		var has_biplane: bool = AircraftUnlocks.has_id(mission.allowed_aircraft, &"blue_biplane_t1")
+		assert_bool(has_biplane).override_failure_message(String(mission.id)).is_equal(
+			AircraftUnlocks.has_id(mission.allowed_aircraft, &"blue_fighter_t1")
 		)
-		offered += 1 if ids.has(&"blue_biplane_t1") else 0
+		offered += 1 if has_biplane else 0
 	assert_int(offered).is_equal(7)
 
 

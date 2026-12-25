@@ -258,8 +258,9 @@ Local unsigned build on a Mac: `GODOT_BIN=/Applications/Godot.app/Contents/MacOS
 
 ## 8. Where the game is built (M8-28)
 
-The owner builds the game on the own computer, in the local repository; GitHub Actions minutes and artifact
-storage are limited in a private repository, so the hosted runners do only what the computer cannot.
+The owner builds the game on the own computer, in the local repository, and wants the use of GitHub Actions kept minimal,
+so the hosted runners do only what the computer cannot. The repository stays public (owner decision 2026-12-25), so only
+assets whose licence allows redistribution may be committed.
 
 | What | Where | Command |
 |------|-------|---------|

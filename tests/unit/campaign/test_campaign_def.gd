@@ -250,7 +250,9 @@ func test_act_one_flies_tier_one_and_introduces_every_role() -> void:
 			continue
 		var mission: MissionDef = load(node.mission_path)
 		var selectable: Array[AircraftDef] = fresh.selectable(mission)
-		assert_int(selectable.size()).is_equal(mission.allowed_aircraft.size())
+		# Free choice (M8-30): all four tier-1 aircraft everywhere, the recommended ones first.
+		assert_int(selectable.size()).is_equal(4)
+		assert_object(selectable[0]).is_same(mission.allowed_aircraft[0])
 		for def: AircraftDef in mission.allowed_aircraft:
 			assert_int(def.tier).is_equal(1)
 			assert_int(def.team).is_equal(Team.Faction.BLUE)
