@@ -3,7 +3,7 @@
 ##
 ## Used for flight/camera tuning, performance probes and device tests (M1). The map scene may
 ## carry its `MissionBoundsDef` in the `bounds` metadata of its root node and, if it has hills in the flying
-## area, their `TerrainFloorDef` in `flight_floor`. With `use_device_input`
+## area, their two `TerrainFloorDef` grids in `flight_floor` and `relief`. With `use_device_input`
 ## the player flies with keyboard/gamepad (`DeviceInputSource`); otherwise (probes, attract mode)
 ## the aircraft flies a scripted weave. Leaving the sandbox (pause action) is handled by the UI
 ## child `SandboxMenu`, because gameplay modules must not read input devices.
@@ -43,6 +43,11 @@ func _ready() -> void:
 		var terrain: Variant = map.get_meta(&"flight_floor") if map.has_meta(&"flight_floor") else null
 		if terrain is TerrainFloorDef:
 			aircraft.flight.terrain = terrain
+		var relief: Variant = map.get_meta(&"relief") if map.has_meta(&"relief") else null
+		if relief is TerrainFloorDef:
+			projectile_pool.relief = relief
+			missile_pool.relief = relief
+			combat_fx.relief = relief
 	aircraft.add_to_group(&"player_aircraft")
 	projectile_pool.band_heights = aircraft.band_heights
 	projectile_pool.register_target(aircraft.combat_target)

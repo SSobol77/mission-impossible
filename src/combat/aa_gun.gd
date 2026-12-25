@@ -71,7 +71,19 @@ func _physics_process(delta: float) -> void:
 	# Rounds fly at the target's height; the weapon's band mask still applies on every hit test.
 	_muzzle.band = target.band
 	_muzzle.height = target.height
+	_muzzle.climb = 0.0
+	if projectile_pool.relief != null and not is_nan(target.height):
+		_rise_to(target)
 	gun.update(delta, aligned, _muzzle, _no_assist_targets, projectile_pool, Rng.stream(&"weapons"))
+
+
+## On a map with hills the rounds climb or sink from the gun to the height of the target.
+func _rise_to(target: CombatTarget) -> void:
+	_muzzle.height = global_position.y + SIGHT_HEIGHT
+	var time: float = AimSolver.intercept_time(
+		target.ground_pos - _muzzle.origin, target.velocity, gun.weapon.projectile_speed
+	)
+	_muzzle.climb = (target.height - _muzzle.height) / time if time > 0.0 and time < INF else 0.0
 
 
 ## Nearest alive hostile aircraft in range whose band the weapon may hit; keeps the current target
@@ -82,7 +94,7 @@ func _select_target(targets: Array[CombatTarget]) -> CombatTarget:
 		var decoy: CombatTarget = nearest_decoy(gun.weapon.range_m, gun.weapon)
 		if decoy != null:
 			return decoy
-	if current_target != null and _is_valid_target(current_target):
+	if current_target != null and _is_valid_target(current_target) and sees(current_target):
 		return current_target
 	var best: CombatTarget = null
 	var best_dist: float = INF
@@ -90,7 +102,7 @@ func _select_target(targets: Array[CombatTarget]) -> CombatTarget:
 		if not _is_valid_target(t):
 			continue
 		var dist: float = t.ground_pos.distance_squared_to(_muzzle.origin)
-		if dist < best_dist:
+		if dist < best_dist and sees(t):
 			best_dist = dist
 			best = t
 	return best

@@ -348,6 +348,7 @@ func _on_died(killer: Node) -> void:
 
 func _update_weapons(intent: ControlIntent, delta: float, ground_pos: Vector2) -> void:
 	_muzzle.origin = ground_pos
+	_muzzle.relief = relief()
 	_muzzle.velocity = combat_target.velocity
 	_point_muzzle(_muzzle)
 	# In the steep parts of a loop the seekers look at the sky or the ground.
@@ -420,6 +421,11 @@ func bomb_impact_preview() -> Vector2:
 	return bomb_bay.impact_preview(muzzle_now(), flight.position.y)
 
 
+## Hills of the map (M8-32); null on flat maps.
+func relief() -> TerrainFloorDef:
+	return projectile_pool.relief if projectile_pool != null else null
+
+
 ## Direction, height and climb of the fixed guns: they fire along the flight path.
 func _point_muzzle(m: MuzzleState) -> void:
 	m.forward = flight.nose()
@@ -438,6 +444,7 @@ func muzzle_now() -> MuzzleState:
 	_point_muzzle(m)
 	m.team = definition.team
 	m.shooter = self
+	m.relief = relief()
 	return m
 
 

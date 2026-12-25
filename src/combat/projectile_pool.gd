@@ -35,6 +35,8 @@ const HIDDEN: Transform3D = Transform3D(Basis(Vector3.ZERO, Vector3.ZERO, Vector
 ## Heights for drawing tracers; null draws at y = 0 (tests, headless).
 @export var band_heights: AltitudeBandsDef
 
+## Hills of the map (M8-32), shared by everything that shoots over this pool; null = flat ground at 0.
+var relief: TerrainFloorDef
 ## Rounds that could not be fired because every slot was busy (budget telemetry).
 var dropped_count: int = 0
 
@@ -271,10 +273,24 @@ func _can_hit(slot: int, target: CombatTarget) -> bool:
 
 ## Fraction of the tick at which the round reaches the ground, INF when it stays above it.
 func _landing(slot: int, delta: float) -> float:
+	if relief != null:
+		return _landing_on_relief(slot, delta)
 	var drop: float = -_climb[slot] * delta
 	if is_nan(_height[slot]) or drop <= 0.0 or drop < _height[slot]:
 		return INF
 	return maxf(_height[slot], 0.0) / drop
+
+
+func _landing_on_relief(slot: int, delta: float) -> float:
+	if is_nan(_height[slot]):
+		return INF
+	var p0: Vector2 = _pos[slot]
+	var p1: Vector2 = p0 + _vel[slot] * delta
+	var after: float = _height[slot] + _climb[slot] * delta - relief.height_at(p1.x, p1.y)
+	if after > 0.0:
+		return INF
+	var before: float = maxf(_height[slot] - relief.height_at(p0.x, p0.y), 0.0)
+	return before / (before - after) if before > 0.0 else 0.0
 
 
 ## Vertical part of the hit test at fraction `s` of the tick; true for weapons that use band rules.
@@ -284,7 +300,7 @@ func _meets_height(slot: int, target: CombatTarget, s: float, landing: float, de
 		return true
 	var round_height: float = _height[slot] + _climb[slot] * delta * s
 	if target.is_ground:
-		if round_height <= target.radius + weapon.hit_height_m:
+		if round_height - target.ground_height <= target.radius + weapon.hit_height_m:
 			return true
 		# A steep round that comes in over the target can still land on it within this tick.
 		var end: Vector2 = _pos[slot] + _vel[slot] * delta * landing if landing <= 1.0 else Vector2.INF

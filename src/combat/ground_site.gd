@@ -16,6 +16,8 @@ signal destroyed(killer: Node)
 signal activation_changed(active: bool)
 
 const PHYSICS_PRIORITY: int = 50
+## Height of the barrel or seeker above the ground, for lines of sight (M8-32).
+const SIGHT_HEIGHT: float = 4.0
 const WEAPON_PATH: String = "res://content/weapons/%s.tres"
 
 @export var definition: GroundUnitDef
@@ -116,7 +118,7 @@ func nearest_hostile_aircraft(range_m: float, weapon: WeaponDef) -> CombatTarget
 		if not is_hostile_aircraft(t, weapon):
 			continue
 		var dist: float = t.ground_pos.distance_squared_to(_muzzle.origin)
-		if dist <= best_dist:
+		if dist <= best_dist and sees(t):
 			best_dist = dist
 			best = t
 	return best
@@ -133,10 +135,17 @@ func nearest_decoy(range_m: float, weapon: WeaponDef) -> CombatTarget:
 		if not t.is_decoy or not is_hostile_aircraft(t, weapon):
 			continue
 		var dist: float = t.ground_pos.distance_squared_to(_muzzle.origin)
-		if dist <= best_dist:
+		if dist <= best_dist and sees(t):
 			best_dist = dist
 			best = t
 	return best
+
+
+## False when a hill stands between this site and an aircraft (M8-32).
+func sees(t: CombatTarget) -> bool:
+	if projectile_pool == null or projectile_pool.relief == null or is_nan(t.height):
+		return true
+	return not projectile_pool.relief.hides(global_position + Vector3.UP * SIGHT_HEIGHT, t.aim_point())
 
 
 func is_hostile_aircraft(t: CombatTarget, weapon: WeaponDef) -> bool:
