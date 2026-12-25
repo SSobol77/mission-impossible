@@ -20,8 +20,9 @@ func test_airframes_are_the_nine_blue_aircraft() -> void:
 	assert_int(ids.size()).is_equal(9)
 	for id: String in ids:
 		assert_str(id).starts_with("blue_")
-	# The biplane shares the upgrades of the T1 fighter (M8-29).
-	assert_bool(ids.has("blue_biplane_t1")).is_false()
+	# These share the upgrades of another aircraft (M8-29, M8-31).
+	for shared: String in ["biplane", "falcon", "goshawk", "stork", "condor"]:
+		assert_bool(ids.has("blue_%s_t1" % shared)).is_false()
 
 
 func test_all_upgrades_need_seventy_percent_of_the_stars() -> void:

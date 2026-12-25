@@ -24,6 +24,16 @@ instead of the Lancer, in every fighter mission of Acts I and II after the tutor
 tighter: speed 40 / 70 / 105, turn rate 140, HP 85, armour 1, loop radius 26 m, radar 700 m; same guns, missiles and
 loadouts. It shares the upgrades of the Lancer (`AircraftDef.upgrade_family`), so it adds nothing to the credit curve.
 
+**Four more tier-1 aircraft (M8-31)**, owned from the start and free to choose in every mission. None is stronger than the
+aircraft whose upgrades it shares; each trades one quality for another:
+
+| Aircraft (`id`) | Shares upgrades with | Speed min / cruise / max | Turn rate | HP / armour | Loop radius | Radar | Difference |
+|---|---|---|---|---|---|---|---|
+| Falcon (`blue_falcon_t1`) | Lancer | 55 / 90 / 135 | 95 | 105 / 2 | 37 m | 800 m | Fast, wide turns |
+| Goshawk (`blue_goshawk_t1`) | Lancer | 48 / 78 / 115 | 125 | 92 / 2 | 29 m | 750 m | Agile, climbs well |
+| Stork (`blue_stork_t1`) | Żubr-2 | 42 / 75 / 112 | 115 | 55 / 0 | 29 m | 1,300 m | Slow and steady for photographs, sees farther |
+| Condor (`blue_condor_t1`) | Pelican | 36 / 54 / 75 | 42 | 290 / 6 | 38 m | 600 m | Slow and heavy: 12 bombs (heavy 16, front guns 6) |
+
 **Bomber loadouts (M8-30):** each Blue bomber has a "Front guns" loadout: `twin_mg` in the nose and three flares for half
 of the bombs (`LoadoutDef.primary_weapon_id`), for missions whose targets fly.
 

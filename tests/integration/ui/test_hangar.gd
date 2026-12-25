@@ -46,7 +46,7 @@ func _hangar(params: Dictionary) -> HangarScreen:
 
 func test_every_unlocked_aircraft_is_selectable() -> void:
 	var screen: HangarScreen = _hangar({HangarScreen.PARAMS_KEY: _mission()})
-	assert_int(screen.aircraft_buttons.size()).is_equal(5)
+	assert_int(screen.aircraft_buttons.size()).is_equal(9)
 	assert_bool(screen.aircraft_buttons[&"blue_fighter_t2_test"].disabled).is_true()
 	assert_bool(screen.aircraft_buttons[&"blue_bomber_t1"].disabled).is_false()
 	# First selectable aircraft is preselected.
@@ -231,7 +231,7 @@ func test_recommended_aircraft_is_marked_and_selected_first() -> void:
 	var screen: HangarScreen = _hangar({HangarScreen.PARAMS_KEY: "res://content/missions/m01/mission.tres"})
 	assert_str(String(screen.recommended.id)).is_equal("blue_scout_t1")
 	assert_object(screen.selected).is_same(screen.recommended)
-	assert_int(screen.aircraft_buttons.size()).is_equal(4)
+	assert_int(screen.aircraft_buttons.size()).is_equal(8)
 	assert_int(screen.find_children(HangarScreen.RECOMMENDED_MARK, "", true, false).size()).is_equal(1)
 	assert_str(screen.weapons_text()).not_contains(tr(&"HANGAR_CAMERA_POD"))
 	assert_bool(screen.select_aircraft(&"blue_fighter_t1")).is_true()

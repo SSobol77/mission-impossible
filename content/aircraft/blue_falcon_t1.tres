@@ -1,0 +1,55 @@
+[gd_resource type="Resource" script_class="AircraftDef" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://src/data/aircraft_def.gd" id="1_def"]
+[ext_resource type="Resource" path="res://content/loadouts/fighter_t1_standard.tres" id="10_lo"]
+[ext_resource type="Resource" path="res://content/loadouts/fighter_t1_flares.tres" id="11_lo"]
+
+[ext_resource type="PackedScene" path="res://assets/aircraft/blue/falcon_t1/ac_blu_falcon_t1.glb" id="visual"]
+[ext_resource type="PackedScene" path="res://assets/aircraft/blue/falcon_t1/ac_blu_falcon_t1_lod1.glb" id="lod1_model"]
+[ext_resource type="PackedScene" path="res://assets/aircraft/blue/falcon_t1/ac_blu_falcon_t1_wreck.glb" id="wreck_model"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"blue_falcon_t1"
+name_key = &"AIRCRAFT_BLUE_FALCON_T1"
+role = 1
+team = 0
+tier = 1
+upgrade_family = &"blue_fighter_t1"
+model_scene = ExtResource("visual")
+model_lod1 = ExtResource("lod1_model")
+wreck_scene = ExtResource("wreck_model")
+hardpoints = PackedVector3Array(2.6, -0.45, -0.4, 3.6, -0.38, -0.4)
+is_drone = false
+min_speed = 55.0
+cruise_speed = 90.0
+max_speed = 135.0
+acceleration = 19.0
+deceleration = 22.0
+speed_return_rate = 8.0
+max_turn_rate = 95.0
+turn_factor_at_min_speed = 0.8
+turn_factor_at_max_speed = 0.7
+turn_response_time = 0.14
+max_bank_angle = 60.0
+bank_response_time = 0.15
+band_change_time = 1.1
+min_band = 0
+max_band = 2
+start_band = 1
+climb_rate = 85.0
+climb_response_time = 0.27
+loop_radius = 37.0
+roll_time = 1.4
+roll_radius = 7.0
+roll_shift = 22.0
+max_hp = 105
+armor = 2
+collision_radius = 6.0
+radar_range = 800.0
+primary_weapon_id = &"twin_mg"
+secondary_weapon_id = &"ir_missile"
+secondary_ammo = 4
+special_ability_id = &"flares"
+special_charges = 3
+loadouts = Array[Resource]([ExtResource("10_lo"), ExtResource("11_lo")])
