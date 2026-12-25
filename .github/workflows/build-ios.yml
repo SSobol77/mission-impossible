@@ -1,23 +1,15 @@
 # SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 # iOS build on a macOS runner (M6-02). Godot exports the Xcode project (preset "iOS").
-# - Pull requests, and runs without signing secrets: unsigned xcodebuild archive (compile proof).
+# - Runs without signing secrets: unsigned xcodebuild archive (compile proof).
 # - Tags / manual runs with secrets: certificate and profile go into a temporary keychain, Godot
 #   archives and exports a signed App Store IPA, optional TestFlight upload; the keychain and all
 #   key files are deleted in always() steps. Setup: docs/08-build-release.md §7.
+# Started by hand or by a version tag only, to save GitHub Actions minutes (M8-28, docs/08-build-release.md §8).
 name: Build iOS
 
 on:
   push:
     tags: ["v*"]
-  pull_request:
-    paths:
-      - "export_presets.cfg"
-      - "project.godot"
-      - "addons/webrtc_native/**"
-      - "tools/export_ios.sh"
-      - "packaging/ios/**"
-      - "addons/ios_info_strings/**"
-      - ".github/workflows/build-ios.yml"
   workflow_dispatch:
     inputs:
       testflight:
@@ -185,6 +177,7 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
+          retention-days: 7
           name: sky-clans-ios
           path: |
             build/ios/*.ipa

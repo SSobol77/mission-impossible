@@ -21,6 +21,8 @@ const MAX_TURN_FACTOR: float = 1.5
 @export var role: Role = Role.FIGHTER
 @export var team: Team.Faction = Team.Faction.BLUE
 @export_range(1, 3) var tier: int = 1
+## Aircraft whose campaign upgrades this one shares (M8-29); empty = own upgrades.
+@export var upgrade_family: StringName = &""
 ## Drones have no player control, simplified AI and pooled spawning (docs/04 §5).
 @export var is_drone: bool = false
 ## Drone behaviour (M4-11); null for aircraft and for drones without one. Requires `is_drone`.
@@ -122,6 +124,11 @@ const MAX_TURN_FACTOR: float = 1.5
 
 ## Runtime-only campaign modifier. Shared definitions always start at baseline.
 var power_scale: float = 1.0
+
+
+## Id under which campaign upgrades of this aircraft are bought and stored.
+func upgrade_id() -> StringName:
+	return id if upgrade_family == &"" else upgrade_family
 
 
 ## Ids of the loadout variants (hangar order).

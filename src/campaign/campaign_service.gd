@@ -165,12 +165,14 @@ func buy_upgrade(aircraft: AircraftDef, track: String) -> Error:
 		return ERR_INVALID_PARAMETER
 	if aircraft.tier > 1 and not _state.unlocked_aircraft.has(String(aircraft.id)):
 		return ERR_UNAUTHORIZED
-	var cost: int = ECONOMY.price(_state, aircraft.id, track)
+	var cost: int = ECONOMY.price(_state, aircraft.upgrade_id(), track)
 	if cost <= 0 or cost > _state.credits:
 		return ERR_INVALID_PARAMETER
 	var candidate: CampaignState = snapshot()
 	candidate.credits -= cost
-	candidate.upgrades["%s/%s" % [aircraft.id, track]] = ECONOMY.level(_state, aircraft.id, track) + 1
+	candidate.upgrades["%s/%s" % [aircraft.upgrade_id(), track]] = (
+		ECONOMY.level(_state, aircraft.upgrade_id(), track) + 1
+	)
 	return _commit(candidate)
 
 

@@ -19,6 +19,11 @@ in code. Units: speed m/s (world units = metres), turn rate deg/s, HP abstract.
 | Loop radius (M8-10; at any speed, keeps 75 % of it) | 36 m | 32 m | 34 m |
 | Barrel roll (M8-12): duration / radius / shift sideways | 1.2 s / 6 m / 24 m | 1.3 s / 7 m / 22 m | 1.9 s / 8 m / 16 m |
 
+**Blue T1 biplane "Skylark" (M8-29, `blue_biplane_t1`):** a second tier-1 fighter the player can pick in the hangar
+instead of the Lancer, in every fighter mission of Acts I and II after the tutorial. Slower and lighter, but it turns
+tighter: speed 40 / 70 / 105, turn rate 140, HP 85, armour 1, loop radius 26 m, radar 700 m; same guns, missiles and
+loadouts. It shares the upgrades of the Lancer (`AircraftDef.upgrade_family`), so it adds nothing to the credit curve.
+
 **Scout kit (M4-01):** *Recon Camera*: hold special; a photo needs the mission's hold time
 (`ReconTargetsDef.photo_time_s`, 1.5 s baseline) continuously within `photo_range_m` (250 m);
 leaving the range, releasing the camera or dying restarts it. *Mark* (`MarkDef`,

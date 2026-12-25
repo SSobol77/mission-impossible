@@ -90,4 +90,4 @@ func test_every_aircraft_definition_has_lod0_lod1_and_wreck() -> void:
 		assert_str(def.model_lod1.resource_path).is_equal(stem + "_lod1.glb")
 		assert_str(def.wreck_scene.resource_path).is_equal(stem + "_wreck.glb")
 		count += 1
-	assert_int(count).is_equal(18)
+	assert_int(count).is_equal(19)

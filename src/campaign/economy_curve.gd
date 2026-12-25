@@ -9,15 +9,16 @@ extends RefCounted
 ## and not affordable below it. Kills use `expected_kill_fraction` of each mission's Red units.
 
 
-## Blue airframes the player can own: every tier-1 Blue aircraft plus every reward unlock.
+## Blue airframes with upgrades of their own: every tier-1 Blue aircraft plus every reward unlock. An aircraft
+## that shares the upgrades of another one (AircraftDef.upgrade_family) costs nothing extra.
 static func airframes(campaign: CampaignDef) -> PackedStringArray:
 	var out: PackedStringArray = []
 	for file: String in DirAccess.get_files_at("res://content/aircraft"):
 		if not file.ends_with(".tres"):
 			continue
 		var def: AircraftDef = load("res://content/aircraft/" + file) as AircraftDef
-		if def != null and def.team == Team.Faction.BLUE and def.tier <= 1 and not out.has(String(def.id)):
-			out.append(String(def.id))
+		if def != null and def.team == Team.Faction.BLUE and def.tier <= 1 and not out.has(String(def.upgrade_id())):
+			out.append(String(def.upgrade_id()))
 	for node: CampaignMissionDef in campaign.missions:
 		var mission: MissionDef = load(node.mission_path) as MissionDef
 		if mission != null and mission.rewards != null:

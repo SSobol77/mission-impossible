@@ -1,18 +1,11 @@
 # SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 # Android arm64-v8a debug APK (non-Gradle, official template). Release AAB signing is M6-01.
+# Started by hand or by a version tag only, to save GitHub Actions minutes (M8-28, docs/08-build-release.md §8).
 name: Build Android
 
 on:
   push:
-    branches: [main]
     tags: ["v*"]
-  pull_request:
-    paths:
-      - "export_presets.cfg"
-      - "project.godot"
-      - "addons/webrtc_native/**"
-      - "tools/export_android.sh"
-      - ".github/workflows/build-android.yml"
   workflow_dispatch:
 
 permissions:
@@ -122,6 +115,7 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
+          retention-days: 7
           name: sky-clans-android-arm64-debug
           path: |
             build/android/*.apk

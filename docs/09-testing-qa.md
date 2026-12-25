@@ -107,7 +107,7 @@ What an emulator result means:
 Apple's iOS Simulator ships only with Xcode on macOS; there is no supported iOS emulator for Linux,
 and third-party ones are not used. iPhone and iPad checks without an Apple device therefore run on
 the GitHub Actions macOS runner: workflow `test-ios-simulator.yml` (Actions → "Test iOS Simulator"
-→ Run workflow, also on PRs touching its tools).
+→ Run workflow).
 
 - `tools/export_ios.sh --simulator` exports the Xcode project (preset `iOS`) and builds it for the
   simulator, ad-hoc signed; no Apple Developer account or secrets. The 4.8 template has libgodot

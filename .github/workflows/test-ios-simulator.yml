@@ -5,16 +5,11 @@
 # tools/ios_simulator_smoke.sh boots the newest iPhone and iPad simulators, checks that the app
 # starts and stays up in the main menu, and uploads screenshots and logs.
 # No signing secrets are used. Simulator frame times come from the Mac GPU: not device numbers.
+# Started by hand or by a version tag only, to save GitHub Actions minutes (M8-28, docs/08-build-release.md §8).
 name: Test iOS Simulator
 
 on:
   workflow_dispatch:
-  pull_request:
-    paths:
-      - "addons/webrtc_native/**"
-      - "tools/export_ios.sh"
-      - "tools/ios_simulator_smoke.sh"
-      - ".github/workflows/test-ios-simulator.yml"
 
 permissions:
   contents: read
@@ -116,6 +111,7 @@ jobs:
       - name: Upload the simulator app
         uses: actions/upload-artifact@v4
         with:
+          retention-days: 3
           name: sky-clans-ios-simulator-app
           path: build/ios/sky-clans-ios-simulator-app.zip
           if-no-files-found: error
@@ -124,6 +120,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
+          retention-days: 3
           name: sky-clans-ios-simulator
           path: |
             build/ios-simulator/

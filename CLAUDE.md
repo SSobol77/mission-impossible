@@ -4,6 +4,8 @@
 - Requirements: `docs/` (GDD, architecture, budgets). Work items: GitHub issues generated from `docs/backlog/*.md`.
 - Change a backlog item in Markdown first, then run `python3 tools/sync_backlog.py --repo SSobol77/mission-impossible`.
 - One issue = one branch = one PR. Branch name: `m<milestone>/<issue-id>-<slug>`, e.g. `m1/M1-03-flight-model`.
+- Keep a PR a draft until the local checks pass: `ci.yml` skips drafts and runs once when it is marked ready (docs/08 §8).
+  Game builds run on the owner's computer; do not start build workflows on GitHub unless asked.
 - PR title starts with the issue ID: `[M1-03] FlightModel: kinematic arcade flight`; body contains `Closes #<n>`.
 
 ## Implementation index (mandatory)

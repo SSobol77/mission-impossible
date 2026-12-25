@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" path="res://content/missions/m09/map.tscn" id="2_map"]
 [ext_resource type="Resource" path="res://content/aircraft/blue_fighter_t2.tres" id="3_blue_fighter_t2"]
 [ext_resource type="Resource" path="res://content/aircraft/blue_fighter_t1.tres" id="4_blue_fighter_t1"]
+[ext_resource type="Resource" path="res://content/aircraft/blue_biplane_t1.tres" id="90_blue_biplane_t1"]
 [ext_resource type="Script" path="res://src/data/mission/destroy_targets_def.gd" id="5_destroy_targets_def"]
 [ext_resource type="Script" path="res://src/data/mission/reward_def.gd" id="6_reward_def"]
 [ext_resource type="Script" path="res://src/data/mission/spawn_group_def.gd" id="7_spawn_group_def"]
@@ -215,7 +216,7 @@ title_key = &"MISSION_M09_TITLE"
 briefing_key = &"MISSION_M09_BRIEFING"
 map_scene = ExtResource("2_map")
 mission_seed = 20261223
-allowed_aircraft = Array[ExtResource("21_aircraft_def")]([ExtResource("3_blue_fighter_t2"), ExtResource("4_blue_fighter_t1")])
+allowed_aircraft = Array[ExtResource("21_aircraft_def")]([ExtResource("3_blue_fighter_t2"), ExtResource("4_blue_fighter_t1"), ExtResource("90_blue_biplane_t1")])
 recommended_role = 1
 player_lives = 3
 wingmen = 2

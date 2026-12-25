@@ -1,11 +1,11 @@
 # SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
-# Lint, import, content/index checks and gdUnit4 tests on every PR and on main.
+# Lint, import, content/index checks and gdUnit4 tests. Runs on a pull request once it is ready for review, not on
+# drafts and not again after the merge, to save GitHub Actions minutes (M8-28, docs/08-build-release.md §8).
 name: CI
 
 on:
-  push:
-    branches: [main]
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
   workflow_dispatch:
 
 permissions:
@@ -22,6 +22,7 @@ env:
 
 jobs:
   checks:
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -322,6 +323,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
+          retention-days: 3
           name: test-reports
           path: build/reports/
           if-no-files-found: warn
