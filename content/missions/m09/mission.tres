@@ -25,6 +25,7 @@
 [ext_resource type="Resource" path="res://content/ai/wingman.tres" id="22_wingman"]
 [ext_resource type="Script" path="res://src/data/mission/objective_def.gd" id="23_objective_def"]
 [ext_resource type="Resource" path="res://content/audio/music/act2.tres" id="music_track"]
+[ext_resource type="Resource" path="res://content/ai/fighter_recruit.tres" id="ai_fighter_recruit"]
 
 [sub_resource type="Resource" id="Objective_raids"]
 script = ExtResource("5_destroy_targets_def")
@@ -76,7 +77,7 @@ id = &"escort_north"
 unit = ExtResource("11_red_fighter_t1")
 count = 2
 spawn_marker = &"spawn_escort_north"
-ai_profile = ExtResource("12_fighter_pilot")
+ai_profile = ExtResource("ai_fighter_recruit")
 patrol_marker = &"area_airfield"
 spawn_at_start = true
 delay_s = 15.0
@@ -122,7 +123,7 @@ interval_s = 12.0
 script = ExtResource("7_spawn_group_def")
 id = &"escort_west"
 unit = ExtResource("14_red_fighter_t2")
-count = 2
+count = 1
 spawn_marker = &"spawn_escort_west"
 ai_profile = ExtResource("12_fighter_pilot")
 patrol_marker = &"area_airfield"

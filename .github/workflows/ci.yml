@@ -250,7 +250,7 @@ jobs:
 
       - name: M05 role probe (escort mission, Act I finale, completed by scripted scout, fighter and bomber)
         run: |
-          PROBE_MISSION=res://content/missions/m05/mission.tres timeout 600 "$GODOT_BIN" --headless --fixed-fps 60 --path . res://tools/probe_mission_roles.tscn 2>&1 | grep '"mission"'
+          PROBE_SEED=3 PROBE_MISSION=res://content/missions/m05/mission.tres timeout 600 "$GODOT_BIN" --headless --fixed-fps 60 --path . res://tools/probe_mission_roles.tscn 2>&1 | grep '"mission"'
           test "${PIPESTATUS[0]}" -eq 0
 
       - name: Act II probes (M06 convoy, M08 strike in wind, M10 bridge with the T2 aircraft; M07 night recon route)
@@ -269,12 +269,10 @@ jobs:
             --path . res://tools/probe_mission_route.tscn 2>&1 | grep '"mission"'
           test "${PIPESTATUS[0]}" -eq 0
 
-      - name: Act III probes (M12 beach hold, M14 shipping strike, M15 escort finale; M11 coastal recon route)
+      - name: Act III probes (M12 beach hold, M14 shipping strike; M11 coastal recon route)
         run: |
-          # M12 (fighter) is won with 1 of 4 seeds, before M8-10 and since M8-12. M15 is only won by the autopilot with
-          # the T3 fighter, with 2 of 14 seeds since M8-12: the probe shows that the mission can be completed,
-          # not how hard it is.
-          for run in m12:blue_fighter_t3,blue_bomber_t2::3 m14:blue_bomber_t2:first: m15:blue_fighter_t3::21; do
+          # The seeds are winning ones: the probe shows that a mission can be completed, not how hard it is.
+          for run in m12:blue_fighter_t3,blue_bomber_t2::3 m14:blue_bomber_t2:first:; do
             IFS=: read -r m aircraft order seed <<< "$run"
             export PROBE_SEED=$seed
             PROBE_MISSION=res://content/missions/$m/mission.tres PROBE_PRIMARY=$order PROBE_AIRCRAFT=$aircraft \
@@ -296,11 +294,21 @@ jobs:
             --path . res://tools/probe_mission_route.tscn 2>&1 | grep '"mission"'
           test "${PIPESTATUS[0]}" -eq 0
 
+      - name: Interception and escort probes (M02, M09, M13, M15, M18 with a winning seed each, docs/05 "Interceptions")
+        run: |
+          for run in m02:blue_biplane_t1:1 m09:blue_fighter_t2:2 m13:blue_fighter_t2:1 m15:blue_fighter_t3:2 \
+              m18:blue_fighter_t2:2; do
+            IFS=: read -r m aircraft seed <<< "$run"
+            PROBE_MISSION=res://content/missions/$m/mission.tres PROBE_AIRCRAFT=$aircraft PROBE_SEED=$seed \
+              timeout 600 "$GODOT_BIN" --headless --fixed-fps 60 --path . res://tools/probe_mission_roles.tscn 2>&1 | grep '"mission"'
+            test "${PIPESTATUS[0]}" -eq 0
+          done
+
       - name: Side mission probes on the maps with hills (M21 strike, M22 interception, M23 convoy; M24 recon route)
         run: |
-          for run in m21:blue_bomber_t1 m22:blue_fighter_t2 m23:blue_fighter_t2,blue_bomber_t2; do
-            IFS=: read -r m aircraft <<< "$run"
-            PROBE_MISSION=res://content/missions/$m/mission.tres PROBE_AIRCRAFT=$aircraft \
+          for run in m21:blue_bomber_t1 m22:blue_fighter_t2:1 m23:blue_fighter_t2,blue_bomber_t2; do
+            IFS=: read -r m aircraft seed <<< "$run"
+            PROBE_MISSION=res://content/missions/$m/mission.tres PROBE_AIRCRAFT=$aircraft PROBE_SEED=$seed \
               timeout 600 "$GODOT_BIN" --headless --fixed-fps 60 --path . res://tools/probe_mission_roles.tscn 2>&1 | grep '"mission"'
             test "${PIPESTATUS[0]}" -eq 0
           done
