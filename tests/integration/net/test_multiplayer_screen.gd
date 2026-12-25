@@ -69,7 +69,7 @@ func _reach(screen: MultiplayerScreen, page: MultiplayerScreen.Page) -> void:
 func _button(screen: MultiplayerScreen, key: String) -> Button:
 	for node: Node in screen.find_children("*", "Button", true, false):
 		var button: Button = node as Button
-		if button.text == key and button.is_visible_in_tree():
+		if (button.text == key or String(button.name) == key) and button.is_visible_in_tree():
 			return button
 	return null
 
