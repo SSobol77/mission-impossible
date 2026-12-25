@@ -87,9 +87,9 @@ func refresh() -> void:
 
 ## What the aircraft is ready for: camera of a scout, else missiles, bombs, guns.
 static func state_text(aircraft: Aircraft, progress: float) -> String:
+	if progress > 0.0:
+		return TranslationServer.translate(&"HUD_CAMERA") % mini(floori(progress * 100.0), 99)
 	if aircraft.definition.special_ability_id == Aircraft.RECON_CAMERA_ABILITY:
-		if progress > 0.0:
-			return TranslationServer.translate(&"HUD_CAMERA") % mini(floori(progress * 100.0), 99)
 		return TranslationServer.translate(&"SIGHT_CAMERA")
 	var launcher: MissileLauncher = aircraft.missile_launcher
 	if launcher != null and launcher.ammo_left > 0:

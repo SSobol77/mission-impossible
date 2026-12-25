@@ -116,7 +116,9 @@ func test_team_hostility() -> void:
 
 func test_loadouts_apply_to_a_copy_and_validate() -> void:
 	var bomber: AircraftDef = load("res://content/aircraft/blue_bomber_t1.tres")
-	assert_array(bomber.loadout_ids()).contains_exactly([&"bomber_t1_standard", &"bomber_t1_heavy"])
+	assert_array(bomber.loadout_ids()).contains_exactly(
+		[&"bomber_t1_standard", &"bomber_t1_heavy", &"bomber_t1_gunship"]
+	)
 	var heavy: AircraftDef = bomber.with_loadout(&"bomber_t1_heavy")
 	assert_object(heavy).is_not_same(bomber)
 	assert_int(heavy.secondary_ammo).is_equal(12)
@@ -149,4 +151,40 @@ func test_unlocks_tier_one_by_default() -> void:
 	assert_bool(AircraftUnlocks.from_param("t2").is_unlocked(t2)).is_false()
 	var mission: MissionDef = MissionDef.new()
 	mission.allowed_aircraft = [t2, t1]
-	assert_array(unlocks.selectable(mission)).contains_exactly([t1])
+	assert_object(unlocks.selectable(mission)[0]).is_same(t1)
+	assert_object(unlocks.recommended(mission)).is_same(t1)
+	assert_array(unlocks.selectable(mission)).not_contains([t2])
+
+
+## The player may fly everything they own in every mission; the mission only recommends (M8-30).
+func test_unlocked_aircraft_are_free_to_choose() -> void:
+	assert_array(AircraftUnlocks.roster().validate()).is_empty()
+	assert_int(AircraftUnlocks.roster().aircraft.size()).is_equal(10)
+	var mission: MissionDef = load("res://content/missions/m01/mission.tres")
+	var ids: Array[StringName] = []
+	for def: AircraftDef in AircraftUnlocks.defaults().selectable(mission):
+		ids.append(def.id)
+	assert_array(ids).contains_exactly([&"blue_scout_t1", &"blue_fighter_t1", &"blue_biplane_t1", &"blue_bomber_t1"])
+	ids.clear()
+	for def: AircraftDef in AircraftUnlocks.from_param(["blue_bomber_t3"]).selectable(mission):
+		ids.append(def.id)
+	assert_array(ids).contains([&"blue_bomber_t3"])
+	assert_array(ids).not_contains([&"blue_scout_t3"])
+
+
+func test_bombers_can_carry_a_forward_gun() -> void:
+	for tier: int in [1, 2, 3]:
+		var bomber: AircraftDef = load("res://content/aircraft/blue_bomber_t%d.tres" % tier)
+		assert_str(String(bomber.primary_weapon_id)).is_empty()
+		var gunship: AircraftDef = bomber.with_loadout(bomber.gun_loadout_id())
+		assert_str(String(gunship.primary_weapon_id)).is_equal("twin_mg")
+		assert_int(gunship.secondary_ammo).is_less(bomber.secondary_ammo)
+		assert_array(gunship.validate()).is_empty()
+		# The first loadout is the aircraft as it is defined.
+		var standard: AircraftDef = bomber.with_loadout(bomber.loadout_ids()[0])
+		assert_int(standard.secondary_ammo).is_equal(bomber.secondary_ammo)
+		assert_int(standard.special_charges).is_equal(bomber.special_charges)
+	(
+		assert_str(String(AircraftUnlocks.find(AircraftUnlocks.roster().aircraft, &"blue_fighter_t1").gun_loadout_id()))
+		. is_empty()
+	)

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="PlayerRosterDef" format=3]
+
+[ext_resource type="Script" path="res://src/data/player_roster_def.gd" id="1_def"]
+[ext_resource type="Script" path="res://src/data/aircraft_def.gd" id="2_aircraft"]
+[ext_resource type="Resource" path="res://content/aircraft/blue_fighter_t1.tres" id="fighter_t1"]
+[ext_resource type="Resource" path="res://content/aircraft/blue_biplane_t1.tres" id="biplane_t1"]
+[ext_resource type="Resource" path="res://content/aircraft/blue_scout_t1.tres" id="scout_t1"]
+[ext_resource type="Resource" path="res://content/aircraft/blue_bomber_t1.tres" id="bomber_t1"]
+[ext_resource type="Resource" path="res://content/aircraft/blue_fighter_t2.tres" id="fighter_t2"]
+[ext_resource type="Resource" path="res://content/aircraft/blue_scout_t2.tres" id="scout_t2"]
+[ext_resource type="Resource" path="res://content/aircraft/blue_bomber_t2.tres" id="bomber_t2"]
+[ext_resource type="Resource" path="res://content/aircraft/blue_fighter_t3.tres" id="fighter_t3"]
+[ext_resource type="Resource" path="res://content/aircraft/blue_scout_t3.tres" id="scout_t3"]
+[ext_resource type="Resource" path="res://content/aircraft/blue_bomber_t3.tres" id="bomber_t3"]
+
+[resource]
+script = ExtResource("1_def")
+aircraft = Array[ExtResource("2_aircraft")]([ExtResource("fighter_t1"), ExtResource("biplane_t1"), ExtResource("scout_t1"), ExtResource("bomber_t1"), ExtResource("fighter_t2"), ExtResource("scout_t2"), ExtResource("bomber_t2"), ExtResource("fighter_t3"), ExtResource("scout_t3"), ExtResource("bomber_t3")])

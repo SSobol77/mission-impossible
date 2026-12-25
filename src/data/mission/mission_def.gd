@@ -22,6 +22,7 @@ const MAX_STAGES: int = 4
 @export var mission_seed: int = 0
 
 @export_group("Player")
+## Aircraft the mission recommends, best first. The player may still fly any aircraft they own (M8-30).
 @export var allowed_aircraft: Array[AircraftDef] = []
 @export var recommended_role: AircraftDef.Role = AircraftDef.Role.FIGHTER
 ## Reserve aircraft after the first one.
@@ -52,6 +53,29 @@ const MAX_STAGES: int = 4
 @export var weather: WeatherDef
 ## Adaptive music track (M7-06); null = the music library's default mission track.
 @export var music: MusicTrackDef
+
+
+## True when an objective needs photographs.
+func needs_camera() -> bool:
+	for o: ObjectiveDef in objectives:
+		if o is ReconTargetsDef and (o as ReconTargetsDef).requires_camera:
+			return true
+	return false
+
+
+## True when the primary objective is to shoot down aircraft or drones: a bomber needs a forward gun for it.
+func needs_air_kills() -> bool:
+	for o: ObjectiveDef in objectives_with_role(ObjectiveDef.Role.PRIMARY):
+		var groups: Array[StringName] = []
+		if o is DestroyTargetsDef:
+			groups = (o as DestroyTargetsDef).target_groups()
+		elif o is TutorialDef:
+			groups = (o as TutorialDef).referenced_groups()
+		for id: StringName in groups:
+			var group: SpawnGroupDef = spawn_group(id)
+			if group != null and group.is_aircraft():
+				return true
+	return false
 
 
 func objective(objective_id: StringName) -> ObjectiveDef:

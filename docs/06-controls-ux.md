@@ -202,7 +202,8 @@ three Blue tier-2 aircraft) and the next act. Continue, Back / Esc / gamepad B /
 it; focus starts on Continue and returns to the selected node.
 
 **Implementation (M4-03).** Briefing `Start` → Hangar (`src/ui/mission/hangar.tscn`): one button per
-aircraft in `MissionDef.allowed_aircraft` (locked ones disabled, shown as "name · locked"; unlock rule in
+aircraft the player owns, the mission's recommended ones first and the best of them under a gold star (M8-30; recommended
+but locked ones disabled, shown as "locked"; unlock rule in
 `AircraftUnlocks`: tier 1 always, higher tiers from the `unlocked_aircraft` param), a lit turntable
 preview, six stat bars (speed, turn, armour, guns, ordnance, specials) and one toggle per `LoadoutDef`.
 `Launch` passes `aircraft` + `loadout` to the mission scene; `MissionController` applies

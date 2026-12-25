@@ -61,6 +61,11 @@ func player_camera_active() -> bool:
 	return false
 
 
+## True when the player's aircraft has the recon camera of the scouts; others photograph with a slower pod.
+func player_has_recon_camera() -> bool:
+	return true
+
+
 ## Distinct units of a group that have ever entered an area (they keep counting after death).
 ## Default for worlds that do not track it: the living units inside now.
 func group_entered_area(group_id: StringName, marker_id: StringName) -> int:

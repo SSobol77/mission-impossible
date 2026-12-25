@@ -91,7 +91,8 @@ func _enter_tree() -> void:
 
 
 ## Aircraft the player flies: the requested one (`AIRCRAFT_KEY` param: AircraftDef or its path) when
-## the mission allows it, else the mission's first allowed aircraft; null without a mission.
+## it is a recommended aircraft of the mission or one of the player's roster (M8-30: free choice), else the
+## mission's first recommended aircraft; null without a mission.
 static func player_aircraft(def: MissionDef, requested: Variant) -> AircraftDef:
 	if def == null or def.allowed_aircraft.is_empty():
 		return null
@@ -101,9 +102,11 @@ static func player_aircraft(def: MissionDef, requested: Variant) -> AircraftDef:
 	elif requested is String and ResourceLoader.exists(str(requested)):
 		wanted = load(str(requested)) as AircraftDef
 	if wanted != null:
-		for allowed: AircraftDef in def.allowed_aircraft:
-			if allowed.id == wanted.id:
-				return allowed
+		var found: AircraftDef = AircraftUnlocks.find(def.allowed_aircraft, wanted.id)
+		if found == null:
+			found = AircraftUnlocks.find(AircraftUnlocks.roster().aircraft, wanted.id)
+		if found != null:
+			return found
 	return def.allowed_aircraft[0]
 
 
@@ -233,8 +236,32 @@ func _setup_wingmen(player: Aircraft) -> void:
 	wingmen.name = "Wingmen"
 	add_child(wingmen)
 	wingmen.setup(
-		player, player.definition, mission.wingman_profile, mission.wingmen, sandbox, Rng.stream(&"wingmen"), sandbox
+		player,
+		_wingman_definition(player),
+		mission.wingman_profile,
+		mission.wingmen,
+		sandbox,
+		Rng.stream(&"wingmen"),
+		sandbox
 	)
+
+
+## Wingmen fly the player's type, or the mission's recommended one when the player chose another aircraft (M8-30):
+## a bomber leading an interception still has fighters beside it.
+func _wingman_definition(player: Aircraft) -> AircraftDef:
+	if AircraftUnlocks.has_id(mission.allowed_aircraft, player.definition.id):
+		return player.definition
+	var owned: AircraftUnlocks = AircraftUnlocks.from_param(
+		SceneRouter.current_params.get(AircraftUnlocks.UNLOCKS_KEY, null)
+	)
+	var def: AircraftDef = owned.recommended(mission)
+	if def == null:
+		return player.definition
+	var active: Variant = SceneRouter.current_params.get(CampaignService.PARAM)
+	if active is CampaignService:
+		var session: CampaignService = active
+		return session.modified_aircraft(def)
+	return def
 
 
 func _setup_aircraft_swap(player: Aircraft) -> void:

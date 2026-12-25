@@ -146,6 +146,15 @@ func find_loadout(loadout_id: StringName) -> LoadoutDef:
 	return null
 
 
+## Id of the first loadout with a forward gun; empty when the aircraft has its own gun or no such loadout.
+func gun_loadout_id() -> StringName:
+	if primary_weapon_id == &"":
+		for loadout: LoadoutDef in loadouts:
+			if loadout.primary_weapon_id != &"":
+				return loadout.id
+	return &""
+
+
 ## This aircraft with loadout `loadout_id` applied: a runtime copy (never saved) whose secondary
 ## weapon, ammo and flare charges come from the loadout. Unknown or empty id = self, unchanged.
 func with_loadout(loadout_id: StringName) -> AircraftDef:
@@ -153,6 +162,8 @@ func with_loadout(loadout_id: StringName) -> AircraftDef:
 	if loadout == null:
 		return self
 	var copy: AircraftDef = duplicate() as AircraftDef
+	if loadout.primary_weapon_id != &"":
+		copy.primary_weapon_id = loadout.primary_weapon_id
 	copy.secondary_weapon_id = loadout.secondary_weapon_id
 	copy.secondary_ammo = loadout.secondary_ammo
 	if loadout.special_charges >= 0:

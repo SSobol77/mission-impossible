@@ -24,6 +24,9 @@ instead of the Lancer, in every fighter mission of Acts I and II after the tutor
 tighter: speed 40 / 70 / 105, turn rate 140, HP 85, armour 1, loop radius 26 m, radar 700 m; same guns, missiles and
 loadouts. It shares the upgrades of the Lancer (`AircraftDef.upgrade_family`), so it adds nothing to the credit curve.
 
+**Bomber loadouts (M8-30):** each Blue bomber has a "Front guns" loadout: `twin_mg` in the nose and three flares for half
+of the bombs (`LoadoutDef.primary_weapon_id`), for missions whose targets fly.
+
 **Scout kit (M4-01):** *Recon Camera*: hold special; a photo needs the mission's hold time
 (`ReconTargetsDef.photo_time_s`, 1.5 s baseline) continuously within `photo_range_m` (250 m);
 leaving the range, releasing the camera or dying restarts it. *Mark* (`MarkDef`,
