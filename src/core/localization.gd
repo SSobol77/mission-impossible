@@ -16,6 +16,9 @@ static var _tags: PackedStringArray = []
 static var _names: Dictionary[String, String] = {}
 static var _translations: Dictionary[String, Translation] = {}
 static var _loaded_dir: String = ""
+## Directory of the texts laid over the languages (`cover`), "" for none, and the texts they replaced by tag.
+static var _cover_dir: String = ""
+static var _covered: Dictionary[String, Dictionary] = {}
 
 
 ## Parses one language file. Returns {} and pushes an error when the file is not a valid language.
@@ -112,6 +115,34 @@ static func unload() -> void:
 	_names.clear()
 	_tags = []
 	_loaded_dir = ""
+	_cover_dir = ""
+	_covered.clear()
+
+
+## Lays the texts of `<dir>/<tag>.json` over the languages until `cover` is called with another directory;
+## "" brings the normal texts back. Texts that are already on screen stay until they are built again.
+static func cover(dir: String) -> void:
+	_ensure_any()
+	if dir == _cover_dir:
+		return
+	for tag: String in _covered:
+		_put(tag, _covered[tag])
+	_covered.clear()
+	_cover_dir = dir
+	if dir.is_empty():
+		return
+	for tag: String in _tags:
+		var texts: Dictionary = strings_of(tag, dir)
+		var before: Dictionary = {}
+		for key: Variant in texts:
+			before[key] = str(_translations[tag].get_message(StringName(str(key))))
+		_put(tag, texts)
+		_covered[tag] = before
+
+
+static func _put(tag: String, texts: Dictionary) -> void:
+	for key: Variant in texts:
+		_translations[tag].add_message(StringName(str(key)), str(texts[key]))
 
 
 ## Language tags in display order, reference language first.

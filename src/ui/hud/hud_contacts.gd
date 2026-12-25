@@ -24,8 +24,10 @@ func bind_spawner(spawner: Spawner) -> void:
 	spawner.unit_despawned.connect(func(unit: Node3D, _group: StringName) -> void: units.erase(unit))
 
 
-## Display colour of a contact kind; follows the colour-blind palette.
+## Display colour of a contact kind: the colour of its clan; follows the colour-blind palette.
 static func color(kind: Kind) -> Color:
+	if HomeSide.side == Team.Faction.RED and kind != Kind.OBJECTIVE:
+		kind = Kind.ALLY if kind == Kind.ENEMY else Kind.ENEMY
 	return Accessibility.pick(COLORS[kind], ROLES[kind])
 
 

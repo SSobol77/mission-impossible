@@ -55,7 +55,7 @@ var buttons: Dictionary[StringName, Button] = {}
 
 var _terrain: Texture2D = UiScreenTheme.picture("map_terrain")
 var _frame: Texture2D = UiScreenTheme.picture("map_frame")
-var _shield: Texture2D = UiScreenTheme.picture("map_shield")
+var _shield: Texture2D = UiScreenTheme.picture("map_shield_red" if HomeSide.side == Team.Faction.RED else "map_shield")
 var _owners_now: Dictionary = {}
 var _owners_before: Dictionary = {}
 var _front_now: Array[PackedVector2Array] = []
@@ -121,7 +121,7 @@ func owner_colour(sector_id: StringName) -> Color:
 
 
 static func _team_colour(owner: String) -> Color:
-	if owner == CampaignDef.BLUE:
+	if (owner == CampaignDef.BLUE) == (HomeSide.side == Team.Faction.BLUE):
 		return Accessibility.pick(BLUE_LAND, Accessibility.Role.BLUE)
 	return Accessibility.pick(RED_LAND, Accessibility.Role.RED)
 

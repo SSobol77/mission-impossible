@@ -149,7 +149,8 @@ reason, stars, kills, time, credits; `Continue` / `Retry`) → Main Menu.
 still holds a readable campaign; it has focus then) opens that slot's campaign map. `Campaign`
 opens the slot picker: three slots with missions completed, credits and sectors held, or
 "Empty — new campaign"; an unreadable slot shows its error and is disabled, so the menu never
-overwrites it. Choosing a slot remembers it for Continue. `Settings` opens five tabs (Controls,
+overwrites it. Choosing a slot asks for the clan (`SideCard`, M8-35; the clan of a saved campaign has the focus) and
+remembers the slot for Continue. `Settings` opens five tabs (Controls,
 Graphics, Audio, Language, Accessibility); every control is bound to one `Settings` key and is
 saved on change, so all settings survive a restart. A language change applies at once.
 Under the tabs, next to Back, **Copy diagnostic info** (M8-06, ADR-011) copies a local diagnostic report

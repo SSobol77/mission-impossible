@@ -110,10 +110,15 @@ func _on_menu(scene: Node) -> void:
 		button = scene.get_node(^"%CampaignButton")
 		if menu.slot_picker.visible:
 			button = get_viewport().gui_get_focus_owner() as Button
-			if button == null or not menu.slot_picker.buttons.has(button) or _wait_frames(5):
+			var asks_side: bool = not menu.slot_picker.side_buttons.is_empty()
+			var choices: Array[Button] = menu.slot_picker.side_buttons if asks_side else menu.slot_picker.buttons
+			if button == null or not choices.has(button) or _wait_frames(5):
 				return
 			_activate(button)
-			_next(Step.MAP)
+			if asks_side:
+				_next(Step.MAP)
+			else:
+				_frames_waited = 0
 			return
 	if not button.has_focus() or _wait_frames(5):
 		return

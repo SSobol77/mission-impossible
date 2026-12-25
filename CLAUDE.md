@@ -47,6 +47,8 @@ python3 tools/impl_index.py check       # index integrity + dump in sync
 python3 tools/check_architecture.py     # layering rules R1/R3/R5/R6
 python3 tools/check_assets.py           # asset naming, provenance, triangle budgets
 python3 tools/gen_palette.py [--check]  # palette texture from docs/assets/11-art-bible.md
+python3 tools/gen_red_liveries.py [--check]  # M8-35 red paint for the aircraft without a Red counterpart + campaign map shield (Pillow, numpy)
+python3 tools/gen_side_texts.py [--check]  # M8-35 texts of a Red campaign i18n/red/<tag>.json; run after changing any i18n/<tag>.json
 python3 tools/gen_placeholder_models.py [--check]  # procedural placeholder .glb models
 python3 tools/gen_aircraft_lods.py [--check]  # aircraft LOD1 + wreck chunks from each LOD0 (M4-10)
 python3 tools/gen_weapon_models.py [--check]  # M4-12 WP-* weapon and munition meshes (art bible §7)
@@ -63,7 +65,7 @@ python3 tools/gen_red_citadel_maps.py [--check]  # M7-05 Red Citadel terrain (6 
 python3 tools/gen_terrain_maps.py [--check]  # M8-27 Dogfight maps Green Plateau and Death Valley from the owner's terrain models (height fields in source_assets/env, numpy, Pillow); --extract reads the original .glb files (scipy)
 PROBE_SCREENSHOT_DIR=/tmp/kits xvfb-run -a godot --rendering-driver opengl3 --resolution 1280x720 --path . res://tools/probe_biome_kits.tscn  # biome kit draw calls/primitives + screenshots + prop line-up; PROBE_KITS=ash_coast PROBE_TIER=low
 xvfb-run -a godot --rendering-driver opengl3 --resolution 1280x720 --path . res://tools/probe_map_render.tscn  # Act I map draw calls/primitives from 8 poses (tier HIGH); PROBE_TIER=low|medium|high, PROBE_MAPS=res://..., PROBE_SCREENSHOT_DIR=/tmp/maps
-[TEXT_SCALE=1.5] [LOCALES="en ru zh-Hans pseudo"] tools/probe_layout.sh /tmp/layout   # M6-08 layout audit of 11 screens x 6 screen shapes (dp, cutout) per language (M7-08; pseudo = +35 % pseudolocalised text), screenshots + layout.jsonl
+[PROBE_SIDE=red] [TEXT_SCALE=1.5] [LOCALES="en ru zh-Hans pseudo"] tools/probe_layout.sh /tmp/layout   # M6-08 layout audit of 11 screens x 6 screen shapes (dp, cutout) per language (M7-08; pseudo = +35 % pseudolocalised text), screenshots + layout.jsonl
 xvfb-run -a godot --rendering-driver opengl3 --path . res://tools/probe_render_stats.tscn  # draw calls
 godot --headless --path . --fixed-fps 120 res://tools/probe_camera_jitter.tscn  # camera jitter (also 30, 60)
 godot --headless --path . res://tools/probe_ai_cost.tscn   # CPU cost of 12 AI fighters (budget 2 ms/frame)

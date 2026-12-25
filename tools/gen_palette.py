@@ -9,9 +9,12 @@ two-row band of variant k: row = 2*k + i // 16.
 Variants (k): 0 base, 1 shade 85 %, 2 shade 70 %, 3 shade 55 %, 4 tint 115 %, 5 tint 130 %,
 6 charred (60 % towards #2B2520), 7 charred dark (80 % towards #2B2520).
 
+`pal_neu_mirrored.png` is the same grid with the paints of the two clans exchanged (`MIRRORED`): a
+campaign flown for the Red clans draws every model with it (M8-35, src/core/home_side.gd).
+
 Usage:
-  gen_palette.py            write assets/palette/pal_neu_main.png
-  gen_palette.py --check    exit 1 if the committed PNG differs from the doc (CI)
+  gen_palette.py            write assets/palette/pal_neu_main.png and pal_neu_mirrored.png
+  gen_palette.py --check    exit 1 if a committed PNG differs from the doc (CI)
 """
 
 from __future__ import annotations
@@ -26,6 +29,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DOC = ROOT / "docs" / "assets" / "11-art-bible.md"
 OUT = ROOT / "assets" / "palette" / "pal_neu_main.png"
+OUT_MIRRORED = OUT.with_name("pal_neu_mirrored.png")
+# Paints that change places: primary, accent, dark, and the cobalt and crimson of the flight paint.
+MIRRORED = (("2D6CDF", "C8312B"), ("5FD3F3", "FF8A3D"), ("1B2A4A", "4A1B1B"), ("214D95", "A73530"))
 GRID = 16
 SWATCH = 16
 CHAR = (0x2B, 0x25, 0x20)
@@ -51,6 +57,16 @@ def doc_colours(doc: Path = DOC) -> list[tuple[int, int, int]]:
     if not colours or len(colours) > 2 * GRID:
         raise ValueError(f"expected 1..{2 * GRID} palette colours, found {len(colours)}")
     return colours
+
+
+def mirrored(colours: list[tuple[int, int, int]]) -> list[tuple[int, int, int]]:
+    swap: dict[tuple[int, int, int], tuple[int, int, int]] = {}
+    for blue, red in MIRRORED:
+        a, b = (tuple(bytes.fromhex(h)) for h in (blue, red))
+        if a not in colours or b not in colours:
+            raise ValueError(f"mirrored paints #{blue} / #{red} are not in the palette table")
+        swap[a], swap[b] = b, a  # type: ignore[index, assignment]
+    return [swap.get(c, c) for c in colours]
 
 
 def variant(rgb: tuple[int, int, int], k: int) -> tuple[int, int, int]:
@@ -89,16 +105,19 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
-    data = render(doc_colours())
+    colours = doc_colours()
+    files = {OUT: render(colours), OUT_MIRRORED: render(mirrored(colours))}
     if args.check:
-        if not OUT.is_file() or OUT.read_bytes() != data:
-            print(f"palette out of date: run tools/gen_palette.py ({OUT.relative_to(ROOT)})", file=sys.stderr)
-            return 1
-        print("palette: OK")
-        return 0
+        stale = [out for out, data in files.items() if not out.is_file() or out.read_bytes() != data]
+        for out in stale:
+            print(f"palette out of date: run tools/gen_palette.py ({out.relative_to(ROOT)})", file=sys.stderr)
+        if not stale:
+            print("palette: OK")
+        return 1 if stale else 0
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_bytes(data)
-    print(f"wrote {OUT.relative_to(ROOT)} ({len(doc_colours())} base colours × 8 variants)")
+    for out, data in files.items():
+        out.write_bytes(data)
+        print(f"wrote {out.relative_to(ROOT)} ({len(colours)} base colours × 8 variants)")
     return 0
 
 

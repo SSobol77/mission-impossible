@@ -756,6 +756,8 @@
   "MSG_M24_START": "Przed nami Dolina Śmierci. Kamery gotowe.",
   "MSG_M24_HILLS": "Trzymaj grzbiet między sobą a SAM-em. Przez skałę nie widzi.",
   "MSG_M24_RADAR_DOWN": "Radar zniszczony: SAM potrzebuje teraz dużo więcej czasu na namiar.",
-  "MSG_M24_DONE": "Wszystkie cztery miejsca sfotografowane. Wracaj do bazy."
+  "MSG_M24_DONE": "Wszystkie cztery miejsca sfotografowane. Wracaj do bazy.",
+  "SIDE_TITLE": "Wybierz swój klan",
+  "SIDE_NOTE": "Oba klany latają te same misje, każdy ze swojej strony rzeki. Klan możesz zmienić przy każdym otwarciu zapisu."
  }
 }

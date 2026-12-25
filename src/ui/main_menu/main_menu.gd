@@ -259,6 +259,8 @@ func _back_to_menu() -> bool:
 	]:
 		var opened: Control = page[0]
 		if opened.visible:
+			if opened == slot_picker and slot_picker.step_back():
+				return true
 			var source: Button = page[1]
 			_close_page(source)
 			return true
@@ -311,10 +313,12 @@ func _close_page(return_to: Button) -> void:
 
 
 ## Opens the campaign map on `slot` and remembers it for Continue. An unreadable save is reported
-## here and never replaced.
-func open_campaign(slot: int) -> void:
+## here and never replaced. `side` = the clan chosen on the slot page; NEUTRAL keeps the saved one (Continue).
+func open_campaign(slot: int, side: Team.Faction = Team.Faction.NEUTRAL) -> void:
 	var campaign: CampaignService = CampaignService.new()
 	var err: Error = campaign.open_slot(slot_store, slot)
+	if err == OK and side != Team.Faction.NEUTRAL and side != campaign.side():
+		err = campaign.choose_side(side)
 	if err != OK:
 		slot_picker.hide()
 		_show_info(_campaign_button, tr("CAMPAIGN_LOAD_ERROR") % [slot, error_string(err)])

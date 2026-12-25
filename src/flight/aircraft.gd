@@ -163,18 +163,20 @@ func _build_from_definition() -> void:
 	var sphere: SphereShape3D = SphereShape3D.new()
 	sphere.radius = definition.collision_radius
 	_collision_shape.shape = sphere
-	_apply_model()
+	var look: AircraftDef = HomeSide.look(definition)
+	_apply_model(look.model_scene)
 	_model_rest = _model.basis
 	visual = AircraftVisual.new()
-	visual.setup(_model, definition.model_lod1, definition.lod1_distance)
+	visual.setup(_model, look.model_lod1, look.lod1_distance)
+	HomeSide.paint(_model)
 	mounts = WeaponMounts.new()
 	mounts.build(
 		_model,
 		secondary_weapon(),
 		secondary_ammo_left(),
 		definition.team,
-		definition.hardpoints,
-		definition.lod1_distance if definition.model_lod1 != null else 0.0
+		look.hardpoints,
+		look.lod1_distance if look.model_lod1 != null else 0.0
 	)
 
 
@@ -479,11 +481,11 @@ func shown_nose() -> Vector3:
 	return -_model.get_global_transform_interpolated().basis.z.normalized()
 
 
-## Replaces the default `Model` child by the definition's model (spawn time, never in combat).
-func _apply_model() -> void:
-	if definition.model_scene == null:
+## Replaces the default `Model` child by `scene` (spawn time, never in combat).
+func _apply_model(scene: PackedScene) -> void:
+	if scene == null:
 		return
-	var replacement: Node3D = definition.model_scene.instantiate() as Node3D
+	var replacement: Node3D = scene.instantiate() as Node3D
 	if replacement == null:
 		push_error("Aircraft %s: model_scene root is not a Node3D" % definition.id)
 		return

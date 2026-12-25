@@ -174,7 +174,7 @@ func fire_from(
 
 
 static func tracer_color(team: Team.Faction) -> Color:
-	return TRACER_COLORS.get(team, TRACER_COLORS[Team.Faction.NEUTRAL])
+	return TRACER_COLORS.get(HomeSide.shown(team), TRACER_COLORS[Team.Faction.NEUTRAL])
 
 
 ## True when the round in `slot` draws a tracer.

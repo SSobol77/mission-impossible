@@ -15,6 +15,7 @@
 ##      PROBE_SCREENSHOT_DIR (no screenshots when unset),
 ##      PROBE_LOCALE (M7-08: a language tag of res://i18n such as "ru" or "zh-Hans", or "pseudo" for
 ##      Godot's pseudolocalisation of English: accents plus 35 % longer texts in [brackets]),
+##      PROBE_SIDE=red (M8-35: the campaign is flown for the Red clans),
 ##      PROBE_TEXT_SCALE (M7-09 accessibility text scale, 0.8-1.5),
 ##      PROBE_FOCUS_MAP=1 (M8-23: prints where each arrow key leads from every item).
 ## Prints one JSON line per screen and a summary; exit 1 when any screen has a layout issue.
@@ -133,6 +134,8 @@ func _open_campaign() -> void:
 	if err != OK:
 		push_error("probe_layout: cannot open the throwaway campaign: %s" % error_string(err))
 		return
+	if OS.get_environment("PROBE_SIDE") == Team.name_of(Team.Faction.RED):
+		_campaign.choose_side(Team.Faction.RED)
 	# The map would open the intro cinematic in a windowed run (M7-11); the probe measures the map itself.
 	for id: StringName in CinematicSchedule.story_order():
 		_campaign.mark_cinematic_seen(id)
@@ -153,6 +156,7 @@ func _all_shots() -> Array[Shot]:
 		Shot.new("menu_dogfight", MAIN_MENU, {}, "dogfight"),
 		Shot.new("gallery", CampaignMap.PATH, campaign, "gallery"),
 		Shot.new("menu_slots", MAIN_MENU, {}, "open_slot_picker"),
+		Shot.new("menu_sides", MAIN_MENU, {}, "ask_side"),
 		Shot.new("map", CampaignMap.PATH, campaign),
 		Shot.new("act_complete", CampaignMap.PATH, campaign, "act_complete"),
 		Shot.new("campaign_report", CreditsScreen.PATH, {}),
@@ -309,6 +313,9 @@ func _setup(scene: Node, setup: String) -> void:
 			(scene as CampaignMap).show_gallery()
 		"open_slot_picker":
 			_open_slots(scene as MainMenu)
+		"ask_side":
+			_open_slots(scene as MainMenu)
+			(scene as MainMenu).slot_picker.buttons[0].pressed.emit()
 		"feed":
 			var fight: CombatSession = (scene as FlightSandbox).combat_session
 			for i: int in 4:

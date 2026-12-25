@@ -685,3 +685,19 @@ assets/ui/hud/ui_neu_hud_icon_view.png | python3 tools/gen_flight_hud_art.py
 assets/ui/maps/ui_neu_map_border_fields.jpg | res://tools/gen_map_pictures.tscn
 assets/ui/maps/ui_neu_map_green_plateau.jpg | res://tools/gen_map_pictures.tscn
 assets/ui/maps/ui_neu_map_death_valley.jpg | res://tools/gen_map_pictures.tscn
+assets/palette/pal_neu_mirrored.png | python3 tools/gen_palette.py
+assets/ui/screens/ui_neu_map_shield_red.png | python3 tools/gen_red_liveries.py
+assets/aircraft/blue/biplane_t1/ac_red_biplane_t1_atlas.png | python3 tools/gen_red_liveries.py
+assets/aircraft/blue/falcon_t1/ac_red_falcon_t1_atlas.png | python3 tools/gen_red_liveries.py
+assets/aircraft/blue/goshawk_t1/ac_red_goshawk_t1_atlas.png | python3 tools/gen_red_liveries.py
+assets/aircraft/blue/stork_t1/ac_red_stork_t1_atlas.png | python3 tools/gen_red_liveries.py
+assets/aircraft/blue/condor_t1/ac_red_condor_t1_atlas.png | python3 tools/gen_red_liveries.py
+assets/ui/briefing/ui_red_side_red_bomber_t1.png | res://tools/gen_briefing_art.tscn
+assets/ui/briefing/ui_red_side_red_bomber_t2.png | res://tools/gen_briefing_art.tscn
+assets/ui/briefing/ui_red_side_red_bomber_t3.png | res://tools/gen_briefing_art.tscn
+assets/ui/briefing/ui_red_side_red_fighter_t1.png | res://tools/gen_briefing_art.tscn
+assets/ui/briefing/ui_red_side_red_fighter_t2.png | res://tools/gen_briefing_art.tscn
+assets/ui/briefing/ui_red_side_red_fighter_t3.png | res://tools/gen_briefing_art.tscn
+assets/ui/briefing/ui_red_side_red_scout_t1.png | res://tools/gen_briefing_art.tscn
+assets/ui/briefing/ui_red_side_red_scout_t2.png | res://tools/gen_briefing_art.tscn
+assets/ui/briefing/ui_red_side_red_scout_t3.png | res://tools/gen_briefing_art.tscn

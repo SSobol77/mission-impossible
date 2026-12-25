@@ -531,11 +531,11 @@ depends: M8-34
 war seen from the other side (`HomeSide`): colours, aircraft, units, names and texts change sides, rules and balance do not.
 
 **Acceptance criteria**
-- [ ] A new campaign in an empty save slot asks for the side; the slot list shows it; saves from before stay Blue.
-- [ ] In the Red campaign the map, briefings, radio messages, HUD, hangar and results show the player as Red in all four languages.
-- [ ] The hangar of the Red campaign offers a Red aircraft for each of the 14 Blue ones.
-- [ ] Every mission runs identically for both sides (equal replay hashes in the smoke test).
-- [ ] Duels, Dogfight and test flight are not affected by the side of a campaign.
+- [x] A new campaign in an empty save slot asks for the side; the slot list shows it; saves from before stay Blue.
+- [x] In the Red campaign the map, briefings, radio messages, HUD, hangar and results show the player as Red in all four languages.
+- [x] The hangar of the Red campaign offers a Red aircraft for each of the 14 Blue ones.
+- [x] Every mission runs identically for both sides (equal replay hashes in the smoke test).
+- [x] Duels, Dogfight and test flight are not affected by the side of a campaign.
 
 ## [M8-36] Collisions with ground, hills and buildings
 labels: type:feature, area:gameplay, prio:P1, size:L

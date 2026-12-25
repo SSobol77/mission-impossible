@@ -69,6 +69,7 @@ func _finish_load() -> void:
 		load_failed.emit(path, ERR_INVALID_DATA)
 		return
 	current_params = _pending_params
+	HomeSide.apply(HomeSide.of(current_params))
 	var err: Error = get_tree().change_scene_to_packed(packed)
 	if err != OK:
 		load_failed.emit(path, err)

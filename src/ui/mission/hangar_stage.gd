@@ -142,6 +142,7 @@ func show_model(scene: PackedScene) -> void:
 		_pivot.remove_child(model)
 		model.queue_free()
 	model = scene.instantiate() as Node3D
+	HomeSide.paint(model)
 	_pivot.add_child(model)
 	for propeller: Node in model.find_children(PROPELLER, "Node3D", true, false):
 		(propeller as Node3D).rotate_object_local(Vector3.BACK, deg_to_rad(PROPELLER_REST_DEG))

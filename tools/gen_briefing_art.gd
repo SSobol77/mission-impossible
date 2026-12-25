@@ -1,11 +1,11 @@
 # SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Renders the pictures of the mission briefing (M8-14) from the game's own content, so they always show
 ## the real terrain and aircraft: `assets/ui/briefing/ui_neu_briefing_<mission>.jpg`, the mission map from
-## above in the frame of `MapPreview` (same ground rectangle, north up), and `ui_blu_side_<aircraft>.png`, a
-## grey side view of every Blue aircraft. Run again after changing a map, its markers or an airframe:
-## xvfb-run -a godot --rendering-driver opengl3 --resolution 640x360 --path . res://tools/gen_briefing_art.tscn
-## BRIEFING_MISSIONS=m01,m02 limits the maps. Needs a real renderer, so CI only checks that the files exist
-## (tests/integration/ui/test_screen_designs.gd).
+## above in the frame of `MapPreview` (same ground rectangle, north up), and `ui_<blu|red>_side_<aircraft>.png`,
+## a grey side view of every aircraft. Run again after changing a map, its markers or an airframe:
+##   xvfb-run -a godot --rendering-driver opengl3 --resolution 640x360 --path . res://tools/gen_briefing_art.tscn
+## BRIEFING_MISSIONS=m01,m02 limits the maps (none = aircraft only). Needs a real renderer, so CI
+## only checks that the files exist (tests/integration/ui/test_screen_designs.gd).
 extends Node
 
 const OUT: String = "res://assets/ui/briefing/"
@@ -43,7 +43,7 @@ func _run() -> void:
 		if wanted.is_empty() or wanted.has(String(node.id)):
 			await _render_map(node)
 	for file: String in DirAccess.get_files_at("res://content/aircraft"):
-		if file.begins_with("blue_") and file.ends_with(".tres"):
+		if file.ends_with(".tres"):
 			await _render_side(load("res://content/aircraft/" + file) as AircraftDef)
 	get_tree().quit()
 
@@ -144,7 +144,7 @@ func _render_side(def: AircraftDef) -> void:
 	await _settle()
 	var image: Image = _viewport.get_texture().get_image()
 	image.resize(SIDE_SIZE.x, SIDE_SIZE.y, Image.INTERPOLATE_LANCZOS)
-	var path: String = BriefingScreen.SIDE_VIEW % def.id
+	var path: String = BriefingScreen.side_view_path(def)
 	var err: Error = image.save_png(ProjectSettings.globalize_path(path))
 	print("gen_briefing_art: %s %s" % [path, error_string(err)])
 	for node: Node in [model, light]:

@@ -12,6 +12,9 @@ var sectors: Dictionary = {}
 ## Cinematic ids the player has seen (M7-11): they play once and can be replayed from the map.
 var cinematics: Array[String] = []
 var settings_version: int = 1
+## The clan the player fights for (M8-35). It changes only how the campaign looks and reads: the rules, the
+## sectors and the aircraft ids are those of the Blue campaign ("blue" = the player's own clan).
+var side: Team.Faction = Team.Faction.BLUE
 
 
 func to_dict() -> Dictionary:
@@ -23,6 +26,7 @@ func to_dict() -> Dictionary:
 		"sectors": sectors.duplicate(),
 		"cinematics": cinematics.duplicate(),
 		"settings_version": settings_version,
+		"side": Team.name_of(side),
 	}
 
 
@@ -87,6 +91,11 @@ static func from_dict(raw: Dictionary) -> CampaignState:
 		return null
 	if not state._read_cinematics(raw.get("cinematics", [])):
 		return null
+	# Saves from before M8-35 have no side and are Blue.
+	var side_name: Variant = raw.get("side", Team.name_of(Team.Faction.BLUE))
+	if side_name is not String or str(side_name) not in ["blue", "red"]:
+		return null
+	state.side = Team.side_of(str(side_name))
 	state.credits = raw["credits"]
 	state.settings_version = raw.get("settings_version", 1)
 	return state
