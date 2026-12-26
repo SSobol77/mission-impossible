@@ -10,14 +10,14 @@ func _aa() -> GroundUnitDef:
 
 
 func test_red_aa_gun_matches_balance_sheet() -> void:
-	# docs/04-aircraft-units.md §3: Light AA gun 80 HP, flak 10 dmg, 3 rps, 500 m, LOW/MID.
+	# docs/04-aircraft-units.md §3: Light AA gun 80 HP, flak 2.5 dmg past armour, 3 rps, 500 m, LOW/MID.
 	var def: GroundUnitDef = load(AA)
 	assert_array(Array(def.validate())).is_empty()
 	assert_int(def.max_hp).is_equal(80)
 	assert_int(def.team).is_equal(Team.Faction.RED)
 	var flak: WeaponDef = load("res://content/weapons/flak_gun.tres")
 	assert_array(Array(flak.validate())).is_empty()
-	assert_float(flak.damage).is_equal(10.0)
+	assert_float(flak.damage).is_equal(2.5)
 	assert_float(flak.fire_rate).is_equal(3.0)
 	assert_float(flak.range_m).is_equal(500.0)
 	assert_bool(flak.can_hit_band(AltitudeBand.Band.LOW, AltitudeBand.Band.HIGH)).is_false()

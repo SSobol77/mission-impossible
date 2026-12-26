@@ -624,3 +624,27 @@ style of the other instruments. Radar and compass stay. One of the views is the 
 - [x] The weapon switch (Q, gamepad X, joystick 9 or a click) shows the armed weapon with its ammunition; the fire button fires it.
 - [x] No instrument covers another one from 4:3 to 21:9, in missions, training flights and duels.
 - [x] Phones and tablets are unchanged.
+
+## [M8-42] Flak that ranges in and needs many hits
+labels: type:feature, area:gameplay, prio:P1, size:M
+depends: M8-39
+
+**Scope:** Owner request: guns on the ground destroy the aircraft too quickly. They must not hit with the first nor the fifth
+round, and about 20 hits must be needed to bring an aircraft down.
+
+**Acceptance criteria**
+- [x] The first five rounds of a gun at a newly engaged aircraft never hit it.
+- [x] The weakest aircraft falls after 20 flak hits, tougher ones after more; armour does not make them immune.
+- [x] The values are in `.tres` files and the same on every platform.
+
+## [M8-43] Enemy aircraft: seen on the radar first, slower, less effective
+labels: type:feature, area:ai, prio:P1, size:M
+depends: M8-42
+
+**Scope:** Owner request: enemy aircraft shoot before they can be seen on the radar; their speed and effectiveness must be lower too.
+
+**Acceptance criteria**
+- [x] An enemy aircraft fires at the player only after it was a dot on the player's radar for 1.5 s, also in bad weather.
+- [x] Every enemy aircraft is slower than the player's aircraft of the same class and tier, and hits less hard and less often.
+- [x] Duels between people keep their values.
+- [x] The scripted pilots win every campaign mission at least about as often as before.

@@ -316,6 +316,13 @@ the Red waves of M05 come 5 s later and more spread out, the first one flown by 
 won, 5 of 16 before, because the wingmen and the bombers defend themselves); the east escort of M09 and the escorts of M22 and M23 are Recruits;
 M23 asks for 9 of 16 vehicles (8 may escape); M08 lasts 11 minutes.
 
+**After the weaker flak and enemy pilots (M8-42, M8-43).** Two seeds per aircraft again (won / flown, before -> after): M05 8/8 -> 8/8 with
+4 instead of 11 aircraft lost; M09 5/6 -> 6/6; M12 4/5 -> 5/6 (fighter T3 runs out of
+time in one seed; before it made it with 12 s left); M13 4/4 ->
+4/4; M15 4/6 -> 6/6; M18 3/4 -> 4/4; M19 3/6 -> 3/6; M20 3/6 -> 4/6; M22 5/6 -> 6/6. With weaker escorts the wingmen first won M13 and M18
+without the player, so they got the same loss of firepower as the enemy. Control run without weapons: M13 and M18 0/4 each (before 1/4 each),
+M09 1/6 (before 5/6). M05 can still be won by surviving. The scripted pilot keeps its old skill (`content/ai/scripted_pilot.tres`).
+
 The pilot is a yardstick for changes, not a person: a few runs per aircraft give a rough share only. CI flies one
 winning seed of each of these missions.
 

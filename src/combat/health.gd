@@ -5,7 +5,8 @@
 ## - `hp` stays in [0, max_hp].
 ## - `died` is emitted exactly once per life, even when several hits land in the same tick or a
 ##   `damaged` handler applies more damage re-entrantly; `revive()` starts a new life.
-## - Armor is a flat reduction, but any accepted hit deals at least MIN_DAMAGE.
+## - Armor is a flat reduction, but any accepted hit deals at least MIN_DAMAGE; hits with
+##   `DamageInfo.ignores_armor` (flak) are not reduced.
 ## - With friendly fire off, hits whose `source_team` equals `team` are ignored. NEUTRAL sources
 ##   (environment) always apply.
 ## - Mark (scout ability, M4-01): while marked, raw damage from `marked_by` is multiplied by
@@ -82,7 +83,7 @@ func apply_damage(info: DamageInfo) -> float:
 	var raw: float = info.amount
 	if is_marked() and info.source_team == marked_by:
 		raw *= mark_multiplier
-	var effective: float = maxf(raw - armor, MIN_DAMAGE)
+	var effective: float = maxf(raw if info.ignores_armor else raw - armor, MIN_DAMAGE)
 	var applied: float = minf(effective, current)
 	_hp = current - applied
 	var killed: bool = _hp <= 0.0

@@ -16,3 +16,5 @@ traverse_speed = 60.0
 fire_tolerance_deg = 4.0
 aim_error_deg = PackedFloat32Array(6, 3.5, 1.5)
 reaction_time = 0.6
+ranging_rounds = 5
+ranging_miss_m = 15.0
