@@ -161,6 +161,8 @@ for the keystore and the key, so the key password must equal `ANDROID_KEYSTORE_P
     `sky-clans/installed-files.txt`; a reinstall first uninstalls the previous copy. It runs neither `gtk-update-icon-cache` nor
     `update-desktop-database`: menus watch the user dirs, the entry declares no MIME types, and both cache files
     would outlive the uninstall.
+    It stops when the game runs from that folder: the binary holds the data and is read by path, so a new file under a
+    running game gives it garbage and crashes it (M8-44). `tools/export_linux.sh` refuses the same for `build/linux`.
   - `uninstall.sh [--purge] [--quiet]`: removes exactly the manifest paths (only under `$HOME`), then the empty
     directories it left behind. Saves and settings (`godot/app_userdata/Sky Clans`) stay unless `--purge`.
   - Contract: `python3 -m unittest tests.tools.test_linux_installer` (temp `HOME`: install + uninstall leaves the
@@ -271,6 +273,7 @@ assets whose licence allows redistribution may be committed.
 | Full test run | GitHub (`ci.yml`), once per pull request | see `.github/workflows/ci.yml` |
 
 Rules:
+- A test build for the owner is copied to a folder of its own (`~/skies-of-clans-builds/<commit>/`), never over an older one.
 - Build workflows start by hand or by a `v*` tag, never on a push or a pull request.
 - A pull request stays a draft while it is worked on: drafts skip `ci.yml`. It is marked ready when the local
   checks pass, which starts the one full run; a merge does not start another. `ci.yml` must be green, not

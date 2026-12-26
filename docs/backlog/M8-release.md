@@ -648,3 +648,15 @@ depends: M8-42
 - [x] Every enemy aircraft is slower than the player's aircraft of the same class and tier, and hits less hard and less often.
 - [x] Duels between people keep their values.
 - [x] The scripted pilots win every campaign mission at least about as often as before.
+
+## [M8-44] A new build never replaces the file of a running game
+labels: type:bug, area:release, prio:P1, size:S
+depends: M8-43
+
+**Scope:** Owner report from Linux: errors about damaged import files, then a segmentation fault. The build script replaced the binary,
+which holds the game data, while the game ran from it, so the old process read the new file at the old positions.
+
+**Acceptance criteria**
+- [x] `tools/export_linux.sh` and `install.sh` stop with a clear message when the game runs from the target folder.
+- [x] The running game's file stays unchanged in that case, checked by a test.
+- [x] The documentation says that builds for the owner go to a folder of their own.
