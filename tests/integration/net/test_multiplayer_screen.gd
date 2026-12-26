@@ -117,6 +117,23 @@ func test_host_and_guest_play_a_match_and_a_rematch() -> void:
 	assert_bool(_host.hud.is_inside_tree()).is_true()
 
 
+## M8-40: on a computer a duel has the instruments of the missions, never the controls of a touch screen.
+func test_a_computer_flies_a_duel_with_its_own_instruments() -> void:
+	await _start_match()
+	var before: Variant = Settings.get_value(&"controls", &"flight_view")
+	for view: StringName in [FlightView.ABOVE, FlightView.BEHIND]:
+		Settings.set_value(&"controls", &"flight_view", view)
+		await _step()
+		assert_array(_host.find_children("*", "TouchControls", true, false)).is_empty()
+		var hud: DuelHud = _host.hud
+		for part: Control in [hud.pilot_hud.gauge, hud.pilot_hud.map, hud.pilot_hud.status, hud.pilot_hud.compass]:
+			assert_bool(part.is_visible_in_tree()).is_true()
+		assert_bool(hud._radar.visible or hud._status.visible).is_false()
+		assert_bool(hud.pilot_hud.compass_rect().intersects(hud._top.get_global_rect())).is_false()
+		assert_bool(hud._indicators.edge_arrows).is_equal(view == FlightView.ABOVE)
+	Settings.set_value(&"controls", &"flight_view", before)
+
+
 func test_host_chooses_side_and_map() -> void:
 	_host.show_home()
 	_press(_host, "MP_HOST")

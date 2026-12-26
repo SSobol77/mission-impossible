@@ -318,5 +318,8 @@ func _arrow(edge: Vector2, view: Vector2, font: Font, color: Color, label: Strin
 	var dir: Vector2 = (edge - view * 0.5).normalized()
 	_add_arrow(at, dir, color)
 	_texts.append([line, _label_position(at, dir, line.get_size()), color])
-	placed.append(arrow_rect(at, dir, line.get_size()))
+	var rect: Rect2 = arrow_rect(at, dir, line.get_size())
+	placed.append(rect)
+	# The next arrow goes beside this one, so that their distances stay readable.
+	_obstacles.append(rect)
 	drawn += 1

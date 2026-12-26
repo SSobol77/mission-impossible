@@ -595,3 +595,16 @@ flight; aircraft must differ in speed, toughness, damage and weapon stock.
 - [x] The flak, SAM sites and missiles are adjusted to the lower speeds.
 - [x] The scripted pilots win every campaign mission about as often as before.
 - [x] Balance numbers are only in `.tres` files.
+
+## [M8-40] Computers get their own interface back in every mode
+labels: type:bug, area:ui, prio:P0, size:M
+depends: M8-39
+
+**Scope:** Owner report from Linux: a mission seen from above shows the stick, the buttons and the lever of a phone. The computer
+must have its own interface (compass, thrust gauge, round radar, health panel) in every mode; phones and tablets keep the touch controls.
+
+**Acceptance criteria**
+- [x] On a computer missions, test flight, dogfight and duels show `PilotHud` with the camera behind the aircraft and above it.
+- [x] No `TouchControls` are created on a computer; the drawing of keys on them is removed.
+- [x] With touch controls the screens are unchanged.
+- [x] Arrows at the edges of the screen do not cover each other's distances.

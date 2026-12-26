@@ -21,8 +21,8 @@ PROFILES=(
   "tablet_16x10      2560x1600  800  -"
   "tablet_4x3        2048x1536  768  -"
 )
-# Computer screens (M8-21): only the flight, with the instruments of the view behind the aircraft.
-FLIGHT_SHOTS="mission,mission_radio,dogfight,test_flight"
+# Computer screens (M8-21): only the flight, with the instruments of a computer (PROBE_VIEW=above: seen from above).
+FLIGHT_SHOTS="mission,mission_radio,dogfight,test_flight,mp_duel"
 PROFILES+=(
   "computer_16x9     1920x1080  1080 -"
   "computer_small    1366x768   768  -"

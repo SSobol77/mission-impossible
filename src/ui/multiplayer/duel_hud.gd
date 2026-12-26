@@ -13,6 +13,8 @@ const LATENCY_WARNING_MS: float = 150.0
 
 var game: DuelGame
 var touch_controls: TouchControls
+## Instruments of a computer, as in missions (M8-40); hidden in touch mode.
+var pilot_hud: PilotHud = PilotHud.new()
 
 var _player: Aircraft
 var _contacts: HudContacts = HudContacts.new()
@@ -55,6 +57,12 @@ func _ready() -> void:
 	_indicators.camera = game.camera_rig.camera
 	_lock.bind(_player.combat_target)
 	_gunsight.bind(_player, game.camera_rig.camera)
+	pilot_hud.visible = not TouchControls.touch_mode_requested()
+	pilot_hud.map.range_m = _radar.range_m
+	pilot_hud.bind(_player, _contacts, game.camera_rig.camera, _gunsight)
+	_gunsight.has_label = pilot_hud.visible
+	_radar.visible = not pilot_hud.visible
+	_status.visible = not pilot_hud.visible
 	_apply_view(true)
 	Settings.settings_changed.connect(_on_setting_changed)
 	_band.aircraft = _player
@@ -78,6 +86,7 @@ func _apply_view(at_once: bool) -> void:
 		game.camera_rig.snap()
 	var is_behind: bool = view == CameraRig.View.BEHIND
 	_gunsight.sight_distance = PilotHud.SIGHT_DISTANCE if is_behind else HudGunsight.SIGHT_DISTANCE
+	_place_around_touch()
 
 
 func _on_setting_changed(section: StringName, key: StringName, _value: Variant) -> void:
@@ -85,7 +94,7 @@ func _on_setting_changed(section: StringName, key: StringName, _value: Variant) 
 		_apply_view(false)
 
 
-## Lays the radar and the status panel around the flight controls (touch controls or instruments).
+## Lays the radar and the status panel around the flight controls.
 func set_touch_controls(controls: TouchControls) -> void:
 	touch_controls = controls
 	if controls != null:
@@ -130,13 +139,19 @@ func _refresh() -> void:
 	_notice.visible = is_down or game.session.in_trouble
 	_notice.text = tr("MP_TROUBLE") if game.session.in_trouble else tr("MP_RESPAWN")
 	_lock.keep_below([_top.get_global_rect()])
-	_indicators.avoid = [_top.get_global_rect(), _gunsight.area(), _lock.label_rect(), _status.get_global_rect()]
+	_indicators.avoid = [_top.get_global_rect(), _gunsight.area(), _lock.label_rect()]
+	_indicators.avoid.append(pilot_hud.status.get_global_rect() if pilot_hud.visible else _status.get_global_rect())
+	if pilot_hud.has_compass():
+		_indicators.avoid.append(pilot_hud.compass_rect())
 	if touch_controls != null:
 		var to_canvas: Transform2D = touch_controls.get_global_transform_with_canvas()
 		_indicators.avoid.append_array(HudTouchGeometry.control_rects(touch_controls.layout, to_canvas))
 
 
 func _place_around_touch() -> void:
+	if pilot_hud.is_node_ready() and pilot_hud.visible:
+		_place_instruments()
+		return
 	if touch_controls == null:
 		_anchor(_radar, Control.PRESET_CENTER_RIGHT, Vector2(-180.0, -150.0), Vector2(0.0, 30.0))
 		_status.place_in_corner()
@@ -157,6 +172,14 @@ func _place_around_touch() -> void:
 	_status.place_between(to_frame * Rect2(layout.radar_center - radius, radius * 2.0), cluster)
 
 
+## Compass at the top edge, the score below it.
+func _place_instruments() -> void:
+	var insets: Vector4 = SafeArea.insets(get_viewport())
+	pilot_hud.place(insets, insets.x, pilot_hud.size.x - insets.z)
+	_top.offset_top = pilot_hud.compass_rect().end.y - _frame.global_position.y
+	_indicators.edge_arrows = not (pilot_hud.has_compass() and FlightView.chosen() == CameraRig.View.BEHIND)
+
+
 func _build() -> void:
 	_indicators = _component("hud_offscreen_indicators")
 	add_child(_indicators)
@@ -164,6 +187,7 @@ func _build() -> void:
 	add_child(_lock)
 	_gunsight = _component("hud_gunsight")
 	add_child(_gunsight)
+	add_child(pilot_hud)
 	_safe = SafeAreaMargin.new()
 	_safe.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_safe)

@@ -10,8 +10,7 @@
 ## Gamepad on mobile (M6-09): while a gamepad is the active input device (`InputDevice`) the controls
 ## are hidden and release every finger; the next touch shows them again. The radar stays in the HUD.
 ##
-## Computers: with a `pilot` the same controls are instruments. They show what keyboard, mouse or gamepad
-## ask of the aircraft, each with its key (`ControlKeys`), and take no input except a click on pause.
+## Only for touch screens (and `--touch`): a computer has the instruments of `PilotHud` instead (M8-40).
 class_name TouchControls
 extends Control
 
@@ -98,8 +97,6 @@ const LEVER_LABEL: String = "TOUCH_THROTTLE"
 ## Desktop preview: lay out as on a phone whose landscape height is this many dp (typical phones
 ## are 360-412 dp tall in landscape); real desktop DPI would make the controls tiny.
 const PREVIEW_HEIGHT_DP: float = 380.0
-## Instruments of a computer screen: as on a tablet this many dp high.
-const PANEL_HEIGHT_DP: float = 640.0
 ## Text size on the lever's knob and largest width of a word as shares of the radius (a long word gets smaller).
 const KNOB_TEXT: float = 0.45
 const WORD_WIDTH: float = 1.12
@@ -110,11 +107,6 @@ const WORD_WIDTH: float = 1.12
 var state: TouchState
 var layout: TouchLayout
 var opacity: float = 1.0
-## Aircraft whose control inputs are shown (computers); null = touch controls.
-var pilot: Aircraft:
-	set(value):
-		pilot = value
-		aircraft = value
 ## Aircraft flown with these controls: SPECIAL and 2ND show what they do there.
 var aircraft: Aircraft
 var motion: ControlMotion = ControlMotion.new()
@@ -178,9 +170,7 @@ func rebuild_layout() -> void:
 	var vp_size: Vector2 = get_viewport_rect().size
 	var window_size: Vector2 = Vector2(DisplayServer.window_get_size())
 	var density: float = TouchLayout.density(DisplayServer.screen_get_dpi(), window_size.y, vp_size.y)
-	if pilot != null:
-		density = vp_size.y / PANEL_HEIGHT_DP
-	elif emulate_with_mouse:
+	if emulate_with_mouse:
 		density = vp_size.y / PREVIEW_HEIGHT_DP
 	var user_scale: float = Settings.get_value(&"controls", &"touch_scale")
 	var mirror: bool = Settings.get_value(&"controls", &"left_handed")
@@ -199,12 +189,7 @@ static func safe_area_in_viewport(vp_size: Vector2, window_size: Vector2) -> Rec
 
 
 func _input(event: InputEvent) -> void:
-	var changed: bool = InputDevice.observe(event)
-	if pilot != null:
-		if changed:
-			queue_redraw()
-		_click_pause(event as InputEventMouseButton)
-		return
+	InputDevice.observe(event)
 	if update_visibility_for(InputDevice.active):
 		return
 	if state.handle_event(event):
@@ -215,31 +200,17 @@ func _input(event: InputEvent) -> void:
 ## Hides the controls while `device` is a gamepad. Returns true when they are hidden (the event is
 ## then not a touch-control event). Hiding releases held fingers so no intent sticks.
 func update_visibility_for(device: InputDevice.Kind) -> bool:
-	var hide_controls: bool = device == InputDevice.Kind.GAMEPAD and pilot == null
+	var hide_controls: bool = device == InputDevice.Kind.GAMEPAD
 	if hide_controls and visible:
 		state.release_all()
 	visible = not hide_controls
 	return hide_controls
 
 
-## The guns fire with the left mouse button, so only a click on the pause button is taken.
-func _click_pause(event: InputEventMouseButton) -> void:
-	if event == null or not event.pressed or event.button_index != MOUSE_BUTTON_LEFT:
-		return
-	if layout.button_at(event.position) == TouchLayout.TouchButton.PAUSE:
-		get_viewport().set_input_as_handled()
-		pause_requested.emit()
-
-
 func _process(delta: float) -> void:
 	var target: Vector2 = state.stick_vector
 	var held: bool = state.is_stick_active()
 	var throttle: float = state.throttle
-	if pilot != null:
-		var intent: ControlIntent = pilot.last_intent
-		target = Vector2(intent.steer.x, intent.pitch).limit_length(1.0)
-		held = target != Vector2.ZERO
-		throttle = intent.steer.y
 	var moved: bool = motion.advance(delta, target, held, throttle, pressed_buttons(), hint.is_active() or bombs_wanted)
 	var changed: bool = _refresh_secondary()
 	if _refresh_special() or changed or moved:
@@ -307,19 +278,12 @@ func _icon_of(button: TouchLayout.TouchButton) -> Texture2D:
 	return _pictures[str(look[0])]
 
 
-## Buttons held now, by a finger or, on a computer, by key, mouse or gamepad.
+## Buttons held now by a finger.
 func pressed_buttons() -> Array[TouchLayout.TouchButton]:
 	var out: Array[TouchLayout.TouchButton] = []
 	for button: TouchLayout.TouchButton in TouchLayout.RADIUS_DP:
 		if state.is_pressed(button):
 			out.append(button)
-	if pilot != null:
-		if pilot.last_intent.fire_primary:
-			out.append(TouchLayout.TouchButton.FIRE)
-		if pilot.last_intent.fire_secondary:
-			out.append(TouchLayout.TouchButton.SECONDARY)
-		if pilot.last_intent.special:
-			out.append(TouchLayout.TouchButton.SPECIAL)
 	return out
 
 
@@ -343,8 +307,6 @@ func _draw() -> void:
 	_draw_lever(font)
 	for button: TouchLayout.TouchButton in layout.centers:
 		_draw_button(font, button)
-	if pilot != null:
-		ControlKeys.draw(self, font)
 
 
 func _draw_button(font: Font, button: TouchLayout.TouchButton) -> void:

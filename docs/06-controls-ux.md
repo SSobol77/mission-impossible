@@ -50,9 +50,8 @@
   one ring of light; the dashes of FIRE turn while the guns fire. Resting controls are not drawn again.
 - **Hints (M8-19, `ControlHint`):** in the tutorial the control that the current step asks for shows it: an arrow with
   waves out of the stick, rings around a button, light at an end of the lever. "Reduce flashes" keeps them still.
-- **Computer (M8-19):** `SandboxMenu.show_panel()` shows the same `TouchControls` with `pilot` set: instruments that follow
-  `Aircraft.last_intent`, so keyboard, mouse and gamepad all move them. `ControlKeys` writes the bound key or gamepad button
-  on every control. They take no input except a click on pause and stay visible with a gamepad.
+- **Computer (M8-40, replaces the instruments of M8-19):** without touch mode (`TouchControls.touch_mode_requested()`) no
+  `TouchControls` exist in any mode or view. Missions, test flight, dogfight and duels show the instruments of `PilotHud` (below).
 
 - **View (M8-21, M8-22, `FlightView`):** `controls/flight_view` = `behind` (default) or `above` (Settings → Controls → Flight
   camera), for missions, training flights and duels on every device. The VIEW button under pause, V or a click of the right
@@ -96,10 +95,10 @@
 └──────────────────────────────────────────────────────────────┘
 ```
 
-- The layout follows the owner's picture (M8-19) and is the same on phones, tablets and computers. Low or narrow screens
+- The layout follows the owner's picture (M8-19) and is the same on phones and tablets. Low or narrow screens
   shrink all controls together (`TouchLayout.scale`, at least 60 %); `HudStatusPanel` fits between stick and buttons.
-- **View from behind (M8-21, `PilotHud`, after `ui_neu_training_design.webp`):** on a computer the instruments replace the
-  flight controls. Top edge: objectives and clock on glass panels, between them the compass (`CompassBand`, 120° wide) with the
+- **Instruments of a computer (M8-21, M8-40, `PilotHud`, after `ui_neu_training_design.webp`):** in both views, instead of the
+  flight controls. From above the arrows at the edges stay beside the compass. Top edge: objectives and clock on glass panels, between them the compass (`CompassBand`, 120° wide) with the
   directions of enemies and objectives and the distance to an objective. Left: `ThrustGauge` (airspeed that the throttle asks for as a
   share of the top speed, climb rate -50 to +50 m/s). Right: `MapScope`, the radar with north up, a photograph of the terrain
   (`MapPhoto`, one picture per flight, none headless) and the camera's field of view. Middle: gunsight with a pitch ladder and

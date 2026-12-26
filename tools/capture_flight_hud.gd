@@ -8,6 +8,7 @@
 ## CAPTURE_CUTOUT=41 puts a camera hole into a strip of that many window pixels at the left edge.
 ## CAPTURE_AIRCRAFT=blue_bomber_t1 flies that aircraft. CAPTURE_STEP=drone|aa_gun jumps to that step of the tutorial;
 ## CAPTURE_FROM=0,400 places the aircraft that many metres east and south of its target, CAPTURE_HEADING=0 turns it.
+## CAPTURE_VIEW=above|behind sets the camera.
 ## Pictures: <label>_rest.png and, with CAPTURE_HOLD, <label>_hold.png.
 extends Node
 
@@ -35,6 +36,8 @@ func _ready() -> void:
 		SafeArea.simulate(Vector4(strip, 0.0, 0.0, 0.0), [Rect2(0.0, middle - strip * 0.5, strip, strip)])
 	TranslationServer.set_locale(Localization.godot_locale(_environment("CAPTURE_LOCALE", "en")))
 	SceneRouter.current_params = {MissionController.PARAMS_KEY: _environment("CAPTURE_MISSION", MISSION)}
+	if OS.has_environment("CAPTURE_VIEW"):
+		Settings.set_value(&"controls", &"flight_view", StringName(OS.get_environment("CAPTURE_VIEW")))
 	var type: String = _environment("CAPTURE_AIRCRAFT", "")
 	if type != "":
 		SceneRouter.current_params[MissionController.AIRCRAFT_KEY] = "res://content/aircraft/%s.tres" % type

@@ -145,7 +145,6 @@ func bind(p_controller: MissionController) -> void:
 	if menu != null:
 		menu.controls_changed.connect(_apply_view)
 		menu.view_changed.connect(_apply_view)
-		menu.show_panel(player)
 	contacts.player = player
 	contacts.player_team = player.definition.team
 	contacts.bind_spawner(controller.spawner)
@@ -186,6 +185,7 @@ func bind(p_controller: MissionController) -> void:
 func _bind_aircraft_type() -> void:
 	if player.definition.radar_range > 0.0:
 		_radar.range_m = player.definition.radar_range
+		pilot_hud.map.range_m = _radar.range_m
 	# No sound for a rejected Mark: the same press also starts the recon camera.
 	if player.mark_ability != null:
 		player.mark_ability.marked.connect(func(_target: CombatTarget) -> void: UiSounds.play(UiSounds.CONFIRM))
@@ -380,16 +380,16 @@ func apply_safe_area() -> void:
 	_place_around_controls()
 
 
-## Takes over the camera's view: glass instruments on a computer with the camera behind the aircraft; with touch
-## controls only the compass and the ladder join them.
+## Takes over the camera's view. A computer has the glass instruments in every view (M8-40); with touch controls only
+## the compass and the ladder join them, while the camera is behind the aircraft.
 func _apply_view() -> void:
 	var menu: SandboxMenu = _sandbox_menu()
 	var behind: bool = menu != null and menu.is_behind()
-	_pilot = behind and menu.touch_controls == null
+	_pilot = menu != null and menu.touch_controls == null
 	pilot_hud.compact = not _pilot
-	pilot_hud.visible = behind
+	pilot_hud.visible = _pilot or behind
 	gunsight.sight_distance = PilotHud.SIGHT_DISTANCE if behind else HudGunsight.SIGHT_DISTANCE
-	gunsight.has_label = behind
+	gunsight.has_label = pilot_hud.visible
 	_objectives.glass = _pilot
 	_timer.glass = _pilot
 	_radio.glass = _pilot
@@ -458,7 +458,7 @@ func _place_instruments() -> void:
 	var lines: Rect2 = _objectives.text_rect()
 	var clock: Rect2 = _timer.text_rect()
 	pilot_hud.place(insets, lines.end.x, clock.position.x)
-	_indicators.edge_arrows = not pilot_hud.has_compass()
+	_indicators.edge_arrows = not (pilot_hud.has_compass() and _sandbox_menu().is_behind())
 
 
 func _sandbox_menu() -> SandboxMenu:
@@ -474,9 +474,9 @@ func _place_around_controls() -> void:
 		_place_pilot()
 		return
 	var sandbox_menu: SandboxMenu = _sandbox_menu()
-	if sandbox_menu == null or sandbox_menu.controls() == null:
+	if sandbox_menu == null or sandbox_menu.touch_controls == null:
 		return
-	var touch_controls: TouchControls = sandbox_menu.controls()
+	var touch_controls: TouchControls = sandbox_menu.touch_controls
 	if not touch_controls.layout_changed.is_connected(_place_around_controls):
 		touch_controls.layout_changed.connect(_place_around_controls)
 		touch_controls.visibility_changed.connect(_place_around_controls)
@@ -742,9 +742,9 @@ func _refresh_prompt() -> void:
 ## The flight controls point at what the tutorial asks for.
 func _show_hint() -> void:
 	var menu: SandboxMenu = _sandbox_menu()
-	if menu != null and menu.controls() != null:
-		menu.controls().set_hint(ControlHint.step_of(director.objectives()), player.flight.effective_band())
-		menu.controls().bombs_wanted = bomb_sight.on_target
+	if menu != null and menu.touch_controls != null:
+		menu.touch_controls.set_hint(ControlHint.step_of(director.objectives()), player.flight.effective_band())
+		menu.touch_controls.bombs_wanted = bomb_sight.on_target
 
 
 ## Assigns only on change: a new text re-shapes the label.

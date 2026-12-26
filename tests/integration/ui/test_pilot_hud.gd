@@ -123,21 +123,33 @@ func test_key_switches_the_view_and_keeps_the_choice() -> void:
 	_open(MISSION)
 	var menu: SandboxMenu = _menu()
 	assert_bool(menu.is_behind()).is_true()
-	assert_bool(menu.panel.visible).is_false()
 	var press: InputEventAction = InputEventAction.new()
 	press.action = InputActions.VIEW
 	press.pressed = true
 	menu._unhandled_input(press)
 	assert_bool(menu.is_behind()).is_false()
-	assert_bool(menu.panel.visible).is_true()
 	var kept: StringName = Settings.get_value(&"controls", &"flight_view")
 	assert_str(kept).is_equal("above")
-	assert_bool(_mission_hud().pilot_hud.visible).is_false()
-	assert_bool(_mission_hud().objective_tracker().glass).is_false()
+	await _assert_computer_instruments()
+	# From above the compass shows little of what lies around: the arrows at the edges stay.
+	assert_bool(_mission_hud()._indicators.edge_arrows).is_true()
 	menu._unhandled_input(press)
 	assert_bool(menu.is_behind()).is_true()
-	assert_bool(_mission_hud().pilot_hud.visible).is_true()
-	assert_bool(_mission_hud().objective_tracker().glass).is_true()
+	await _assert_computer_instruments()
+
+
+## M8-40: a computer has the glass instruments in every view, never the controls of a touch screen.
+func _assert_computer_instruments() -> void:
+	var hud: MissionHud = _mission_hud()
+	await await_idle_frame()
+	await await_idle_frame()
+	assert_object(_menu().touch_controls).is_null()
+	assert_array(_sandbox.find_children("*", "TouchControls", true, false)).is_empty()
+	for part: Control in [hud.pilot_hud.gauge, hud.pilot_hud.map, hud.pilot_hud.status, hud.pilot_hud.compass]:
+		assert_bool(part.is_visible_in_tree()).override_failure_message(str(part)).is_true()
+	assert_bool(hud.radar().visible).is_false()
+	assert_bool(hud.objective_tracker().glass).is_true()
+	assert_float(hud.pilot_hud.map.range_m).is_equal(_sandbox.aircraft.definition.radar_range)
 
 
 func test_glass_panels_do_not_overlap() -> void:

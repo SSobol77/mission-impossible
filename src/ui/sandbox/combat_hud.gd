@@ -156,8 +156,9 @@ func _refresh() -> void:
 	var texts: Array[Rect2] = [_objectives.text_rect(), _timer.text_rect()]
 	if pilot_hud.has_compass():
 		texts.append(pilot_hud.compass_rect())
-	_indicators.avoid = texts
 	_lock.keep_below(texts)
+	texts.append(_gunsight.area())
+	_indicators.avoid = texts
 
 
 ## Lines of the panel: enemy aircraft and guns left, lives and kills; without a fight what this flight is for.
@@ -284,7 +285,8 @@ func _place_compass() -> void:
 	var lines: Rect2 = _objectives.text_rect()
 	var clock: Rect2 = _timer.text_rect()
 	pilot_hud.place(insets, lines.end.x, clock.position.x)
-	_indicators.edge_arrows = not pilot_hud.has_compass()
+	# From above most of what the compass shows lies off the screen: the arrows help there.
+	_indicators.edge_arrows = not (pilot_hud.has_compass() and _menu != null and _menu.is_behind())
 
 
 func _on_player_died(_lives_left: int) -> void:
