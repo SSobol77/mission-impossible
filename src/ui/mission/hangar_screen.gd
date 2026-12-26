@@ -47,7 +47,7 @@ const STAT_KEYS: PackedStringArray = [
 ]
 ## Values mapped to a full bar (above the T3 baseline so tiers stay distinguishable).
 const STAT_FULL: Dictionary[StringName, float] = {
-	&"speed": 180.0, &"agility": 130.0, &"armor": 330.0, &"firepower": 140.0, &"ordnance": 1600.0, &"radar": 1600.0
+	&"speed": 135.0, &"agility": 145.0, &"armor": 400.0, &"firepower": 200.0, &"ordnance": 2400.0, &"radar": 1600.0
 }
 ## Badge of a locked aircraft.
 const LOCKED_TINT: Color = Color(0.5, 0.5, 0.55, 0.8)
@@ -179,7 +179,8 @@ static func weapons_line(def: AircraftDef) -> String:
 ## Translated "speed · HP · power" line of the upgraded definition (EconomyDef.summary is the debug form).
 static func performance_text(def: AircraftDef) -> String:
 	return (
-		TranslationServer.translate("HANGAR_PERFORMANCE") % [def.max_speed, def.max_hp, roundi(def.power_scale * 100)]
+		TranslationServer.translate("HANGAR_PERFORMANCE")
+		% [roundi(def.max_speed * PilotStatus.KMH), def.max_hp, roundi(def.power_scale * 100)]
 	)
 
 

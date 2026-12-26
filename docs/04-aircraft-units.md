@@ -7,8 +7,8 @@ in code. Units: speed m/s (world units = metres), turn rate deg/s, HP abstract.
 
 | Stat | Scout | Fighter | Bomber |
 |------|-------|---------|--------|
-| Min / cruise / max speed | 60 / 95 / 140 | 50 / 80 / 120 | 40 / 60 / 85 |
-| Max turn rate (at cruise) | 95 | 110 | 55 |
+| Min / cruise / max speed (M8-39) | 46 / 74 / 108 | 40 / 64 / 92 | 32 / 48 / 66 |
+| Max turn rate (at cruise) | 96 | 110 | 56 |
 | HP / armor | 60 / 0 | 100 / 2 | 220 / 5 |
 | Primary | Light MG (6 dmg, 12 rps, 600 m) | Twin MG (8 dmg, 14 rps, 650 m) | Twin MG (or four guns, 20 rps) + rear turret auto (6 dmg, 8 rps, 500 m, 120° arc) |
 | Secondary | — | IR missiles ×4 (60 dmg, lock 1.2 s, ±1 band) | Bombs ×8 (120 dmg, 25 m radius, LOW/MID only) |
@@ -19,20 +19,46 @@ in code. Units: speed m/s (world units = metres), turn rate deg/s, HP abstract.
 | Loop radius (M8-10; at any speed, keeps 75 % of it) | 36 m | 32 m | 34 m |
 | Barrel roll (M8-12): duration / radius / shift sideways | 1.2 s / 6 m / 24 m | 1.3 s / 7 m / 22 m | 1.9 s / 8 m / 16 m |
 
-**Blue T1 biplane "Skylark" (M8-29, `blue_biplane_t1`):** a second tier-1 fighter the player can pick in the hangar
-instead of the Lancer, in every fighter mission of Acts I and II after the tutorial. Slower and lighter, but it turns
-tighter: speed 40 / 70 / 105, turn rate 140, HP 85, armour 1, loop radius 26 m, radar 700 m; same guns, missiles and
-loadouts. It shares the upgrades of the Lancer (`AircraftDef.upgrade_family`), so it adds nothing to the credit curve.
+**Every aircraft is different (M8-39).** The owner asked for a lower top speed for all aircraft and for real differences
+between them. All speeds are about a quarter lower than before (fastest aircraft: 134 instead of 177.5 m/s), and each
+aircraft has its own speed, toughness, damage and weapon stock. *Power* is `AircraftDef.power_scale`: the damage of every
+weapon it carries as a share of the weapon's own damage; campaign upgrades multiply it. The hangar bars, the line
+"km/h · HP · power" and the flight model read the same definition, so what the hangar shows is what flies.
 
-**Four more tier-1 aircraft (M8-31)**, owned from the start and free to choose in every mission. None is stronger than the
-aircraft whose upgrades it shares; each trades one quality for another:
-
-| Aircraft (`id`) | Shares upgrades with | Speed min / cruise / max | Turn rate | HP / armour | Loop radius | Radar | Difference |
+| Aircraft (`id`) | Speed min / cruise / max | Turn | HP / armour | Power | Missiles or bombs | Flares | Radar |
 |---|---|---|---|---|---|---|---|
-| Falcon (`blue_falcon_t1`) | Lancer | 55 / 90 / 135 | 95 | 105 / 2 | 37 m | 800 m | Fast, wide turns |
-| Goshawk (`blue_goshawk_t1`) | Lancer | 48 / 78 / 115 | 125 | 92 / 2 | 29 m | 750 m | Agile, climbs well |
-| Stork (`blue_stork_t1`) | Żubr-2 | 42 / 75 / 112 | 115 | 55 / 0 | 29 m | 1,300 m | Slow and steady for photographs, sees farther |
-| Condor (`blue_condor_t1`) | Pelican | 36 / 54 / 75 | 42 | 290 / 6 | 38 m | 600 m | Slow and heavy: 12 bombs (heavy 16, front guns 6) |
+| `blue_scout_t1` | 46 / 74 / 108 | 96 | 60 / 0 | 1 | — | — | 1200 m |
+| `blue_scout_t2` | 50 / 80 / 116 | 94 | 68 / 0 | 0.8 | — | — | 1300 m |
+| `blue_scout_t3` | 54 / 86 / 126 | 92 | 78 / 1 | 0.9 | — | — | 1400 m |
+| `blue_stork_t1` | 32 / 56 / 82 | 118 | 50 / 0 | 0.9 | — | — | 1400 m |
+| `blue_fighter_t1` | 40 / 64 / 92 | 110 | 100 / 2 | 1 | IR ×4 | 3 | 800 m |
+| `blue_fighter_t2` | 42 / 68 / 98 | 107 | 118 / 2 | 1.1 | IR ×6 | 4 | 850 m |
+| `blue_fighter_t3` | 46 / 73 / 107 | 104 | 135 / 3 | 1.2 | radar ×4 | 4 | 950 m |
+| `blue_biplane_t1` | 30 / 53 / 76 | 142 | 85 / 1 | 0.9 | IR ×2 | 4 | 700 m |
+| `blue_falcon_t1` | 44 / 72 / 106 | 90 | 115 / 3 | 1.15 | IR ×4 | 2 | 800 m |
+| `blue_goshawk_t1` | 38 / 62 / 95 | 124 | 90 / 2 | 1.05 | IR ×3 | 3 | 750 m |
+| `blue_bomber_t1` | 32 / 48 / 66 | 56 | 220 / 5 | 1 | bombs ×14 | 2 | 600 m |
+| `blue_bomber_t2` | 35 / 52 / 72 | 54 | 250 / 5 | 1.1 | bombs ×18 | 2 | 600 m |
+| `blue_bomber_t3` | 38 / 57 / 80 | 52 | 285 / 5 | 1.2 | glide bombs ×10 | 2 | 650 m |
+| `blue_condor_t1` | 28 / 43 / 58 | 42 | 310 / 6 | 1 | bombs ×20 | 2 | 600 m |
+| `red_scout_t1` | 48 / 78 / 114 | 84 | 66 / 1 | 1 | — | — | 1200 m |
+| `red_scout_t2` | 52 / 84 / 123 | 82 | 75 / 1 | 0.8 | — | — | 1300 m |
+| `red_scout_t3` | 56 / 91 / 134 | 80 | 86 / 1 | 0.9 | — | — | 1400 m |
+| `red_fighter_t1` | 40 / 67 / 99 | 97 | 112 / 3 | 1 | IR ×4 | 3 | 800 m |
+| `red_fighter_t2` | 43 / 72 / 106 | 94 | 130 / 3 | 1 | IR ×6 | 4 | 850 m |
+| `red_fighter_t3` | 47 / 78 / 116 | 91 | 148 / 3 | 1 | radar ×4 | 4 | 950 m |
+| `red_bomber_t1` | 35 / 51 / 70 | 51 | 190 / 4 | 1 | — | — | 600 m |
+| `red_bomber_t2` | 38 / 55 / 77 | 49 | 215 / 4 | 1 | bombs ×18 | 2 | 600 m |
+| `red_bomber_t3` | 41 / 61 / 85 | 47 | 245 / 4 | 1 | glide bombs ×10 | 2 | 650 m |
+
+- The Skylark (M8-29) and the four T1 aircraft of M8-31 share the upgrades of their family (`AircraftDef.upgrade_family`:
+  Skylark, Falcon, Goshawk with the Lancer; Stork with the Żubr-2; Condor with the Pelican), so they add nothing to the
+  credit curve. They can be chosen in every mission, and each trades one quality for another: the Skylark turns best and is
+  slow with two missiles, the Falcon is fast, tough and hits hard but turns wide with two flares, the Goshawk is agile,
+  the Stork is slow and sees far, the Condor is the slowest, toughest and carries the most bombs.
+- Slower aircraft stay longer in the fire from the ground and are caught more easily by missiles. So the flak gun fires
+  3 instead of 4 rounds per second, SAM sites 0.16 instead of 0.2 missiles per second, and missiles fly 200 (IR), 215
+  (radar) and 190 m/s (SAM) with one second more fuel.
 
 **Bomber guns and loadouts (M8-30, M8-33):** every Blue bomber has `twin_mg` in the nose (`primary_weapon_id`), so the fire
 button shoots in every loadout. The "Four front guns" loadout trades half of the bombs for `quad_mg` (8 dmg, 20 rps, 650 m)
@@ -47,7 +73,7 @@ within ±15° and 700 m (air or ground); it takes ×1.25 raw damage (before armo
 scout's team for 10 s; cooldown 12 s from the press; a press with no candidate spends nothing.
 One mark per scout; it ends early when the target dies or the scout is destroyed.
 
-**Bomber kit (M4-02):** *Bombs* (`bomb_250`, 8 per sortie): one per secondary press, at most 2/s,
+**Bomber kit (M4-02):** *Bombs* (`bomb_250`, 14 per sortie of a T1 bomber): one per secondary press, at most 2/s,
 only from LOW/MID (`WeaponDef.release_band_mask`); a press in HIGH is refused with HUD feedback.
 A bomb keeps the bomber's ground velocity and falls with `fall_gravity` 30 m/s² (arcade), so it
 lands after sqrt(2h/g) (1.4 s from LOW, 2.8 s from MID) at release point + v·t. Blast: 120 damage
@@ -56,18 +82,17 @@ friendly units spared. *Bomb sight*: the HUD reticle shows that exact impact poi
 radius. *Rear turret* (`turret_mg`: 6 dmg, 8 rps, 500 m): automatic, engages the best hostile
 aircraft within ±60° of the tail using the AI intercept solution. Bomber special = flares ×2.
 
-**Tiers:** T2 = +10 % speed/HP + one new ability; T3 = +20 % and a signature weapon:
+**Tiers (M8-39):** a higher tier is 6-9 % faster and 13-20 % tougher, turns a little wider and sees farther;
+T3 also has a signature weapon:
 - Scout T3: *Decoy drone* (draws AA fire for 6 s).
 - Fighter T3: *Radar missiles* (longer lock, any band).
 - Bomber T3: *Guided glide bomb* (steerable after release).
 
 **Roster (M4-08).** `content/aircraft/{blue,red}_{scout,fighter,bomber}_t{1,2,3}.tres` (18). T2/T3
-scale min/cruise/max speed and HP of the faction's T1 by ×1.10 / ×1.20 (turn rate, armour and
-band time unchanged). Red doctrine on T1: faster and tougher, less agile (fighter: +6 % cruise,
-+15 % HP, −14 % turn; Jackal scout the same against the Blue scout); every Red/Blue stat pair stays
-within ±15 % (tier rounding of integer HP may add one point). T2 "new ability" in balance v0 is a
+have their own values (table above). Red doctrine: faster and tougher, less agile; every Red/Blue pair stays within
+±16 %. T2 "new ability" in balance v0 is a
 weapon upgrade: scout T2 twin MG (instead of the light MG), fighter T2 6 IR missiles + 4 flares,
-bomber T2 12 bombs ("larger bay") + rear turret; dedicated T2 abilities may replace these later.
+bomber T2 18 bombs ("larger bay") + rear turret; dedicated T2 abilities may replace these later.
 T3 signature weapons:
 - *Decoy drone* (`DecoyDef`, `content/abilities/decoy_scout*.tres`; scouts have no secondary
   weapon, so the secondary press launches it): 2 per sortie, 1 s cooldown, flies straight on at
@@ -82,8 +107,8 @@ T3 signature weapons:
   unsteered impact.
 Tests: `tests/integration/content/test_aircraft_roster.gd`, `tests/integration/combat/test_t3_signature_weapons.gd`.
 
-**Upgrades** (per aircraft, 3 levels each, data-driven): Engine (+5 % speed/level), Armor
-(+10 % HP/level), Weapons (+8 % damage/level). Costs in `economy.tres`.
+**Upgrades** (per aircraft, 3 levels each, data-driven): Engine (+4 m/s/level), Armor
+(+15 HP/level), Weapons (+10 % damage/level). Costs in `economy.tres`.
 
 ## 2. Air enemies (AI-flown)
 
@@ -108,7 +133,7 @@ and RTB keep their priority. Aircraft machine guns (`twin_mg`, `light_mg`) hit g
 
 | Unit | HP | Weapon | Hits bands | Notes |
 |------|----|--------|------------|-------|
-| Light AA gun | 80 | Flak 10 dmg, 4 rps, 500 m | LOW, MID | Static |
+| Light AA gun | 80 | Flak 10 dmg, 3 rps, 500 m | LOW, MID | Static |
 | SAM site | 150 | Missile 70 dmg, lock 2 s, 1,000 m | all | Needs radar station alive for lock < 2 s |
 | Radar station | 120 | — | — | Reveals player on enemy radar; boosts SAM |
 | Light tank (Blue) / Heavy tank (Red) | 140 / 220 | vs ground | — | Follows lanes, fights at capture points |

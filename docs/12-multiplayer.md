@@ -180,7 +180,7 @@ signals and command methods. `tools/check_architecture.py` gets this rule in M9-
 
 Packets are fixed-layout little-endian binary written with `StreamPeerBuffer`: magic, protocol version, type,
 session token, body (`NetCodec`, `NetMessage`). Input and snapshots are ordered by tick, events by sequence number.
-Protocol version 5 (M8-36: crashes and the option automatic pull-up; version 4 was M9-13: side and map in `WELCOME`, empty `START`; version 3 was M8-12): an intent has 4 bytes (turn, throttle, elevator, buttons with loop, band request and barrel
+Protocol version 6 (M8-39: other speeds, toughness and damage of the aircraft; version 5 was M8-36: crashes and the option automatic pull-up; version 4 was M9-13: side and map in `WELCOME`, empty `START`; version 3 was M8-12): an intent has 4 bytes (turn, throttle, elevator, buttons with loop, band request and barrel
 roll) and an aircraft state 63 bytes; largest packets 45 bytes from the guest and 142 bytes from the host. A game with
 an older version is told to update. Steering is sent as 8-bit steps, so the guest simulates the quantised intent (`NetMessage.InputFrame.quantize`), not
 the raw one. `var_to_bytes` with objects, RPC and `MultiplayerSynchronizer` are not used: a hostile peer must

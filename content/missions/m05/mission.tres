@@ -84,8 +84,8 @@ count = 2
 spawn_marker = &"spawn_red_wave_1"
 ai_profile = ExtResource("8_ai")
 spawn_at_start = true
-delay_s = 20.0
-interval_s = 1.5
+delay_s = 25.0
+interval_s = 4.0
 
 [sub_resource type="Resource" id="Group_wave_2"]
 script = ExtResource("13_group")
@@ -95,8 +95,8 @@ count = 3
 spawn_marker = &"spawn_red_wave_2"
 ai_profile = ExtResource("8_ai")
 spawn_at_start = true
-delay_s = 45.0
-interval_s = 1.5
+delay_s = 50.0
+interval_s = 6.0
 
 [sub_resource type="Resource" id="Act_start"]
 script = ExtResource("17_message")
@@ -121,7 +121,7 @@ duration_s = 4.0
 
 [sub_resource type="Resource" id="Cond_wave_1"]
 script = ExtResource("15_time")
-after_s = 20.0
+after_s = 25.0
 
 [sub_resource type="Resource" id="Trigger_wave_1"]
 script = ExtResource("14_trigger")
@@ -137,7 +137,7 @@ duration_s = 4.0
 
 [sub_resource type="Resource" id="Cond_wave_2"]
 script = ExtResource("15_time")
-after_s = 45.0
+after_s = 50.0
 
 [sub_resource type="Resource" id="Trigger_wave_2"]
 script = ExtResource("14_trigger")
