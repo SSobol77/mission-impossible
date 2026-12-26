@@ -1,0 +1,114 @@
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
+## Altimeter below the artificial horizon (M8-41, after the owner's picture): one turn of the hand = 1000 m, the window
+## shows the height rounded to 10 m like the status panel. The face and the hand are drawn once; the hand only turns.
+class_name AltimeterDial
+extends Control
+
+const FULL_TURN_M: float = 1000.0
+const NUMBER_SIZE: int = 20
+const TITLE_SIZE: int = 17
+const VALUE_SIZE: int = 20
+const VALUE_BOX: Vector2 = Vector2(76.0, 27.0)
+const VALUE_Y: float = 47.0
+## Below the hub, where the hand seldom points: most flying is done under 300 m.
+const TITLE_Y: float = 12.0
+const HAND: float = 98.0
+
+var aircraft: Aircraft
+## Shown height, m.
+var height: float = 0.0
+
+var _hand: Control
+var _value: Control
+var _text: String = ""
+var _texts: TextCache
+
+
+func _init() -> void:
+	name = "Altimeter"
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	custom_minimum_size = Vector2.ONE * HorizonDial.SIDE
+
+
+func _ready() -> void:
+	_texts = TextCache.new(get_theme_font(&"font", UiFlightTheme.VALUE))
+	_value = _layer(_draw_value)
+	_hand = _layer(_draw_hand)
+	_hand.position = Vector2.ONE * HorizonDial.SIDE * 0.5
+
+
+## Angle of the hand clockwise from the top, radians.
+static func hand_angle(metres: float) -> float:
+	return fposmod(metres, FULL_TURN_M) / FULL_TURN_M * TAU
+
+
+func value_text() -> String:
+	return _text
+
+
+func _process(_delta: float) -> void:
+	if aircraft != null:
+		refresh()
+
+
+func refresh() -> void:
+	height = aircraft.flight.position.y
+	_hand.rotation = hand_angle(height)
+	var text: String = tr("HUD_HEIGHT") % (roundi(height / 10.0) * 10)
+	if text != _text:
+		_text = text
+		_value.queue_redraw()
+
+
+func _layer(draw_part: Callable) -> Control:
+	var layer: Control = Control.new()
+	layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.draw.connect(draw_part)
+	add_child(layer)
+	return layer
+
+
+func _draw() -> void:
+	HorizonDial.draw_bezel(self)
+	var middle: Vector2 = Vector2.ONE * HorizonDial.SIDE * 0.5
+	for i: int in 50:
+		var side: Vector2 = Vector2.UP.rotated(TAU * i / 50.0)
+		var numbered: bool = i % 5 == 0
+		var from: float = HorizonDial.RADIUS - (17.0 if numbered else 11.0)
+		var color: Color = Color(UiFlightTheme.WHITE, 1.0 if numbered else 0.7)
+		draw_line(
+			middle + side * from, middle + side * (HorizonDial.RADIUS - 5.0), color, 2.5 if numbered else 1.5, true
+		)
+		if numbered:
+			var text: String = str(i * 20)
+			var line: Vector2 = _texts.line(text, NUMBER_SIZE).get_size()
+			var at: Vector2 = middle + side * (HorizonDial.RADIUS - 34.0) - Vector2(0.0, line.y * 0.5)
+			_texts.draw(self, text, NUMBER_SIZE, at, UiFlightTheme.WHITE, 0.5)
+	var title: String = tr("HUD_ALTITUDE")
+	var font_size: int = TITLE_SIZE
+	while font_size > 10 and _texts.line(title, font_size).get_size().x > 112.0:
+		font_size -= 1
+	_texts.draw(self, title, font_size, middle + Vector2(0.0, TITLE_Y), UiFlightTheme.WHITE, 0.5)
+
+
+func _draw_value() -> void:
+	var middle: Vector2 = Vector2.ONE * HorizonDial.SIDE * 0.5 + Vector2(0.0, VALUE_Y)
+	var box: Rect2 = Rect2(middle - VALUE_BOX * 0.5, VALUE_BOX)
+	_value.draw_rect(box, Color(UiFlightTheme.DARK, 0.9))
+	_value.draw_rect(box, Color(UiFlightTheme.CYAN, 0.7), false, 1.5)
+	var line: Vector2 = _texts.line(_text, VALUE_SIZE).get_size()
+	_texts.draw(_value, _text, VALUE_SIZE, middle - Vector2(0.0, line.y * 0.5), UiFlightTheme.WHITE, 0.5)
+
+
+## Points up; the hub is the origin.
+func _draw_hand() -> void:
+	var shape: PackedVector2Array = [
+		Vector2(0, -HAND), Vector2(4.5, -HAND + 16), Vector2(3, 0), Vector2(5, 24), Vector2(-5, 24), Vector2(-3, 0)
+	]
+	shape.append(Vector2(-4.5, -HAND + 16))
+	var rim: PackedVector2Array = shape.duplicate()
+	rim.append(shape[0])
+	_hand.draw_polyline(rim, Color(UiFlightTheme.DARK, 0.85), 4.0, true)
+	_hand.draw_colored_polygon(shape, Color(0.86, 0.97, 1.0))
+	_hand.draw_circle(Vector2.ZERO, 9.0, Color(UiFlightTheme.DARK, 1.0), true, -1.0, true)
+	_hand.draw_circle(Vector2.ZERO, 5.5, UiFlightTheme.METAL, true, -1.0, true)

@@ -6,7 +6,7 @@ Source: source_assets/ui/screens/ui_neu_flight_hud_design.jpg, the picture as de
 listed in the manifest. The metal parts are cut out and their words and pictograms removed. The glass parts (flight
 stick, glowing rings, bars), through which the landscape shows, are drawn with the sizes measured in the picture.
 Parts that move in the game (dashes of the fire button, brackets of the lever, arrow and waves) are files of their own.
-The glass panels, compass, thrust gauge, map rim and headset of the view behind the aircraft (M8-21) are drawn with the
+The glass panels, compass, map rim and headset of the view behind the aircraft (M8-21) are drawn with the
 sizes measured in source_assets/ui/screens/ui_neu_training_design.webp, which is too small to cut them out.
 
 Usage:
@@ -66,11 +66,7 @@ GLASS_SIDE = 64
 GLASS_CUT = 11
 # Sides of a panel that lie on the edge of the screen: no line and no cut corner there.
 GLASS_PANELS: dict[str, str] = {"glass": "", "glass_top": "t", "glass_top_right": "tr", "glass_bottom": "b"}
-# Thrust gauge, viewport units; the pictures of this view have two pixels per unit.
-GAUGE_SIZE = (132, 344)
-GAUGE_TAB = (4, 50, 294, 340)
-GAUGE_NECK = (84.0, 110.0)
-GAUGE_BAR = (41.0, 61.0, 25.0)
+# The pictures of the view behind the aircraft have two pixels per viewport unit.
 MAP_SIDE = 376
 MAP_RADIUS = 181.0
 # Largest size of the drawn parts: four samples per pixel keep their edges smooth.
@@ -284,43 +280,6 @@ def glass(edges: str) -> Image.Image:
     return over(body, edge, drawn((side, side), corners, GLASS_CORNER))
 
 
-def bow(start: float, depth: float, y: float) -> float:
-    """Horizontal place of a line of the thrust gauge that bends towards the edge of the screen in the middle."""
-    middle = GAUGE_SIZE[1] / 2
-    return start + depth * ((y - middle) / (middle - GAUGE_TAB[1])) ** 2
-
-
-def gauge() -> Image.Image:
-    """Plate of the thrust gauge: two tabs joined by a bent neck with the empty frame of the bar."""
-    width, height = GAUGE_SIZE
-    top0, top1, low0, low1 = GAUGE_TAB
-    neck, wide = GAUGE_NECK
-    steps = np.linspace(top1, low0, 40)
-    side = [(bow(neck, wide - neck, y), y) for y in steps]
-    right = width - 5
-    outline = [(-9, top0), (right - 6, top0), (right, top0 + 6), (right, top1 - 6), (right - 6, top1), *side,
-               (right - 6, low0), (right, low0 + 6), (right, low1 - 6), (right - 6, low1), (-9, low1)]
-    inner, outer, depth = GAUGE_BAR
-    bar_rows = np.linspace(top1 + 3, low0 - 3, 40)
-    bar = [(bow(inner, depth, y), y) for y in bar_rows] + [(bow(outer, depth, y), y) for y in bar_rows[::-1]]
-    middle = height / 2
-
-    def at(points: list[tuple[float, float]], scale: int) -> list[tuple[float, float]]:
-        return [(x * 2 * scale, y * 2 * scale) for x, y in points]
-
-    size = (width * 2, height * 2)
-    body = drawn(size, lambda d, k: d.polygon(at(outline, k), fill=205), GLASS)
-    edge = drawn(size, lambda d, k: d.line(at([*outline, outline[0]], k), fill=190, width=3 * k), GLASS_EDGE)
-    hollow = drawn(size, lambda d, k: d.polygon(at(bar, k), fill=150), (12, 20, 28))
-    frame = drawn(size, lambda d, k: d.line(at([*bar, bar[0]], k), fill=235, width=3 * k), GLASS_CORNER)
-
-    def zero(draw: ImageDraw.ImageDraw, scale: int) -> None:
-        for x0, x1 in ((20, 37), (67, 78)):
-            draw.line(at([(x0, middle), (x1, middle)], scale), fill=130, width=3 * scale)
-
-    return over(body, edge, hollow, frame, drawn(size, zero, GLASS_EDGE))
-
-
 def compass() -> Image.Image:
     """Glass of the compass band: fades out to both sides, a light line bends along its lower edge."""
     width, height, line_ends, sag = 1024, 88, 58.0, 14.0
@@ -463,7 +422,6 @@ def build() -> dict[str, Image.Image]:
         **stick(),
         "strip": strip(),
         **{name: glass(edges) for name, edges in GLASS_PANELS.items()},
-        "gauge": gauge(),
         "compass": compass(),
         "map_rim": map_rim(),
         "headset": headset(),

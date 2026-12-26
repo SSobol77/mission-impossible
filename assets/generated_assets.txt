@@ -668,7 +668,6 @@ assets/ui/hud/ui_neu_hud_glass.png | python3 tools/gen_flight_hud_art.py
 assets/ui/hud/ui_neu_hud_glass_top.png | python3 tools/gen_flight_hud_art.py
 assets/ui/hud/ui_neu_hud_glass_top_right.png | python3 tools/gen_flight_hud_art.py
 assets/ui/hud/ui_neu_hud_glass_bottom.png | python3 tools/gen_flight_hud_art.py
-assets/ui/hud/ui_neu_hud_gauge.png | python3 tools/gen_flight_hud_art.py
 assets/ui/hud/ui_neu_hud_compass.png | python3 tools/gen_flight_hud_art.py
 assets/ui/hud/ui_neu_hud_map_rim.png | python3 tools/gen_flight_hud_art.py
 assets/ui/hud/ui_neu_hud_headset.png | python3 tools/gen_flight_hud_art.py

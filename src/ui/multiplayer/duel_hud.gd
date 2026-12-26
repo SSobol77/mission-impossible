@@ -140,7 +140,10 @@ func _refresh() -> void:
 	_notice.text = tr("MP_TROUBLE") if game.session.in_trouble else tr("MP_RESPAWN")
 	_lock.keep_below([_top.get_global_rect()])
 	_indicators.avoid = [_top.get_global_rect(), _gunsight.area(), _lock.label_rect()]
-	_indicators.avoid.append(pilot_hud.status.get_global_rect() if pilot_hud.visible else _status.get_global_rect())
+	if pilot_hud.visible:
+		_indicators.avoid.append_array(pilot_hud.panel_rects())
+	else:
+		_indicators.avoid.append(_status.get_global_rect())
 	if pilot_hud.has_compass():
 		_indicators.avoid.append(pilot_hud.compass_rect())
 	if touch_controls != null:

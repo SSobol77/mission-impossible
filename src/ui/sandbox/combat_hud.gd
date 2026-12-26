@@ -158,6 +158,8 @@ func _refresh() -> void:
 		texts.append(pilot_hud.compass_rect())
 	_lock.keep_below(texts)
 	texts.append(_gunsight.area())
+	if pilot_hud.visible and not pilot_hud.compact:
+		texts.append_array(pilot_hud.panel_rects())
 	_indicators.avoid = texts
 
 
