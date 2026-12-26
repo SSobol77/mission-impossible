@@ -32,7 +32,7 @@ replays the recording; the state hash after `SMOKE_SECONDS × 60` ticks must mat
 failed assert logged during either run (captured by a `Logger`) fails the mission. Run headless
 with `--fixed-fps 60`, which simulates as fast as the CPU allows without changing the physics
 step (`Engine.time_scale` would coarsen it). `SMOKE_PERTURB_POLL=<n>` inverts one replayed input
-and must make the check fail (negative test of the hash). `SMOKE_PART=1/2` takes every second mission; CI runs both halves
+and must make the check fail (negative test of the hash). `SMOKE_PART=1/3` takes every third mission; CI runs the three parts
 side by side, each within the 180 s budget.
 
 ## 3. Coverage targets
