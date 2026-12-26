@@ -27,6 +27,9 @@ const ANY_BAND: int = -1
 @export_range(0.0, 10000.0) var damage: float = 8.0
 ## Matches DamageInfo.Type ordinals: 0 bullet, 1 explosive, 2 missile.
 @export_range(0, 2) var damage_type: int = 0
+## Splinters find the weak spots: armour does not reduce the damage. For weapons with little damage per hit, whose
+## hits would otherwise all shrink to `Health.MIN_DAMAGE` (flak, M8-42).
+@export var ignores_armor: bool = false
 
 @export_group("Ballistics")
 ## Rounds per second while the trigger is held.

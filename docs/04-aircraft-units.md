@@ -56,6 +56,10 @@ weapon it carries as a share of the weapon's own damage; campaign upgrades multi
   credit curve. They can be chosen in every mission, and each trades one quality for another: the Skylark turns best and is
   slow with two missiles, the Falcon is fast, tough and hits hard but turns wide with two flares, the Goshawk is agile,
   the Stork is slow and sees far, the Condor is the slowest, toughest and carries the most bombs.
+- **Flak (M8-42):** a gun that engages an aircraft ranges in with five rounds (`GroundUnitDef.ranging_rounds`) that pass
+  15 m beside it, by turns left and right, and cannot hurt; it starts again when it lost its target. A hit takes 2.5 HP whatever
+  the armour (`WeaponDef.ignores_armor`), so toughness alone decides: 20 hits for the Stork, 24 scout T1, 34 biplane, 40 fighter
+  T1, 54 fighter T3, 88 bomber T1, 124 Condor.
 - Slower aircraft stay longer in the fire from the ground and are caught more easily by missiles. So the flak gun fires
   3 instead of 4 rounds per second, SAM sites 0.16 instead of 0.2 missiles per second, and missiles fly 200 (IR), 215
   (radar) and 190 m/s (SAM) with one second more fuel.
@@ -115,6 +119,18 @@ Tests: `tests/integration/content/test_aircraft_roster.gd`, `tests/integration/c
 Same `AircraftDef` resources as player aircraft + `AiProfileDef` (reaction time, aim error cone,
 aggression, preferred band). Difficulty presets: Recruit / Pilot / Ace.
 
+**Handicap of the enemy (M8-43).** The definitions of both sides stay comparable, because people fly either of them (duel,
+Dogfight). An aircraft that an AI flies against the player uses a copy with 85 % of the speeds and 65 % of the firepower
+(`content/ai/tuning/enemy_aircraft.tres`, `AiTuningDef`), e.g. Red fighters reach 84 / 90 / 99 m/s against 92 / 98 / 107 m/s of
+the Lancer. The aim error of the presets is 9 / 5.5 / 2.5° (before 7 / 3.5 / 1.2°). Watcher and Hornet drones get the same factors.
+Wingmen fly as fast as the player with 65 % of the firepower (`content/ai/tuning/wingman.tres`), or they would win M13 and M18 alone.
+
+**Radar first (M8-43).** An enemy pilot fires guns and missiles at the player only after 1.5 s (`AiProfileDef.radar_warning_s`) as a
+dot on the player's radar and from inside 80 % of its range (`CombatTarget.FAIR_RADAR_SHARE`), shortened by the weather like the
+radar itself. Rear turrets keep to the same distance. Before, IR (1,100 m) and radar missiles (1,500 m) outranged the radar of
+every fighter and bomber. SAM sites are not aircraft: they announce themselves with the lock warning. Wingmen and other AI
+aircraft get no such warning.
+
 **Allied wingmen (M4-06).** `MissionDef.wingmen` (0–2) Blue aircraft of the player's type, flown by
 `AiInputSource` in wingman mode (`follow(leader, offset)`, profile `content/ai/wingman.tres`) and owned by
 `WingmanSquad` (`src/mission/wingman_squad.gd`). FORMATION replaces PATROL: slot right-behind /
@@ -133,7 +149,7 @@ and RTB keep their priority. Aircraft machine guns (`twin_mg`, `light_mg`) hit g
 
 | Unit | HP | Weapon | Hits bands | Notes |
 |------|----|--------|------------|-------|
-| Light AA gun | 80 | Flak 10 dmg, 3 rps, 500 m | LOW, MID | Static |
+| Light AA gun | 80 | Flak 2.5 dmg, 3 rps, 500 m | LOW, MID | Static |
 | SAM site | 150 | Missile 70 dmg, lock 2 s, 1,000 m | all | Needs radar station alive for lock < 2 s |
 | Radar station | 120 | — | — | Reveals player on enemy radar; boosts SAM |
 | Light tank (Blue) / Heavy tank (Red) | 140 / 220 | vs ground | — | Follows lanes, fights at capture points |
@@ -244,6 +260,6 @@ launch on the seeded `decoy_lure` stream. Cost: `tools/probe_hornets.tscn` (6 Ho
 | Guided glide bomb | Bomber T3 | 200, 20 m radius | Steerable after release |
 | Flares | Fighter (3), Bomber (2) | — | Break IR locks |
 | Decoy drone | Scout T3 | — | See §5 |
-| Flak | Ground AA | 10 | LOW/MID |
+| Flak | Ground AA | 2.5 (armour does not count) | LOW/MID |
 | SAM | Ground | 70 | All bands, radar-linked |
 | Tank cannon | Ground | 40 vs ground | — |

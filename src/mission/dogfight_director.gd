@@ -118,7 +118,7 @@ func aa_alive() -> int:
 
 func _spawn_enemy(index: int, profile: AiProfileDef) -> void:
 	var enemy: Aircraft = AIRCRAFT_SCENE.instantiate()
-	enemy.definition = config.enemy_aircraft()
+	enemy.definition = AiTuningDef.enemy(config.enemy_aircraft())
 	enemy.name = "Enemy%d" % index
 	sandbox.add_child(enemy)
 	enemy.flight.bounds = sandbox.aircraft.flight.bounds

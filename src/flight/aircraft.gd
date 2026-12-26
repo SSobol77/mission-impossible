@@ -140,6 +140,7 @@ func _build_from_definition() -> void:
 		flight.take_map(before)
 	health.configure(float(definition.max_hp), float(definition.armor), definition.team)
 	combat_target.radius = definition.collision_radius
+	combat_target.radar_range = definition.radar_range
 	var old_gun: GunController = primary_gun
 	primary_gun = _make_gun(definition.primary_weapon_id)
 	if old_gun != null and primary_gun != null:

@@ -19,6 +19,8 @@
 ##   falls back to COVER when the target dies,
 ## - ENGAGE_GROUND: GROUND_ATTACK on the nearest hostile ground unit within `ground_search_radius_m`
 ##   of the leader: strafing run at LOW, guns fire inside the fire cone and range.
+## The player gets a warning (M8-43): this pilot fires at the player only after `radar_warning_s` on the player's radar
+## and from inside `CombatTarget.FAIR_RADAR_SHARE` of its range.
 ## Randomness comes only from the injected seeded generator, so a mission replays identically.
 class_name AiInputSource
 extends InputSource
@@ -78,6 +80,9 @@ var _last_incoming: int = 0
 var _flare_timer: float = -1.0
 var _secondary_was_pressed: bool = false
 var _patrol_angle: float = 0.0
+## Seconds spent on the radar of `target` without a break; counted only for the player.
+var _on_radar_s: float = 0.0
+var _on_radar_of: CombatTarget
 
 
 func _init(p_aircraft: Aircraft, p_profile: AiProfileDef, rng: RandomNumberGenerator) -> void:
@@ -150,6 +155,7 @@ func poll(_tick: int) -> ControlIntent:
 	if _decision_timer <= 0.0:
 		_decision_timer += DECISION_INTERVAL
 		_decide()
+	_count_radar_time(dt)
 	if _pending_state != state:
 		_pending_timer -= dt
 		if _pending_timer <= 0.0:
@@ -171,6 +177,21 @@ func poll(_tick: int) -> ControlIntent:
 			_fly_ground_attack(intent)
 	_secondary_was_pressed = intent.fire_secondary
 	return intent
+
+
+func _count_radar_time(dt: float) -> void:
+	if target != _on_radar_of:
+		_on_radar_of = target
+		_on_radar_s = 0.0
+	if target == null or not target.is_player:
+		return
+	var dist: float = target.ground_pos.distance_to(aircraft.combat_target.ground_pos)
+	_on_radar_s = _on_radar_s + dt if dist <= target.radar_range * WeatherState.radar_factor() else 0.0
+
+
+## True when the target is not the player, or the player had the time to see this aircraft on the radar.
+func _may_fire(dist: float) -> bool:
+	return not target.is_player or (_on_radar_s >= profile.radar_warning_s and target.is_fair_from(dist))
 
 
 ## Utility of each state for the current situation (exposed for tests and the debug overlay).
@@ -366,6 +387,7 @@ func _fly_attack(intent: ControlIntent) -> void:
 	var same_band: bool = weapon.can_hit_band(aircraft.flight.effective_band(), target.band)
 	intent.fire_primary = (
 		same_band
+		and _may_fire(dist)
 		and dist <= weapon.range_m
 		and off_angle <= profile.gun_fire_cone_deg
 		and (aircraft.relief() == null or aircraft.muzzle_now().sees(target))
@@ -373,6 +395,7 @@ func _fly_attack(intent: ControlIntent) -> void:
 	var launcher: MissileLauncher = aircraft.missile_launcher
 	if (
 		profile.uses_missiles
+		and _may_fire(dist)
 		and launcher != null
 		and launcher.tracker.is_locked
 		and launcher.tracker.candidate == target

@@ -41,7 +41,7 @@ const BOMBER_RUN_IN_M: float = 450.0
 const ESCORT_GUARD_M: float = 2500.0
 ## A hostile fighter this close to the pilot is fought before anything else.
 const SELF_DEFENCE_M: float = 700.0
-const DEFENDER_PROFILE: String = "res://content/ai/fighter_pilot.tres"
+const DEFENDER_PROFILE: String = "res://content/ai/scripted_pilot.tres"
 const ROLE_NAMES: Dictionary[int, String] = {
 	AircraftDef.Role.SCOUT: "scout", AircraftDef.Role.FIGHTER: "fighter", AircraftDef.Role.BOMBER: "bomber"
 }

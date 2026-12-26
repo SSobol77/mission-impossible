@@ -9,6 +9,9 @@ extends RefCounted
 ## (lock / missile warnings for HUD and audio, evasion for AI).
 signal threat_changed(locks: int, incoming_missiles: int)
 
+## Share of the player's radar range from which an enemy aircraft may fire: it has been a dot on the radar for a while.
+const FAIR_RADAR_SHARE: float = 0.8
+
 var health: Health
 var radius: float
 var band: AltitudeBand.Band = AltitudeBand.Band.MID
@@ -40,6 +43,10 @@ var is_decoy: bool = false
 var drone: DroneDef
 ## Watcher drone (M4-11): true once its alert is raised (cleared on respawn).
 var alert_active: bool = false
+## Radar range of the aircraft in clear weather, m (`AircraftDef.radar_range`); 0 for other units.
+var radar_range: float = 0.0
+## The aircraft of the person at this device: enemy pilots and turrets fire at it only from inside its radar (M8-43).
+var is_player: bool = false
 
 
 func _init(p_health: Health, p_radius: float, p_band: AltitudeBand.Band, p_ground_pos: Vector2) -> void:
@@ -111,6 +118,11 @@ func change_radar_track(team: Team.Faction, delta: int) -> void:
 ## True while at least one radar station of `team` tracks this unit.
 func is_revealed_to(team: Team.Faction) -> bool:
 	return radar_tracks[team] > 0
+
+
+## False for a shooter `distance` metres away from the player that is outside the player's radar or at its rim.
+func is_fair_from(distance: float) -> bool:
+	return not is_player or distance <= radar_range * WeatherState.radar_factor() * FAIR_RADAR_SHARE
 
 
 ## Instance id of the unit node that owns the Health (0 if none); lets a projectile skip its shooter.
