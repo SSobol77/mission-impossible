@@ -13,15 +13,21 @@ extends InputSource
 
 signal devices_changed(connected: PackedInt32Array)
 
+## What FIRE_PRIMARY fires (M8-41): the guns, the second weapon or the special of the aircraft.
+enum Weapon { GUNS = 0, SECOND = 1, SPECIAL = 2 }
+
 ## Hold-to-toggle latch for fire and special (M7-09).
 var hold_toggle: HoldToggle = HoldToggle.new()
 ## Fed by `FlightPointer`; without it (duel lobby, tests) the mouse stays at rest.
 var mouse: MouseStick = MouseStick.new()
 var dead_zone: float = 0.15
+var armed: Weapon = Weapon.GUNS
 var response_exponent: float = 1.5
 
 var _with_lever: bool = true
 var _loop_was_pressed: bool = false
+## The weapon was changed with the trigger held: nothing fires before it is released.
+var _trigger_waits: bool = false
 var _manoeuvres: ManoeuvreStick = ManoeuvreStick.new()
 
 
@@ -69,6 +75,7 @@ func poll(_tick: int) -> ControlIntent:
 	intent.fire_primary = Input.is_action_pressed(InputActions.FIRE_PRIMARY)
 	intent.fire_secondary = Input.is_action_pressed(InputActions.FIRE_SECONDARY)
 	intent.special = Input.is_action_pressed(InputActions.SPECIAL)
+	_apply_armed(intent)
 	hold_toggle.sync_setting()
 	hold_toggle.apply(intent)
 	var pull: float = (
@@ -83,6 +90,25 @@ func poll(_tick: int) -> ControlIntent:
 	_add_lever(intent, raw.y)
 	_add_mouse(intent)
 	return intent.sanitize()
+
+
+## Chooses what FIRE_PRIMARY fires. A held trigger has to be released first, so that a change never fires by itself.
+func arm(weapon: Weapon) -> void:
+	if weapon == armed:
+		return
+	armed = weapon
+	_trigger_waits = true
+	hold_toggle.reset()
+
+
+func _apply_armed(intent: ControlIntent) -> void:
+	var trigger: bool = intent.fire_primary
+	if not trigger:
+		_trigger_waits = false
+	trigger = trigger and not _trigger_waits
+	intent.fire_primary = trigger and armed == Weapon.GUNS
+	intent.fire_secondary = intent.fire_secondary or (trigger and armed == Weapon.SECOND)
+	intent.special = intent.special or (trigger and armed == Weapon.SPECIAL)
 
 
 ## The throttle of a lever or the mouse wheel counts until a key or stick asks for another speed.

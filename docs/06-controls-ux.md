@@ -67,9 +67,14 @@
   | Speed | Throttle lever (axis 4, 3 or off in Settings), or hat up / down | Wheel: fast, cruise, slow |
   | Fire primary / secondary | Button 1 (trigger) / 2 | Left / right button |
   | Special / loop / view | Button 3 / 4 / 5 | Middle / back / forward button |
+  | Weapon switch (M8-41) | Button 9 | — (key Q) |
   | Wingman attack / cover / ground | Hat left / button 6 / hat right | keys 1 / 2 / 3 |
   | Pause / hangar | Button 7 / 8 | Esc / H |
 
+  - **Weapon switch (M8-41):** Q, X on a gamepad or button 9 arms the next weapon the aircraft carries (guns, bombs / missiles /
+    decoy, photo or flares) and "fire primary" then fires it (`DeviceInputSource.arm`). A trigger held during the change fires nothing
+    until it is released. Fire secondary and special keep their weapons. The mapping happens before the intent
+    is recorded or sent, so replays and duels are not affected.
   - `JoystickLayout` takes a device for a flight stick by its name, or when the engine has no gamepad mapping for it; the
     setting "Device type" overrides that. Every other device keeps the gamepad layout. With a flight stick
     connected each device has bindings of its own, so a stick and a gamepad work side by side.
@@ -99,8 +104,11 @@
   shrink all controls together (`TouchLayout.scale`, at least 60 %); `HudStatusPanel` fits between stick and buttons.
 - **Instruments of a computer (M8-21, M8-40, `PilotHud`, after `ui_neu_training_design.webp`):** in both views, instead of the
   flight controls. From above the arrows at the edges stay beside the compass. Top edge: objectives and clock on glass panels, between them the compass (`CompassBand`, 120° wide) with the
-  directions of enemies and objectives and the distance to an objective. Left: `ThrustGauge` (airspeed that the throttle asks for as a
-  share of the top speed, climb rate -50 to +50 m/s). Right: `MapScope`, the radar with north up, a photograph of the terrain
+  directions of enemies and objectives and the distance to an objective. Left (M8-41): `HorizonDial` (artificial
+  horizon: pitch and roll) and below it `AltimeterDial` (one turn = 1000 m). Lower edge, middle: `ThrustGauge` (airspeed that the throttle
+  asks for as a share of the top speed, climb rate in m/s). Lower right: `PilotSwitches`, the switch for the view (behind / above) and the one for
+  the weapon with its ammunition; on 4:3 screens they stand above the status panel. A click works while the pointer is free
+  (mouse flight off), the keys always. Right: `MapScope`, the radar with north up, a photograph of the terrain
   (`MapPhoto`, one picture per flight, none headless) and the camera's field of view. Middle: gunsight with a pitch ladder and
   `SightLabel` (weapon state, target or nearest objective with its distance). Below: radio with the voice channel's level, and `PilotStatus`
   (health, band, height, speed in km/h, ammunition). Every value comes from the game. Beside touch controls only the compass and the

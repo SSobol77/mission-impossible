@@ -608,3 +608,19 @@ must have its own interface (compass, thrust gauge, round radar, health panel) i
 - [x] No `TouchControls` are created on a computer; the drawing of keys on them is removed.
 - [x] With touch controls the screens are unchanged.
 - [x] Arrows at the edges of the screen do not cover each other's distances.
+
+## [M8-41] Horizon, altimeter and switches on computers
+labels: type:feature, area:ui, prio:P1, size:M
+depends: M8-40
+
+**Scope:** Owner request for the Linux version only, with a picture of the dials: artificial horizon and altimeter at the left side, engine
+power at the middle of the lower edge, a switch for the camera view and one for weapon and ammunition at the lower right, in the
+style of the other instruments. Radar and compass stay. One of the views is the one behind the tail with the horizon.
+
+**Acceptance criteria**
+- [x] `HorizonDial` shows pitch and roll (also in a loop and a barrel roll), `AltimeterDial` the height, at the left side.
+- [x] `ThrustGauge` stands at the middle of the lower edge; radar and compass keep their places.
+- [x] The view switch (V or a click) shows and changes the view: behind the tail or from above.
+- [x] The weapon switch (Q, gamepad X, joystick 9 or a click) shows the armed weapon with its ammunition; the fire button fires it.
+- [x] No instrument covers another one from 4:3 to 21:9, in missions, training flights and duels.
+- [x] Phones and tablets are unchanged.

@@ -126,11 +126,17 @@ func test_a_computer_flies_a_duel_with_its_own_instruments() -> void:
 		await _step()
 		assert_array(_host.find_children("*", "TouchControls", true, false)).is_empty()
 		var hud: DuelHud = _host.hud
-		for part: Control in [hud.pilot_hud.gauge, hud.pilot_hud.map, hud.pilot_hud.status, hud.pilot_hud.compass]:
+		var pilot: PilotHud = hud.pilot_hud
+		for part: Control in [pilot.gauge, pilot.map, pilot.status, pilot.compass, pilot.horizon, pilot.altimeter]:
 			assert_bool(part.is_visible_in_tree()).is_true()
 		assert_bool(hud._radar.visible or hud._status.visible).is_false()
 		assert_bool(hud.pilot_hud.compass_rect().intersects(hud._top.get_global_rect())).is_false()
 		assert_bool(hud._indicators.edge_arrows).is_equal(view == FlightView.ABOVE)
+		# M8-41: the weapon switch reaches the device behind the recording of the duel.
+		var device: DeviceInputSource = _host._controls.inner
+		device.arm(DeviceInputSource.Weapon.GUNS)
+		pilot.switches.switch_weapon()
+		assert_int(device.armed).is_not_equal(DeviceInputSource.Weapon.GUNS)
 	Settings.set_value(&"controls", &"flight_view", before)
 
 

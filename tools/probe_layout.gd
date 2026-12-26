@@ -543,6 +543,7 @@ func _panel_issues(scene: Node) -> PackedStringArray:
 	if pilot == null or not pilot.visible:
 		return issues
 	panels.merge({"gauge": pilot.gauge, "map": pilot.map, "status": pilot.status, "compass": pilot.compass})
+	panels.merge({"horizon": pilot.horizon, "altimeter": pilot.altimeter, "switches": pilot.switches})
 	for title: String in panels:
 		if panels[title].is_visible_in_tree():
 			rects[title] = panels[title].get_global_rect()

@@ -487,7 +487,9 @@ func _set_controls(active: bool) -> void:
 	if not active:
 		return
 	if not TouchControls.touch_mode_requested():
-		_pointer = FlightPointer.new(func() -> InputSource: return _controls.inner)
+		var flown: Callable = func() -> InputSource: return _controls.inner
+		_pointer = FlightPointer.new(flown)
+		hud.pilot_hud.switches.source = flown
 		hud.add_child(_pointer)
 	else:
 		_touch_controls = TouchControls.new()

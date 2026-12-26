@@ -429,7 +429,8 @@ func _place_pilot() -> void:
 	_objectives.bleed = PILOT_LINES_TOP + insets.y
 	_radio_top = 0.0
 	_radio.max_height = 0.0
-	var radio_width: float = minf(PILOT_RADIO.x, view.x - insets.x - insets.z - EDGE_PAD * 2.0)
+	_place_instruments()
+	var radio_width: float = pilot_hud.middle_width(PILOT_RADIO.x)
 	# Above the status panel when enlarged text makes it higher.
 	var status_height: float = pilot_hud.status.get_combined_minimum_size().y + EDGE_PAD
 	var radio_foot: float = margins.w - insets.w - maxf(PILOT_RADIO.y, status_height)
@@ -657,7 +658,10 @@ func _refresh_status() -> void:
 	_indicators.avoid.append(_lock.label_rect())
 	_indicators.avoid.append(gunsight.area())
 	_indicators.avoid.append_array(_control_rects)
-	_indicators.avoid.append(pilot_hud.status.get_global_rect() if _pilot else _status.get_global_rect())
+	if _pilot:
+		_indicators.avoid.append_array(pilot_hud.panel_rects())
+	else:
+		_indicators.avoid.append(_status.get_global_rect())
 	if wingman_radial != null and wingman_radial.visible:
 		_indicators.avoid.append(wingman_radial.get_global_rect())
 
