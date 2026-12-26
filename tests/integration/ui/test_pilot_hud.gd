@@ -240,10 +240,10 @@ func test_sight_label_names_the_weapon_and_the_nearest_objective() -> void:
 	var hud: CombatHud = _sandbox.get_node(^"CombatHud")
 	var label: SightLabel = hud.pilot_hud.sight_label
 	hud.contacts.objective_points[&"far"] = hud.contacts.player_ground() + Vector2(0.0, 900.0)
-	hud.contacts.objective_points[&"near"] = hud.contacts.player_ground() + Vector2(0.0, 230.0)
+	hud.contacts.objective_points[&"near"] = hud.contacts.player_ground() + Vector2(0.0, 180.0)
 	label.refresh()
 	assert_str(label.state_line).is_equal("MISSILES: SEEKING")
-	assert_str(label.target_line).is_equal("TARGET: POINT 2 (230m)")
+	assert_str(label.target_line).is_equal("TARGET: POINT 2 (180m)")
 	_sandbox.aircraft.missile_launcher.ammo_left = 0
 	label.refresh()
 	assert_str(label.state_line).is_equal("GUNS: READY")

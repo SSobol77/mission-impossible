@@ -132,7 +132,7 @@ time limit, else elapsed) with stars preview (the stars a success now would give
 ammo/missiles/flares, heading-up `RadarView` (1.5 km, 10 Hz; enemy red, ally blue, aircraft round,
 ground square, objectives yellow diamonds; it shares the centre of the flight stick, which
 supplies its glass and rings), `OffscreenIndicators` (enemy aircraft and active
-objective markers: edge arrow + band letter or ◆ + distance quantised to 10 m / 0.1 km, objective
+objective markers: edge arrow + band letter or ◆ + distance quantised to 10 m (from 200 m on 50 m, from 1 km on 0.1 km), objective
 diamond on screen), `LockWarning` (red border pulse + triangle + LOCK / SAM LOCK (M4-05) / MISSILE text), radio box
 (`SPEAKER: text`, queued, `duration_s`; on touch screens under the mission prompt, above the aircraft and clear of radar and action buttons, on desktop above the status panel) and the end banner. Updates: signals for objectives, radio,
 end, HP, band, threats and spawned units; 10 Hz for timer and ammo; per frame only indicator

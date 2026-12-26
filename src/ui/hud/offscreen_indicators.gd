@@ -24,6 +24,7 @@ const POINT_AT_UNIT_M: float = 150.0
 const FLAT_VIEW: float = 0.6
 const LABEL_SIZE: int = 25
 const LABEL_GAP: float = 2.0
+const FINE_DISTANCE_M: float = 200.0
 const LABEL_OUTLINE: int = 6
 ## Shaped labels kept for reuse; cleared when full (labels are short and repeat).
 const LABEL_CACHE_MAX: int = 256
@@ -50,6 +51,9 @@ var placed: Array[Rect2] = []
 ## `avoid` and the player's aircraft, once per frame.
 var _obstacles: Array[Rect2] = []
 var _batch: TriangleBatch = TriangleBatch.new()
+## Mark of a unit to destroy around the origin, built once per colour.
+var _target_shape: TriangleBatch = TriangleBatch.new()
+var _target_color: Color
 ## Deferred label draws: [TextLine, position, colour].
 var _texts: Array[Array] = []
 var _labels: Dictionary[String, TextLine] = {}
@@ -156,9 +160,13 @@ func _draw_target(unit: Node3D, view: Vector2, font: Font, color: Color) -> void
 	if not placed[1]:
 		_arrow(at, view, font, color, TARGET_SIGN, world)
 		return
-	_add_bracket(at, TARGET_HALF, TARGET_ARM, 7.0, Color(UiTheme.INK, 0.55))
-	_add_bracket(at, TARGET_HALF, TARGET_ARM, 3.5, color)
-	_batch.add_circle(at, 4.0, 12, color)
+	if _target_shape.indices.is_empty() or _target_color != color:
+		_target_color = color
+		_target_shape.clear()
+		_add_bracket(_target_shape, Vector2.ZERO, TARGET_HALF, TARGET_ARM, 7.0, Color(UiTheme.INK, 0.55))
+		_add_bracket(_target_shape, Vector2.ZERO, TARGET_HALF, TARGET_ARM, 3.5, color)
+		_target_shape.add_circle(Vector2.ZERO, 4.0, 12, color)
+	_batch.add_shape(_target_shape, at)
 	var line: TextLine = shaped(font, distance_text(contacts.player.flight.position.distance_to(world)))
 	var below: Vector2 = at + Vector2(-line.get_size().x * 0.5, TARGET_HALF + LABEL_GAP)
 	_texts.append([line, below, color])
@@ -173,11 +181,11 @@ func _is_at_target(point: Vector2) -> bool:
 	return false
 
 
-func _add_bracket(at: Vector2, half: float, arm: float, width: float, color: Color) -> void:
+func _add_bracket(batch: TriangleBatch, at: Vector2, half: float, arm: float, width: float, color: Color) -> void:
 	for corner: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
 		var c: Vector2 = at + corner * half
-		_batch.add_polyline(PackedVector2Array([c - Vector2(corner.x * arm, 0.0), c]), width, color)
-		_batch.add_polyline(PackedVector2Array([c, c - Vector2(0.0, corner.y * arm)]), width, color)
+		batch.add_polyline(PackedVector2Array([c - Vector2(corner.x * arm, 0.0), c]), width, color)
+		batch.add_polyline(PackedVector2Array([c, c - Vector2(0.0, corner.y * arm)]), width, color)
 
 
 ## Corner brackets around the marked unit when it is on screen.
@@ -193,7 +201,7 @@ func _draw_mark(view: Vector2, height: float) -> void:
 		return
 	var at: Vector2 = placed[0]
 	var color: Color = HudContacts.color(HudContacts.Kind.OBJECTIVE)
-	_add_bracket(at, 26.0, 10.0, 3.0, color)
+	_add_bracket(_batch, at, 26.0, 10.0, 3.0, color)
 	drawn += 1
 
 
@@ -216,11 +224,13 @@ func shaped(font: Font, text: String) -> TextLine:
 	return line
 
 
-## Distance quantised (10 m below 1 km, 0.1 km above) so the label text changes rarely: every new
-## string is re-shaped, which dominated the HUD cost when the label changed each frame.
+## Distance quantised (10 m below 200 m, 50 m below 1 km, 0.1 km above) so the label text changes rarely: every new
+## string is shaped again (about 1 ms), which dominates the HUD cost when labels change often.
 static func distance_text(metres: float) -> String:
-	if metres < 1000.0:
+	if metres < FINE_DISTANCE_M:
 		return "%dm" % (roundi(metres / 10.0) * 10)
+	if metres < 975.0:
+		return "%dm" % (roundi(metres / 50.0) * 50)
 	return "%.1fkm" % (roundf(metres / 100.0) / 10.0)
 
 
