@@ -10,7 +10,7 @@ Loops carry a RIFF `smpl` chunk with the loop points, so Godot's WAV importer
 ("Detect From WAV" loop mode) imports them as forward loops.
 
 IDs and variation counts follow `docs/assets/13-audio.md` §2 (SFX-ENG-*, SFX-WIND-SPEED, SFX-GUN-*,
-SFX-AA-FLAK, SFX-MSL-*, SFX-FLARE, SFX-HIT-*, SFX-EXP-AIR/GND-*, warning tones, radio squelch M7-07). Files are named
+SFX-AA-FLAK, SFX-MSL-*, SFX-FLARE, SFX-BOMB-DROP, SFX-HIT-*, SFX-EXP-AIR/GND-*, warning tones, radio squelch M7-07). Files are named
 `sfx_neu_<name>[_<nn>|_loop].wav` (docs/assets/README.md §2) in `assets/audio/sfx/{combat,engines,cockpit,ui}`
 (UI sounds SFX-UI-*: M3-12).
 Gun loops place shots on a circular buffer, so the loop is seamless without a crossfade.
@@ -294,6 +294,22 @@ def flare(variant: int) -> Samples:
     return _normalize(_fade(_mix((1.0, pop), (0.5, hiss)), 0.0, 0.03), -4.0)
 
 
+def bomb_drop(variant: int) -> Samples:
+    """Bomb leaving its rack: metal clunk, then a whistle that falls and fades."""
+    count = _n(0.9)
+    seed = 640 + variant * 3
+    clunk = _mix(
+        (1.0, _mul(_lowpass(_noise(count, seed), 1400.0), _env_exp(count, 0.001, 0.03))),
+        (0.8, _mul(_sine(count, 170.0 + 15.0 * variant), _env_exp(count, 0.001, 0.05))),
+    )
+    phase, whistle = 0.0, []
+    for i in range(count):
+        t = i / RATE
+        phase += 2.0 * math.pi * (1500.0 - 180.0 * variant - 750.0 * t) / RATE
+        whistle.append(math.sin(phase) * min(1.0, t / 0.12) * math.exp(-t / 0.35))
+    return _normalize(_fade(_mix((1.0, clunk), (0.35, whistle)), 0.0, 0.05), -3.0)
+
+
 # --- Hits ------------------------------------------------------------------------------------------
 
 
@@ -512,6 +528,8 @@ def _catalogue() -> dict[str, Callable[[], Samples]]:
     for v in range(3):
         c[f"combat/sfx_neu_msl_launch_{v + 1:02d}.wav"] = lambda v=v: msl_launch(v)
         c[f"combat/sfx_neu_flare_{v + 1:02d}.wav"] = lambda v=v: flare(v)
+    for v in range(2):
+        c[f"combat/sfx_neu_bomb_drop_{v + 1:02d}.wav"] = lambda v=v: bomb_drop(v)
     for v in range(2):
         c[f"combat/sfx_neu_msl_fly_{v + 1:02d}.wav"] = lambda v=v: msl_fly(v)
     for v in range(6):

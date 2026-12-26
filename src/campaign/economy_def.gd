@@ -39,7 +39,7 @@ func modified(base: AircraftDef, state: CampaignState) -> AircraftDef:
 	var copy: AircraftDef = base.duplicate()
 	copy.max_speed += speed_gain * level(state, base.upgrade_id(), "engine")
 	copy.max_hp += hp_gain * level(state, base.upgrade_id(), "armor")
-	copy.power_scale = 1.0 + power_gain * level(state, base.upgrade_id(), "weapons")
+	copy.power_scale = base.power_scale * (1.0 + power_gain * level(state, base.upgrade_id(), "weapons"))
 	return copy
 
 

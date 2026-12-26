@@ -56,7 +56,7 @@ func test_prompt_uses_the_device_variant_or_falls_back() -> void:
 	)
 	# No device variants: the base text.
 	assert_str(InputDevice.prompt(&"TUT_DRONE", InputDevice.Kind.TOUCH)).is_equal(
-		"Shoot down the yellow target drone (follow the marker)"
+		"Shoot down the yellow target drone: fly to the target mark"
 	)
 	InputDevice.active = InputDevice.Kind.TOUCH
 	assert_str(InputDevice.prompt(&"TUT_FIRE")).is_equal("Fire your guns: hold the big button on the right")

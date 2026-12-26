@@ -100,7 +100,7 @@ func test_impact_preview_matches_the_actual_impact() -> void:
 				. override_failure_message("band %d turn %s: preview off by %.2f m" % [band, turn, error])
 				. is_less_equal(3.0)
 			)
-			assert_int(aircraft.bomb_bay.ammo_left).is_equal(7)
+			assert_int(aircraft.bomb_bay.ammo_left).is_equal(13)
 			for c: Dictionary in _bombs.bomb_impact.get_connections():
 				var callable: Callable = c[&"callable"]
 				_bombs.bomb_impact.disconnect(callable)
@@ -115,7 +115,7 @@ func test_bombs_cannot_be_released_in_high_band() -> void:
 	_tick(aircraft)
 	assert_array(reasons).contains_exactly([BombBay.REASON_BAND])
 	assert_int(_bombs.active_count()).is_equal(0)
-	assert_int(aircraft.bomb_bay.ammo_left).is_equal(8)
+	assert_int(aircraft.bomb_bay.ammo_left).is_equal(14)
 	# HUD feedback: the sight shows the band caption and flashes on the refused release.
 	var camera: Camera3D = auto_free(Camera3D.new())
 	add_child(camera)
@@ -224,3 +224,41 @@ func test_bomb_weapon_validation() -> void:
 	bad.blast_radius_m = 0.0
 	bad.release_band_mask = 0
 	assert_int(bad.validate().size()).is_equal(2)
+
+
+func test_every_press_of_the_bomb_button_is_answered() -> void:
+	var aircraft: Aircraft = _spawn()
+	aircraft.projectile_pool = _bombs.projectile_pool
+	aircraft.place(Vector2.ZERO, 0.0, AltitudeBand.Band.MID)
+	var camera: Camera3D = auto_free(Camera3D.new())
+	add_child(camera)
+	camera.global_position = Vector3(0, 500, 400)
+	camera.look_at(Vector3.ZERO)
+	var sight: HudBombSight = auto_free((load(SIGHT) as PackedScene).instantiate())
+	add_child(sight)
+	sight.bind(aircraft, camera, _bombs)
+	sight.advance(DT)
+	assert_bool(sight.on_target).is_false()
+	var gun: CombatTarget = _ground(aircraft.bomb_impact_preview())
+	sight.advance(DT)
+	assert_bool(sight.on_target).is_true()
+	aircraft.bomb_released.emit(7)
+	assert_str(sight.message_text()).is_equal(tr("HUD_BOMB_AWAY"))
+	var muzzle: MuzzleState = MuzzleState.new()
+	muzzle.team = Team.Faction.BLUE
+	muzzle.shooter = aircraft
+	muzzle.origin = gun.ground_pos
+	_bombs.drop(aircraft.bomb_bay.weapon, muzzle, 0.001)
+	_bombs.step(DT)
+	assert_str(sight.message_text()).is_equal(tr("HUD_BOMB_HIT"))
+	muzzle.origin = gun.ground_pos + Vector2(500.0, 0.0)
+	_bombs.drop(aircraft.bomb_bay.weapon, muzzle, 0.001)
+	_bombs.step(DT)
+	assert_str(sight.message_text()).is_equal(tr("HUD_BOMB_MISS"))
+	aircraft.bomb_bay.ammo_left = 0
+	aircraft.input_source = PressSecondary.new(aircraft.tick, 0.0)
+	_tick(aircraft)
+	assert_str(sight.message_text()).is_equal(tr("HUD_BOMBS_EMPTY"))
+	sight.advance(HudBombSight.MESSAGE_S + DT)
+	assert_str(sight.message_text()).is_empty()
+	assert_bool(sight.on_target).is_false()

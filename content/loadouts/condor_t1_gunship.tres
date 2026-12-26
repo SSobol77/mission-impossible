@@ -5,8 +5,8 @@
 [resource]
 script = ExtResource("1_def")
 id = &"condor_t1_gunship"
-name_key = &"LOADOUT_BOMBER_T2_GUNSHIP"
+name_key = &"LOADOUT_CONDOR_GUNSHIP"
 primary_weapon_id = &"quad_mg"
 secondary_weapon_id = &"bomb_250"
-secondary_ammo = 6
+secondary_ammo = 12
 special_charges = 3

@@ -1,8 +1,8 @@
 [gd_resource type="Resource" script_class="AircraftDef" load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://src/data/aircraft_def.gd" id="1_def"]
-[ext_resource type="Resource" path="res://content/loadouts/fighter_t1_standard.tres" id="10_lo"]
-[ext_resource type="Resource" path="res://content/loadouts/fighter_t1_flares.tres" id="11_lo"]
+[ext_resource type="Resource" path="res://content/loadouts/biplane_t1_standard.tres" id="10_lo"]
+[ext_resource type="Resource" path="res://content/loadouts/biplane_t1_flares.tres" id="11_lo"]
 
 [ext_resource type="PackedScene" path="res://assets/aircraft/blue/biplane_t1/ac_blu_biplane_t1.glb" id="visual"]
 [ext_resource type="PackedScene" path="res://assets/aircraft/blue/biplane_t1/ac_blu_biplane_t1_lod1.glb" id="lod1_model"]
@@ -21,13 +21,13 @@ model_lod1 = ExtResource("lod1_model")
 wreck_scene = ExtResource("wreck_model")
 hardpoints = PackedVector3Array(1.8, -0.5, -0.3, 2.8, -0.4, -0.3)
 is_drone = false
-min_speed = 40.0
-cruise_speed = 70.0
-max_speed = 105.0
+min_speed = 30.0
+cruise_speed = 53.0
+max_speed = 76.0
 acceleration = 18.0
 deceleration = 22.0
 speed_return_rate = 8.0
-max_turn_rate = 140.0
+max_turn_rate = 142.0
 turn_factor_at_min_speed = 0.8
 turn_factor_at_max_speed = 0.7
 turn_response_time = 0.1
@@ -46,10 +46,11 @@ roll_shift = 22.0
 max_hp = 85
 armor = 1
 collision_radius = 5.5
+power_scale = 0.9
 radar_range = 700.0
 primary_weapon_id = &"twin_mg"
 secondary_weapon_id = &"ir_missile"
-secondary_ammo = 4
+secondary_ammo = 2
 special_ability_id = &"flares"
-special_charges = 3
+special_charges = 4
 loadouts = Array[Resource]([ExtResource("10_lo"), ExtResource("11_lo")])

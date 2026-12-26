@@ -70,7 +70,7 @@ class GenSfxTest(unittest.TestCase):
 
     def test_catalogue_size_and_variations(self) -> None:
         names = [p.name for p in self.files]
-        self.assertEqual(len(names), 95)
+        self.assertEqual(len(names), 97)
         for prefix, count in (
             ("sfx_neu_hit_metal_", 6),
             ("sfx_neu_hit_player_", 6),

@@ -52,7 +52,7 @@ func test_generated_sfx_are_48k_mono_and_loops_detected() -> void:
 			var expect_loop: bool = file.ends_with("_loop.wav")
 			var is_loop: bool = stream.loop_mode == AudioStreamWAV.LOOP_FORWARD
 			assert_bool(is_loop).override_failure_message(file).is_equal(expect_loop)
-	assert_int(wavs).is_equal(83)
+	assert_int(wavs).is_equal(85)
 
 
 func test_engine_pitch_follows_speed_and_throttle() -> void:

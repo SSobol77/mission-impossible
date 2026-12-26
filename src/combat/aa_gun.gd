@@ -90,6 +90,9 @@ func _rise_to(target: CombatTarget) -> void:
 ## while it stays valid to avoid flicking between equidistant targets.
 ## A decoy in range (M4-08) takes over from a real aircraft.
 func _select_target(targets: Array[CombatTarget]) -> CombatTarget:
+	# A decoy that burnt out unhurt has left the pool but is still "alive".
+	if current_target != null and not targets.has(current_target):
+		current_target = null
 	if current_target == null or not current_target.is_decoy or not _is_valid_target(current_target):
 		var decoy: CombatTarget = nearest_decoy(gun.weapon.range_m, gun.weapon)
 		if decoy != null:

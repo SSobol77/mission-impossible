@@ -21,7 +21,7 @@
   "UNIT_RED_AIRFIELD": "Lotnisko Niebieskich",
   "MISSION_TEMPLATE_BRIEFING": "Niebieskie myśliwce i dwa działka plot. trzymają północny grzbiet. Zniszcz je, a potem sprawdź zachodni punkt trasy.",
   "MISSION_M00_BRIEFING": "Witaj w klanie Czerwonych, pilocie. Dziś uczysz się latać i walczyć: skręty, ciąg, zmiana pułapu, strzelanie do drona-celu, a na koniec zniszczenie jednego działka plot. Niebieskich ze średniego pułapu.",
-  "TUT_AA": "Zniszcz działko plot. Niebieskich: zanurkuj na nie i strzelaj, pociski lecą w kierunku lotu",
+  "TUT_AA": "Zniszcz działko Niebieskich: leć do znacznika celu, zanurkuj na nie i strzelaj",
   "AIRCRAFT_BLUE_SCOUT_T1": "Zwiadowca Czerwonych Szakal",
   "DRONE_RED_WATCHER": "Dron obserwacyjny Niebieskich Strażnik",
   "DRONE_RED_HORNET": "Dron kamikaze Niebieskich Szerszeń",
@@ -109,7 +109,7 @@
   "MISSION_M21_BRIEFING": "Misja poboczna. Niebiescy ukryli dwa magazyny na nizinie za Zielonym Płaskowyżem. Przeleć nad płaskowyżem, ucisz działka na jego północnej krawędzi i zniszcz magazyny. Zbocza zatrzymują pociski i rakiety, więc w drodze do celu trzymaj się nisko za nimi. Po pewnym czasie nadlecą myśliwce Niebieskich.",
   "MSG_M21_FIGHTERS": "Myśliwce Niebieskich z północnego wschodu!",
   "MISSION_M22_BRIEFING": "Misja poboczna. Zielony Płaskowyż jest nasz, a na szczycie stoi teraz nasz magazyn. Niebiescy wysyłają dwie fale bombowców z eskortą myśliwców, najpierw z północy, potem z zachodu. Misja kończy się porażką, gdy do magazynu dolecą trzy bombowce. Leci z tobą dwóch skrzydłowych. Nalot prowadzi dron Obserwator: zestrzel go.",
-  "MISSION_M23_BRIEFING": "Misja poboczna. Kolumna ciężarówek i ciężkich czołgów Niebieskich jedzie dnem Doliny Śmierci z północy na południe. Zniszcz jedenaście z szesnastu pojazdów; jeśli sześć dotrze do południowego wyjazdu, front dostanie zaopatrzenie. Na czołgi potrzebujesz bomb lub rakiet. Doliny pilnują dwie pary działek przeciwlotniczych, a grzbiety cię przed nimi osłonią.",
+  "MISSION_M23_BRIEFING": "Misja poboczna. Kolumna ciężarówek i ciężkich czołgów Niebieskich jedzie dnem Doliny Śmierci z północy na południe. Zniszcz dziewięć z szesnastu pojazdów; jeśli osiem dotrze do południowego wyjazdu, front dostanie zaopatrzenie. Na czołgi potrzebujesz bomb lub rakiet. Doliny pilnują dwie pary działek przeciwlotniczych, a grzbiety cię przed nimi osłonią.",
   "OBJ_M23_FIGHTERS": "Zestrzel myśliwce Niebieskich",
   "MSG_M23_FIGHTERS": "Myśliwce Niebieskich nad zachodnim grzbietem!",
   "MISSION_M24_BRIEFING": "Misja poboczna. Niebiescy budują tajną bazę w Dolinie Śmierci. Sfotografuj cztery miejsca: magazyn pośrodku, radar na północy, obóz na zachodzie i zbiorniki paliwa na wschodzie. Północy pilnuje SAM naprowadzany radarem. Skały zatrzymują jego rakiety i zasłaniają mu widok, więc leć za grzbietami."

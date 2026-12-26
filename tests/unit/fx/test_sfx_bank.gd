@@ -26,6 +26,7 @@ const EXPECTED: Dictionary[StringName, int] = {
 	&"SFX-MSL-LAUNCH": 3,
 	&"SFX-MSL-FLY": 2,
 	&"SFX-FLARE": 3,
+	&"SFX-BOMB-DROP": 2,
 	&"SFX-HIT-METAL": 6,
 	&"SFX-HIT-PLAYER": 6,
 	&"SFX-EXP-AIR-S": 4,
@@ -57,7 +58,7 @@ func test_catalogue_matches_spec_and_files_exist() -> void:
 			assert_bool(ResourceLoader.exists(path)).override_failure_message(path).is_true()
 		total += EXPECTED[id]
 	assert_int(SfxBank.ids().size()).is_equal(EXPECTED.size())
-	assert_int(total).is_equal(83)
+	assert_int(total).is_equal(85)
 
 
 func test_loops_and_one_shots_are_imported_accordingly() -> void:

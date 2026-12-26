@@ -166,9 +166,10 @@ func _is_lifted() -> bool:
 	return aircraft.relief() != null or flight.position.y > flight.bands.height_of(attack_band) + LIFTED_M
 
 
-## Low over a hill a bomb falls short of `break_off_m` (M8-34): there the run goes on to half the bomb's throw.
+## Low over a hill (M8-34) and from a slow bomber (M8-39) a bomb falls short of `break_off_m`: then the run goes on to
+## half the bomb's throw.
 func _bomb_break_off(throw_m: float) -> float:
-	return break_off_m if aircraft.relief() == null else minf(break_off_m, throw_m * 0.5)
+	return minf(break_off_m, throw_m * 0.5)
 
 
 ## True while glide bombs (`WeaponDef.guided`) released by this aircraft are still falling: they
