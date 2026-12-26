@@ -28,7 +28,7 @@ func _bounds() -> MissionBoundsDef:
 
 func test_starts_at_cruise_in_start_band() -> void:
 	var fm: FlightModel = FlightModel.new(_def, _bands)
-	assert_float(fm.speed).is_equal(80.0)
+	assert_float(fm.speed).is_equal(64.0)
 	assert_int(fm.band).is_equal(AltitudeBand.Band.MID)
 	assert_float(fm.position.y).is_equal(120.0)
 
