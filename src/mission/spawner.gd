@@ -323,6 +323,12 @@ func group_of(node: Node3D) -> StringName:
 	return unit.group_id if unit != null else &""
 
 
+## Spawn marker at which `node` was spawned (&"" = not spawned here).
+func marker_of(node: Node3D) -> StringName:
+	var unit: SpawnedUnit = _by_node.get(node, null)
+	return unit.marker_id if unit != null else &""
+
+
 func pooled_count(def: Resource) -> int:
 	var free: Array = _pools.get(def, [])
 	return free.size()

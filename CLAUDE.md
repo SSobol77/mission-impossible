@@ -93,7 +93,7 @@ CAPTURE_SECONDS=45 xvfb-run -a godot --rendering-driver opengl3 --fixed-fps 30 -
 python3 tools/gen_cinematics.py [--check]  # M7-11 real-time cinematics content/cinematics/*.tres (intro, act intros/outros, finale, trailer)
 PROBE_TIER=low xvfb-run -a godot --rendering-driver opengl3 --resolution 1280x720 --path . res://tools/probe_cinematics.tscn  # cinematic frame times vs tier budget; PROBE_CINEMATICS=intro,finale PROBE_SCREENSHOT_DIR=/tmp/cin
 tools/capture_trailer.sh /tmp/trailer.mp4 [1920x1080] [60]  # store trailer: Movie Maker capture of the trailer cinematic + ffmpeg H.264; CINEMATIC=<id> CAPTURE_LOCALE=pl
-python3 tools/gen_sfx.py [--check]      # procedural SFX library, 95 WAVs (assets/audio/sfx/{combat,engines,cockpit,ui})
+python3 tools/gen_sfx.py [--check]      # procedural SFX library, 97 WAVs (assets/audio/sfx/{combat,engines,cockpit,ui})
 python3 tools/gen_music.py [--check] [--only act1,menu]  # M7-06 adaptive soundtrack: 4-stem act tracks, menu, briefing, stingers (OGG via ffmpeg; --check needs only numpy)
 python3 tools/gen_icons.py [--check]    # icon set v1, 69 SVGs (assets/ui/icons)
 tools/capture_store_screenshots.sh [build/store]   # M8-05 store screenshots (4 devices x en/pl) + Play feature graphic; python3 tools/store_assets.py --check-listing | --check-shots DIR

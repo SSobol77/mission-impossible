@@ -21,6 +21,8 @@ extends Node3D
 
 ## `hits` = ground units damaged by this bomb.
 signal bomb_impact(at: Vector2, weapon: WeaponDef, hits: int)
+## The same impact for the aircraft that dropped the bomb (HUD message); null when it is gone.
+signal bomb_landed(shooter: Node, hits: int)
 
 const PHYSICS_PRIORITY: int = 100
 const HIDDEN: Transform3D = Transform3D(Basis(Vector3.ZERO, Vector3.ZERO, Vector3.ZERO), Vector3.ZERO)
@@ -283,6 +285,7 @@ func _impact(slot: int, at: Vector2) -> void:
 			hits += 1
 	impacts_total += 1
 	bomb_impact.emit(at, weapon, hits)
+	bomb_landed.emit(shooter, hits)
 
 
 func _release(i: int) -> void:

@@ -109,6 +109,11 @@
 - The radar lies inside the stick, 4 dp from the side and the bottom edge; pause and view stand 10 dp from the side edge. The inner ring (57 % of
   the radius) takes the stick; touches outside it are not consumed.
 - Off-screen target indicators at screen edges, colour-coded (red enemy, yellow objective, blue ally); they keep clear of texts and controls.
+- Units to destroy (M8-38): a tutorial step or a destroy objective marks its units (up to four, nearest first) with a red bracket and
+  the distance at their real height, a red arrow at the edge while they are out of view, and a mark at the rim of the radar and on the
+  compass at any distance.
+- Second button (M8-38): it carries the name of the weapon (bombs, missiles, decoy) and the number left, is dimmed when empty and
+  pulses while a bomb would hit. The bomb sight answers every press: "Bomb away", hit or missed, "No bombs left".
 - Gunsight (M8-10, `HudGunsight`): a ring on the flight path, along which the guns fire (M8-12), at a fixed place on the screen because the guns
   reach 650 m and the view about 30 m ahead. The diamond shows the lead direction at the same distance: turn until
   it is inside the ring. Double ring and red = a round fired now hits. ▲ / ▼ with metres = the target is too high

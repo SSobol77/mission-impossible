@@ -81,6 +81,21 @@ func test_special_button_shows_what_it_does() -> void:
 	assert_bool(controls._special_ready).is_false()
 
 
+func test_second_button_names_the_weapon_and_counts_it() -> void:
+	_open(MISSION)
+	var menu: SandboxMenu = _menu()
+	menu.enable_touch(false)
+	var controls: TouchControls = menu.touch_controls
+	var aircraft: Aircraft = _sandbox.aircraft
+	aircraft.swap_definition(load("res://content/aircraft/blue_bomber_t1.tres") as AircraftDef)
+	controls._process(0.1)
+	assert_str(controls.label_key(TouchLayout.TouchButton.SECONDARY)).is_equal("TOUCH_BOMBS")
+	assert_str(controls.caption(TouchLayout.TouchButton.SECONDARY)).ends_with(" %d" % aircraft.bomb_bay.ammo_left)
+	aircraft.swap_definition(load("res://content/aircraft/blue_fighter_t1.tres") as AircraftDef)
+	controls._process(0.1)
+	assert_str(controls.label_key(TouchLayout.TouchButton.SECONDARY)).is_equal("TOUCH_MISSILES")
+
+
 func _press(state: TouchState, finger: int, at: Vector2) -> void:
 	var touch: InputEventScreenTouch = InputEventScreenTouch.new()
 	touch.index = finger
@@ -167,8 +182,8 @@ func test_instruments_show_the_values_of_the_aircraft() -> void:
 	assert_str(hud.pilot_hud.status.speed_text()).is_equal("SPEED: 360 km/h")
 	assert_str(hud.pilot_hud.status.height_text()).is_equal("120 m")
 	assert_str(hud.pilot_hud.status.band_text()).is_equal("Band MID")
-	assert_float(ThrustGauge.thrust_of(aircraft.definition, -1.0)).is_equal_approx(50.0 / 120.0, 0.001)
-	assert_float(ThrustGauge.thrust_of(aircraft.definition, 0.0)).is_equal_approx(80.0 / 120.0, 0.001)
+	assert_float(ThrustGauge.thrust_of(aircraft.definition, -1.0)).is_equal_approx(40.0 / 92.0, 0.001)
+	assert_float(ThrustGauge.thrust_of(aircraft.definition, 0.0)).is_equal_approx(64.0 / 92.0, 0.001)
 	assert_float(ThrustGauge.climb_y(0.0)).is_equal(ThrustGauge.MIDDLE)
 	assert_float(ThrustGauge.climb_y(50.0)).is_less(ThrustGauge.MIDDLE)
 

@@ -391,6 +391,21 @@ def flares() -> Image.Image:
     return drawn((132, 124), paint, PICTOGRAM)
 
 
+def bomb() -> Image.Image:
+    """Bomb that falls nose down, with its tail fins."""
+
+    def paint(draw: ImageDraw.ImageDraw, scale: int) -> None:
+        def shape(points: list[tuple[float, float]]) -> None:
+            draw.polygon([(x * scale, y * scale) for x, y in points], fill=255)
+
+        draw.ellipse([v * scale for v in (36, 36, 84, 128)], fill=255)
+        shape([(50, 44), (70, 44), (66, 14), (54, 14)])
+        shape([(50, 40), (30, 24), (30, 4), (52, 20)])
+        shape([(70, 40), (90, 24), (90, 4), (68, 20)])
+
+    return drawn((120, 132), paint, PICTOGRAM)
+
+
 def view() -> Image.Image:
     """Camera view: an eye."""
 
@@ -453,6 +468,7 @@ def build() -> dict[str, Image.Image]:
         "map_rim": map_rim(),
         "headset": headset(),
         "icon_flares": flares(),
+        "icon_bomb": bomb(),
         "icon_view": view(),
         "star": solid(source, (2592, 58, 2658, 122)),
         "star_empty": solid(source, (2800, 58, 2866, 122)),

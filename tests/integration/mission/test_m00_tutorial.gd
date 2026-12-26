@@ -138,6 +138,14 @@ func test_prompts_follow_the_active_input_device() -> void:
 	TranslationServer.set_locale("en")
 
 
+## The unit to destroy has a mark: on screen or as an arrow at the edge, from wherever the player is (M8-38).
+func _assert_target_is_marked(group_id: StringName) -> void:
+	var wanted: Array[Node3D] = _hud.contacts.objective_units
+	assert_int(wanted.size()).is_equal(1)
+	assert_str(String(_controller.spawner.group_of(wanted[0]))).is_equal(String(group_id))
+	assert_str(_hud.pilot_hud.sight_label._target_text(_sandbox.aircraft)).is_not_empty()
+
+
 func test_full_tutorial_completes_the_mission() -> void:
 	_tick(0.1)
 	_intent(Vector2(-1.0, 0.0))
@@ -172,12 +180,14 @@ func test_full_tutorial_completes_the_mission() -> void:
 	_tick(0.1)
 	assert_int(_controller.spawner.group_alive(&"target_drone")).is_equal(1)
 	assert_str(_hud.prompt_text).contains("target drone")
+	_assert_target_is_marked(&"target_drone")
 	_play_encounter(&"target_drone", AltitudeBand.Band.MID)
 	_tick(0.1)
 	_await_step(&"aa_gun")
 	_tick(0.1)
 	assert_int(_controller.spawner.group_alive(&"red_aa_site")).is_equal(1)
 	assert_str(_hud.prompt_text).contains("dive")
+	_assert_target_is_marked(&"red_aa_site")
 	_play_encounter(&"red_aa_site", AltitudeBand.Band.MID)
 	_tick(0.2)
 	assert_int(_controller.director.objective_state(&"training")).is_equal(ObjectiveDef.State.COMPLETED)

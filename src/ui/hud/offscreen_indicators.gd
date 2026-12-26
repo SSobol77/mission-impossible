@@ -4,6 +4,8 @@
 ## get a diamond. Placement follows the camera every frame (presentation only, ThreatMarkers.place).
 ## Shape differs per kind (arrow + letter / diamond), so colour is never the only cue.
 ## An arrow whose shape or label would cover HUD text (`avoid`) moves inwards along its direction.
+## Units that the active objectives ask to destroy (M8-38) get a red bracket with the distance where they really are,
+## and an arrow at the edge while they are outside the view, in every view.
 ## The unit painted by the player's Mark (M4-01) gets corner brackets while on screen.
 class_name OffscreenIndicators
 extends Control
@@ -12,6 +14,14 @@ const ARROW_SIZE: float = 22.0
 const BAND_LETTERS: PackedStringArray = ["L", "M", "H"]
 ## Ring around an enemy aircraft in the view from behind, where a distant one is only a dot.
 const ENEMY_RING: float = 20.0
+## Half side of the bracket around a unit to destroy, and length of its arms.
+const TARGET_HALF: float = 30.0
+const TARGET_ARM: float = 13.0
+const TARGET_SIGN: String = "✖"
+## An objective marker this close to a marked unit is not drawn: the unit says it better.
+const POINT_AT_UNIT_M: float = 150.0
+## The camera looks along the ground when its axis is flatter than this (sine of the angle).
+const FLAT_VIEW: float = 0.6
 const LABEL_SIZE: int = 25
 const LABEL_GAP: float = 2.0
 const LABEL_OUTLINE: int = 6
@@ -94,24 +104,34 @@ func _draw_shapes() -> void:
 	var height: float = contacts.player.flight.position.y
 	_obstacles = avoid.duplicate()
 	_obstacles.append(aircraft_rect(camera.unproject_position(contacts.player.flight.position), view))
+	# Seen from behind, a mark at the wrong height is far from its unit.
+	var flat: bool = not edge_arrows or absf(camera.global_basis.z.y) < FLAT_VIEW
+	var red: Color = HudContacts.color(HudContacts.Kind.ENEMY)
 	for unit: Node3D in contacts.units:
 		var aircraft: Aircraft = unit as Aircraft
 		if aircraft == null or not HudContacts.unit_alive(unit) or contacts.kind_of(unit) != HudContacts.Kind.ENEMY:
 			continue
-		var level: float = height if edge_arrows else aircraft.flight.position.y
+		if contacts.objective_units.has(unit):
+			continue
+		var level: float = aircraft.flight.position.y if flat else height
 		var placed: Array = ThreatMarkers.place(camera, view, level, aircraft.flight.position)
-		if placed[1] and not edge_arrows:
+		if placed[1] and flat:
 			var middle: Vector2 = placed[0]
-			_batch.add_ring(middle, ENEMY_RING, 2.5, 20, HudContacts.color(HudContacts.Kind.ENEMY))
+			_batch.add_ring(middle, ENEMY_RING, 2.5, 20, red)
 			drawn += 1
 		elif not placed[1] and edge_arrows:
 			var edge: Vector2 = placed[0]
 			var letter: String = BAND_LETTERS[aircraft.combat_target.band]
-			_arrow(edge, view, font, HudContacts.color(HudContacts.Kind.ENEMY), letter, aircraft.flight.position)
+			_arrow(edge, view, font, red, letter, aircraft.flight.position)
+	for unit: Node3D in contacts.objective_units:
+		if HudContacts.unit_alive(unit):
+			_draw_target(unit, view, font, red)
 	_draw_mark(view, height)
 	for marker_id: StringName in contacts.objective_points:
 		var ground: Vector2 = contacts.objective_points[marker_id]
-		var level: float = height if edge_arrows else 0.0
+		if _is_at_target(ground):
+			continue
+		var level: float = 0.0 if flat else height
 		var world: Vector3 = Vector3(ground.x, level, ground.y)
 		var placed: Array = ThreatMarkers.place(camera, view, level, world)
 		var color: Color = HudContacts.color(HudContacts.Kind.OBJECTIVE)
@@ -128,6 +148,38 @@ func _draw_shapes() -> void:
 			_arrow(edge_point, view, font, color, "◆", world)
 
 
+## Unit to destroy: bracket and distance at its place on screen, else an arrow at the edge.
+func _draw_target(unit: Node3D, view: Vector2, font: Font, color: Color) -> void:
+	var world: Vector3 = HudContacts.unit_position(unit)
+	var placed: Array = ThreatMarkers.place(camera, view, world.y, world)
+	var at: Vector2 = placed[0]
+	if not placed[1]:
+		_arrow(at, view, font, color, TARGET_SIGN, world)
+		return
+	_add_bracket(at, TARGET_HALF, TARGET_ARM, 7.0, Color(UiTheme.INK, 0.55))
+	_add_bracket(at, TARGET_HALF, TARGET_ARM, 3.5, color)
+	_batch.add_circle(at, 4.0, 12, color)
+	var line: TextLine = shaped(font, distance_text(contacts.player.flight.position.distance_to(world)))
+	var below: Vector2 = at + Vector2(-line.get_size().x * 0.5, TARGET_HALF + LABEL_GAP)
+	_texts.append([line, below, color])
+	drawn += 1
+
+
+func _is_at_target(point: Vector2) -> bool:
+	for unit: Node3D in contacts.objective_units:
+		var place: Vector3 = HudContacts.unit_position(unit)
+		if point.distance_to(Vector2(place.x, place.z)) <= POINT_AT_UNIT_M:
+			return true
+	return false
+
+
+func _add_bracket(at: Vector2, half: float, arm: float, width: float, color: Color) -> void:
+	for corner: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+		var c: Vector2 = at + corner * half
+		_batch.add_polyline(PackedVector2Array([c - Vector2(corner.x * arm, 0.0), c]), width, color)
+		_batch.add_polyline(PackedVector2Array([c, c - Vector2(0.0, corner.y * arm)]), width, color)
+
+
 ## Corner brackets around the marked unit when it is on screen.
 func _draw_mark(view: Vector2, height: float) -> void:
 	var marked: CombatTarget = contacts.marked_target()
@@ -141,12 +193,7 @@ func _draw_mark(view: Vector2, height: float) -> void:
 		return
 	var at: Vector2 = placed[0]
 	var color: Color = HudContacts.color(HudContacts.Kind.OBJECTIVE)
-	var d: float = 26.0
-	var arm: float = 10.0
-	for corner: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
-		var c: Vector2 = at + corner * d
-		_batch.add_polyline(PackedVector2Array([c - Vector2(corner.x * arm, 0.0), c]), 3.0, color)
-		_batch.add_polyline(PackedVector2Array([c, c - Vector2(0.0, corner.y * arm)]), 3.0, color)
+	_add_bracket(at, 26.0, 10.0, 3.0, color)
 	drawn += 1
 
 

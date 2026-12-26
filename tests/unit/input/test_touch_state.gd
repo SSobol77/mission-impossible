@@ -196,3 +196,15 @@ func test_there_is_no_manoeuvre_button() -> void:
 			]
 		)
 	)
+
+
+func test_a_tap_between_two_ticks_counts_as_one_press() -> void:
+	var at: Vector2 = _layout.centers[TouchLayout.TouchButton.SECONDARY]
+	_touch(3, at, true)
+	_touch(3, at, false)
+	assert_bool(_src.poll(0).fire_secondary).is_true()
+	assert_bool(_src.poll(1).fire_secondary).is_false()
+	# A tap before the app loses the focus is forgotten.
+	_touch(3, at, true)
+	_state.release_all()
+	assert_bool(_src.poll(2).fire_secondary).is_false()

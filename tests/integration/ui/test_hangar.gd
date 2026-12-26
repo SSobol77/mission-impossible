@@ -84,12 +84,12 @@ func test_loadout_changes_the_definition_and_the_stats() -> void:
 	var standard: float = screen.stat_bar(&"ordnance").value
 	assert_bool(screen.select_loadout(&"bomber_t1_heavy")).is_true()
 	var def: AircraftDef = screen.effective_definition()
-	assert_int(def.secondary_ammo).is_equal(12)
+	assert_int(def.secondary_ammo).is_equal(20)
 	assert_int(def.special_charges).is_equal(0)
 	assert_float(screen.stat_bar(&"ordnance").value).is_greater(standard)
-	assert_str(screen.weapons_text()).contains("×12")
+	assert_str(screen.weapons_text()).contains("×20")
 	# The shared content resource is never modified.
-	assert_int((load(BOMBER) as AircraftDef).secondary_ammo).is_equal(8)
+	assert_int((load(BOMBER) as AircraftDef).secondary_ammo).is_equal(14)
 	assert_bool(screen.select_loadout(&"no_such_loadout")).is_false()
 
 
@@ -129,7 +129,7 @@ func test_bomber_choice_flies_with_bombs() -> void:
 	add_child(sandbox)
 	auto_free(sandbox)
 	assert_str(String(sandbox.aircraft.definition.id)).is_equal("blue_bomber_t1")
-	assert_int(sandbox.aircraft.bomb_bay.ammo_left).is_equal(12)
+	assert_int(sandbox.aircraft.bomb_bay.ammo_left).is_equal(20)
 	assert_object(sandbox.aircraft.turret).is_not_null()
 	assert_object(sandbox.aircraft.bomb_pool).is_not_null()
 

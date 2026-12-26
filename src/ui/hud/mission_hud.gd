@@ -154,7 +154,7 @@ func bind(p_controller: MissionController) -> void:
 	player.definition_changed.connect(func(_def: AircraftDef) -> void: _bind_aircraft_type())
 	_indicators.contacts = contacts
 	_indicators.camera = controller.sandbox.camera_rig.camera
-	bomb_sight.bind(player, controller.sandbox.camera_rig.camera)
+	bomb_sight.bind(player, controller.sandbox.camera_rig.camera, controller.sandbox.bomb_pool)
 	gunsight.bind(player, controller.sandbox.camera_rig.camera)
 	pilot_hud.bind(player, contacts, controller.sandbox.camera_rig.camera, gunsight)
 	_apply_view()
@@ -647,6 +647,7 @@ func _refresh_status() -> void:
 	var missile: bool = player.combat_target.incoming_missiles > 0
 	var pull_up: bool = player.must_pull_up()
 	_warning.set_warning(HudWarningBanner.most_urgent(pull_up, missile, _hp.is_low(), _out_of_bounds))
+	contacts.refresh_objective_units(director.objectives())
 	_refresh_prompt()
 	pilot_hud.sight_label.muted = not _pilot and _radio.visible
 	_indicators.avoid = _text_rects()
@@ -700,6 +701,16 @@ static func tutorial_prompt(runtimes: Array[ObjectiveRuntime]) -> String:
 	return ""
 
 
+## True while a tutorial step asks for a ground target and the aircraft still carries bombs.
+func _bombs_would_help() -> bool:
+	if prompt_text == "" or player.bomb_bay == null or player.bomb_bay.ammo_left <= 0:
+		return false
+	var step: TutorialStepDef = ControlHint.step_of(director.objectives())
+	if step == null or step.check != TutorialStepDef.Check.DESTROY_GROUP:
+		return false
+	return contacts.objective_units.any(func(unit: Node3D) -> bool: return unit is GroundSite)
+
+
 ## Recon camera progress of the photo closest to done ("" when no photo is being taken).
 static func camera_status(runtimes: Array[ObjectiveRuntime]) -> String:
 	var best: float = HudCameraRing.progress_of(runtimes)
@@ -710,6 +721,8 @@ static func camera_status(runtimes: Array[ObjectiveRuntime]) -> String:
 
 func _refresh_prompt() -> void:
 	prompt_text = tutorial_prompt(director.objectives())
+	if _bombs_would_help():
+		prompt_text += "\n" + InputDevice.prompt(&"TUT_BOMBS")
 	if prompt_text == "":
 		prompt_text = camera_status(director.objectives())
 	_show_hint()
@@ -731,6 +744,7 @@ func _show_hint() -> void:
 	var menu: SandboxMenu = _sandbox_menu()
 	if menu != null and menu.controls() != null:
 		menu.controls().set_hint(ControlHint.step_of(director.objectives()), player.flight.effective_band())
+		menu.controls().bombs_wanted = bomb_sight.on_target
 
 
 ## Assigns only on change: a new text re-shapes the label.

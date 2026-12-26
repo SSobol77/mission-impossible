@@ -565,3 +565,33 @@ player down every 15-20 seconds. M02, M09, M13, M15 and M18 are story missions, 
 - [x] The missions still fail when the player does not fight (control run).
 - [x] Balance changes are made only in `.tres` files; the credit curve test still holds.
 - [x] CI flies one of these missions of every act.
+
+## [M8-38] First mission: marked targets, an easier drone, bombs that answer
+labels: type:bug, area:gameplay, prio:P1, size:M
+depends: M8-37
+
+**Scope:** Owner report from a phone: in M00 nothing shows where the anti-aircraft gun is, the drone is very hard to hit, and
+the button "2ND" seems to do nothing although the sight says "Bombs: 3" (the bomb does fall, but unseen and unheard).
+
+**Acceptance criteria**
+- [x] The unit a tutorial step or a destroy objective asks for has a red bracket with its distance where it really is, a red
+  arrow at the edge while it is outside the view, and a mark on the radar and the compass at any distance.
+- [x] The second button names the weapon (bombs, missiles, decoy) and shows how many are left; empty = dimmed.
+- [x] Every press for a bomb is answered: sound and "Bomb away", then hit or missed; "No bombs left"; wrong band.
+- [x] The sight turns red and says "Drop the bomb now!" while a bomb would hit; the tutorial names the button.
+- [x] A short tap between two physics ticks is not lost.
+- [x] A scripted beginner (follows the lead mark of the sight half a second late) shoots the target drone down in less than 45 seconds on average.
+
+## [M8-39] Lower top speeds, every aircraft with its own strengths
+labels: type:feature, area:gameplay, prio:P1, size:L
+depends: M8-38
+
+**Scope:** Owner request: lower the top speed of all aircraft and set the speeds of the aircraft from there, in the hangar and in
+flight; aircraft must differ in speed, toughness, damage and weapon stock.
+
+**Acceptance criteria**
+- [x] The top speed of every aircraft is at least 20 % lower than before.
+- [x] No two aircraft of a side have the same speed, toughness and firepower; the hangar shows the values that fly.
+- [x] The flak, SAM sites and missiles are adjusted to the lower speeds.
+- [x] The scripted pilots win every campaign mission about as often as before.
+- [x] Balance numbers are only in `.tres` files.

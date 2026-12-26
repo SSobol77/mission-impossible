@@ -675,6 +675,7 @@ assets/ui/hud/ui_neu_hud_headset.png | python3 tools/gen_flight_hud_art.py
 assets/ui/hud/ui_neu_hud_star.png | python3 tools/gen_flight_hud_art.py
 assets/ui/hud/ui_neu_hud_star_empty.png | python3 tools/gen_flight_hud_art.py
 assets/ui/hud/ui_neu_hud_watch.png | python3 tools/gen_flight_hud_art.py
+assets/ui/hud/ui_neu_hud_icon_bomb.png | python3 tools/gen_flight_hud_art.py
 assets/ui/hud/ui_neu_hud_icon_bullet.png | python3 tools/gen_flight_hud_art.py
 assets/ui/hud/ui_neu_hud_icon_rocket.png | python3 tools/gen_flight_hud_art.py
 assets/ui/hud/ui_neu_hud_icon_camera.png | python3 tools/gen_flight_hud_art.py
@@ -702,3 +703,5 @@ assets/ui/briefing/ui_red_side_red_fighter_t3.png | res://tools/gen_briefing_art
 assets/ui/briefing/ui_red_side_red_scout_t1.png | res://tools/gen_briefing_art.tscn
 assets/ui/briefing/ui_red_side_red_scout_t2.png | res://tools/gen_briefing_art.tscn
 assets/ui/briefing/ui_red_side_red_scout_t3.png | res://tools/gen_briefing_art.tscn
+assets/audio/sfx/combat/sfx_neu_bomb_drop_01.wav | python3 tools/gen_sfx.py
+assets/audio/sfx/combat/sfx_neu_bomb_drop_02.wav | python3 tools/gen_sfx.py
