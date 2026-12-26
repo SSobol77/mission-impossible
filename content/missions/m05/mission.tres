@@ -9,6 +9,7 @@
 [ext_resource type="Resource" path="res://content/ai/red_bomber.tres" id="6_bomber_ai"]
 [ext_resource type="Resource" path="res://content/aircraft/red_fighter_t1.tres" id="7_red"]
 [ext_resource type="Resource" path="res://content/ai/fighter_pilot.tres" id="8_ai"]
+[ext_resource type="Resource" path="res://content/ai/fighter_recruit.tres" id="91_recruit"]
 [ext_resource type="Resource" path="res://content/ai/wingman.tres" id="9_wingman"]
 [ext_resource type="Resource" path="res://content/units/red_aa_gun.tres" id="10_aa"]
 [ext_resource type="Script" path="res://src/data/mission/escort_unit_def.gd" id="11_escort"]
@@ -82,7 +83,7 @@ id = &"red_wave_1"
 unit = ExtResource("7_red")
 count = 2
 spawn_marker = &"spawn_red_wave_1"
-ai_profile = ExtResource("8_ai")
+ai_profile = ExtResource("91_recruit")
 spawn_at_start = true
 delay_s = 25.0
 interval_s = 4.0
