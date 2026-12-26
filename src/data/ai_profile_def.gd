@@ -19,6 +19,8 @@ extends Resource
 @export_range(1.0, 5.0, 0.05) var radar_reveal_factor: float = 2.0
 
 @export_group("Attack")
+## Seconds the pilot has to be a dot on the player's radar before firing guns or missiles at the player (M8-43).
+@export_range(0.0, 10.0, 0.1, "suffix:s") var radar_warning_s: float = 1.5
 ## 0 = cautious (prefers patrol/intercept), 1 = always presses the attack.
 @export_range(0.0, 1.0, 0.01) var aggression: float = 0.6
 ## Fires the gun while the intercept direction is within this angle of the nose (plus aim error).
@@ -57,6 +59,8 @@ func validate() -> PackedStringArray:
 		errors.append("id must not be empty")
 	if reaction_time < 0.0:
 		errors.append("reaction_time must be >= 0")
+	if radar_warning_s < 0.0:
+		errors.append("radar_warning_s must be >= 0")
 	if aim_error_deg < 0.0:
 		errors.append("aim_error_deg must be >= 0")
 	for value: float in [aggression, flare_chance, break_off_hp_ratio]:

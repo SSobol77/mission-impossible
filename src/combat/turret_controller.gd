@@ -41,6 +41,8 @@ func update(
 ) -> int:
 	var rear: Vector2 = rear_of(muzzle.forward)
 	target = AimSolver.pick_target(muzzle, rear, gun.weapon, arc_deg * 0.5, gun.weapon.range_m, targets)
+	if target != null and not target.is_fair_from(target.ground_pos.distance_to(muzzle.origin)):
+		target = null
 	_muzzle.origin = muzzle.origin
 	_muzzle.velocity = muzzle.velocity
 	_muzzle.band = muzzle.band

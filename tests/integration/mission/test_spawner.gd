@@ -95,6 +95,9 @@ func test_prewarm_parks_hidden_silent_instances_sized_by_groups() -> void:
 			assert_bool(unit.visible).is_false()
 			assert_int(unit.process_mode).is_equal(Node.PROCESS_MODE_DISABLED)
 			assert_bool(unit.get(&"active")).is_false()
+		if child is Aircraft:
+			var shared: AircraftDef = load(RED_FIGHTER)
+			assert_float((child as Aircraft).definition.max_speed).is_less(shared.max_speed)
 	# A second prewarm with the same groups creates nothing new.
 	_spawner.prewarm([fighters, more, guns])
 	assert_int(_spawner.instances_created).is_equal(9)

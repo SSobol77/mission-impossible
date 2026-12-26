@@ -462,7 +462,7 @@ func _create(def: Resource) -> Node3D:
 
 func _create_aircraft(def: AircraftDef) -> Aircraft:
 	var aircraft: Aircraft = AIRCRAFT_SCENE.instantiate()
-	aircraft.definition = def
+	aircraft.definition = AiTuningDef.enemy(def) if def.team == Team.Faction.RED else def
 	aircraft.mission_bounds = bounds
 	aircraft.name = "%s_%d" % [def.id, instances_created]
 	unit_parent.add_child(aircraft)

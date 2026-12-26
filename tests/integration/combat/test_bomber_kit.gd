@@ -180,6 +180,24 @@ func test_fall_time_and_prediction_formula() -> void:
 	assert_vector(at).is_equal_approx(Vector2(10, -60 * sqrt(2.0)), Vector2(1e-3, 1e-3))
 
 
+func test_rear_turret_waits_until_the_player_can_see_the_bomber_on_the_radar() -> void:
+	var bomber: Aircraft = _spawn()
+	bomber.place(Vector2.ZERO, 0.0, AltitudeBand.Band.MID)
+	bomber.input_source = NullInputSource.new()
+	var player: Aircraft = _spawn(RED_FIGHTER)
+	player.place(Vector2(0, 300), 0.0, AltitudeBand.Band.MID)
+	player.input_source = NullInputSource.new()
+	player.combat_target.is_player = true
+	player.combat_target.radar_range = 300.0
+	for i: int in 30:
+		_tick(bomber)
+	assert_int(bomber.turret.gun.rounds_fired_total).is_equal(0)
+	player.place(Vector2(0, 200), 0.0, AltitudeBand.Band.MID)
+	for i: int in 30:
+		_tick(bomber)
+	assert_int(bomber.turret.gun.rounds_fired_total).is_greater(0)
+
+
 func test_rear_turret_engages_only_inside_its_arc() -> void:
 	var bomber: Aircraft = _spawn()
 	bomber.place(Vector2.ZERO, 0.0, AltitudeBand.Band.MID)

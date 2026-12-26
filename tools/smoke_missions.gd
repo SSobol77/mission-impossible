@@ -23,7 +23,7 @@ enum Pass { RECORD, REPLAY }
 
 const MISSIONS_DIR: String = "res://content/missions"
 const SCENE: String = "res://src/mission/mission_sandbox.tscn"
-const PROFILE: String = "res://content/ai/fighter_pilot.tres"
+const PROFILE: String = "res://content/ai/scripted_pilot.tres"
 ## Runs after every gameplay node (director: 200), so the hash sees a completed tick.
 const HARNESS_PRIORITY: int = 10000
 ## Hash quantisation (docs/09-testing-qa.md §2).

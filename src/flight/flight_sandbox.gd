@@ -52,6 +52,7 @@ func _ready() -> void:
 		combat_fx.relief = relief
 	aircraft.add_to_group(&"player_aircraft")
 	projectile_pool.band_heights = aircraft.band_heights
+	aircraft.combat_target.is_player = true
 	projectile_pool.register_target(aircraft.combat_target)
 	aircraft.projectile_pool = projectile_pool
 	missile_pool.band_heights = aircraft.band_heights
