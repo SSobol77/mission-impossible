@@ -9,6 +9,7 @@ name_key = &"WEAPON_TWIN_MG"
 kind = 0
 damage = 8.0
 damage_type = 0
+barrels = 2
 fire_rate = 14.0
 range_m = 650.0
 projectile_speed = 600.0

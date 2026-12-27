@@ -719,3 +719,76 @@ depends: M8-48
 - [x] Falcon, Goshawk, Condor and Stork have a two-tone camouflage, clan badges and clear glass; Falcon and Goshawk have soot behind the exhausts.
 - [x] The Red paint of these aircraft works the same way.
 - [x] No additional draw calls.
+
+## [M8-50] Clan badges in the middle of the fuselage, clean hangar shadow
+labels: type:bug, area:art, prio:P1, size:S
+depends: M8-49
+
+**Scope:** Owner report: the badge on the fuselage of the large bomber sat too high, near its back. Check every other Blue and Red aircraft. The hangar shadow showed steps on the owner's computer.
+
+**Acceptance criteria**
+- [x] The badge lies in the middle of the fuselage side and of the wing on every aircraft with an atlas; a test measures it on the model.
+- [x] The palette aircraft of both clans were compared from four sides; their badges were right.
+- [x] The hangar shadow is smooth and belongs to the shown aircraft with the Vulkan and the Compatibility renderer.
+- [x] The aircraft in the hangar are as bright with Vulkan as with the Compatibility renderer.
+
+## [M8-51] Red aircraft: autumn camouflage
+labels: type:feature, area:art, prio:P2, size:M
+depends: M8-50
+
+**Scope:** Owner request: the Red aircraft are too red; give them a camouflage closer to the ground, in autumn colours with red motifs.
+
+**Acceptance criteria**
+- [x] Every Red aircraft wears ochre, brown and olive patches with rust red ones between them and a sand-coloured underside, in the Blue and in the Red campaign.
+- [x] The canopy, badges, orange identification bands and metal parts keep their colours.
+- [x] Red and Blue aircraft can still be told apart (`tools/check_silhouettes.py`, orange bands).
+- [x] The colours are the same with the Vulkan and the Compatibility renderer; no additional draw calls or textures.
+
+## [M8-52] Blue aircraft: winter splinter camouflage
+labels: type:feature, area:art, prio:P2, size:S
+depends: M8-51
+
+**Scope:** Owner request with a picture: all Blue aircraft get the tones and colours of the picture, a splinter camouflage in light, middle and dark grey-blue.
+
+**Acceptance criteria**
+- [x] Every Blue aircraft wears straight-edged splinters in the three tones measured in the picture, a pale grey-blue underside and a few yellow maintenance marks, in the Blue and in the Red campaign.
+- [x] The clan badge stays readable on every splinter (dark disc behind it).
+- [x] Canopy, propellers, wood and engines keep their colours.
+- [x] The colours are the same with the Vulkan and the Compatibility renderer; no additional draw calls or textures.
+
+## [M8-53] Aircraft show the arms they fire
+labels: type:bug, area:art, prio:P1, size:L
+depends: M8-52
+
+**Scope:** Owner report: missiles and bombs float beside the aircraft, guns are not visible, and the arms on the model and the numbers in the hangar do not match the fight. In the hangar the aircraft floats when it is brought closer.
+
+**Acceptance criteria**
+- [x] Every missile hangs on a pylon under the wing, on all aircraft of both clans, as many as are really carried (before: at most four).
+- [x] Bombers carry their bombs inside; the doors of the bay open when a bomb falls.
+- [x] Fixed guns have as many barrels as fire, tracers leave the barrels, turrets are visible and turn to their target.
+- [x] A test compares model, definition and every loadout of every aircraft; the hangar shows guns, turrets, stores and flares of the flown definition.
+- [x] The wheels stay on the turntable of the hangar at every zoom.
+
+## [M8-54] Equal rosters, distinct firepower, the Condor as a citadel
+labels: type:feature, area:gameplay, prio:P1, size:M
+depends: M8-53
+
+**Scope:** Owner request: both clans have the same number of scouts, fighters and bombers with standard arms per type, firepower differs between the types, and the large bomber is a hard-to-destroy citadel that shoots in all directions and drops bombs.
+
+**Acceptance criteria**
+- [x] Blue and Red have 14 types each (4 scouts, 6 fighters, 4 bombers) with the same arms per type; a test compares them.
+- [x] Falcon (six machine guns) and Goshawk (two cannon) have guns of their own; every bomber has turrets.
+- [x] The Condor has the most HP and armour and a turret without a blind side; a test fires in four directions.
+- [x] The campaign missions stay winnable in the scripted probes.
+
+## [M8-55] Guns sit where real aircraft carry them
+labels: type:bug, area:art, prio:P1, size:M
+depends: M8-54
+
+**Scope:** Owner report with pictures: the guns of the Red Hammer lie on the canopy and the four front guns of the bombers stick out too high on the fuselage. Check in public sources where comparable real aircraft carry their guns and place them there, on all aircraft of both clans.
+
+**Acceptance criteria**
+- [x] No fixed gun of any aircraft lies on, over or beside the canopy or floats beside the skin; a test measures every barrel on its model.
+- [x] Bombers have two short barrels low in the nose and, with four front guns, two more in blisters below the cockpit; the Condor's first pair is a mount in its glazed nose.
+- [x] The Hammer has its guns in the wings, the Blue T1 fighter in the engine cowling, the jets low on the sides of the nose.
+- [x] docs/04 names the real aircraft and sources behind each place; damage, range and rate of fire are unchanged.

@@ -10,7 +10,7 @@ in code. Units: speed m/s (world units = metres), turn rate deg/s, HP abstract.
 | Min / cruise / max speed (M8-39) | 46 / 74 / 108 | 40 / 64 / 92 | 32 / 48 / 66 |
 | Max turn rate (at cruise) | 96 | 110 | 56 |
 | HP / armor | 60 / 0 | 100 / 2 | 220 / 5 |
-| Primary | Light MG (6 dmg, 12 rps, 600 m) | Twin MG (8 dmg, 14 rps, 650 m) | Twin MG (or four guns, 20 rps) + rear turret auto (6 dmg, 8 rps, 500 m, 120° arc) |
+| Primary | Light MG (6 dmg, 12 rps, 600 m) | Twin MG (8 dmg, 14 rps, 650 m) | Twin MG (or four guns, 20 rps) + 1 or 2 automatic turrets (6 dmg, 8 rps, 500 m, arcs below) |
 | Secondary | — | IR missiles ×4 (60 dmg, lock 1.2 s, ±1 band) | Bombs ×8 (120 dmg, 25 m radius, LOW/MID only) |
 | Special | Recon Camera (hold 1.5 s within 250 m), Mark (cd 12 s) | Flares ×3 (break lock) | Bomb sight (ground impact preview) |
 | Radar range | 1,200 m | 800 m | 600 m |
@@ -25,31 +25,36 @@ aircraft has its own speed, toughness, damage and weapon stock. *Power* is `Airc
 weapon it carries as a share of the weapon's own damage; campaign upgrades multiply it. The hangar bars, the line
 "km/h · HP · power" and the flight model read the same definition, so what the hangar shows is what flies.
 
-| Aircraft (`id`) | Speed min / cruise / max | Turn | HP / armour | Power | Missiles or bombs | Flares | Radar |
-|---|---|---|---|---|---|---|---|
-| `blue_scout_t1` | 46 / 74 / 108 | 96 | 60 / 0 | 1 | — | — | 1200 m |
-| `blue_scout_t2` | 50 / 80 / 116 | 94 | 68 / 0 | 0.8 | — | — | 1300 m |
-| `blue_scout_t3` | 54 / 86 / 126 | 92 | 78 / 1 | 0.9 | — | — | 1400 m |
-| `blue_stork_t1` | 32 / 56 / 82 | 118 | 50 / 0 | 0.9 | — | — | 1400 m |
-| `blue_fighter_t1` | 40 / 64 / 92 | 110 | 100 / 2 | 1 | IR ×4 | 3 | 800 m |
-| `blue_fighter_t2` | 42 / 68 / 98 | 107 | 118 / 2 | 1.1 | IR ×6 | 4 | 850 m |
-| `blue_fighter_t3` | 46 / 73 / 107 | 104 | 135 / 3 | 1.2 | radar ×4 | 4 | 950 m |
-| `blue_biplane_t1` | 30 / 53 / 76 | 142 | 85 / 1 | 0.9 | IR ×2 | 4 | 700 m |
-| `blue_falcon_t1` | 44 / 72 / 106 | 90 | 115 / 3 | 1.15 | IR ×4 | 2 | 800 m |
-| `blue_goshawk_t1` | 38 / 62 / 95 | 124 | 90 / 2 | 1.05 | IR ×3 | 3 | 750 m |
-| `blue_bomber_t1` | 32 / 48 / 66 | 56 | 220 / 5 | 1 | bombs ×14 | 2 | 600 m |
-| `blue_bomber_t2` | 35 / 52 / 72 | 54 | 250 / 5 | 1.1 | bombs ×18 | 2 | 600 m |
-| `blue_bomber_t3` | 38 / 57 / 80 | 52 | 285 / 5 | 1.2 | glide bombs ×10 | 2 | 650 m |
-| `blue_condor_t1` | 28 / 43 / 58 | 42 | 310 / 6 | 1 | bombs ×20 | 2 | 600 m |
-| `red_scout_t1` | 48 / 78 / 114 | 84 | 66 / 1 | 1 | — | — | 1200 m |
-| `red_scout_t2` | 52 / 84 / 123 | 82 | 75 / 1 | 0.8 | — | — | 1300 m |
-| `red_scout_t3` | 56 / 91 / 134 | 80 | 86 / 1 | 0.9 | — | — | 1400 m |
-| `red_fighter_t1` | 40 / 67 / 99 | 97 | 112 / 3 | 1 | IR ×4 | 3 | 800 m |
-| `red_fighter_t2` | 43 / 72 / 106 | 94 | 130 / 3 | 1 | IR ×6 | 4 | 850 m |
-| `red_fighter_t3` | 47 / 78 / 116 | 91 | 148 / 3 | 1 | radar ×4 | 4 | 950 m |
-| `red_bomber_t1` | 35 / 51 / 70 | 51 | 190 / 4 | 1 | — | — | 600 m |
-| `red_bomber_t2` | 38 / 55 / 77 | 49 | 215 / 4 | 1 | bombs ×18 | 2 | 600 m |
-| `red_bomber_t3` | 41 / 61 / 85 | 47 | 245 / 4 | 1 | glide bombs ×10 | 2 | 650 m |
+| Aircraft (`id`) | Speed min / cruise / max | Turn | HP / armour | Power | Front guns | Turrets | Missiles or bombs | Flares | Radar |
+|---|---|---|---|---|---|---|---|---|---|
+| `blue_scout_t1` | 46 / 74 / 108 | 96 | 60 / 0 | 1 | light MG | — | — | — | 1200 m |
+| `blue_scout_t2` | 50 / 80 / 116 | 94 | 68 / 0 | 0.8 | 2 MG | — | — | — | 1300 m |
+| `blue_scout_t3` | 54 / 86 / 126 | 92 | 78 / 1 | 0.9 | 2 MG | — | — | — | 1400 m |
+| `blue_stork_t1` | 32 / 56 / 82 | 118 | 50 / 0 | 0.9 | light MG | — | — | — | 1400 m |
+| `blue_fighter_t1` | 40 / 64 / 92 | 110 | 100 / 2 | 1 | 2 MG | — | IR ×4 | 3 | 800 m |
+| `blue_fighter_t2` | 42 / 68 / 98 | 107 | 118 / 2 | 1.1 | 2 MG | — | IR ×6 | 4 | 850 m |
+| `blue_fighter_t3` | 46 / 73 / 107 | 104 | 135 / 3 | 1.2 | 2 MG | — | radar ×4 | 4 | 950 m |
+| `blue_biplane_t1` | 30 / 53 / 76 | 142 | 85 / 1 | 0.9 | 2 MG | — | IR ×2 | 4 | 700 m |
+| `blue_falcon_t1` | 44 / 72 / 106 | 90 | 115 / 3 | 1 | 6 MG | — | IR ×4 | 2 | 800 m |
+| `blue_goshawk_t1` | 38 / 62 / 95 | 124 | 90 / 2 | 1.05 | 2 cannon | — | IR ×3 | 3 | 750 m |
+| `blue_bomber_t1` | 32 / 48 / 66 | 56 | 220 / 5 | 1 | 2 MG | back | bombs ×14 | 2 | 600 m |
+| `blue_bomber_t2` | 35 / 52 / 72 | 54 | 250 / 5 | 1.1 | 2 MG | back + belly | bombs ×18 | 2 | 600 m |
+| `blue_bomber_t3` | 38 / 57 / 80 | 52 | 285 / 5 | 1.2 | 2 MG | back + belly | glide bombs ×10 | 2 | 650 m |
+| `blue_condor_t1` | 28 / 43 / 58 | 42 | 460 / 7 | 1 | 2 MG | back 360° + tail | bombs ×20 | 2 | 600 m |
+| `red_scout_t1` | 48 / 78 / 114 | 84 | 66 / 1 | 1 | light MG | — | — | — | 1200 m |
+| `red_scout_t2` | 52 / 84 / 123 | 82 | 75 / 1 | 0.8 | 2 MG | — | — | — | 1300 m |
+| `red_scout_t3` | 56 / 91 / 134 | 80 | 86 / 1 | 0.9 | 2 MG | — | — | — | 1400 m |
+| `red_stork_t1` | 32 / 56 / 82 | 118 | 50 / 0 | 0.9 | light MG | — | — | — | 1400 m |
+| `red_fighter_t1` | 40 / 67 / 99 | 97 | 112 / 3 | 1 | 2 MG | — | IR ×4 | 3 | 800 m |
+| `red_fighter_t2` | 43 / 72 / 106 | 94 | 130 / 3 | 1 | 2 MG | — | IR ×6 | 4 | 850 m |
+| `red_fighter_t3` | 47 / 78 / 116 | 91 | 148 / 3 | 1 | 2 MG | — | radar ×4 | 4 | 950 m |
+| `red_biplane_t1` | 30 / 53 / 76 | 142 | 85 / 1 | 0.9 | 2 MG | — | IR ×2 | 4 | 700 m |
+| `red_falcon_t1` | 44 / 72 / 107 | 90 | 115 / 3 | 1 | 6 MG | — | IR ×4 | 2 | 800 m |
+| `red_goshawk_t1` | 38 / 62 / 95 | 124 | 90 / 2 | 1.05 | 2 cannon | — | IR ×3 | 3 | 750 m |
+| `red_bomber_t1` | 35 / 51 / 70 | 51 | 190 / 4 | 1 | 2 MG | back | bombs ×14 | 2 | 600 m |
+| `red_bomber_t2` | 38 / 55 / 77 | 49 | 215 / 4 | 1 | 2 MG | back + belly | bombs ×18 | 2 | 600 m |
+| `red_bomber_t3` | 41 / 61 / 85 | 47 | 245 / 4 | 1 | 2 MG | back + belly | glide bombs ×10 | 2 | 650 m |
+| `red_condor_t1` | 28 / 43 / 58 | 42 | 460 / 7 | 1 | 2 MG | back 360° + tail | bombs ×20 | 2 | 600 m |
 
 - The Skylark (M8-29) and the four T1 aircraft of M8-31 share the upgrades of their family (`AircraftDef.upgrade_family`:
   Skylark, Falcon, Goshawk with the Lancer; Stork with the Żubr-2; Condor with the Pelican), so they add nothing to the
@@ -59,10 +64,52 @@ weapon it carries as a share of the weapon's own damage; campaign upgrades multi
 - **Flak (M8-42):** a gun that engages an aircraft ranges in with five rounds (`GroundUnitDef.ranging_rounds`) that pass
   15 m beside it, by turns left and right, and cannot hurt; it starts again when it lost its target. A hit takes 2.5 HP whatever
   the armour (`WeaponDef.ignores_armor`), so toughness alone decides: 20 hits for the Stork, 24 scout T1, 34 biplane, 40 fighter
-  T1, 54 fighter T3, 88 bomber T1, 124 Condor.
+  T1, 54 fighter T3, 88 bomber T1, 184 Condor.
 - Slower aircraft stay longer in the fire from the ground and are caught more easily by missiles. So the flak gun fires
   3 instead of 4 rounds per second, SAM sites 0.16 instead of 0.2 missiles per second, and missiles fly 200 (IR), 215
   (radar) and 190 m/s (SAM) with one second more fuel.
+
+**Same types for both clans (M8-54).** Blue and Red have the same 14 types: 4 scouts, 6 fighters, 4 bombers, with the same
+guns, turrets, stores and flares per type. Speed, toughness and agility of the nine clan models follow the doctrine (Red faster,
+less agile); the five shared models have the same values. No mission flies the five new Red definitions as enemies yet.
+
+**Arms on the airframe (M8-53).** What the model shows is what fires, in the hangar and in flight, because both build it from the
+same `AircraftDef` (`WeaponMounts`):
+- `AircraftDef.arms` (`ArmsLayoutDef`, `content/arms/*.tres`, measured on each model by `tools/gen_arms_layouts.py`) holds the
+  places of pylons, barrels, turrets and the bomb bay. `AircraftDef.validate()` rejects more stores than pylons and more turrets
+  than mounts.
+- Every missile hangs on its own pylon and disappears when it is fired. Bombers carry all bombs inside; the doors open for 1.6 s
+  when one falls.
+- `WeaponDef.barrels` is the number of barrels on the model, and the tracers leave them in turn. The hits are calculated from the
+  middle of the aircraft as before.
+- `AircraftDef.turrets` (`TurretDef`, `content/turrets/*.tres`) gives each turret an arc: back and belly 160° behind, tail 140°,
+  the Condor's back turret 360°. Each has two barrels and turns to its target.
+
+| Front gun | Damage × rate | Range | Carried by |
+|---|---|---|---|
+| `light_mg` | 6 × 12 | 600 m | scout T1, Stork |
+| `twin_mg` | 8 × 14 | 650 m | scouts T2 and T3, fighters, Skylark, bombers |
+| `six_mg` | 7 × 21 | 650 m | Falcon |
+| `twin_cannon` | 14 × 7 | 600 m | Goshawk |
+| `quad_mg` | 8 × 20 | 650 m | bombers with the gun loadout |
+
+**Where the guns sit (M8-55).** The places follow real aircraft of the same kind; no gun lies on or beside a canopy
+(`tests/tools/test_gen_arms_layouts.py`). `ArmsLayoutDef.Barrel` says how a barrel leaves the skin: port, blister or ball mount.
+
+| Aircraft | Front guns | As on |
+|---|---|---|
+| Skylark (biplane) | two on the cowling ahead of the cockpit | first-war fighters with synchronised guns |
+| T1 fighter of the Blue clans | two troughs in the engine cowling, ahead of the windscreen | [La-5](https://en.wikipedia.org/wiki/Lavochkin_La-5) |
+| T1 fighter of the Red clans (Hammer) | leading edge, outside the propeller disc: the cockpit is right behind the engine | radial-engined fighters with wing guns |
+| Falcon, Goshawk | three guns / one cannon per wing | P-51D, [Spitfire E wing](https://www.historyofwar.org/articles/weapons_spitfire_wings.html) |
+| Jet fighters T2, T3; scouts with two guns | blisters low on the sides of the nose, below the cockpit | [MiG-15](https://en.wikipedia.org/wiki/Mikoyan-Gurevich_MiG-15) (cannon in the lower nose) |
+| Scouts with one gun | one blister on the left side below the cockpit; the pusher has it low in the nose | light reconnaissance aircraft |
+| Bombers, first pair | two short barrels low in the nose | [Pe-2](https://prowlerwww.airvectors.net/avpe2.html) (two fixed guns in the nose; height from the owner's photos) |
+| Bombers, second pair ("Four front guns") | one blister on each side below the cockpit | [B-25 with gun packages](https://en.wikipedia.org/wiki/B-25) |
+| Condor, first pair | ball mount in the middle of the glazed nose | [PZL.37 Łoś](https://en.wikipedia.org/wiki/PZL.37_%C5%81o%C5%9B), [B-24](https://www.historyofwar.org/articles/weapons_B-24H.html) |
+
+**The Condor is a flying citadel (M8-54):** 460 HP, armour 7, a back turret that reaches every direction, a tail turret, front guns
+and 20 bombs (28 at most). It pays with the lowest speed and the widest turn.
 
 **Bomber guns and loadouts (M8-30, M8-33):** every Blue bomber has `twin_mg` in the nose (`primary_weapon_id`), so the fire
 button shoots in every loadout. The "Four front guns" loadout trades half of the bombs for `quad_mg` (8 dmg, 20 rps, 650 m)
@@ -84,7 +131,7 @@ lands after sqrt(2h/g) (1.4 s from LOW, 2.8 s from MID) at release point + v·t.
 at the centre, linear falloff to 0 at 25 m (distance to the target's edge), ground units only,
 friendly units spared. *Bomb sight*: the HUD reticle shows that exact impact point with the blast
 radius. *Rear turret* (`turret_mg`: 6 dmg, 8 rps, 500 m): automatic, engages the best hostile
-aircraft within ±60° of the tail using the AI intercept solution. Bomber special = flares ×2.
+aircraft within ±80° of its middle direction (behind) using the AI intercept solution; the arcs are in `content/turrets`. Bomber special = flares ×2.
 
 **Tiers (M8-39):** a higher tier is 6-9 % faster and 13-20 % tougher, turns a little wider and sees farther;
 T3 also has a signature weapon:
@@ -124,6 +171,9 @@ Dogfight). An aircraft that an AI flies against the player uses a copy with 85 %
 (`content/ai/tuning/enemy_aircraft.tres`, `AiTuningDef`), e.g. Red fighters reach 84 / 90 / 99 m/s against 92 / 98 / 107 m/s of
 the Lancer. The aim error of the presets is 9 / 5.5 / 2.5° (before 7 / 3.5 / 1.2°). Watcher and Hornet drones get the same factors.
 Wingmen fly as fast as the player with 65 % of the firepower (`content/ai/tuning/wingman.tres`), or they would win M13 and M18 alone.
+
+**Gunners (M8-54).** Since the Red bombers carry the same turrets as the Blue ones, the gunners of an enemy AI hit with 60 % of the
+firepower that is left (`AiTuningDef.turret_factor`). Without it a T1 fighter lost M09 with four of four seeds; with it, it won four of four.
 
 **Radar first (M8-43).** An enemy pilot fires guns and missiles at the player only after 1.5 s (`AiProfileDef.radar_warning_s`) as a
 dot on the player's radar and from inside 80 % of its range (`CombatTarget.FAIR_RADAR_SHARE`), shortened by the weather like the

@@ -6,7 +6,9 @@ class_name ParkedShadow
 extends MeshInstance3D
 
 const SHADER: Shader = preload("res://src/ui/mission/parked_shadow.gdshader")
-const RESOLUTION: int = 256
+## Pixels of the pictures `shape` and `contact`. The coarse one is what makes the wide blur smooth: with more
+## pixels the shadow falls apart into copies of the wings, one per sample of the blur.
+const RESOLUTIONS: Array[int] = [80, 256]
 ## Free rim around the model, so that the blur does not end at the edge.
 const RIM: float = 1.25
 ## Height over the floor, as a part of the model's reach, up to which a part counts as touching it.
@@ -14,8 +16,13 @@ const CONTACT_HEIGHT: float = 0.035
 ## Render layer of the shadow itself: the pictures must not see it.
 const LAYER: int = 2
 
+## Frames for which the pictures are taken: in the first one the renderer can still see through the camera of the
+## last aircraft, which gave a large bomber the cut-off shadow of a small fighter (M8-50).
+const FRAMES: int = 3
+
 var _views: Array[SubViewport] = []
 var _cameras: Array[Camera3D] = []
+var _frames_left: int = 0
 
 
 func _init() -> void:
@@ -25,9 +32,11 @@ func _init() -> void:
 	var look: ShaderMaterial = ShaderMaterial.new()
 	look.shader = SHADER
 	material_override = look
-	for picture: StringName in [&"shape", &"contact"]:
+	var pictures: Array[StringName] = [&"shape", &"contact"]
+	for i: int in pictures.size():
 		var view: SubViewport = SubViewport.new()
-		view.size = Vector2i(RESOLUTION, RESOLUTION)
+		view.size = Vector2i.ONE * RESOLUTIONS[i]
+		view.msaa_3d = Viewport.MSAA_4X
 		view.transparent_bg = true
 		view.render_target_update_mode = SubViewport.UPDATE_DISABLED
 		var camera: Camera3D = Camera3D.new()
@@ -37,7 +46,15 @@ func _init() -> void:
 		add_child(view)
 		_views.append(view)
 		_cameras.append(camera)
-		look.set_shader_parameter(picture, view.get_texture())
+		look.set_shader_parameter(pictures[i], view.get_texture())
+
+
+func _process(_delta: float) -> void:
+	_frames_left -= 1
+	if _frames_left < 0:
+		set_process(false)
+		for view: SubViewport in _views:
+			view.render_target_update_mode = SubViewport.UPDATE_DISABLED
 
 
 ## Takes the pictures of the model whose points lie in `bounds` (space of the parent), standing on its lowest
@@ -54,4 +71,6 @@ func cast(bounds: AABB) -> void:
 		camera.size = side
 		camera.near = 0.5
 		camera.far = 1.0 + (bounds.size.y if i == 0 else side * CONTACT_HEIGHT)
-		_views[i].render_target_update_mode = SubViewport.UPDATE_ONCE
+		_views[i].render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	_frames_left = FRAMES
+	set_process(true)

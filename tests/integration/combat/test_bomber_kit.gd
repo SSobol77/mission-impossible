@@ -191,11 +191,11 @@ func test_rear_turret_waits_until_the_player_can_see_the_bomber_on_the_radar() -
 	player.combat_target.radar_range = 300.0
 	for i: int in 30:
 		_tick(bomber)
-	assert_int(bomber.turret.gun.rounds_fired_total).is_equal(0)
+	assert_int(bomber.turrets[0].gun.rounds_fired_total).is_equal(0)
 	player.place(Vector2(0, 200), 0.0, AltitudeBand.Band.MID)
 	for i: int in 30:
 		_tick(bomber)
-	assert_int(bomber.turret.gun.rounds_fired_total).is_greater(0)
+	assert_int(bomber.turrets[0].gun.rounds_fired_total).is_greater(0)
 
 
 func test_rear_turret_engages_only_inside_its_arc() -> void:
@@ -208,19 +208,38 @@ func test_rear_turret_engages_only_inside_its_arc() -> void:
 	red.input_source = NullInputSource.new()
 	for i: int in 30:
 		_tick(bomber)
-	assert_int(bomber.turret.gun.rounds_fired_total).is_equal(0)
-	# 50° off the tail, 300 m behind: inside the 120° arc.
+	assert_int(bomber.turrets[0].gun.rounds_fired_total).is_equal(0)
+	# 50° off the tail, 300 m behind: inside the 160° arc.
 	red.place(Vector2(300 * sin(deg_to_rad(50.0)), 300 * cos(deg_to_rad(50.0))), 0.0, AltitudeBand.Band.MID)
 	for i: int in 30:
 		_tick(bomber)
-	assert_object(bomber.turret.target).is_same(red.combat_target)
-	assert_int(bomber.turret.gun.rounds_fired_total).is_greater(2)
-	# 70° off the tail: outside again.
-	red.place(Vector2(300 * sin(deg_to_rad(70.0)), 300 * cos(deg_to_rad(70.0))), 0.0, AltitudeBand.Band.MID)
-	var fired: int = bomber.turret.gun.rounds_fired_total
-	bomber.turret.update(DT, _muzzle_of(bomber), _pool.targets(), null, Rng.stream(&"weapons"))
-	assert_object(bomber.turret.target).is_null()
-	assert_int(bomber.turret.gun.rounds_fired_total).is_equal(fired)
+	assert_object(bomber.turrets[0].target).is_same(red.combat_target)
+	assert_int(bomber.turrets[0].gun.rounds_fired_total).is_greater(2)
+	# 100° off the tail: outside again.
+	red.place(Vector2(300 * sin(deg_to_rad(100.0)), 300 * cos(deg_to_rad(100.0))), 0.0, AltitudeBand.Band.MID)
+	var fired: int = bomber.turrets[0].gun.rounds_fired_total
+	bomber.turrets[0].update(DT, _muzzle_of(bomber), _pool.targets(), null, Rng.stream(&"weapons"))
+	assert_object(bomber.turrets[0].target).is_null()
+	assert_int(bomber.turrets[0].gun.rounds_fired_total).is_equal(fired)
+
+
+## The Condor is a flying citadel (M8-54): its dorsal turret reaches every side, the tail turret helps behind.
+func test_condor_shoots_in_every_direction() -> void:
+	for degrees: float in [0.0, 90.0, 180.0, 270.0]:
+		var condor: Aircraft = _spawn("res://content/aircraft/blue_condor_t1.tres")
+		condor.place(Vector2.ZERO, 0.0, AltitudeBand.Band.MID)
+		condor.input_source = NullInputSource.new()
+		var red: Aircraft = _spawn(RED_FIGHTER)
+		red.place(Vector2.from_angle(deg_to_rad(degrees - 90.0)) * 300.0, 0.0, AltitudeBand.Band.MID)
+		red.input_source = NullInputSource.new()
+		for i: int in 30:
+			_tick(condor)
+		var label: String = "%d degrees" % degrees
+		assert_int(condor.turrets[0].gun.rounds_fired_total).override_failure_message(label).is_greater(2)
+		var tail: int = condor.turrets[1].gun.rounds_fired_total
+		assert_bool(tail > 0).override_failure_message(label).is_equal(degrees == 180.0)
+		_pool.unregister_target(red.combat_target)
+		_pool.unregister_target(condor.combat_target)
 
 
 func _muzzle_of(aircraft: Aircraft) -> MuzzleState:

@@ -47,11 +47,12 @@ python3 tools/impl_index.py check       # index integrity + dump in sync
 python3 tools/check_architecture.py     # layering rules R1/R3/R5/R6
 python3 tools/check_assets.py           # asset naming, provenance, triangle budgets
 python3 tools/gen_palette.py [--check]  # palette texture from docs/assets/11-art-bible.md
-python3 tools/gen_red_liveries.py [--check]  # M8-35 red paint for the aircraft without a Red counterpart + campaign map shield (Pillow, numpy)
+python3 tools/gen_red_liveries.py [--check]  # M8-35 red campaign map shield (Pillow, numpy)
 python3 tools/gen_side_texts.py [--check]  # M8-35 texts of a Red campaign i18n/red/<tag>.json; run after changing any i18n/<tag>.json
 python3 tools/gen_placeholder_models.py [--check]  # procedural placeholder .glb models
 python3 tools/gen_aircraft_lods.py [--check]  # aircraft LOD1 + wreck chunks from each LOD0 (M4-10)
 python3 tools/gen_landing_gear.py [--check]  # M8-47 folding landing gear of the aircraft + gear_scene/parked_pitch_deg in content/aircraft; run after changing an airframe
+python3 tools/gen_arms_layouts.py [--check]  # M8-53 places of pylons, barrels, turrets and bomb bay on every airframe (content/arms); run after changing an airframe
 python3 tools/gen_weapon_models.py [--check]  # M4-12 WP-* weapon and munition meshes (art bible §7)
 python3 tools/gen_drone_models.py [--check]  # M4-11 Hornet, Static jammer, recon quad drone models (art bible §5)
 tools/turntable.sh /tmp/tt assets/aircraft/blue/scout_t1/ac_blu_scout_t1.glb  # turntable GIF for art review

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ArmsLayoutDef" format=3]
+
+[ext_resource type="Script" path="res://src/data/arms_layout_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"blue_bomber_t3"
+internal_bay = true
+bay_front = Vector3(0, -1.485, -2)
+bay_rear = Vector3(0, -1.223, 2.4)
+bay_width = 1.15
+muzzles = PackedVector3Array(0.24, -0.45, -9.029, -0.24, -0.45, -9.029, 1.001, -0.72, -7.4, -1.001, -0.72, -7.4)
+barrel_mounts = PackedInt32Array(0, 0, 1, 1)
+barrel_length = 1.2
+barrel_radius = 0.055
+turret_points = PackedVector3Array(0, 1.448, 1.6, 0, -0.923, 4.2)
+turret_mounts = PackedInt32Array(0, 1)
+turret_radius = 0.62

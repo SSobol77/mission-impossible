@@ -8,10 +8,12 @@
 class_name HangarStage
 extends SubViewportContainer
 
+const SHOWN_LINEAR: Shader = preload("res://src/ui/shown_linear.gdshader")
 const PICTURE: Vector2 = Vector2(2736, 1408)
 ## Part of the picture that the model fills at zoom 1, and the middle of the painted turntable in the picture.
 const AREA: Rect2 = Rect2(0.17, 0.2, 0.6, 0.56)
 const GROUND: Vector2 = Vector2(0.4485, 0.648)
+const PICTURE_GROWTH: float = 1.4
 ## Height of the camera over the floor in degrees; a little lower than the picture's, so the wings are seen
 ## from the side.
 const ELEVATION_DEG: float = 9.0
@@ -26,6 +28,9 @@ const OVERLAP: float = 1.25
 const OVERLAP_CONFINED: float = 0.9
 ## Part of the gap beside the panels that a confined model may use.
 const CONFINED_GAP: float = 18.0
+## The Compatibility renderer adds up light in sRGB values and looks brighter with the same lamps.
+const EXPOSURE: float = 1.05
+const EXPOSURE_LINEAR: float = 1.9
 const START_YAW_DEG: float = 150.0
 const PROPELLER: String = "Propeller*"
 ## Propellers rest with their blades across, clear of the floor.
@@ -68,6 +73,12 @@ func _init() -> void:
 	viewport.own_world_3d = true
 	viewport.transparent_bg = true
 	viewport.msaa_3d = Viewport.MSAA_4X
+	if RenderingServer.get_current_rendering_method() == "mobile":
+		# Its normal picture has two bits of alpha: the soft shadow would fall into four steps (M8-50).
+		viewport.use_hdr_2d = true
+		var shown: ShaderMaterial = ShaderMaterial.new()
+		shown.shader = SHOWN_LINEAR
+		material = shown
 	add_child(viewport)
 	var environment: WorldEnvironment = WorldEnvironment.new()
 	environment.environment = Environment.new()
@@ -75,7 +86,7 @@ func _init() -> void:
 	environment.environment.ambient_light_color = Color(0.72, 0.78, 0.86)
 	environment.environment.ambient_light_energy = 0.42
 	environment.environment.tonemap_mode = Environment.TONE_MAPPER_ACES
-	environment.environment.tonemap_exposure = 1.05
+	environment.environment.tonemap_exposure = EXPOSURE_LINEAR if viewport.use_hdr_2d else EXPOSURE
 	viewport.add_child(environment)
 	# Daylight from the roof windows and the open gate on the right.
 	for sun: Array in [
@@ -143,14 +154,16 @@ func yaw() -> float:
 
 
 ## Parks an aircraft: `gear` = its retractable wheels (null: they belong to the model), `pitch_deg` = nose-up angle.
-func show_model(scene: PackedScene, gear: PackedScene = null, pitch_deg: float = 0.0) -> void:
+func show_model(
+	scene: PackedScene, gear: PackedScene = null, pitch_deg: float = 0.0, clan: Team.Faction = Team.Faction.NEUTRAL
+) -> void:
 	if model != null:
 		_pivot.remove_child(model)
 		model.queue_free()
 	model = scene.instantiate() as Node3D
-	HomeSide.paint(model)
+	HomeSide.paint(model, clan)
 	if gear != null:
-		AircraftVisual.attach_gear(model, gear)
+		AircraftVisual.attach_gear(model, gear, clan)
 	model.rotation_degrees.x = pitch_deg
 	_pivot.add_child(model)
 	for propeller: Node in model.find_children(PROPELLER, "Node3D", true, false):
@@ -183,9 +196,12 @@ func arrange(free: Rect2) -> void:
 	_place()
 
 
-## Where the picture lies on a screen that it covers, with the turntable as near to `wanted` as its edges allow.
+## Where the picture lies on a screen that it covers, with the turntable at the height of `wanted`: the picture grows
+## (up to PICTURE_GROWTH) when its lower edge would otherwise come into view.
 static func picture_rect(screen: Vector2, wanted: Vector2) -> Rect2:
-	var picture: Vector2 = PICTURE * maxf(screen.x / PICTURE.x, screen.y / PICTURE.y)
+	var cover: float = maxf(screen.x / PICTURE.x, screen.y / PICTURE.y)
+	var needed: float = (screen.y - wanted.y) / ((1.0 - GROUND.y) * PICTURE.y)
+	var picture: Vector2 = PICTURE * clampf(needed, cover, cover * PICTURE_GROWTH)
 	return Rect2((wanted - GROUND * picture).clamp(screen - picture, Vector2.ZERO), picture)
 
 
@@ -200,8 +216,6 @@ func _place() -> void:
 		backdrop.position = picture.position
 		backdrop.size = picture.size
 	_ground = picture.position + GROUND * picture.size
-	var lift: float = maxf(_ground.y - _free.end.y + FLOOR_GAP * 0.4, 0.0) if _free.has_area() else 0.0
-	_ground.y -= lift
 	_stand = AREA.size * picture.size
 	position = Vector2.ZERO
 	size = screen
@@ -255,20 +269,9 @@ func _view(at_zoom: float) -> Transform3D:
 	var tilt: float = deg_to_rad(ELEVATION_DEG)
 	var back: Vector3 = Vector3(0.0, sin(tilt), cos(tilt))
 	var up: Vector3 = Vector3(0.0, cos(tilt), -sin(tilt))
-	var middle: Vector2 = (_ground - Vector2(0.0, _lift(at_zoom)) - size * 0.5) * _units(at_zoom)
+	var middle: Vector2 = (_ground - size * 0.5) * _units(at_zoom)
 	var target: Vector3 = Vector3(0.0, _bounds.position.y, 0.0) + up * middle.y + Vector3.LEFT * middle.x
 	return Transform3D(Basis(Vector3.RIGHT, up, back), target + back * _distance(at_zoom))
-
-
-## How far the turning model moves up so that the part nearest to the camera stays above the panel under it.
-func _lift(at_zoom: float) -> float:
-	if not _free.has_area():
-		return 0.0
-	var tilt: float = deg_to_rad(ELEVATION_DEG)
-	var near: float = _reach() / _units(at_zoom)
-	var distance: float = _stand.y * 0.5 / tan(deg_to_rad(FOV_DEG * 0.5))
-	var below: float = near * sin(tilt) * distance / (distance - near * cos(tilt))
-	return maxf(_ground.y + below - _free.end.y, 0.0)
 
 
 ## Whether the drum around the turning model lies between the left, right and upper edge of the screen, or of the

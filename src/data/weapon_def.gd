@@ -83,8 +83,8 @@ const ANY_BAND: int = -1
 ## weapon has no visible store (guns, flak). `store_model_red` null = use the Blue model.
 @export var store_model_blue: PackedScene
 @export var store_model_red: PackedScene
-## Most stores drawn on one aircraft (presentation only; more ammo is carried out of sight).
-@export_range(0, 8) var max_visible_stores: int = 4
+## Barrels that fire in turn; the aircraft shows as many (M8-53). `fire_rate` is that of all barrels together.
+@export_range(1, 8) var barrels: int = 1
 
 @export_group("Band rules")
 ## Air weapons hit aircraft; ground-attack weapons (bombs, rockets) hit ground units.

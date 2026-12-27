@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ArmsLayoutDef" format=3]
+
+[ext_resource type="Script" path="res://src/data/arms_layout_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"red_scout_t1"
+muzzles = PackedVector3Array(0, -0.16, -3.711)
+barrel_mounts = PackedInt32Array(0)
+barrel_length = 0.8
+barrel_radius = 0.04

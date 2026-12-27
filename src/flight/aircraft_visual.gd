@@ -41,11 +41,15 @@ var _damaged_material: Material = load(DAMAGED_MATERIAL_PATH) as Material
 
 ## Binds the model and, when given, instantiates `lod1_scene` under it: LOD0 meshes draw up to
 ## `lod1_distance` from the camera, LOD1 meshes from there on.
-func setup(p_model: Node3D, lod1_scene: PackedScene, lod1_distance: float) -> void:
+func setup(
+	p_model: Node3D, lod1_scene: PackedScene, lod1_distance: float, clan: Team.Faction = Team.Faction.NEUTRAL
+) -> void:
 	model = p_model
 	var own_damaged: String = model.scene_file_path.get_basename() + DAMAGED_SUFFIX
 	if model.scene_file_path != "" and ResourceLoader.exists(own_damaged):
 		_damaged_material = load(own_damaged) as Material
+		if clan != Team.Faction.NEUTRAL:
+			_damaged_material = HomeSide.livery(_damaged_material, clan)
 	_meshes = mesh_instances(model)
 	if lod1_scene != null:
 		lod1 = lod1_scene.instantiate() as Node3D
@@ -65,11 +69,11 @@ func setup(p_model: Node3D, lod1_scene: PackedScene, lod1_distance: float) -> vo
 
 ## Shows the extended wheels under the model and folds them away: the first seconds after a start (M8-47).
 ## Nothing for aircraft with fixed wheels. The folded gear is removed, so it costs nothing in flight.
-func raise_gear(scene: PackedScene) -> void:
+func raise_gear(scene: PackedScene, clan: Team.Faction = Team.Faction.NEUTRAL) -> void:
 	drop_gear()
 	if scene == null:
 		return
-	gear = attach_gear(model, scene)
+	gear = attach_gear(model, scene, clan)
 	var player: AnimationPlayer = gear.get_node_or_null(^"AnimationPlayer") as AnimationPlayer
 	if player == null or not player.has_animation(GEAR_ANIMATION):
 		drop_gear()
@@ -88,10 +92,12 @@ func drop_gear() -> void:
 
 
 ## Puts the extended wheels under `aircraft_model`; also used by the hangar.
-static func attach_gear(aircraft_model: Node3D, scene: PackedScene) -> Node3D:
+static func attach_gear(
+	aircraft_model: Node3D, scene: PackedScene, clan: Team.Faction = Team.Faction.NEUTRAL
+) -> Node3D:
 	var out: Node3D = scene.instantiate() as Node3D
 	out.name = GEAR_NAME
-	HomeSide.paint(out)
+	HomeSide.paint(out, clan)
 	aircraft_model.add_child(out)
 	return out
 

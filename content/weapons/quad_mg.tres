@@ -9,6 +9,7 @@ name_key = &"WEAPON_QUAD_MG"
 kind = 0
 damage = 8.0
 damage_type = 0
+barrels = 4
 fire_rate = 20.0
 range_m = 650.0
 projectile_speed = 600.0

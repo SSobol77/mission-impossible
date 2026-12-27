@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="AircraftDef" load_steps=7 format=3]
+[gd_resource type="Resource" script_class="AircraftDef" load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://src/data/aircraft_def.gd" id="1_def"]
 [ext_resource type="Resource" path="res://content/loadouts/goshawk_t1_standard.tres" id="10_lo"]
@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" path="res://assets/aircraft/blue/goshawk_t1/ac_blu_goshawk_t1.glb" id="visual"]
 [ext_resource type="PackedScene" path="res://assets/aircraft/blue/goshawk_t1/ac_blu_goshawk_t1_lod1.glb" id="lod1_model"]
 [ext_resource type="PackedScene" path="res://assets/aircraft/blue/goshawk_t1/ac_blu_goshawk_t1_wreck.glb" id="wreck_model"]
+[ext_resource type="Resource" path="res://content/arms/blue_goshawk_t1.tres" id="arms"]
 [ext_resource type="PackedScene" path="res://assets/aircraft/blue/goshawk_t1/ac_blu_goshawk_t1_gear.glb" id="gear_model"]
 
 [resource]
@@ -22,8 +23,8 @@ model_lod1 = ExtResource("lod1_model")
 wreck_scene = ExtResource("wreck_model")
 gear_scene = ExtResource("gear_model")
 parked_pitch_deg = 13.79
-hardpoints = PackedVector3Array(2.0, -0.6, -0.4, 3.6, -0.5, -0.4)
 is_drone = false
+arms = ExtResource("arms")
 min_speed = 38.0
 cruise_speed = 62.0
 max_speed = 95.0
@@ -51,7 +52,7 @@ armor = 2
 collision_radius = 6.0
 power_scale = 1.05
 radar_range = 750.0
-primary_weapon_id = &"twin_mg"
+primary_weapon_id = &"twin_cannon"
 secondary_weapon_id = &"ir_missile"
 secondary_ammo = 3
 special_ability_id = &"flares"

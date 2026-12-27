@@ -1,9 +1,12 @@
-[gd_resource type="Resource" script_class="AircraftDef" load_steps=5 format=3]
+[gd_resource type="Resource" script_class="AircraftDef" load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://src/data/aircraft_def.gd" id="1_def"]
 [ext_resource type="PackedScene" path="res://assets/aircraft/red/bomber_t2/ac_red_bomber_t2.glb" id="2_model"]
 [ext_resource type="PackedScene" path="res://assets/aircraft/red/bomber_t2/ac_red_bomber_t2_lod1.glb" id="lod1_model"]
 [ext_resource type="PackedScene" path="res://assets/aircraft/red/bomber_t2/ac_red_bomber_t2_wreck.glb" id="wreck_model"]
+[ext_resource type="Resource" path="res://content/arms/red_bomber_t2.tres" id="arms"]
+[ext_resource type="Resource" path="res://content/turrets/dorsal_rear.tres" id="turret0"]
+[ext_resource type="Resource" path="res://content/turrets/ventral_rear.tres" id="turret1"]
 [ext_resource type="PackedScene" path="res://assets/aircraft/red/bomber_t2/ac_red_bomber_t2_gear.glb" id="gear_model"]
 
 [resource]
@@ -18,6 +21,7 @@ model_scene = ExtResource("2_model")
 model_lod1 = ExtResource("lod1_model")
 wreck_scene = ExtResource("wreck_model")
 gear_scene = ExtResource("gear_model")
+arms = ExtResource("arms")
 min_speed = 38.0
 cruise_speed = 55.0
 max_speed = 77.0
@@ -44,9 +48,9 @@ max_hp = 215
 armor = 4
 collision_radius = 11.0
 radar_range = 600.0
+primary_weapon_id = &"twin_mg"
 secondary_weapon_id = &"bomb_250"
 secondary_ammo = 18
-turret_weapon_id = &"turret_mg"
-turret_arc_deg = 120.0
+turrets = Array[Resource]([ExtResource("turret0"), ExtResource("turret1")])
 special_ability_id = &"flares"
 special_charges = 2
