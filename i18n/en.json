@@ -516,7 +516,7 @@
   "OBJ_M19_SAMS": "Destroy all 4 SAM sites",
   "OBJ_M19_WATCHER": "Shoot down the Watcher drone",
   "MSG_M19_START": "Lights out. Radars first, then the SAMs.",
-  "MSG_M19_FIGHTERS": "Night fighters scrambled!",
+  "MSG_M19_FIGHTERS": "Night fighter scrambled!",
   "MSG_M19_DONE": "The grid is blind. The citadel is open.",
   "MISSION_M20_TITLE": "Red Citadel",
   "MISSION_M20_BRIEFING": "The final strike. First fly over the citadel and mark the three HQ buildings. Then destroy them: land on our airfield to switch to a bomber in the hangar if you need one. Red will counter-attack the airfield; hold it until the counter-attack is broken.",

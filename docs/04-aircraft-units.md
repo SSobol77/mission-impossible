@@ -222,7 +222,7 @@ and RTB keep their priority. Aircraft machine guns (`twin_mg`, `light_mg`) hit g
 | `red_hq_power` | structure | 260 | 5 | 30 % | — |
 | `red_patrol_boat` | vehicle | 90 | 3 | 100 % | — |
 | `red_production_hall` | structure | 420 | 8 | 60 % | — |
-| `red_radar` | radar | 120 | 2 | 30 % | — |
+| `red_radar` | radar | 120 | 2 | 10 % | — |
 | `red_sam_site` | SAM | 150 | 4 | 30 % | `sam_missile` |
 | `red_supply_wagon` | vehicle | 130 | 2 | 100 % | — |
 | `red_truck` | vehicle | 40 | 0 | 100 % | — |

@@ -34,7 +34,7 @@
     "m16": {"kind": "recon", "probe": "route", "aircraft": "blue_scout_t3"},
     "m17": {"kind": "convoy", "aircraft": "blue_bomber_t3", "order": "first"},
     "m18": {"kind": "defend", "aircraft": "blue_fighter_t3"},
-    "m19": {"kind": "strike", "aircraft": "blue_bomber_t3", "rival": "blue_fighter_t3", "rival_order": ""},
+    "m19": {"kind": "strike", "aircraft": "blue_bomber_t3", "order": "first", "rival": "blue_fighter_t3", "rival_order": ""},
     "m20": {"kind": "strike", "aircraft": "blue_bomber_t3", "order": "first"},
     "m21": {"kind": "strike", "aircraft": "blue_bomber_t1", "order": "first"},
     "m22": {"kind": "intercept", "aircraft": "blue_fighter_t2"},
