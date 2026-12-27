@@ -13072,6 +13072,9 @@ INSERT INTO "artifact_changes" VALUES(205,'tools/gen_landing_gear.py','added',NU
 INSERT INTO "artifact_changes" VALUES(205,'tools/gen_menu_art.py','modified',NULL,28,1);
 INSERT INTO "artifact_changes" VALUES(205,'tools/gen_menu_art_manifest.json','modified',NULL,2,1);
 INSERT INTO "artifact_changes" VALUES(205,'tools/gen_red_liveries.py','modified',NULL,10,24);
+INSERT INTO "artifact_changes" VALUES(206,'.claude/agents/game-balancer.md','added',NULL,53,0);
+INSERT INTO "artifact_changes" VALUES(206,'.claude/skills/game-balance/SKILL.md','added',NULL,133,0);
+INSERT INTO "artifact_changes" VALUES(206,'docs/backlog/M8-release.md','modified',NULL,10,0);
 CREATE TABLE artifact_dependencies (
     from_path TEXT NOT NULL REFERENCES artifacts(path),
     to_path   TEXT NOT NULL,                       -- may point to a not-yet-indexed path
@@ -19646,7 +19649,7 @@ INSERT INTO "artifacts" VALUES('docs/backlog/M4-roles-ground.md','doc','docs','a
 INSERT INTO "artifacts" VALUES('docs/backlog/M5-campaign.md','doc','docs','active',1,81);
 INSERT INTO "artifacts" VALUES('docs/backlog/M6-mobile-perf.md','doc','docs','active',1,81);
 INSERT INTO "artifacts" VALUES('docs/backlog/M7-content.md','doc','docs','active',1,115);
-INSERT INTO "artifacts" VALUES('docs/backlog/M8-release.md','doc','docs','active',1,205);
+INSERT INTO "artifacts" VALUES('docs/backlog/M8-release.md','doc','docs','active',1,206);
 INSERT INTO "artifacts" VALUES('docs/development/README.md','doc','docs','active',1,65);
 INSERT INTO "artifacts" VALUES('docs/development/implementation_index.sqlite3-journal','doc','docs','active',1,1);
 INSERT INTO "artifacts" VALUES('.github/pull_request_template.md','config','ci','active',1,1);
@@ -24103,6 +24106,8 @@ INSERT INTO "artifacts" VALUES('src/data/arms_layout_def.gd.uid','other','data',
 INSERT INTO "artifacts" VALUES('src/data/turret_def.gd.uid','other','data','deleted',203,205);
 INSERT INTO "artifacts" VALUES('src/flight/arms_mesh.gd.uid','other','flight','deleted',203,205);
 INSERT INTO "artifacts" VALUES('tests/tools/test_gen_arms_layouts.py','test','tools','active',205,205);
+INSERT INTO "artifacts" VALUES('.claude/agents/game-balancer.md','doc','root','active',206,206);
+INSERT INTO "artifacts" VALUES('.claude/skills/game-balance/SKILL.md','doc','root','active',206,206);
 CREATE TABLE decisions (
     id       TEXT PRIMARY KEY,                     -- 'ADR-001', 'D-5'
     title    TEXT NOT NULL,
@@ -36996,6 +37001,9 @@ INSERT INTO "issue_artifacts" VALUES('M8-55','tools/gen_landing_gear.py',205);
 INSERT INTO "issue_artifacts" VALUES('M8-55','tools/gen_menu_art.py',205);
 INSERT INTO "issue_artifacts" VALUES('M8-55','tools/gen_menu_art_manifest.json',205);
 INSERT INTO "issue_artifacts" VALUES('M8-55','tools/gen_red_liveries.py',205);
+INSERT INTO "issue_artifacts" VALUES('M8-56','.claude/agents/game-balancer.md',206);
+INSERT INTO "issue_artifacts" VALUES('M8-56','.claude/skills/game-balance/SKILL.md',206);
+INSERT INTO "issue_artifacts" VALUES('M8-56','docs/backlog/M8-release.md',206);
 CREATE TABLE issue_dependencies (
     issue_id      TEXT NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
     depends_on_id TEXT NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
@@ -37171,6 +37179,7 @@ INSERT INTO "issue_dependencies" VALUES('M8-52','M8-51');
 INSERT INTO "issue_dependencies" VALUES('M8-53','M8-52');
 INSERT INTO "issue_dependencies" VALUES('M8-54','M8-53');
 INSERT INTO "issue_dependencies" VALUES('M8-55','M8-54');
+INSERT INTO "issue_dependencies" VALUES('M8-56','M8-55');
 INSERT INTO "issue_dependencies" VALUES('M9-02','M9-01');
 INSERT INTO "issue_dependencies" VALUES('M9-03','M9-02');
 INSERT INTO "issue_dependencies" VALUES('M9-04','M9-02');
@@ -37360,6 +37369,7 @@ INSERT INTO "issues" VALUES('M8-52','M8','Blue aircraft: winter splinter camoufl
 INSERT INTO "issues" VALUES('M8-53','M8','Aircraft show the arms they fire','["area:art", "prio:P1", "size:L", "type:bug"]',NULL,'done','2026-12-27T04:42:32+00:00');
 INSERT INTO "issues" VALUES('M8-54','M8','Equal rosters, distinct firepower, the Condor as a citadel','["area:gameplay", "prio:P1", "size:M", "type:feature"]',NULL,'done','2026-12-27T04:42:35+00:00');
 INSERT INTO "issues" VALUES('M8-55','M8','Guns sit where real aircraft carry them','["area:art", "prio:P1", "size:M", "type:bug"]',NULL,'done','2026-12-27T05:22:49+00:00');
+INSERT INTO "issues" VALUES('M8-56','M8','Balance agent for the experimental branch','["area:gameplay", "prio:P2", "size:S", "type:feature"]',NULL,'done','2026-12-27T07:09:20+00:00');
 CREATE TABLE meta (
     key   TEXT PRIMARY KEY,
     value TEXT NOT NULL
@@ -37606,6 +37616,7 @@ INSERT INTO "runs" VALUES(202,'M8-52','implementation','ssobol77/project-thread-
 INSERT INTO "runs" VALUES(203,'M8-53','implementation','ssobol77/project-thread-m2hn29','origin/main','eedfef8b6f9bd720afb394f76dd45977781ab4d4fb6b38441de71fd03e37caff',NULL,'claude','2026-12-27T04:42:30+00:00','2026-12-27T04:42:32+00:00','done','Arms layouts measured on every airframe; pylons, barrels, turrets and bomb bay built from the definition that flies; hangar shows the same numbers and keeps the wheels on the floor; five Red definitions, Falcon and Goshawk guns, Condor turrets.',NULL,NULL);
 INSERT INTO "runs" VALUES(204,'M8-54','implementation','ssobol77/project-thread-m2hn29','origin/main','74e8106f6a15ca1a034936ad3cff275873d088b831b7a6d17256eced48adb02d',NULL,'claude','2026-12-27T04:42:33+00:00','2026-12-27T04:42:35+00:00','done','Equal rosters of 14 types with the same arms per type, Condor as a citadel (460 HP, all-round turret), enemy gunners at 60 % after M09 became too hard; missions checked with the scripted probes.',NULL,NULL);
 INSERT INTO "runs" VALUES(205,'M8-55','implementation','ssobol77/project-thread-m2hn29','origin/main','6b36a6500ae19a271e118b24912c236817ba325726563268c5bb8b37e7f71bd6',NULL,'claude','2026-12-27T05:19:28+00:00','2026-12-27T05:22:49+00:00','done','Fixed guns moved to the places of comparable real aircraft on all 23 layouts: cowling troughs, wings, low nose ports, cheek blisters, ball mount in the Condor''s glazed nose; none over a canopy; slimmer barrels; measured by a new test',NULL,NULL);
+INSERT INTO "runs" VALUES(206,'M8-56','implementation','ssobol77/project-thread-m2hn29','origin/main','4896a521d9c76b83233317d6a532c603b99201620070743c06b60f626c522ddf',NULL,'claude','2026-12-27T07:09:18+00:00','2026-12-27T07:09:20+00:00','done','Agent game-balancer and skill game-balance for Claude Code, on the experimental branch',NULL,NULL);
 CREATE TABLE symbols (
     path TEXT NOT NULL REFERENCES artifacts(path),
     name TEXT NOT NULL,
@@ -46709,5 +46720,5 @@ SELECT d.* FROM artifact_dependencies d
 LEFT JOIN artifacts a ON a.path = d.to_path AND a.status = 'active'
 WHERE a.path IS NULL;
 DELETE FROM "sqlite_sequence";
-INSERT INTO "sqlite_sequence" VALUES('runs',205);
+INSERT INTO "sqlite_sequence" VALUES('runs',206);
 COMMIT;
