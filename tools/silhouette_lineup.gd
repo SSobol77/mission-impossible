@@ -23,6 +23,7 @@ const AIR_BLUE: Array[String] = [
 ]
 const GROUND_RED: Array[String] = [
 	"res://assets/ground/red/tank/gu_red_tank.glb",
+	"res://assets/ground/red/apc/gu_red_apc.glb",
 	"res://assets/ground/red/truck/gu_red_truck.glb",
 	"res://assets/ground/red/aa/gu_red_aa_gun.glb",
 	"res://assets/ground/red/sam/gu_red_sam_site.glb",

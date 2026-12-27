@@ -31,10 +31,11 @@ static func airframes(campaign: CampaignDef) -> PackedStringArray:
 
 ## Price of every level of every track of every airframe.
 static func total_upgrade_cost(economy: EconomyDef, airframe_count: int) -> int:
-	var per_track: int = 0
-	for cost: int in economy.costs:
-		per_track += cost
-	return per_track * EconomyDef.TRACKS.size() * airframe_count
+	var per_airframe: int = 0
+	for track: String in EconomyDef.TRACKS:
+		for cost: int in economy.track_costs(track):
+			per_airframe += cost
+	return per_airframe * airframe_count
 
 
 ## Red units a mission spawns (kill opportunities).

@@ -63,6 +63,19 @@ Ustal stały wzorzec B i kandydata K. Porównuj tę samą wersję map, kontroler
 
 **Próba rachunkowa.** Dla r = [1.10, 1.00, 0.95, 1.00] i wag z tabeli R = 1,03, więc C = 6 pkt. Jeżeli A kosztuje 6 pkt, B 4 pkt, a razem dają R = 1,08, koszt zestawu wynosi 16 pkt, a interakcja +6 pkt. Przy limicie 10 pkt zestaw przekracza budżet mimo pozornie poprawnej sumy premii.
 
+### Warunki kwalifikacji audytu i wdrożenia
+
+Audyt lub wdrożenie bez któregokolwiek z poniższych pomiarów ma status **niezakończona kwalifikacja**. Wymień brakujące pomiary z nazwy. Nie wydawaj wtedy pozytywnej oceny balansu ani listy poprawek gotowych do wdrożenia.
+
+1. **Wycena każdego bonusu.** Dla każdego ulepszenia, na każdym poziomie i dla każdej konfiguracji, która może je kupić, podaj wartość bazową, zmianę bezwzględną, zmianę względną i cenę. Ta sama premia stała za tę samą cenę daje różnym konfiguracjom różny zysk: +45 HP to +90% dla 50 HP i niecałe +10% dla 460 HP. Nie ustalaj ceny przed zmierzeniem rzeczywistego efektu. Dopiero zmierzona skuteczność jest podstawą ceny.
+2. **Interakcje.** Zmierz każdy bonus osobno, każdą parę i pełny zestaw w układzie czynnikowym na tym samym wzorcu. Podaj I = C(A+B) − C(A) − C(B) z przedziałem.
+3. **Skuteczność ważona scenariuszami.** Policz R z udziałów scenariuszy w kampanii. Pojedynek nie zastępuje misji, a misja nie zastępuje pojedynku. Brak scenariusza oznacza niepełny wynik.
+4. **Specjalizacja.** Zbuduj macierz konfiguracja × rodzaj misji i licz zwycięstwa na minutę wszystkich prób, także przegranych. Każda rola ma mieć misje, w których wygrywa najszybciej, i misje, w których ustępuje. Gdy w misji swojej roli konfiguracja przegrywa z inną, wadliwa jest struktura misji lub mechanika celów. Zmiana samej rekomendacji maskuje przyczynę i nie jest poprawką.
+5. **Próba bez udziału gracza.** Każdą misję wykonaj także bez strzelania. Domyślne cele dla misji głównej: bez aktywnego udziału 0–10%, początkujący 60–75%, przeciętny 75–90%, doświadczony 90–100%.
+6. **PvP punktami meczowymi.** Licz 1 / 0,5 / 0 dla wszystkich etapów. Nie podawaj samych rozstrzygniętych walk. Sprawdź też wzorzec przeciw samemu sobie, aby wykryć stronniczość pomiaru. Strefa równoważności to 47–53% i musi się w niej mieścić cały przedział.
+
+Zanim zaproponujesz poprawkę, wskaż przyczynę potwierdzoną próbą kontrolną. Uszereguj poprawki tak, aby zmiana wartości nie ukryła wady mechaniki.
+
 ### Budżety startowe dla progresji PvE
 
 | Zakres względem odpowiedniego wzorca | Limit | Wzrost przy pełnym wykorzystaniu |
@@ -130,4 +143,4 @@ Dla każdej premii wypełnij rekord w formacie projektu. Poniższe wartości prz
 
 Zwróć identyfikator wersji, zakres, założenia i tabelę z kolumnami „ID | rola i scenariusz | parametr i jednostka | przed | po | cel | próba i przedział | wynik | dowód”. Dołącz koszty premii i zestawów, wykryte interakcje, zmienione pliki, polecenia odtworzenia, błędy, braki i sposób cofnięcia własnej zmiany. W audycie uszereguj problemy według wpływu i wskaż minimalną poprawkę.
 
-Wydaj osobne oceny dla zgodności kodu, działania w grze, balansu liczbowego, ekonomii i testów z ludźmi. Użyj „potwierdzone” tylko dla wykonanych kontroli spełniających kryteria. Oznacz naruszenie jako „niezgodne”, zbyt słabe dane jako „nierozstrzygnięte”, brak wykonania jako „niesprawdzone”, a nieobecny system jako „nie dotyczy”. Nie przedstawiaj wyliczeń modelu jako testów gry. Nie wydawaj zbiorczej pozytywnej oceny przy niespełnionym lub niezweryfikowanym wymaganiu.
+Wydaj osobne oceny dla zgodności kodu, działania w grze, balansu liczbowego, ekonomii i testów z ludźmi. Użyj „potwierdzone” tylko dla wykonanych kontroli spełniających kryteria. Gdy brakuje pomiaru z listy warunków kwalifikacji, napisz „niezakończona kwalifikacja” i podaj, czego brakuje. Oznacz naruszenie jako „niezgodne”, zbyt słabe dane jako „nierozstrzygnięte”, brak wykonania jako „niesprawdzone”, a nieobecny system jako „nie dotyczy”. Nie przedstawiaj wyliczeń modelu jako testów gry. Nie wydawaj zbiorczej pozytywnej oceny przy niespełnionym lub niezweryfikowanym wymaganiu.

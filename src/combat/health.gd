@@ -7,6 +7,8 @@
 ##   `damaged` handler applies more damage re-entrantly; `revive()` starts a new life.
 ## - Armor is a flat reduction, but any accepted hit deals at least MIN_DAMAGE; hits with
 ##   `DamageInfo.ignores_armor` (flak) are not reduced.
+## - `bullet_factor` scales what a gun round does after armour (hardened ground targets, M8-57); so a
+##   round can do less than MIN_DAMAGE, but never nothing.
 ## - With friendly fire off, hits whose `source_team` equals `team` are ignored. NEUTRAL sources
 ##   (environment) always apply.
 ## - Mark (scout ability, M4-01): while marked, raw damage from `marked_by` is multiplied by
@@ -27,6 +29,8 @@ const MIN_DAMAGE: float = 1.0
 
 @export_range(1.0, 100000.0) var max_hp: float = 100.0
 @export_range(0.0, 1000.0) var armor: float = 0.0
+## Share of gun damage that gets through, after armour (`GroundUnitDef.bullet_factor`); 1 = all of it.
+@export_range(0.05, 1.0) var bullet_factor: float = 1.0
 @export var team: Team.Faction = Team.Faction.NEUTRAL
 ## Per-mission setting (MissionDef); off by default.
 @export var friendly_fire: bool = false
@@ -53,11 +57,12 @@ func _ready() -> void:
 
 ## Takes max HP, armor and team from an AircraftDef (or any unit definition with the same fields)
 ## and starts at full health.
-func configure(p_max_hp: float, p_armor: float, p_team: Team.Faction) -> void:
+func configure(p_max_hp: float, p_armor: float, p_team: Team.Faction, p_bullet_factor: float = 1.0) -> void:
 	assert(p_max_hp > 0.0, "Health.configure: max_hp must be > 0")
 	assert(p_armor >= 0.0, "Health.configure: armor must be >= 0")
 	max_hp = p_max_hp
 	armor = p_armor
+	bullet_factor = p_bullet_factor
 	team = p_team
 	_hp = max_hp
 	_dead = false
@@ -84,6 +89,8 @@ func apply_damage(info: DamageInfo) -> float:
 	if is_marked() and info.source_team == marked_by:
 		raw *= mark_multiplier
 	var effective: float = maxf(raw if info.ignores_armor else raw - armor, MIN_DAMAGE)
+	if info.type == DamageInfo.Type.BULLET:
+		effective *= bullet_factor
 	var applied: float = minf(effective, current)
 	_hp = current - applied
 	var killed: bool = _hp <= 0.0

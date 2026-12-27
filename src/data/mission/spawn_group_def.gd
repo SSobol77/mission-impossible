@@ -16,6 +16,9 @@ extends Resource
 ## AI aircraft fly to and circle this marker (bomber target zone, escort rendezvous) instead of the
 ## mission's default patrol centre; empty = default.
 @export var patrol_marker: StringName = &""
+## AI aircraft go for the living units of this group first (interceptors for the bombers under escort) and fight
+## others only when none of it is within reach; empty = the nearest enemy.
+@export var hunts_group: StringName = &""
 @export var spawn_at_start: bool = false
 ## Delay after the spawn request before the first unit appears.
 @export_range(0.0, 600.0, 0.5, "suffix:s") var delay_s: float = 0.0
@@ -66,6 +69,8 @@ func validate() -> PackedStringArray:
 		errors.append("%s: spawn_marker must not be empty" % label)
 	if is_aircraft() and ai_profile == null:
 		errors.append("%s: aircraft groups need an ai_profile" % label)
+	if hunts_group != &"" and (hunts_group == id or not is_aircraft()):
+		errors.append("%s: hunts_group is for aircraft and must name another group" % label)
 	if delay_s < 0.0 or interval_s < 0.0:
 		errors.append("%s: delay_s and interval_s must be >= 0" % label)
 	return errors

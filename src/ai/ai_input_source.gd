@@ -65,6 +65,9 @@ var leader: Aircraft
 ## Formation slot relative to the leader: x = metres to the right, y = metres behind.
 var formation_offset: Vector2 = Vector2.ZERO
 var command: Command = Command.COVER
+## Returns the units (`Array[CombatTarget]`) this pilot was sent against (`SpawnGroupDef.hunts_group`); they come before
+## every nearer enemy. Not set = no preference.
+var prey_provider: Callable
 ## Target of the ATTACK_TARGET command (air or ground).
 var ordered_target: CombatTarget
 
@@ -261,6 +264,9 @@ func _select_target() -> CombatTarget:
 	var me: CombatTarget = aircraft.combat_target
 	var origin: Vector2 = me.ground_pos
 	var detection: float = aircraft.definition.radar_range * profile.detection_factor * WeatherState.radar_factor()
+	var hunted: CombatTarget = _nearest_prey(origin, detection)
+	if hunted != null:
+		return hunted
 	if (
 		target != null
 		and _is_candidate(target)
@@ -274,6 +280,25 @@ func _select_target() -> CombatTarget:
 			continue
 		var dist: float = t.ground_pos.distance_to(origin)
 		if dist <= _reach(t, detection) and dist <= best_dist:
+			best_dist = dist
+			best = t
+	return best
+
+
+## The current prey while it stays within reach, else the nearest one; null without a preference or without prey.
+func _nearest_prey(origin: Vector2, detection: float) -> CombatTarget:
+	if not prey_provider.is_valid():
+		return null
+	var prey: Array[CombatTarget] = prey_provider.call()
+	var best: CombatTarget = null
+	var best_dist: float = INF
+	for t: CombatTarget in prey:
+		var dist: float = t.ground_pos.distance_to(origin)
+		if not _is_candidate(t) or dist > _reach(t, detection) * TARGET_MEMORY_FACTOR:
+			continue
+		if t == target:
+			return t
+		if dist < best_dist:
 			best_dist = dist
 			best = t
 	return best

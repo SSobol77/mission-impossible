@@ -9,4 +9,4 @@ name_key = &"LOADOUT_BOMBER_T2_GUNSHIP"
 primary_weapon_id = &"quad_mg"
 secondary_weapon_id = &"bomb_250"
 secondary_ammo = 10
-special_charges = 3
+special_charges = 6

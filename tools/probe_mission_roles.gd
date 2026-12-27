@@ -332,7 +332,8 @@ func _battle_targets() -> Array[CombatTarget]:
 			continue
 		if unit.ground_pos.distance_to(_hold_point) > GROUND_RADIUS_M:
 			continue
-		if battle.slot_def(slot).kind == first_kind:
+		var soft: bool = _pilot.attack == StrikeInputSource.Attack.GUNS and _guns_hurt(battle.slot_def(slot))
+		if battle.slot_def(slot).kind == first_kind or soft:
 			preferred.append(unit)
 		else:
 			out.append(unit)
@@ -340,6 +341,13 @@ func _battle_targets() -> Array[CombatTarget]:
 	_sort_by_distance(out, _hold_point)
 	preferred.append_array(out)
 	return preferred
+
+
+## True when a round of the front guns takes more than the minimum damage off the unit: a pilot with guns leaves
+## heavy tanks to the bombers and shoots at the vehicles that can be stopped.
+func _guns_hurt(def: GroundUnitDef) -> bool:
+	var gun: WeaponDef = _gun()
+	return gun != null and gun.damage * _aircraft.power_scale - float(def.armor) >= 2.0 * Health.MIN_DAMAGE
 
 
 static func _sort_by_distance(list: Array[CombatTarget], to: Vector2) -> void:

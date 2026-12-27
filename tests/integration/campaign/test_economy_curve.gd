@@ -58,5 +58,7 @@ func test_income_grows_act_by_act() -> void:
 
 func test_cost_formula() -> void:
 	var economy: EconomyDef = EconomyDef.new()
-	economy.costs = PackedInt32Array([10, 20, 30])
+	economy.engine_costs = PackedInt32Array([10, 20, 30])
+	economy.armor_costs = PackedInt32Array([10, 20, 30])
+	economy.weapons_costs = PackedInt32Array([10, 20, 30])
 	assert_int(EconomyCurve.total_upgrade_cost(economy, 2)).is_equal(60 * 3 * 2)

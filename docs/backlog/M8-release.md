@@ -802,3 +802,61 @@ depends: M8-55
 **Acceptance criteria**
 - [x] `.claude/skills/game-balance/SKILL.md` is the owner's text, unchanged.
 - [x] `.claude/agents/game-balancer.md` loads the skill and names the project's data, probes, owner decisions and limits.
+
+## [M8-57] Strike missions belong to bombers again
+labels: type:bug, area:gameplay, prio:P0, size:M
+depends: M8-56
+
+**Scope:** Owner decision after the balance audit (BAL-02, BAL-03): a mission of a role must be won fastest by that role. Fighters shot radars, fuel tanks and halls faster than bombers could bomb them (M04, M08, M19, M23). Correct the targets and the missions, not the recommendation.
+
+**Acceptance criteria**
+- [x] Hardened ground targets take a share of gun damage (`GroundUnitDef.bullet_factor`) and full damage from bombs; AA guns, trucks, wagons and boats stay soft.
+- [x] Bombers T2 and T3 carry enough flares for strikes inside SAM cover, in the definition and in every loadout.
+- [x] M04, M08, M19 and M23: the recommended bomber wins more often per minute flown than the fighter; the numbers are in docs/05.
+- [x] The briefings say which targets need bombs; the M19 texts name the four SAM sites that exist.
+
+## [M8-58] M05 needs an escort
+labels: type:bug, area:gameplay, prio:P0, size:M
+depends: M8-56
+
+**Scope:** Owner decision (BAL-03): M05 was won 8 times of 8 without a shot. Targets: 0-10 % without the player, 60-75 % for a beginner, 75-90 % average, 90-100 % experienced.
+
+**Acceptance criteria**
+- [x] A spawn group can hunt another group (`SpawnGroupDef.hunts_group`), validated, with tests.
+- [x] Both Red waves of M05 attack the bombers; the player is their only escort, and the briefing says so.
+- [x] The control run without weapons and the runs with a fighter are measured and written to docs/05.
+
+## [M8-59] M12: the front moves when the player helps
+labels: type:bug, area:gameplay, prio:P0, size:M
+depends: M8-56
+
+**Scope:** Owner decision (BAL-04): the front of the beach landing stood still. Cause: fighter guns did 1 damage per round to heavy tanks and trucks do not decide a lane battle.
+
+**Acceptance criteria**
+- [x] The Red wave of `battle_beach` has two armoured carriers that guns can destroy, with a model of their own.
+- [x] The ground view draws every unit type of a wave with its own model.
+- [x] Simulated front (24 seeds): lost without the player, won with steady help from guns.
+
+## [M8-60] Upgrades priced by their measured value
+labels: type:feature, area:gameplay, prio:P0, size:M
+depends: M8-57
+
+**Scope:** Owner decision (BAL-01): the same +45 HP was +90 % for the Stork and +10 % for the Condor at one price. Measure what upgrades really do, alone and combined, before prices are set.
+
+**Acceptance criteria**
+- [x] A level adds a share of the aircraft's own value; tracks can have different prices.
+- [x] Every track alone, every pair and the full set are measured in duels (T1, T3) and in missions; docs/05 §7 has the table, the interactions and what stays undecided.
+- [x] No track is without effect in a dogfight.
+- [x] The credit curve still breaks even at 70 % of the stars.
+
+## [M8-61] Clan balance in points, honest bars and generated tables
+labels: type:feature, area:gameplay, prio:P0, size:M
+depends: M8-60
+
+**Scope:** Owner decision (BAL-05, BAL-10): duels count 1 / 0.5 / 0; Blue had 58 % at T1 and 68.5 % at T2. Hangar bars were cut off and docs/04 had old numbers. The balance skill must treat a missing price, interaction or specialisation measurement as an unfinished qualification.
+
+**Acceptance criteria**
+- [x] Red fighters T1 and T2: points share between 47 and 53 % over 800 fights each; T3 is reported as it is.
+- [x] No bar of the hangar is cut off for any aircraft, loadout and upgrade; a test checks it.
+- [x] The tables of docs/04 are generated from the content and checked in CI (`tools/gen_balance_tables.py`).
+- [x] Skill and agent `game-balance` list the mandatory measurements.

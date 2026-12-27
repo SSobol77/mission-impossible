@@ -52,16 +52,26 @@ func _area_centre() -> Vector2:
 	return Vector2(area.global_position.x, area.global_position.z)
 
 
-func test_m05_validates_with_wingmen_and_tier_two_unlocks() -> void:
+func test_m05_validates_with_the_player_as_only_escort_and_tier_two_unlocks() -> void:
 	var mission: MissionDef = load(M05)
 	assert_array(Array(mission.validate())).is_empty()
-	assert_int(mission.wingmen).is_equal(2)
+	assert_int(mission.wingmen).is_equal(0)
 	assert_int(mission.recommended_role).is_equal(AircraftDef.Role.FIGHTER)
 	assert_array(mission.rewards.unlocks).contains_exactly([&"blue_scout_t2", &"blue_fighter_t2", &"blue_bomber_t2"])
 	for id: StringName in mission.rewards.unlocks:
 		var def: AircraftDef = load(RewardDef.AIRCRAFT_PATH % id)
 		assert_int(def.tier).is_equal(2)
 		assert_int(def.team).is_equal(Team.Faction.BLUE)
+
+
+func test_both_fighter_waves_hunt_the_bombers() -> void:
+	# M8-58: the mission was won 8 times of 8 without a shot, because every Red fighter chased the player.
+	var hunters: int = 0
+	for group: SpawnGroupDef in (load(M05) as MissionDef).spawn_groups:
+		if group.is_aircraft() and group.team == Team.Faction.RED:
+			assert_str(String(group.hunts_group)).is_equal("blue_bombers")
+			hunters += group.count
+	assert_int(hunters).is_equal(6)
 
 
 func test_bombers_take_off_after_twenty_seconds_as_blue() -> void:

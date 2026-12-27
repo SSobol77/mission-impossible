@@ -43,6 +43,10 @@ python3 tools/duel_probe.py                               # two devices, equal r
 - Compare the same seeds before and after. Give won / flown for every aircraft and mission, never only an average.
 - The probes fly a scripted pilot. Two to six seeds show a trend, not a proof: call it "nierozstrzygnięte" where the interval crosses the limit.
   A full 200-run sample is slow; choose the missions that the change touches and say what was left out.
+- The qualification list of the skill (section 3) is mandatory: price of every upgrade and combination per aircraft, specialisation matrix, control
+  runs without firing, duels of all three tiers in points 1 / 0.5 / 0. What is missing makes the audit "niezakończona kwalifikacja"; say which part.
+- A mission that another role wins faster than its own role has a fault in its targets or structure. Do not answer it with another recommendation.
+- `docs/05-campaign-missions.md` §7 holds the measured value of the upgrade tracks; measure again after a change of flight, weapons or armour.
 - At most four games at the same time. Every mission has to stay winnable for each aircraft that is recommended for it.
 - Human playability is "niesprawdzone" until a person has played it.
 

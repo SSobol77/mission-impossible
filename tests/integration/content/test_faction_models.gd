@@ -16,6 +16,7 @@ const AIRCRAFT: Dictionary[String, int] = {
 ## Ground model -> has a `Turret` yaw pivot.
 const GROUND: Dictionary[String, bool] = {
 	"res://assets/ground/red/tank/gu_red_tank.glb": true,
+	"res://assets/ground/red/apc/gu_red_apc.glb": true,
 	"res://assets/ground/blue/tank/gu_blu_tank.glb": true,
 	"res://assets/ground/red/truck/gu_red_truck.glb": false,
 	"res://assets/ground/blue/truck/gu_blu_truck.glb": false,
@@ -79,6 +80,7 @@ func test_lane_units_reference_their_faction_models() -> void:
 		"res://content/units/blue_light_tank.tres": "res://assets/ground/blue/tank/gu_blu_tank.glb",
 		"res://content/units/blue_truck.tres": "res://assets/ground/blue/truck/gu_blu_truck.glb",
 		"res://content/units/red_heavy_tank.tres": "res://assets/ground/red/tank/gu_red_tank.glb",
+		"res://content/units/red_apc.tres": "res://assets/ground/red/apc/gu_red_apc.glb",
 		"res://content/units/red_truck.tres": "res://assets/ground/red/truck/gu_red_truck.glb",
 	}
 	for unit: String in expected:

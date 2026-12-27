@@ -53,6 +53,14 @@ func test_armor_never_reduces_a_hit_below_min_damage() -> void:
 	assert_float(health.hp).is_equal(98.0)
 
 
+func test_hardened_targets_take_little_from_guns_and_everything_from_bombs() -> void:
+	var health: Health = auto_free(Health.new())
+	health.configure(100.0, 2.0, Team.Faction.RED, 0.3)
+	assert_float(health.apply_damage(_hit(12.0, Team.Faction.BLUE))).is_equal_approx(3.0, 0.0001)
+	var bomb: DamageInfo = DamageInfo.new(52.0, DamageInfo.Type.EXPLOSIVE, Team.Faction.BLUE, null)
+	assert_float(health.apply_damage(bomb)).is_equal_approx(50.0, 0.0001)
+
+
 func test_non_positive_or_nan_damage_is_ignored() -> void:
 	var health: Health = _health()
 	assert_float(health.apply_damage(_hit(0.0))).is_equal(0.0)
