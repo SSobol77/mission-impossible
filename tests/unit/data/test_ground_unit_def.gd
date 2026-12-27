@@ -43,7 +43,7 @@ func test_validate_rejects_bad_values() -> void:
 
 func test_bullet_factor_stays_within_its_range() -> void:
 	var def: GroundUnitDef = (load(FUEL_TANK) as GroundUnitDef).duplicate()
-	for value: float in [0.0, 1.5]:
+	for value: float in [0.0, 2.5]:
 		def.bullet_factor = value
 		assert_str(" | ".join(def.validate())).contains("bullet_factor")
 
@@ -53,9 +53,11 @@ func test_strike_targets_need_bombs_and_convoys_do_not() -> void:
 	for id: String in ["red_radar", "red_sam_site", "red_fuel_tank", "red_production_hall", "red_cooling_tower"]:
 		var hard: GroundUnitDef = load("res://content/units/%s.tres" % id) as GroundUnitDef
 		assert_float(hard.bullet_factor).override_failure_message(id).is_less_equal(0.6)
-	for id: String in ["red_aa_gun", "red_truck", "red_supply_wagon", "red_patrol_boat", "red_apc"]:
+	for id: String in ["red_aa_gun", "red_truck", "red_supply_wagon", "red_patrol_boat"]:
 		var soft: GroundUnitDef = load("res://content/units/%s.tres" % id) as GroundUnitDef
 		assert_float(soft.bullet_factor).override_failure_message(id).is_equal(1.0)
+	# The open-topped carrier (M8-59) is weaker against rounds from above; tanks do not hit it harder for that.
+	assert_float((load("res://content/units/red_apc.tres") as GroundUnitDef).bullet_factor).is_greater(1.0)
 
 
 func test_difficulty_names() -> void:

@@ -471,6 +471,8 @@ def map_specs() -> list[iv.MapSpec]:
             player(-1650.0, 1750.0, 0.0),
             iv.air("SpawnBlueBombers", "spawn_blue_bombers", -1800.0, 1900.0, 0.0, 0),
             area("AreaFortress", "area_fortress", *FORT, 350.0),
+            # The Red fighters wait on the bomber track (M8-62): they only see what their own radar sees.
+            area("AreaIntercept", "area_intercept", -1650.0, 700.0, 350.0),
             ground("SamCape", "sam_cape", LIGHTHOUSE[0] + 150.0, LIGHTHOUSE[1] - 180.0, 0.0),
             ground("RadarCape", "radar_cape", *RADAR_CAPE, 0.0),
             # The harbour SAM covers the end of the bomber track from inland; the cape SAM the start.

@@ -836,6 +836,7 @@ depends: M8-56
 - [x] The Red wave of `battle_beach` has two armoured carriers that guns can destroy, with a model of their own.
 - [x] The ground view draws every unit type of a wave with its own model.
 - [x] Simulated front (24 seeds): lost without the player, won with steady help from guns.
+- [x] Effect of the units and of the scripted pilot's target choice measured apart (docs/16 §2); briefing and radio name the carriers as first target.
 
 ## [M8-60] Upgrades priced by their measured value
 labels: type:feature, area:gameplay, prio:P0, size:M
@@ -860,3 +861,26 @@ depends: M8-60
 - [x] No bar of the hangar is cut off for any aircraft, loadout and upgrade; a test checks it.
 - [x] The tables of docs/04 are generated from the content and checked in CI (`tools/gen_balance_tables.py`).
 - [x] Skill and agent `game-balance` list the mandatory measurements.
+
+## [M8-62] M15 needs an escort, difficulty curve of the campaign
+labels: type:feature, area:gameplay, prio:P1, size:M
+depends: M8-58
+
+**Scope:** Owner request (BAL-07): M15 was won 7 times of 16 without a shot and 9 of 16 with the player, so the player hardly mattered. Apply the escort rules of M05 and measure how hard each of the 24 missions is.
+
+**Acceptance criteria**
+- [x] M15: without firing at most 10 %, recommended fighter at least 75 % of the flights, confirmed with seeds that were not used for tuning.
+- [x] M03: the front no longer wins by chance without the player (before 4 of 12 flights).
+- [x] Pilots that hunt a group find new targets only inside their own detection range; a test checks 1.0 and 1.25 times the range.
+- [ ] docs/16 has one difficulty number per mission, the breaks in the curve are named.
+
+## [M8-63] Balance qualification with statistical criteria
+labels: type:infra, area:gameplay, prio:P1, size:M
+depends: M8-61
+
+**Scope:** Owner request: a full mathematical qualification of the balance. A tool decides each criterion with a test of known error rates and says UNDECIDED when the data do not answer the question.
+
+**Acceptance criteria**
+- [x] `tools/balance_qualify.py` tests missions (with and without the player), roles, clans and difficulty; its statistics have unit tests.
+- [ ] docs/16 defines the criteria, the method and the results of all 24 missions and three clan tiers, including what failed or stays undecided.
+- [x] Changes of the scripted pilot are separated from changes of the game (2 x 2 for M12).

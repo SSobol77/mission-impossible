@@ -350,6 +350,7 @@ M05_MARKERS: list[tuple[str, str, str, int, float, float, float, dict[str, str]]
     ("SpawnBluePlayer", "spawn", "spawn_blue_player", 0, 100.0, 1650.0, 0.0, {"spread_radius": "0.0"}),
     ("SpawnBlueBombers", "spawn", "spawn_blue_bombers", 0, 300.0, 1800.0, 0.0, {"spread_radius": "60.0"}),
     ("AreaBridgehead", "area", "area_bridgehead", 0, -300.0, -1500.0, 0.0, {"radius": "350.0"}),
+    ("AreaIntercept", "area", "area_intercept", 0, 0.0, 450.0, 0.0, {"radius": "350.0"}),
     ("AaCrossing", "spawn", "aa_crossing", 1, -450.0, -350.0, 180.0, {"spread_radius": "60.0"}),
     ("SpawnRedWave1", "spawn", "spawn_red_wave_1", 1, 1600.0, -1400.0, 225.0, {"spread_radius": "80.0"}),
     ("SpawnRedWave2", "spawn", "spawn_red_wave_2", 1, -1700.0, -200.0, 90.0, {"spread_radius": "80.0"}),

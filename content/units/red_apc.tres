@@ -12,6 +12,7 @@ kind = 3
 team = 1
 max_hp = 203
 armor = 1
+bullet_factor = 1.5
 collision_radius = 4.5
 move_speed = 8.0
 ground_damage = 30.0

@@ -70,8 +70,10 @@ func test_both_fighter_waves_hunt_the_bombers() -> void:
 	for group: SpawnGroupDef in (load(M05) as MissionDef).spawn_groups:
 		if group.is_aircraft() and group.team == Team.Faction.RED:
 			assert_str(String(group.hunts_group)).is_equal("blue_bombers")
+			# They meet the bombers on their track and see them with their own radar only.
+			assert_str(String(group.patrol_marker)).is_equal("area_intercept")
 			hunters += group.count
-	assert_int(hunters).is_equal(6)
+	assert_int(hunters).is_equal(5)
 
 
 func test_bombers_take_off_after_twenty_seconds_as_blue() -> void:

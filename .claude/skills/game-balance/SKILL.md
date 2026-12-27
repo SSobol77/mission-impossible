@@ -73,6 +73,9 @@ Audyt lub wdrożenie bez któregokolwiek z poniższych pomiarów ma status **nie
 4. **Specjalizacja.** Zbuduj macierz konfiguracja × rodzaj misji i licz zwycięstwa na minutę wszystkich prób, także przegranych. Każda rola ma mieć misje, w których wygrywa najszybciej, i misje, w których ustępuje. Gdy w misji swojej roli konfiguracja przegrywa z inną, wadliwa jest struktura misji lub mechanika celów. Zmiana samej rekomendacji maskuje przyczynę i nie jest poprawką.
 5. **Próba bez udziału gracza.** Każdą misję wykonaj także bez strzelania. Domyślne cele dla misji głównej: bez aktywnego udziału 0–10%, początkujący 60–75%, przeciętny 75–90%, doświadczony 90–100%.
 6. **PvP punktami meczowymi.** Licz 1 / 0,5 / 0 dla wszystkich etapów. Nie podawaj samych rozstrzygniętych walk. Sprawdź też wzorzec przeciw samemu sobie, aby wykryć stronniczość pomiaru. Strefa równoważności to 47–53% i musi się w niej mieścić cały przedział.
+7. **Test o znanych błędach.** Kryteria rozstrzygaj narzędziem `tools/balance_qualify.py` (docs/16): PASS, FAIL albo UNDECIDED. Ziarna muszą być odległe, a wariant wybrany z kilku potwierdź na ziarnach, których nie użyto do wyboru.
+8. **Miernik osobno od gry.** Gdy zmieniasz pilota testowego i zawartość gry, zmierz układ 2 × 2: stary i nowy pilot na starej i nowej zawartości. Bez tego nie wiadomo, co dało wynik.
+9. **Regresja na wersji końcowej.** Pomiar sprzed późniejszej zmiany nie jest dowodem. Po ostatniej zmianie powtórz wszystkie kryteria, których dotyczy.
 
 Zanim zaproponujesz poprawkę, wskaż przyczynę potwierdzoną próbą kontrolną. Uszereguj poprawki tak, aby zmiana wartości nie ukryła wady mechaniki.
 

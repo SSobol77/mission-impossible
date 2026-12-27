@@ -51,6 +51,7 @@ python3 tools/gen_red_liveries.py [--check]  # M8-35 red campaign map shield (Pi
 python3 tools/gen_side_texts.py [--check]  # M8-35 texts of a Red campaign i18n/red/<tag>.json; run after changing any i18n/<tag>.json
 python3 tools/gen_placeholder_models.py [--check]  # procedural placeholder .glb models
 python3 tools/gen_balance_tables.py [--check]  # M8-61 tables of docs/04 (aircraft, units, drones, weapons, upgrades) from content/; run after changing a balance number
+python3 tools/balance_qualify.py missions|roles|duels|difficulty [--only m05,m15] [--csv out.csv]  # M8-63 statistical balance criteria (docs/16); run the affected ones after a balance change
 python3 tools/gen_aircraft_lods.py [--check]  # aircraft LOD1 + wreck chunks from each LOD0 (M4-10)
 python3 tools/gen_landing_gear.py [--check]  # M8-47 folding landing gear of the aircraft + gear_scene/parked_pitch_deg in content/aircraft; run after changing an airframe
 python3 tools/gen_arms_layouts.py [--check]  # M8-53 places of pylons, barrels, turrets and bomb bay on every airframe (content/arms); run after changing an airframe

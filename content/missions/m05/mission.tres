@@ -80,9 +80,10 @@ script = ExtResource("13_group")
 id = &"red_wave_1"
 hunts_group = &"blue_bombers"
 unit = ExtResource("7_red")
-count = 2
+count = 1
 spawn_marker = &"spawn_red_wave_1"
 ai_profile = ExtResource("93_hunter")
+patrol_marker = &"area_intercept"
 spawn_at_start = true
 delay_s = 20.0
 interval_s = 4.0
@@ -95,9 +96,10 @@ unit = ExtResource("7_red")
 count = 4
 spawn_marker = &"spawn_red_wave_2"
 ai_profile = ExtResource("93_hunter")
+patrol_marker = &"area_intercept"
 spawn_at_start = true
-delay_s = 41.5
-interval_s = 5.0
+delay_s = 30.0
+interval_s = 3.0
 
 [sub_resource type="Resource" id="Act_start"]
 script = ExtResource("17_message")
@@ -138,7 +140,7 @@ duration_s = 4.0
 
 [sub_resource type="Resource" id="Cond_wave_2"]
 script = ExtResource("15_time")
-after_s = 42.0
+after_s = 30.0
 
 [sub_resource type="Resource" id="Trigger_wave_2"]
 script = ExtResource("14_trigger")

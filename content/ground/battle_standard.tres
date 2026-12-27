@@ -5,12 +5,13 @@
 [ext_resource type="Resource" path="res://content/units/blue_truck.tres" id="3_btr"]
 [ext_resource type="Resource" path="res://content/units/red_heavy_tank.tres" id="4_rt"]
 [ext_resource type="Resource" path="res://content/units/red_truck.tres" id="5_rtr"]
+[ext_resource type="Resource" path="res://content/units/red_apc.tres" id="6_apc"]
 
 [resource]
 script = ExtResource("1_def")
 id = &"battle_standard"
 blue_wave = Array[Resource]([ExtResource("2_bt"), ExtResource("2_bt"), ExtResource("2_bt"), ExtResource("3_btr")])
-red_wave = Array[Resource]([ExtResource("4_rt"), ExtResource("4_rt"), ExtResource("5_rtr")])
+red_wave = Array[Resource]([ExtResource("4_rt"), ExtResource("4_rt"), ExtResource("6_apc"), ExtResource("5_rtr")])
 initial_waves = 2
 wave_interval_s = 30.0
 max_units_per_side = 30

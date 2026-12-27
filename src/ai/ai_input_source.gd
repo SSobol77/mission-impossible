@@ -285,7 +285,8 @@ func _select_target() -> CombatTarget:
 	return best
 
 
-## The current prey while it stays within reach, else the nearest one; null without a preference or without prey.
+## The current prey while it stays within reach times `TARGET_MEMORY_FACTOR`, else the nearest one inside the plain
+## detection range: a preference decides between visible targets, it does not make the radar better.
 func _nearest_prey(origin: Vector2, detection: float) -> CombatTarget:
 	if not prey_provider.is_valid():
 		return null
@@ -293,12 +294,13 @@ func _nearest_prey(origin: Vector2, detection: float) -> CombatTarget:
 	var best: CombatTarget = null
 	var best_dist: float = INF
 	for t: CombatTarget in prey:
-		var dist: float = t.ground_pos.distance_to(origin)
-		if not _is_candidate(t) or dist > _reach(t, detection) * TARGET_MEMORY_FACTOR:
+		if not _is_candidate(t):
 			continue
-		if t == target:
+		var dist: float = t.ground_pos.distance_to(origin)
+		var reach: float = _reach(t, detection)
+		if t == target and dist <= reach * TARGET_MEMORY_FACTOR:
 			return t
-		if dist < best_dist:
+		if dist <= reach and dist < best_dist:
 			best_dist = dist
 			best = t
 	return best

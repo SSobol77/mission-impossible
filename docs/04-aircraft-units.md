@@ -207,7 +207,7 @@ and RTB keep their priority. Aircraft machine guns (`twin_mg`, `light_mg`) hit g
 | `blue_truck` | vehicle | 40 | 0 | 100 % | — |
 | `red_aa_gun` | AA gun | 80 | 0 | 100 % | `flak_gun` |
 | `red_airfield` | structure | 1200 | 10 | 60 % | — |
-| `red_apc` | tank | 203 | 1 | 100 % | — |
+| `red_apc` | tank | 203 | 1 | 150 % | — |
 | `red_bridge_span` | structure | 360 | 10 | 60 % | — |
 | `red_cargo_ship` | structure | 220 | 8 | 60 % | — |
 | `red_coastal_bunker` | structure | 260 | 12 | 60 % | — |

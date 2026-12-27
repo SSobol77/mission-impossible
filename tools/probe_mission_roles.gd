@@ -2,8 +2,9 @@
 ## Role probe (M4-09): flies a CAS mission once per allowed aircraft with the scripted ground-attack
 ## pilot (StrikeInputSource): guns for scouts and fighters (the scout also taps Mark), bombs for
 ## bombers. Targets: living Red ground sites (AA, SAM, radar; nearest first) and Red ground battle
-## units within `GROUND_RADIUS_M` of the mission's HoldPoint capture point (guns: trucks before
-## tanks; bombs: tanks before trucks; nearest to the point first). Guns attack the sites first,
+## units within `GROUND_RADIUS_M` of the mission's HoldPoint capture point (guns: vehicles they hurt
+## before heavy tanks, `StrikeInputSource.guns_hurt`; bombs: tanks before trucks; nearest to the point first). Guns
+## attack the sites first,
 ## bombers the battle units first (a bomber does not survive a head-on run at flak). Enemy units keep the
 ## mission's difficulty (Pilot unless the mission says otherwise). Shows that the mission is
 ## completable with each role without player skill. Guns keep the default control settings (aim assist
@@ -18,13 +19,16 @@
 ## through, scouts and fighters fly InterceptInputSource: raid aircraft nearest to the defended area first, or the
 ## hostile aircraft nearest to an escorted unit. The wingmen then get "attack my target" once it is ahead.
 ## Run: godot --headless --fixed-fps 60 --path . res://tools/probe_mission_roles.tscn
-## Env: PROBE_MISSION (default res://content/missions/m03/mission.tres), PROBE_ROLES (comma list of
+## Env: PROBE_GUN_TARGETS=trucks|nearest (guns take trucks first, the choice before M8-59, or simply the nearest unit;
+## default: units that a round really hurts come first), PROBE_MISSION (default
+## res://content/missions/m03/mission.tres), PROBE_ROLES (comma list of
 ## scout, fighter, bomber; default all allowed), PROBE_AIRCRAFT (comma list of AircraftDef ids, e.g.
 ## blue_bomber_t2; default all allowed), PROBE_TIMEOUT_S (default: the mission's time limit
 ## + 5 s), PROBE_TRACE=1 (one state line every 2 s), PROBE_NO_WEAPONS=1 (control run: same passes
 ## without firing, auto fire, releasing or wingman orders; the mission is expected to fail),
 ## PROBE_PROFILE=fighter_ace (air combat skill of the scripted pilot, default the Pilot profile),
 ## PROBE_SEED (replaces the mission seed, to tell a balance change from one unlucky fight),
+## PROBE_JITTER, PROBE_HANDICAP and PROBE_UPGRADES (see ProbeSetup),
 ## PROBE_PRIMARY=first|last (sites of the primary DestroyTargets groups, extra groups and target
 ## markers are attacked before / only after every other site; "last"
 ## is a player going for all stars, since the mission ends when the primary objective completes). Prints one JSON
@@ -66,6 +70,8 @@ var _wing_command: int = -1
 var _wing_target: CombatTarget
 var _trace: bool = OS.get_environment("PROBE_TRACE") == "1"
 var _no_weapons: bool = OS.get_environment("PROBE_NO_WEAPONS") == "1"
+## "" = units that the guns hurt first, "trucks" = trucks before everything else, "nearest" = no preference.
+var _gun_targets: String = OS.get_environment("PROBE_GUN_TARGETS")
 ## "first", "last" or "" (primary sites sorted with the others by distance).
 var _primary_order: String = OS.get_environment("PROBE_PRIMARY")
 ## Spawn groups named by primary DestroyTargets objectives.
@@ -99,7 +105,7 @@ func _ready() -> void:
 			continue
 		if not ids.is_empty() and not ids.has(String(def.id)):
 			continue
-		_queue.append(def)
+		_queue.append(ProbeSetup.aircraft_from_env(def))
 	_timeout_s = mission.time_limit_s + 5.0 if mission.time_limit_s > 0.0 else 600.0
 	if OS.has_environment("PROBE_TIMEOUT_S"):
 		_timeout_s = OS.get_environment("PROBE_TIMEOUT_S").to_float()
@@ -151,6 +157,7 @@ func _start_next() -> void:
 	results.free()
 	add_child(_sandbox)
 	_controller = _sandbox.get_node(^"MissionController")
+	ProbeSetup.jitter(_sandbox.aircraft, _mission.mission_seed)
 	_controller.mission_finished.connect(func(r: MissionResult) -> void: _result = r)
 	var marker: Node3D = _controller.spawner.marker(_hold_marker) as Node3D if _hold_marker != &"" else null
 	_hold_point = Vector2(marker.global_position.x, marker.global_position.z) if marker != null else Vector2.ZERO
@@ -332,8 +339,13 @@ func _battle_targets() -> Array[CombatTarget]:
 			continue
 		if unit.ground_pos.distance_to(_hold_point) > GROUND_RADIUS_M:
 			continue
-		var soft: bool = _pilot.attack == StrikeInputSource.Attack.GUNS and _guns_hurt(battle.slot_def(slot))
-		if battle.slot_def(slot).kind == first_kind or soft:
+		var guns: bool = _pilot.attack == StrikeInputSource.Attack.GUNS
+		var soft: bool = (
+			guns
+			and _gun_targets == ""
+			and StrikeInputSource.guns_hurt(_gun(), _aircraft.power_scale, battle.slot_def(slot))
+		)
+		if soft or battle.slot_def(slot).kind == first_kind or (guns and _gun_targets == "nearest"):
 			preferred.append(unit)
 		else:
 			out.append(unit)
@@ -341,13 +353,6 @@ func _battle_targets() -> Array[CombatTarget]:
 	_sort_by_distance(out, _hold_point)
 	preferred.append_array(out)
 	return preferred
-
-
-## True when a round of the front guns takes more than the minimum damage off the unit: a pilot with guns leaves
-## heavy tanks to the bombers and shoots at the vehicles that can be stopped.
-func _guns_hurt(def: GroundUnitDef) -> bool:
-	var gun: WeaponDef = _gun()
-	return gun != null and gun.damage * _aircraft.power_scale - float(def.armor) >= 2.0 * Health.MIN_DAMAGE
 
 
 static func _sort_by_distance(list: Array[CombatTarget], to: Vector2) -> void:

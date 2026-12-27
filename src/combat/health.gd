@@ -30,7 +30,7 @@ const MIN_DAMAGE: float = 1.0
 @export_range(1.0, 100000.0) var max_hp: float = 100.0
 @export_range(0.0, 1000.0) var armor: float = 0.0
 ## Share of gun damage that gets through, after armour (`GroundUnitDef.bullet_factor`); 1 = all of it.
-@export_range(0.05, 1.0) var bullet_factor: float = 1.0
+@export_range(0.05, 2.0) var bullet_factor: float = 1.0
 @export var team: Team.Faction = Team.Faction.NEUTRAL
 ## Per-mission setting (MissionDef); off by default.
 @export var friendly_fire: bool = false

@@ -101,7 +101,7 @@ func test_colours_icons_and_texts_change_sides() -> void:
 	assert_int(HomeSide.shown(Team.Faction.BLUE)).is_equal(Team.Faction.RED)
 	assert_int(HomeSide.shown(Team.Faction.NEUTRAL)).is_equal(Team.Faction.NEUTRAL)
 	assert_str(TranslationServer.translate("TEAM_BLUE")).is_equal("Czerwoni")
-	assert_str(TranslationServer.translate("MSG_M05_WAVE_1")).is_equal("Myśliwce Niebieskich z północnego wschodu!")
+	assert_str(TranslationServer.translate("MSG_M05_WAVE_1")).is_equal("Myśliwiec Niebieskich z północnego wschodu!")
 	HomeSide.apply(Team.Faction.BLUE)
 	assert_str(TranslationServer.translate("TEAM_BLUE")).is_equal("Niebiescy")
 	assert_that(HudContacts.color(HudContacts.Kind.ALLY)).is_equal(ally)

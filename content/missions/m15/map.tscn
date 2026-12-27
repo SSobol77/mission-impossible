@@ -234,6 +234,13 @@ marker_id = &"area_fortress"
 team = 1
 radius = 350.0
 
+[node name="AreaIntercept" type="Node3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1650, -2.50, 700)
+script = ExtResource("35_r")
+marker_id = &"area_intercept"
+team = 1
+radius = 350.0
+
 [node name="SamCape" type="Node3D" parent="Markers"]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -1079.25, -2.50, 1070)
 script = ExtResource("34_r")
