@@ -9,6 +9,12 @@ render_mode diffuse_burley, specular_schlick_ggx, cull_disabled;
 uniform sampler2D albedo_texture : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
 // Darker patches on the coloured upper sides.
 uniform float camouflage : hint_range(0.0, 1.0) = 0.6;
+// The clan colour becomes the autumn camouflage of the Red clans (set by HomeSide).
+uniform float autumn_paint : hint_range(0.0, 1.0) = 0.0;
+// Panels, rivets and scuffs of sheet metal; 0 = fabric.
+uniform float sheet : hint_range(0.0, 1.0) = 1.0;
+// Burnt after heavy damage (the `_dmg` materials).
+uniform float charred : hint_range(0.0, 1.0) = 0.0;
 // Badge on both sides of the body: z, y, radius; on the wings: distance from the middle, z, radius. 0 = none.
 uniform vec3 body_badge = vec3(0.0);
 uniform vec3 wing_badge = vec3(0.0);
@@ -37,7 +43,7 @@ float badge(vec2 at, float soft) {
 }
 
 void fragment() {
-	vec3 colour = texture(albedo_texture, UV).rgb;
+	vec3 colour = paint_linear(texture(albedo_texture, UV).rgb);
 	vec3 p = rest_position;
 	vec3 n = normalize(rest_normal);
 	float px = max(0.0001, length(fwidth(p)) * 0.6);
@@ -53,7 +59,12 @@ void fragment() {
 
 	float patches = paint_noise(p.xz * 0.62 + vec2(p.y * 0.4, 3.0)) * 0.7 + paint_noise(p.xz * 1.9 + 11.0) * 0.3;
 	float dark = smoothstep(0.49, 0.53, patches) * smoothstep(-0.55, -0.2, n.y);
-	colour *= mix(vec3(1.0), vec3(0.47, 0.5, 0.56), dark * coloured * camouflage);
+	colour *= mix(vec3(1.0), vec3(0.47, 0.5, 0.56), dark * coloured * camouflage * (1.0 - autumn_paint));
+	// The Red clans: everything blue gets their camouflage, light parts turn to sand.
+	float blue = smoothstep(0.2, 0.45, (colour.b - colour.r) / max(high, 0.001)) * smoothstep(0.02, 0.06, high) * (1.0 - is_glass);
+	float light = clamp(high / mix(0.16, 0.42, sheet), 0.45, 1.3);
+	vec3 sand = colour * mix(vec3(1.0), vec3(0.92, 0.8, 0.62), smoothstep(0.2, 0.4, low));
+	colour = mix(colour, mix(sand, autumn_camouflage(p, n, light), blue), autumn_paint);
 
 	float mark = 0.0;
 	if (body_badge.z > 0.0 && abs(n.x) > 0.55) {
@@ -65,10 +76,13 @@ void fragment() {
 		mark = max(mark, badge(at, px / wing_badge.z));
 	}
 	// Light on the colour, dark on the light underside.
-	float pale = smoothstep(0.36, 0.44, low);
-	colour = mix(colour, mix(vec3(0.8, 0.77, 0.68), vec3(0.05, 0.09, 0.2), pale), mark * is_paint);
+	high = max(colour.r, max(colour.g, colour.b));
+	low = min(colour.r, min(colour.g, colour.b));
+	float pale = smoothstep(0.24, 0.32, low) * smoothstep(0.42, 0.55, low / max(high, 0.001));
+	colour = mix(colour, mix(vec3(0.8, 0.77, 0.68), mix(vec3(0.05, 0.09, 0.2), vec3(0.16, 0.03, 0.015), autumn_paint), pale), mark * is_paint);
 
 	Paint metal = painted_metal(p, n, colour, px);
+	is_paint *= sheet;
 	vec3 tint = mix(colour, metal.tint, is_paint);
 	float rough = mix(0.62, metal.rough, is_paint);
 	if (exhaust.z > 0.0) {
@@ -86,12 +100,14 @@ void fragment() {
 		tint = mix(vec3(0.012, 0.03, 0.045), vec3(0.09, 0.2, 0.28), clamp(0.2 + 0.6 * n.y, 0.0, 1.0));
 		rough = 0.07;
 	}
+	tint *= mix(vec3(1.0), vec3(0.04, 0.036, 0.032), charred);
+	rough = mix(rough, 0.95, charred);
 	vec3 bump = metal.bump * is_paint;
 	NORMAL = normalize(NORMAL + (VIEW_MATRIX * MODEL_MATRIX * vec4(bump, 0.0)).xyz * (FRONT_FACING ? 1.0 : -1.0));
-	ALBEDO = tint;
+	ALBEDO = paint_shown(tint);
 	ROUGHNESS = rough;
 	METALLIC = metal.bare * is_paint * 0.7;
 	float facing = clamp(dot(NORMAL, VIEW), 0.0, 1.0);
 	vec3 mirrored = (INV_VIEW_MATRIX * vec4(reflect(-VIEW, NORMAL), 0.0)).xyz;
-	EMISSION = lacquer_shine(mirrored, facing, rough) * mix(0.4, 1.0, max(is_paint, is_glass));
+	EMISSION = lacquer_shine(mirrored, facing, rough) * mix(0.4, 1.0, max(is_paint, is_glass)) * (1.0 - charred);
 }

@@ -35,14 +35,10 @@ func test_every_aircraft_of_the_hangar_has_a_red_look() -> void:
 		for node: Node in model.find_children("*", "MeshInstance3D", true, false):
 			var material: Material = (node as MeshInstance3D).get_active_material(0)
 			if look != def:
-				assert_object(material).is_same(HomeSide._plain)
+				assert_object(material).is_same(HomeSide.AUTUMN_MATERIAL)
 			else:
-				var picture: Texture2D
-				if material is ShaderMaterial:
-					picture = (material as ShaderMaterial).get_shader_parameter(HomeSide.PICTURE_PARAM)
-				else:
-					picture = (material as StandardMaterial3D).albedo_texture
-				assert_str(picture.resource_path).contains("ac_red_")
+				var share: float = (material as ShaderMaterial).get_shader_parameter(HomeSide.AUTUMN_PARAM)
+				assert_float(share).is_equal(1.0)
 	# The enemy flies what the player flew before.
 	var enemy: AircraftDef = load("res://content/aircraft/red_fighter_t2.tres")
 	assert_str(String(HomeSide.look(enemy).id)).is_equal("blue_fighter_t2")

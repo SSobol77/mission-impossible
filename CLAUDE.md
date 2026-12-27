@@ -47,7 +47,7 @@ python3 tools/impl_index.py check       # index integrity + dump in sync
 python3 tools/check_architecture.py     # layering rules R1/R3/R5/R6
 python3 tools/check_assets.py           # asset naming, provenance, triangle budgets
 python3 tools/gen_palette.py [--check]  # palette texture from docs/assets/11-art-bible.md
-python3 tools/gen_red_liveries.py [--check]  # M8-35 red paint for the aircraft without a Red counterpart + campaign map shield (Pillow, numpy)
+python3 tools/gen_red_liveries.py [--check]  # M8-35 red campaign map shield (Pillow, numpy)
 python3 tools/gen_side_texts.py [--check]  # M8-35 texts of a Red campaign i18n/red/<tag>.json; run after changing any i18n/<tag>.json
 python3 tools/gen_placeholder_models.py [--check]  # procedural placeholder .glb models
 python3 tools/gen_aircraft_lods.py [--check]  # aircraft LOD1 + wreck chunks from each LOD0 (M4-10)

@@ -1,10 +1,15 @@
-[gd_resource type="StandardMaterial3D" format=3]
+[gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Texture2D" path="res://assets/aircraft/blue/falcon_t1/ac_blu_falcon_t1_atlas.png" id="1_atlas"]
+[ext_resource type="Shader" path="res://assets/palette/pal_neu_airframe.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://assets/aircraft/blue/falcon_t1/ac_blu_falcon_t1_atlas.png" id="2_atlas"]
 
 [resource]
 resource_name = "ac_blu_falcon_t1_dmg"
-albedo_texture = ExtResource("1_atlas")
-albedo_color = Color(0.2, 0.19, 0.18, 1)
-roughness = 0.95
-texture_filter = 0
+shader = ExtResource("1_shader")
+shader_parameter/albedo_texture = ExtResource("2_atlas")
+shader_parameter/camouflage = 0.6
+shader_parameter/body_badge = Vector3(3, 0.24, 0.36)
+shader_parameter/wing_badge = Vector3(4.1, -0.4, 0.62)
+shader_parameter/exhaust = Vector3(-2.8, 0.38, 2.6)
+shader_parameter/glass = 1.0
+shader_parameter/charred = 1.0

@@ -3,6 +3,8 @@ render_mode diffuse_burley, specular_schlick_ggx;
 
 uniform sampler2D palette : source_color, filter_nearest, repeat_disable;
 uniform float detail_strength : hint_range(0.0, 1.0) = 1.0;
+// Red paint becomes the autumn camouflage of the Red clans (aircraft only, pal_neu_material_autumn.tres).
+uniform float autumn_paint : hint_range(0.0, 1.0) = 0.0;
 #include "res://assets/palette/pal_neu_paint.gdshaderinc"
 varying vec3 rest_position;
 varying vec3 rest_normal;
@@ -164,7 +166,8 @@ vec4 surface_finish(vec3 p, vec3 n, vec3 base, int slot, int shade, float px, fl
         rough = 0.92;
     } else {
         if (slot==0 || slot==20) { tint *= vec3(0.72,0.75,0.81); }
-        if (slot==3 || slot==23) { tint *= vec3(0.81,0.65,0.64); }
+        if (slot==3 || slot==23) { tint = mix(tint*vec3(0.81,0.65,0.64),paint_shown(autumn_camouflage(p,n,1.0)),autumn_paint); }
+        if (slot==5) { tint = mix(tint,paint_shown(autumn_belly(p,n)),autumn_paint); }
         if (slot==1) { tint = mix(tint,vec3(0.79,0.69,0.49),0.88); }
         Paint metal = painted_metal(p,n,tint,px);
         tint = metal.tint;
