@@ -792,3 +792,13 @@ depends: M8-54
 - [x] Bombers have two short barrels low in the nose and, with four front guns, two more in blisters below the cockpit; the Condor's first pair is a mount in its glazed nose.
 - [x] The Hammer has its guns in the wings, the Blue T1 fighter in the engine cowling, the jets low on the sides of the nose.
 - [x] docs/04 names the real aircraft and sources behind each place; damage, range and rate of fire are unchanged.
+
+## [M8-56] Balance agent for the experimental branch
+labels: type:feature, area:gameplay, prio:P2, size:S
+depends: M8-55
+
+**Scope:** Owner request: a Claude Code agent that works with the owner's skill `game-balance`. It lives on the branch `experimental`.
+
+**Acceptance criteria**
+- [x] `.claude/skills/game-balance/SKILL.md` is the owner's text, unchanged.
+- [x] `.claude/agents/game-balancer.md` loads the skill and names the project's data, probes, owner decisions and limits.
