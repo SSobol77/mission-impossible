@@ -780,3 +780,15 @@ depends: M8-53
 - [x] Falcon (six machine guns) and Goshawk (two cannon) have guns of their own; every bomber has turrets.
 - [x] The Condor has the most HP and armour and a turret without a blind side; a test fires in four directions.
 - [x] The campaign missions stay winnable in the scripted probes.
+
+## [M8-55] Guns sit where real aircraft carry them
+labels: type:bug, area:art, prio:P1, size:M
+depends: M8-54
+
+**Scope:** Owner report with pictures: the guns of the Red Hammer lie on the canopy and the four front guns of the bombers stick out too high on the fuselage. Check in public sources where comparable real aircraft carry their guns and place them there, on all aircraft of both clans.
+
+**Acceptance criteria**
+- [x] No fixed gun of any aircraft lies on, over or beside the canopy or floats beside the skin; a test measures every barrel on its model.
+- [x] Bombers have two short barrels low in the nose and, with four front guns, two more in blisters below the cockpit; the Condor's first pair is a mount in its glazed nose.
+- [x] The Hammer has its guns in the wings, the Blue T1 fighter in the engine cowling, the jets low on the sides of the nose.
+- [x] docs/04 names the real aircraft and sources behind each place; damage, range and rate of fire are unchanged.

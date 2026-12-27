@@ -5,6 +5,7 @@
 [resource]
 script = ExtResource("1_def")
 id = &"blue_scout_t1"
-muzzles = PackedVector3Array(0, 1.135, -5.7)
-barrel_length = 1.2
-barrel_radius = 0.06
+muzzles = PackedVector3Array(-0.848, 0.4, -5.5)
+barrel_mounts = PackedInt32Array(1)
+barrel_length = 1
+barrel_radius = 0.045

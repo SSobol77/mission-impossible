@@ -8,5 +8,6 @@ id = &"blue_falcon_t1"
 pylons = PackedVector3Array(3.05, -0.341, -0.617, 3.95, -0.231, -0.672)
 pylon_height = 0.2
 muzzles = PackedVector3Array(1.95, -0.208, -2.117, -1.95, -0.208, -2.117, 2.2, -0.192, -2.117, -2.2, -0.192, -2.117, 2.45, -0.235, -2.067, -2.45, -0.235, -2.067)
+barrel_mounts = PackedInt32Array(0, 0, 0, 0, 0, 0)
 barrel_length = 0.7
 barrel_radius = 0.045

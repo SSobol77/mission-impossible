@@ -25,6 +25,8 @@ from gen_landing_gear import Tris, airframe, model_path  # noqa: E402
 from gen_placeholder_models import Vec3  # noqa: E402
 
 DORSAL, VENTRAL, TAIL = 0, 1, 2
+# ArmsLayoutDef.Barrel
+PORT, BLISTER, BALL = 0, 1, 2
 # Part of the wing chord, from the leading edge, where the middle of a store hangs.
 CHORD_SHARE = 0.42
 STEP = 0.05
@@ -34,9 +36,16 @@ MIN_CHORD = 0.5
 
 @dataclass(frozen=True)
 class Arms:
-    """Arms of one airframe, in metres of the model. Guns: ("wing", x) = leading edge at x; ("nose", x, y) = front of the
-    fuselage; ("cowl", x, z) = on top of the engine cowling with the muzzle at z. Each gun is a pair (x and -x) unless
-    x = 0. `turrets` = (mount, z)."""
+    """Arms of one airframe, in metres of the model. Each gun is a pair (x and -x) unless x = 0 or it is `single`.
+
+    The places follow real aircraft of the same kind (docs/04 "Where the guns sit"):
+      ("wing", x)       in the leading edge at x, outside the propeller disc;
+      ("nose", x, y)    port in the front of the fuselage;
+      ("ball", x, y)    the same on a ball mount in a glazed nose;
+      ("deck", x, z)    trough in the top of the engine cowling, muzzle at z, ahead of the windscreen;
+      ("top", x, z)     on feet on the cowling, muzzle at z (the first war's way);
+      ("cheek", y, z)   blister on the side of the fuselage at height y, muzzle at z.
+    `turrets` = (mount, z)."""
 
     guns: tuple[tuple, ...]
     pylons: tuple[float, ...] = ()
@@ -50,41 +59,43 @@ class Arms:
     pylon_height: float = 0.2
     # The turret replaces a dome of the model: how far its ring lies under the highest point of that dome.
     turret_sink: float = 0.0
+    # One gun on the left side only.
+    single: bool = False
 
 
 ARMS: dict[tuple[str, str], Arms] = {
-    ("blue", "biplane_t1"): Arms((("cowl", 0.2, -3.0),), (1.9,), 0.9, barrel=(1.1, 0.05)),
-    ("blue", "scout_t1"): Arms((("cowl", 0.0, -5.7),), barrel=(1.2, 0.06)),
-    ("blue", "scout_t2"): Arms((("cowl", 0.2, -3.75),), barrel=(1.0, 0.045)),
-    ("blue", "scout_t3"): Arms((("nose", 0.18, -0.25),), barrel=(0.9, 0.045)),
-    ("blue", "stork_t1"): Arms((("cowl", 0.0, -2.35),), barrel=(0.9, 0.05)),
+    ("blue", "biplane_t1"): Arms((("top", 0.24, -3.2),), (1.9,), 0.9, barrel=(1.3, 0.075)),
+    ("blue", "scout_t1"): Arms((("cheek", 0.4, -5.5),), barrel=(1.0, 0.045), single=True),
+    ("blue", "scout_t2"): Arms((("cheek", 0.05, -3.55),), barrel=(0.8, 0.035)),
+    ("blue", "scout_t3"): Arms((("cheek", -0.3, -3.5),), barrel=(0.8, 0.035)),
+    ("blue", "stork_t1"): Arms((("cheek", -0.12, -2.1),), barrel=(0.8, 0.035), single=True),
     ("blue", "falcon_t1"): Arms((("wing", 1.95), ("wing", 2.2), ("wing", 2.45)), (3.05, 3.95), barrel=(0.7, 0.045),
                                 out=0.35),
     ("blue", "goshawk_t1"): Arms((("wing", 2.66),), (3.4,), 0.2, barrel=(1.3, 0.06), out=0.15),
-    ("blue", "fighter_t1_la"): Arms((("cowl", 0.24, -3.2),), (2.3, 3.2), barrel=(1.1, 0.055)),
-    ("blue", "fighter_t2"): Arms((("nose", 0.3, -0.25),), (1.7, 2.6, 3.5), barrel=(0.9, 0.05)),
-    ("blue", "fighter_t3"): Arms((("nose", 0.32, -0.28),), (2.1, 3.2), barrel=(1.0, 0.055)),
-    ("blue", "bomber_t1"): Arms((("nose", 0.3, -0.35), ("nose", 0.6, 0.0)), bay=(-1.6, 2.2, 0.95),
-                                turrets=((DORSAL, 1.2),), barrel=(1.1, 0.06), turret_radius=0.55),
-    ("blue", "bomber_t2"): Arms((("nose", 0.32, -0.38), ("nose", 0.65, 0.0)), bay=(-1.8, 2.0, 1.0),
-                                turrets=((DORSAL, 1.4), (VENTRAL, 3.6)), barrel=(1.2, 0.065), turret_radius=0.55),
-    ("blue", "bomber_t3"): Arms((("nose", 0.36, -0.42), ("nose", 0.75, 0.0)), bay=(-2.0, 2.4, 1.15),
-                                turrets=((DORSAL, 1.6), (VENTRAL, 4.2)), barrel=(1.3, 0.07), turret_radius=0.62),
-    ("blue", "condor_t1"): Arms((("nose", 0.2, -0.05), ("nose", 0.62, -0.3)), bay=(-2.4, 2.0, 1.2),
-                                turrets=((DORSAL, -3.0), (TAIL, 0.1)), barrel=(1.3, 0.07), out=0.7,
+    ("blue", "fighter_t1_la"): Arms((("deck", 0.24, -3.3),), (2.3, 3.2), barrel=(1.0, 0.045)),
+    ("blue", "fighter_t2"): Arms((("cheek", -0.32, -3.45),), (1.7, 2.6, 3.5), barrel=(0.9, 0.045)),
+    ("blue", "fighter_t3"): Arms((("cheek", -0.35, -3.85),), (2.1, 3.2), barrel=(1.0, 0.05)),
+    ("blue", "bomber_t1"): Arms((("nose", 0.2, -0.35), ("cheek", -0.58, -5.7)), bay=(-1.6, 2.2, 0.95),
+                                turrets=((DORSAL, 1.2),), barrel=(1.0, 0.045), out=0.25, turret_radius=0.55),
+    ("blue", "bomber_t2"): Arms((("nose", 0.21, -0.38), ("cheek", -0.62, -6.3)), bay=(-1.8, 2.0, 1.0),
+                                turrets=((DORSAL, 1.4), (VENTRAL, 3.6)), barrel=(1.1, 0.05), out=0.25, turret_radius=0.55),
+    ("blue", "bomber_t3"): Arms((("nose", 0.24, -0.45), ("cheek", -0.72, -7.4)), bay=(-2.0, 2.4, 1.15),
+                                turrets=((DORSAL, 1.6), (VENTRAL, 4.2)), barrel=(1.2, 0.055), out=0.25, turret_radius=0.62),
+    ("blue", "condor_t1"): Arms((("ball", 0.13, -0.5), ("cheek", -0.7, -6.4)), bay=(-2.4, 2.0, 1.2),
+                                turrets=((DORSAL, -3.0), (TAIL, 0.1)), barrel=(1.1, 0.05), out=0.55,
                                 turret_radius=0.72, turret_sink=0.42),
-    ("red", "scout_t1"): Arms((("nose", 0.0, -0.05),), barrel=(0.9, 0.055)),
-    ("red", "scout_t2"): Arms((("nose", 0.18, -0.22),), barrel=(0.9, 0.045)),
-    ("red", "scout_t3"): Arms((("nose", 0.18, -0.25),), barrel=(0.9, 0.045)),
-    ("red", "fighter_t1"): Arms((("cowl", 0.22, -3.75),), (2.0, 3.0), barrel=(1.1, 0.055)),
-    ("red", "fighter_t2"): Arms((("nose", 0.32, -0.28),), (1.9, 2.8, 3.7), barrel=(0.9, 0.05)),
-    ("red", "fighter_t3"): Arms((("nose", 0.34, -0.3),), (2.2, 3.3), barrel=(1.0, 0.055)),
-    ("red", "bomber_t1"): Arms((("nose", 0.3, -0.35), ("nose", 0.6, 0.0)), bay=(-1.6, 2.4, 0.95),
-                               turrets=((DORSAL, 1.4),), barrel=(1.1, 0.06), turret_radius=0.55),
-    ("red", "bomber_t2"): Arms((("nose", 0.36, -0.4), ("nose", 0.72, 0.0)), bay=(-1.8, 2.4, 1.1),
-                               turrets=((DORSAL, 1.6), (VENTRAL, 4.0)), barrel=(1.3, 0.07), turret_radius=0.6),
-    ("red", "bomber_t3"): Arms((("nose", 0.4, -0.48), ("nose", 0.85, 0.0)), bay=(-2.2, 2.8, 1.3),
-                               turrets=((DORSAL, 1.8), (VENTRAL, 4.8)), barrel=(1.5, 0.08), turret_radius=0.7),
+    ("red", "scout_t1"): Arms((("nose", 0.0, -0.16),), barrel=(0.8, 0.04), out=0.25),
+    ("red", "scout_t2"): Arms((("cheek", -0.28, -3.2),), barrel=(0.8, 0.035)),
+    ("red", "scout_t3"): Arms((("cheek", -0.3, -3.5),), barrel=(0.8, 0.035)),
+    ("red", "fighter_t1"): Arms((("wing", 1.35),), (2.0, 3.0), barrel=(0.9, 0.045), out=0.42),
+    ("red", "fighter_t2"): Arms((("cheek", -0.35, -3.85),), (1.9, 2.8, 3.7), barrel=(0.9, 0.045)),
+    ("red", "fighter_t3"): Arms((("cheek", -0.38, -4.25),), (2.2, 3.3), barrel=(1.0, 0.05)),
+    ("red", "bomber_t1"): Arms((("nose", 0.2, -0.35), ("cheek", -0.58, -6.3)), bay=(-1.6, 2.4, 0.95),
+                               turrets=((DORSAL, 1.4),), barrel=(1.0, 0.045), out=0.25, turret_radius=0.55),
+    ("red", "bomber_t2"): Arms((("nose", 0.24, -0.42), ("cheek", -0.7, -7.1)), bay=(-1.8, 2.4, 1.1),
+                               turrets=((DORSAL, 1.6), (VENTRAL, 4.0)), barrel=(1.2, 0.055), out=0.25, turret_radius=0.6),
+    ("red", "bomber_t3"): Arms((("nose", 0.26, -0.5), ("cheek", -0.8, -8.7)), bay=(-2.2, 2.8, 1.3),
+                               turrets=((DORSAL, 1.8), (VENTRAL, 4.8)), barrel=(1.3, 0.06), out=0.25, turret_radius=0.7),
 }
 
 
@@ -133,25 +144,44 @@ class Airframe:
         return (x, self.along(1, x, z)[-1], z)
 
 
-def muzzles(frame: Airframe, arms: Arms) -> list[Vec3]:
+def muzzles(frame: Airframe, arms: Arms) -> tuple[list[Vec3], list[int]]:
+    """Front ends of the barrels and how each one leaves the skin."""
     out: list[Vec3] = []
-    radius = arms.barrel[1]
+    mounts: list[int] = []
+    length, radius = arms.barrel
     for gun in arms.guns:
-        x = gun[1]
-        if gun[0] == "wing":
+        kind, mount = gun[0], PORT
+        if kind == "wing":
+            x = gun[1]
             front, _ = frame.chord(x)
             heights = frame.along(1, x, front + 0.12)
             point = (x, (heights[0] + heights[-1]) / 2.0, front - arms.out)
-        elif gun[0] == "nose":
+        elif kind in ("nose", "ball"):
+            x = gun[1]
             point = (x, gun[2], frame.along(2, x, gun[2])[0] - arms.out)
+            mount = BALL if kind == "ball" else PORT
+        elif kind == "deck":
+            # Half of the barrel shows in its trough; the skin rises behind it.
+            x = gun[1]
+            point = (x, frame.above(x, gun[2] + length * 0.25)[1] + radius * 0.3, gun[2])
+        elif kind == "top":
+            x = gun[1]
+            tops = [frame.above(x, gun[2] + length * k / 6.0)[1] for k in range(1, 6)]
+            point = (x, max(tops) + radius * 0.8, gun[2])
         else:
-            # The barrel rests on the highest skin along its length.
-            tops = [frame.above(x, gun[2] + arms.barrel[0] * k / 6.0)[1] for k in range(1, 7)]
-            point = (x, max(tops) + radius * 0.6, gun[2])
+            # The barrel runs along the widest skin of its length, so that it never floats beside the fuselage.
+            y, z = gun[1], gun[2]
+            sides = [min(x for x in frame.along(0, y, z + length * k / 6.0) if x > 0.0) for k in range(1, 7)]
+            point = (sides[2] + radius * 0.6, y, z)
+            mount = BLISTER
+        if arms.single:
+            point = (-point[0], point[1], point[2])
         out.append(point)
-        if x != 0.0:
+        mounts.append(mount)
+        if point[0] != 0.0 and not arms.single:
             out.append((-point[0], point[1], point[2]))
-    return out
+            mounts.append(mount)
+    return out, mounts
 
 
 def layout(team: str, kind: str, arms: Arms) -> str:
@@ -201,7 +231,10 @@ def layout(team: str, kind: str, arms: Arms) -> str:
                   for k in range(9))
         lines += ["internal_bay = true", f"bay_front = {vec((0.0, a[1] - sag, front))}",
                   f"bay_rear = {vec((0.0, b[1] - sag, rear))}", f"bay_width = {num(width)}"]
-    lines += [f"muzzles = {array(muzzles(frame, arms))}", f"barrel_length = {num(arms.barrel[0])}",
+    fronts, mounts = muzzles(frame, arms)
+    lines += [f"muzzles = {array(fronts)}",
+              "barrel_mounts = PackedInt32Array(" + ", ".join(str(m) for m in mounts) + ")",
+              f"barrel_length = {num(arms.barrel[0])}",
               f"barrel_radius = {num(arms.barrel[1])}"]
     if points:
         lines += [f"turret_points = {array(points)}",

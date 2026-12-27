@@ -9,6 +9,8 @@ extends Resource
 
 ## Mount of a turret: on the back, under the belly or in the tail.
 enum Mount { DORSAL = 0, VENTRAL = 1, TAIL = 2 }
+## How a fixed barrel leaves the skin: through a plain port, out of a streamlined blister or on a ball mount.
+enum Barrel { PORT = 0, BLISTER = 1, BALL = 2 }
 
 @export var id: StringName = &""
 @export_group("Stores")
@@ -26,6 +28,8 @@ enum Mount { DORSAL = 0, VENTRAL = 1, TAIL = 2 }
 @export_group("Guns")
 ## Muzzles of the fixed forward barrels. A gun with n barrels uses the first n.
 @export var muzzles: PackedVector3Array = PackedVector3Array()
+## `Barrel` of every muzzle.
+@export var barrel_mounts: PackedInt32Array = PackedInt32Array()
 @export_range(0.1, 5.0, 0.01, "suffix:m") var barrel_length: float = 0.9
 @export_range(0.01, 0.5, 0.005, "suffix:m") var barrel_radius: float = 0.05
 ## Turret `i` of `AircraftDef.turrets` sits at `turret_points[i]`.
@@ -60,6 +64,8 @@ func validate() -> PackedStringArray:
 			errors.append("pylons lie under the right wing (x > 0)")
 	if turret_points.size() != turret_mounts.size():
 		errors.append("turret_points and turret_mounts need the same length")
+	if muzzles.size() != barrel_mounts.size():
+		errors.append("muzzles and barrel_mounts need the same length")
 	if internal_bay and (bay_width <= 0.0 or bay_front.z >= bay_rear.z):
 		errors.append("an internal bay needs a width and doors from front to rear")
 	return errors
