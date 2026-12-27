@@ -833,6 +833,29 @@ def build_red_tank() -> tuple[Mesh, Mesh, Vec3, Mesh]:
     return hull, turret, (0.0, 1.55, 0.2), rubble
 
 
+def build_red_apc() -> tuple[Mesh, Mesh, Vec3, Mesh]:
+    """GU-RED-APC armoured carrier: eight wheels, long wedge-nosed hull with a flat troop deck, a small turret
+    with a thin gun far forward and two roof hatches; narrower and longer than the heavy tank, without tracks.
+    Returns (hull, turret, turret_origin, rubble); origin on the ground, forward = -Z."""
+    hull = Mesh()
+    for side in (-1.0, 1.0):
+        for z in (-2.4, -0.9, 0.9, 2.4):
+            cylinder_x(hull, (side * 1.2, 0.55, z), 0.55, 0.4, 8, METAL_DARK)
+    loft(hull, [angular_section(-3.9, 0.7, 0.12, 0.95, 0.1), angular_section(-2.5, 1.3, 0.55, 1.15, 0.2),
+                angular_section(3.1, 1.3, 0.6, 1.2, 0.2), angular_section(3.5, 1.1, 0.45, 1.15, 0.2)],
+         RED_PRIMARY, RED_DARK)
+    for x in (-0.55, 0.55):
+        box(hull, (x - 0.35, 1.78, 1.1), (x + 0.35, 1.9, 2.4), RED_DARK)  # troop hatches
+    turret = Mesh()
+    loft(turret, [angular_section(-0.8, 0.4, 0.2, 0.25, 0.3), angular_section(-0.3, 0.7, 0.3, 0.3, 0.3),
+                  angular_section(0.7, 0.6, 0.28, 0.3, 0.3)], RED_PRIMARY, RED_DARK)
+    barrel(turret, 0.0, (0.0, 0.3, -0.7), 1.9, 2.0, 0.07, METAL_DARK)
+    rubble = Mesh()
+    box(rubble, (-1.5, 0.0, -3.0), (1.5, 0.55, 3.0), METAL_DARK)
+    box(rubble, (-1.0, 0.55, -1.2), (0.8, 1.0, 2.6), RED_DARK)
+    return hull, turret, (0.0, 1.7, -0.9), rubble
+
+
 def build_blue_tank() -> tuple[Mesh, Mesh, Vec3, Mesh]:
     """GU-BLU-TANK light tank: six-wheeled, low rounded hull, round turret with a short gun and a
     whip antenna. Returns (hull, turret, turret_origin, rubble)."""
@@ -920,6 +943,15 @@ def red_tank_glb() -> bytes:
 
 def red_tank_destroyed_glb() -> bytes:
     return build_glb("gu_red_tank_destroyed", [Part("Rubble", build_red_tank()[3])])
+
+
+def red_apc_glb() -> bytes:
+    hull, turret, origin, _rubble = build_red_apc()
+    return ground_vehicle_glb("gu_red_apc", hull, turret, origin)
+
+
+def red_apc_destroyed_glb() -> bytes:
+    return build_glb("gu_red_apc_destroyed", [Part("Rubble", build_red_apc()[3])])
 
 
 def blue_tank_glb() -> bytes:
@@ -1026,6 +1058,8 @@ MODELS = {
     "assets/aircraft/red/scout_t1/ac_red_scout_t1.glb": red_scout_t1_glb,
     "assets/ground/red/tank/gu_red_tank.glb": red_tank_glb,
     "assets/ground/red/tank/gu_red_tank_destroyed.glb": red_tank_destroyed_glb,
+    "assets/ground/red/apc/gu_red_apc.glb": red_apc_glb,
+    "assets/ground/red/apc/gu_red_apc_destroyed.glb": red_apc_destroyed_glb,
     "assets/ground/red/truck/gu_red_truck.glb": red_truck_glb,
     "assets/ground/red/truck/gu_red_truck_destroyed.glb": red_truck_destroyed_glb,
     "assets/ground/blue/tank/gu_blu_tank.glb": blue_tank_glb,

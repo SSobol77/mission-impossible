@@ -230,6 +230,13 @@ marker_id = &"area_bridgehead"
 team = 0
 radius = 350.0
 
+[node name="AreaIntercept" type="Node3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 13.49, 450)
+script = ExtResource("34_r")
+marker_id = &"area_intercept"
+team = 0
+radius = 350.0
+
 [node name="AaCrossing" type="Node3D" parent="Markers"]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -450, 6.16, -350)
 script = ExtResource("33_r")

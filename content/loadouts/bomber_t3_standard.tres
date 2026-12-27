@@ -8,4 +8,4 @@ id = &"bomber_t3_standard"
 name_key = &"LOADOUT_BOMBER_T3_STANDARD"
 secondary_weapon_id = &"glide_bomb"
 secondary_ammo = 10
-special_charges = 2
+special_charges = 8

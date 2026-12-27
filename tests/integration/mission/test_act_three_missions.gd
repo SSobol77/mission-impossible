@@ -125,6 +125,17 @@ func test_m14_sinking_the_four_ships_wins() -> void:
 	assert_bool(_finished[0].succeeded()).is_true()
 
 
+func test_m15_fighters_wait_on_the_bomber_track_and_hunt_the_bombers() -> void:
+	# M8-62: before, the mission was won 7 times of 16 without a shot and 9 of 16 with the player.
+	var hunters: int = 0
+	for group: SpawnGroupDef in (load(M15) as MissionDef).spawn_groups:
+		if group.is_aircraft() and group.team == Team.Faction.RED:
+			assert_str(String(group.hunts_group)).is_equal("blue_bombers")
+			assert_str(String(group.patrol_marker)).is_equal("area_intercept")
+			hunters += group.count
+	assert_int(hunters).is_equal(4)
+
+
 func test_m15_escort_fails_when_two_bombers_are_lost() -> void:
 	_load(M15, FIGHTER)
 	# The bombers take off at 20 s, one every 2 s.

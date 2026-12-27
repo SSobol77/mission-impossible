@@ -275,10 +275,28 @@ func test_view_draws_faction_models_and_falls_back_to_boxes() -> void:
 	view.bind(gb2)
 	assert_object((view.get_node("Blue_Tank") as MultiMeshInstance3D).multimesh.mesh).is_instanceof(BoxMesh)
 	# (Instance transforms are not readable under the headless dummy renderer; check the lift.)
-	assert_float(view.layer_lift(Team.Faction.BLUE, GroundUnitDef.Kind.TANK)).is_equal_approx(
+	assert_float(view.layer_lift(Team.Faction.BLUE, bare)).is_equal_approx(
 		GroundBattleView.HULL_SIZE[GroundUnitDef.Kind.TANK].y * 0.5, 0.001
 	)
-	assert_float(view.layer_lift(Team.Faction.RED, GroundUnitDef.Kind.TANK)).is_equal(0.0)
+	assert_float(view.layer_lift(Team.Faction.RED, load(RED_TANK) as GroundUnitDef)).is_equal(0.0)
+
+
+func test_view_draws_every_unit_type_of_a_wave_with_its_own_model() -> void:
+	# M8-59: heavy tanks and armoured carriers are both of the kind TANK and fight in one wave.
+	var gb: GroundBattle = _battle(load("res://content/ground/battle_beach.tres") as GroundBattleDef, 3, false)
+	gb.start()
+	var view: GroundBattleView = auto_free(GroundBattleView.new())
+	add_child(view)
+	view.set_process(false)
+	view.bind(gb)
+	view.refresh(1.0, Vector3.INF)
+	assert_int(view.drawn_count).is_equal(gb.active_slots().size())
+	var first: MultiMesh = (view.get_node("Red_Tank") as MultiMeshInstance3D).multimesh
+	var second: MultiMesh = (view.get_node("Red_Tank2") as MultiMeshInstance3D).multimesh
+	var waves: int = gb.lane_count() * gb.definition.initial_waves
+	assert_int(first.visible_instance_count).is_equal(waves)
+	assert_int(second.visible_instance_count).is_equal(2 * waves)
+	assert_vector(first.mesh.get_aabb().size).is_not_equal(second.mesh.get_aabb().size)
 
 
 func test_definitions_validate() -> void:

@@ -53,4 +53,4 @@ secondary_weapon_id = &"glide_bomb"
 secondary_ammo = 10
 turrets = Array[Resource]([ExtResource("turret0"), ExtResource("turret1")])
 special_ability_id = &"flares"
-special_charges = 2
+special_charges = 8

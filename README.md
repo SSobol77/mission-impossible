@@ -52,6 +52,7 @@ Use `--avd Pixel_8` to choose a specific virtual device. This mode skips USB pho
 | [docs/09-testing-qa.md](docs/09-testing-qa.md) | Test strategy, test levels, device matrix, release gates |
 | [docs/10-roadmap.md](docs/10-roadmap.md) | Milestones M0–M9, exit criteria, dependencies |
 | [docs/12-multiplayer.md](docs/12-multiplayer.md) | Peer-to-peer duel: links, authority model, protocol, screens, privacy, verification |
+| [docs/16-balance-qualification.md](docs/16-balance-qualification.md) | Balance criteria, statistical method, results |
 | [docs/assets/](docs/assets/README.md) | Art bible, VFX/animation/video, audio, UI, mission maps, asset catalogue |
 | [docs/development/](docs/development/README.md) | Implementation index (SQLite): runs, changed files, code dependency graph |
 | [docs/backlog/](docs/backlog/) | Source of truth for GitHub issues, one file per milestone |

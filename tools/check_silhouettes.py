@@ -51,6 +51,7 @@ PAIRS: list[tuple[str, str]] = [
     ("assets/aircraft/red/scout_t1/ac_red_scout_t1.glb", "assets/aircraft/blue/stork_t1/ac_blu_stork_t1.glb"),
     ("assets/aircraft/red/bomber_t1/ac_red_bomber_t1.glb", "assets/aircraft/blue/condor_t1/ac_blu_condor_t1.glb"),
     ("assets/ground/red/tank/gu_red_tank.glb", "assets/ground/blue/tank/gu_blu_tank.glb"),
+    ("assets/ground/red/apc/gu_red_apc.glb", "assets/ground/blue/tank/gu_blu_tank.glb"),
     ("assets/ground/red/truck/gu_red_truck.glb", "assets/ground/blue/truck/gu_blu_truck.glb"),
 ]
 

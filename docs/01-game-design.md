@@ -6,7 +6,7 @@ Status: Draft v0.1 · Owner: Siergej · Scope: MVP = Blue campaign, Acts 1–4
 
 A readable, fast, tactile air-war game for touch screens. The player commands one aircraft at a
 time inside a larger battle between two clans. Each mission is a self-contained operation of
-5–12 minutes with a clear objective, optional secondary objectives and a visible effect on the
+2–12 minutes with a clear objective, optional secondary objectives and a visible effect on the
 front line of the campaign.
 
 **One sentence:** "Fly the right aircraft for the job, change the battle below you."

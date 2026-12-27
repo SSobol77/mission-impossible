@@ -15,7 +15,6 @@
 [ext_resource type="Resource" path="res://content/units/red_radar.tres" id="13_red_radar"]
 [ext_resource type="Resource" path="res://content/units/red_aa_gun.tres" id="14_red_aa_gun"]
 [ext_resource type="Resource" path="res://content/aircraft/red_fighter_t2.tres" id="15_red_fighter_t2"]
-[ext_resource type="Resource" path="res://content/ai/fighter_pilot.tres" id="16_fighter_pilot"]
 [ext_resource type="Resource" path="res://content/aircraft/red_fighter_t3.tres" id="17_red_fighter_t3"]
 [ext_resource type="Script" path="res://src/data/mission/show_message_action_def.gd" id="18_show_message_action_def"]
 [ext_resource type="Script" path="res://src/data/mission/time_condition_def.gd" id="19_time_condition_def"]
@@ -27,7 +26,7 @@
 [ext_resource type="Resource" path="res://content/ai/wingman.tres" id="25_wingman"]
 [ext_resource type="Script" path="res://src/data/mission/objective_def.gd" id="26_objective_def"]
 [ext_resource type="Resource" path="res://content/audio/music/act3.tres" id="music_track"]
-[ext_resource type="Resource" path="res://content/ai/fighter_recruit.tres" id="ai_fighter_recruit"]
+[ext_resource type="Resource" path="res://content/ai/bomber_hunter.tres" id="16_hunter"]
 
 [sub_resource type="Resource" id="Objective_escort"]
 script = ExtResource("6_escort_unit_def")
@@ -53,7 +52,7 @@ title_key = &"OBJ_M15_WAVE"
 
 [sub_resource type="Resource" id="Rewards"]
 script = ExtResource("8_reward_def")
-base_credits = 340
+base_credits = 350
 per_star_credits = 120
 per_kill_credits = 8
 sectors_flipped = Array[StringName]([&"sector_b1"])
@@ -120,23 +119,27 @@ spawn_at_start = true
 script = ExtResource("9_spawn_group_def")
 id = &"red_wave_1"
 unit = ExtResource("15_red_fighter_t2")
-count = 4
+count = 1
 spawn_marker = &"spawn_red_wave_1"
-ai_profile = ExtResource("ai_fighter_recruit")
+hunts_group = &"blue_bombers"
+ai_profile = ExtResource("16_hunter")
+patrol_marker = &"area_intercept"
 spawn_at_start = true
-delay_s = 15.0
+delay_s = 25
 interval_s = 1.5
 
 [sub_resource type="Resource" id="Group_red_wave_2"]
 script = ExtResource("9_spawn_group_def")
 id = &"red_wave_2"
-unit = ExtResource("17_red_fighter_t3")
-count = 1
+unit = ExtResource("15_red_fighter_t2")
+count = 3
 spawn_marker = &"spawn_red_wave_2"
-ai_profile = ExtResource("16_fighter_pilot")
+hunts_group = &"blue_bombers"
+ai_profile = ExtResource("16_hunter")
+patrol_marker = &"area_intercept"
 spawn_at_start = true
-delay_s = 40.0
-interval_s = 1.5
+delay_s = 32
+interval_s = 6
 
 [sub_resource type="Resource" id="Act_start"]
 script = ExtResource("18_show_message_action_def")
@@ -161,7 +164,7 @@ duration_s = 4.0
 
 [sub_resource type="Resource" id="Cond_wave_1"]
 script = ExtResource("19_time_condition_def")
-after_s = 15.0
+after_s = 25.0
 
 [sub_resource type="Resource" id="Trigger_wave_1"]
 script = ExtResource("20_trigger_def")
@@ -177,7 +180,7 @@ duration_s = 4.0
 
 [sub_resource type="Resource" id="Cond_wave_2"]
 script = ExtResource("19_time_condition_def")
-after_s = 40.0
+after_s = 32.0
 
 [sub_resource type="Resource" id="Trigger_wave_2"]
 script = ExtResource("20_trigger_def")

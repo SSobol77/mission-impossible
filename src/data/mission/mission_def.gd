@@ -241,6 +241,8 @@ func _validate_groups(errors: PackedStringArray) -> void:
 			errors.append("duplicate spawn group id '%s'" % g.id)
 		ids[g.id] = true
 		errors.append_array(g.validate())
+		if g.hunts_group != &"" and spawn_group(g.hunts_group) == null:
+			errors.append("spawn group '%s': unknown hunts_group '%s'" % [g.id, g.hunts_group])
 
 
 func _validate_triggers(errors: PackedStringArray) -> void:

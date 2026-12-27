@@ -45,9 +45,10 @@ const STAT_KEYS: PackedStringArray = [
 	"HANGAR_STAT_ORDNANCE",
 	"HANGAR_STAT_RADAR",
 ]
-## Values mapped to a full bar (above the T3 baseline so tiers stay distinguishable).
+## Values mapped to a full bar: just above the best aircraft with its strongest loadout and all
+## upgrades (M8-61), so that no bar is cut off. A test fails when the content outgrows them.
 const STAT_FULL: Dictionary[StringName, float] = {
-	&"speed": 135.0, &"agility": 145.0, &"armor": 540.0, &"firepower": 280.0, &"ordnance": 2800.0, &"radar": 1600.0
+	&"speed": 152.0, &"agility": 152.0, &"armor": 740.0, &"firepower": 400.0, &"ordnance": 4400.0, &"radar": 1450.0
 }
 ## Badge of a locked aircraft.
 const LOCKED_TINT: Color = Color(0.5, 0.5, 0.55, 0.8)

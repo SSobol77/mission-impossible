@@ -266,6 +266,72 @@ func test_patrol_marker_sets_the_ai_patrol_centre() -> void:
 	assert_bool(fighters.referenced_markers().has(&"aa_site")).is_true()
 
 
+func test_hunters_go_for_their_group_before_a_nearer_enemy() -> void:
+	# M8-58: interceptors of an escort mission attack the bombers and leave a nearer escort alone.
+	var escort: SpawnGroupDef = _group(&"escort", "res://content/aircraft/blue_fighter_t1.tres", 1, &"near")
+	var bombers: SpawnGroupDef = _group(&"bombers", "res://content/aircraft/blue_bomber_t1.tres", 2, &"far")
+	var hunters: SpawnGroupDef = _group(&"hunters", RED_FIGHTER, 1, &"spawn_north")
+	escort.team = Team.Faction.BLUE
+	bombers.team = Team.Faction.BLUE
+	hunters.hunts_group = &"bombers"
+	_marker(SpawnMarker3D.new(), &"near", Vector3(0, 0, -800), 0.0)
+	_marker(SpawnMarker3D.new(), &"far", Vector3(0, 0, -500), 0.0)
+	_spawner.setup_markers(_root)
+	var groups: Array[SpawnGroupDef] = [escort, bombers, hunters]
+	_spawner.prewarm(groups)
+	for group: SpawnGroupDef in groups:
+		_spawner.request(group)
+	_advance(0.1)
+	var prey: Array[CombatTarget] = _spawner.living_targets(&"bombers")
+	assert_int(prey.size()).is_equal(2)
+	var hunter: Aircraft = null
+	for unit: Node3D in _spawner.active_units():
+		if _spawner.group_of(unit) == &"hunters":
+			hunter = unit as Aircraft
+	var pilot: AiInputSource = hunter.input_source as AiInputSource
+	assert_bool(prey.has(pilot._select_target())).is_true()
+	# With the bombers gone the hunter fights whoever is left.
+	for unit: Node3D in _spawner.active_units():
+		if _spawner.group_of(unit) == &"bombers":
+			var hit: DamageInfo = DamageInfo.new(100000.0, DamageInfo.Type.EXPLOSIVE, Team.Faction.RED, null)
+			(unit as Aircraft).health.apply_damage(hit)
+	assert_array(_spawner.living_targets(&"bombers")).is_empty()
+	assert_object(pilot._nearest_prey(Vector2.ZERO, INF)).is_null()
+
+
+func test_hunters_see_new_prey_only_inside_the_plain_detection_range() -> void:
+	# The preference must not work as a better radar: 1.25 x range holds a target, it never finds one.
+	var bombers: SpawnGroupDef = _group(&"bombers", "res://content/aircraft/blue_bomber_t1.tres", 2, &"far")
+	var hunters: SpawnGroupDef = _group(&"hunters", RED_FIGHTER, 1, &"spawn_north")
+	bombers.team = Team.Faction.BLUE
+	hunters.hunts_group = &"bombers"
+	_marker(SpawnMarker3D.new(), &"far", Vector3(0, 0, -500), 0.0)
+	_spawner.setup_markers(_root)
+	var groups: Array[SpawnGroupDef] = [bombers, hunters]
+	_spawner.prewarm(groups)
+	for group: SpawnGroupDef in groups:
+		_spawner.request(group)
+	var prey: Array[CombatTarget] = _spawner.living_targets(&"bombers")
+	var pilot: AiInputSource
+	for unit: Node3D in _spawner.active_units():
+		if _spawner.group_of(unit) == &"hunters":
+			pilot = (unit as Aircraft).input_source as AiInputSource
+	pilot.target = null
+	prey[0].ground_pos = Vector2(1100.0, 0.0)
+	prey[1].ground_pos = Vector2(1240.0, 0.0)
+	assert_object(pilot._nearest_prey(Vector2.ZERO, 1000.0)).is_null()
+	prey[0].ground_pos = Vector2(990.0, 0.0)
+	assert_object(pilot._nearest_prey(Vector2.ZERO, 1000.0)).is_same(prey[0])
+	pilot.target = prey[0]
+	prey[0].ground_pos = Vector2(1240.0, 0.0)
+	assert_object(pilot._nearest_prey(Vector2.ZERO, 1000.0)).is_same(prey[0])
+	# Lost behind 1.25 x range; the other bomber is taken once it is inside the plain range.
+	prey[0].ground_pos = Vector2(1260.0, 0.0)
+	assert_object(pilot._nearest_prey(Vector2.ZERO, 1000.0)).is_null()
+	prey[1].ground_pos = Vector2(900.0, 0.0)
+	assert_object(pilot._nearest_prey(Vector2.ZERO, 1000.0)).is_same(prey[1])
+
+
 func test_deaths_are_reported_to_the_combat_session() -> void:
 	var group: SpawnGroupDef = _group(&"aa", RED_AA, 1, &"aa_site")
 	_spawner.prewarm([group])

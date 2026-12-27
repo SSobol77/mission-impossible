@@ -10,6 +10,7 @@ kind = 1
 team = 1
 max_hp = 150
 armor = 4
+bullet_factor = 0.3
 collision_radius = 4.0
 weapon_id = &"sam_missile"
 traverse_speed = 45.0

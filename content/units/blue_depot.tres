@@ -12,6 +12,7 @@ kind = 5
 team = 0
 max_hp = 400
 armor = 8
+bullet_factor = 0.6
 collision_radius = 22.0
 model = ExtResource("2_model")
 rubble_model = ExtResource("3_rubble")

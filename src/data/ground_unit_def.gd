@@ -15,6 +15,10 @@ enum Kind { AA_GUN = 0, SAM = 1, RADAR = 2, TANK = 3, TRUCK = 4, STRUCTURE = 5 }
 @export_group("Durability")
 @export_range(1, 100000) var max_hp: int = 80
 @export_range(0, 100) var armor: int = 0
+## Share of the damage of a gun round (`DamageInfo.Type.BULLET`) that gets through, after armour. 1 = a soft target;
+## concrete, steel and dug-in sites take little from guns and full damage from bombs, so that strikes need bombers.
+## Above 1 = weak from above (open-topped carriers). Ground units hit each other without this factor.
+@export_range(0.05, 2.0, 0.01) var bullet_factor: float = 1.0
 @export_range(0.5, 200.0, 0.1, "suffix:m") var collision_radius: float = 3.0
 
 @export_group("Weapon")
@@ -78,6 +82,8 @@ func validate() -> PackedStringArray:
 		errors.append("max_hp must be > 0 (got %d)" % max_hp)
 	if armor < 0:
 		errors.append("armor must be >= 0 (got %d)" % armor)
+	if not (bullet_factor > 0.0) or bullet_factor > 2.0:
+		errors.append("bullet_factor must be within (0, 2] (got %s)" % bullet_factor)
 	if not (collision_radius > 0.0):
 		errors.append("collision_radius must be > 0 (got %s)" % collision_radius)
 	if weapon_id != &"":

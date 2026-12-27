@@ -32,7 +32,7 @@
 script = ExtResource("7_hold_point_def")
 capture_marker = &"capture_beach_exit"
 team = 0
-hold_s = 40.0
+hold_s = 60.0
 id = &"hold_exit"
 title_key = &"OBJ_M12_EXIT"
 
@@ -182,7 +182,7 @@ recommended_role = 1
 player_lives = 3
 wingmen = 2
 wingman_profile = ExtResource("22_wingman")
-time_limit_s = 600.0
+time_limit_s = 720.0
 objectives = Array[ExtResource("23_objective_def")]([SubResource("Objective_hold_exit"), SubResource("Objective_hold_dunes"), SubResource("Objective_bunkers_down")])
 triggers = Array[ExtResource("17_trigger_def")]([SubResource("Trigger_start"), SubResource("Trigger_fighters"), SubResource("Trigger_dunes"), SubResource("Trigger_hornets")])
 spawn_groups = Array[ExtResource("10_spawn_group_def")]([SubResource("Group_bunkers"), SubResource("Group_aa_inland_north"), SubResource("Group_aa_inland_south"), SubResource("Group_red_fighters"), SubResource("Group_hornets")])

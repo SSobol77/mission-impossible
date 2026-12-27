@@ -153,6 +153,32 @@ func test_launch_and_back_stay_visible_on_a_phone() -> void:
 		assert_bool(screen.get_global_rect().encloses(button.get_global_rect())).is_true()
 
 
+func test_no_stat_bar_is_cut_off() -> void:
+	# M8-61: a full bar stands above every aircraft with its strongest loadout and all upgrades.
+	var economy: EconomyDef = load("res://content/campaign/economy.tres") as EconomyDef
+	var highest: Dictionary[StringName, float] = {}
+	for file: String in DirAccess.get_files_at("res://content/aircraft"):
+		var base: AircraftDef = load("res://content/aircraft/%s" % file.trim_suffix(".remap")) as AircraftDef
+		if base == null or base.role > AircraftDef.Role.BOMBER:
+			continue
+		var variants: Array[AircraftDef] = [base]
+		for loadout: LoadoutDef in base.loadouts:
+			variants.append(base.with_loadout(loadout.id))
+		for variant: AircraftDef in variants:
+			var full: AircraftDef = variant.duplicate() as AircraftDef
+			full.max_speed *= 1.0 + 3.0 * economy.speed_gain
+			full.max_turn_rate *= 1.0 + 3.0 * economy.turn_gain
+			full.max_hp = roundi(full.max_hp * (1.0 + 3.0 * economy.hp_gain))
+			full.power_scale *= 1.0 + 3.0 * economy.power_gain
+			var bars: Dictionary[StringName, float] = HangarScreen.stat_values(full)
+			for stat: StringName in bars:
+				if not highest.has(stat) or bars[stat] > highest[stat]:
+					highest[stat] = bars[stat]
+	for stat: StringName in HangarScreen.STATS:
+		# 1.0 would mean "cut off or just full"; a bar scale far above the best aircraft says nothing either.
+		assert_float(highest[stat]).override_failure_message(stat).is_between(0.9, 0.9999)
+
+
 func test_stat_values_order_the_roles() -> void:
 	var fighter: Dictionary[StringName, float] = HangarScreen.stat_values(load(FIGHTER) as AircraftDef)
 	var bomber: Dictionary[StringName, float] = HangarScreen.stat_values(load(BOMBER) as AircraftDef)

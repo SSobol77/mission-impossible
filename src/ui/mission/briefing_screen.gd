@@ -267,7 +267,9 @@ func _apply_layout() -> void:
 	_columns.theme_type_variation = UiTheme.WIDE_ROW if compact else UiScreenTheme.WIDE_COLUMNS
 	for label: Label in _labels:
 		label.theme_type_variation = UiScreenTheme.small(_labels[label], compact)
-	var room: Vector2 = _columns.size
+	# A wide title may have pushed the frame past the screen; measured from that size it would never come back (M8-57).
+	var margins: Vector2 = (_columns.get_parent() as Control).size - _columns.size
+	var room: Vector2 = _columns.size.min(size - margins)
 	if room.x <= 0.0 or room.y <= 0.0:
 		return
 	var frame: Vector2 = MapPreview.frame_rect(Vector2(room.x * PREVIEW_SHARE, room.y)).size
@@ -288,7 +290,7 @@ func _apply_layout() -> void:
 		. get_string_size(_title.text, HORIZONTAL_ALIGNMENT_LEFT, -1, _title.get_theme_font_size(&"font_size"))
 		. x
 	)
-	var beside: float = _eagle.custom_minimum_size.x + 12.0 + 34.0
+	var beside: float = _eagle.custom_minimum_size.x + 12.0 + 44.0
 	_title.custom_minimum_size.x = maxf(minf(ceilf(width) + 2.0, column - beside), 0.0)
 	# As tall as the frame allows, taller when the text needs it (tablets), scrolling at the screen's end.
 	var needed: float = _text.get_combined_minimum_size().y + start_button.custom_minimum_size.y + 24.0

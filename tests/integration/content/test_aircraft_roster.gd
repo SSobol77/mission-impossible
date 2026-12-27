@@ -195,7 +195,7 @@ func test_biplane_is_recommended_wherever_the_t1_fighter_is_after_the_tutorial()
 			AircraftUnlocks.has_id(mission.allowed_aircraft, &"blue_fighter_t1")
 		)
 		offered += 1 if has_biplane else 0
-	assert_int(offered).is_equal(10)
+	assert_int(offered).is_equal(9)
 
 
 func test_biplane_shares_the_upgrades_of_the_fighter() -> void:
@@ -205,7 +205,7 @@ func test_biplane_shares_the_upgrades_of_the_fighter() -> void:
 	var biplane: AircraftDef = load(BIPLANE)
 	assert_str(String(biplane.upgrade_id())).is_equal("blue_fighter_t1")
 	assert_float(economy.modified(biplane, state).max_speed).is_equal_approx(
-		biplane.max_speed + economy.speed_gain * 2.0, 0.001
+		biplane.max_speed * (1.0 + economy.speed_gain * 2.0), 0.001
 	)
 
 

@@ -152,9 +152,9 @@ func test_three_levels_and_invalid_purchases() -> void:
 		assert_int(session.buy_upgrade(plane, "engine")).is_equal(OK)
 	assert_int(session.buy_upgrade(plane, "engine")).is_equal(ERR_INVALID_PARAMETER)
 	assert_int(session.open_slot(store, 2)).is_equal(OK)
-	# 900 minus the three engine levels (economy.tres costs 70 + 120 + 200, M7-10).
-	assert_int(session.snapshot().credits).is_equal(510)
-	assert_float(session.modified_aircraft(plane).max_speed).is_equal(plane.max_speed + 12.0)
+	# 900 minus the three engine levels (economy.tres costs 40 + 65 + 105, M8-60).
+	assert_int(session.snapshot().credits).is_equal(690)
+	assert_float(session.modified_aircraft(plane).max_speed).is_equal_approx(plane.max_speed * 1.12, 0.001)
 	assert_float(session.modified_aircraft(other).max_speed).is_equal(other.max_speed)
 
 

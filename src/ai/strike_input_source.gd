@@ -205,6 +205,12 @@ static func wind_corrected_heading(
 	return d * ground_speed - wind
 
 
+## True when a round of `gun` takes clearly more than the minimum damage off a unit: a pilot with guns shoots at the
+## vehicles that can be stopped and leaves heavy tanks to the bombers.
+static func guns_hurt(gun: WeaponDef, power_scale: float, unit: GroundUnitDef) -> bool:
+	return gun != null and gun.damage * power_scale - float(unit.armor) >= 2.0 * Health.MIN_DAMAGE
+
+
 func reset() -> void:
 	_secondary_down = false
 	_special_down = false

@@ -421,7 +421,18 @@ func _activate_aircraft(
 		ai.set_patrol_area(Vector2(patrol.global_position.x, patrol.global_position.z))
 	else:
 		ai.set_patrol_area(ground_pos if ai_patrol_center == Vector2.INF else ai_patrol_center)
+	if group.hunts_group != &"":
+		ai.prey_provider = living_targets.bind(group.hunts_group)
 	aircraft.input_source = ai
+
+
+## Hit-test records of the living units of a group, in the order they appeared.
+func living_targets(group_id: StringName) -> Array[CombatTarget]:
+	var out: Array[CombatTarget] = []
+	for unit: SpawnedUnit in _units:
+		if unit.group_id == group_id and not unit.health.is_dead():
+			out.append(unit.target)
+	return out
 
 
 func _take(def: Resource) -> Node3D:
