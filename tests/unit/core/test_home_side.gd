@@ -46,6 +46,21 @@ func test_every_aircraft_of_the_hangar_has_a_red_look() -> void:
 	assert_int(HomeSide.look(ROSTER.aircraft[0].duplicate() as AircraftDef).team).is_equal(Team.Faction.RED)
 
 
+func test_blue_aircraft_wear_the_winter_camouflage_in_both_campaigns() -> void:
+	for side: Team.Faction in [Team.Faction.BLUE, Team.Faction.RED]:
+		HomeSide.apply(side)
+		for def: AircraftDef in ROSTER.aircraft:
+			if String(def.id).trim_prefix("blue_") in HomeSide.REPAINTED:
+				continue
+			var model: Node3D = auto_free(def.model_scene.instantiate())
+			HomeSide.paint(model)
+			for node: Node in model.find_children("*", "MeshInstance3D", true, false):
+				var material: ShaderMaterial = (node as MeshInstance3D).get_active_material(0) as ShaderMaterial
+				# The Lancer has a picture of its own and carries the camouflage in its shader.
+				if material.get_shader_parameter(&"albedo_texture") == null:
+					assert_object(material).is_same(HomeSide.WINTER_MATERIAL)
+
+
 func test_blue_side_changes_nothing() -> void:
 	HomeSide.apply(Team.Faction.RED)
 	HomeSide.apply(Team.Faction.BLUE)

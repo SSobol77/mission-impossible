@@ -7,7 +7,6 @@
 resource_name = "ac_blu_biplane_t1_dmg"
 shader = ExtResource("1_shader")
 shader_parameter/albedo_texture = ExtResource("2_atlas")
-shader_parameter/camouflage = 0.0
 shader_parameter/sheet = 0.0
 shader_parameter/body_badge = Vector3(0, 0, 0)
 shader_parameter/wing_badge = Vector3(0, 0, 0)

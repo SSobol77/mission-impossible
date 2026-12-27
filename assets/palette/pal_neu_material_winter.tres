@@ -1,0 +1,11 @@
+[gd_resource type="ShaderMaterial" load_steps=3 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/palette/pal_neu_main.png" id="1_pal"]
+[ext_resource type="Shader" path="res://assets/palette/pal_neu_surface.gdshader" id="2_shader"]
+
+[resource]
+resource_name = "pal_neu_material_winter"
+shader = ExtResource("2_shader")
+shader_parameter/palette = ExtResource("1_pal")
+shader_parameter/detail_strength = 1.0
+shader_parameter/winter_paint = 1.0

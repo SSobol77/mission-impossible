@@ -18,7 +18,7 @@ Rules:
 
 | Role | Hex | Use |
 |------|-----|-----|
-| Blue primary | `#2D6CDF` | Blue airframe top, UI ally |
+| Blue primary | `#2D6CDF` | Blue units, UI ally; Blue airframes: winter camouflage (§4) |
 | Blue accent | `#5FD3F3` | Canopy glow, engine glow, ally markers |
 | Blue dark | `#1B2A4A` | Panel lines, shadows on Blue units |
 | Red primary | `#C8312B` | Red units, UI enemy; Red airframes: autumn camouflage (§4) |
@@ -107,10 +107,15 @@ the names of real aircraft can be trademarks.
 **Paint (M8-49).** `assets/palette/pal_neu_paint.gdshaderinc` draws painted sheet metal from the position in model metres: staggered
 panels, seams, rivets, scuffed edges, grime drawn back by the airflow and a cheap reflection of sky and ground. Lines thinner than a pixel fade
 instead of turning into a grid. The palette shader (`pal_neu_surface`) uses it for its painted slots. The atlas aircraft use
-`pal_neu_airframe.gdshader` in their `<model>_material.tres`: it adds a two-tone camouflage (`camouflage`), the clan badge
+`pal_neu_airframe.gdshader` in their `<model>_material.tres`: it adds the camouflage of the clan, its badge
 (`body_badge` = z, y, radius; `wing_badge` = distance from the middle, z, radius), soot (`exhaust` = z, y, length) and glass. The biplane is
 covered with fabric: `sheet` = 0 leaves out the metal panels. `charred` = 1 is the wreck (`<model>_dmg.tres`). Colours are mixed in linear
 values; `paint_linear` and `paint_shown` convert them for the Compatibility renderer, which shades in sRGB values.
+
+**Blue aircraft (M8-52)** wear a winter camouflage after the owner's picture: straight-edged splinters in light `#8EA4BC`, middle `#5E7287`
+and dark `#3B4B5E` grey-blue, pale grey-blue below, sparse yellow maintenance marks (`winter_camouflage`); the badge stands on a dark disc.
+`HomeSide.paint()` gives every model under `assets/aircraft/blue/` the palette material `pal_neu_material_winter.tres`; the atlas
+aircraft have it in their own shader.
 
 **Red aircraft (M8-51)** wear an autumn camouflage: ochre, dark brown and olive patches, rust red ones between them, sand below
 (`autumn_camouflage`, `autumn_belly`). `HomeSide.paint()` gives every model under `assets/aircraft/red/` the palette material

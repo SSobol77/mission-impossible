@@ -143,3 +143,45 @@ vec3 autumn_belly(vec3 p, vec3 n) {
 	float cloud = paint_noise(p.xz * 0.9 + vec2(31.0, 6.0));
 	return mix(vec3(0.150, 0.092, 0.050), vec3(0.330, 0.250, 0.150), smoothstep(0.1, 0.75, -n.y + 0.3 * (cloud - 0.5)));
 }
+
+// Tone of a splinter: 0 light, 1 middle, 2 dark; the shares follow the owner's picture.
+vec3 splinter_tone(vec2 cell) {
+	float h = paint_hash(cell + vec2(3.0, 19.0));
+	if (h < 0.42) {
+		return vec3(0.270, 0.368, 0.500);
+	}
+	return h < 0.68 ? vec3(0.110, 0.168, 0.245) : vec3(0.044, 0.071, 0.112);
+}
+
+// Winter camouflage of the Blue clans (M8-52): straight-edged splinters in light, middle and dark grey-blue, pale
+// below, with a few yellow maintenance marks. Splinters = nearest of the scattered points of a slanted grid.
+vec3 winter_camouflage(vec3 p, vec3 n, float light, float px) {
+	vec2 at = mat2(vec2(0.80, 0.42), vec2(-0.36, 0.52)) * vec2(p.x + 0.55 * p.y, p.z - 0.6 * p.y) + vec2(7.3, 2.6);
+	vec2 cell = floor(at);
+	vec2 best = cell;
+	vec2 next = cell;
+	float near = 1e3;
+	float after = 1e3;
+	for (int i = 0; i < 9; i++) {
+		vec2 there = cell + vec2(float(i % 3), float(i / 3)) - 1.0;
+		vec2 point = there + 0.08 + 0.84 * vec2(paint_hash(there), paint_hash(there + vec2(37.0, 11.0)));
+		float d = length(point - at);
+		if (d < near) {
+			after = near;
+			next = best;
+			near = d;
+			best = there;
+		} else if (d < after) {
+			after = d;
+			next = there;
+		}
+	}
+	vec3 tint = mix(splinter_tone(next), splinter_tone(best), smoothstep(-px, px, after - near));
+	vec2 plate = vec2(p.x, p.z) / vec2(0.9, 1.3);
+	vec2 off = abs(fract(plate) - 0.5) * vec2(0.9, 1.3);
+	float mark = step(0.74, paint_hash(floor(plate) + 5.0)) * step(0.6, n.y) * (1.0 - smoothstep(0.02, 0.05, px))
+			* step(off.x, 0.055) * step(off.y, 0.03);
+	tint = mix(tint, vec3(0.62, 0.40, 0.03), mark);
+	tint = mix(tint, vec3(0.340, 0.415, 0.500), smoothstep(0.35, 0.65, -n.y));
+	return tint * light;
+}

@@ -7,7 +7,6 @@
 resource_name = "ac_blu_goshawk_t1_material"
 shader = ExtResource("1_shader")
 shader_parameter/albedo_texture = ExtResource("2_atlas")
-shader_parameter/camouflage = 0.6
 shader_parameter/body_badge = Vector3(2.7, 0.24, 0.36)
 shader_parameter/wing_badge = Vector3(3.7, -0.75, 0.6)
 shader_parameter/exhaust = Vector3(-2.6, 0.33, 2.4)

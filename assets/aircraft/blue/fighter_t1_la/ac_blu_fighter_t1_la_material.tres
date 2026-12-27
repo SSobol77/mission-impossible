@@ -7,7 +7,6 @@
 resource_name = "ac_blu_fighter_t1_la_material"
 shader = ExtResource("1_shader")
 shader_parameter/albedo_texture = ExtResource("2_atlas")
-shader_parameter/camouflage = 0.0
 shader_parameter/body_badge = Vector3(1.9, 0.1, 0.33)
 shader_parameter/wing_badge = Vector3(2.55, -0.8, 0.46)
 shader_parameter/exhaust = Vector3(0, 0, 0)

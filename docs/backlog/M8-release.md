@@ -743,3 +743,15 @@ depends: M8-50
 - [x] The canopy, badges, orange identification bands and metal parts keep their colours.
 - [x] Red and Blue aircraft can still be told apart (`tools/check_silhouettes.py`, orange bands).
 - [x] The colours are the same with the Vulkan and the Compatibility renderer; no additional draw calls or textures.
+
+## [M8-52] Blue aircraft: winter splinter camouflage
+labels: type:feature, area:art, prio:P2, size:S
+depends: M8-51
+
+**Scope:** Owner request with a picture: all Blue aircraft get the tones and colours of the picture, a splinter camouflage in light, middle and dark grey-blue.
+
+**Acceptance criteria**
+- [x] Every Blue aircraft wears straight-edged splinters in the three tones measured in the picture, a pale grey-blue underside and a few yellow maintenance marks, in the Blue and in the Red campaign.
+- [x] The clan badge stays readable on every splinter (dark disc behind it).
+- [x] Canopy, propellers, wood and engines keep their colours.
+- [x] The colours are the same with the Vulkan and the Compatibility renderer; no additional draw calls or textures.

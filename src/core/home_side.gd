@@ -18,15 +18,17 @@ const PALETTE_MATERIAL: String = "res://assets/palette/pal_neu_material.tres"
 const DAMAGED_MATERIAL: String = "res://assets/palette/pal_neu_material_dmg.tres"
 ## Palette material of the Red clans' aircraft: their red paint is an autumn camouflage (M8-51).
 const AUTUMN_MATERIAL: ShaderMaterial = preload("res://assets/palette/pal_neu_material_autumn.tres")
+## The same for the Blue clans: a winter camouflage of grey-blue splinters (M8-52).
+const WINTER_MATERIAL: ShaderMaterial = preload("res://assets/palette/pal_neu_material_winter.tres")
 const AUTUMN_PARAM: StringName = &"autumn_paint"
 const PALETTE: String = "res://assets/palette/pal_neu_main.png"
 const MIRRORED_PALETTE: String = "res://assets/palette/pal_neu_mirrored.png"
 const PALETTE_PARAM: StringName = &"palette"
 const AIRCRAFT: String = "res://content/aircraft/%s.tres"
-const AIRCRAFT_MODELS: String = "res://assets/aircraft/"
+const BLUE_MODELS: String = "res://assets/aircraft/blue/"
 const RED_MODELS: String = "res://assets/aircraft/red/"
 ## Blue aircraft with a picture of their own and no Red counterpart: their shader (pal_neu_airframe) turns the
-## blue paint into the Red clans' camouflage. `%s` = type, e.g. `falcon_t1`.
+## winter camouflage into the Red clans' camouflage. `%s` = type, e.g. `falcon_t1`.
 const REPAINTED: PackedStringArray = ["biplane_t1", "falcon_t1", "goshawk_t1", "stork_t1", "condor_t1"]
 const LIVERY_DIR: String = "res://assets/aircraft/blue/%s/"
 
@@ -34,8 +36,6 @@ static var side: Team.Faction = Team.Faction.BLUE
 
 ## Shared materials whose texture is exchanged; held so that every later load gets the same object.
 static var _held: Array[Material] = []
-## Palette material that keeps the normal colours, for models that already have the wanted paint.
-static var _plain: ShaderMaterial
 
 
 ## Side of the campaign in the scene parameters; Blue without a campaign.
@@ -57,9 +57,6 @@ static func apply(new_side: Team.Faction) -> void:
 	Localization.cover(RED_TEXTS if red else "")
 	_held.clear()
 	var palette: ShaderMaterial = load(PALETTE_MATERIAL) as ShaderMaterial
-	if _plain == null:
-		_plain = palette.duplicate() as ShaderMaterial
-		_plain.set_shader_parameter(PALETTE_PARAM, load(PALETTE))
 	var colours: Texture2D = load(MIRRORED_PALETTE if red else PALETTE) as Texture2D
 	palette.set_shader_parameter(PALETTE_PARAM, colours)
 	_held.append(palette)
@@ -97,15 +94,14 @@ static func look(definition: AircraftDef) -> AircraftDef:
 	return load(twin) as AircraftDef
 
 
-## Models of `look` already wear the right paint: give them the palette that is not mirrored, and the models of
-## the Red clans their camouflage. Call it on every aircraft or wreck model after its parts are complete. Other
-## models are left alone.
+## Gives aircraft and wreck models the camouflage of the clan that built them; it does not change with the side of
+## the campaign. Call it after the parts of the model are complete. Other models are left alone.
 static func paint(model: Node3D) -> void:
 	var red: bool = model.scene_file_path.begins_with(RED_MODELS)
-	if not red and (side == Team.Faction.BLUE or not model.scene_file_path.begins_with(AIRCRAFT_MODELS)):
+	if not red and not model.scene_file_path.begins_with(BLUE_MODELS):
 		return
 	var palette: Material = load(PALETTE_MATERIAL) as Material
-	var wanted: Material = AUTUMN_MATERIAL if red else _plain
+	var wanted: Material = AUTUMN_MATERIAL if red else WINTER_MATERIAL
 	var parts: Array[Node] = model.find_children("*", "MeshInstance3D", true, false)
 	parts.append(model)
 	for node: Node in parts:
