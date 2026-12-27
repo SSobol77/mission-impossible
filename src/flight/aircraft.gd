@@ -60,8 +60,8 @@ var bomb_bay: BombBay
 var decoy_launcher: DecoyLauncher
 ## Drone gameplay (M4-11); null unless the definition carries a DroneDef.
 var drone: DroneBrain
-## Null unless the definition has a rear turret.
-var turret: TurretController
+## Automatic gun turrets, in the order of `AircraftDef.turrets`.
+var turrets: Array[TurretController] = []
 ## Null unless the definition carries a Mark ability (scouts).
 var mark_ability: MarkAbility
 ## Remaining flare charges (0 when the special ability is not flares).
@@ -79,7 +79,7 @@ var active: bool = true
 var view_offset: Vector3 = Vector3.ZERO
 ## Presentation of the model: LOD1, engine loop speed, charred material (M4-10).
 var visual: AircraftVisual = AircraftVisual.new()
-## Secondary-weapon stores under the wings (M4-12).
+## Pylons, stores, gun barrels, turrets and bomb bay on the model (M4-12, M8-53).
 var mounts: WeaponMounts = WeaponMounts.new()
 var _muzzle: MuzzleState = MuzzleState.new()
 var _secondary_was_down: bool = false
@@ -152,9 +152,12 @@ func _build_from_definition() -> void:
 	bomb_bay = _make_bomb_bay(definition.secondary_weapon_id, definition.secondary_ammo)
 	if bomb_bay != null:
 		bomb_bay.rejected.connect(bomb_rejected.emit)
-		bomb_bay.released.connect(func(_slot: int, left: int) -> void: bomb_released.emit(left))
-	var turret_weapon: WeaponDef = _load_weapon(definition.turret_weapon_id)
-	turret = TurretController.new(turret_weapon, definition.turret_arc_deg) if turret_weapon != null else null
+		bomb_bay.released.connect(_on_bomb_released)
+	turrets.clear()
+	for def: TurretDef in definition.turrets:
+		var turret_weapon: WeaponDef = _load_weapon(def.weapon_id, definition.turret_power_scale)
+		if turret_weapon != null:
+			turrets.append(TurretController.new(turret_weapon, def.arc_deg, def.facing_deg))
 	flare_charges = definition.special_charges if definition.special_ability_id == FLARES_ABILITY else 0
 	mark_ability = MarkAbility.new(definition.mark) if definition.mark != null else null
 	decoy_launcher = null
@@ -177,17 +180,10 @@ func _build_from_definition() -> void:
 	_apply_model(look.model_scene)
 	_model_rest = _model.basis
 	visual = AircraftVisual.new()
-	visual.setup(_model, look.model_lod1, look.lod1_distance)
-	HomeSide.paint(_model)
+	visual.setup(_model, look.model_lod1, look.lod1_distance, look.team)
+	HomeSide.paint(_model, look.team)
 	mounts = WeaponMounts.new()
-	mounts.build(
-		_model,
-		secondary_weapon(),
-		secondary_ammo_left(),
-		definition.team,
-		look.hardpoints,
-		look.lod1_distance if look.model_lod1 != null else 0.0
-	)
+	mounts.build(_model, definition, look.arms, look.lod1_distance if look.model_lod1 != null else 0.0)
 
 
 ## Teleports the aircraft (mission start, respawn) without interpolating from the old pose.
@@ -286,12 +282,27 @@ func _physics_process(delta: float) -> void:
 	_apply_state()
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if definition.cruise_speed > 0.0:
 		visual.set_speed_ratio(flight.speed / definition.cruise_speed)
 	visual.set_damaged(health.ratio() < definition.damaged_hp_ratio and not health.is_dead())
 	mounts.set_remaining(secondary_ammo_left())
+	mounts.update(delta)
+	for i: int in turrets.size():
+		mounts.aim_turret(i, _turret_yaw(turrets[i]), delta)
 	_update_muzzle_flash()
+
+
+## Yaw of a turret on the model (radians, 0 = ahead) while it has a target, else `INF`.
+func _turret_yaw(turret: TurretController) -> float:
+	if turret.target == null or turret.direction == Vector2.ZERO:
+		return INF
+	return -flight.nose().angle_to(turret.direction)
+
+
+func _on_bomb_released(_slot: int, left: int) -> void:
+	mounts.open_bay()
+	bomb_released.emit(left)
 
 
 ## The missile or bomb weapon fired by the secondary input; null without one.
@@ -320,6 +331,8 @@ func _update_muzzle_flash() -> void:
 	var rounds: int = primary_gun.rounds_fired_total
 	_muzzle_flash.visible = rounds != _flash_rounds
 	if rounds != _flash_rounds:
+		if mounts.barrel_count() > 0:
+			_muzzle_flash.position = _model.basis * mounts.muzzle_of(rounds)
 		_muzzle_flash.rotation.z = fmod(rounds * MUZZLE_ROLL_STEP, TAU)
 	_flash_rounds = rounds
 
@@ -332,7 +345,7 @@ func rearm() -> void:
 		missile_launcher.refill()
 	if bomb_bay != null:
 		bomb_bay.refill()
-	if turret != null:
+	for turret: TurretController in turrets:
 		turret.refill()
 	if decoy_launcher != null:
 		decoy_launcher.refill()
@@ -383,6 +396,8 @@ func _update_weapons(intent: ControlIntent, delta: float, ground_pos: Vector2) -
 	# In the steep parts of a loop the seekers look at the sky or the ground.
 	var can_aim: bool = flight.can_aim()
 	if primary_gun != null and projectile_pool != null:
+		if mounts.barrel_count() > 0:
+			_muzzle.mount = _model.global_basis * mounts.muzzle_of(primary_gun.rounds_fired_total + 1)
 		primary_gun.update(
 			delta, intent.fire_primary, _muzzle, projectile_pool.targets(), projectile_pool, Rng.stream(&"weapons")
 		)
@@ -401,8 +416,10 @@ func _update_weapons(intent: ControlIntent, delta: float, ground_pos: Vector2) -
 			missile_pool.lure_missiles(
 				combat_target, decoy.combat_target, definition.decoy.missile_lure_chance, Rng.stream(&"decoy_lure")
 			)
-	if turret != null and projectile_pool != null:
-		turret.update(delta, _muzzle, projectile_pool.targets(), projectile_pool, Rng.stream(&"weapons"))
+	if projectile_pool != null:
+		for i: int in turrets.size():
+			turrets[i].mount = _model.global_basis * mounts.turret_muzzle(i)
+			turrets[i].update(delta, _muzzle, projectile_pool.targets(), projectile_pool, Rng.stream(&"weapons"))
 	if mark_ability != null:
 		var mark_targets: Array[CombatTarget] = []
 		if projectile_pool != null:
@@ -416,7 +433,7 @@ func _update_weapons(intent: ControlIntent, delta: float, ground_pos: Vector2) -
 		flares_released.emit(flare_charges, decoyed)
 
 
-func _load_weapon(weapon_id: StringName) -> WeaponDef:
+func _load_weapon(weapon_id: StringName, share: float = 1.0) -> WeaponDef:
 	if weapon_id == &"":
 		return null
 	var path: String = WEAPON_PATH % weapon_id
@@ -424,10 +441,11 @@ func _load_weapon(weapon_id: StringName) -> WeaponDef:
 		push_warning("Aircraft %s: weapon '%s' has no content file (%s)" % [definition.id, weapon_id, path])
 		return null
 	var base: WeaponDef = load(path)
-	if definition.power_scale == 1.0:
+	var power: float = definition.power_scale * share
+	if power == 1.0:
 		return base
 	var runtime: WeaponDef = base.duplicate()
-	runtime.damage *= definition.power_scale
+	runtime.damage *= power
 	return runtime
 
 
@@ -500,12 +518,14 @@ func _apply_state() -> void:
 		var heading: float = flight.heading + flight.yaw_offset()
 		turned = body.inverse() * basis_for(heading, flight.pitch, flight.bank + flight.roll_angle())
 	_model.basis = turned * _model_rest
-	_muzzle_flash.position = turned * _flash_rest
+	if mounts.barrel_count() == 0:
+		_muzzle_flash.position = turned * _flash_rest
 
 
 ## Presentation of a start: the wheels are still out and fold into the airframe.
 func raise_gear() -> void:
-	visual.raise_gear(HomeSide.look(definition).gear_scene)
+	var look: AircraftDef = HomeSide.look(definition)
+	visual.raise_gear(look.gear_scene, look.team)
 
 
 ## Unit vector along the drawn nose, for the gunsight.

@@ -1,10 +1,11 @@
-[gd_resource type="Resource" script_class="AircraftDef" load_steps=5 format=3]
+[gd_resource type="Resource" script_class="AircraftDef" load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://src/data/aircraft_def.gd" id="1_def"]
 
 [ext_resource type="PackedScene" path="res://assets/aircraft/blue/fighter_t3/ac_blu_fighter_t3.glb" id="visual"]
 [ext_resource type="PackedScene" path="res://assets/aircraft/blue/fighter_t3/ac_blu_fighter_t3_lod1.glb" id="lod1_model"]
 [ext_resource type="PackedScene" path="res://assets/aircraft/blue/fighter_t3/ac_blu_fighter_t3_wreck.glb" id="wreck_model"]
+[ext_resource type="Resource" path="res://content/arms/blue_fighter_t3.tres" id="arms"]
 [ext_resource type="PackedScene" path="res://assets/aircraft/blue/fighter_t3/ac_blu_fighter_t3_gear.glb" id="gear_model"]
 
 [resource]
@@ -19,6 +20,7 @@ model_lod1 = ExtResource("lod1_model")
 wreck_scene = ExtResource("wreck_model")
 gear_scene = ExtResource("gear_model")
 is_drone = false
+arms = ExtResource("arms")
 min_speed = 46.0
 cruise_speed = 73.0
 max_speed = 107.0

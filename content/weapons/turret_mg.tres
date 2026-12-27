@@ -9,6 +9,7 @@ name_key = &"WEAPON_TURRET_MG"
 kind = 0
 damage = 6.0
 damage_type = 0
+barrels = 2
 fire_rate = 8.0
 range_m = 500.0
 projectile_speed = 560.0

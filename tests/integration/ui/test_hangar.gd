@@ -130,7 +130,8 @@ func test_bomber_choice_flies_with_bombs() -> void:
 	auto_free(sandbox)
 	assert_str(String(sandbox.aircraft.definition.id)).is_equal("blue_bomber_t1")
 	assert_int(sandbox.aircraft.bomb_bay.ammo_left).is_equal(20)
-	assert_object(sandbox.aircraft.turret).is_not_null()
+	assert_int(sandbox.aircraft.turrets.size()).is_equal(1)
+	assert_int(sandbox.aircraft.mounts.turrets.size()).is_equal(1)
 	assert_object(sandbox.aircraft.bomb_pool).is_not_null()
 
 
@@ -188,7 +189,7 @@ func test_campaign_purchases_reach_flight_without_touching_shared_content() -> v
 	var original: AircraftDef = load(FIGHTER)
 	var speed: float = original.max_speed
 	var hp: int = original.max_hp
-	var path: String = HangarScreen.WEAPON_PATH % original.primary_weapon_id
+	var path: String = WeaponMounts.WEAPON_PATH % original.primary_weapon_id
 	var shared: WeaponDef = load(path)
 	var baseline: float = shared.damage
 	var hashes: Array = [FileAccess.get_sha256(FIGHTER), FileAccess.get_sha256(path)]
@@ -221,10 +222,10 @@ func test_loadout_changes_the_stores_under_the_preview() -> void:
 	screen.select_loadout(&"fighter_t1_flares")
 	assert_int(screen.stores.visible_count()).is_equal(2)
 	assert_bool(screen.select_aircraft(&"blue_bomber_t1")).is_true()
-	# Eight bombs, capped at the weapon's visible stores.
-	assert_int(screen.stores.visible_count()).is_equal(
-		(load("res://content/weapons/bomb_250.tres") as WeaponDef).max_visible_stores
-	)
+	# The bombs are inside, behind the doors of the bay; the turret stands on the back.
+	assert_int(screen.stores.visible_count()).is_equal(0)
+	assert_int(screen.stores.turrets.size()).is_equal(1)
+	assert_str(screen.weapons_text()).contains("×%d" % screen.effective_definition().secondary_ammo)
 
 
 func test_recommended_aircraft_is_marked_and_selected_first() -> void:

@@ -91,6 +91,8 @@ LAYOUTS: dict[tuple[str, str], Layout] = {
 }
 # Fixed wheels of the models themselves: only the parked angle is measured.
 FIXED = (("blue", "biplane_t1"), ("blue", "scout_t1"), ("blue", "stork_t1"))
+# Types that the Red clans build with the Blue model (M8-54): their definitions get the same gear.
+SHARED = ("biplane_t1", "falcon_t1", "goshawk_t1", "stork_t1", "condor_t1")
 IDS = {"fighter_t1_la": "fighter_t1"}
 
 # Boxes (|x| from, to, y below, z from, to) that hold the built-in wheels of third-party models.
@@ -402,9 +404,14 @@ def fixed_pitch(team: str, kind: str) -> float:
     return 0.0 if has_nose_wheel else round(best, 2)
 
 
-def definition(team: str, kind: str, pitch: float, gear: bool) -> tuple[Path, str]:
-    """The aircraft definition with its gear link and parked angle."""
-    path = ROOT / "content" / "aircraft" / f"{team}_{IDS.get(kind, kind)}.tres"
+def owners(team: str, kind: str) -> tuple[str, ...]:
+    """The clans whose definition uses this model."""
+    return (team, "red") if kind in SHARED else (team,)
+
+
+def definition(team: str, kind: str, pitch: float, gear: bool, owner: str = "") -> tuple[Path, str]:
+    """The definition of `owner` (default: the clan of the model) with its gear link and parked angle."""
+    path = ROOT / "content" / "aircraft" / f"{owner or team}_{IDS.get(kind, kind)}.tres"
     text = path.read_text(encoding="utf-8")
     text = re.sub(r'\[ext_resource [^\n]*id="gear_model"\]\n', "", text)
     text = re.sub(r"(gear_scene|parked_pitch_deg) = [^\n]*\n", "", text)
@@ -472,13 +479,15 @@ def main() -> int:
             raise ValueError(f"{team} {kind}: {gear.triangles} triangles, budget {BUDGET}")
         model = model_path(team, kind)
         outputs[model.with_name(model.stem + "_gear.glb").relative_to(ROOT).as_posix()] = gear.glb
-        path, text = definition(team, kind, gear.parked_pitch_deg, True)
-        outputs[path.relative_to(ROOT).as_posix()] = text.encode("utf-8")
+        for owner in owners(team, kind):
+            path, text = definition(team, kind, gear.parked_pitch_deg, True, owner)
+            outputs[path.relative_to(ROOT).as_posix()] = text.encode("utf-8")
         if not args.check:
             print(f"gen_landing_gear: {team} {kind}: {gear.triangles} triangles, parked {gear.parked_pitch_deg} deg")
     for team, kind in FIXED:
-        path, text = definition(team, kind, fixed_pitch(team, kind), False)
-        outputs[path.relative_to(ROOT).as_posix()] = text.encode("utf-8")
+        for owner in owners(team, kind):
+            path, text = definition(team, kind, fixed_pitch(team, kind), False, owner)
+            outputs[path.relative_to(ROOT).as_posix()] = text.encode("utf-8")
     return gpm.write_outputs(outputs, args.check)
 
 

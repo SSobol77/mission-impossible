@@ -30,6 +30,7 @@ class Chunk:
 class Wreck:
 	var scene: PackedScene
 	var root: Node3D
+	var clan: Team.Faction = Team.Faction.NEUTRAL
 	var chunks: Array[Chunk] = []
 	var age: float = -1.0
 
@@ -38,8 +39,8 @@ var _free: Dictionary[PackedScene, Array] = {}
 var _active: Array[Wreck] = []
 
 
-## Adds `copies` parked instances of `scene` (spawn time).
-func prewarm(scene: PackedScene, copies: int = 1) -> void:
+## Adds `copies` parked instances of `scene` (spawn time) in the paint of `clan`.
+func prewarm(scene: PackedScene, copies: int = 1, clan: Team.Faction = Team.Faction.NEUTRAL) -> void:
 	if scene == null:
 		return
 	if not _free.has(scene):
@@ -48,7 +49,8 @@ func prewarm(scene: PackedScene, copies: int = 1) -> void:
 		var wreck: Wreck = Wreck.new()
 		wreck.scene = scene
 		wreck.root = scene.instantiate() as Node3D
-		HomeSide.paint(wreck.root)
+		wreck.clan = clan
+		HomeSide.paint(wreck.root, clan)
 		wreck.root.visible = false
 		add_child(wreck.root)
 		for node: Node in wreck.root.find_children("Chunk*", "Node3D", true, false):
@@ -59,12 +61,18 @@ func prewarm(scene: PackedScene, copies: int = 1) -> void:
 		_free[scene].append(wreck)
 
 
-## Throws a copy of `scene` from `pose` with the aircraft's `velocity`; false when none is free.
-func spawn(scene: PackedScene, pose: Transform3D, velocity: Vector3) -> bool:
+## Throws a copy of `scene` from `pose` with the aircraft's `velocity`; false when none is free. A type that both
+## clans build has copies in both paints: the one of `clan` goes first.
+func spawn(scene: PackedScene, pose: Transform3D, velocity: Vector3, clan: Team.Faction = Team.Faction.NEUTRAL) -> bool:
 	if scene == null or not _free.has(scene) or _free[scene].is_empty():
 		return false
 	var parked: Array = _free[scene]
-	var wreck: Wreck = parked.pop_back()
+	var pick: int = parked.size() - 1
+	for i: int in parked.size():
+		var candidate: Wreck = parked[i]
+		if candidate.clan == clan:
+			pick = i
+	var wreck: Wreck = parked.pop_at(pick)
 	var rng: RandomNumberGenerator = Rng.stream(&"fx_wreck")
 	# The root stays axis-aligned at the pose origin; chunks carry the pose rotation themselves.
 	wreck.root.transform = Transform3D(Basis.IDENTITY, pose.origin)

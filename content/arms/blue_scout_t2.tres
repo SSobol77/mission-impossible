@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="ArmsLayoutDef" format=3]
+
+[ext_resource type="Script" path="res://src/data/arms_layout_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"blue_scout_t2"
+muzzles = PackedVector3Array(0.2, 0.645, -3.75, -0.2, 0.645, -3.75)
+barrel_length = 1
+barrel_radius = 0.045

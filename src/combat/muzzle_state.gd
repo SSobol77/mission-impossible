@@ -18,6 +18,9 @@ var height: float = NAN
 var team: Team.Faction = Team.Faction.NEUTRAL
 ## Node that owns the weapon (kill credit, self-hit exclusion); may be null in tests.
 var shooter: Node
+## Where the firing barrel is, from the middle of the shooter in world axes. Tracers start there and join the path of
+## the round, which leaves the middle (M8-53): it never changes a hit.
+var mount: Vector3 = Vector3.ZERO
 ## Hills of the map (M8-32); null on flat maps.
 var relief: TerrainFloorDef
 

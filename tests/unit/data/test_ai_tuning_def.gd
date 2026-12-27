@@ -14,6 +14,10 @@ func test_shipped_values_weaken_the_enemy() -> void:
 	assert_array(Array(tuning.validate())).is_empty()
 	assert_float(tuning.speed_factor).is_less(1.0)
 	assert_float(tuning.power_factor).is_less(1.0)
+	assert_float(tuning.turret_factor).is_less(1.0)
+	var condor: AircraftDef = load("res://content/aircraft/red_condor_t1.tres")
+	assert_float(tuning.tuned(condor).turret_power_scale).is_equal_approx(tuning.turret_factor, 0.001)
+	assert_float(condor.turret_power_scale).is_equal(1.0)
 
 
 func test_original_definition_stays_as_people_fly_it() -> void:
@@ -40,4 +44,5 @@ func test_validate_rejects_bad_factors() -> void:
 	var bad: AiTuningDef = AiTuningDef.new()
 	bad.speed_factor = 0.0
 	bad.power_factor = 9.0
-	assert_int(bad.validate().size()).is_equal(2)
+	bad.turret_factor = 0.0
+	assert_int(bad.validate().size()).is_equal(3)

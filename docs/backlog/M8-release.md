@@ -755,3 +755,28 @@ depends: M8-51
 - [x] The clan badge stays readable on every splinter (dark disc behind it).
 - [x] Canopy, propellers, wood and engines keep their colours.
 - [x] The colours are the same with the Vulkan and the Compatibility renderer; no additional draw calls or textures.
+
+## [M8-53] Aircraft show the arms they fire
+labels: type:bug, area:art, prio:P1, size:L
+depends: M8-52
+
+**Scope:** Owner report: missiles and bombs float beside the aircraft, guns are not visible, and the arms on the model and the numbers in the hangar do not match the fight. In the hangar the aircraft floats when it is brought closer.
+
+**Acceptance criteria**
+- [x] Every missile hangs on a pylon under the wing, on all aircraft of both clans, as many as are really carried (before: at most four).
+- [x] Bombers carry their bombs inside; the doors of the bay open when a bomb falls.
+- [x] Fixed guns have as many barrels as fire, tracers leave the barrels, turrets are visible and turn to their target.
+- [x] A test compares model, definition and every loadout of every aircraft; the hangar shows guns, turrets, stores and flares of the flown definition.
+- [x] The wheels stay on the turntable of the hangar at every zoom.
+
+## [M8-54] Equal rosters, distinct firepower, the Condor as a citadel
+labels: type:feature, area:gameplay, prio:P1, size:M
+depends: M8-53
+
+**Scope:** Owner request: both clans have the same number of scouts, fighters and bombers with standard arms per type, firepower differs between the types, and the large bomber is a hard-to-destroy citadel that shoots in all directions and drops bombs.
+
+**Acceptance criteria**
+- [x] Blue and Red have 14 types each (4 scouts, 6 fighters, 4 bombers) with the same arms per type; a test compares them.
+- [x] Falcon (six machine guns) and Goshawk (two cannon) have guns of their own; every bomber has turrets.
+- [x] The Condor has the most HP and armour and a turret without a blind side; a test fires in four directions.
+- [x] The campaign missions stay winnable in the scripted probes.

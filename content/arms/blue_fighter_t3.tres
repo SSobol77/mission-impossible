@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ArmsLayoutDef" format=3]
+
+[ext_resource type="Script" path="res://src/data/arms_layout_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"blue_fighter_t3"
+pylons = PackedVector3Array(2.1, -0.135, 0.658, 3.2, -0.096, 0.985)
+pylon_height = 0.2
+muzzles = PackedVector3Array(0.32, -0.28, -4.664, -0.32, -0.28, -4.664)
+barrel_length = 1
+barrel_radius = 0.055

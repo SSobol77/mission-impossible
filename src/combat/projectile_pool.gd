@@ -24,6 +24,8 @@ const PHYSICS_PRIORITY: int = 100
 const TRACER_LENGTH: float = 8.0
 const TRACER_WIDTH: float = 0.22
 const TRACER_EVERY: int = 3
+## Share of a round's life after which its tracer has joined the path from the muzzle (`MuzzleState.mount`).
+const TRACER_JOIN: float = 0.3
 const TRACER_COLORS: Dictionary[int, Color] = {
 	Team.Faction.BLUE: Color(0.45, 0.95, 1.0),
 	Team.Faction.RED: Color(1.0, 0.6, 0.15),
@@ -58,6 +60,7 @@ var _active: PackedInt32Array
 var _multimesh: MultiMesh
 var _tracers: MultiMeshInstance3D
 var _tracer_on: PackedByteArray
+var _mount: PackedVector3Array
 var _rounds_fired: int = 0
 
 
@@ -163,6 +166,7 @@ func fire_from(
 	_shooter_id[slot] = shooter.get_instance_id() if shooter != null else -1
 	_weapon[slot] = weapon
 	_shooter_ref[slot] = weakref(shooter) if shooter != null else null
+	_mount[slot] = muzzle.mount
 	_active.append(slot)
 	_tracer_on[slot] = 1 if _rounds_fired % TRACER_EVERY == 0 else 0
 	_rounds_fired += 1
@@ -366,6 +370,7 @@ func _allocate() -> void:
 	_shooter_id.resize(capacity)
 	_tracer_on = PackedByteArray()
 	_tracer_on.resize(capacity)
+	_mount.resize(capacity)
 	_weapon.resize(capacity)
 	_shooter_ref.resize(capacity)
 	_active = PackedInt32Array()
@@ -388,6 +393,8 @@ func _tracer_transform(slot: int) -> Transform3D:
 	var vel: Vector2 = _vel[slot]
 	var forward: Vector3 = Vector3(vel.x, _climb[slot], vel.y).normalized()
 	var origin: Vector3 = Vector3(_pos[slot].x, _drawn_height(slot), _pos[slot].y)
+	var left: float = _life[slot] / _weapon[slot].lifetime()
+	origin += _mount[slot] * clampf((left - 1.0 + TRACER_JOIN) / TRACER_JOIN, 0.0, 1.0)
 	var basis: Basis = Basis.looking_at(forward, Vector3.UP) if forward != Vector3.ZERO else Basis.IDENTITY
 	# Night and storms (M7-02): thicker, slightly longer tracers keep gunfire readable.
 	var emphasis: float = WeatherState.tracer_emphasis_now()

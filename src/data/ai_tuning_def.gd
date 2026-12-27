@@ -12,6 +12,8 @@ const ENEMY: String = "res://content/ai/tuning/enemy_aircraft.tres"
 @export_range(0.3, 1.5, 0.01) var speed_factor: float = 1.0
 ## Share of the damage of every weapon it carries.
 @export_range(0.05, 2.0, 0.01) var power_factor: float = 1.0
+## Further share for its gun turrets, which hit whoever attacks from behind without any doing of the pilot (M8-54).
+@export_range(0.05, 2.0, 0.01) var turret_factor: float = 1.0
 
 
 ## The definition an enemy AI flies.
@@ -30,6 +32,7 @@ func tuned(base: AircraftDef) -> AircraftDef:
 	copy.cruise_speed *= speed_factor
 	copy.max_speed *= speed_factor
 	copy.power_scale *= power_factor
+	copy.turret_power_scale *= turret_factor
 	return copy
 
 
@@ -39,4 +42,6 @@ func validate() -> PackedStringArray:
 		errors.append("speed_factor must be within [0.3, 1.5] (got %s)" % speed_factor)
 	if power_factor < 0.05 or power_factor > 2.0:
 		errors.append("power_factor must be within [0.05, 2] (got %s)" % power_factor)
+	if turret_factor < 0.05 or turret_factor > 2.0:
+		errors.append("turret_factor must be within [0.05, 2] (got %s)" % turret_factor)
 	return errors

@@ -47,7 +47,7 @@ const STAT_KEYS: PackedStringArray = [
 ]
 ## Values mapped to a full bar (above the T3 baseline so tiers stay distinguishable).
 const STAT_FULL: Dictionary[StringName, float] = {
-	&"speed": 135.0, &"agility": 145.0, &"armor": 400.0, &"firepower": 200.0, &"ordnance": 2400.0, &"radar": 1600.0
+	&"speed": 135.0, &"agility": 145.0, &"armor": 540.0, &"firepower": 280.0, &"ordnance": 2800.0, &"radar": 1600.0
 }
 ## Badge of a locked aircraft.
 const LOCKED_TINT: Color = Color(0.5, 0.5, 0.55, 0.8)
@@ -56,7 +56,6 @@ const RECOMMENDED_MARK: String = "Recommended"
 const STAR_SIZE: float = 24.0
 ## Lamps of an upgrade button ("n/3" in its text).
 const UPGRADE_LEVELS: int = 3
-const WEAPON_PATH: String = "res://content/weapons/%s.tres"
 
 ## Narrow columns and small text, chosen from the viewport size.
 var compact: bool = false
@@ -73,7 +72,7 @@ var upgrade_buttons: Dictionary[String, Button] = {}
 var selected_loadout: StringName = &""
 var launch_button: Button
 var back_button: Button
-## Stores of the selected loadout under the preview model (M4-12).
+## Arms of the selected loadout on the preview model (M4-12, M8-53).
 var stores: WeaponMounts = WeaponMounts.new()
 ## Aircraft id -> its list button (locked ones are disabled).
 var aircraft_buttons: Dictionary[StringName, Button] = {}
@@ -132,13 +131,14 @@ func _ready() -> void:
 
 
 ## Stat bar values 0..1 of `def` (see STAT_FULL): speed = max speed, agility = turn rate,
-## armour = HP + 10 × armour, firepower = primary (or turret) DPS, ordnance = secondary damage ×
+## armour = HP + 10 × armour, firepower = DPS of the fixed gun and of every turret, ordnance = secondary damage ×
 ## ammo, radar = radar range.
 static func stat_values(def: AircraftDef) -> Dictionary[StringName, float]:
 	var gun: WeaponDef = _weapon(def.primary_weapon_id)
-	if gun == null:
-		gun = _weapon(def.turret_weapon_id)
 	var dps: float = gun.damage * gun.fire_rate if gun != null else 0.0
+	for turret: TurretDef in def.turrets:
+		var turret_gun: WeaponDef = _weapon(turret.weapon_id)
+		dps += turret_gun.damage * turret_gun.fire_rate if turret_gun != null else 0.0
 	var secondary: WeaponDef = _weapon(def.secondary_weapon_id)
 	var ordnance: float = secondary.damage * def.secondary_ammo if secondary != null else 0.0
 	var raw: Dictionary[StringName, float] = {
@@ -161,9 +161,11 @@ static func weapons_line(def: AircraftDef) -> String:
 	var gun: WeaponDef = _weapon(def.primary_weapon_id)
 	if gun != null:
 		parts.append(TranslationServer.translate(gun.name_key))
-	var turret: WeaponDef = _weapon(def.turret_weapon_id)
-	if turret != null:
-		parts.append(TranslationServer.translate(turret.name_key))
+	if not def.turrets.is_empty():
+		var barrels: int = 0
+		for turret: TurretDef in def.turrets:
+			barrels += _weapon(turret.weapon_id).barrels
+		parts.append(TranslationServer.translate("HANGAR_TURRETS") % [def.turrets.size(), barrels])
 	var secondary: WeaponDef = _weapon(def.secondary_weapon_id)
 	if secondary != null and def.secondary_ammo > 0:
 		parts.append("%s ×%d" % [TranslationServer.translate(secondary.name_key), def.secondary_ammo])
@@ -185,10 +187,7 @@ static func performance_text(def: AircraftDef) -> String:
 
 
 static func _weapon(weapon_id: StringName) -> WeaponDef:
-	if weapon_id == &"":
-		return null
-	var path: String = WEAPON_PATH % weapon_id
-	return load(path) as WeaponDef if ResourceLoader.exists(path) else null
+	return WeaponMounts.weapon(weapon_id)
 
 
 # --- Selection ---
@@ -344,19 +343,15 @@ func _rebuild_loadouts() -> void:
 func _show_model(def: AircraftDef) -> void:
 	var look: AircraftDef = HomeSide.look(def)
 	var scene: PackedScene = look.model_scene if look.model_scene != null else load(DEFAULT_MODEL) as PackedScene
-	_stage.show_model(scene, look.gear_scene, look.parked_pitch_deg)
+	_stage.show_model(scene, look.gear_scene, look.parked_pitch_deg, look.team)
 	_show_stores()
 
 
-## Hangs the secondary weapon of the effective definition (aircraft + loadout) under the preview.
+## Arms the preview like the aircraft that will fly: effective definition (aircraft + loadout).
 func _show_stores() -> void:
 	if _stage.model == null or selected == null:
 		return
-	var def: AircraftDef = effective_definition()
-	var weapon: WeaponDef = _weapon(def.secondary_weapon_id)
-	if weapon != null and weapon.kind != WeaponDef.Kind.MISSILE and weapon.kind != WeaponDef.Kind.BOMB:
-		weapon = null
-	stores.build(_stage.model, weapon, def.secondary_ammo, def.team, HomeSide.look(def).hardpoints)
+	stores.build(_stage.model, effective_definition(), HomeSide.look(selected).arms)
 
 
 ## Keeps the focus where it is while that button can still be pressed, else moves it to the launch button.
