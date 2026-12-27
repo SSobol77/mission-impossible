@@ -27,8 +27,8 @@ const PALETTE_PARAM: StringName = &"palette"
 const AIRCRAFT: String = "res://content/aircraft/%s.tres"
 const BLUE_MODELS: String = "res://assets/aircraft/blue/"
 const RED_MODELS: String = "res://assets/aircraft/red/"
-## Blue aircraft with a picture of their own and no Red counterpart: their shader (pal_neu_airframe) turns the
-## winter camouflage into the Red clans' camouflage. `%s` = type, e.g. `falcon_t1`.
+## Aircraft that both clans build with the same model, which has a picture of its own: the shader (pal_neu_airframe)
+## turns the winter camouflage into the Red clans' camouflage. `%s` = type, e.g. `falcon_t1`.
 const REPAINTED: PackedStringArray = ["biplane_t1", "falcon_t1", "goshawk_t1", "stork_t1", "condor_t1"]
 const LIVERY_DIR: String = "res://assets/aircraft/blue/%s/"
 
@@ -36,6 +36,8 @@ static var side: Team.Faction = Team.Faction.BLUE
 
 ## Shared materials whose texture is exchanged; held so that every later load gets the same object.
 static var _held: Array[Material] = []
+## Copies of the materials of aircraft that both clans build (`REPAINTED`), by file and clan.
+static var _liveries: Dictionary[String, ShaderMaterial] = {}
 
 
 ## Side of the campaign in the scene parameters; Blue without a campaign.
@@ -96,7 +98,10 @@ static func look(definition: AircraftDef) -> AircraftDef:
 
 ## Gives aircraft and wreck models the camouflage of the clan that built them; it does not change with the side of
 ## the campaign. Call it after the parts of the model are complete. Other models are left alone.
-static func paint(model: Node3D) -> void:
+##
+## `clan` = the clan of the shown definition; it matters for the types that both clans build (M8-54). `NEUTRAL` = the
+## clan whose side the campaign takes.
+static func paint(model: Node3D, clan: Team.Faction = Team.Faction.NEUTRAL) -> void:
 	var red: bool = model.scene_file_path.begins_with(RED_MODELS)
 	if not red and not model.scene_file_path.begins_with(BLUE_MODELS):
 		return
@@ -109,5 +114,21 @@ static func paint(model: Node3D) -> void:
 		if part == null or part.mesh == null:
 			continue
 		for surface: int in part.mesh.get_surface_count():
-			if part.get_active_material(surface) == palette:
+			var current: Material = part.get_active_material(surface)
+			if current == palette:
 				part.set_surface_override_material(surface, wanted)
+			elif clan != Team.Faction.NEUTRAL:
+				part.set_surface_override_material(surface, livery(current, clan))
+
+
+## `material` in the camouflage of `clan`; the same object when it has no camouflage of its own or no file.
+static func livery(material: Material, clan: Team.Faction) -> Material:
+	var own: ShaderMaterial = material as ShaderMaterial
+	if own == null or own.resource_path == "" or own.get_shader_parameter(&"albedo_texture") == null:
+		return material
+	var key: String = "%s/%d" % [own.resource_path, clan]
+	if not _liveries.has(key):
+		var copy: ShaderMaterial = own.duplicate() as ShaderMaterial
+		copy.set_shader_parameter(AUTUMN_PARAM, 1.0 if clan == Team.Faction.RED else 0.0)
+		_liveries[key] = copy
+	return _liveries[key]

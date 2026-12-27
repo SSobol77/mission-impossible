@@ -50,7 +50,7 @@ func map(index: int) -> SkirmishMapDef:
 ## The protocol carries guns, missiles and flares; bombs, turrets, marks, decoys and drones are not.
 static func _is_replicated(aircraft: AircraftDef) -> bool:
 	return (
-		aircraft.turret_weapon_id == &""
+		aircraft.turrets.is_empty()
 		and aircraft.mark == null
 		and aircraft.decoy == null
 		and aircraft.drone == null

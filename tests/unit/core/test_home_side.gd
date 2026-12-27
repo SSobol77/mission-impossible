@@ -28,17 +28,17 @@ func test_every_aircraft_of_the_hangar_has_a_red_look() -> void:
 	HomeSide.apply(Team.Faction.RED)
 	for def: AircraftDef in ROSTER.aircraft:
 		var look: AircraftDef = HomeSide.look(def)
-		var type: String = String(def.id).trim_prefix("blue_")
-		assert_bool(look != def or type in HomeSide.REPAINTED).override_failure_message(type).is_true()
+		assert_int(look.team).override_failure_message(String(def.id)).is_equal(Team.Faction.RED)
 		var model: Node3D = auto_free(look.model_scene.instantiate())
-		HomeSide.paint(model)
+		HomeSide.paint(model, look.team)
+		var own_picture: bool = String(def.id).trim_prefix("blue_") in HomeSide.REPAINTED
 		for node: Node in model.find_children("*", "MeshInstance3D", true, false):
 			var material: Material = (node as MeshInstance3D).get_active_material(0)
-			if look != def:
-				assert_object(material).is_same(HomeSide.AUTUMN_MATERIAL)
-			else:
+			if own_picture:
 				var share: float = (material as ShaderMaterial).get_shader_parameter(HomeSide.AUTUMN_PARAM)
 				assert_float(share).is_equal(1.0)
+			else:
+				assert_object(material).is_same(HomeSide.AUTUMN_MATERIAL)
 	# The enemy flies what the player flew before.
 	var enemy: AircraftDef = load("res://content/aircraft/red_fighter_t2.tres")
 	assert_str(String(HomeSide.look(enemy).id)).is_equal("blue_fighter_t2")
@@ -59,6 +59,20 @@ func test_blue_aircraft_wear_the_winter_camouflage_in_both_campaigns() -> void:
 				# The Lancer has a picture of its own and carries the camouflage in its shader.
 				if material.get_shader_parameter(&"albedo_texture") == null:
 					assert_object(material).is_same(HomeSide.WINTER_MATERIAL)
+
+
+## Both clans fly the types with one model side by side (M8-54), each in its own camouflage.
+func test_types_of_both_clans_wear_two_camouflages_at_once() -> void:
+	for type: String in HomeSide.REPAINTED:
+		var shares: Array[float] = []
+		for clan: String in ["blue", "red"]:
+			var def: AircraftDef = load("res://content/aircraft/%s_%s.tres" % [clan, type])
+			var model: Node3D = auto_free(def.model_scene.instantiate())
+			HomeSide.paint(model, def.team)
+			var part: MeshInstance3D = model.find_children("*", "MeshInstance3D", true, false)[0]
+			var material: ShaderMaterial = part.get_active_material(0) as ShaderMaterial
+			shares.append(material.get_shader_parameter(HomeSide.AUTUMN_PARAM))
+		assert_array(shares).override_failure_message(type).is_equal([0.0, 1.0] as Array[float])
 
 
 func test_blue_side_changes_nothing() -> void:

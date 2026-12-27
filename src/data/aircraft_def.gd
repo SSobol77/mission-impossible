@@ -42,9 +42,8 @@ const MAX_TURN_FACTOR: float = 1.5
 @export_range(50.0, 2000.0, 10.0, "suffix:m") var lod1_distance: float = 250.0
 ## Below this HP ratio the model switches to the charred `_dmg` material (FX-DMG-FIRE threshold).
 @export_range(0.0, 1.0, 0.05) var damaged_hp_ratio: float = 0.25
-## Store hardpoints in model space (M4-12): one per side, inner first, mirrored to the other wing.
-## Empty = placed from the model's bounds (`WeaponMounts.positions`).
-@export var hardpoints: PackedVector3Array = PackedVector3Array()
+## Where pylons, gun barrels, turrets and bomb bay sit on `model_scene` (M8-53); null = the arms do not show.
+@export var arms: ArmsLayoutDef
 
 @export_group("Speed")
 @export_range(0.0, 400.0, 0.5, "suffix:m/s") var min_speed: float = 50.0
@@ -110,10 +109,8 @@ const MAX_TURN_FACTOR: float = 1.5
 @export var primary_weapon_id: StringName = &""
 @export var secondary_weapon_id: StringName = &""
 @export_range(0, 64) var secondary_ammo: int = 0
-## Automatic rear turret (bombers): WeaponDef id, empty = none; fires within `turret_arc_deg`
-## around the tail.
-@export var turret_weapon_id: StringName = &""
-@export_range(1.0, 360.0, 1.0, "suffix:deg") var turret_arc_deg: float = 120.0
+## Automatic gun turrets (bombers); turret i sits at point i of the airframe's `ArmsLayoutDef`.
+@export var turrets: Array[TurretDef] = []
 ## Role ability id: `recon_camera`, `flares`, `bomb_sight`, ... Empty = none.
 @export var special_ability_id: StringName = &""
 @export_range(0, 64) var special_charges: int = 0
@@ -130,6 +127,9 @@ const MAX_TURN_FACTOR: float = 1.5
 ## Damage of every weapon this aircraft carries, as a share of the weapon's own damage (M8-39). Campaign upgrades
 ## multiply it on a copy of the definition.
 @export_range(0.5, 2.0, 0.05) var power_scale: float = 1.0
+## The same for the turrets alone, on top of `power_scale`: gunners of an enemy AI are weaker shots
+## (`AiTuningDef`, M8-54).
+@export_range(0.05, 2.0, 0.05) var turret_power_scale: float = 1.0
 
 
 ## Id under which campaign upgrades of this aircraft are bought and stored.
@@ -224,8 +224,13 @@ func validate() -> PackedStringArray:
 		errors.append("secondary_ammo and special_charges must be >= 0")
 	if secondary_weapon_id == &"" and secondary_ammo > 0:
 		errors.append("secondary_ammo > 0 without secondary_weapon_id")
-	if turret_weapon_id != &"" and not (turret_arc_deg > 0.0 and turret_arc_deg <= 360.0):
-		errors.append("turret_arc_deg must be within (0, 360] (got %s)" % turret_arc_deg)
+	for turret: TurretDef in turrets:
+		if turret == null:
+			errors.append("turrets must not contain null")
+			continue
+		for error: String in turret.validate():
+			errors.append("turret %s: %s" % [turret.id, error])
+	_validate_arms(errors)
 	var seen: Dictionary[StringName, bool] = {}
 	for loadout: LoadoutDef in loadouts:
 		if loadout == null:
@@ -250,6 +255,23 @@ func validate() -> PackedStringArray:
 		for error: String in drone.validate():
 			errors.append("drone: " + error)
 	return errors
+
+
+## What the aircraft carries must fit on the airframe, or the hangar and the fight would show something else.
+func _validate_arms(errors: PackedStringArray) -> void:
+	if arms == null:
+		return
+	for error: String in arms.validate():
+		errors.append("arms: " + error)
+	if turrets.size() > arms.turret_points.size():
+		errors.append("%d turrets on %d mounts" % [turrets.size(), arms.turret_points.size()])
+	if arms.internal_bay:
+		return
+	var most: int = secondary_ammo
+	for loadout: LoadoutDef in loadouts:
+		most = maxi(most, loadout.secondary_ammo if loadout != null else 0)
+	if most > arms.capacity():
+		errors.append("%d stores on pylons for %d" % [most, arms.capacity()])
 
 
 func _validate_speeds(errors: PackedStringArray) -> void:

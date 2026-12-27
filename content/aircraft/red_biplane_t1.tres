@@ -1,0 +1,55 @@
+[gd_resource type="Resource" script_class="AircraftDef" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://src/data/aircraft_def.gd" id="1_def"]
+
+[ext_resource type="PackedScene" path="res://assets/aircraft/blue/biplane_t1/ac_blu_biplane_t1.glb" id="visual"]
+[ext_resource type="PackedScene" path="res://assets/aircraft/blue/biplane_t1/ac_blu_biplane_t1_lod1.glb" id="lod1_model"]
+[ext_resource type="PackedScene" path="res://assets/aircraft/blue/biplane_t1/ac_blu_biplane_t1_wreck.glb" id="wreck_model"]
+[ext_resource type="Resource" path="res://content/arms/blue_biplane_t1.tres" id="arms"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"red_biplane_t1"
+name_key = &"AIRCRAFT_RED_BIPLANE_T1"
+role = 1
+team = 1
+tier = 1
+upgrade_family = &"red_fighter_t1"
+model_scene = ExtResource("visual")
+model_lod1 = ExtResource("lod1_model")
+wreck_scene = ExtResource("wreck_model")
+parked_pitch_deg = 21.05
+is_drone = false
+arms = ExtResource("arms")
+min_speed = 30.0
+cruise_speed = 53.0
+max_speed = 76.0
+acceleration = 18.0
+deceleration = 22.0
+speed_return_rate = 8.0
+max_turn_rate = 142.0
+turn_factor_at_min_speed = 0.8
+turn_factor_at_max_speed = 0.7
+turn_response_time = 0.1
+max_bank_angle = 60.0
+bank_response_time = 0.15
+band_change_time = 1.0
+min_band = 0
+max_band = 2
+start_band = 1
+climb_rate = 85.0
+climb_response_time = 0.2
+loop_radius = 26.0
+roll_time = 1.1
+roll_radius = 7.0
+roll_shift = 22.0
+max_hp = 85
+armor = 1
+collision_radius = 5.5
+power_scale = 0.9
+radar_range = 700.0
+primary_weapon_id = &"twin_mg"
+secondary_weapon_id = &"ir_missile"
+secondary_ammo = 2
+special_ability_id = &"flares"
+special_charges = 4

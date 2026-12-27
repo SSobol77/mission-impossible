@@ -71,4 +71,4 @@ func test_the_badge_is_in_the_middle_of_the_fuselage() -> void:
 		)
 		assert_float(badge.z * 2.0).override_failure_message(where).is_less(height)
 		checked += 1
-	assert_int(checked).is_equal(5)
+	assert_int(checked).is_equal(9)

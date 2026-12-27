@@ -17,8 +17,8 @@ import gen_landing_gear as glg  # noqa: E402
 
 class TestLandingGear(unittest.TestCase):
     def test_every_aircraft_is_in_exactly_one_table(self) -> None:
-        folding = {f"{team}_{glg.IDS.get(kind, kind)}" for team, kind in glg.LAYOUTS}
-        fixed = {f"{team}_{glg.IDS.get(kind, kind)}" for team, kind in glg.FIXED}
+        folding = {f"{clan}_{glg.IDS.get(kind, kind)}" for team, kind in glg.LAYOUTS for clan in glg.owners(team, kind)}
+        fixed = {f"{clan}_{glg.IDS.get(kind, kind)}" for team, kind in glg.FIXED for clan in glg.owners(team, kind)}
         self.assertFalse(folding & fixed)
         self.assertEqual(folding | fixed, {path.stem for path in (ROOT / "content/aircraft").glob("*.tres")})
 

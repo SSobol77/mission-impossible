@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="AircraftDef" load_steps=7 format=3]
+[gd_resource type="Resource" script_class="AircraftDef" load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://src/data/aircraft_def.gd" id="1_def"]
 [ext_resource type="Resource" path="res://content/abilities/mark_scout.tres" id="2_mark"]
@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" path="res://assets/aircraft/blue/scout_t3/ac_blu_scout_t3.glb" id="visual"]
 [ext_resource type="PackedScene" path="res://assets/aircraft/blue/scout_t3/ac_blu_scout_t3_lod1.glb" id="lod1_model"]
 [ext_resource type="PackedScene" path="res://assets/aircraft/blue/scout_t3/ac_blu_scout_t3_wreck.glb" id="wreck_model"]
+[ext_resource type="Resource" path="res://content/arms/blue_scout_t3.tres" id="arms"]
 [ext_resource type="PackedScene" path="res://assets/aircraft/blue/scout_t3/ac_blu_scout_t3_gear.glb" id="gear_model"]
 
 [resource]
@@ -21,6 +22,7 @@ model_lod1 = ExtResource("lod1_model")
 wreck_scene = ExtResource("wreck_model")
 gear_scene = ExtResource("gear_model")
 is_drone = false
+arms = ExtResource("arms")
 min_speed = 54.0
 cruise_speed = 86.0
 max_speed = 126.0

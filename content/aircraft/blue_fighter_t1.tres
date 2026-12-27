@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="AircraftDef" load_steps=7 format=3]
+[gd_resource type="Resource" script_class="AircraftDef" load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://src/data/aircraft_def.gd" id="1_def"]
 [ext_resource type="Resource" path="res://content/loadouts/fighter_t1_standard.tres" id="10_lo"]
@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" path="res://assets/aircraft/blue/fighter_t1_la/ac_blu_fighter_t1_la.glb" id="visual"]
 [ext_resource type="PackedScene" path="res://assets/aircraft/blue/fighter_t1_la/ac_blu_fighter_t1_la_lod1.glb" id="lod1_model"]
 [ext_resource type="PackedScene" path="res://assets/aircraft/blue/fighter_t1_la/ac_blu_fighter_t1_la_wreck.glb" id="wreck_model"]
+[ext_resource type="Resource" path="res://content/arms/blue_fighter_t1_la.tres" id="arms"]
 [ext_resource type="PackedScene" path="res://assets/aircraft/blue/fighter_t1_la/ac_blu_fighter_t1_la_gear.glb" id="gear_model"]
 
 [resource]
@@ -21,8 +22,8 @@ model_lod1 = ExtResource("lod1_model")
 wreck_scene = ExtResource("wreck_model")
 gear_scene = ExtResource("gear_model")
 parked_pitch_deg = 13.4
-hardpoints = PackedVector3Array(1.8, -0.62, -0.7, 2.8, -0.51, -0.7)
 is_drone = false
+arms = ExtResource("arms")
 min_speed = 40.0
 cruise_speed = 64.0
 max_speed = 92.0

@@ -77,6 +77,52 @@ func test_the_standard_loadout_carries_the_stock_of_the_definition() -> void:
 		assert_int(def.loadouts[0].special_charges).override_failure_message(label).is_equal(def.special_charges)
 
 
+## The same aircraft types for both clans (M8-54): as many scouts, fighters and bombers, and the same arms per type.
+func test_both_clans_have_the_same_types_with_the_same_arms() -> void:
+	# Scouts, fighters, bombers (the order of `AircraftDef.Role`).
+	var blue: Array[int] = [0, 0, 0]
+	var red: Array[int] = [0, 0, 0]
+	for file: String in DirAccess.get_files_at("res://content/aircraft"):
+		var def: AircraftDef = load("res://content/aircraft/" + file.trim_suffix(".remap")) as AircraftDef
+		if def.team != Team.Faction.BLUE:
+			red[def.role] += 1
+			continue
+		blue[def.role] += 1
+		var twin: AircraftDef = load("res://content/aircraft/" + String(def.id).replace("blue_", "red_") + ".tres")
+		var label: String = String(def.id)
+		assert_object(twin).override_failure_message(label).is_not_null()
+		assert_int(twin.role).override_failure_message(label).is_equal(def.role)
+		assert_str(_arms(twin)).override_failure_message(label).is_equal(_arms(def))
+	assert_array(blue).is_equal([4, 6, 4] as Array[int])
+	assert_array(red).is_equal(blue)
+
+
+func _arms(def: AircraftDef) -> String:
+	var turrets: PackedStringArray = PackedStringArray()
+	for turret: TurretDef in def.turrets:
+		turrets.append(String(turret.id))
+	return (
+		"%s %s x%d %s x%d %s"
+		% [
+			def.primary_weapon_id,
+			def.secondary_weapon_id,
+			def.secondary_ammo,
+			def.special_ability_id,
+			def.special_charges,
+			",".join(turrets)
+		]
+	)
+
+
+func test_the_condor_is_the_toughest_aircraft_and_the_only_one_without_a_blind_side() -> void:
+	for file: String in DirAccess.get_files_at("res://content/aircraft"):
+		var def: AircraftDef = load("res://content/aircraft/" + file.trim_suffix(".remap")) as AircraftDef
+		var all_round: bool = def.turrets.any(func(turret: TurretDef) -> bool: return turret.arc_deg >= 360.0)
+		var condor: bool = String(def.id).contains("condor")
+		assert_bool(all_round).override_failure_message(String(def.id)).is_equal(condor)
+		assert_bool(def.max_hp >= 460 and def.armor >= 7).override_failure_message(String(def.id)).is_equal(condor)
+
+
 func test_red_mirrors_blue_within_fifteen_percent() -> void:
 	for role: String in ROLES:
 		for tier: int in [1, 2, 3]:

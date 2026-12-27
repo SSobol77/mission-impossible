@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
-## Weapon stores (M4-12): symmetric hardpoint layout, one draw call for all stores, stores
-## disappear as ammo is spent, and every weapon with a store model resolves it per team.
+## Arms on the airframe (M4-12, M8-53): the model shows exactly the arms that the definition fires, one draw call for
+## all stores, stores disappear as ammo is spent, and every weapon with a store model resolves it per team.
 extends GdUnitTestSuite
 
 const IR: String = "res://content/weapons/ir_missile.tres"
@@ -8,58 +8,73 @@ const BOMB: String = "res://content/weapons/bomb_250.tres"
 const GLIDE: String = "res://content/weapons/glide_bomb.tres"
 const RADAR: String = "res://content/weapons/radar_missile.tres"
 const SAM: String = "res://content/weapons/sam_missile.tres"
-const FIGHTER_MODEL: String = "res://assets/aircraft/blue/fighter_t1/ac_blu_fighter_t1.glb"
-const BOUNDS: AABB = AABB(Vector3(-5.0, -1.0, -6.0), Vector3(10.0, 2.0, 12.0))
+const AIRCRAFT_DIR: String = "res://content/aircraft/"
 
 
-func test_positions_are_mirrored_pairs_inner_first() -> void:
-	var spots: Array[Vector3] = WeaponMounts.positions(BOUNDS, WeaponDef.Kind.MISSILE, 4, PackedVector3Array())
-	assert_int(spots.size()).is_equal(4)
-	assert_float(spots[0].x).is_equal_approx(5.0 * WeaponMounts.MISSILE_SPAN_FRACTIONS[0], 0.001)
-	assert_float(spots[1].x).is_equal_approx(-spots[0].x, 0.001)
-	assert_float(spots[2].x).is_equal_approx(5.0 * WeaponMounts.MISSILE_SPAN_FRACTIONS[1], 0.001)
-	assert_float(spots[3].x).is_equal_approx(-spots[2].x, 0.001)
-	# Pylons hang below the wing root, at the centre of the model's length.
-	for spot: Vector3 in spots:
-		assert_float(spot.y).is_equal_approx(-1.0 + 2.0 * WeaponMounts.PYLON_HEIGHT_FRACTION, 0.001)
-		assert_float(spot.z).is_equal_approx(0.0, 0.001)
+func _aircraft() -> Array[AircraftDef]:
+	var out: Array[AircraftDef] = []
+	for file: String in DirAccess.get_files_at(AIRCRAFT_DIR):
+		out.append(load(AIRCRAFT_DIR + file.trim_suffix(".remap")) as AircraftDef)
+	return out
 
 
-func test_bombs_hang_closer_to_the_fuselage_than_missiles() -> void:
-	var bombs: Array[Vector3] = WeaponMounts.positions(BOUNDS, WeaponDef.Kind.BOMB, 4, PackedVector3Array())
-	var missiles: Array[Vector3] = WeaponMounts.positions(BOUNDS, WeaponDef.Kind.MISSILE, 4, PackedVector3Array())
-	assert_float(absf(bombs[3].x)).is_less(absf(missiles[0].x))
+func _built(def: AircraftDef, draw_distance: float = 0.0) -> WeaponMounts:
+	var model: Node3D = auto_free(def.model_scene.instantiate())
+	var mounts: WeaponMounts = WeaponMounts.new()
+	mounts.build(model, def, def.arms, draw_distance)
+	return mounts
 
 
-func test_odd_count_puts_the_last_store_on_the_centre_line() -> void:
-	var spots: Array[Vector3] = WeaponMounts.positions(BOUNDS, WeaponDef.Kind.BOMB, 3, PackedVector3Array())
-	assert_int(spots.size()).is_equal(3)
-	assert_float(spots[2].x).is_equal(0.0)
-	var one: Array[Vector3] = WeaponMounts.positions(BOUNDS, WeaponDef.Kind.BOMB, 1, PackedVector3Array())
-	assert_int(one.size()).is_equal(1)
-	assert_float(one[0].x).is_equal(0.0)
+## Every loadout of every aircraft shows what it flies: a missile per round on its own pylon, bombs inside the
+## bay, a barrel per barrel of the gun and a turret per turret.
+func test_the_model_carries_exactly_the_arms_of_the_definition() -> void:
+	for base: AircraftDef in _aircraft():
+		var variants: Array[AircraftDef] = [base]
+		for loadout: LoadoutDef in base.loadouts:
+			variants.append(base.with_loadout(loadout.id))
+		for def: AircraftDef in variants:
+			var label: String = "%s, %d stores, %s" % [def.id, def.secondary_ammo, def.primary_weapon_id]
+			var mounts: WeaponMounts = _built(def)
+			var outside: int = 0 if def.arms.internal_bay else def.secondary_ammo
+			assert_int(mounts.visible_count()).override_failure_message(label).is_equal(outside)
+			var gun: WeaponDef = WeaponMounts.weapon(def.primary_weapon_id)
+			assert_int(mounts.barrel_count()).override_failure_message(label).is_equal(gun.barrels)
+			assert_int(mounts.turrets.size()).override_failure_message(label).is_equal(def.turrets.size())
+			assert_bool(def.arms.internal_bay).override_failure_message(label).is_equal(
+				def.role == AircraftDef.Role.BOMBER
+			)
 
 
-func test_explicit_hardpoints_win_and_are_mirrored() -> void:
-	var points: PackedVector3Array = PackedVector3Array([Vector3(-1.5, -0.4, 0.3), Vector3(2.5, -0.2, 0.1)])
-	var spots: Array[Vector3] = WeaponMounts.positions(BOUNDS, WeaponDef.Kind.MISSILE, 4, points)
-	assert_vector(spots[0]).is_equal(Vector3(1.5, -0.4, 0.3))
-	assert_vector(spots[1]).is_equal(Vector3(-1.5, -0.4, 0.3))
-	assert_vector(spots[2]).is_equal(Vector3(2.5, -0.2, 0.1))
-	assert_vector(spots[3]).is_equal(Vector3(-2.5, -0.2, 0.1))
-	# More stores than hardpoints: the count is capped by the available pairs (+ centre line).
-	assert_int(WeaponMounts.positions(BOUNDS, WeaponDef.Kind.MISSILE, 8, points).size()).is_equal(5)
+func test_layouts_are_symmetric_and_lie_on_the_airframe() -> void:
+	for def: AircraftDef in _aircraft():
+		var label: String = String(def.id)
+		var model: Node3D = auto_free(def.model_scene.instantiate())
+		var bounds: AABB = WeaponMounts.model_bounds(model).grow(0.35)
+		assert_array(def.arms.validate()).override_failure_message(label).is_empty()
+		var points: Array[Vector3] = def.arms.store_points(def.arms.capacity())
+		assert_int(points.size()).override_failure_message(label).is_equal(def.arms.capacity())
+		for i: int in range(0, points.size() - 1, 2):
+			assert_float(points[i].x).override_failure_message(label).is_equal_approx(-points[i + 1].x, 0.001)
+		points.append_array(Array(def.arms.turret_points))
+		for point: Vector3 in points:
+			assert_bool(bounds.has_point(point)).override_failure_message("%s %s" % [label, point]).is_true()
+
+
+func test_an_odd_store_hangs_on_the_centre_line() -> void:
+	var goshawk: AircraftDef = load(AIRCRAFT_DIR + "blue_goshawk_t1.tres")
+	var points: Array[Vector3] = goshawk.arms.store_points(3)
+	assert_int(points.size()).is_equal(3)
+	assert_float(points[2].x).is_equal_approx(0.0, 0.001)
+	assert_int(goshawk.arms.store_points(2).size()).is_equal(2)
 
 
 func test_build_draws_all_stores_with_one_multimesh_and_hides_spent_ones() -> void:
-	var model: Node3D = (load(FIGHTER_MODEL) as PackedScene).instantiate() as Node3D
-	auto_free(model)
+	var def: AircraftDef = load(AIRCRAFT_DIR + "blue_fighter_t1.tres")
+	var model: Node3D = auto_free(def.model_scene.instantiate())
 	var mounts: WeaponMounts = WeaponMounts.new()
-	mounts.build(model, load(IR) as WeaponDef, 4, Team.Faction.BLUE, PackedVector3Array(), 300.0)
-	var nodes: Array[Node] = model.find_children(String(WeaponMounts.NODE_NAME), "MultiMeshInstance3D", false, false)
-	assert_int(nodes.size()).is_equal(1)
+	mounts.build(model, def, def.arms, 300.0)
+	assert_int(model.find_children("*", "MultiMeshInstance3D", true, false).size()).is_equal(1)
 	assert_int(mounts.slots).is_equal(4)
-	assert_int(mounts.visible_count()).is_equal(4)
 	assert_float(mounts.instance.visibility_range_end).is_equal(300.0)
 	assert_int(mounts.instance.cast_shadow).is_equal(GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 	mounts.set_remaining(3)
@@ -67,24 +82,56 @@ func test_build_draws_all_stores_with_one_multimesh_and_hides_spent_ones() -> vo
 	mounts.set_remaining(0)
 	assert_int(mounts.visible_count()).is_equal(0)
 	assert_bool(mounts.instance.visible).is_false()
-	# Rebuilding replaces the old node instead of stacking a second one.
-	mounts.build(model, load(BOMB) as WeaponDef, 12, Team.Faction.BLUE, PackedVector3Array())
-	(
-		assert_int(model.get_children().filter(func(n: Node) -> bool: return n.name == WeaponMounts.NODE_NAME).size())
-		. is_equal(1)
+	# Rebuilding replaces the old arms instead of stacking a second set.
+	mounts.build(model, def.with_loadout(&"fighter_t1_flares"), def.arms)
+	var sets: Array[Node] = model.get_children().filter(
+		func(node: Node) -> bool: return node.name == WeaponMounts.ARMS_NAME
 	)
-	assert_int(mounts.slots).is_equal((load(BOMB) as WeaponDef).max_visible_stores)
+	assert_int(sets.size()).is_equal(1)
+	assert_int(mounts.visible_count()).is_equal(2)
 
 
-func test_no_stores_without_weapon_or_ammo() -> void:
-	var model: Node3D = Node3D.new()
-	auto_free(model)
+func test_no_arms_without_a_layout_and_no_stores_without_ammo() -> void:
+	var def: AircraftDef = (load(AIRCRAFT_DIR + "blue_fighter_t1.tres") as AircraftDef).duplicate()
+	var model: Node3D = auto_free(Node3D.new())
 	var mounts: WeaponMounts = WeaponMounts.new()
-	mounts.build(model, null, 4, Team.Faction.BLUE, PackedVector3Array())
-	assert_int(mounts.visible_count()).is_equal(0)
-	mounts.build(model, load(IR) as WeaponDef, 0, Team.Faction.BLUE, PackedVector3Array())
-	assert_int(mounts.visible_count()).is_equal(0)
+	mounts.build(model, def, null)
 	assert_int(model.get_child_count()).is_equal(0)
+	assert_int(mounts.visible_count()).is_equal(0)
+	def.secondary_ammo = 0
+	mounts.build(model, def, def.arms)
+	assert_int(mounts.visible_count()).is_equal(0)
+	assert_int(mounts.barrel_count()).is_equal(2)
+
+
+func test_the_barrels_fire_in_turn() -> void:
+	var def: AircraftDef = load(AIRCRAFT_DIR + "blue_falcon_t1.tres")
+	var mounts: WeaponMounts = _built(def)
+	var seen: Dictionary[Vector3, bool] = {}
+	for shot: int in 6:
+		seen[mounts.muzzle_of(shot)] = true
+	assert_int(seen.size()).is_equal(6)
+	assert_vector(mounts.muzzle_of(6)).is_equal(mounts.muzzle_of(0))
+
+
+func test_bay_doors_open_for_a_bomb_and_close_again() -> void:
+	var mounts: WeaponMounts = _built(load(AIRCRAFT_DIR + "blue_condor_t1.tres") as AircraftDef)
+	assert_object(mounts.instance).is_null()
+	assert_bool(mounts.bay_is_open()).is_false()
+	mounts.open_bay()
+	mounts.update(0.5)
+	assert_bool(mounts.bay_is_open()).is_true()
+	mounts.update(WeaponMounts.BAY_OPEN_S)
+	assert_bool(mounts.bay_is_open()).is_false()
+
+
+func test_a_turret_turns_to_its_target_and_back() -> void:
+	var mounts: WeaponMounts = _built(load(AIRCRAFT_DIR + "blue_bomber_t1.tres") as AircraftDef)
+	var rest: float = mounts.turrets[0].rotation.y
+	mounts.aim_turret(0, rest + 0.5, 10.0)
+	assert_float(angle_difference(mounts.turrets[0].rotation.y, rest + 0.5)).is_equal_approx(0.0, 0.001)
+	mounts.aim_turret(0, INF, 10.0)
+	assert_float(angle_difference(mounts.turrets[0].rotation.y, rest)).is_equal_approx(0.0, 0.001)
 
 
 func test_every_store_weapon_has_a_model_per_team() -> void:

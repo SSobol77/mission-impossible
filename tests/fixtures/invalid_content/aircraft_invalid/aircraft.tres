@@ -1,9 +1,10 @@
-[gd_resource type="Resource" script_class="AircraftDef" load_steps=5 format=3]
+[gd_resource type="Resource" script_class="AircraftDef" load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://src/data/aircraft_def.gd" id="1_def"]
 [ext_resource type="PackedScene" uid="uid://x1ppnktjncwt" path="res://assets/aircraft/red/fighter_t1/ac_red_fighter_t1.glb" id="2_model"]
 [ext_resource type="PackedScene" path="res://assets/aircraft/red/fighter_t1/ac_red_fighter_t1_lod1.glb" id="lod1_model"]
 [ext_resource type="PackedScene" path="res://assets/aircraft/red/fighter_t1/ac_red_fighter_t1_wreck.glb" id="wreck_model"]
+[ext_resource type="Resource" path="res://content/arms/red_fighter_t1.tres" id="arms"]
 [ext_resource type="PackedScene" path="res://assets/aircraft/red/fighter_t1/ac_red_fighter_t1_gear.glb" id="gear_model"]
 
 [resource]
@@ -19,6 +20,7 @@ model_lod1 = ExtResource("lod1_model")
 wreck_scene = ExtResource("wreck_model")
 gear_scene = ExtResource("gear_model")
 parked_pitch_deg = 14.53
+arms = ExtResource("arms")
 min_speed = 40.0
 cruise_speed = 999.0
 max_speed = 99.0

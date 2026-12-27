@@ -6,7 +6,6 @@
 [resource]
 script = ExtResource("1_def")
 store_model_blue = ExtResource("2_blue")
-max_visible_stores = 4
 id = &"bomb_250"
 name_key = &"WEAPON_BOMB_250"
 kind = 2

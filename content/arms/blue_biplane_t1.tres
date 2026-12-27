@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ArmsLayoutDef" format=3]
+
+[ext_resource type="Script" path="res://src/data/arms_layout_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"blue_biplane_t1"
+pylons = PackedVector3Array(1.9, -0.285, -0.479)
+pylon_height = 0.2
+centre = Vector3(0, -0.272, 0.9)
+muzzles = PackedVector3Array(0.2, 0.949, -3, -0.2, 0.949, -3)
+barrel_length = 1.1
+barrel_radius = 0.05

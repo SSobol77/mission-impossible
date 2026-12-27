@@ -3,7 +3,9 @@
 extends GdUnitTestSuite
 
 const AIRCRAFT_DIR: String = "res://content/aircraft"
-const FIXED: Array[StringName] = [&"blue_biplane_t1", &"blue_scout_t1", &"blue_stork_t1"]
+const FIXED: Array[StringName] = [
+	&"blue_biplane_t1", &"blue_scout_t1", &"blue_stork_t1", &"red_biplane_t1", &"red_stork_t1"
+]
 
 
 func _definitions() -> Array[AircraftDef]:
@@ -16,7 +18,7 @@ func _definitions() -> Array[AircraftDef]:
 
 func test_only_the_light_aircraft_have_fixed_wheels() -> void:
 	var definitions: Array[AircraftDef] = _definitions()
-	assert_int(definitions.size()).is_equal(23)
+	assert_int(definitions.size()).is_equal(28)
 	for def: AircraftDef in definitions:
 		assert_bool(def.gear_scene == null).override_failure_message(String(def.id)).is_equal(def.id in FIXED)
 

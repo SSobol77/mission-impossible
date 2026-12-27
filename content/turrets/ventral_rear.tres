@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="TurretDef" format=3]
+
+[ext_resource type="Script" path="res://src/data/turret_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"ventral_rear"
+weapon_id = &"turret_mg"
+arc_deg = 160.0

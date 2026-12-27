@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="AircraftDef" load_steps=7 format=3]
+[gd_resource type="Resource" script_class="AircraftDef" load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://src/data/aircraft_def.gd" id="1_def"]
 [ext_resource type="Resource" path="res://content/loadouts/falcon_t1_standard.tres" id="10_lo"]
@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" path="res://assets/aircraft/blue/falcon_t1/ac_blu_falcon_t1.glb" id="visual"]
 [ext_resource type="PackedScene" path="res://assets/aircraft/blue/falcon_t1/ac_blu_falcon_t1_lod1.glb" id="lod1_model"]
 [ext_resource type="PackedScene" path="res://assets/aircraft/blue/falcon_t1/ac_blu_falcon_t1_wreck.glb" id="wreck_model"]
+[ext_resource type="Resource" path="res://content/arms/blue_falcon_t1.tres" id="arms"]
 [ext_resource type="PackedScene" path="res://assets/aircraft/blue/falcon_t1/ac_blu_falcon_t1_gear.glb" id="gear_model"]
 
 [resource]
@@ -22,8 +23,8 @@ model_lod1 = ExtResource("lod1_model")
 wreck_scene = ExtResource("wreck_model")
 gear_scene = ExtResource("gear_model")
 parked_pitch_deg = 13.31
-hardpoints = PackedVector3Array(2.6, -0.45, -0.4, 3.6, -0.38, -0.4)
 is_drone = false
+arms = ExtResource("arms")
 min_speed = 44.0
 cruise_speed = 72.0
 max_speed = 106.0
@@ -49,9 +50,9 @@ roll_shift = 22.0
 max_hp = 115
 armor = 3
 collision_radius = 6.0
-power_scale = 1.15
+power_scale = 1.0
 radar_range = 800.0
-primary_weapon_id = &"twin_mg"
+primary_weapon_id = &"six_mg"
 secondary_weapon_id = &"ir_missile"
 secondary_ammo = 4
 special_ability_id = &"flares"
