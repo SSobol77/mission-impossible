@@ -9,5 +9,6 @@ pylons = PackedVector3Array(3.4, -0.504, -1.156)
 pylon_height = 0.2
 centre = Vector3(0, -0.75, 0.2)
 muzzles = PackedVector3Array(2.66, -0.457, -3.403, -2.66, -0.457, -3.403)
+barrel_mounts = PackedInt32Array(0, 0)
 barrel_length = 1.3
 barrel_radius = 0.06

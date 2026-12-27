@@ -23,6 +23,8 @@ const TWIN_GAP: float = 0.3
 const TURRET_BARREL: float = 1.9
 ## Angles of the bay doors at the stages 0 (closed), 1 and 2 (open).
 const DOOR_ANGLES: Array[float] = [0.0, 45.0, 95.0]
+## Outline of a gun blister: [share of the barrel length behind the muzzle, radius in barrel radii].
+const BLISTER: Array[Array] = [[0.3, 1.1], [0.36, 1.7], [0.55, 2.5], [0.9, 2.9], [1.4, 2.3], [1.9, 0.0]]
 const DOOR_THICKNESS: float = 0.03
 
 static var _cache: Dictionary[String, ArrayMesh] = {}
@@ -41,6 +43,7 @@ static func fixed_arms(layout: ArmsLayoutDef, stores: int, barrels: int) -> Arra
 			builder._pylon(point, layout.pylon_height)
 		for i: int in mini(barrels, layout.muzzles.size()):
 			builder._barrel(layout.muzzles[i], layout.barrel_length, layout.barrel_radius)
+			builder._barrel_mount(layout, i)
 		_cache[key] = builder._mesh()
 	return _cache[key]
 
@@ -136,9 +139,28 @@ func _barrel(muzzle: Vector3, length: float, radius: float) -> void:
 		],
 		GUN_METAL
 	)
-	_lathe(muzzle, Vector3.BACK, [[length * 0.3, r * 0.75], [length * 0.32, r * 1.25], [length, r * 1.35]], STEEL)
+	_lathe(muzzle, Vector3.BACK, [[length * 0.3, r * 0.75], [length * 0.32, r * 1.05], [length, r * 1.1]], GUN_METAL)
 	# The dark mouth.
 	_lathe(muzzle, Vector3.BACK, [[0.02, 0.0], [0.01, r * 0.5]], BLACK)
+
+
+## The part around a barrel where it leaves the skin (`ArmsLayoutDef.Barrel`).
+func _barrel_mount(layout: ArmsLayoutDef, index: int) -> void:
+	var muzzle: Vector3 = layout.muzzles[index]
+	var r: float = layout.barrel_radius
+	var length: float = layout.barrel_length
+	match layout.barrel_mounts[index]:
+		ArmsLayoutDef.Barrel.BLISTER:
+			var profile: Array[Array] = []
+			for step: Array in BLISTER:
+				var along: float = step[0]
+				var width: float = step[1]
+				profile.append([length * along, r * width])
+			_lathe(muzzle, Vector3.BACK, profile, STEEL)
+		ArmsLayoutDef.Barrel.BALL:
+			var ball: float = r * 3.2
+			var at: Vector3 = muzzle + Vector3.BACK * length * 0.6
+			_lathe(at, Vector3.BACK, [[-ball, 0.0], [-ball * 0.7, ball * 0.7], [0.0, ball], [ball, ball]], GUN_METAL)
 
 
 func _bay(layout: ArmsLayoutDef, angle: float) -> void:

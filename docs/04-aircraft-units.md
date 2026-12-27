@@ -93,6 +93,21 @@ same `AircraftDef` (`WeaponMounts`):
 | `twin_cannon` | 14 × 7 | 600 m | Goshawk |
 | `quad_mg` | 8 × 20 | 650 m | bombers with the gun loadout |
 
+**Where the guns sit (M8-55).** The places follow real aircraft of the same kind; no gun lies on or beside a canopy
+(`tests/tools/test_gen_arms_layouts.py`). `ArmsLayoutDef.Barrel` says how a barrel leaves the skin: port, blister or ball mount.
+
+| Aircraft | Front guns | As on |
+|---|---|---|
+| Skylark (biplane) | two on the cowling ahead of the cockpit | first-war fighters with synchronised guns |
+| T1 fighter of the Blue clans | two troughs in the engine cowling, ahead of the windscreen | [La-5](https://en.wikipedia.org/wiki/Lavochkin_La-5) |
+| T1 fighter of the Red clans (Hammer) | leading edge, outside the propeller disc: the cockpit is right behind the engine | radial-engined fighters with wing guns |
+| Falcon, Goshawk | three guns / one cannon per wing | P-51D, [Spitfire E wing](https://www.historyofwar.org/articles/weapons_spitfire_wings.html) |
+| Jet fighters T2, T3; scouts with two guns | blisters low on the sides of the nose, below the cockpit | [MiG-15](https://en.wikipedia.org/wiki/Mikoyan-Gurevich_MiG-15) (cannon in the lower nose) |
+| Scouts with one gun | one blister on the left side below the cockpit; the pusher has it low in the nose | light reconnaissance aircraft |
+| Bombers, first pair | two short barrels low in the nose | [Pe-2](https://prowlerwww.airvectors.net/avpe2.html) (two fixed guns in the nose; height from the owner's photos) |
+| Bombers, second pair ("Four front guns") | one blister on each side below the cockpit | [B-25 with gun packages](https://en.wikipedia.org/wiki/B-25) |
+| Condor, first pair | ball mount in the middle of the glazed nose | [PZL.37 Łoś](https://en.wikipedia.org/wiki/PZL.37_%C5%81o%C5%9B), [B-24](https://www.historyofwar.org/articles/weapons_B-24H.html) |
+
 **The Condor is a flying citadel (M8-54):** 460 HP, armour 7, a back turret that reaches every direction, a tail turret, front guns
 and 20 bombs (28 at most). It pays with the lowest speed and the widest turn.
 
