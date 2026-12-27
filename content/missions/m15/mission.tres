@@ -139,7 +139,7 @@ ai_profile = ExtResource("16_hunter")
 patrol_marker = &"area_intercept"
 spawn_at_start = true
 delay_s = 32
-interval_s = 6
+interval_s = 10.0
 
 [sub_resource type="Resource" id="Act_start"]
 script = ExtResource("18_show_message_action_def")

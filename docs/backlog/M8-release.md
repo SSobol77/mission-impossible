@@ -872,7 +872,7 @@ depends: M8-58
 - [x] M15: without firing at most 10 %, recommended fighter at least 75 % of the flights, confirmed with seeds that were not used for tuning.
 - [x] M03: the front no longer wins by chance without the player (before 4 of 12 flights).
 - [x] Pilots that hunt a group find new targets only inside their own detection range; a test checks 1.0 and 1.25 times the range.
-- [ ] docs/16 has one difficulty number per mission, the breaks in the curve are named.
+- [x] docs/16 has one difficulty number per combat mission (recon missions: why they have none), the breaks in the curve are named.
 
 ## [M8-63] Balance qualification with statistical criteria
 labels: type:infra, area:gameplay, prio:P1, size:M
@@ -882,5 +882,5 @@ depends: M8-61
 
 **Acceptance criteria**
 - [x] `tools/balance_qualify.py` tests missions (with and without the player), roles, clans and difficulty; its statistics have unit tests.
-- [ ] docs/16 defines the criteria, the method and the results of all 24 missions and three clan tiers, including what failed or stays undecided.
+- [x] docs/16 defines the criteria, the method and the results of all 24 missions and three clan tiers, including what failed or stays undecided.
 - [x] Changes of the scripted pilot are separated from changes of the game (2 x 2 for M12).

@@ -43,13 +43,14 @@ func _ready() -> void:
 		flown = load("res://content/aircraft/%s.tres" % OS.get_environment("PROBE_AIRCRAFT")) as AircraftDef
 	SceneRouter.current_params = {
 		MissionController.PARAMS_KEY: mission_path,
-		MissionController.AIRCRAFT_KEY: ProbeSetup.aircraft_from_env(flown),
+		MissionController.AIRCRAFT_KEY: flown,
 	}
 	_sandbox = (load(SCENE) as PackedScene).instantiate()
 	_sandbox.use_device_input = false
 	var results: Node = _sandbox.get_node(^"ResultsScreen")
 	_sandbox.remove_child(results)
 	results.free()
+	ProbeSetup.attach(_sandbox)
 	add_child(_sandbox)
 	_controller = _sandbox.get_node(^"MissionController")
 	ProbeSetup.jitter(_sandbox.aircraft, _mission.mission_seed)
@@ -121,6 +122,7 @@ func _physics_process(delta: float) -> void:
 		"mission_time_s": snappedf(_controller.director.time_s, 0.1),
 		"stars": _result.stars if _result != null else 0,
 		"waypoints_reached": _pilot.index,
+		"player_max_hp": _sandbox.aircraft.health.max_hp,
 		"player_hp": snappedf(_sandbox.aircraft.health.hp, 0.1),
 		"player_losses": _controller.world.player_losses(),
 		"kills": _result.kills if _result != null else 0,

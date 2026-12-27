@@ -11,6 +11,17 @@ const TURN_DEG: float = 15.0
 const ECONOMY: String = "res://content/campaign/economy.tres"
 
 
+## Call before `sandbox` enters the tree. The mission chooses the player's aircraft from the roster by its id, so a
+## changed definition passed to it would be ignored: the change is applied right after that choice, before the
+## aircraft is ready.
+static func attach(sandbox: FlightSandbox) -> void:
+	var controller: Node = sandbox.get_node(^"MissionController")
+	var player: Aircraft = sandbox.get_node(^"Aircraft") as Aircraft
+	controller.tree_entered.connect(
+		func() -> void: player.definition = aircraft_from_env(player.definition), CONNECT_ONE_SHOT
+	)
+
+
 ## The aircraft to fly: `def` itself, or a changed copy when the environment asks for one.
 static func aircraft_from_env(def: AircraftDef) -> AircraftDef:
 	var flown: AircraftDef = upgraded(def, OS.get_environment("PROBE_UPGRADES"))
