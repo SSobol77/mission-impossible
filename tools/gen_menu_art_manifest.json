@@ -1,7 +1,8 @@
 {
   "sources_sha256": "dd1c88e264f4c48286f48d6ee28828c019df507f658758446d8521b9bd5c986d",
   "outputs": {
-    "ui_neu_menu_skin.png": "65b208358579a33e2eab239e59d40fee5beedb5527604a0791d8d5de780ab09d",
+    "ui_neu_menu_skin.png": "04fe0f1235cb9707d509f0f53acf9a3a2f7bf5d4acf0235b5ebd5902d87bb0b0",
+    "ui_neu_menu_fire_noise.png": "1c41e23264b3af49dc030dd4513fc9af4a888e58f57f24cca6dd378e9f52b7bb",
     "ui_neu_menu_logo.png": "814033e71185b508d0ca0e47d0c652be448c1c1d2a9233d6844bbbd859658f64",
     "ui_neu_menu_ornament.png": "b607297d38206a68ae9388989bd49c7e13045c780e79eff5c9e937239b503063",
     "ui_neu_menu_button_gold.png": "c28d201da0ce82094a43da80da4aa6f99bffbb3af8ccd87dc94184680eff20bc",

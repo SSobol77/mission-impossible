@@ -287,6 +287,9 @@ button frames out of that picture without their texts; every text is a live labe
   `TIGHT_HEIGHT` and `SMALL_HEIGHT` units the gaps and the heading shrink so that the menu fits without scrolling.
 - Narrower than `SIDE_BY_SIDE_WIDTH` units the emblem stands above the column. Wide pages (Help, Credits, Settings) move it aside and never
   cover it.
+- Fire (M8-46): `MenuFire` (`src/ui/menu_fire.gd`, `menu_fire.gdshader`) draws flames at the lower edge and rising sparks between the background
+  and everything else, also behind Multiplayer and the campaign end. It is one full-screen pass without particles: 3, 4 or 5 sheets of
+  sparks on low, medium and high quality, no flicker with "reduce flashes". The background picture itself has no sparks.
 - `Continue` has the focus when the menu opens; the yellow focus ring appears with the first key or gamepad input.
 
 ## Campaign map, briefing and hangar
@@ -308,6 +311,8 @@ numbers; everything that carries information is live game data in the current la
   screen and the zoom ends where the aircraft would leave it at any turn (M8-23, `HangarStage.zoom_limit()`).
   On phones (M8-25) the aircraft are a narrow strip of icons (48 dp each, the name stands in the details), the stat bars stand in two columns and Back is a square button beside Launch;
   the aircraft stays between the panels at every zoom and turn (`HangarStage.confined`).
+  The aircraft stands on its extended landing gear, nose up with a tail wheel (`AircraftDef.gear_scene`, `parked_pitch_deg`), and throws its
+  shadow on the turntable (`ParkedShadow`, M8-48).
 
 ## Multiplayer windows and save slots
 

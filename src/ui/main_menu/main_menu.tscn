@@ -5,6 +5,7 @@
 [ext_resource type="Texture2D" path="res://assets/ui/screens/ui_neu_menu_logo.png" id="3_logo"]
 [ext_resource type="Texture2D" path="res://assets/ui/screens/ui_neu_menu_skin.png" id="4_skin"]
 [ext_resource type="Texture2D" path="res://assets/ui/screens/ui_neu_menu_ornament.png" id="5_ornament"]
+[ext_resource type="Script" path="res://src/ui/menu_fire.gd" id="6_fire"]
 
 [node name="MainMenu" type="Control"]
 layout_mode = 3
@@ -34,6 +35,16 @@ mouse_filter = 2
 texture = ExtResource("4_skin")
 expand_mode = 1
 stretch_mode = 6
+
+[node name="Fire" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("6_fire")
 
 [node name="Logo" type="TextureRect" parent="."]
 unique_name_in_owner = true

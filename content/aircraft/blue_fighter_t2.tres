@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" path="res://assets/aircraft/blue/fighter_t2/ac_blu_fighter_t2.glb" id="visual"]
 [ext_resource type="PackedScene" path="res://assets/aircraft/blue/fighter_t2/ac_blu_fighter_t2_lod1.glb" id="lod1_model"]
 [ext_resource type="PackedScene" path="res://assets/aircraft/blue/fighter_t2/ac_blu_fighter_t2_wreck.glb" id="wreck_model"]
+[ext_resource type="PackedScene" path="res://assets/aircraft/blue/fighter_t2/ac_blu_fighter_t2_gear.glb" id="gear_model"]
 
 [resource]
 script = ExtResource("1_def")
@@ -16,6 +17,7 @@ tier = 2
 model_scene = ExtResource("visual")
 model_lod1 = ExtResource("lod1_model")
 wreck_scene = ExtResource("wreck_model")
+gear_scene = ExtResource("gear_model")
 is_drone = false
 min_speed = 42.0
 cruise_speed = 68.0

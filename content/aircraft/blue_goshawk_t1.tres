@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" path="res://assets/aircraft/blue/goshawk_t1/ac_blu_goshawk_t1.glb" id="visual"]
 [ext_resource type="PackedScene" path="res://assets/aircraft/blue/goshawk_t1/ac_blu_goshawk_t1_lod1.glb" id="lod1_model"]
 [ext_resource type="PackedScene" path="res://assets/aircraft/blue/goshawk_t1/ac_blu_goshawk_t1_wreck.glb" id="wreck_model"]
+[ext_resource type="PackedScene" path="res://assets/aircraft/blue/goshawk_t1/ac_blu_goshawk_t1_gear.glb" id="gear_model"]
 
 [resource]
 script = ExtResource("1_def")
@@ -19,6 +20,8 @@ upgrade_family = &"blue_fighter_t1"
 model_scene = ExtResource("visual")
 model_lod1 = ExtResource("lod1_model")
 wreck_scene = ExtResource("wreck_model")
+gear_scene = ExtResource("gear_model")
+parked_pitch_deg = 13.79
 hardpoints = PackedVector3Array(2.0, -0.6, -0.4, 3.6, -0.5, -0.4)
 is_drone = false
 min_speed = 38.0

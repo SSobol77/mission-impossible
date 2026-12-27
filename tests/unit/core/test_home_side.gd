@@ -37,7 +37,11 @@ func test_every_aircraft_of_the_hangar_has_a_red_look() -> void:
 			if look != def:
 				assert_object(material).is_same(HomeSide._plain)
 			else:
-				var picture: Texture2D = (material as StandardMaterial3D).albedo_texture
+				var picture: Texture2D
+				if material is ShaderMaterial:
+					picture = (material as ShaderMaterial).get_shader_parameter(HomeSide.PICTURE_PARAM)
+				else:
+					picture = (material as StandardMaterial3D).albedo_texture
 				assert_str(picture.resource_path).contains("ac_red_")
 	# The enemy flies what the player flew before.
 	var enemy: AircraftDef = load("res://content/aircraft/red_fighter_t2.tres")

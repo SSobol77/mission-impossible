@@ -1,0 +1,106 @@
+// Painted sheet metal of aircraft and vehicles (M8-49): panels with seams, rivets, scuffed edges, grime drawn
+// back by the airflow and slightly different panels. Everything follows from the position in model metres, so it
+// is sharp at every distance and needs no texture. `px` = size of a pixel in metres; lines thinner than a pixel
+// fade instead of turning into a black grid.
+
+float paint_hash(vec2 p) {
+	vec3 q = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973));
+	q += dot(q, q.yzx + 33.33);
+	return fract((q.x + q.y) * q.z);
+}
+
+float paint_noise(vec2 p) {
+	vec2 i = floor(p);
+	vec2 t = fract(p);
+	t = t * t * (3.0 - 2.0 * t);
+	return mix(mix(paint_hash(i), paint_hash(i + vec2(1.0, 0.0)), t.x),
+			mix(paint_hash(i + vec2(0.0, 1.0)), paint_hash(i + vec2(1.0)), t.x), t.y);
+}
+
+// Coverage of a line of half width `radius` at distance `d`, at most what it covers of a pixel.
+float paint_line(float d, float radius, float px) {
+	return (1.0 - smoothstep(max(radius - px, 0.0), radius + px, d)) * min(1.0, 2.0 * radius / px);
+}
+
+// Seam positions along the fuselage: one per frame, shifted a little.
+float paint_frame(float i) {
+	return (i + 0.36 * (paint_hash(vec2(i, 17.0)) - 0.5)) * 0.92;
+}
+
+struct Paint {
+	vec3 tint;
+	float rough;
+	float bare; // Share of bare metal, 0..1.
+	vec3 bump; // Added to the normal, model space.
+};
+
+Paint painted_metal(vec3 p, vec3 n, vec3 colour, float px) {
+	vec3 an = abs(n);
+	bool deck = an.y > max(an.x, an.z);
+	bool front = !deck && an.z > an.x;
+	// `along` runs with the airflow (z), `across` around the body or along the wing.
+	float along = front ? p.x : p.z;
+	float across = deck ? p.x : p.y;
+	float near = 1.0 - smoothstep(0.004, 0.03, px);
+
+	float i = floor(along / 0.92);
+	if (along < paint_frame(i)) {
+		i -= 1.0;
+	} else if (along > paint_frame(i + 1.0)) {
+		i += 1.0;
+	}
+	float to_frame = min(along - paint_frame(i), paint_frame(i + 1.0) - along);
+	float side = deck ? 3.0 : 5.0;
+	float pitch = mix(0.52, 0.95, paint_hash(vec2(i, side)));
+	float shifted = across / pitch + paint_hash(vec2(i, side + 8.0));
+	float j = floor(shifted);
+	float to_stringer = min(shifted - j, 1.0 - shifted + j) * pitch;
+	float seam_at = min(to_frame, to_stringer);
+	float seam = paint_line(seam_at, 0.006, px);
+
+	float panel = paint_hash(vec2(i * 3.0 + side, j));
+	float cloud = paint_noise(vec2(along * 0.7, across * 0.9) + side);
+	float grit = paint_noise(vec2(along, across) * 9.0);
+	// Streaks: long noise along the airflow, stronger behind a frame.
+	float streak = paint_noise(vec2(across * 11.0, along * 0.55 + side));
+	float behind = exp(-(along - paint_frame(i)) * 2.6);
+	float grime = smoothstep(0.42, 0.95, streak) * (0.35 + 0.65 * behind) + 0.35 * smoothstep(0.55, 0.9, cloud);
+
+	Paint out_;
+	out_.tint = colour * (0.95 + 0.1 * panel) * (0.93 + 0.14 * cloud);
+	out_.tint = mix(out_.tint, out_.tint * vec3(0.56, 0.52, 0.47), grime * (n.y < -0.4 ? 0.62 : 0.42));
+	// Sun-bleached upper sides.
+	out_.tint = mix(out_.tint, vec3(dot(out_.tint, vec3(0.3, 0.55, 0.15))) * 1.12 + 0.02, 0.13 * max(n.y, 0.0) * cloud);
+
+	float rivet_row = abs(seam_at - 0.03);
+	float beat = abs(fract((to_frame < to_stringer ? across : along) / 0.075) - 0.5) * 0.075;
+	float rivet = paint_line(length(vec2(rivet_row, beat)), 0.0062, px) * near;
+	float chip = smoothstep(0.62, 0.8, grit + 0.28 * paint_noise(vec2(along, across) * 31.0) - 0.16)
+			* (1.0 - smoothstep(0.004, 0.034, seam_at)) * near;
+	out_.bare = clamp(chip * 0.85, 0.0, 1.0);
+	out_.tint = mix(out_.tint, vec3(0.46, 0.47, 0.48), out_.bare);
+	out_.tint *= 1.0 - 0.62 * seam;
+	out_.tint *= 1.0 - 0.3 * rivet;
+	out_.rough = 0.36 + 0.1 * (panel - 0.5) + 0.3 * grime + 0.12 * cloud - 0.06 * out_.bare;
+
+	// The sheet dips towards a seam: light catches one edge and leaves the other.
+	float slope = (1.0 - smoothstep(0.0, 0.028, seam_at)) * near * 0.3;
+	float dir = 0.0;
+	if (to_frame < to_stringer) {
+		dir = along - paint_frame(i) < paint_frame(i + 1.0) - along ? -1.0 : 1.0;
+		out_.bump = (front ? vec3(1.0, 0.0, 0.0) : vec3(0.0, 0.0, 1.0)) * dir * slope;
+	} else {
+		dir = shifted - j < 0.5 ? -1.0 : 1.0;
+		out_.bump = (deck ? vec3(1.0, 0.0, 0.0) : vec3(0.0, 1.0, 0.0)) * dir * slope;
+	}
+	// Thin sheet is never quite flat.
+	out_.bump += (vec3(grit, cloud, streak) - 0.5) * 0.05 * near;
+	return out_;
+}
+
+// Sky and ground mirrored in the lacquer: cheap, and the same with every renderer.
+vec3 lacquer_shine(vec3 reflected, float facing, float rough) {
+	float fresnel = 0.035 + 0.965 * pow(1.0 - facing, 5.0);
+	vec3 sky = mix(vec3(0.10, 0.095, 0.08), vec3(0.42, 0.55, 0.72), smoothstep(-0.12, 0.45, reflected.y));
+	return sky * fresnel * (1.0 - rough) * 0.75;
+}

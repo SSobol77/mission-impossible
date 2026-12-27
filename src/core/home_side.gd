@@ -19,6 +19,8 @@ const DAMAGED_MATERIAL: String = "res://assets/palette/pal_neu_material_dmg.tres
 const PALETTE: String = "res://assets/palette/pal_neu_main.png"
 const MIRRORED_PALETTE: String = "res://assets/palette/pal_neu_mirrored.png"
 const PALETTE_PARAM: StringName = &"palette"
+## Atlas of an aircraft with a picture of its own (pal_neu_airframe.gdshader).
+const PICTURE_PARAM: StringName = &"albedo_texture"
 const AIRCRAFT: String = "res://content/aircraft/%s.tres"
 const AIRCRAFT_MODELS: String = "res://assets/aircraft/"
 ## Blue aircraft with a picture of their own and no Red counterpart: they get red paint
@@ -107,6 +109,9 @@ static func paint(model: Node3D) -> void:
 
 
 static func _dress(path: String, picture: Texture2D) -> void:
-	var material: StandardMaterial3D = load(path) as StandardMaterial3D
-	material.albedo_texture = picture
+	var material: Material = load(path) as Material
+	if material is ShaderMaterial:
+		(material as ShaderMaterial).set_shader_parameter(PICTURE_PARAM, picture)
+	else:
+		(material as StandardMaterial3D).albedo_texture = picture
 	_held.append(material)

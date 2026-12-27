@@ -9,7 +9,8 @@ Rules
   A2  Provenance: a source in source_assets/ with the same relative path and stem (any extension),
       or an entry in ASSETS_LICENSES.md, or an entry in assets/generated_assets.txt.
   A3  Triangle budget of .glb files by folder (LOD0 as exported; Godot generates further LODs);
-      an explicit aircraft LOD1 (`*_lod1.glb`) has its own budget of 600.
+      an explicit aircraft LOD1 (`*_lod1.glb`) has its own budget of 600,
+      landing gear (`*_gear.glb`) one of 3,600.
   A4  Wreck chunks (`*_wreck.glb`): 2-4 meshes, each within 150 triangles (art bible §4).
   A5  The `.import` file does not record a failed import (`valid=false`): Godot never retries it, so the
       asset would be missing in the game.
@@ -47,6 +48,8 @@ TRI_BUDGETS: list[tuple[str, int]] = [
 ]
 TRI_OVERRIDES: list[tuple[str, int]] = [("/landmarks/", 8000), ("/terrain/", 8000)]
 LOD1_BUDGET = 600
+# Landing gear: only shown in the hangar and in the first seconds of a flight (tools/gen_landing_gear.py).
+GEAR_BUDGET = 3600
 WRECK_CHUNKS = (2, 4)
 WRECK_CHUNK_BUDGET = 150
 
@@ -86,6 +89,8 @@ def glb_triangles(path: Path) -> int:
 def tri_budget(rel_in_assets: str) -> int | None:
     if rel_in_assets.startswith("aircraft/") and rel_in_assets.endswith("_lod1.glb"):
         return LOD1_BUDGET
+    if rel_in_assets.startswith("aircraft/") and rel_in_assets.endswith("_gear.glb"):
+        return GEAR_BUDGET
     for marker, budget in TRI_OVERRIDES:
         if marker in "/" + rel_in_assets:
             return budget

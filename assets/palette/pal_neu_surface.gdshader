@@ -3,6 +3,7 @@ render_mode diffuse_burley, specular_schlick_ggx;
 
 uniform sampler2D palette : source_color, filter_nearest, repeat_disable;
 uniform float detail_strength : hint_range(0.0, 1.0) = 1.0;
+#include "res://assets/palette/pal_neu_paint.gdshaderinc"
 varying vec3 rest_position;
 varying vec3 rest_normal;
 varying float tree_phase;
@@ -86,7 +87,8 @@ float wet_surface(vec3 p, int slot, int shade) {
 }
 
 // RGB is linear albedo; alpha carries roughness.
-vec4 surface_finish(vec3 p, vec3 n, vec3 base, int slot, int shade, float px, float clock_s, float fresnel, float phase) {
+vec4 surface_finish(vec3 p, vec3 n, vec3 base, int slot, int shade, float px, float clock_s, float fresnel, float phase, out vec3 bump) {
+    bump = vec3(0.0);
     // Spillways are local sloped surfaces, independent of valley coordinates.
     if ((slot==12 || slot==30) && p.y>=0.0) {
         float stream = grain2(vec2(p.x*3.2,p.y*0.32+clock_s*1.74));
@@ -164,24 +166,10 @@ vec4 surface_finish(vec3 p, vec3 n, vec3 base, int slot, int shade, float px, fl
         if (slot==0 || slot==20) { tint *= vec3(0.72,0.75,0.81); }
         if (slot==3 || slot==23) { tint *= vec3(0.81,0.65,0.64); }
         if (slot==1) { tint = mix(tint,vec3(0.79,0.69,0.49),0.88); }
-        vec2 pitch_m = vec2(0.85,0.57);
-        vec2 lattice = q/pitch_m;
-        vec2 d = abs(fract(lattice+0.5)-0.5)*pitch_m;
-        float joint = min(d.x,d.y);
-        float seam = stroke(joint,0.006,px)*near_detail;
-        // Filter short scratches before subpixel streaks become visible.
-        float scratch = grain2(vec2(q.x*4.8+q.y*2.7,q.y*124.0));
-        float scuff = smoothstep(0.76,0.95,scratch)*near_detail*(1.0-smoothstep(0.002,0.018,px));
-        float oxidized = smoothstep(0.42,0.89,patina)*smoothstep(0.48,0.76,grit);
-        tint = mix(tint, vec3(0.25,0.196,0.13),0.12*oxidized + 0.23*scuff);
-        tint *= 1.0+(seed2(floor(lattice))-.5)*.084*near_detail;
-        tint *= 1.0-0.73*seam;
-        float rivet = length(vec2(abs(joint-0.029), (fract((d.x<d.y ? q.y:q.x)*10.0)-0.5)*0.10));
-        float studs = stroke(rivet,0.009,px)*(1.0-smoothstep(0.004,0.031,px));
-        float worn = smoothstep(0.60,0.83,grit+fine*0.46)*stroke(joint,0.018,px)*near_detail;
-        tint = mix(tint,vec3(0.40,0.36,0.285),0.54*worn+0.77*studs);
-        tint += vec3(0.20,0.25,0.31)*fresnel*0.33;
-        rough = 0.31+0.19*grit+0.22*worn+0.12*oxidized;
+        Paint metal = painted_metal(p,n,tint,px);
+        tint = metal.tint;
+        rough = metal.rough;
+        bump = metal.bump;
     }
     return vec4(tint,rough);
 }
@@ -196,7 +184,13 @@ void fragment() {
     vec3 surface_up = (VIEW_MATRIX * vec4(0.0,1.0,0.0,0.0)).xyz;
     NORMAL = normalize(mix(NORMAL,surface_up,wet));
     float rim = pow(1.0-clamp(dot(NORMAL,VIEW),0.0,1.0),4.0);
-    vec4 result = surface_finish(rest_position, normalize(rest_normal), paint, slot, shade, px, TIME, rim, tree_phase);
+    vec3 bump;
+    vec4 result = surface_finish(rest_position, normalize(rest_normal), paint, slot, shade, px, TIME, rim, tree_phase, bump);
+    if (bump != vec3(0.0)) {
+        NORMAL = normalize(NORMAL + (VIEW_MATRIX * MODEL_MATRIX * vec4(bump,0.0)).xyz * detail_strength);
+        vec3 mirrored = (INV_VIEW_MATRIX * vec4(reflect(-VIEW,NORMAL),0.0)).xyz;
+        EMISSION = lacquer_shine(mirrored, clamp(dot(NORMAL,VIEW),0.0,1.0), result.a) * detail_strength;
+    }
     ALBEDO = mix(paint,result.rgb,detail_strength);
     ROUGHNESS = mix(0.85,result.a,detail_strength);
     METALLIC = ((slot==6 || slot==7 || slot==24) ? 0.64 : 0.0)*detail_strength;

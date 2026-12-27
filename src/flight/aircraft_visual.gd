@@ -14,6 +14,10 @@ const EXHAUST_ANIMATION: StringName = &"exhaust_pulse"
 const PROP_REVS_AT_CRUISE: float = 6.0
 ## Exhaust pulse rate multiplier at cruise speed (`exhaust_pulse` is authored at 2.5 Hz).
 const EXHAUST_RATE_AT_CRUISE: float = 1.0
+## Animation of a gear scene (tools/gen_landing_gear.py), and how long the wheels stay out after the start.
+const GEAR_ANIMATION: StringName = &"gear_up"
+const GEAR_DELAY_S: float = 0.8
+const GEAR_NAME: StringName = &"LandingGear"
 const LOD1_NAME: StringName = &"ModelLOD1"
 const DAMAGED_MATERIAL_PATH: String = "res://assets/palette/pal_neu_material_dmg.tres"
 ## A model with its own texture instead of the palette brings `<model>_dmg.tres` next to its LOD0 file.
@@ -25,6 +29,8 @@ var model: Node3D
 ## Null when the definition has no LOD1 model.
 var lod1: Node3D
 var damaged: bool = false
+## Extended or folding landing gear; null in flight and for fixed wheels.
+var gear: Node3D
 
 var _players: Array[AnimationPlayer] = []
 var _engine_rates: Array[float] = []
@@ -55,6 +61,39 @@ func setup(p_model: Node3D, lod1_scene: PackedScene, lod1_distance: float) -> vo
 		_meshes.append_array(far)
 	for node: Node in model.find_children("*", "AnimationPlayer", true, false):
 		_start_engine(node as AnimationPlayer)
+
+
+## Shows the extended wheels under the model and folds them away: the first seconds after a start (M8-47).
+## Nothing for aircraft with fixed wheels. The folded gear is removed, so it costs nothing in flight.
+func raise_gear(scene: PackedScene) -> void:
+	drop_gear()
+	if scene == null:
+		return
+	gear = attach_gear(model, scene)
+	var player: AnimationPlayer = gear.get_node_or_null(^"AnimationPlayer") as AnimationPlayer
+	if player == null or not player.has_animation(GEAR_ANIMATION):
+		drop_gear()
+		return
+	var folding: Tween = gear.create_tween()
+	folding.tween_interval(GEAR_DELAY_S)
+	folding.tween_callback(player.play.bind(GEAR_ANIMATION))
+	folding.tween_interval(player.get_animation(GEAR_ANIMATION).length)
+	folding.tween_callback(drop_gear)
+
+
+func drop_gear() -> void:
+	if gear != null and is_instance_valid(gear):
+		gear.queue_free()
+	gear = null
+
+
+## Puts the extended wheels under `aircraft_model`; also used by the hangar.
+static func attach_gear(aircraft_model: Node3D, scene: PackedScene) -> Node3D:
+	var out: Node3D = scene.instantiate() as Node3D
+	out.name = GEAR_NAME
+	HomeSide.paint(out)
+	aircraft_model.add_child(out)
+	return out
 
 
 ## Engine animation speed for `speed_ratio` = airspeed / cruise speed.

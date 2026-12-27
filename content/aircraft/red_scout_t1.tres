@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" path="res://assets/aircraft/red/scout_t1/ac_red_scout_t1_lod1.glb" id="lod1_model"]
 [ext_resource type="PackedScene" path="res://assets/aircraft/red/scout_t1/ac_red_scout_t1_wreck.glb" id="wreck_model"]
 [ext_resource type="Resource" path="res://content/abilities/mark_scout.tres" id="3_mark"]
+[ext_resource type="PackedScene" path="res://assets/aircraft/red/scout_t1/ac_red_scout_t1_gear.glb" id="gear_model"]
 
 [resource]
 script = ExtResource("1_def")
@@ -17,6 +18,7 @@ is_drone = false
 model_scene = ExtResource("2_model")
 model_lod1 = ExtResource("lod1_model")
 wreck_scene = ExtResource("wreck_model")
+gear_scene = ExtResource("gear_model")
 min_speed = 48.0
 cruise_speed = 78.0
 max_speed = 114.0
