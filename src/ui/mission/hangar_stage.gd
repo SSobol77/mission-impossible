@@ -8,6 +8,7 @@
 class_name HangarStage
 extends SubViewportContainer
 
+const SHOWN_LINEAR: Shader = preload("res://src/ui/shown_linear.gdshader")
 const PICTURE: Vector2 = Vector2(2736, 1408)
 ## Part of the picture that the model fills at zoom 1, and the middle of the painted turntable in the picture.
 const AREA: Rect2 = Rect2(0.17, 0.2, 0.6, 0.56)
@@ -26,6 +27,9 @@ const OVERLAP: float = 1.25
 const OVERLAP_CONFINED: float = 0.9
 ## Part of the gap beside the panels that a confined model may use.
 const CONFINED_GAP: float = 18.0
+## The Compatibility renderer adds up light in sRGB values and looks brighter with the same lamps.
+const EXPOSURE: float = 1.05
+const EXPOSURE_LINEAR: float = 1.9
 const START_YAW_DEG: float = 150.0
 const PROPELLER: String = "Propeller*"
 ## Propellers rest with their blades across, clear of the floor.
@@ -68,6 +72,12 @@ func _init() -> void:
 	viewport.own_world_3d = true
 	viewport.transparent_bg = true
 	viewport.msaa_3d = Viewport.MSAA_4X
+	if RenderingServer.get_current_rendering_method() == "mobile":
+		# Its normal picture has two bits of alpha: the soft shadow would fall into four steps (M8-50).
+		viewport.use_hdr_2d = true
+		var shown: ShaderMaterial = ShaderMaterial.new()
+		shown.shader = SHOWN_LINEAR
+		material = shown
 	add_child(viewport)
 	var environment: WorldEnvironment = WorldEnvironment.new()
 	environment.environment = Environment.new()
@@ -75,7 +85,7 @@ func _init() -> void:
 	environment.environment.ambient_light_color = Color(0.72, 0.78, 0.86)
 	environment.environment.ambient_light_energy = 0.42
 	environment.environment.tonemap_mode = Environment.TONE_MAPPER_ACES
-	environment.environment.tonemap_exposure = 1.05
+	environment.environment.tonemap_exposure = EXPOSURE_LINEAR if viewport.use_hdr_2d else EXPOSURE
 	viewport.add_child(environment)
 	# Daylight from the roof windows and the open gate on the right.
 	for sun: Array in [
