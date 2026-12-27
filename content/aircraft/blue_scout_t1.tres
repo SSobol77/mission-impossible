@@ -17,6 +17,7 @@ tier = 1
 model_scene = ExtResource("visual")
 model_lod1 = ExtResource("lod1_model")
 wreck_scene = ExtResource("wreck_model")
+parked_pitch_deg = 12.18
 is_drone = false
 min_speed = 46.0
 cruise_speed = 74.0

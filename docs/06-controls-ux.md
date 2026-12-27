@@ -311,6 +311,8 @@ numbers; everything that carries information is live game data in the current la
   screen and the zoom ends where the aircraft would leave it at any turn (M8-23, `HangarStage.zoom_limit()`).
   On phones (M8-25) the aircraft are a narrow strip of icons (48 dp each, the name stands in the details), the stat bars stand in two columns and Back is a square button beside Launch;
   the aircraft stays between the panels at every zoom and turn (`HangarStage.confined`).
+  The aircraft stands on its extended landing gear, nose up with a tail wheel (`AircraftDef.gear_scene`, `parked_pitch_deg`), and throws its
+  shadow on the turntable (`ParkedShadow`, M8-48).
 
 ## Multiplayer windows and save slots
 

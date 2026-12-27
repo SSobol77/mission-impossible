@@ -684,3 +684,38 @@ depends: M8-45
 - [x] The background picture has no painted sparks any more.
 - [x] The fire stays behind the emblem, buttons and texts and takes no input.
 - [x] Fewer sparks on low graphics quality; steady light with "reduce flashes".
+
+## [M8-47] Landing gear that folds in flight
+labels: type:feature, area:art, prio:P2, size:M
+depends: M8-46
+
+**Scope:** Owner request: most aircraft retract their wheels in flight; the biplanes and the Cessna type keep fixed wheels.
+
+**Acceptance criteria**
+- [x] Every aircraft with retractable gear has legs, wheels and a nose or tail wheel of its own (`tools/gen_landing_gear.py`).
+- [x] A mission starts with the wheels out; they fold within three seconds and then cost nothing.
+- [x] The biplane, the light scout and the Stork keep their fixed wheels; the wheels built into the Falcon, Goshawk and Condor are gone in flight.
+- [x] A folding wheel does not show above the wing.
+
+## [M8-48] Hangar: aircraft parked on their wheels
+labels: type:feature, area:ui, prio:P2, size:M
+depends: M8-47
+
+**Scope:** Owner request: the aircraft in the hangar stand at an angle on their own wheels as on an airfield apron, not hanging in the air.
+
+**Acceptance criteria**
+- [x] All wheels of every aircraft touch the floor of the turntable; aircraft with a tail wheel stand nose up.
+- [x] The aircraft throws a shadow on the floor, darker where the wheels touch it.
+- [x] Turning, zooming and the limits beside the panels work as before on computers and phones.
+
+## [M8-49] Better aircraft paint
+labels: type:feature, area:art, prio:P2, size:M
+depends: M8-48
+
+**Scope:** Owner request: better textures and models of the aircraft. Several looked like plain plastic, others had a black grid of seams.
+
+**Acceptance criteria**
+- [x] Panels, seams, rivets, scuffs and grime along the airflow on every metal aircraft, sharp at every distance (`pal_neu_paint.gdshaderinc`).
+- [x] Falcon, Goshawk, Condor and Stork have a two-tone camouflage, clan badges and clear glass; Falcon and Goshawk have soot behind the exhausts.
+- [x] The Red paint of these aircraft works the same way.
+- [x] No additional draw calls.

@@ -705,3 +705,23 @@ assets/ui/briefing/ui_red_side_red_scout_t2.png | res://tools/gen_briefing_art.t
 assets/ui/briefing/ui_red_side_red_scout_t3.png | res://tools/gen_briefing_art.tscn
 assets/audio/sfx/combat/sfx_neu_bomb_drop_01.wav | python3 tools/gen_sfx.py
 assets/audio/sfx/combat/sfx_neu_bomb_drop_02.wav | python3 tools/gen_sfx.py
+assets/aircraft/blue/fighter_t1_la/ac_blu_fighter_t1_la_gear.glb | python3 tools/gen_landing_gear.py
+assets/aircraft/blue/falcon_t1/ac_blu_falcon_t1_gear.glb | python3 tools/gen_landing_gear.py
+assets/aircraft/blue/goshawk_t1/ac_blu_goshawk_t1_gear.glb | python3 tools/gen_landing_gear.py
+assets/aircraft/blue/fighter_t2/ac_blu_fighter_t2_gear.glb | python3 tools/gen_landing_gear.py
+assets/aircraft/blue/fighter_t3/ac_blu_fighter_t3_gear.glb | python3 tools/gen_landing_gear.py
+assets/aircraft/blue/scout_t2/ac_blu_scout_t2_gear.glb | python3 tools/gen_landing_gear.py
+assets/aircraft/blue/scout_t3/ac_blu_scout_t3_gear.glb | python3 tools/gen_landing_gear.py
+assets/aircraft/blue/bomber_t1/ac_blu_bomber_t1_gear.glb | python3 tools/gen_landing_gear.py
+assets/aircraft/blue/bomber_t2/ac_blu_bomber_t2_gear.glb | python3 tools/gen_landing_gear.py
+assets/aircraft/blue/bomber_t3/ac_blu_bomber_t3_gear.glb | python3 tools/gen_landing_gear.py
+assets/aircraft/blue/condor_t1/ac_blu_condor_t1_gear.glb | python3 tools/gen_landing_gear.py
+assets/aircraft/red/fighter_t1/ac_red_fighter_t1_gear.glb | python3 tools/gen_landing_gear.py
+assets/aircraft/red/fighter_t2/ac_red_fighter_t2_gear.glb | python3 tools/gen_landing_gear.py
+assets/aircraft/red/fighter_t3/ac_red_fighter_t3_gear.glb | python3 tools/gen_landing_gear.py
+assets/aircraft/red/scout_t1/ac_red_scout_t1_gear.glb | python3 tools/gen_landing_gear.py
+assets/aircraft/red/scout_t2/ac_red_scout_t2_gear.glb | python3 tools/gen_landing_gear.py
+assets/aircraft/red/scout_t3/ac_red_scout_t3_gear.glb | python3 tools/gen_landing_gear.py
+assets/aircraft/red/bomber_t1/ac_red_bomber_t1_gear.glb | python3 tools/gen_landing_gear.py
+assets/aircraft/red/bomber_t2/ac_red_bomber_t2_gear.glb | python3 tools/gen_landing_gear.py
+assets/aircraft/red/bomber_t3/ac_red_bomber_t3_gear.glb | python3 tools/gen_landing_gear.py

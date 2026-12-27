@@ -104,6 +104,18 @@ So do the Falcon, Goshawk, Stork and Condor (M8-31, `assets/aircraft/blue/{falco
 Their colours and ambient occlusion are baked from the detailed source model into the atlas. The game uses its own names:
 the names of real aircraft can be trademarks.
 
+**Paint (M8-49).** `assets/palette/pal_neu_paint.gdshaderinc` draws painted sheet metal from the position in model metres: staggered
+panels, seams, rivets, scuffed edges, grime drawn back by the airflow and a cheap reflection of sky and ground. Lines thinner than a pixel fade
+instead of turning into a grid. The palette shader (`pal_neu_surface`) uses it for its painted slots. The atlas aircraft use
+`pal_neu_airframe.gdshader` in their `<model>_material.tres`: it adds a two-tone camouflage (`camouflage`), the clan badge
+(`body_badge` = z, y, radius; `wing_badge` = distance from the middle, z, radius), soot (`exhaust` = z, y, length) and glass. The biplane is
+covered with fabric and keeps a plain material.
+
+**Landing gear (M8-47).** `tools/gen_landing_gear.py` builds `<model>_gear.glb` for every aircraft with retractable wheels from a table of
+hinge and wheel positions (nodes `LegLeft`, `LegRight`, `LegNose` or `LegTail`; animation `gear_up`, 1.8 s; at most 3,600 triangles, only shown in
+the hangar and in the first three seconds of a flight). The generator also writes `AircraftDef.gear_scene` and `parked_pitch_deg`.
+Biplane, Blue light scout and Stork have fixed wheels in the model. The wheels built into the Falcon, Goshawk and Condor were cut out.
+
 ## 5. Drones
 
 Drones are small, numerous units (pooled). LOD0 ≤ 400 tris, no LOD1, wingspan 1.5–4 m,
