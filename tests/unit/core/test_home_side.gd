@@ -35,19 +35,30 @@ func test_every_aircraft_of_the_hangar_has_a_red_look() -> void:
 		for node: Node in model.find_children("*", "MeshInstance3D", true, false):
 			var material: Material = (node as MeshInstance3D).get_active_material(0)
 			if look != def:
-				assert_object(material).is_same(HomeSide._plain)
+				assert_object(material).is_same(HomeSide.AUTUMN_MATERIAL)
 			else:
-				var picture: Texture2D
-				if material is ShaderMaterial:
-					picture = (material as ShaderMaterial).get_shader_parameter(HomeSide.PICTURE_PARAM)
-				else:
-					picture = (material as StandardMaterial3D).albedo_texture
-				assert_str(picture.resource_path).contains("ac_red_")
+				var share: float = (material as ShaderMaterial).get_shader_parameter(HomeSide.AUTUMN_PARAM)
+				assert_float(share).is_equal(1.0)
 	# The enemy flies what the player flew before.
 	var enemy: AircraftDef = load("res://content/aircraft/red_fighter_t2.tres")
 	assert_str(String(HomeSide.look(enemy).id)).is_equal("blue_fighter_t2")
 	# Upgraded aircraft are copies without a file.
 	assert_int(HomeSide.look(ROSTER.aircraft[0].duplicate() as AircraftDef).team).is_equal(Team.Faction.RED)
+
+
+func test_blue_aircraft_wear_the_winter_camouflage_in_both_campaigns() -> void:
+	for side: Team.Faction in [Team.Faction.BLUE, Team.Faction.RED]:
+		HomeSide.apply(side)
+		for def: AircraftDef in ROSTER.aircraft:
+			if String(def.id).trim_prefix("blue_") in HomeSide.REPAINTED:
+				continue
+			var model: Node3D = auto_free(def.model_scene.instantiate())
+			HomeSide.paint(model)
+			for node: Node in model.find_children("*", "MeshInstance3D", true, false):
+				var material: ShaderMaterial = (node as MeshInstance3D).get_active_material(0) as ShaderMaterial
+				# The Lancer has a picture of its own and carries the camouflage in its shader.
+				if material.get_shader_parameter(&"albedo_texture") == null:
+					assert_object(material).is_same(HomeSide.WINTER_MATERIAL)
 
 
 func test_blue_side_changes_nothing() -> void:

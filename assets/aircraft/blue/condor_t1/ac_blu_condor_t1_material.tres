@@ -7,8 +7,7 @@
 resource_name = "ac_blu_condor_t1_material"
 shader = ExtResource("1_shader")
 shader_parameter/albedo_texture = ExtResource("2_atlas")
-shader_parameter/camouflage = 0.6
-shader_parameter/body_badge = Vector3(4, 0.45, 0.6)
+shader_parameter/body_badge = Vector3(3.4, -0.33, 0.6)
 shader_parameter/wing_badge = Vector3(8.6, -1.7, 0.75)
 shader_parameter/exhaust = Vector3(0, 0, 0)
 shader_parameter/glass = 1.0

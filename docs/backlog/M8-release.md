@@ -719,3 +719,39 @@ depends: M8-48
 - [x] Falcon, Goshawk, Condor and Stork have a two-tone camouflage, clan badges and clear glass; Falcon and Goshawk have soot behind the exhausts.
 - [x] The Red paint of these aircraft works the same way.
 - [x] No additional draw calls.
+
+## [M8-50] Clan badges in the middle of the fuselage, clean hangar shadow
+labels: type:bug, area:art, prio:P1, size:S
+depends: M8-49
+
+**Scope:** Owner report: the badge on the fuselage of the large bomber sat too high, near its back. Check every other Blue and Red aircraft. The hangar shadow showed steps on the owner's computer.
+
+**Acceptance criteria**
+- [x] The badge lies in the middle of the fuselage side and of the wing on every aircraft with an atlas; a test measures it on the model.
+- [x] The palette aircraft of both clans were compared from four sides; their badges were right.
+- [x] The hangar shadow is smooth and belongs to the shown aircraft with the Vulkan and the Compatibility renderer.
+- [x] The aircraft in the hangar are as bright with Vulkan as with the Compatibility renderer.
+
+## [M8-51] Red aircraft: autumn camouflage
+labels: type:feature, area:art, prio:P2, size:M
+depends: M8-50
+
+**Scope:** Owner request: the Red aircraft are too red; give them a camouflage closer to the ground, in autumn colours with red motifs.
+
+**Acceptance criteria**
+- [x] Every Red aircraft wears ochre, brown and olive patches with rust red ones between them and a sand-coloured underside, in the Blue and in the Red campaign.
+- [x] The canopy, badges, orange identification bands and metal parts keep their colours.
+- [x] Red and Blue aircraft can still be told apart (`tools/check_silhouettes.py`, orange bands).
+- [x] The colours are the same with the Vulkan and the Compatibility renderer; no additional draw calls or textures.
+
+## [M8-52] Blue aircraft: winter splinter camouflage
+labels: type:feature, area:art, prio:P2, size:S
+depends: M8-51
+
+**Scope:** Owner request with a picture: all Blue aircraft get the tones and colours of the picture, a splinter camouflage in light, middle and dark grey-blue.
+
+**Acceptance criteria**
+- [x] Every Blue aircraft wears straight-edged splinters in the three tones measured in the picture, a pale grey-blue underside and a few yellow maintenance marks, in the Blue and in the Red campaign.
+- [x] The clan badge stays readable on every splinter (dark disc behind it).
+- [x] Canopy, propellers, wood and engines keep their colours.
+- [x] The colours are the same with the Vulkan and the Compatibility renderer; no additional draw calls or textures.
