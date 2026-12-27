@@ -43,6 +43,7 @@ func start(p_player: Aircraft, p_spawn_position: Vector2, p_spawn_heading: float
 	kill_feed = PackedStringArray()
 	_respawn_timer = -1.0
 	register_unit(player, player.health)
+	player.raise_gear()
 
 
 ## Reports this unit's deaths to the session (call for every spawned unit, player included).

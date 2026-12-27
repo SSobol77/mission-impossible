@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## The aircraft on the turntable of the hangar picture (M8-14): a transparent 3D view placed over the
-## backdrop (`UiScreenTheme.backdrop("hangar_room")`, which covers the screen), with the model's lowest point
-## on the painted turntable and a soft shadow under it. Dragging turns the model, `zoom_by()` brings it
+## backdrop (`UiScreenTheme.backdrop("hangar_room")`, which covers the screen). The model stands on its wheels like
+## on an apron (M8-47): extended gear, nose up with a tail wheel, the wheels on the painted turntable, and it
+## throws its shadow on the floor. Dragging turns the model, `zoom_by()` brings it
 ## closer, `toggle_spin()` lets it turn by itself. The view covers the whole screen behind the panels, and the
 ## largest zoom depends on the model, so that no edge ever cuts the aircraft off (M8-23).
 class_name HangarStage
@@ -13,7 +14,7 @@ const AREA: Rect2 = Rect2(0.17, 0.2, 0.6, 0.56)
 const GROUND: Vector2 = Vector2(0.4485, 0.648)
 ## Height of the camera over the floor in degrees; a little lower than the picture's, so the wings are seen
 ## from the side.
-const ELEVATION_DEG: float = 6.0
+const ELEVATION_DEG: float = 9.0
 ## Distance of the floor point under the model from the panel below it.
 const FLOOR_GAP: float = 72.0
 const FOV_DEG: float = 26.0
@@ -54,7 +55,8 @@ var _stand: Vector2 = Vector2.ZERO
 
 var _pivot: Node3D = Node3D.new()
 var _camera: Camera3D = Camera3D.new()
-var _shadow: MeshInstance3D = MeshInstance3D.new()
+var _shadow: ParkedShadow = ParkedShadow.new()
+var _sun: DirectionalLight3D
 ## Largest distance of a point of the model from the axis it turns around; tighter than the corners of `_bounds`.
 var _span: float = 0.0
 var _bounds: AABB = AABB(Vector3.ONE * -1.0, Vector3.ONE * 2.0)
@@ -85,11 +87,14 @@ func _init() -> void:
 		light.light_color = sun[1]
 		light.light_energy = sun[2]
 		viewport.add_child(light)
+		if _sun == null:
+			_sun = light
+	_sun.shadow_enabled = true
+	_sun.shadow_blur = 1.6
+	_sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	_pivot.name = "Turntable"
 	_pivot.rotation_degrees.y = START_YAW_DEG
 	viewport.add_child(_pivot)
-	_shadow.mesh = PlaneMesh.new()
-	_shadow.material_override = _shadow_material()
 	_pivot.add_child(_shadow)
 	_camera.fov = FOV_DEG
 	viewport.add_child(_camera)
@@ -137,30 +142,38 @@ func yaw() -> float:
 	return _pivot.rotation.y
 
 
-func show_model(scene: PackedScene) -> void:
+## Parks an aircraft: `gear` = its retractable wheels (null: they belong to the model), `pitch_deg` = nose-up angle.
+func show_model(scene: PackedScene, gear: PackedScene = null, pitch_deg: float = 0.0) -> void:
 	if model != null:
 		_pivot.remove_child(model)
 		model.queue_free()
 	model = scene.instantiate() as Node3D
 	HomeSide.paint(model)
+	if gear != null:
+		AircraftVisual.attach_gear(model, gear)
+	model.rotation_degrees.x = pitch_deg
 	_pivot.add_child(model)
 	for propeller: Node in model.find_children(PROPELLER, "Node3D", true, false):
 		(propeller as Node3D).rotate_object_local(Vector3.BACK, deg_to_rad(PROPELLER_REST_DEG))
-	_bounds = AABB()
+	var low: Vector3 = Vector3.INF
+	var high: Vector3 = -Vector3.INF
 	_span = 0.0
 	for child: Node in model.find_children("*", "MeshInstance3D", true, false):
 		var part: MeshInstance3D = child as MeshInstance3D
 		if String(part.name).match(PROPELLER):
 			continue
 		var to_pivot: Transform3D = _pivot.global_transform.affine_inverse() * part.global_transform
-		var box: AABB = to_pivot * part.get_aabb()
-		if confined and part.mesh != null:
-			for point: Vector3 in part.mesh.get_faces():
-				var at: Vector3 = to_pivot * point
-				_span = maxf(_span, Vector2(at.x, at.z).length())
-		_bounds = box if not _bounds.has_volume() else _bounds.merge(box)
-	(_shadow.mesh as PlaneMesh).size = Vector2(_bounds.size.x, _bounds.size.z) * 1.12
-	_shadow.position = Vector3(_bounds.get_center().x, _bounds.position.y, _bounds.get_center().z)
+		if part.mesh == null:
+			continue
+		# The corners of the box of a pitched aircraft lie below its wheels: measure the points.
+		for point: Vector3 in part.mesh.get_faces():
+			var at: Vector3 = to_pivot * point
+			_span = maxf(_span, Vector2(at.x, at.z).length())
+			low = low.min(at)
+			high = high.max(at)
+	_bounds = AABB(low, high - low) if low.x < high.x else AABB(Vector3.ONE * -1.0, Vector3.ONE * 2.0)
+	_shadow.cast(_bounds)
+	_sun.directional_shadow_max_distance = _distance(ZOOM_MIN) + _reach() * 2.0
 	_frame()
 
 
@@ -278,19 +291,3 @@ func _fits(at_zoom: float) -> bool:
 			if x < room.position.x or x > room.end.x or y < room.position.y:
 				return false
 	return true
-
-
-static func _shadow_material() -> StandardMaterial3D:
-	var gradient: Gradient = Gradient.new()
-	gradient.colors = PackedColorArray([Color(0, 0, 0, 0.75), Color(0, 0, 0, 0.4), Color(0, 0, 0, 0)])
-	gradient.offsets = PackedFloat32Array([0.0, 0.45, 1.0])
-	var blob: GradientTexture2D = GradientTexture2D.new()
-	blob.gradient = gradient
-	blob.fill = GradientTexture2D.FILL_RADIAL
-	blob.fill_from = Vector2(0.5, 0.5)
-	blob.fill_to = Vector2(1.0, 0.5)
-	var out: StandardMaterial3D = StandardMaterial3D.new()
-	out.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	out.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	out.albedo_texture = blob
-	return out

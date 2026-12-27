@@ -84,6 +84,7 @@ func swap(definition: AircraftDef) -> bool:
 	if modifier.is_valid():
 		chosen = modifier.call(chosen)
 	player.swap_definition(chosen)
+	player.raise_gear()
 	swaps += 1
 	_used_stop = true
 	landed_s = 0.0

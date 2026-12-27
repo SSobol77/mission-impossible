@@ -343,7 +343,8 @@ func _rebuild_loadouts() -> void:
 
 func _show_model(def: AircraftDef) -> void:
 	var look: AircraftDef = HomeSide.look(def)
-	_stage.show_model(look.model_scene if look.model_scene != null else load(DEFAULT_MODEL) as PackedScene)
+	var scene: PackedScene = look.model_scene if look.model_scene != null else load(DEFAULT_MODEL) as PackedScene
+	_stage.show_model(scene, look.gear_scene, look.parked_pitch_deg)
 	_show_stores()
 
 

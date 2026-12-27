@@ -503,6 +503,11 @@ func _apply_state() -> void:
 	_muzzle_flash.position = turned * _flash_rest
 
 
+## Presentation of a start: the wheels are still out and fold into the airframe.
+func raise_gear() -> void:
+	visual.raise_gear(HomeSide.look(definition).gear_scene)
+
+
 ## Unit vector along the drawn nose, for the gunsight.
 func shown_nose() -> Vector3:
 	return -_model.get_global_transform_interpolated().basis.z.normalized()

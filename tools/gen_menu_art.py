@@ -5,6 +5,7 @@
 Source: source_assets/ui/screens/ui_neu_menu_design.jpg (2738 x 1408, the whole menu in one picture)
 and ui_neu_menu_logo_mask.png (alpha of the emblem, 1020 x 1020 at LOGO_ORIGIN). Outputs in
 assets/ui/screens/:
+  ui_neu_menu_fire_noise.png  seamless noise for the flames of src/ui/menu_fire.gdshader (M8-46)
   ui_neu_menu_skin.png        the background without emblem, buttons and texts. The holes are filled with
                               the riveted sheet of tools/gen_menu_background.py, which the design was
                               painted over, so rivets and seams continue where they were
@@ -50,6 +51,7 @@ SMOKE = (
     ((285, 350), (420, 385), (520, 440), (560, 520), (430, 520), (290, 430)),
     ((880, 260), (1010, 255), (1200, 375), (1190, 440), (1080, 440), (880, 330)),
 )
+NOISE_SIZE = 256
 ORNAMENT_SIZE = (742, 48)
 ORNAMENT_COLOUR = (0xB4, 0xA6, 0x7C)
 SHADOW = 10  # transparent rim around every frame for its shadow or glow
@@ -86,6 +88,7 @@ OTHER_BOXES = (
 
 OUTPUTS: dict[str, tuple[tuple[int, int], str]] = {
     "ui_neu_menu_skin.png": (SIZE, "RGB"),
+    "ui_neu_menu_fire_noise.png": ((NOISE_SIZE, NOISE_SIZE), "L"),
     "ui_neu_menu_logo.png": ((LOGO_SIZE, LOGO_SIZE), "RGBA"),
     "ui_neu_menu_ornament.png": (ORNAMENT_SIZE, "RGBA"),
     **{
@@ -141,6 +144,29 @@ def background(design: np.ndarray, mask: np.ndarray) -> np.ndarray:
     blend = cv2.GaussianBlur(cv2.dilate(holes, np.ones((5, 5), np.uint8)), (0, 0), 4).astype(np.float32) / 255
     blend = np.maximum(blend, holes / 255.0)[..., None]
     return np.clip(np.rint(fill * blend + design * (1 - blend)), 0, 255).astype(np.uint8)
+
+
+def without_sparks(skin: np.ndarray) -> np.ndarray:
+    """The background without its painted sparks: burning ones move over it (menu_fire.gdshader, M8-46)."""
+    import cv2
+
+    pixels = skin.astype(np.float32)
+    warmth = pixels[..., 0] - pixels[..., 2]
+    sparks = (warmth - cv2.GaussianBlur(warmth, (0, 0), 14) > 26).astype(np.uint8) * 255
+    sparks = cv2.dilate(sparks, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (15, 15)))
+    return cv2.inpaint(skin, sparks, 7, cv2.INPAINT_TELEA)
+
+
+def fire_noise() -> Image.Image:
+    """Seamless cloud noise for the flames of menu_fire.gdshader."""
+    random = np.random.default_rng(46)
+    spectrum = np.fft.fft2(random.standard_normal((NOISE_SIZE, NOISE_SIZE)))
+    f = np.hypot(*np.meshgrid(*[np.fft.fftfreq(NOISE_SIZE) * NOISE_SIZE] * 2))
+    f[0, 0] = 1.0
+    spectrum *= f ** -1.7 * (f >= 2.5) * np.exp(-((f / 60.0) ** 2))
+    field = np.fft.ifft2(spectrum).real
+    rank = np.clip(0.5 + field / field.std() * 0.2, 0, 1)
+    return Image.fromarray(np.rint(rank * 255).astype(np.uint8))
 
 
 def outline(frame: Frame, scale: int) -> list[tuple[int, int]]:
@@ -214,7 +240,8 @@ def build() -> dict[str, Image.Image]:
     logo = Image.fromarray(design[y:y + LOGO_SIZE, x:x + LOGO_SIZE].astype(np.uint8))
     logo.putalpha(Image.fromarray(np.where(mask < 6, 0, mask).astype(np.uint8)))
     out = {
-        "ui_neu_menu_skin.png": Image.fromarray(background(design, mask)),
+        "ui_neu_menu_skin.png": Image.fromarray(without_sparks(background(design, mask))),
+        "ui_neu_menu_fire_noise.png": fire_noise(),
         "ui_neu_menu_logo.png": logo,
         "ui_neu_menu_ornament.png": ornament(),
     }

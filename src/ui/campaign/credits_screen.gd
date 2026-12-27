@@ -101,6 +101,7 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_compact = UiScreenTheme.is_compact(get_viewport_rect().size)
 	add_child(UiScreenTheme.backdrop("menu_skin"))
+	add_child(MenuFire.new())
 	var window: MenuWindow = MenuWindow.new(MenuWindow.Style.OPEN, _compact)
 	window.title_width = TITLE_WIDTH
 	window.frame_width = FRAME_WIDTH

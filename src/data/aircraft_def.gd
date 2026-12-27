@@ -34,6 +34,11 @@ const MAX_TURN_FACTOR: float = 1.5
 @export var model_lod1: PackedScene
 ## Charred break-up chunks (`Chunk1..n` meshes) thrown when the aircraft is destroyed; null = none.
 @export var wreck_scene: PackedScene
+## Retractable landing gear (tools/gen_landing_gear.py: legs with the animation `gear_up`), shown in the hangar
+## and folded right after the start; null = the wheels belong to the model and stay out.
+@export var gear_scene: PackedScene
+## Nose-up angle of the aircraft standing on its wheels (tail wheel).
+@export_range(0.0, 25.0, 0.01, "suffix:°") var parked_pitch_deg: float = 0.0
 @export_range(50.0, 2000.0, 10.0, "suffix:m") var lod1_distance: float = 250.0
 ## Below this HP ratio the model switches to the charred `_dmg` material (FX-DMG-FIRE threshold).
 @export_range(0.0, 1.0, 0.05) var damaged_hp_ratio: float = 0.25
@@ -211,6 +216,8 @@ func validate() -> PackedStringArray:
 		errors.append("armor must be >= 0 (got %d)" % armor)
 	if collision_radius <= 0.0:
 		errors.append("collision_radius must be > 0 (got %s)" % collision_radius)
+	if parked_pitch_deg < 0.0 or parked_pitch_deg > 25.0:
+		errors.append("parked_pitch_deg must be within [0, 25] (got %s)" % parked_pitch_deg)
 	if radar_range < 0.0:
 		errors.append("radar_range must be >= 0 (got %s)" % radar_range)
 	if secondary_ammo < 0 or special_charges < 0:
