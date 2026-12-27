@@ -100,7 +100,7 @@
   "OBJ_M02_BOMBERS": "Shoot down the Red bombers before 3 reach the town",
   "OBJ_M02_ESCORTS": "Shoot down the first escort fighter",
   "MSG_M02_START": "Bombers inbound from the north! Intercept before the town.",
-  "MSG_M02_ESCORT": "Second escort flight entering the valley.",
+  "MSG_M02_ESCORT": "Another escort fighter is entering the valley.",
   "MSG_M02_DONE": "All bombers down. The town is safe!",
   "MISSION_M03_TITLE": "Hold the Ford",
   "MISSION_M03_BRIEFING": "Red holds the river ford and two AA guns cover it. Our tanks are rolling north to take it back. Silence the guns, support the column and keep the ford for 30 seconds. Red fighters are expected later; your wingmen will help.",

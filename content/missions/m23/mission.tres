@@ -66,7 +66,7 @@ count = 10
 spawn_marker = &"convoy_start"
 patrol_marker = &"lane_convoy"
 spawn_at_start = true
-delay_s = 20.0
+delay_s = 90.0
 interval_s = 2.0
 
 [sub_resource type="Resource" id="Group_trucks_b"]
@@ -77,7 +77,7 @@ count = 3
 spawn_marker = &"convoy_start"
 patrol_marker = &"lane_convoy"
 spawn_at_start = true
-delay_s = 90.0
+delay_s = 160.0
 interval_s = 2.5
 
 [sub_resource type="Resource" id="Group_aa_north"]
@@ -131,7 +131,7 @@ duration_s = 4.0
 
 [sub_resource type="Resource" id="Cond_second"]
 script = ExtResource("9_time_condition_def")
-after_s = 90.0
+after_s = 160.0
 
 [sub_resource type="Resource" id="Trigger_second"]
 script = ExtResource("12_trigger_def")
@@ -188,7 +188,7 @@ mission_seed = 20270123
 allowed_aircraft = Array[ExtResource("18_aircraft_def")]([ExtResource("19_blue_bomber_t2"), ExtResource("20_blue_fighter_t2"), ExtResource("21_blue_bomber_t1")])
 recommended_role = 2
 player_lives = 3
-time_limit_s = 480.0
+time_limit_s = 560.0
 objectives = Array[ExtResource("24_objective_def")]([SubResource("Objective_convoy"), SubResource("Objective_aa_down"), SubResource("Objective_fighters_down")])
 triggers = Array[ExtResource("12_trigger_def")]([SubResource("Trigger_start"), SubResource("Trigger_second"), SubResource("Trigger_fighters"), SubResource("Trigger_convoy_done")])
 spawn_groups = Array[ExtResource("3_spawn_group_def")]([SubResource("Group_trucks_a"), SubResource("Group_tanks"), SubResource("Group_trucks_b"), SubResource("Group_aa_north"), SubResource("Group_aa_south"), SubResource("Group_red_fighters")])

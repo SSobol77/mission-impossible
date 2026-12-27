@@ -105,7 +105,7 @@ func _ready() -> void:
 			continue
 		if not ids.is_empty() and not ids.has(String(def.id)):
 			continue
-		_queue.append(ProbeSetup.aircraft_from_env(def))
+		_queue.append(def)
 	_timeout_s = mission.time_limit_s + 5.0 if mission.time_limit_s > 0.0 else 600.0
 	if OS.has_environment("PROBE_TIMEOUT_S"):
 		_timeout_s = OS.get_environment("PROBE_TIMEOUT_S").to_float()
@@ -155,6 +155,7 @@ func _start_next() -> void:
 	var results: Node = _sandbox.get_node(^"ResultsScreen")
 	_sandbox.remove_child(results)
 	results.free()
+	ProbeSetup.attach(_sandbox)
 	add_child(_sandbox)
 	_controller = _sandbox.get_node(^"MissionController")
 	ProbeSetup.jitter(_sandbox.aircraft, _mission.mission_seed)
@@ -385,6 +386,7 @@ func _physics_process(delta: float) -> void:
 		"reason": MissionResult.Reason.keys()[_result.reason] if _result != null else "TIMEOUT",
 		"mission_time_s": snappedf(_controller.director.time_s, 0.1),
 		"stars": _result.stars if _result != null else 0,
+		"player_max_hp": _sandbox.aircraft.health.max_hp,
 		"player_hp": snappedf(_sandbox.aircraft.health.hp, 0.1),
 		"player_losses": _controller.world.player_losses(),
 		"kills": _result.kills if _result != null else 0,

@@ -57,20 +57,49 @@ class BalanceQualifyTest(unittest.TestCase):
         self.assertEqual(bq.equivalence(0.54, 0.60, 0.47, 0.53), bq.FAIL)
 
     def test_staircase_finds_the_level_of_a_threshold_pilot(self) -> None:
-        level, turned = bq.staircase(lambda strength, _index: strength >= 0.4, 12)
-        self.assertTrue(turned)
-        self.assertTrue(0.33 <= level <= 0.5)
-        level, turned = bq.staircase(lambda _strength, _index: True, 12)
-        self.assertAlmostEqual(level, bq.LEVELS[0])
-        self.assertFalse(turned)
+        flights = bq.staircase(lambda strength, _index: strength >= 0.4, 12)
+        level, low, high = bq.half_level(flights, 6.0)
+        self.assertTrue(0.3 <= level <= 0.45, level)
+        self.assertTrue(low < level < high)
+        easy = bq.staircase(lambda _strength, _index: True, 12)
+        self.assertLess(bq.half_level(easy, 6.0)[0], bq.LEVELS[0])
+
+    def test_half_level_interval_covers_the_true_level(self) -> None:
+        rng = random.Random(4)
+        hits = 0
+        for _ in range(200):
+            true = rng.uniform(0.3, 1.0)
+            flights = bq.staircase(lambda s, _i, t=true: rng.random() < 1 / (1 + (t / s) ** 6), 12)
+            _level, low, high = bq.half_level(flights, 6.0)
+            hits += low <= true <= high
+        self.assertGreater(hits, 165)
+
+    def test_band_verdicts(self) -> None:
+        self.assertEqual(bq.in_band(0.5, 0.4, 0.9, 0.3, 0.65), bq.PASS)
+        self.assertEqual(bq.in_band(0.7, 0.6, 0.9, 0.3, 0.65), bq.UNDECIDED)
+        self.assertEqual(bq.in_band(0.8, 0.7, 0.9, 0.3, 0.65), bq.FAIL)
+
+    def test_effect_weights_wins_with_speed(self) -> None:
+        table = {
+            "scout": [(False, 50.0), (False, 600.0)],
+            "fighter": [(True, 200.0), (True, 200.0)],
+            "bomber": [(True, 100.0), (False, 90.0)],
+        }
+        self.assertEqual(bq.effects(table), {"scout": 0.0, "fighter": 0.5, "bomber": 0.5})
+        self.assertEqual(bq.effects({"scout": [(False, 1.0)]}), {"scout": 0.0})
 
     def test_criteria_cover_every_campaign_mission(self) -> None:
         criteria = json.loads((bq.ROOT / "tools/balance_criteria.json").read_text(encoding="utf-8"))
         missions = {p.name for p in (bq.ROOT / "content/missions").iterdir() if re.fullmatch(r"m\d\d", p.name)}
         self.assertEqual(set(criteria["missions"]), missions - {"m00"})
         for mission, spec in criteria["missions"].items():
+            self.assertTrue(spec["kind"], mission)
             for name in (spec["aircraft"], spec.get("rival", spec["aircraft"])):
                 self.assertTrue((bq.ROOT / f"content/aircraft/{name}.tres").exists(), f"{mission}: {name}")
+        rated = [m for band in criteria["difficulty"]["bands"] for m in band["missions"]]
+        # Recon missions have no strength level: hits and firepower do not decide them (docs/16).
+        fights = [m for m, spec in criteria["missions"].items() if spec["kind"] != "recon"]
+        self.assertEqual(sorted(rated), sorted(fights))
         for pair in criteria["duels"]:
             for name in pair.split(":"):
                 self.assertTrue((bq.ROOT / f"content/aircraft/{name}.tres").exists(), name)

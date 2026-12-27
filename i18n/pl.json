@@ -100,7 +100,7 @@
   "OBJ_M02_BOMBERS": "Zestrzel bombowce, zanim 3 dotrą nad miasto",
   "OBJ_M02_ESCORTS": "Zestrzel pierwszy myśliwiec eskorty",
   "MSG_M02_START": "Bombowce nadlatują z północy! Przechwyć je przed miastem.",
-  "MSG_M02_ESCORT": "Druga para eskorty wlatuje do doliny.",
+  "MSG_M02_ESCORT": "Kolejny myśliwiec eskorty wlatuje do doliny.",
   "MSG_M02_DONE": "Wszystkie bombowce zestrzelone. Miasto ocalało!",
   "MISSION_M03_TITLE": "Utrzymać bród",
   "MISSION_M03_BRIEFING": "Czerwoni trzymają bród na rzece, osłaniają go dwa działa przeciwlotnicze. Nasze czołgi jadą na północ, by go odbić. Unieszkodliw działa, wspieraj kolumnę i utrzymaj bród przez 30 sekund. Później spodziewamy się myśliwców Czerwonych; pomogą ci skrzydłowi.",

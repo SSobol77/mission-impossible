@@ -208,13 +208,13 @@ and RTB keep their priority. Aircraft machine guns (`twin_mg`, `light_mg`) hit g
 | `red_aa_gun` | AA gun | 80 | 0 | 100 % | `flak_gun` |
 | `red_airfield` | structure | 1200 | 10 | 60 % | — |
 | `red_apc` | tank | 203 | 1 | 150 % | — |
-| `red_bridge_span` | structure | 360 | 10 | 60 % | — |
-| `red_cargo_ship` | structure | 220 | 8 | 60 % | — |
+| `red_bridge_span` | structure | 480 | 10 | 60 % | — |
+| `red_cargo_ship` | structure | 260 | 8 | 60 % | — |
 | `red_coastal_bunker` | structure | 260 | 12 | 60 % | — |
 | `red_cooling_tower` | structure | 300 | 5 | 30 % | — |
 | `red_depot` | structure | 400 | 8 | 60 % | — |
 | `red_factory` | structure | 900 | 12 | 60 % | — |
-| `red_fuel_tank` | structure | 150 | 5 | 20 % | — |
+| `red_fuel_tank` | structure | 120 | 5 | 16 % | — |
 | `red_harbour_crane` | structure | 220 | 4 | 30 % | — |
 | `red_heavy_tank` | tank | 220 | 10 | 50 % | — |
 | `red_hq_command` | structure | 320 | 6 | 30 % | — |
@@ -224,7 +224,7 @@ and RTB keep their priority. Aircraft machine guns (`twin_mg`, `light_mg`) hit g
 | `red_production_hall` | structure | 420 | 8 | 60 % | — |
 | `red_radar` | radar | 120 | 2 | 30 % | — |
 | `red_sam_site` | SAM | 150 | 4 | 30 % | `sam_missile` |
-| `red_supply_wagon` | vehicle | 70 | 2 | 100 % | — |
+| `red_supply_wagon` | vehicle | 130 | 2 | 100 % | — |
 | `red_truck` | vehicle | 40 | 0 | 100 % | — |
 | `red_tunnel_gate` | structure | 240 | 6 | 30 % | — |
 <!-- /balance -->
