@@ -11,6 +11,15 @@ GODOT_BIN="${GODOT_BIN:-$(command -v godot || true)}"
 version=$(sed -n 's/^config\/version="\(.*\)"/\1/p' project.godot)
 out_dir=build/linux
 pkg_dir=build/pkg/sky-clans-${version}-linux-x86_64
+# A running game reads its data from the binary by path: replacing the file under it makes it read garbage and crash.
+for exe in /proc/[0-9]*/exe; do
+	target=$(readlink "$exe" 2>/dev/null) || continue
+	if [ "${target% (deleted)}" = "$PWD/$out_dir/sky-clans.x86_64" ]; then
+		pid=${exe#/proc/}
+		echo "export_linux: the game runs from $out_dir (process ${pid%/exe}), close it first" >&2
+		exit 1
+	fi
+done
 rm -rf "$out_dir" "$pkg_dir"
 mkdir -p "$out_dir" "$pkg_dir"
 

@@ -7,7 +7,8 @@
 ##   `clip_contents` are cropped on purpose and checked through that control);
 ## - L2 `unsafe`: an interactive control leaves the safe area (display cutout, rounded corners);
 ## - L3 `small`: an interactive control is smaller than the 48 dp touch target on either axis;
-## - L4 `overlap`: two interactive controls overlap.
+## - L4 `overlap`: two interactive controls overlap;
+## - L5 `broken word`: a label or button is too narrow for a word, whose last letters stand in the next line.
 ## Interactive means BaseButton, Range (not ProgressBar), LineEdit or ItemList that receives
 ## mouse/touch input.
 ## Rects are in viewport units (canvas transform applied), so CanvasLayer HUDs are measured too.
@@ -18,6 +19,8 @@ extends RefCounted
 const MIN_TARGET_DP: float = 48.0
 ## Rounding tolerance in viewport units.
 const TOLERANCE: float = 1.0
+## Code points from here on (CJK and its punctuation) break between any two characters.
+const FIRST_CJK: int = 0x2E80
 
 
 class Report:
@@ -44,6 +47,9 @@ static func audit(root: Node, viewport_rect: Rect2, safe_rect: Rect2, px_per_dp:
 		var bounded: bool = in_scroll_container(control) or is_cropped_picture(control)
 		if not bounded and not contains(viewport_rect, rect):
 			report.issues.append("offscreen %s %s" % [describe(control), _fmt(rect)])
+		var word: String = broken_word(control)
+		if word != "":
+			report.issues.append("broken word '%s' in %s" % [word, describe(control)])
 		if not is_interactive(control):
 			continue
 		report.interactive += 1
@@ -129,6 +135,37 @@ static func contains(outer: Rect2, inner: Rect2) -> bool:
 static func overlaps(a: Rect2, b: Rect2) -> bool:
 	var common: Rect2 = a.intersection(b)
 	return common.size.x > TOLERANCE and common.size.y > TOLERANCE
+
+
+## First word that does not fit in one line of a wrapping Label or Button; empty when every word does.
+## Languages written without spaces break anywhere, so only words of Latin and Cyrillic letters count.
+static func broken_word(control: Control) -> String:
+	var label: Label = control as Label
+	var button: Button = control as Button
+	var text: String = ""
+	var width: float = control.size.x
+	if label != null and label.autowrap_mode != TextServer.AUTOWRAP_OFF:
+		text = label.atr(label.text)
+		width -= label.get_theme_stylebox(&"normal").get_minimum_size().x
+	elif button != null and button.autowrap_mode != TextServer.AUTOWRAP_OFF:
+		text = button.atr(button.text)
+		width -= button.get_theme_stylebox(&"normal").get_minimum_size().x
+		if button.icon != null and button.icon_alignment != HORIZONTAL_ALIGNMENT_CENTER and not button.expand_icon:
+			var icon_width: float = button.icon.get_width()
+			var limit: int = button.get_theme_constant(&"icon_max_width")
+			if limit > 0:
+				icon_width = minf(icon_width, limit)
+			width -= icon_width + button.get_theme_constant(&"h_separation")
+	if text == "":
+		return ""
+	var font: Font = control.get_theme_font(&"font")
+	var font_size: int = control.get_theme_font_size(&"font_size")
+	for word: String in text.replace("\n", " ").replace("-", "- ").split(" ", false):
+		if word.unicode_at(word.length() - 1) >= FIRST_CJK:
+			continue
+		if font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size).x > width + TOLERANCE:
+			return word
+	return ""
 
 
 static func describe(control: Control) -> String:

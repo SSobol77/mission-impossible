@@ -131,3 +131,18 @@ func test_audit_ignores_targets_scrolled_out_of_view() -> void:
 	assert_array(LayoutAudit.audit(root, screen, screen, 1.0).issues).is_empty()
 	below.position = Vector2(0, 50)
 	assert_int(LayoutAudit.audit(root, screen, screen, 1.0).issues.size()).is_equal(1)
+
+
+func test_audit_reports_a_word_that_breaks_inside_a_button() -> void:
+	var button: Button = auto_free(Button.new())
+	button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	button.text = "Присоединиться"
+	add_child(button)
+	button.size = Vector2(60, 60)
+	assert_str(LayoutAudit.broken_word(button)).is_equal("Присоединиться")
+	button.size = Vector2(400, 60)
+	assert_str(LayoutAudit.broken_word(button)).is_empty()
+	button.text = "加入游戏加入游戏加入游戏"
+	button.size = Vector2(60, 60)
+	assert_str(LayoutAudit.broken_word(button)).is_empty()

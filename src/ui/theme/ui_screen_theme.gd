@@ -278,6 +278,8 @@ static func _buttons(theme: Theme, fonts: Dictionary[StringName, Font]) -> void:
 		for variation: StringName in [UPGRADE_BUTTON, UPGRADE_BUTTON_SMALL]:
 			theme.get_stylebox(state, variation).content_margin_left = 20.0
 			theme.get_stylebox(state, variation).content_margin_right = LAMP_WIDTH
+	# The longest role in Russian has to fit in one line.
+	theme.set_font_size(&"font_size", AIRCRAFT_BUTTON, 22)
 	theme.set_font_size(&"font_size", UPGRADE_BUTTON, 26)
 	theme.set_constant(&"h_separation", UPGRADE_BUTTON, 2)
 	theme.set_font_size(&"font_size", UPGRADE_BUTTON_SMALL, 20)

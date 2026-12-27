@@ -117,6 +117,23 @@ class LinuxInstallerTest(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertFalse((self.home / ".local").exists())
 
+    def test_running_game_is_not_replaced(self) -> None:
+        # The game reads its data from the binary by path, so a new file under a running game makes it crash.
+        prefix = self.home / ".local" / "share" / "sky-clans"
+        prefix.mkdir(parents=True)
+        binary = prefix / "sky-clans.x86_64"
+        shutil.copy2("/bin/sleep", binary)
+        before = binary.read_bytes()
+        with subprocess.Popen([str(binary), "30"]) as game:
+            try:
+                result = self._run("sh", str(self.pkg / "install.sh"))
+            finally:
+                game.kill()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("close it first", result.stderr)
+        self.assertEqual(binary.read_bytes(), before)
+        self.assertEqual(self._run("sh", str(self.pkg / "install.sh")).returncode, 0)
+
     @unittest.skipUnless(shutil.which("desktop-file-validate"), "desktop-file-validate not installed")
     def test_desktop_entry_validates(self) -> None:
         self.assertEqual(self._run("sh", str(self.pkg / "install.sh")).returncode, 0)
