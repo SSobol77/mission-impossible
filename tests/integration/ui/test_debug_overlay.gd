@@ -51,7 +51,7 @@ func test_report_lists_frame_render_and_flight_values() -> void:
 	add_child(sandbox)
 	auto_free(sandbox)
 	var text: String = _overlay().call("report")
-	for token: String in ["FPS", "p50", "p95", "draw calls", "physics", "speed 80.0 m/s", "heading", "band MID"]:
+	for token: String in ["FPS", "p50", "p95", "draw calls", "physics", "speed 64.0 m/s", "heading", "band MID"]:
 		assert_str(text).contains(token)
 
 

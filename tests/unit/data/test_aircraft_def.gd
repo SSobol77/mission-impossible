@@ -16,7 +16,7 @@ func test_fighter_resource_loads_and_is_valid() -> void:
 	assert_object(def).is_not_null()
 	assert_str(String(def.id)).is_equal("blue_fighter_t1")
 	assert_int(def.role).is_equal(AircraftDef.Role.FIGHTER)
-	assert_float(def.max_speed).is_equal(120.0)
+	assert_float(def.max_speed).is_equal(92.0)
 	assert_float(def.band_change_time).is_equal(1.1)
 	assert_array(Array(def.validate())).is_empty()
 
@@ -69,7 +69,7 @@ func test_turn_rate_limit_is_max_at_cruise_and_scaled_elsewhere() -> void:
 	assert_float(def.turn_rate_limit(def.min_speed)).is_equal_approx(88.0, 1e-4)
 	assert_float(def.turn_rate_limit(def.max_speed)).is_equal_approx(77.0, 1e-4)
 	# Halfway between cruise and max: 1.0 -> 0.7 => 0.85.
-	assert_float(def.turn_rate_limit(100.0)).is_equal_approx(93.5, 1e-4)
+	assert_float(def.turn_rate_limit(78.0)).is_equal_approx(93.5, 1e-4)
 	# Out-of-range speeds are clamped.
 	assert_float(def.turn_rate_limit(500.0)).is_equal_approx(77.0, 1e-4)
 	assert_float(def.turn_rate_limit(0.0)).is_equal_approx(88.0, 1e-4)
@@ -121,10 +121,10 @@ func test_loadouts_apply_to_a_copy_and_validate() -> void:
 	)
 	var heavy: AircraftDef = bomber.with_loadout(&"bomber_t1_heavy")
 	assert_object(heavy).is_not_same(bomber)
-	assert_int(heavy.secondary_ammo).is_equal(12)
+	assert_int(heavy.secondary_ammo).is_equal(20)
 	assert_int(heavy.special_charges).is_equal(0)
 	assert_str(String(heavy.id)).is_equal("blue_bomber_t1")
-	assert_int(bomber.secondary_ammo).is_equal(8)
+	assert_int(bomber.secondary_ammo).is_equal(14)
 	assert_object(bomber.with_loadout(&"")).is_same(bomber)
 	assert_object(bomber.with_loadout(&"unknown")).is_same(bomber)
 	var bad: AircraftDef = bomber.duplicate()

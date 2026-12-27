@@ -33,7 +33,7 @@ const CASES: Array[Array] = [
 		"res://content/missions/m18/mission.tres",
 		&"hornets",
 		&"red_hornet",
-		6,
+		4,
 		Team.Faction.RED,
 		225.0,
 		&"MSG_M18_HORNETS"

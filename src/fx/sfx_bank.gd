@@ -22,6 +22,7 @@ const AA_FLAK_BURST: StringName = &"SFX-AA-FLAK-BURST"
 const MSL_LAUNCH: StringName = &"SFX-MSL-LAUNCH"
 const MSL_FLY: StringName = &"SFX-MSL-FLY"
 const FLARE: StringName = &"SFX-FLARE"
+const BOMB_DROP: StringName = &"SFX-BOMB-DROP"
 const HIT_METAL: StringName = &"SFX-HIT-METAL"
 const HIT_PLAYER: StringName = &"SFX-HIT-PLAYER"
 const EXP_AIR_S: StringName = &"SFX-EXP-AIR-S"
@@ -239,6 +240,7 @@ static func _build() -> void:
 	_add(MSL_LAUNCH, _files("combat/sfx_neu_msl_launch", 3), AudioDirector.Priority.WORLD, world, -3.0, 0.04)
 	_add(MSL_FLY, _files("combat/sfx_neu_msl_fly", 2), AudioDirector.Priority.WORLD, world, -4.0, 0.05)
 	_add(FLARE, _files("combat/sfx_neu_flare", 3), AudioDirector.Priority.WORLD, world, -4.0, 0.05)
+	_add(BOMB_DROP, _files("combat/sfx_neu_bomb_drop", 2), AudioDirector.Priority.PLAYER, world, -2.0, 0.03)
 	_add(HIT_METAL, _files("combat/sfx_neu_hit_metal", 6), AudioDirector.Priority.WORLD, world, -6.0, 0.06)
 	_add(HIT_PLAYER, _files("combat/sfx_neu_hit_player", 6), AudioDirector.Priority.PLAYER, world, -4.0, 0.05)
 	for size: String in ["s", "m", "l"]:

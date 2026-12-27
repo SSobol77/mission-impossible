@@ -6,11 +6,16 @@
 ## CAPTURE_DIR (/tmp/hud), CAPTURE_LABEL (file name prefix), CAPTURE_DP (landscape screen height in dp, 411),
 ## CAPTURE_HOLD=1 holds the stick to the left, fires and opens the throttle for the second picture.
 ## CAPTURE_CUTOUT=41 puts a camera hole into a strip of that many window pixels at the left edge.
+## CAPTURE_AIRCRAFT=blue_bomber_t1 flies that aircraft. CAPTURE_STEP=drone|aa_gun jumps to that step of the tutorial;
+## CAPTURE_FROM=0,400 places the aircraft that many metres east and south of its target, CAPTURE_HEADING=0 turns it.
+## CAPTURE_VIEW=above|behind sets the camera.
 ## Pictures: <label>_rest.png and, with CAPTURE_HOLD, <label>_hold.png.
 extends Node
 
 const SCENE: String = "res://src/mission/mission_sandbox.tscn"
 const MISSION: String = "res://content/missions/m00/mission.tres"
+const STEP_FRAME: int = 20
+const PLACE_FRAME: int = 60
 const REST_FRAMES: int = 90
 const HOLD_FRAMES: int = 24
 
@@ -31,6 +36,11 @@ func _ready() -> void:
 		SafeArea.simulate(Vector4(strip, 0.0, 0.0, 0.0), [Rect2(0.0, middle - strip * 0.5, strip, strip)])
 	TranslationServer.set_locale(Localization.godot_locale(_environment("CAPTURE_LOCALE", "en")))
 	SceneRouter.current_params = {MissionController.PARAMS_KEY: _environment("CAPTURE_MISSION", MISSION)}
+	if OS.has_environment("CAPTURE_VIEW"):
+		Settings.set_value(&"controls", &"flight_view", StringName(OS.get_environment("CAPTURE_VIEW")))
+	var type: String = _environment("CAPTURE_AIRCRAFT", "")
+	if type != "":
+		SceneRouter.current_params[MissionController.AIRCRAFT_KEY] = "res://content/aircraft/%s.tres" % type
 	_sandbox = (load(SCENE) as PackedScene).instantiate()
 	add_child(_sandbox)
 	if TouchControls.touch_mode_requested():
@@ -39,6 +49,10 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	_frames += 1
+	if _frames == STEP_FRAME and OS.has_environment("CAPTURE_STEP"):
+		_go_to_step(StringName(OS.get_environment("CAPTURE_STEP")))
+	elif _frames == PLACE_FRAME and OS.has_environment("CAPTURE_STEP"):
+		_place_at_target()
 	if _frames == REST_FRAMES:
 		_save("rest")
 		if OS.get_environment("CAPTURE_HOLD") != "1":
@@ -48,6 +62,33 @@ func _process(_delta: float) -> void:
 	elif _frames == REST_FRAMES + HOLD_FRAMES:
 		_save("hold")
 		get_tree().quit()
+
+
+func _hud() -> MissionHud:
+	return _sandbox.get_node(^"MissionHud")
+
+
+func _go_to_step(id: StringName) -> void:
+	for runtime: ObjectiveRuntime in _hud().director.objectives():
+		var tutorial: TutorialDef = runtime.def as TutorialDef
+		if tutorial == null:
+			continue
+		for i: int in tutorial.steps.size():
+			if tutorial.steps[i].id == id:
+				runtime.step_index = i
+				runtime.step_started = false
+				runtime.step_gap_left = 0.0
+
+
+func _place_at_target() -> void:
+	var targets: Array[Node3D] = _hud().contacts.objective_units
+	if targets.is_empty():
+		push_error("capture_flight_hud: this step has no target")
+		return
+	var at: Vector3 = HudContacts.unit_position(targets[0])
+	var away: PackedStringArray = _environment("CAPTURE_FROM", "0,400").split(",")
+	var from: Vector2 = Vector2(at.x + away[0].to_float(), at.z + away[1].to_float())
+	_sandbox.aircraft.place(from, _environment("CAPTURE_HEADING", "0").to_float(), AltitudeBand.Band.MID)
 
 
 static func _environment(key: String, fallback: String) -> String:

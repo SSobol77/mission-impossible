@@ -327,6 +327,7 @@ func _resolve_hit(slot: int, target: CombatTarget, at: Vector2) -> void:
 	var info: DamageInfo = DamageInfo.new(
 		weapon.damage, weapon.damage_type as DamageInfo.Type, _team[slot] as Team.Faction, shooter
 	)
+	info.ignores_armor = weapon.ignores_armor
 	var applied: float = target.health.apply_damage(info)
 	projectile_hit.emit(target, applied, weapon, at)
 

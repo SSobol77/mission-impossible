@@ -550,3 +550,125 @@ over hills automatically and flew through buildings.
 - [x] AI aircraft and wingmen keep clear of hills and tall buildings by themselves.
 - [x] Duels use the same rules; both devices see the same crash.
 - [x] The cost of the detection stays below 0.2 ms per frame for a full mission.
+
+## [M8-37] Interception and escort missions an average player can win
+labels: type:feature, area:mission, prio:P1, size:M
+depends: M8-36
+
+**Scope:** M02, M09, M13, M15 and M18 were only marked "needs a human run": the role probe had no pilot for interceptions. A probe
+pilot that goes for the raid shows that they were hardly winnable even with the skill of an ace, because the Red escorts shoot the
+player down every 15-20 seconds. M02, M09, M13, M15 and M18 are story missions, so a player who cannot win one is stuck.
+
+**Acceptance criteria**
+- [x] The role probe flies interceptions (raid aircraft first) and escorts (attackers of the escorted unit first).
+- [x] With the skill of a Pilot AI, each of the five missions is won with at least one allowed aircraft in at least a third of the seeds.
+- [x] The missions still fail when the player does not fight (control run).
+- [x] Balance changes are made only in `.tres` files; the credit curve test still holds.
+- [x] CI flies one of these missions of every act.
+
+## [M8-38] First mission: marked targets, an easier drone, bombs that answer
+labels: type:bug, area:gameplay, prio:P1, size:M
+depends: M8-37
+
+**Scope:** Owner report from a phone: in M00 nothing shows where the anti-aircraft gun is, the drone is very hard to hit, and
+the button "2ND" seems to do nothing although the sight says "Bombs: 3" (the bomb does fall, but unseen and unheard).
+
+**Acceptance criteria**
+- [x] The unit a tutorial step or a destroy objective asks for has a red bracket with its distance where it really is, a red
+  arrow at the edge while it is outside the view, and a mark on the radar and the compass at any distance.
+- [x] The second button names the weapon (bombs, missiles, decoy) and shows how many are left; empty = dimmed.
+- [x] Every press for a bomb is answered: sound and "Bomb away", then hit or missed; "No bombs left"; wrong band.
+- [x] The sight turns red and says "Drop the bomb now!" while a bomb would hit; the tutorial names the button.
+- [x] A short tap between two physics ticks is not lost.
+- [x] A scripted beginner (follows the lead mark of the sight half a second late) shoots the target drone down in less than 45 seconds on average.
+
+## [M8-39] Lower top speeds, every aircraft with its own strengths
+labels: type:feature, area:gameplay, prio:P1, size:L
+depends: M8-38
+
+**Scope:** Owner request: lower the top speed of all aircraft and set the speeds of the aircraft from there, in the hangar and in
+flight; aircraft must differ in speed, toughness, damage and weapon stock.
+
+**Acceptance criteria**
+- [x] The top speed of every aircraft is at least 20 % lower than before.
+- [x] No two aircraft of a side have the same speed, toughness and firepower; the hangar shows the values that fly.
+- [x] The flak, SAM sites and missiles are adjusted to the lower speeds.
+- [x] The scripted pilots win every campaign mission about as often as before.
+- [x] Balance numbers are only in `.tres` files.
+
+## [M8-40] Computers get their own interface back in every mode
+labels: type:bug, area:ui, prio:P0, size:M
+depends: M8-39
+
+**Scope:** Owner report from Linux: a mission seen from above shows the stick, the buttons and the lever of a phone. The computer
+must have its own interface (compass, thrust gauge, round radar, health panel) in every mode; phones and tablets keep the touch controls.
+
+**Acceptance criteria**
+- [x] On a computer missions, test flight, dogfight and duels show `PilotHud` with the camera behind the aircraft and above it.
+- [x] No `TouchControls` are created on a computer; the drawing of keys on them is removed.
+- [x] With touch controls the screens are unchanged.
+- [x] Arrows at the edges of the screen do not cover each other's distances.
+
+## [M8-41] Horizon, altimeter and switches on computers
+labels: type:feature, area:ui, prio:P1, size:M
+depends: M8-40
+
+**Scope:** Owner request for the Linux version only, with a picture of the dials: artificial horizon and altimeter at the left side, engine
+power at the middle of the lower edge, a switch for the camera view and one for weapon and ammunition at the lower right, in the
+style of the other instruments. Radar and compass stay. One of the views is the one behind the tail with the horizon.
+
+**Acceptance criteria**
+- [x] `HorizonDial` shows pitch and roll (also in a loop and a barrel roll), `AltimeterDial` the height, at the left side.
+- [x] `ThrustGauge` stands at the middle of the lower edge; radar and compass keep their places.
+- [x] The view switch (V or a click) shows and changes the view: behind the tail or from above.
+- [x] The weapon switch (Q, gamepad X, joystick 9 or a click) shows the armed weapon with its ammunition; the fire button fires it.
+- [x] No instrument covers another one from 4:3 to 21:9, in missions, training flights and duels.
+- [x] Phones and tablets are unchanged.
+
+## [M8-42] Flak that ranges in and needs many hits
+labels: type:feature, area:gameplay, prio:P1, size:M
+depends: M8-39
+
+**Scope:** Owner request: guns on the ground destroy the aircraft too quickly. They must not hit with the first nor the fifth
+round, and about 20 hits must be needed to bring an aircraft down.
+
+**Acceptance criteria**
+- [x] The first five rounds of a gun at a newly engaged aircraft never hit it.
+- [x] The weakest aircraft falls after 20 flak hits, tougher ones after more; armour does not make them immune.
+- [x] The values are in `.tres` files and the same on every platform.
+
+## [M8-43] Enemy aircraft: seen on the radar first, slower, less effective
+labels: type:feature, area:ai, prio:P1, size:M
+depends: M8-42
+
+**Scope:** Owner request: enemy aircraft shoot before they can be seen on the radar; their speed and effectiveness must be lower too.
+
+**Acceptance criteria**
+- [x] An enemy aircraft fires at the player only after it was a dot on the player's radar for 1.5 s, also in bad weather.
+- [x] Every enemy aircraft is slower than the player's aircraft of the same class and tier, and hits less hard and less often.
+- [x] Duels between people keep their values.
+- [x] The scripted pilots win every campaign mission at least about as often as before.
+
+## [M8-44] A new build never replaces the file of a running game
+labels: type:bug, area:release, prio:P1, size:S
+depends: M8-43
+
+**Scope:** Owner report from Linux: errors about damaged import files, then a segmentation fault. The build script replaced the binary,
+which holds the game data, while the game ran from it, so the old process read the new file at the old positions.
+
+**Acceptance criteria**
+- [x] `tools/export_linux.sh` and `install.sh` stop with a clear message when the game runs from the target folder.
+- [x] The running game's file stays unchanged in that case, checked by a test.
+- [x] The documentation says that builds for the owner go to a folder of their own.
+
+## [M8-45] No word breaks inside a button or label
+labels: type:bug, area:ui, prio:P1, size:S
+depends: M8-44
+
+**Scope:** Owner report with a screenshot: in Russian the last letter of the join button stands in a second line. The word must fit in
+one line or be replaced with a shorter one.
+
+**Acceptance criteria**
+- [x] The Russian buttons to join, connect and skip have shorter texts; the aircraft list of the hangar fits its longest word.
+- [x] The layout probe reports every word that breaks inside a button or label.
+- [x] All screens pass that check in English, Polish and Russian on a computer, a phone and a 4:3 screen.

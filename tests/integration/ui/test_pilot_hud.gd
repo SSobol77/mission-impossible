@@ -6,6 +6,7 @@ extends GdUnitTestSuite
 const MISSION: String = "res://src/mission/mission_sandbox.tscn"
 const DOGFIGHT: String = "res://src/mission/dogfight_sandbox.tscn"
 const TEST_FLIGHT: String = "res://src/mission/test_flight.tscn"
+const FIGHTER: String = "res://content/aircraft/blue_fighter_t1.tres"
 
 var _sandbox: FlightSandbox
 
@@ -81,6 +82,21 @@ func test_special_button_shows_what_it_does() -> void:
 	assert_bool(controls._special_ready).is_false()
 
 
+func test_second_button_names_the_weapon_and_counts_it() -> void:
+	_open(MISSION)
+	var menu: SandboxMenu = _menu()
+	menu.enable_touch(false)
+	var controls: TouchControls = menu.touch_controls
+	var aircraft: Aircraft = _sandbox.aircraft
+	aircraft.swap_definition(load("res://content/aircraft/blue_bomber_t1.tres") as AircraftDef)
+	controls._process(0.1)
+	assert_str(controls.label_key(TouchLayout.TouchButton.SECONDARY)).is_equal("TOUCH_BOMBS")
+	assert_str(controls.caption(TouchLayout.TouchButton.SECONDARY)).ends_with(" %d" % aircraft.bomb_bay.ammo_left)
+	aircraft.swap_definition(load(FIGHTER) as AircraftDef)
+	controls._process(0.1)
+	assert_str(controls.label_key(TouchLayout.TouchButton.SECONDARY)).is_equal("TOUCH_MISSILES")
+
+
 func _press(state: TouchState, finger: int, at: Vector2) -> void:
 	var touch: InputEventScreenTouch = InputEventScreenTouch.new()
 	touch.index = finger
@@ -108,21 +124,36 @@ func test_key_switches_the_view_and_keeps_the_choice() -> void:
 	_open(MISSION)
 	var menu: SandboxMenu = _menu()
 	assert_bool(menu.is_behind()).is_true()
-	assert_bool(menu.panel.visible).is_false()
 	var press: InputEventAction = InputEventAction.new()
 	press.action = InputActions.VIEW
 	press.pressed = true
 	menu._unhandled_input(press)
 	assert_bool(menu.is_behind()).is_false()
-	assert_bool(menu.panel.visible).is_true()
 	var kept: StringName = Settings.get_value(&"controls", &"flight_view")
 	assert_str(kept).is_equal("above")
-	assert_bool(_mission_hud().pilot_hud.visible).is_false()
-	assert_bool(_mission_hud().objective_tracker().glass).is_false()
+	await _assert_computer_instruments()
+	# From above the compass shows little of what lies around: the arrows at the edges stay.
+	assert_bool(_mission_hud()._indicators.edge_arrows).is_true()
 	menu._unhandled_input(press)
 	assert_bool(menu.is_behind()).is_true()
-	assert_bool(_mission_hud().pilot_hud.visible).is_true()
-	assert_bool(_mission_hud().objective_tracker().glass).is_true()
+	await _assert_computer_instruments()
+
+
+## M8-40: a computer has the glass instruments in every view, never the controls of a touch screen.
+func _assert_computer_instruments() -> void:
+	var hud: MissionHud = _mission_hud()
+	await await_idle_frame()
+	await await_idle_frame()
+	assert_object(_menu().touch_controls).is_null()
+	assert_array(_sandbox.find_children("*", "TouchControls", true, false)).is_empty()
+	var pilot: PilotHud = hud.pilot_hud
+	var parts: Array[Control] = [pilot.gauge, pilot.map, pilot.status, pilot.compass]
+	parts.append_array([pilot.horizon, pilot.altimeter, pilot.switches])
+	for part: Control in parts:
+		assert_bool(part.is_visible_in_tree()).override_failure_message(str(part)).is_true()
+	assert_bool(hud.radar().visible).is_false()
+	assert_bool(hud.objective_tracker().glass).is_true()
+	assert_float(hud.pilot_hud.map.range_m).is_equal(_sandbox.aircraft.definition.radar_range)
 
 
 func test_glass_panels_do_not_overlap() -> void:
@@ -140,6 +171,10 @@ func test_glass_panels_do_not_overlap() -> void:
 		"gauge": pilot.gauge.get_global_rect(),
 		"map": pilot.map.get_global_rect(),
 		"status": pilot.status.get_global_rect(),
+		"horizon": pilot.horizon.get_global_rect(),
+		"altimeter": pilot.altimeter.get_global_rect(),
+		"view switch": pilot.switches.view_switch.get_global_rect(),
+		"weapon switch": pilot.switches.weapon_switch.get_global_rect(),
 		"radio": hud.radio_box().get_global_rect(),
 	}
 	var screen: Rect2 = Rect2(Vector2.ZERO, hud.get_viewport().get_visible_rect().size)
@@ -167,10 +202,93 @@ func test_instruments_show_the_values_of_the_aircraft() -> void:
 	assert_str(hud.pilot_hud.status.speed_text()).is_equal("SPEED: 360 km/h")
 	assert_str(hud.pilot_hud.status.height_text()).is_equal("120 m")
 	assert_str(hud.pilot_hud.status.band_text()).is_equal("Band MID")
-	assert_float(ThrustGauge.thrust_of(aircraft.definition, -1.0)).is_equal_approx(50.0 / 120.0, 0.001)
-	assert_float(ThrustGauge.thrust_of(aircraft.definition, 0.0)).is_equal_approx(80.0 / 120.0, 0.001)
-	assert_float(ThrustGauge.climb_y(0.0)).is_equal(ThrustGauge.MIDDLE)
-	assert_float(ThrustGauge.climb_y(50.0)).is_less(ThrustGauge.MIDDLE)
+	assert_float(ThrustGauge.thrust_of(aircraft.definition, -1.0)).is_equal_approx(40.0 / 92.0, 0.001)
+	assert_float(ThrustGauge.thrust_of(aircraft.definition, 0.0)).is_equal_approx(64.0 / 92.0, 0.001)
+	assert_float(ThrustGauge.bar_x(0.0, 400.0)).is_equal(ThrustGauge.PAD)
+	assert_float(ThrustGauge.bar_x(0.5, 400.0)).is_equal(200.0)
+	assert_float(ThrustGauge.bar_x(2.0, 400.0)).is_equal(400.0 - ThrustGauge.PAD)
+
+
+func test_places_of_the_instruments_on_wide_and_narrow_screens() -> void:
+	_open(MISSION)
+	var pilot: PilotHud = _mission_hud().pilot_hud
+	await await_idle_frame()
+	for screen: Vector2 in [Vector2(2520, 1080), Vector2(1920, 1080), Vector2(1728, 1080), Vector2(1440, 1080)]:
+		pilot.set_anchors_preset(Control.PRESET_TOP_LEFT)
+		pilot.size = screen
+		pilot.place(Vector4.ZERO, 600.0, screen.x - 280.0)
+		var gauge: Rect2 = Rect2(pilot.gauge.position, pilot.gauge.size)
+		var left: float = screen.x + pilot.status.offset_left
+		var switches: Rect2 = Rect2(pilot.switches.position, pilot.switches.size)
+		assert_float(gauge.get_center().x).is_equal_approx(screen.x * 0.5, 1.0)
+		assert_float(gauge.end.y).is_equal_approx(screen.y, 1.0)
+		assert_float(gauge.end.x).override_failure_message(str(screen)).is_less(left)
+		assert_float(switches.position.x).is_greater(screen.x * 0.5)
+		assert_float(switches.position.y).is_greater(screen.y * 0.6)
+		assert_bool(Rect2(Vector2.ZERO, screen).encloses(switches)).is_true()
+		assert_float(pilot.horizon.position.x).is_less(screen.x * 0.1)
+		assert_float(pilot.altimeter.position.y).is_greater(pilot.horizon.position.y + HorizonDial.SIDE)
+		assert_float(pilot.altimeter.position.y + HorizonDial.SIDE).is_less(screen.y)
+
+
+func test_dials_show_attitude_and_height() -> void:
+	assert_vector(HorizonDial.attitude_of(20.0, -30.0)).is_equal_approx(Vector2(20.0, -30.0), Vector2.ONE * 0.01)
+	# On the back in a loop: the nose is 60 degrees up again and the ball stands on its head.
+	assert_vector(HorizonDial.attitude_of(120.0, 0.0)).is_equal_approx(Vector2(60.0, -180.0), Vector2.ONE * 0.01)
+	assert_vector(HorizonDial.attitude_of(300.0, 0.0)).is_equal_approx(Vector2(-60.0, 0.0), Vector2.ONE * 0.01)
+	assert_float(AltimeterDial.hand_angle(250.0)).is_equal_approx(PI * 0.5, 0.001)
+	assert_float(AltimeterDial.hand_angle(1250.0)).is_equal_approx(PI * 0.5, 0.001)
+	_open(TEST_FLIGHT)
+	var pilot: PilotHud = (_sandbox.get_node(^"CombatHud") as CombatHud).pilot_hud
+	var aircraft: Aircraft = _sandbox.aircraft
+	aircraft.set_physics_process(false)
+	aircraft.flight.pitch = 10.0
+	aircraft.flight.bank = 25.0
+	aircraft.flight.position.y = 183.0
+	pilot.horizon.refresh()
+	pilot.altimeter.refresh()
+	assert_float(pilot.horizon.pitch).is_equal_approx(10.0, 0.01)
+	assert_float(pilot.horizon.roll).is_equal_approx(25.0, 0.01)
+	# Climbing moves the horizon line below the symbol.
+	assert_float(pilot.horizon._ball.position.y).is_greater(HorizonDial.SIDE * 0.5)
+	assert_str(pilot.altimeter.value_text()).is_equal("180 m")
+
+
+func test_weapon_switch_goes_round_the_weapons_of_the_aircraft() -> void:
+	_open(TEST_FLIGHT)
+	var switches: PilotSwitches = (_sandbox.get_node(^"CombatHud") as CombatHud).pilot_hud.switches
+	var device: DeviceInputSource = auto_free(DeviceInputSource.new())
+	switches.source = func() -> InputSource: return device
+	var aircraft: Aircraft = _sandbox.aircraft
+	aircraft.swap_definition(load(FIGHTER) as AircraftDef)
+	var press: InputEventAction = InputEventAction.new()
+	press.action = InputActions.WEAPON
+	press.pressed = true
+	var seen: Array[DeviceInputSource.Weapon] = []
+	for i: int in PilotSwitches.carried(aircraft).size():
+		switches.weapon_switch._unhandled_input(press)
+		seen.append(device.armed)
+	assert_int(seen[0]).is_equal(DeviceInputSource.Weapon.SECOND)
+	assert_int(seen[-1]).is_equal(DeviceInputSource.Weapon.GUNS)
+	device.arm(DeviceInputSource.Weapon.SECOND)
+	switches.refresh()
+	assert_str(switches.weapon_switch.value).ends_with(str(aircraft.missile_launcher.ammo_left))
+	aircraft.missile_launcher.ammo_left = 0
+	switches.refresh()
+	assert_bool(switches.weapon_switch.is_spent).is_true()
+
+
+func test_view_key_switches_exactly_once() -> void:
+	_open(MISSION)
+	await await_idle_frame()
+	var press: InputEventAction = InputEventAction.new()
+	press.action = InputActions.VIEW
+	press.pressed = true
+	get_viewport().push_input(press)
+	assert_bool(_menu().is_behind()).is_false()
+	assert_str(_mission_hud().pilot_hud.switches.view_switch.value).is_equal("ABOVE")
+	get_viewport().push_input(press)
+	assert_bool(_menu().is_behind()).is_true()
 
 
 func test_compass_bearings_and_marks() -> void:
@@ -225,10 +343,10 @@ func test_sight_label_names_the_weapon_and_the_nearest_objective() -> void:
 	var hud: CombatHud = _sandbox.get_node(^"CombatHud")
 	var label: SightLabel = hud.pilot_hud.sight_label
 	hud.contacts.objective_points[&"far"] = hud.contacts.player_ground() + Vector2(0.0, 900.0)
-	hud.contacts.objective_points[&"near"] = hud.contacts.player_ground() + Vector2(0.0, 230.0)
+	hud.contacts.objective_points[&"near"] = hud.contacts.player_ground() + Vector2(0.0, 180.0)
 	label.refresh()
 	assert_str(label.state_line).is_equal("MISSILES: SEEKING")
-	assert_str(label.target_line).is_equal("TARGET: POINT 2 (230m)")
+	assert_str(label.target_line).is_equal("TARGET: POINT 2 (180m)")
 	_sandbox.aircraft.missile_launcher.ammo_left = 0
 	label.refresh()
 	assert_str(label.state_line).is_equal("GUNS: READY")

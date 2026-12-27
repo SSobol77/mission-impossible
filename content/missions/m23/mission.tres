@@ -6,7 +6,7 @@
 [ext_resource type="Resource" path="res://content/units/red_heavy_tank.tres" id="4_red_heavy_tank"]
 [ext_resource type="Resource" path="res://content/units/red_aa_gun.tres" id="5_red_aa_gun"]
 [ext_resource type="Resource" path="res://content/aircraft/red_fighter_t2.tres" id="6_red_fighter_t2"]
-[ext_resource type="Resource" path="res://content/ai/fighter_pilot.tres" id="7_fighter_pilot"]
+[ext_resource type="Resource" path="res://content/ai/fighter_recruit.tres" id="7_fighter_recruit"]
 [ext_resource type="Script" path="res://src/data/mission/show_message_action_def.gd" id="8_show_message_action_def"]
 [ext_resource type="Script" path="res://src/data/mission/time_condition_def.gd" id="9_time_condition_def"]
 [ext_resource type="Script" path="res://src/data/mission/trigger_condition_def.gd" id="10_trigger_condition_def"]
@@ -29,9 +29,9 @@
 script = ExtResource("1_destroy_targets_def")
 target_group = &"trucks_a"
 extra_groups = Array[StringName]([&"tanks", &"trucks_b"])
-required = 11
+required = 9
 fail_area_marker = &"area_exit_south"
-fail_count = 6
+fail_count = 8
 id = &"convoy"
 title_key = &"OBJ_M23_CONVOY"
 
@@ -104,7 +104,7 @@ id = &"red_fighters"
 unit = ExtResource("6_red_fighter_t2")
 count = 2
 spawn_marker = &"spawn_red_fighters"
-ai_profile = ExtResource("7_fighter_pilot")
+ai_profile = ExtResource("7_fighter_recruit")
 patrol_marker = &"area_convoy"
 spawn_at_start = true
 delay_s = 100.0

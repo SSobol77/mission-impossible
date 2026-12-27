@@ -11,6 +11,8 @@ var amount: float
 var type: Type
 ## Team of the shooter; used for the friendly-fire rule. NEUTRAL = environment (crash, debris).
 var source_team: Team.Faction
+## True for weapons whose damage is not reduced by armour (`WeaponDef.ignores_armor`).
+var ignores_armor: bool = false
 ## Weak reference to the shooter so a pending hit never keeps a destroyed node alive.
 var _source_ref: WeakRef
 

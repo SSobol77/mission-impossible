@@ -150,3 +150,44 @@ func test_radar_reveal_extends_ai_detection() -> void:
 	blue.combat_target.change_radar_track(Team.Faction.RED, -1)
 	ai.target = null
 	assert_object(ai._select_target()).is_null()
+
+
+## Flies a Red fighter against the player for `seconds`; every shot as (distance, seconds on the radar).
+func _attack_player(ai: AiInputSource, player: Aircraft, seconds: float) -> Array[Vector2]:
+	var shots: Array[Vector2] = []
+	var on_radar_s: float = 0.0
+	for i: int in int(seconds / DT):
+		var fired: int = ai.aircraft.primary_gun.rounds_fired_total + _missiles.active_count()
+		var dist: float = player.combat_target.ground_pos.distance_to(ai.aircraft.combat_target.ground_pos)
+		on_radar_s = on_radar_s + DT if dist <= player.combat_target.radar_range else 0.0
+		_tick()
+		if ai.aircraft.primary_gun.rounds_fired_total + _missiles.active_count() > fired:
+			shots.append(Vector2(dist, on_radar_s))
+		player.health.revive()
+	return shots
+
+
+func test_player_sees_an_enemy_on_the_radar_before_it_fires() -> void:
+	var player: Aircraft = _circling_dummy(Vector2.ZERO)
+	player.combat_target.is_player = true
+	player.combat_target.radar_range = 500.0
+	var ai: AiInputSource = _ai(Vector2(0, 900), 0.0)
+	var shots: Array[Vector2] = _attack_player(ai, player, 60.0)
+	assert_int(shots.size()).is_greater(0)
+	for shot: Vector2 in shots:
+		assert_float(shot.x).is_less_equal(500.0 * CombatTarget.FAIR_RADAR_SHARE + 5.0)
+		assert_float(shot.y).is_greater_equal(ai.profile.radar_warning_s - 2.0 * DT)
+
+
+func test_bad_weather_shortens_the_distance_an_enemy_may_fire_from() -> void:
+	var target: CombatTarget = _circling_dummy(Vector2.ZERO).combat_target
+	assert_bool(target.is_fair_from(5000.0)).is_true()
+	target.is_player = true
+	target.radar_range = 1000.0
+	assert_bool(target.is_fair_from(790.0)).is_true()
+	assert_bool(target.is_fair_from(810.0)).is_false()
+	var storm: WeatherDef = WeatherState.calm()
+	storm.radar_range_factor = 0.5
+	WeatherState.active = WeatherState.new(storm)
+	assert_bool(target.is_fair_from(410.0)).is_false()
+	WeatherState.active = null

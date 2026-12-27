@@ -88,6 +88,15 @@ func add_polyline(line: PackedVector2Array, width: float, color: Color) -> void:
 		add_polygon(PackedVector2Array([a + side, b + side, b - side, a - side]), color)
 
 
+## Adds a ready-made shape moved by `offset`. Cheaper than building the same shape again every frame.
+func add_shape(shape: TriangleBatch, offset: Vector2) -> void:
+	var base: int = points.size()
+	points.append_array(Transform2D(0.0, offset) * shape.points)
+	colors.append_array(shape.colors)
+	for index: int in shape.indices:
+		indices.append(base + index)
+
+
 ## Submits every collected triangle to `item` as one canvas command, then keeps the data.
 func submit(item: CanvasItem) -> void:
 	if indices.is_empty():

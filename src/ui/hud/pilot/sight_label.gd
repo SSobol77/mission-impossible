@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Ladder and target label around the gunsight of the view behind the aircraft (M8-21). The ladder moves with the climb
 ## angle (one step = 5 degrees). The label names what the aircraft can do now (recon camera, missiles, bombs or guns)
-## and the target: the one in the gunsight, or else the nearest objective by its number.
+## and the target: the one in the gunsight, or else the nearest unit to destroy, or the nearest
+## objective by its number.
 ## The part is drawn around its own origin and only moved, so it is redrawn when a text or the angle changes.
 class_name SightLabel
 extends Control
@@ -123,6 +124,14 @@ func _target_text(aircraft: Aircraft) -> String:
 		var away: String = OffscreenIndicators.distance_text(gunsight.sight.distance)
 		return tr("SIGHT_TARGET") % [title, away] if title != "" else ""
 	var origin: Vector2 = Vector2(aircraft.flight.position.x, aircraft.flight.position.z)
+	if not contacts.objective_units.is_empty():
+		var wanted: Node3D = contacts.objective_units[0]
+		var place: Vector3 = HudContacts.unit_position(wanted)
+		var target: CombatTarget = wanted.get(&"combat_target")
+		var unit_name: String = name_of(target)
+		if unit_name != "":
+			var far: float = origin.distance_to(Vector2(place.x, place.z))
+			return tr("SIGHT_TARGET") % [unit_name, OffscreenIndicators.distance_text(far)]
 	var nearest: float = INF
 	var number: int = 0
 	var index: int = 0

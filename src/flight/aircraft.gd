@@ -22,6 +22,7 @@ signal grazed
 signal flares_released(charges_left: int, missiles_decoyed: int)
 ## A bomb release was refused (`BombBay.REASON_*`), e.g. pressed in the HIGH band.
 signal bomb_rejected(reason: StringName)
+signal bomb_released(ammo_left: int)
 ## Emitted once per life when HP reaches 0; the aircraft stops and hides (CombatFx plays the explosion).
 signal destroyed(killer: Node)
 ## Pooled units (Spawner, M3-04): false while parked in the pool (hidden, not processed, silent).
@@ -139,6 +140,7 @@ func _build_from_definition() -> void:
 		flight.take_map(before)
 	health.configure(float(definition.max_hp), float(definition.armor), definition.team)
 	combat_target.radius = definition.collision_radius
+	combat_target.radar_range = definition.radar_range
 	var old_gun: GunController = primary_gun
 	primary_gun = _make_gun(definition.primary_weapon_id)
 	if old_gun != null and primary_gun != null:
@@ -150,6 +152,7 @@ func _build_from_definition() -> void:
 	bomb_bay = _make_bomb_bay(definition.secondary_weapon_id, definition.secondary_ammo)
 	if bomb_bay != null:
 		bomb_bay.rejected.connect(bomb_rejected.emit)
+		bomb_bay.released.connect(func(_slot: int, left: int) -> void: bomb_released.emit(left))
 	var turret_weapon: WeaponDef = _load_weapon(definition.turret_weapon_id)
 	turret = TurretController.new(turret_weapon, definition.turret_arc_deg) if turret_weapon != null else null
 	flare_charges = definition.special_charges if definition.special_ability_id == FLARES_ABILITY else 0

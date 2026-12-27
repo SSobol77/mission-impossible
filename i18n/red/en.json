@@ -21,7 +21,7 @@
   "UNIT_RED_AIRFIELD": "Blue airfield",
   "MISSION_TEMPLATE_BRIEFING": "Blue fighters and two AA guns hold the northern ridge. Destroy them, then check the western waypoint.",
   "MISSION_M00_BRIEFING": "Welcome to the Red clan, pilot. Today you learn to fly and fight: turn, throttle, change altitude bands, fire your guns at a target drone, then knock out one Blue AA gun from the middle band.",
-  "TUT_AA": "Destroy the Blue AA gun: dive at it and fire, the rounds follow your flight path",
+  "TUT_AA": "Destroy the Blue AA gun: fly to the target mark, dive at it and fire",
   "AIRCRAFT_BLUE_SCOUT_T1": "Red Jackal scout",
   "DRONE_RED_WATCHER": "Blue Watcher drone",
   "DRONE_RED_HORNET": "Blue Hornet kamikaze drone",
@@ -110,7 +110,7 @@
   "MISSION_M21_BRIEFING": "Side mission. The Blues have hidden two supply depots in the lowland behind the Green Plateau. Fly over the plateau, silence the flak on its northern rim and destroy the depots. The slopes stop shells and rockets, so stay low behind them on the way in. Blue fighters will arrive after a while.",
   "MSG_M21_FIGHTERS": "Blue fighters from the north-east!",
   "MISSION_M22_BRIEFING": "Side mission. The Green Plateau is ours and our depot now stands on top of it. The Blues are sending two waves of bombers with fighter escort, first from the north, then from the west. The mission fails when three bombers reach the depot. Two wingmen fly with you. A Watcher drone guides the raid: shoot it down.",
-  "MISSION_M23_BRIEFING": "Side mission. A Blue column of trucks and heavy tanks is crossing the bottom of Death Valley from north to south. Destroy eleven of its sixteen vehicles; if six reach the southern exit, the front gets its supplies. The tanks need bombs or rockets. Two pairs of AA guns guard the valley, and the ridges hide you from them.",
+  "MISSION_M23_BRIEFING": "Side mission. A Blue column of trucks and heavy tanks is crossing the bottom of Death Valley from north to south. Destroy nine of its sixteen vehicles; if eight reach the southern exit, the front gets its supplies. The tanks need bombs or rockets. Two pairs of AA guns guard the valley, and the ridges hide you from them.",
   "OBJ_M23_FIGHTERS": "Shoot down the Blue fighters",
   "MSG_M23_FIGHTERS": "Blue fighters over the western ridge!",
   "MISSION_M24_BRIEFING": "Side mission. The Blues are building a secret base in Death Valley. Photograph four sites: the depot in the middle, the radar in the north, the camp in the west and the fuel tanks in the east. A radar-guided SAM guards the north. Rocks stop its rockets and block its view, so fly behind the ridges."

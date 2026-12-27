@@ -27,6 +27,7 @@ Positional audio: `AudioStreamPlayer3D` for world sounds, max 24 simultaneous vo
 | SFX-SAM-LAUNCH | SAM launch roar | 2 | |
 | SFX-BOMB-RELEASE / WHISTLE | Release clunk, falling whistle | 2 + 2 | |
 | SFX-FLARE | Flare pop | 3 | |
+| SFX-BOMB-DROP | Bomb leaving the rack: clunk and falling whistle | 2 | every release of a player or AI bomb |
 | SFX-HIT-METAL / HIT-PLAYER | Hit on others / on player (closer, dry) | 6 / 6 | |
 | SFX-EXP-AIR-S / M / L | Air explosions | 4 / 4 / 3 | Distant variants via low-pass filter |
 | SFX-EXP-GND-S / M / L | Ground explosions | 4 / 4 / 3 | L includes secondary cook-offs |

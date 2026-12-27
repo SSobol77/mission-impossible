@@ -15,7 +15,7 @@
 extends Node
 
 const SCENE: String = "res://src/mission/mission_sandbox.tscn"
-const DEFENDER_PROFILE: String = "res://content/ai/fighter_pilot.tres"
+const DEFENDER_PROFILE: String = "res://content/ai/scripted_pilot.tres"
 ## Fraction of the way from the protected area towards the attackers' spawn where the defender waits.
 const INTERCEPT_FRACTION: float = 0.5
 

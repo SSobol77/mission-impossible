@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c0fmg8okwd1dc"
-path="res://.godot/imported/ui_neu_hud_gauge.png-2327a8ede12822acb6337ebbd5ab578f.ctex"
+uid="uid://c3y4yxlhpo4vl"
+path="res://.godot/imported/ui_neu_hud_icon_bomb.png-28d1535e455064630b7f077b8d19602a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/hud/ui_neu_hud_gauge.png"
-dest_files=["res://.godot/imported/ui_neu_hud_gauge.png-2327a8ede12822acb6337ebbd5ab578f.ctex"]
+source_file="res://assets/ui/hud/ui_neu_hud_icon_bomb.png"
+dest_files=["res://.godot/imported/ui_neu_hud_icon_bomb.png-28d1535e455064630b7f077b8d19602a.ctex"]
 
 [params]
 

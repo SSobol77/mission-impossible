@@ -28,6 +28,10 @@ enum Kind { AA_GUN = 0, SAM = 1, RADAR = 2, TANK = 3, TRUCK = 4, STRUCTURE = 5 }
 @export var aim_error_deg: PackedFloat32Array = PackedFloat32Array([6.0, 3.5, 1.5])
 ## Seconds before a newly acquired target is engaged.
 @export_range(0.0, 10.0, 0.05, "suffix:s") var reaction_time: float = 0.6
+## Ranging shots of an AA gun (M8-42): the first rounds at every newly engaged target always miss and warn the pilot.
+@export_range(0, 50) var ranging_rounds: int = 0
+## Distance at which a ranging shot passes the hull of the target.
+@export_range(0.0, 100.0, 0.5, "suffix:m") var ranging_miss_m: float = 15.0
 
 @export_group("SAM / radar")
 ## SAM lock time while a linked radar station of the same team is alive.
@@ -86,6 +90,8 @@ func validate() -> PackedStringArray:
 				errors.append("aim_error_deg values must be within [0, 45] (got %s)" % value)
 	if reaction_time < 0.0:
 		errors.append("reaction_time must be >= 0")
+	if ranging_rounds < 0 or ranging_miss_m < 0.0:
+		errors.append("ranging_rounds and ranging_miss_m must be >= 0")
 	_validate_ground_battle(errors)
 	if kind == Kind.SAM:
 		if weapon_id == &"":

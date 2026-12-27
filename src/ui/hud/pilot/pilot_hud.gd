@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
-## Instruments of the view behind the aircraft (M8-21, after the owner's picture): compass band, thrust gauge, round
-## map, ladder and label at the gunsight, status panel. The mission HUD and the HUD of the training flights own one
-## each and add their own texts (objectives, clock, radio) on glass panels of the same kind.
+## Instruments of a flight on a computer (M8-21, M8-41, after the owner's pictures): compass band, artificial horizon,
+## altimeter, engine power, round map, ladder and label at the gunsight, status panel, switches for view and weapon.
+## The mission HUD and the HUD of the training flights own one each and add their own texts (objectives, clock, radio)
+## on glass panels of the same kind.
 ## With touch controls on the screen (`compact`) the stick holds the radar and the lever shows the throttle: then only
 ## the compass and the ladder are shown.
 class_name PilotHud
@@ -10,8 +11,12 @@ extends Control
 ## Place of the panels on a screen 1080 units high.
 const MAP_FROM_RIGHT: float = 214.0
 const MAP_MIDDLE: float = 0.447
-const GAUGE_MIDDLE: float = 0.5
+## Dials at the left edge, one above the other (M8-41): distance from the edge, middle of the pair, gap.
+const DIAL_LEFT: float = 12.0
+const DIALS_MIDDLE: float = 0.52
+const DIAL_GAP: float = 14.0
 const STATUS_FROM_RIGHT: float = 256.0
+const CORNER_GAP: float = 12.0
 const EDGE_GAP: float = 14.0
 ## Smaller ladder and narrower compass on a phone.
 const COMPACT_LINES: float = 0.6
@@ -21,13 +26,16 @@ const SIGHT_DISTANCE: float = 42.0
 
 var compass: CompassBand = CompassBand.new()
 var gauge: ThrustGauge = ThrustGauge.new()
+var horizon: HorizonDial = HorizonDial.new()
+var altimeter: AltimeterDial = AltimeterDial.new()
+var switches: PilotSwitches = PilotSwitches.new()
 var map: MapScope = MapScope.new()
 var sight_label: SightLabel = SightLabel.new()
 var status: PilotStatus = PilotStatus.new()
 var compact: bool = false:
 	set(value):
 		compact = value
-		for part: Control in [gauge, map, status]:
+		for part: Control in [gauge, horizon, altimeter, switches, map, status]:
 			part.visible = not compact
 		sight_label.lines_scale = COMPACT_LINES if compact else 1.0
 
@@ -37,7 +45,7 @@ var _photo: MapPhoto
 func _init() -> void:
 	name = "PilotHud"
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	for part: Control in [compass, gauge, map, sight_label, status]:
+	for part: Control in [compass, horizon, altimeter, gauge, map, sight_label, status, switches]:
 		add_child(part)
 
 
@@ -49,6 +57,9 @@ func _ready() -> void:
 func bind(aircraft: Aircraft, contacts: HudContacts, camera: Camera3D, gunsight: HudGunsight) -> void:
 	compass.contacts = contacts
 	gauge.aircraft = aircraft
+	horizon.aircraft = aircraft
+	altimeter.aircraft = aircraft
+	switches.aircraft = aircraft
 	map.contacts = contacts
 	map.camera = camera
 	sight_label.contacts = contacts
@@ -56,6 +67,9 @@ func bind(aircraft: Aircraft, contacts: HudContacts, camera: Camera3D, gunsight:
 	status.aircraft = aircraft
 	gauge.refresh()
 	status.refresh()
+	horizon.refresh()
+	altimeter.refresh()
+	switches.refresh()
 	_photograph()
 
 
@@ -72,17 +86,54 @@ func place(insets: Vector4, left_end: float, right_start: float) -> void:
 	var width: float = clampf(room, narrowest, CompassBand.WIDEST)
 	compass.size = Vector2(width, CompassBand.HEIGHT)
 	compass.position = Vector2(middle - width * 0.5, insets.y)
-	gauge.size = gauge.custom_minimum_size
-	gauge.position = Vector2(insets.x, size.y * GAUGE_MIDDLE - ThrustGauge.PLATE.y * 0.5)
+	horizon.size = horizon.custom_minimum_size
+	altimeter.size = altimeter.custom_minimum_size
+	horizon.position = Vector2(insets.x + DIAL_LEFT, size.y * DIALS_MIDDLE - DIAL_GAP * 0.5 - HorizonDial.SIDE)
+	altimeter.position = horizon.position + Vector2(0.0, HorizonDial.SIDE + DIAL_GAP)
 	map.size = map.custom_minimum_size
 	map.position = Vector2(size.x - insets.z - MAP_FROM_RIGHT, size.y * MAP_MIDDLE) - map.size * 0.5
+	_place_corner(insets)
+
+
+## Lower edge: engine power in the middle, status panel and switches at the right. On a narrow screen (4:3) the
+## switches stand above the panel, which moves to the edge, so that the engine power keeps its place.
+func _place_corner(insets: Vector4) -> void:
+	var right: float = size.x - insets.z
+	var foot: float = size.y - insets.w
+	var height: float = maxf(status.get_combined_minimum_size().y, PilotSwitch.FULL.y * 2.0 + PilotSwitches.GAP)
+	var room: float = right - STATUS_FROM_RIGHT - PilotStatus.WIDTH - CORNER_GAP - size.x * 0.5
+	var is_wide: bool = room * 2.0 >= ThrustGauge.NARROWEST
+	var from_right: float = STATUS_FROM_RIGHT if is_wide else CORNER_GAP
+	if is_wide:
+		switches.arrange(true, STATUS_FROM_RIGHT - CORNER_GAP * 2.0)
+		switches.position = Vector2(right - STATUS_FROM_RIGHT + CORNER_GAP, foot - switches.size.y - CORNER_GAP)
+	else:
+		room = right - CORNER_GAP * 2.0 - PilotStatus.WIDTH - size.x * 0.5
+		switches.arrange(false, PilotStatus.WIDTH)
+		switches.position = Vector2(
+			right - CORNER_GAP - PilotStatus.WIDTH, foot - height - PilotSwitch.FULL.y - CORNER_GAP
+		)
+	var width: float = clampf(room * 2.0, ThrustGauge.NARROWEST, ThrustGauge.WIDEST)
+	gauge.size = Vector2(width, ThrustGauge.HEIGHT)
+	gauge.position = Vector2((size.x - width) * 0.5, foot - ThrustGauge.HEIGHT)
 	status.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 	status.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	status.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	status.offset_right = -insets.z - STATUS_FROM_RIGHT
+	status.offset_right = -insets.z - from_right
 	status.offset_left = status.offset_right - PilotStatus.WIDTH
 	status.offset_bottom = -insets.w
 	status.offset_top = status.offset_bottom
+
+
+## Rectangles at the edges of the screen that the arrows to targets keep clear of.
+func panel_rects() -> Array[Rect2]:
+	var corner: Rect2 = status.get_global_rect().merge(switches.get_global_rect())
+	return [horizon.get_global_rect().merge(altimeter.get_global_rect()), gauge.get_global_rect(), corner]
+
+
+## Free width for a text box in the middle of the screen above the lower panels, `limit` at most.
+func middle_width(limit: float) -> float:
+	return minf(limit, (switches.position.x - CORNER_GAP - size.x * 0.5) * 2.0)
 
 
 func has_compass() -> bool:

@@ -8,5 +8,5 @@ id = &"bomber_t1_gunship"
 name_key = &"LOADOUT_BOMBER_T1_GUNSHIP"
 primary_weapon_id = &"quad_mg"
 secondary_weapon_id = &"bomb_250"
-secondary_ammo = 4
+secondary_ammo = 8
 special_charges = 3

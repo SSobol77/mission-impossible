@@ -114,10 +114,10 @@ func test_level_flight_into_a_building_destroys_the_aircraft() -> void:
 
 func test_a_wing_tip_in_a_tree_costs_health_only_once() -> void:
 	var aircraft: Aircraft = _fly_over(BUILDINGS)
-	# A thin mast exactly on the way of the right wing tip.
+	# A thin mast exactly on the way of the right wing tip, thicker than the way flown in one tick.
 	var shape: ObstacleShapeDef = ObstacleShapeDef.new()
-	shape.origin = Vector2(-0.5, -0.5)
-	shape.cell_size = 1.0
+	shape.origin = Vector2(-1.0, -1.0)
+	shape.cell_size = 2.0
 	shape.columns = 1
 	shape.low = PackedFloat32Array([0.0])
 	shape.high = PackedFloat32Array([200.0])
@@ -129,7 +129,7 @@ func test_a_wing_tip_in_a_tree_costs_health_only_once() -> void:
 	map.obstacles = PackedFloat32Array([aside, 0.0, 300.0, 0.0, 1.0, 0.0])
 	aircraft.set_collisions(ObstacleField.new(map))
 	aircraft.place(Vector2(0.0, 500.0), 0.0)
-	_run(aircraft, 4.0)
+	_run(aircraft, 6.0)
 	assert_float(aircraft.health.ratio()).is_equal_approx(1.0 - CrashDetector.WING_DAMAGE, 0.01)
 
 

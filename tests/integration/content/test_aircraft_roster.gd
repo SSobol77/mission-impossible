@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Aircraft roster (M4-08, docs/04-aircraft-units.md §1): 2 factions × 3 roles × 3 tiers per the
-## baseline — tiers scale speed and HP (+10 % T2, +20 % T3), Red mirrors Blue within ±15 %, T3
+## baseline — a higher tier is faster and tougher, Red mirrors Blue within ±16 %, no two aircraft are alike (M8-39), T3
 ## carries the role's signature weapon. Each T3 ability's behaviour: test_t3_signature_weapons.gd.
 extends GdUnitTestSuite
 
@@ -9,7 +9,8 @@ const GLIDE_BOMB: String = "res://content/weapons/glide_bomb.tres"
 
 const TEAMS: Array[String] = ["blue", "red"]
 const ROLES: Array[String] = ["scout", "fighter", "bomber"]
-const TIER_FACTOR: Array[float] = [1.0, 1.10, 1.20]
+## Fastest top speed of any aircraft, m/s (M8-39; it was 177.5 before).
+const TOP_SPEED: float = 135.0
 
 
 func _def(team: String, role: String, tier: int) -> AircraftDef:
@@ -34,21 +35,46 @@ func test_eighteen_valid_definitions_with_consistent_identity() -> void:
 	assert_int(count).is_equal(18)
 
 
-func test_tiers_scale_speed_and_hp() -> void:
+func test_a_higher_tier_is_faster_and_tougher() -> void:
 	for team: String in TEAMS:
 		for role: String in ROLES:
-			var t1: AircraftDef = _def(team, role, 1)
 			for tier: int in [2, 3]:
+				var lower: AircraftDef = _def(team, role, tier - 1)
 				var def: AircraftDef = _def(team, role, tier)
-				var k: float = TIER_FACTOR[tier - 1]
 				var label: String = String(def.id)
-				assert_float(def.cruise_speed).override_failure_message(label).is_equal_approx(t1.cruise_speed * k, 0.5)
-				assert_float(def.max_speed).override_failure_message(label).is_equal_approx(t1.max_speed * k, 0.5)
-				assert_float(def.min_speed).override_failure_message(label).is_equal_approx(t1.min_speed * k, 0.5)
-				assert_int(def.max_hp).override_failure_message(label).is_between(
-					floori(t1.max_hp * k) - 1, ceili(t1.max_hp * k) + 1
-				)
-				assert_float(def.max_turn_rate).is_equal(t1.max_turn_rate)
+				for ratio: float in [
+					def.cruise_speed / lower.cruise_speed,
+					def.max_speed / lower.max_speed,
+					float(def.max_hp) / float(lower.max_hp),
+				]:
+					assert_float(ratio).override_failure_message(label).is_between(1.04, 1.21)
+				assert_float(def.max_turn_rate).is_less_equal(lower.max_turn_rate)
+
+
+func test_no_two_aircraft_are_alike_and_none_is_too_fast() -> void:
+	var seen: Dictionary[String, String] = {}
+	for file: String in DirAccess.get_files_at("res://content/aircraft"):
+		var def: AircraftDef = load("res://content/aircraft/" + file.trim_suffix(".remap")) as AircraftDef
+		var label: String = String(def.id)
+		assert_float(def.max_speed).override_failure_message(label).is_less_equal(TOP_SPEED)
+		for quality: String in [
+			"%d speed %.1f" % [def.team, def.max_speed],
+			"%d toughness %d" % [def.team, def.max_hp],
+			"%d agility %.1f" % [def.team, def.max_turn_rate],
+		]:
+			assert_str(seen.get(quality, "")).override_failure_message("%s: %s" % [label, quality]).is_empty()
+			seen[quality] = label
+
+
+## The first loadout is what the hangar shows and flies: it must repeat the weapon stock of the definition.
+func test_the_standard_loadout_carries_the_stock_of_the_definition() -> void:
+	for file: String in DirAccess.get_files_at("res://content/aircraft"):
+		var def: AircraftDef = load("res://content/aircraft/" + file.trim_suffix(".remap")) as AircraftDef
+		if def.loadouts.is_empty():
+			continue
+		var label: String = String(def.id)
+		assert_int(def.loadouts[0].secondary_ammo).override_failure_message(label).is_equal(def.secondary_ammo)
+		assert_int(def.loadouts[0].special_charges).override_failure_message(label).is_equal(def.special_charges)
 
 
 func test_red_mirrors_blue_within_fifteen_percent() -> void:
@@ -62,7 +88,6 @@ func test_red_mirrors_blue_within_fifteen_percent() -> void:
 				float(red.max_hp) / float(blue.max_hp),
 				red.max_turn_rate / blue.max_turn_rate,
 			]
-			# ±15 % on T1; tier scaling of integer HP may round one point past it (69/60 → 76/66).
 			for ratio: float in ratios:
 				assert_float(ratio).override_failure_message(String(red.id)).is_between(0.84, 1.16)
 
@@ -111,7 +136,7 @@ func test_biplane_is_a_lighter_and_more_agile_choice() -> void:
 	assert_float(biplane.loop_radius).is_less(fighter.loop_radius)
 	assert_float(biplane.max_speed).is_less(fighter.max_speed)
 	assert_int(biplane.max_hp).is_less(fighter.max_hp)
-	assert_array(biplane.loadout_ids()).is_equal(fighter.loadout_ids())
+	assert_int(biplane.secondary_ammo).is_less(fighter.secondary_ammo)
 	assert_str(tr(biplane.name_key)).is_not_equal(String(biplane.name_key))
 
 
@@ -153,9 +178,9 @@ func test_new_tier_one_aircraft_trade_one_quality_for_another() -> void:
 		assert_bool(AircraftUnlocks.has_id(AircraftUnlocks.roster().aircraft, def.id)).is_true()
 		assert_str(tr(def.name_key)).is_not_equal(String(def.name_key))
 		var faster: bool = def.max_speed > base.max_speed
-		assert_bool(def.max_turn_rate < base.max_turn_rate).override_failure_message(aircraft_name).is_equal(
-			faster or def.max_hp > base.max_hp
-		)
+		assert_bool(faster or def.max_turn_rate > base.max_turn_rate or def.max_hp > base.max_hp).is_true()
+		var weaker: bool = def.max_hp < base.max_hp
+		assert_bool(weaker or def.max_speed < base.max_speed or def.max_turn_rate < base.max_turn_rate).is_true()
 	var condor: AircraftDef = load("res://content/aircraft/blue_condor_t1.tres")
 	var pelican: AircraftDef = _def("blue", "bomber", 1)
 	assert_int(condor.secondary_ammo).is_greater(pelican.secondary_ammo)

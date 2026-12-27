@@ -42,7 +42,7 @@ func setup(
 		var side: float = 1.0 if i == 0 else -1.0
 		var offset: Vector2 = Vector2(side * profile.formation_spacing_m, profile.formation_spacing_m)
 		var wingman: Aircraft = AIRCRAFT_SCENE.instantiate()
-		wingman.definition = def
+		wingman.definition = AiTuningDef.wingman(def)
 		wingman.name = "Wingman%d" % (i + 1)
 		if sandbox != null:
 			wingman.mission_bounds = leader.mission_bounds

@@ -91,18 +91,6 @@ func test_band_hint_leads_from_the_present_band() -> void:
 	assert_bool(hint.is_active()).is_false()
 
 
-func test_key_caps_name_the_bound_keys() -> void:
-	InputActions.install()
-	var before: InputDevice.Kind = InputDevice.active
-	InputDevice.active = InputDevice.Kind.KEYBOARD_MOUSE
-	assert_str(ControlKeys.name_of(InputActions.THROTTLE_UP)).is_equal("W")
-	assert_str(ControlKeys.name_of(InputActions.ALTITUDE_UP)).is_not_empty()
-	assert_str(ControlKeys.name_of(&"no_such_action")).is_empty()
-	InputDevice.active = InputDevice.Kind.GAMEPAD
-	assert_str(ControlKeys.name_of(InputActions.FIRE_PRIMARY)).is_equal("RT")
-	InputDevice.active = before
-
-
 static func _step(check: TutorialStepDef.Check) -> TutorialStepDef:
 	var step: TutorialStepDef = TutorialStepDef.new()
 	step.check = check

@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="AiTuningDef" format=3]
+
+[ext_resource type="Script" path="res://src/data/ai_tuning_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+speed_factor = 0.85
+power_factor = 0.65

@@ -80,7 +80,7 @@ godot --path . -- --benchmark          # M6-05 benchmark (autopilot, 120 s), CSV
 python3 tools/perf_emulator.py --avd sc_medium_phone   # benchmark on the Android Studio emulator, CSV to perf/<avd>/
 godot --headless --fixed-fps 60 --path . res://tools/smoke_missions.tscn  # every mission: autopilot 60 s, record + replay hash, no errors
 PROBE_MISSION=res://content/missions/m01/mission.tres godot --headless --fixed-fps 60 --path . res://tools/probe_mission_route.tscn  # scripted route through the recon targets; PROBE_BAND=0..2
-godot --headless --fixed-fps 60 --path . res://tools/probe_mission_roles.tscn  # CAS/strike/escort missions per role (StrikeInputSource, default M03); PROBE_MISSION=res://content/missions/m04/mission.tres PROBE_ROLES=scout,fighter,bomber PROBE_AIRCRAFT=blue_bomber_t2 PROBE_PRIMARY=first|last PROBE_TRACE=1 PROBE_SEED=5 (other mission seed) PROBE_NO_WEAPONS=1 (control: no fire, no wingman orders)
+godot --headless --fixed-fps 60 --path . res://tools/probe_mission_roles.tscn  # CAS/strike/escort missions per role (StrikeInputSource, default M03); PROBE_MISSION=res://content/missions/m04/mission.tres PROBE_ROLES=scout,fighter,bomber PROBE_AIRCRAFT=blue_bomber_t2 PROBE_PRIMARY=first|last PROBE_TRACE=1 PROBE_SEED=5 (other mission seed) PROBE_PROFILE=fighter_ace (skill of the scripted pilot) PROBE_NO_WEAPONS=1 (control: no fire, no wingman orders)
 xvfb-run -a godot --rendering-driver opengl3 --resolution 2340x1080 --path . res://tools/probe_hud.tscn  # mission HUD cost (budget 1 ms on device); PROBE_SCREENSHOT=/tmp/hud.png PROBE_COLORBLIND=1 PROBE_TEXT_SCALE=1.5
 python3 tools/duel_probe.py [--limit 25] [--seed 1]   # M9-08 two headless games play a duel + rematch over ENet on 127.0.0.1; equal results, traffic budget (docs/12 §7)
 python3 tools/duel_probe.py --internet   # M9-09 the same duel by room code over WebRTC, with the signalling service run locally (needs `npm ci` in server/signal)
@@ -93,7 +93,7 @@ CAPTURE_SECONDS=45 xvfb-run -a godot --rendering-driver opengl3 --fixed-fps 30 -
 python3 tools/gen_cinematics.py [--check]  # M7-11 real-time cinematics content/cinematics/*.tres (intro, act intros/outros, finale, trailer)
 PROBE_TIER=low xvfb-run -a godot --rendering-driver opengl3 --resolution 1280x720 --path . res://tools/probe_cinematics.tscn  # cinematic frame times vs tier budget; PROBE_CINEMATICS=intro,finale PROBE_SCREENSHOT_DIR=/tmp/cin
 tools/capture_trailer.sh /tmp/trailer.mp4 [1920x1080] [60]  # store trailer: Movie Maker capture of the trailer cinematic + ffmpeg H.264; CINEMATIC=<id> CAPTURE_LOCALE=pl
-python3 tools/gen_sfx.py [--check]      # procedural SFX library, 95 WAVs (assets/audio/sfx/{combat,engines,cockpit,ui})
+python3 tools/gen_sfx.py [--check]      # procedural SFX library, 97 WAVs (assets/audio/sfx/{combat,engines,cockpit,ui})
 python3 tools/gen_music.py [--check] [--only act1,menu]  # M7-06 adaptive soundtrack: 4-stem act tracks, menu, briefing, stingers (OGG via ffmpeg; --check needs only numpy)
 python3 tools/gen_icons.py [--check]    # icon set v1, 69 SVGs (assets/ui/icons)
 tools/capture_store_screenshots.sh [build/store]   # M8-05 store screenshots (4 devices x en/pl) + Play feature graphic; python3 tools/store_assets.py --check-listing | --check-shots DIR

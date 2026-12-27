@@ -140,7 +140,58 @@ func test_ace_is_more_accurate_than_recruit() -> void:
 		_aa.gun.rounds_fired_total = 0
 		var target: CombatTarget = _blue(Vector2(-300, -250), AltitudeBand.Band.MID, Vector2(70, 0))
 		_run(target, 8.0)
-		hits.append((1000.0 - target.health.hp) / 10.0 / maxf(float(_aa.gun.rounds_fired_total), 1.0))
+		hits.append((1000.0 - target.health.hp) / _aa.gun.weapon.damage / maxf(float(_aa.gun.rounds_fired_total), 1.0))
 		_pool.unregister_target(target)
 	# Hit ratio: Ace strictly higher than Recruit with the same seed and geometry.
 	assert_float(hits[1]).is_greater(hits[0])
+
+
+## M8-42: the first five shots at an aircraft miss, even one that stands still or turns into them.
+func test_first_five_shots_miss_and_warn() -> void:
+	_aa.difficulty = Difficulty.Level.ACE
+	var target: CombatTarget = _blue(Vector2(0, -250), AltitudeBand.Band.MID)
+	var first_hit: Array[int] = [0]
+	_pool.projectile_hit.connect(
+		func(_t: CombatTarget, _applied: float, _w: WeaponDef, _at: Vector2) -> void:
+			if first_hit[0] == 0:
+				first_hit[0] = _aa.gun.rounds_fired_total
+	)
+	while _aa.gun.rounds_fired_total < 5:
+		_run(target, DT)
+	for slot: int in _pool._active:
+		var away: Vector2 = _pool._vel[slot].normalized() * 250.0
+		assert_float((_pool.position_of(slot) - target.ground_pos).length()).is_greater(target.radius + 2.5)
+		assert_float(away.distance_to(target.ground_pos)).is_between(20.0, 40.0)
+	assert_float(target.health.hp).is_equal(1000.0)
+	_run(target, 5.0)
+	assert_int(first_hit[0]).is_greater(5)
+	# A target that comes back into range is ranged in again.
+	target.update(Vector2(0, -900), target.band, Vector2.ZERO)
+	_run(target, 1.5)
+	var hp: float = target.health.hp
+	target.update(Vector2(0, -250), target.band, Vector2.ZERO)
+	var fired: int = _aa.gun.rounds_fired_total
+	while _aa.gun.rounds_fired_total < fired + 5:
+		_run(target, DT)
+	assert_float(target.health.hp).is_equal(hp)
+
+
+## M8-42: about 20 hits bring down the weakest aircraft, a tougher one takes more.
+func test_flak_hits_needed_for_every_aircraft() -> void:
+	var weapon: WeaponDef = _aa.gun.weapon
+	var fewest: int = 1000
+	for file: String in ResourceLoader.list_directory("res://content/aircraft"):
+		var def: AircraftDef = load("res://content/aircraft".path_join(file)) as AircraftDef
+		if def == null:
+			continue
+		var health: Health = auto_free(Health.new())
+		health.configure(float(def.max_hp), float(def.armor), Team.Faction.BLUE)
+		var hits: int = 0
+		while not health.is_dead():
+			var info: DamageInfo = DamageInfo.new(weapon.damage, DamageInfo.Type.EXPLOSIVE, Team.Faction.RED)
+			info.ignores_armor = weapon.ignores_armor
+			health.apply_damage(info)
+			hits += 1
+		assert_int(hits).override_failure_message(file).is_equal(ceili(def.max_hp / weapon.damage))
+		fewest = mini(fewest, hits)
+	assert_int(fewest).is_equal(20)

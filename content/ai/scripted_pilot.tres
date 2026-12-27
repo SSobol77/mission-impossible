@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="AiProfileDef" format=3]
+
+[ext_resource type="Script" path="res://src/data/ai_profile_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"scripted_pilot"
+difficulty = 1
+reaction_time = 0.45
+aim_error_deg = 3.5
+detection_factor = 1.0
+aggression = 0.6
+gun_fire_cone_deg = 6.0
+uses_missiles = true
+turn_effort = 0.85
+flare_chance = 0.6
+evade_duration = 2.5
+break_off_hp_ratio = 0.25
+preferred_band = 1
+patrol_radius = 500.0

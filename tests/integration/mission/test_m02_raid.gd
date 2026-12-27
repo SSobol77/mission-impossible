@@ -54,19 +54,19 @@ func test_content_is_valid_and_bombers_head_for_the_town() -> void:
 	_load()
 	var town: Node3D = _controller.spawner.marker(&"area_town") as Node3D
 	var bombers: Array[Aircraft] = _bombers()
-	# The first bomber spawns at start; the others follow every 18 s.
+	# The first bomber spawns at start; the others follow every 22 s.
 	assert_int(bombers.size()).is_equal(1)
 	var ai: AiInputSource = bombers[0].input_source as AiInputSource
 	assert_vector(ai.patrol_center).is_equal_approx(
 		Vector2(town.global_position.x, town.global_position.z), Vector2(0.01, 0.01)
 	)
-	_tick(37.0)
+	_tick(45.0)
 	assert_int(_bombers().size()).is_equal(3)
 
 
 func test_three_bombers_over_the_town_fail_the_mission() -> void:
 	_load()
-	_tick(37.0)
+	_tick(45.0)
 	var town: Node3D = _controller.spawner.marker(&"area_town") as Node3D
 	var over: Vector2 = Vector2(town.global_position.x, town.global_position.z)
 	var runtime: ObjectiveRuntime = _controller.director.objective_runtime(&"intercept")
@@ -93,7 +93,7 @@ func test_shooting_down_every_bomber_completes_the_primary() -> void:
 	for wave: int in 6:
 		for bomber: Aircraft in _bombers():
 			_kill(bomber)
-		_tick(18.0)
+		_tick(22.0)
 	assert_int(runtime.breached).is_equal(0)
 	assert_int(runtime.state).is_equal(ObjectiveDef.State.COMPLETED)
 	assert_int(_controller.director.phase).is_equal(MissionDirector.Phase.FINISHED)

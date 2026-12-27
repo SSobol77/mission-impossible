@@ -153,7 +153,8 @@ func _find_marks() -> void:
 	for unit: Node3D in contacts.units:
 		if enemies >= MAX_ENEMIES:
 			break
-		if not unit is Aircraft or not HudContacts.unit_alive(unit):
+		var wanted: bool = contacts.objective_units.has(unit)
+		if not (unit is Aircraft or wanted) or not HudContacts.unit_alive(unit):
 			continue
 		if contacts.kind_of(unit) != HudContacts.Kind.ENEMY:
 			continue

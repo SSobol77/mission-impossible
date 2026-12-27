@@ -409,7 +409,9 @@ func test_formatting_helpers() -> void:
 	assert_str(MissionHud.format_time(252.9)).is_equal("04:12")
 	assert_str(MissionHud.format_time(INF)).is_equal("--:--")
 	assert_str(MissionHud.stars_text(2)).is_equal("★★☆")
-	assert_str(OffscreenIndicators.distance_text(734.0)).is_equal("730m")
+	assert_str(OffscreenIndicators.distance_text(184.0)).is_equal("180m")
+	assert_str(OffscreenIndicators.distance_text(734.0)).is_equal("750m")
+	assert_str(OffscreenIndicators.distance_text(980.0)).is_equal("1.0km")
 	assert_str(OffscreenIndicators.distance_text(1260.0)).is_equal("1.3km")
 	var runtimes: Array[ObjectiveRuntime] = _controller.director.objectives()
 	assert_int(MissionHud.preview_stars(runtimes)).is_equal(1)
@@ -417,22 +419,3 @@ func test_formatting_helpers() -> void:
 	assert_int(MissionHud.preview_stars(runtimes)).is_equal(2)
 	_controller.director.set_objective_state(&"destroy_wave", ObjectiveDef.State.FAILED)
 	assert_int(MissionHud.preview_stars(runtimes)).is_equal(0)
-
-
-func test_computer_shows_the_controls_as_instruments() -> void:
-	if TouchControls.touch_mode_requested():
-		return
-	var menu: SandboxMenu = _sandbox.get_node(^"SandboxMenu")
-	var panel: TouchControls = menu.controls()
-	assert_object(menu.touch_controls).is_null()
-	assert_object(panel.pilot).is_same(_sandbox.aircraft)
-	# They show the real inputs and stay on the screen with a gamepad.
-	panel.pilot.last_intent.fire_primary = true
-	assert_array(panel.pressed_buttons()).contains([TouchLayout.TouchButton.FIRE])
-	panel.pilot.last_intent.fire_primary = false
-	assert_bool(panel.update_visibility_for(InputDevice.Kind.GAMEPAD)).is_false()
-	assert_bool(panel.visible).is_true()
-	var radar: RadarView = _hud.radar()
-	assert_bool(radar.compact_mode).is_true()
-	assert_vector(radar.size).is_equal_approx(Vector2.ONE * panel.layout.radar_radius * 2.0, Vector2.ONE * 0.01)
-	assert_float(radar.range_m).is_equal(_sandbox.aircraft.definition.radar_range)

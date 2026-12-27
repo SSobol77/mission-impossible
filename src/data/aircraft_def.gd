@@ -122,8 +122,9 @@ const MAX_TURN_FACTOR: float = 1.5
 ## only on aircraft without a secondary weapon.
 @export var decoy: DecoyDef
 
-## Runtime-only campaign modifier. Shared definitions always start at baseline.
-var power_scale: float = 1.0
+## Damage of every weapon this aircraft carries, as a share of the weapon's own damage (M8-39). Campaign upgrades
+## multiply it on a copy of the definition.
+@export_range(0.5, 2.0, 0.05) var power_scale: float = 1.0
 
 
 ## Id under which campaign upgrades of this aircraft are bought and stored.

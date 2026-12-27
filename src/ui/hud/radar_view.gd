@@ -110,7 +110,9 @@ func _draw_content() -> void:
 				continue
 			var pos: Vector3 = HudContacts.unit_position(unit)
 			var ground: Vector2 = Vector2(pos.x, pos.z)
-			if origin.distance_to(ground) > reach:
+			# What the mission asks to destroy always shows, at the rim when it is far away (M8-38).
+			var wanted: bool = contacts.objective_units.has(unit)
+			if origin.distance_to(ground) > reach and not wanted:
 				var revealed: bool = not unit is Aircraft and DroneEffects.revealed_by_recon(ground, team, targets)
 				if not revealed:
 					continue
@@ -131,6 +133,8 @@ func _draw_content() -> void:
 				_batch.add_polygon(enemy_triangle(at, 5.0), color)
 			else:
 				_batch.add_rect(Rect2(at - Vector2(3.5, 3.5), Vector2(7.0, 7.0)), color)
+			if wanted:
+				_batch.add_ring(at, 10.0, 3.0, 16, color)
 			if contacts.is_marked(unit):
 				_batch.add_ring(at, 8.0, 2.0, 16, HudContacts.color(HudContacts.Kind.OBJECTIVE))
 		for marker_id: StringName in contacts.objective_points:

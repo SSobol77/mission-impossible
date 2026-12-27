@@ -26,6 +26,8 @@ var throttle: int = 0
 
 ## Finger index -> TouchLayout.TouchButton.
 var _finger_buttons: Dictionary[int, int] = {}
+## Buttons touched since they were last read (`take_press`), also when the finger has already left.
+var _touched: Dictionary[int, bool] = {}
 
 
 func _init(touch_layout: TouchLayout) -> void:
@@ -53,6 +55,12 @@ func is_pressed(button: TouchLayout.TouchButton) -> bool:
 	return _finger_buttons.values().has(button)
 
 
+## Reads `button` for one physics tick: held now, or tapped since the last read. A tap that begins and ends between
+## two ticks still counts as one press.
+func take_press(button: TouchLayout.TouchButton) -> bool:
+	return _touched.erase(button) or is_pressed(button)
+
+
 func is_stick_active() -> bool:
 	return stick_finger != NO_FINGER
 
@@ -64,6 +72,7 @@ func active_fingers() -> int:
 ## Releases every finger (app paused, focus lost, layout change). The lever stays where it was set.
 func release_all() -> void:
 	_finger_buttons.clear()
+	_touched.clear()
 	stick_finger = NO_FINGER
 	stick_vector = Vector2.ZERO
 	lever_finger = NO_FINGER
@@ -75,6 +84,7 @@ func _on_touch(index: int, position: Vector2, pressed: bool) -> bool:
 	var button: int = layout.button_at(position)
 	if button >= 0:
 		_finger_buttons[index] = button
+		_touched[button] = true
 		button_pressed.emit(button)
 		return true
 	if stick_finger == NO_FINGER and layout.in_stick_zone(position):

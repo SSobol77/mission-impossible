@@ -7,7 +7,6 @@
 [ext_resource type="Resource" path="res://content/aircraft/red_bomber_t1.tres" id="4_bomber"]
 [ext_resource type="Resource" path="res://content/ai/red_bomber.tres" id="5_bomber_ai"]
 [ext_resource type="Resource" path="res://content/aircraft/red_fighter_t1.tres" id="6_red"]
-[ext_resource type="Resource" path="res://content/ai/fighter_pilot.tres" id="7_ai"]
 [ext_resource type="Script" path="res://src/data/mission/destroy_targets_def.gd" id="8_destroy"]
 [ext_resource type="Script" path="res://src/data/mission/spawn_group_def.gd" id="10_group"]
 [ext_resource type="Script" path="res://src/data/mission/trigger_def.gd" id="11_trigger"]
@@ -20,6 +19,7 @@
 [ext_resource type="Script" path="res://src/data/mission/trigger_action_def.gd" id="18_action"]
 [ext_resource type="Script" path="res://src/data/aircraft_def.gd" id="19_aircraft"]
 [ext_resource type="Resource" path="res://content/audio/music/act1.tres" id="music_track"]
+[ext_resource type="Resource" path="res://content/ai/fighter_recruit.tres" id="ai_fighter_recruit"]
 
 [sub_resource type="Resource" id="Objective_bombers"]
 script = ExtResource("8_destroy")
@@ -52,15 +52,15 @@ spawn_marker = &"spawn_red_bombers"
 ai_profile = ExtResource("5_bomber_ai")
 patrol_marker = &"area_town"
 spawn_at_start = true
-interval_s = 18.0
+interval_s = 22.0
 
 [sub_resource type="Resource" id="Group_escort_1"]
 script = ExtResource("10_group")
 id = &"escort_1"
 unit = ExtResource("6_red")
-count = 2
+count = 1
 spawn_marker = &"spawn_red_escorts"
-ai_profile = ExtResource("7_ai")
+ai_profile = ExtResource("ai_fighter_recruit")
 patrol_marker = &"area_town"
 spawn_at_start = true
 interval_s = 1.5
@@ -71,7 +71,7 @@ id = &"escort_2"
 unit = ExtResource("6_red")
 count = 2
 spawn_marker = &"spawn_red_escorts"
-ai_profile = ExtResource("7_ai")
+ai_profile = ExtResource("ai_fighter_recruit")
 patrol_marker = &"area_town"
 spawn_at_start = true
 delay_s = 90.0

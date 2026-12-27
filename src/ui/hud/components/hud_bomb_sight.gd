@@ -3,13 +3,18 @@
 ## bomb released now (Aircraft.bomb_impact_preview, exact ballistic formula) drawn as a reticle
 ## with the blast radius. Outside the release bands (HIGH) the reticle turns grey and the caption
 ## "Bombs: LOW/MID only" shows; a refused release flashes it in the danger colour with
-## SFX-UI-ERROR (`flash_band_warning`). Presentation only; redrawn every frame.
+## SFX-UI-ERROR (`flash_band_warning`). Every press has a visible answer (M8-38): the ring is red with "Drop now"
+## while a hostile ground target is inside the blast, a release and its hit or miss are reported in the middle of the
+## screen, and so is a press with empty racks. Presentation only; redrawn every frame.
 class_name HudBombSight
 extends Control
 
 const FLASH_S: float = 1.5
 const MIN_RING: float = 14.0
 const TICK: float = 10.0
+const MESSAGE_S: float = 1.6
+## Place of the messages, share of the view height: below the gunsight.
+const MESSAGE_Y: float = 0.46
 
 var aircraft: Aircraft
 var camera: Camera3D
@@ -18,31 +23,55 @@ var screen_point: Vector2 = Vector2.ZERO
 var on_screen: bool = false
 var release_allowed: bool = true
 var flash_left: float = 0.0
+## A bomb released now would hit a hostile ground target.
+var on_target: bool = false
+var message_left: float = 0.0
 
 var _caption: Label
+var _message: Label
 
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_caption = Label.new()
-	_caption.theme_type_variation = UiTheme.HUD
-	_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_caption = _make_label()
 	_caption.text = tr(&"HUD_BOMBS_BAND")
-	_caption.visible = false
-	add_child(_caption)
+	_message = _make_label()
 
 
-func bind(p_aircraft: Aircraft, p_camera: Camera3D) -> void:
+func _make_label() -> Label:
+	var label: Label = Label.new()
+	label.theme_type_variation = UiTheme.HUD
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.visible = false
+	add_child(label)
+	return label
+
+
+func bind(p_aircraft: Aircraft, p_camera: Camera3D, bombs: BombPool = null) -> void:
 	aircraft = p_aircraft
 	camera = p_camera
 	aircraft.bomb_rejected.connect(_on_bomb_rejected)
+	aircraft.bomb_released.connect(_on_bomb_released)
+	if bombs != null:
+		bombs.bomb_landed.connect(_on_bomb_landed)
 
 
 ## Visible text (tests): the band caption when shown, else "".
 func caption_text() -> String:
 	return _caption.text if _caption.visible else ""
+
+
+## Report of the last bomb or press (tests), "" when none is shown.
+func message_text() -> String:
+	return _message.text if message_left > 0.0 else ""
+
+
+func show_message(key: StringName, color: Color) -> void:
+	message_left = MESSAGE_S
+	_message.text = tr(key)
+	_message.modulate = color
 
 
 func flash_band_warning() -> void:
@@ -52,6 +81,7 @@ func flash_band_warning() -> void:
 
 func advance(delta: float) -> void:
 	flash_left = maxf(flash_left - delta, 0.0)
+	message_left = maxf(message_left - delta, 0.0)
 	_update_state()
 	queue_redraw()
 
@@ -63,6 +93,19 @@ func _process(delta: float) -> void:
 func _on_bomb_rejected(reason: StringName) -> void:
 	if reason == BombBay.REASON_BAND:
 		flash_band_warning()
+	elif reason == BombBay.REASON_EMPTY:
+		show_message(&"HUD_BOMBS_EMPTY", UiTheme.DANGER)
+		UiSounds.play(UiSounds.ERROR)
+
+
+func _on_bomb_released(_ammo_left: int) -> void:
+	show_message(&"HUD_BOMB_AWAY", UiTheme.OBJECTIVE)
+
+
+func _on_bomb_landed(shooter: Node, hits: int) -> void:
+	if shooter != aircraft:
+		return
+	show_message(&"HUD_BOMB_HIT" if hits > 0 else &"HUD_BOMB_MISS", UiTheme.OBJECTIVE if hits > 0 else UiTheme.TEXT_DIM)
 
 
 func _active() -> bool:
@@ -71,11 +114,19 @@ func _active() -> bool:
 
 func _update_state() -> void:
 	on_screen = false
+	on_target = false
+	_show_message()
 	if not _active():
 		_caption.visible = false
 		return
 	release_allowed = aircraft.bomb_bay.can_release(aircraft.flight.effective_band())
 	var impact: Vector2 = aircraft.bomb_impact_preview()
+	on_target = release_allowed and aircraft.bomb_bay.ammo_left > 0 and _hits_something(impact)
+	if on_target and message_left <= 0.0:
+		_message.text = tr(&"HUD_BOMB_NOW")
+		_message.modulate = UiTheme.DANGER
+		_message.visible = true
+		_place_message()
 	var world: Vector3 = Vector3(impact.x, _ground_at(impact), impact.y)
 	if not camera.is_position_behind(world):
 		screen_point = camera.unproject_position(world)
@@ -86,6 +137,32 @@ func _update_state() -> void:
 		_caption.position = anchor + Vector2(-_caption.size.x * 0.5, 48.0)
 		var warn: bool = flash_left > 0.0 and fmod(flash_left, 0.3) > 0.15
 		_caption.modulate = UiTheme.DANGER if warn else UiTheme.TEXT_DIM
+
+
+func _show_message() -> void:
+	_message.visible = message_left > 0.0
+	_place_message()
+
+
+func _place_message() -> void:
+	var view: Vector2 = get_viewport_rect().size
+	_message.reset_size()
+	_message.position = Vector2((view.x - _message.size.x) * 0.5, view.y * MESSAGE_Y)
+
+
+func _hits_something(impact: Vector2) -> bool:
+	if aircraft.projectile_pool == null:
+		return false
+	for target: CombatTarget in aircraft.projectile_pool.targets():
+		if (
+			not target.is_ground
+			or not target.is_alive()
+			or not Team.is_hostile(aircraft.definition.team, target.team())
+		):
+			continue
+		if impact.distance_to(target.ground_pos) - target.radius < aircraft.bomb_bay.weapon.blast_radius_m:
+			return true
+	return false
 
 
 func _ground_at(point: Vector2) -> float:
@@ -102,6 +179,8 @@ func _draw() -> void:
 	if not camera.is_position_behind(edge):
 		radius = maxf(screen_point.distance_to(camera.unproject_position(edge)), MIN_RING)
 	var color: Color = UiTheme.OBJECTIVE if release_allowed else Color(UiTheme.TEXT_DIM, 0.6)
+	if on_target:
+		color = UiTheme.DANGER
 	draw_arc(screen_point, radius, 0.0, TAU, 40, color, 3.0)
 	draw_circle(screen_point, 3.0, color)
 	for dir: Vector2 in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:

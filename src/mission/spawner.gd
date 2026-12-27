@@ -323,6 +323,12 @@ func group_of(node: Node3D) -> StringName:
 	return unit.group_id if unit != null else &""
 
 
+## Spawn marker at which `node` was spawned (&"" = not spawned here).
+func marker_of(node: Node3D) -> StringName:
+	var unit: SpawnedUnit = _by_node.get(node, null)
+	return unit.marker_id if unit != null else &""
+
+
 func pooled_count(def: Resource) -> int:
 	var free: Array = _pools.get(def, [])
 	return free.size()
@@ -456,7 +462,7 @@ func _create(def: Resource) -> Node3D:
 
 func _create_aircraft(def: AircraftDef) -> Aircraft:
 	var aircraft: Aircraft = AIRCRAFT_SCENE.instantiate()
-	aircraft.definition = def
+	aircraft.definition = AiTuningDef.enemy(def) if def.team == Team.Faction.RED else def
 	aircraft.mission_bounds = bounds
 	aircraft.name = "%s_%d" % [def.id, instances_created]
 	unit_parent.add_child(aircraft)

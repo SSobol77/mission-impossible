@@ -33,6 +33,7 @@ func test_default_bindings_match_controls_doc() -> void:
 	assert_bool(_has_key(InputActions.FIRE_SECONDARY, KEY_F)).is_true()
 	assert_bool(_has_key(InputActions.SPECIAL, KEY_R)).is_true()
 	assert_bool(_has_key(InputActions.PAUSE, KEY_ESCAPE)).is_true()
+	assert_bool(_has_key(InputActions.WEAPON, KEY_Q)).is_true()
 
 
 func test_neutral_without_input() -> void:
@@ -75,6 +76,30 @@ func test_double_push_of_an_arrow_key_flies_a_loop_and_of_a_turn_key_a_barrel_ro
 		Input.action_release(action)
 		assert_int(loops).is_equal(int(action == InputActions.ALTITUDE_UP))
 		assert_int(rolls).is_equal(-int(action == InputActions.STEER_LEFT))
+
+
+## M8-41: the fire button fires the armed weapon; a change with the button held fires nothing until it is released.
+func test_fire_button_fires_the_armed_weapon() -> void:
+	Input.action_press(InputActions.FIRE_PRIMARY)
+	assert_bool(_src.poll(0).fire_primary).is_true()
+	_src.arm(DeviceInputSource.Weapon.SECOND)
+	var held: ControlIntent = _src.poll(1)
+	assert_bool(held.fire_primary or held.fire_secondary).is_false()
+	Input.action_release(InputActions.FIRE_PRIMARY)
+	_src.poll(2)
+	Input.action_press(InputActions.FIRE_PRIMARY)
+	var second: ControlIntent = _src.poll(3)
+	assert_bool(second.fire_secondary and not second.fire_primary and not second.special).is_true()
+	Input.action_release(InputActions.FIRE_PRIMARY)
+	_src.arm(DeviceInputSource.Weapon.SPECIAL)
+	_src.poll(4)
+	Input.action_press(InputActions.FIRE_PRIMARY)
+	assert_bool(_src.poll(5).special).is_true()
+	Input.action_release(InputActions.FIRE_PRIMARY)
+	# The second button keeps its weapon whatever is armed.
+	Input.action_press(InputActions.FIRE_SECONDARY)
+	assert_bool(_src.poll(6).fire_secondary).is_true()
+	Input.action_release(InputActions.FIRE_SECONDARY)
 
 
 func test_loop_is_edge_triggered() -> void:

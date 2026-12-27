@@ -50,9 +50,8 @@
   one ring of light; the dashes of FIRE turn while the guns fire. Resting controls are not drawn again.
 - **Hints (M8-19, `ControlHint`):** in the tutorial the control that the current step asks for shows it: an arrow with
   waves out of the stick, rings around a button, light at an end of the lever. "Reduce flashes" keeps them still.
-- **Computer (M8-19):** `SandboxMenu.show_panel()` shows the same `TouchControls` with `pilot` set: instruments that follow
-  `Aircraft.last_intent`, so keyboard, mouse and gamepad all move them. `ControlKeys` writes the bound key or gamepad button
-  on every control. They take no input except a click on pause and stay visible with a gamepad.
+- **Computer (M8-40, replaces the instruments of M8-19):** without touch mode (`TouchControls.touch_mode_requested()`) no
+  `TouchControls` exist in any mode or view. Missions, test flight, dogfight and duels show the instruments of `PilotHud` (below).
 
 - **View (M8-21, M8-22, `FlightView`):** `controls/flight_view` = `behind` (default) or `above` (Settings → Controls → Flight
   camera), for missions, training flights and duels on every device. The VIEW button under pause, V or a click of the right
@@ -68,9 +67,14 @@
   | Speed | Throttle lever (axis 4, 3 or off in Settings), or hat up / down | Wheel: fast, cruise, slow |
   | Fire primary / secondary | Button 1 (trigger) / 2 | Left / right button |
   | Special / loop / view | Button 3 / 4 / 5 | Middle / back / forward button |
+  | Weapon switch (M8-41) | Button 9 | — (key Q) |
   | Wingman attack / cover / ground | Hat left / button 6 / hat right | keys 1 / 2 / 3 |
   | Pause / hangar | Button 7 / 8 | Esc / H |
 
+  - **Weapon switch (M8-41):** Q, X on a gamepad or button 9 arms the next weapon the aircraft carries (guns, bombs / missiles /
+    decoy, photo or flares) and "fire primary" then fires it (`DeviceInputSource.arm`). A trigger held during the change fires nothing
+    until it is released. Fire secondary and special keep their weapons. The mapping happens before the intent
+    is recorded or sent, so replays and duels are not affected.
   - `JoystickLayout` takes a device for a flight stick by its name, or when the engine has no gamepad mapping for it; the
     setting "Device type" overrides that. Every other device keeps the gamepad layout. With a flight stick
     connected each device has bindings of its own, so a stick and a gamepad work side by side.
@@ -96,12 +100,15 @@
 └──────────────────────────────────────────────────────────────┘
 ```
 
-- The layout follows the owner's picture (M8-19) and is the same on phones, tablets and computers. Low or narrow screens
+- The layout follows the owner's picture (M8-19) and is the same on phones and tablets. Low or narrow screens
   shrink all controls together (`TouchLayout.scale`, at least 60 %); `HudStatusPanel` fits between stick and buttons.
-- **View from behind (M8-21, `PilotHud`, after `ui_neu_training_design.webp`):** on a computer the instruments replace the
-  flight controls. Top edge: objectives and clock on glass panels, between them the compass (`CompassBand`, 120° wide) with the
-  directions of enemies and objectives and the distance to an objective. Left: `ThrustGauge` (airspeed that the throttle asks for as a
-  share of the top speed, climb rate -50 to +50 m/s). Right: `MapScope`, the radar with north up, a photograph of the terrain
+- **Instruments of a computer (M8-21, M8-40, `PilotHud`, after `ui_neu_training_design.webp`):** in both views, instead of the
+  flight controls. From above the arrows at the edges stay beside the compass. Top edge: objectives and clock on glass panels, between them the compass (`CompassBand`, 120° wide) with the
+  directions of enemies and objectives and the distance to an objective. Left (M8-41): `HorizonDial` (artificial
+  horizon: pitch and roll) and below it `AltimeterDial` (one turn = 1000 m). Lower edge, middle: `ThrustGauge` (airspeed that the throttle
+  asks for as a share of the top speed, climb rate in m/s). Lower right: `PilotSwitches`, the switch for the view (behind / above) and the one for
+  the weapon with its ammunition; on 4:3 screens they stand above the status panel. A click works while the pointer is free
+  (mouse flight off), the keys always. Right: `MapScope`, the radar with north up, a photograph of the terrain
   (`MapPhoto`, one picture per flight, none headless) and the camera's field of view. Middle: gunsight with a pitch ladder and
   `SightLabel` (weapon state, target or nearest objective with its distance). Below: radio with the voice channel's level, and `PilotStatus`
   (health, band, height, speed in km/h, ammunition). Every value comes from the game. Beside touch controls only the compass and the
@@ -109,6 +116,11 @@
 - The radar lies inside the stick, 4 dp from the side and the bottom edge; pause and view stand 10 dp from the side edge. The inner ring (57 % of
   the radius) takes the stick; touches outside it are not consumed.
 - Off-screen target indicators at screen edges, colour-coded (red enemy, yellow objective, blue ally); they keep clear of texts and controls.
+- Units to destroy (M8-38): a tutorial step or a destroy objective marks its units (up to four, nearest first) with a red bracket and
+  the distance at their real height, a red arrow at the edge while they are out of view, and a mark at the rim of the radar and on the
+  compass at any distance.
+- Second button (M8-38): it carries the name of the weapon (bombs, missiles, decoy) and the number left, is dimmed when empty and
+  pulses while a bomb would hit. The bomb sight answers every press: "Bomb away", hit or missed, "No bombs left".
 - Gunsight (M8-10, `HudGunsight`): a ring on the flight path, along which the guns fire (M8-12), at a fixed place on the screen because the guns
   reach 650 m and the view about 30 m ahead. The diamond shows the lead direction at the same distance: turn until
   it is inside the ring. Double ring and red = a round fired now hits. ▲ / ▼ with metres = the target is too high
@@ -127,7 +139,7 @@ time limit, else elapsed) with stars preview (the stars a success now would give
 ammo/missiles/flares, heading-up `RadarView` (1.5 km, 10 Hz; enemy red, ally blue, aircraft round,
 ground square, objectives yellow diamonds; it shares the centre of the flight stick, which
 supplies its glass and rings), `OffscreenIndicators` (enemy aircraft and active
-objective markers: edge arrow + band letter or ◆ + distance quantised to 10 m / 0.1 km, objective
+objective markers: edge arrow + band letter or ◆ + distance quantised to 10 m (from 200 m on 50 m, from 1 km on 0.1 km), objective
 diamond on screen), `LockWarning` (red border pulse + triangle + LOCK / SAM LOCK (M4-05) / MISSILE text), radio box
 (`SPEAKER: text`, queued, `duration_s`; on touch screens under the mission prompt, above the aircraft and clear of radar and action buttons, on desktop above the status panel) and the end banner. Updates: signals for objectives, radio,
 end, HP, band, threats and spawned units; 10 Hz for timer and ammo; per frame only indicator

@@ -15,7 +15,6 @@
 [ext_resource type="Resource" path="res://content/ai/fighter_pilot.tres" id="13_fighter_pilot"]
 [ext_resource type="Resource" path="res://content/aircraft/red_fighter_t3.tres" id="14_red_fighter_t3"]
 [ext_resource type="Resource" path="res://content/aircraft/red_bomber_t3.tres" id="15_red_bomber_t3"]
-[ext_resource type="Resource" path="res://content/ai/fighter_ace.tres" id="16_fighter_ace"]
 [ext_resource type="Script" path="res://src/data/mission/show_message_action_def.gd" id="17_show_message_action_def"]
 [ext_resource type="Script" path="res://src/data/mission/time_condition_def.gd" id="18_time_condition_def"]
 [ext_resource type="Script" path="res://src/data/mission/trigger_def.gd" id="19_trigger_def"]
@@ -28,13 +27,14 @@
 [ext_resource type="Resource" path="res://content/audio/music/act4.tres" id="music_track"]
 [ext_resource type="Resource" path="res://content/units/drones/red_hornet.tres" id="drone_hornet"]
 [ext_resource type="Resource" path="res://content/ai/red_drone.tres" id="ai_red_drone"]
+[ext_resource type="Resource" path="res://content/ai/fighter_recruit.tres" id="ai_fighter_recruit"]
 
 [sub_resource type="Resource" id="Objective_raids"]
 script = ExtResource("5_destroy_targets_def")
 target_group = &"raid_north"
 extra_groups = Array[StringName]([&"raid_east", &"raid_west"])
 fail_area_marker = &"area_airfield"
-fail_count = 3
+fail_count = 4
 id = &"raids"
 title_key = &"OBJ_M18_RAIDS"
 
@@ -79,15 +79,15 @@ ai_profile = ExtResource("11_red_bomber")
 patrol_marker = &"area_airfield"
 spawn_at_start = true
 delay_s = 15.0
-interval_s = 12.0
+interval_s = 16.0
 
 [sub_resource type="Resource" id="Group_escort_north"]
 script = ExtResource("8_spawn_group_def")
 id = &"escort_north"
 unit = ExtResource("12_red_fighter_t2")
-count = 2
+count = 1
 spawn_marker = &"spawn_escort_north"
-ai_profile = ExtResource("13_fighter_pilot")
+ai_profile = ExtResource("ai_fighter_recruit")
 patrol_marker = &"area_airfield"
 spawn_at_start = true
 delay_s = 15.0
@@ -103,7 +103,7 @@ ai_profile = ExtResource("11_red_bomber")
 patrol_marker = &"area_airfield"
 spawn_at_start = true
 delay_s = 120.0
-interval_s = 12.0
+interval_s = 16.0
 
 [sub_resource type="Resource" id="Group_escort_east"]
 script = ExtResource("8_spawn_group_def")
@@ -111,7 +111,7 @@ id = &"escort_east"
 unit = ExtResource("14_red_fighter_t3")
 count = 2
 spawn_marker = &"spawn_escort_east"
-ai_profile = ExtResource("13_fighter_pilot")
+ai_profile = ExtResource("ai_fighter_recruit")
 patrol_marker = &"area_airfield"
 spawn_at_start = true
 delay_s = 120.0
@@ -127,15 +127,15 @@ ai_profile = ExtResource("11_red_bomber")
 patrol_marker = &"area_airfield"
 spawn_at_start = true
 delay_s = 225.0
-interval_s = 12.0
+interval_s = 16.0
 
 [sub_resource type="Resource" id="Group_escort_west"]
 script = ExtResource("8_spawn_group_def")
 id = &"escort_west"
 unit = ExtResource("14_red_fighter_t3")
-count = 2
+count = 1
 spawn_marker = &"spawn_escort_west"
-ai_profile = ExtResource("16_fighter_ace")
+ai_profile = ExtResource("13_fighter_pilot")
 patrol_marker = &"area_airfield"
 spawn_at_start = true
 delay_s = 225.0
@@ -223,7 +223,7 @@ actions = Array[ExtResource("21_trigger_action_def")]([SubResource("Act_raids_do
 script = ExtResource("8_spawn_group_def")
 id = &"hornets"
 unit = ExtResource("drone_hornet")
-count = 6
+count = 4
 spawn_marker = &"spawn_escort_west"
 ai_profile = ExtResource("ai_red_drone")
 patrol_marker = &"area_airfield"

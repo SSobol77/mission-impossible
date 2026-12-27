@@ -26,6 +26,15 @@ for f in sky-clans.x86_64 "$webrtc_lib" icon.svg LICENSE THIRD_PARTY_LICENSES.tx
 	[ -f "$here/$f" ] || { echo "install.sh: $f is missing next to install.sh" >&2; exit 1; }
 done
 
+# A running game reads its data from the binary by path: replacing the file under it makes it read garbage and crash.
+for exe in /proc/[0-9]*/exe; do
+	target=$(readlink "$exe" 2>/dev/null) || continue
+	if [ "${target% (deleted)}" = "$prefix/sky-clans.x86_64" ]; then
+		echo "install.sh: Skies of Clans is running, close it first" >&2
+		exit 1
+	fi
+done
+
 # An earlier install is removed first, so files that a new version no longer ships do not linger.
 if [ -f "$manifest" ] && [ -x "$prefix/uninstall.sh" ]; then
 	"$prefix/uninstall.sh" --quiet

@@ -55,3 +55,17 @@ func test_submit_is_one_canvas_command() -> void:
 	batch.submit(item)
 	TriangleBatch.new().submit(item)
 	assert_int(batch.triangle_count()).is_equal(2 + 24)
+
+
+func test_ready_made_shape_is_added_at_its_place() -> void:
+	var shape: TriangleBatch = TriangleBatch.new()
+	shape.add_rect(Rect2(0.0, 0.0, 2.0, 1.0), Color.RED)
+	var batch: TriangleBatch = TriangleBatch.new()
+	batch.add_rect(Rect2(5.0, 5.0, 1.0, 1.0), Color.BLUE)
+	batch.add_shape(shape, Vector2(10.0, 20.0))
+	var expected: TriangleBatch = TriangleBatch.new()
+	expected.add_rect(Rect2(5.0, 5.0, 1.0, 1.0), Color.BLUE)
+	expected.add_rect(Rect2(10.0, 20.0, 2.0, 1.0), Color.RED)
+	assert_array(Array(batch.points)).is_equal(Array(expected.points))
+	assert_array(Array(batch.colors)).is_equal(Array(expected.colors))
+	assert_array(Array(batch.indices)).is_equal(Array(expected.indices))

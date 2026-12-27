@@ -29,6 +29,8 @@ const WINGMAN_GROUND: StringName = &"wingman_ground"
 const HANGAR: StringName = &"hangar"
 ## Switches between the view behind the aircraft and the view from above (M8-21); HUD command.
 const VIEW: StringName = &"flight_view"
+## Arms the next weapon for FIRE_PRIMARY on a computer (M8-41); HUD command.
+const WEAPON: StringName = &"weapon_switch"
 
 ## Analog actions keep their own dead zone at 0; DeviceInputSource applies the radial dead zone
 ## and response curve from Settings to the stick vector instead.
@@ -55,6 +57,7 @@ const KEYS: Dictionary[StringName, Array] = {
 	WINGMAN_GROUND: [KEY_3],
 	HANGAR: [KEY_H],
 	VIEW: [KEY_V],
+	WEAPON: [KEY_Q],
 }
 const MOUSE: Dictionary[StringName, MouseButton] = {
 	FIRE_PRIMARY: MOUSE_BUTTON_LEFT,
@@ -81,6 +84,7 @@ const PAD: Dictionary[StringName, Array] = {
 	WINGMAN_GROUND: [JOY_BUTTON_DPAD_RIGHT],
 	HANGAR: [JOY_BUTTON_BACK],
 	VIEW: [JOY_BUTTON_RIGHT_STICK],
+	WEAPON: [JOY_BUTTON_X],
 }
 ## Flight stick: first two axes = stick, button 0 = trigger (printed as 1 on the device), hat = speed and wingman. The
 ## lever is read by `JoystickLayout.throttle()`, because it stays where it is.
@@ -97,6 +101,7 @@ const STICK: Dictionary[StringName, Array] = {
 	WINGMAN_COVER: [5],
 	PAUSE: [6],
 	HANGAR: [7],
+	WEAPON: [8],
 	THROTTLE_UP: [JOY_BUTTON_DPAD_UP],
 	THROTTLE_DOWN: [JOY_BUTTON_DPAD_DOWN],
 	WINGMAN_ATTACK: [JOY_BUTTON_DPAD_LEFT],
@@ -123,6 +128,7 @@ static func all() -> Array[StringName]:
 		WINGMAN_GROUND,
 		HANGAR,
 		VIEW,
+		WEAPON,
 	]
 
 

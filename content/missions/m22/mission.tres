@@ -6,7 +6,7 @@
 [ext_resource type="Resource" path="res://content/aircraft/red_bomber_t1.tres" id="4_red_bomber_t1"]
 [ext_resource type="Resource" path="res://content/ai/red_bomber.tres" id="5_red_bomber"]
 [ext_resource type="Resource" path="res://content/aircraft/red_fighter_t1.tres" id="6_red_fighter_t1"]
-[ext_resource type="Resource" path="res://content/ai/fighter_pilot.tres" id="7_fighter_pilot"]
+[ext_resource type="Resource" path="res://content/ai/fighter_recruit.tres" id="7_fighter_recruit"]
 [ext_resource type="Resource" path="res://content/aircraft/red_bomber_t2.tres" id="8_red_bomber_t2"]
 [ext_resource type="Resource" path="res://content/units/drones/red_watcher.tres" id="9_red_watcher"]
 [ext_resource type="Resource" path="res://content/ai/red_watcher.tres" id="10_red_watcher"]
@@ -76,7 +76,7 @@ script = ExtResource("3_spawn_group_def")
 id = &"escort_north"
 unit = ExtResource("6_red_fighter_t1")
 spawn_marker = &"spawn_escort_north"
-ai_profile = ExtResource("7_fighter_pilot")
+ai_profile = ExtResource("7_fighter_recruit")
 patrol_marker = &"area_depot"
 spawn_at_start = true
 delay_s = 15.0
@@ -100,7 +100,7 @@ id = &"escort_west"
 unit = ExtResource("6_red_fighter_t1")
 count = 2
 spawn_marker = &"spawn_escort_west"
-ai_profile = ExtResource("7_fighter_pilot")
+ai_profile = ExtResource("7_fighter_recruit")
 patrol_marker = &"area_depot"
 spawn_at_start = true
 delay_s = 110.0

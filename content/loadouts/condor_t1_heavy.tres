@@ -7,5 +7,5 @@ script = ExtResource("1_def")
 id = &"condor_t1_heavy"
 name_key = &"LOADOUT_CONDOR_HEAVY"
 secondary_weapon_id = &"bomb_250"
-secondary_ammo = 16
+secondary_ammo = 28
 special_charges = 0

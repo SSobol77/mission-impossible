@@ -103,6 +103,7 @@ func watch_aircraft(aircraft: Aircraft) -> void:
 	wrecks.prewarm(HomeSide.look(aircraft.definition).wreck_scene)
 	aircraft.destroyed.connect(_on_aircraft_destroyed.bind(aircraft))
 	aircraft.flares_released.connect(_on_flares_released.bind(aircraft))
+	aircraft.bomb_released.connect(_on_bomb_released.bind(aircraft))
 	if aircraft.missile_launcher != null:
 		aircraft.missile_launcher.launched.connect(_on_missile_launched.bind(aircraft))
 	var damage: DamageFx = DamageFx.new()
@@ -241,6 +242,10 @@ func _on_bomb_impact(at: Vector2, _weapon: WeaponDef, _hits: int) -> void:
 	var point: Vector3 = _on_ground(at)
 	play(FxCatalog.EXP_GND_M, point)
 	_sound(SfxBank.EXP_GND_M, point)
+
+
+func _on_bomb_released(_ammo_left: int, aircraft: Aircraft) -> void:
+	_sound(SfxBank.BOMB_DROP, aircraft.flight.position)
 
 
 func _on_missile_launched(_target: CombatTarget, aircraft: Aircraft) -> void:

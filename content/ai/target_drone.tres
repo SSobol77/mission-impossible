@@ -17,4 +17,4 @@ flare_chance = 0.0
 evade_duration = 0.0
 break_off_hp_ratio = 0.0
 preferred_band = 1
-patrol_radius = 250.0
+patrol_radius = 350.0
