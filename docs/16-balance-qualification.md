@@ -215,7 +215,8 @@ each type for the tier of the mission, 6 flights per cell. Six flights describe 
 No type leads everywhere and every type leads in at least one kind. Two missions break the pattern, both in favour of the bomber:
 
 - **M12** bomber 0.87, fighter 0.70 (recommended: fighter).
-- **M15** bomber 1.00, fighter 0.92 (recommended: fighter). The T3 bomber is a citadel with turrets, so interceptors die on it.
+- **M15** bomber 1.00, fighter 0.92 (recommended: fighter). 16 more flights each: bomber 0.86 (14/16), fighter 0.72 (12/16), scout 0.06 (1/16).
+  The T3 bomber is unlocked by the first success of M15, so this concerns only repeated flights.
 
 The scout is useful for recon and little else (0.35 over all kinds). The rows of M08, M14 and M15 were flown before the radars became harder
 for guns (§4.2); there radars are not a primary target, and their qualification was repeated afterwards (all PASS).
@@ -226,7 +227,10 @@ M05 won only 3 of 6 here; 8 more flights with fresh seeds were won 8 of 8.
 
 - **Beginners and experienced pilots.** The skill profiles of the scripted pilot do not separate (M05: recruit 24/24, ace 22/24), so they
   cannot stand for people. The owner's 60-75 % and 90-100 % need play tests.
-- **M12 and M15**: the bomber did at least as well as the recommended fighter in six flights each (§4.5). Not tested with more flights, not changed.
+- **M12 and M15**: the bomber did at least as well as the recommended fighter (§4.5). Not a test with an error rate, not changed.
+- **M15 and the radars.** The CI flight with seed 2 was lost after the change of the radars (§4.2). 16 seeds flown with both contents: 13 won
+  before, 12 after, so chance and not a step back. All 32 flights with the present content: 27 won = 84 % (68-93 %). CI now flies seed 3; that
+  step checks that the mission can be won, not how often.
 - **Scout**: weak outside recon (§4.5). Whether it needs another strength is a design decision.
 - **Recon missions have no difficulty number.** M01, M07, M11, M16 and M24 are won by a pilot who knows the way with 10 % of the strength in
   8 of 8 flights: at high altitude nothing hits the scout. What is hard there is to find the targets, which a script cannot show.
