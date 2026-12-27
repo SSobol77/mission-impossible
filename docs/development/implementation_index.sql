@@ -38894,6 +38894,7 @@ INSERT INTO "issue_dependencies" VALUES('M8-60','M8-57');
 INSERT INTO "issue_dependencies" VALUES('M8-61','M8-60');
 INSERT INTO "issue_dependencies" VALUES('M8-62','M8-58');
 INSERT INTO "issue_dependencies" VALUES('M8-63','M8-61');
+INSERT INTO "issue_dependencies" VALUES('M8-64','M8-41');
 INSERT INTO "issue_dependencies" VALUES('M9-02','M9-01');
 INSERT INTO "issue_dependencies" VALUES('M9-03','M9-02');
 INSERT INTO "issue_dependencies" VALUES('M9-04','M9-02');
@@ -39091,6 +39092,7 @@ INSERT INTO "issues" VALUES('M8-60','M8','Upgrades priced by their measured valu
 INSERT INTO "issues" VALUES('M8-61','M8','Clan balance in points, honest bars and generated tables','["area:gameplay", "prio:P0", "size:M", "type:feature"]',NULL,'done','2026-12-27T11:32:45+00:00');
 INSERT INTO "issues" VALUES('M8-62','M8','M15 needs an escort, difficulty curve of the campaign','["area:gameplay", "prio:P1", "size:M", "type:feature"]',NULL,'done','2026-12-27T21:19:19+00:00');
 INSERT INTO "issues" VALUES('M8-63','M8','Balance qualification with statistical criteria','["area:gameplay", "prio:P1", "size:M", "type:infra"]',NULL,'done','2026-12-27T21:19:20+00:00');
+INSERT INTO "issues" VALUES('M8-64','M8','Photographs and engine power explain themselves','["area:ui", "prio:P1", "size:M", "type:feature"]',NULL,'in_progress','2026-12-27T22:51:58+00:00');
 CREATE TABLE meta (
     key   TEXT PRIMARY KEY,
     value TEXT NOT NULL
@@ -39347,6 +39349,7 @@ INSERT INTO "runs" VALUES(212,'M8-62','implementation','ssobol77/project-thread-
 INSERT INTO "runs" VALUES(213,'M8-63','implementation','ssobol77/project-thread-m2hn29','origin/main','842c4b905ed25983e5f1ec263cf86cc65d8b6a59c632701ced26ce7800c45f10',NULL,'claude','2026-12-27T15:50:40+00:00','2026-12-27T16:04:25+00:00','partial','Qualification tool with sequential, sign and equivalence tests; 24 missions pass Q1 and Q2, roles M04 M08 M19 M23 pass; clans T2/T3 and difficulty still open',NULL,NULL);
 INSERT INTO "runs" VALUES(214,'M8-62','implementation','ssobol77/project-thread-m2hn29','origin/experimental','ad10a47b7f7672465019a4d1a5488e099df4d67fe81b1f3b0ff50fed15b00d7e',NULL,'claude','2026-12-27T16:29:22+00:00','2026-12-27T21:19:19+00:00','done','M15/M03/M05 hunters keep to their own detection range, difficulty curve measured with 90 % intervals, nine missions retuned, all 19 combat missions inside the band of their act',NULL,NULL);
 INSERT INTO "runs" VALUES(215,'M8-63','implementation','ssobol77/project-thread-m2hn29','origin/experimental','ad10a47b7f7672465019a4d1a5488e099df4d67fe81b1f3b0ff50fed15b00d7e',NULL,'claude','2026-12-27T16:29:22+00:00','2026-12-27T21:19:20+00:00','done','Statistical balance qualification (missions, roles, clans, difficulty, type matrix); M19 passed by luck at first, corrected (radars 10 % gun damage, one night fighter) and confirmed on fresh seeds',NULL,NULL);
+INSERT INTO "runs" VALUES(216,'M8-64','implementation','ssobol77/project-thread-m2hn29',NULL,NULL,NULL,'claude','2026-12-27T22:51:58+00:00',NULL,NULL,'',NULL,NULL);
 CREATE TABLE symbols (
     path TEXT NOT NULL REFERENCES artifacts(path),
     name TEXT NOT NULL,
@@ -48531,5 +48534,5 @@ SELECT d.* FROM artifact_dependencies d
 LEFT JOIN artifacts a ON a.path = d.to_path AND a.status = 'active'
 WHERE a.path IS NULL;
 DELETE FROM "sqlite_sequence";
-INSERT INTO "sqlite_sequence" VALUES('runs',215);
+INSERT INTO "sqlite_sequence" VALUES('runs',216);
 COMMIT;

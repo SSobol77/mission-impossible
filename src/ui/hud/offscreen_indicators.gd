@@ -17,6 +17,8 @@ const ENEMY_RING: float = 20.0
 ## Half side of the bracket around a unit to destroy, and length of its arms.
 const TARGET_HALF: float = 30.0
 const TARGET_ARM: float = 13.0
+## Half width of the camera at a place to photograph.
+const PHOTO_HALF: float = 17.0
 const TARGET_SIGN: String = "✖"
 ## An objective marker this close to a marked unit is not drawn: the unit says it better.
 const POINT_AT_UNIT_M: float = 150.0
@@ -138,8 +140,13 @@ func _draw_shapes() -> void:
 		var level: float = 0.0 if flat else height
 		var world: Vector3 = Vector3(ground.x, level, ground.y)
 		var placed: Array = ThreatMarkers.place(camera, view, level, world)
-		var color: Color = HudContacts.color(HudContacts.Kind.OBJECTIVE)
-		if placed[1]:
+		var kind: HudContacts.Kind = contacts.point_kind(marker_id)
+		var color: Color = HudContacts.color(kind)
+		if placed[1] and kind == HudContacts.Kind.PHOTO:
+			var middle: Vector2 = placed[0]
+			PhotoMark.add(_batch, middle, PHOTO_HALF, color)
+			drawn += 1
+		elif placed[1]:
 			var at: Vector2 = placed[0]
 			var d: float = 12.0
 			var diamond: PackedVector2Array = [

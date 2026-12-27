@@ -20,6 +20,10 @@ enum Weapon { GUNS = 0, SECOND = 1, SPECIAL = 2 }
 var hold_toggle: HoldToggle = HoldToggle.new()
 ## Fed by `FlightPointer`; without it (duel lobby, tests) the mouse stays at rest.
 var mouse: MouseStick = MouseStick.new()
+## Moved by the keys + and - and by the mouse wheel.
+var lever: ThrustLever = ThrustLever.new()
+## The aircraft flown carries a recon camera, which PHOTO works (set by the owner of the source).
+var has_camera: bool = false
 var dead_zone: float = 0.15
 var armed: Weapon = Weapon.GUNS
 var response_exponent: float = 1.5
@@ -76,6 +80,7 @@ func poll(_tick: int) -> ControlIntent:
 	intent.fire_secondary = Input.is_action_pressed(InputActions.FIRE_SECONDARY)
 	intent.special = Input.is_action_pressed(InputActions.SPECIAL)
 	_apply_armed(intent)
+	intent.special = intent.special or (has_camera and Input.is_action_pressed(InputActions.PHOTO))
 	hold_toggle.sync_setting()
 	hold_toggle.apply(intent)
 	var pull: float = (
@@ -111,14 +116,18 @@ func _apply_armed(intent: ControlIntent) -> void:
 	intent.special = intent.special or (trigger and armed == Weapon.SPECIAL)
 
 
-## The throttle of a lever or the mouse wheel counts until a key or stick asks for another speed.
+## The lever of the keys and the mouse wheel counts unless it stands at cruise; then the lever of a flight stick does. A
+## spring-loaded stick or hat that asks for another speed takes over and returns to cruise.
 func _add_lever(intent: ControlIntent, throttle: float) -> void:
 	if absf(throttle) > dead_zone:
-		mouse.throttle = 0
+		lever.reset()
 		return
+	var more: int = int(Input.is_action_pressed(InputActions.THRUST_MORE))
+	var less: int = int(Input.is_action_pressed(InputActions.THRUST_LESS))
+	lever.drive(more - less, 1.0 / Engine.physics_ticks_per_second)
 	intent.steer.y = JoystickLayout.throttle() if _with_lever else 0.0
-	if mouse.throttle != 0:
-		intent.steer.y = float(mouse.throttle)
+	if not is_zero_approx(lever.value):
+		intent.steer.y = lever.value
 
 
 func _add_mouse(intent: ControlIntent) -> void:
@@ -134,6 +143,7 @@ func reset() -> void:
 	_loop_was_pressed = false
 	_manoeuvres.reset()
 	hold_toggle.reset()
+	lever.reset()
 	mouse.reset()
 
 
@@ -144,7 +154,7 @@ static func connected_gamepads() -> PackedInt32Array:
 
 ## Radial dead zone with rescaling, then a power curve on the magnitude (direction preserved).
 ## Components are clamped to [-1, 1] rather than the length to 1, so two keys held together
-## (e.g. W + A, raw length 1.41) still give full turn and full throttle.
+## (e.g. left + up, raw length 1.41) still give full turn and full throttle.
 static func shape_stick(raw: Vector2, zone: float, exponent: float) -> Vector2:
 	var length: float = raw.length()
 	if length <= zone or length <= 0.0:

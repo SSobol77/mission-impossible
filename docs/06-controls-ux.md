@@ -64,7 +64,7 @@
   | Intent | Flight stick (`InputActions.STICK`) | Mouse (`InputActions.MOUSE`) |
   |---|---|---|
   | Turn, climb / dive | Stick; pulled back = climb | Pointer sideways / above and below the middle; "invert" swaps up and down |
-  | Speed | Throttle lever (axis 4, 3 or off in Settings), or hat up / down | Wheel: fast, cruise, slow |
+  | Speed | Throttle lever (axis 4, 3 or off in Settings), or hat up / down | Wheel: engine lever, a fifth of the way per click |
   | Fire primary / secondary | Button 1 (trigger) / 2 | Left / right button |
   | Special / loop / view | Button 3 / 4 / 5 | Middle / back / forward button |
   | Weapon switch (M8-41) | Button 9 | — (key Q) |
@@ -72,9 +72,15 @@
   | Pause / hangar | Button 7 / 8 | Esc / H |
 
   - **Weapon switch (M8-41):** Q, X on a gamepad or button 9 arms the next weapon the aircraft carries (guns, bombs / missiles /
-    decoy, photo or flares) and "fire primary" then fires it (`DeviceInputSource.arm`). A trigger held during the change fires nothing
+    decoy or flares) and "fire primary" then fires it (`DeviceInputSource.arm`). A trigger held during the change fires nothing
     until it is released. Fire secondary and special keep their weapons. The mapping happens before the intent
     is recorded or sent, so replays and duels are not affected.
+  - **Camera key (M8-64):** C (A on a gamepad, button 3) held over a place takes the photograph and nothing else, so the camera is not
+    in the weapon switch. While photographs are missing, a plate above the switches names the key, lights up in reach and a line says
+    "hold C". Aircraft without the scout's camera show "automatic".
+  - **Engine lever (M8-64, `ThrustLever`):** + and - (also on the number pad) and the wheel move it: a tap or click = 20 % of the way
+    from cruise to an end, held = on and on. It stays where it is left; the keys stand at the ends of `ThrustGauge`. W and S are free.
+    A spring-loaded stick or hat that asks for another speed takes over and returns to cruise.
   - `JoystickLayout` takes a device for a flight stick by its name, or when the engine has no gamepad mapping for it; the
     setting "Device type" overrides that. Every other device keeps the gamepad layout. With a flight stick
     connected each device has bindings of its own, so a stick and a gamepad work side by side.
@@ -115,7 +121,9 @@
   ladder are added; a compass narrower than 300 units is hidden and the edge arrows return.
 - The radar lies inside the stick, 4 dp from the side and the bottom edge; pause and view stand 10 dp from the side edge. The inner ring (57 % of
   the radius) takes the stick; touches outside it are not consumed.
-- Off-screen target indicators at screen edges, colour-coded (red enemy, yellow objective, blue ally); they keep clear of texts and controls.
+- Off-screen target indicators at screen edges, colour-coded (red enemy or target, yellow place to reach or protect, blue ally); they keep clear of texts and controls.
+- Places to photograph (M8-64): a blue camera instead of a diamond in the view, on the radar and on the compass, on every device.
+  Photographs already taken and targets already destroyed lose their mark (`HudContacts.refresh_points`).
 - Units to destroy (M8-38): a tutorial step or a destroy objective marks its units (up to four, nearest first) with a red bracket and
   the distance at their real height, a red arrow at the edge while they are out of view, and a mark at the rim of the radar and on the
   compass at any distance.

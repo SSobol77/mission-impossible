@@ -40,6 +40,7 @@ var compact: bool = false:
 		sight_label.lines_scale = COMPACT_LINES if compact else 1.0
 
 var _photo: MapPhoto
+var _insets: Vector4 = Vector4.ZERO
 
 
 func _init() -> void:
@@ -52,6 +53,7 @@ func _init() -> void:
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	visibility_changed.connect(_photograph)
+	switches.resized_by_camera.connect(func() -> void: _place_corner(_insets))
 
 
 func bind(aircraft: Aircraft, contacts: HudContacts, camera: Camera3D, gunsight: HudGunsight) -> void:
@@ -60,6 +62,7 @@ func bind(aircraft: Aircraft, contacts: HudContacts, camera: Camera3D, gunsight:
 	horizon.aircraft = aircraft
 	altimeter.aircraft = aircraft
 	switches.aircraft = aircraft
+	switches.contacts = contacts
 	map.contacts = contacts
 	map.camera = camera
 	sight_label.contacts = contacts
@@ -92,6 +95,7 @@ func place(insets: Vector4, left_end: float, right_start: float) -> void:
 	altimeter.position = horizon.position + Vector2(0.0, HorizonDial.SIDE + DIAL_GAP)
 	map.size = map.custom_minimum_size
 	map.position = Vector2(size.x - insets.z - MAP_FROM_RIGHT, size.y * MAP_MIDDLE) - map.size * 0.5
+	_insets = insets
 	_place_corner(insets)
 
 
@@ -111,7 +115,7 @@ func _place_corner(insets: Vector4) -> void:
 		room = right - CORNER_GAP * 2.0 - PilotStatus.WIDTH - size.x * 0.5
 		switches.arrange(false, PilotStatus.WIDTH)
 		switches.position = Vector2(
-			right - CORNER_GAP - PilotStatus.WIDTH, foot - height - PilotSwitch.FULL.y - CORNER_GAP
+			right - CORNER_GAP - PilotStatus.WIDTH, foot - height - switches.size.y - CORNER_GAP
 		)
 	var width: float = clampf(room * 2.0, ThrustGauge.NARROWEST, ThrustGauge.WIDEST)
 	gauge.size = Vector2(width, ThrustGauge.HEIGHT)

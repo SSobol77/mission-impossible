@@ -44,14 +44,7 @@ func test_rest_waits_for_the_next_movement() -> void:
 	assert_bool(_mouse.is_active).is_true()
 
 
-func test_wheel_has_three_notches_and_a_disabled_mouse_does_nothing() -> void:
-	for i: int in 3:
-		_mouse.scroll(1)
-	assert_int(_mouse.throttle).is_equal(1)
-	_mouse.scroll(-1)
-	assert_int(_mouse.throttle).is_equal(0)
+func test_a_disabled_mouse_does_nothing() -> void:
 	_mouse.enabled = false
-	_mouse.scroll(1)
 	_mouse.point(Vector2.ZERO, SCREEN)
-	assert_int(_mouse.throttle).is_equal(0)
 	assert_vector(_mouse.deflection()).is_equal(Vector2.ZERO)

@@ -884,3 +884,15 @@ depends: M8-61
 - [x] `tools/balance_qualify.py` tests missions (with and without the player), roles, clans and difficulty; its statistics have unit tests.
 - [x] docs/16 defines the criteria, the method and the results of all 24 missions and three clan tiers, including what failed or stays undecided.
 - [x] Changes of the scripted pilot are separated from changes of the game (2 x 2 for M12).
+
+## [M8-64] Photographs and engine power explain themselves
+labels: type:feature, area:ui, prio:P1, size:M
+depends: M8-41
+
+**Scope:** Owner feedback from flying M01 on Linux: places to photograph look like targets, nobody says which key takes the photograph, the camera is mixed with the weapons, and the engine keys are not shown.
+
+**Acceptance criteria**
+- [x] Places to photograph are marked with a blue camera, targets to destroy in red; a finished photograph loses its mark.
+- [x] The camera has its own key (C), is no longer in the weapon switch, and the HUD names the key and says when to hold it.
+- [x] + and - (also on the number pad) set the engine power, which stays; the keys stand on the engine gauge.
+- [x] Help and tutorial texts in all languages name the new keys.

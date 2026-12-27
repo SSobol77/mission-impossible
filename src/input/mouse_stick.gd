@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Flight with the mouse (M8-24, docs/06-controls-ux.md §1): the aircraft turns and climbs towards the pointer, the
-## further it is from the middle of the screen the harder. The wheel moves the throttle between slow, cruise and fast.
+## further it is from the middle of the screen the harder. The wheel moves the `ThrustLever`.
 ##
 ## The mouse has no effect until it is moved, and lets go again as soon as another device flies (`rest()`), so a
 ## pointer that lies somewhere on the screen never disturbs keyboard or joystick. Pure logic: the UI feeds the events
@@ -23,8 +23,6 @@ var inverted: bool = false
 var is_active: bool = false
 ## Pointer relative to the middle of the screen in screen heights.
 var offset: Vector2 = Vector2.ZERO
-## -1 slow, 0 cruise, +1 fast.
-var throttle: int = 0
 
 var _rest_offset: Vector2 = Vector2.INF
 
@@ -40,12 +38,6 @@ func point(at: Vector2, screen: Vector2) -> void:
 		is_active = true
 
 
-## One notch of the wheel: +1 faster, -1 slower.
-func scroll(step: int) -> void:
-	if enabled:
-		throttle = clampi(throttle + step, -1, 1)
-
-
 ## Lets go of the aircraft until the mouse moves again.
 func rest() -> void:
 	is_active = false
@@ -55,7 +47,6 @@ func rest() -> void:
 func reset() -> void:
 	is_active = false
 	_rest_offset = Vector2.INF
-	throttle = 0
 
 
 ## Turn (x) and climb (y, up = positive) in [-1, 1].

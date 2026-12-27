@@ -21,8 +21,13 @@ func test_lever_has_three_zones_and_forward_is_fast() -> void:
 	assert_float(JoystickLayout.lever_notch(0.9)).is_equal(-1.0)
 
 
+## The engine is the exception (M8-64): keys move a lever of their own, sticks have a real one or spring back.
 func test_both_layouts_bind_every_action() -> void:
+	var by_keys: Array[StringName] = [InputActions.THRUST_MORE, InputActions.THRUST_LESS]
+	var by_sticks: Array[StringName] = [InputActions.THROTTLE_UP, InputActions.THROTTLE_DOWN]
 	for action: StringName in InputActions.all():
-		assert_bool(InputActions.KEYS.has(action)).is_true()
+		assert_bool(InputActions.KEYS.has(action)).is_equal(not by_sticks.has(action))
+		if by_keys.has(action):
+			continue
 		assert_bool(InputActions.PAD.has(action)).is_true()
 		assert_bool(InputActions.STICK.has(action)).is_true()
