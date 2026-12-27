@@ -287,6 +287,9 @@ button frames out of that picture without their texts; every text is a live labe
   `TIGHT_HEIGHT` and `SMALL_HEIGHT` units the gaps and the heading shrink so that the menu fits without scrolling.
 - Narrower than `SIDE_BY_SIDE_WIDTH` units the emblem stands above the column. Wide pages (Help, Credits, Settings) move it aside and never
   cover it.
+- Fire (M8-46): `MenuFire` (`src/ui/menu_fire.gd`, `menu_fire.gdshader`) draws flames at the lower edge and rising sparks between the background
+  and everything else, also behind Multiplayer and the campaign end. It is one full-screen pass without particles: 3, 4 or 5 sheets of
+  sparks on low, medium and high quality, no flicker with "reduce flashes". The background picture itself has no sparks.
 - `Continue` has the focus when the menu opens; the yellow focus ring appears with the first key or gamepad input.
 
 ## Campaign map, briefing and hangar

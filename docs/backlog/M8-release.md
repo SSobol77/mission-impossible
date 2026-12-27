@@ -672,3 +672,15 @@ one line or be replaced with a shorter one.
 - [x] The Russian buttons to join, connect and skip have shorter texts; the aircraft list of the hangar fits its longest word.
 - [x] The layout probe reports every word that breaks inside a button or label.
 - [x] All screens pass that check in English, Polish and Russian on a computer, a phone and a 4:3 screen.
+
+## [M8-46] Burning fire and rising sparks in the menus
+labels: type:feature, area:ui, prio:P2, size:S
+depends: M8-45
+
+**Scope:** Owner request: real shaders in the menu, sparks of a burning fire. The background picture had painted, motionless sparks.
+
+**Acceptance criteria**
+- [x] One shader draws flames at the lower edge and sparks that rise, drift, twinkle and burn out, in the main menu, multiplayer and the campaign end.
+- [x] The background picture has no painted sparks any more.
+- [x] The fire stays behind the emblem, buttons and texts and takes no input.
+- [x] Fewer sparks on low graphics quality; steady light with "reduce flashes".
