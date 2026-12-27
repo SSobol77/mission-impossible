@@ -130,7 +130,7 @@ func test_turntable_turns_zooms_and_spins() -> void:
 ## At the largest zoom no part of the turning aircraft leaves the 3D view, which is as large as the screen (M8-23).
 func _assert_model_is_whole(stage: HangarStage) -> void:
 	assert_vector(stage.size).is_equal(stage.get_parent_control().size)
-	var camera: Camera3D = stage.find_children("*", "Camera3D", true, false)[0]
+	var camera: Camera3D = (stage.get_child(0) as SubViewport).get_camera_3d()
 	var view: Rect2 = Rect2(Vector2.ZERO, stage.size).grow(2.0)
 	for i: int in 12:
 		stage.turn(30.0 / HangarStage.DRAG_DEG_PER_UNIT)
@@ -161,13 +161,15 @@ func test_a_confined_model_stays_in_the_free_space() -> void:
 	var room: Rect2 = free.grow(HangarStage.CONFINED_GAP + 1.0)
 	for id: String in ["scout_t1", "scout_t3", "fighter_t1", "fighter_t2", "bomber_t1", "bomber_t3"]:
 		var def: AircraftDef = load("res://content/aircraft/blue_%s.tres" % id)
-		stage.show_model(def.model_scene)
+		stage.show_model(def.model_scene, def.gear_scene, def.parked_pitch_deg)
+		var wheels: Node = stage.model.find_child(String(AircraftVisual.GEAR_NAME), true, false)
+		assert_bool(wheels != null).is_equal(def.gear_scene != null)
 		for i: int in 20:
 			stage.zoom_by(HangarStage.ZOOM_STEP)
 		# Projection follows the interpolated camera, which arrives a few physics ticks later.
 		for i: int in 3:
 			await get_tree().physics_frame
-		var camera: Camera3D = stage.find_children("*", "Camera3D", true, false)[0]
+		var camera: Camera3D = (stage.get_child(0) as SubViewport).get_camera_3d()
 		var outside: int = 0
 		for turn: int in 12:
 			stage.turn(30.0 / HangarStage.DRAG_DEG_PER_UNIT)
