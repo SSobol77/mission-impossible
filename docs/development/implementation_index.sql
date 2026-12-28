@@ -44771,6 +44771,7 @@ INSERT INTO "runs" VALUES(230,'M8-77','implementation','ssobol77/project-thread-
 INSERT INTO "runs" VALUES(231,'M8-78','implementation','ssobol77/project-thread-m2hn29','origin/experimental','53daba488f90f12ddc07677ba32e9655b9286b3a6b5beac825e58d7aa1c9982f',NULL,'claude','2026-12-28T19:47:25+00:00','2026-12-28T21:47:03+00:00','done','Real flight physics for pilots, flight assistant, lower turn rates, missions balanced again, duel protocol 7',NULL,NULL);
 INSERT INTO "runs" VALUES(232,'M8-79','implementation','ssobol77/project-thread-m2hn29','origin/experimental','53daba488f90f12ddc07677ba32e9655b9286b3a6b5beac825e58d7aa1c9982f',NULL,'claude','2026-12-28T19:47:25+00:00','2026-12-28T21:47:04+00:00','done','One target for guns, sight and missiles; next target key; sight at target distance; task line',NULL,NULL);
 INSERT INTO "runs" VALUES(233,'M8-80','implementation','ssobol77/project-thread-m2hn29','origin/experimental','42ef3e4960bd97efccc3423160be9dd69ebba4609d69df5b1eed8f282432fd30',NULL,'claude','2026-12-28T22:35:26+00:00','2026-12-28T22:52:44+00:00','done','Pilot keeps the controls at the floor of the automatic pull-up and at the edge; protocol 8',860,0);
+INSERT INTO "runs" VALUES(234,NULL,'maintenance','ssobol77/project-thread-m2hn29',NULL,'2cd18b1d6a0b41d631035aa77fd6d6a0055cc84592b6f123818833036fd96885',NULL,'claude','2026-12-28T22:53:20+00:00','2026-12-28T22:53:20+00:00','done','Correction of run 233: its count of 860 passed tests was not counted. Counted from the logs: 1248 gdUnit4 test cases passed, 0 failed',NULL,NULL);
 CREATE TABLE symbols (
     path TEXT NOT NULL REFERENCES artifacts(path),
     name TEXT NOT NULL,
@@ -54476,5 +54477,5 @@ SELECT d.* FROM artifact_dependencies d
 LEFT JOIN artifacts a ON a.path = d.to_path AND a.status = 'active'
 WHERE a.path IS NULL;
 DELETE FROM "sqlite_sequence";
-INSERT INTO "sqlite_sequence" VALUES('runs',233);
+INSERT INTO "sqlite_sequence" VALUES('runs',234);
 COMMIT;
