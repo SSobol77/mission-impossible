@@ -121,8 +121,12 @@ func refresh() -> void:
 		device.has_camera = has_camera(aircraft)
 	_refresh_camera()
 	var helped: bool = aircraft.last_intent.assist
-	assist_switch.show_choice(_picture("stick_knob"), tr("HUD_ASSIST_ON" if helped else "HUD_ASSIST_OFF"))
-	assist_switch.is_lit = helped
+	# Without the assistant the autopilot still turns back at the edge of the area and ends a dive: say who is flying.
+	var airframe: AirframeDynamics = aircraft.flight.airframe
+	var rescues: bool = not helped and airframe != null and airframe.is_automatic and not aircraft.is_destroyed()
+	var state: String = "HUD_ASSIST_RESCUE" if rescues else ("HUD_ASSIST_ON" if helped else "HUD_ASSIST_OFF")
+	assist_switch.show_choice(_picture("stick_knob"), tr(state))
+	assist_switch.is_lit = helped or rescues
 	var behind: bool = FlightView.chosen() == CameraRig.View.BEHIND
 	view_switch.show_choice(_picture("icon_view"), tr("HUD_VIEW_BEHIND" if behind else "HUD_VIEW_ABOVE"))
 	# A copy: `assign` below would write into the constant.

@@ -8,6 +8,7 @@ const HEAVY_BOMBER: String = "res://content/aircraft/blue_condor_t1.tres"
 
 var _def: AircraftDef
 var _fm: FlightModel
+var _area: MissionBoundsDef = load("res://content/missions/test_flight/bounds.tres")
 
 
 func before_test() -> void:
@@ -186,3 +187,51 @@ func test_restored_motion_continues_every_figure_exactly() -> void:
 			_fm.step(start, DT)
 			copy.step(start, DT)
 		assert_bool(FlightMotion.of(copy).matches(FlightMotion.of(_fm), 0.05)).is_true()
+
+
+func test_the_pilot_keeps_the_controls_low_over_the_ground_with_the_guard_on() -> void:
+	_fm.guard = true
+	_fm.reset(Vector2.ZERO, 0.0, AltitudeBand.Band.LOW)
+	_fly(_intent(0.0, 0.0), 1.0)
+	_fly(_intent(1.0, 0.0), 0.5)
+	assert_float(_fm.bank).is_greater(25.0)
+	_fm.reset(Vector2.ZERO, 0.0, AltitudeBand.Band.LOW)
+	_fly(_intent(0.0, 1.0), 1.0)
+	assert_float(_fm.vertical_speed).is_greater(10.0)
+
+
+func test_level_turns_low_over_the_ground_belong_to_the_pilot() -> void:
+	_fm.guard = true
+	_fm.reset(Vector2.ZERO, 0.0, AltitudeBand.Band.LOW)
+	_fly(_intent(1.0, 0.0), 0.4)
+	_fly(_intent(0.0, 0.6), 2.0)
+	assert_float(_fm.bank).is_greater(20.0)
+	assert_float(wrapf(_fm.heading, -180.0, 180.0)).is_greater(20.0)
+
+
+func test_the_pilot_keeps_the_controls_along_the_edge_of_the_area() -> void:
+	_fm.bounds = _area
+	_fm.reset(Vector2(1950.0, 0.0), 0.0)
+	_fly(_intent(0.0, 0.0), 1.0)
+	assert_float(_fm.bank).is_between(-3.0, 3.0)
+	_fly(_intent(-1.0, 0.0), 0.5)
+	assert_float(_fm.bank).is_less(-25.0)
+
+
+func test_at_the_edge_the_aircraft_turns_back_and_returns_the_controls() -> void:
+	for path: String in [FIGHTER, HEAVY_BOMBER]:
+		for heading: float in [90.0, 50.0, 130.0]:
+			_use(path)
+			_fm.bounds = _area
+			_fm.reset(Vector2(1500.0, 0.0), heading)
+			var warned: float = -1.0
+			var taken: float = -1.0
+			for i: int in 60 * 20:
+				_fm.step(_intent(0.0, 0.0), DT)
+				if _fm.in_warning_zone and warned < 0.0:
+					warned = i * DT
+				if _fm.airframe.is_automatic and taken < 0.0:
+					taken = i * DT
+				assert_float(_fm.bounds.edge_distance(Vector2(_fm.position.x, _fm.position.z))).is_greater(0.0)
+			assert_float(taken - warned).is_greater(1.5)
+			assert_bool(_fm.airframe.is_automatic).is_false()
