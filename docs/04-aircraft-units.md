@@ -202,36 +202,38 @@ and RTB keep their priority. Aircraft machine guns (`twin_mg`, `light_mg`) hit g
 ## 3. Ground units
 
 <!-- balance:units -->
-| Unit (`id`) | Kind | HP | Armour | Gun damage that gets through | Weapon |
-|---|---|---|---|---|---|
-| `blue_aa_gun` | AA gun | 80 | 0 | 100 % | `flak_gun` |
-| `blue_airfield` | structure | 1200 | 10 | 60 % | — |
-| `blue_depot` | structure | 400 | 8 | 60 % | — |
-| `blue_factory` | structure | 900 | 12 | 60 % | — |
-| `blue_light_tank` | tank | 140 | 4 | 100 % | — |
-| `blue_truck` | vehicle | 40 | 0 | 100 % | — |
-| `red_aa_gun` | AA gun | 80 | 0 | 100 % | `flak_gun` |
-| `red_airfield` | structure | 1200 | 10 | 60 % | — |
-| `red_apc` | tank | 203 | 1 | 150 % | — |
-| `red_bridge_span` | structure | 480 | 10 | 60 % | — |
-| `red_cargo_ship` | structure | 260 | 8 | 60 % | — |
-| `red_coastal_bunker` | structure | 260 | 12 | 60 % | — |
-| `red_cooling_tower` | structure | 300 | 5 | 30 % | — |
-| `red_depot` | structure | 400 | 8 | 60 % | — |
-| `red_factory` | structure | 900 | 12 | 60 % | — |
-| `red_fuel_tank` | structure | 120 | 5 | 16 % | — |
-| `red_harbour_crane` | structure | 220 | 4 | 30 % | — |
-| `red_heavy_tank` | tank | 220 | 10, guns 2 | 75 % | — |
-| `red_hq_command` | structure | 320 | 6 | 30 % | — |
-| `red_hq_comms` | structure | 200 | 4 | 30 % | — |
-| `red_hq_power` | structure | 260 | 5 | 30 % | — |
-| `red_patrol_boat` | vehicle | 90 | 3 | 100 % | — |
-| `red_production_hall` | structure | 420 | 8 | 60 % | — |
-| `red_radar` | radar | 120 | 2 | 10 % | — |
-| `red_sam_site` | SAM | 150 | 4 | 30 % | `sam_missile` |
-| `red_supply_wagon` | vehicle | 130 | 2 | 100 % | — |
-| `red_truck` | vehicle | 40 | 0 | 100 % | — |
-| `red_tunnel_gate` | structure | 240 | 6 | 30 % | — |
+| Unit (`id`) | Kind | HP | Armour | Gun damage that gets through | Bomb damage | Weapon |
+|---|---|---|---|---|---|---|
+| `blue_aa_gun` | AA gun | 80 | 0 | 100 % | 100 % | `flak_gun` |
+| `blue_airfield` | structure | 1200 | 10 | 60 % | 100 % | — |
+| `blue_depot` | structure | 400 | 8 | 60 % | 100 % | — |
+| `blue_factory` | structure | 900 | 12 | 60 % | 100 % | — |
+| `blue_light_tank` | tank | 140 | 4 | 100 % | 100 % | — |
+| `blue_truck` | vehicle | 40 | 0 | 100 % | 100 % | — |
+| `red_aa_gun` | AA gun | 80 | 0 | 100 % | 100 % | `flak_gun` |
+| `red_airfield` | structure | 1200 | 10 | 60 % | 100 % | — |
+| `red_apc` | tank | 203 | 1 | 150 % | 100 % | — |
+| `red_beach_tank` | tank | 220 | 10, guns 2 | 30 % | 100 % | — |
+| `red_bridge_span` | structure | 480 | 10 | 60 % | 100 % | — |
+| `red_cargo_ship` | structure | 260 | 8 | 60 % | 100 % | — |
+| `red_coastal_bunker` | structure | 260 | 12 | 60 % | 100 % | — |
+| `red_cooling_tower` | structure | 300 | 5 | 30 % | 100 % | — |
+| `red_depot` | structure | 400 | 8 | 60 % | 100 % | — |
+| `red_factory` | structure | 900 | 12 | 60 % | 100 % | — |
+| `red_fuel_tank` | structure | 120 | 5 | 16 % | 100 % | — |
+| `red_harbour_crane` | structure | 220 | 4 | 30 % | 100 % | — |
+| `red_heavy_tank` | tank | 220 | 10, guns 2 | 30 % | 300 % | — |
+| `red_hq_command` | structure | 320 | 6 | 30 % | 100 % | — |
+| `red_hq_comms` | structure | 200 | 4 | 30 % | 100 % | — |
+| `red_hq_power` | structure | 260 | 5 | 30 % | 100 % | — |
+| `red_patrol_boat` | vehicle | 90 | 3 | 100 % | 100 % | — |
+| `red_production_hall` | structure | 420 | 8 | 60 % | 100 % | — |
+| `red_radar` | radar | 120 | 2 | 10 % | 100 % | — |
+| `red_sam_site` | SAM | 150 | 4 | 30 % | 100 % | `sam_missile` |
+| `red_siege_tank` | tank | 220 | 10 | 50 % | 100 % | — |
+| `red_supply_wagon` | vehicle | 130 | 2 | 100 % | 100 % | — |
+| `red_truck` | vehicle | 40 | 0 | 100 % | 100 % | — |
+| `red_tunnel_gate` | structure | 240 | 6 | 30 % | 100 % | — |
 <!-- /balance -->
 
 **Hardened targets (M8-57).** `GroundUnitDef.bullet_factor` is the share of a gun round that gets through after armour.
@@ -242,10 +244,14 @@ units at each other are not affected.
 
 **Tanks from above (M8-75).** `GroundUnitDef.roof_armor` is the armour that the gun rounds of aircraft meet; without a value it is
 `armor`. The heavy tank has a thin roof: before, a round of the twin gun did half a point of damage to it, so a pilot without
-bombs had nothing to fight with. Now it takes about 50 hits of that gun, one to three passes. Bombs, missiles and tank shells
-meet the full armour, so a battle between tanks goes on as before.
+bombs had nothing to fight with. Now nine seconds of hits with that gun stop it, about three passes. Bombs, missiles and tank shells
+meet the full armour, so a battle between tanks goes on as before. A bomb that lands within seven metres destroys a heavy tank
+(`GroundUnitDef.bomb_factor` 3), so the bombs of a bomber reach further and it stays the fastest aircraft of M03. The tank of the
+beach in M12 (`red_beach_tank`, a mission for fighters) has the same roof and no such weakness. The column of M23 is made of siege tanks (`red_siege_tank`) with
+the same armour on all sides: with thin roofs the fighter finished that bomber mission in 177 s, the bomber in 358 s. There are
+enough bombs for it: three of its tanks and the six trucks fulfil the task.
 
-- `red_apc` (M8-59) is the armoured carrier of the beach defence: guns stop it in one pass, a heavy tank in one to three.
+- `red_apc` (M8-59) is the armoured carrier of the beach defence: guns stop it in one pass, a heavy tank in about three.
 - A destroyed truck delays the next wave of its side; the radar station shortens the lock of the SAM sites near it.
 - Structures (`STRUCTURE`): fuel tanks M04, production halls and cooling tower M08, bridge spans M10 (2 of 3 must fall),
   bunkers M12, ships and crane M14, tunnel gate M17, HQ parts M20. The supply train of M06 and the patrol boats of M14 are

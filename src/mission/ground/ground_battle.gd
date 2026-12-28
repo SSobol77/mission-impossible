@@ -341,6 +341,7 @@ func spawn_unit(def: GroundUnitDef, team: Team.Faction, lane: int, distance: flo
 	_in_use[slot] = 1
 	var health: Health = _health[slot]
 	health.configure(float(def.max_hp), float(def.armor), team, def.bullet_factor, float(def.bullet_armor()))
+	health.bomb_factor = def.bomb_factor
 	var ground: Vector2 = Vector2(_pos[slot].x, _pos[slot].z)
 	var target: CombatTarget = CombatTarget.new(health, def.collision_radius, AltitudeBand.Band.LOW, ground)
 	target.is_ground = true

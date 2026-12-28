@@ -33,6 +33,8 @@ const MIN_DAMAGE: float = 1.0
 @export_range(0.05, 2.0) var bullet_factor: float = 1.0
 ## Armour that gun rounds meet (`GroundUnitDef.roof_armor`); -1 = `armor`.
 @export_range(-1.0, 100.0) var bullet_armor: float = -1.0
+## Multiplies what a bomb does after armour (`GroundUnitDef.bomb_factor`).
+@export_range(0.05, 5.0) var bomb_factor: float = 1.0
 @export var team: Team.Faction = Team.Faction.NEUTRAL
 ## Per-mission setting (MissionDef); off by default.
 @export var friendly_fire: bool = false
@@ -98,6 +100,8 @@ func apply_damage(info: DamageInfo) -> float:
 	var effective: float = maxf(raw if info.ignores_armor else raw - plate, MIN_DAMAGE)
 	if is_bullet:
 		effective *= bullet_factor
+	elif info.is_bomb:
+		effective *= bomb_factor
 	var applied: float = minf(effective, current)
 	_hp = current - applied
 	var killed: bool = _hp <= 0.0

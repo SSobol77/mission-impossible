@@ -29,7 +29,7 @@ STORES = {"ir_missile": "IR", "radar_missile": "radar", "bomb_250": "bombs", "gl
 
 # Defaults of the resource classes for properties that a .tres file leaves out.
 AIRCRAFT_DEFAULTS = {"power_scale": 1.0, "armor": 0.0, "secondary_ammo": 0.0, "special_charges": 0.0}
-UNIT_DEFAULTS = {"armor": 0.0, "bullet_factor": 1.0, "kind": 0.0, "max_hp": 80.0, "roof_armor": -1.0}
+UNIT_DEFAULTS = {"armor": 0.0, "bullet_factor": 1.0, "kind": 0.0, "max_hp": 80.0, "roof_armor": -1.0, "bomb_factor": 1.0}
 WEAPON_DEFAULTS = {"kind": 0.0, "blast_radius_m": 0.0, "damage": 8.0, "fire_rate": 14.0, "range_m": 650.0}
 
 Props = dict[str, float | str]
@@ -95,8 +95,9 @@ def unit_table() -> str:
         armour = num(p["armor"]) if roof < 0 else f"{num(p['armor'])}, guns {num(roof)}"
         rows.append([f"`{path.stem}`", UNIT_KINDS[int(float(p["kind"]))], num(p["max_hp"]), armour,
                      f"{round(float(p['bullet_factor']) * 100)} %",
+                     f"{round(float(p['bomb_factor']) * 100)} %",
                      f"`{p['weapon_id']}`" if p.get("weapon_id") else "—"])
-    return table(["Unit (`id`)", "Kind", "HP", "Armour", "Gun damage that gets through", "Weapon"], rows)
+    return table(["Unit (`id`)", "Kind", "HP", "Armour", "Gun damage that gets through", "Bomb damage", "Weapon"], rows)
 
 
 def drone_table() -> str:

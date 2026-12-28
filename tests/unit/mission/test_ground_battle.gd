@@ -291,7 +291,7 @@ func test_view_draws_every_unit_type_of_a_wave_with_its_own_model() -> void:
 	view.bind(gb)
 	view.refresh(1.0, Vector3.INF)
 	assert_int(view.drawn_count).is_equal(gb.active_slots().size())
-	var tank: GroundUnitDef = load(RED_TANK) as GroundUnitDef
+	var tank: GroundUnitDef = load("res://content/units/red_beach_tank.tres") as GroundUnitDef
 	var carrier: GroundUnitDef = load("res://content/units/red_apc.tres") as GroundUnitDef
 	var waves: int = gb.lane_count() * gb.definition.initial_waves
 	assert_int(view.drawn_of(Team.Faction.RED, tank)).is_equal(waves)

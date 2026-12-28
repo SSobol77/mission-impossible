@@ -47,7 +47,7 @@ func test_guns_go_for_vehicles_they_can_stop() -> void:
 	var fighter: AircraftDef = load("res://content/aircraft/blue_fighter_t3.tres") as AircraftDef
 	var gun: WeaponDef = load(Aircraft.WEAPON_PATH % fighter.primary_weapon_id) as WeaponDef
 	var apc: GroundUnitDef = load("res://content/units/red_apc.tres") as GroundUnitDef
-	var heavy: GroundUnitDef = load("res://content/units/red_heavy_tank.tres") as GroundUnitDef
+	var heavy: GroundUnitDef = load("res://content/units/red_siege_tank.tres") as GroundUnitDef
 	assert_bool(StrikeInputSource.guns_hurt(gun, fighter.power_scale, apc)).is_true()
 	assert_bool(StrikeInputSource.guns_hurt(gun, fighter.power_scale, heavy)).is_false()
 	assert_bool(StrikeInputSource.guns_hurt(null, 1.0, apc)).is_false()

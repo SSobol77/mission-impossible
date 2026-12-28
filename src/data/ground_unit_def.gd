@@ -22,6 +22,8 @@ enum Kind { AA_GUN = 0, SAM = 1, RADAR = 2, TANK = 3, TRUCK = 4, STRUCTURE = 5 }
 ## Armour that meets the gun rounds of an aircraft (M8-75): from above a tank shows its thin roof and the engine grille.
 ## -1 = the same as `armor`. Bombs, missiles and the shells of other vehicles meet `armor`.
 @export_range(-1, 100) var roof_armor: int = -1
+## Multiplies what a bomb does after armour (M8-75): one that lands on a tank destroys it.
+@export_range(0.05, 5.0, 0.05) var bomb_factor: float = 1.0
 @export_range(0.5, 200.0, 0.1, "suffix:m") var collision_radius: float = 3.0
 
 @export_group("Weapon")

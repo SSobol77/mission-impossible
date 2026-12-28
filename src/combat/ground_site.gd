@@ -64,6 +64,7 @@ func _ready() -> void:
 		definition.bullet_factor,
 		float(definition.bullet_armor())
 	)
+	health.bomb_factor = definition.bomb_factor
 	health.died.connect(_on_died)
 	var ground_pos: Vector2 = Vector2(global_position.x, global_position.z)
 	combat_target = CombatTarget.new(health, definition.collision_radius, AltitudeBand.Band.LOW, ground_pos)

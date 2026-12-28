@@ -13,6 +13,8 @@ var type: Type
 var source_team: Team.Faction
 ## True for weapons whose damage is not reduced by armour (`WeaponDef.ignores_armor`).
 var ignores_armor: bool = false
+## True for a bomb of an aircraft (`GroundUnitDef.bomb_factor`); tank shells explode too, but are none.
+var is_bomb: bool = false
 ## Weak reference to the shooter so a pending hit never keeps a destroyed node alive.
 var _source_ref: WeakRef
 
