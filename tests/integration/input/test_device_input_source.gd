@@ -5,10 +5,13 @@ var _src: DeviceInputSource
 
 
 func before_test() -> void:
+	# The raw stick; how it moves is tested in tests/unit/input/test_stick_smoother.gd.
+	Settings.set_value(&"controls", &"stick_smoothing", 0.0)
 	_src = DeviceInputSource.new()
 
 
 func after_test() -> void:
+	Settings.set_value(&"controls", &"stick_smoothing", 0.6)
 	for action: StringName in InputActions.all():
 		Input.action_release(action)
 

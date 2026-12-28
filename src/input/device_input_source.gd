@@ -7,7 +7,7 @@
 ## edge-triggered shortcut. Keyboard keys give full deflection, unaffected
 ## by the curve. Gamepads are hot-pluggable: bindings use all devices, and connection changes are
 ## reported through `devices_changed` and EventLog. The lever of a flight stick and the mouse (`MouseStick`) fly while
-## keys and sticks are at rest (M8-24).
+## keys and sticks are at rest (M8-24). `StickSmoother` turns every jump of the stick into a movement (M8-72).
 class_name DeviceInputSource
 extends InputSource
 
@@ -33,6 +33,7 @@ var _loop_was_pressed: bool = false
 ## The weapon was changed with the trigger held: nothing fires before it is released.
 var _trigger_waits: bool = false
 var _manoeuvres: ManoeuvreStick = ManoeuvreStick.new()
+var _smoother: StickSmoother = StickSmoother.new()
 
 
 func _init() -> void:
@@ -94,6 +95,8 @@ func poll(_tick: int) -> ControlIntent:
 	_manoeuvres.apply(intent)
 	_add_lever(intent, raw.y)
 	_add_mouse(intent)
+	_smoother.sync_setting()
+	_smoother.apply(intent)
 	return intent.sanitize()
 
 
@@ -142,6 +145,7 @@ func _add_mouse(intent: ControlIntent) -> void:
 func reset() -> void:
 	_loop_was_pressed = false
 	_manoeuvres.reset()
+	_smoother.reset()
 	hold_toggle.reset()
 	lever.reset()
 	mouse.reset()

@@ -29,6 +29,8 @@ var point_kinds: Dictionary[StringName, Kind] = {}
 var point_numbers: Dictionary[StringName, int] = {}
 ## Living units that the active objectives ask to destroy, nearest first, at most `MAX_OBJECTIVE_UNITS` (M8-38).
 var objective_units: Array[Node3D] = []
+## All of them, however many (M8-73): their frames are red.
+var wanted_units: Array[Node3D] = []
 
 var _spawner: Spawner
 
@@ -41,6 +43,7 @@ func bind_spawner(spawner: Spawner) -> void:
 		func(unit: Node3D, _group: StringName) -> void:
 			units.erase(unit)
 			objective_units.erase(unit)
+			wanted_units.erase(unit)
 	)
 
 
@@ -48,6 +51,7 @@ func bind_spawner(spawner: Spawner) -> void:
 ## and target markers of destroy objectives.
 func refresh_objective_units(runtimes: Array[ObjectiveRuntime]) -> void:
 	objective_units.clear()
+	wanted_units.clear()
 	if _spawner == null or player == null:
 		return
 	var groups: Array[StringName] = []
@@ -74,6 +78,7 @@ func refresh_objective_units(runtimes: Array[ObjectiveRuntime]) -> void:
 		func(a: Node3D, b: Node3D) -> bool:
 			return from.distance_squared_to(unit_position(a)) < from.distance_squared_to(unit_position(b))
 	)
+	wanted_units.assign(found)
 	objective_units.assign(found.slice(0, MAX_OBJECTIVE_UNITS))
 
 

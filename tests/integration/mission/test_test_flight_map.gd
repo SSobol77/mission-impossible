@@ -51,8 +51,9 @@ func test_sandbox_flies_with_keyboard_actions() -> void:
 	event.pressed = false
 	Input.parse_input_event(event)
 	Input.flush_buffered_events()
-	# One second of full right turn at cruise speed (110 deg/s) from heading 0; the turn builds up over about 0.1 s.
-	assert_float(sandbox.aircraft.flight.heading).is_between(90.0, 110.0)
+	# One second of full right turn at cruise speed (110 deg/s) from heading 0; the stick needs about half a second to
+	# get there (M8-72) and the turn about 0.1 s.
+	assert_float(sandbox.aircraft.flight.heading).is_between(55.0, 90.0)
 
 
 func test_river_receives_shadows_without_casting_the_bed_onto_the_water() -> void:

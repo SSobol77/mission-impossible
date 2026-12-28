@@ -44,6 +44,8 @@ const DEFAULTS: Dictionary = {
 		&"touch_opacity": 1.0,
 		&"left_handed": false,
 		&"stick_dead_zone": 0.12,
+		## How gradually the stick of a pilot moves (M8-72, `StickSmoother`): 0 = direct, 1 = softest.
+		&"stick_smoothing": 0.6,
 		&"gamepad_dead_zone": 0.15,
 		&"gamepad_response_exponent": 1.5,
 		## Joysticks and gamepads (M8-24); layout: auto, stick, gamepad; throttle: axis_3, axis_4, off (`JoystickLayout`).

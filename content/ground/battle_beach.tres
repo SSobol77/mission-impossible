@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://src/data/ground_battle_def.gd" id="1_def"]
 [ext_resource type="Resource" path="res://content/units/blue_light_tank.tres" id="2_bt"]
 [ext_resource type="Resource" path="res://content/units/blue_truck.tres" id="3_btr"]
-[ext_resource type="Resource" path="res://content/units/red_heavy_tank.tres" id="4_rt"]
+[ext_resource type="Resource" path="res://content/units/red_beach_tank.tres" id="4_rt"]
 [ext_resource type="Resource" path="res://content/units/red_truck.tres" id="5_rtr"]
 [ext_resource type="Resource" path="res://content/units/red_apc.tres" id="6_apc"]
 

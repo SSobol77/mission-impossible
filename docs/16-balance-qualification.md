@@ -218,6 +218,18 @@ No type leads everywhere and every type leads in at least one kind. Two missions
 - **M15** bomber 1.00, fighter 0.92 (recommended: fighter). 16 more flights each: bomber 0.86 (14/16), fighter 0.72 (12/16), scout 0.06 (1/16).
   The T3 bomber is unlocked by the first success of M15, so this concerns only repeated flights.
 
+**Guns against tanks (M8-75).** Median mission time of scripted flights with the same seeds before and after, all flights won where nothing else is said:
+
+| Mission | Aircraft | Before | After | Flights |
+|---|---|---|---|---|
+| M03 | bomber T1 (recommended) | 215 s | 186 s | 4 / 4 |
+| M03 | fighter T1 | 247 s | 200 s | 4 / 4 |
+| M03 | biplane T1 | not measured | 271 s (won 10 of 11) | - / 11 |
+| M12 | fighter T3 (recommended) | 481 s | 458 s | 4 / 4 |
+| M12 | bomber T2 | 360 s | 457 s | 4 / 4 |
+
+M03: the bomber was faster on every seed; without the player's weapons 0 of 8 flights were won. The rows of M03 and M12 in the matrix above were flown before this change.
+
 The scout is useful for recon and little else (0.35 over all kinds). The rows of M08, M14 and M15 were flown before the radars became harder
 for guns (§4.2); there radars are not a primary target, and their qualification was repeated afterwards (all PASS).
 
@@ -227,7 +239,8 @@ M05 won only 3 of 6 here; 8 more flights with fresh seeds were won 8 of 8.
 
 - **Beginners and experienced pilots.** The skill profiles of the scripted pilot do not separate (M05: recruit 24/24, ace 22/24), so they
   cannot stand for people. The owner's 60-75 % and 90-100 % need play tests.
-- **M12 and M15**: the bomber did at least as well as the recommended fighter (§4.5). Not a test with an error rate, not changed.
+- **M12 and M15**: the bomber did at least as well as the recommended fighter (§4.5). In M12 both are equally fast since M8-75; four flights
+  each are a tendency, not a test with an error rate.
 - **M15 and the radars.** The CI flight with seed 2 was lost after the change of the radars (§4.2). 16 seeds flown with both contents: 13 won
   before, 12 after, so chance and not a step back. All 32 flights with the present content: 27 won = 84 % (68-93 %). CI now flies seed 3; that
   step checks that the mission can be won, not how often.

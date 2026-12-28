@@ -1,22 +1,20 @@
 # SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
-## Off-screen indicators (M3-06, UI-HUD-OFFSCREEN): enemy aircraft (red) and active objective
+## Marks of units and places (M3-06, UI-HUD-OFFSCREEN): enemy aircraft (red) and active objective
 ## markers (yellow) outside the view get an edge arrow with distance; objective markers on screen
-## get a diamond. Placement follows the camera every frame (presentation only, ThreatMarkers.place).
+## get a diamond, targets on screen a frame with a tag and a health bar (M8-73, `TargetMarks`).
+## Placement follows the camera every frame (presentation only, ThreatMarkers.place).
 ## Shape differs per kind (arrow + letter / diamond), so colour is never the only cue.
 ## An arrow whose shape or label would cover HUD text (`avoid`) moves inwards along its direction.
-## Units that the active objectives ask to destroy (M8-38) get a red bracket with the distance where they really are,
-## and an arrow at the edge while they are outside the view, in every view.
+## Units that the active objectives ask to destroy (M8-38) also get an arrow at the edge while they are outside the
+## view, in every view.
 ## The unit painted by the player's Mark (M4-01) gets corner brackets while on screen.
 class_name OffscreenIndicators
 extends Control
 
 const ARROW_SIZE: float = 22.0
 const BAND_LETTERS: PackedStringArray = ["L", "M", "H"]
-## Ring around an enemy aircraft in the view from behind, where a distant one is only a dot.
-const ENEMY_RING: float = 20.0
-## Half side of the bracket around a unit to destroy, and length of its arms.
-const TARGET_HALF: float = 30.0
-const TARGET_ARM: float = 13.0
+## The targets to mark are chosen this often.
+const MARKS_HZ: float = 10.0
 ## Half width of the camera at a place to photograph.
 const PHOTO_HALF: float = 17.0
 const TARGET_SIGN: String = "✖"
@@ -53,9 +51,9 @@ var placed: Array[Rect2] = []
 ## `avoid` and the player's aircraft, once per frame.
 var _obstacles: Array[Rect2] = []
 var _batch: TriangleBatch = TriangleBatch.new()
-## Mark of a unit to destroy around the origin, built once per colour.
-var _target_shape: TriangleBatch = TriangleBatch.new()
-var _target_color: Color
+var _marks: TargetMarks = TargetMarks.new()
+var _tag_texts: TextCache
+var _since_marks: float = 1.0
 ## Deferred label draws: [TextLine, position, colour].
 var _texts: Array[Array] = []
 var _labels: Dictionary[String, TextLine] = {}
@@ -66,9 +64,16 @@ var _draw_usec: int = 0
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_tag_texts = TextCache.new(get_theme_font(&"font", UiFlightTheme.VALUE))
 
 
-func _process(_delta: float) -> void:
+## Marks of the targets on screen in the last frame (tests, probes).
+func target_marks() -> TargetMarks:
+	return _marks
+
+
+func _process(delta: float) -> void:
+	_since_marks += delta
 	queue_redraw()
 
 
@@ -98,7 +103,8 @@ func _draw_content() -> void:
 		var line: TextLine = text[0]
 		var at: Vector2 = text[1]
 		var color: Color = text[2]
-		line.draw_outline(get_canvas_item(), at, LABEL_OUTLINE, UiTheme.INK)
+		if color != UiTheme.INK:
+			line.draw_outline(get_canvas_item(), at, LABEL_OUTLINE, UiTheme.INK)
 		line.draw(get_canvas_item(), at, color)
 
 
@@ -121,17 +127,14 @@ func _draw_shapes() -> void:
 			continue
 		var level: float = aircraft.flight.position.y if flat else height
 		var placed: Array = ThreatMarkers.place(camera, view, level, aircraft.flight.position)
-		if placed[1] and flat:
-			var middle: Vector2 = placed[0]
-			_batch.add_ring(middle, ENEMY_RING, 2.5, 20, red)
-			drawn += 1
-		elif not placed[1] and edge_arrows:
+		if not placed[1] and edge_arrows:
 			var edge: Vector2 = placed[0]
 			var letter: String = BAND_LETTERS[aircraft.combat_target.band]
 			_arrow(edge, view, font, red, letter, aircraft.flight.position)
 	for unit: Node3D in contacts.objective_units:
 		if HudContacts.unit_alive(unit):
-			_draw_target(unit, view, font, red)
+			_point_at_target(unit, view, font, red)
+	_draw_marks(view)
 	_draw_mark(view, height)
 	for marker_id: StringName in contacts.objective_points:
 		var ground: Vector2 = contacts.objective_points[marker_id]
@@ -159,25 +162,24 @@ func _draw_shapes() -> void:
 			_arrow(edge_point, view, font, color, "◆", world)
 
 
-## Unit to destroy: bracket and distance at its place on screen, else an arrow at the edge.
-func _draw_target(unit: Node3D, view: Vector2, font: Font, color: Color) -> void:
+## Unit to destroy outside the view: arrow at the edge.
+func _point_at_target(unit: Node3D, view: Vector2, font: Font, color: Color) -> void:
 	var world: Vector3 = HudContacts.unit_position(unit)
 	var placed: Array = ThreatMarkers.place(camera, view, world.y, world)
-	var at: Vector2 = placed[0]
 	if not placed[1]:
-		_arrow(at, view, font, color, TARGET_SIGN, world)
-		return
-	if _target_shape.indices.is_empty() or _target_color != color:
-		_target_color = color
-		_target_shape.clear()
-		_add_bracket(_target_shape, Vector2.ZERO, TARGET_HALF, TARGET_ARM, 7.0, Color(UiTheme.INK, 0.55))
-		_add_bracket(_target_shape, Vector2.ZERO, TARGET_HALF, TARGET_ARM, 3.5, color)
-		_target_shape.add_circle(Vector2.ZERO, 4.0, 12, color)
-	_batch.add_shape(_target_shape, at)
-	var line: TextLine = shaped(font, distance_text(contacts.player.flight.position.distance_to(world)))
-	var below: Vector2 = at + Vector2(-line.get_size().x * 0.5, TARGET_HALF + LABEL_GAP)
-	_texts.append([line, below, color])
-	drawn += 1
+		var edge: Vector2 = placed[0]
+		_arrow(edge, view, font, color, TARGET_SIGN, world)
+
+
+## Frames, tags and health bars of the targets on screen. Tags keep clear of the HUD and of the edge arrows.
+func _draw_marks(view: Vector2) -> void:
+	_marks.contacts = contacts
+	_marks.camera = camera
+	if _since_marks >= 1.0 / MARKS_HZ:
+		_since_marks = 0.0
+		_marks.refresh(view)
+	_marks.add(_batch, _texts, _tag_texts, view, _obstacles)
+	drawn += _marks.shown.size()
 
 
 func _is_at_target(point: Vector2) -> bool:

@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://src/data/mission/destroy_targets_def.gd" id="1_destroy_targets_def"]
 [ext_resource type="Resource" path="res://content/units/red_truck.tres" id="2_red_truck"]
 [ext_resource type="Script" path="res://src/data/mission/spawn_group_def.gd" id="3_spawn_group_def"]
-[ext_resource type="Resource" path="res://content/units/red_heavy_tank.tres" id="4_red_heavy_tank"]
+[ext_resource type="Resource" path="res://content/units/red_siege_tank.tres" id="4_red_siege_tank"]
 [ext_resource type="Resource" path="res://content/units/red_aa_gun.tres" id="5_red_aa_gun"]
 [ext_resource type="Resource" path="res://content/aircraft/red_fighter_t2.tres" id="6_red_fighter_t2"]
 [ext_resource type="Resource" path="res://content/ai/fighter_recruit.tres" id="7_fighter_recruit"]
@@ -61,7 +61,7 @@ interval_s = 2.5
 [sub_resource type="Resource" id="Group_tanks"]
 script = ExtResource("3_spawn_group_def")
 id = &"tanks"
-unit = ExtResource("4_red_heavy_tank")
+unit = ExtResource("4_red_siege_tank")
 count = 10
 spawn_marker = &"convoy_start"
 patrol_marker = &"lane_convoy"
