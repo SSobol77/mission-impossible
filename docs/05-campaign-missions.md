@@ -338,7 +338,8 @@ also against a rival aircraft: criteria, method and results of all missions are 
   chance: M03 was won without the player in 4 of 12 flights, a longer hold time (60 s) or a second truck changed nothing.
 - Guns against tanks (M8-75, owner's report from M03): the roof of a tank lets gun rounds through, nine seconds of hits stop it, and one
   close bomb destroys a heavy tank. The carrier in the wave of M03 gave its place to a third heavy tank, because a bomb did not destroy it
-  and the fighter became as fast as the bomber. M12 has its own tank without the weakness for bombs, M23 siege tanks with the old values.
+  and the fighter became as fast as the bomber. Its tanks do 40 instead of 48 damage to vehicles: with three full ones the biplane
+  (guns at 90 %) could not turn the front. M12 has its own tank without the weakness for bombs, M23 siege tanks with the old values.
 - Difficulty curve (docs/16 §4.4): M02, M04, M09, M15 and M23 became easier, M06, M10, M14 and M17 harder. M23: the
   tanks leave at 90 s (20 s before), the last trucks at 160 s, the time limit is 9:20.
 - Recorded earlier with other content: the script results of these missions in the tables below.

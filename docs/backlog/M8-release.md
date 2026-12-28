@@ -1017,5 +1017,5 @@ depends: M8-57
 
 **Acceptance criteria**
 - [x] Every vehicle of a ground battle can be destroyed with the guns of every aircraft, in about three passes with the usual twin gun; one close bomb destroys a heavy tank.
-- [x] The course of a battle between tanks is unchanged.
+- [x] Tanks, bombs and shells still meet the full armour; the ground battle is not won without the player.
 - [x] M03, M12 and M23 are measured before and after; the recommended type is not slower than another.

@@ -218,12 +218,13 @@ No type leads everywhere and every type leads in at least one kind. Two missions
 - **M15** bomber 1.00, fighter 0.92 (recommended: fighter). 16 more flights each: bomber 0.86 (14/16), fighter 0.72 (12/16), scout 0.06 (1/16).
   The T3 bomber is unlocked by the first success of M15, so this concerns only repeated flights.
 
-**Guns against tanks (M8-75).** Median mission time of scripted flights with the same seeds before and after, all flights won:
+**Guns against tanks (M8-75).** Median mission time of scripted flights with the same seeds before and after, all flights won where nothing else is said:
 
 | Mission | Aircraft | Before | After | Flights |
 |---|---|---|---|---|
-| M03 | bomber T1 (recommended) | 215 s | 186 s | 4 / 3 |
-| M03 | fighter T1 | 247 s | 200 s | 4 / 3 |
+| M03 | bomber T1 (recommended) | 215 s | 186 s | 4 / 4 |
+| M03 | fighter T1 | 247 s | 200 s | 4 / 4 |
+| M03 | biplane T1 | not measured | 271 s (won 10 of 11) | - / 11 |
 | M12 | fighter T3 (recommended) | 481 s | 458 s | 4 / 4 |
 | M12 | bomber T2 | 360 s | 457 s | 4 / 4 |
 
