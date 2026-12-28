@@ -42714,6 +42714,10 @@ INSERT INTO "issue_dependencies" VALUES('M8-68','M8-54');
 INSERT INTO "issue_dependencies" VALUES('M8-69','M8-65');
 INSERT INTO "issue_dependencies" VALUES('M8-70','M8-65');
 INSERT INTO "issue_dependencies" VALUES('M8-71','M8-36');
+INSERT INTO "issue_dependencies" VALUES('M8-72','M8-10');
+INSERT INTO "issue_dependencies" VALUES('M8-73','M8-38');
+INSERT INTO "issue_dependencies" VALUES('M8-74','M8-41');
+INSERT INTO "issue_dependencies" VALUES('M8-75','M8-57');
 INSERT INTO "issue_dependencies" VALUES('M9-02','M9-01');
 INSERT INTO "issue_dependencies" VALUES('M9-03','M9-02');
 INSERT INTO "issue_dependencies" VALUES('M9-04','M9-02');
@@ -42919,6 +42923,10 @@ INSERT INTO "issues" VALUES('M8-68','M8','Kestrel, a light dive bomber for both 
 INSERT INTO "issues" VALUES('M8-69','M8','Burning wrecks and a livelier ground battle','["area:art", "prio:P1", "size:M", "type:feature"]',NULL,'done','2026-12-28T01:54:34+00:00');
 INSERT INTO "issues" VALUES('M8-70','M8','Water shader','["area:art", "prio:P2", "size:S", "type:feature"]',NULL,'done','2026-12-28T01:54:35+00:00');
 INSERT INTO "issues" VALUES('M8-71','M8','Woods on every map','["area:art", "prio:P1", "size:M", "type:feature"]',NULL,'done','2026-12-28T02:49:41+00:00');
+INSERT INTO "issues" VALUES('M8-72','M8','Smooth flight controls','["area:ui", "prio:P1", "size:M", "type:feature"]',NULL,'in_progress','2026-12-28T13:51:37+00:00');
+INSERT INTO "issues" VALUES('M8-73','M8','Frames, names and health bars on targets','["area:ui", "prio:P1", "size:M", "type:feature"]',NULL,'in_progress','2026-12-28T13:51:38+00:00');
+INSERT INTO "issues" VALUES('M8-74','M8','Sight and weapon follow the ammunition','["area:ui", "prio:P1", "size:S", "type:bug"]',NULL,'in_progress','2026-12-28T13:51:38+00:00');
+INSERT INTO "issues" VALUES('M8-75','M8','Aircraft guns can stop tanks','["area:combat", "prio:P1", "size:M", "type:bug"]',NULL,'in_progress','2026-12-28T13:51:38+00:00');
 CREATE TABLE meta (
     key   TEXT PRIMARY KEY,
     value TEXT NOT NULL
@@ -43184,6 +43192,10 @@ INSERT INTO "runs" VALUES(221,'M8-69','implementation','ssobol77/project-thread-
 INSERT INTO "runs" VALUES(222,'M8-70','implementation','ssobol77/project-thread-m2hn29','origin/experimental','7afcfb8a57adb7811c3da4c780b7e3ce939d7b25eb2d4e1bf768ccef03f59393',NULL,'claude','2026-12-28T01:41:03+00:00','2026-12-28T01:54:35+00:00','done','Water look shared by rivers, sea and lake: waves, sky reflection, glitter, shore foam; no extra draw call',NULL,NULL);
 INSERT INTO "runs" VALUES(223,'M8-71','implementation','ssobol77/project-thread-m2hn29','origin/experimental','7afcfb8a57adb7811c3da4c780b7e3ce939d7b25eb2d4e1bf768ccef03f59393',NULL,'claude','2026-12-28T01:41:03+00:00','2026-12-28T01:54:37+00:00','done','woods.tres on all 28 maps, MapWoods, solid trees in ObstacleField, new briefing and map pictures',NULL,NULL);
 INSERT INTO "runs" VALUES(224,'M8-71','implementation','ssobol77/project-thread-m2hn29','origin/experimental','413bc50f616f1abae087101f4c2222e328095318e9c45790ecda4bab9c7d5449',NULL,'claude','2026-12-28T02:49:38+00:00','2026-12-28T02:49:41+00:00','done','CI mission probes run three at a time (tools/run_mission_probes.sh)',NULL,NULL);
+INSERT INTO "runs" VALUES(225,'M8-72','implementation','ssobol77/project-thread-m2hn29',NULL,NULL,NULL,'claude','2026-12-28T13:51:37+00:00',NULL,NULL,'',NULL,NULL);
+INSERT INTO "runs" VALUES(226,'M8-73','implementation','ssobol77/project-thread-m2hn29',NULL,NULL,NULL,'claude','2026-12-28T13:51:38+00:00',NULL,NULL,'',NULL,NULL);
+INSERT INTO "runs" VALUES(227,'M8-74','implementation','ssobol77/project-thread-m2hn29',NULL,NULL,NULL,'claude','2026-12-28T13:51:38+00:00',NULL,NULL,'',NULL,NULL);
+INSERT INTO "runs" VALUES(228,'M8-75','implementation','ssobol77/project-thread-m2hn29',NULL,NULL,NULL,'claude','2026-12-28T13:51:38+00:00',NULL,NULL,'',NULL,NULL);
 CREATE TABLE symbols (
     path TEXT NOT NULL REFERENCES artifacts(path),
     name TEXT NOT NULL,
@@ -52638,5 +52650,5 @@ SELECT d.* FROM artifact_dependencies d
 LEFT JOIN artifacts a ON a.path = d.to_path AND a.status = 'active'
 WHERE a.path IS NULL;
 DELETE FROM "sqlite_sequence";
-INSERT INTO "sqlite_sequence" VALUES('runs',224);
+INSERT INTO "sqlite_sequence" VALUES('runs',228);
 COMMIT;

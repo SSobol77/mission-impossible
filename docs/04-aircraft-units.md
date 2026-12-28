@@ -221,7 +221,7 @@ and RTB keep their priority. Aircraft machine guns (`twin_mg`, `light_mg`) hit g
 | `red_factory` | structure | 900 | 12 | 60 % | — |
 | `red_fuel_tank` | structure | 120 | 5 | 16 % | — |
 | `red_harbour_crane` | structure | 220 | 4 | 30 % | — |
-| `red_heavy_tank` | tank | 220 | 10 | 50 % | — |
+| `red_heavy_tank` | tank | 220 | 10, guns 2 | 75 % | — |
 | `red_hq_command` | structure | 320 | 6 | 30 % | — |
 | `red_hq_comms` | structure | 200 | 4 | 30 % | — |
 | `red_hq_power` | structure | 260 | 5 | 30 % | — |
@@ -240,7 +240,12 @@ before, a T3 fighter shot a radar station in about a second, and fighters were f
 AA guns, trucks, wagons, boats and carriers stay soft: clearing them for the bombers is the fighter's job. Shots of ground
 units at each other are not affected.
 
-- `red_apc` (M8-59) is the armoured carrier of the beach defence: guns can stop it, heavy tanks need bombs.
+**Tanks from above (M8-75).** `GroundUnitDef.roof_armor` is the armour that the gun rounds of aircraft meet; without a value it is
+`armor`. The heavy tank has a thin roof: before, a round of the twin gun did half a point of damage to it, so a pilot without
+bombs had nothing to fight with. Now it takes about 50 hits of that gun, one to three passes. Bombs, missiles and tank shells
+meet the full armour, so a battle between tanks goes on as before.
+
+- `red_apc` (M8-59) is the armoured carrier of the beach defence: guns stop it in one pass, a heavy tank in one to three.
 - A destroyed truck delays the next wave of its side; the radar station shortens the lock of the SAM sites near it.
 - Structures (`STRUCTURE`): fuel tanks M04, production halls and cooling tower M08, bridge spans M10 (2 of 3 must fall),
   bunkers M12, ships and crane M14, tunnel gate M17, HQ parts M20. The supply train of M06 and the patrol boats of M14 are

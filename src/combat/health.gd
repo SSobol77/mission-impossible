@@ -31,6 +31,8 @@ const MIN_DAMAGE: float = 1.0
 @export_range(0.0, 1000.0) var armor: float = 0.0
 ## Share of gun damage that gets through, after armour (`GroundUnitDef.bullet_factor`); 1 = all of it.
 @export_range(0.05, 2.0) var bullet_factor: float = 1.0
+## Armour that gun rounds meet (`GroundUnitDef.roof_armor`); -1 = `armor`.
+@export_range(-1.0, 100.0) var bullet_armor: float = -1.0
 @export var team: Team.Faction = Team.Faction.NEUTRAL
 ## Per-mission setting (MissionDef); off by default.
 @export var friendly_fire: bool = false
@@ -57,12 +59,15 @@ func _ready() -> void:
 
 ## Takes max HP, armor and team from an AircraftDef (or any unit definition with the same fields)
 ## and starts at full health.
-func configure(p_max_hp: float, p_armor: float, p_team: Team.Faction, p_bullet_factor: float = 1.0) -> void:
+func configure(
+	p_max_hp: float, p_armor: float, p_team: Team.Faction, p_bullet_factor: float = 1.0, p_bullet_armor: float = -1.0
+) -> void:
 	assert(p_max_hp > 0.0, "Health.configure: max_hp must be > 0")
 	assert(p_armor >= 0.0, "Health.configure: armor must be >= 0")
 	max_hp = p_max_hp
 	armor = p_armor
 	bullet_factor = p_bullet_factor
+	bullet_armor = p_bullet_armor
 	team = p_team
 	_hp = max_hp
 	_dead = false
@@ -88,8 +93,10 @@ func apply_damage(info: DamageInfo) -> float:
 	var raw: float = info.amount
 	if is_marked() and info.source_team == marked_by:
 		raw *= mark_multiplier
-	var effective: float = maxf(raw if info.ignores_armor else raw - armor, MIN_DAMAGE)
-	if info.type == DamageInfo.Type.BULLET:
+	var is_bullet: bool = info.type == DamageInfo.Type.BULLET
+	var plate: float = bullet_armor if is_bullet and bullet_armor >= 0.0 else armor
+	var effective: float = maxf(raw if info.ignores_armor else raw - plate, MIN_DAMAGE)
+	if is_bullet:
 		effective *= bullet_factor
 	var applied: float = minf(effective, current)
 	_hp = current - applied

@@ -806,6 +806,17 @@
   "MSG_M24_RADAR_DOWN": "雷达已毁，防空导弹锁定所需时间大大延长。",
   "MSG_M24_DONE": "四处目标已全部拍摄，返航吧。",
   "SIDE_TITLE": "选择你的部族",
-  "SIDE_NOTE": "两个部族执行相同的任务，各自从河的一侧作战。每次打开存档时都可以更换部族。"
+  "SIDE_NOTE": "两个部族执行相同的任务，各自从河的一侧作战。每次打开存档时都可以更换部族。",
+  "SET_STICK_SMOOTHING": "操控平滑度",
+  "TARGET_TANK": "坦克",
+  "TARGET_TRUCK": "车辆",
+  "TARGET_AA_GUN": "高射炮",
+  "TARGET_SAM": "防空导弹",
+  "TARGET_RADAR": "雷达",
+  "TARGET_BUILDING": "建筑",
+  "TARGET_FIGHTER": "战斗机",
+  "TARGET_BOMBER": "轰炸机",
+  "TARGET_SCOUT": "侦察机",
+  "TARGET_DRONE": "无人机"
  }
 }

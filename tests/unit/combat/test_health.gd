@@ -61,6 +61,13 @@ func test_hardened_targets_take_little_from_guns_and_everything_from_bombs() -> 
 	assert_float(health.apply_damage(bomb)).is_equal_approx(50.0, 0.0001)
 
 
+func test_gun_rounds_meet_the_roof_and_everything_else_the_full_armour() -> void:
+	var tank: Health = _health()
+	tank.configure(100.0, 10.0, Team.Faction.RED, 0.5, 2.0)
+	assert_float(tank.apply_damage(DamageInfo.new(8.0, DamageInfo.Type.BULLET, Team.Faction.BLUE))).is_equal(3.0)
+	assert_float(tank.apply_damage(DamageInfo.new(30.0, DamageInfo.Type.EXPLOSIVE, Team.Faction.BLUE))).is_equal(20.0)
+
+
 func test_non_positive_or_nan_damage_is_ignored() -> void:
 	var health: Health = _health()
 	assert_float(health.apply_damage(_hit(0.0))).is_equal(0.0)

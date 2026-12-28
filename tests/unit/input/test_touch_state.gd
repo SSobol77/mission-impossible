@@ -7,9 +7,15 @@ var _src: TouchInputSource
 
 
 func before_test() -> void:
+	# The raw stick; how it moves is tested in test_stick_smoother.gd.
+	Settings.set_value(&"controls", &"stick_smoothing", 0.0)
 	_layout = TouchLayout.new(Vector2(1920, 1080), Rect2(), 2.0)
 	_state = TouchState.new(_layout)
 	_src = TouchInputSource.new(_state)
+
+
+func after_test() -> void:
+	Settings.set_value(&"controls", &"stick_smoothing", 0.6)
 
 
 func _touch(index: int, pos: Vector2, pressed: bool) -> bool:

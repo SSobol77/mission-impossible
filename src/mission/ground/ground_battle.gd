@@ -267,6 +267,12 @@ func active_slots() -> PackedInt32Array:
 	return _active
 
 
+## Type of the unit that `health` belongs to; null when it is none of this battle.
+func def_of(health: Health) -> GroundUnitDef:
+	var slot: int = _health.find(health)
+	return _def[slot] if slot >= 0 else null
+
+
 ## Unit state of a slot: def, team, position now and at the previous tick, heading direction.
 func slot_def(slot: int) -> GroundUnitDef:
 	return _def[slot]
@@ -334,7 +340,7 @@ func spawn_unit(def: GroundUnitDef, team: Team.Faction, lane: int, distance: flo
 	_enemy[slot] = -1
 	_in_use[slot] = 1
 	var health: Health = _health[slot]
-	health.configure(float(def.max_hp), float(def.armor), team, def.bullet_factor)
+	health.configure(float(def.max_hp), float(def.armor), team, def.bullet_factor, float(def.bullet_armor()))
 	var ground: Vector2 = Vector2(_pos[slot].x, _pos[slot].z)
 	var target: CombatTarget = CombatTarget.new(health, def.collision_radius, AltitudeBand.Band.LOW, ground)
 	target.is_ground = true

@@ -18,6 +18,7 @@ var hold_toggle: HoldToggle = HoldToggle.new()
 var dead_zone: float = 0.12
 
 var _manoeuvres: ManoeuvreStick = ManoeuvreStick.new()
+var _smoother: StickSmoother = StickSmoother.new()
 
 
 func _init(touch_state: TouchState) -> void:
@@ -46,6 +47,8 @@ func poll(_tick: int) -> ControlIntent:
 	hold_toggle.sync_setting()
 	hold_toggle.apply(intent)
 	_manoeuvres.apply(intent)
+	_smoother.sync_setting()
+	_smoother.apply(intent)
 	return intent.sanitize()
 
 
@@ -56,6 +59,7 @@ static func pitch_of(y: float) -> float:
 
 func reset() -> void:
 	_manoeuvres.reset()
+	_smoother.reset()
 	state.release_all()
 	state.throttle = 0
 	hold_toggle.reset()

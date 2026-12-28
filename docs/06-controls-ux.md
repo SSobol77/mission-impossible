@@ -18,6 +18,10 @@
 
 - The two manoeuvres have no button (owner decision, 2026-12-23): `StickFlick` needs a quick tap past the stick's
   threshold, a return, and a second push to the same side held for 0.1 s, so steering corrections do not start them.
+- **Smooth stick (M8-72, `StickSmoother`):** turn and climb of a pilot follow the key, stick, finger or mouse like a critically damped
+  spring: soft start, no overshoot, 65 % of the time on the way back. A held key reaches 90 % of the turn after about 0.6 s, a tap of a
+  tenth of a second stays below a third. Settings → Controls → "Smoothness of the controls" (`controls/stick_smoothing`, 0 = direct, 1 =
+  softest, default 0.6). The gestures of loop and roll read the raw stick; AI pilots, replays and the wire format of duels are unchanged.
 - Optional **tilt steering** (gyroscope) replaces stick X; off by default (decision D-4).
 - **Automatic pull-up** (setting `controls/ground_assist`, M8-36): off by default, the pilot can fly into the ground, hills and buildings.
   On, the aircraft keeps clear by itself. The warning "PULL UP" (banner and sound) comes about 2 s before an impact.
@@ -124,9 +128,16 @@
 - Off-screen target indicators at screen edges, colour-coded (red enemy or target, yellow place to reach or protect, blue ally); they keep clear of texts and controls.
 - Places to photograph (M8-64): a blue camera instead of a diamond in the view, on the radar and on the compass, on every device.
   Photographs already taken and targets already destroyed lose their mark (`HudContacts.refresh_points`).
-- Units to destroy (M8-38): a tutorial step or a destroy objective marks its units (up to four, nearest first) with a red bracket and
-  the distance at their real height, a red arrow at the edge while they are out of view, and a mark at the rim of the radar and on the
+- Units to destroy (M8-38): a tutorial step or a destroy objective marks its units with a red frame (below)
+  at their real height, up to four of them, nearest first, with a red arrow at the edge while they are out of view, and a mark at the rim of the radar and on the
   compass at any distance.
+- Marks of targets (M8-73, owner's picture, `TargetMarks`): every hostile aircraft, ground site and vehicle of a ground battle within the
+  radar range has a corner frame, a coloured tag "Tank 3 · 82 %" (kind, number, remaining strength) and, from the first hit on, a health bar
+  (green, yellow below 60 %, red below 30 %). A target keeps number and colour. Red = wanted by the mission, at any distance; the other
+  colours only tell neighbours apart; blue stays with the places to photograph. At most 8 marks (5 on phones): mission first, then
+  damaged, then nearest. A tag that finds its place taken goes below the frame, or is left out.
+- Empty weapons (M8-74): the bomb sight goes with the last bomb, the fire button returns to the guns when the armed weapon has run out,
+  and the weapon switch passes empty weapons.
 - Second button (M8-38): it carries the name of the weapon (bombs, missiles, decoy) and the number left, is dimmed when empty and
   pulses while a bomb would hit. The bomb sight answers every press: "Bomb away", hit or missed, "No bombs left".
 - Gunsight (M8-10, `HudGunsight`): a ring on the flight path, along which the guns fire (M8-12), at a fixed place on the screen because the guns

@@ -75,6 +75,16 @@ func _process(delta: float) -> void:
 	_draw_usec += Time.get_ticks_usec() - t0
 
 
+## Canvas rectangle of the two lines, which tags and edge arrows keep clear of; empty while hidden.
+func area() -> Rect2:
+	if not is_visible_in_tree() or _texts == null:
+		return Rect2()
+	var width: float = _texts.line(state_line, text_size).get_size().x
+	if target_line != "":
+		width = maxf(width, minf(_texts.line(target_line, text_size).get_size().x, LABEL_WIDTH))
+	return Rect2(global_position + Vector2(_text_left(), -30.0), Vector2(width + 20.0, 60.0))
+
+
 func refresh() -> void:
 	var aircraft: Aircraft = contacts.player
 	var state: String = state_text(aircraft, photo_progress)

@@ -273,9 +273,29 @@ func test_weapon_switch_goes_round_the_weapons_of_the_aircraft() -> void:
 	device.arm(DeviceInputSource.Weapon.SECOND)
 	switches.refresh()
 	assert_str(switches.weapon_switch.value).ends_with(str(aircraft.missile_launcher.ammo_left))
+	# The last missile is gone: the fire button is back on the guns, and the switch passes the empty weapon (M8-74).
 	aircraft.missile_launcher.ammo_left = 0
 	switches.refresh()
-	assert_bool(switches.weapon_switch.is_spent).is_true()
+	assert_int(device.armed).is_equal(DeviceInputSource.Weapon.GUNS)
+	assert_bool(switches.weapon_switch.is_spent).is_false()
+	switches.switch_weapon()
+	assert_int(device.armed).is_not_equal(DeviceInputSource.Weapon.SECOND)
+
+
+func test_weapon_plate_names_the_guns_again_after_the_flares() -> void:
+	_open(TEST_FLIGHT)
+	var switches: PilotSwitches = (_sandbox.get_node(^"CombatHud") as CombatHud).pilot_hud.switches
+	var device: DeviceInputSource = auto_free(DeviceInputSource.new())
+	switches.source = func() -> InputSource: return device
+	_sandbox.aircraft.swap_definition(load("res://content/aircraft/blue_kestrel_t1.tres") as AircraftDef)
+	switches.refresh()
+	var guns: String = switches.weapon_switch.value
+	device.arm(DeviceInputSource.Weapon.SPECIAL)
+	switches.refresh()
+	assert_str(switches.weapon_switch.value).is_not_equal(guns)
+	device.arm(DeviceInputSource.Weapon.GUNS)
+	switches.refresh()
+	assert_str(switches.weapon_switch.value).is_equal(guns)
 
 
 func test_view_key_switches_exactly_once() -> void:

@@ -19,6 +19,9 @@ enum Kind { AA_GUN = 0, SAM = 1, RADAR = 2, TANK = 3, TRUCK = 4, STRUCTURE = 5 }
 ## concrete, steel and dug-in sites take little from guns and full damage from bombs, so that strikes need bombers.
 ## Above 1 = weak from above (open-topped carriers). Ground units hit each other without this factor.
 @export_range(0.05, 2.0, 0.01) var bullet_factor: float = 1.0
+## Armour that meets the gun rounds of an aircraft (M8-75): from above a tank shows its thin roof and the engine grille.
+## -1 = the same as `armor`. Bombs, missiles and the shells of other vehicles meet `armor`.
+@export_range(-1, 100) var roof_armor: int = -1
 @export_range(0.5, 200.0, 0.1, "suffix:m") var collision_radius: float = 3.0
 
 @export_group("Weapon")
@@ -79,6 +82,11 @@ enum Kind { AA_GUN = 0, SAM = 1, RADAR = 2, TANK = 3, TRUCK = 4, STRUCTURE = 5 }
 
 func aim_error_for(level: Difficulty.Level) -> float:
 	return aim_error_deg[level] if level < aim_error_deg.size() else aim_error_deg[aim_error_deg.size() - 1]
+
+
+## Armour against gun rounds.
+func bullet_armor() -> int:
+	return armor if roof_armor < 0 else roof_armor
 
 
 ## Model number `look` (any number: the models take turns); null without a model.

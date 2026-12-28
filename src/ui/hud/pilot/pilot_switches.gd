@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## The two switches at the lower right of a computer screen (M8-41): the camera view, and the weapon that the fire
 ## button fires (`DeviceInputSource.armed`). The buttons of the second weapon and of the special keep working as before.
+## A weapon that runs out hands the fire button back to the guns, and the switch skips empty ones (M8-74).
 ## While the mission needs photographs a third plate above them names the key of the camera (M8-64), which is no weapon.
 class_name PilotSwitches
 extends Control
@@ -72,32 +73,46 @@ func armed() -> DeviceInputSource.Weapon:
 	return device.armed if device != null else DeviceInputSource.Weapon.GUNS
 
 
-## Arms the next weapon the aircraft carries.
+## Rounds or charges left of `weapon`; the guns never run out.
+static func has_ammo(flown: Aircraft, weapon: DeviceInputSource.Weapon) -> bool:
+	match weapon:
+		DeviceInputSource.Weapon.SECOND:
+			return second_left(flown) > 0
+		DeviceInputSource.Weapon.SPECIAL:
+			return flown.definition.special_ability_id != Aircraft.FLARES_ABILITY or flown.flare_charges > 0
+	return true
+
+
+## Arms the next weapon of the aircraft that has something left.
 func switch_weapon() -> void:
 	var device: DeviceInputSource = _device()
 	if device == null:
 		return
-	var weapons: Array[DeviceInputSource.Weapon] = carried(aircraft)
+	var weapons: Array[DeviceInputSource.Weapon] = []
+	for weapon: DeviceInputSource.Weapon in carried(aircraft):
+		if has_ammo(aircraft, weapon) or weapon == device.armed:
+			weapons.append(weapon)
 	device.arm(weapons[(weapons.find(device.armed) + 1) % weapons.size()])
 	refresh()
 
 
 func refresh() -> void:
 	var device: DeviceInputSource = _device()
-	if device != null and not carried(aircraft).has(device.armed):
-		# The aircraft was swapped for one without that weapon.
+	if device != null and not (carried(aircraft).has(device.armed) and has_ammo(aircraft, device.armed)):
+		# The last round is gone, or the aircraft was swapped for one without that weapon.
 		device.arm(DeviceInputSource.Weapon.GUNS)
 	if device != null:
 		device.has_camera = has_camera(aircraft)
 	_refresh_camera()
 	var behind: bool = FlightView.chosen() == CameraRig.View.BEHIND
 	view_switch.show_choice(_picture("icon_view"), tr("HUD_VIEW_BEHIND" if behind else "HUD_VIEW_ABOVE"))
-	var look: Array[String] = GUNS
+	# A copy: `assign` below would write into the constant.
+	var look: Array[String] = GUNS.duplicate()
 	var left: String = HudAmmoPanel.counts_of(aircraft)[0]
 	match armed():
 		DeviceInputSource.Weapon.SECOND:
 			look = _second_look()
-			left = str(_second_left())
+			left = str(second_left(aircraft))
 		DeviceInputSource.Weapon.SPECIAL:
 			look.assign(TouchControls.SPECIALS[aircraft.definition.special_ability_id])
 			var is_flares: bool = aircraft.definition.special_ability_id == Aircraft.FLARES_ABILITY
@@ -122,12 +137,13 @@ func _second_look() -> Array[String]:
 	return TouchControls.MISSILES if aircraft.missile_launcher != null else TouchControls.DECOYS
 
 
-func _second_left() -> int:
-	if aircraft.bomb_bay != null:
-		return aircraft.bomb_bay.ammo_left
-	if aircraft.missile_launcher != null:
-		return aircraft.missile_launcher.ammo_left
-	return aircraft.decoy_launcher.charges_left
+## Bombs, missiles or decoys left; 0 without a second weapon.
+static func second_left(flown: Aircraft) -> int:
+	if flown.bomb_bay != null:
+		return flown.bomb_bay.ammo_left
+	if flown.missile_launcher != null:
+		return flown.missile_launcher.ammo_left
+	return flown.decoy_launcher.charges_left if flown.decoy_launcher != null else 0
 
 
 func _device() -> DeviceInputSource:

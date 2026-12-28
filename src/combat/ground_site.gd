@@ -57,7 +57,13 @@ func _ready() -> void:
 	var errors: PackedStringArray = definition.validate()
 	if not errors.is_empty():
 		push_error("%s %s: invalid definition: %s" % [get_class(), definition.id, ", ".join(errors)])
-	health.configure(float(definition.max_hp), float(definition.armor), definition.team, definition.bullet_factor)
+	health.configure(
+		float(definition.max_hp),
+		float(definition.armor),
+		definition.team,
+		definition.bullet_factor,
+		float(definition.bullet_armor())
+	)
 	health.died.connect(_on_died)
 	var ground_pos: Vector2 = Vector2(global_position.x, global_position.z)
 	combat_target = CombatTarget.new(health, definition.collision_radius, AltitudeBand.Band.LOW, ground_pos)

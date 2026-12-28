@@ -971,3 +971,51 @@ depends: M8-36
 - [x] Every map has woods, trees and bushes, clear of water, roads, buildings, units and markers; a tool generates and checks them.
 - [x] Trees are solid for aircraft within the budget of the collision detection.
 - [x] Briefing and map pictures show the woods; draw calls and triangles are measured.
+
+## [M8-72] Smooth flight controls
+labels: type:feature, area:ui, prio:P1, size:M
+depends: M8-10
+
+**Scope:** Owner report: the controls are too sharp and abrupt.
+
+**Acceptance criteria**
+- [ ] The stick of a pilot moves gradually to where a key, a stick or a finger puts it and gradually back; no jump of the turn or climb rate.
+- [ ] A short tap makes a small correction; a held key still reaches the full turn rate of the aircraft.
+- [ ] Loop and barrel roll gestures work as before; AI pilots fly unchanged.
+- [ ] A setting chooses how smooth the controls are, from direct to very smooth.
+
+## [M8-73] Frames, names and health bars on targets
+labels: type:feature, area:ui, prio:P1, size:M
+depends: M8-38
+
+**Scope:** Owner request with a picture: mark targets on the ground and in the air with a corner frame and a coloured tag with name, number and
+percentage; a target that is only lightly damaged shows no health bar, but it should.
+
+**Acceptance criteria**
+- [ ] Hostile aircraft, ground sites and the vehicles of a ground battle within radar reach have a corner frame and a coloured tag with name, number and remaining strength in percent.
+- [ ] A target keeps its number and colour; targets the mission wants destroyed are red, places to photograph stay blue.
+- [ ] A tag moves below the frame when another tag or the sight is above it; tags never cover each other.
+- [ ] Every damaged target shows a health bar, from the first hit on.
+- [ ] The HUD stays within its time budget.
+
+## [M8-74] Sight and weapon follow the ammunition
+labels: type:bug, area:ui, prio:P1, size:S
+depends: M8-41
+
+**Scope:** Owner report: the bomb sight stays active with no bombs left; it should switch by itself.
+
+**Acceptance criteria**
+- [ ] The bomb sight disappears with the last bomb; the guns remain.
+- [ ] A weapon that runs out hands the fire button back to the guns, and the weapon key skips empty weapons.
+- [ ] The weapon plate always names the armed weapon.
+
+## [M8-75] Aircraft guns can stop tanks
+labels: type:bug, area:combat, prio:P1, size:M
+depends: M8-57
+
+**Scope:** Owner report from M03: there are more targets than bombs, and the guns cannot destroy them.
+
+**Acceptance criteria**
+- [ ] Every vehicle of a ground battle can be destroyed with the guns of every aircraft in one to three passes.
+- [ ] The course of a battle between tanks is unchanged.
+- [ ] M03, M12 and M23 are measured before and after; the recommended type stays the fastest.

@@ -152,6 +152,23 @@ func test_bomb_released_from_low_and_mid_shows_an_armed_sight() -> void:
 	assert_int(_bombs.active_count()).is_equal(1)
 
 
+func test_bomb_sight_goes_away_with_the_last_bomb() -> void:
+	var aircraft: Aircraft = _spawn()
+	aircraft.place(Vector2.ZERO, 0.0, AltitudeBand.Band.LOW)
+	var camera: Camera3D = auto_free(Camera3D.new())
+	add_child(camera)
+	camera.global_position = Vector3(0, 300, 300)
+	camera.look_at(Vector3(0, 0, -100))
+	var sight: HudBombSight = auto_free((load(SIGHT) as PackedScene).instantiate())
+	add_child(sight)
+	sight.bind(aircraft, camera)
+	sight.advance(DT)
+	assert_bool(sight.on_screen).is_true()
+	aircraft.bomb_bay.ammo_left = 0
+	sight.advance(DT)
+	assert_bool(sight.on_screen).is_false()
+
+
 func test_area_damage_falls_off_linearly_and_spares_friends() -> void:
 	var weapon: WeaponDef = load(BOMB)
 	var centre: CombatTarget = _ground(Vector2(0, 0))

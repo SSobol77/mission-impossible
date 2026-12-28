@@ -657,6 +657,7 @@ func _refresh_status() -> void:
 	_lock.keep_below(_indicators.avoid)
 	_indicators.avoid.append(_lock.label_rect())
 	_indicators.avoid.append(gunsight.area())
+	_indicators.avoid.append(pilot_hud.sight_label.area())
 	_indicators.avoid.append_array(_control_rects)
 	if _pilot:
 		_indicators.avoid.append_array(pilot_hud.panel_rects())

@@ -60,6 +60,24 @@ func test_strike_targets_need_bombs_and_convoys_do_not() -> void:
 	assert_float((load("res://content/units/red_apc.tres") as GroundUnitDef).bullet_factor).is_greater(1.0)
 
 
+## M8-75: with the bombs gone a pilot must still be able to stop every vehicle, in at most seven seconds of hits.
+func test_every_gun_stops_every_vehicle_of_a_ground_battle() -> void:
+	var guns: Dictionary[StringName, WeaponDef] = {}
+	for file: String in DirAccess.get_files_at("res://content/aircraft"):
+		var aircraft: AircraftDef = load("res://content/aircraft/" + file.trim_suffix(".remap")) as AircraftDef
+		if aircraft != null and not aircraft.is_drone and aircraft.primary_weapon_id != &"":
+			guns[aircraft.primary_weapon_id] = load("res://content/weapons/%s.tres" % aircraft.primary_weapon_id)
+	assert_int(guns.size()).is_greater(3)
+	for id: String in ["red_heavy_tank", "blue_light_tank", "red_apc", "red_truck", "blue_truck"]:
+		var unit: GroundUnitDef = load("res://content/units/%s.tres" % id)
+		for gun: WeaponDef in guns.values():
+			var health: Health = auto_free(Health.new())
+			health.configure(unit.max_hp, unit.armor, Team.Faction.RED, unit.bullet_factor, float(unit.bullet_armor()))
+			var info: DamageInfo = DamageInfo.new(gun.damage, DamageInfo.Type.BULLET, Team.Faction.BLUE)
+			var seconds: float = unit.max_hp / health.apply_damage(info) / gun.fire_rate
+			assert_float(seconds).override_failure_message("%s: %s" % [id, gun.id]).is_less(7.0)
+
+
 func test_difficulty_names() -> void:
 	assert_str(Difficulty.name_of(Difficulty.Level.ACE)).is_equal("ACE")
 	assert_bool(Difficulty.is_valid(3)).is_false()
