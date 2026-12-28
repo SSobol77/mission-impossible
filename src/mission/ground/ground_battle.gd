@@ -18,6 +18,8 @@ class_name GroundBattle
 extends Node
 
 signal unit_spawned(slot: int)
+## A shot of `slot` at `enemy`; `hits` is what the accuracy roll said. For the picture and the sound only (M8-69).
+signal shot_fired(slot: int, enemy: int, hits: bool)
 signal unit_destroyed(slot: int, team: Team.Faction, kind: GroundUnitDef.Kind)
 ## `team` is the new owner; NEUTRAL when the previous owner lost the point.
 signal point_owner_changed(index: int, team: Team.Faction)
@@ -417,6 +419,7 @@ func _fire(slot: int, enemy: int, def: GroundUnitDef, dt: float) -> void:
 	_reload[slot] += def.ground_fire_interval_s
 	var hit_roll: float = _rng.randf()
 	var spread_roll: float = _rng.randf()
+	shot_fired.emit(slot, enemy, hit_roll <= def.ground_accuracy)
 	if hit_roll > def.ground_accuracy:
 		return
 	var multiplier: float = 1.0

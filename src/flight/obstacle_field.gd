@@ -12,6 +12,7 @@ const ROW: int = 512
 const REACH: float = 10.0
 ## Lower parts of ground units do not stop an aircraft.
 const MIN_SITE_HEIGHT: float = 3.0
+const MAX_KINDS: int = 16
 
 var _shapes: Array[ObstacleShapeDef] = []
 var _data: PackedFloat32Array = PackedFloat32Array()
@@ -19,6 +20,10 @@ var _data: PackedFloat32Array = PackedFloat32Array()
 var _turns: PackedVector2Array = PackedVector2Array()
 var _buckets: Dictionary[int, PackedInt32Array] = {}
 var _sites: Array[Site] = []
+## Trees of the woods: foot of the tree and its height, by bucket and kind.
+var _trees: Dictionary[int, PackedVector4Array] = {}
+## Solid radius per metre of height of each kind of tree.
+var _crowns: PackedFloat32Array = PackedFloat32Array()
 
 
 ## Solid boxes of a ground unit, relative to its place.
@@ -29,8 +34,10 @@ class Site:
 	var reach: float = 0.0
 
 
-## `def` may be null: a map without obstacles, to which ground units can still be added.
-func _init(def: CollisionMapDef = null) -> void:
+## Both may be null: a map without obstacles, to which ground units can still be added.
+func _init(def: CollisionMapDef = null, woods: WoodsDef = null) -> void:
+	if woods != null:
+		_add_woods(woods)
 	if def == null:
 		return
 	_shapes = def.shapes
@@ -46,6 +53,34 @@ func _init(def: CollisionMapDef = null) -> void:
 				var members: PackedInt32Array = _buckets.get(key, PackedInt32Array())
 				members.append(at)
 				_buckets[key] = members
+
+
+func _add_woods(woods: WoodsDef) -> void:
+	for kind: int in woods.props.size():
+		if woods.crowns[kind] <= 0.0:
+			continue
+		var list: int = _crowns.size()
+		_crowns.append(woods.crowns[kind])
+		for i: int in woods.count_of(kind):
+			var tree: Vector4 = woods.place(kind, i)
+			var reach: float = tree.w * woods.crowns[kind] + REACH
+			for column: int in range(_bucket(tree.x - reach), _bucket(tree.x + reach) + 1):
+				for row: int in range(_bucket(tree.z - reach), _bucket(tree.z + reach) + 1):
+					var key: int = (row * ROW + column) * MAX_KINDS + list
+					if not _trees.has(key):
+						_trees[key] = PackedVector4Array()
+					_trees[key].append(tree)
+
+
+## A single tree is solid like a cone; a patch of forest is wide and flat, so only its edge is slanted.
+func _hits_tree(tree: Vector4, crown: float, point: Vector3, margin: float) -> bool:
+	var up: float = point.y - tree.y
+	if up > tree.w + margin:
+		return false
+	var reach: float = tree.w * (crown - 0.25 * clampf(up / tree.w, 0.0, 1.0)) + margin
+	var dx: float = point.x - tree.x
+	var dz: float = point.z - tree.z
+	return dx * dx + dz * dz <= reach * reach
 
 
 ## Adds a unit that stands still; it stops being an obstacle while it is destroyed or parked in the pool.
@@ -67,6 +102,11 @@ func hits(point: Vector3, margin: float) -> bool:
 		for at: int in _buckets[key]:
 			if _hits_obstacle(at, point, margin):
 				return true
+	for kind: int in _crowns.size():
+		if _trees.has(key * MAX_KINDS + kind):
+			for tree: Vector4 in _trees[key * MAX_KINDS + kind]:
+				if _hits_tree(tree, _crowns[kind], point, margin):
+					return true
 	for site: Site in _sites:
 		var offset: Vector3 = point - site.unit.global_position
 		if absf(offset.x) > site.reach + margin or absf(offset.z) > site.reach + margin or not site.unit.is_standing():

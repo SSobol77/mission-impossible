@@ -39998,6 +39998,11 @@ INSERT INTO "issue_dependencies" VALUES('M8-63','M8-61');
 INSERT INTO "issue_dependencies" VALUES('M8-64','M8-41');
 INSERT INTO "issue_dependencies" VALUES('M8-65','M8-59');
 INSERT INTO "issue_dependencies" VALUES('M8-66','M8-51');
+INSERT INTO "issue_dependencies" VALUES('M8-67','M8-65');
+INSERT INTO "issue_dependencies" VALUES('M8-68','M8-54');
+INSERT INTO "issue_dependencies" VALUES('M8-69','M8-65');
+INSERT INTO "issue_dependencies" VALUES('M8-70','M8-65');
+INSERT INTO "issue_dependencies" VALUES('M8-71','M8-36');
 INSERT INTO "issue_dependencies" VALUES('M9-02','M9-01');
 INSERT INTO "issue_dependencies" VALUES('M9-03','M9-02');
 INSERT INTO "issue_dependencies" VALUES('M9-04','M9-02');
@@ -40198,6 +40203,11 @@ INSERT INTO "issues" VALUES('M8-63','M8','Balance qualification with statistical
 INSERT INTO "issues" VALUES('M8-64','M8','Photographs and engine power explain themselves','["area:ui", "prio:P1", "size:M", "type:feature"]',NULL,'done','2026-12-27T23:10:11+00:00');
 INSERT INTO "issues" VALUES('M8-65','M8','New vehicles that stand on the ground, pontoon bridge','["area:art", "prio:P1", "size:L", "type:feature"]',NULL,'done','2026-12-28T00:03:17+00:00');
 INSERT INTO "issues" VALUES('M8-66','M8','Damage shows as smoke and fire, never as another colour','["area:art", "prio:P1", "size:S", "type:bug"]',NULL,'done','2026-12-28T00:03:18+00:00');
+INSERT INTO "issues" VALUES('M8-67','M8','Vehicles in sensible proportions, three more tanks','["area:art", "prio:P1", "size:M", "type:feature"]',NULL,'in_progress','2026-12-28T01:41:02+00:00');
+INSERT INTO "issues" VALUES('M8-68','M8','Kestrel, a light dive bomber for both clans','["area:art", "prio:P1", "size:M", "type:feature"]',NULL,'in_progress','2026-12-28T01:41:02+00:00');
+INSERT INTO "issues" VALUES('M8-69','M8','Burning wrecks and a livelier ground battle','["area:art", "prio:P1", "size:M", "type:feature"]',NULL,'in_progress','2026-12-28T01:41:02+00:00');
+INSERT INTO "issues" VALUES('M8-70','M8','Water shader','["area:art", "prio:P2", "size:S", "type:feature"]',NULL,'in_progress','2026-12-28T01:41:03+00:00');
+INSERT INTO "issues" VALUES('M8-71','M8','Woods on every map','["area:art", "prio:P1", "size:M", "type:feature"]',NULL,'in_progress','2026-12-28T01:41:03+00:00');
 CREATE TABLE meta (
     key   TEXT PRIMARY KEY,
     value TEXT NOT NULL
@@ -40457,6 +40467,11 @@ INSERT INTO "runs" VALUES(215,'M8-63','implementation','ssobol77/project-thread-
 INSERT INTO "runs" VALUES(216,'M8-64','implementation','ssobol77/project-thread-m2hn29','origin/experimental','2c8b26ad26b21626b90cdfd58e85da495df24df3e86c2c176e4b3fa46afb8a3d',NULL,'claude','2026-12-27T22:51:58+00:00','2026-12-27T23:10:11+00:00','done','Blue camera marks for photo points, photo key C, engine lever on +/- with key hints on the panel',NULL,NULL);
 INSERT INTO "runs" VALUES(217,'M8-65','implementation','ssobol77/project-thread-m2hn29','origin/experimental','f88c531c881aa87583577cbe09e1dacb1cac50a2c4143122266405133adf2314',NULL,'claude','2026-12-28T00:03:15+00:00','2026-12-28T00:03:17+00:00','done','Twelve owner models for tanks, transports, AA tank and gun turret in clan camouflage, ground contact with slope, pontoon bridge, cinematics; old placeholder vehicles removed',NULL,NULL);
 INSERT INTO "runs" VALUES(218,'M8-66','implementation','ssobol77/project-thread-m2hn29','origin/experimental','f88c531c881aa87583577cbe09e1dacb1cac50a2c4143122266405133adf2314',NULL,'claude','2026-12-28T00:03:17+00:00','2026-12-28T00:03:18+00:00','done','Damage never recolours an aircraft; smoke and fire shader plume and particles grow with lost hit points',NULL,NULL);
+INSERT INTO "runs" VALUES(219,'M8-67','implementation','ssobol77/project-thread-m2hn29',NULL,NULL,NULL,'claude','2026-12-28T01:41:02+00:00',NULL,NULL,'',NULL,NULL);
+INSERT INTO "runs" VALUES(220,'M8-68','implementation','ssobol77/project-thread-m2hn29',NULL,NULL,NULL,'claude','2026-12-28T01:41:02+00:00',NULL,NULL,'',NULL,NULL);
+INSERT INTO "runs" VALUES(221,'M8-69','implementation','ssobol77/project-thread-m2hn29',NULL,NULL,NULL,'claude','2026-12-28T01:41:02+00:00',NULL,NULL,'',NULL,NULL);
+INSERT INTO "runs" VALUES(222,'M8-70','implementation','ssobol77/project-thread-m2hn29',NULL,NULL,NULL,'claude','2026-12-28T01:41:03+00:00',NULL,NULL,'',NULL,NULL);
+INSERT INTO "runs" VALUES(223,'M8-71','implementation','ssobol77/project-thread-m2hn29',NULL,NULL,NULL,'claude','2026-12-28T01:41:03+00:00',NULL,NULL,'',NULL,NULL);
 CREATE TABLE symbols (
     path TEXT NOT NULL REFERENCES artifacts(path),
     name TEXT NOT NULL,
@@ -49761,5 +49776,5 @@ SELECT d.* FROM artifact_dependencies d
 LEFT JOIN artifacts a ON a.path = d.to_path AND a.status = 'active'
 WHERE a.path IS NULL;
 DELETE FROM "sqlite_sequence";
-INSERT INTO "sqlite_sequence" VALUES('runs',218);
+INSERT INTO "sqlite_sequence" VALUES('runs',223);
 COMMIT;

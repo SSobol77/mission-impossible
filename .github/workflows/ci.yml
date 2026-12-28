@@ -116,6 +116,7 @@ jobs:
           python3 tools/gen_landing_gear.py --check
           python3 tools/gen_arms_layouts.py --check
           python3 tools/gen_ground_vehicles.py --check
+          python3 tools/gen_wood_patches.py --check
           python3 tools/gen_weapon_models.py --check
           python3 tools/gen_drone_models.py --check
           python3 tools/gen_test_map.py --check
@@ -152,6 +153,9 @@ jobs:
 
       - name: Collision maps up to date (tools/gen_collision_maps.gd)
         run: timeout 300 godot --headless --path . -s tools/gen_collision_maps.gd -- --check
+
+      - name: Woods up to date (tools/gen_woods.gd)
+        run: timeout 300 godot --headless --path . -s tools/gen_woods.gd -- --check
 
       - name: Collision detection cost (budget 0.2 ms per tick)
         run: timeout 120 godot --headless --path . res://tools/probe_collisions.tscn

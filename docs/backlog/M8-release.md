@@ -919,3 +919,55 @@ depends: M8-51
 **Acceptance criteria**
 - [x] The paint of an aircraft does not change with damage, for no aircraft of either clan.
 - [x] Haze, smoke, fire and blaze follow the lost hit points and grow inside each stage; a test checks the stages.
+
+## [M8-67] Vehicles in sensible proportions, three more tanks
+labels: type:feature, area:art, prio:P1, size:M
+depends: M8-65
+
+**Scope:** Owner request: a truck is larger than a tank. Give all vehicles sizes that fit each other and add the supplied tanks.
+
+**Acceptance criteria**
+- [x] Every vehicle has the length of the real one; no truck is larger than a battle tank.
+- [x] The three tanks whose licence allows it (M1, Tiger, ISU-152) are in the game with near and far models, sources and authors are listed.
+
+## [M8-68] Kestrel, a light dive bomber for both clans
+labels: type:feature, area:art, prio:P1, size:M
+depends: M8-54
+
+**Scope:** Owner request: add the supplied Hs 123.
+
+**Acceptance criteria**
+- [x] Both clans can choose it in the hangar, in their own camouflage, with its own values, two loadouts, names in all languages.
+- [x] Guns, bomb racks and wheels sit where the real aircraft has them; LOD1 and wreck exist; source and author are listed.
+
+## [M8-69] Burning wrecks and a livelier ground battle
+labels: type:feature, area:art, prio:P1, size:M
+depends: M8-65
+
+**Scope:** Owner request: knocked-out tanks keep smoking and burning and stay as black wrecks; more real battle.
+
+**Acceptance criteria**
+- [x] A knocked-out vehicle leaves a black wreck beside the lane that burns and smokes until the mission ends; destroyed ground targets burn too.
+- [x] Vehicles fire visible shells with muzzle blast, sound and impact.
+- [x] The course of a battle does not change by what is shown; a test compares both.
+
+## [M8-70] Water shader
+labels: type:feature, area:art, prio:P2, size:S
+depends: M8-65
+
+**Scope:** Owner request: shaders for the water.
+
+**Acceptance criteria**
+- [x] Rivers and the sea have moving waves, reflected sky, sun glitter and foam along the shore; the lake of Iron Valley is calm.
+- [x] No extra draw call and no screen texture, so that phones can show it.
+
+## [M8-71] Woods on every map
+labels: type:feature, area:art, prio:P1, size:M
+depends: M8-36
+
+**Scope:** Owner request: more trees, the terrain is too bare.
+
+**Acceptance criteria**
+- [x] Every map has woods, trees and bushes, clear of water, roads, buildings, units and markers; a tool generates and checks them.
+- [x] Trees are solid for aircraft within the budget of the collision detection.
+- [x] Briefing and map pictures show the woods; draw calls and triangles are measured.

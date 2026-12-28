@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DOC = ROOT / "docs/04-aircraft-units.md"
 BLOCK = re.compile(r"(<!-- balance:(\w+) -->\n).*?(<!-- /balance -->)", re.S)
 
-ROLES = ("scout", "stork", "fighter", "biplane", "falcon", "goshawk", "bomber", "condor")
+ROLES = ("scout", "stork", "fighter", "biplane", "falcon", "goshawk", "bomber", "condor", "kestrel")
 WEAPON_KINDS = ("gun", "missile", "bomb", "rocket", "flak")
 UNIT_KINDS = ("AA gun", "SAM", "radar", "tank", "vehicle", "structure")
 STORES = {"ir_missile": "IR", "radar_missile": "radar", "bomb_250": "bombs", "glide_bomb": "glide bombs"}

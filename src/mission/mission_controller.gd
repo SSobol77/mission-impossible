@@ -298,7 +298,12 @@ func _setup_ground_battle() -> void:
 	ground_view = GroundBattleView.new()
 	ground_view.name = "GroundBattleView"
 	sandbox.add_child(ground_view)
+	ground_view.surface = spawner.surface
 	ground_view.bind(ground_battle)
+	if spawner.combat_fx != null:
+		var battle_fx: BattleFx = BattleFx.new()
+		sandbox.add_child(battle_fx)
+		battle_fx.bind(ground_battle, ground_view, spawner.combat_fx)
 	ground_battle.autostep = true
 	ground_battle.start()
 

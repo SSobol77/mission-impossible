@@ -33,7 +33,7 @@ func _ready() -> void:
 	missiles.band_heights = def.band_heights
 	combat_fx.band_heights = def.band_heights
 	_solid = CollisionMapDef.of_map(map)
-	obstacles = ObstacleField.new(_solid)
+	obstacles = ObstacleField.new(_solid, WoodsDef.of_map(map))
 	var relief: TerrainFloorDef = TerrainFloorDef.of_map(map, &"relief")
 	projectiles.relief = relief
 	missiles.relief = relief

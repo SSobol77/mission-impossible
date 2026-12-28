@@ -39,6 +39,7 @@ func setup(p_def: CinematicDef) -> void:
 	map = def.map_scene.instantiate() as Node3D
 	map.name = "Map"
 	add_child(map)
+	MapWoods.add_to(map)
 	_markers = MapMarkers.by_id(map)
 	if def.weather != null:
 		weather = MissionWeather.new()

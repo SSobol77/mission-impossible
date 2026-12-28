@@ -39,7 +39,8 @@ HEIGHT_UNIT = 8.0
 
 @dataclass(frozen=True)
 class Vehicle:
-    """`length` in metres scales a source without units (0 = metres already). Parts of the source that begin above
+    """`length` in metres, gun included, scales the source to the size of the real thing (0 = as it is), so that a truck
+    stays smaller than a battle tank whatever the units of its file (M8-67). Parts of the source that begin above
     `turret_from` metres become the node `Turret`, which turns around (0, turret_z) of the source (forward = +Z)."""
 
     source: str
@@ -50,21 +51,26 @@ class Vehicle:
     ring: float = 0.0
     # Part of the near budget: long guns and flails need more, plain trucks less.
     budget: int = NEAR_BUDGET
+    # Points closer than this (m) become one in the near model; sources made of many loose parts need it.
+    weld: float = 1e-5
 
 
 VEHICLES: dict[str, Vehicle] = {
     "aa_tank": Vehicle("anti-aircraft-tank", turret_from=1.75, turret_z=-0.55),
-    "amphibious_tank": Vehicle("amphibious-light-tank"),
-    "recon_tank": Vehicle("light-recon-tank"),
-    "battle_tank": Vehicle("modern-main-battle-tank"),
-    "heavy_tank": Vehicle("heavy-breakthrough-tank"),
-    "tank_destroyer": Vehicle("tank-destroyer"),
-    "howitzer": Vehicle("self-propelled-howitzer"),
-    "flail_tank": Vehicle("flail-mine-clearing-tank"),
-    "apc": Vehicle("armored-personnel-carrier", length=7.6),
-    "truck": Vehicle("army-cargo-truck", length=7.4),
-    "armoured_car": Vehicle("armored-black-suv", length=5.8),
-    "gun_turret": Vehicle("modern-tank-turret", ring=1.9, budget=3600),
+    "amphibious_tank": Vehicle("amphibious-light-tank", length=6.9),
+    "recon_tank": Vehicle("light-recon-tank", length=6.4),
+    "battle_tank": Vehicle("modern-main-battle-tank", length=9.9),
+    "heavy_tank": Vehicle("heavy-breakthrough-tank", length=9.9),
+    "tank_destroyer": Vehicle("tank-destroyer", length=9.0),
+    "howitzer": Vehicle("self-propelled-howitzer", length=10.4),
+    "flail_tank": Vehicle("flail-mine-clearing-tank", length=8.2),
+    "line_tank": Vehicle("line-tank", length=9.8, weld=0.006),
+    "siege_tank": Vehicle("siege-tank", length=8.5, weld=0.006),
+    "assault_gun": Vehicle("assault-gun", length=9.0, weld=0.006),
+    "apc": Vehicle("armored-personnel-carrier", length=6.6),
+    "truck": Vehicle("army-cargo-truck", length=5.8),
+    "armoured_car": Vehicle("armored-black-suv", length=4.9),
+    "gun_turret": Vehicle("modern-tank-turret", length=9.0, ring=1.6, budget=3600),
 }
 
 # Colour (sRGB, 0-1) and camouflage share of the materials of the untextured sources, and the part of the triangle
@@ -230,16 +236,19 @@ def solid_tracks(tris):  # type: ignore[no-untyped-def]
 
 
 def reduced(groups, budget: int, smallest: float, weld: float = 1e-5):  # type: ignore[no-untyped-def]
-    """Groups (name, triangles, colours) brought to `budget` triangles in all, each by the worth of its material."""
+    """Groups (name, triangles, colours) brought to `budget` triangles in all, each by the worth of its material.
+    A group "<material>_plain" is simple already (tools/blend_to_vehicle.py) and stays as it is."""
     import numpy as np
     from scipy.spatial import cKDTree
 
     kept = [(name, without_small_parts(tris, smallest) if name else tris, colours) for name, tris, colours in groups]
-    worth = [len(tris) * (LOOK[name.split("_")[0]][2] if name else 1.0) for name, tris, _ in kept]
-    share = min(1.0, budget / sum(worth))
+    plain = [name.endswith("_plain") for name, _, _ in kept]
+    worth = [0.0 if fixed else len(tris) * (LOOK[name.split("_")[0]][2] if name else 1.0)
+             for fixed, (name, tris, _) in zip(plain, kept)]
+    share = min(1.0, (budget - sum(len(tris) for fixed, (_, tris, _) in zip(plain, kept) if fixed)) / sum(worth))
     out = []
-    for (name, tris, colours), weight in zip(kept, worth):
-        small = simplify(tris, int(weight * share), weld)
+    for (name, tris, colours), weight, fixed in zip(kept, worth, plain):
+        small = tris if fixed else simplify(tris, int(weight * share), weld)
         if len(small) == 0:
             continue
         if name:
@@ -350,7 +359,7 @@ def concrete_ring(height: float):  # type: ignore[no-untyped-def]
     import numpy as np
 
     out = []
-    rings = [(4.3, 0.0), (3.6, height * 0.72), (2.7, height), (0.0, height)]
+    rings = [(3.6, 0.0), (3.0, height * 0.72), (2.2, height), (0.0, height)]
     for (r0, y0), (r1, y1) in zip(rings, rings[1:]):
         for k in range(8):
             a, b = np.radians(45.0 * k + 22.5), np.radians(45.0 * k + 67.5)
@@ -370,8 +379,12 @@ def build(kind: str, vehicle: Vehicle, folder: Path) -> dict[str, bytes]:
     everything = np.concatenate([tris for _, tris, _ in groups])
     low, high = everything.reshape(-1, 3).min(0), everything.reshape(-1, 3).max(0)
     scale = vehicle.length / (high[2] - low[2]) if vehicle.length else 1.0
-    middle = np.array([(low[0] + high[0]) / 2 if vehicle.length else 0.0, low[1],
-                       (low[2] + high[2]) / 2 if vehicle.length else 0.0])
+    middle = np.array([0.0, low[1], 0.0])
+    if vehicle.length and not vehicle.ring:
+        # The middle between the tracks: a long gun does not move the hull off its place.
+        base = [tris for name, tris, _ in groups if name.startswith("Track")] or [everything]
+        corners = np.concatenate(base).reshape(-1, 3)
+        middle[[0, 2]] = (corners.min(0)[[0, 2]] + corners.max(0)[[0, 2]]) / 2
     # Forward is -Z in the game: half a turn about the vertical axis.
     turn = np.array([-scale, scale, -scale])
     visible = seen(everything)
@@ -381,17 +394,18 @@ def build(kind: str, vehicle: Vehicle, folder: Path) -> dict[str, bytes]:
         start += len(tris)
         if mine.any():
             moved.append((name, (tris[mine] - middle) * turn, None if colours is None else colours[mine]))
-    lift = -low[1]
+    lift = -low[1] * scale
     out: dict[str, bytes] = {}
-    for suffix, budget, smallest, weld in (("", vehicle.budget, 0.10, 1e-5), ("_lod1", FAR_BUDGET, 0.55, 0.05)):
+    near = 0.10 if vehicle.weld < 0.001 else 0.25
+    for suffix, budget, smallest, weld in (("", vehicle.budget, near, vehicle.weld), ("_lod1", FAR_BUDGET, 0.55, 0.05)):
         extra = []
         if vehicle.ring:
             ring, ring_colours = concrete_ring(vehicle.ring)
             extra = [("Hull", ring, ring_colours, (0.0, 0.0, 0.0))]
         shapes = moved
         if suffix and moved[0][0]:
-            shapes = [(n, solid_tracks(t) if n == "Track" else t, c) for n, t, c in moved
-                      if n not in ("Rubber", "Lamp", "Lens", "Chain")]
+            shapes = [(n, solid_tracks(t) if n.startswith("Track") else t, c) for n, t, c in moved
+                      if n not in ("Rubber", "Lamp", "Lens", "Chain", "Steel_plain")]
         pieces = [("Hull", shapes, (0.0, 0.0, 0.0))]
         if vehicle.turret_from:
             top, bottom = [], []

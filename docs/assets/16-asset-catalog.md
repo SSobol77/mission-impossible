@@ -28,7 +28,7 @@ final art/audio is required. Issue = backlog item that produces it.
 
 | ID group | Count | Needed by | Final by | Issue | Status |
 |----------|-------|-----------|----------|-------|--------|
-| GU-NEU-<VEHICLE> (tanks, transports, AA tank, gun turret) | 12 | M8 | M8 | M8-65 | final: owner's models, `tools/gen_ground_vehicles.py`; replace the placeholders of M2-05, M4-07, M7-04 and M8-59 |
+| GU-NEU-<VEHICLE> (tanks, transports, AA tank, gun turret) | 15 | M8 | M8 | M8-65, M8-67 | final: owner's models, `tools/gen_ground_vehicles.py`; replace the placeholders of M2-05, M4-07, M7-04 and M8-59 |
 | GU-RED-SAM, GU-*-RADAR | 3 | M4 | M7 | M4-07 | placeholder: GU-RED-SAM (4-tube box) and GU-RED-RADAR generated; Blue spec |
 | GU-NEU-BRIDGE-ROAD/RAIL | 2 | M5 (M05) / M7 (M10) | M7 | M7-01, M7-03 | rail: placeholder `gu_red_bridge_span` (+ destroyed, one 50 m truss span, 3 per bridge) and the pier landmark `env_neu_iron_bridge_piers` (`tools/gen_iron_valley_maps.py`, M7-03); road: spec |
 | GU-RED-WAGON, GU-RED-COOLING-TOWER | 2 | M7 (M06, M08) | M7 | M7-03 | placeholder + destroyed (`tools/gen_iron_valley_maps.py`) |

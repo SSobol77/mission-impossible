@@ -945,7 +945,7 @@ BIOMES: list[Biome] = [
             "layer_roughness": "Vector4(0.95, 0.92, 0.88, 0.9)", "patch_scale_m": "70.0", "patch_cover": "0.35",
             "slope_start": "0.93", "slope_full": "0.8", "strata_m": "0.0", "cap_mode": "1",
             "cap_height_m": "12.0", "cap_blend_m": "6.0", "cap_min_normal_y": "0.9", "sea_level_m": "-7.0",
-            "sea_shallow": colour(0.17, 0.21, 0.19), "sea_deep": colour(0.08, 0.11, 0.1), "sea_depth_m": "6.0",
+            "sea_shallow": colour(0.17, 0.21, 0.19), "sea_deep": colour(0.08, 0.11, 0.1), "sea_depth_m": "6.0", "sea_swell": "0.1",
             "macro_strength": "0.22",
         },
         {"sky_top": colour(0.42, 0.45, 0.5), "sky_horizon": colour(0.73, 0.69, 0.62),

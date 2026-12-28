@@ -19,15 +19,17 @@ func _ready() -> void:
 		for key: String in DirAccess.get_directories_at(root):
 			var path: String = root.path_join(key).path_join(CollisionMapDef.FILE_NAME)
 			if ResourceLoader.exists(path):
-				worst = maxf(worst, _measure(key, load(path) as CollisionMapDef))
+				var woods_path: String = root.path_join(key).path_join(WoodsDef.FILE_NAME)
+				var woods: WoodsDef = load(woods_path) as WoodsDef if ResourceLoader.exists(woods_path) else null
+				worst = maxf(worst, _measure(key, load(path) as CollisionMapDef, woods))
 	print(JSON.stringify({"worst_mean_ms": worst, "budget_ms": budget, "cpu": OS.get_processor_name()}))
 	get_tree().quit(0 if worst <= budget else 1)
 
 
 ## Mean cost per tick in milliseconds.
-func _measure(key: String, solid: CollisionMapDef) -> float:
+func _measure(key: String, solid: CollisionMapDef, woods: WoodsDef) -> float:
 	var started: int = Time.get_ticks_usec()
-	var field: ObstacleField = ObstacleField.new(solid)
+	var field: ObstacleField = ObstacleField.new(solid, woods)
 	var build_ms: float = (Time.get_ticks_usec() - started) / 1000.0
 	var aircraft: Aircraft = (load(AIRCRAFT) as PackedScene).instantiate()
 	add_child(aircraft)

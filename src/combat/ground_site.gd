@@ -190,6 +190,11 @@ func solid_boxes(min_height: float) -> Array[AABB]:
 	return boxes
 
 
+## Where the model or its wreck stands on the ground, in the world.
+func wreck_position() -> Vector3:
+	return _rubble.global_position
+
+
 func ground_origin() -> Vector2:
 	return _muzzle.origin
 

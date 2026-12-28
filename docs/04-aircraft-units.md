@@ -37,6 +37,7 @@ weapon it carries as a share of the weapon's own damage; campaign upgrades multi
 | `blue_bomber_t2` | 35 / 52 / 72 | 54 | 250 / 5 | 1.1 | `twin_mg` (123.2/s) | 2 | bombs ×18 | 4 | 600 m |
 | `blue_bomber_t3` | 38 / 57 / 80 | 52 | 285 / 5 | 1.2 | `twin_mg` (134.4/s) | 2 | glide bombs ×10 | 8 | 650 m |
 | `blue_condor_t1` | 28 / 43 / 58 | 42 | 460 / 7 | 1 | `twin_mg` (112/s) | 2 | bombs ×20 | 2 | 600 m |
+| `blue_kestrel_t1` | 32 / 56 / 84 | 98 | 150 / 4 | 1 | `twin_mg` (112/s) | — | bombs ×6 | 3 | 650 m |
 | `red_scout_t1` | 48 / 78 / 114 | 84 | 66 / 1 | 1 | `light_mg` (72/s) | — | — | — | 1200 m |
 | `red_scout_t2` | 52 / 84 / 123 | 82 | 75 / 1 | 0.8 | `twin_mg` (89.6/s) | — | — | — | 1300 m |
 | `red_scout_t3` | 56 / 91 / 134 | 80 | 86 / 1 | 0.9 | `twin_mg` (100.8/s) | — | — | — | 1400 m |
@@ -51,13 +52,16 @@ weapon it carries as a share of the weapon's own damage; campaign upgrades multi
 | `red_bomber_t2` | 38 / 55 / 77 | 49 | 215 / 4 | 1 | `twin_mg` (112/s) | 2 | bombs ×18 | 4 | 600 m |
 | `red_bomber_t3` | 41 / 61 / 85 | 47 | 245 / 4 | 1 | `twin_mg` (112/s) | 2 | glide bombs ×10 | 8 | 650 m |
 | `red_condor_t1` | 28 / 43 / 58 | 42 | 460 / 7 | 1 | `twin_mg` (112/s) | 2 | bombs ×20 | 2 | 600 m |
+| `red_kestrel_t1` | 32 / 56 / 84 | 98 | 150 / 4 | 1 | `twin_mg` (112/s) | — | bombs ×6 | 3 | 650 m |
 <!-- /balance -->
 
 - The Skylark (M8-29) and the four T1 aircraft of M8-31 share the upgrades of their family (`AircraftDef.upgrade_family`:
-  Skylark, Falcon, Goshawk with the Lancer; Stork with the Żubr-2; Condor with the Pelican), so they add nothing to the
+  Skylark, Falcon, Goshawk with the Lancer; Stork with the Żubr-2; Condor and Kestrel with the Pelican), so they add nothing to the
   credit curve. They can be chosen in every mission, and each trades one quality for another: the Skylark turns best and is
   slow with two missiles, the Falcon is fast, tough and hits hard but turns wide with two flares, the Goshawk is agile,
   the Stork is slow and sees far, the Condor is the slowest, toughest and carries the most bombs.
+- The Kestrel (M8-68) is a light dive bomber: it turns better than every other bomber and is the smallest target, with six bombs under
+  the lower wing, two guns and fewer hit points. It has no bay because the aircraft it follows (Hs 123) had none.
 - **Flak (M8-42):** a gun that engages an aircraft ranges in with five rounds (`GroundUnitDef.ranging_rounds`) that pass
   15 m beside it, by turns left and right, and cannot hurt; it starts again when it lost its target. A hit takes 2.5 HP whatever
   the armour (`WeaponDef.ignores_armor`), so toughness alone decides: 20 hits for the Stork, 24 scout T1, 34 biplane, 40 fighter
@@ -66,7 +70,7 @@ weapon it carries as a share of the weapon's own damage; campaign upgrades multi
   3 instead of 4 rounds per second, SAM sites 0.16 instead of 0.2 missiles per second, and missiles fly 200 (IR), 215
   (radar) and 190 m/s (SAM) with one second more fuel.
 
-**Same types for both clans (M8-54).** Blue and Red have the same 14 types: 4 scouts, 6 fighters, 4 bombers, with the same
+**Same types for both clans (M8-54, M8-68).** Blue and Red have the same 15 types: 4 scouts, 6 fighters, 5 bombers, with the same
 guns, turrets, stores and flares per type. Speed, toughness and agility of the nine clan models follow the doctrine: Red is
 faster and less agile, its scouts and fighters are tougher and its bombers lighter; the shared models have nearly the same values. No mission flies the five new Red definitions as enemies yet.
 
@@ -97,6 +101,7 @@ Damage, rate and range of every gun are in the weapon table (§6).
 | Scouts with one gun | one blister on the left side below the cockpit; the pusher has it low in the nose | light reconnaissance aircraft |
 | Bombers, first pair | two short barrels low in the nose | [Pe-2](https://prowlerwww.airvectors.net/avpe2.html) (two fixed guns in the nose; height from the owner's photos) |
 | Bombers, second pair ("Four front guns") | one blister on each side below the cockpit | [B-25 with gun packages](https://en.wikipedia.org/wiki/B-25) |
+| Kestrel | two on the cowling ahead of the open cockpit | [Hs 123](https://en.wikipedia.org/wiki/Henschel_Hs_123) (two synchronised MG 17) |
 | Condor, first pair | ball mount in the middle of the glazed nose | [PZL.37 Łoś](https://en.wikipedia.org/wiki/PZL.37_%C5%81o%C5%9B), [B-24](https://www.historyofwar.org/articles/weapons_B-24H.html) |
 
 **The Condor is a flying citadel (M8-54):** 460 HP, armour 7, a back turret that reaches every direction, a tail turret, front guns
