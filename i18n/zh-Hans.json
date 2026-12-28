@@ -825,6 +825,7 @@
   "HUD_ASSIST": "辅助",
   "HUD_ASSIST_ON": "开",
   "HUD_ASSIST_OFF": "关",
+  "HUD_ASSIST_RESCUE": "自动接管",
   "SET_FLIGHT_ASSIST": "飞行辅助",
   "SET_VALUE_ON": "开",
   "SET_VALUE_MANUAL": "关"

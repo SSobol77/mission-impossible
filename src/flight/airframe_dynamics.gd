@@ -11,7 +11,8 @@
 ##
 ## With `intent.assist` an autopilot moves the same ailerons and elevator: the stick sideways asks for a turn, back and
 ## forth for a climb rate, and a released stick levels the wings and holds the height. It never leaves the physics.
-## The autopilot also takes over at the edge of the mission area and, with `FlightModel.guard`, close to the ground.
+## Without it the controls belong to the pilot (M8-80). The autopilot takes them only to turn back at the last moment
+## at the edge of the mission area and, with `FlightModel.guard`, to end a dive into the ground.
 ##
 ## The attitude is stored in `FlightModel.heading / pitch / bank` (degrees) after every step, so a restored
 ## `FlightMotion` continues exactly like the original. The nose points along the flight path.
@@ -53,10 +54,16 @@ const HOLD_CLIMB: float = 6.0
 const HOLD_LOST: float = 12.0
 ## A band change is complete within this height (m).
 const BAND_REACHED: float = 4.0
-## Share of the push-back at the edge of the area at which the autopilot takes over.
-const EDGE_TAKES_OVER: float = 0.25
+## Edge of the area: time the autopilot needs to bank (s, on top of the roll itself), reserve of the turning radius,
+## and how long before it takes over the warning comes (s).
+const EDGE_LAG_S: float = 0.4
+const EDGE_RESERVE: float = 1.2
+const EDGE_WARNING_S: float = 3.0
+## With the stick released it goes on until the aircraft flies this far (degrees) away from the edge with level wings.
+const EDGE_AWAY_DEG: float = 20.0
+const LEVEL_BANK_DEG: float = 3.0
 const GROUND_MARGIN: float = 8.0
-## Sinking faster than this (m/s) the ground guard climbs at once instead of levelling off.
+## The ground guard ends only a dive that sinks faster than this (m/s); near the floor it helps with the elevator.
 const RESCUE_SINK: float = 5.0
 ## Share of a full turn that counts as a finished loop or roll, rad.
 const FIGURE_COMPLETE: float = 5.6
@@ -125,18 +132,22 @@ static func pull_limit(flight: FlightModel) -> float:
 func step(flight: FlightModel, intent: ControlIntent, delta: float) -> void:
 	_basis = basis_of(flight)
 	_choose_band(flight, intent)
-	var edge: float = flight.push_back_share()
 	var stick: Vector2 = Vector2(clampf(intent.steer.x, -1.0, 1.0), clampf(intent.pitch, -1.0, 1.0))
 	var is_rescue: bool = _must_pull_up(flight)
-	is_automatic = intent.assist or edge >= EDGE_TAKES_OVER or is_rescue
-	if is_automatic:
-		stick = stick if intent.assist else Vector2.ZERO
-		if is_rescue and flight.vertical_speed < -RESCUE_SINK:
-			stick.y = 1.0
-		stick = _autopilot(flight, stick, delta)
-	elif not flight.is_transitioning():
-		flight.anchor_height = flight.position.y
 	var limit: float = pull_limit(flight)
+	var is_idle: bool = stick.is_zero_approx() and is_zero_approx(intent.yaw)
+	var turn_back: float = _turn_at_edge(flight, limit, is_idle)
+	is_automatic = intent.assist or is_rescue or is_finite(turn_back)
+	if is_automatic:
+		var climb: float = 1.0 if is_rescue else (stick.y if intent.assist else 0.0)
+		var turn: float = turn_back if is_finite(turn_back) else 0.0
+		if intent.assist:
+			turn = deg_to_rad(flight.blend_push_back(stick.x * rad_to_deg(limit), rad_to_deg(limit)))
+		stick = _autopilot(flight, turn, climb, delta)
+	else:
+		if not flight.is_transitioning():
+			flight.anchor_height = flight.position.y
+		stick.y = _above_floor(flight, stick.y, limit, delta)
 	var wanted_pull: float = stick.y * limit * (1.0 if stick.y >= 0.0 else PUSH_SHARE)
 	pull_rate = lerpf(pull_rate, wanted_pull, 1.0 - exp(-delta / PULL_LAG_S))
 	var grip: float = clampf(flight.speed / flight.def.min_speed, 0.3, 1.0)
@@ -257,15 +268,69 @@ func _write(flight: FlightModel) -> void:
 	flight.turn_rate = clampf(side, -limit, limit)
 
 
-## Aileron and elevator (-1 .. 1) for the turn and climb that `stick` asks for.
-func _autopilot(flight: FlightModel, stick: Vector2, delta: float) -> Vector2:
+## Metres the aircraft still flies towards an edge when the autopilot turns it back now; `outward` = speed to the edge.
+static func _way_out(flight: FlightModel, outward: float, limit: float) -> float:
+	if outward <= 0.0:
+		return 0.0
+	var ground_speed: float = maxf(flight.velocity().length(), 1.0)
+	var steep: float = minf(outward / ground_speed, 1.0)
+	var radius: float = ground_speed / maxf(limit, 0.01) * EDGE_RESERVE
+	var banking: float = EDGE_LAG_S + STEEPEST_BANK_DEG / flight.def.roll_rate
+	return radius * (1.0 - sqrt(1.0 - steep * steep)) + outward * banking
+
+
+## Turn rate (rad/s) of the way back from the edge of the area, or INF as long as the pilot can still turn alone.
+## Also switches the warning, early enough to act on it.
+func _turn_at_edge(flight: FlightModel, limit: float, is_idle: bool) -> float:
+	if flight.bounds == null:
+		return INF
+	var area: Rect2 = flight.bounds.rect()
+	var place: Vector2 = Vector2(flight.position.x, flight.position.z)
+	var over_ground: Vector2 = Vector2(flight.velocity().x, flight.velocity().z)
+	var is_near: bool = flight.push_back_share() > 0.0
+	var levels_out: bool = is_idle and is_near and absf(flight.bank) > LEVEL_BANK_DEG
+	var warns: bool = is_near
+	var is_late: bool = false
+	var inward: Vector2 = Vector2.ZERO
+	for side: Vector2 in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]:
+		var corner: Vector2 = area.end if side.x + side.y > 0.0 else area.position
+		var distance: float = (corner - place).dot(side)
+		var outward: float = over_ground.dot(side)
+		var way: float = _way_out(flight, outward, limit)
+		warns = warns or distance < way + maxf(outward, 0.0) * EDGE_WARNING_S
+		if distance < way:
+			is_late = true
+			inward -= side
+		elif levels_out and distance < flight.bounds.soft_margin:
+			inward -= side
+	flight.in_warning_zone = warns
+	if not is_late and not levels_out:
+		return INF
+	var error: float = angle_difference(deg_to_rad(flight.heading), deg_to_rad(FlightModel.heading_of(inward)))
+	if not is_late and absf(error) < deg_to_rad(90.0 - EDGE_AWAY_DEG):
+		return 0.0
+	return clampf(error * FlightModel.PUSH_BACK_GAIN, -limit, limit)
+
+
+## Elevator of a pilot with the ground guard: at least what levels the aircraft off above the floor. The ailerons stay
+## free, and on its side or back the aircraft is not pulled anywhere.
+func _above_floor(flight: FlightModel, stick: float, limit: float, delta: float) -> float:
+	if not flight.guard or _basis.y.y < 0.2:
+		return stick
+	var climb: float = (flight.floor_ahead(LEVEL_OFF_S + delta) - flight.position.y) / LEVEL_OFF_S
+	var missing: float = (climb - flight.vertical_speed) / maxf(flight.speed, 1.0)
+	return clampf(maxf(stick, missing * CLIMB_GAIN / maxf(limit, 0.01)), -1.0, 1.0)
+
+
+## Aileron and elevator (-1 .. 1) for a turn (rad/s) and a climb (share of the climb rate).
+func _autopilot(flight: FlightModel, wanted_turn: float, wanted_climb: float, delta: float) -> Vector2:
 	var limit: float = pull_limit(flight)
 	var speed: float = maxf(flight.speed, 1.0)
 	var spare: float = clampf((speed / flight.def.min_speed - 0.9) / 0.25, 0.0, 1.0)
-	var turn: float = deg_to_rad(flight.blend_push_back(stick.x * rad_to_deg(limit), rad_to_deg(limit))) * spare
+	var turn: float = wanted_turn * spare
 	var level: float = cos(deg_to_rad(flight.pitch))
 	var steepest: float = sin(deg_to_rad(STEEPEST_CLIMB_DEG))
-	var climb: float = _wanted_climb(flight, stick.y, delta)
+	var climb: float = _wanted_climb(flight, wanted_climb, delta)
 	# A climb takes speed: below the cruising speed the assistant lowers the nose instead of hanging on the propeller.
 	var brisk: float = clampf((speed / flight.def.cruise_speed - CLIMB_SLOWEST) / (1.0 - CLIMB_SLOWEST), 0.0, 1.0)
 	var highest: float = minf(lerpf(-0.2, 1.0, spare), lerpf(SHALLOW_CLIMB, 1.0, brisk))
@@ -306,9 +371,10 @@ func _wanted_climb(flight: FlightModel, stick: float, delta: float) -> float:
 	return climb
 
 
-## With the ground guard the autopilot pulls a diving aircraft out in time, whatever the pilot does.
+## With the ground guard the autopilot pulls a diving aircraft out in time, whatever the pilot does. Level flight close
+## to the ground is no dive: the pilot keeps the controls there.
 func _must_pull_up(flight: FlightModel) -> bool:
-	if not flight.guard:
+	if not flight.guard or flight.vertical_speed >= -RESCUE_SINK:
 		return false
 	var dive: float = minf(deg_to_rad(flight.pitch), 0.0)
 	var radius: float = flight.speed / maxf(pull_limit(flight), 0.01)

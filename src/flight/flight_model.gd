@@ -92,7 +92,12 @@ var anchor_height: float = 0.0
 var vertical_speed: float = 0.0
 ## Pitch in degrees, positive = nose up: angle of the flight path, -90 to 90.
 var pitch: float = 0.0
-var in_warning_zone: bool = false
+## The edge of the mission area is near.
+var in_warning_zone: bool = false:
+	set(value):
+		if value != in_warning_zone:
+			in_warning_zone = value
+			out_of_bounds_warning.emit(value)
 var ticks: int = 0
 ## Throttle input of the last step (-1 = slowing down, 0 = hold/cruise, +1 = full); read by audio.
 var throttle: float = 0.0
@@ -325,7 +330,8 @@ func blend_push_back(pilot_rate: float, limit: float) -> float:
 		return pilot_rate
 	var p: Vector2 = Vector2(position.x, position.z)
 	var factor: float = bounds.push_back_factor(p)
-	_set_warning(factor > 0.0)
+	if airframe == null:
+		in_warning_zone = factor > 0.0
 	if factor <= 0.0:
 		return pilot_rate
 	var to_center: Vector2 = bounds.center - p
@@ -535,10 +541,3 @@ func _update_bank(delta: float) -> void:
 	else:
 		# Exponential smoothing, frame-rate independent for a fixed tick.
 		bank = lerpf(bank, target, 1.0 - exp(-delta / def.bank_response_time))
-
-
-func _set_warning(active: bool) -> void:
-	if active == in_warning_zone:
-		return
-	in_warning_zone = active
-	out_of_bounds_warning.emit(active)

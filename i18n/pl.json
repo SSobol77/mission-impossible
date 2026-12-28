@@ -825,6 +825,7 @@
   "HUD_ASSIST": "ASYSTA",
   "HUD_ASSIST_ON": "WŁĄCZONA",
   "HUD_ASSIST_OFF": "WYŁĄCZONA",
+  "HUD_ASSIST_RESCUE": "RATUJE",
   "SET_FLIGHT_ASSIST": "Asysta lotu",
   "SET_VALUE_ON": "Włączona",
   "SET_VALUE_MANUAL": "Wyłączona"

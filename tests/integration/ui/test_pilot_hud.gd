@@ -385,3 +385,19 @@ func test_test_flight_shows_its_line_and_no_enemies() -> void:
 	assert_array(hud.status_lines()).contains_exactly(["Free flight: practise at will"])
 	assert_array(hud.contacts.units).is_empty()
 	assert_bool(_menu().is_behind()).is_true()
+
+
+func test_assist_switch_tells_when_the_autopilot_takes_over() -> void:
+	_open(TEST_FLIGHT)
+	var switches: PilotSwitches = (_sandbox.get_node(^"CombatHud") as CombatHud).pilot_hud.switches
+	var flight: FlightModel = switches.aircraft.flight
+	switches.aircraft.last_intent.assist = false
+	flight.airframe.is_automatic = false
+	switches.refresh()
+	assert_str(switches.assist_switch.value).is_equal(tr("HUD_ASSIST_OFF"))
+	flight.airframe.is_automatic = true
+	switches.refresh()
+	assert_str(switches.assist_switch.value).is_equal(tr("HUD_ASSIST_RESCUE"))
+	switches.aircraft.last_intent.assist = true
+	switches.refresh()
+	assert_str(switches.assist_switch.value).is_equal(tr("HUD_ASSIST_ON"))

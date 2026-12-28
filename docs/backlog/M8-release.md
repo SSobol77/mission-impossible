@@ -1070,3 +1070,17 @@ depends: M8-73, M8-74
 - [ ] That target alone has a strong frame, always with its tag; the others are thin and at most two of them have a tag.
 - [ ] A key takes the next target ahead.
 - [ ] The label beside the sight names the framed target with its number and tells what the armed weapon can do; missiles say when the target is none for them.
+
+## [M8-80] The controls stay with the pilot
+labels: type:bug, area:flight, prio:P0, size:S
+depends: M8-78
+
+**Scope:** Owner report from M03 with screenshots: the stick locks as if somebody held it and the aircraft flies where it wants, although the assistant is
+switched off. With the automatic pull-up switched on, the autopilot took all controls below about 38 m and never gave them back; near the edge of the area it
+kept them as long as the aircraft was within 112 m of it, also when flying away from the edge.
+
+**Acceptance criteria**
+- [x] With the automatic pull-up on, the pilot rolls, turns and climbs at the lowest height; only a dive into the ground is ended by the autopilot.
+- [x] At the edge of the area the autopilot turns back only when there is just enough room left, and returns the controls when the aircraft no longer flies towards the edge.
+- [x] The warning at the edge comes at least 1.5 s before that.
+- [x] The assistant switch on the computer shows when the autopilot has the controls.

@@ -825,6 +825,7 @@
   "HUD_ASSIST": "ПОМОЩНИК",
   "HUD_ASSIST_ON": "ВКЛЮЧЁН",
   "HUD_ASSIST_OFF": "ВЫКЛЮЧЕН",
+  "HUD_ASSIST_RESCUE": "СПАСАЕТ",
   "SET_FLIGHT_ASSIST": "Помощник в полёте",
   "SET_VALUE_ON": "Включён",
   "SET_VALUE_MANUAL": "Выключен"

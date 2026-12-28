@@ -825,6 +825,7 @@
   "HUD_ASSIST": "ASSISTANT",
   "HUD_ASSIST_ON": "ON",
   "HUD_ASSIST_OFF": "OFF",
+  "HUD_ASSIST_RESCUE": "TAKES OVER",
   "SET_FLIGHT_ASSIST": "Flight assistant",
   "SET_VALUE_ON": "On",
   "SET_VALUE_MANUAL": "Off"

@@ -24,7 +24,8 @@
 - **Flight assistant** (`controls/flight_assist` = `auto` / `on` / `manual`): the stick asks for a turn or a climb, the assistant banks,
   pulls, levels the wings and holds the height and speed. `auto` = on with touch controls, off with keys, joystick and gamepad on a
   computer. Steering with the mouse always uses it, because the pointer says where to fly. The switch at the lower right of the
-  computer screen shows the state. The training is flown with it, except the loop and the roll.
+  computer screen shows the state. Switched off, it takes the controls only for the moment of a turn back at the edge of the area or,
+  with the automatic pull-up, of a dive into the ground; the switch then shows "TAKES OVER" (M8-80). The training is flown with it, except the loop and the roll.
 - **Smooth stick (M8-72, `StickSmoother`):** turn and climb of a pilot follow the key, stick, finger or mouse like a critically damped
   spring: soft start, no overshoot, 65 % of the time on the way back. A held key reaches 90 % of the turn after about 0.6 s, a tap of a
   tenth of a second stays below a third. Settings → Controls → "Smoothness of the controls" (`controls/stick_smoothing`, 0 = direct, 1 =
