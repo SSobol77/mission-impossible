@@ -84,7 +84,7 @@ ARMS: dict[tuple[str, str], Arms] = {
     ("blue", "condor_t1"): Arms((("ball", 0.13, -0.5), ("cheek", -0.7, -6.4)), bay=(-2.4, 2.0, 1.2),
                                 turrets=((DORSAL, -3.0), (TAIL, 0.1)), barrel=(1.1, 0.05), out=0.55,
                                 turret_radius=0.72, turret_sink=0.42),
-    ("blue", "kestrel_t1"): Arms((("deck", 0.22, -2.35),), (1.75, 2.35, 2.95), barrel=(0.9, 0.045)),
+    ("blue", "kestrel_t1"): Arms((("deck", 0.22, -2.35),), (1.75, 2.35, 2.95), barrel=(0.55, 0.045)),
     ("red", "scout_t1"): Arms((("nose", 0.0, -0.16),), barrel=(0.8, 0.04), out=0.25),
     ("red", "scout_t2"): Arms((("cheek", -0.28, -3.2),), barrel=(0.8, 0.035)),
     ("red", "scout_t3"): Arms((("cheek", -0.3, -3.5),), barrel=(0.8, 0.035)),

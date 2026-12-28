@@ -23,5 +23,6 @@ shader_parameter/sea_level_m = 0.0
 shader_parameter/sea_shallow = Color(0.16, 0.33, 0.38, 1)
 shader_parameter/sea_deep = Color(0.05, 0.13, 0.2, 1)
 shader_parameter/sea_depth_m = 6.0
+shader_parameter/sea_swell = 0.8
 shader_parameter/macro_strength = 0.16
 shader_parameter/detail_strength = 1.0

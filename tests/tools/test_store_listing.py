@@ -40,7 +40,7 @@ class TestListingText(unittest.TestCase):
         campaign = (ROOT / "content/campaign/blue_campaign.tres").read_text(encoding="utf-8")
         self.assertEqual(campaign.count("optional = true"), 4, "the listing says 4 side missions")
         roster = (ROOT / "content/campaign/player_roster.tres").read_text(encoding="utf-8")
-        self.assertEqual(len(set(re.findall(r"content/aircraft/(blue_\w+)\.tres", roster))), 14, "14 aircraft")
+        self.assertEqual(len(set(re.findall(r"content/aircraft/(blue_\w+)\.tres", roster))), 15, "15 aircraft")
 
     def test_limits_are_detected(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
