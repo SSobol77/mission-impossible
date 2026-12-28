@@ -42513,7 +42513,7 @@ INSERT INTO "issues" VALUES('M8-67','M8','Vehicles in sensible proportions, thre
 INSERT INTO "issues" VALUES('M8-68','M8','Kestrel, a light dive bomber for both clans','["area:art", "prio:P1", "size:M", "type:feature"]',NULL,'done','2026-12-28T01:54:32+00:00');
 INSERT INTO "issues" VALUES('M8-69','M8','Burning wrecks and a livelier ground battle','["area:art", "prio:P1", "size:M", "type:feature"]',NULL,'done','2026-12-28T01:54:34+00:00');
 INSERT INTO "issues" VALUES('M8-70','M8','Water shader','["area:art", "prio:P2", "size:S", "type:feature"]',NULL,'done','2026-12-28T01:54:35+00:00');
-INSERT INTO "issues" VALUES('M8-71','M8','Woods on every map','["area:art", "prio:P1", "size:M", "type:feature"]',NULL,'done','2026-12-28T01:54:37+00:00');
+INSERT INTO "issues" VALUES('M8-71','M8','Woods on every map','["area:art", "prio:P1", "size:M", "type:feature"]',NULL,'in_progress','2026-12-28T02:49:38+00:00');
 CREATE TABLE meta (
     key   TEXT PRIMARY KEY,
     value TEXT NOT NULL
@@ -42778,6 +42778,7 @@ INSERT INTO "runs" VALUES(220,'M8-68','implementation','ssobol77/project-thread-
 INSERT INTO "runs" VALUES(221,'M8-69','implementation','ssobol77/project-thread-m2hn29','origin/experimental','7afcfb8a57adb7811c3da4c780b7e3ce939d7b25eb2d4e1bf768ccef03f59393',NULL,'claude','2026-12-28T01:41:02+00:00','2026-12-28T01:54:34+00:00','done','Black wrecks beside the lanes, lasting fires with smoke columns, visible shells, muzzle blasts and impacts',NULL,NULL);
 INSERT INTO "runs" VALUES(222,'M8-70','implementation','ssobol77/project-thread-m2hn29','origin/experimental','7afcfb8a57adb7811c3da4c780b7e3ce939d7b25eb2d4e1bf768ccef03f59393',NULL,'claude','2026-12-28T01:41:03+00:00','2026-12-28T01:54:35+00:00','done','Water look shared by rivers, sea and lake: waves, sky reflection, glitter, shore foam; no extra draw call',NULL,NULL);
 INSERT INTO "runs" VALUES(223,'M8-71','implementation','ssobol77/project-thread-m2hn29','origin/experimental','7afcfb8a57adb7811c3da4c780b7e3ce939d7b25eb2d4e1bf768ccef03f59393',NULL,'claude','2026-12-28T01:41:03+00:00','2026-12-28T01:54:37+00:00','done','woods.tres on all 28 maps, MapWoods, solid trees in ObstacleField, new briefing and map pictures',NULL,NULL);
+INSERT INTO "runs" VALUES(224,'M8-71','implementation','ssobol77/project-thread-m2hn29',NULL,NULL,NULL,'claude','2026-12-28T02:49:38+00:00',NULL,NULL,'',NULL,NULL);
 CREATE TABLE symbols (
     path TEXT NOT NULL REFERENCES artifacts(path),
     name TEXT NOT NULL,
@@ -52232,5 +52233,5 @@ SELECT d.* FROM artifact_dependencies d
 LEFT JOIN artifacts a ON a.path = d.to_path AND a.status = 'active'
 WHERE a.path IS NULL;
 DELETE FROM "sqlite_sequence";
-INSERT INTO "sqlite_sequence" VALUES('runs',223);
+INSERT INTO "sqlite_sequence" VALUES('runs',224);
 COMMIT;
