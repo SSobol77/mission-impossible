@@ -107,6 +107,8 @@ jobs:
 
       - name: Asset checks (naming, provenance, triangle budgets, palette)
         run: |
+          python3 tools/gen_trees.py --check
+          python3 tools/gen_ground_detail.py --check
           python3 tools/check_assets.py
           python3 tools/check_silhouettes.py
           python3 tools/gen_palette.py --check
@@ -116,7 +118,6 @@ jobs:
           python3 tools/gen_landing_gear.py --check
           python3 tools/gen_arms_layouts.py --check
           python3 tools/gen_ground_vehicles.py --check
-          python3 tools/gen_wood_patches.py --check
           python3 tools/gen_weapon_models.py --check
           python3 tools/gen_drone_models.py --check
           python3 tools/gen_test_map.py --check

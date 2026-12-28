@@ -10,7 +10,8 @@
 extends SceneTree
 
 const MAP_ROOTS: PackedStringArray = ["res://content/missions", "res://content/maps"]
-const FOLDER: String = "res://assets/env/tree_pack/props/env_neu_%s.glb"
+## Names of `TreeLook`.
+const PLANT: String = "env_neu_%s"
 const LEAF: String = "wood_leaf"
 const CONIFER: String = "wood_conifer"
 ## Kind -> [number, lowest and highest height in metres, share that stands in the woods].
@@ -55,7 +56,7 @@ const BIOMES: Dictionary[String, Dictionary] = {
 		"tree_pack_bush_b": [600, 1.2, 2.6, 0.5],
 	},
 }
-## Width of a patch of forest and its solid radius per metre of height (tools/gen_wood_patches.py).
+## Width of a patch of forest and its solid radius per metre of height (TreeLook).
 const PATCH: float = 6.4
 const PATCH_CROWN: float = 2.8
 const TREE_CROWN: float = 0.3
@@ -329,14 +330,13 @@ func _surface(node: MeshInstance3D, at: Vector2) -> float:
 func _text(def: WoodsDef, kinds: Dictionary) -> String:
 	var out: String = '[gd_resource type="Resource" script_class="WoodsDef" format=4]\n\n'
 	out += '[ext_resource type="Script" path="res://src/data/woods_def.gd" id="1_woods"]\n'
-	var props: PackedStringArray = PackedStringArray()
+	var names: PackedStringArray = PackedStringArray()
 	var trees: PackedStringArray = PackedStringArray()
 	for kind: String in kinds:
-		out += '[ext_resource type="PackedScene" path="%s" id="%s"]\n' % [FOLDER % kind, kind]
-		props.append('ExtResource("%s")' % kind)
+		names.append('"%s"' % (PLANT % kind))
 		trees.append('PackedByteArray("%s")' % Marshalls.raw_to_base64(def.trees[trees.size()]))
 	out += '\n[resource]\nscript = ExtResource("1_woods")\n'
-	out += "props = Array[PackedScene]([%s])\n" % ", ".join(props)
+	out += "kinds = PackedStringArray(%s)\n" % ", ".join(names)
 	out += "trees = Array[PackedByteArray]([%s])\n" % ", ".join(trees)
 	var crowns: PackedStringArray = PackedStringArray()
 	for crown: float in def.crowns:

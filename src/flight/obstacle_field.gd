@@ -56,7 +56,7 @@ func _init(def: CollisionMapDef = null, woods: WoodsDef = null) -> void:
 
 
 func _add_woods(woods: WoodsDef) -> void:
-	for kind: int in woods.props.size():
+	for kind: int in woods.kinds.size():
 		if woods.crowns[kind] <= 0.0:
 			continue
 		var list: int = _crowns.size()

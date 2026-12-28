@@ -124,6 +124,7 @@ func apply() -> void:
 	RenderingServer.directional_shadow_atlas_set_size(profile.shadow_atlas_size, true)
 	for light: Node in get_tree().root.find_children("*", "DirectionalLight3D", true, false):
 		apply_to_light(light as DirectionalLight3D, profile)
+	RenderingServer.global_shader_parameter_set(&"ground_quality", float(current_tier()))
 	apply_frame_cap()
 	tier_changed.emit(current_tier())
 
@@ -139,6 +140,7 @@ func apply_frame_cap() -> void:
 static func apply_to_viewport(viewport: Viewport, profile: QualityProfile) -> void:
 	viewport.scaling_3d_scale = profile.render_scale
 	viewport.msaa_3d = profile.msaa as Viewport.MSAA
+	viewport.anisotropic_filtering_level = profile.anisotropy as Viewport.AnisotropicFiltering
 
 
 static func apply_to_light(light: DirectionalLight3D, profile: QualityProfile) -> void:

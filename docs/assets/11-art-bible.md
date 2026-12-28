@@ -224,11 +224,22 @@ steel works and citadel, and a terrain material set per biome. Unlike Border Ski
 their ground with the shared four-layer splat shader `assets/env/shared/terrain/env_neu_biome_ground.gdshader`
 (base, patch, slope with optional strata, cap above or below a height line, and a sea below a water
 line), one ShaderMaterial per biome, assigned to the `Terrain*` sections through `river_light.gd`
-`ground_material`; there are no splat textures, the layers come from height, slope and noise. Props
+`ground_material`; the layers come from height, slope and noise. Props
 keep the palette material and must not use the palette cells the palette shader paints as terrain or
 water (grass except shade 2, field, earth shade 1, rock, both water slots, foam): pine needles use grass
 shade 2, boulders and cliffs use stone. Review: `tools/probe_biome_kits.tscn` and
 `docs/assets/review/m7-01/`.
+
+Ground structure (M8-76): all three ground shaders (palette farmland, biome, photo) include
+`env_neu_ground_detail.gdshaderinc`. It reads two seamless textures of `tools/gen_ground_detail.py` (grass, soil, rock,
+broad patches; slopes) at 27 m and at 191 m, and the shade of the trees from the mask that `MapWoods` paints. The textures,
+the mask and `ground_quality` (0..2, set by `Quality`) are global shader parameters in `project.godot`. LOW reads only the
+large size and no slopes; MEDIUM leaves out the slopes close by.
+
+Trees (M8-77): `tools/gen_trees.py` grows eight trees and four low plants from branches and leaves and draws them from three
+(plants: two) heights into one atlas, with normals and translucency. `env_neu_tree.gdshader` turns a card to the camera, blends
+the drawings by the height of the view, lights the crown as a round body, lets the sun through thin leaves and moves it in gusts.
+Snow and dry leaves come from the custom data of the instance.
 
 ## 9. Lighting presets
 

@@ -43265,6 +43265,8 @@ INSERT INTO "issue_dependencies" VALUES('M8-72','M8-10');
 INSERT INTO "issue_dependencies" VALUES('M8-73','M8-38');
 INSERT INTO "issue_dependencies" VALUES('M8-74','M8-41');
 INSERT INTO "issue_dependencies" VALUES('M8-75','M8-57');
+INSERT INTO "issue_dependencies" VALUES('M8-76','M8-27');
+INSERT INTO "issue_dependencies" VALUES('M8-77','M8-71');
 INSERT INTO "issue_dependencies" VALUES('M9-02','M9-01');
 INSERT INTO "issue_dependencies" VALUES('M9-03','M9-02');
 INSERT INTO "issue_dependencies" VALUES('M9-04','M9-02');
@@ -43474,6 +43476,8 @@ INSERT INTO "issues" VALUES('M8-72','M8','Smooth flight controls','["area:ui", "
 INSERT INTO "issues" VALUES('M8-73','M8','Frames, names and health bars on targets','["area:ui", "prio:P1", "size:M", "type:feature"]',NULL,'done','2026-12-28T15:48:40+00:00');
 INSERT INTO "issues" VALUES('M8-74','M8','Sight and weapon follow the ammunition','["area:ui", "prio:P1", "size:S", "type:bug"]',NULL,'done','2026-12-28T15:48:42+00:00');
 INSERT INTO "issues" VALUES('M8-75','M8','Aircraft guns can stop tanks','["area:combat", "prio:P1", "size:M", "type:bug"]',NULL,'done','2026-12-28T15:48:44+00:00');
+INSERT INTO "issues" VALUES('M8-76','M8','Natural ground on every map','["area:art", "prio:P1", "size:L", "type:feature"]',NULL,'in_progress','2026-12-28T18:03:48+00:00');
+INSERT INTO "issues" VALUES('M8-77','M8','Realistic single trees and woods','["area:art", "prio:P1", "size:L", "type:feature"]',NULL,'in_progress','2026-12-28T18:03:48+00:00');
 CREATE TABLE meta (
     key   TEXT PRIMARY KEY,
     value TEXT NOT NULL
@@ -43743,6 +43747,8 @@ INSERT INTO "runs" VALUES(225,'M8-72','implementation','ssobol77/project-thread-
 INSERT INTO "runs" VALUES(226,'M8-73','implementation','ssobol77/project-thread-m2hn29','origin/experimental','1313125bcc93de3319ea3cbe83ba30d5bc0b8191084785d0bbfc44fe74d39a4d',NULL,'claude','2026-12-28T13:51:38+00:00','2026-12-28T15:48:40+00:00','done','Frames, tags with name, number and percent and health bars on hostile aircraft, sites and vehicles',NULL,NULL);
 INSERT INTO "runs" VALUES(227,'M8-74','implementation','ssobol77/project-thread-m2hn29','origin/experimental','1313125bcc93de3319ea3cbe83ba30d5bc0b8191084785d0bbfc44fe74d39a4d',NULL,'claude','2026-12-28T13:51:38+00:00','2026-12-28T15:48:42+00:00','done','Bomb sight and armed weapon follow the ammunition; weapon plate names the guns',NULL,NULL);
 INSERT INTO "runs" VALUES(228,'M8-75','implementation','ssobol77/project-thread-m2hn29','origin/experimental','1313125bcc93de3319ea3cbe83ba30d5bc0b8191084785d0bbfc44fe74d39a4d',NULL,'claude','2026-12-28T13:51:38+00:00','2026-12-28T15:48:44+00:00','done','Thin tank roofs, bomb factor, own tanks for M12 and M23, third tank in M03; missions measured before and after',NULL,NULL);
+INSERT INTO "runs" VALUES(229,'M8-76','implementation','ssobol77/project-thread-m2hn29',NULL,NULL,NULL,'claude','2026-12-28T18:03:48+00:00',NULL,NULL,'',NULL,NULL);
+INSERT INTO "runs" VALUES(230,'M8-77','implementation','ssobol77/project-thread-m2hn29',NULL,NULL,NULL,'claude','2026-12-28T18:03:48+00:00',NULL,NULL,'',NULL,NULL);
 CREATE TABLE symbols (
     path TEXT NOT NULL REFERENCES artifacts(path),
     name TEXT NOT NULL,
@@ -53282,5 +53288,5 @@ SELECT d.* FROM artifact_dependencies d
 LEFT JOIN artifacts a ON a.path = d.to_path AND a.status = 'active'
 WHERE a.path IS NULL;
 DELETE FROM "sqlite_sequence";
-INSERT INTO "sqlite_sequence" VALUES('runs',228);
+INSERT INTO "sqlite_sequence" VALUES('runs',230);
 COMMIT;

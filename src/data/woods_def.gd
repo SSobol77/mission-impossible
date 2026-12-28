@@ -12,8 +12,8 @@ const BYTES_PER_TREE: int = 10
 const STEP: float = 0.1
 const SLOPE_STEP: float = 0.005
 
-## Models of one metre height; `trees[i]` belongs to `props[i]`.
-@export var props: Array[PackedScene] = []
+## Plants of one metre height by the names of `TreeLook`; `trees[i]` belongs to `kinds[i]`.
+@export var kinds: PackedStringArray = PackedStringArray()
 @export var trees: Array[PackedByteArray] = []
 ## Solid radius of a kind per metre of height, as far as an aircraft is concerned; 0 = nothing solid.
 @export var crowns: PackedFloat32Array = PackedFloat32Array()
@@ -29,8 +29,8 @@ static func of_map(map: Node) -> WoodsDef:
 
 func validate() -> PackedStringArray:
 	var errors: PackedStringArray = PackedStringArray()
-	if props.size() != trees.size() or props.size() != crowns.size():
-		errors.append("props, trees and crowns need the same number of entries")
+	if kinds.size() != trees.size() or kinds.size() != crowns.size():
+		errors.append("kinds, trees and crowns need the same number of entries")
 	for data: PackedByteArray in trees:
 		if data.size() % BYTES_PER_TREE != 0:
 			errors.append("trees need %d bytes each" % BYTES_PER_TREE)
@@ -55,15 +55,10 @@ func place(kind: int, index: int) -> Vector4:
 	return Vector4(data.decode_s16(at), data.decode_s16(at + 2), data.decode_s16(at + 4), data[at + 7]) * STEP
 
 
-## Place of a tree model that is one metre high.
-func transform_of(kind: int, index: int) -> Transform3D:
-	var data: PackedByteArray = trees[kind]
+## How much the ground below a patch rises per metre along x and z.
+func rise_of(kind: int, index: int) -> Vector2:
 	var at: int = index * BYTES_PER_TREE
-	var foot: Vector4 = place(kind, index)
-	var basis: Basis = Basis(Vector3.UP, data[at + 6] * TAU / 256.0).scaled(Vector3.ONE * foot.w)
-	basis.x.y = basis.x.x * data.decode_s8(at + 8) * SLOPE_STEP + basis.x.z * data.decode_s8(at + 9) * SLOPE_STEP
-	basis.z.y = basis.z.x * data.decode_s8(at + 8) * SLOPE_STEP + basis.z.z * data.decode_s8(at + 9) * SLOPE_STEP
-	return Transform3D(basis, Vector3(foot.x, foot.y, foot.z))
+	return Vector2(trees[kind].decode_s8(at + 8), trees[kind].decode_s8(at + 9)) * SLOPE_STEP
 
 
 ## Appends one tree; the numbers are rounded to what the file holds.

@@ -69,7 +69,8 @@ python3 tools/gen_iron_valley_maps.py [--check]  # M7-03 Iron Valley terrain (6 
 python3 tools/gen_ash_coast_maps.py [--check]  # M7-04 Ash Coast terrain (6 km, coast-following grid), Act III maps M11-M15 (sea spawns, beach lanes, patrol boat lane), ship/patrol boat/crane/bunker models
 python3 tools/gen_red_citadel_maps.py [--check]  # M7-05 Red Citadel terrain (6 km valley, ridges with passes, citadel plateau), Act IV maps M16-M20 (convoy lane, SAM grid, finale with hangar stop), HQ parts + tunnel gate models
 python3 tools/gen_terrain_maps.py [--check]  # M8-27 Dogfight maps Green Plateau and Death Valley from the owner's terrain models (height fields in source_assets/env, numpy, Pillow); --extract reads the original .glb files (scipy)
-python3 tools/gen_wood_patches.py [--check]  # M8-71 atlas and models of the forest patches from the tree pack (numpy, Pillow)
+python3 tools/gen_trees.py [--check] [--only oak_a --sheet /tmp/x.png]  # M8-77 atlas of drawn trees and bushes (numpy, Pillow)
+python3 tools/gen_ground_detail.py [--check]  # M8-76 seamless grass, soil and rock of the ground shaders (numpy, Pillow)
 godot --headless --path . -s tools/gen_woods.gd [-- --check] [-- m03 ...]  # M8-71 woods.tres of every map; run after changing a map, its markers or a terrain, then the briefing and map pictures
 godot --headless --path . -s tools/gen_collision_maps.gd [-- --check] [-- m03 ...]  # M8-36 collision.tres of every map + content/maps/ground; run after changing a map, a prop or a landmark
 godot --headless --path . res://tools/probe_collisions.tscn   # M8-36 collision detection cost (budget 0.2 ms/tick)

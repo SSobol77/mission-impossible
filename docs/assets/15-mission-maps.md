@@ -37,7 +37,7 @@ metadata holds its `MissionBoundsDef`; `src/flight/flight_sandbox.tscn` flies it
 
 - **Terrain:** the M1 test terrain chunks and river (`tools/gen_test_map.py`), so every marker,
   lane and verified objective timing of M00–M05 stays where it was. The Border Skies farmland
-  material (field parcels, furrows, meadows, woods, river banks, cloud shade) is drawn by the shared
+  material (field parcels, furrows, hedges, tramlines, meadows, river banks) is drawn by the shared
   palette shader on the grass and field slots (M4-10 art pass). All Act I maps share one valley and
   its 4 × 4 km playable area; the per-mission sizes of the table below (3×3 / 5×5 km) are not used
   in Act I.
@@ -200,13 +200,18 @@ How each item is checked for a map (Act I results, M5-11, 2026-12-18):
 | Reachability | role probes (`probe_mission_roles.tscn`: M03, M04, M05 every allowed role), route probe (M01), mission tests | all primary objectives completed |
 | Smoke | `tools/smoke_missions.tscn` | 7/7 |
 
-## Woods (M8-71)
+## Woods and trees (M8-71, M8-77)
 
-`tools/gen_woods.gd` writes `woods.tres` (`WoodsDef`) beside every `map.tscn`: patches of forest, single trees and bushes from the tree
-pack, clear of water, roads, lanes, buildings, props and markers, all lower than the flight floor allows. `MapWoods` shows them (one
-MultiMesh per kind and 1.6 km tile), `ObstacleField` makes them solid. Border Skies maps have the most, the desert map only a few.
-Run it again after changing a map, then `gen_briefing_art.tscn` and `gen_map_pictures.tscn`. Draw calls stay at or below 93; the
-primitives stay below 100k except on Green Plateau (M21, M22), whose terrain alone has 98k: 110-117k of the 150k scene budget.
+`tools/gen_woods.gd` writes `woods.tres` (`WoodsDef`) beside every `map.tscn`: patches of forest, single trees and bushes, clear of
+water, roads, lanes, buildings, props and markers, all lower than the flight floor allows. `ObstacleField` makes them solid. Border
+Skies maps have the most, the desert map only a few. Run it again after changing a map, then `gen_briefing_art.tscn` and
+`gen_map_pictures.tscn`.
+
+`MapWoods` shows them. A patch becomes 18 / 29 / 29 single trees (LOW / MEDIUM / HIGH) plus bushes at its edge; the plants that the map
+itself scatters are drawn the same way (`TreeLook` names the drawing for each model, the models stay as data for the generators). Every
+tree is one card that turns to the camera. One MultiMesh per 1 km tile holds the trees that always stand, a second one the trees that
+only show near the camera (1.1 / 1.6 / 1.6 km). Measured with `probe_map_render` on M03, M17 and Green Plateau: 45-66 draw calls,
+56-90k primitives on LOW, 67-100k on MEDIUM and HIGH, which show the same trees and differ in texture filtering.
 
 Open: the draw-call figures come from the desktop Compatibility renderer; a measurement on the
 MEDIUM phone AVD of the Android Studio emulator (`docs/09-testing-qa.md` §6) and a human art review
