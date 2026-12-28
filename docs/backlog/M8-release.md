@@ -1019,3 +1019,27 @@ depends: M8-57
 - [x] Every vehicle of a ground battle can be destroyed with the guns of every aircraft, in about three passes with the usual twin gun; one close bomb destroys a heavy tank.
 - [x] Tanks, bombs and shells still meet the full armour; the ground battle is not won without the player.
 - [x] M03, M12 and M23 are measured before and after; the recommended type is not slower than another.
+
+## [M8-76] Natural ground on every map
+labels: type:feature, area:art, prio:P1, size:L
+depends: M8-27
+
+**Scope:** Owner request: shaders for the terrain, so that it looks more natural and realistic.
+
+**Acceptance criteria**
+- [x] Grass, soil, gravel and rock have a visible structure from close by and from high above on the maps of all four acts and on Green Plateau and Death Valley; no smooth plastic areas and no pattern that repeats visibly.
+- [x] The fields of the first act have hedges, drill rows, tramlines and ragged edges instead of flat colour with dark smudges.
+- [x] The ground below woods and single trees is darker, so that they stand on it.
+- [x] The low graphics tier reads fewer textures; frame times before and after are measured.
+
+## [M8-77] Realistic single trees and woods
+labels: type:feature, area:art, prio:P1, size:L
+depends: M8-71
+
+**Scope:** Owner request: the single trees look bad and need shaders.
+
+**Acceptance criteria**
+- [x] Oaks, birches, poplars, spruces, pines, dead trees, bushes and scrub are recognisable from the side and from above, are lit like round crowns and move in the wind.
+- [x] Every plant of every map uses them, the scattered ones of the map scenes included; a patch of forest consists of single trees.
+- [x] Places and solid parts of the woods stay as they were, so flying and the balance do not change.
+- [x] Every map stays within its share of draw calls and triangles on the low and medium tier.

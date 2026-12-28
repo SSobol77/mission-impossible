@@ -13,6 +13,8 @@ enum Msaa { OFF = 0, X2 = 1, X4 = 2 }
 ## 3D render scale (Viewport.scaling_3d_scale); the 2D HUD always renders at full resolution.
 @export_range(0.5, 1.0, 0.05) var render_scale: float = 1.0
 @export var msaa: Msaa = Msaa.OFF
+## Sharpness of the ground at a shallow angle (Viewport.AnisotropicFiltering: 0 = off, 1 = 2x, 2 = 4x, 3 = 8x), M8-76.
+@export_range(0, 4) var anisotropy: int = 0
 ## false = no directional shadows (LOW uses blob shadows under aircraft instead).
 @export var shadows: bool = true
 ## 1 = one orthogonal cascade, 2 = PSSM with two splits.

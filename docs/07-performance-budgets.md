@@ -62,6 +62,8 @@ release they are confirmed once on a physical device, because emulator numbers a
 |---------|-----|--------|------|
 | Render scale | 0.7 | 0.85 | 1.0 |
 | MSAA | off | 2× | 4× |
+| Ground (M8-76): anisotropic filtering, relief | off, none | 2×, large | 8×, large and close by |
+| Trees of a patch of forest near / far (M8-77) | 18 / 9 | 29 / 12 | 29 / 12 |
 | Shadows | off / blob | 1 cascade 1024 | 2 cascades 2048 |
 | Trails / particles | reduced | full | full |
 | Concurrent FX emitters (`max_fx_emitters`) | 24 | 48 | 96 |
@@ -71,7 +73,7 @@ release they are confirmed once on a physical device, because emulator numbers a
 The numbers live in `content/platform/quality_tiers.tres` (`QualityTable` with one `QualityProfile`
 per tier) and are applied by the `Quality` autoload (M6-03):
 
-- **Where they apply.** Render scale and MSAA go to the root viewport (the 2D HUD always renders at
+- **Where they apply.** Render scale, MSAA and anisotropic filtering go to the root viewport (the 2D HUD always renders at
   full resolution). Shadows and cascades go to every `DirectionalLight3D` when it enters the tree,
   so maps are authored for HIGH and rewritten on load. The shadow atlas size goes to
   `RenderingServer`. The frame cap is `Engine.max_fps = min(graphics/frame_cap, profile max_fps)`.

@@ -2,9 +2,9 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bl1ymtfdirla"
-path.s3tc="res://.godot/imported/env_neu_woods_atlas.png-b4f0d95b083dc71dd92919be03be4f4a.s3tc.ctex"
-path.etc2="res://.godot/imported/env_neu_woods_atlas.png-b4f0d95b083dc71dd92919be03be4f4a.etc2.ctex"
+uid="uid://l5m411q8a0rw"
+path.s3tc="res://.godot/imported/env_neu_trees_normal.png-32487f3068140f949530f8d21241e05e.s3tc.ctex"
+path.etc2="res://.godot/imported/env_neu_trees_normal.png-32487f3068140f949530f8d21241e05e.etc2.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
@@ -12,8 +12,8 @@ metadata={
 
 [deps]
 
-source_file="res://assets/env/tree_pack/env_neu_woods_atlas.png"
-dest_files=["res://.godot/imported/env_neu_woods_atlas.png-b4f0d95b083dc71dd92919be03be4f4a.s3tc.ctex", "res://.godot/imported/env_neu_woods_atlas.png-b4f0d95b083dc71dd92919be03be4f4a.etc2.ctex"]
+source_file="res://assets/env/trees/env_neu_trees_normal.png"
+dest_files=["res://.godot/imported/env_neu_trees_normal.png-32487f3068140f949530f8d21241e05e.s3tc.ctex", "res://.godot/imported/env_neu_trees_normal.png-32487f3068140f949530f8d21241e05e.etc2.ctex"]
 
 [params]
 
@@ -28,8 +28,8 @@ compress/normal_map=0
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1
-mipmaps/preserve_alpha_test_coverage=true
-mipmaps/alpha_test_threshold=0.4
+mipmaps/preserve_alpha_test_coverage=false
+mipmaps/alpha_test_threshold=0.5
 roughness/mode=0
 roughness/src_normal=""
 process/channel_remap/red=0
@@ -42,4 +42,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

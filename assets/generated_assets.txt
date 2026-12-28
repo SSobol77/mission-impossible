@@ -714,3 +714,10 @@ assets/aircraft/red/bomber_t1/ac_red_bomber_t1_gear.glb | python3 tools/gen_land
 assets/aircraft/red/bomber_t2/ac_red_bomber_t2_gear.glb | python3 tools/gen_landing_gear.py
 assets/aircraft/red/bomber_t3/ac_red_bomber_t3_gear.glb | python3 tools/gen_landing_gear.py
 assets/env/border_skies/landmarks/env_neu_pontoon_bridge.glb | python3 tools/gen_border_kit.py
+assets/env/shared/terrain/env_neu_ground_detail.gdshaderinc | written by hand
+assets/env/shared/terrain/env_neu_ground_detail.png | python3 tools/gen_ground_detail.py
+assets/env/shared/terrain/env_neu_ground_relief.png | python3 tools/gen_ground_detail.py
+assets/env/trees/env_neu_tree.gdshader | written by hand
+assets/env/trees/env_neu_tree_material.tres | written by hand
+assets/env/trees/env_neu_trees_albedo.png | python3 tools/gen_trees.py
+assets/env/trees/env_neu_trees_normal.png | python3 tools/gen_trees.py
