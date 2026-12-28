@@ -64,6 +64,7 @@ func _ready() -> void:
 		aircraft.primary_gun.follows_path = true
 		aircraft.primary_gun.aim_assist_enabled = Settings.get_value(&"controls", &"aim_assist")
 		aircraft.primary_gun.auto_fire_enabled = Settings.get_value(&"controls", &"auto_fire")
+	aircraft.set_piloted()
 	aircraft.place(start_position, start_heading)
 	if _requested_source != null:
 		aircraft.input_source = _requested_source

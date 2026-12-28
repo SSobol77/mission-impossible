@@ -21,8 +21,6 @@ const EDGE_GAP: float = 14.0
 ## Smaller ladder and narrower compass on a phone.
 const COMPACT_LINES: float = 0.6
 const COMPACT_COMPASS: float = 300.0
-## Distance ahead at which the gunsight is drawn in the view from behind (m): above the aircraft, below the horizon.
-const SIGHT_DISTANCE: float = 42.0
 
 var compass: CompassBand = CompassBand.new()
 var gauge: ThrustGauge = ThrustGauge.new()
@@ -63,6 +61,7 @@ func bind(aircraft: Aircraft, contacts: HudContacts, camera: Camera3D, gunsight:
 	altimeter.aircraft = aircraft
 	switches.aircraft = aircraft
 	switches.contacts = contacts
+	sight_label.armed = switches.armed_or_none
 	map.contacts = contacts
 	map.camera = camera
 	sight_label.contacts = contacts

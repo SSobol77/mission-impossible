@@ -9,19 +9,26 @@
 | Fire primary | Right big button (hold) | RT / R2 | Space / left button |
 | Fire secondary | Right small button | RB / R1 | F / right button |
 | Climb (stick back) / dive (stick forward), hold (M8-10) | Flight stick: down (back) climbs, up (forward) dives (M8-11) | Right stick back / forward, or D-pad up / down | Down arrow / Up arrow |
-| Loop (M8-12) | Flight stick: tap down (back), then down again and hold | Right stick or D-pad the same way, or LB / L1 | Tap Down arrow, then hold it; or E |
-| Barrel roll (M8-12) | Flight stick: tap sideways, then the same side again and hold | Left stick the same way | Tap A / D (or Left / Right arrow), then hold it |
+| Flight assistant on / off (M8-78) | Switch in the pause menu; on by default | LB / L1; off by default | E; off by default |
+| Next target (M8-79) | — (chosen by the nose) | Left stick click | Tab or mouse side button |
+| Rudder (M8-78) | — | — | Z / X |
 | Special ability | Right ring button | A / Cross | R |
 | Pause | Top-left button | Start | Esc |
 | Flight camera: behind the aircraft / from above (M8-22) | VIEW button under pause | Right stick click | V |
 | Wingman: attack my target / cover me / engage ground (M4-06) | Wingman button above SPECIAL: tap, then pick from the column beside the buttons (M8-11) | D-pad left / Y / D-pad right | 1 / 2 / 3 |
 
-- The two manoeuvres have no button (owner decision, 2026-12-23): `StickFlick` needs a quick tap past the stick's
-  threshold, a return, and a second push to the same side held for 0.1 s, so steering corrections do not start them.
+- **Real flight (M8-78, owner decision 2026-12-28):** there are no scripted figures and no double taps. Without the assistant the
+  stick is a stick: sideways = ailerons (the aircraft rolls while it is held and stays banked), back = elevator. A turn is a bank and
+  a pull; loops, rolls and all other figures are flown by the pilot. A dive gains speed, climbing and hard pulling cost it, and
+  below the slowest speed the aircraft stalls (banner "STALL").
+- **Flight assistant** (`controls/flight_assist` = `auto` / `on` / `manual`): the stick asks for a turn or a climb, the assistant banks,
+  pulls, levels the wings and holds the height and speed. `auto` = on with touch controls, off with keys, joystick and gamepad on a
+  computer. Steering with the mouse always uses it, because the pointer says where to fly. The switch at the lower right of the
+  computer screen shows the state. The training is flown with it, except the loop and the roll.
 - **Smooth stick (M8-72, `StickSmoother`):** turn and climb of a pilot follow the key, stick, finger or mouse like a critically damped
   spring: soft start, no overshoot, 65 % of the time on the way back. A held key reaches 90 % of the turn after about 0.6 s, a tap of a
   tenth of a second stays below a third. Settings → Controls → "Smoothness of the controls" (`controls/stick_smoothing`, 0 = direct, 1 =
-  softest, default 0.6). The gestures of loop and roll read the raw stick; AI pilots, replays and the wire format of duels are unchanged.
+  softest, default 0.6). AI pilots, replays and the wire format of duels are unchanged.
 - Optional **tilt steering** (gyroscope) replaces stick X; off by default (decision D-4).
 - **Automatic pull-up** (setting `controls/ground_assist`, M8-36): off by default, the pilot can fly into the ground, hills and buildings.
   On, the aircraft keeps clear by itself. The warning "PULL UP" (banner and sound) comes about 2 s before an impact.
@@ -33,7 +40,7 @@
 - Touch: `TouchLayout` (geometry in dp from screen DPI, safe area, `touch_scale`, `left_handed`;
   every button target ≥ 48 dp), `TouchState` (multi-touch, one control per finger, joystick anchored
   inside the radar ring), `TouchInputSource` (stick dead zone `controls/stick_dead_zone`,
-  a further 30 % dead zone for climb and dive so that a level turn holds the height, loop and roll by `ManoeuvreStick`) and the UI
+  a further 30 % dead zone for climb and dive so that a level turn holds the height) and the UI
   node `TouchControls`. The lever has three notches because `FlightModel` accelerates, returns to cruise or brakes; it
   keeps its notch over a pause and goes back to cruise when a gamepad takes over. Left-handed mirrors the combined
   cluster, buttons and lever, pause included. On desktop run the game with `-- --touch` to try the touch
@@ -70,7 +77,8 @@
   | Turn, climb / dive | Stick; pulled back = climb | Pointer sideways / above and below the middle; "invert" swaps up and down |
   | Speed | Throttle lever (axis 4, 3 or off in Settings), or hat up / down | Wheel: engine lever, a fifth of the way per click |
   | Fire primary / secondary | Button 1 (trigger) / 2 | Left / right button |
-  | Special / loop / view | Button 3 / 4 / 5 | Middle / back / forward button |
+  | Special / view | Button 3 / 5 | Middle / forward button |
+  | Flight assistant (M8-78) / next target (M8-79) | Button 4 / 10 | key E / back button |
   | Weapon switch (M8-41) | Button 9 | — (key Q) |
   | Wingman attack / cover / ground | Hat left / button 6 / hat right | keys 1 / 2 / 3 |
   | Pause / hangar | Button 7 / 8 | Esc / H |

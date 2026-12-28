@@ -16,9 +16,12 @@ func _state(seed_value: int) -> AircraftNetState:
 	state.motion.turn_rate = -33.0
 	state.motion.vertical_speed = 41.25
 	state.motion.anchor_height = 30.0
-	state.motion.loop_angle = 123.0
-	state.motion.roll_progress = -0.5
-	state.motion.carried_climb = -12.5
+	state.motion.pitch = -62.5
+	state.motion.bank = 171.0
+	state.motion.roll_rate = -140.0
+	state.motion.pull_rate = 0.75
+	state.rudder = 1.0
+	state.has_assist = seed_value == 0
 	state.stick = -1.0
 	state.hp = 63.5
 	state.motion.band = AltitudeBand.Band.LOW
@@ -31,7 +34,7 @@ func _state(seed_value: int) -> AircraftNetState:
 
 
 func _intent(x: float, y: float, altitude: int, buttons: int) -> ControlIntent:
-	return ControlIntent.from_record([x, y, buttons, altitude, -y])
+	return ControlIntent.from_record([x, y, buttons, altitude, -y, x])
 
 
 ## One message of every type with non-default values.
@@ -50,7 +53,7 @@ func _samples() -> Array[NetMessage]:
 	var start: NetMessage.Start = NetMessage.Start.new()
 	var input: NetMessage.InputFrame = NetMessage.InputFrame.new()
 	input.newest_tick = 1200
-	input.intents = [_intent(-1.0, 0.0, -1, 31), _intent(1.0, -1.0, 1, 34), _intent(0.0, 1.0, 0, 5)]
+	input.intents = [_intent(-1.0, 0.0, -1, 71), _intent(1.0, -1.0, 1, 130), _intent(0.0, 1.0, 0, 5)]
 	var snapshot: NetMessage.Snapshot = NetMessage.Snapshot.new()
 	snapshot.host_tick = 777
 	snapshot.acked_guest_tick = 770
@@ -169,7 +172,7 @@ func test_values_out_of_range_are_refused() -> void:
 	bad[4].motion.band_transition = 1.5
 	bad[5].motion.ground_pos.y = 2.0 * AircraftNetState.MAX_COORDINATE
 	bad[6].motion.height = -1.0
-	bad[7].motion.loop_angle = 400.0
+	bad[7].motion.pitch = 100.0
 	bad[8].motion.vertical_speed = NAN
 	bad[9].motion.turn_rate = INF
 	for state: AircraftNetState in bad:

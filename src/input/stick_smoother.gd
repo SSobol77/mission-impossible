@@ -3,7 +3,7 @@
 ## rest to full deflection, a hand on a real stick does not. The deflection follows the wanted one like a critically
 ## damped spring: it starts softly, never overshoots and comes back faster than it goes out, so a short tap is a small
 ## correction and a held key still reaches everything the aircraft can do.
-## Used by the input sources of people only, after `ManoeuvreStick` has read the raw stick; AI pilots, replays and the
+## Used by the input sources of people only; AI pilots, replays and the
 ## intents of a duel opponent stay as they are. Pure logic, advanced once per physics tick.
 class_name StickSmoother
 extends RefCounted

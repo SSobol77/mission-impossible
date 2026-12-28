@@ -179,7 +179,6 @@ func test_biplane_is_a_lighter_and_more_agile_choice() -> void:
 	assert_int(biplane.role).is_equal(fighter.role)
 	assert_int(biplane.tier).is_equal(1)
 	assert_float(biplane.max_turn_rate).is_greater(fighter.max_turn_rate)
-	assert_float(biplane.loop_radius).is_less(fighter.loop_radius)
 	assert_float(biplane.max_speed).is_less(fighter.max_speed)
 	assert_int(biplane.max_hp).is_less(fighter.max_hp)
 	assert_int(biplane.secondary_ammo).is_less(fighter.secondary_ammo)

@@ -67,6 +67,8 @@ var music_intensity: MusicIntensity
 ## Radio chatter (M7-07); null when the catalogue is missing.
 var radio: RadioChatter
 var _music_timer: float = 0.0
+var _lesson_step: TutorialStepDef = null
+var _is_training: bool = false
 
 
 ## Runs before the sibling Aircraft's `_ready` (the whole subtree enters the tree before any node is
@@ -182,6 +184,7 @@ func setup() -> void:
 ## Keep-screen-on only while a mission scene is open (M6-07); menus let the device sleep.
 ## `display/window/energy_saving/keep_screen_on` is off in project.godot.
 func _exit_tree() -> void:
+	FlightAssist.lesson = FlightAssist.Lesson.NONE
 	set_keep_screen_on(false)
 
 
@@ -208,6 +211,7 @@ func _setup_radio(player: Aircraft) -> void:
 
 
 func _process(delta: float) -> void:
+	_choose_lesson()
 	if music_intensity == null or not is_running():
 		return
 	_music_timer += delta
@@ -215,6 +219,25 @@ func _process(delta: float) -> void:
 		return
 	Music.set_intensity(music_intensity.update(_music_timer, music_inputs()))
 	_music_timer = 0.0
+
+
+## The training is flown with the flight assistant, except the figures, which the pilot flies alone (M8-78).
+func _choose_lesson() -> void:
+	if director == null:
+		return
+	var step: TutorialStepDef = null
+	var is_training: bool = false
+	for runtime: ObjectiveRuntime in director.objectives():
+		if runtime.def is TutorialDef and runtime.is_active():
+			is_training = true
+			step = runtime.current_step()
+	if step != _lesson_step or is_training != _is_training:
+		_lesson_step = step
+		_is_training = is_training
+		var is_figure: bool = step != null and step.is_figure()
+		FlightAssist.lesson = FlightAssist.Lesson.NONE
+		if is_training:
+			FlightAssist.lesson = FlightAssist.Lesson.OFF if is_figure else FlightAssist.Lesson.ON
 
 
 ## What the music rules see this frame.

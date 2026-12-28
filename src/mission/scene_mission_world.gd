@@ -41,6 +41,11 @@ func player_intent() -> ControlIntent:
 	return player.last_intent
 
 
+func player_figures() -> Vector2i:
+	var airframe: AirframeDynamics = player.flight.airframe
+	return Vector2i(airframe.loops_flown, airframe.rolls_flown) if airframe != null else Vector2i.ZERO
+
+
 func player_camera_active() -> bool:
 	return player.camera_active()
 

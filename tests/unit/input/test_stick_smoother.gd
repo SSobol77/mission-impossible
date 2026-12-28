@@ -74,19 +74,3 @@ func test_throttle_and_triggers_stay_untouched() -> void:
 	_smoother.apply(intent)
 	assert_float(intent.steer.y).is_equal(1.0)
 	assert_bool(intent.fire_primary).is_true()
-
-
-func test_loop_gesture_works_with_smooth_controls() -> void:
-	Settings.set_value(&"controls", &"stick_smoothing", 1.0)
-	var source: DeviceInputSource = DeviceInputSource.new()
-	var loops: int = 0
-	for phase: Array in [[true, 6], [false, 6], [true, 12]]:
-		var is_held: bool = phase[0]
-		var ticks: int = phase[1]
-		if is_held:
-			Input.action_press(InputActions.ALTITUDE_UP)
-		else:
-			Input.action_release(InputActions.ALTITUDE_UP)
-		for i: int in ticks:
-			loops += int(source.poll(i).loop)
-	assert_int(loops).is_equal(1)

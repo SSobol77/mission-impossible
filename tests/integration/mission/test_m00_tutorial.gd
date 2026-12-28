@@ -54,14 +54,19 @@ func _intent(steer: Vector2, fire: bool = false) -> void:
 	_sandbox.aircraft.last_intent = intent
 
 
-## The aircraft records a manoeuvre request for one tick only.
-func _manoeuvre(loop: bool, roll: int) -> void:
-	var intent: ControlIntent = ControlIntent.neutral()
-	intent.loop = loop
-	intent.roll = roll
-	_sandbox.aircraft.last_intent = intent
+## Flies the figure with stick alone, without the assistant.
+func _fly_figure(pitch: float, aileron: float) -> void:
+	var player: Aircraft = _sandbox.aircraft
+	var input: HeldInputSource = HeldInputSource.new()
+	input.intent.assist = false
+	input.intent.pitch = pitch
+	input.intent.steer.x = aileron
+	player.place(Vector2.ZERO, 0.0, AltitudeBand.Band.HIGH)
+	player.input_source = input
+	for i: int in 480:
+		player._physics_process(DT)
+	player.input_source = null
 	_controller.director.tick(DT)
-	_sandbox.aircraft.last_intent = ControlIntent.neutral()
 
 
 func _set_band(band: AltitudeBand.Band) -> void:
@@ -169,10 +174,14 @@ func test_full_tutorial_completes_the_mission() -> void:
 	_await_step(&"loop")
 	_tick(0.5)
 	_await_step(&"loop")
-	_manoeuvre(true, 0)
+	_controller._choose_lesson()
+	assert_int(FlightAssist.lesson).is_equal(FlightAssist.Lesson.OFF)
+	_fly_figure(1.0, 0.0)
 	_await_step(&"roll")
-	_manoeuvre(false, 1)
+	_fly_figure(0.0, 1.0)
 	_await_step(&"fire")
+	_controller._choose_lesson()
+	assert_int(FlightAssist.lesson).is_equal(FlightAssist.Lesson.ON)
 	_intent(Vector2.ZERO, true)
 	_tick(1.1)
 	_intent(Vector2.ZERO)

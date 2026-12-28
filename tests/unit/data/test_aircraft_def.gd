@@ -65,14 +65,15 @@ func test_ammo_without_weapon_is_rejected() -> void:
 
 func test_turn_rate_limit_is_max_at_cruise_and_scaled_elsewhere() -> void:
 	var def: AircraftDef = _fighter()
-	assert_float(def.turn_rate_limit(def.cruise_speed)).is_equal_approx(110.0, 1e-4)
-	assert_float(def.turn_rate_limit(def.min_speed)).is_equal_approx(88.0, 1e-4)
-	assert_float(def.turn_rate_limit(def.max_speed)).is_equal_approx(77.0, 1e-4)
+	var full: float = def.max_turn_rate
+	assert_float(def.turn_rate_limit(def.cruise_speed)).is_equal_approx(full, 1e-4)
+	assert_float(def.turn_rate_limit(def.min_speed)).is_equal_approx(full * 0.8, 1e-4)
+	assert_float(def.turn_rate_limit(def.max_speed)).is_equal_approx(full * 0.7, 1e-4)
 	# Halfway between cruise and max: 1.0 -> 0.7 => 0.85.
-	assert_float(def.turn_rate_limit(78.0)).is_equal_approx(93.5, 1e-4)
+	assert_float(def.turn_rate_limit(78.0)).is_equal_approx(full * 0.85, 1e-4)
 	# Out-of-range speeds are clamped.
-	assert_float(def.turn_rate_limit(500.0)).is_equal_approx(77.0, 1e-4)
-	assert_float(def.turn_rate_limit(0.0)).is_equal_approx(88.0, 1e-4)
+	assert_float(def.turn_rate_limit(500.0)).is_equal_approx(full * 0.7, 1e-4)
+	assert_float(def.turn_rate_limit(0.0)).is_equal_approx(full * 0.8, 1e-4)
 
 
 func test_turn_factor_degenerate_ranges_do_not_divide_by_zero() -> void:

@@ -43609,6 +43609,9 @@ INSERT INTO "issue_dependencies" VALUES('M8-74','M8-41');
 INSERT INTO "issue_dependencies" VALUES('M8-75','M8-57');
 INSERT INTO "issue_dependencies" VALUES('M8-76','M8-27');
 INSERT INTO "issue_dependencies" VALUES('M8-77','M8-71');
+INSERT INTO "issue_dependencies" VALUES('M8-78','M8-72');
+INSERT INTO "issue_dependencies" VALUES('M8-79','M8-73');
+INSERT INTO "issue_dependencies" VALUES('M8-79','M8-74');
 INSERT INTO "issue_dependencies" VALUES('M9-02','M9-01');
 INSERT INTO "issue_dependencies" VALUES('M9-03','M9-02');
 INSERT INTO "issue_dependencies" VALUES('M9-04','M9-02');
@@ -43820,6 +43823,8 @@ INSERT INTO "issues" VALUES('M8-74','M8','Sight and weapon follow the ammunition
 INSERT INTO "issues" VALUES('M8-75','M8','Aircraft guns can stop tanks','["area:combat", "prio:P1", "size:M", "type:bug"]',NULL,'done','2026-12-28T15:48:44+00:00');
 INSERT INTO "issues" VALUES('M8-76','M8','Natural ground on every map','["area:art", "prio:P1", "size:L", "type:feature"]',NULL,'done','2026-12-28T18:42:55+00:00');
 INSERT INTO "issues" VALUES('M8-77','M8','Realistic single trees and woods','["area:art", "prio:P1", "size:L", "type:feature"]',NULL,'done','2026-12-28T18:42:56+00:00');
+INSERT INTO "issues" VALUES('M8-78','M8','Real flight physics with an optional assistant','["area:flight", "prio:P1", "size:L", "type:feature"]',NULL,'in_progress','2026-12-28T19:47:25+00:00');
+INSERT INTO "issues" VALUES('M8-79','M8','One target for guns, sight and missiles','["area:combat", "prio:P1", "size:M", "type:bug"]',NULL,'in_progress','2026-12-28T19:47:25+00:00');
 CREATE TABLE meta (
     key   TEXT PRIMARY KEY,
     value TEXT NOT NULL
@@ -44091,6 +44096,8 @@ INSERT INTO "runs" VALUES(227,'M8-74','implementation','ssobol77/project-thread-
 INSERT INTO "runs" VALUES(228,'M8-75','implementation','ssobol77/project-thread-m2hn29','origin/experimental','1313125bcc93de3319ea3cbe83ba30d5bc0b8191084785d0bbfc44fe74d39a4d',NULL,'claude','2026-12-28T13:51:38+00:00','2026-12-28T15:48:44+00:00','done','Thin tank roofs, bomb factor, own tanks for M12 and M23, third tank in M03; missions measured before and after',NULL,NULL);
 INSERT INTO "runs" VALUES(229,'M8-76','implementation','ssobol77/project-thread-m2hn29','origin/experimental','3802af56cc9058a02a33b362bb5e563d5ac7b2c919464ab5642f1ec8d81ce759',NULL,'claude','2026-12-28T18:03:48+00:00','2026-12-28T18:42:55+00:00','done','Ground shader with seamless grass, soil and rock detail, relief light, cliffs, forest floor and fields; anisotropic filtering per tier',NULL,NULL);
 INSERT INTO "runs" VALUES(230,'M8-77','implementation','ssobol77/project-thread-m2hn29','origin/experimental','3802af56cc9058a02a33b362bb5e563d5ac7b2c919464ab5642f1ec8d81ce759',NULL,'claude','2026-12-28T18:03:48+00:00','2026-12-28T18:42:56+00:00','done','Generated tree and bush atlas, camera-facing lit cards, woods of single trees per tier instead of patch models',NULL,NULL);
+INSERT INTO "runs" VALUES(231,'M8-78','implementation','ssobol77/project-thread-m2hn29',NULL,NULL,NULL,'claude','2026-12-28T19:47:25+00:00',NULL,NULL,'',NULL,NULL);
+INSERT INTO "runs" VALUES(232,'M8-79','implementation','ssobol77/project-thread-m2hn29',NULL,NULL,NULL,'claude','2026-12-28T19:47:25+00:00',NULL,NULL,'',NULL,NULL);
 CREATE TABLE symbols (
     path TEXT NOT NULL REFERENCES artifacts(path),
     name TEXT NOT NULL,
@@ -53682,5 +53689,5 @@ SELECT d.* FROM artifact_dependencies d
 LEFT JOIN artifacts a ON a.path = d.to_path AND a.status = 'active'
 WHERE a.path IS NULL;
 DELETE FROM "sqlite_sequence";
-INSERT INTO "sqlite_sequence" VALUES('runs',230);
+INSERT INTO "sqlite_sequence" VALUES('runs',232);
 COMMIT;

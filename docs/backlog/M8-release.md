@@ -1043,3 +1043,30 @@ depends: M8-71
 - [x] Every plant of every map uses them, the scattered ones of the map scenes included; a patch of forest consists of single trees.
 - [x] Places and solid parts of the woods stay as they were, so flying and the balance do not change.
 - [x] Every map stays within its share of draw calls and triangles on the low and medium tier.
+
+## [M8-78] Real flight physics with an optional assistant
+labels: type:feature, area:flight, prio:P1, size:L
+depends: M8-72
+
+**Scope:** Owner request: smoother controls; the pilot wants to fly the aerobatics alone, with real flight physics and an assistant as an offer, not toy
+manoeuvres; the double tap for loops and rolls gets in the way of turning and looks silly.
+
+**Acceptance criteria**
+- [ ] The aircraft of a pilot flies by lift, weight, thrust and drag: turns come from banking and pulling, a dive gains speed, a climb and a hard turn cost it, too slow means a stall.
+- [ ] Loops, rolls and everything made of them are flown with stick and rudder alone; the double tap and the scripted figures are gone.
+- [ ] A flight assistant (setting, pause menu, one key) flies clean turns and climbs on the same physics, levels the wings and holds the height; it is on with a touch screen and off on a computer until the pilot chooses.
+- [ ] The view from behind follows the flight path through figures and levels with the aircraft.
+- [ ] The training teaches a loop and a roll without the assistant.
+- [ ] Duels carry the new state (protocol 7) and stay in step; replays stay exact; AI aircraft and the balance of the missions are measured before and after.
+
+## [M8-79] One target for guns, sight and missiles
+labels: type:bug, area:combat, prio:P1, size:M
+depends: M8-73, M8-74
+
+**Scope:** Owner report from M03 with screenshots: many overlapping frames, and nobody can tell which target the aircraft chose and what it shoots at.
+
+**Acceptance criteria**
+- [ ] Guns, gunsight and missile seeker aim at the same target, which does not jump while the nose passes over others.
+- [ ] That target alone has a strong frame, always with its tag; the others are thin and at most two of them have a tag.
+- [ ] A key takes the next target ahead.
+- [ ] The label beside the sight names the framed target with its number and tells what the armed weapon can do; missiles say when the target is none for them.

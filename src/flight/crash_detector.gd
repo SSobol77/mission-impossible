@@ -80,14 +80,18 @@ func _damage(aircraft: Aircraft, amount: float) -> void:
 	aircraft.health.apply_damage(DamageInfo.new(amount, DamageInfo.Type.COLLISION))
 
 
-## Follows the present climb or dive in a straight line. Not in a loop or roll, where the path bends at once.
+## Follows the present flight path; that of an aircraft with a pilot bends with its lift.
 func _path_ends(flight: FlightModel) -> bool:
-	if flight.is_manoeuvring():
-		return false
 	var velocity: Vector3 = flight.velocity() + Vector3.UP * flight.vertical_speed
 	var steps: int = ceili(velocity.length() * WARNING_SECONDS / WARNING_STEP)
-	for i: int in range(1, steps + 1):
-		var point: Vector3 = flight.position + velocity * (WARNING_SECONDS * i / steps)
+	var bend: Vector3 = flight.airframe.path_turn(flight) if flight.airframe != null else Vector3.ZERO
+	var turn: Basis = Basis.IDENTITY
+	if bend.length_squared() > 1e-8:
+		turn = Basis(bend.normalized(), bend.length() * WARNING_SECONDS / steps)
+	var point: Vector3 = flight.position
+	for i: int in steps:
+		velocity = turn * velocity
+		point += velocity * (WARNING_SECONDS / steps)
 		if point.y < flight.surface_at(point.x, point.z) or field.hits(point, WARNING_MARGIN):
 			return true
 	return false

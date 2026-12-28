@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
-## The two switches at the lower right of a computer screen (M8-41): the camera view, and the weapon that the fire
-## button fires (`DeviceInputSource.armed`). The buttons of the second weapon and of the special keep working as before.
+## The switches at the lower right of a computer screen (M8-41): the flight assistant (M8-78), the camera view, and the
+## weapon that the fire button fires (`DeviceInputSource.armed`). The buttons of the second weapon and of the special
+## keep working as before.
 ## A weapon that runs out hands the fire button back to the guns, and the switch skips empty ones (M8-74).
 ## While the mission needs photographs a third plate above them names the key of the camera (M8-64), which is no weapon.
 class_name PilotSwitches
@@ -10,6 +11,7 @@ extends Control
 signal resized_by_camera
 
 const GAP: float = 10.0
+const ASSIST_HEIGHT: float = 62.0
 const RATE_HZ: float = 10.0
 const GUNS: Array[String] = ["icon_bullet", "HUD_GUNS"]
 
@@ -19,6 +21,7 @@ var contacts: HudContacts
 var source: Callable = func() -> InputSource: return aircraft.input_source
 var view_switch: PilotSwitch = PilotSwitch.new(InputActions.VIEW, "TOUCH_VIEW")
 var weapon_switch: PilotSwitch = PilotSwitch.new(InputActions.WEAPON, "HUD_WEAPON")
+var assist_switch: PilotSwitch = PilotSwitch.new(InputActions.ASSIST, "HUD_ASSIST")
 var photo_plate: PilotSwitch = PilotSwitch.new(InputActions.PHOTO, "HUD_PHOTO")
 
 var _pictures: Dictionary[String, Texture2D] = {}
@@ -31,6 +34,10 @@ func _init() -> void:
 	add_child(view_switch)
 	add_child(weapon_switch)
 	add_child(photo_plate)
+	add_child(assist_switch)
+	# The input source reads the key once per tick.
+	assist_switch.takes_key = false
+	assist_switch.switched.connect(func() -> void: FlightAssist.toggle(DeviceInputSource.is_mobile()))
 	photo_plate.visible = false
 	photo_plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	view_switch.switched.connect(_switch_view)
@@ -48,7 +55,11 @@ func arrange(stacked: bool, width: float) -> void:
 	view_switch.size = part
 	weapon_switch.size = part
 	photo_plate.size = Vector2(width, part.y)
+	assist_switch.custom_minimum_size.y = ASSIST_HEIGHT
+	assist_switch.size = Vector2(width, ASSIST_HEIGHT)
 	var top: float = part.y + GAP if photo_plate.visible else 0.0
+	assist_switch.position = Vector2(0.0, top)
+	top += ASSIST_HEIGHT + GAP
 	weapon_switch.position = Vector2(0.0, top)
 	view_switch.position = Vector2(0.0, top + part.y + GAP) if stacked else Vector2(half + GAP, top)
 	size = Vector2(width, top + (part.y * 2.0 + GAP if stacked else part.y))
@@ -71,6 +82,11 @@ static func has_camera(flown: Aircraft) -> bool:
 func armed() -> DeviceInputSource.Weapon:
 	var device: DeviceInputSource = _device()
 	return device.armed if device != null else DeviceInputSource.Weapon.GUNS
+
+
+## The armed weapon, or -1 when the pilot has a button for each (touch controls).
+func armed_or_none() -> int:
+	return int(armed()) if is_visible_in_tree() and _device() != null else -1
 
 
 ## Rounds or charges left of `weapon`; the guns never run out.
@@ -104,6 +120,9 @@ func refresh() -> void:
 	if device != null:
 		device.has_camera = has_camera(aircraft)
 	_refresh_camera()
+	var helped: bool = aircraft.last_intent.assist
+	assist_switch.show_choice(_picture("stick_knob"), tr("HUD_ASSIST_ON" if helped else "HUD_ASSIST_OFF"))
+	assist_switch.is_lit = helped
 	var behind: bool = FlightView.chosen() == CameraRig.View.BEHIND
 	view_switch.show_choice(_picture("icon_view"), tr("HUD_VIEW_BEHIND" if behind else "HUD_VIEW_ABOVE"))
 	# A copy: `assign` below would write into the constant.

@@ -4,7 +4,7 @@
 class_name AircraftNetState
 extends RefCounted
 
-const BYTES: int = 63
+const BYTES: int = 68
 const STEER_SCALE: float = 127.0
 ## Sanity limits for received values; real limits are far below.
 const MAX_COORDINATE: float = 100000.0
@@ -22,10 +22,12 @@ var secondary_ammo: int = 0
 var flares: int = 0
 ## Lives started so far, modulo 256: a change means a respawn.
 var life: int = 0
-## What the pilot was doing, so that the other side can continue the movement: steering and guns.
+## What the pilot was doing, so that the other side can continue the movement: steering, assistant and guns.
 var steer: Vector2 = Vector2.ZERO
 var stick: float = 0.0
+var rudder: float = 0.0
 var is_firing: bool = false
+var has_assist: bool = true
 
 
 ## State of `aircraft` after its physics tick.
@@ -39,7 +41,9 @@ static func capture(aircraft: Aircraft, life_number: int, firing: bool) -> Aircr
 	state.life = life_number & 0xFF
 	state.steer = aircraft.last_intent.steer
 	state.stick = aircraft.last_intent.pitch
+	state.rudder = aircraft.last_intent.yaw
 	state.is_firing = firing
+	state.has_assist = aircraft.last_intent.assist
 	return state
 
 
@@ -53,9 +57,10 @@ func write(buffer: StreamPeerBuffer) -> void:
 	buffer.put_float(motion.vertical_speed)
 	buffer.put_float(motion.band_transition)
 	buffer.put_float(motion.anchor_height)
-	buffer.put_float(motion.loop_angle)
-	buffer.put_float(motion.roll_progress)
-	buffer.put_float(motion.carried_climb)
+	buffer.put_float(motion.pitch)
+	buffer.put_float(motion.bank)
+	buffer.put_float(motion.roll_rate)
+	buffer.put_float(motion.pull_rate)
 	buffer.put_float(hp)
 	buffer.put_u8(motion.band)
 	buffer.put_u8(motion.target_band)
@@ -66,7 +71,8 @@ func write(buffer: StreamPeerBuffer) -> void:
 	buffer.put_8(roundi(clampf(steer.x, -1.0, 1.0) * STEER_SCALE))
 	buffer.put_8(roundi(clampf(steer.y, -1.0, 1.0) * STEER_SCALE))
 	buffer.put_8(roundi(clampf(stick, -1.0, 1.0) * STEER_SCALE))
-	buffer.put_u8(1 if is_firing else 0)
+	buffer.put_8(roundi(clampf(rudder, -1.0, 1.0) * STEER_SCALE))
+	buffer.put_u8(int(is_firing) | int(has_assist) << 1)
 
 
 ## Reads BYTES bytes (the caller checked the length). Returns false when a value is out of range.
@@ -80,9 +86,10 @@ func read(buffer: StreamPeerBuffer) -> bool:
 	motion.vertical_speed = buffer.get_float()
 	motion.band_transition = buffer.get_float()
 	motion.anchor_height = buffer.get_float()
-	motion.loop_angle = buffer.get_float()
-	motion.roll_progress = buffer.get_float()
-	motion.carried_climb = buffer.get_float()
+	motion.pitch = buffer.get_float()
+	motion.bank = buffer.get_float()
+	motion.roll_rate = buffer.get_float()
+	motion.pull_rate = buffer.get_float()
 	hp = buffer.get_float()
 	var band_raw: int = buffer.get_u8()
 	var target_raw: int = buffer.get_u8()
@@ -93,9 +100,11 @@ func read(buffer: StreamPeerBuffer) -> bool:
 	steer.x = clampf(buffer.get_8() / STEER_SCALE, -1.0, 1.0)
 	steer.y = clampf(buffer.get_8() / STEER_SCALE, -1.0, 1.0)
 	stick = clampf(buffer.get_8() / STEER_SCALE, -1.0, 1.0)
-	var firing_raw: int = buffer.get_u8()
-	is_firing = firing_raw == 1
-	if band_raw >= AltitudeBand.COUNT or target_raw >= AltitudeBand.COUNT or firing_raw > 1:
+	rudder = clampf(buffer.get_8() / STEER_SCALE, -1.0, 1.0)
+	var flags: int = buffer.get_u8()
+	is_firing = (flags & 1) != 0
+	has_assist = (flags & 2) != 0
+	if band_raw >= AltitudeBand.COUNT or target_raw >= AltitudeBand.COUNT or flags > 3:
 		return false
 	motion.band = band_raw as AltitudeBand.Band
 	motion.target_band = target_raw as AltitudeBand.Band
@@ -114,10 +123,10 @@ func is_valid() -> bool:
 		and motion.anchor_height <= MAX_HEIGHT
 		and absf(motion.turn_rate) <= MAX_SPEED
 		and absf(motion.vertical_speed) <= MAX_SPEED
-		and motion.loop_angle >= 0.0
-		and motion.loop_angle <= 360.0
-		and absf(motion.roll_progress) <= 1.0
-		and absf(motion.carried_climb) <= MAX_SPEED
+		and absf(motion.pitch) <= 90.01
+		and absf(motion.bank) <= 180.01
+		and absf(motion.roll_rate) <= MAX_SPEED
+		and absf(motion.pull_rate) <= MAX_SPEED
 		and motion.heading >= 0.0
 		and motion.heading <= 360.0
 		and motion.speed >= 0.0

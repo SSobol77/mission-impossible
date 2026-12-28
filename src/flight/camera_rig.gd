@@ -2,8 +2,10 @@
 ## Chase camera (GDD §3, docs/backlog M1-06) with two views: ABOVE, oblique with the ground filling the screen, and
 ## BEHIND (M8-21), low behind the tail with the horizon in view. Switching glides from one to the other.
 ##
-## Fixed pitch, yaw following the target heading through a critically damped spring, distance by
-## altitude (closer at LOW), look-ahead in the flight direction and trauma-based screen shake.
+## BEHIND follows the flight path in climbs, dives, loops and rolls (M8-78): its horizon is carried along over the top
+## of a loop and turns level again when the aircraft flies upright. ABOVE keeps a fixed pitch, with the yaw following
+## the target heading through a critically damped spring, distance by altitude (closer at LOW), look-ahead in the
+## flight direction and trauma-based screen shake.
 ## Presentation only: runs in `_process`, reads the target's *interpolated* transform so it is
 ## smooth at any render rate with the 60 Hz physics tick, and never mutates gameplay state.
 ## The rig's own physics interpolation is off because it is moved every rendered frame.
@@ -13,9 +15,12 @@ extends Node3D
 enum View { ABOVE = 0, BEHIND = 1 }
 
 const SHAKE_REDUCED_FACTOR: float = 0.25
-## Vertical part of the up vector below which the nose no longer shows the heading. Climbing at full
-## bank stays above it.
-const LEVEL_LIMIT: float = 0.1
+## Smoothing time of the direction and rate (1/s) at which the picture levels, in the view from behind.
+const FOLLOW_S: float = 0.14
+const LEVEL_RATE: float = 3.5
+## Lean of the picture into a turn at a bank of 90 degrees.
+const LEAN_DEG: float = 14.0
+const GROUND_GAP: float = 1.5
 
 ## Node whose interpolated transform is followed (normally an `Aircraft`). Forward = -Z.
 @export var target: Node3D
@@ -55,6 +60,10 @@ var has_touch_controls: bool = false
 ## 0 = ABOVE, 1 = BEHIND, between them while the view changes.
 var view_blend: float = 0.0
 
+## Flight path (-Z) and the "up" of the picture carried along with it, without lag.
+var _path: Basis = Basis.IDENTITY
+## The same with the lag and the lean of the camera behind the aircraft.
+var _frame: Basis = Basis.IDENTITY
 var _yaw_velocity: float = 0.0
 var _look: Vector3 = Vector3.ZERO
 var _look_velocity: Vector3 = Vector3.ZERO
@@ -87,7 +96,9 @@ func snap() -> void:
 	if target == null:
 		return
 	var xf: Transform3D = target.get_global_transform_interpolated()
-	yaw = FlightModel.heading_of(flat_forward(xf))
+	_path = upright(-xf.basis.z, Vector3.UP, _path)
+	_frame = _path
+	yaw = heading_now()
 	_yaw_velocity = 0.0
 	_look = Vector3.ZERO
 	_look_velocity = Vector3.ZERO
@@ -104,7 +115,8 @@ func _process(delta: float) -> void:
 		snap()
 		return
 	var xf: Transform3D = target.get_global_transform_interpolated()
-	var heading: float = FlightModel.heading_of(flat_forward(xf))
+	_follow_path(xf.basis, delta)
+	var heading: float = heading_now()
 	var result: Vector2 = smooth_damp_angle(yaw, heading, _yaw_velocity, yaw_smooth_time, delta)
 	yaw = result.x
 	_yaw_velocity = result.y
@@ -184,13 +196,17 @@ func _place(target_pos: Vector3, _delta: float) -> void:
 	var focus: Vector3 = target_pos + _look * (1.0 - share)
 	var behind: float = behind_touch_distance if has_touch_controls else behind_distance
 	var elevation: float = behind_touch_elevation_deg if has_touch_controls else behind_elevation_deg
-	var distance: float = lerpf(distance_for_height(target_pos.y), behind, share)
+	var distance: float = distance_for_height(target_pos.y)
 	var yaw_rad: float = deg_to_rad(yaw)
-	var pitch_rad: float = deg_to_rad(lerpf(pitch_deg, elevation, share))
+	var pitch_rad: float = deg_to_rad(pitch_deg)
 	var forward_flat: Vector3 = Vector3(sin(yaw_rad), 0.0, -cos(yaw_rad))
 	var offset: Vector3 = -forward_flat * cos(pitch_rad) * distance + Vector3.UP * sin(pitch_rad) * distance
-	global_position = focus + offset
-	rotation = Vector3(-deg_to_rad(lerpf(pitch_deg, behind_pitch_deg, share)), -yaw_rad, 0.0)
+	var above: Basis = Basis.from_euler(Vector3(-deg_to_rad(pitch_deg), -yaw_rad, 0.0))
+	if share > 0.0:
+		var low: float = deg_to_rad(elevation)
+		offset = offset.lerp(_frame * Vector3(0.0, sin(low), cos(low)) * behind, share)
+		above = above.slerp(_frame * Basis(Vector3.RIGHT, -deg_to_rad(behind_pitch_deg)), share)
+	global_transform = Transform3D(above, _over_ground(focus + offset))
 	_apply_shake_offset()
 
 
@@ -207,14 +223,47 @@ func _apply_shake_offset() -> void:
 	camera.rotation = Vector3(0.0, 0.0, deg_to_rad(max_shake_roll * strength * _noise.get_noise_2d(t, t)))
 
 
-## Direction of the flight path on the ground plane (x, z), also while the aircraft flies a loop.
-static func flat_forward(xf: Transform3D) -> Vector2:
-	var f: Vector3 = -xf.basis.z
-	var up: Vector3 = xf.basis.y
-	if up.y > LEVEL_LIMIT:
-		return Vector2(f.x, f.z)
-	# Nose near the vertical or inverted (loop, no bank): nose and up vector together keep the heading.
-	return Vector2(f.x, f.z) * up.y - Vector2(up.x, up.z) * f.y
+## Carries the "up" of the picture along the path of the aircraft `body` and levels it while the aircraft is upright.
+func _follow_path(body: Basis, delta: float) -> void:
+	var ahead: Vector3 = -body.z.normalized()
+	var before: Vector3 = -_path.z
+	var up: Vector3 = _path.y
+	if before.dot(ahead) > -0.999:
+		up = Quaternion(before, ahead) * up
+	var level: Vector3 = Vector3.UP - ahead * ahead.y
+	# Upside down over a loop the picture stays with the pilot; it turns level when the aircraft does.
+	if level.length_squared() > 0.01 and (up.y > 0.0 or body.y.y > 0.0):
+		var angle: float = up.signed_angle_to(level.normalized(), ahead)
+		up = up.rotated(ahead, angle * (1.0 - exp(-LEVEL_RATE * level.length() * delta)))
+	_path = upright(ahead, up, _path)
+	var lean: float = deg_to_rad(LEAN_DEG) * body.x.dot(-_path.y)
+	var wanted: Basis = _path.rotated(ahead, lean)
+	_frame = _frame.slerp(wanted, 1.0 - exp(-delta / FOLLOW_S)).orthonormalized()
+
+
+## Heading (degrees) of the picture. Over the top of a loop it stays the heading of the entry.
+func heading_now() -> float:
+	var ahead: Vector3 = -_path.z
+	var up: Vector3 = _path.y
+	var flat: Vector2 = Vector2(ahead.x, ahead.z) * up.y - Vector2(up.x, up.z) * ahead.y
+	return FlightModel.heading_of(flat) if flat.length_squared() > 1e-6 else yaw
+
+
+## Axes of a picture that looks along `ahead` with `up` at the top; `fallback` when they are parallel.
+static func upright(ahead: Vector3, up: Vector3, fallback: Basis) -> Basis:
+	var right: Vector3 = ahead.cross(up)
+	if right.length_squared() < 1e-6:
+		return fallback
+	right = right.normalized()
+	return Basis(right, right.cross(ahead).normalized(), -ahead.normalized())
+
+
+## Keeps the camera above the ground when the aircraft pulls up from low height.
+func _over_ground(at: Vector3) -> Vector3:
+	var aircraft: Aircraft = target as Aircraft
+	if aircraft != null and aircraft.flight != null:
+		at.y = maxf(at.y, aircraft.flight.surface_at(at.x, at.z) - FlightModel.BELLY + GROUND_GAP)
+	return at
 
 
 func _apply_shake_setting() -> void:

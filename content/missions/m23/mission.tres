@@ -27,9 +27,9 @@
 script = ExtResource("1_destroy_targets_def")
 target_group = &"trucks_a"
 extra_groups = Array[StringName]([&"tanks", &"trucks_b"])
-required = 9
+required = 8
 fail_area_marker = &"area_exit_south"
-fail_count = 8
+fail_count = 9
 id = &"convoy"
 title_key = &"OBJ_M23_CONVOY"
 

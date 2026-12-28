@@ -60,6 +60,7 @@ func _ready() -> void:
 	pilot_hud.visible = not TouchControls.touch_mode_requested()
 	pilot_hud.map.range_m = _radar.range_m
 	pilot_hud.bind(_player, _contacts, game.camera_rig.camera, _gunsight)
+	pilot_hud.sight_label.marks = _indicators.target_marks()
 	_gunsight.has_label = pilot_hud.visible
 	_radar.visible = not pilot_hud.visible
 	_status.visible = not pilot_hud.visible
@@ -85,7 +86,7 @@ func _apply_view(at_once: bool) -> void:
 	if at_once:
 		game.camera_rig.snap()
 	var is_behind: bool = view == CameraRig.View.BEHIND
-	_gunsight.sight_distance = PilotHud.SIGHT_DISTANCE if is_behind else HudGunsight.SIGHT_DISTANCE
+	_gunsight.at_target = is_behind
 	_place_around_touch()
 
 
@@ -135,7 +136,7 @@ func _refresh() -> void:
 	var missile: bool = _player.combat_target.incoming_missiles > 0
 	var low_hp: bool = _hp.is_low() and not is_down
 	var pull_up: bool = _player.must_pull_up()
-	_warning.set_warning(HudWarningBanner.most_urgent(pull_up, missile, low_hp, _out_of_bounds))
+	_warning.set_warning(HudWarningBanner.most_urgent(pull_up, missile, low_hp, _out_of_bounds, _player.is_stalled()))
 	_notice.visible = is_down or game.session.in_trouble
 	_notice.text = tr("MP_TROUBLE") if game.session.in_trouble else tr("MP_RESPAWN")
 	_lock.keep_below([_top.get_global_rect()])

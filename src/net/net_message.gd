@@ -143,11 +143,12 @@ class InputFrame:
 	extends NetMessage
 
 	const MAX_INTENTS: int = 8
-	const INTENT_BYTES: int = 4
+	const INTENT_BYTES: int = 5
 	const STEER_SCALE: float = 127.0
 	const ALTITUDE_SHIFT: int = 4
-	const ROLL_SHIFT: int = 6
-	const BUTTON_MASK: int = 15
+	const BUTTON_MASK: int = 7
+	const MANUAL: int = 64
+	const NEXT_TARGET: int = 128
 
 	var newest_tick: int = 0
 	var intents: Array[ControlIntent] = []
@@ -173,8 +174,8 @@ class InputFrame:
 			buffer.put_8(roundi(intent.steer.x * STEER_SCALE))
 			buffer.put_8(roundi(intent.steer.y * STEER_SCALE))
 			buffer.put_8(roundi(intent.pitch * STEER_SCALE))
-			var requests: int = (intent.altitude_request + 1) << ALTITUDE_SHIFT | (intent.roll + 1) << ROLL_SHIFT
-			buffer.put_u8(_buttons(intent) | requests)
+			buffer.put_8(roundi(intent.yaw * STEER_SCALE))
+			buffer.put_u8(_buttons(intent) | (intent.altitude_request + 1) << ALTITUDE_SHIFT)
 
 	func read(buffer: StreamPeerBuffer) -> bool:
 		newest_tick = buffer.get_u32()
@@ -187,16 +188,16 @@ class InputFrame:
 			intent.steer.x = buffer.get_8() / STEER_SCALE
 			intent.steer.y = buffer.get_8() / STEER_SCALE
 			intent.pitch = buffer.get_8() / STEER_SCALE
+			intent.yaw = buffer.get_8() / STEER_SCALE
 			var bits: int = buffer.get_u8()
 			var altitude: int = (bits >> ALTITUDE_SHIFT & 3) - 1
-			var roll: int = (bits >> ROLL_SHIFT) - 1
-			if altitude > 1 or roll > 1:
+			if altitude > 1:
 				return false
-			intent.roll = roll
+			intent.assist = (bits & MANUAL) == 0
+			intent.next_target = (bits & NEXT_TARGET) != 0
 			intent.altitude_request = altitude
 			intent.fire_primary = (bits & ControlIntent.BIT_FIRE_PRIMARY) != 0
 			intent.fire_secondary = (bits & ControlIntent.BIT_FIRE_SECONDARY) != 0
-			intent.loop = (bits & ControlIntent.BIT_LOOP) != 0
 			intent.special = (bits & ControlIntent.BIT_SPECIAL) != 0
 			intents.append(intent.sanitize())
 		return true
@@ -208,12 +209,13 @@ class InputFrame:
 		out.steer.x = roundi(out.steer.x * STEER_SCALE) / STEER_SCALE
 		out.steer.y = roundi(out.steer.y * STEER_SCALE) / STEER_SCALE
 		out.pitch = roundi(out.pitch * STEER_SCALE) / STEER_SCALE
+		out.yaw = roundi(out.yaw * STEER_SCALE) / STEER_SCALE
 		return out
 
 	static func _buttons(intent: ControlIntent) -> int:
 		var record: Array = intent.to_record()
 		var buttons: int = record[2]
-		return buttons & BUTTON_MASK
+		return buttons & BUTTON_MASK | (0 if intent.assist else MANUAL) | (NEXT_TARGET if intent.next_target else 0)
 
 
 ## Host -> guest: authoritative state after `host_tick`.

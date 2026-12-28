@@ -15,7 +15,7 @@ route m01 0
 roles m03 0
 roles m04 0
 roles m04 3 PROBE_ROLES=fighter PROBE_PRIMARY=last
-roles m05 0 PROBE_SEED=7 PROBE_AIRCRAFT=blue_fighter_t1,blue_biplane_t1,blue_scout_t1
+roles m05 0 PROBE_SEED=44017 PROBE_AIRCRAFT=blue_fighter_t1,blue_biplane_t1,blue_scout_t1
 roles m06 0 PROBE_PRIMARY=first PROBE_AIRCRAFT=blue_fighter_t2,blue_bomber_t2
 route m07 0
 roles m08 0 PROBE_PRIMARY=first PROBE_AIRCRAFT=blue_bomber_t2
