@@ -323,29 +323,10 @@ def harbour_crane(destroyed: bool) -> Mesh:
     return m
 
 
-def coastal_bunker(destroyed: bool) -> Mesh:
-    """Red beach bunker, 14 x 10 m casemate with a gun slit toward -Z (M12 bonus target)."""
-    if destroyed:
-        m = Mesh()
-        shaded_box(m, (-7.0, 0.0, -5.0), (7.0, 1.6, 5.0), CHAR, SHADE)
-        for k in range(5):
-            a = math.tau * k / 5.0 + 0.3
-            gb.blob(m, (6.0 * math.cos(a), 1.2, 4.0 * math.sin(a)), 2.4, 1.4, 6, STONE, SHADE2)
-        return m
-    m = bk.ash_bunker()
-    for k in range(len(m.positions)):
-        x, y, z = m.positions[k]
-        m.positions[k] = (x * 1.4, y * 1.3, z * 1.25)
-    shaded_box(m, (-1.2, 3.9, 1.0), (1.2, 4.4, 3.4), RED_DARK, SHADE)  # Red marking plate on the roof
-    bk.beam(m, (0.0, 2.3, -4.5), (0.0, 2.4, -8.0), 0.16, METAL_DARK, 0)  # gun barrel
-    return m
-
-
 UNIT_MODELS = {
     "cargo_ship": cargo_ship,
     "patrol_boat": patrol_boat,
     "harbour_crane": harbour_crane,
-    "coastal_bunker": coastal_bunker,
 }
 
 # --- Lighting --------------------------------------------------------------------------------------

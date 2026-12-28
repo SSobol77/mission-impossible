@@ -73,7 +73,9 @@ func test_player_may_fly_for_red() -> void:
 		assert_int(enemy.combat_target.team()).is_equal(Team.Faction.BLUE)
 	var gun: AaGun = _director.aa_guns[0]
 	assert_int(gun.combat_target.team()).is_equal(Team.Faction.BLUE)
-	assert_str(gun.get_node(^"Model").scene_file_path).ends_with("gu_blu_aa_gun.glb")
+	# Both clans have the same anti-aircraft tank; the paint tells whose it is (M8-65).
+	var hull: MeshInstance3D = gun.get_node(^"Model").find_child("Hull", true, false) as MeshInstance3D
+	assert_object(hull.get_active_material(0)).is_same(VehiclePaint.BLUE)
 	assert_int((_sandbox.get_node(^"CombatHud") as CombatHud).contacts.player_team).is_equal(Team.Faction.RED)
 
 

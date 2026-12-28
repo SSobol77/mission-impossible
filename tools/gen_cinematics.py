@@ -40,8 +40,12 @@ MODELS = {
     "blue_bomber_t3": "res://assets/aircraft/blue/bomber_t3/ac_blu_bomber_t3.glb",
     "blue_scout": "res://assets/aircraft/blue/scout_t2/ac_blu_scout_t2.glb",
     "red_fighter": "res://assets/aircraft/red/fighter_t2/ac_red_fighter_t2.glb",
-    "red_tank": "res://assets/ground/red/tank/gu_red_tank.glb",
-    "red_truck": "res://assets/ground/red/truck/gu_red_truck.glb",
+    "heavy_tank": "res://assets/ground/vehicles/heavy_tank/gu_neu_heavy_tank.glb",
+    "battle_tank": "res://assets/ground/vehicles/battle_tank/gu_neu_battle_tank.glb",
+    "tank_destroyer": "res://assets/ground/vehicles/tank_destroyer/gu_neu_tank_destroyer.glb",
+    "howitzer": "res://assets/ground/vehicles/howitzer/gu_neu_howitzer.glb",
+    "truck": "res://assets/ground/vehicles/truck/gu_neu_truck.glb",
+    "armoured_car": "res://assets/ground/vehicles/armoured_car/gu_neu_armoured_car.glb",
 }
 
 SUBTITLE, TITLE = 0, 1
@@ -73,6 +77,7 @@ class Actor:
     points: list[tuple[str, Vec]] = field(default_factory=list)
     count: int = 1
     formation: Vec = (30.0, 0.0, 30.0)
+    more: list[str] = field(default_factory=list)  # further models, the copies take turns
 
 
 @dataclass
@@ -134,15 +139,20 @@ def cinematics() -> list[Cinematic]:
         shots=[
             Shot(0.0, 14.0, "capture_ford", (0, 1700, 450), "capture_ford", (0, 1350, 220),
                  "capture_ford", (0, 0, 0), "capture_ford", (0, 0, -250), 50.0),
-            Shot(14.0, 18.0, "capture_ford", (-260, 45, 260), "capture_ford", (140, 35, 280),
-                 "capture_ford", (-200, 0, -160), "capture_ford", (60, 0, 40), 48.0),
+            Shot(14.0, 18.0, "capture_ford", (-50, 17, 62), "capture_ford", (62, 13, 52),
+                 "capture_ford", (-72, 2, 0), "capture_ford", (30, 3, -4), 48.0),
             Shot(32.0, 16.0, "spawn_blue_player", (90, 14, 260), "spawn_blue_player", (160, 70, 40),
                  "spawn_blue_player", (0, 6, 120), "spawn_blue_player", (0, 140, -700), 52.0),
             Shot(48.0, 12.0, "spawn_blue_player", (-320, 300, -900), "spawn_blue_player", (-220, 340, -1700),
                  "spawn_blue_player", (0, 230, -1300), "spawn_blue_player", (0, 260, -2200), 50.0),
         ],
         actors=[
-            Actor("red_tank", 10.0, 40.0, lane="lane_ford", reverse=True, count=4, formation=(16, 0, 26)),
+            # The road over the pontoon bridge, 14 m/s: the first tank is on the bridge when the second shot begins.
+            Actor("heavy_tank", 4.0, 48.0, points=[
+                ("capture_ford", (-214, 0, -57)), ("capture_ford", (-124, 0, 6)), ("capture_ford", (-78, 0, 0)),
+                ("capture_ford", (78, 0, 0)), ("capture_ford", (276, 0, 300))],
+                  count=8, formation=(0, 0, 24),
+                  more=["battle_tank", "tank_destroyer", "howitzer"]),
             Actor("blue_fighter", 33.0, 27.0, points=[
                 ("spawn_blue_player", (0, 3, 200)), ("spawn_blue_player", (0, 30, -250)),
                 ("spawn_blue_player", (0, 200, -1200)), ("spawn_blue_player", (0, 280, -2500))],
@@ -179,7 +189,8 @@ def cinematics() -> list[Cinematic]:
             Shot(13.0, 13.0, "area_convoy", (300, 420, 700), "area_convoy", (-500, 380, 500),
                  "area_convoy", (0, 0, 0), "aa_west", (0, 0, 0)),
         ],
-        actors=[Actor("red_truck", 0.0, 26.0, lane="lane_convoy_road", count=4, formation=(0, 0, 24))],
+        actors=[Actor("truck", 0.0, 26.0, lane="lane_convoy_road", count=4, formation=(0, 0, 24),
+                      more=["armoured_car"])],
         lines=act_title(2, 26.0) + [Line(13.5, 10.0, "CIN_ACT_2_L1")],
     ))
     out.append(Cinematic(
@@ -328,9 +339,10 @@ def render(c: Cinematic) -> str:
         ext.append(("Resource", c.weather, "8_weather"))
     model_ids: dict[str, str] = {}
     for actor in c.actors:
-        if actor.model not in model_ids:
-            model_ids[actor.model] = f"{10 + len(model_ids)}_{actor.model}"
-            ext.append(("PackedScene", MODELS[actor.model], model_ids[actor.model]))
+        for model in (actor.model, *actor.more):
+            if model not in model_ids:
+                model_ids[model] = f"{10 + len(model_ids)}_{model}"
+                ext.append(("PackedScene", MODELS[model], model_ids[model]))
     lines: list[str] = ['[gd_resource type="Resource" script_class="CinematicDef" format=3]', ""]
     for kind, path, rid in ext:
         lines.append(f'[ext_resource type="{kind}" path="{path}" id="{rid}"]')
@@ -351,6 +363,9 @@ def render(c: Cinematic) -> str:
         subs["actor"].append(rid)
         lines += [f'[sub_resource type="Resource" id="{rid}"]', 'script = ExtResource("3_actor")',
                   f'model = ExtResource("{model_ids[a.model]}")']
+        if a.more:
+            models = ", ".join(f'ExtResource("{model_ids[m]}")' for m in a.more)
+            lines.append(f"more_models = Array[PackedScene]([{models}])")
         if a.lane:
             lines += [f'lane = &"{a.lane}"']
             if a.reverse:

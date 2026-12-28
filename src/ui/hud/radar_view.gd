@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Heading-up radar (M3-06, UI-HUD-RADAR): player at the centre pointing up, living units within
 ## `range_m` as dots (red enemy, blue ally; aircraft round, ground units square), active objective
-## markers as yellow diamonds clamped to the rim; the unit painted by the player's Mark gets a ring.
+## markers as diamonds clamped to the rim (yellow, red = destroy) and places to photograph as blue
+## cameras; the unit painted by the player's Mark gets a ring.
 ## `range_m` comes from the player's AircraftDef.radar_range (M4-01). Redrawn at REFRESH_HZ.
 ## Bad weather (M7-02) hides contacts beyond `range_m × WeatherState.radar_factor()` (a ring shows it).
 ## Drones (M4-11): a hostile jammer covering the player fills the scope with noise and hides
@@ -140,11 +141,15 @@ func _draw_content() -> void:
 		for marker_id: StringName in contacts.objective_points:
 			var point: Vector2 = contacts.objective_points[marker_id]
 			var at: Vector2 = centre + to_radar(origin, heading, point, range_m, radius)
+			var kind: HudContacts.Kind = contacts.point_kind(marker_id)
+			if kind == HudContacts.Kind.PHOTO:
+				PhotoMark.add(_batch, at, 9.0, HudContacts.color(kind))
+				continue
 			var d: float = 6.0
 			var diamond: PackedVector2Array = [
 				at + Vector2(0, -d), at + Vector2(d, 0), at + Vector2(0, d), at + Vector2(-d, 0)
 			]
-			_batch.add_polygon(diamond, HudContacts.color(HudContacts.Kind.OBJECTIVE))
+			_batch.add_polygon(diamond, HudContacts.color(kind))
 		_add_player(centre, radius)
 	_batch.submit(self)
 

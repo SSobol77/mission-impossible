@@ -40,8 +40,6 @@ const MAX_TURN_FACTOR: float = 1.5
 ## Nose-up angle of the aircraft standing on its wheels (tail wheel).
 @export_range(0.0, 25.0, 0.01, "suffix:°") var parked_pitch_deg: float = 0.0
 @export_range(50.0, 2000.0, 10.0, "suffix:m") var lod1_distance: float = 250.0
-## Below this HP ratio the model switches to the charred `_dmg` material (FX-DMG-FIRE threshold).
-@export_range(0.0, 1.0, 0.05) var damaged_hp_ratio: float = 0.25
 ## Where pylons, gun barrels, turrets and bomb bay sit on `model_scene` (M8-53); null = the arms do not show.
 @export var arms: ArmsLayoutDef
 

@@ -97,7 +97,7 @@ class AshCoastMapsTest(unittest.TestCase):
             self.assertLess(point[0], lane[-1][0])
 
     def test_unit_models_have_destroyed_variants_within_budget(self) -> None:
-        self.assertEqual(set(ac.UNIT_MODELS), {"cargo_ship", "patrol_boat", "harbour_crane", "coastal_bunker"})
+        self.assertEqual(set(ac.UNIT_MODELS), {"cargo_ship", "patrol_boat", "harbour_crane"})
         for name, builder in ac.UNIT_MODELS.items():
             for destroyed in (False, True):
                 tris = builder(destroyed).triangle_count()

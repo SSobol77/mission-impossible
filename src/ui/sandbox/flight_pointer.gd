@@ -33,9 +33,13 @@ func _exit_tree() -> void:
 
 ## The mouse stick of the player's source; null when something else flies the aircraft (touch, replay, autopilot).
 func stick() -> MouseStick:
-	var flown: InputSource = source.call()
-	var device: DeviceInputSource = flown as DeviceInputSource
+	var device: DeviceInputSource = _device()
 	return device.mouse if device != null and device.mouse.enabled else null
+
+
+func _device() -> DeviceInputSource:
+	var flown: InputSource = source.call()
+	return flown as DeviceInputSource
 
 
 func _process(_delta: float) -> void:
@@ -55,9 +59,9 @@ func _input(event: InputEvent) -> void:
 	var button: InputEventMouseButton = event as InputEventMouseButton
 	if button != null and button.pressed:
 		if button.button_index == MOUSE_BUTTON_WHEEL_UP:
-			mouse.scroll(1)
+			_device().lever.nudge(1)
 		elif button.button_index == MOUSE_BUTTON_WHEEL_DOWN:
-			mouse.scroll(-1)
+			_device().lever.nudge(-1)
 
 
 ## Takes the pointer for the flight or gives it back. The flight begins with the pointer in the middle.

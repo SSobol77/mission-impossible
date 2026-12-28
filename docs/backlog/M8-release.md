@@ -884,3 +884,38 @@ depends: M8-61
 - [x] `tools/balance_qualify.py` tests missions (with and without the player), roles, clans and difficulty; its statistics have unit tests.
 - [x] docs/16 defines the criteria, the method and the results of all 24 missions and three clan tiers, including what failed or stays undecided.
 - [x] Changes of the scripted pilot are separated from changes of the game (2 x 2 for M12).
+
+## [M8-64] Photographs and engine power explain themselves
+labels: type:feature, area:ui, prio:P1, size:M
+depends: M8-41
+
+**Scope:** Owner feedback from flying M01 on Linux: places to photograph look like targets, nobody says which key takes the photograph, the camera is mixed with the weapons, and the engine keys are not shown.
+
+**Acceptance criteria**
+- [x] Places to photograph are marked with a blue camera, targets to destroy in red; a finished photograph loses its mark.
+- [x] The camera has its own key (C), is no longer in the weapon switch, and the HUD names the key and says when to hold it.
+- [x] + and - (also on the number pad) set the engine power, which stays; the keys stand on the engine gauge.
+- [x] Help and tutorial texts in all languages name the new keys.
+
+## [M8-65] New vehicles that stand on the ground, pontoon bridge
+labels: type:feature, area:art, prio:P1, size:L
+depends: M8-59
+
+**Scope:** Owner request: replace the models of tanks, transports, gun turrets and the ground anti-aircraft gun by the twelve supplied models and use all of them. Tanks must not hang in the air, dig into the ground or drive through water; they cross the river on a pontoon bridge.
+
+**Acceptance criteria**
+- [x] All twelve models are in the game, in the camouflage of the clan shown, with a light far model; sources and licences are listed.
+- [x] Every lane and every ground unit of all missions stands on the ground, tilted with the slope, and none in water; a test checks it.
+- [x] The front of M03 crosses the river on a pontoon bridge; the anti-aircraft gun that stood in the river is on the bank.
+- [x] Cinematics use the new vehicles; the replaced placeholder models are gone.
+- [x] M03 is as hard as before; draw calls, triangles and tick cost stay inside their budgets.
+
+## [M8-66] Damage shows as smoke and fire, never as another colour
+labels: type:bug, area:art, prio:P1, size:S
+depends: M8-51
+
+**Scope:** Owner report: a damaged Red aircraft turns blue. Smoke and fire that grow with the damage are enough.
+
+**Acceptance criteria**
+- [x] The paint of an aircraft does not change with damage, for no aircraft of either clan.
+- [x] Haze, smoke, fire and blaze follow the lost hit points and grow inside each stage; a test checks the stages.

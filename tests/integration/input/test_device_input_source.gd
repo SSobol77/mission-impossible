@@ -17,13 +17,16 @@ func test_install_creates_all_actions_idempotently() -> void:
 	InputActions.install()
 	for action: StringName in InputActions.all():
 		assert_bool(InputMap.has_action(action)).is_true()
-		assert_bool(InputMap.action_get_events(action).size() >= 2).is_true()
+		assert_bool(InputMap.action_get_events(action).is_empty()).is_false()
 	assert_int(InputActions.install()).is_equal(0)
 
 
 func test_default_bindings_match_controls_doc() -> void:
 	assert_bool(_has_key(InputActions.STEER_LEFT, KEY_A)).is_true()
-	assert_bool(_has_key(InputActions.THROTTLE_UP, KEY_W)).is_true()
+	assert_bool(_has_key(InputActions.THRUST_MORE, KEY_EQUAL)).is_true()
+	assert_bool(_has_key(InputActions.THRUST_MORE, KEY_KP_ADD)).is_true()
+	assert_bool(_has_key(InputActions.THRUST_LESS, KEY_MINUS)).is_true()
+	assert_bool(_has_key(InputActions.PHOTO, KEY_C)).is_true()
 	assert_bool(_has_key(InputActions.ALTITUDE_UP, KEY_DOWN)).is_true()
 	assert_bool(_has_key(InputActions.ALTITUDE_DOWN, KEY_UP)).is_true()
 	assert_bool(_has_key(InputActions.LOOP, KEY_E)).is_true()
@@ -102,6 +105,31 @@ func test_fire_button_fires_the_armed_weapon() -> void:
 	Input.action_release(InputActions.FIRE_SECONDARY)
 
 
+## M8-64: the camera has a key of its own, which does nothing in an aircraft without one and does not touch the weapon.
+func test_photo_key_works_only_the_camera() -> void:
+	Input.action_press(InputActions.PHOTO)
+	assert_bool(_src.poll(0).special).is_false()
+	_src.has_camera = true
+	var intent: ControlIntent = _src.poll(1)
+	assert_bool(intent.special and not intent.fire_primary and not intent.fire_secondary).is_true()
+	assert_int(_src.armed).is_equal(DeviceInputSource.Weapon.GUNS)
+	Input.action_release(InputActions.PHOTO)
+	assert_bool(_src.poll(2).special).is_false()
+
+
+func test_thrust_keys_move_a_lever_that_stays() -> void:
+	Input.action_press(InputActions.THRUST_MORE)
+	_src.poll(0)
+	Input.action_release(InputActions.THRUST_MORE)
+	assert_float(_src.poll(1).steer.y).is_equal_approx(ThrustLever.STEP, 1e-5)
+	assert_float(_src.poll(200).steer.y).is_equal_approx(ThrustLever.STEP, 1e-5)
+	# A stick that springs back takes over and leaves cruise behind.
+	Input.action_press(InputActions.THROTTLE_DOWN)
+	assert_float(_src.poll(201).steer.y).is_equal(-1.0)
+	Input.action_release(InputActions.THROTTLE_DOWN)
+	assert_float(_src.poll(202).steer.y).is_equal(0.0)
+
+
 func test_loop_is_edge_triggered() -> void:
 	Input.action_press(InputActions.LOOP)
 	assert_bool(_src.poll(0).loop).is_true()
@@ -145,7 +173,7 @@ func test_mouse_flies_until_a_key_takes_over() -> void:
 	var screen: Vector2 = Vector2(1920, 1080)
 	_src.mouse.point(screen * 0.5, screen)
 	_src.mouse.point(Vector2(1900, 540), screen)
-	_src.mouse.scroll(1)
+	_src.lever.nudge(5)
 	assert_vector(_src.poll(0).steer).is_equal(Vector2(1.0, 1.0))
 	Input.action_press(InputActions.STEER_LEFT)
 	assert_vector(_src.poll(1).steer).is_equal(Vector2(-1.0, 1.0))

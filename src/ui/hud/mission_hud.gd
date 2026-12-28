@@ -729,6 +729,11 @@ func _refresh_prompt() -> void:
 		prompt_text += "\n" + InputDevice.prompt(&"TUT_BOMBS")
 	if prompt_text == "":
 		prompt_text = camera_status(director.objectives())
+	var in_reach: bool = HudContacts.photo_in_reach(director.objectives(), director.world)
+	pilot_hud.switches.photo_plate.is_lit = in_reach
+	if prompt_text == "" and in_reach:
+		var key: String = KeyNames.of(InputActions.PHOTO)
+		prompt_text = tr("HUD_PHOTO_NOW") % (key if key != "" else tr("TOUCH_PHOTO"))
 	_show_hint()
 	if _prompt.text == prompt_text and _prompt.visible == (prompt_text != ""):
 		return
@@ -769,20 +774,15 @@ func _refresh_band() -> void:
 ## holds the lines shown. Active objectives' markers become radar objective points.
 func _rebuild_objectives() -> void:
 	objective_lines.clear()
-	contacts.objective_points.clear()
+	var shown: Array[ObjectiveRuntime] = []
+	shown.assign(director.objectives().filter(objective_visible))
+	contacts.refresh_points(shown, director.world)
 	var entries: Array[HudObjectiveTracker.Entry] = []
 	var texts: Dictionary[StringName, String] = {}
-	for runtime: ObjectiveRuntime in director.objectives():
-		if not objective_visible(runtime):
-			continue
+	for runtime: ObjectiveRuntime in shown:
 		var line: String = objective_line(runtime, tr(runtime.def.title_key))
 		texts[runtime.def.id] = line
 		entries.append(HudObjectiveTracker.Entry.new(runtime.def, runtime.state, line))
-		if runtime.state == ObjectiveDef.State.ACTIVE:
-			for marker_id: StringName in runtime.def.referenced_markers():
-				var pos: Vector2 = director.world.marker_position(marker_id)
-				if pos != Vector2.INF:
-					contacts.objective_points[marker_id] = pos
 	for id: StringName in _objectives.show_entries(entries):
 		objective_lines[id] = texts[id]
 

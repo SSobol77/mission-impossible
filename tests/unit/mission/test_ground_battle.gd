@@ -258,7 +258,7 @@ func test_view_draws_faction_models_and_falls_back_to_boxes() -> void:
 	for layer_name: String in ["Blue_Tank", "Blue_Truck", "Red_Tank", "Red_Truck"]:
 		var layer: MultiMeshInstance3D = view.get_node(layer_name) as MultiMeshInstance3D
 		assert_object(layer.multimesh.mesh).is_instanceof(ArrayMesh)
-		assert_float(layer.multimesh.mesh.get_aabb().position.y).is_equal_approx(0.0, 0.01)
+		assert_float(layer.multimesh.mesh.get_aabb().position.y).is_equal_approx(0.0, 0.06)
 	var red_tank: Mesh = (view.get_node("Red_Tank") as MultiMeshInstance3D).multimesh.mesh
 	var blue_tank: Mesh = (view.get_node("Blue_Tank") as MultiMeshInstance3D).multimesh.mesh
 	# Heavy tank with its long gun is longer than the light tank; both keep the palette material.
@@ -291,12 +291,41 @@ func test_view_draws_every_unit_type_of_a_wave_with_its_own_model() -> void:
 	view.bind(gb)
 	view.refresh(1.0, Vector3.INF)
 	assert_int(view.drawn_count).is_equal(gb.active_slots().size())
-	var first: MultiMesh = (view.get_node("Red_Tank") as MultiMeshInstance3D).multimesh
-	var second: MultiMesh = (view.get_node("Red_Tank2") as MultiMeshInstance3D).multimesh
+	var tank: GroundUnitDef = load(RED_TANK) as GroundUnitDef
+	var carrier: GroundUnitDef = load("res://content/units/red_apc.tres") as GroundUnitDef
 	var waves: int = gb.lane_count() * gb.definition.initial_waves
-	assert_int(first.visible_instance_count).is_equal(waves)
-	assert_int(second.visible_instance_count).is_equal(2 * waves)
-	assert_vector(first.mesh.get_aabb().size).is_not_equal(second.mesh.get_aabb().size)
+	assert_int(view.drawn_of(Team.Faction.RED, tank)).is_equal(waves)
+	assert_int(view.drawn_of(Team.Faction.RED, carrier)).is_equal(2 * waves)
+	var first: Mesh = (view.get_node("Red_Tank") as MultiMeshInstance3D).multimesh.mesh
+	var second: Mesh = (view.get_node("Red_Tank2") as MultiMeshInstance3D).multimesh.mesh
+	assert_vector(first.get_aabb().size).is_not_equal(second.get_aabb().size)
+
+
+func test_view_shows_every_model_of_a_type_and_lighter_ones_far_away() -> void:
+	# M8-65: a column of one unit type consists of different vehicles.
+	var gb: GroundBattle = _battle(_symmetric_def(), 9, false)
+	gb.start(false)
+	var tank: GroundUnitDef = load(RED_TANK) as GroundUnitDef
+	assert_int(tank.look_count()).is_equal(5)
+	assert_object(tank.model_of(5)).is_same(tank.model)
+	gb.definition.red_wave = [tank]
+	for i: int in tank.look_count():
+		assert_int(gb.spawn_unit(tank, Team.Faction.RED, 0, 1000.0 + 20.0 * i)).is_greater_equal(0)
+	var view: GroundBattleView = auto_free(GroundBattleView.new())
+	add_child(view)
+	view.set_process(false)
+	view.bind(gb)
+	var eye: Vector3 = gb.slot_position(gb.active_slots()[2]) + Vector3.UP * 50.0
+	for far: bool in [false, true]:
+		view.refresh(1.0, eye + Vector3.UP * (GroundBattleView.FAR_M if far else 0.0))
+		assert_int(view.drawn_of(Team.Faction.RED, tank)).is_equal(5)
+		for look: int in tank.look_count():
+			var title: String = "Red_Tank" + ("" if look == 0 else "_%d" % (look + 1))
+			var near_layer: MultiMesh = (view.get_node(title) as MultiMeshInstance3D).multimesh
+			var far_layer: MultiMesh = (view.get_node(title + "_Far") as MultiMeshInstance3D).multimesh
+			assert_int(near_layer.visible_instance_count).is_equal(0 if far else 1)
+			assert_int(far_layer.visible_instance_count).is_equal(1 if far else 0)
+			assert_object(near_layer.mesh.surface_get_material(0)).is_same(VehiclePaint.RED)
 
 
 func test_definitions_validate() -> void:

@@ -23,6 +23,8 @@ var enemies: Array[Aircraft] = []
 var aa_guns: Array[AaGun] = []
 var enemy_respawns: int = 0
 
+## Drivable ground of the map (M8-65).
+var _surface: GroundSurface
 var _dead_time: PackedFloat32Array = PackedFloat32Array()
 
 
@@ -148,6 +150,9 @@ func _spawn_aa(index: int) -> void:
 	var to_center: Vector2 = config.map().arena_center - Vector2(site.x, site.z)
 	gun.position = site
 	gun.rotation.y = -atan2(to_center.x, -to_center.y)
+	if _surface == null:
+		_surface = GroundSurface.of(sandbox.map)
+	gun.surface = _surface
 	sandbox.add_child(gun)
 	gun.projectile_pool = sandbox.projectile_pool
 	gun.combat_target.ground_height = site.y

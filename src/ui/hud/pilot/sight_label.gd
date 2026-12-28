@@ -36,6 +36,8 @@ var text_size: int = FONT_SIZE:
 		queue_redraw()
 var state_line: String = ""
 var target_line: String = ""
+## What the target line names; a place to photograph is written in its colour.
+var target_kind: HudContacts.Kind = HudContacts.Kind.ENEMY
 
 var _texts: TextCache
 var _batch: TriangleBatch = TriangleBatch.new()
@@ -119,6 +121,7 @@ static func name_of(target: CombatTarget) -> String:
 
 
 func _target_text(aircraft: Aircraft) -> String:
+	target_kind = HudContacts.Kind.ENEMY
 	if gunsight.sight.status != GunSight.Status.NO_TARGET and gunsight.sight.target != null:
 		var title: String = name_of(gunsight.sight.target)
 		var away: String = OffscreenIndicators.distance_text(gunsight.sight.distance)
@@ -133,15 +136,18 @@ func _target_text(aircraft: Aircraft) -> String:
 			var far: float = origin.distance_to(Vector2(place.x, place.z))
 			return tr("SIGHT_TARGET") % [unit_name, OffscreenIndicators.distance_text(far)]
 	var nearest: float = INF
-	var number: int = 0
-	var index: int = 0
+	var found: StringName = &""
 	for id: StringName in contacts.objective_points:
-		index += 1
 		var distance: float = origin.distance_to(contacts.objective_points[id])
 		if distance < nearest:
 			nearest = distance
-			number = index
-	return tr("SIGHT_POINT") % [number, OffscreenIndicators.distance_text(nearest)] if number > 0 else ""
+			found = id
+	if found == &"":
+		return ""
+	target_kind = contacts.point_kind(found)
+	var number: int = contacts.point_numbers.get(found, contacts.objective_points.keys().find(found) + 1)
+	var line: String = "SIGHT_PHOTO_POINT" if target_kind == HudContacts.Kind.PHOTO else "SIGHT_POINT"
+	return tr(line) % [number, OffscreenIndicators.distance_text(nearest)]
 
 
 func _draw() -> void:
@@ -157,8 +163,14 @@ func _draw() -> void:
 		var font_size: int = text_size
 		while font_size > 14 and _texts.line(target_line, font_size).get_size().x > room:
 			font_size -= 1
-		_texts.draw(self, target_line, font_size, Vector2(_text_left() + 14.0, 1.0), UiFlightTheme.GOLD)
+		_texts.draw(self, target_line, font_size, Vector2(_text_left() + 14.0, 1.0), _target_color())
 	_draw_usec += Time.get_ticks_usec() - t0
+
+
+func _target_color() -> Color:
+	if target_kind == HudContacts.Kind.PHOTO:
+		return HudContacts.color(target_kind).lightened(0.35)
+	return UiFlightTheme.GOLD
 
 
 ## The ring of the gunsight keeps its size, so the lines around it start at the same place.

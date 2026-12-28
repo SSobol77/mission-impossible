@@ -50,6 +50,8 @@ var bounds: MissionBoundsDef
 var terrain: TerrainFloorDef
 ## Optional: ground units are added, so that pilots can hit them (M8-36).
 var obstacles: ObstacleField
+## The drivable ground of the map, so that vehicles stand on it (M8-65); read from the map by `setup_markers`.
+var surface: GroundSurface
 var difficulty: Difficulty.Level = Difficulty.Level.PILOT
 ## AI patrol centre of spawned aircraft; Vector2.INF = their spawn position.
 var ai_patrol_center: Vector2 = Vector2.INF
@@ -60,6 +62,8 @@ var pool_misses: int = 0
 var instances_created: int = 0
 
 var _markers: Dictionary[StringName, Node] = {}
+## Ground along the lanes that convoys use, by marker id.
+var _beds: Dictionary[StringName, LaneBed] = {}
 ## "group|area" -> units that have entered (group_entered_area).
 var _entered_count: Dictionary[String, int] = {}
 ## Unit def -> parked instances (Node3D).
@@ -114,6 +118,7 @@ func _physics_process(delta: float) -> void:
 ## Uses the markers under `map_root` (MapMarkers ids).
 func setup_markers(map_root: Node) -> void:
 	_markers = MapMarkers.by_id(map_root)
+	surface = GroundSurface.of(map_root)
 
 
 func set_markers(markers: Dictionary[StringName, Node]) -> void:
@@ -146,6 +151,9 @@ func prewarm(groups: Array[SpawnGroupDef]) -> void:
 
 func prewarm_mission(mission: MissionDef) -> void:
 	prewarm(mission.spawn_groups)
+	for group: SpawnGroupDef in mission.spawn_groups:
+		if _is_vehicle(group.unit):
+			_bed_of(group)
 
 
 ## One parked instance per unit def (outside the tree), for `RenderWarmup`.
@@ -380,7 +388,7 @@ func _spawn_one(group: SpawnGroupDef, index: int) -> void:
 		site.activate(Vector3(ground_pos.x, _ground_height(at, ground_pos), ground_pos.y), heading)
 		var vehicle: ConvoyVehicle = site as ConvoyVehicle
 		if vehicle != null:
-			vehicle.follow(marker(group.patrol_marker) as LanePath3D)
+			vehicle.follow(marker(group.patrol_marker) as LanePath3D, _bed_of(group))
 		unit.health = site.health
 		unit.target = site.combat_target
 	if projectile_pool != null:
@@ -390,6 +398,16 @@ func _spawn_one(group: SpawnGroupDef, index: int) -> void:
 	_group_spawned[group.id] = group_spawned(group.id) + 1
 	_marker_total[group.spawn_marker] = marker_units_total(group.spawn_marker) + 1
 	unit_spawned.emit(node, group.id)
+
+
+## Ground under the lane of a convoy; null for boats, which stay at the height of the lane.
+func _bed_of(group: SpawnGroupDef) -> LaneBed:
+	var lane: LanePath3D = marker(group.patrol_marker) as LanePath3D
+	if lane == null or (group.unit as GroundUnitDef).floats:
+		return null
+	if not _beds.has(group.patrol_marker):
+		_beds[group.patrol_marker] = LaneBed.along(lane.world_points(), surface)
+	return _beds[group.patrol_marker]
 
 
 ## Units of one marker stand apart: on a map with hills each has its own ground height.
@@ -501,6 +519,8 @@ func _create_ground(def: GroundUnitDef) -> GroundSite:
 	var site: GroundSite = scene.instantiate()
 	site.definition = def
 	site.difficulty = difficulty
+	site.look = _pool_size.get(def, 0)
+	site.surface = surface
 	site.name = "%s_%d" % [def.id, instances_created]
 	unit_parent.add_child(site)
 	site.projectile_pool = projectile_pool

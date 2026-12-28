@@ -1,18 +1,24 @@
 # SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## The two switches at the lower right of a computer screen (M8-41): the camera view, and the weapon that the fire
 ## button fires (`DeviceInputSource.armed`). The buttons of the second weapon and of the special keep working as before.
+## While the mission needs photographs a third plate above them names the key of the camera (M8-64), which is no weapon.
 class_name PilotSwitches
 extends Control
+
+## The camera plate appeared or went away: the corner has to be laid out again.
+signal resized_by_camera
 
 const GAP: float = 10.0
 const RATE_HZ: float = 10.0
 const GUNS: Array[String] = ["icon_bullet", "HUD_GUNS"]
 
 var aircraft: Aircraft
+var contacts: HudContacts
 ## Returns the input source that flies the aircraft; the default asks the aircraft.
 var source: Callable = func() -> InputSource: return aircraft.input_source
 var view_switch: PilotSwitch = PilotSwitch.new(InputActions.VIEW, "TOUCH_VIEW")
 var weapon_switch: PilotSwitch = PilotSwitch.new(InputActions.WEAPON, "HUD_WEAPON")
+var photo_plate: PilotSwitch = PilotSwitch.new(InputActions.PHOTO, "HUD_PHOTO")
 
 var _pictures: Dictionary[String, Texture2D] = {}
 var _since: float = 1.0
@@ -23,6 +29,9 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(view_switch)
 	add_child(weapon_switch)
+	add_child(photo_plate)
+	photo_plate.visible = false
+	photo_plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	view_switch.switched.connect(_switch_view)
 	weapon_switch.switched.connect(switch_weapon)
 
@@ -31,15 +40,17 @@ func _ready() -> void:
 	Settings.settings_changed.connect(_on_setting_changed)
 
 
-## One above the other, or side by side over `width` units.
+## One above the other, or side by side over `width` units; the camera plate stands above them.
 func arrange(stacked: bool, width: float) -> void:
 	var half: float = (width - GAP) * 0.5
 	var part: Vector2 = Vector2(width if stacked else half, PilotSwitch.FULL.y)
 	view_switch.size = part
 	weapon_switch.size = part
-	weapon_switch.position = Vector2.ZERO
-	view_switch.position = Vector2(0.0, part.y + GAP) if stacked else Vector2(half + GAP, 0.0)
-	size = Vector2(width, part.y * 2.0 + GAP if stacked else part.y)
+	photo_plate.size = Vector2(width, part.y)
+	var top: float = part.y + GAP if photo_plate.visible else 0.0
+	weapon_switch.position = Vector2(0.0, top)
+	view_switch.position = Vector2(0.0, top + part.y + GAP) if stacked else Vector2(half + GAP, top)
+	size = Vector2(width, top + (part.y * 2.0 + GAP if stacked else part.y))
 
 
 ## Weapons the aircraft carries, in the order of the switch.
@@ -47,9 +58,13 @@ static func carried(flown: Aircraft) -> Array[DeviceInputSource.Weapon]:
 	var out: Array[DeviceInputSource.Weapon] = [DeviceInputSource.Weapon.GUNS]
 	if flown.bomb_bay != null or flown.missile_launcher != null or flown.decoy_launcher != null:
 		out.append(DeviceInputSource.Weapon.SECOND)
-	if TouchControls.SPECIALS.has(flown.definition.special_ability_id):
+	if TouchControls.SPECIALS.has(flown.definition.special_ability_id) and not has_camera(flown):
 		out.append(DeviceInputSource.Weapon.SPECIAL)
 	return out
+
+
+static func has_camera(flown: Aircraft) -> bool:
+	return flown.definition.special_ability_id == Aircraft.RECON_CAMERA_ABILITY
 
 
 func armed() -> DeviceInputSource.Weapon:
@@ -72,6 +87,9 @@ func refresh() -> void:
 	if device != null and not carried(aircraft).has(device.armed):
 		# The aircraft was swapped for one without that weapon.
 		device.arm(DeviceInputSource.Weapon.GUNS)
+	if device != null:
+		device.has_camera = has_camera(aircraft)
+	_refresh_camera()
 	var behind: bool = FlightView.chosen() == CameraRig.View.BEHIND
 	view_switch.show_choice(_picture("icon_view"), tr("HUD_VIEW_BEHIND" if behind else "HUD_VIEW_ABOVE"))
 	var look: Array[String] = GUNS
@@ -85,6 +103,17 @@ func refresh() -> void:
 			var is_flares: bool = aircraft.definition.special_ability_id == Aircraft.FLARES_ABILITY
 			left = str(aircraft.flare_charges) if is_flares else ""
 	weapon_switch.show_choice(_picture(look[0]), ("%s %s" % [tr(look[1]), left]).strip_edges(), left == "0")
+
+
+## Scouts hold the key; the camera of other aircraft works by itself, only slower.
+func _refresh_camera() -> void:
+	photo_plate.has_key = has_camera(aircraft)
+	var how: String = "HUD_PHOTO_HOLD" if photo_plate.has_key else "HUD_PHOTO_AUTO"
+	photo_plate.show_choice(_picture("icon_camera"), tr(how))
+	var wanted: bool = contacts != null and contacts.has_photo_points()
+	if wanted != photo_plate.visible:
+		photo_plate.visible = wanted
+		resized_by_camera.emit()
 
 
 func _second_look() -> Array[String]:

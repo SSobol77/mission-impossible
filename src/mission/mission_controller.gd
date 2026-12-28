@@ -294,6 +294,7 @@ func _setup_ground_battle() -> void:
 	if ground_battle.bind_markers(sandbox.map if sandbox.map != null else sandbox, mission.ground_lanes) == 0:
 		push_error("MissionController: ground battle lanes %s not found in the map" % [mission.ground_lanes])
 		return
+	ground_battle.lay_beds(spawner.surface)
 	ground_view = GroundBattleView.new()
 	ground_view.name = "GroundBattleView"
 	sandbox.add_child(ground_view)
