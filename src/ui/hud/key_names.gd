@@ -4,7 +4,12 @@
 class_name KeyNames
 extends RefCounted
 
-const PAD: Dictionary[StringName, String] = {InputActions.VIEW: "RS", InputActions.WEAPON: "X", InputActions.PHOTO: "A"}
+const PAD: Dictionary[StringName, String] = {
+	InputActions.VIEW: "RS",
+	InputActions.WEAPON: "X",
+	InputActions.PHOTO: "A",
+	InputActions.ASSIST: "LB",
+}
 ## Signs shown instead of the names of their keys.
 const SIGNS: Dictionary[Key, String] = {KEY_EQUAL: "+", KEY_MINUS: "−"}
 

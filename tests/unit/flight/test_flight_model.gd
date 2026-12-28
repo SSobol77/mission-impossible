@@ -215,7 +215,9 @@ func test_set_motion_clamps_foreign_values() -> void:
 	foreign.band_transition = 1.0
 	fm.set_motion(foreign)
 	assert_array(fm.check_invariants()).is_empty()
-	foreign.loop_angle = 360.0
+	foreign.pitch = 400.0
+	foreign.bank = -900.0
+	fm.set_piloted(true)
 	fm.set_motion(foreign)
 	assert_array(fm.check_invariants()).is_empty()
 

@@ -42,10 +42,13 @@ func _step(world: DuelWorld) -> void:
 	world.missiles.step(DELTA)
 
 
+## Pilots who leave a turning fight without an end and fight on when damaged, or nobody scores in two minutes.
 func _pilot(aircraft: Aircraft, seed_value: int) -> AiInputSource:
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.seed = seed_value
-	var pilot: AiInputSource = AiInputSource.new(aircraft, PILOT, rng)
+	var profile: AiProfileDef = PILOT.duplicate() as AiProfileDef
+	profile.break_off_hp_ratio = 0.0
+	var pilot: InterceptInputSource = InterceptInputSource.new(aircraft, profile, rng)
 	pilot.set_patrol_area(Vector2.ZERO)
 	return pilot
 

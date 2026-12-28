@@ -182,6 +182,7 @@ func _build_settings() -> void:
 		var text: String = entry[2]
 		var toggle: SwitchButton = _toggle(section, key, text)
 		column.add_child(toggle)
+	column.move_child(_add_assist(column), 0)
 	var volume: TickSlider = _volume_slider()
 	column.add_child(_volume_box(volume))
 	settings_back = DialogButton.make("UI_BACK", back, UiSounds.BACK, UiDialogTheme.STEEL_ROW, "back")
@@ -239,6 +240,23 @@ func _volume_box(volume: TickSlider) -> PanelContainer:
 	lines.add_child(row)
 	box.add_child(lines)
 	return box
+
+
+## The flight assistant is a choice of three in the settings; here it is on or off.
+func _add_assist(column: VBoxContainer) -> SwitchButton:
+	var with_touch: bool = TouchControls.touch_mode_requested()
+	var toggle: SwitchButton = SwitchButton.make("SET_FLIGHT_ASSIST", UiDialogTheme.SWITCH)
+	toggle.name = "flight_assist"
+	toggle.button_pressed = FlightAssist.is_on(with_touch)
+	toggle.toggled.connect(
+		func(on: bool) -> void:
+			UiSounds.play(UiSounds.TOGGLE)
+			if on != FlightAssist.is_on(with_touch):
+				FlightAssist.toggle(with_touch)
+	)
+	opened.connect(func() -> void: toggle.set_pressed_no_signal(FlightAssist.is_on(with_touch)))
+	column.add_child(toggle)
+	return toggle
 
 
 func _toggle(section: StringName, key: StringName, text: String) -> SwitchButton:

@@ -8,6 +8,7 @@ var alive: bool = true
 var position: Vector2 = Vector2.ZERO
 var band: AltitudeBand.Band = AltitudeBand.Band.MID
 var intent: ControlIntent = ControlIntent.neutral()
+var figures: Vector2i = Vector2i.ZERO
 var camera: bool = true
 var has_camera: bool = true
 ## group id -> units that entered an area (any area; set by tests).
@@ -110,6 +111,10 @@ func kill_group(group_id: StringName, how_many: int) -> void:
 
 func player_intent() -> ControlIntent:
 	return intent
+
+
+func player_figures() -> Vector2i:
+	return figures
 
 
 func player_camera_active() -> bool:

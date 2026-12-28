@@ -40,7 +40,7 @@ const DEFAULT_MISSION: String = "res://content/missions/m03/mission.tres"
 const GROUND_RADIUS_M: float = 1500.0
 const THREAT_RANGE_M: float = 1200.0
 ## Bombers descend from the HIGH transit band to the MID bomb band this far from the target.
-const BOMBER_RUN_IN_M: float = 450.0
+const BOMBER_RUN_IN_M: float = 650.0
 ## Hostile aircraft this close to an escorted unit are attacked first.
 const ESCORT_GUARD_M: float = 2500.0
 ## A hostile fighter this close to the pilot is fought before anything else.
@@ -183,16 +183,14 @@ func _start_next() -> void:
 		# A player with a damaged aircraft and no wingmen fights on; the AI profile would keep away for good.
 		var profile: AiProfileDef = (load(_defender_profile()) as AiProfileDef).duplicate() as AiProfileDef
 		profile.break_off_hp_ratio = 0.0
+		var defender: InterceptInputSource = InterceptInputSource.new(
+			_sandbox.aircraft, profile, Rng.stream(&"probe_defender")
+		)
+		defender.hold_fire = _no_weapons
 		if _raid_marker != &"" or _escort_group != &"":
-			var defender: InterceptInputSource = InterceptInputSource.new(
-				_sandbox.aircraft, profile, Rng.stream(&"probe_defender")
-			)
 			defender.priority_provider = _air_priorities
-			defender.hold_fire = _no_weapons
 			defender.set_patrol_area(_hold_point)
-			_pilot.defender = defender
-		else:
-			_pilot.defender = AiInputSource.new(_sandbox.aircraft, profile, Rng.stream(&"probe_defender"))
+		_pilot.defender = defender
 		_pilot.threat_check = _air_threat
 		_pilot.defender_patrols = _escort_group != &""
 	if _no_weapons:

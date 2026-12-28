@@ -15,6 +15,8 @@ var weapon: WeaponDef
 var candidate: CombatTarget
 var progress: float = 0.0
 var is_locked: bool = false
+## The only target to look for: the pilot's choice; null = search all.
+var wanted: CombatTarget
 
 
 func _init(p_weapon: WeaponDef) -> void:
@@ -28,8 +30,11 @@ func progress_ratio() -> float:
 
 
 func update(delta: float, muzzle: MuzzleState, targets: Array[CombatTarget]) -> void:
+	var searched: Array[CombatTarget] = targets
+	if wanted != null:
+		searched = [wanted]
 	var best: CombatTarget = AimSolver.pick_target(
-		muzzle, muzzle.forward.normalized(), weapon, weapon.seeker_cone_deg, weapon.range_m, targets
+		muzzle, muzzle.forward.normalized(), weapon, weapon.seeker_cone_deg, weapon.range_m, searched
 	)
 	if best != candidate:
 		reset()

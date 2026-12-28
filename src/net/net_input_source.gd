@@ -85,20 +85,17 @@ func _consume() -> void:
 ## A repeated intent must not repeat requests that count once.
 static func _drop_edges(repeated: ControlIntent) -> void:
 	repeated.altitude_request = 0
-	repeated.loop = false
-	repeated.roll = 0
+	repeated.next_target = false
 
 
-## Consumes `count` ticks at once without losing a button press, a manoeuvre or an altitude request.
+## Consumes `count` ticks at once without losing a button press, a change of the target or an altitude request.
 func _skip(count: int) -> void:
 	for i: int in count:
 		var before: ControlIntent = intent
 		_consume()
 		intent.fire_secondary = intent.fire_secondary or before.fire_secondary
 		intent.special = intent.special or before.special
-		intent.loop = intent.loop or before.loop
-		if intent.roll == 0:
-			intent.roll = before.roll
+		intent.next_target = intent.next_target or before.next_target
 		if intent.altitude_request == 0:
 			intent.altitude_request = before.altitude_request
 	skipped_ticks += count

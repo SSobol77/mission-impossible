@@ -30,9 +30,9 @@
 script = ExtResource("7_destroy_targets_def")
 target_group = &"trucks_a"
 extra_groups = Array[StringName]([&"trucks_b"])
-required = 8
+required = 7
 fail_area_marker = &"area_gate"
-fail_count = 5
+fail_count = 6
 id = &"convoy"
 title_key = &"OBJ_M17_CONVOY"
 
@@ -75,7 +75,7 @@ count = 6
 spawn_marker = &"convoy_start"
 patrol_marker = &"lane_convoy"
 spawn_at_start = true
-delay_s = 100.0
+delay_s = 120.0
 interval_s = 3.0
 
 [sub_resource type="Resource" id="Group_gate_east"]
@@ -120,7 +120,7 @@ spawn_at_start = true
 script = ExtResource("9_spawn_group_def")
 id = &"red_fighters"
 unit = ExtResource("13_red_fighter_t3")
-count = 4
+count = 3
 spawn_marker = &"spawn_red_fighters"
 ai_profile = ExtResource("14_fighter_pilot")
 patrol_marker = &"area_pass"

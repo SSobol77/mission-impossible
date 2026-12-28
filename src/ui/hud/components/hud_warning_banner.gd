@@ -5,9 +5,11 @@
 class_name HudWarningBanner
 extends HBoxContainer
 
-enum Warning { NONE, BOUNDS, LOW_HP, MISSILE, PULL_UP }
+enum Warning { NONE, BOUNDS, LOW_HP, MISSILE, PULL_UP, STALL }
 
-const TEXT: PackedStringArray = ["", "HUD_WARN_BOUNDS", "HUD_WARN_LOW_HP", "HUD_WARN_MISSILE", "HUD_WARN_PULL_UP"]
+const TEXT: PackedStringArray = [
+	"", "HUD_WARN_BOUNDS", "HUD_WARN_LOW_HP", "HUD_WARN_MISSILE", "HUD_WARN_PULL_UP", "HUD_WARN_STALL"
+]
 const ICON_SIZE: Vector2 = Vector2(36, 36)
 const SMALL_ICON_SHARE: float = 0.72
 const PULSE_HZ: float = 2.0
@@ -44,10 +46,14 @@ func _ready() -> void:
 	set_process(false)
 
 
-## Most urgent of the active warnings (PULL_UP > MISSILE > LOW_HP > BOUNDS).
-static func most_urgent(pull_up: bool, missile: bool, low_hp: bool, out_of_bounds: bool) -> Warning:
+## Most urgent of the active warnings (PULL_UP > STALL > MISSILE > LOW_HP > BOUNDS).
+static func most_urgent(
+	pull_up: bool, missile: bool, low_hp: bool, out_of_bounds: bool, stall: bool = false
+) -> Warning:
 	if pull_up:
 		return Warning.PULL_UP
+	if stall:
+		return Warning.STALL
 	if missile:
 		return Warning.MISSILE
 	if low_hp:

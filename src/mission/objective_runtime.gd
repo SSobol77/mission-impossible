@@ -28,6 +28,8 @@ var step_destroyed_seen: int = 0
 var step_gap_left: float = 0.0
 var step_started: bool = false
 var step_wrong_band: bool = false
+## Loops and rolls flown before the current step began.
+var step_figures_seen: Vector2i = Vector2i.ZERO
 ## HoldPoint: seconds the point has been owned by the objective's team without interruption.
 var held_s: float = 0.0
 ## DestroyTargets with a fail area: targets that reached it so far (HUD).
@@ -234,6 +236,7 @@ func _tutorial(world: MissionWorld, d: TutorialDef, delta: float) -> ObjectiveDe
 		step_held_s = 0.0
 		step_credited = 0
 		step_wrong_band = false
+		step_figures_seen = world.player_figures()
 		step_destroyed_seen = _group_destroyed(world, step.target_group) if step.target_group != &"" else 0
 		if step.spawn_group != &"":
 			pending_spawns.append(step.spawn_group)
@@ -269,8 +272,10 @@ func _step_done(world: MissionWorld, step: TutorialStepDef, delta: float) -> boo
 					step_wrong_band = true
 					pending_spawns.append(step.target_group)
 			return step_credited >= step.required
-		TutorialStepDef.Check.LOOP, TutorialStepDef.Check.BARREL_ROLL:
-			return alive and step.input_held(world.player_intent())
+		TutorialStepDef.Check.LOOP:
+			return alive and world.player_figures().x > step_figures_seen.x
+		TutorialStepDef.Check.BARREL_ROLL:
+			return alive and world.player_figures().y > step_figures_seen.y
 		_:
 			if alive and step.input_held(world.player_intent()):
 				step_held_s += delta

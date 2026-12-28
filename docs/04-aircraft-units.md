@@ -11,8 +11,7 @@ files by `python3 tools/gen_balance_tables.py`; CI fails when they differ, so do
 | Special | Recon Camera (hold 1.5 s within 250 m), Mark (cd 12 s) | Flares (break the lock) | Bomb sight (ground impact preview), flares |
 | Band change time (AI) | 0.9 s | 1.1 s | 1.6 s |
 | Climb / dive rate (stick, M8-10) | 105 m/s | 90 m/s | 60 m/s |
-| Loop radius (M8-10; at any speed, keeps 75 % of it) | 36 m | 32 m | 34 m |
-| Barrel roll (M8-12): duration / radius / shift sideways | 1.2 s / 6 m / 24 m | 1.3 s / 7 m / 22 m | 1.9 s / 8 m / 16 m |
+| Roll rate (M8-78) | 170°/s | 165°/s | 75°/s |
 
 **Every aircraft is different (M8-39).** The owner asked for a lower top speed for all aircraft and for real differences
 between them. All speeds are about a quarter lower than before (fastest aircraft: 134 instead of 177.5 m/s), and each
@@ -23,36 +22,36 @@ weapon it carries as a share of the weapon's own damage; campaign upgrades multi
 <!-- balance:aircraft -->
 | Aircraft (`id`) | Speed min / cruise / max | Turn | HP / armour | Power | Front guns (damage) | Turrets | Missiles or bombs | Flares | Radar |
 |---|---|---|---|---|---|---|---|---|---|
-| `blue_scout_t1` | 46 / 74 / 108 | 96 | 60 / 0 | 1 | `light_mg` (72/s) | — | — | — | 1200 m |
-| `blue_scout_t2` | 50 / 80 / 116 | 94 | 68 / 0 | 0.8 | `twin_mg` (89.6/s) | — | — | — | 1300 m |
-| `blue_scout_t3` | 54 / 86 / 126 | 92 | 78 / 1 | 0.9 | `twin_mg` (100.8/s) | — | — | — | 1400 m |
-| `blue_stork_t1` | 32 / 56 / 82 | 118 | 50 / 0 | 0.9 | `light_mg` (64.8/s) | — | — | — | 1400 m |
-| `blue_fighter_t1` | 40 / 64 / 92 | 110 | 100 / 2 | 1 | `twin_mg` (112/s) | — | IR ×4 | 3 | 800 m |
-| `blue_fighter_t2` | 42 / 68 / 98 | 107 | 118 / 2 | 1.1 | `twin_mg` (123.2/s) | — | IR ×6 | 4 | 850 m |
-| `blue_fighter_t3` | 46 / 73 / 107 | 104 | 135 / 3 | 1.2 | `twin_mg` (134.4/s) | — | radar ×4 | 4 | 950 m |
-| `blue_biplane_t1` | 30 / 53 / 76 | 142 | 85 / 1 | 0.9 | `twin_mg` (100.8/s) | — | IR ×2 | 4 | 700 m |
-| `blue_falcon_t1` | 44 / 72 / 106 | 90 | 115 / 3 | 1 | `six_mg` (147/s) | — | IR ×4 | 2 | 800 m |
-| `blue_goshawk_t1` | 38 / 62 / 95 | 124 | 90 / 2 | 1.05 | `twin_cannon` (102.9/s) | — | IR ×3 | 3 | 750 m |
-| `blue_bomber_t1` | 32 / 48 / 66 | 56 | 220 / 5 | 1 | `twin_mg` (112/s) | 1 | bombs ×14 | 2 | 600 m |
-| `blue_bomber_t2` | 35 / 52 / 72 | 54 | 250 / 5 | 1.1 | `twin_mg` (123.2/s) | 2 | bombs ×18 | 4 | 600 m |
-| `blue_bomber_t3` | 38 / 57 / 80 | 52 | 285 / 5 | 1.2 | `twin_mg` (134.4/s) | 2 | glide bombs ×10 | 8 | 650 m |
-| `blue_condor_t1` | 28 / 43 / 58 | 42 | 460 / 7 | 1 | `twin_mg` (112/s) | 2 | bombs ×20 | 2 | 600 m |
-| `blue_kestrel_t1` | 32 / 56 / 84 | 98 | 150 / 4 | 1 | `twin_mg` (112/s) | — | bombs ×6 | 3 | 650 m |
-| `red_scout_t1` | 48 / 78 / 114 | 84 | 66 / 1 | 1 | `light_mg` (72/s) | — | — | — | 1200 m |
-| `red_scout_t2` | 52 / 84 / 123 | 82 | 75 / 1 | 0.8 | `twin_mg` (89.6/s) | — | — | — | 1300 m |
-| `red_scout_t3` | 56 / 91 / 134 | 80 | 86 / 1 | 0.9 | `twin_mg` (100.8/s) | — | — | — | 1400 m |
-| `red_stork_t1` | 32 / 56 / 82 | 118 | 50 / 0 | 0.9 | `light_mg` (64.8/s) | — | — | — | 1400 m |
-| `red_fighter_t1` | 40 / 67 / 99 | 102.5 | 112 / 3 | 1 | `twin_mg` (112/s) | — | IR ×4 | 3 | 800 m |
-| `red_fighter_t2` | 43 / 72 / 106 | 102 | 133 / 3 | 1.18 | `twin_mg` (132.16/s) | — | IR ×6 | 4 | 850 m |
-| `red_fighter_t3` | 47 / 78 / 116 | 91 | 148 / 3 | 1 | `twin_mg` (112/s) | — | radar ×4 | 4 | 950 m |
-| `red_biplane_t1` | 30 / 53 / 76 | 142 | 85 / 1 | 0.9 | `twin_mg` (100.8/s) | — | IR ×2 | 4 | 700 m |
-| `red_falcon_t1` | 44 / 72 / 107 | 90 | 115 / 3 | 1 | `six_mg` (147/s) | — | IR ×4 | 2 | 800 m |
-| `red_goshawk_t1` | 38 / 62 / 95 | 124 | 90 / 2 | 1.05 | `twin_cannon` (102.9/s) | — | IR ×3 | 3 | 750 m |
-| `red_bomber_t1` | 35 / 51 / 70 | 51 | 190 / 4 | 1 | `twin_mg` (112/s) | 1 | bombs ×14 | 2 | 600 m |
-| `red_bomber_t2` | 38 / 55 / 77 | 49 | 215 / 4 | 1 | `twin_mg` (112/s) | 2 | bombs ×18 | 4 | 600 m |
-| `red_bomber_t3` | 41 / 61 / 85 | 47 | 245 / 4 | 1 | `twin_mg` (112/s) | 2 | glide bombs ×10 | 8 | 650 m |
-| `red_condor_t1` | 28 / 43 / 58 | 42 | 460 / 7 | 1 | `twin_mg` (112/s) | 2 | bombs ×20 | 2 | 600 m |
-| `red_kestrel_t1` | 32 / 56 / 84 | 98 | 150 / 4 | 1 | `twin_mg` (112/s) | — | bombs ×6 | 3 | 650 m |
+| `blue_scout_t1` | 46 / 74 / 108 | 72 | 60 / 0 | 1 | `light_mg` (72/s) | — | — | — | 1200 m |
+| `blue_scout_t2` | 50 / 80 / 116 | 70.5 | 68 / 0 | 0.8 | `twin_mg` (89.6/s) | — | — | — | 1300 m |
+| `blue_scout_t3` | 54 / 86 / 126 | 69 | 78 / 1 | 0.9 | `twin_mg` (100.8/s) | — | — | — | 1400 m |
+| `blue_stork_t1` | 32 / 56 / 82 | 88.5 | 50 / 0 | 0.9 | `light_mg` (64.8/s) | — | — | — | 1400 m |
+| `blue_fighter_t1` | 40 / 64 / 92 | 82.5 | 100 / 2 | 1 | `twin_mg` (112/s) | — | IR ×4 | 3 | 800 m |
+| `blue_fighter_t2` | 42 / 68 / 98 | 80.2 | 118 / 2 | 1.1 | `twin_mg` (123.2/s) | — | IR ×6 | 4 | 850 m |
+| `blue_fighter_t3` | 46 / 73 / 107 | 78 | 135 / 3 | 1.2 | `twin_mg` (134.4/s) | — | radar ×4 | 4 | 950 m |
+| `blue_biplane_t1` | 30 / 53 / 76 | 106.5 | 85 / 1 | 0.9 | `twin_mg` (100.8/s) | — | IR ×2 | 4 | 700 m |
+| `blue_falcon_t1` | 44 / 72 / 106 | 67.5 | 115 / 3 | 1 | `six_mg` (147/s) | — | IR ×4 | 2 | 800 m |
+| `blue_goshawk_t1` | 38 / 62 / 95 | 93 | 90 / 2 | 1.05 | `twin_cannon` (102.9/s) | — | IR ×3 | 3 | 750 m |
+| `blue_bomber_t1` | 32 / 48 / 66 | 42 | 220 / 5 | 1 | `twin_mg` (112/s) | 1 | bombs ×14 | 2 | 600 m |
+| `blue_bomber_t2` | 35 / 52 / 72 | 40.5 | 250 / 5 | 1.1 | `twin_mg` (123.2/s) | 2 | bombs ×18 | 4 | 600 m |
+| `blue_bomber_t3` | 38 / 57 / 80 | 39 | 285 / 5 | 1.2 | `twin_mg` (134.4/s) | 2 | glide bombs ×10 | 8 | 650 m |
+| `blue_condor_t1` | 28 / 43 / 58 | 30 | 460 / 7 | 1 | `twin_mg` (112/s) | 2 | bombs ×20 | 2 | 600 m |
+| `blue_kestrel_t1` | 32 / 56 / 84 | 73.5 | 150 / 4 | 1 | `twin_mg` (112/s) | — | bombs ×6 | 3 | 650 m |
+| `red_scout_t1` | 48 / 78 / 114 | 63 | 66 / 1 | 1 | `light_mg` (72/s) | — | — | — | 1200 m |
+| `red_scout_t2` | 52 / 84 / 123 | 61.5 | 75 / 1 | 0.8 | `twin_mg` (89.6/s) | — | — | — | 1300 m |
+| `red_scout_t3` | 56 / 91 / 134 | 60 | 86 / 1 | 0.9 | `twin_mg` (100.8/s) | — | — | — | 1400 m |
+| `red_stork_t1` | 32 / 56 / 82 | 88.5 | 50 / 0 | 0.9 | `light_mg` (64.8/s) | — | — | — | 1400 m |
+| `red_fighter_t1` | 40 / 67 / 99 | 76.9 | 112 / 3 | 1 | `twin_mg` (112/s) | — | IR ×4 | 3 | 800 m |
+| `red_fighter_t2` | 43 / 72 / 106 | 76.5 | 133 / 3 | 1.18 | `twin_mg` (132.16/s) | — | IR ×6 | 4 | 850 m |
+| `red_fighter_t3` | 47 / 78 / 116 | 68.2 | 148 / 3 | 1 | `twin_mg` (112/s) | — | radar ×4 | 4 | 950 m |
+| `red_biplane_t1` | 30 / 53 / 76 | 106.5 | 85 / 1 | 0.9 | `twin_mg` (100.8/s) | — | IR ×2 | 4 | 700 m |
+| `red_falcon_t1` | 44 / 72 / 107 | 67.5 | 115 / 3 | 1 | `six_mg` (147/s) | — | IR ×4 | 2 | 800 m |
+| `red_goshawk_t1` | 38 / 62 / 95 | 93 | 90 / 2 | 1.05 | `twin_cannon` (102.9/s) | — | IR ×3 | 3 | 750 m |
+| `red_bomber_t1` | 35 / 51 / 70 | 38.2 | 190 / 4 | 1 | `twin_mg` (112/s) | 1 | bombs ×14 | 2 | 600 m |
+| `red_bomber_t2` | 38 / 55 / 77 | 36.8 | 215 / 4 | 1 | `twin_mg` (112/s) | 2 | bombs ×18 | 4 | 600 m |
+| `red_bomber_t3` | 41 / 61 / 85 | 35.2 | 245 / 4 | 1 | `twin_mg` (112/s) | 2 | glide bombs ×10 | 8 | 650 m |
+| `red_condor_t1` | 28 / 43 / 58 | 30 | 460 / 7 | 1 | `twin_mg` (112/s) | 2 | bombs ×20 | 2 | 600 m |
+| `red_kestrel_t1` | 32 / 56 / 84 | 73.5 | 150 / 4 | 1 | `twin_mg` (112/s) | — | bombs ×6 | 3 | 650 m |
 <!-- /balance -->
 
 - The Skylark (M8-29) and the four T1 aircraft of M8-31 share the upgrades of their family (`AircraftDef.upgrade_family`:
@@ -129,6 +128,10 @@ friendly units spared. *Bomb sight*: the HUD reticle shows that exact impact poi
 radius. *Rear turret* (`turret_mg`: 6 dmg, 8 rps, 500 m): automatic, engages the best hostile
 aircraft within ±80° of its middle direction (behind) using the AI intercept solution; the arcs are in `content/turrets`. Bomber special = flares: 2 for the T1 types, 4 for T2 and 8 for T3, because they strike
 targets inside the reach of SAM sites (M8-57).
+
+**Turn rates (M8-78):** all aircraft turn 25 % slower than before the real flight physics. For a pilot the same number is the pull of a full
+elevator: in a loop at full throttle the biplane needs about 3.5 s, the fighters 5 to 6 s, the light bombers 7 to 8 s, and the four-engined Condor
+runs out of speed on the way up. The Red aircraft of the campaign turn 15 % slower than the table (`AiTuningDef.turn_factor`).
 
 **Tiers (M8-39):** a higher tier is 6-9 % faster and 13-20 % tougher, turns a little wider and sees farther;
 T3 also has a signature weapon:
@@ -222,7 +225,7 @@ and RTB keep their priority. Aircraft machine guns (`twin_mg`, `light_mg`) hit g
 | `red_factory` | structure | 900 | 12 | 60 % | 100 % | — |
 | `red_fuel_tank` | structure | 120 | 5 | 16 % | 100 % | — |
 | `red_harbour_crane` | structure | 220 | 4 | 30 % | 100 % | — |
-| `red_heavy_tank` | tank | 220 | 10, guns 2 | 30 % | 300 % | — |
+| `red_heavy_tank` | tank | 170 | 10, guns 2 | 30 % | 300 % | — |
 | `red_hq_command` | structure | 320 | 6 | 30 % | 100 % | — |
 | `red_hq_comms` | structure | 200 | 4 | 30 % | 100 % | — |
 | `red_hq_power` | structure | 260 | 5 | 30 % | 100 % | — |
@@ -230,7 +233,7 @@ and RTB keep their priority. Aircraft machine guns (`twin_mg`, `light_mg`) hit g
 | `red_production_hall` | structure | 420 | 8 | 60 % | 100 % | — |
 | `red_radar` | radar | 120 | 2 | 10 % | 100 % | — |
 | `red_sam_site` | SAM | 150 | 4 | 30 % | 100 % | `sam_missile` |
-| `red_siege_tank` | tank | 220 | 10 | 50 % | 100 % | — |
+| `red_siege_tank` | tank | 190 | 10 | 50 % | 100 % | — |
 | `red_supply_wagon` | vehicle | 130 | 2 | 100 % | 100 % | — |
 | `red_truck` | vehicle | 40 | 0 | 100 % | 100 % | — |
 | `red_tunnel_gate` | structure | 240 | 6 | 30 % | 100 % | — |

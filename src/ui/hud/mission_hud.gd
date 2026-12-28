@@ -156,6 +156,7 @@ func bind(p_controller: MissionController) -> void:
 	bomb_sight.bind(player, controller.sandbox.camera_rig.camera, controller.sandbox.bomb_pool)
 	gunsight.bind(player, controller.sandbox.camera_rig.camera)
 	pilot_hud.bind(player, contacts, controller.sandbox.camera_rig.camera, gunsight)
+	pilot_hud.sight_label.marks = _indicators.target_marks()
 	_apply_view()
 	_band.aircraft = player
 	_lock.bind(player.combat_target)
@@ -388,7 +389,7 @@ func _apply_view() -> void:
 	_pilot = menu != null and menu.touch_controls == null
 	pilot_hud.compact = not _pilot
 	pilot_hud.visible = _pilot or behind
-	gunsight.sight_distance = PilotHud.SIGHT_DISTANCE if behind else HudGunsight.SIGHT_DISTANCE
+	gunsight.at_target = behind
 	gunsight.has_label = pilot_hud.visible
 	_objectives.glass = _pilot
 	_timer.glass = _pilot
@@ -647,7 +648,9 @@ func _refresh_status() -> void:
 	_ammo_text = ammo_text(player)
 	var missile: bool = player.combat_target.incoming_missiles > 0
 	var pull_up: bool = player.must_pull_up()
-	_warning.set_warning(HudWarningBanner.most_urgent(pull_up, missile, _hp.is_low(), _out_of_bounds))
+	_warning.set_warning(
+		HudWarningBanner.most_urgent(pull_up, missile, _hp.is_low(), _out_of_bounds, player.is_stalled())
+	)
 	contacts.refresh_objective_units(director.objectives())
 	_refresh_prompt()
 	pilot_hud.sight_label.muted = not _pilot and _radio.visible

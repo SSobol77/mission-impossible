@@ -6,6 +6,8 @@
 ## - Marked is what the radar of the aircraft reaches, and every unit the mission wants destroyed at any distance.
 ## - A target keeps its number and its colour while it lives. Red = the mission wants it destroyed; blue is left to the
 ##   places to photograph (`PhotoMark`).
+## - The target of the pilot (`TargetSelector`, M8-79) has a full, strong frame and always its tag; the others
+##   have thin corners, and only the MOST_TAGS most important ones a tag, so that it is plain what is aimed at.
 ## - A tag stands above its frame, below it when that place is taken, and is left out when both are.
 ## Presentation only. `OffscreenIndicators` calls `refresh` ten times a second and `add` once per frame.
 class_name TargetMarks
@@ -23,6 +25,9 @@ const POOR: float = 0.3
 ## Most marks at a time, on a computer or tablet and on a phone.
 const MOST: int = 8
 const MOST_SMALL: int = 5
+const MOST_TAGS: int = 2
+## Opacity of the marks of targets that are not aimed at.
+const BACKGROUND: float = 0.6
 const FONT_SIZE: int = 18
 const SMALL_FONT_SIZE: int = 15
 const TAG_PAD: Vector2 = Vector2(9.0, 2.0)
@@ -59,6 +64,8 @@ class Mark:
 	var kind_key: StringName
 	var number: int = 0
 	var is_wanted: bool = false
+	## The weapons of the pilot aim at it.
+	var is_aimed: bool = false
 	var color: Color
 	## State of the last frame (tests): frame, tag (empty = left out) and health bar (empty = undamaged) on screen.
 	var frame: Rect2 = Rect2()
@@ -68,9 +75,12 @@ class Mark:
 	func ratio() -> float:
 		return target.health.ratio() if target.is_alive() else 0.0
 
-	## "Tank 3 · "
+	## "Tank 3"
+	func label() -> String:
+		return "%s %d" % [TranslationServer.translate(kind_key), number]
+
 	func title() -> String:
-		return "%s %d · " % [TranslationServer.translate(kind_key), number]
+		return label() + " · "
 
 	## Rounded up, so that a living target never reads 0 % and a scratched one never 100 %.
 	func percent() -> String:
@@ -85,8 +95,8 @@ var shown: Array[Mark] = []
 
 var _known: Dictionary[CombatTarget, Mark] = {}
 var _chosen: Array[Mark] = []
-## Frame of each half side and colour around the origin.
-var _frames: Dictionary[Vector2i, TriangleBatch] = {}
+## Frame of each half side, colour and strength around the origin.
+var _frames: Dictionary[Vector3i, TriangleBatch] = {}
 
 
 ## Chooses the targets to mark: those of the mission first, then damaged ones, then the nearest.
@@ -115,13 +125,21 @@ func refresh(view: Vector2) -> void:
 		var mark: Mark = _mark_of(target)
 		mark.is_wanted = wanted
 		mark.color = COLOR_WANTED if wanted else COLORS[(mark.number - 1) % COLORS.size()]
-		ranks[mark] = distance + (0.0 if wanted else 1e5) + (0.0 if mark.ratio() < 1.0 else 1e4)
+		mark.is_aimed = player.targeting != null and player.targeting.target == target
+		ranks[mark] = (
+			-1.0 if mark.is_aimed else distance + (0.0 if wanted else 1e5) + (0.0 if mark.ratio() < 1.0 else 1e4)
+		)
 		_chosen.append(mark)
 	for target: CombatTarget in _known.keys():
 		if not living.has(target):
 			_known.erase(target)
 	_chosen.sort_custom(func(a: Mark, b: Mark) -> bool: return ranks[a] < ranks[b])
 	_chosen.resize(mini(_chosen.size(), MOST_SMALL if UiScreenTheme.is_compact(view) else MOST))
+
+
+## Name and number of a target, the same as on its tag.
+func name_of(target: CombatTarget) -> String:
+	return _mark_of(target).label()
 
 
 ## True when `unit` has a mark in this frame.
@@ -157,11 +175,14 @@ func add(batch: TriangleBatch, texts: Array[Array], lines: TextCache, view: Vect
 		taken.append(mark.frame)
 	var font_size: int = SMALL_FONT_SIZE if UiScreenTheme.is_compact(view) else FONT_SIZE
 	font_size = roundi(font_size * Accessibility.text_scale)
-	for i: int in shown.size():
-		var mark: Mark = shown[i]
-		batch.add_shape(_frame_shape(mark.frame.size.x * 0.5, mark.color), mark.frame.get_center())
+	var tags: int = 0
+	for mark: Mark in shown:
+		batch.add_shape(_frame_shape(mark.frame.size.x * 0.5, mark.color, mark.is_aimed), mark.frame.get_center())
 		_add_bar(batch, mark)
-		_add_tag(batch, texts, lines, mark, font_size, screen, taken)
+		mark.tag = Rect2()
+		if mark.is_aimed or tags < MOST_TAGS:
+			tags += 1
+			_add_tag(batch, texts, lines, mark, font_size, screen, taken)
 
 
 static func place_of(target: CombatTarget, fraction: float) -> Vector3:
@@ -219,16 +240,19 @@ func _half_of(target: CombatTarget, place: Vector3, at: Vector2) -> float:
 	return clampf(snappedf(rim.distance_to(at) * HALF_SHARE, HALF_STEP), HALF_MIN, HALF_MAX)
 
 
-## Thin square with strong corners on a dark rim.
-func _frame_shape(half: float, color: Color) -> TriangleBatch:
-	var key: Vector2i = Vector2i(roundi(half), color.to_rgba32())
+## Aimed at: thin square with strong corners on a dark rim. Else thin corners only.
+func _frame_shape(half: float, color: Color, is_aimed: bool) -> TriangleBatch:
+	var key: Vector3i = Vector3i(roundi(half), color.to_rgba32(), int(is_aimed))
 	var shape: TriangleBatch = _frames.get(key, null)
 	if shape != null:
 		return shape
 	shape = TriangleBatch.new()
-	var arm: float = maxf(half * 0.45, 7.0)
-	shape.add_rect_outline(Rect2(-Vector2.ONE * half, Vector2.ONE * half * 2.0), 1.0, Color(color, 0.75))
-	for style: Array in [[6.0, Color(UiTheme.INK, 0.5)], [3.5, color]]:
+	var arm: float = maxf(half * (0.45 if is_aimed else 0.3), 7.0 if is_aimed else 5.0)
+	var styles: Array[Array] = [[3.5, Color(UiTheme.INK, 0.35)], [1.75, Color(color, BACKGROUND)]]
+	if is_aimed:
+		styles = [[7.5, Color(UiTheme.INK, 0.6)], [4.5, color]]
+		shape.add_rect_outline(Rect2(-Vector2.ONE * half, Vector2.ONE * half * 2.0), 1.5, Color(color, 0.85))
+	for style: Array in styles:
 		var width: float = style[0]
 		var paint: Color = style[1]
 		for corner: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
@@ -277,7 +301,7 @@ func _add_tag(
 	if not mark.tag.has_area():
 		return
 	taken.append(mark.tag)
-	batch.add_rect(mark.tag, Color(mark.color, 0.92))
+	batch.add_rect(mark.tag, Color(mark.color, 0.95 if mark.is_aimed else BACKGROUND))
 	var at: Vector2 = mark.tag.position + TAG_PAD
 	texts.append([title, at, UiTheme.INK])
 	texts.append([percent, at + Vector2(title.get_size().x, 0.0), UiTheme.INK])

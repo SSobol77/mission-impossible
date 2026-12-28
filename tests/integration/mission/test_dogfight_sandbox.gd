@@ -103,7 +103,8 @@ func test_destroyed_enemy_respawns_and_counts_as_player_kill() -> void:
 func test_autopilot_fight_runs_and_deals_damage() -> void:
 	_load({"fighters": 3, "aa_guns": 2, "difficulty": Difficulty.Level.PILOT, "autopilot": true})
 	assert_object(_sandbox.aircraft.input_source as AiInputSource).is_not_null()
-	_step(40.0)
+	# Both sides patrol the same circle from opposite ends: it takes the faster one about a minute to find the others.
+	_step(120.0)
 	var rounds: int = _sandbox.aircraft.primary_gun.rounds_fired_total
 	var damaged: int = 0
 	for enemy: Aircraft in _director.enemies:

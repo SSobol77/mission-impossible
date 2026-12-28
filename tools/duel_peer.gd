@@ -79,7 +79,10 @@ func _on_accepted() -> void:
 func _on_match_started() -> void:
 	if _started_ms == 0:
 		_started_ms = Time.get_ticks_msec()
-	var pilot: AiInputSource = AiInputSource.new(_game.local_aircraft(), PILOT, _rng)
+	# As in the synchronisation test: a pilot who fights on when damaged and leaves an endless turning fight.
+	var profile: AiProfileDef = PILOT.duplicate() as AiProfileDef
+	profile.break_off_hp_ratio = 0.0
+	var pilot: InterceptInputSource = InterceptInputSource.new(_game.local_aircraft(), profile, _rng)
 	pilot.set_patrol_area(Vector2.ZERO)
 	_controls.replace(pilot)
 

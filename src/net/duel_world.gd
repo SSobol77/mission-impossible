@@ -85,6 +85,7 @@ func _add_aircraft(definition: AircraftDef, node_name: String) -> Aircraft:
 	add_child(aircraft)
 	aircraft.flight.use_map(_solid)
 	aircraft.flight.keeps_band = false
+	aircraft.set_piloted()
 	aircraft.set_collisions(obstacles)
 	aircraft.projectile_pool = projectiles
 	aircraft.missile_pool = missiles

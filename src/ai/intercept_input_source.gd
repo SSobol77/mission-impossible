@@ -11,12 +11,12 @@ class_name InterceptInputSource
 extends AiInputSource
 
 ## Turning fight: closer than this to the target ...
-const STALEMATE_M: float = 250.0
+const STALEMATE_M: float = 330.0
 ## ... for this long without a firing solution.
 const STALEMATE_S: float = 5.0
-const EXTEND_S: float = 2.5
+const EXTEND_S: float = 3.3
 const BREAK_HP: float = 24.0
-const BREAK_S: float = 2.0
+const BREAK_S: float = 2.7
 
 var priority_provider: Callable
 ## True: flies the same way but never shoots (control run of the probe).

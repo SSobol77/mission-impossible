@@ -48,7 +48,7 @@ func test_banks_right_wing_down_in_right_turn() -> void:
 	_run(aircraft, 60)
 	var right_wing: Vector3 = aircraft.global_transform.basis.x
 	assert_float(right_wing.y).is_less(-0.5)
-	assert_float(aircraft.flight.heading).is_between(90.0, 130.0)
+	assert_float(aircraft.flight.heading).is_between(60.0, 90.0)
 
 
 func test_banks_left_wing_down_in_left_turn_and_levels() -> void:

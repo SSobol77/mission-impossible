@@ -22,6 +22,8 @@ var title_key: String
 var picture: Texture2D
 var value: String = ""
 var is_spent: bool = false
+## False: the key is read elsewhere, here only a click switches.
+var takes_key: bool = true
 ## False: no key is shown, because the thing works by itself.
 var has_key: bool = true
 ## Bright frame: the key does something useful right now.
@@ -63,7 +65,7 @@ func show_choice(p_picture: Texture2D, p_value: String, p_is_spent: bool = false
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if is_visible_in_tree() and event.is_action_pressed(action):
+	if takes_key and is_visible_in_tree() and event.is_action_pressed(action):
 		get_viewport().set_input_as_handled()
 		switched.emit()
 
