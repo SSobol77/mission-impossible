@@ -122,6 +122,16 @@ RUNWAY: list[tuple[float, float]] = [(1060.0, 1100.0), (1060.0, 1900.0)]
 AIRFIELD_SOUTH = (1130.0, 1450.0)
 
 
+# Pontoon bridge over the ford (M8-65): the road and the lane of M03 cross the river on it. The name of its
+# `Deck` mesh tells src/mission/ground/ground_surface.gd that vehicles drive there.
+CROSSING_ROAD = 2
+PONTOON_Z = 0.0
+PONTOON_WIDTH = 6.0
+PONTOON_DECK = 1.0  # top of the deck above the water
+TRACK_CLEARANCE = 6.0  # props to the middle of a track
+PONTOON_STEP = 6.0  # between two floats
+
+
 def polyline_points(line: list[tuple[float, float]], step: float) -> list[tuple[float, float]]:
     out: list[tuple[float, float]] = []
     for (x0, z0), (x1, z1) in zip(line, line[1:]):
@@ -143,9 +153,11 @@ def road_distance(x: float, z: float) -> float:
     return min(best, segment_distance(x, z, RUNWAY[0], RUNWAY[1]) - (RUNWAY_WIDTH - ROAD_WIDTH) / 2)
 
 
-def ribbon(mesh: Mesh, line: list[tuple[float, float]], width: float, colour: int, variant: int) -> None:
-    """Terrain-hugging strip along `line`; over the river it lies on the water as a causeway."""
-    pts = polyline_points(line, ROAD_STEP)
+def ribbon(mesh: Mesh, line: list[tuple[float, float]], width: float, colour: int, variant: int,
+           fine: bool = False) -> None:
+    """Terrain-hugging strip along `line`. `fine`: short pieces with a middle line, so that no crown of a hill
+    cuts through the road where vehicles drive on it."""
+    pts = polyline_points(line, ROAD_STEP / 4 if fine else ROAD_STEP)
     uv = palette_uv(colour, variant)
 
     def edge(k: int, side: float) -> Vec3:
@@ -158,15 +170,50 @@ def ribbon(mesh: Mesh, line: list[tuple[float, float]], width: float, colour: in
 
     for k in range(len(pts) - 1):
         start = len(mesh.positions)
-        mesh.quad(edge(k, -1.0), edge(k, 1.0), edge(k + 1, 1.0), edge(k + 1, -1.0), colour, None, (0.0, 1.0, 0.0))
+        for left, right in ((-1.0, 0.0), (0.0, 1.0)) if fine else ((-1.0, 1.0),):
+            mesh.quad(edge(k, left), edge(k, right), edge(k + 1, right), edge(k + 1, left), colour, None,
+                      (0.0, 1.0, 0.0))
         for i in range(start, len(mesh.uvs)):
             mesh.uvs[i] = uv
 
 
+def pontoon_y(x: float) -> float:
+    """Height of the deck of the pontoon bridge: level on its floats, on the bank just above the ground."""
+    bank = max(terrain_y(x, PONTOON_Z + side * PONTOON_WIDTH / 2) for side in (-1.0, 0.0, 1.0))
+    return max(tm.WATER_Y + PONTOON_DECK, bank + ROAD_LIFT + 0.05)
+
+
+def pontoon_ends() -> tuple[float, float]:
+    """x of both ends: the first metre on each bank where the ground is a ramp's height above the deck."""
+    middle = round(tm.river_x(PONTOON_Z))
+    ends = []
+    for side in (-1, 1):
+        x = float(middle)
+        while terrain_y(x, PONTOON_Z) < tm.WATER_Y + PONTOON_DECK + 0.8:
+            x += side
+        ends.append(x)
+    return ends[0], ends[1]
+
+
+def crossing_roads() -> list[list[tuple[float, float]]]:
+    """The road over the ford in two halves that end on the ramps of the pontoon bridge."""
+    west, east = pontoon_ends()
+    line = ROADS[CROSSING_ROAD]
+    k = next(i for i, (_x, z) in enumerate(line) if z == PONTOON_Z)
+    return [[*line[:k], (west + 2.0, PONTOON_Z)], [(east - 2.0, PONTOON_Z), *line[k + 1:]]]
+
+
 def road_mesh() -> Mesh:
     mesh = Mesh()
-    for line in ROADS:
-        ribbon(mesh, line, ROAD_WIDTH, EARTH, 0)
+    for k, line in enumerate(ROADS):
+        if k != CROSSING_ROAD:
+            ribbon(mesh, line, ROAD_WIDTH, EARTH, 0)
+            continue
+        west, east = crossing_roads()
+        ribbon(mesh, west[:-1], ROAD_WIDTH, EARTH, 0)
+        ribbon(mesh, west[-2:], ROAD_WIDTH, EARTH, 0, True)
+        ribbon(mesh, east[:2], ROAD_WIDTH, EARTH, 0, True)
+        ribbon(mesh, east[1:], ROAD_WIDTH, EARTH, 0)
     ribbon(mesh, RUNWAY, RUNWAY_WIDTH, SLATE, SHADE)
     return mesh
 
@@ -559,6 +606,57 @@ def gate_bridge(deck_y: float, ruined: bool) -> Mesh:
             shaded_box(m, (x - size, -2.5, z - size * 0.7), (x + size, size * 0.5, z + size * 0.7), STONE, SHADE2)
             rotated_y(m, start, 0.4 * k + 0.2, (x, 0.0, z))
     return m
+
+
+def pontoon_bridge() -> list[Part]:
+    """Military pontoon bridge along X: boat-shaped floats, a deck of planks with two steel treadways and kerbs.
+    The origin lies on the water in the middle of the river."""
+    west, east = pontoon_ends()
+    middle = tm.river_x(PONTOON_Z)
+    half = PONTOON_WIDTH / 2
+    deck, floats = Mesh(), Mesh()
+    count = math.ceil((east - west) / 3.0)
+    stations = [(west + (east - west) * k / count) for k in range(count + 1)]
+    points = [(x - middle, pontoon_y(x) - tm.WATER_Y) for x in stations]
+    up = (0.0, 1.0, 0.0)
+    for k, ((x0, y0), (x1, y1)) in enumerate(zip(points, points[1:])):
+        planks = (TIMBER, SHADE if k % 2 else 0)
+        for z0, z1, colour, lift in (
+            (-half, -2.1, planks, 0.0), (-2.1, -0.9, (METAL_DARK, 0), 0.05), (-0.9, 0.9, planks, 0.0),
+            (0.9, 2.1, (METAL_DARK, 0), 0.05), (2.1, half, planks, 0.0),
+        ):
+            start = len(deck.positions)
+            deck.quad((x0, y0 + lift, z0), (x0, y0 + lift, z1), (x1, y1 + lift, z1), (x1, y1 + lift, z0),
+                      colour[0], None, up)
+            recolour(deck, start, *colour)
+        for side in (-1.0, 1.0):
+            z = side * half
+            start = len(floats.positions)
+            floats.quad((x0, y0 - 0.45, z), (x0, y0 + 0.3, z), (x1, y1 + 0.3, z), (x1, y1 - 0.45, z), METAL_DARK, None,
+                        (0.0, 0.0, side))
+            floats.quad((x0, y0, z - side * 0.25), (x0, y0 + 0.3, z - side * 0.25), (x1, y1 + 0.3, z - side * 0.25),
+                        (x1, y1, z - side * 0.25), METAL_DARK, None, (0.0, 0.0, -side))
+            floats.quad((x0, y0 + 0.3, z), (x0, y0 + 0.3, z - side * 0.25), (x1, y1 + 0.3, z - side * 0.25),
+                        (x1, y1 + 0.3, z), METAL_DARK, None, up)
+            recolour(floats, start, METAL_DARK, SHADE2)
+    afloat = [x for x in stations if terrain_y(x, PONTOON_Z) < tm.WATER_Y - 0.4]
+    number = int((afloat[-1] - afloat[0]) / PONTOON_STEP)
+    for k in range(number + 1):
+        x = afloat[0] + (afloat[-1] - afloat[0]) * k / number - middle
+        outline = [(-1.3, -4.2), (1.3, -4.2), (1.3, 4.2), (-1.3, 4.2)]
+        top, keel = 0.5, -0.6
+        shaded_box(floats, (x - 1.3, keel, outline[0][1]), (x + 1.3, top, outline[2][1]), METAL_DARK, SHADE)
+        for side in (-1.0, 1.0):  # raked bow and stern
+            root = side * 4.2
+            tip = (x, top + 0.15, side * 6.0)
+            start = len(floats.positions)
+            a, b = (x - 1.3, top, root), (x + 1.3, top, root)
+            c, d = (x - 1.3, keel, root), (x + 1.3, keel, root)
+            for tri, normal in (((a, b, tip), up), ((c, a, tip), (-0.8, 0.0, 0.6 * side)),
+                                ((b, d, tip), (0.8, 0.0, 0.6 * side)), ((d, c, tip), (0.0, -0.8, 0.6 * side))):
+                floats.tri(*tri, METAL_DARK, None, normal)
+            recolour(floats, start, METAL_DARK, SHADE)
+    return [Part("Deck", deck), Part("Floats", floats)]
 
 
 def gas_holder() -> Mesh:
@@ -1040,7 +1138,19 @@ def airfield_south(faction: str = "blue") -> Scenery:
                    AIRFIELD_SOUTH[1], 90.0, 1.0, None, 60.0)
 
 
+def pontoon_scenery() -> Scenery:
+    return Scenery("PontoonBridge", landmark_dir("env_neu_pontoon_bridge"), tm.river_x(PONTOON_Z), PONTOON_Z, 0.0, 1.0,
+                   tm.WATER_Y, 0.0)
+
+
 def map_specs() -> list[MapSpec]:
+    specs = act_one_specs()
+    for spec in specs:
+        spec.scenery.append(pontoon_scenery())
+    return specs
+
+
+def act_one_specs() -> list[MapSpec]:
     fx, fz, fyaw, _ = FORD_BRIDGE
     bx, bz, byaw, _ = BRIDGEHEAD_BRIDGE
     village = [(-260.0, 560.0, 20.0), (-20.0, 760.0, 200.0), (-330.0, 760.0, 95.0), (40.0, 540.0, 300.0)]
@@ -1090,7 +1200,14 @@ def marker_clearances(markers: list) -> list[tuple[float, float, float]]:
 
 def map_instances(spec: MapSpec, world: dict[str, list[Instance]]) -> dict[str, list[Instance]]:
     keep_out = [(s.x, s.z, s.clearance) for s in [spec.landmark, *spec.scenery]] + marker_clearances(spec.markers)
-    return {kind: [inst for inst in items if all(math.hypot(inst[0] - x, inst[2] - z) > r for x, z, r in keep_out)]
+    # Vehicles drive here: the new ends of the crossing road, and the lanes of this map (M8-65).
+    tracks = crossing_roads() + [points for *_, points in spec.lanes or []]
+
+    def free(x: float, z: float) -> bool:
+        return (all(math.hypot(x - cx, z - cz) > r for cx, cz, r in keep_out)
+                and all(segment_distance(x, z, a, b) > TRACK_CLEARANCE for t in tracks for a, b in zip(t, t[1:])))
+
+    return {kind: [inst for inst in items if free(inst[0], inst[2])]
             for kind, items in world.items()}
 
 
@@ -1238,6 +1355,7 @@ def outputs() -> dict[str, bytes]:
     }
     for name, mesh in landmarks.items():
         out[landmark_dir(name)] = build_glb(name, [Part("Mesh", mesh)])
+    out[landmark_dir("env_neu_pontoon_bridge")] = build_glb("env_neu_pontoon_bridge", pontoon_bridge())
     out.update(structure_outputs())
     for spec in map_specs():
         out[f"content/missions/{spec.mission}/map.tscn"] = map_scene(spec, map_instances(spec, world)).encode("utf-8")

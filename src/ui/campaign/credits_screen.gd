@@ -30,6 +30,7 @@ const SECTIONS: Array[Array] = [
 			"Big Terrain (Dogus, CC BY 4.0, modified)",
 			"Death Valley - Terrain (artfromheath, CC BY 4.0, modified)",
 			"Trees and bush Pack LOWPOLY (EFX, CC BY 4.0, modified)",
+			"Tanks and gun turret (vinish.dev, CC BY 4.0, modified)",
 		],
 	],
 	[&"CREDITS_AUDIO", ["Procedural sound library (tools/gen_sfx.py)"]],

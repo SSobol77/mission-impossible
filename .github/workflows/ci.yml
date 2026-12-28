@@ -115,6 +115,7 @@ jobs:
           python3 tools/gen_aircraft_lods.py --check
           python3 tools/gen_landing_gear.py --check
           python3 tools/gen_arms_layouts.py --check
+          python3 tools/gen_ground_vehicles.py --check
           python3 tools/gen_weapon_models.py --check
           python3 tools/gen_drone_models.py --check
           python3 tools/gen_test_map.py --check

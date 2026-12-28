@@ -8,6 +8,8 @@ extends Resource
 ## placed at `formation * i` in the actor's own frame (x right, y up, z back), mirrored left/right.
 
 @export var model: PackedScene
+## Further models: the copies of the formation take turns (a column of different vehicles).
+@export var more_models: Array[PackedScene] = []
 @export var lane: StringName = &""
 ## Follow the lane from its last point to its first.
 @export var reverse: bool = false
@@ -24,13 +26,18 @@ extends Resource
 @export var hide_outside: bool = true
 
 
+func model_of(copy: int) -> PackedScene:
+	var place: int = copy % (more_models.size() + 1)
+	return model if place == 0 else more_models[place - 1]
+
+
 func end_s() -> float:
 	return start_s + duration_s
 
 
 func validate() -> PackedStringArray:
 	var errors: PackedStringArray = []
-	if model == null:
+	if model == null or more_models.has(null):
 		errors.append("CinematicActorDef: model is missing")
 	if lane == &"" and markers.size() < 2:
 		errors.append("CinematicActorDef: needs a lane or at least two path points")

@@ -93,20 +93,20 @@ func test_destroyed_aircraft_throws_its_wreck_chunks() -> void:
 	assert_int(_fx.wrecks.free_count(wreck)).is_equal(1)
 
 
-func test_charred_material_below_fire_threshold_and_reset_on_respawn() -> void:
+func test_damage_never_changes_the_paint() -> void:
+	# M8-66: a damaged Red aircraft looked Blue, because the charred paint of a clan's model is dark blue-grey.
 	var unit: Aircraft = _aircraft(Vector2.ZERO)
+	var meshes: Array[MeshInstance3D] = AircraftVisual.mesh_instances(unit.visual.model)
+	assert_int(meshes.size()).is_greater(1)
+	var before: Array[Material] = []
+	for mesh: MeshInstance3D in meshes:
+		before.append(mesh.get_active_material(0))
+	_wear_down(unit, 0.08)
 	unit._process(DT)
-	assert_bool(unit.visual.damaged).is_false()
-	# Small hits (armour applies) until the HP ratio drops below the threshold.
-	while unit.health.ratio() >= unit.definition.damaged_hp_ratio:
-		unit.health.apply_damage(DamageInfo.new(5.0, DamageInfo.Type.BULLET, Team.Faction.NEUTRAL, null))
-		unit._process(DT)
-		assert_bool(unit.visual.damaged).is_equal(unit.health.ratio() < unit.definition.damaged_hp_ratio)
 	assert_bool(unit.health.is_dead()).is_false()
-	assert_bool(unit.visual.damaged).is_true()
-	assert_object(unit.visual.lod1).is_not_null()
-	unit.respawn(Vector2.ZERO, 0.0)
-	assert_bool(unit.visual.damaged).is_false()
+	for i: int in meshes.size():
+		assert_object(meshes[i].material_override).is_null()
+		assert_object(meshes[i].get_active_material(0)).is_same(before[i])
 
 
 func test_flares_missile_launch_and_flak_play_effects() -> void:
@@ -134,23 +134,34 @@ func test_flak_round_bursts_at_end_of_range() -> void:
 	assert_float(bursts[0].x).is_equal_approx(flak.range_m, flak.projectile_speed * DT + 0.01)
 
 
-func test_damage_smoke_and_fire_follow_hp() -> void:
+## Small hits until at most `ratio` of the HP is left.
+func _wear_down(unit: Aircraft, ratio: float) -> void:
+	while unit.health.ratio() > ratio:
+		unit.health.apply_damage(DamageInfo.new(5.0, DamageInfo.Type.BULLET, Team.Faction.NEUTRAL, null))
+
+
+func test_damage_smoke_and_fire_grow_with_the_damage() -> void:
 	var unit: Aircraft = _aircraft(Vector2.ZERO)
 	_fx.watch_aircraft(unit)
 	var damage: DamageFx = unit.get_node(^"DamageFx")
-	_fx.advance(DT)
-	assert_bool(damage.is_smoking()).is_false()
-	var hit: float = unit.health.max_hp * 0.6
-	unit.health.apply_damage(DamageInfo.new(hit, DamageInfo.Type.BULLET, Team.Faction.NEUTRAL, null))
-	_fx.advance(DT)
-	assert_bool(damage.is_smoking()).is_true()
-	assert_bool(damage.is_burning()).is_false()
-	assert_int(_fx.budget.held).is_equal(damage.smoke.amount)
-	unit.health.apply_damage(
-		DamageInfo.new(unit.health.max_hp * 0.2, DamageInfo.Type.BULLET, Team.Faction.NEUTRAL, null)
-	)
-	_fx.advance(DT)
-	assert_bool(damage.is_burning()).is_true()
+	# HP ratio -> haze, smoke, fire, ablaze.
+	var stages: Dictionary[float, Array] = {
+		1.0: [false, false, false, false],
+		0.7: [true, false, false, false],
+		0.45: [false, true, false, false],
+		0.2: [false, true, true, false],
+		0.05: [false, true, true, true],
+	}
+	for ratio: float in stages:
+		_wear_down(unit, ratio)
+		_fx.advance(DT)
+		var seen: Array[bool] = [damage.is_hazing(), damage.is_smoking(), damage.is_burning(), damage.is_ablaze()]
+		assert_array(seen).override_failure_message("at %s HP: %s" % [ratio, seen]).is_equal(stages[ratio])
+	assert_int(_fx.budget.held).is_equal(damage.smoke.amount + damage.fire.amount + damage.blaze.amount)
+	# Within one stage every hit adds particles.
+	assert_float(DamageFx.share(0.49, DamageFx.SMOKE_RATIO, DamageFx.FIRE_RATIO)).is_equal_approx(0.52, 0.001)
+	assert_float(DamageFx.share(0.3, DamageFx.SMOKE_RATIO, DamageFx.FIRE_RATIO)).is_equal_approx(0.9, 0.001)
+	assert_float(damage.smoke.amount_ratio).is_equal(1.0)
 	unit.health.apply_damage(DamageInfo.new(1.0e6, DamageInfo.Type.BULLET, Team.Faction.NEUTRAL, null))
 	_fx.advance(DT)
 	assert_bool(damage.is_smoking()).is_false()
@@ -257,3 +268,23 @@ func test_tracers_every_third_round_tinted_by_faction() -> void:
 	# Instance buffers are not readable on the headless (dummy) renderer; the tint table is checked.
 	assert_object(ProjectilePool.tracer_color(Team.Faction.RED)).is_equal(Color(1.0, 0.6, 0.15))
 	assert_object(ProjectilePool.tracer_color(Team.Faction.BLUE)).is_equal(Color(0.45, 0.95, 1.0))
+
+
+func test_the_plume_grows_with_the_damage_and_burns_below_a_quarter() -> void:
+	var unit: Aircraft = _aircraft(Vector2(0, 60))
+	_fx.watch_aircraft(unit)
+	var damage: DamageFx = unit.get_node(^"DamageFx")
+	damage.update_state()
+	assert_bool(damage.plume.visible).is_false()
+	var hit: float = unit.health.max_hp * 0.4
+	unit.health.apply_damage(DamageInfo.new(hit, DamageInfo.Type.EXPLOSIVE, Team.Faction.NEUTRAL, null))
+	damage.update_state()
+	assert_bool(damage.plume.visible).is_true()
+	var last: Vector3 = Vector3(-1.0, -1.0, -1.0)
+	for ratio: float in [0.74, 0.5, 0.26, 0.24, 0.1, 0.01]:
+		var now: Vector3 = Vector3(
+			DamagePlume.density_at(ratio), DamagePlume.length_at(ratio), DamagePlume.flames_at(ratio)
+		)
+		assert_bool(now.x >= last.x and now.y >= last.y and now.z >= last.z).is_true()
+		assert_bool(now.z > 0.0).is_equal(ratio < DamageFx.FIRE_RATIO)
+		last = now

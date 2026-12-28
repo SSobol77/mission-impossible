@@ -65,13 +65,32 @@ enum Kind { AA_GUN = 0, SAM = 1, RADAR = 2, TANK = 3, TRUCK = 4, STRUCTURE = 5 }
 ## Visual model (glTF scene, origin on the ground, forward = -Z). Lane units are drawn from it in
 ## bulk by `GroundBattleView`; null falls back to a box hull.
 @export var model: PackedScene
-## Destroyed state of a structure (glTF scene, same origin as `model`). Used by StructureSite, whose
-## scene builds both from the definition; other ground sites carry their rubble in their own scene.
+## Further models of the same unit type (M8-65): the units of a battle take turns, so a column is not one vehicle
+## copied many times. Only the picture differs, never the values above.
+@export var more_models: Array[PackedScene] = []
+## Lighter models for a great distance, one for `model` and one for each of `more_models`; empty = none.
+@export var far_models: Array[PackedScene] = []
+## Destroyed state (glTF scene, same origin as `model`) of a unit whose scene has no rubble of its own. A vehicle of
+## assets/ground/vehicles needs none: its wreck is the same model, burnt out.
 @export var rubble_model: PackedScene
+## Rests on the water or on pillars, not on the ground below it (boats, ships, bridge spans).
+@export var floats: bool = false
 
 
 func aim_error_for(level: Difficulty.Level) -> float:
 	return aim_error_deg[level] if level < aim_error_deg.size() else aim_error_deg[aim_error_deg.size() - 1]
+
+
+## Model number `look` (any number: the models take turns); null without a model.
+func model_of(look: int) -> PackedScene:
+	if model == null or more_models.is_empty():
+		return model
+	var place: int = look % (more_models.size() + 1)
+	return model if place == 0 else more_models[place - 1]
+
+
+func look_count() -> int:
+	return more_models.size() + 1
 
 
 func validate() -> PackedStringArray:
@@ -99,6 +118,10 @@ func validate() -> PackedStringArray:
 	if ranging_rounds < 0 or ranging_miss_m < 0.0:
 		errors.append("ranging_rounds and ranging_miss_m must be >= 0")
 	_validate_ground_battle(errors)
+	if more_models.has(null) or far_models.has(null):
+		errors.append("more_models and far_models must not have empty entries")
+	if not far_models.is_empty() and far_models.size() != look_count():
+		errors.append("far_models needs %d entries (got %d)" % [look_count(), far_models.size()])
 	if kind == Kind.SAM:
 		if weapon_id == &"":
 			errors.append("SAM needs a weapon_id (missile)")

@@ -6,7 +6,7 @@
 ## (propeller speed). The transform written each tick is smoothed by Godot's physics
 ## interpolation, which is enabled project-wide.
 ## Contract for the Model child: an AnimationPlayer with `prop_spin` or `exhaust_pulse`
-## (docs/assets/12-vfx-animation-video.md §5); LOD1 and the `_dmg` state come from `AircraftVisual`.
+## (docs/assets/12-vfx-animation-video.md §5); LOD1 comes from `AircraftVisual`.
 class_name Aircraft
 extends Node3D
 
@@ -180,7 +180,7 @@ func _build_from_definition() -> void:
 	_apply_model(look.model_scene)
 	_model_rest = _model.basis
 	visual = AircraftVisual.new()
-	visual.setup(_model, look.model_lod1, look.lod1_distance, look.team)
+	visual.setup(_model, look.model_lod1, look.lod1_distance)
 	HomeSide.paint(_model, look.team)
 	mounts = WeaponMounts.new()
 	mounts.build(_model, definition, look.arms, look.lod1_distance if look.model_lod1 != null else 0.0)
@@ -203,7 +203,6 @@ func respawn(ground_pos: Vector2, heading: float, start_band: int = -1) -> void:
 	health.revive()
 	rearm()
 	_model.visible = true
-	visual.set_damaged(false)
 	_secondary_was_down = false
 	_special_was_down = false
 	if drone != null:
@@ -285,7 +284,6 @@ func _physics_process(delta: float) -> void:
 func _process(delta: float) -> void:
 	if definition.cruise_speed > 0.0:
 		visual.set_speed_ratio(flight.speed / definition.cruise_speed)
-	visual.set_damaged(health.ratio() < definition.damaged_hp_ratio and not health.is_dead())
 	mounts.set_remaining(secondary_ammo_left())
 	mounts.update(delta)
 	for i: int in turrets.size():

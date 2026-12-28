@@ -15,7 +15,6 @@ extends RefCounted
 const CAMPAIGN_PARAM: String = "campaign"
 const RED_TEXTS: String = "res://i18n/red"
 const PALETTE_MATERIAL: String = "res://assets/palette/pal_neu_material.tres"
-const DAMAGED_MATERIAL: String = "res://assets/palette/pal_neu_material_dmg.tres"
 ## Palette material of the Red clans' aircraft: their red paint is an autumn camouflage (M8-51).
 const AUTUMN_MATERIAL: ShaderMaterial = preload("res://assets/palette/pal_neu_material_autumn.tres")
 ## The same for the Blue clans: a winter camouflage of grey-blue splinters (M8-52).
@@ -62,9 +61,6 @@ static func apply(new_side: Team.Faction) -> void:
 	var colours: Texture2D = load(MIRRORED_PALETTE if red else PALETTE) as Texture2D
 	palette.set_shader_parameter(PALETTE_PARAM, colours)
 	_held.append(palette)
-	var damaged: StandardMaterial3D = load(DAMAGED_MATERIAL) as StandardMaterial3D
-	damaged.albedo_texture = colours
-	_held.append(damaged)
 	for type: String in REPAINTED:
 		var folder: String = LIVERY_DIR % type
 		for state: String in ["material", "dmg"]:

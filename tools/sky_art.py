@@ -484,55 +484,12 @@ def finish_ground(g, name, parts):
             m.tri((x-.62,.17,z-.52),(x+.58,.18,z-.29),(x+.16,h+.48,z+.43),
                   paint if j%3==0 else TYRE,None,(0,1,0))
             box(x,h*.5,z,.43,h,.52,SLATE if j%2 else TYRE)
-        if 'truck' in name or 'tank' in name:
+        if 'tank' in name:
             for side in (-1,1):
                 for z in (-2,0,1.75):
                     g.cylinder_x(m,(side*1.26,.39,z),.4,.33,9,TYRE)
             box(0,.81,-1.7,1.74,1.32,1.43,paint)
             box(0,1.26,-2.43,1.57,.34,.12,TYRE)
-    elif 'truck' in name:
-        front = -3.84 if red else -2.86
-        start,end = (-1.68,4.16) if red else (-.72,2.6)
-        for i,(u,v) in enumerate(m.uvs):
-            if m.positions[i][2]>=start-.05 and (u,v)==g.palette_uv(0 if not red else 3):
-                m.uvs[i]=g.palette_uv(SLATE if red else CANVAS)
-        # Continuous cab core, windshield posts, roof and a recessed grille.
-        box(0,1.67,front+.67,2.02,.98,1.48,paint)
-        box(0,1.86,front,1.79,.57,.45,GLASS)
-        for sign in (-1,1):
-            box(sign*.922,1.86,front-.168,.069,.71,.105,paint)
-            box(sign*.943,1.50,front-.12,.15,.076,.24,6)
-        box(0,1.87,front-.24,.08,.61,.09,6)
-        box(0,1.13,front-.23,1.22,.55,.19,TYRE)
-        for j in range(-4,5):
-            box(j*.125,1.13,front-.34,.041,.5,.04,6)
-        for side in (-1,1):
-            box(side*.73,1.19,front-.2,.22,.25,.3,BRASS)
-            box(side*.86,1.02,(start+end)/2,.39,.2,end-start,trim)
-            for z in ((-2.7,1.6,3) if red else (-1.7,1.6)):
-                g.cylinder_x(m,(side*1.2,.51,z),.28,.17,10,paint)
-                g.cylinder_x(m,(side*1.295,.51,z),.114,.061,8,6)
-                for k in range(5):
-                    a,b = math.pi*k/5, math.pi*(k+1)/5
-                    def fender(t,dx):
-                        return (side*(1.09+dx),.51+.586*math.sin(t),z+.586*math.cos(t))
-                    m.quad(fender(a,-.17),fender(a,.23),fender(b,.23),fender(b,-.17),
-                           paint,None,(0,1,0))
-                    m.quad(fender(a,.23),fender(b,.23),
-                           tuple(v-.06 if i==1 else v for i,v in enumerate(fender(b,.23))),
-                           tuple(v-.06 if i==1 else v for i,v in enumerate(fender(a,.23))),6,None,(side,0,0))
-            for j in range(5):
-                box(side*(1.45 if red else 1.06),1.87,start+j*(end-start)/4,.1,1.51,.1,TIMBER)
-        box(0,.78,front-.28,1.97,.19,.26,7)
-        for side in (-1,1):
-            box(side*1.03,1.95,front+.71,.085,.58,.84,GLASS)
-            box(side*1.16,1.76,front+.3,.37,.045,.05,7)
-            box(side*1.33,1.88,front+.3,.09,.24,.14,6)
-            box(side*1.04,1.45,front+1.12,.1,.055,.22,6)
-            box(side*.69,.93,end,.28,.18,.12,4)
-            for j in range(4):
-                box(side*.72,1.27,start+(j+.5)*(end-start)/4,.14,.12,.27,BRASS)
-        box(0,2.23,front+.64,2.18,.145,1.88,paint)
     elif 'tank' in name:
         for side in (-1,1):
             for z in ((-2.45,-1.5,-.5,.5,1.5,2.45) if red else (-2,0,2)):

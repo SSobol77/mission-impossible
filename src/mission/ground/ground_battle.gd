@@ -50,6 +50,8 @@ var _lane_cum: Array[PackedFloat32Array] = []
 # Capture points.
 var _cp_pos: PackedVector3Array = PackedVector3Array()
 var _cp_lane: PackedInt32Array = PackedInt32Array()
+## Ground under each lane, for the picture only.
+var _beds: Array[LaneBed] = []
 var _cp_dist: PackedFloat32Array = PackedFloat32Array()
 var _cp_radius: PackedFloat32Array = PackedFloat32Array()
 var _cp_time: PackedFloat32Array = PackedFloat32Array()
@@ -65,6 +67,7 @@ var _target: Array[CombatTarget] = []
 var _team: PackedInt32Array = PackedInt32Array()
 var _lane: PackedInt32Array = PackedInt32Array()
 var _dist: PackedFloat32Array = PackedFloat32Array()
+var _prev_dist: PackedFloat32Array = PackedFloat32Array()
 var _pos: PackedVector3Array = PackedVector3Array()
 var _prev_pos: PackedVector3Array = PackedVector3Array()
 var _reload: PackedFloat32Array = PackedFloat32Array()
@@ -107,6 +110,7 @@ func setup(p_definition: GroundBattleDef, battle_seed: int) -> void:
 	_lane.resize(size)
 	_enemy.resize(size)
 	_dist.resize(size)
+	_prev_dist.resize(size)
 	_reload.resize(size)
 	_retarget.resize(size)
 	_pos.resize(size)
@@ -284,6 +288,23 @@ func slot_forward(slot: int) -> Vector3:
 	return dir.normalized()
 
 
+## How the unit stands (M8-65): on the ground of the lane when the map is known (`lay_beds`), else at its height.
+func slot_pose(slot: int, fraction: float = 1.0) -> Transform3D:
+	var at: Vector3 = slot_position(slot, fraction)
+	var forward: Vector3 = slot_forward(slot)
+	var lane: int = _lane[slot]
+	if lane >= _beds.size() or _beds[lane] == null:
+		return Transform3D(Basis.looking_at(forward), at)
+	return _beds[lane].pose(at, lerpf(_prev_dist[slot], _dist[slot], clampf(fraction, 0.0, 1.0)), forward)
+
+
+## Reads the ground under every lane (load time). Presentation only: rules and replays do not depend on it.
+func lay_beds(surface: GroundSurface) -> void:
+	_beds.clear()
+	for points: PackedVector3Array in _lane_points:
+		_beds.append(LaneBed.along(points, surface))
+
+
 func slot_health(slot: int) -> Health:
 	return _health[slot]
 
@@ -303,6 +324,7 @@ func spawn_unit(def: GroundUnitDef, team: Team.Faction, lane: int, distance: flo
 	_team[slot] = team
 	_lane[slot] = lane
 	_dist[slot] = distance
+	_prev_dist[slot] = distance
 	_pos[slot] = _lane_position(lane, distance)
 	_prev_pos[slot] = _pos[slot]
 	_reload[slot] = def.reaction_time + def.ground_fire_interval_s * _rng.randf()
@@ -339,6 +361,7 @@ func _tick(dt: float) -> void:
 	_hit_team.clear()
 	for slot: int in _active:
 		_prev_pos[slot] = _pos[slot]
+		_prev_dist[slot] = _dist[slot]
 		_update_unit(slot, dt)
 	_apply_hits()
 	_reap_dead()

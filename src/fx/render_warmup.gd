@@ -35,13 +35,13 @@ static func start(camera: Camera3D, roots: Array[Node], overrides: Array[Materia
 
 
 ## Warms up a flight scene: everything in it except the map and the camera, `parked` units that are
-## outside the tree, and the battle-damage material.
+## outside the tree.
 static func start_for(sandbox: FlightSandbox, parked: Array[Node] = []) -> RenderWarmup:
 	var roots: Array[Node] = parked.duplicate()
 	for child: Node in sandbox.get_children():
 		if child != sandbox.map and child != sandbox.camera_rig:
 			roots.append(child)
-	return start(sandbox.camera_rig.camera, roots, [AircraftVisual.damaged_material()])
+	return start(sandbox.camera_rig.camera, roots)
 
 
 func _process(_delta: float) -> void:
