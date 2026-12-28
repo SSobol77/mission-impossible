@@ -59,6 +59,7 @@ func _init(p_session: NetSession, p_def: DuelDef, p_controls: InputSource) -> vo
 func _ready() -> void:
 	map = (load(def.map(session.map_index).map_path) as PackedScene).instantiate()
 	add_child(map)
+	MapWoods.add_to(map)
 	camera_rig = CAMERA_SCENE.instantiate()
 	camera_rig.band_heights = def.band_heights
 	add_child(camera_rig)

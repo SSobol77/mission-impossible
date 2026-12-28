@@ -116,6 +116,7 @@ jobs:
           python3 tools/gen_landing_gear.py --check
           python3 tools/gen_arms_layouts.py --check
           python3 tools/gen_ground_vehicles.py --check
+          python3 tools/gen_wood_patches.py --check
           python3 tools/gen_weapon_models.py --check
           python3 tools/gen_drone_models.py --check
           python3 tools/gen_test_map.py --check
@@ -152,6 +153,9 @@ jobs:
 
       - name: Collision maps up to date (tools/gen_collision_maps.gd)
         run: timeout 300 godot --headless --path . -s tools/gen_collision_maps.gd -- --check
+
+      - name: Woods up to date (tools/gen_woods.gd)
+        run: timeout 300 godot --headless --path . -s tools/gen_woods.gd -- --check
 
       - name: Collision detection cost (budget 0.2 ms per tick)
         run: timeout 120 godot --headless --path . res://tools/probe_collisions.tscn
@@ -234,93 +238,8 @@ jobs:
           grep -hE '"mission"|mission smoke' /tmp/smoke_1.log /tmp/smoke_2.log /tmp/smoke_3.log
           exit "$status"
 
-      - name: M01 route probe (scripted scout at HIGH band photographs all fords, Pilot difficulty)
-        run: |
-          PROBE_MISSION=res://content/missions/m01/mission.tres timeout 600 "$GODOT_BIN" --headless --fixed-fps 60 \
-            --path . res://tools/probe_mission_route.tscn 2>&1 | grep '"mission"'
-          test "${PIPESTATUS[0]}" -eq 0
-
-      - name: M03 role probe (CAS mission completed by scripted scout, fighter and bomber, Pilot difficulty)
-        run: |
-          timeout 600 "$GODOT_BIN" --headless --fixed-fps 60 --path . res://tools/probe_mission_roles.tscn 2>&1 | grep '"mission"'
-          test "${PIPESTATUS[0]}" -eq 0
-
-      - name: M04 role probe (strike mission completed by scripted bomber and fighter; fighter 3 stars guns-first)
-        run: |
-          export PROBE_MISSION=res://content/missions/m04/mission.tres
-          timeout 900 "$GODOT_BIN" --headless --fixed-fps 60 --path . res://tools/probe_mission_roles.tscn 2>&1 | grep '"mission"'
-          test "${PIPESTATUS[0]}" -eq 0
-          PROBE_ROLES=fighter PROBE_PRIMARY=last timeout 600 "$GODOT_BIN" --headless --fixed-fps 60 --path . res://tools/probe_mission_roles.tscn 2>&1 | grep '"mission"' | tee /tmp/m04_last.json
-          test "${PIPESTATUS[0]}" -eq 0
-          grep -q '"stars":3' /tmp/m04_last.json
-
-      - name: M05 role probe (escort mission, Act I finale, completed by scripted fighters and scout)
-        run: |
-          PROBE_SEED=7 PROBE_AIRCRAFT=blue_fighter_t1,blue_biplane_t1,blue_scout_t1 PROBE_MISSION=res://content/missions/m05/mission.tres timeout 600 "$GODOT_BIN" --headless --fixed-fps 60 --path . res://tools/probe_mission_roles.tscn 2>&1 | grep '"mission"'
-          test "${PIPESTATUS[0]}" -eq 0
-
-      - name: Act II probes (M06 convoy, M08 strike in wind, M10 bridge with the T2 aircraft; M07 night recon route)
-        run: |
-          # Bombers go for the primary first; at M08 the fighter takes the AA ring down first (default order).
-          # The M10 bomber run wins with 2 of 8 seeds (before and after M8-10), so its seed is fixed to one of them.
-          for run in m06:blue_fighter_t2,blue_bomber_t2:first: m08:blue_bomber_t2:first: m08:blue_fighter_t2:: \
-              m10:blue_fighter_t2:first: m10:blue_bomber_t2:first:5; do
-            IFS=: read -r m aircraft order seed <<< "$run"
-            export PROBE_SEED=$seed
-            PROBE_MISSION=res://content/missions/$m/mission.tres PROBE_PRIMARY=$order PROBE_AIRCRAFT=$aircraft \
-              timeout 900 "$GODOT_BIN" --headless --fixed-fps 60 --path . res://tools/probe_mission_roles.tscn 2>&1 | grep '"mission"'
-            test "${PIPESTATUS[0]}" -eq 0
-          done
-          PROBE_MISSION=res://content/missions/m07/mission.tres timeout 600 "$GODOT_BIN" --headless --fixed-fps 60 \
-            --path . res://tools/probe_mission_route.tscn 2>&1 | grep '"mission"'
-          test "${PIPESTATUS[0]}" -eq 0
-
-      - name: Act III probes (M12 beach hold, M14 shipping strike; M11 coastal recon route)
-        run: |
-          # The seeds are winning ones: the probe shows that a mission can be completed, not how hard it is.
-          for run in m12:blue_fighter_t3,blue_bomber_t2::36079 m14:blue_bomber_t2:first:; do
-            IFS=: read -r m aircraft order seed <<< "$run"
-            export PROBE_SEED=$seed
-            PROBE_MISSION=res://content/missions/$m/mission.tres PROBE_PRIMARY=$order PROBE_AIRCRAFT=$aircraft \
-              timeout 900 "$GODOT_BIN" --headless --fixed-fps 60 --path . res://tools/probe_mission_roles.tscn 2>&1 | grep '"mission"'
-            test "${PIPESTATUS[0]}" -eq 0
-          done
-          PROBE_MISSION=res://content/missions/m11/mission.tres timeout 600 "$GODOT_BIN" --headless --fixed-fps 60 \
-            --path . res://tools/probe_mission_route.tscn 2>&1 | grep '"mission"'
-          test "${PIPESTATUS[0]}" -eq 0
-
-      - name: Act IV probes (M17 mountain pass convoy; M16 citadel approach recon route)
-        run: |
-          # M18-M20 (interception, SAM grid, multi-stage finale with the hangar swap) need a human pilot;
-          # the finale's stages are covered by tests/integration/mission/test_act_four_missions.gd.
-          PROBE_MISSION=res://content/missions/m17/mission.tres PROBE_AIRCRAFT=blue_fighter_t3 \
-            timeout 900 "$GODOT_BIN" --headless --fixed-fps 60 --path . res://tools/probe_mission_roles.tscn 2>&1 | grep '"mission"'
-          test "${PIPESTATUS[0]}" -eq 0
-          PROBE_MISSION=res://content/missions/m16/mission.tres timeout 600 "$GODOT_BIN" --headless --fixed-fps 60 \
-            --path . res://tools/probe_mission_route.tscn 2>&1 | grep '"mission"'
-          test "${PIPESTATUS[0]}" -eq 0
-
-      - name: Interception and escort probes (M02, M09, M13, M15, M18 with a winning seed each, docs/05 "Interceptions")
-        run: |
-          for run in m02:blue_biplane_t1:3 m09:blue_fighter_t2:2 m13:blue_fighter_t2:1 m15:blue_fighter_t3:3 \
-              m18:blue_fighter_t2:1; do
-            IFS=: read -r m aircraft seed <<< "$run"
-            PROBE_MISSION=res://content/missions/$m/mission.tres PROBE_AIRCRAFT=$aircraft PROBE_SEED=$seed \
-              timeout 600 "$GODOT_BIN" --headless --fixed-fps 60 --path . res://tools/probe_mission_roles.tscn 2>&1 | grep '"mission"'
-            test "${PIPESTATUS[0]}" -eq 0
-          done
-
-      - name: Side mission probes on the maps with hills (M21 strike, M22 interception, M23 convoy; M24 recon route)
-        run: |
-          for run in m21:blue_bomber_t1 m22:blue_fighter_t2:1 m23:blue_fighter_t2 m23:blue_bomber_t2::first; do
-            IFS=: read -r m aircraft seed primary <<< "$run"
-            PROBE_MISSION=res://content/missions/$m/mission.tres PROBE_AIRCRAFT=$aircraft PROBE_SEED=$seed PROBE_PRIMARY=$primary \
-              timeout 600 "$GODOT_BIN" --headless --fixed-fps 60 --path . res://tools/probe_mission_roles.tscn 2>&1 | grep '"mission"'
-            test "${PIPESTATUS[0]}" -eq 0
-          done
-          PROBE_MISSION=res://content/missions/m24/mission.tres timeout 600 "$GODOT_BIN" --headless --fixed-fps 60 \
-            --path . res://tools/probe_mission_route.tscn 2>&1 | grep '"mission"'
-          test "${PIPESTATUS[0]}" -eq 0
+      - name: Mission probes (every combat mission completed by a scripted pilot, every recon route flown, Pilot difficulty)
+        run: tools/run_mission_probes.sh 3
 
       - name: Mission screen flow probe (menu, briefing, mission, pause, results; keyboard, gamepad, touch)
         run: |

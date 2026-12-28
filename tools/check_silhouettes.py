@@ -51,6 +51,7 @@ PAIRS: list[tuple[str, str]] = [
     ("assets/aircraft/red/fighter_t1/ac_red_fighter_t1.glb", "assets/aircraft/blue/goshawk_t1/ac_blu_goshawk_t1.glb"),
     ("assets/aircraft/red/scout_t1/ac_red_scout_t1.glb", "assets/aircraft/blue/stork_t1/ac_blu_stork_t1.glb"),
     ("assets/aircraft/red/bomber_t1/ac_red_bomber_t1.glb", "assets/aircraft/blue/condor_t1/ac_blu_condor_t1.glb"),
+    ("assets/aircraft/red/bomber_t1/ac_red_bomber_t1.glb", "assets/aircraft/blue/kestrel_t1/ac_blu_kestrel_t1.glb"),
 ]
 
 Tri = tuple[tuple[float, float], tuple[float, float], tuple[float, float]]

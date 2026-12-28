@@ -200,6 +200,14 @@ How each item is checked for a map (Act I results, M5-11, 2026-12-18):
 | Reachability | role probes (`probe_mission_roles.tscn`: M03, M04, M05 every allowed role), route probe (M01), mission tests | all primary objectives completed |
 | Smoke | `tools/smoke_missions.tscn` | 7/7 |
 
+## Woods (M8-71)
+
+`tools/gen_woods.gd` writes `woods.tres` (`WoodsDef`) beside every `map.tscn`: patches of forest, single trees and bushes from the tree
+pack, clear of water, roads, lanes, buildings, props and markers, all lower than the flight floor allows. `MapWoods` shows them (one
+MultiMesh per kind and 1.6 km tile), `ObstacleField` makes them solid. Border Skies maps have the most, the desert map only a few.
+Run it again after changing a map, then `gen_briefing_art.tscn` and `gen_map_pictures.tscn`. Draw calls stay at or below 93; the
+primitives stay below 100k except on Green Plateau (M21, M22), whose terrain alone has 98k: 110-117k of the 150k scene budget.
+
 Open: the draw-call figures come from the desktop Compatibility renderer; a measurement on the
 MEDIUM phone AVD of the Android Studio emulator (`docs/09-testing-qa.md` §6) and a human art review
 of the maps are still to do.

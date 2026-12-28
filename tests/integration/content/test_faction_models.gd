@@ -73,7 +73,7 @@ func test_ground_models_follow_the_model_contract() -> void:
 
 
 func test_every_vehicle_model_is_used_and_painted_for_its_clan() -> void:
-	# M8-65: twelve vehicles supplied by the project owner, shared by both clans.
+	# M8-65, M8-67: fifteen vehicles supplied by the project owner, shared by both clans.
 	var used: Dictionary[String, bool] = {}
 	for file: String in DirAccess.get_files_at(UNITS):
 		if not file.ends_with(".tres"):
@@ -90,7 +90,7 @@ func test_every_vehicle_model_is_used_and_painted_for_its_clan() -> void:
 			for node: Node in model.find_children("*", "MeshInstance3D", true, false):
 				assert_object((node as MeshInstance3D).get_active_material(0)).is_same(paint)
 	assert_array(used.keys()).contains_exactly_in_any_order(Array(DirAccess.get_directories_at(VEHICLES)))
-	assert_int(used.size()).is_equal(12)
+	assert_int(used.size()).is_equal(15)
 
 
 func test_turning_vehicles_have_a_turret() -> void:

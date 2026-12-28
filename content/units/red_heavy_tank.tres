@@ -11,6 +11,10 @@
 [ext_resource type="PackedScene" path="res://assets/ground/vehicles/howitzer/gu_neu_howitzer_lod1.glb" id="f4_howitzer"]
 [ext_resource type="PackedScene" path="res://assets/ground/vehicles/flail_tank/gu_neu_flail_tank.glb" id="n5_flail_tank"]
 [ext_resource type="PackedScene" path="res://assets/ground/vehicles/flail_tank/gu_neu_flail_tank_lod1.glb" id="f5_flail_tank"]
+[ext_resource type="PackedScene" path="res://assets/ground/vehicles/siege_tank/gu_neu_siege_tank.glb" id="n6_siege_tank"]
+[ext_resource type="PackedScene" path="res://assets/ground/vehicles/siege_tank/gu_neu_siege_tank_lod1.glb" id="f6_siege_tank"]
+[ext_resource type="PackedScene" path="res://assets/ground/vehicles/assault_gun/gu_neu_assault_gun.glb" id="n7_assault_gun"]
+[ext_resource type="PackedScene" path="res://assets/ground/vehicles/assault_gun/gu_neu_assault_gun_lod1.glb" id="f7_assault_gun"]
 
 [resource]
 script = ExtResource("1_def")
@@ -30,5 +34,5 @@ ground_accuracy = 0.7
 capture_weight = 1.0
 reaction_time = 0.8
 model = ExtResource("n1_heavy_tank")
-more_models = Array[PackedScene]([ExtResource("n2_battle_tank"), ExtResource("n3_tank_destroyer"), ExtResource("n4_howitzer"), ExtResource("n5_flail_tank")])
-far_models = Array[PackedScene]([ExtResource("f1_heavy_tank"), ExtResource("f2_battle_tank"), ExtResource("f3_tank_destroyer"), ExtResource("f4_howitzer"), ExtResource("f5_flail_tank")])
+more_models = Array[PackedScene]([ExtResource("n2_battle_tank"), ExtResource("n3_tank_destroyer"), ExtResource("n4_howitzer"), ExtResource("n5_flail_tank"), ExtResource("n6_siege_tank"), ExtResource("n7_assault_gun")])
+far_models = Array[PackedScene]([ExtResource("f1_heavy_tank"), ExtResource("f2_battle_tank"), ExtResource("f3_tank_destroyer"), ExtResource("f4_howitzer"), ExtResource("f5_flail_tank"), ExtResource("f6_siege_tank"), ExtResource("f7_assault_gun")])

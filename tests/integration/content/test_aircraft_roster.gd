@@ -93,7 +93,7 @@ func test_both_clans_have_the_same_types_with_the_same_arms() -> void:
 		assert_object(twin).override_failure_message(label).is_not_null()
 		assert_int(twin.role).override_failure_message(label).is_equal(def.role)
 		assert_str(_arms(twin)).override_failure_message(label).is_equal(_arms(def))
-	assert_array(blue).is_equal([4, 6, 4] as Array[int])
+	assert_array(blue).is_equal([4, 6, 5] as Array[int])
 	assert_array(red).is_equal(blue)
 
 
@@ -212,7 +212,7 @@ func test_biplane_shares_the_upgrades_of_the_fighter() -> void:
 ## Four more tier-1 aircraft (M8-31): each is better in one thing and worse in another than the aircraft of its family.
 func test_new_tier_one_aircraft_trade_one_quality_for_another() -> void:
 	var family: Dictionary[String, String] = {
-		"falcon": "fighter", "goshawk": "fighter", "stork": "scout", "condor": "bomber"
+		"falcon": "fighter", "goshawk": "fighter", "stork": "scout", "condor": "bomber", "kestrel": "bomber"
 	}
 	for aircraft_name: String in family:
 		var def: AircraftDef = load("res://content/aircraft/blue_%s_t1.tres" % aircraft_name)

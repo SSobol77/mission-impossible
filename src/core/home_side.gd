@@ -28,7 +28,7 @@ const BLUE_MODELS: String = "res://assets/aircraft/blue/"
 const RED_MODELS: String = "res://assets/aircraft/red/"
 ## Aircraft that both clans build with the same model, which has a picture of its own: the shader (pal_neu_airframe)
 ## turns the winter camouflage into the Red clans' camouflage. `%s` = type, e.g. `falcon_t1`.
-const REPAINTED: PackedStringArray = ["biplane_t1", "falcon_t1", "goshawk_t1", "stork_t1", "condor_t1"]
+const REPAINTED: PackedStringArray = ["biplane_t1", "falcon_t1", "goshawk_t1", "stork_t1", "condor_t1", "kestrel_t1"]
 const LIVERY_DIR: String = "res://assets/aircraft/blue/%s/"
 
 static var side: Team.Faction = Team.Faction.BLUE

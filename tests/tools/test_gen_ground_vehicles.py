@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
-"""Tests of tools/gen_ground_vehicles.py (M8-65): the committed vehicles keep their contract and are all named."""
+"""Tests of tools/gen_ground_vehicles.py (M8-65, M8-67): the committed vehicles keep their contract and are all named."""
 
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ import gen_ground_vehicles as ggv  # noqa: E402
 class TestGroundVehicles(unittest.TestCase):
     def test_the_committed_files_are_fine(self) -> None:
         self.assertEqual(ggv.problems(), [])
-        self.assertEqual(len(ggv.VEHICLES), 12)
+        self.assertEqual(len(ggv.VEHICLES), 15)
 
     def test_every_vehicle_is_named_in_the_licence_list(self) -> None:
         listed = (ROOT / "ASSETS_LICENSES.md").read_text(encoding="utf-8")

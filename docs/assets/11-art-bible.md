@@ -98,7 +98,8 @@ source, see `ASSETS_LICENSES.md`): same triangle budgets, but its own 1024² atl
 Such a model brings `<model>_material.tres` (mapped in the `.import` files) and `<model>_dmg.tres`, the burnt paint of its
 wreck chunks.
 The Blue T1 biplane (M8-29, `assets/aircraft/blue/biplane_t1/`, CC-BY-4.0 source) follows the same rules.
-So do the Falcon, Goshawk, Stork and Condor (M8-31, `assets/aircraft/blue/{falcon,goshawk,stork,condor}_t1/`, CC0 sources).
+So do the Falcon, Goshawk, Stork and Condor (M8-31, `assets/aircraft/blue/{falcon,goshawk,stork,condor}_t1/`, CC0 sources) and the
+Kestrel (M8-68, `assets/aircraft/blue/kestrel_t1/`, CC-BY-4.0 source; both clans share the model).
 Their colours and ambient occlusion are baked from the detailed source model into the atlas. The game uses its own names:
 the names of real aircraft can be trademarks.
 
@@ -159,13 +160,15 @@ Budget: vehicles of M8-65 ≤ 6,000 tris near and ≤ 1,300 far, other units ≤
 | GU-RED-HQ | Red Citadel HQ | Landmark, multi-part, Act IV |
 | GU-NEU-SHIP-* | Cargo ship, patrol boat | Act III harbour |
 
-**Vehicles (M8-65).** Twelve models supplied by the owner (sources: `ASSETS_LICENSES.md`), made light by `tools/gen_ground_vehicles.py`:
+**Vehicles (M8-65, M8-67).** Fifteen models supplied by the owner (sources: `ASSETS_LICENSES.md`), made light by `tools/gen_ground_vehicles.py`
+(Blender files first go through `tools/blend_to_vehicle.py`). All have the length of the real vehicle, so that their sizes fit each other:
+a truck is shorter and lower than a main battle tank.
 `assets/ground/vehicles/<type>/gu_neu_<type>.glb` and `_lod1.glb` (shown beyond 220 m in the ground battle).
 
 | Unit | Looks (`GroundUnitDef.model`, `more_models`) |
 |------|------|
-| Red heavy tank | heavy tank, battle tank, tank destroyer, howitzer, flail tank |
-| Blue light tank | recon tank, amphibious tank |
+| Red heavy tank | heavy tank, battle tank, tank destroyer, howitzer, flail tank, siege tank (Tiger), assault gun (ISU-152) |
+| Blue light tank | recon tank, amphibious tank, line tank (M1) |
 | Red armoured carrier | apc |
 | Trucks of both clans | truck, armoured car |
 | AA guns of both clans | anti-aircraft tank (turning `Turret`) |
@@ -174,6 +177,7 @@ Budget: vehicles of M8-65 ≤ 6,000 tris near and ≤ 1,300 far, other units ≤
 The vertex colour is the colour of the source; its alpha says how much of the clan camouflage covers it
 (`assets/palette/pal_neu_vehicle.gdshader`, materials `pal_neu_vehicle_{blue,red,wreck}.tres`, applied by `VehiclePaint`). Looks of a unit
 differ only in appearance: hit points, speed and weapons belong to the unit. A wreck is the same model, burnt and without its turret's aim.
+It stays beside the lane, burns and smokes until the mission ends (M8-69, `src/fx/wreck_fires.gd`: one draw call for all fires).
 
 Every destructible has `intact`, `damaged` (palette swap + missing parts) and `destroyed` (rubble
 mesh + scorch decal) states.

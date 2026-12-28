@@ -104,6 +104,7 @@ func _next_map() -> void:
 		return
 	_map = scene.instantiate() as Node3D
 	add_child(_map)
+	MapWoods.add_to(_map)
 	_pose = 0
 	_worst_draw_calls = 0
 	_worst_primitives = 0

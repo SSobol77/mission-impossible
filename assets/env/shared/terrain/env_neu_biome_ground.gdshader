@@ -5,10 +5,12 @@
 //   patch - noise-driven patches on flat ground (dry grass, dune scrub, alpine meadow)
 //   slope - steep faces (normal.y below slope_start), optional horizontal strata bands
 //   cap   - above (cap_mode 1: snow, upland grass) or below (cap_mode -1: wet sand) cap_height_m
-// Below sea_level_m the surface is drawn as water: depth tint, flattened normal, shore foam.
+// Below sea_level_m the surface is drawn as water (env_neu_water.gdshaderinc).
 // All positions are model metres; map chunks share one absolute origin.
 shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx;
+
+#include "res://assets/env/shared/water/env_neu_water.gdshaderinc"
 
 uniform vec3 base_color : source_color = vec3(0.4, 0.36, 0.3);
 uniform vec3 patch_color : source_color = vec3(0.4, 0.42, 0.27);
@@ -29,6 +31,8 @@ uniform float sea_level_m = -1000.0;
 uniform vec3 sea_shallow : source_color = vec3(0.16, 0.33, 0.38);
 uniform vec3 sea_deep : source_color = vec3(0.05, 0.13, 0.2);
 uniform float sea_depth_m : hint_range(0.5, 50.0) = 6.0;
+// 0 = a calm lake, 1 = the open sea with white caps.
+uniform float sea_swell : hint_range(0.0, 1.0) = 0.8;
 uniform float macro_strength : hint_range(0.0, 1.0) = 0.2;
 // Quality hook: 0 draws flat layer colours only (no noise breakup, no waves).
 uniform float detail_strength : hint_range(0.0, 1.0) = 1.0;
@@ -95,17 +99,16 @@ void fragment() {
 	// Water below the sea line: depth tint, wave normal, foam where it is shallowest.
 	float depth = sea_level_m - p.y;
 	if (depth > -0.05) {
-		float d = clamp(depth / sea_depth_m, 0.0, 1.0);
-		vec3 water = mix(sea_shallow, sea_deep, smoothstep(0.0, 1.0, d));
-		float wave = noise2(p.xz * 0.09 + vec2(TIME * 0.21, TIME * 0.13)) - noise2(p.xz * 0.13 - vec2(TIME * 0.17, 0.0));
-		float foam = (1.0 - smoothstep(0.0, 0.45, depth)) * (0.6 + 0.4 * wave) * detail;
-		water = mix(water, vec3(0.78, 0.84, 0.86), clamp(foam, 0.0, 1.0));
+		float px = max(0.0001, length(fwidth(p.xz)) * 0.5);
+		vec3 wave_normal;
+		// The bottom falls gently: a metre of depth is about seven metres from the shore.
+		vec4 water = water_look(p.xz, vec2(0.86, 0.51), max(depth, 0.0) * 7.0, clamp(depth / sea_depth_m, 0.0, 1.0), sea_swell,
+				sea_shallow, sea_deep, TIME * detail, px, wave_normal);
 		float w_water = smoothstep(-0.05, 0.1, depth);
-		color = mix(color, water, w_water);
-		rough = mix(rough, 0.45 + 0.3 * foam, w_water);
-		vec3 up = (VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz;
-		vec3 tilt = (VIEW_MATRIX * vec4(0.06 * wave * detail, 0.0, 0.05 * wave * detail, 0.0)).xyz;
-		NORMAL = normalize(mix(NORMAL, normalize(up + tilt), w_water));
+		color = mix(color, water.rgb, w_water);
+		rough = mix(rough, water.a, w_water);
+		wave_normal = normalize(mix(vec3(0.0, 1.0, 0.0), wave_normal, detail));
+		NORMAL = normalize(mix(NORMAL, (VIEW_MATRIX * vec4(wave_normal, 0.0)).xyz, w_water));
 	}
 
 	ALBEDO = color;

@@ -5,6 +5,8 @@
 [ext_resource type="PackedScene" path="res://assets/ground/vehicles/recon_tank/gu_neu_recon_tank_lod1.glb" id="f1_recon_tank"]
 [ext_resource type="PackedScene" path="res://assets/ground/vehicles/amphibious_tank/gu_neu_amphibious_tank.glb" id="n2_amphibious_tank"]
 [ext_resource type="PackedScene" path="res://assets/ground/vehicles/amphibious_tank/gu_neu_amphibious_tank_lod1.glb" id="f2_amphibious_tank"]
+[ext_resource type="PackedScene" path="res://assets/ground/vehicles/line_tank/gu_neu_line_tank.glb" id="n3_line_tank"]
+[ext_resource type="PackedScene" path="res://assets/ground/vehicles/line_tank/gu_neu_line_tank_lod1.glb" id="f3_line_tank"]
 
 [resource]
 script = ExtResource("1_def")
@@ -23,5 +25,5 @@ ground_accuracy = 0.7
 capture_weight = 1.0
 reaction_time = 0.8
 model = ExtResource("n1_recon_tank")
-more_models = Array[PackedScene]([ExtResource("n2_amphibious_tank")])
-far_models = Array[PackedScene]([ExtResource("f1_recon_tank"), ExtResource("f2_amphibious_tank")])
+more_models = Array[PackedScene]([ExtResource("n2_amphibious_tank"), ExtResource("n3_line_tank")])
+far_models = Array[PackedScene]([ExtResource("f1_recon_tank"), ExtResource("f2_amphibious_tank"), ExtResource("f3_line_tank")])

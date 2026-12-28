@@ -8,6 +8,7 @@ uniform float autumn_paint : hint_range(0.0, 1.0) = 0.0;
 // Blue paint becomes the winter camouflage of the Blue clans (aircraft only, pal_neu_material_winter.tres).
 uniform float winter_paint : hint_range(0.0, 1.0) = 0.0;
 #include "res://assets/palette/pal_neu_paint.gdshaderinc"
+#include "res://assets/env/shared/water/env_neu_water.gdshaderinc"
 varying vec3 rest_position;
 varying vec3 rest_normal;
 varying float tree_phase;
@@ -90,9 +91,17 @@ float wet_surface(vec3 p, int slot, int shade) {
     return 0.0;
 }
 
-// RGB is linear albedo; alpha carries roughness.
-vec4 surface_finish(vec3 p, vec3 n, vec3 base, int slot, int shade, float px, float clock_s, float fresnel, float phase, out vec3 bump) {
+// Water of the river valley (M8-70): current along +Z, following the bends.
+vec4 river_water(vec2 st, float shore, float clock_s, float px, out vec3 up) {
+    float bend = 0.4375*cos(st.y/800.0) + 0.4839*cos(st.y/310.0+1.3);
+    vec2 flow = normalize(vec2(bend,1.0));
+    return water_look(st,flow,-shore,smoothstep(0.0,34.0,-shore),0.0,vec3(0.055,0.120,0.092),vec3(0.008,0.034,0.046),clock_s,px,up);
+}
+
+// RGB is linear albedo; alpha carries roughness. `bump` is a change of the normal, or, on water, `water_up` the normal.
+vec4 surface_finish(vec3 p, vec3 n, vec3 base, int slot, int shade, float px, float clock_s, float fresnel, float phase, out vec3 bump, out vec3 water_up) {
     bump = vec3(0.0);
+    water_up = vec3(0.0);
     // Spillways are local sloped surfaces, independent of valley coordinates.
     if ((slot==12 || slot==30) && p.y>=0.0) {
         float stream = grain2(vec2(p.x*3.2,p.y*0.32+clock_s*1.74));
@@ -109,16 +118,15 @@ vec4 surface_finish(vec3 p, vec3 n, vec3 base, int slot, int shade, float px, fl
         if (dist>72.0 && terrain) { return vec4(farmland(p,px),0.94); }
         float bank_noise = grain2(st*0.066);
         float shore = dist-50.0 + (bank_noise-0.5)*5.0;
-        float ripples = grain2(st*vec2(0.31,0.93)+vec2(0.0,clock_s*0.46));
-        float waves = grain2(st*vec2(0.052,0.15)-vec2(0.0,clock_s*0.16));
-        vec3 water = mix(vec3(0.017,0.079,0.097),vec3(0.056,0.174,0.205),waves);
-        water += vec3(0.125,0.16,0.185)*(fresnel+smoothstep(0.79,0.96,ripples)*(1.0-smoothstep(0.5,2.5,px)));
-        water = mix(water, vec3(0.094,0.188,0.119),smoothstep(-10.0,0.0,shore)*0.63);
-        if (shore < -6.0) { return vec4(water,0.24+0.18*waves); }
+        vec4 water = shore<1.3 ? river_water(st,shore,clock_s,px,water_up) : vec4(0.0);
+        if (shore < -1.0) { return water; }
         vec3 sand = vec3(0.208,0.153,0.074)*(0.6+0.72*bank_noise);
         vec3 bank = mix(sand,farmland(p,px),smoothstep(1.0,9.0,shore));
         float dry = smoothstep(-1.0,1.3,shore);
-        return vec4(mix(water,bank,dry),mix(0.32,0.94,dry));
+        water_up = mix(water_up,vec3(0.0,1.0,0.0),dry);
+        // Wet sand at the edge.
+        bank *= mix(0.5,1.0,smoothstep(0.0,4.0,shore));
+        return vec4(mix(water.rgb,bank,dry),mix(water.a,0.94,dry));
     }
     vec3 an = abs(n);
     vec2 q = an.y>max(an.x,an.z) ? p.xz : (an.x>an.z ? p.zy : p.xy);
@@ -194,7 +202,11 @@ void fragment() {
     NORMAL = normalize(mix(NORMAL,surface_up,wet));
     float rim = pow(1.0-clamp(dot(NORMAL,VIEW),0.0,1.0),4.0);
     vec3 bump;
-    vec4 result = surface_finish(rest_position, normalize(rest_normal), paint, slot, shade, px, TIME, rim, tree_phase, bump);
+    vec3 water_up;
+    vec4 result = surface_finish(rest_position, normalize(rest_normal), paint, slot, shade, px, TIME, rim, tree_phase, bump, water_up);
+    if (water_up != vec3(0.0)) {
+        NORMAL = normalize(mix(surface_up,(VIEW_MATRIX * vec4(water_up,0.0)).xyz,detail_strength));
+    }
     if (bump != vec3(0.0)) {
         NORMAL = normalize(NORMAL + (VIEW_MATRIX * MODEL_MATRIX * vec4(bump,0.0)).xyz * detail_strength);
         vec3 mirrored = (INV_VIEW_MATRIX * vec4(reflect(-VIEW,NORMAL),0.0)).xyz;

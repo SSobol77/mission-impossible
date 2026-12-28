@@ -159,7 +159,7 @@ func test_unlocks_tier_one_by_default() -> void:
 ## The player may fly everything they own in every mission; the mission only recommends (M8-30).
 func test_unlocked_aircraft_are_free_to_choose() -> void:
 	assert_array(AircraftUnlocks.roster().validate()).is_empty()
-	assert_int(AircraftUnlocks.roster().aircraft.size()).is_equal(14)
+	assert_int(AircraftUnlocks.roster().aircraft.size()).is_equal(15)
 	var mission: MissionDef = load("res://content/missions/m01/mission.tres")
 	var ids: Array[StringName] = []
 	for def: AircraftDef in AircraftUnlocks.defaults().selectable(mission):
@@ -176,6 +176,7 @@ func test_unlocked_aircraft_are_free_to_choose() -> void:
 				&"blue_stork_t1",
 				&"blue_bomber_t1",
 				&"blue_condor_t1",
+				&"blue_kestrel_t1",
 			]
 		)
 	)

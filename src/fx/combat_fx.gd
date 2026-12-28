@@ -27,6 +27,8 @@ var relief: TerrainFloorDef
 var pool: FxPool
 ## Charred break-up chunks of destroyed aircraft (M4-10).
 var wrecks: WreckPool
+## Smoke and flames over knocked-out ground units (M8-69).
+var fires: WreckFires
 ## One-shot sounds requested (telemetry for tests); the director may drop some (`AudioDirector.dropped`).
 var sounds_played: int = 0
 ## Sound IDs in request order (last 32; tests).
@@ -47,6 +49,7 @@ var _aa_guns: Array[AaGun] = []
 var _aa_rounds: Dictionary[AaGun, int] = {}
 var _aa_last_sound: Dictionary[AaGun, float] = {}
 var _missiles: MissilePool
+var _unit_fires: Dictionary[GroundSite, int] = {}
 
 
 func _init() -> void:
@@ -54,6 +57,7 @@ func _init() -> void:
 	pool.name = "FxPool"
 	wrecks = WreckPool.new()
 	wrecks.name = "Wrecks"
+	fires = WreckFires.new()
 
 
 func _ready() -> void:
@@ -66,12 +70,15 @@ func _ready() -> void:
 		Quality.tier_changed.connect(_on_quality_tier_changed)
 	add_child(pool)
 	add_child(wrecks)
+	add_child(fires)
+	fires.set_steady(pool.reduce_flashes)
 	pool.shake_requested.connect(_on_shake_requested)
 
 
 func advance(delta: float) -> void:
 	pool.advance(delta)
 	wrecks.advance(delta)
+	fires.advance(delta)
 	for damage: DamageFx in _damage_fx:
 		damage.update_state()
 	_update_aa_sounds()
@@ -116,6 +123,7 @@ func watch_aircraft(aircraft: Aircraft) -> void:
 ## Ground explosion and scorch when an AA gun (or other ground unit) is destroyed.
 func watch_ground_unit(unit: GroundSite) -> void:
 	unit.destroyed.connect(_on_ground_unit_destroyed.bind(unit))
+	unit.activation_changed.connect(_on_ground_unit_moved.bind(unit))
 	var sam: SamSite = unit as SamSite
 	if sam != null:
 		sam.launched.connect(_on_sam_launched.bind(sam))
@@ -155,7 +163,8 @@ func _process(delta: float) -> void:
 	advance(delta)
 
 
-func _sound(id: StringName, at: Vector3, volume_offset_db: float = 0.0) -> void:
+## Plays a one-shot sound of the bank at a point of the world.
+func sound(id: StringName, at: Vector3, volume_offset_db: float = 0.0) -> void:
 	if not audio_enabled:
 		return
 	sounds_played += 1
@@ -170,10 +179,10 @@ func _on_projectile_hit(target: CombatTarget, _applied: float, _weapon: WeaponDe
 	play(FxCatalog.HIT_METAL, point)
 	if _is_player(target):
 		# Hits on the player are never rate limited: they are the main damage feedback.
-		_sound(SfxBank.HIT_PLAYER, point)
+		sound(SfxBank.HIT_PLAYER, point)
 	elif now - _last_hit_sound >= HIT_SOUND_INTERVAL or _last_hit_sound < 0.0:
 		_last_hit_sound = now
-		_sound(SfxBank.HIT_METAL, point)
+		sound(SfxBank.HIT_METAL, point)
 
 
 func _update_aa_sounds() -> void:
@@ -183,13 +192,13 @@ func _update_aa_sounds() -> void:
 		var rounds: int = gun.gun.rounds_fired_total
 		if rounds > _aa_rounds[gun] and now - _aa_last_sound[gun] >= AA_SHOT_INTERVAL:
 			_aa_last_sound[gun] = now
-			_sound(SfxBank.AA_FLAK_SHOT, gun.global_position + Vector3.UP * 3.0)
+			sound(SfxBank.AA_FLAK_SHOT, gun.global_position + Vector3.UP * 3.0)
 		_aa_rounds[gun] = rounds
 
 
 func _on_flak_burst(at: Vector3) -> void:
 	play(FxCatalog.FLAK_BURST, at)
-	_sound(SfxBank.AA_FLAK_BURST, at)
+	sound(SfxBank.AA_FLAK_BURST, at)
 
 
 func _on_ground_struck(at: Vector2) -> void:
@@ -199,13 +208,13 @@ func _on_ground_struck(at: Vector2) -> void:
 func _on_missile_hit(target: CombatTarget, _applied: float, _weapon: WeaponDef, at: Vector2) -> void:
 	var point: Vector3 = world_point(target, at)
 	play(FxCatalog.EXP_AIR_S, point)
-	_sound(SfxBank.EXP_AIR_S, point)
+	sound(SfxBank.EXP_AIR_S, point)
 
 
 func _on_missile_in_ground(at: Vector2) -> void:
 	var point: Vector3 = _on_ground(at)
 	play(FxCatalog.EXP_GND_S, point)
-	_sound(SfxBank.EXP_GND_S, point)
+	sound(SfxBank.EXP_GND_S, point)
 
 
 ## Point `above` metres over the ground, on a slope of the map if it has hills.
@@ -219,14 +228,14 @@ func _on_missile_missed(at: Vector2) -> void:
 	var height: float = (
 		pool.listener.global_position.y if pool.listener != null and pool.listener.is_inside_tree() else 0.0
 	)
-	_sound(SfxBank.MSL_FLY, Vector3(at.x, height, at.y))
+	sound(SfxBank.MSL_FLY, Vector3(at.x, height, at.y))
 
 
 func _on_aircraft_destroyed(_killer: Node, aircraft: Aircraft) -> void:
 	var point: Vector3 = aircraft.flight.position
 	var big: bool = aircraft.definition.role == AircraftDef.Role.BOMBER
 	play(FxCatalog.EXP_AIR_L if big else FxCatalog.EXP_AIR_M, point)
-	_sound(SfxBank.EXP_AIR_L if big else SfxBank.EXP_AIR_M, point)
+	sound(SfxBank.EXP_AIR_L if big else SfxBank.EXP_AIR_M, point)
 	var pose: Transform3D = Transform3D(aircraft.global_basis, point)
 	var look: AircraftDef = HomeSide.look(aircraft.definition)
 	wrecks.spawn(look.wreck_scene, pose, aircraft.flight.forward() * aircraft.flight.speed, look.team)
@@ -235,35 +244,48 @@ func _on_aircraft_destroyed(_killer: Node, aircraft: Aircraft) -> void:
 func _on_ground_unit_destroyed(_killer: Node, unit: GroundSite) -> void:
 	var point: Vector3 = unit.global_position
 	play(FxCatalog.EXP_GND_S, point)
-	_sound(SfxBank.EXP_GND_S, point)
+	sound(SfxBank.EXP_GND_S, point)
+	_unit_fires[unit] = fires.light(unit.wreck_position(), fire_size(unit.definition.collision_radius))
+
+
+## A unit that enters or leaves its pool is not a wreck any more.
+func _on_ground_unit_moved(_active: bool, unit: GroundSite) -> void:
+	if _unit_fires.has(unit):
+		fires.put_out(_unit_fires[unit])
+		_unit_fires.erase(unit)
+
+
+## Size of the fire of a unit of this radius (m): 1 for a tank, 2.4 for a factory.
+static func fire_size(radius: float) -> float:
+	return clampf(remap(radius, 4.0, 25.0, 1.0, 2.4), 0.9, 2.4)
 
 
 func _on_bomb_impact(at: Vector2, _weapon: WeaponDef, _hits: int) -> void:
 	var point: Vector3 = _on_ground(at)
 	play(FxCatalog.EXP_GND_M, point)
-	_sound(SfxBank.EXP_GND_M, point)
+	sound(SfxBank.EXP_GND_M, point)
 
 
 func _on_bomb_released(_ammo_left: int, aircraft: Aircraft) -> void:
-	_sound(SfxBank.BOMB_DROP, aircraft.flight.position)
+	sound(SfxBank.BOMB_DROP, aircraft.flight.position)
 
 
 func _on_missile_launched(_target: CombatTarget, aircraft: Aircraft) -> void:
 	var point: Vector3 = aircraft.flight.position
 	play(FxCatalog.MSL_LAUNCH, point)
-	_sound(SfxBank.MSL_LAUNCH, point)
+	sound(SfxBank.MSL_LAUNCH, point)
 
 
 func _on_sam_launched(_target: CombatTarget, site: SamSite) -> void:
 	var point: Vector3 = site.global_position + Vector3.UP * 3.0
 	play(FxCatalog.MSL_LAUNCH, point)
-	_sound(SfxBank.MSL_LAUNCH, point)
+	sound(SfxBank.MSL_LAUNCH, point)
 
 
 func _on_flares_released(_charges_left: int, _decoyed: int, aircraft: Aircraft) -> void:
 	var point: Vector3 = aircraft.flight.position
 	play(FxCatalog.FLARE, point)
-	_sound(SfxBank.FLARE, point)
+	sound(SfxBank.FLARE, point)
 
 
 func _on_shake_requested(amount: float) -> void:
@@ -274,6 +296,7 @@ func _on_shake_requested(amount: float) -> void:
 func _on_settings_changed(section: StringName, key: StringName, _value: Variant) -> void:
 	if section == &"accessibility" and key == &"reduce_flashes":
 		pool.set_quality(_setting_tier(), _setting_reduce_flashes())
+		fires.set_steady(pool.reduce_flashes)
 
 
 func _on_quality_tier_changed(_tier: QualityProfile.Tier) -> void:

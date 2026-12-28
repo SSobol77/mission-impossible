@@ -26,7 +26,8 @@ func _built(def: AircraftDef, draw_distance: float = 0.0) -> WeaponMounts:
 
 
 ## Every loadout of every aircraft shows what it flies: a missile per round on its own pylon, bombs inside the
-## bay, a barrel per barrel of the gun and a turret per turret.
+## bay (the Kestrel, a light dive bomber, has racks under the lower wing: M8-68),
+## a barrel per barrel of the gun and a turret per turret.
 func test_the_model_carries_exactly_the_arms_of_the_definition() -> void:
 	for base: AircraftDef in _aircraft():
 		var variants: Array[AircraftDef] = [base]
@@ -41,7 +42,7 @@ func test_the_model_carries_exactly_the_arms_of_the_definition() -> void:
 			assert_int(mounts.barrel_count()).override_failure_message(label).is_equal(gun.barrels)
 			assert_int(mounts.turrets.size()).override_failure_message(label).is_equal(def.turrets.size())
 			assert_bool(def.arms.internal_bay).override_failure_message(label).is_equal(
-				def.role == AircraftDef.Role.BOMBER
+				def.role == AircraftDef.Role.BOMBER and not String(def.id).contains("kestrel")
 			)
 
 
