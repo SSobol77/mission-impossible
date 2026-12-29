@@ -69,3 +69,29 @@ func test_ready_made_shape_is_added_at_its_place() -> void:
 	assert_array(Array(batch.points)).is_equal(Array(expected.points))
 	assert_array(Array(batch.colors)).is_equal(Array(expected.colors))
 	assert_array(Array(batch.indices)).is_equal(Array(expected.indices))
+
+
+func test_soft_shapes_fade_out_and_keep_their_width() -> void:
+	var batch: TriangleBatch = TriangleBatch.new()
+	batch.add_soft_line(Vector2.ZERO, Vector2(10.0, 0.0), 4.0, Color.WHITE)
+	assert_int(batch.triangle_count()).is_equal(6)
+	for i: int in batch.points.size():
+		var inside: bool = absf(batch.points[i].y) < 2.001
+		assert_float(batch.colors[i].a).is_equal(1.0 if inside else 0.0)
+		assert_float(absf(batch.points[i].y)).is_less_equal(2.0 + TriangleBatch.FEATHER)
+	batch.clear()
+	batch.add_soft_circle(Vector2.ZERO, 5.0, 12, Color.WHITE)
+	assert_int(batch.triangle_count()).is_equal(10 + 24)
+	assert_int(batch.points.size()).is_equal(batch.colors.size())
+	batch.clear()
+	batch.add_soft_ring(Vector2.ZERO, 5.0, 2.0, 16, Color.WHITE)
+	assert_int(batch.triangle_count()).is_equal(16 * 6)
+	for index: int in batch.indices:
+		assert_int(index).is_less(batch.points.size())
+
+
+func test_shaded_polygon_has_a_colour_per_corner() -> void:
+	var batch: TriangleBatch = TriangleBatch.new()
+	batch.add_rect(Rect2(0.0, 0.0, 1.0, 1.0), Color.GREEN)
+	batch.add_shaded_polygon([Vector2.ZERO, Vector2.RIGHT, Vector2.DOWN], [Color.RED, Color.BLUE, Color.WHITE])
+	assert_array(Array(batch.colors.slice(4))).is_equal([Color.RED, Color.BLUE, Color.WHITE])

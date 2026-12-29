@@ -69,46 +69,55 @@ func _layer(draw_part: Callable) -> Control:
 
 
 func _draw() -> void:
-	HorizonDial.draw_bezel(self)
+	var batch: TriangleBatch = TriangleBatch.new()
+	HorizonDial.add_bezel(batch)
 	var middle: Vector2 = Vector2.ONE * HorizonDial.SIDE * 0.5
 	for i: int in 50:
 		var side: Vector2 = Vector2.UP.rotated(TAU * i / 50.0)
 		var numbered: bool = i % 5 == 0
 		var from: float = HorizonDial.RADIUS - (17.0 if numbered else 11.0)
 		var color: Color = Color(UiFlightTheme.WHITE, 1.0 if numbered else 0.7)
-		draw_line(
-			middle + side * from, middle + side * (HorizonDial.RADIUS - 5.0), color, 2.5 if numbered else 1.5, true
+		batch.add_soft_line(
+			middle + side * from, middle + side * (HorizonDial.RADIUS - 5.0), 2.5 if numbered else 1.5, color
 		)
 		if numbered:
 			var text: String = str(i * 20)
 			var line: Vector2 = _texts.line(text, NUMBER_SIZE).get_size()
 			var at: Vector2 = middle + side * (HorizonDial.RADIUS - 34.0) - Vector2(0.0, line.y * 0.5)
-			_texts.draw(self, text, NUMBER_SIZE, at, UiFlightTheme.WHITE, 0.5)
+			_texts.add(text, NUMBER_SIZE, at, UiFlightTheme.WHITE, 0.5)
 	var title: String = tr("HUD_ALTITUDE")
 	var font_size: int = TITLE_SIZE
 	while font_size > 10 and _texts.line(title, font_size).get_size().x > 112.0:
 		font_size -= 1
-	_texts.draw(self, title, font_size, middle + Vector2(0.0, TITLE_Y), UiFlightTheme.WHITE, 0.5)
+	batch.submit(self)
+	_texts.add(title, font_size, middle + Vector2(0.0, TITLE_Y), UiFlightTheme.WHITE, 0.5)
+	_texts.flush(self)
 
 
 func _draw_value() -> void:
 	var middle: Vector2 = Vector2.ONE * HorizonDial.SIDE * 0.5 + Vector2(0.0, VALUE_Y)
 	var box: Rect2 = Rect2(middle - VALUE_BOX * 0.5, VALUE_BOX)
-	_value.draw_rect(box, Color(UiFlightTheme.DARK, 0.9))
-	_value.draw_rect(box, Color(UiFlightTheme.CYAN, 0.7), false, 1.5)
+	var batch: TriangleBatch = TriangleBatch.new()
+	batch.add_rect(box, Color(UiFlightTheme.DARK, 0.9))
+	batch.add_rect_outline(box.grow(0.75), 1.5, Color(UiFlightTheme.CYAN, 0.7))
+	batch.submit(_value)
 	var line: Vector2 = _texts.line(_text, VALUE_SIZE).get_size()
 	_texts.draw(_value, _text, VALUE_SIZE, middle - Vector2(0.0, line.y * 0.5), UiFlightTheme.WHITE, 0.5)
 
 
 ## Points up; the hub is the origin.
 func _draw_hand() -> void:
-	var shape: PackedVector2Array = [
-		Vector2(0, -HAND), Vector2(4.5, -HAND + 16), Vector2(3, 0), Vector2(5, 24), Vector2(-5, 24), Vector2(-3, 0)
+	var blade: PackedVector2Array = [
+		Vector2(0, -HAND), Vector2(4.5, -HAND + 16), Vector2(3, 0), Vector2(-3, 0), Vector2(-4.5, -HAND + 16)
 	]
-	shape.append(Vector2(-4.5, -HAND + 16))
-	var rim: PackedVector2Array = shape.duplicate()
-	rim.append(shape[0])
-	_hand.draw_polyline(rim, Color(UiFlightTheme.DARK, 0.85), 4.0, true)
-	_hand.draw_colored_polygon(shape, Color(0.86, 0.97, 1.0))
-	_hand.draw_circle(Vector2.ZERO, 9.0, Color(UiFlightTheme.DARK, 1.0), true, -1.0, true)
-	_hand.draw_circle(Vector2.ZERO, 5.5, UiFlightTheme.METAL, true, -1.0, true)
+	var tail: PackedVector2Array = [Vector2(3, 0), Vector2(5, 24), Vector2(-5, 24), Vector2(-3, 0)]
+	var rim: PackedVector2Array = blade.slice(0, 2)
+	rim.append_array(tail)
+	rim.append(blade[4])
+	var batch: TriangleBatch = TriangleBatch.new()
+	batch.add_soft_polyline(rim, 4.0, Color(UiFlightTheme.DARK, 0.85), true)
+	batch.add_polygon(blade, Color(0.86, 0.97, 1.0))
+	batch.add_polygon(tail, Color(0.86, 0.97, 1.0))
+	batch.add_soft_circle(Vector2.ZERO, 9.0, 24, UiFlightTheme.DARK)
+	batch.add_soft_circle(Vector2.ZERO, 5.5, 24, UiFlightTheme.METAL)
+	batch.submit(_hand)

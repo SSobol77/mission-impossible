@@ -26,6 +26,8 @@ var photo_plate: PilotSwitch = PilotSwitch.new(InputActions.PHOTO, "HUD_PHOTO")
 
 var _pictures: Dictionary[String, Texture2D] = {}
 var _since: float = 1.0
+var _plate: StyleBox
+var _texts: TextCache
 
 
 func _init() -> void:
@@ -46,6 +48,30 @@ func _init() -> void:
 
 func _ready() -> void:
 	Settings.settings_changed.connect(_on_setting_changed)
+	_plate = get_theme_stylebox(&"panel", UiFlightTheme.GLASS)
+	_texts = TextCache.new(get_theme_font(&"font", UiFlightTheme.VALUE))
+	for part: PilotSwitch in _parts():
+		part.changed.connect(queue_redraw)
+		part.item_rect_changed.connect(queue_redraw)
+		part.visibility_changed.connect(queue_redraw)
+
+
+func _parts() -> Array[PilotSwitch]:
+	return [view_switch, weapon_switch, photo_plate, assist_switch]
+
+
+## All plates, then all shapes, pictograms and texts: the same kind of thing on several plates costs one draw call.
+func _draw() -> void:
+	var shown: Array[PilotSwitch] = _parts().filter(func(part: PilotSwitch) -> bool: return part.visible)
+	var batch: TriangleBatch = TriangleBatch.new()
+	for part: PilotSwitch in shown:
+		draw_style_box(_plate, part.get_rect())
+		part.add_shapes(batch, _texts)
+		part.add_texts(_texts)
+	batch.submit(self)
+	for part: PilotSwitch in shown:
+		part.draw_picture(self)
+	_texts.flush(self)
 
 
 ## One above the other, or side by side over `width` units; the camera plate stands above them.

@@ -15,6 +15,8 @@ extends Node
 signal tier_changed(tier: QualityProfile.Tier)
 
 const TABLE_PATH: String = "res://content/platform/quality_tiers.tres"
+## Lighter values of the same tiers in the slim version (M8-82).
+const SLIM_TABLE_PATH: String = "res://content/platform/quality_slim.tres"
 const SETTING_NAMES: Array[StringName] = [&"low", &"medium", &"high"]
 ## Frame cap of the battery saver (`graphics/battery_saver`, M6-07).
 const BATTERY_SAVER_FPS: int = 30
@@ -31,8 +33,11 @@ var _session_tier: int = -1
 
 
 func _ready() -> void:
-	table = load(TABLE_PATH) as QualityTable
-	assert(table != null and table.validate().is_empty(), "Quality: invalid %s" % TABLE_PATH)
+	var path: String = SLIM_TABLE_PATH if SlimBuild.is_active() else TABLE_PATH
+	table = load(path) as QualityTable
+	assert(table != null and table.validate().is_empty(), "Quality: invalid %s" % path)
+	if SlimBuild.is_active():
+		SlimBuild.lighten_shaders()
 	_rendering_method = RenderingServer.get_current_rendering_method()
 	ensure_detected()
 	_tier = _resolved_tier()
@@ -139,6 +144,7 @@ func apply_frame_cap() -> void:
 
 static func apply_to_viewport(viewport: Viewport, profile: QualityProfile) -> void:
 	viewport.scaling_3d_scale = profile.render_scale
+	viewport.mesh_lod_threshold = SlimBuild.MESH_LOD_PIXELS if SlimBuild.is_active() else 1.0
 	viewport.msaa_3d = profile.msaa as Viewport.MSAA
 	viewport.anisotropic_filtering_level = profile.anisotropy as Viewport.AnisotropicFiltering
 
@@ -158,6 +164,9 @@ func _resolved_tier() -> QualityProfile.Tier:
 	# Headless runs (tests, simulations) ignore a detection result stored by a windowed run, so
 	# `auto` is MEDIUM there on every machine.
 	var detected: StringName = &"" if DisplayServer.get_name() == "headless" else _setting(&"detected_tier")
+	# The slim version always starts at its lowest tier; the player can raise it in the settings.
+	if SlimBuild.is_active():
+		detected = SETTING_NAMES[QualityProfile.Tier.LOW]
 	return resolve_tier(_setting(&"quality_tier"), detected, _rendering_method)
 
 

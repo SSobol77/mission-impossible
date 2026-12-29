@@ -37,6 +37,8 @@ python3 tools/gen_invalid_fixtures.py [--check]  # one-defect fixtures for the v
 python3 -m unittest tests.tools.test_linux_installer   # M8-02 user-local installer contract (packaging/linux/)
 ./tools/build_flatpak.sh [--install]  # M8-01 Flatpak bundle from build/linux (after export_linux.sh; needs flatpak-builder, Flathub; icons from assets/branding)
 ./tools/export_android.sh             # Android arm64 debug APK (needs JDK 17, SDK build-tools, templates)
+./tools/export_linux.sh --slim; ./tools/export_android.sh --slim  # M8-82 Skies of Clans Lite for old computers and phones (docs/07 §6.2)
+xvfb-run -a godot --rendering-driver opengl3 --path . res://tools/bake_slim_ground.tscn  # M8-82 ground pictures of the slim version (assets/env/slim); run after changing a terrain or a ground shader; BAKE_TERRAINS=ash_coast
 ./tools/export_android_release.sh [--ci-test-key]  # signed Android App Bundle (Gradle, preset "Android Release"); key from GODOT_ANDROID_KEYSTORE_RELEASE_*, docs/08 §6
 ./tools/export_ios.sh [--unsigned|--simulator]   # macOS only: Xcode project (preset "iOS") -> unsigned archive, signed IPA (IOS_TEAM_ID, IOS_PROVISIONING_PROFILE_UUID) or iOS Simulator .app, docs/08 §7
 tools/ios_simulator_smoke.sh build/ios/simulator/sky-clans.app /tmp/sim iphone ipad   # macOS only: start + main menu on iPhone/iPad simulators (CI: test-ios-simulator.yml, docs/09 §7)

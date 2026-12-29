@@ -185,6 +185,25 @@ LOW now spends about 30 on the HUD, 20 on the map and up to 14 on effects. The p
 runtime governor so that the requested tier is measured. These are software-renderer counts; the
 frame-time budgets still have to be confirmed on the phone AVDs (§7).
 
+### 6.2 Slim version (M8-82)
+
+A separate product for hardware below §1, from the same code. `SlimBuild.is_active()` is true with the export feature `slim` or the argument `-- --slim`.
+
+| Part | Slim version | Where |
+|------|--------------|-------|
+| Ground | one 4096 px picture per terrain, baked from the full shader | `SlimGround`, `tools/bake_slim_ground.tscn`, `assets/env/slim/` |
+| Shaders | ground, photo ground, surfaces and trees get simple code when the game starts; water does not move | `SlimBuild.lighten_shaders()` |
+| Woods | 6 + 4 trees per patch, no bushes | `MapWoods` |
+| Models | simpler model at 0.3 of the usual distance (aircraft), from 60 m (ground units) | `Aircraft`, `GroundBattleView` |
+| Settings | first run always LOW from `content/platform/quality_slim.tres`: 3D scale 0.5, 30 fps, 10 emitters | `Quality` |
+| Renderer, sound | Compatibility (OpenGL); 60 ms output latency | `project.godot` (`.slim` overrides) |
+
+Run `tools/bake_slim_ground.tscn` again after a change of a terrain or its ground shader. Gameplay, physics and missions are the same.
+
+Benchmark mission, LOW, 960x540, software rendering (relative numbers only, no old card was measured): 43 ms per frame against 73 to 77 ms, primitives
+80k against 119k. Draw calls stay at 172 to 191, above the budget of 100; the flight instruments take 88 of them (288 before the batching, which the
+full version uses too).
+
 ## 7. Measurement procedure
 
 1. Release export (or the debug APK on the emulator). Recording: the user argument

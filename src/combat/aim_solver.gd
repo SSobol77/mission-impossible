@@ -142,14 +142,15 @@ static func pick_target(
 	var best_angle: float = INF
 	var best_dist: float = INF
 	for target: CombatTarget in targets:
-		if not target.is_alive() or not Team.is_hostile(muzzle.team, target.team()):
-			continue
-		if shooter_id != 0 and target.owner_id() == shooter_id:
+		# Most units are out of range, so the cheapest check comes first (M8-82).
+		var dist: float = target.ground_pos.distance_to(muzzle.origin)
+		if dist > max_range:
 			continue
 		if (target.is_ground and not weapon.hits_ground) or (not target.is_ground and not weapon.hits_air):
 			continue
-		var dist: float = target.ground_pos.distance_to(muzzle.origin)
-		if dist > max_range:
+		if not target.is_alive() or not Team.is_hostile(muzzle.team, target.team()):
+			continue
+		if shooter_id != 0 and target.owner_id() == shooter_id:
 			continue
 		var dir: Vector3 = aim_direction(muzzle, weapon, target)
 		var flat: Vector2 = flat_of(dir)

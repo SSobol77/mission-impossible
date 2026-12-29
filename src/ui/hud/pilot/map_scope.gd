@@ -71,7 +71,8 @@ func _draw_ground(centre: Vector2, radius: float) -> void:
 		var text: String = tr(CompassBand.LETTERS[i * 2])
 		var line: Vector2 = _texts.line(text, LETTER_SIZE).get_size()
 		var at: Vector2 = centre + side * (radius + 15.0) - Vector2(0.0, line.y * 0.5)
-		_texts.draw(self, text, LETTER_SIZE, at, UiFlightTheme.WHITE, 0.5)
+		_texts.add(text, LETTER_SIZE, at, UiFlightTheme.WHITE, 0.5)
+	_texts.flush(self)
 
 
 func _add_background(centre: Vector2, radius: float) -> void:

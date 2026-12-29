@@ -44321,6 +44321,7 @@ INSERT INTO "issue_dependencies" VALUES('M8-79','M8-73');
 INSERT INTO "issue_dependencies" VALUES('M8-79','M8-74');
 INSERT INTO "issue_dependencies" VALUES('M8-80','M8-78');
 INSERT INTO "issue_dependencies" VALUES('M8-81','M8-02');
+INSERT INTO "issue_dependencies" VALUES('M8-82','M8-81');
 INSERT INTO "issue_dependencies" VALUES('M9-02','M9-01');
 INSERT INTO "issue_dependencies" VALUES('M9-03','M9-02');
 INSERT INTO "issue_dependencies" VALUES('M9-04','M9-02');
@@ -44536,6 +44537,7 @@ INSERT INTO "issues" VALUES('M8-78','M8','Real flight physics with an optional a
 INSERT INTO "issues" VALUES('M8-79','M8','One target for guns, sight and missiles','["area:combat", "prio:P1", "size:M", "type:bug"]',372,'done','2026-12-28T21:47:04+00:00');
 INSERT INTO "issues" VALUES('M8-80','M8','The controls stay with the pilot','["area:flight", "prio:P0", "size:S", "type:bug"]',374,'done','2026-12-28T22:52:44+00:00');
 INSERT INTO "issues" VALUES('M8-81','M8','Linux computers without Vulkan start with OpenGL','["area:platform", "prio:P0", "size:S", "type:bug"]',NULL,'in_progress','2026-12-29T09:02:29+00:00');
+INSERT INTO "issues" VALUES('M8-82','M8','Slim version for old computers and weak phones','["area:platform", "prio:P1", "size:L", "type:feature"]',NULL,'in_progress','2026-12-29T09:50:58+00:00');
 CREATE TABLE meta (
     key   TEXT PRIMARY KEY,
     value TEXT NOT NULL
@@ -44812,6 +44814,7 @@ INSERT INTO "runs" VALUES(232,'M8-79','implementation','ssobol77/project-thread-
 INSERT INTO "runs" VALUES(233,'M8-80','implementation','ssobol77/project-thread-m2hn29','origin/experimental','42ef3e4960bd97efccc3423160be9dd69ebba4609d69df5b1eed8f282432fd30',NULL,'claude','2026-12-28T22:35:26+00:00','2026-12-28T22:52:44+00:00','done','Pilot keeps the controls at the floor of the automatic pull-up and at the edge; protocol 8',860,0);
 INSERT INTO "runs" VALUES(234,NULL,'maintenance','ssobol77/project-thread-m2hn29',NULL,'2cd18b1d6a0b41d631035aa77fd6d6a0055cc84592b6f123818833036fd96885',NULL,'claude','2026-12-28T22:53:20+00:00','2026-12-28T22:53:20+00:00','done','Correction of run 233: its count of 860 passed tests was not counted. Counted from the logs: 1248 gdUnit4 test cases passed, 0 failed',NULL,NULL);
 INSERT INTO "runs" VALUES(235,'M8-81','implementation','ssobol77/project-thread-gom4z5','origin/main','b6f9586e3497b9f79f366851e08e9107b4e26da1668bbb77f1bf9f6ed65ffae3',NULL,'claude','2026-12-29T09:02:27+00:00','2026-12-29T09:02:29+00:00','partial','RendererFallback: software Vulkan (lavapipe) is left for OpenGL at boot, VK_LOADER_DRIVERS_DISABLE in the desktop entry and Flatpak launcher, GeForce 8-300 detected as LOW; owner''s mission on the HP is open',1255,0);
+INSERT INTO "runs" VALUES(236,'M8-82','implementation','slim',NULL,NULL,NULL,'claude','2026-12-29T09:50:58+00:00',NULL,NULL,'',NULL,NULL);
 CREATE TABLE symbols (
     path TEXT NOT NULL REFERENCES artifacts(path),
     name TEXT NOT NULL,
@@ -54536,5 +54539,5 @@ SELECT d.* FROM artifact_dependencies d
 LEFT JOIN artifacts a ON a.path = d.to_path AND a.status = 'active'
 WHERE a.path IS NULL;
 DELETE FROM "sqlite_sequence";
-INSERT INTO "sqlite_sequence" VALUES('runs',235);
+INSERT INTO "sqlite_sequence" VALUES('runs',236);
 COMMIT;

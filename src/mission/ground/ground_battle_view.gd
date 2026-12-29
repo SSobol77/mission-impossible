@@ -26,6 +26,8 @@ const HULL_SIZE: Dictionary[GroundUnitDef.Kind, Vector3] = {
 
 ## Distance from the camera (m) from which the lighter models are drawn.
 const FAR_M: float = 220.0
+## The same in the slim version (M8-82).
+const SLIM_FAR_M: float = 60.0
 const LOOKS_MAX: int = 16
 const WRECKS_MAX: int = 18
 ## Metres from the middle of the lane to a wreck, and how far it is turned out of its direction (radians).
@@ -53,6 +55,7 @@ class Wreck:
 	var stand: Transform3D
 
 
+var far_m: float = SLIM_FAR_M if SlimBuild.is_active() else FAR_M
 var battle: GroundBattle
 ## Units drawn in the last frame (all layers).
 var drawn_count: int = 0
@@ -145,7 +148,7 @@ func refresh(fraction: float, eye: Vector3) -> void:
 		var d2: float = stand.origin.distance_squared_to(eye) if cull else 0.0
 		if d2 > max_d2:
 			continue
-		var far: bool = d2 > FAR_M * FAR_M and not def.far_models.is_empty()
+		var far: bool = d2 > far_m * far_m and not def.far_models.is_empty()
 		var layer: Layer = _layers.get(_layer_key(battle.slot_team(slot), def, slot % def.look_count(), far))
 		if layer == null or layer.count >= layer.node.multimesh.instance_count:
 			continue
@@ -206,7 +209,7 @@ func _refresh_wrecks(eye: Vector3, max_d2: float) -> void:
 		var d2: float = wreck.stand.origin.distance_squared_to(eye) if eye.is_finite() else 0.0
 		if d2 > max_d2:
 			continue
-		var far: bool = d2 > FAR_M * FAR_M and not wreck.def.far_models.is_empty()
+		var far: bool = d2 > far_m * far_m and not wreck.def.far_models.is_empty()
 		var layer: Layer = _layers.get(_layer_key(wreck.team, wreck.def, wreck.look, far))
 		if layer == null:
 			continue
