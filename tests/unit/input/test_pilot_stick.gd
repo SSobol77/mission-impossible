@@ -33,6 +33,25 @@ func test_the_curve_has_no_step_and_never_falls() -> void:
 		last = out
 
 
+func test_the_dead_zone_is_a_circle_and_keeps_the_direction() -> void:
+	var curve: StickCurveDef = PilotStick.GAMEPAD
+	var straight: StickCurveDef = curve.duplicate() as StickCurveDef
+	straight.expo = Vector3.ZERO
+	assert_vector(curve.shape_stick(Vector2(0.06, 0.07))).is_equal(Vector2.ZERO)
+	var out: Vector2 = straight.shape_stick(Vector2(0.3, 0.6))
+	assert_float(out.y / out.x).is_equal_approx(2.0, 0.0001)
+	# An axis alone keeps its own curve, a square corner reaches both stops.
+	assert_float(curve.shape_stick(Vector2(-1.0, 0.0)).x).is_equal_approx(-1.0, 0.0001)
+	assert_vector(curve.shape_stick(Vector2(1.0, 1.0))).is_equal_approx(Vector2.ONE, Vector2.ONE * 0.0001)
+
+
+func test_the_calibrations_are_those_of_the_specification() -> void:
+	assert_vector(PilotStick.FLIGHT_STICK.dead_zone).is_equal(Vector3(0.02, 0.02, 0.04))
+	assert_vector(PilotStick.FLIGHT_STICK.expo).is_equal(Vector3(0.4, 0.25, 0.5))
+	assert_vector(PilotStick.GAMEPAD.dead_zone).is_equal(Vector3(0.1, 0.1, 0.12))
+	assert_vector(PilotStick.GAMEPAD.expo).is_equal(Vector3(0.5, 0.4, 0.55))
+
+
 func test_the_calibrations_are_valid() -> void:
 	assert_array(PilotStick.FLIGHT_STICK.validate()).is_empty()
 	assert_array(PilotStick.GAMEPAD.validate()).is_empty()

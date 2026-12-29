@@ -34,6 +34,9 @@ const PROPELLER_FULL: float = 0.6
 const JET_FALL: float = 0.35
 ## Slip angle that full rudder holds, rad.
 const RUDDER_SLIP: float = 0.21
+## The same shares for the real scale, whose lift curve has to peak at the given lift.
+const REAL_SEPARATION_BEGIN: float = 0.97
+const REAL_PROPELLER_FULL: float = 0.7
 
 var mass: float
 var area: float
@@ -57,17 +60,29 @@ var fin_lift: float
 var wing_ahead: float
 var aileron: float
 var rudder: float
+## Effect of the elevator as a share of turning the whole tailplane.
+var elevator: float = 1.0
+var elevator_gearing: float = 0.0
+## Setting of the tailplane (rad). The real scale is trimmed for cruising flight with the elevator in the middle.
+var tail_set: float = 0.0
+## Yaw moment coefficient (moment by dynamic pressure) of the fixed rudder tab against the propeller in cruising flight.
+var rudder_tab: float = 0.0
 ## Side force and yawing moment of the fuselage.
 var body_side: float
+var body_turn: float
 ## Moments of inertia around right, up and back.
 var inertia: Vector3
 ## Full power as a thrust (N) at the top speed.
 var top_thrust: float
 ## Speed at which the propeller stops gaining thrust.
 var static_speed: float
+var _is_real_scale: bool = false
 
 
-func _init(def: AircraftDef, shape: AirframeDef) -> void:
+func _init(def: AircraftDef, shape: AirframeDef, profile: FlightProfileDef = null) -> void:
+	if profile != null:
+		_take_profile(def, shape, profile)
+		return
 	area = shape.wing_area
 	chord = shape.mean_chord()
 	corner_speed = def.cruise_speed
@@ -88,6 +103,42 @@ func _init(def: AircraftDef, shape: AirframeDef) -> void:
 	inertia = Vector3(radii.y * radii.y, radii.z * radii.z, radii.x * radii.x) * mass
 
 
+## Real scale (docs/17 §8): mass and coefficients are given; the surfaces are sized so that they have the derivatives
+## of the profile. `shape` = `profile.airframe(...)`.
+func _take_profile(def: AircraftDef, shape: AirframeDef, profile: FlightProfileDef) -> void:
+	_is_real_scale = true
+	area = profile.wing_area()
+	chord = profile.mean_chord()
+	mass = profile.mass
+	# Around right, up and back.
+	inertia = Vector3(profile.inertia.y, profile.inertia.z, profile.inertia.x)
+	slope = profile.lift_slope
+	incidence = profile.lift_zero / slope
+	parasite = profile.drag_zero
+	induced = profile.drag_induced
+	corner_speed = def.cruise_speed
+	load_limit = 0.5 * SEA_LEVEL_DENSITY * corner_speed * corner_speed * area * profile.lift_max / (mass * GRAVITY)
+	static_speed = def.cruise_speed * REAL_PROPELLER_FULL
+	top_thrust = level_drag(def.max_speed)
+	var arm: float = shape.tail_arm
+	tail_lift = -profile.pitch_damping * area * chord * chord / (2.0 * arm * arm)
+	wing_ahead = (tail_lift * arm * (1.0 - DOWNWASH) + profile.pitch_by_attack * area * chord) / (area * slope)
+	# `lift_max` belongs to the whole trimmed aircraft: the tail carries the share that balances the wing.
+	critical = profile.lift_max / (slope * (1.0 + wing_ahead / arm))
+	begin = critical * REAL_SEPARATION_BEGIN
+	end = begin + deg_to_rad(shape.stall_width_deg)
+	elevator_gearing = profile.elevator_gearing
+	elevator = profile.pitch_by_elevator * area * chord / (tail_lift * arm)
+	fin_lift = -profile.yaw_damping * area * shape.span * shape.span / (2.0 * arm * arm)
+	body_side = maxf(-profile.side_by_slip * area - fin_lift, 0.05 * area)
+	body_turn = (fin_lift * arm - profile.yaw_by_slip * area * shape.span) / body_side
+	rudder = profile.yaw_by_rudder * deg_to_rad(profile.rudder_deg) * area * shape.span / (fin_lift * arm)
+	var power: float = 0.0
+	for i: int in range(FIRST_AILERON, STATIONS.size()):
+		power += WIDTHS[i] * STATIONS[i] * shape.span * 0.5
+	aileron = profile.roll_by_aileron * deg_to_rad(profile.aileron_deg) * shape.span / (slope * power)
+
+
 ## Drag of steady level flight at sea level, N.
 func level_drag(speed: float) -> float:
 	var q: float = 0.5 * SEA_LEVEL_DENSITY * speed * speed * area
@@ -97,6 +148,8 @@ func level_drag(speed: float) -> float:
 
 ## Thrust at full power and `speed`, as a share of that at the top speed.
 func thrust_shape(shape: AirframeDef, speed: float, top_speed: float) -> float:
+	if _is_real_scale and shape.engine == AirframeDef.EngineKind.JET:
+		return maxf(0.6, 1.0 - 0.08 * speed / top_speed) / 0.92
 	if shape.engine == AirframeDef.EngineKind.JET:
 		return pow(top_speed / maxf(speed, 10.0), JET_FALL)
 	return propeller_shape(top_speed) / propeller_shape(speed)
@@ -104,6 +157,8 @@ func thrust_shape(shape: AirframeDef, speed: float, top_speed: float) -> float:
 
 ## A propeller turns power into thrust like 1 / speed; near standstill the blades stall and the thrust levels off.
 func propeller_shape(speed: float) -> float:
+	if _is_real_scale:
+		return sqrt(speed * speed + static_speed * static_speed)
 	return pow(speed * speed * speed * speed + static_speed * static_speed * static_speed * static_speed, 0.25)
 
 
@@ -136,5 +191,6 @@ func _solve_controls(def: AircraftDef, shape: AirframeDef) -> void:
 			power += WIDTHS[i] * arm
 	aileron = deg_to_rad(def.roll_rate) / def.cruise_speed * damping / power
 	body_side = area * 0.35
-	var destabilising: float = body_side * shape.length * 0.03
+	body_turn = shape.length * 0.03
+	var destabilising: float = body_side * body_turn
 	rudder = RUDDER_SLIP * (1.0 - destabilising / (fin_lift * shape.tail_arm))

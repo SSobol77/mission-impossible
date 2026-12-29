@@ -270,6 +270,7 @@ func _assistant() -> void:
 	var held: Array[float] = [0.0]
 	fly(turn, 8.0, func() -> void: held[0] = maxf(held[0], maxf(physics.stall_left, physics.stall_right)))
 	_add("assistant: separated flow in a turn", held[0], 0.0, 0.3)
+	_add("assistant: turn / sheet", flight.turn_rate / def.turn_rate_limit(flight.speed), 0.88, 1.03)
 	_add("assistant: height in a turn (m)", absf(flight.position.y - START_HEIGHT), 0.0, 25.0)
 	var level: ControlIntent = intent(0.0, 0.0)
 	level.assist = true
@@ -288,11 +289,13 @@ func _loads() -> void:
 	_add("mass + 20 %: turn / turn before", _hardest_turn() / turn, 0.7, 0.92)
 	start("balance ahead")
 	# Centre of gravity 5 % of the chord further ahead and nobody trims: the nose falls.
+	physics.prepare(flight, true)
+	var before: float = flight.pitch
 	physics.sizing.wing_ahead -= 0.05 * physics.sizing.chord
 	var free: ControlIntent = intent(0.0, 0.0)
 	free.by_hand = true
 	fly(free, 2.0)
-	_add("balance 5 % ahead: pitch after 2 s (deg)", flight.pitch, -60.0, -1.0)
+	_add("balance 5 % ahead: pitch change in 2 s (deg)", flight.pitch - before, -60.0, -1.0)
 	start("altitude")
 	_place(3000.0)
 	fly(intent(0.0, 0.0), 1.0)

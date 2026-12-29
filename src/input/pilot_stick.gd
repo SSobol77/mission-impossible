@@ -16,6 +16,8 @@ const KEY_PULL: float = 0.9
 const KEY_PULL_BY_HAND: float = 0.78
 ## Way of the trim wheel per second.
 const TRIM_RATE: float = 0.4
+## Rudder keys move the pedals this much slower than the others the stick.
+const KEY_PEDALS: float = 1.17
 ## The third axis of a flight stick is taken for its twist after it was seen this close to the middle: on some devices
 ## it is a lever, which would hold the rudder for ever.
 const TWIST_REST: float = 0.15
@@ -48,10 +50,10 @@ func apply(intent: ControlIntent, delta: float) -> void:
 	for axis: int in 3:
 		if raw[axis] != 0.0:
 			_keyed[axis] = keys[axis] != 0.0
-		if _keyed[axis]:
-			wanted[axis] = raw[axis]
-		else:
-			wanted[axis] = StickCurveDef.shape(raw[axis], curve.dead_zone[axis], curve.expo[axis])
+	var hand: Vector2 = curve.shape_stick(Vector2(0.0 if _keyed[0] else raw.x, 0.0 if _keyed[1] else raw.y))
+	wanted.x = raw.x if _keyed[0] else hand.x
+	wanted.y = raw.y if _keyed[1] else hand.y
+	wanted.z = raw.z if _keyed[2] else curve.shape_pedals(raw.z)
 	if _keyed[0] and wanted.z == 0.0 and not intent.assist:
 		wanted.x = minf(wanted.x, KEY_PULL_BY_HAND if intent.by_hand else KEY_PULL)
 	_smooth(intent, wanted, curve, delta)
@@ -71,6 +73,8 @@ func _smooth(intent: ControlIntent, wanted: Vector3, curve: StickCurveDef, delta
 	var times: Vector3 = Vector3.ZERO
 	for axis: int in 3:
 		times[axis] = by_key if _keyed[axis] else curve.filter_s[axis]
+	if _keyed[2]:
+		times.z *= KEY_PEDALS
 	var pitch_and_roll: Vector2 = _smoothers[0].follow(Vector2(wanted.y, wanted.x), Vector2(times.y, times.x), delta)
 	intent.steer.x = pitch_and_roll.x
 	intent.pitch = pitch_and_roll.y

@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="FlightProfileDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/flight_profile_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+aircraft_id = &"red_fighter_t1"
+status = 1
+span = 10.0
+aspect_ratio = 5.8
+mass = 2514.68
+inertia = Vector3(14484.53, 5400.87, 18805.23)
+lift_zero = 0.0917
+lift_slope = 4.9
+lift_max = 1.46
+drag_zero = 0.036
+drag_induced = 0.08
+pitch_by_attack = -0.72
+pitch_damping = -8.0
+yaw_by_slip = 0.1
+yaw_damping = -0.2
+side_by_slip = -0.65
+roll_by_aileron = 0.3245
+pitch_by_elevator = 0.6734
+yaw_by_rudder = 0.0676
+aileron_deg = 22.0
+elevator_up_deg = 25.0
+elevator_down_deg = 20.0
+elevator_gearing = 0.5
+rudder_deg = 25.0
+surface_rate_deg_s = 110.0
+engine = 0
+spool_time = 0.4

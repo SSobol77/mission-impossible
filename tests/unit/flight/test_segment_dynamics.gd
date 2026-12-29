@@ -130,8 +130,10 @@ func test_by_hand_power_and_trim_move_the_nose() -> void:
 	var bank: float = _fm.bank
 	assert_float(absf(bank)).is_greater(0.5)
 	_use(FIGHTER)
-	_fly(_intent(0.0, 0.0, false, 1.0), 3.0)
-	assert_float(absf(_fm.bank)).is_less(absf(bank))
+	var cruising: ControlIntent = _intent(0.0, 0.0)
+	cruising.by_hand = true
+	_fly(cruising, 3.0)
+	assert_float(absf(_fm.bank)).is_less(absf(bank) * 0.5)
 	_use(FIGHTER)
 	free = _intent(0.0, 0.0)
 	free.by_hand = true
@@ -152,6 +154,14 @@ func test_assistant_never_stalls_and_levels_the_wings() -> void:
 		_fly(_intent(0.0, 0.0, true), 10.0)
 		assert_float(absf(_fm.bank)).is_less(1.0)
 		assert_float(start).is_greater(0.0)
+
+
+func test_assistant_turns_as_fast_as_asked() -> void:
+	for steer: float in [0.3, 0.6, 1.0]:
+		_use(FIGHTER)
+		_fly(_intent(steer, 0.0, true), 6.0)
+		var wanted: float = steer * _def.turn_rate_limit(_fm.speed)
+		assert_float(_fm.turn_rate).is_equal_approx(wanted, wanted * 0.04)
 
 
 func test_assistant_recovers_from_every_attitude() -> void:

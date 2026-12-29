@@ -204,6 +204,10 @@ Benchmark mission, LOW, 960x540, software rendering (relative numbers only, no o
 80k against 119k. Draw calls stay at 172 to 191, above the budget of 100; the flight instruments take 88 of them (288 before the batching, which the
 full version uses too).
 
+### 6.3 Flight of the slim version (M8-83, M8-84)
+
+@@COST@@
+
 ## 7. Measurement procedure
 
 1. Release export (or the debug APK on the emulator). Recording: the user argument

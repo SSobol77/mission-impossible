@@ -30,6 +30,8 @@
   (automatic trim and feet, the wing can stall) and Simulation (trim wheel on PageUp = nose down / PageDown = nose up, own rudder).
   Keys pull to the edge of the stall; pull and rudder together stall the wing and start a spin. The aircraft shakes and the wind
   roars before a stall. A spin ends with released stick and rudder against it. The twist of a flight stick is the rudder.
+  Simulation has the real scale (M8-84, docs/17 §8): turns of about 11 deg/s, the lever is engine power, and the aircraft stalls when it gets slow.
+  In all three levels flight sticks and gamepads use the curves of `content/input/` instead of the settings below.
 - **Smooth stick (M8-72, `StickSmoother`):** turn and climb of a pilot follow the key, stick, finger or mouse like a critically damped
   spring: soft start, no overshoot, 65 % of the time on the way back. A held key reaches 90 % of the turn after about 0.6 s, a tap of a
   tenth of a second stays below a third. Settings → Controls → "Smoothness of the controls" (`controls/stick_smoothing`, 0 = direct, 1 =

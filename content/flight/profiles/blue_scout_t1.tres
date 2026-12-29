@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="FlightProfileDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/flight_profile_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+aircraft_id = &"blue_scout_t1"
+status = 1
+span = 18.0
+aspect_ratio = 6.0
+mass = 11058.04
+inertia = Vector3(206369.6, 71904.91, 263893.53)
+lift_zero = 0.2096
+lift_slope = 4.8
+lift_max = 1.55
+drag_zero = 0.046
+drag_induced = 0.078
+pitch_by_attack = -0.72
+pitch_damping = -8.0
+yaw_by_slip = 0.1
+yaw_damping = -0.2
+side_by_slip = -0.65
+roll_by_aileron = 0.5839
+pitch_by_elevator = 0.8185
+yaw_by_rudder = 0.0758
+aileron_deg = 20.0
+elevator_up_deg = 24.0
+elevator_down_deg = 18.0
+elevator_gearing = 0.5
+rudder_deg = 24.0
+surface_rate_deg_s = 95.0
+engine = 0
+spool_time = 0.4

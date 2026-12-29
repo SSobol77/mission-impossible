@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="AircraftDef" load_steps=8 format=3]
+[gd_resource type="Resource" script_class="AircraftDef" load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://src/data/aircraft_def.gd" id="1_def"]
 [ext_resource type="Resource" path="res://content/abilities/mark_scout.tres" id="2_mark"]
@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" path="res://assets/aircraft/blue/stork_t1/ac_blu_stork_t1_wreck.glb" id="wreck_model"]
 [ext_resource type="Resource" path="res://content/arms/blue_stork_t1.tres" id="arms"]
 [ext_resource type="Resource" path="res://content/airframes/stork_t1.tres" id="airframe"]
+[ext_resource type="Resource" path="res://content/flight/profiles/blue_stork_t1.tres" id="flight_profile"]
 
 [resource]
 script = ExtResource("1_def")
@@ -42,6 +43,7 @@ climb_rate = 95.0
 climb_response_time = 0.22
 roll_rate = 110.0
 airframe = ExtResource("airframe")
+flight_profile = ExtResource("flight_profile")
 max_hp = 50
 armor = 0
 collision_radius = 6.0

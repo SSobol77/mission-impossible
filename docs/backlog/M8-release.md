@@ -1140,8 +1140,8 @@ depends: M8-83
 recommended there: turns that fit gravity belong to the level Simulation only, the other levels keep the turn rates of the game. Slim version on computers only.
 
 **Acceptance criteria**
-- [ ] One flight profile per crewed aircraft (30) with mass, polar, derivatives, surfaces and engine; validated, drones have none.
-- [ ] The level Simulation flies these profiles on the same solver; the slowest speed is a stall, not a limit.
-- [ ] A runner flies the cases F01-F16, S01-S10 and D01-D04 (530) and reports expectation, value and PASS, FAIL or BLOCKED; no case is skipped silently.
-- [ ] Curves per device as in the specification; the mouse and the keys have their own.
+- [x] One flight profile per crewed aircraft (30) with mass, polar, derivatives, surfaces and engine; validated, drones have none.
+- [x] The level Simulation flies these profiles on the same solver; the slowest speed is a stall, not a limit.
+- [x] A runner flies the cases F01-F16, S01-S10 and D01-D04 (530) and reports expectation, value and PASS, FAIL or BLOCKED; no case is skipped silently.
+- [x] Curves per device as in the specification; the mouse and the keys have their own.
 - [ ] The owner flies it and decides whether it becomes the normal flight.

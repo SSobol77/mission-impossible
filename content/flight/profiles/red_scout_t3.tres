@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="FlightProfileDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/flight_profile_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+aircraft_id = &"red_scout_t3"
+status = 1
+span = 13.0
+aspect_ratio = 6.5
+mass = 6923.5
+inertia = Vector3(67396.07, 20008.9, 83403.19)
+lift_zero = 0.1295
+lift_slope = 4.7
+lift_max = 1.36
+drag_zero = 0.03
+drag_induced = 0.07
+pitch_by_attack = -0.7
+pitch_damping = -8.0
+yaw_by_slip = 0.1
+yaw_damping = -0.2
+side_by_slip = -0.65
+roll_by_aileron = 0.3852
+pitch_by_elevator = 0.5919
+yaw_by_rudder = 0.0604
+aileron_deg = 18.0
+elevator_up_deg = 22.0
+elevator_down_deg = 17.0
+elevator_gearing = 0.5
+rudder_deg = 22.0
+surface_rate_deg_s = 95.0
+engine = 1
+spool_time = 0.75

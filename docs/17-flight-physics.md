@@ -1,6 +1,6 @@
 # 17 — Flight physics of the slim version
 
-Applies to M8-83. Pilots of **Skies of Clans Lite on a computer** fly this model. The full version, every phone and all AI
+Applies to M8-83 and M8-84. Pilots of **Skies of Clans Lite on a computer** fly this model. The full version, every phone and all AI
 aircraft keep the flight of M8-78 (docs/03 §4.2). The switch is `SlimBuild.has_new_flight()`; `-- --slim` turns it on in a project run.
 
 ## 1. Goal and comparison
@@ -69,6 +69,7 @@ One physics, three levels (`controls/flight_assist`; key E, pause menu, Settings
 | Feet in a turn | automatic | automatic until the pilot uses the rudder | pilot |
 | Torque of the engine | held | trimmed away in 2.5 s | tabs fit cruising power only |
 | Over the critical angle | prevented | possible | possible |
+| Scale (M8-84) | game (§3) | game (§3) | real (§8) |
 
 `auto` is Arcade with touch or mouse steering and Assisted otherwise. In every level the autopilot takes over for a turn back at the edge of the area
 and, with the automatic pull-up on, to end a dive (M8-80).
@@ -81,7 +82,15 @@ and, with the automatic pull-up on, to end a dive (M8-80).
 z = sgn(u) max(0, (|u| - d) / (1 - d))        out = (1 - e) z + e z^3
 ```
 
-Flight stick and gamepad have their own values for pitch, roll and yaw: dead zone `d`, expo `e`, filter time. Example of the specification:
+| Device | Dead zone pitch / roll / yaw | Expo | Filter (s) |
+|---|---|---|---|
+| Flight stick | 0.02 / 0.02 / 0.04 | 0.40 / 0.25 / 0.50 | 0.025 / 0.020 / 0.035 |
+| Gamepad | 0.10 / 0.10 / 0.12 | 0.50 / 0.40 / 0.55 | 0.045 / 0.040 / 0.060 |
+
+The dead zone of the two axes of a stick is one circle, so that a small diagonal push is not bent towards an axis; the corners still give full travel on
+both. Damaged values (not finite) count as zero. The mouse always flies with the assistant and has its own virtual stick. Touch is not concerned.
+
+Example of the specification for a single axis:
 `d` 3 %, `e` 35 %, half way gives 35.5 %. Keys ramp up and return with the setting "smoothness of the controls". A key knows only full travel, so
 alone it pulls to the edge of the buffet; together with a rudder key it pulls all the way, which stalls the wing and starts a spin. The stick does the
 same in the last tenth of its way. A third axis is taken for the twist of a flight stick once it was seen near its middle.
@@ -116,7 +125,7 @@ godot --headless --path . -s tools/flight_report.gd -- [--aircraft blue_fighter_
 | Step of the rudder | slip 4 to 22 deg, bank follows |
 | Stall and spin | separated flow, one wing deeper than the other, recovery within 2.5 s and 500 m |
 | Simulation, hands off 30 s; trim | speed within 10 %; nose follows the wheel |
-| Assistant in a full turn | no separated flow, height within 25 m |
+| Assistant in a full turn | turn 0.88 to 1.03 of the sheet (the biplanes reach 0.89 to 0.94, limited by the safe angle; all others 0.95 or more), no separated flow, height within 25 m |
 | Mass + 20 % | turn 0.70 to 0.92 of the turn before |
 | Centre of gravity 5 % ahead | nose falls without trim |
 | 3000 m against 300 m | larger angle of attack |
@@ -125,3 +134,58 @@ godot --headless --path . -s tools/flight_report.gd -- [--aircraft blue_fighter_
 `--csv` writes telemetry of every tick (`FlightValidation.COLUMNS`: time, step, mass, place, attitude, airspeed, angles, rates, raw stick, surfaces, load, power,
 separated flow). The ranges check the model against the sheet of the game, **not** against measurements of real aircraft or of IL-2.
 Unit tests: `tests/unit/flight/test_segment_dynamics.gd`, `tests/unit/data/test_airframe_def.gd`, `tests/unit/input/test_pilot_stick.gd`.
+
+## 8. Real scale of the level Simulation (M8-84)
+
+Owner's specification "FDM 6DoF" (TDD 1.0) with 30 balance profiles. Its open decision **D-FDM-01** asks whether the tight turns of the game (82 deg/s
+at 64 m/s need 9.4 g) or turns that fit gravity are right. The recommendation there is taken: gravity rules in Simulation; Arcade and
+Assisted keep the game. The owner has not confirmed this reading in so many words.
+
+`FlightProfileDef` (`content/flight/profiles/<aircraft>.tres`, field `flight_profile` of `AircraftDef`) holds span, aspect ratio, mass, moments of inertia, polar,
+derivatives, travel and speed of the surfaces, power lag. `AirframeSizing` sizes the same segments from it that the game scale uses, so there is one solver
+and one set of failure modes. Crewed aircraft have exactly one profile, drones have none.
+
+| | Game scale | Real scale |
+|---|---|---|
+| Sustained turn of a light fighter | about 80 deg/s | about 11 deg/s |
+| Slowest speed | held by the engine | a stall |
+| Lever | speed | idle, power for cruising, full power; speed follows |
+| Air brake, limit by hand force | yes | no |
+| Climb | climb rate of the sheet | spare power |
+
+Rules that are not obvious:
+
+- **Calibration.** `tools/gen_flight_profiles.gd` takes the numbers of the specification and solves the three control derivatives from its own step cases F04 to F06, because
+  the printed derivatives and the printed answers do not agree. Status `CALIBRATED`; `QUALIFIED` is left for the owner's decision. `-- --check` compares.
+- **Gearing of the elevator** 0.5: the answer to a quarter of the stick (F05) and enough elevator to stall (F03) do not fit on one straight line.
+- **Tabs.** Tailplane and rudder are trimmed for cruising power, so that the hands-off aircraft flies straight.
+- **Critical angle.** `lift_max` belongs to the trimmed aircraft, therefore the wing alone stalls a little earlier than `lift_max / lift_slope`.
+- **Changing the level in flight** changes mass and feel at once; speed, place and attitude stay. A new life begins at the game scale and takes the level
+  with the first tick.
+
+**Consequence for play.** AI aircraft still turn at the rates of the game. A pilot in Simulation loses every turning fight and has to use speed and
+height. The missions are balanced for Arcade and Assisted, not for Simulation.
+
+## 9. Qualification cases
+
+```
+python3 tools/flight_qualify.py --all-aircraft --all-cases --legacy-drones --out build/reports/fdm
+python3 tools/flight_qualify.py --aircraft blue_biplane_t1 --case F07_BANK_TURN --telemetry
+```
+
+Runs the 530 cases of the specification (F01 to F16 for 30 aircraft, S01 to S10 by type, D01 to D04 for 5 drones) and writes `manifest.json` (hashes,
+versions), `results.json`, `results.csv`, `junit.xml`. A case without a result is UNDECIDED, never passed. Exit code 0 all passed, 1 failed, 2 blocked or
+undecided, 3 the tool failed. The reference numbers come from the specification; they are figures of the game, not measurements of real aircraft.
+
+**Result of 2026-12-29:** 524 PASS, 6 FAIL, 0 BLOCKED, 0 UNDECIDED. All six are F02 (top speed) of the Scout T3, Fighter T2 and Fighter T3 of both clans: after the 90 s of the
+specification they still gain speed (Blue Scout T3 114 of 126 m/s). It follows from mass and thrust in the specification itself. With `--full-speed-seconds 180` all 30 pass
+at their exact top speed. The criterion stays at 90 s until the owner decides.
+
+## 10. Missions of the slim version
+
+`PROBE_ARGS="-- --slim" python3 tools/balance_qualify.py missions --cells recommended`, scripted pilot in Arcade, criterion Q2 of docs/16.
+
+@@MISSIONS@@
+
+The first run failed M05 (1 of 6) and M12 (9 of 19): the autopilot trimmed the elevator as if the aircraft flew level, which cost 7 to 16 % of every banked turn.
+It now uses the share of the weight that acts against the lift, damps the yaw of the entry and keeps back some angle of attack while it rolls.

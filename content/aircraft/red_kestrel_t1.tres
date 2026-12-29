@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="AircraftDef" load_steps=7 format=3]
+[gd_resource type="Resource" script_class="AircraftDef" load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://src/data/aircraft_def.gd" id="1_def"]
 
@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" path="res://assets/aircraft/blue/kestrel_t1/ac_blu_kestrel_t1_wreck.glb" id="wreck_model"]
 [ext_resource type="Resource" path="res://content/arms/blue_kestrel_t1.tres" id="arms"]
 [ext_resource type="Resource" path="res://content/airframes/kestrel_t1.tres" id="airframe"]
+[ext_resource type="Resource" path="res://content/flight/profiles/red_kestrel_t1.tres" id="flight_profile"]
 
 [resource]
 script = ExtResource("1_def")
@@ -42,6 +43,7 @@ climb_rate = 85.0
 climb_response_time = 0.25
 roll_rate = 120.0
 airframe = ExtResource("airframe")
+flight_profile = ExtResource("flight_profile")
 max_hp = 150
 armor = 4
 collision_radius = 5.8
