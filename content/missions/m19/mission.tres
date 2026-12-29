@@ -4,7 +4,6 @@
 [ext_resource type="PackedScene" path="res://content/missions/m19/map.tscn" id="2_map"]
 [ext_resource type="Resource" path="res://content/aircraft/blue_bomber_t3.tres" id="3_blue_bomber_t3"]
 [ext_resource type="Resource" path="res://content/aircraft/blue_fighter_t3.tres" id="4_blue_fighter_t3"]
-[ext_resource type="Resource" path="res://content/aircraft/blue_bomber_t2.tres" id="5_blue_bomber_t2"]
 [ext_resource type="Script" path="res://src/data/mission/destroy_targets_def.gd" id="6_destroy_targets_def"]
 [ext_resource type="Script" path="res://src/data/mission/reward_def.gd" id="7_reward_def"]
 [ext_resource type="Script" path="res://src/data/mission/spawn_group_def.gd" id="8_spawn_group_def"]
@@ -140,7 +139,7 @@ spawn_at_start = true
 script = ExtResource("8_spawn_group_def")
 id = &"red_fighters"
 unit = ExtResource("14_red_fighter_t3")
-count = 2
+count = 1
 spawn_marker = &"spawn_red_fighters"
 ai_profile = ExtResource("15_fighter_pilot")
 spawn_at_start = true
@@ -201,7 +200,7 @@ title_key = &"MISSION_M19_TITLE"
 briefing_key = &"MISSION_M19_BRIEFING"
 map_scene = ExtResource("2_map")
 mission_seed = 20261243
-allowed_aircraft = Array[ExtResource("22_aircraft_def")]([ExtResource("3_blue_bomber_t3"), ExtResource("4_blue_fighter_t3"), ExtResource("5_blue_bomber_t2")])
+allowed_aircraft = Array[ExtResource("22_aircraft_def")]([ExtResource("3_blue_bomber_t3"), ExtResource("4_blue_fighter_t3")])
 recommended_role = 2
 player_lives = 3
 wingmen = 2

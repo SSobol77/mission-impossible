@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ArmsLayoutDef" format=3]
+
+[ext_resource type="Script" path="res://src/data/arms_layout_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"blue_kestrel_t1"
+pylons = PackedVector3Array(1.75, -0.575, -0.766, 2.35, -0.56, -0.766, 2.95, -0.543, -0.766)
+pylon_height = 0.2
+muzzles = PackedVector3Array(0.22, 0.638, -2.35, -0.22, 0.638, -2.35)
+barrel_mounts = PackedInt32Array(0, 0)
+barrel_length = 0.55
+barrel_radius = 0.045

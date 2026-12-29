@@ -5,10 +5,14 @@ var _src: DeviceInputSource
 
 
 func before_test() -> void:
+	# The raw stick; how it moves is tested in tests/unit/input/test_stick_smoother.gd.
+	Settings.set_value(&"controls", &"stick_smoothing", 0.0)
 	_src = DeviceInputSource.new()
 
 
 func after_test() -> void:
+	Settings.set_value(&"controls", &"stick_smoothing", 0.6)
+	Settings.set_value(&"controls", &"flight_assist", FlightAssist.AUTO)
 	for action: StringName in InputActions.all():
 		Input.action_release(action)
 
@@ -17,16 +21,22 @@ func test_install_creates_all_actions_idempotently() -> void:
 	InputActions.install()
 	for action: StringName in InputActions.all():
 		assert_bool(InputMap.has_action(action)).is_true()
-		assert_bool(InputMap.action_get_events(action).size() >= 2).is_true()
+		assert_bool(InputMap.action_get_events(action).is_empty()).is_false()
 	assert_int(InputActions.install()).is_equal(0)
 
 
 func test_default_bindings_match_controls_doc() -> void:
 	assert_bool(_has_key(InputActions.STEER_LEFT, KEY_A)).is_true()
-	assert_bool(_has_key(InputActions.THROTTLE_UP, KEY_W)).is_true()
+	assert_bool(_has_key(InputActions.THRUST_MORE, KEY_EQUAL)).is_true()
+	assert_bool(_has_key(InputActions.THRUST_MORE, KEY_KP_ADD)).is_true()
+	assert_bool(_has_key(InputActions.THRUST_LESS, KEY_MINUS)).is_true()
+	assert_bool(_has_key(InputActions.PHOTO, KEY_C)).is_true()
 	assert_bool(_has_key(InputActions.ALTITUDE_UP, KEY_DOWN)).is_true()
 	assert_bool(_has_key(InputActions.ALTITUDE_DOWN, KEY_UP)).is_true()
-	assert_bool(_has_key(InputActions.LOOP, KEY_E)).is_true()
+	assert_bool(_has_key(InputActions.ASSIST, KEY_E)).is_true()
+	assert_bool(_has_key(InputActions.NEXT_TARGET, KEY_TAB)).is_true()
+	assert_bool(_has_key(InputActions.RUDDER_LEFT, KEY_Z)).is_true()
+	assert_bool(_has_key(InputActions.RUDDER_RIGHT, KEY_X)).is_true()
 	assert_bool(_has_key(InputActions.THROTTLE_UP, KEY_UP)).is_false()
 	assert_bool(_has_key(InputActions.THROTTLE_DOWN, KEY_DOWN)).is_false()
 	assert_bool(_has_key(InputActions.FIRE_PRIMARY, KEY_SPACE)).is_true()
@@ -37,7 +47,10 @@ func test_default_bindings_match_controls_doc() -> void:
 
 
 func test_neutral_without_input() -> void:
-	assert_bool(_src.poll(0).equals(ControlIntent.neutral())).is_true()
+	var intent: ControlIntent = _src.poll(0)
+	assert_bool(intent.assist).is_equal(DeviceInputSource.is_mobile())
+	intent.assist = true
+	assert_bool(intent.equals(ControlIntent.neutral())).is_true()
 
 
 func test_keys_give_full_deflection_and_buttons() -> void:
@@ -59,23 +72,6 @@ func test_elevator_is_held_like_a_stick() -> void:
 	Input.action_press(InputActions.ALTITUDE_DOWN)
 	assert_float(_src.poll(4).pitch).is_equal(-1.0)
 	assert_int(_src.poll(5).altitude_request).is_equal(0)
-
-
-func test_double_push_of_an_arrow_key_flies_a_loop_and_of_a_turn_key_a_barrel_roll() -> void:
-	for action: StringName in [InputActions.ALTITUDE_UP, InputActions.STEER_LEFT]:
-		var loops: int = 0
-		var rolls: int = 0
-		for tick: int in 40:
-			if tick == 0 or tick == 12:
-				Input.action_press(action)
-			elif tick == 6:
-				Input.action_release(action)
-			var intent: ControlIntent = _src.poll(tick)
-			loops += int(intent.loop)
-			rolls += intent.roll
-		Input.action_release(action)
-		assert_int(loops).is_equal(int(action == InputActions.ALTITUDE_UP))
-		assert_int(rolls).is_equal(-int(action == InputActions.STEER_LEFT))
 
 
 ## M8-41: the fire button fires the armed weapon; a change with the button held fires nothing until it is released.
@@ -102,14 +98,68 @@ func test_fire_button_fires_the_armed_weapon() -> void:
 	Input.action_release(InputActions.FIRE_SECONDARY)
 
 
-func test_loop_is_edge_triggered() -> void:
-	Input.action_press(InputActions.LOOP)
-	assert_bool(_src.poll(0).loop).is_true()
-	assert_bool(_src.poll(1).loop).is_false()
-	Input.action_release(InputActions.LOOP)
-	assert_bool(_src.poll(2).loop).is_false()
-	Input.action_press(InputActions.LOOP)
-	assert_bool(_src.poll(3).loop).is_true()
+## M8-64: the camera has a key of its own, which does nothing in an aircraft without one and does not touch the weapon.
+func test_photo_key_works_only_the_camera() -> void:
+	Input.action_press(InputActions.PHOTO)
+	assert_bool(_src.poll(0).special).is_false()
+	_src.has_camera = true
+	var intent: ControlIntent = _src.poll(1)
+	assert_bool(intent.special and not intent.fire_primary and not intent.fire_secondary).is_true()
+	assert_int(_src.armed).is_equal(DeviceInputSource.Weapon.GUNS)
+	Input.action_release(InputActions.PHOTO)
+	assert_bool(_src.poll(2).special).is_false()
+
+
+func test_thrust_keys_move_a_lever_that_stays() -> void:
+	Input.action_press(InputActions.THRUST_MORE)
+	_src.poll(0)
+	Input.action_release(InputActions.THRUST_MORE)
+	assert_float(_src.poll(1).steer.y).is_equal_approx(ThrustLever.STEP, 1e-5)
+	assert_float(_src.poll(200).steer.y).is_equal_approx(ThrustLever.STEP, 1e-5)
+	# A stick that springs back takes over and leaves cruise behind.
+	Input.action_press(InputActions.THROTTLE_DOWN)
+	assert_float(_src.poll(201).steer.y).is_equal(-1.0)
+	Input.action_release(InputActions.THROTTLE_DOWN)
+	assert_float(_src.poll(202).steer.y).is_equal(0.0)
+
+
+func test_next_target_counts_once_per_press() -> void:
+	Input.action_press(InputActions.NEXT_TARGET)
+	assert_bool(_src.poll(0).next_target).is_true()
+	assert_bool(_src.poll(1).next_target).is_false()
+	Input.action_release(InputActions.NEXT_TARGET)
+	assert_bool(_src.poll(2).next_target).is_false()
+	Input.action_press(InputActions.NEXT_TARGET)
+	assert_bool(_src.poll(3).next_target).is_true()
+
+
+func test_assist_key_switches_once_per_press_and_is_remembered() -> void:
+	assert_bool(_src.poll(0).assist).is_false()
+	Input.action_press(InputActions.ASSIST)
+	for tick: int in 3:
+		assert_bool(_src.poll(tick).assist).is_true()
+	Input.action_release(InputActions.ASSIST)
+	_src.poll(3)
+	assert_bool(DeviceInputSource.new().poll(0).assist).is_true()
+	Input.action_press(InputActions.ASSIST)
+	assert_bool(_src.poll(4).assist).is_false()
+
+
+func test_mouse_steering_brings_the_assistant_and_keys_take_it_back() -> void:
+	var screen: Vector2 = Vector2(1920, 1080)
+	_src.mouse.point(screen * 0.5, screen)
+	_src.mouse.point(Vector2(1900, 540), screen)
+	assert_bool(_src.poll(0).assist).is_true()
+	Input.action_press(InputActions.STEER_LEFT)
+	assert_bool(_src.poll(1).assist).is_false()
+
+
+func test_rudder_keys() -> void:
+	Input.action_press(InputActions.RUDDER_LEFT)
+	assert_float(_src.poll(0).yaw).is_equal(-1.0)
+	Input.action_release(InputActions.RUDDER_LEFT)
+	Input.action_press(InputActions.RUDDER_RIGHT)
+	assert_float(_src.poll(1).yaw).is_equal(1.0)
 
 
 func test_analog_stick_uses_dead_zone_and_curve() -> void:
@@ -145,7 +195,7 @@ func test_mouse_flies_until_a_key_takes_over() -> void:
 	var screen: Vector2 = Vector2(1920, 1080)
 	_src.mouse.point(screen * 0.5, screen)
 	_src.mouse.point(Vector2(1900, 540), screen)
-	_src.mouse.scroll(1)
+	_src.lever.nudge(5)
 	assert_vector(_src.poll(0).steer).is_equal(Vector2(1.0, 1.0))
 	Input.action_press(InputActions.STEER_LEFT)
 	assert_vector(_src.poll(1).steer).is_equal(Vector2(-1.0, 1.0))

@@ -93,7 +93,7 @@ func test_both_clans_have_the_same_types_with_the_same_arms() -> void:
 		assert_object(twin).override_failure_message(label).is_not_null()
 		assert_int(twin.role).override_failure_message(label).is_equal(def.role)
 		assert_str(_arms(twin)).override_failure_message(label).is_equal(_arms(def))
-	assert_array(blue).is_equal([4, 6, 4] as Array[int])
+	assert_array(blue).is_equal([4, 6, 5] as Array[int])
 	assert_array(red).is_equal(blue)
 
 
@@ -179,7 +179,6 @@ func test_biplane_is_a_lighter_and_more_agile_choice() -> void:
 	assert_int(biplane.role).is_equal(fighter.role)
 	assert_int(biplane.tier).is_equal(1)
 	assert_float(biplane.max_turn_rate).is_greater(fighter.max_turn_rate)
-	assert_float(biplane.loop_radius).is_less(fighter.loop_radius)
 	assert_float(biplane.max_speed).is_less(fighter.max_speed)
 	assert_int(biplane.max_hp).is_less(fighter.max_hp)
 	assert_int(biplane.secondary_ammo).is_less(fighter.secondary_ammo)
@@ -195,7 +194,7 @@ func test_biplane_is_recommended_wherever_the_t1_fighter_is_after_the_tutorial()
 			AircraftUnlocks.has_id(mission.allowed_aircraft, &"blue_fighter_t1")
 		)
 		offered += 1 if has_biplane else 0
-	assert_int(offered).is_equal(10)
+	assert_int(offered).is_equal(9)
 
 
 func test_biplane_shares_the_upgrades_of_the_fighter() -> void:
@@ -205,14 +204,14 @@ func test_biplane_shares_the_upgrades_of_the_fighter() -> void:
 	var biplane: AircraftDef = load(BIPLANE)
 	assert_str(String(biplane.upgrade_id())).is_equal("blue_fighter_t1")
 	assert_float(economy.modified(biplane, state).max_speed).is_equal_approx(
-		biplane.max_speed + economy.speed_gain * 2.0, 0.001
+		biplane.max_speed * (1.0 + economy.speed_gain * 2.0), 0.001
 	)
 
 
 ## Four more tier-1 aircraft (M8-31): each is better in one thing and worse in another than the aircraft of its family.
 func test_new_tier_one_aircraft_trade_one_quality_for_another() -> void:
 	var family: Dictionary[String, String] = {
-		"falcon": "fighter", "goshawk": "fighter", "stork": "scout", "condor": "bomber"
+		"falcon": "fighter", "goshawk": "fighter", "stork": "scout", "condor": "bomber", "kestrel": "bomber"
 	}
 	for aircraft_name: String in family:
 		var def: AircraftDef = load("res://content/aircraft/blue_%s_t1.tres" % aircraft_name)

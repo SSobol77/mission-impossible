@@ -13,13 +13,25 @@ const STEER_LEFT: StringName = &"steer_left"
 const STEER_RIGHT: StringName = &"steer_right"
 const THROTTLE_UP: StringName = &"throttle_up"
 const THROTTLE_DOWN: StringName = &"throttle_down"
+## Keys that move the engine lever (`ThrustLever`), which stays where it is left; THROTTLE_* are the
+## spring-loaded sticks.
+const THRUST_MORE: StringName = &"thrust_more"
+const THRUST_LESS: StringName = &"thrust_less"
 const FIRE_PRIMARY: StringName = &"fire_primary"
 const FIRE_SECONDARY: StringName = &"fire_secondary"
 ## Elevator stick: pulled back = climb, pushed forward = dive.
 const ALTITUDE_UP: StringName = &"altitude_up"
 const ALTITUDE_DOWN: StringName = &"altitude_down"
-const LOOP: StringName = &"loop"
+## Rudder: nose to the left or right.
+const RUDDER_LEFT: StringName = &"rudder_left"
+const RUDDER_RIGHT: StringName = &"rudder_right"
+## Switches the flight assistant (M8-78).
+const ASSIST: StringName = &"flight_assist"
+## Aims at the next target (M8-79).
+const NEXT_TARGET: StringName = &"next_target"
 const SPECIAL: StringName = &"special"
+## Hold to photograph with the camera of a scout (M8-64); SPECIAL does the same there.
+const PHOTO: StringName = &"photo"
 const PAUSE: StringName = &"pause"
 ## Wingman commands (M4-06): HUD commands, not part of the ControlIntent.
 const WINGMAN_ATTACK: StringName = &"wingman_attack"
@@ -43,14 +55,18 @@ const ANALOG: Array[StringName] = [STEER_LEFT, STEER_RIGHT, THROTTLE_UP, THROTTL
 const KEYS: Dictionary[StringName, Array] = {
 	STEER_LEFT: [KEY_A, KEY_LEFT],
 	STEER_RIGHT: [KEY_D, KEY_RIGHT],
-	THROTTLE_UP: [KEY_W],
-	THROTTLE_DOWN: [KEY_S],
+	THRUST_MORE: [KEY_EQUAL, KEY_KP_ADD],
+	THRUST_LESS: [KEY_MINUS, KEY_KP_SUBTRACT],
 	FIRE_PRIMARY: [KEY_SPACE],
 	FIRE_SECONDARY: [KEY_F],
 	ALTITUDE_UP: [KEY_DOWN],
 	ALTITUDE_DOWN: [KEY_UP],
-	LOOP: [KEY_E],
+	RUDDER_LEFT: [KEY_Z],
+	RUDDER_RIGHT: [KEY_X],
+	ASSIST: [KEY_E],
+	NEXT_TARGET: [KEY_TAB],
 	SPECIAL: [KEY_R],
+	PHOTO: [KEY_C],
 	PAUSE: [KEY_ESCAPE],
 	WINGMAN_ATTACK: [KEY_1],
 	WINGMAN_COVER: [KEY_2],
@@ -59,11 +75,13 @@ const KEYS: Dictionary[StringName, Array] = {
 	VIEW: [KEY_V],
 	WEAPON: [KEY_Q],
 }
+## Keys found by the sign printed on them: on some keyboards + and - are at other places.
+const LABELLED_KEYS: Dictionary[StringName, Array] = {THRUST_MORE: [KEY_PLUS], THRUST_LESS: [KEY_MINUS]}
 const MOUSE: Dictionary[StringName, MouseButton] = {
 	FIRE_PRIMARY: MOUSE_BUTTON_LEFT,
 	FIRE_SECONDARY: MOUSE_BUTTON_RIGHT,
 	SPECIAL: MOUSE_BUTTON_MIDDLE,
-	LOOP: MOUSE_BUTTON_XBUTTON1,
+	NEXT_TARGET: MOUSE_BUTTON_XBUTTON1,
 	VIEW: MOUSE_BUTTON_XBUTTON2,
 }
 ## Gamepad: buttons as numbers, axes as Vector2i(axis, direction). The right stick toward the pilot raises the nose.
@@ -76,8 +94,10 @@ const PAD: Dictionary[StringName, Array] = {
 	FIRE_SECONDARY: [JOY_BUTTON_RIGHT_SHOULDER],
 	ALTITUDE_UP: [Vector2i(JOY_AXIS_RIGHT_Y, 1), JOY_BUTTON_DPAD_UP],
 	ALTITUDE_DOWN: [Vector2i(JOY_AXIS_RIGHT_Y, -1), JOY_BUTTON_DPAD_DOWN],
-	LOOP: [JOY_BUTTON_LEFT_SHOULDER],
+	ASSIST: [JOY_BUTTON_LEFT_SHOULDER],
+	NEXT_TARGET: [JOY_BUTTON_LEFT_STICK],
 	SPECIAL: [JOY_BUTTON_A],
+	PHOTO: [JOY_BUTTON_A],
 	PAUSE: [JOY_BUTTON_START],
 	WINGMAN_ATTACK: [JOY_BUTTON_DPAD_LEFT],
 	WINGMAN_COVER: [JOY_BUTTON_Y],
@@ -96,7 +116,9 @@ const STICK: Dictionary[StringName, Array] = {
 	FIRE_PRIMARY: [0],
 	FIRE_SECONDARY: [1],
 	SPECIAL: [2],
-	LOOP: [3],
+	PHOTO: [2],
+	ASSIST: [3],
+	NEXT_TARGET: [9],
 	VIEW: [4],
 	WINGMAN_COVER: [5],
 	PAUSE: [6],
@@ -116,12 +138,18 @@ static func all() -> Array[StringName]:
 		STEER_RIGHT,
 		THROTTLE_UP,
 		THROTTLE_DOWN,
+		THRUST_MORE,
+		THRUST_LESS,
 		FIRE_PRIMARY,
 		FIRE_SECONDARY,
 		ALTITUDE_UP,
 		ALTITUDE_DOWN,
-		LOOP,
+		RUDDER_LEFT,
+		RUDDER_RIGHT,
+		ASSIST,
+		NEXT_TARGET,
 		SPECIAL,
+		PHOTO,
 		PAUSE,
 		WINGMAN_ATTACK,
 		WINGMAN_COVER,
@@ -140,8 +168,12 @@ static func install() -> int:
 		if InputMap.has_action(action):
 			continue
 		InputMap.add_action(action, ANALOG_DEADZONE if action in ANALOG else DIGITAL_DEADZONE)
-		for key: Key in KEYS[action]:
+		for key: Key in KEYS.get(action, []):
 			InputMap.action_add_event(action, _key(key))
+		for key: Key in LABELLED_KEYS.get(action, []):
+			var labelled: InputEventKey = InputEventKey.new()
+			labelled.keycode = key
+			InputMap.action_add_event(action, labelled)
 		created += 1
 	# Godot's built-in UI actions carry no face buttons: menus need A = accept, B = cancel.
 	_ensure_event(&"ui_accept", _button(JOY_BUTTON_A))

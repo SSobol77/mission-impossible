@@ -1,8 +1,9 @@
 # SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Presentation of an aircraft model (M4-10, art bible §4, docs/assets/12 §5): the LOD0 model with
 ## an optional LOD1 child switched by visibility range (no per-frame code), the engine loop
-## (`prop_spin` or `exhaust_pulse`) at a speed that follows the airspeed, and the charred `_dmg`
-## material state below a HP ratio (a material override on every mesh, no extra mesh).
+## (`prop_spin` or `exhaust_pulse`) at a speed that follows the airspeed.
+##
+## Damage never changes the paint (M8-66): the clan must stay readable. Smoke and fire show it (`DamageFx`).
 ##
 ## Owned by `Aircraft`; called from `_ready` and `_process` only. It never changes gameplay state.
 class_name AircraftVisual
@@ -19,42 +20,27 @@ const GEAR_ANIMATION: StringName = &"gear_up"
 const GEAR_DELAY_S: float = 0.8
 const GEAR_NAME: StringName = &"LandingGear"
 const LOD1_NAME: StringName = &"ModelLOD1"
-const DAMAGED_MATERIAL_PATH: String = "res://assets/palette/pal_neu_material_dmg.tres"
-## A model with its own texture instead of the palette brings `<model>_dmg.tres` next to its LOD0 file.
-const DAMAGED_SUFFIX: String = "_dmg.tres"
 ## Hysteresis (m) around the LOD switch so a unit on the boundary does not flicker.
 const LOD_MARGIN: float = 10.0
 
 var model: Node3D
 ## Null when the definition has no LOD1 model.
 var lod1: Node3D
-var damaged: bool = false
 ## Extended or folding landing gear; null in flight and for fixed wheels.
 var gear: Node3D
 
 var _players: Array[AnimationPlayer] = []
 var _engine_rates: Array[float] = []
-var _meshes: Array[MeshInstance3D] = []
-## Loaded with the scene: loading and compiling it at the first damage froze the fight for about 1 s.
-var _damaged_material: Material = load(DAMAGED_MATERIAL_PATH) as Material
 
 
 ## Binds the model and, when given, instantiates `lod1_scene` under it: LOD0 meshes draw up to
 ## `lod1_distance` from the camera, LOD1 meshes from there on.
-func setup(
-	p_model: Node3D, lod1_scene: PackedScene, lod1_distance: float, clan: Team.Faction = Team.Faction.NEUTRAL
-) -> void:
+func setup(p_model: Node3D, lod1_scene: PackedScene, lod1_distance: float) -> void:
 	model = p_model
-	var own_damaged: String = model.scene_file_path.get_basename() + DAMAGED_SUFFIX
-	if model.scene_file_path != "" and ResourceLoader.exists(own_damaged):
-		_damaged_material = load(own_damaged) as Material
-		if clan != Team.Faction.NEUTRAL:
-			_damaged_material = HomeSide.livery(_damaged_material, clan)
-	_meshes = mesh_instances(model)
 	if lod1_scene != null:
 		lod1 = lod1_scene.instantiate() as Node3D
 		lod1.name = LOD1_NAME
-		for mesh: MeshInstance3D in _meshes:
+		for mesh: MeshInstance3D in mesh_instances(model):
 			mesh.visibility_range_end = lod1_distance
 			mesh.visibility_range_end_margin = LOD_MARGIN
 		var far: Array[MeshInstance3D] = mesh_instances(lod1)
@@ -62,7 +48,6 @@ func setup(
 			mesh.visibility_range_begin = lod1_distance
 			mesh.visibility_range_begin_margin = LOD_MARGIN
 		model.add_child(lod1)
-		_meshes.append_array(far)
 	for node: Node in model.find_children("*", "AnimationPlayer", true, false):
 		_start_engine(node as AnimationPlayer)
 
@@ -106,20 +91,6 @@ static func attach_gear(
 func set_speed_ratio(speed_ratio: float) -> void:
 	for i: int in _players.size():
 		_players[i].speed_scale = _engine_rates[i] * maxf(speed_ratio, 0.0)
-
-
-## Material of a damaged airframe, for `RenderWarmup`.
-static func damaged_material() -> Material:
-	return load(DAMAGED_MATERIAL_PATH) as Material
-
-
-## Charred material on (HP below the definition's ratio) or off; no work when unchanged.
-func set_damaged(on: bool) -> void:
-	if on == damaged:
-		return
-	damaged = on
-	for mesh: MeshInstance3D in _meshes:
-		mesh.material_override = _damaged_material if on else null
 
 
 ## Animation players that run an engine loop (tests).

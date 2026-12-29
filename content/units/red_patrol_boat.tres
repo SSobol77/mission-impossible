@@ -19,3 +19,4 @@ ground_range_m = 250.0
 capture_weight = 0.0
 model = ExtResource("2_model")
 rubble_model = ExtResource("3_rubble")
+floats = true

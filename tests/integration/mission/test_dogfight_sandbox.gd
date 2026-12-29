@@ -73,7 +73,9 @@ func test_player_may_fly_for_red() -> void:
 		assert_int(enemy.combat_target.team()).is_equal(Team.Faction.BLUE)
 	var gun: AaGun = _director.aa_guns[0]
 	assert_int(gun.combat_target.team()).is_equal(Team.Faction.BLUE)
-	assert_str(gun.get_node(^"Model").scene_file_path).ends_with("gu_blu_aa_gun.glb")
+	# Both clans have the same anti-aircraft tank; the paint tells whose it is (M8-65).
+	var hull: MeshInstance3D = gun.get_node(^"Model").find_child("Hull", true, false) as MeshInstance3D
+	assert_object(hull.get_active_material(0)).is_same(VehiclePaint.BLUE)
 	assert_int((_sandbox.get_node(^"CombatHud") as CombatHud).contacts.player_team).is_equal(Team.Faction.RED)
 
 
@@ -101,7 +103,8 @@ func test_destroyed_enemy_respawns_and_counts_as_player_kill() -> void:
 func test_autopilot_fight_runs_and_deals_damage() -> void:
 	_load({"fighters": 3, "aa_guns": 2, "difficulty": Difficulty.Level.PILOT, "autopilot": true})
 	assert_object(_sandbox.aircraft.input_source as AiInputSource).is_not_null()
-	_step(40.0)
+	# Both sides patrol the same circle from opposite ends: it takes the faster one about a minute to find the others.
+	_step(120.0)
 	var rounds: int = _sandbox.aircraft.primary_gun.rounds_fired_total
 	var damaged: int = 0
 	for enemy: Aircraft in _director.enemies:

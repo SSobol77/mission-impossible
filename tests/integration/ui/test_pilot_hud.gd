@@ -273,9 +273,29 @@ func test_weapon_switch_goes_round_the_weapons_of_the_aircraft() -> void:
 	device.arm(DeviceInputSource.Weapon.SECOND)
 	switches.refresh()
 	assert_str(switches.weapon_switch.value).ends_with(str(aircraft.missile_launcher.ammo_left))
+	# The last missile is gone: the fire button is back on the guns, and the switch passes the empty weapon (M8-74).
 	aircraft.missile_launcher.ammo_left = 0
 	switches.refresh()
-	assert_bool(switches.weapon_switch.is_spent).is_true()
+	assert_int(device.armed).is_equal(DeviceInputSource.Weapon.GUNS)
+	assert_bool(switches.weapon_switch.is_spent).is_false()
+	switches.switch_weapon()
+	assert_int(device.armed).is_not_equal(DeviceInputSource.Weapon.SECOND)
+
+
+func test_weapon_plate_names_the_guns_again_after_the_flares() -> void:
+	_open(TEST_FLIGHT)
+	var switches: PilotSwitches = (_sandbox.get_node(^"CombatHud") as CombatHud).pilot_hud.switches
+	var device: DeviceInputSource = auto_free(DeviceInputSource.new())
+	switches.source = func() -> InputSource: return device
+	_sandbox.aircraft.swap_definition(load("res://content/aircraft/blue_kestrel_t1.tres") as AircraftDef)
+	switches.refresh()
+	var guns: String = switches.weapon_switch.value
+	device.arm(DeviceInputSource.Weapon.SPECIAL)
+	switches.refresh()
+	assert_str(switches.weapon_switch.value).is_not_equal(guns)
+	device.arm(DeviceInputSource.Weapon.GUNS)
+	switches.refresh()
+	assert_str(switches.weapon_switch.value).is_equal(guns)
 
 
 func test_view_key_switches_exactly_once() -> void:
@@ -345,8 +365,8 @@ func test_sight_label_names_the_weapon_and_the_nearest_objective() -> void:
 	hud.contacts.objective_points[&"far"] = hud.contacts.player_ground() + Vector2(0.0, 900.0)
 	hud.contacts.objective_points[&"near"] = hud.contacts.player_ground() + Vector2(0.0, 180.0)
 	label.refresh()
-	assert_str(label.state_line).is_equal("MISSILES: SEEKING")
-	assert_str(label.target_line).is_equal("TARGET: POINT 2 (180m)")
+	assert_str(label.state_line).is_equal("MISSILES: NO TARGET")
+	assert_str(label.target_line).is_equal("TASK: POINT 2 (180m)")
 	_sandbox.aircraft.missile_launcher.ammo_left = 0
 	label.refresh()
 	assert_str(label.state_line).is_equal("GUNS: READY")
@@ -365,3 +385,19 @@ func test_test_flight_shows_its_line_and_no_enemies() -> void:
 	assert_array(hud.status_lines()).contains_exactly(["Free flight: practise at will"])
 	assert_array(hud.contacts.units).is_empty()
 	assert_bool(_menu().is_behind()).is_true()
+
+
+func test_assist_switch_tells_when_the_autopilot_takes_over() -> void:
+	_open(TEST_FLIGHT)
+	var switches: PilotSwitches = (_sandbox.get_node(^"CombatHud") as CombatHud).pilot_hud.switches
+	var flight: FlightModel = switches.aircraft.flight
+	switches.aircraft.last_intent.assist = false
+	flight.airframe.is_automatic = false
+	switches.refresh()
+	assert_str(switches.assist_switch.value).is_equal(tr("HUD_ASSIST_OFF"))
+	flight.airframe.is_automatic = true
+	switches.refresh()
+	assert_str(switches.assist_switch.value).is_equal(tr("HUD_ASSIST_RESCUE"))
+	switches.aircraft.last_intent.assist = true
+	switches.refresh()
+	assert_str(switches.assist_switch.value).is_equal(tr("HUD_ASSIST_ON"))

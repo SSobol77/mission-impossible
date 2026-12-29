@@ -103,12 +103,14 @@ func test_dive_ends_above_the_hill() -> void:
 	assert_float(model.position.y).is_greater_equal(_bands.low_height)
 
 
-func test_manoeuvres_and_band_changes_stay_above_the_hill() -> void:
+func test_figures_of_a_guarded_pilot_and_band_changes_stay_above_the_hill() -> void:
 	var model: FlightModel = _model(AltitudeBand.Band.MID)
+	model.set_piloted(true)
 	for i: int in 60 * 40:
 		var intent: ControlIntent = ControlIntent.new()
-		intent.loop = i % 600 == 120
-		intent.roll = 1 if i % 600 == 420 else 0
+		intent.assist = i % 600 < 120
+		intent.pitch = 1.0 if i % 600 in range(120, 420) else 0.0
+		intent.steer.x = 1.0 if i % 600 > 420 else 0.0
 		intent.altitude_request = -1 if i % 300 == 10 else 0
 		model.step(intent, DT)
 		assert_array(Array(model.check_invariants())).is_empty()

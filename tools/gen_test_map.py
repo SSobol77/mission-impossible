@@ -328,7 +328,7 @@ M02_MARKERS: list[tuple[str, str, str, int, float, float, float, dict[str, str]]
 M03_MARKERS: list[tuple[str, str, str, int, float, float, float, dict[str, str]]] = [
     ("SpawnBluePlayer", "spawn", "spawn_blue_player", 0, 300.0, 1500.0, 0.0, {"spread_radius": "0.0"}),
     ("CaptureFord", "capture", "capture_ford", 1, 144.0, 0.0, 0.0, {"radius": "90.0"}),
-    ("AaFord", "spawn", "aa_ford", 1, -250.0, -450.0, 180.0, {"spread_radius": "70.0"}),
+    ("AaFord", "spawn", "aa_ford", 1, -370.0, -450.0, 180.0, {"spread_radius": "70.0"}),
     ("SpawnRedFighters", "spawn", "spawn_red_fighters", 1, -600.0, -1800.0, 180.0, {"spread_radius": "80.0"}),
     ("AreaFord", "area", "area_ford", 0, 144.0, 0.0, 0.0, {"radius": "500.0"}),
 ]
@@ -350,12 +350,15 @@ M05_MARKERS: list[tuple[str, str, str, int, float, float, float, dict[str, str]]
     ("SpawnBluePlayer", "spawn", "spawn_blue_player", 0, 100.0, 1650.0, 0.0, {"spread_radius": "0.0"}),
     ("SpawnBlueBombers", "spawn", "spawn_blue_bombers", 0, 300.0, 1800.0, 0.0, {"spread_radius": "60.0"}),
     ("AreaBridgehead", "area", "area_bridgehead", 0, -300.0, -1500.0, 0.0, {"radius": "350.0"}),
+    ("AreaIntercept", "area", "area_intercept", 0, 0.0, 450.0, 0.0, {"radius": "350.0"}),
     ("AaCrossing", "spawn", "aa_crossing", 1, -450.0, -350.0, 180.0, {"spread_radius": "60.0"}),
     ("SpawnRedWave1", "spawn", "spawn_red_wave_1", 1, 1600.0, -1400.0, 225.0, {"spread_radius": "80.0"}),
     ("SpawnRedWave2", "spawn", "spawn_red_wave_2", 1, -1700.0, -200.0, 90.0, {"spread_radius": "80.0"}),
 ]
 # Blue start first (GroundBattle lanes run from Blue to Red).
-LANE_FORD = [(650.0, 1000.0), (420.0, 300.0), (144.0, 0.0), (-160.0, -120.0), (-480.0, -500.0)]
+# Between the two banks it follows the pontoon bridge (gen_border_kit.py, M8-65), then passes the ruined gate bridge.
+LANE_FORD = [(650.0, 1000.0), (420.0, 300.0), (222.0, 0.0), (66.0, 0.0), (20.0, 6.0), (-160.0, -120.0),
+             (-480.0, -500.0)]
 M03_LANES = [("LaneFord", "lane_ford_curve", "lane_ford", 2, LANE_FORD)]
 # Red convoy road along the east bank (x, z) points.
 LANE_ROAD = [(900.0, -1600.0), (700.0, -800.0), (650.0, 0.0), (800.0, 900.0)]

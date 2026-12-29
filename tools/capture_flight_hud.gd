@@ -8,7 +8,8 @@
 ## CAPTURE_CUTOUT=41 puts a camera hole into a strip of that many window pixels at the left edge.
 ## CAPTURE_AIRCRAFT=blue_bomber_t1 flies that aircraft. CAPTURE_STEP=drone|aa_gun jumps to that step of the tutorial;
 ## CAPTURE_FROM=0,400 places the aircraft that many metres east and south of its target, CAPTURE_HEADING=0 turns it.
-## CAPTURE_VIEW=above|behind sets the camera.
+## CAPTURE_VIEW=above|behind sets the camera. CAPTURE_PHOTO=300 places it so many metres south
+## of the first place to photograph.
 ## Pictures: <label>_rest.png and, with CAPTURE_HOLD, <label>_hold.png.
 extends Node
 
@@ -53,6 +54,8 @@ func _process(_delta: float) -> void:
 		_go_to_step(StringName(OS.get_environment("CAPTURE_STEP")))
 	elif _frames == PLACE_FRAME and OS.has_environment("CAPTURE_STEP"):
 		_place_at_target()
+	if _frames == PLACE_FRAME and OS.has_environment("CAPTURE_PHOTO"):
+		_place_at_photo_point(OS.get_environment("CAPTURE_PHOTO").to_float())
 	if _frames == REST_FRAMES:
 		_save("rest")
 		if OS.get_environment("CAPTURE_HOLD") != "1":
@@ -89,6 +92,14 @@ func _place_at_target() -> void:
 	var away: PackedStringArray = _environment("CAPTURE_FROM", "0,400").split(",")
 	var from: Vector2 = Vector2(at.x + away[0].to_float(), at.z + away[1].to_float())
 	_sandbox.aircraft.place(from, _environment("CAPTURE_HEADING", "0").to_float(), AltitudeBand.Band.MID)
+
+
+func _place_at_photo_point(away: float) -> void:
+	var contacts: HudContacts = _hud().contacts
+	for id: StringName in contacts.objective_points:
+		if contacts.point_kind(id) == HudContacts.Kind.PHOTO:
+			_sandbox.aircraft.place(contacts.objective_points[id] + Vector2(0.0, away), 0.0, AltitudeBand.Band.MID)
+			return
 
 
 static func _environment(key: String, fallback: String) -> String:

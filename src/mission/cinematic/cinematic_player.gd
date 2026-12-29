@@ -39,6 +39,7 @@ func setup(p_def: CinematicDef) -> void:
 	map = def.map_scene.instantiate() as Node3D
 	map.name = "Map"
 	add_child(map)
+	MapWoods.add_to(map)
 	_markers = MapMarkers.by_id(map)
 	if def.weather != null:
 		weather = MissionWeather.new()
@@ -62,7 +63,8 @@ func setup(p_def: CinematicDef) -> void:
 	add_child(actors)
 	for actor: CinematicActorDef in def.actors:
 		for i: int in actor.count:
-			var node: Node3D = actor.model.instantiate() as Node3D
+			# The columns of the cinematics are those of the enemy.
+			var node: Node3D = VehiclePaint.build(actor.model_of(i), Team.Faction.RED)
 			node.scale = Vector3.ONE * actor.scale
 			node.visible = not actor.hide_outside
 			actors.add_child(node)
@@ -178,8 +180,12 @@ func _add_camera_tracks(anim: Animation) -> void:
 
 func _add_actor_tracks(anim: Animation) -> void:
 	var index: int = 0
+	var surface: GroundSurface
 	for actor: CinematicActorDef in def.actors:
 		var path: PackedVector3Array = actor_path(actor)
+		var drives: bool = VehiclePaint.is_vehicle(actor.model)
+		if drives and surface == null:
+			surface = GroundSurface.of(map)
 		for copy: int in actor.count:
 			var node: Node3D = actor_nodes[index]
 			index += 1
@@ -192,6 +198,8 @@ func _add_actor_tracks(anim: Animation) -> void:
 			for i: int in steps + 1:
 				var t: float = float(i) / steps
 				var xform: Transform3D = _along(path, t, actor.slot_offset(copy))
+				if drives:
+					xform = surface.pose(xform.origin, -xform.basis.z, LaneBed.HALF)
 				anim.position_track_insert_key(pos, actor.start_s + t * actor.duration_s, xform.origin)
 				anim.rotation_track_insert_key(
 					rot, actor.start_s + t * actor.duration_s, xform.basis.get_rotation_quaternion()

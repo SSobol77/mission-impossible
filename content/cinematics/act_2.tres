@@ -7,7 +7,8 @@
 [ext_resource type="Script" path="res://src/data/cinematic/cinematic_event_def.gd" id="5_event"]
 [ext_resource type="PackedScene" path="res://content/missions/m06/map.tscn" id="6_map"]
 [ext_resource type="Resource" path="res://content/audio/music/act2.tres" id="7_music"]
-[ext_resource type="PackedScene" path="res://assets/ground/red/truck/gu_red_truck.glb" id="10_red_truck"]
+[ext_resource type="PackedScene" path="res://assets/ground/vehicles/truck/gu_neu_truck.glb" id="10_truck"]
+[ext_resource type="PackedScene" path="res://assets/ground/vehicles/armoured_car/gu_neu_armoured_car.glb" id="11_armoured_car"]
 
 [sub_resource type="Resource" id="Shot_0"]
 script = ExtResource("2_shot")
@@ -39,7 +40,8 @@ fov = 55
 
 [sub_resource type="Resource" id="Actor_0"]
 script = ExtResource("3_actor")
-model = ExtResource("10_red_truck")
+model = ExtResource("10_truck")
+more_models = Array[PackedScene]([ExtResource("11_armoured_car")])
 lane = &"lane_convoy_road"
 start_s = 0
 duration_s = 26

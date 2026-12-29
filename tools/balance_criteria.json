@@ -1,0 +1,45 @@
+{
+  "_doc": "Acceptance criteria of docs/16-balance-qualification.md. 'recommended' and 'control' cells are tested with a sequential test; good/bad are the two win probabilities it separates. 'kind' groups the missions of the type matrix.",
+  "alpha": 0.05,
+  "beta": 0.05,
+  "max_flights": 40,
+  "control": {"good": 0.10, "bad": 0.35},
+  "recommended": {"good": 0.75, "bad": 0.50},
+  "duel": {"low": 0.47, "high": 0.53, "confidence": 0.90},
+  "difficulty": {
+    "slope": 6.0,
+    "bands": [
+      {"act": "I", "low": 0.30, "high": 0.65, "missions": ["m02", "m03", "m04", "m05"]},
+      {"act": "II", "low": 0.40, "high": 0.75, "missions": ["m06", "m08", "m09", "m10", "m21", "m22", "m23"]},
+      {"act": "III", "low": 0.50, "high": 0.85, "missions": ["m12", "m13", "m14", "m15"]},
+      {"act": "IV", "low": 0.60, "high": 0.95, "missions": ["m17", "m18", "m19", "m20"]}
+    ]
+  },
+  "missions": {
+    "m01": {"kind": "recon", "probe": "route", "aircraft": "blue_scout_t1"},
+    "m02": {"kind": "intercept", "aircraft": "blue_fighter_t1"},
+    "m03": {"kind": "support", "aircraft": "blue_bomber_t1"},
+    "m04": {"kind": "strike", "aircraft": "blue_bomber_t1", "order": "first", "rival": "blue_fighter_t1", "rival_order": "first"},
+    "m05": {"kind": "escort", "aircraft": "blue_fighter_t1", "recommended": {"good": 0.75, "bad": 0.50}},
+    "m06": {"kind": "convoy", "aircraft": "blue_fighter_t2", "order": "first"},
+    "m07": {"kind": "recon", "probe": "route", "aircraft": "blue_scout_t2"},
+    "m08": {"kind": "strike", "aircraft": "blue_bomber_t2", "order": "first", "rival": "blue_fighter_t2", "rival_order": ""},
+    "m09": {"kind": "defend", "aircraft": "blue_fighter_t2"},
+    "m10": {"kind": "strike", "aircraft": "blue_bomber_t2", "order": "first"},
+    "m11": {"kind": "recon", "probe": "route", "aircraft": "blue_scout_t3"},
+    "m12": {"kind": "support", "aircraft": "blue_fighter_t3"},
+    "m13": {"kind": "intercept", "aircraft": "blue_fighter_t3"},
+    "m14": {"kind": "strike", "aircraft": "blue_bomber_t2", "order": "first"},
+    "m15": {"kind": "escort", "aircraft": "blue_fighter_t3"},
+    "m16": {"kind": "recon", "probe": "route", "aircraft": "blue_scout_t3"},
+    "m17": {"kind": "convoy", "aircraft": "blue_bomber_t3", "order": "first"},
+    "m18": {"kind": "defend", "aircraft": "blue_fighter_t3"},
+    "m19": {"kind": "strike", "aircraft": "blue_bomber_t3", "order": "first", "rival": "blue_fighter_t3", "rival_order": ""},
+    "m20": {"kind": "strike", "aircraft": "blue_bomber_t3", "order": "first"},
+    "m21": {"kind": "strike", "aircraft": "blue_bomber_t1", "order": "first"},
+    "m22": {"kind": "intercept", "aircraft": "blue_fighter_t2"},
+    "m23": {"kind": "convoy", "aircraft": "blue_bomber_t2", "order": "first", "rival": "blue_fighter_t2", "rival_order": "last"},
+    "m24": {"kind": "recon", "probe": "route", "aircraft": "blue_scout_t3"}
+  },
+  "duels": ["blue_fighter_t1:red_fighter_t1", "blue_fighter_t2:red_fighter_t2", "blue_fighter_t3:red_fighter_t3"]
+}

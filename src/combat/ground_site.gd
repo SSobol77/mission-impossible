@@ -23,6 +23,10 @@ const WEAPON_PATH: String = "res://content/weapons/%s.tres"
 @export var definition: GroundUnitDef
 @export var difficulty: Difficulty.Level = Difficulty.Level.PILOT
 
+## Which of the definition's models this site shows (`GroundUnitDef.model_of`); set before it enters the tree.
+var look: int = 0
+## Set by the owning scene when it knows the ground of the map: models then stand on it (M8-65).
+var surface: GroundSurface
 ## Set by the owning scene (mission, sandbox): target registry and round pool.
 var projectile_pool: ProjectilePool
 ## Set by the owning scene when the site launches missiles (SAM).
@@ -34,12 +38,14 @@ var yaw: float = 0.0
 var active: bool = true
 
 var _muzzle: MuzzleState = MuzzleState.new()
+var _turret: Node3D
+## Direction of the hull (degrees, FlightModel convention); the turret turns on it.
+var _hull_yaw: float = 0.0
 
 @onready var health: Health = $Health
 @onready var _model: Node3D = $Model
 @onready var _rubble: Node3D = $Rubble
 @onready var _scorch: Decal = $Scorch
-@onready var _turret: Node3D = $Model.find_child("Turret", true, false)
 
 
 func _init() -> void:
@@ -51,7 +57,14 @@ func _ready() -> void:
 	var errors: PackedStringArray = definition.validate()
 	if not errors.is_empty():
 		push_error("%s %s: invalid definition: %s" % [get_class(), definition.id, ", ".join(errors)])
-	health.configure(float(definition.max_hp), float(definition.armor), definition.team)
+	health.configure(
+		float(definition.max_hp),
+		float(definition.armor),
+		definition.team,
+		definition.bullet_factor,
+		float(definition.bullet_armor())
+	)
+	health.bomb_factor = definition.bomb_factor
 	health.died.connect(_on_died)
 	var ground_pos: Vector2 = Vector2(global_position.x, global_position.z)
 	combat_target = CombatTarget.new(health, definition.collision_radius, AltitudeBand.Band.LOW, ground_pos)
@@ -63,6 +76,9 @@ func _ready() -> void:
 	rotation.y = 0.0
 	_rubble.visible = false
 	_scorch.visible = false
+	_dress()
+	_turret = _model.find_child("Turret", true, false)
+	_settle()
 	_configure()
 	_apply_turret()
 
@@ -87,6 +103,7 @@ func activate(site: Vector3, heading: float) -> void:
 	_stand_at(site.y)
 	_muzzle.origin = ground_pos
 	yaw = wrapf(heading, 0.0, 360.0)
+	_settle()
 	health.revive()
 	_model.visible = true
 	_rubble.visible = false
@@ -180,8 +197,50 @@ func solid_boxes(min_height: float) -> Array[AABB]:
 	return boxes
 
 
+## Where the model or its wreck stands on the ground, in the world.
+func wreck_position() -> Vector3:
+	return _rubble.global_position
+
+
 func ground_origin() -> Vector2:
 	return _muzzle.origin
+
+
+## Builds the intact and the destroyed state from the definition, once (before pooling, never in combat). Scenes with
+## models of their own keep them.
+func _dress() -> void:
+	var scene: PackedScene = definition.model_of(look)
+	if scene == null or _model.get_child_count() > 0:
+		return
+	_model.add_child(VehiclePaint.build(scene, definition.team))
+	if definition.rubble_model != null:
+		_rubble.add_child(definition.rubble_model.instantiate())
+	elif VehiclePaint.is_vehicle(scene):
+		_rubble.add_child(VehiclePaint.build_wreck(scene))
+
+
+## Puts the model on the ground: a vehicle with its hull in the direction of `yaw`, tilted with the slope; a building
+## upright. Units that stand on something else (`floats`) keep the height of their marker.
+func _settle() -> void:
+	var stand: Transform3D = Transform3D(Basis.IDENTITY, global_position)
+	if VehiclePaint.is_vehicle(definition.model):
+		_hull_yaw = yaw
+		var forward: Vector3 = Vector3.FORWARD.rotated(Vector3.UP, -deg_to_rad(yaw))
+		stand.basis = Basis.looking_at(forward)
+		if surface != null:
+			stand = surface.pose(global_position, forward, LaneBed.HALF)
+	elif surface != null and not definition.floats:
+		var height: float = surface.height_at(global_position.x, global_position.z)
+		if not is_nan(height):
+			stand.origin.y = height
+	_stand_model(stand)
+
+
+## Moves the model and the rubble, not the node: the target, the muzzle and the scorch mark keep their place.
+func _stand_model(stand: Transform3D) -> void:
+	stand.origin -= global_position
+	_model.transform = stand
+	_rubble.transform = stand
 
 
 ## Subclass hooks.
@@ -203,7 +262,7 @@ func _on_destroyed() -> void:
 
 func _apply_turret() -> void:
 	if _turret != null:
-		_turret.rotation.y = -deg_to_rad(yaw)
+		_turret.rotation.y = -deg_to_rad(yaw - _hull_yaw)
 
 
 func _on_died(killer: Node) -> void:

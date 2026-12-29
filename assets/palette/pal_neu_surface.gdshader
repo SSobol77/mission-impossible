@@ -8,6 +8,8 @@ uniform float autumn_paint : hint_range(0.0, 1.0) = 0.0;
 // Blue paint becomes the winter camouflage of the Blue clans (aircraft only, pal_neu_material_winter.tres).
 uniform float winter_paint : hint_range(0.0, 1.0) = 0.0;
 #include "res://assets/palette/pal_neu_paint.gdshaderinc"
+#include "res://assets/env/shared/water/env_neu_water.gdshaderinc"
+#include "res://assets/env/shared/terrain/env_neu_ground_detail.gdshaderinc"
 varying vec3 rest_position;
 varying vec3 rest_normal;
 varying float tree_phase;
@@ -44,8 +46,10 @@ float stroke(float d, float radius, float px) {
     return 1.0 - smoothstep(max(0.0, radius - px), radius + px, d);
 }
 
-vec3 farmland(vec3 p, float px) {
+// Fields, meadows, lanes and hedges of the border country; `lean` is the sideways lean of the normal.
+vec3 farmland(vec3 p, float px, out vec2 lean) {
     vec2 xz = p.xz;
+    GroundLook look = ground_look(xz);
     float river = 350.0 * sin(p.z / 800.0) + 150.0 * sin(p.z / 310.0 + 1.3);
     float bank = abs(p.x - river);
     float broad = grain2(xz * 0.008);
@@ -57,28 +61,40 @@ vec3 farmland(vec3 p, float px) {
     field.x += 174.0 * seed2(vec2(row, 7.0));
     vec2 id = floor(field / size_m);
     float kind = seed2(id);
+    float tone = seed2(id + 31.0);
     vec2 edge = abs(fract(field / size_m + 0.5) - 0.5) * size_m;
-    float margin = min(edge.x, edge.y);
-    vec3 crop = mix(vec3(0.060,0.112,0.034), vec3(0.245,0.292,0.078), smoothstep(0.0,0.54,kind));
-    crop = mix(crop, vec3(0.535,0.333,0.098), smoothstep(0.50,0.82,kind));
-    if (kind > 0.87) { crop = vec3(0.222,0.118,0.055); }
-    float furrow = kind > 0.45 ? field.y : field.x;
-    float stripes = cos(furrow*1.35) * (1.0-smoothstep(0.55,2.4,px));
-    float clump = grain2(xz*0.095);
-    crop *= (0.77+0.38*broad+0.12*stripes+0.10*clump);
-    crop = mix(crop, vec3(0.038,0.069,0.018)*(0.6+clump), stroke(margin,2.3+2.8*clump,px)*0.84);
-    crop = mix(crop, vec3(0.45,0.319,0.171), stroke(lane,3.8,px));
-    float meadow = 1.0-smoothstep(92.0,146.0,bank+34.0*broad);
-    float woods = smoothstep(0.63,0.85,broad + 0.16*clump + 0.15*meadow);
-    crop = mix(crop,vec3(0.14,0.202,0.056)*(0.73+clump*0.47),meadow);
-    crop = mix(crop,vec3(0.024,0.073,0.026)*(0.45+clump),woods);
-    crop = mix(crop,vec3(0.255,0.196,0.103),1.0-smoothstep(44.0,68.0,bank+clump*7.0));
-    // Riparian grass and broad patches of cloud shade span chunk boundaries.
-    float grass = grain2(xz*0.34);
-    crop *= 1.0 + (grass-0.5)*0.23*(1.0-smoothstep(0.65,2.4,px));
-    float cloud = smoothstep(0.43,0.79,grain2(xz*0.0019+vec2(4.5,7.3)));
-    crop *= mix(vec3(1.08,1.05,1.0),vec3(0.66,0.73,0.81),cloud);
-    return crop * (0.92+0.16*grain2(xz*0.67)*(1.0-smoothstep(0.45,1.3,px)));
+    // Ploughmen do not follow a ruler: the edge of a field wanders a little.
+    float margin = min(edge.x, edge.y) + (look.drift - 0.5) * 7.0;
+    bool ploughed = kind > 0.86;
+    vec3 crop = mix(vec3(0.098,0.146,0.032), vec3(0.205,0.236,0.062), smoothstep(0.0,0.5,kind));
+    crop = mix(crop, vec3(0.400,0.268,0.094), smoothstep(0.52,0.72,kind));
+    if (ploughed) { crop = vec3(0.196,0.146,0.100); }
+    crop *= mix(vec3(0.80,0.86,0.82), vec3(1.16,1.08,1.02), tone);
+    // Drill rows and tramlines of the tractor; both fade out before they become finer than a pixel.
+    float furrow = tone > 0.5 ? field.y : field.x;
+    float rows = cos(furrow * 2.1) * (1.0-smoothstep(0.35,1.3,px));
+    float tracks = stroke(abs(fract(furrow/21.0)-0.5)*21.0, 0.8, px) * (1.0-smoothstep(1.2,5.0,px));
+    float cover = ploughed ? look.soil : mix(1.0, look.grass, 0.62) * mix(1.0, look.soil, 0.25);
+    crop *= cover * (1.0 + 0.11 * rows) * (1.0 - 0.3 * tracks);
+    // Damp hollows and thin spots.
+    crop *= 0.90 + 0.40 * look.drift;
+    // Pasture instead of a crop on every sixth parcel.
+    if (tone > 0.84 && !ploughed) { crop = mix(vec3(0.084,0.124,0.036), vec3(0.186,0.194,0.072), look.drift) * look.grass; }
+    lean = look.soft_lean * (ploughed ? 1.2 : 0.8);
+    // Rough grass and hedges between the fields.
+    vec3 meadow_look = mix(vec3(0.084,0.124,0.036), vec3(0.186,0.194,0.072), clamp(look.broad*1.5-0.25,0.0,1.0)) * look.grass;
+    float verge = stroke(margin, 4.6, max(px, 0.9));
+    crop = mix(crop, meadow_look, verge);
+    float hedge = step(0.42, tone) * stroke(margin, 1.7 + 1.5 * (look.grass - 1.0), max(px, 0.35));
+    crop = mix(crop, vec3(0.030,0.050,0.016) * (0.4 + 0.6 * look.grass), hedge * 0.9);
+    float dirt = stroke(lane, 3.4 + (look.soil - 1.0), max(px, 0.4));
+    float ruts = stroke(abs(lane - 1.3), 0.45, px) * (1.0-smoothstep(0.5,2.0,px));
+    crop = mix(crop, vec3(0.315,0.232,0.138) * (0.45 + 0.55 * look.soil) * (1.0 - 0.25 * ruts), dirt);
+    float meadow = 1.0-smoothstep(92.0,146.0,bank+34.0*broad+22.0*(look.drift-0.5));
+    crop = mix(crop, meadow_look, meadow);
+    crop = mix(crop, vec3(0.216,0.170,0.098) * look.soil, 1.0-smoothstep(44.0,64.0,bank+18.0*look.drift));
+    crop *= mix(vec3(0.86,0.90,0.84), vec3(1.14,1.08,0.98), look.broad);
+    return ground_wooded(crop, ground_shade(xz), look.soil);
 }
 
 // A shared upward normal keeps light continuous where the two meshes intersect.
@@ -90,9 +106,17 @@ float wet_surface(vec3 p, int slot, int shade) {
     return 0.0;
 }
 
-// RGB is linear albedo; alpha carries roughness.
-vec4 surface_finish(vec3 p, vec3 n, vec3 base, int slot, int shade, float px, float clock_s, float fresnel, float phase, out vec3 bump) {
+// Water of the river valley (M8-70): current along +Z, following the bends.
+vec4 river_water(vec2 st, float shore, float clock_s, float px, out vec3 up) {
+    float bend = 0.4375*cos(st.y/800.0) + 0.4839*cos(st.y/310.0+1.3);
+    vec2 flow = normalize(vec2(bend,1.0));
+    return water_look(st,flow,-shore,smoothstep(0.0,34.0,-shore),0.0,vec3(0.055,0.120,0.092),vec3(0.008,0.034,0.046),clock_s,px,up);
+}
+
+// RGB is linear albedo; alpha carries roughness. `bump` is a change of the normal, or, on water, `water_up` the normal.
+vec4 surface_finish(vec3 p, vec3 n, vec3 base, int slot, int shade, float px, float clock_s, float fresnel, float phase, out vec3 bump, out vec3 water_up) {
     bump = vec3(0.0);
+    water_up = vec3(0.0);
     // Spillways are local sloped surfaces, independent of valley coordinates.
     if ((slot==12 || slot==30) && p.y>=0.0) {
         float stream = grain2(vec2(p.x*3.2,p.y*0.32+clock_s*1.74));
@@ -106,19 +130,23 @@ vec4 surface_finish(vec3 p, vec3 n, vec3 base, int slot, int shade, float px, fl
         vec2 st = p.xz;
         float center_x = 350.0*sin(st.y/800.0) + 150.0*sin(st.y/310.0+1.3);
         float dist = abs(st.x-center_x);
-        if (dist>72.0 && terrain) { return vec4(farmland(p,px),0.94); }
+        vec2 lean;
+        if (dist>72.0 && terrain) {
+            vec3 land = farmland(p,px,lean);
+            bump = vec3(lean.x,0.0,lean.y);
+            return vec4(land,0.94);
+        }
         float bank_noise = grain2(st*0.066);
         float shore = dist-50.0 + (bank_noise-0.5)*5.0;
-        float ripples = grain2(st*vec2(0.31,0.93)+vec2(0.0,clock_s*0.46));
-        float waves = grain2(st*vec2(0.052,0.15)-vec2(0.0,clock_s*0.16));
-        vec3 water = mix(vec3(0.017,0.079,0.097),vec3(0.056,0.174,0.205),waves);
-        water += vec3(0.125,0.16,0.185)*(fresnel+smoothstep(0.79,0.96,ripples)*(1.0-smoothstep(0.5,2.5,px)));
-        water = mix(water, vec3(0.094,0.188,0.119),smoothstep(-10.0,0.0,shore)*0.63);
-        if (shore < -6.0) { return vec4(water,0.24+0.18*waves); }
+        vec4 water = shore<1.3 ? river_water(st,shore,clock_s,px,water_up) : vec4(0.0);
+        if (shore < -1.0) { return water; }
         vec3 sand = vec3(0.208,0.153,0.074)*(0.6+0.72*bank_noise);
-        vec3 bank = mix(sand,farmland(p,px),smoothstep(1.0,9.0,shore));
+        vec3 bank = mix(sand,farmland(p,px,lean),smoothstep(1.0,9.0,shore));
         float dry = smoothstep(-1.0,1.3,shore);
-        return vec4(mix(water,bank,dry),mix(0.32,0.94,dry));
+        water_up = mix(water_up,vec3(0.0,1.0,0.0),dry);
+        // Wet sand at the edge.
+        bank *= mix(0.5,1.0,smoothstep(0.0,4.0,shore));
+        return vec4(mix(water.rgb,bank,dry),mix(water.a,0.94,dry));
     }
     vec3 an = abs(n);
     vec2 q = an.y>max(an.x,an.z) ? p.xz : (an.x>an.z ? p.zy : p.xy);
@@ -194,11 +222,18 @@ void fragment() {
     NORMAL = normalize(mix(NORMAL,surface_up,wet));
     float rim = pow(1.0-clamp(dot(NORMAL,VIEW),0.0,1.0),4.0);
     vec3 bump;
-    vec4 result = surface_finish(rest_position, normalize(rest_normal), paint, slot, shade, px, TIME, rim, tree_phase, bump);
+    vec3 water_up;
+    vec4 result = surface_finish(rest_position, normalize(rest_normal), paint, slot, shade, px, TIME, rim, tree_phase, bump, water_up);
+    if (water_up != vec3(0.0)) {
+        NORMAL = normalize(mix(surface_up,(VIEW_MATRIX * vec4(water_up,0.0)).xyz,detail_strength));
+    }
     if (bump != vec3(0.0)) {
         NORMAL = normalize(NORMAL + (VIEW_MATRIX * MODEL_MATRIX * vec4(bump,0.0)).xyz * detail_strength);
         vec3 mirrored = (INV_VIEW_MATRIX * vec4(reflect(-VIEW,NORMAL),0.0)).xyz;
-        EMISSION = lacquer_shine(mirrored, clamp(dot(NORMAL,VIEW),0.0,1.0), result.a) * detail_strength;
+        // Only painted metal shines; the relief of the fields does not.
+        if (slot < 8 || slot > 11) {
+            EMISSION = lacquer_shine(mirrored, clamp(dot(NORMAL,VIEW),0.0,1.0), result.a) * detail_strength;
+        }
     }
     ALBEDO = mix(paint,result.rgb,detail_strength);
     ROUGHNESS = mix(0.85,result.a,detail_strength);

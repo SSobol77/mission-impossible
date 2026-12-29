@@ -11,15 +11,13 @@
 ##   |turn_rate| <= def.turn_rate_limit(speed) (+ epsilon)
 ##   position stays inside the mission bounds (hard clamp)
 ##   a band change starts only when no transition is running (band_transition == 0)
-##   the height stays between the heights of def.min_band and def.max_band, except during a manoeuvre
+##   the height stays between the heights of def.min_band and def.max_band
 ## Altitude is continuous. Two ways to change it:
 ##   intent.pitch (pilots): stick back climbs, stick forward dives, centred holds the height. `band`
 ##     is then derived from the height (AltitudeBandsDef.band_at).
 ##   intent.altitude_request (AI): eased transition from the current height to the next band's height.
-## Manoeuvres lock the controls until they end; the climb rate at their start fades out meanwhile, so they
-## begin without a jolt and end in level flight on the old heading:
-##   loop: a full vertical circle; airspeed falls by def.loop_speed_kept over the whole circle.
-##   barrel roll: one turn of a corkscrew around the flight direction that ends def.roll_shift to the side.
+## This is the flight of AI aircraft. An aircraft with a pilot has an `airframe` (`AirframeDynamics`, M8-78), which
+## flies it by lift, thrust, drag and gravity and writes the result into the same variables.
 ## Wind (M7-02): `wind` (m/s on the ground plane, set by the owner each tick from WeatherState)
 ## moves the aircraft over the ground on top of its airspeed: ground velocity = forward·speed + wind.
 ## Heading, airspeed and turn limits are unaffected, so the pilot crabs to hold a track.
@@ -38,8 +36,6 @@ signal band_change_started(from_band: AltitudeBand.Band, to_band: AltitudeBand.B
 signal band_changed(old_band: AltitudeBand.Band, new_band: AltitudeBand.Band)
 ## Emitted when a request is ignored: already transitioning, or already at the band limit.
 signal band_request_rejected(direction: int)
-signal loop_started
-signal roll_started
 
 ## Gain of the automatic turn toward the area centre inside the soft zone (1/s, of heading error).
 const PUSH_BACK_GAIN: float = 4.0
@@ -56,6 +52,9 @@ const BELLY: float = 1.5
 const BOUNCE: float = 7.0
 ## Share of the climb rate used to come down again behind a hill.
 const RETURN_SHARE: float = 0.35
+## Seekers and the gunsight work up to this climb or dive.
+const STEEPEST_AIM_DEG: float = 68.0
+const OVERTURNED_DEG: float = 100.0
 
 var def: AircraftDef
 var bands: AltitudeBandsDef
@@ -71,11 +70,13 @@ var guard: bool = true
 var keeps_band: bool = true
 ## Speed towards the ground at which the aircraft touched it in the last step, m/s; 0 = no contact.
 var impact: float = 0.0
+## The physics of an aircraft flown by a pilot; null = the simple flight above.
+var airframe: AirframeDynamics
 
 var position: Vector3 = Vector3.ZERO
 var heading: float = 0.0
 var speed: float = 0.0
-## Visual bank angle in degrees, positive = right wing down. Presentation-only, derived from turn rate.
+## Bank angle in degrees, positive = right wing down. Without an `airframe` only for show, derived from the turn rate.
 var bank: float = 0.0
 ## Turn rate applied in the last step (deg/s), positive = right.
 var turn_rate: float = 0.0
@@ -85,21 +86,18 @@ var band: AltitudeBand.Band = AltitudeBand.Band.MID
 var target_band: AltitudeBand.Band = AltitudeBand.Band.MID
 ## Progress of an altitude band transition in [0, 1); 0 = not transitioning.
 var band_transition: float = 0.0
-## Height above the ground at which the running transition began, or on which a manoeuvre is based.
+## Height above the ground at which the running transition began.
 var anchor_height: float = 0.0
-## Climb (+) or dive (-) rate in m/s, also during transitions and manoeuvres.
+## Climb (+) or dive (-) rate in m/s, also during transitions.
 var vertical_speed: float = 0.0
-## Part of the climb rate that a manoeuvre took over from the flight before it.
-var carried_climb: float = 0.0
-## Angle flown in the running loop, degrees [0, 360); 0 = not looping.
-var loop_angle: float = 0.0
-## Share flown of the running barrel roll, (0, 1) to the right, (-1, 0) to the left; 0 = not rolling.
-var roll_progress: float = 0.0
-## Speed to the side in a barrel roll, m/s, positive = right.
-var side_speed: float = 0.0
-## Pitch in degrees, positive = nose up: angle of the flight path, beyond 90 in a loop.
+## Pitch in degrees, positive = nose up: angle of the flight path, -90 to 90.
 var pitch: float = 0.0
-var in_warning_zone: bool = false
+## The edge of the mission area is near.
+var in_warning_zone: bool = false:
+	set(value):
+		if value != in_warning_zone:
+			in_warning_zone = value
+			out_of_bounds_warning.emit(value)
 var ticks: int = 0
 ## Throttle input of the last step (-1 = slowing down, 0 = hold/cruise, +1 = full); read by audio.
 var throttle: float = 0.0
@@ -121,6 +119,16 @@ func take_map(other: FlightModel) -> void:
 	ground = other.ground
 	guard = other.guard
 	keeps_band = other.keeps_band
+	set_piloted(other.airframe != null)
+
+
+## Gives the aircraft the physics of a piloted flight, or takes them away.
+func set_piloted(piloted: bool) -> void:
+	if piloted == (airframe != null):
+		return
+	airframe = AirframeDynamics.new() if piloted else null
+	if airframe != null:
+		airframe.take_attitude(self)
 
 
 ## Uses the grids of `map` (null = flat).
@@ -140,10 +148,6 @@ func reset(ground_pos: Vector2, start_heading: float, start_band: int = -1) -> v
 	band_transition = 0.0
 	pitch = 0.0
 	vertical_speed = 0.0
-	carried_climb = 0.0
-	loop_angle = 0.0
-	roll_progress = 0.0
-	side_speed = 0.0
 	anchor_height = bands.height_of(band)
 	speed = def.cruise_speed
 	heading = wrapf(start_heading, 0.0, 360.0)
@@ -158,6 +162,9 @@ func reset(ground_pos: Vector2, start_heading: float, start_band: int = -1) -> v
 		position.y = maxf(position.y, terrain.height_at(p.x, p.y))
 	_clear_terrain()
 	impact = 0.0
+	if airframe != null:
+		airframe.reset()
+		airframe.take_attitude(self)
 
 
 ## Replaces the motion state without emitting signals (network reconciliation, docs/12 §3.1).
@@ -166,30 +173,23 @@ func set_motion(motion: FlightMotion) -> void:
 	band = clampi(motion.band, def.min_band, def.max_band) as AltitudeBand.Band
 	target_band = clampi(motion.target_band, def.min_band, def.max_band) as AltitudeBand.Band
 	band_transition = clampf(motion.band_transition, 0.0, 1.0 - PROGRESS_EPSILON) if is_transitioning() else 0.0
-	speed = clampf(motion.speed, def.min_speed, def.max_speed)
+	var limits: Vector2 = speed_limits()
+	speed = clampf(motion.speed, limits.x, limits.y)
 	heading = wrapf(motion.heading, 0.0, 360.0)
 	var limit: float = def.turn_rate_limit(speed)
 	turn_rate = clampf(motion.turn_rate, -limit, limit)
 	vertical_speed = clampf(motion.vertical_speed, -MAX_VERTICAL_SPEED, MAX_VERTICAL_SPEED)
-	loop_angle = clampf(motion.loop_angle, 0.0, 360.0 - PROGRESS_EPSILON) if def.loop_radius > 0.0 else 0.0
-	roll_progress = 0.0
-	if def.roll_time > 0.0 and not is_looping():
-		roll_progress = clampf(motion.roll_progress, PROGRESS_EPSILON - 1.0, 1.0 - PROGRESS_EPSILON)
-	carried_climb = clampf(motion.carried_climb, -def.climb_rate, def.climb_rate) if is_manoeuvring() else 0.0
-	side_speed = _roll_velocity(roll_progress).x if is_rolling() else 0.0
 	var p: Vector2 = bounds.clamp_point(motion.ground_pos) if bounds != null else motion.ground_pos
 	position = Vector3(p.x, position.y, p.y)
 	anchor_height = maxf(motion.anchor_height, bands.height_of(def.min_band) if guard else 0.0)
 	if terrain == null:
-		# Over hills the manoeuvre may have begun above or below the ground that is here now.
+		# Over hills the transition may have begun above or below the ground that is here now.
 		anchor_height = minf(anchor_height, ceiling_height())
-	var height: float = clampf(motion.height, floor_height(), ceiling_height())
-	if is_looping():
-		height = _loop_height()
-	elif is_rolling():
-		height = anchor_height + _roll_offset(roll_progress).y
-	position.y = height
-	_update_pitch()
+	position.y = clampf(motion.height, floor_height(), highest_point())
+	if airframe != null:
+		airframe.set_motion(self, motion)
+		return
+	pitch = rad_to_deg(path_elevation())
 
 
 ## Advances the model by one fixed tick. `delta` must be the physics step (> 0).
@@ -198,16 +198,12 @@ func step(intent: ControlIntent, delta: float) -> void:
 		return
 	impact = 0.0
 	throttle = clampf(intent.steer.y, -1.0, 1.0)
-	if not is_manoeuvring():
-		_start_manoeuvre(intent)
-	if is_looping():
-		_step_loop(delta)
-	elif is_rolling():
-		_step_roll(delta)
+	if airframe != null:
+		airframe.step(self, intent, delta)
 	else:
 		_step_flight(intent, delta)
-	_update_pitch()
-	_update_bank(delta)
+		pitch = rad_to_deg(path_elevation())
+		_update_bank(delta)
 	ticks += 1
 	if OS.is_debug_build():
 		var violations: PackedStringArray = check_invariants()
@@ -217,20 +213,20 @@ func step(intent: ControlIntent, delta: float) -> void:
 func _step_flight(intent: ControlIntent, delta: float) -> void:
 	var stick: float = clampf(intent.pitch, -1.0, 1.0)
 	if stick != 0.0:
-		_cancel_transition()
+		end_transition(false)
 	else:
-		_handle_altitude_request(intent.altitude_request)
+		request_band(intent.altitude_request)
 	_integrate_speed(throttle, delta)
 	var limit: float = def.turn_rate_limit(speed)
 	var rate: float = clampf(intent.steer.x, -1.0, 1.0) * limit
-	rate = _apply_push_back(rate, limit)
+	rate = blend_push_back(rate, limit)
 	turn_rate = clampf(_approach(turn_rate, rate, def.turn_response_time, delta), -limit, limit)
 	heading = wrapf(heading + turn_rate * delta, 0.0, 360.0)
 	if is_transitioning():
 		_advance_band_transition(delta)
 	else:
 		_fly_stick(stick, delta)
-	_integrate_position(speed, delta)
+	integrate_position(speed, delta)
 
 
 ## Unit vector of the current heading on the ground plane, as a 3D direction (y = 0).
@@ -245,9 +241,17 @@ func rightward() -> Vector3:
 	return Vector3(cos(h), 0.0, sin(h))
 
 
-## Movement through the air (m/s) without the climb: along the heading and, in a barrel roll, sideways.
+## Movement through the air (m/s) without the climb.
 func air_velocity() -> Vector3:
-	return forward() * (speed * cos(deg_to_rad(loop_angle))) + rightward() * side_speed
+	return forward() * (speed if airframe == null else speed * cos(deg_to_rad(pitch)))
+
+
+## Lowest and highest airspeed: with physics the aircraft can stall below its slowest flying speed and dive beyond its
+## top speed.
+func speed_limits() -> Vector2:
+	if airframe == null:
+		return Vector2(def.min_speed, def.max_speed)
+	return Vector2(def.min_speed * AirframeDynamics.SLOWEST, def.max_speed * AirframeDynamics.FASTEST)
 
 
 ## Ground velocity: movement through the air plus the wind; the climb is in `vertical_speed`.
@@ -255,8 +259,7 @@ func velocity() -> Vector3:
 	return air_velocity() + Vector3(wind.x, 0.0, wind.y)
 
 
-## Where the nose points on the ground plane: along the flight path, which is the opposite of the heading
-## in the upper half of a loop.
+## Where the nose points on the ground plane: along the flight path.
 func nose() -> Vector2:
 	var air: Vector3 = air_velocity()
 	var flat: Vector2 = Vector2(air.x, air.z)
@@ -270,19 +273,14 @@ func path_elevation() -> float:
 	return atan2(vertical_speed, air_velocity().length())
 
 
-## Angle of the nose to the right of the heading, degrees (barrel roll).
-func yaw_offset() -> float:
-	return rad_to_deg(atan2(side_speed, speed)) if is_rolling() else 0.0
-
-
-## Roll attitude flown in a barrel roll, degrees, positive = right wing down.
-func roll_angle() -> float:
-	return signf(roll_progress) * _roll_turn(absf(roll_progress)) * 360.0
-
-
-## True when the nose is close enough to the horizon for seekers and the gunsight.
+## True when the nose is far enough from the vertical for seekers and the gunsight.
 func can_aim() -> bool:
-	return absf(sin(deg_to_rad(loop_angle))) <= sin(deg_to_rad(def.loop_aim_limit_deg))
+	return absf(pitch) <= STEEPEST_AIM_DEG
+
+
+## True when the aircraft flies on its back, where no bomb leaves the bay.
+func is_overturned() -> bool:
+	return absf(bank) > OVERTURNED_DEG
 
 
 ## Heading (degrees, same convention as `heading`) of the ground-plane direction `dir` (x, z).
@@ -293,21 +291,18 @@ static func heading_of(dir: Vector2) -> float:
 ## Empty when all invariants hold; otherwise one message per violation.
 func check_invariants() -> PackedStringArray:
 	var errors: PackedStringArray = PackedStringArray()
-	if speed < def.min_speed - INVARIANT_EPSILON or speed > def.max_speed + INVARIANT_EPSILON:
-		errors.append("speed %s outside [%s, %s]" % [speed, def.min_speed, def.max_speed])
-	if absf(turn_rate) > def.turn_rate_limit(speed) + INVARIANT_EPSILON:
+	var limits: Vector2 = speed_limits()
+	if speed < limits.x - INVARIANT_EPSILON or speed > limits.y + INVARIANT_EPSILON:
+		errors.append("speed %s outside [%s, %s]" % [speed, limits.x, limits.y])
+	if airframe == null and absf(turn_rate) > def.turn_rate_limit(speed) + INVARIANT_EPSILON:
 		errors.append("turn rate %s exceeds limit %s" % [turn_rate, def.turn_rate_limit(speed)])
 	if band < def.min_band or band > def.max_band or target_band < def.min_band or target_band > def.max_band:
 		errors.append("band %s/%s outside aircraft limits" % [band, target_band])
 	if band_transition < 0.0 or band_transition >= 1.0:
 		errors.append("band_transition %s outside [0, 1)" % band_transition)
-	if loop_angle < 0.0 or loop_angle >= 360.0:
-		errors.append("loop_angle %s outside [0, 360)" % loop_angle)
-	if absf(roll_progress) >= 1.0:
-		errors.append("roll_progress %s outside (-1, 1)" % roll_progress)
 	var low: float = floor_height() - INVARIANT_EPSILON
-	if position.y < low or (not is_manoeuvring() and position.y > ceiling_height() + INVARIANT_EPSILON):
-		errors.append("height %s outside [%s, %s]" % [position.y, floor_height(), ceiling_height()])
+	if position.y < low or position.y > highest_point() + INVARIANT_EPSILON:
+		errors.append("height %s outside [%s, %s]" % [position.y, floor_height(), highest_point()])
 	if bounds != null and bounds.edge_distance(Vector2(position.x, position.z)) < -INVARIANT_EPSILON:
 		errors.append("position %s outside mission bounds" % position)
 	return errors
@@ -324,13 +319,19 @@ func _integrate_speed(throttle: float, delta: float) -> void:
 	speed = clampf(speed, def.min_speed, def.max_speed)
 
 
+## Share (0 .. 1) of the automatic turn back at this place near the edge of the mission area.
+func push_back_share() -> float:
+	return 0.0 if bounds == null else bounds.push_back_factor(Vector2(position.x, position.z))
+
+
 ## Inside the soft zone, blends the pilot's turn rate toward a turn that faces the area centre.
-func _apply_push_back(pilot_rate: float, limit: float) -> float:
+func blend_push_back(pilot_rate: float, limit: float) -> float:
 	if bounds == null:
 		return pilot_rate
 	var p: Vector2 = Vector2(position.x, position.z)
 	var factor: float = bounds.push_back_factor(p)
-	_set_warning(factor > 0.0)
+	if airframe == null:
+		in_warning_zone = factor > 0.0
 	if factor <= 0.0:
 		return pilot_rate
 	var to_center: Vector2 = bounds.center - p
@@ -341,12 +342,10 @@ func _apply_push_back(pilot_rate: float, limit: float) -> float:
 	return lerpf(pilot_rate, center_rate, factor)
 
 
-## Moves over the ground with `ground_speed` along the heading, `aside` metres to the right, plus the
-## wind; the height is kept.
-func _integrate_position(ground_speed: float, delta: float, aside: float = 0.0) -> void:
-	var ground: Vector2 = Vector2(forward().x, forward().z) * ground_speed + wind
-	ground += Vector2(rightward().x, rightward().z) * aside / delta
-	var p: Vector2 = Vector2(position.x, position.z) + ground * delta
+## Moves over the ground with `ground_speed` along the heading plus the wind; the height is kept.
+func integrate_position(ground_speed: float, delta: float) -> void:
+	var over_ground: Vector2 = Vector2(forward().x, forward().z) * ground_speed + wind
+	var p: Vector2 = Vector2(position.x, position.z) + over_ground * delta
 	if bounds != null:
 		p = bounds.clamp_point(p)
 	position = Vector3(p.x, position.y, p.y)
@@ -364,7 +363,7 @@ func _fly_stick(stick: float, delta: float) -> void:
 	vertical_speed = _approach(vertical_speed, wanted, def.climb_response_time, delta)
 	var soft: float = maxf(def.climb_response_time, delta)
 	var up_limit: float = (ceiling_height() - position.y) / soft
-	var down_limit: float = (_floor_ahead(soft) - position.y) / soft if guard else -INF
+	var down_limit: float = (floor_ahead(soft) - position.y) / soft if guard else -INF
 	if terrain == null:
 		down_limit = minf(down_limit, 0.0)
 	vertical_speed = clampf(vertical_speed, down_limit, maxf(maxf(up_limit, 0.0), down_limit))
@@ -374,6 +373,27 @@ func _fly_stick(stick: float, delta: float) -> void:
 	if guard:
 		position.y = maxf(position.y, floor_height())
 	_follow_height()
+
+
+## Keeps `band` right for an aircraft that is not changing it on request.
+func follow_band() -> void:
+	if not is_transitioning():
+		_follow_height()
+
+
+## Ends a requested band change: at the new height, or because the stick takes over at the current one.
+func end_transition(is_reached: bool) -> void:
+	if not is_transitioning():
+		return
+	if not is_reached:
+		target_band = band
+		band_transition = 0.0
+		_follow_height()
+		return
+	var old: AltitudeBand.Band = band
+	band = target_band
+	band_transition = 0.0
+	band_changed.emit(old, band)
 
 
 ## Sets `band` to the band of the current height.
@@ -391,15 +411,6 @@ func _band_here() -> AltitudeBand.Band:
 	return clampi(bands.band_at(position.y, band), def.min_band, def.max_band) as AltitudeBand.Band
 
 
-## The stick takes over from a running transition at the current height and climb rate.
-func _cancel_transition() -> void:
-	if not is_transitioning():
-		return
-	target_band = band
-	band_transition = 0.0
-	_follow_height()
-
-
 ## Lowest and highest height this aircraft may hold here.
 func floor_height() -> float:
 	if not guard:
@@ -415,13 +426,18 @@ func ceiling_height() -> float:
 	return highest if terrain == null else maxf(highest, terrain.height_at(position.x, position.z))
 
 
+## Height that the aircraft never exceeds: a pilot can pull a figure above the ceiling, where the engine has no power.
+func highest_point() -> float:
+	return ceiling_height() + (0.0 if airframe == null else AirframeDynamics.OVER_CEILING)
+
+
 ## Height of the aircraft's centre when it touches the ground at this place.
 func surface_at(x: float, z: float) -> float:
 	return BELLY if ground == null else ground.height_at(x, z) + BELLY
 
 
 ## Floor where the aircraft will be in `seconds`, so it is lifted before it reaches the slope.
-func _floor_ahead(seconds: float) -> float:
+func floor_ahead(seconds: float) -> float:
 	if terrain == null:
 		return floor_height()
 	var ahead: Vector3 = position + velocity() * seconds
@@ -432,7 +448,7 @@ func _floor_ahead(seconds: float) -> float:
 func _clear_terrain() -> void:
 	if terrain == null and guard:
 		return
-	var highest: float = position.y if is_manoeuvring() else minf(position.y, ceiling_height())
+	var highest: float = minf(position.y, highest_point())
 	var lowest: float = floor_height()
 	position.y = maxf(highest, lowest)
 	if not guard and highest < lowest:
@@ -440,130 +456,17 @@ func _clear_terrain() -> void:
 
 
 ## The aircraft slides over the ground and jumps off again. How hard it touched is the part of its speed that
-## points into the slope; in a loop or roll there is no soft touch.
+## points into the slope; on its back there is no soft touch.
 func _touch_ground() -> void:
 	var along: Vector3 = velocity()
 	var ahead: Vector3 = position + along.normalized()
 	var rise: float = (surface_at(ahead.x, ahead.z) - position.y) * along.length()
-	if is_manoeuvring():
+	if airframe != null and is_overturned():
 		impact = maxf(speed, PROGRESS_EPSILON)
-		anchor_height = maxf(anchor_height, position.y)
 		return
 	var slope: float = rise / maxf(along.length(), 1.0)
 	impact = maxf((rise - vertical_speed) / sqrt(1.0 + slope * slope), PROGRESS_EPSILON)
 	vertical_speed = clampf(rise + BOUNCE, 0.0, def.climb_rate)
-
-
-func is_looping() -> bool:
-	return loop_angle > 0.0
-
-
-func is_rolling() -> bool:
-	return roll_progress != 0.0
-
-
-## True during a loop or barrel roll.
-func is_manoeuvring() -> bool:
-	return is_looping() or is_rolling()
-
-
-func _start_manoeuvre(intent: ControlIntent) -> void:
-	var loop: bool = intent.loop and def.loop_radius > 0.0
-	var roll: bool = intent.roll != 0 and def.roll_time > 0.0
-	if not loop and not roll:
-		return
-	_cancel_transition()
-	carried_climb = clampf(vertical_speed, -def.climb_rate, def.climb_rate)
-	anchor_height = position.y
-	if loop:
-		loop_angle = PROGRESS_EPSILON
-		loop_started.emit()
-	else:
-		roll_progress = PROGRESS_EPSILON * signf(intent.roll)
-		roll_started.emit()
-
-
-## Turn rate and the climb before the manoeuvre fade out; the base height follows the rest of the climb.
-func _step_manoeuvre_base(delta: float) -> void:
-	var limit: float = def.turn_rate_limit(speed)
-	turn_rate = clampf(_approach(turn_rate, 0.0, def.turn_response_time, delta), -limit, limit)
-	carried_climb = _approach(carried_climb, 0.0, def.climb_response_time, delta)
-	var lowest: float = floor_height() if guard else 0.0
-	var base: float = clampf(anchor_height + carried_climb * delta, lowest, ceiling_height())
-	carried_climb = (base - anchor_height) / delta
-	anchor_height = base
-
-
-## Level flight at the base height; the pilot has the controls again.
-func _end_manoeuvre() -> void:
-	loop_angle = 0.0
-	roll_progress = 0.0
-	side_speed = 0.0
-	vertical_speed = 0.0
-	carried_climb = 0.0
-	position.y = anchor_height
-	_follow_height()
-
-
-## One tick of the circle: the angle advances by path length / radius.
-func _step_loop(delta: float) -> void:
-	_step_manoeuvre_base(delta)
-	var step_deg: float = rad_to_deg(speed / def.loop_radius * delta)
-	speed = maxf(speed * pow(def.loop_speed_kept, step_deg / 360.0), def.min_speed)
-	loop_angle += step_deg
-	if loop_angle >= 360.0:
-		_end_manoeuvre()
-		_integrate_position(speed, delta)
-		return
-	var angle: float = deg_to_rad(loop_angle)
-	vertical_speed = speed * sin(angle) + carried_climb
-	position.y = _loop_height()
-	_integrate_position(speed * cos(angle), delta)
-
-
-## One tick of the corkscrew.
-func _step_roll(delta: float) -> void:
-	_step_manoeuvre_base(delta)
-	_integrate_speed(throttle, delta)
-	var before: float = _roll_offset(roll_progress).x
-	var direction: float = signf(roll_progress)
-	var share: float = absf(roll_progress) + delta / def.roll_time
-	if share >= 1.0 - PROGRESS_EPSILON:
-		_end_manoeuvre()
-		_integrate_position(speed, delta, direction * def.roll_shift - before)
-		return
-	roll_progress = direction * share
-	var offset: Vector2 = _roll_offset(roll_progress)
-	var rate: Vector2 = _roll_velocity(roll_progress)
-	side_speed = rate.x
-	vertical_speed = rate.y + carried_climb
-	position.y = anchor_height + offset.y
-	_integrate_position(speed, delta, offset.x - before)
-
-
-## Turned part of the roll at the time share `t`: smoothstep, so it starts and ends without a jolt.
-static func _roll_turn(t: float) -> float:
-	return t * t * (3.0 - 2.0 * t)
-
-
-## Place in the corkscrew (metres to the right, metres up) relative to its start.
-func _roll_offset(progress: float) -> Vector2:
-	var turn: float = _roll_turn(absf(progress))
-	var aside: float = def.roll_radius * sin(turn * TAU) + def.roll_shift * turn
-	return Vector2(signf(progress) * aside, def.roll_radius * (1.0 - cos(turn * TAU)))
-
-
-## Time derivative of `_roll_offset`, m/s.
-func _roll_velocity(progress: float) -> Vector2:
-	var t: float = absf(progress)
-	var turn: float = _roll_turn(t)
-	var rate: float = 6.0 * t * (1.0 - t) / def.roll_time
-	var aside: float = (def.roll_radius * TAU * cos(turn * TAU) + def.roll_shift) * rate
-	return Vector2(signf(progress) * aside, def.roll_radius * TAU * sin(turn * TAU) * rate)
-
-
-func _loop_height() -> float:
-	return anchor_height + def.loop_radius * (1.0 - cos(deg_to_rad(loop_angle)))
 
 
 ## True between an accepted altitude request and the end of its transition.
@@ -573,8 +476,6 @@ func is_transitioning() -> bool:
 
 ## Band used by hit tests: the source band until 50 % of the transition, then the target band.
 func effective_band() -> AltitudeBand.Band:
-	if is_manoeuvring():
-		return _band_here()
 	if is_transitioning() and band_transition >= 0.5 - PROGRESS_EPSILON:
 		return target_band
 	return band
@@ -589,7 +490,7 @@ func _transition_height() -> float:
 
 ## Edge-triggered: a non-zero request starts a transition only when none is running and the
 ## adjacent band exists within the aircraft's [min_band, max_band].
-func _handle_altitude_request(request: int) -> void:
+func request_band(request: int) -> void:
 	var direction: int = signi(request)
 	if direction == 0:
 		return
@@ -623,13 +524,6 @@ func _advance_band_transition(delta: float) -> void:
 	position.y = _transition_height()
 
 
-func _update_pitch() -> void:
-	pitch = rad_to_deg(path_elevation())
-	if loop_angle > 90.0 and loop_angle < 270.0:
-		pitch = 180.0 - pitch
-	pitch = wrapf(pitch, 0.0, 360.0) if is_looping() else pitch
-
-
 ## First-order lag of `current` toward `wanted`, frame-rate independent for a fixed tick; a time
 ## constant of 0 responds at once.
 static func _approach(current: float, wanted: float, time_constant: float, delta: float) -> float:
@@ -647,10 +541,3 @@ func _update_bank(delta: float) -> void:
 	else:
 		# Exponential smoothing, frame-rate independent for a fixed tick.
 		bank = lerpf(bank, target, 1.0 - exp(-delta / def.bank_response_time))
-
-
-func _set_warning(active: bool) -> void:
-	if active == in_warning_zone:
-		return
-	in_warning_zone = active
-	out_of_bounds_warning.emit(active)

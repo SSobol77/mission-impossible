@@ -4,7 +4,14 @@
 class_name KeyNames
 extends RefCounted
 
-const PAD: Dictionary[StringName, String] = {InputActions.VIEW: "RS", InputActions.WEAPON: "X"}
+const PAD: Dictionary[StringName, String] = {
+	InputActions.VIEW: "RS",
+	InputActions.WEAPON: "X",
+	InputActions.PHOTO: "A",
+	InputActions.ASSIST: "LB",
+}
+## Signs shown instead of the names of their keys.
+const SIGNS: Dictionary[Key, String] = {KEY_EQUAL: "+", KEY_MINUS: "−"}
 
 
 ## "" when the active device has none.
@@ -32,6 +39,8 @@ static func _stick_name(action: StringName) -> String:
 
 
 static func _key_name(code: Key) -> String:
+	if SIGNS.has(code):
+		return SIGNS[code]
 	var label: Key = KEY_NONE
 	if DisplayServer.get_name() != "headless":
 		label = DisplayServer.keyboard_get_label_from_physical(code)

@@ -1,18 +1,28 @@
 # SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
-## The two switches at the lower right of a computer screen (M8-41): the camera view, and the weapon that the fire
-## button fires (`DeviceInputSource.armed`). The buttons of the second weapon and of the special keep working as before.
+## The switches at the lower right of a computer screen (M8-41): the flight assistant (M8-78), the camera view, and the
+## weapon that the fire button fires (`DeviceInputSource.armed`). The buttons of the second weapon and of the special
+## keep working as before.
+## A weapon that runs out hands the fire button back to the guns, and the switch skips empty ones (M8-74).
+## While the mission needs photographs a third plate above them names the key of the camera (M8-64), which is no weapon.
 class_name PilotSwitches
 extends Control
 
+## The camera plate appeared or went away: the corner has to be laid out again.
+signal resized_by_camera
+
 const GAP: float = 10.0
+const ASSIST_HEIGHT: float = 62.0
 const RATE_HZ: float = 10.0
 const GUNS: Array[String] = ["icon_bullet", "HUD_GUNS"]
 
 var aircraft: Aircraft
+var contacts: HudContacts
 ## Returns the input source that flies the aircraft; the default asks the aircraft.
 var source: Callable = func() -> InputSource: return aircraft.input_source
 var view_switch: PilotSwitch = PilotSwitch.new(InputActions.VIEW, "TOUCH_VIEW")
 var weapon_switch: PilotSwitch = PilotSwitch.new(InputActions.WEAPON, "HUD_WEAPON")
+var assist_switch: PilotSwitch = PilotSwitch.new(InputActions.ASSIST, "HUD_ASSIST")
+var photo_plate: PilotSwitch = PilotSwitch.new(InputActions.PHOTO, "HUD_PHOTO")
 
 var _pictures: Dictionary[String, Texture2D] = {}
 var _since: float = 1.0
@@ -23,6 +33,13 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(view_switch)
 	add_child(weapon_switch)
+	add_child(photo_plate)
+	add_child(assist_switch)
+	# The input source reads the key once per tick.
+	assist_switch.takes_key = false
+	assist_switch.switched.connect(func() -> void: FlightAssist.toggle(DeviceInputSource.is_mobile()))
+	photo_plate.visible = false
+	photo_plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	view_switch.switched.connect(_switch_view)
 	weapon_switch.switched.connect(switch_weapon)
 
@@ -31,15 +48,21 @@ func _ready() -> void:
 	Settings.settings_changed.connect(_on_setting_changed)
 
 
-## One above the other, or side by side over `width` units.
+## One above the other, or side by side over `width` units; the camera plate stands above them.
 func arrange(stacked: bool, width: float) -> void:
 	var half: float = (width - GAP) * 0.5
 	var part: Vector2 = Vector2(width if stacked else half, PilotSwitch.FULL.y)
 	view_switch.size = part
 	weapon_switch.size = part
-	weapon_switch.position = Vector2.ZERO
-	view_switch.position = Vector2(0.0, part.y + GAP) if stacked else Vector2(half + GAP, 0.0)
-	size = Vector2(width, part.y * 2.0 + GAP if stacked else part.y)
+	photo_plate.size = Vector2(width, part.y)
+	assist_switch.custom_minimum_size.y = ASSIST_HEIGHT
+	assist_switch.size = Vector2(width, ASSIST_HEIGHT)
+	var top: float = part.y + GAP if photo_plate.visible else 0.0
+	assist_switch.position = Vector2(0.0, top)
+	top += ASSIST_HEIGHT + GAP
+	weapon_switch.position = Vector2(0.0, top)
+	view_switch.position = Vector2(0.0, top + part.y + GAP) if stacked else Vector2(half + GAP, top)
+	size = Vector2(width, top + (part.y * 2.0 + GAP if stacked else part.y))
 
 
 ## Weapons the aircraft carries, in the order of the switch.
@@ -47,9 +70,13 @@ static func carried(flown: Aircraft) -> Array[DeviceInputSource.Weapon]:
 	var out: Array[DeviceInputSource.Weapon] = [DeviceInputSource.Weapon.GUNS]
 	if flown.bomb_bay != null or flown.missile_launcher != null or flown.decoy_launcher != null:
 		out.append(DeviceInputSource.Weapon.SECOND)
-	if TouchControls.SPECIALS.has(flown.definition.special_ability_id):
+	if TouchControls.SPECIALS.has(flown.definition.special_ability_id) and not has_camera(flown):
 		out.append(DeviceInputSource.Weapon.SPECIAL)
 	return out
+
+
+static func has_camera(flown: Aircraft) -> bool:
+	return flown.definition.special_ability_id == Aircraft.RECON_CAMERA_ABILITY
 
 
 func armed() -> DeviceInputSource.Weapon:
@@ -57,34 +84,74 @@ func armed() -> DeviceInputSource.Weapon:
 	return device.armed if device != null else DeviceInputSource.Weapon.GUNS
 
 
-## Arms the next weapon the aircraft carries.
+## The armed weapon, or -1 when the pilot has a button for each (touch controls).
+func armed_or_none() -> int:
+	return int(armed()) if is_visible_in_tree() and _device() != null else -1
+
+
+## Rounds or charges left of `weapon`; the guns never run out.
+static func has_ammo(flown: Aircraft, weapon: DeviceInputSource.Weapon) -> bool:
+	match weapon:
+		DeviceInputSource.Weapon.SECOND:
+			return second_left(flown) > 0
+		DeviceInputSource.Weapon.SPECIAL:
+			return flown.definition.special_ability_id != Aircraft.FLARES_ABILITY or flown.flare_charges > 0
+	return true
+
+
+## Arms the next weapon of the aircraft that has something left.
 func switch_weapon() -> void:
 	var device: DeviceInputSource = _device()
 	if device == null:
 		return
-	var weapons: Array[DeviceInputSource.Weapon] = carried(aircraft)
+	var weapons: Array[DeviceInputSource.Weapon] = []
+	for weapon: DeviceInputSource.Weapon in carried(aircraft):
+		if has_ammo(aircraft, weapon) or weapon == device.armed:
+			weapons.append(weapon)
 	device.arm(weapons[(weapons.find(device.armed) + 1) % weapons.size()])
 	refresh()
 
 
 func refresh() -> void:
 	var device: DeviceInputSource = _device()
-	if device != null and not carried(aircraft).has(device.armed):
-		# The aircraft was swapped for one without that weapon.
+	if device != null and not (carried(aircraft).has(device.armed) and has_ammo(aircraft, device.armed)):
+		# The last round is gone, or the aircraft was swapped for one without that weapon.
 		device.arm(DeviceInputSource.Weapon.GUNS)
+	if device != null:
+		device.has_camera = has_camera(aircraft)
+	_refresh_camera()
+	var helped: bool = aircraft.last_intent.assist
+	# Without the assistant the autopilot still turns back at the edge of the area and ends a dive: say who is flying.
+	var airframe: AirframeDynamics = aircraft.flight.airframe
+	var rescues: bool = not helped and airframe != null and airframe.is_automatic and not aircraft.is_destroyed()
+	var state: String = "HUD_ASSIST_RESCUE" if rescues else ("HUD_ASSIST_ON" if helped else "HUD_ASSIST_OFF")
+	assist_switch.show_choice(_picture("stick_knob"), tr(state))
+	assist_switch.is_lit = helped or rescues
 	var behind: bool = FlightView.chosen() == CameraRig.View.BEHIND
 	view_switch.show_choice(_picture("icon_view"), tr("HUD_VIEW_BEHIND" if behind else "HUD_VIEW_ABOVE"))
-	var look: Array[String] = GUNS
+	# A copy: `assign` below would write into the constant.
+	var look: Array[String] = GUNS.duplicate()
 	var left: String = HudAmmoPanel.counts_of(aircraft)[0]
 	match armed():
 		DeviceInputSource.Weapon.SECOND:
 			look = _second_look()
-			left = str(_second_left())
+			left = str(second_left(aircraft))
 		DeviceInputSource.Weapon.SPECIAL:
 			look.assign(TouchControls.SPECIALS[aircraft.definition.special_ability_id])
 			var is_flares: bool = aircraft.definition.special_ability_id == Aircraft.FLARES_ABILITY
 			left = str(aircraft.flare_charges) if is_flares else ""
 	weapon_switch.show_choice(_picture(look[0]), ("%s %s" % [tr(look[1]), left]).strip_edges(), left == "0")
+
+
+## Scouts hold the key; the camera of other aircraft works by itself, only slower.
+func _refresh_camera() -> void:
+	photo_plate.has_key = has_camera(aircraft)
+	var how: String = "HUD_PHOTO_HOLD" if photo_plate.has_key else "HUD_PHOTO_AUTO"
+	photo_plate.show_choice(_picture("icon_camera"), tr(how))
+	var wanted: bool = contacts != null and contacts.has_photo_points()
+	if wanted != photo_plate.visible:
+		photo_plate.visible = wanted
+		resized_by_camera.emit()
 
 
 func _second_look() -> Array[String]:
@@ -93,12 +160,13 @@ func _second_look() -> Array[String]:
 	return TouchControls.MISSILES if aircraft.missile_launcher != null else TouchControls.DECOYS
 
 
-func _second_left() -> int:
-	if aircraft.bomb_bay != null:
-		return aircraft.bomb_bay.ammo_left
-	if aircraft.missile_launcher != null:
-		return aircraft.missile_launcher.ammo_left
-	return aircraft.decoy_launcher.charges_left
+## Bombs, missiles or decoys left; 0 without a second weapon.
+static func second_left(flown: Aircraft) -> int:
+	if flown.bomb_bay != null:
+		return flown.bomb_bay.ammo_left
+	if flown.missile_launcher != null:
+		return flown.missile_launcher.ammo_left
+	return flown.decoy_launcher.charges_left if flown.decoy_launcher != null else 0
 
 
 func _device() -> DeviceInputSource:

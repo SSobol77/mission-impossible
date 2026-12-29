@@ -41,6 +41,7 @@ def _blue_model(name: str) -> str:
     return f"assets/aircraft/blue/{model}/ac_blu_{model}.glb"
 
 
+# Ground vehicles are not compared: both clans drive the same models, their camouflage differs (M8-65).
 PAIRS: list[tuple[str, str]] = [
     (f"assets/aircraft/red/{role}_t{tier}/ac_red_{role}_t{tier}.glb", _blue_model(f"{role}_t{tier}"))
     for tier in (1, 2, 3) for role in ("fighter", "scout", "bomber")
@@ -50,8 +51,7 @@ PAIRS: list[tuple[str, str]] = [
     ("assets/aircraft/red/fighter_t1/ac_red_fighter_t1.glb", "assets/aircraft/blue/goshawk_t1/ac_blu_goshawk_t1.glb"),
     ("assets/aircraft/red/scout_t1/ac_red_scout_t1.glb", "assets/aircraft/blue/stork_t1/ac_blu_stork_t1.glb"),
     ("assets/aircraft/red/bomber_t1/ac_red_bomber_t1.glb", "assets/aircraft/blue/condor_t1/ac_blu_condor_t1.glb"),
-    ("assets/ground/red/tank/gu_red_tank.glb", "assets/ground/blue/tank/gu_blu_tank.glb"),
-    ("assets/ground/red/truck/gu_red_truck.glb", "assets/ground/blue/truck/gu_blu_truck.glb"),
+    ("assets/aircraft/red/bomber_t1/ac_red_bomber_t1.glb", "assets/aircraft/blue/kestrel_t1/ac_blu_kestrel_t1.glb"),
 ]
 
 Tri = tuple[tuple[float, float], tuple[float, float], tuple[float, float]]

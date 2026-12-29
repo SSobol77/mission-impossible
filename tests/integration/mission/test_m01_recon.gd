@@ -173,3 +173,34 @@ func test_scout_marks_the_enemy_ahead_and_the_hud_shows_the_kit() -> void:
 	# Destroying the scout ends the mark.
 	player.health.apply_damage(DamageInfo.new(1000.0, DamageInfo.Type.BULLET, Team.Faction.NEUTRAL))
 	assert_bool(target.health.is_marked()).is_false()
+
+
+## M8-64: places to photograph are blue cameras, disappear when done and keep their numbers; the HUD names the key.
+func test_photo_points_disappear_and_the_hud_names_the_key() -> void:
+	var before: InputDevice.Kind = InputDevice.active
+	InputDevice.active = InputDevice.Kind.KEYBOARD_MOUSE
+	_load(M01)
+	var hud: MissionHud = _controller.get_parent().find_child("MissionHud", true, false)
+	_tick(0.1)
+	hud._process(0.2)
+	assert_int(hud.contacts.objective_points.size()).is_equal(4)
+	assert_bool(hud.contacts.has_photo_points()).is_true()
+	assert_bool(HudContacts.color(HudContacts.Kind.PHOTO) == HudContacts.color(HudContacts.Kind.OBJECTIVE)).is_false()
+	var ids: Array[StringName] = hud.contacts.objective_points.keys()
+	var place: Vector2 = hud.contacts.objective_points[ids[0]]
+	_sandbox.aircraft.place(place, 0.0, AltitudeBand.Band.HIGH)
+	hud._process(0.2)
+	assert_str(hud.prompt_text).contains(" C ")
+	for runtime: ObjectiveRuntime in _controller.director.objectives():
+		if runtime.def is ReconTargetsDef:
+			runtime.photographed[ids[0]] = true
+	_tick(0.1)
+	hud._process(0.2)
+	assert_bool(hud.contacts.objective_points.has(ids[0])).is_false()
+	assert_int(hud.contacts.point_numbers[ids[1]]).is_equal(2)
+	assert_str(hud.prompt_text).is_empty()
+	var switches: PilotSwitches = hud.pilot_hud.switches
+	switches.refresh()
+	assert_bool(switches.photo_plate.visible).is_true()
+	assert_array(PilotSwitches.carried(_sandbox.aircraft)).not_contains([DeviceInputSource.Weapon.SPECIAL])
+	InputDevice.active = before

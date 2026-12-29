@@ -62,11 +62,14 @@ func test_level_flight_above_the_ground_touches_nothing() -> void:
 	assert_float(flight.position.y).is_equal_approx(3.0, 0.001)
 
 
-func test_a_loop_that_ends_in_a_hill_is_fatal() -> void:
+func test_a_loop_flown_too_low_is_fatal() -> void:
 	var flight: FlightModel = _flight(0.6)
+	flight.set_piloted(true)
 	flight.position.y = 30.0
+	flight.bank = 180.0
 	var intent: ControlIntent = ControlIntent.new()
-	intent.loop = true
+	intent.assist = false
+	intent.pitch = 1.0
 	var hit: float = 0.0
 	for i: int in 900:
 		flight.step(intent, DELTA)

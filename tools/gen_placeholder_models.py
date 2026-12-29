@@ -336,76 +336,6 @@ def blue_fighter_t1_glb() -> bytes:
                      [SpinAnimation("prop_spin", "Propeller")])
 
 
-def build_aa_gun(primary: int, accent: int, dark: int) -> tuple[Mesh, Mesh, Vec3, Mesh]:
-    """GU-RED-AA / GU-BLU-AA light AA gun: sandbag ring base, yaw turret with twin barrels (art bible §6).
-
-    Returns (base, turret, turret_origin, rubble). The turret part is the yaw
-    pivot; barrels point along -Z at a fixed 35 degree elevation (pitch is visual only in 2.5D).
-    Rubble is the `destroyed` state mesh shown when the unit dies.
-    """
-    base = Mesh()
-    sides = 10
-    # Octagonal sandbag ring and a concrete pad.
-    box(base, (-2.4, 0.0, -2.4), (2.4, 0.15, 2.4), METAL_LIGHT)
-    for i in range(sides):
-        a0 = 2 * math.pi * i / sides
-        a1 = 2 * math.pi * (i + 1) / sides
-        r_in, r_out, h = 1.9, 2.3, 0.7
-        p = [(math.cos(a) * r, y, math.sin(a) * r) for a in (a0, a1) for r in (r_in, r_out) for y in (0.15, h)]
-        # p: (a0,in,lo) (a0,in,hi) (a0,out,lo) (a0,out,hi) (a1,in,lo) (a1,in,hi) (a1,out,lo) (a1,out,hi)
-        base.quad(p[2], p[6], p[7], p[3], dark, None, (math.cos((a0 + a1) / 2), 0.0, math.sin((a0 + a1) / 2)))
-        base.quad(p[1], p[3], p[7], p[5], dark, None, (0.0, 1.0, 0.0))
-        base.quad(p[0], p[1], p[5], p[4], dark, None, (-math.cos((a0 + a1) / 2), 0.0, -math.sin((a0 + a1) / 2)))
-    turret = Mesh()
-    # Rotating mount, shield and twin barrels around the yaw pivot.
-    loft(turret, [ring(0.0, 0.9, 0.9, sides, 0.0)], primary, None, cap_front=False, cap_back=False)
-    box(turret, (-0.9, 0.0, -0.9), (0.9, 0.5, 0.9), primary)
-    box(turret, (-1.0, 0.5, -1.0), (1.0, 1.3, -0.8), accent)
-    box(turret, (-0.35, 0.5, -0.4), (0.35, 1.1, 0.6), METAL_DARK)
-    elev = math.radians(35.0)
-    for side in (-0.22, 0.22):
-        length = 2.6
-        y0, z0 = 0.95, -0.4
-        y1, z1 = y0 + math.sin(elev) * length, z0 - math.cos(elev) * length
-        w = 0.07
-        # Barrel as a thin box sheared along the elevation (quads on four sides).
-        corners0 = [(side - w, y0 - w, z0), (side + w, y0 - w, z0), (side + w, y0 + w, z0), (side - w, y0 + w, z0)]
-        corners1 = [(side - w, y1 - w, z1), (side + w, y1 - w, z1), (side + w, y1 + w, z1), (side - w, y1 + w, z1)]
-        for k in range(4):
-            a, b = corners0[k], corners0[(k + 1) % 4]
-            c, d = corners1[(k + 1) % 4], corners1[k]
-            mid = ((a[0] + c[0]) / 2 - side, (a[1] + c[1]) / 2 - (y0 + y1) / 2, 0.0)
-            turret.quad(a, b, c, d, METAL_DARK, None, mid)
-    turret_origin = (0.0, 0.15, 0.0)
-    rubble = Mesh()
-    # Destroyed state: flattened ring, tilted shield plate and a broken barrel stub.
-    box(rubble, (-2.4, 0.0, -2.4), (2.4, 0.12, 2.4), METAL_DARK)
-    box(rubble, (-1.6, 0.12, -1.2), (0.4, 0.45, 0.6), dark)
-    box(rubble, (0.2, 0.12, -0.6), (1.4, 0.3, 1.5), METAL_DARK)
-    box(rubble, (-0.6, 0.12, 0.8), (0.3, 0.55, 1.1), dark)
-    return base, turret, turret_origin, rubble
-
-
-def red_aa_gun_glb() -> bytes:
-    base, turret, origin, _rubble = build_aa_gun(RED_PRIMARY, RED_ACCENT, RED_DARK)
-    return build_glb("gu_red_aa_gun", [Part("Base", base), Part("Turret", turret, origin)])
-
-
-def red_aa_gun_destroyed_glb() -> bytes:
-    _base, _turret, _origin, rubble = build_aa_gun(RED_PRIMARY, RED_ACCENT, RED_DARK)
-    return build_glb("gu_red_aa_gun_destroyed", [Part("Rubble", rubble)])
-
-
-def blue_aa_gun_glb() -> bytes:
-    base, turret, origin, _rubble = build_aa_gun(BLUE_PRIMARY, BLUE_ACCENT, BLUE_DARK)
-    return build_glb("gu_blu_aa_gun", [Part("Base", base), Part("Turret", turret, origin)])
-
-
-def blue_aa_gun_destroyed_glb() -> bytes:
-    _base, _turret, _origin, rubble = build_aa_gun(BLUE_PRIMARY, BLUE_ACCENT, BLUE_DARK)
-    return build_glb("gu_blu_aa_gun_destroyed", [Part("Rubble", rubble)])
-
-
 def build_red_sam_site() -> tuple[Mesh, Mesh, Vec3, Mesh]:
     """GU-RED-SAM SAM site: revetment pad, yaw launcher with two missile rails (art bible §6).
 
@@ -805,91 +735,6 @@ def red_bomber_t1_glb() -> bytes:
                      [SpinAnimation("prop_spin", "Propeller", ("Propeller2",))])
 
 
-def build_red_tank() -> tuple[Mesh, Mesh, Vec3, Mesh]:
-    """GU-RED-TANK heavy tank: tracked, slab-sided hull with track skirts and a sloped glacis,
-    angular turret with a long gun and a commander's hatch; chevron on the engine deck.
-    Returns (hull, turret, turret_origin, rubble); origin on the ground, forward = -Z."""
-    hull = Mesh()
-    for side in (-1.0, 1.0):
-        # Track run (dark metal) and the skirt plate covering its upper half.
-        box(hull, (side * 1.75 - 0.45, 0.0, -3.1), (side * 1.75 + 0.45, 0.85, 3.1), METAL_DARK)
-        box(hull, (side * 1.75 - 0.5 + side * 0.08, 0.55, -3.3), (side * 1.75 + 0.5 + side * 0.08, 1.25, 3.2),
-            RED_DARK)
-    loft(hull, [angular_section(-3.4, 1.15, 0.25, 0.75, 0.0), angular_section(-2.4, 1.35, 0.55, 1.0, 0.0),
-                angular_section(3.0, 1.35, 0.55, 1.0, 0.0), angular_section(3.4, 1.3, 0.45, 0.95, 0.0)],
-         RED_PRIMARY, METAL_DARK)
-    chevron(hull, 0.0, 1.56, 1.4, 0.8, RED_DARK)
-    turret = Mesh()
-    loft(turret, [angular_section(-1.6, 0.8, 0.35, 0.4, 0.45), angular_section(-0.9, 1.25, 0.45, 0.45),
-                  angular_section(1.2, 1.2, 0.45, 0.45, 0.2), angular_section(1.7, 0.9, 0.35, 0.45, 0.2)],
-         RED_PRIMARY, RED_DARK)
-    box(turret, (0.35, 0.9, 0.0), (0.85, 1.1, 0.6), RED_DARK)  # commander's hatch
-    barrel(turret, 0.0, (0.0, 0.45, -1.4), 3.6, 2.0, 0.13, METAL_DARK)
-    box(turret, (-0.22, 0.36, -5.2), (0.22, 0.8, -4.8), METAL_DARK)  # muzzle brake
-    rubble = Mesh()
-    box(rubble, (-2.2, 0.0, -3.1), (2.2, 0.6, 3.1), METAL_DARK)
-    box(rubble, (-1.2, 0.6, -2.0), (1.0, 1.1, 2.4), RED_DARK)
-    box(rubble, (-0.4, 0.0, -5.4), (0.0, 0.25, -2.6), METAL_DARK)
-    return hull, turret, (0.0, 1.55, 0.2), rubble
-
-
-def build_blue_tank() -> tuple[Mesh, Mesh, Vec3, Mesh]:
-    """GU-BLU-TANK light tank: six-wheeled, low rounded hull, round turret with a short gun and a
-    whip antenna. Returns (hull, turret, turret_origin, rubble)."""
-    hull = Mesh()
-    for side in (-1.0, 1.0):
-        for z in (-2.0, 0.0, 2.0):
-            cylinder_x(hull, (side * 1.35, 0.55, z), 0.55, 0.45, 8, METAL_DARK)
-    loft(hull, [ring(-3.0, 1.0, 0.3, 8, 0.95), ring(-2.4, 1.4, 0.5, 8, 1.05), ring(2.3, 1.4, 0.5, 8, 1.05),
-                ring(2.9, 1.15, 0.35, 8, 1.0)], BLUE_PRIMARY, METAL_DARK)
-    turret = Mesh()
-    loft(turret, [ring(-0.9, 0.55, 0.25, 10, 0.3), ring(-0.5, 0.95, 0.4, 10, 0.32),
-                  ring(0.8, 0.95, 0.4, 10, 0.32), ring(1.1, 0.6, 0.28, 10, 0.3)], BLUE_PRIMARY, BLUE_DARK)
-    barrel(turret, 0.0, (0.0, 0.35, -0.7), 2.4, 3.0, 0.08, METAL_DARK)
-    box(turret, (0.6, 0.55, 0.6), (0.66, 2.4, 0.66), BLUE_ACCENT)  # whip antenna
-    loft(turret, [ring(-0.2, 0.01, 0.01, 6, 0.72), ring(0.0, 0.28, 0.12, 6, 0.74), ring(0.35, 0.01, 0.01, 6, 0.72)],
-         BLUE_ACCENT, None, cap_front=False, cap_back=False)  # periscope dome
-    rubble = Mesh()
-    box(rubble, (-1.8, 0.0, -2.8), (1.8, 0.55, 2.8), METAL_DARK)
-    box(rubble, (-0.8, 0.55, -1.0), (0.9, 0.9, 1.4), BLUE_DARK)
-    return hull, turret, (0.0, 1.5, 0.3), rubble
-
-
-def build_truck(faction: str) -> tuple[Mesh, Mesh]:
-    """GU-RED-TRUCK / GU-BLU-TRUCK supply truck, canvas cover colour = faction. Red: long (8 m),
-    three axles, narrow angular cab ahead of a wide slab cover (a "T" from above). Blue: compact
-    (5.8 m), two axles, rounded cab as wide as its arched cover, roof antenna. Returns (body, rubble)."""
-    red = faction == "red"
-    primary, dark, accent = (RED_PRIMARY, RED_DARK, RED_ACCENT) if red else (BLUE_PRIMARY, BLUE_DARK, BLUE_ACCENT)
-    body = Mesh()
-    rubble = Mesh()
-    if red:
-        for side in (-1.0, 1.0):
-            for z in (-2.7, 1.6, 3.0):
-                cylinder_x(body, (side * 0.95, 0.5, z), 0.5, 0.4, 8, METAL_DARK)
-        box(body, (-1.0, 0.55, -3.4), (1.0, 0.95, 4.0), METAL_DARK)  # chassis
-        loft(body, [angular_section(-3.9, 0.75, 0.5, 1.5, 0.15), angular_section(-3.3, 0.85, 0.8, 1.75, 0.15),
-                    angular_section(-2.0, 0.85, 0.8, 1.75, 0.15)], dark, METAL_DARK)
-        box(body, (-0.7, 1.0, -4.1), (0.7, 1.5, -3.85), METAL_DARK)  # boxy grille
-        box(body, (-1.45, 0.95, -1.7), (1.45, 2.9, 4.2), primary)  # wide slab canvas cover
-        chevron(body, 0.0, 2.92, -1.1, 0.9, dark)
-        box(rubble, (-1.2, 0.0, -3.8), (1.2, 0.5, 4.0), METAL_DARK)
-        box(rubble, (-1.3, 0.5, -1.4), (1.1, 1.0, 3.6), dark)
-    else:
-        for side in (-1.0, 1.0):
-            for z in (-1.7, 1.6):
-                cylinder_x(body, (side * 1.0, 0.5, z), 0.5, 0.4, 8, METAL_DARK)
-        box(body, (-1.0, 0.55, -2.6), (1.0, 0.95, 2.6), METAL_DARK)  # chassis
-        loft(body, [ring(-2.9, 0.8, 0.45, 10, 1.4), ring(-2.5, 1.1, 0.8, 10, 1.65), ring(-1.1, 1.1, 0.8, 10, 1.65)],
-             dark, METAL_DARK)  # rounded cab
-        loft(body, [ring(-1.0, 0.95, 0.85, 10, 1.9), ring(-0.7, 1.1, 1.0, 10, 1.95), ring(2.6, 1.1, 1.0, 10, 1.95),
-                    ring(2.9, 0.95, 0.85, 10, 1.9)], primary, METAL_DARK)  # arched canvas cover
-        box(body, (0.6, 2.4, -2.0), (0.65, 3.6, -1.95), accent)  # roof antenna
-        box(rubble, (-1.1, 0.0, -2.7), (1.1, 0.5, 2.7), METAL_DARK)
-        box(rubble, (-0.9, 0.5, -0.8), (0.9, 1.0, 2.4), dark)
-    return body, rubble
-
-
 def build_red_sam_launcher() -> tuple[Mesh, Mesh, Vec3, Mesh]:
     """GU-RED-SAM SAM site: revetment pad, yaw launcher carrying a 4-tube box (2 x 2) elevated 40
     degrees (art bible §6). Returns (base, launcher, launcher_origin, rubble)."""
@@ -904,47 +749,6 @@ def build_red_sam_launcher() -> tuple[Mesh, Mesh, Vec3, Mesh]:
     # Orange chevron on the launcher deck: the readable Red accent from above.
     chevron(launcher, 0.0, 0.62, -0.6, 0.9, RED_ACCENT)
     return base, launcher, origin, rubble
-
-
-def ground_vehicle_glb(name: str, hull: Mesh, turret: Mesh | None, origin: Vec3) -> bytes:
-    parts = [Part("Hull", hull)]
-    if turret is not None:
-        parts.append(Part("Turret", turret, origin))
-    return build_glb(name, parts)
-
-
-def red_tank_glb() -> bytes:
-    hull, turret, origin, _rubble = build_red_tank()
-    return ground_vehicle_glb("gu_red_tank", hull, turret, origin)
-
-
-def red_tank_destroyed_glb() -> bytes:
-    return build_glb("gu_red_tank_destroyed", [Part("Rubble", build_red_tank()[3])])
-
-
-def blue_tank_glb() -> bytes:
-    hull, turret, origin, _rubble = build_blue_tank()
-    return ground_vehicle_glb("gu_blu_tank", hull, turret, origin)
-
-
-def blue_tank_destroyed_glb() -> bytes:
-    return build_glb("gu_blu_tank_destroyed", [Part("Rubble", build_blue_tank()[3])])
-
-
-def red_truck_glb() -> bytes:
-    return ground_vehicle_glb("gu_red_truck", build_truck("red")[0], None, (0.0, 0.0, 0.0))
-
-
-def red_truck_destroyed_glb() -> bytes:
-    return build_glb("gu_red_truck_destroyed", [Part("Rubble", build_truck("red")[1])])
-
-
-def blue_truck_glb() -> bytes:
-    return ground_vehicle_glb("gu_blu_truck", build_truck("blue")[0], None, (0.0, 0.0, 0.0))
-
-
-def blue_truck_destroyed_glb() -> bytes:
-    return build_glb("gu_blu_truck_destroyed", [Part("Rubble", build_truck("blue")[1])])
 
 
 PALETTE_MATERIAL = "res://assets/palette/pal_neu_material.tres"
@@ -1008,10 +812,6 @@ def write_outputs(outputs: dict[str, bytes], check: bool) -> int:
 MODELS = {
     "assets/aircraft/blue/fighter_t1/ac_blu_fighter_t1.glb": blue_fighter_t1_glb,
     "assets/aircraft/red/fighter_t1/ac_red_fighter_t1.glb": red_fighter_t1_glb,
-    "assets/ground/red/aa/gu_red_aa_gun.glb": red_aa_gun_glb,
-    "assets/ground/red/aa/gu_red_aa_gun_destroyed.glb": red_aa_gun_destroyed_glb,
-    "assets/ground/blue/aa/gu_blu_aa_gun.glb": blue_aa_gun_glb,
-    "assets/ground/blue/aa/gu_blu_aa_gun_destroyed.glb": blue_aa_gun_destroyed_glb,
     "assets/ground/red/sam/gu_red_sam_site.glb": red_sam_site_glb,
     "assets/ground/red/sam/gu_red_sam_site_destroyed.glb": red_sam_site_destroyed_glb,
     "assets/ground/red/radar/gu_red_radar.glb": red_radar_glb,
@@ -1024,14 +824,6 @@ MODELS = {
     "assets/aircraft/red/bomber_t1/ac_red_bomber_t1.glb": red_bomber_t1_glb,
     "assets/aircraft/blue/bomber_t1/ac_blu_bomber_t1.glb": blue_bomber_t1_glb,
     "assets/aircraft/red/scout_t1/ac_red_scout_t1.glb": red_scout_t1_glb,
-    "assets/ground/red/tank/gu_red_tank.glb": red_tank_glb,
-    "assets/ground/red/tank/gu_red_tank_destroyed.glb": red_tank_destroyed_glb,
-    "assets/ground/red/truck/gu_red_truck.glb": red_truck_glb,
-    "assets/ground/red/truck/gu_red_truck_destroyed.glb": red_truck_destroyed_glb,
-    "assets/ground/blue/tank/gu_blu_tank.glb": blue_tank_glb,
-    "assets/ground/blue/tank/gu_blu_tank_destroyed.glb": blue_tank_destroyed_glb,
-    "assets/ground/blue/truck/gu_blu_truck.glb": blue_truck_glb,
-    "assets/ground/blue/truck/gu_blu_truck_destroyed.glb": blue_truck_destroyed_glb,
 }
 
 

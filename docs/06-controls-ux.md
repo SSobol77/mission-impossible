@@ -9,15 +9,27 @@
 | Fire primary | Right big button (hold) | RT / R2 | Space / left button |
 | Fire secondary | Right small button | RB / R1 | F / right button |
 | Climb (stick back) / dive (stick forward), hold (M8-10) | Flight stick: down (back) climbs, up (forward) dives (M8-11) | Right stick back / forward, or D-pad up / down | Down arrow / Up arrow |
-| Loop (M8-12) | Flight stick: tap down (back), then down again and hold | Right stick or D-pad the same way, or LB / L1 | Tap Down arrow, then hold it; or E |
-| Barrel roll (M8-12) | Flight stick: tap sideways, then the same side again and hold | Left stick the same way | Tap A / D (or Left / Right arrow), then hold it |
+| Flight assistant on / off (M8-78) | Switch in the pause menu; on by default | LB / L1; off by default | E; off by default |
+| Next target (M8-79) | — (chosen by the nose) | Left stick click | Tab or mouse side button |
+| Rudder (M8-78) | — | — | Z / X |
 | Special ability | Right ring button | A / Cross | R |
 | Pause | Top-left button | Start | Esc |
 | Flight camera: behind the aircraft / from above (M8-22) | VIEW button under pause | Right stick click | V |
 | Wingman: attack my target / cover me / engage ground (M4-06) | Wingman button above SPECIAL: tap, then pick from the column beside the buttons (M8-11) | D-pad left / Y / D-pad right | 1 / 2 / 3 |
 
-- The two manoeuvres have no button (owner decision, 2026-12-23): `StickFlick` needs a quick tap past the stick's
-  threshold, a return, and a second push to the same side held for 0.1 s, so steering corrections do not start them.
+- **Real flight (M8-78, owner decision 2026-12-28):** there are no scripted figures and no double taps. Without the assistant the
+  stick is a stick: sideways = ailerons (the aircraft rolls while it is held and stays banked), back = elevator. A turn is a bank and
+  a pull; loops, rolls and all other figures are flown by the pilot. A dive gains speed, climbing and hard pulling cost it, and
+  below the slowest speed the aircraft stalls (banner "STALL").
+- **Flight assistant** (`controls/flight_assist` = `auto` / `on` / `manual`): the stick asks for a turn or a climb, the assistant banks,
+  pulls, levels the wings and holds the height and speed. `auto` = on with touch controls, off with keys, joystick and gamepad on a
+  computer. Steering with the mouse always uses it, because the pointer says where to fly. The switch at the lower right of the
+  computer screen shows the state. Switched off, it takes the controls only for the moment of a turn back at the edge of the area or,
+  with the automatic pull-up, of a dive into the ground; the switch then shows "TAKES OVER" (M8-80). The training is flown with it, except the loop and the roll.
+- **Smooth stick (M8-72, `StickSmoother`):** turn and climb of a pilot follow the key, stick, finger or mouse like a critically damped
+  spring: soft start, no overshoot, 65 % of the time on the way back. A held key reaches 90 % of the turn after about 0.6 s, a tap of a
+  tenth of a second stays below a third. Settings → Controls → "Smoothness of the controls" (`controls/stick_smoothing`, 0 = direct, 1 =
+  softest, default 0.6). AI pilots, replays and the wire format of duels are unchanged.
 - Optional **tilt steering** (gyroscope) replaces stick X; off by default (decision D-4).
 - **Automatic pull-up** (setting `controls/ground_assist`, M8-36): off by default, the pilot can fly into the ground, hills and buildings.
   On, the aircraft keeps clear by itself. The warning "PULL UP" (banner and sound) comes about 2 s before an impact.
@@ -29,7 +41,7 @@
 - Touch: `TouchLayout` (geometry in dp from screen DPI, safe area, `touch_scale`, `left_handed`;
   every button target ≥ 48 dp), `TouchState` (multi-touch, one control per finger, joystick anchored
   inside the radar ring), `TouchInputSource` (stick dead zone `controls/stick_dead_zone`,
-  a further 30 % dead zone for climb and dive so that a level turn holds the height, loop and roll by `ManoeuvreStick`) and the UI
+  a further 30 % dead zone for climb and dive so that a level turn holds the height) and the UI
   node `TouchControls`. The lever has three notches because `FlightModel` accelerates, returns to cruise or brakes; it
   keeps its notch over a pause and goes back to cruise when a gamepad takes over. Left-handed mirrors the combined
   cluster, buttons and lever, pause included. On desktop run the game with `-- --touch` to try the touch
@@ -64,17 +76,24 @@
   | Intent | Flight stick (`InputActions.STICK`) | Mouse (`InputActions.MOUSE`) |
   |---|---|---|
   | Turn, climb / dive | Stick; pulled back = climb | Pointer sideways / above and below the middle; "invert" swaps up and down |
-  | Speed | Throttle lever (axis 4, 3 or off in Settings), or hat up / down | Wheel: fast, cruise, slow |
+  | Speed | Throttle lever (axis 4, 3 or off in Settings), or hat up / down | Wheel: engine lever, a fifth of the way per click |
   | Fire primary / secondary | Button 1 (trigger) / 2 | Left / right button |
-  | Special / loop / view | Button 3 / 4 / 5 | Middle / back / forward button |
+  | Special / view | Button 3 / 5 | Middle / forward button |
+  | Flight assistant (M8-78) / next target (M8-79) | Button 4 / 10 | key E / back button |
   | Weapon switch (M8-41) | Button 9 | — (key Q) |
   | Wingman attack / cover / ground | Hat left / button 6 / hat right | keys 1 / 2 / 3 |
   | Pause / hangar | Button 7 / 8 | Esc / H |
 
   - **Weapon switch (M8-41):** Q, X on a gamepad or button 9 arms the next weapon the aircraft carries (guns, bombs / missiles /
-    decoy, photo or flares) and "fire primary" then fires it (`DeviceInputSource.arm`). A trigger held during the change fires nothing
+    decoy or flares) and "fire primary" then fires it (`DeviceInputSource.arm`). A trigger held during the change fires nothing
     until it is released. Fire secondary and special keep their weapons. The mapping happens before the intent
     is recorded or sent, so replays and duels are not affected.
+  - **Camera key (M8-64):** C (A on a gamepad, button 3) held over a place takes the photograph and nothing else, so the camera is not
+    in the weapon switch. While photographs are missing, a plate above the switches names the key, lights up in reach and a line says
+    "hold C". Aircraft without the scout's camera show "automatic".
+  - **Engine lever (M8-64, `ThrustLever`):** + and - (also on the number pad) and the wheel move it: a tap or click = 20 % of the way
+    from cruise to an end, held = on and on. It stays where it is left; the keys stand at the ends of `ThrustGauge`. W and S are free.
+    A spring-loaded stick or hat that asks for another speed takes over and returns to cruise.
   - `JoystickLayout` takes a device for a flight stick by its name, or when the engine has no gamepad mapping for it; the
     setting "Device type" overrides that. Every other device keeps the gamepad layout. With a flight stick
     connected each device has bindings of its own, so a stick and a gamepad work side by side.
@@ -115,10 +134,19 @@
   ladder are added; a compass narrower than 300 units is hidden and the edge arrows return.
 - The radar lies inside the stick, 4 dp from the side and the bottom edge; pause and view stand 10 dp from the side edge. The inner ring (57 % of
   the radius) takes the stick; touches outside it are not consumed.
-- Off-screen target indicators at screen edges, colour-coded (red enemy, yellow objective, blue ally); they keep clear of texts and controls.
-- Units to destroy (M8-38): a tutorial step or a destroy objective marks its units (up to four, nearest first) with a red bracket and
-  the distance at their real height, a red arrow at the edge while they are out of view, and a mark at the rim of the radar and on the
+- Off-screen target indicators at screen edges, colour-coded (red enemy or target, yellow place to reach or protect, blue ally); they keep clear of texts and controls.
+- Places to photograph (M8-64): a blue camera instead of a diamond in the view, on the radar and on the compass, on every device.
+  Photographs already taken and targets already destroyed lose their mark (`HudContacts.refresh_points`).
+- Units to destroy (M8-38): a tutorial step or a destroy objective marks its units with a red frame (below)
+  at their real height, up to four of them, nearest first, with a red arrow at the edge while they are out of view, and a mark at the rim of the radar and on the
   compass at any distance.
+- Marks of targets (M8-73, owner's picture, `TargetMarks`): every hostile aircraft, ground site and vehicle of a ground battle within the
+  radar range has a corner frame, a coloured tag "Tank 3 · 82 %" (kind, number, remaining strength) and, from the first hit on, a health bar
+  (green, yellow below 60 %, red below 30 %). A target keeps number and colour. Red = wanted by the mission, at any distance; the other
+  colours only tell neighbours apart; blue stays with the places to photograph. At most 8 marks (5 on phones): mission first, then
+  damaged, then nearest. A tag that finds its place taken goes below the frame, or is left out.
+- Empty weapons (M8-74): the bomb sight goes with the last bomb, the fire button returns to the guns when the armed weapon has run out,
+  and the weapon switch passes empty weapons.
 - Second button (M8-38): it carries the name of the weapon (bombs, missiles, decoy) and the number left, is dimmed when empty and
   pulses while a bomb would hit. The bomb sight answers every press: "Bomb away", hit or missed, "No bombs left".
 - Gunsight (M8-10, `HudGunsight`): a ring on the flight path, along which the guns fire (M8-12), at a fixed place on the screen because the guns

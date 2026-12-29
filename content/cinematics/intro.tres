@@ -7,8 +7,11 @@
 [ext_resource type="Script" path="res://src/data/cinematic/cinematic_event_def.gd" id="5_event"]
 [ext_resource type="PackedScene" path="res://content/missions/m03/map.tscn" id="6_map"]
 [ext_resource type="Resource" path="res://content/audio/music/act1.tres" id="7_music"]
-[ext_resource type="PackedScene" path="res://assets/ground/red/tank/gu_red_tank.glb" id="10_red_tank"]
-[ext_resource type="PackedScene" path="res://assets/aircraft/blue/fighter_t2/ac_blu_fighter_t2.glb" id="11_blue_fighter"]
+[ext_resource type="PackedScene" path="res://assets/ground/vehicles/heavy_tank/gu_neu_heavy_tank.glb" id="10_heavy_tank"]
+[ext_resource type="PackedScene" path="res://assets/ground/vehicles/battle_tank/gu_neu_battle_tank.glb" id="11_battle_tank"]
+[ext_resource type="PackedScene" path="res://assets/ground/vehicles/tank_destroyer/gu_neu_tank_destroyer.glb" id="12_tank_destroyer"]
+[ext_resource type="PackedScene" path="res://assets/ground/vehicles/howitzer/gu_neu_howitzer.glb" id="13_howitzer"]
+[ext_resource type="PackedScene" path="res://assets/aircraft/blue/fighter_t2/ac_blu_fighter_t2.glb" id="14_blue_fighter"]
 
 [sub_resource type="Resource" id="Shot_0"]
 script = ExtResource("2_shot")
@@ -29,13 +32,13 @@ script = ExtResource("2_shot")
 start_s = 14
 duration_s = 18
 from_marker = &"capture_ford"
-from_offset = Vector3(-260, 45, 260)
+from_offset = Vector3(-50, 17, 62)
 to_marker = &"capture_ford"
-to_offset = Vector3(140, 35, 280)
+to_offset = Vector3(62, 13, 52)
 look_marker = &"capture_ford"
-look_offset = Vector3(-200, 0, -160)
+look_offset = Vector3(-72, 2, 0)
 look_to_marker = &"capture_ford"
-look_to_offset = Vector3(60, 0, 40)
+look_to_offset = Vector3(30, 3, -4)
 fov = 48
 
 [sub_resource type="Resource" id="Shot_2"]
@@ -68,17 +71,18 @@ fov = 50
 
 [sub_resource type="Resource" id="Actor_0"]
 script = ExtResource("3_actor")
-model = ExtResource("10_red_tank")
-lane = &"lane_ford"
-reverse = true
-start_s = 10
-duration_s = 40
-count = 4
-formation = Vector3(16, 0, 26)
+model = ExtResource("10_heavy_tank")
+more_models = Array[PackedScene]([ExtResource("11_battle_tank"), ExtResource("12_tank_destroyer"), ExtResource("13_howitzer")])
+markers = Array[StringName]([&"capture_ford", &"capture_ford", &"capture_ford", &"capture_ford", &"capture_ford"])
+offsets = PackedVector3Array(-214, 0, -57, -124, 0, 6, -78, 0, 0, 78, 0, 0, 276, 0, 300)
+start_s = 4
+duration_s = 48
+count = 8
+formation = Vector3(0, 0, 24)
 
 [sub_resource type="Resource" id="Actor_1"]
 script = ExtResource("3_actor")
-model = ExtResource("11_blue_fighter")
+model = ExtResource("14_blue_fighter")
 markers = Array[StringName]([&"spawn_blue_player", &"spawn_blue_player", &"spawn_blue_player", &"spawn_blue_player"])
 offsets = PackedVector3Array(0, 3, 200, 0, 30, -250, 0, 200, -1200, 0, 280, -2500)
 start_s = 33

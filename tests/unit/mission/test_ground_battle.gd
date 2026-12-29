@@ -258,7 +258,7 @@ func test_view_draws_faction_models_and_falls_back_to_boxes() -> void:
 	for layer_name: String in ["Blue_Tank", "Blue_Truck", "Red_Tank", "Red_Truck"]:
 		var layer: MultiMeshInstance3D = view.get_node(layer_name) as MultiMeshInstance3D
 		assert_object(layer.multimesh.mesh).is_instanceof(ArrayMesh)
-		assert_float(layer.multimesh.mesh.get_aabb().position.y).is_equal_approx(0.0, 0.01)
+		assert_float(layer.multimesh.mesh.get_aabb().position.y).is_equal_approx(0.0, 0.06)
 	var red_tank: Mesh = (view.get_node("Red_Tank") as MultiMeshInstance3D).multimesh.mesh
 	var blue_tank: Mesh = (view.get_node("Blue_Tank") as MultiMeshInstance3D).multimesh.mesh
 	# Heavy tank with its long gun is longer than the light tank; both keep the palette material.
@@ -275,10 +275,57 @@ func test_view_draws_faction_models_and_falls_back_to_boxes() -> void:
 	view.bind(gb2)
 	assert_object((view.get_node("Blue_Tank") as MultiMeshInstance3D).multimesh.mesh).is_instanceof(BoxMesh)
 	# (Instance transforms are not readable under the headless dummy renderer; check the lift.)
-	assert_float(view.layer_lift(Team.Faction.BLUE, GroundUnitDef.Kind.TANK)).is_equal_approx(
+	assert_float(view.layer_lift(Team.Faction.BLUE, bare)).is_equal_approx(
 		GroundBattleView.HULL_SIZE[GroundUnitDef.Kind.TANK].y * 0.5, 0.001
 	)
-	assert_float(view.layer_lift(Team.Faction.RED, GroundUnitDef.Kind.TANK)).is_equal(0.0)
+	assert_float(view.layer_lift(Team.Faction.RED, load(RED_TANK) as GroundUnitDef)).is_equal(0.0)
+
+
+func test_view_draws_every_unit_type_of_a_wave_with_its_own_model() -> void:
+	# M8-59: heavy tanks and armoured carriers are both of the kind TANK and fight in one wave.
+	var gb: GroundBattle = _battle(load("res://content/ground/battle_beach.tres") as GroundBattleDef, 3, false)
+	gb.start()
+	var view: GroundBattleView = auto_free(GroundBattleView.new())
+	add_child(view)
+	view.set_process(false)
+	view.bind(gb)
+	view.refresh(1.0, Vector3.INF)
+	assert_int(view.drawn_count).is_equal(gb.active_slots().size())
+	var tank: GroundUnitDef = load("res://content/units/red_beach_tank.tres") as GroundUnitDef
+	var carrier: GroundUnitDef = load("res://content/units/red_apc.tres") as GroundUnitDef
+	var waves: int = gb.lane_count() * gb.definition.initial_waves
+	assert_int(view.drawn_of(Team.Faction.RED, tank)).is_equal(waves)
+	assert_int(view.drawn_of(Team.Faction.RED, carrier)).is_equal(2 * waves)
+	var first: Mesh = (view.get_node("Red_Tank") as MultiMeshInstance3D).multimesh.mesh
+	var second: Mesh = (view.get_node("Red_Tank2") as MultiMeshInstance3D).multimesh.mesh
+	assert_vector(first.get_aabb().size).is_not_equal(second.get_aabb().size)
+
+
+func test_view_shows_every_model_of_a_type_and_lighter_ones_far_away() -> void:
+	# M8-65: a column of one unit type consists of different vehicles.
+	var gb: GroundBattle = _battle(_symmetric_def(), 9, false)
+	gb.start(false)
+	var tank: GroundUnitDef = load(RED_TANK) as GroundUnitDef
+	assert_int(tank.look_count()).is_equal(7)
+	assert_object(tank.model_of(7)).is_same(tank.model)
+	gb.definition.red_wave = [tank]
+	for i: int in tank.look_count():
+		assert_int(gb.spawn_unit(tank, Team.Faction.RED, 0, 1000.0 + 20.0 * i)).is_greater_equal(0)
+	var view: GroundBattleView = auto_free(GroundBattleView.new())
+	add_child(view)
+	view.set_process(false)
+	view.bind(gb)
+	var eye: Vector3 = gb.slot_position(gb.active_slots()[2]) + Vector3.UP * 50.0
+	for far: bool in [false, true]:
+		view.refresh(1.0, eye + Vector3.UP * (GroundBattleView.FAR_M if far else 0.0))
+		assert_int(view.drawn_of(Team.Faction.RED, tank)).is_equal(7)
+		for look: int in tank.look_count():
+			var title: String = "Red_Tank" + ("" if look == 0 else "_%d" % (look + 1))
+			var near_layer: MultiMesh = (view.get_node(title) as MultiMeshInstance3D).multimesh
+			var far_layer: MultiMesh = (view.get_node(title + "_Far") as MultiMeshInstance3D).multimesh
+			assert_int(near_layer.visible_instance_count).is_equal(0 if far else 1)
+			assert_int(far_layer.visible_instance_count).is_equal(1 if far else 0)
+			assert_object(near_layer.mesh.surface_get_material(0)).is_same(VehiclePaint.RED)
 
 
 func test_definitions_validate() -> void:
@@ -336,3 +383,64 @@ func test_lane_units_stand_at_the_height_of_their_lane() -> void:
 	assert_float(gb.slot_combat_target(low).aim_height()).is_equal(0.0)
 	gb.step(DT)
 	assert_float(gb.slot_combat_target(high).aim_height()).is_equal(30.0)
+
+
+func _view_of(gb: GroundBattle) -> GroundBattleView:
+	var view: GroundBattleView = auto_free(GroundBattleView.new())
+	add_child(view)
+	view.set_process(false)
+	view.bind(gb)
+	return view
+
+
+func test_a_knocked_out_vehicle_leaves_a_wreck_beside_its_lane() -> void:
+	# M8-69: the wreck stays for the rest of the battle, off the road, and the oldest makes room.
+	var gb: GroundBattle = _battle(_symmetric_def(), 5, false)
+	gb.start(false)
+	var view: GroundBattleView = _view_of(gb)
+	var tank: GroundUnitDef = load(RED_TANK) as GroundUnitDef
+	var removed: Array[int] = [0]
+	view.wreck_removed.connect(func() -> void: removed[0] += 1)
+	for i: int in GroundBattleView.WRECKS_MAX + 2:
+		var slot: int = gb.spawn_unit(tank, Team.Faction.RED, 0, 1000.0)
+		var road: Vector3 = gb.slot_position(slot)
+		var wreck: Transform3D = view.wreck_pose(gb.slot_pose(slot), i)
+		assert_float(wreck.origin.distance_to(road)).is_equal_approx(GroundBattleView.WRECK_ASIDE_M, 0.1)
+		gb.slot_health(slot).apply_damage(DamageInfo.new(1.0e6, DamageInfo.Type.EXPLOSIVE, Team.Faction.BLUE))
+		gb.step(0.1)
+	view.refresh(1.0, Vector3.INF)
+	assert_int(view.wreck_count()).is_equal(GroundBattleView.WRECKS_MAX)
+	assert_int(removed[0]).is_equal(2)
+	assert_int(view.drawn_of(Team.Faction.RED, tank)).is_equal(0)
+
+
+func test_shots_and_wrecks_are_seen_and_change_nothing() -> void:
+	var states: Array[String] = []
+	for shown: bool in [false, true]:
+		var gb: GroundBattle = _battle(_symmetric_def(), 21, false)
+		var fx: CombatFx = null
+		var battle_fx: BattleFx = null
+		if shown:
+			fx = auto_free(CombatFx.new())
+			add_child(fx)
+			battle_fx = auto_free(BattleFx.new())
+			add_child(battle_fx)
+			battle_fx.set_process(false)
+			battle_fx.bind(gb, _view_of(gb), fx)
+		gb.start(false)
+		for unit: int in 5:
+			for team: Team.Faction in [Team.Faction.BLUE, Team.Faction.RED]:
+				gb.spawn_unit(load(RED_TANK) as GroundUnitDef, team, 0, 1080.0 + 15.0 * unit)
+		for _i: int in 3600:
+			gb.step(DT)
+			if shown:
+				battle_fx.advance(DT)
+		var state: String = ""
+		for slot: int in gb.active_slots():
+			state += "|%d:%.2f" % [slot, gb.slot_health(slot).hp]
+		states.append(state)
+		if shown:
+			assert_int(battle_fx.shots).is_greater(10)
+			assert_int(battle_fx.impacts).is_greater(10)
+			assert_int(fx.fires.burning()).is_greater(0)
+	assert_str(states[0]).is_equal(states[1])

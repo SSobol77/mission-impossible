@@ -2,10 +2,6 @@
 assets/palette/pal_neu_main.png | python3 tools/gen_palette.py
 assets/aircraft/blue/fighter_t1/ac_blu_fighter_t1.glb | python3 tools/gen_placeholder_models.py
 assets/aircraft/red/fighter_t1/ac_red_fighter_t1.glb | python3 tools/gen_placeholder_models.py
-assets/ground/blue/aa/gu_blu_aa_gun.glb | python3 tools/gen_placeholder_models.py
-assets/ground/blue/aa/gu_blu_aa_gun_destroyed.glb | python3 tools/gen_placeholder_models.py
-assets/ground/red/aa/gu_red_aa_gun.glb | python3 tools/gen_placeholder_models.py
-assets/ground/red/aa/gu_red_aa_gun_destroyed.glb | python3 tools/gen_placeholder_models.py
 assets/drones/neutral/target/dr_neu_target_drone.glb | python3 tools/gen_placeholder_models.py
 assets/drones/red/watcher/dr_red_watcher.glb | python3 tools/gen_placeholder_models.py
 assets/drones/blue/decoy/dr_blu_decoy.glb | python3 tools/gen_placeholder_models.py
@@ -191,14 +187,6 @@ assets/ground/red/radar/gu_red_radar_destroyed.glb | python3 tools/gen_placehold
 assets/ground/red/depot/gu_red_fuel_tank.glb | python3 tools/gen_placeholder_models.py
 assets/ground/red/depot/gu_red_fuel_tank_destroyed.glb | python3 tools/gen_placeholder_models.py
 assets/aircraft/red/scout_t1/ac_red_scout_t1.glb | python3 tools/gen_placeholder_models.py
-assets/ground/red/tank/gu_red_tank.glb | python3 tools/gen_placeholder_models.py
-assets/ground/red/tank/gu_red_tank_destroyed.glb | python3 tools/gen_placeholder_models.py
-assets/ground/red/truck/gu_red_truck.glb | python3 tools/gen_placeholder_models.py
-assets/ground/red/truck/gu_red_truck_destroyed.glb | python3 tools/gen_placeholder_models.py
-assets/ground/blue/tank/gu_blu_tank.glb | python3 tools/gen_placeholder_models.py
-assets/ground/blue/tank/gu_blu_tank_destroyed.glb | python3 tools/gen_placeholder_models.py
-assets/ground/blue/truck/gu_blu_truck.glb | python3 tools/gen_placeholder_models.py
-assets/ground/blue/truck/gu_blu_truck_destroyed.glb | python3 tools/gen_placeholder_models.py
 assets/aircraft/blue/bomber_t2/ac_blu_bomber_t2.glb | python3 tools/gen_placeholder_models.py
 assets/aircraft/blue/bomber_t3/ac_blu_bomber_t3.glb | python3 tools/gen_placeholder_models.py
 assets/aircraft/blue/fighter_t2/ac_blu_fighter_t2.glb | python3 tools/gen_placeholder_models.py
@@ -384,8 +372,6 @@ assets/env/ash_coast/terrain/env_neu_ash_coast_terrain_21.glb | python3 tools/ge
 assets/env/ash_coast/terrain/env_neu_ash_coast_terrain_22.glb | python3 tools/gen_ash_coast_maps.py
 assets/ground/red/cargo_ship/gu_red_cargo_ship.glb | python3 tools/gen_ash_coast_maps.py
 assets/ground/red/cargo_ship/gu_red_cargo_ship_destroyed.glb | python3 tools/gen_ash_coast_maps.py
-assets/ground/red/coastal_bunker/gu_red_coastal_bunker.glb | python3 tools/gen_ash_coast_maps.py
-assets/ground/red/coastal_bunker/gu_red_coastal_bunker_destroyed.glb | python3 tools/gen_ash_coast_maps.py
 assets/ground/red/harbour_crane/gu_red_harbour_crane.glb | python3 tools/gen_ash_coast_maps.py
 assets/ground/red/harbour_crane/gu_red_harbour_crane_destroyed.glb | python3 tools/gen_ash_coast_maps.py
 assets/ground/red/patrol_boat/gu_red_patrol_boat.glb | python3 tools/gen_ash_coast_maps.py
@@ -623,6 +609,8 @@ assets/ui/briefing/ui_blu_side_blue_falcon_t1.png | res://tools/gen_briefing_art
 assets/ui/briefing/ui_blu_side_blue_goshawk_t1.png | res://tools/gen_briefing_art.tscn
 assets/ui/briefing/ui_blu_side_blue_stork_t1.png | res://tools/gen_briefing_art.tscn
 assets/ui/briefing/ui_blu_side_blue_condor_t1.png | res://tools/gen_briefing_art.tscn
+assets/ui/briefing/ui_blu_side_blue_kestrel_t1.png | res://tools/gen_briefing_art.tscn
+assets/ui/briefing/ui_red_side_red_kestrel_t1.png | res://tools/gen_briefing_art.tscn
 assets/ui/briefing/ui_blu_side_blue_bomber_t1.png | res://tools/gen_briefing_art.tscn
 assets/ui/briefing/ui_blu_side_blue_bomber_t2.png | res://tools/gen_briefing_art.tscn
 assets/ui/briefing/ui_blu_side_blue_bomber_t3.png | res://tools/gen_briefing_art.tscn
@@ -725,3 +713,11 @@ assets/aircraft/red/scout_t3/ac_red_scout_t3_gear.glb | python3 tools/gen_landin
 assets/aircraft/red/bomber_t1/ac_red_bomber_t1_gear.glb | python3 tools/gen_landing_gear.py
 assets/aircraft/red/bomber_t2/ac_red_bomber_t2_gear.glb | python3 tools/gen_landing_gear.py
 assets/aircraft/red/bomber_t3/ac_red_bomber_t3_gear.glb | python3 tools/gen_landing_gear.py
+assets/env/border_skies/landmarks/env_neu_pontoon_bridge.glb | python3 tools/gen_border_kit.py
+assets/env/shared/terrain/env_neu_ground_detail.gdshaderinc | written by hand
+assets/env/shared/terrain/env_neu_ground_detail.png | python3 tools/gen_ground_detail.py
+assets/env/shared/terrain/env_neu_ground_relief.png | python3 tools/gen_ground_detail.py
+assets/env/trees/env_neu_tree.gdshader | written by hand
+assets/env/trees/env_neu_tree_material.tres | written by hand
+assets/env/trees/env_neu_trees_albedo.png | python3 tools/gen_trees.py
+assets/env/trees/env_neu_trees_normal.png | python3 tools/gen_trees.py

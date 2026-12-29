@@ -33,7 +33,7 @@ func _ready() -> void:
 	missiles.band_heights = def.band_heights
 	combat_fx.band_heights = def.band_heights
 	_solid = CollisionMapDef.of_map(map)
-	obstacles = ObstacleField.new(_solid)
+	obstacles = ObstacleField.new(_solid, WoodsDef.of_map(map))
 	var relief: TerrainFloorDef = TerrainFloorDef.of_map(map, &"relief")
 	projectiles.relief = relief
 	missiles.relief = relief
@@ -85,6 +85,7 @@ func _add_aircraft(definition: AircraftDef, node_name: String) -> Aircraft:
 	add_child(aircraft)
 	aircraft.flight.use_map(_solid)
 	aircraft.flight.keeps_band = false
+	aircraft.set_piloted()
 	aircraft.set_collisions(obstacles)
 	aircraft.projectile_pool = projectiles
 	aircraft.missile_pool = missiles

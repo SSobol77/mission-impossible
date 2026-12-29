@@ -108,8 +108,15 @@ func _on_bomb_landed(shooter: Node, hits: int) -> void:
 	show_message(&"HUD_BOMB_HIT" if hits > 0 else &"HUD_BOMB_MISS", UiTheme.OBJECTIVE if hits > 0 else UiTheme.TEXT_DIM)
 
 
+## Without a bomb there is nothing to aim: the sight goes away with the last one (M8-74).
 func _active() -> bool:
-	return aircraft != null and camera != null and aircraft.bomb_bay != null and not aircraft.is_destroyed()
+	return (
+		aircraft != null
+		and camera != null
+		and aircraft.bomb_bay != null
+		and aircraft.bomb_bay.ammo_left > 0
+		and not aircraft.is_destroyed()
+	)
 
 
 func _update_state() -> void:
@@ -121,7 +128,7 @@ func _update_state() -> void:
 		return
 	release_allowed = aircraft.bomb_bay.can_release(aircraft.flight.effective_band())
 	var impact: Vector2 = aircraft.bomb_impact_preview()
-	on_target = release_allowed and aircraft.bomb_bay.ammo_left > 0 and _hits_something(impact)
+	on_target = release_allowed and _hits_something(impact)
 	if on_target and message_left <= 0.0:
 		_message.text = tr(&"HUD_BOMB_NOW")
 		_message.modulate = UiTheme.DANGER

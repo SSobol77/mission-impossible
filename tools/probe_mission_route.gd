@@ -10,6 +10,7 @@
 ##      godot --headless --fixed-fps 60 --path . res://tools/probe_mission_route.tscn
 ## Env: PROBE_MISSION (required), PROBE_BAND (0 LOW, 1 MID, 2 HIGH; default 2), PROBE_TIMEOUT_S (600),
 ## PROBE_AIRCRAFT (e.g. blue_bomber_t1; default the recommended aircraft),
+## PROBE_SEED (replaces the mission seed), PROBE_JITTER, PROBE_HANDICAP and PROBE_UPGRADES (see ProbeSetup),
 ## PROBE_PILOT ("auto" default; "none" = the player holds neutral input, to check the fail path).
 ## Prints one JSON line; exit 0 only when the mission ended in success.
 extends Node
@@ -19,6 +20,8 @@ const DEFENDER_PROFILE: String = "res://content/ai/scripted_pilot.tres"
 ## Fraction of the way from the protected area towards the attackers' spawn where the defender waits.
 const INTERCEPT_FRACTION: float = 0.5
 
+## Keeps the cached mission (and its PROBE_SEED) alive.
+var _mission: MissionDef
 var _sandbox: FlightSandbox
 var _controller: MissionController
 var _pilot: WaypointInputSource
@@ -32,17 +35,25 @@ func _ready() -> void:
 	if OS.has_environment("PROBE_TIMEOUT_S"):
 		_timeout_s = OS.get_environment("PROBE_TIMEOUT_S").to_float()
 	var band: int = OS.get_environment("PROBE_BAND").to_int() if OS.has_environment("PROBE_BAND") else 2
-	SceneRouter.current_params = {MissionController.PARAMS_KEY: mission_path}
+	_mission = load(mission_path) as MissionDef
+	if OS.get_environment("PROBE_SEED") != "":
+		_mission.mission_seed = OS.get_environment("PROBE_SEED").to_int()
+	var flown: AircraftDef = _mission.allowed_aircraft[0]
 	if OS.has_environment("PROBE_AIRCRAFT"):
-		var aircraft: String = "res://content/aircraft/%s.tres" % OS.get_environment("PROBE_AIRCRAFT")
-		SceneRouter.current_params[MissionController.AIRCRAFT_KEY] = aircraft
+		flown = load("res://content/aircraft/%s.tres" % OS.get_environment("PROBE_AIRCRAFT")) as AircraftDef
+	SceneRouter.current_params = {
+		MissionController.PARAMS_KEY: mission_path,
+		MissionController.AIRCRAFT_KEY: flown,
+	}
 	_sandbox = (load(SCENE) as PackedScene).instantiate()
 	_sandbox.use_device_input = false
 	var results: Node = _sandbox.get_node(^"ResultsScreen")
 	_sandbox.remove_child(results)
 	results.free()
+	ProbeSetup.attach(_sandbox)
 	add_child(_sandbox)
 	_controller = _sandbox.get_node(^"MissionController")
+	ProbeSetup.jitter(_sandbox.aircraft, _mission.mission_seed)
 	_controller.mission_finished.connect(func(r: MissionResult) -> void: _result = r)
 	var waypoints: PackedVector2Array = PackedVector2Array()
 	for objective: ObjectiveDef in _controller.mission.objectives_with_role(ObjectiveDef.Role.PRIMARY):
@@ -111,6 +122,7 @@ func _physics_process(delta: float) -> void:
 		"mission_time_s": snappedf(_controller.director.time_s, 0.1),
 		"stars": _result.stars if _result != null else 0,
 		"waypoints_reached": _pilot.index,
+		"player_max_hp": _sandbox.aircraft.health.max_hp,
 		"player_hp": snappedf(_sandbox.aircraft.health.hp, 0.1),
 		"player_losses": _controller.world.player_losses(),
 		"kills": _result.kills if _result != null else 0,

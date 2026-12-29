@@ -18,8 +18,10 @@ const TABS: Array[Array] = [
 		[
 			[&"controls", &"auto_fire", "SET_AUTO_FIRE", Kind.TOGGLE, []],
 			[&"controls", &"aim_assist", "SET_AIM_ASSIST", Kind.TOGGLE, []],
+			[&"controls", &"flight_assist", "SET_FLIGHT_ASSIST", Kind.CHOICE, [&"auto", &"on", &"manual"]],
 			[&"controls", &"ground_assist", "SET_GROUND_ASSIST", Kind.TOGGLE, []],
 			[&"controls", &"tilt_steering", "SET_TILT_STEERING", Kind.TOGGLE, []],
+			[&"controls", &"stick_smoothing", "SET_STICK_SMOOTHING", Kind.SLIDER, [0.0, 1.0, 0.05]],
 			[&"controls", &"flight_view", "SET_FLIGHT_VIEW", Kind.CHOICE, [&"behind", &"above"]],
 			[&"controls", &"joystick", "SET_JOYSTICK", Kind.TOGGLE, []],
 			[&"controls", &"joystick_layout", "SET_JOYSTICK_LAYOUT", Kind.CHOICE, [&"auto", &"stick", &"gamepad"]],
@@ -82,6 +84,8 @@ const CHOICE_TEXT: Dictionary = {
 	&"axis_3": "SET_VALUE_AXIS_3",
 	&"axis_4": "SET_VALUE_AXIS_4",
 	&"off": "SET_VALUE_OFF",
+	&"on": "SET_VALUE_ON",
+	&"manual": "SET_VALUE_MANUAL",
 }
 ## Rows for a mouse and a flight stick, which phones and tablets do not have.
 const COMPUTER_ONLY: Array[StringName] = [

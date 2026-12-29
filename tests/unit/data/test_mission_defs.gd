@@ -213,6 +213,20 @@ func test_spawn_group_rules() -> void:
 	assert_bool(_has_error(g.validate(), "team must match the unit's team (RED)")).is_true()
 
 
+func test_hunted_group_must_exist_and_be_another_one() -> void:
+	var mission: MissionDef = (load("res://content/missions/m05/mission.tres") as MissionDef).duplicate(true)
+	var hunter: SpawnGroupDef = null
+	for group: SpawnGroupDef in mission.spawn_groups:
+		if group.hunts_group != &"":
+			hunter = group
+	assert_object(hunter).is_not_null()
+	assert_bool(_has_error(mission.validate(), "hunts_group")).is_false()
+	hunter.hunts_group = &"nobody"
+	assert_bool(_has_error(mission.validate(), "unknown hunts_group")).is_true()
+	hunter.hunts_group = hunter.id
+	assert_bool(_has_error(mission.validate(), "hunts_group is for aircraft")).is_true()
+
+
 func test_rewards() -> void:
 	var r: RewardDef = RewardDef.new()
 	r.base_credits = 100

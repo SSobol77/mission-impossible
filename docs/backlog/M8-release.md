@@ -792,3 +792,295 @@ depends: M8-54
 - [x] Bombers have two short barrels low in the nose and, with four front guns, two more in blisters below the cockpit; the Condor's first pair is a mount in its glazed nose.
 - [x] The Hammer has its guns in the wings, the Blue T1 fighter in the engine cowling, the jets low on the sides of the nose.
 - [x] docs/04 names the real aircraft and sources behind each place; damage, range and rate of fire are unchanged.
+
+## [M8-56] Balance agent for the experimental branch
+labels: type:feature, area:gameplay, prio:P2, size:S
+depends: M8-55
+
+**Scope:** Owner request: a Claude Code agent that works with the owner's skill `game-balance`. It lives on the branch `experimental`.
+
+**Acceptance criteria**
+- [x] `.claude/skills/game-balance/SKILL.md` is the owner's text, unchanged.
+- [x] `.claude/agents/game-balancer.md` loads the skill and names the project's data, probes, owner decisions and limits.
+
+## [M8-57] Strike missions belong to bombers again
+labels: type:bug, area:gameplay, prio:P0, size:M
+depends: M8-56
+
+**Scope:** Owner decision after the balance audit (BAL-02, BAL-03): a mission of a role must be won fastest by that role. Fighters shot radars, fuel tanks and halls faster than bombers could bomb them (M04, M08, M19, M23). Correct the targets and the missions, not the recommendation.
+
+**Acceptance criteria**
+- [x] Hardened ground targets take a share of gun damage (`GroundUnitDef.bullet_factor`) and full damage from bombs; AA guns, trucks, wagons and boats stay soft.
+- [x] Bombers T2 and T3 carry enough flares for strikes inside SAM cover, in the definition and in every loadout.
+- [x] M04, M08, M19 and M23: the recommended bomber wins more often per minute flown than the fighter; the numbers are in docs/05.
+- [x] The briefings say which targets need bombs; the M19 texts name the four SAM sites that exist.
+
+## [M8-58] M05 needs an escort
+labels: type:bug, area:gameplay, prio:P0, size:M
+depends: M8-56
+
+**Scope:** Owner decision (BAL-03): M05 was won 8 times of 8 without a shot. Targets: 0-10 % without the player, 60-75 % for a beginner, 75-90 % average, 90-100 % experienced.
+
+**Acceptance criteria**
+- [x] A spawn group can hunt another group (`SpawnGroupDef.hunts_group`), validated, with tests.
+- [x] Both Red waves of M05 attack the bombers; the player is their only escort, and the briefing says so.
+- [x] The control run without weapons and the runs with a fighter are measured and written to docs/05.
+
+## [M8-59] M12: the front moves when the player helps
+labels: type:bug, area:gameplay, prio:P0, size:M
+depends: M8-56
+
+**Scope:** Owner decision (BAL-04): the front of the beach landing stood still. Cause: fighter guns did 1 damage per round to heavy tanks and trucks do not decide a lane battle.
+
+**Acceptance criteria**
+- [x] The Red wave of `battle_beach` has two armoured carriers that guns can destroy, with a model of their own.
+- [x] The ground view draws every unit type of a wave with its own model.
+- [x] Simulated front (24 seeds): lost without the player, won with steady help from guns.
+- [x] Effect of the units and of the scripted pilot's target choice measured apart (docs/16 §2); briefing and radio name the carriers as first target.
+
+## [M8-60] Upgrades priced by their measured value
+labels: type:feature, area:gameplay, prio:P0, size:M
+depends: M8-57
+
+**Scope:** Owner decision (BAL-01): the same +45 HP was +90 % for the Stork and +10 % for the Condor at one price. Measure what upgrades really do, alone and combined, before prices are set.
+
+**Acceptance criteria**
+- [x] A level adds a share of the aircraft's own value; tracks can have different prices.
+- [x] Every track alone, every pair and the full set are measured in duels (T1, T3) and in missions; docs/05 §7 has the table, the interactions and what stays undecided.
+- [x] No track is without effect in a dogfight.
+- [x] The credit curve still breaks even at 70 % of the stars.
+
+## [M8-61] Clan balance in points, honest bars and generated tables
+labels: type:feature, area:gameplay, prio:P0, size:M
+depends: M8-60
+
+**Scope:** Owner decision (BAL-05, BAL-10): duels count 1 / 0.5 / 0; Blue had 58 % at T1 and 68.5 % at T2. Hangar bars were cut off and docs/04 had old numbers. The balance skill must treat a missing price, interaction or specialisation measurement as an unfinished qualification.
+
+**Acceptance criteria**
+- [x] Red fighters T1 and T2: points share between 47 and 53 % over 800 fights each; T3 is reported as it is.
+- [x] No bar of the hangar is cut off for any aircraft, loadout and upgrade; a test checks it.
+- [x] The tables of docs/04 are generated from the content and checked in CI (`tools/gen_balance_tables.py`).
+- [x] Skill and agent `game-balance` list the mandatory measurements.
+
+## [M8-62] M15 needs an escort, difficulty curve of the campaign
+labels: type:feature, area:gameplay, prio:P1, size:M
+depends: M8-58
+
+**Scope:** Owner request (BAL-07): M15 was won 7 times of 16 without a shot and 9 of 16 with the player, so the player hardly mattered. Apply the escort rules of M05 and measure how hard each of the 24 missions is.
+
+**Acceptance criteria**
+- [x] M15: without firing at most 10 %, recommended fighter at least 75 % of the flights, confirmed with seeds that were not used for tuning.
+- [x] M03: the front no longer wins by chance without the player (before 4 of 12 flights).
+- [x] Pilots that hunt a group find new targets only inside their own detection range; a test checks 1.0 and 1.25 times the range.
+- [x] docs/16 has one difficulty number per combat mission (recon missions: why they have none), the breaks in the curve are named.
+
+## [M8-63] Balance qualification with statistical criteria
+labels: type:infra, area:gameplay, prio:P1, size:M
+depends: M8-61
+
+**Scope:** Owner request: a full mathematical qualification of the balance. A tool decides each criterion with a test of known error rates and says UNDECIDED when the data do not answer the question.
+
+**Acceptance criteria**
+- [x] `tools/balance_qualify.py` tests missions (with and without the player), roles, clans and difficulty; its statistics have unit tests.
+- [x] docs/16 defines the criteria, the method and the results of all 24 missions and three clan tiers, including what failed or stays undecided.
+- [x] Changes of the scripted pilot are separated from changes of the game (2 x 2 for M12).
+
+## [M8-64] Photographs and engine power explain themselves
+labels: type:feature, area:ui, prio:P1, size:M
+depends: M8-41
+
+**Scope:** Owner feedback from flying M01 on Linux: places to photograph look like targets, nobody says which key takes the photograph, the camera is mixed with the weapons, and the engine keys are not shown.
+
+**Acceptance criteria**
+- [x] Places to photograph are marked with a blue camera, targets to destroy in red; a finished photograph loses its mark.
+- [x] The camera has its own key (C), is no longer in the weapon switch, and the HUD names the key and says when to hold it.
+- [x] + and - (also on the number pad) set the engine power, which stays; the keys stand on the engine gauge.
+- [x] Help and tutorial texts in all languages name the new keys.
+
+## [M8-65] New vehicles that stand on the ground, pontoon bridge
+labels: type:feature, area:art, prio:P1, size:L
+depends: M8-59
+
+**Scope:** Owner request: replace the models of tanks, transports, gun turrets and the ground anti-aircraft gun by the twelve supplied models and use all of them. Tanks must not hang in the air, dig into the ground or drive through water; they cross the river on a pontoon bridge.
+
+**Acceptance criteria**
+- [x] All twelve models are in the game, in the camouflage of the clan shown, with a light far model; sources and licences are listed.
+- [x] Every lane and every ground unit of all missions stands on the ground, tilted with the slope, and none in water; a test checks it.
+- [x] The front of M03 crosses the river on a pontoon bridge; the anti-aircraft gun that stood in the river is on the bank.
+- [x] Cinematics use the new vehicles; the replaced placeholder models are gone.
+- [x] M03 is as hard as before; draw calls, triangles and tick cost stay inside their budgets.
+
+## [M8-66] Damage shows as smoke and fire, never as another colour
+labels: type:bug, area:art, prio:P1, size:S
+depends: M8-51
+
+**Scope:** Owner report: a damaged Red aircraft turns blue. Smoke and fire that grow with the damage are enough.
+
+**Acceptance criteria**
+- [x] The paint of an aircraft does not change with damage, for no aircraft of either clan.
+- [x] Haze, smoke, fire and blaze follow the lost hit points and grow inside each stage; a test checks the stages.
+
+## [M8-67] Vehicles in sensible proportions, three more tanks
+labels: type:feature, area:art, prio:P1, size:M
+depends: M8-65
+
+**Scope:** Owner request: a truck is larger than a tank. Give all vehicles sizes that fit each other and add the supplied tanks.
+
+**Acceptance criteria**
+- [x] Every vehicle has the length of the real one; no truck is larger than a battle tank.
+- [x] The three tanks whose licence allows it (M1, Tiger, ISU-152) are in the game with near and far models, sources and authors are listed.
+
+## [M8-68] Kestrel, a light dive bomber for both clans
+labels: type:feature, area:art, prio:P1, size:M
+depends: M8-54
+
+**Scope:** Owner request: add the supplied Hs 123.
+
+**Acceptance criteria**
+- [x] Both clans can choose it in the hangar, in their own camouflage, with its own values, two loadouts, names in all languages.
+- [x] Guns, bomb racks and wheels sit where the real aircraft has them; LOD1 and wreck exist; source and author are listed.
+
+## [M8-69] Burning wrecks and a livelier ground battle
+labels: type:feature, area:art, prio:P1, size:M
+depends: M8-65
+
+**Scope:** Owner request: knocked-out tanks keep smoking and burning and stay as black wrecks; more real battle.
+
+**Acceptance criteria**
+- [x] A knocked-out vehicle leaves a black wreck beside the lane that burns and smokes until the mission ends; destroyed ground targets burn too.
+- [x] Vehicles fire visible shells with muzzle blast, sound and impact.
+- [x] The course of a battle does not change by what is shown; a test compares both.
+
+## [M8-70] Water shader
+labels: type:feature, area:art, prio:P2, size:S
+depends: M8-65
+
+**Scope:** Owner request: shaders for the water.
+
+**Acceptance criteria**
+- [x] Rivers and the sea have moving waves, reflected sky, sun glitter and foam along the shore; the lake of Iron Valley is calm.
+- [x] No extra draw call and no screen texture, so that phones can show it.
+
+## [M8-71] Woods on every map
+labels: type:feature, area:art, prio:P1, size:M
+depends: M8-36
+
+**Scope:** Owner request: more trees, the terrain is too bare.
+
+**Acceptance criteria**
+- [x] Every map has woods, trees and bushes, clear of water, roads, buildings, units and markers; a tool generates and checks them.
+- [x] Trees are solid for aircraft within the budget of the collision detection.
+- [x] Briefing and map pictures show the woods; draw calls and triangles are measured.
+
+## [M8-72] Smooth flight controls
+labels: type:feature, area:ui, prio:P1, size:M
+depends: M8-10
+
+**Scope:** Owner report: the controls are too sharp and abrupt.
+
+**Acceptance criteria**
+- [x] The stick of a pilot moves gradually to where a key, a stick or a finger puts it and gradually back; no jump of the turn or climb rate.
+- [x] A short tap makes a small correction; a held key still reaches the full turn rate of the aircraft.
+- [x] Loop and barrel roll gestures work as before; AI pilots fly unchanged.
+- [x] A setting chooses how smooth the controls are, from direct to very smooth.
+
+## [M8-73] Frames, names and health bars on targets
+labels: type:feature, area:ui, prio:P1, size:M
+depends: M8-38
+
+**Scope:** Owner request with a picture: mark targets on the ground and in the air with a corner frame and a coloured tag with name, number and
+percentage; a target that is only lightly damaged shows no health bar, but it should.
+
+**Acceptance criteria**
+- [x] Hostile aircraft, ground sites and the vehicles of a ground battle within radar reach have a corner frame and a coloured tag with name, number and remaining strength in percent.
+- [x] A target keeps its number and colour; targets the mission wants destroyed are red, places to photograph stay blue.
+- [x] A tag moves below the frame when another tag or the sight is above it; tags never cover each other.
+- [x] Every damaged target shows a health bar, from the first hit on.
+- [x] The HUD stays within its time budget.
+
+## [M8-74] Sight and weapon follow the ammunition
+labels: type:bug, area:ui, prio:P1, size:S
+depends: M8-41
+
+**Scope:** Owner report: the bomb sight stays active with no bombs left; it should switch by itself.
+
+**Acceptance criteria**
+- [x] The bomb sight disappears with the last bomb; the guns remain.
+- [x] A weapon that runs out hands the fire button back to the guns, and the weapon key skips empty weapons.
+- [x] The weapon plate always names the armed weapon.
+
+## [M8-75] Aircraft guns can stop tanks
+labels: type:bug, area:combat, prio:P1, size:M
+depends: M8-57
+
+**Scope:** Owner report from M03: there are more targets than bombs, and the guns cannot destroy them.
+
+**Acceptance criteria**
+- [x] Every vehicle of a ground battle can be destroyed with the guns of every aircraft, in about three passes with the usual twin gun; one close bomb destroys a heavy tank.
+- [x] Tanks, bombs and shells still meet the full armour; the ground battle is not won without the player.
+- [x] M03, M12 and M23 are measured before and after; the recommended type is not slower than another.
+
+## [M8-76] Natural ground on every map
+labels: type:feature, area:art, prio:P1, size:L
+depends: M8-27
+
+**Scope:** Owner request: shaders for the terrain, so that it looks more natural and realistic.
+
+**Acceptance criteria**
+- [x] Grass, soil, gravel and rock have a visible structure from close by and from high above on the maps of all four acts and on Green Plateau and Death Valley; no smooth plastic areas and no pattern that repeats visibly.
+- [x] The fields of the first act have hedges, drill rows, tramlines and ragged edges instead of flat colour with dark smudges.
+- [x] The ground below woods and single trees is darker, so that they stand on it.
+- [x] The low graphics tier reads fewer textures; frame times before and after are measured.
+
+## [M8-77] Realistic single trees and woods
+labels: type:feature, area:art, prio:P1, size:L
+depends: M8-71
+
+**Scope:** Owner request: the single trees look bad and need shaders.
+
+**Acceptance criteria**
+- [x] Oaks, birches, poplars, spruces, pines, dead trees, bushes and scrub are recognisable from the side and from above, are lit like round crowns and move in the wind.
+- [x] Every plant of every map uses them, the scattered ones of the map scenes included; a patch of forest consists of single trees.
+- [x] Places and solid parts of the woods stay as they were, so flying and the balance do not change.
+- [x] Every map stays within its share of draw calls and triangles on the low and medium tier.
+
+## [M8-78] Real flight physics with an optional assistant
+labels: type:feature, area:flight, prio:P1, size:L
+depends: M8-72
+
+**Scope:** Owner request: smoother controls; the pilot wants to fly the aerobatics alone, with real flight physics and an assistant as an offer, not toy
+manoeuvres; the double tap for loops and rolls gets in the way of turning and looks silly.
+
+**Acceptance criteria**
+- [ ] The aircraft of a pilot flies by lift, weight, thrust and drag: turns come from banking and pulling, a dive gains speed, a climb and a hard turn cost it, too slow means a stall.
+- [ ] Loops, rolls and everything made of them are flown with stick and rudder alone; the double tap and the scripted figures are gone.
+- [ ] A flight assistant (setting, pause menu, one key) flies clean turns and climbs on the same physics, levels the wings and holds the height; it is on with a touch screen and off on a computer until the pilot chooses.
+- [ ] The view from behind follows the flight path through figures and levels with the aircraft.
+- [ ] The training teaches a loop and a roll without the assistant.
+- [ ] Duels carry the new state (protocol 7) and stay in step; replays stay exact; AI aircraft and the balance of the missions are measured before and after.
+
+## [M8-79] One target for guns, sight and missiles
+labels: type:bug, area:combat, prio:P1, size:M
+depends: M8-73, M8-74
+
+**Scope:** Owner report from M03 with screenshots: many overlapping frames, and nobody can tell which target the aircraft chose and what it shoots at.
+
+**Acceptance criteria**
+- [ ] Guns, gunsight and missile seeker aim at the same target, which does not jump while the nose passes over others.
+- [ ] That target alone has a strong frame, always with its tag; the others are thin and at most two of them have a tag.
+- [ ] A key takes the next target ahead.
+- [ ] The label beside the sight names the framed target with its number and tells what the armed weapon can do; missiles say when the target is none for them.
+
+## [M8-80] The controls stay with the pilot
+labels: type:bug, area:flight, prio:P0, size:S
+depends: M8-78
+
+**Scope:** Owner report from M03 with screenshots: the stick locks as if somebody held it and the aircraft flies where it wants, although the assistant is
+switched off. With the automatic pull-up switched on, the autopilot took all controls below about 38 m and never gave them back; near the edge of the area it
+kept them as long as the aircraft was within 112 m of it, also when flying away from the edge.
+
+**Acceptance criteria**
+- [x] With the automatic pull-up on, the pilot rolls, turns and climbs at the lowest height; only a dive into the ground is ended by the autopilot.
+- [x] At the edge of the area the autopilot turns back only when there is just enough room left, and returns the controls when the aircraft no longer flies towards the edge.
+- [x] The warning at the edge comes at least 1.5 s before that.
+- [x] The assistant switch on the computer shows when the autopilot has the controls.

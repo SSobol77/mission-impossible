@@ -56,6 +56,11 @@ func player_intent() -> ControlIntent:
 	return ControlIntent.neutral()
 
 
+## Loops (x) and rolls (y) the player has flown (tutorial).
+func player_figures() -> Vector2i:
+	return Vector2i.ZERO
+
+
 ## True while the player's recon camera records (held special of a recon-camera aircraft).
 func player_camera_active() -> bool:
 	return false

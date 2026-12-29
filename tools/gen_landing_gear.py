@@ -90,9 +90,9 @@ LAYOUTS: dict[tuple[str, str], Layout] = {
     ("red", "bomber_t3"): Layout((2.7, 2.7, -0.4), -3.15, -7.6, False, 0.68, "back", True),
 }
 # Fixed wheels of the models themselves: only the parked angle is measured.
-FIXED = (("blue", "biplane_t1"), ("blue", "scout_t1"), ("blue", "stork_t1"))
+FIXED = (("blue", "biplane_t1"), ("blue", "scout_t1"), ("blue", "stork_t1"), ("blue", "kestrel_t1"))
 # Types that the Red clans build with the Blue model (M8-54): their definitions get the same gear.
-SHARED = ("biplane_t1", "falcon_t1", "goshawk_t1", "stork_t1", "condor_t1")
+SHARED = ("biplane_t1", "falcon_t1", "goshawk_t1", "stork_t1", "condor_t1", "kestrel_t1")
 IDS = {"fighter_t1_la": "fighter_t1"}
 
 # Boxes (|x| from, to, y below, z from, to) that hold the built-in wheels of third-party models.

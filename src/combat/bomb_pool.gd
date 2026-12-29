@@ -281,7 +281,9 @@ func _impact(slot: int, at: Vector2) -> void:
 			var amount: float = falloff_damage(weapon.damage, distance, weapon.blast_radius_m)
 			if amount <= 0.0:
 				continue
-			target.health.apply_damage(DamageInfo.new(amount, DamageInfo.Type.EXPLOSIVE, team, shooter))
+			var info: DamageInfo = DamageInfo.new(amount, DamageInfo.Type.EXPLOSIVE, team, shooter)
+			info.is_bomb = true
+			target.health.apply_damage(info)
 			hits += 1
 	impacts_total += 1
 	bomb_impact.emit(at, weapon, hits)

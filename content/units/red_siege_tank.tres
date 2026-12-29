@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="GroundUnitDef" format=3]
+
+[ext_resource type="Script" path="res://src/data/ground_unit_def.gd" id="1_def"]
+[ext_resource type="PackedScene" path="res://assets/ground/vehicles/tank_destroyer/gu_neu_tank_destroyer.glb" id="n3_tank_destroyer"]
+[ext_resource type="PackedScene" path="res://assets/ground/vehicles/tank_destroyer/gu_neu_tank_destroyer_lod1.glb" id="f3_tank_destroyer"]
+[ext_resource type="PackedScene" path="res://assets/ground/vehicles/siege_tank/gu_neu_siege_tank.glb" id="n6_siege_tank"]
+[ext_resource type="PackedScene" path="res://assets/ground/vehicles/siege_tank/gu_neu_siege_tank_lod1.glb" id="f6_siege_tank"]
+[ext_resource type="PackedScene" path="res://assets/ground/vehicles/assault_gun/gu_neu_assault_gun.glb" id="n7_assault_gun"]
+[ext_resource type="PackedScene" path="res://assets/ground/vehicles/assault_gun/gu_neu_assault_gun_lod1.glb" id="f7_assault_gun"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"red_siege_tank"
+name_key = &"UNIT_RED_SIEGE_TANK"
+kind = 3
+team = 1
+max_hp = 190
+armor = 10
+bullet_factor = 0.5
+collision_radius = 5.0
+move_speed = 7.0
+ground_damage = 48.0
+ground_fire_interval_s = 3.2
+ground_range_m = 350.0
+ground_accuracy = 0.7
+capture_weight = 1.0
+reaction_time = 0.8
+model = ExtResource("n6_siege_tank")
+more_models = Array[PackedScene]([ExtResource("n7_assault_gun"), ExtResource("n3_tank_destroyer")])
+far_models = Array[PackedScene]([ExtResource("f6_siege_tank"), ExtResource("f7_assault_gun"), ExtResource("f3_tank_destroyer")])

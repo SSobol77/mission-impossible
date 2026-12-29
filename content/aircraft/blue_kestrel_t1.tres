@@ -1,0 +1,55 @@
+[gd_resource type="Resource" script_class="AircraftDef" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://src/data/aircraft_def.gd" id="1_def"]
+[ext_resource type="Resource" path="res://content/loadouts/kestrel_t1_standard.tres" id="10_lo"]
+[ext_resource type="Resource" path="res://content/loadouts/kestrel_t1_cannon.tres" id="11_lo"]
+
+[ext_resource type="PackedScene" path="res://assets/aircraft/blue/kestrel_t1/ac_blu_kestrel_t1.glb" id="visual"]
+[ext_resource type="PackedScene" path="res://assets/aircraft/blue/kestrel_t1/ac_blu_kestrel_t1_lod1.glb" id="lod1_model"]
+[ext_resource type="PackedScene" path="res://assets/aircraft/blue/kestrel_t1/ac_blu_kestrel_t1_wreck.glb" id="wreck_model"]
+[ext_resource type="Resource" path="res://content/arms/blue_kestrel_t1.tres" id="arms"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"blue_kestrel_t1"
+name_key = &"AIRCRAFT_BLUE_KESTREL_T1"
+role = 2
+team = 0
+tier = 1
+upgrade_family = &"blue_bomber_t1"
+model_scene = ExtResource("visual")
+model_lod1 = ExtResource("lod1_model")
+wreck_scene = ExtResource("wreck_model")
+parked_pitch_deg = 13.07
+is_drone = false
+arms = ExtResource("arms")
+min_speed = 32.0
+cruise_speed = 56.0
+max_speed = 84.0
+acceleration = 15.0
+deceleration = 20.0
+speed_return_rate = 7.0
+max_turn_rate = 73.5
+turn_factor_at_min_speed = 0.8
+turn_factor_at_max_speed = 0.7
+turn_response_time = 0.13
+max_bank_angle = 55.0
+bank_response_time = 0.18
+band_change_time = 1.1
+min_band = 0
+max_band = 2
+start_band = 1
+climb_rate = 85.0
+climb_response_time = 0.25
+roll_rate = 120.0
+max_hp = 150
+armor = 4
+collision_radius = 5.8
+power_scale = 1.0
+radar_range = 650.0
+primary_weapon_id = &"twin_mg"
+secondary_weapon_id = &"bomb_250"
+secondary_ammo = 6
+special_ability_id = &"flares"
+special_charges = 3
+loadouts = Array[Resource]([ExtResource("10_lo"), ExtResource("11_lo")])

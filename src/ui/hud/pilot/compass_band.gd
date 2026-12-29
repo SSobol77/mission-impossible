@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Compass band at the top edge of the view behind the aircraft (M8-21): the flight direction is in the middle and
-## the whole horizon fits the band. Triangles show where the objectives (yellow) and enemy aircraft (red) are; the
-## nearest objectives carry their distance. The scale is drawn once and only moved, so a turn costs no drawing.
+## the whole horizon fits the band. Triangles show where the objectives (yellow, blue = photograph) and enemy
+## aircraft (red) are; the nearest objectives carry their distance. The scale is drawn once and only moved, so a
+## turn costs no drawing.
 class_name CompassBand
 extends Control
 
@@ -31,7 +32,7 @@ const TAPE_SHADER: String = "res://src/ui/hud/pilot/compass_tape.gdshader"
 var contacts: HudContacts
 ## Heading in the middle, degrees.
 var heading: float = 0.0
-## Marks shown now: [direction in degrees, colour, distance text or "", offset of the text from the mark].
+## Marks shown now: [direction in degrees, colour, distance text or "", offset of the text from the mark, is a photo].
 var marks: Array[Array] = []
 
 var _glass: Texture2D
@@ -144,11 +145,12 @@ func _move_tape() -> void:
 func _find_marks() -> void:
 	marks.clear()
 	var origin: Vector2 = contacts.player_ground()
-	var found: Array[Vector2] = []
+	# [distance, bearing, kind]
+	var found: Array[Array] = []
 	for id: StringName in contacts.objective_points:
 		var point: Vector2 = contacts.objective_points[id]
-		found.append(Vector2(origin.distance_to(point), bearing(origin, heading, point)))
-	found.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.x < b.x)
+		found.append([origin.distance_to(point), bearing(origin, heading, point), contacts.point_kind(id)])
+	found.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
 	var enemies: int = 0
 	for unit: Node3D in contacts.units:
 		if enemies >= MAX_ENEMIES:
@@ -160,19 +162,25 @@ func _find_marks() -> void:
 			continue
 		var place: Vector3 = HudContacts.unit_position(unit)
 		var angle: float = bearing(origin, heading, Vector2(place.x, place.z))
-		marks.append([wrapf(angle + heading, 0.0, 360.0), HudContacts.color(HudContacts.Kind.ENEMY), "", 0.0])
+		marks.append([wrapf(angle + heading, 0.0, 360.0), HudContacts.color(HudContacts.Kind.ENEMY), "", 0.0, false])
 		enemies += 1
 	var taken: Array[Vector2] = []
-	for entry: Vector2 in found:
-		var text: String = OffscreenIndicators.distance_text(entry.x)
-		var x: float = entry.y * degree()
+	for entry: Array in found:
+		var distance: float = entry[0]
+		var angle: float = entry[1]
+		var kind: HudContacts.Kind = entry[2]
+		var text: String = OffscreenIndicators.distance_text(distance)
+		var x: float = angle * degree()
 		var half: float = (_texts.line(text, LABEL_SIZE).get_size().x + MARK.x + 14.0) * 0.5
 		var shift: float = free_shift(x, half, taken, size.x * 0.5) if taken.size() < MAX_LABELS else INF
 		var free: bool = is_finite(shift)
 		if free:
 			taken.append(Vector2(x + shift - half, x + shift + half))
-		var color: Color = HudContacts.color(HudContacts.Kind.OBJECTIVE)
-		marks.append([wrapf(entry.y + heading, 0.0, 360.0), color, text if free else "", shift if free else 0.0])
+		var label: String = text if free else ""
+		var is_photo: bool = kind == HudContacts.Kind.PHOTO
+		marks.append(
+			[wrapf(angle + heading, 0.0, 360.0), HudContacts.color(kind), label, shift if free else 0.0, is_photo]
+		)
 
 
 func _draw() -> void:
@@ -234,19 +242,24 @@ func _draw_marks() -> void:
 		var text: String = mark[2]
 		if text != "":
 			var shift: float = mark[3]
-			_add_label(Vector2(middle + x + shift, base + 6.0), text, color)
+			var is_photo: bool = mark[4]
+			_add_label(Vector2(middle + x + shift, base + 6.0), text, color, is_photo)
 	_batch.submit(_marks)
 	_draw_usec += Time.get_ticks_usec() - t0
 
 
-## Diamond and distance under a mark.
-func _add_label(top: Vector2, text: String, color: Color) -> void:
+## Diamond, or camera of a place to photograph, and distance under a mark.
+func _add_label(top: Vector2, text: String, color: Color, is_photo: bool) -> void:
 	var line: Vector2 = _texts.line(text, LABEL_SIZE).get_size()
 	var left: float = top.x - (line.x + 24.0) * 0.5
 	var at: Vector2 = Vector2(left + 8.0, top.y + line.y * 0.5)
 	var diamond: PackedVector2Array = [
 		at + Vector2(0, -9), at + Vector2(9, 0), at + Vector2(0, 9), at + Vector2(-9, 0), at + Vector2(0, -9)
 	]
-	_batch.add_polyline(diamond, 5.0, UiFlightTheme.DARK)
-	_batch.add_polygon(diamond.slice(0, 4), color)
+	if is_photo:
+		PhotoMark.add(_batch, at, 10.0, color)
+		color = color.lightened(0.35)
+	else:
+		_batch.add_polyline(diamond, 5.0, UiFlightTheme.DARK)
+		_batch.add_polygon(diamond.slice(0, 4), color)
 	_texts.draw(_marks, text, LABEL_SIZE, Vector2(left + 24.0, top.y), color)

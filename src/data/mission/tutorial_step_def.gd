@@ -19,7 +19,7 @@ enum Check {
 	## Destroy `required` units of `target_group`; unless `any_band`, only kills made while the
 	## player is in `band` count, and a target destroyed from another band is spawned again.
 	DESTROY_GROUP = 6,
-	## Fly a loop / a barrel roll (either side); `hold_s` is not used.
+	## Fly a loop / a roll (either side) without the flight assistant; `hold_s` is not used.
 	LOOP = 7,
 	BARREL_ROLL = 8,
 }
@@ -53,11 +53,12 @@ func input_held(intent: ControlIntent) -> bool:
 			held = intent.steer.y <= -INPUT_THRESHOLD
 		Check.FIRE_PRIMARY:
 			held = intent.fire_primary
-		Check.LOOP:
-			held = intent.loop
-		Check.BARREL_ROLL:
-			held = intent.roll != 0
 	return held
+
+
+## Figures are flown by the pilot alone, everything else in the training with the assistant.
+func is_figure() -> bool:
+	return check == Check.LOOP or check == Check.BARREL_ROLL
 
 
 func referenced_groups() -> Array[StringName]:

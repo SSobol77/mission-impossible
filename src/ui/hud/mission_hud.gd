@@ -156,6 +156,7 @@ func bind(p_controller: MissionController) -> void:
 	bomb_sight.bind(player, controller.sandbox.camera_rig.camera, controller.sandbox.bomb_pool)
 	gunsight.bind(player, controller.sandbox.camera_rig.camera)
 	pilot_hud.bind(player, contacts, controller.sandbox.camera_rig.camera, gunsight)
+	pilot_hud.sight_label.marks = _indicators.target_marks()
 	_apply_view()
 	_band.aircraft = player
 	_lock.bind(player.combat_target)
@@ -388,7 +389,7 @@ func _apply_view() -> void:
 	_pilot = menu != null and menu.touch_controls == null
 	pilot_hud.compact = not _pilot
 	pilot_hud.visible = _pilot or behind
-	gunsight.sight_distance = PilotHud.SIGHT_DISTANCE if behind else HudGunsight.SIGHT_DISTANCE
+	gunsight.at_target = behind
 	gunsight.has_label = pilot_hud.visible
 	_objectives.glass = _pilot
 	_timer.glass = _pilot
@@ -647,7 +648,9 @@ func _refresh_status() -> void:
 	_ammo_text = ammo_text(player)
 	var missile: bool = player.combat_target.incoming_missiles > 0
 	var pull_up: bool = player.must_pull_up()
-	_warning.set_warning(HudWarningBanner.most_urgent(pull_up, missile, _hp.is_low(), _out_of_bounds))
+	_warning.set_warning(
+		HudWarningBanner.most_urgent(pull_up, missile, _hp.is_low(), _out_of_bounds, player.is_stalled())
+	)
 	contacts.refresh_objective_units(director.objectives())
 	_refresh_prompt()
 	pilot_hud.sight_label.muted = not _pilot and _radio.visible
@@ -657,6 +660,7 @@ func _refresh_status() -> void:
 	_lock.keep_below(_indicators.avoid)
 	_indicators.avoid.append(_lock.label_rect())
 	_indicators.avoid.append(gunsight.area())
+	_indicators.avoid.append(pilot_hud.sight_label.area())
 	_indicators.avoid.append_array(_control_rects)
 	if _pilot:
 		_indicators.avoid.append_array(pilot_hud.panel_rects())
@@ -729,6 +733,11 @@ func _refresh_prompt() -> void:
 		prompt_text += "\n" + InputDevice.prompt(&"TUT_BOMBS")
 	if prompt_text == "":
 		prompt_text = camera_status(director.objectives())
+	var in_reach: bool = HudContacts.photo_in_reach(director.objectives(), director.world)
+	pilot_hud.switches.photo_plate.is_lit = in_reach
+	if prompt_text == "" and in_reach:
+		var key: String = KeyNames.of(InputActions.PHOTO)
+		prompt_text = tr("HUD_PHOTO_NOW") % (key if key != "" else tr("TOUCH_PHOTO"))
 	_show_hint()
 	if _prompt.text == prompt_text and _prompt.visible == (prompt_text != ""):
 		return
@@ -769,20 +778,15 @@ func _refresh_band() -> void:
 ## holds the lines shown. Active objectives' markers become radar objective points.
 func _rebuild_objectives() -> void:
 	objective_lines.clear()
-	contacts.objective_points.clear()
+	var shown: Array[ObjectiveRuntime] = []
+	shown.assign(director.objectives().filter(objective_visible))
+	contacts.refresh_points(shown, director.world)
 	var entries: Array[HudObjectiveTracker.Entry] = []
 	var texts: Dictionary[StringName, String] = {}
-	for runtime: ObjectiveRuntime in director.objectives():
-		if not objective_visible(runtime):
-			continue
+	for runtime: ObjectiveRuntime in shown:
 		var line: String = objective_line(runtime, tr(runtime.def.title_key))
 		texts[runtime.def.id] = line
 		entries.append(HudObjectiveTracker.Entry.new(runtime.def, runtime.state, line))
-		if runtime.state == ObjectiveDef.State.ACTIVE:
-			for marker_id: StringName in runtime.def.referenced_markers():
-				var pos: Vector2 = director.world.marker_position(marker_id)
-				if pos != Vector2.INF:
-					contacts.objective_points[marker_id] = pos
 	for id: StringName in _objectives.show_entries(entries):
 		objective_lines[id] = texts[id]
 

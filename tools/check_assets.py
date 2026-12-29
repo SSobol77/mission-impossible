@@ -42,12 +42,14 @@ TRI_BUDGETS: list[tuple[str, int]] = [
     ("ground/blue/factory/", 3000), ("ground/red/factory/", 3000),
     ("ground/blue/airfield/", 3000), ("ground/red/airfield/", 3000),
     ("ground/neutral/", 3000),
+    ("ground/vehicles/", 6000),  # M8-65; far models: VEHICLE_FAR_BUDGET
     ("ground/", 1500),
     ("weapons/", 300),
     ("env/", 300),  # props; landmarks and terrain overridden below
 ]
 TRI_OVERRIDES: list[tuple[str, int]] = [("/landmarks/", 8000), ("/terrain/", 8000)]
 LOD1_BUDGET = 600
+VEHICLE_FAR_BUDGET = 1300
 # Landing gear: only shown in the hangar and in the first seconds of a flight (tools/gen_landing_gear.py).
 GEAR_BUDGET = 3600
 WRECK_CHUNKS = (2, 4)
@@ -91,6 +93,8 @@ def tri_budget(rel_in_assets: str) -> int | None:
         return LOD1_BUDGET
     if rel_in_assets.startswith("aircraft/") and rel_in_assets.endswith("_gear.glb"):
         return GEAR_BUDGET
+    if rel_in_assets.startswith("ground/vehicles/") and rel_in_assets.endswith("_lod1.glb"):
+        return VEHICLE_FAR_BUDGET
     for marker, budget in TRI_OVERRIDES:
         if marker in "/" + rel_in_assets:
             return budget

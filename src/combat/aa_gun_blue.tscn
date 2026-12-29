@@ -1,9 +1,7 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://src/combat/aa_gun.gd" id="1_script"]
 [ext_resource type="Resource" path="res://content/units/blue_aa_gun.tres" id="2_def"]
-[ext_resource type="PackedScene" path="res://assets/ground/blue/aa/gu_blu_aa_gun.glb" id="3_model"]
-[ext_resource type="PackedScene" path="res://assets/ground/blue/aa/gu_blu_aa_gun_destroyed.glb" id="4_rubble"]
 [ext_resource type="Script" path="res://src/combat/health.gd" id="5_health"]
 
 [sub_resource type="Gradient" id="Gradient_scorch"]
@@ -25,9 +23,9 @@ definition = ExtResource("2_def")
 [node name="Health" type="Node" parent="."]
 script = ExtResource("5_health")
 
-[node name="Model" parent="." instance=ExtResource("3_model")]
+[node name="Model" type="Node3D" parent="."]
 
-[node name="Rubble" parent="." instance=ExtResource("4_rubble")]
+[node name="Rubble" type="Node3D" parent="."]
 visible = false
 
 [node name="Scorch" type="Decal" parent="."]

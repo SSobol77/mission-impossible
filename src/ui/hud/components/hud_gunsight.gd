@@ -1,10 +1,11 @@
 # SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## UI-HUD gunsight (M8-10, docs/assets/14-ui.md): shows where the fixed gun shoots and where to turn.
 ##
-## - Reticle: ring on the flight path, along which the guns fire, at a fixed distance because they reach
-##   far beyond the view.
-## - Pipper: diamond at the same distance in the lead direction of the target, joined to the reticle by
-##   a line. Diamond inside the ring = lined up.
+## - Reticle: ring on the flight path, along which the guns fire. In the view from behind it stands at the distance of
+##   the target (M8-79), so the ring lies over what the rounds hit there; the view from above does not reach that far
+##   and keeps it at a fixed distance.
+## - Pipper: diamond at the same distance in the lead direction, joined to the reticle by a line: on the target when it
+##   stands still, ahead of it when it moves. Diamond inside the ring = lined up.
 ## - Cross on the ground: where the rounds go in while diving.
 ## - Below the ring: distance, or an arrow with the height difference when the target is above or below
 ##   the flight path (arrow up = climb, arrow down = dive).
@@ -14,8 +15,12 @@
 class_name HudGunsight
 extends Control
 
-## Distance ahead of the aircraft at which reticle and pipper are placed (m).
+## Distance ahead of the aircraft at which reticle and pipper are placed in the view from above (m).
 const SIGHT_DISTANCE: float = 15.0
+## View from behind: distance without a target, the nearest one, and how fast the sight goes over to another (1/s).
+const FREE_DISTANCE: float = 400.0
+const NEAREST: float = 60.0
+const DISTANCE_RATE: float = 8.0
 const PICK_INTERVAL_S: float = 0.1
 const RING_RADIUS: float = 28.0
 const EYE_RADIUS: float = 5.0
@@ -32,7 +37,12 @@ const LABEL_OFFSET: float = 50.0
 const ARROW: float = 9.0
 const LABEL_CACHE_MAX: int = 128
 
-## Distance ahead (m) at which reticle and pipper are drawn; larger in the view from behind.
+## The sight stands at the distance of the target (view from behind).
+var at_target: bool = false:
+	set(value):
+		at_target = value
+		sight_distance = _wanted_distance()
+## Distance ahead (m) at which reticle and pipper are drawn.
 var sight_distance: float = SIGHT_DISTANCE
 ## A label beside the sight already names the target with its distance (`SightLabel`).
 var has_label: bool = false
@@ -69,7 +79,7 @@ func _process(delta: float) -> void:
 func advance(delta: float) -> void:
 	var t0: int = Time.get_ticks_usec()
 	_since_pick += delta
-	_update_state()
+	_update_state(delta)
 	queue_redraw()
 	_draw_usec += Time.get_ticks_usec() - t0
 
@@ -99,7 +109,7 @@ func label_text() -> String:
 	return "" if has_label else OffscreenIndicators.distance_text(sight.distance)
 
 
-func _update_state() -> void:
+func _update_state(delta: float) -> void:
 	is_active = _can_show()
 	if not is_active:
 		sight.clear()
@@ -108,8 +118,11 @@ func _update_state() -> void:
 	var muzzle: MuzzleState = aircraft.muzzle_now()
 	if _since_pick >= PICK_INTERVAL_S:
 		_since_pick = 0.0
-		sight.pick(aircraft.primary_gun, muzzle, aircraft.projectile_pool.targets())
+		sight.pick(aircraft.primary_gun, muzzle, aircraft.aim_targets())
 	sight.update(aircraft.primary_gun, muzzle)
+	# Over the reciprocal, in which the place on the screen moves evenly.
+	var share: float = 1.0 - exp(-delta * DISTANCE_RATE)
+	sight_distance = 1.0 / lerpf(1.0 / sight_distance, 1.0 / _wanted_distance(), share)
 	# The interpolated transform keeps the reticle steady between physics ticks.
 	var origin: Vector3 = aircraft.get_global_transform_interpolated().origin
 	var nose: Vector3 = aircraft.shown_nose()
@@ -119,6 +132,14 @@ func _update_state() -> void:
 	var lead: Vector3 = Vector3(flat.x * cos(elevation), sin(elevation), flat.y * cos(elevation))
 	pipper_point = camera.unproject_position(origin + lead * sight_distance)
 	_update_impact(origin, nose)
+
+
+func _wanted_distance() -> float:
+	if not at_target:
+		return SIGHT_DISTANCE
+	if sight.status == GunSight.Status.NO_TARGET:
+		return FREE_DISTANCE
+	return maxf(Vector2(sight.distance, sight.height_difference).length(), NEAREST)
 
 
 func _can_show() -> bool:

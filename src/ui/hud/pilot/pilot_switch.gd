@@ -22,6 +22,16 @@ var title_key: String
 var picture: Texture2D
 var value: String = ""
 var is_spent: bool = false
+## False: the key is read elsewhere, here only a click switches.
+var takes_key: bool = true
+## False: no key is shown, because the thing works by itself.
+var has_key: bool = true
+## Bright frame: the key does something useful right now.
+var is_lit: bool = false:
+	set(on):
+		if on != is_lit:
+			is_lit = on
+			queue_redraw()
 
 var _key: String = ""
 var _plate: StyleBox
@@ -44,7 +54,7 @@ func _ready() -> void:
 
 ## Takes over what is shown; draws only when something changed.
 func show_choice(p_picture: Texture2D, p_value: String, p_is_spent: bool = false) -> void:
-	var key: String = KeyNames.of(action)
+	var key: String = KeyNames.of(action) if has_key else ""
 	if p_picture == picture and p_value == value and p_is_spent == is_spent and key == _key:
 		return
 	picture = p_picture
@@ -55,7 +65,7 @@ func show_choice(p_picture: Texture2D, p_value: String, p_is_spent: bool = false
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if is_visible_in_tree() and event.is_action_pressed(action):
+	if takes_key and is_visible_in_tree() and event.is_action_pressed(action):
 		get_viewport().set_input_as_handled()
 		switched.emit()
 
@@ -71,6 +81,9 @@ func _gui_input(event: InputEvent) -> void:
 
 func _draw() -> void:
 	draw_style_box(_plate, Rect2(Vector2.ZERO, size))
+	if is_lit:
+		draw_rect(Rect2(Vector2.ZERO, size).grow(-4.0), Color(UiFlightTheme.CYAN, 0.22))
+		draw_rect(Rect2(Vector2.ZERO, size).grow(-4.0), UiFlightTheme.CYAN, false, 3.0)
 	var middle: float = size.y * 0.5
 	var face: Color = Color(UiFlightTheme.WHITE, SPENT if is_spent else 1.0)
 	if picture != null:

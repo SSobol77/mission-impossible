@@ -55,6 +55,9 @@ func _render_map(node: CampaignMissionDef) -> void:
 	_viewport.size = MAP_SIZE
 	_viewport.transparent_bg = false
 	_viewport.add_child(map)
+	var woods: MapWoods = MapWoods.add_to(map)
+	if woods != null:
+		woods.show_all_trees()
 	var environment: WorldEnvironment = map.find_child("WorldEnvironment", true, false) as WorldEnvironment
 	# Night and weather would hide the terrain: every map gets the same soft daylight.
 	if environment != null:

@@ -6,7 +6,7 @@ Status: Draft v0.1 · Owner: Siergej · Scope: MVP = Blue campaign, Acts 1–4
 
 A readable, fast, tactile air-war game for touch screens. The player commands one aircraft at a
 time inside a larger battle between two clans. Each mission is a self-contained operation of
-5–12 minutes with a clear objective, optional secondary objectives and a visible effect on the
+2–12 minutes with a clear objective, optional secondary objectives and a visible effect on the
 front line of the campaign.
 
 **One sentence:** "Fly the right aircraft for the job, change the battle below you."
@@ -35,12 +35,13 @@ front line of the campaign.
   - `HIGH` (≈ 300 m): scouting, safe from light AA, exposed to SAM and interceptors, guns cannot hit ground.
   An aircraft belongs to the band whose height is nearest. Aircraft guns do not depend on bands: they aim up to
   35° up or down, so aircraft at different heights can hit each other from a distance.
-- Pilots can fly a **loop**: a full vertical circle that ends at the entry height and heading and costs a quarter
-  of the speed. A pursuer flies past, and the guns point backwards at the top.
-- Pilots can fly a **barrel roll** to either side (M8-12): one turn of the wings around a corkscrew path that moves
-  the aircraft sideways and spoils a pursuer's aim; heading and height are the same at the end.
-- Both are flown with the stick, without a button: tap the stick, then push it the same way again and hold it. Back
-  is the loop, sideways the roll. They work at any speed.
+- **Real flight for pilots** (M8-78, owner decision 2026-12-28): lift, weight, thrust and drag move the aircraft. Turns are flown by
+  banking and pulling, a dive gains speed, a climb and a hard turn cost it, and an aircraft that is too slow stalls. Loops, rolls and
+  every other figure are flown by the pilot with the stick; nothing is scripted. How well an aircraft does it depends on its type:
+  biplanes loop tightly, heavy bombers not at all.
+- A **flight assistant** is offered, not forced: it flies clean turns and climbs, levels the wings and holds the height. It is on with
+  touch controls and off on a computer until the pilot chooses otherwise.
+- **One target** (M8-79): guns, sight and missiles aim at the same framed target; a key takes the next one.
 - **Rounds go where the aircraft flies** (M8-12): in a climb, dive, loop or roll the guns fire along the flight
   path. Ground targets are strafed in a dive, from any height.
 - Rationale: one touch stick flies turns and altitude (M8-11), removes 3D disorientation,
@@ -109,8 +110,8 @@ music layers that intensify with combat intensity (2–3 stems crossfaded).
 
 ## 11. Non-goals (MVP)
 
-Free 3D flight (free pitch and roll; since M8-10 altitude is continuous and the loop and the barrel roll are
-scripted manoeuvres), realistic flight model, user-generated missions, monetisation, cloud saves.
+Study-level flight simulation (engine management, spins, flight by angle of attack; the flight physics of M8-78 is a
+point mass with roll), user-generated missions, monetisation, cloud saves.
 All can be revisited after release. Multiplayer was on this list until M9: a 1v1 duel between two
 devices over Wi-Fi or a phone hotspot is implemented and ships in 1.0 ([12-multiplayer.md](12-multiplayer.md));
 play over the Internet by room code is implemented (M9-09); Bluetooth play follows; co-op missions remain a non-goal.

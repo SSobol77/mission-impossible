@@ -114,6 +114,7 @@ spawn_at_start = true
 script = ExtResource("6_spawn_group_def")
 id = &"aa_quay"
 unit = ExtResource("12_red_aa_gun")
+count = 2
 spawn_marker = &"aa_quay"
 spawn_at_start = true
 
@@ -121,6 +122,7 @@ spawn_at_start = true
 script = ExtResource("6_spawn_group_def")
 id = &"aa_mole"
 unit = ExtResource("12_red_aa_gun")
+count = 2
 spawn_marker = &"aa_mole"
 spawn_at_start = true
 
@@ -181,7 +183,7 @@ mission_seed = 20261233
 allowed_aircraft = Array[ExtResource("19_aircraft_def")]([ExtResource("3_blue_bomber_t2")])
 recommended_role = 2
 player_lives = 3
-time_limit_s = 540.0
+time_limit_s = 450.0
 objectives = Array[ExtResource("20_objective_def")]([SubResource("Objective_ships"), SubResource("Objective_cranes_down"), SubResource("Objective_boats_down")])
 triggers = Array[ExtResource("15_trigger_def")]([SubResource("Trigger_start"), SubResource("Trigger_boats"), SubResource("Trigger_cranes_done")])
 spawn_groups = Array[ExtResource("6_spawn_group_def")]([SubResource("Group_ship_1"), SubResource("Group_ship_2"), SubResource("Group_ship_3"), SubResource("Group_ship_4"), SubResource("Group_cranes"), SubResource("Group_patrol_boats"), SubResource("Group_sam_harbour"), SubResource("Group_radar_harbour"), SubResource("Group_aa_quay"), SubResource("Group_aa_mole")])

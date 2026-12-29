@@ -97,6 +97,7 @@ func _bind() -> void:
 	var camera: Camera3D = _sandbox.camera_rig.camera
 	_indicators.contacts = contacts
 	_indicators.camera = camera
+	pilot_hud.sight_label.marks = _indicators.target_marks()
 	_gunsight.bind(aircraft, camera)
 	_lock.bind(aircraft.combat_target)
 	_band.aircraft = aircraft
@@ -229,7 +230,7 @@ func _place() -> void:
 	var behind: bool = _menu != null and _menu.is_behind()
 	pilot_hud.compact = touch != null
 	pilot_hud.visible = touch == null or behind
-	_gunsight.sight_distance = PilotHud.SIGHT_DISTANCE if behind else HudGunsight.SIGHT_DISTANCE
+	_gunsight.at_target = behind
 	_gunsight.has_label = pilot_hud.visible
 	for part: Control in [_radar, _status]:
 		part.visible = touch != null

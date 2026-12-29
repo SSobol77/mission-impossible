@@ -41,6 +41,61 @@ func test_validate_rejects_bad_values() -> void:
 		assert_str(joined).contains(needle)
 
 
+func test_bullet_factor_stays_within_its_range() -> void:
+	var def: GroundUnitDef = (load(FUEL_TANK) as GroundUnitDef).duplicate()
+	for value: float in [0.0, 2.5]:
+		def.bullet_factor = value
+		assert_str(" | ".join(def.validate())).contains("bullet_factor")
+
+
+func test_strike_targets_need_bombs_and_convoys_do_not() -> void:
+	# M8-57: a T3 fighter shot a radar station in about a second, faster than any bomber could.
+	for id: String in ["red_radar", "red_sam_site", "red_fuel_tank", "red_production_hall", "red_cooling_tower"]:
+		var hard: GroundUnitDef = load("res://content/units/%s.tres" % id) as GroundUnitDef
+		assert_float(hard.bullet_factor).override_failure_message(id).is_less_equal(0.6)
+	for id: String in ["red_aa_gun", "red_truck", "red_supply_wagon", "red_patrol_boat"]:
+		var soft: GroundUnitDef = load("res://content/units/%s.tres" % id) as GroundUnitDef
+		assert_float(soft.bullet_factor).override_failure_message(id).is_equal(1.0)
+	# The open-topped carrier (M8-59) is weaker against rounds from above; tanks do not hit it harder for that.
+	assert_float((load("res://content/units/red_apc.tres") as GroundUnitDef).bullet_factor).is_greater(1.0)
+
+
+## M8-75: with the bombs gone a pilot must still be able to stop every vehicle, in about ten
+## seconds of hits with the usual twin gun (three passes) and in fifteen with the light gun of a scout.
+func test_every_gun_stops_every_vehicle_of_a_ground_battle() -> void:
+	var guns: Dictionary[StringName, WeaponDef] = {}
+	for file: String in DirAccess.get_files_at("res://content/aircraft"):
+		var aircraft: AircraftDef = load("res://content/aircraft/" + file.trim_suffix(".remap")) as AircraftDef
+		if aircraft != null and not aircraft.is_drone and aircraft.primary_weapon_id != &"":
+			guns[aircraft.primary_weapon_id] = load("res://content/weapons/%s.tres" % aircraft.primary_weapon_id)
+	assert_int(guns.size()).is_greater(3)
+	for id: String in ["red_heavy_tank", "red_beach_tank", "blue_light_tank", "red_apc", "red_truck", "blue_truck"]:
+		var unit: GroundUnitDef = load("res://content/units/%s.tres" % id)
+		for gun: WeaponDef in guns.values():
+			var health: Health = auto_free(Health.new())
+			health.configure(unit.max_hp, unit.armor, Team.Faction.RED, unit.bullet_factor, float(unit.bullet_armor()))
+			var info: DamageInfo = DamageInfo.new(gun.damage, DamageInfo.Type.BULLET, Team.Faction.BLUE)
+			var seconds: float = unit.max_hp / health.apply_damage(info) / gun.fire_rate
+			assert_float(seconds).override_failure_message("%s: %s" % [id, gun.id]).is_less(15.5)
+			if gun.id == &"twin_mg":
+				assert_float(seconds).override_failure_message(id).is_less(9.0)
+
+
+## M8-75: a bomb of the smallest bomber that lands within seven metres of a tank destroys it.
+func test_one_bomb_destroys_a_tank() -> void:
+	var unit: GroundUnitDef = load("res://content/units/red_heavy_tank.tres")
+	var bomb: WeaponDef = load("res://content/weapons/bomb_250.tres")
+	var health: Health = auto_free(Health.new())
+	health.configure(unit.max_hp, unit.armor, Team.Faction.RED, unit.bullet_factor, float(unit.bullet_armor()))
+	health.bomb_factor = unit.bomb_factor
+	var amount: float = BombPool.falloff_damage(bomb.damage, 7.0, bomb.blast_radius_m)
+	var shell: DamageInfo = DamageInfo.new(amount, DamageInfo.Type.EXPLOSIVE, Team.Faction.BLUE)
+	assert_float(health.apply_damage(shell)).is_less(unit.max_hp * 0.5)
+	shell.is_bomb = true
+	health.apply_damage(shell)
+	assert_bool(health.is_dead()).is_true()
+
+
 func test_difficulty_names() -> void:
 	assert_str(Difficulty.name_of(Difficulty.Level.ACE)).is_equal("ACE")
 	assert_bool(Difficulty.is_valid(3)).is_false()

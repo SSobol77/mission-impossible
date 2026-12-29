@@ -46,6 +46,9 @@ func _run() -> void:
 	for def: SkirmishMapDef in (load(CONFIG) as DogfightConfig).maps:
 		var map: Node3D = (load(def.map_path) as PackedScene).instantiate() as Node3D
 		_viewport.add_child(map)
+		var woods: MapWoods = MapWoods.add_to(map)
+		if woods != null:
+			woods.show_all_trees()
 		if trial == "":
 			var image: Image = await _shot(POSES[def.id])
 			var err: Error = image.save_jpg(ProjectSettings.globalize_path(OUT % def.id), 0.9)

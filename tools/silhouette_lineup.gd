@@ -22,15 +22,18 @@ const AIR_BLUE: Array[String] = [
 	"res://assets/aircraft/blue/bomber_t1/ac_blu_bomber_t1.glb",
 ]
 const GROUND_RED: Array[String] = [
-	"res://assets/ground/red/tank/gu_red_tank.glb",
-	"res://assets/ground/red/truck/gu_red_truck.glb",
-	"res://assets/ground/red/aa/gu_red_aa_gun.glb",
+	"res://assets/ground/vehicles/heavy_tank/gu_neu_heavy_tank.glb",
+	"res://assets/ground/vehicles/battle_tank/gu_neu_battle_tank.glb",
+	"res://assets/ground/vehicles/apc/gu_neu_apc.glb",
+	"res://assets/ground/vehicles/truck/gu_neu_truck.glb",
+	"res://assets/ground/vehicles/aa_tank/gu_neu_aa_tank.glb",
 	"res://assets/ground/red/sam/gu_red_sam_site.glb",
 	"res://assets/ground/red/radar/gu_red_radar.glb",
 ]
 const GROUND_BLUE: Array[String] = [
-	"res://assets/ground/blue/tank/gu_blu_tank.glb",
-	"res://assets/ground/blue/truck/gu_blu_truck.glb",
+	"res://assets/ground/vehicles/recon_tank/gu_neu_recon_tank.glb",
+	"res://assets/ground/vehicles/amphibious_tank/gu_neu_amphibious_tank.glb",
+	"res://assets/ground/vehicles/armoured_car/gu_neu_armoured_car.glb",
 ]
 
 var _frame: int = 0

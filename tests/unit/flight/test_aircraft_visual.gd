@@ -4,7 +4,6 @@ extends GdUnitTestSuite
 const LOD0: String = "res://assets/aircraft/blue/bomber_t1/ac_blu_bomber_t1.glb"
 const LOD1: String = "res://assets/aircraft/blue/bomber_t1/ac_blu_bomber_t1_lod1.glb"
 const JET_LOD0: String = "res://assets/aircraft/blue/fighter_t3/ac_blu_fighter_t3.glb"
-const DMG: String = "res://assets/palette/pal_neu_material_dmg.tres"
 const AIRCRAFT_DIR: String = "res://content/aircraft"
 
 
@@ -52,31 +51,6 @@ func test_model_without_engine_animation_is_accepted() -> void:
 	visual.set_speed_ratio(1.0)
 
 
-func test_damaged_material_toggles_on_every_mesh() -> void:
-	var model: Node3D = _model(LOD0)
-	var visual: AircraftVisual = AircraftVisual.new()
-	visual.setup(model, load(LOD1) as PackedScene, 250.0)
-	var meshes: Array[MeshInstance3D] = AircraftVisual.mesh_instances(model)
-	assert_int(meshes.size()).is_greater(3)
-	visual.set_damaged(true)
-	for mesh: MeshInstance3D in meshes:
-		assert_str(mesh.material_override.resource_path).is_equal(DMG)
-	visual.set_damaged(false)
-	for mesh: MeshInstance3D in meshes:
-		assert_object(mesh.material_override).is_null()
-
-
-func test_textured_model_uses_its_own_damaged_material() -> void:
-	var def: AircraftDef = load("res://content/aircraft/blue_fighter_t1.tres") as AircraftDef
-	var path: String = def.model_scene.resource_path
-	var model: Node3D = _model(path)
-	var visual: AircraftVisual = AircraftVisual.new()
-	visual.setup(model, def.model_lod1, 250.0)
-	visual.set_damaged(true)
-	for mesh: MeshInstance3D in AircraftVisual.mesh_instances(model):
-		assert_str(mesh.material_override.resource_path).is_equal(path.get_basename() + AircraftVisual.DAMAGED_SUFFIX)
-
-
 func test_every_aircraft_definition_has_lod0_lod1_and_wreck() -> void:
 	var count: int = 0
 	for file: String in DirAccess.get_files_at(AIRCRAFT_DIR):
@@ -90,4 +64,4 @@ func test_every_aircraft_definition_has_lod0_lod1_and_wreck() -> void:
 		assert_str(def.model_lod1.resource_path).is_equal(stem + "_lod1.glb")
 		assert_str(def.wreck_scene.resource_path).is_equal(stem + "_wreck.glb")
 		count += 1
-	assert_int(count).is_equal(28)
+	assert_int(count).is_equal(30)

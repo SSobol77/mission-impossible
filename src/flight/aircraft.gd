@@ -6,7 +6,7 @@
 ## (propeller speed). The transform written each tick is smoothed by Godot's physics
 ## interpolation, which is enabled project-wide.
 ## Contract for the Model child: an AnimationPlayer with `prop_spin` or `exhaust_pulse`
-## (docs/assets/12-vfx-animation-video.md §5); LOD1 and the `_dmg` state come from `AircraftVisual`.
+## (docs/assets/12-vfx-animation-video.md §5); LOD1 comes from `AircraftVisual`.
 class_name Aircraft
 extends Node3D
 
@@ -15,8 +15,6 @@ signal out_of_bounds_warning(active: bool)
 signal band_changed(old_band: AltitudeBand.Band, new_band: AltitudeBand.Band)
 signal band_change_started(from_band: AltitudeBand.Band, to_band: AltitudeBand.Band)
 signal band_request_rejected(direction: int)
-signal loop_started
-signal roll_started
 ## The pilot touched the ground or an obstacle and survived.
 signal grazed
 signal flares_released(charges_left: int, missiles_decoyed: int)
@@ -68,6 +66,8 @@ var mark_ability: MarkAbility
 var flare_charges: int = 0
 var input_source: InputSource = NullInputSource.new()
 var tick: int = 0
+## The target of the pilot (M8-79); null for aircraft without one, whose weapons choose for themselves.
+var targeting: TargetSelector
 ## Collisions with the ground and obstacles; null for aircraft that keep clear by themselves (AI).
 var crash: CrashDetector
 ## Intent consumed in the last physics tick (read by missions, e.g. tutorial input checks).
@@ -171,8 +171,6 @@ func _build_from_definition() -> void:
 	flight.band_changed.connect(band_changed.emit)
 	flight.band_change_started.connect(band_change_started.emit)
 	flight.band_request_rejected.connect(band_request_rejected.emit)
-	flight.loop_started.connect(loop_started.emit)
-	flight.roll_started.connect(roll_started.emit)
 	var sphere: SphereShape3D = SphereShape3D.new()
 	sphere.radius = definition.collision_radius
 	_collision_shape.shape = sphere
@@ -180,7 +178,7 @@ func _build_from_definition() -> void:
 	_apply_model(look.model_scene)
 	_model_rest = _model.basis
 	visual = AircraftVisual.new()
-	visual.setup(_model, look.model_lod1, look.lod1_distance, look.team)
+	visual.setup(_model, look.model_lod1, look.lod1_distance)
 	HomeSide.paint(_model, look.team)
 	mounts = WeaponMounts.new()
 	mounts.build(_model, definition, look.arms, look.lod1_distance if look.model_lod1 != null else 0.0)
@@ -194,6 +192,8 @@ func place(ground_pos: Vector2, heading: float, start_band: int = -1) -> void:
 	if crash != null:
 		crash.reset()
 	combat_target.reset(ground_pos, flight.effective_band(), flight.position.y)
+	if targeting != null:
+		targeting.reset()
 	_apply_state()
 	reset_physics_interpolation()
 
@@ -203,7 +203,6 @@ func respawn(ground_pos: Vector2, heading: float, start_band: int = -1) -> void:
 	health.revive()
 	rearm()
 	_model.visible = true
-	visual.set_damaged(false)
 	_secondary_was_down = false
 	_special_was_down = false
 	if drone != null:
@@ -249,6 +248,11 @@ func must_pull_up() -> bool:
 	return crash != null and crash.pull_up and not is_destroyed()
 
 
+## True when a pilot's aircraft is too slow to fly (HUD).
+func is_stalled() -> bool:
+	return not is_destroyed() and AirframeDynamics.is_stalled(flight)
+
+
 ## True while the special input is held on an aircraft whose ability is the recon camera.
 func camera_active() -> bool:
 	return definition.special_ability_id == RECON_CAMERA_ABILITY and last_intent.special and not is_destroyed()
@@ -285,7 +289,6 @@ func _physics_process(delta: float) -> void:
 func _process(delta: float) -> void:
 	if definition.cruise_speed > 0.0:
 		visual.set_speed_ratio(flight.speed / definition.cruise_speed)
-	visual.set_damaged(health.ratio() < definition.damaged_hp_ratio and not health.is_dead())
 	mounts.set_remaining(secondary_ammo_left())
 	mounts.update(delta)
 	for i: int in turrets.size():
@@ -393,21 +396,22 @@ func _update_weapons(intent: ControlIntent, delta: float, ground_pos: Vector2) -
 	_muzzle.relief = relief()
 	_muzzle.velocity = combat_target.velocity
 	_point_muzzle(_muzzle)
-	# In the steep parts of a loop the seekers look at the sky or the ground.
+	# In a steep climb or dive the seekers look at the sky or the ground.
 	var can_aim: bool = flight.can_aim()
+	if targeting != null and projectile_pool != null:
+		targeting.update(delta, intent.next_target, _muzzle, weapon_reach(), projectile_pool.targets())
 	if primary_gun != null and projectile_pool != null:
 		if mounts.barrel_count() > 0:
 			_muzzle.mount = _model.global_basis * mounts.muzzle_of(primary_gun.rounds_fired_total + 1)
-		primary_gun.update(
-			delta, intent.fire_primary, _muzzle, projectile_pool.targets(), projectile_pool, Rng.stream(&"weapons")
-		)
+		primary_gun.update(delta, intent.fire_primary, _muzzle, aim_targets(), projectile_pool, Rng.stream(&"weapons"))
 	var secondary_pressed: bool = intent.fire_secondary and not _secondary_was_down
 	if missile_launcher != null and not can_aim:
 		missile_launcher.tracker.reset()
 	elif missile_launcher != null and projectile_pool != null:
+		missile_launcher.tracker.wanted = _missile_target()
 		missile_launcher.update(delta, secondary_pressed, _muzzle, projectile_pool.targets(), missile_pool)
 	if bomb_bay != null:
-		bomb_bay.update(delta, secondary_pressed and not flight.is_manoeuvring(), _muzzle, flight.position.y, bomb_pool)
+		bomb_bay.update(delta, secondary_pressed and not flight.is_overturned(), _muzzle, flight.position.y, bomb_pool)
 		if bomb_bay.weapon.guided and bomb_pool != null:
 			bomb_pool.steer_guided(self, intent.steer.x)
 	if decoy_launcher != null:
@@ -431,6 +435,39 @@ func _update_weapons(intent: ControlIntent, delta: float, ground_pos: Vector2) -
 		if missile_pool != null:
 			decoyed = missile_pool.deploy_flares(combat_target, Rng.stream(&"flares"))
 		flares_released.emit(flare_charges, decoyed)
+
+
+## Gives the aircraft to a pilot: real flight physics (M8-78) and one target for all weapons (M8-79).
+func set_piloted() -> void:
+	flight.set_piloted(true)
+	targeting = TargetSelector.new()
+
+
+## Targets the guns and the gunsight look at: the chosen one, or all without a pilot.
+func aim_targets() -> Array[CombatTarget]:
+	return targeting.as_list() if targeting != null else projectile_pool.targets()
+
+
+## Range (m) of the farthest weapon that still has ammunition, with the lead of the gunsight.
+func weapon_reach() -> float:
+	var reach: float = 0.0
+	if primary_gun != null:
+		reach = primary_gun.weapon.range_m * GunController.LEAD_RANGE_FACTOR
+	if missile_launcher != null and missile_launcher.ammo_left > 0:
+		reach = maxf(reach, missile_launcher.weapon.range_m)
+	return reach
+
+
+## Missiles go for the chosen target. While that is one they cannot hit they keep the aircraft their seeker has found.
+func _missile_target() -> CombatTarget:
+	if targeting == null:
+		return null
+	var chosen: CombatTarget = targeting.target
+	var weapon: WeaponDef = missile_launcher.weapon
+	if chosen != null and (weapon.hits_ground if chosen.is_ground else weapon.hits_air):
+		return chosen
+	var found: CombatTarget = missile_launcher.tracker.candidate
+	return found if found != null and found.is_alive() else null
 
 
 func _load_weapon(weapon_id: StringName, share: float = 1.0) -> WeaponDef:
@@ -512,14 +549,9 @@ func _apply_state() -> void:
 	var drawn: Vector3 = flight.position + view_offset
 	var body: Basis = basis_for(flight.heading, flight.pitch, flight.bank)
 	global_transform = Transform3D(body, drawn)
-	# The barrel roll turns the model only, so that the camera keeps following the heading.
-	var turned: Basis = Basis.IDENTITY
-	if flight.is_rolling():
-		var heading: float = flight.heading + flight.yaw_offset()
-		turned = body.inverse() * basis_for(heading, flight.pitch, flight.bank + flight.roll_angle())
-	_model.basis = turned * _model_rest
+	_model.basis = _model_rest
 	if mounts.barrel_count() == 0:
-		_muzzle_flash.position = turned * _flash_rest
+		_muzzle_flash.position = _flash_rest
 
 
 ## Presentation of a start: the wheels are still out and fold into the airframe.

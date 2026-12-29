@@ -56,7 +56,7 @@ title_key = &"OBJ_M18_ESCORTS"
 
 [sub_resource type="Resource" id="Rewards"]
 script = ExtResource("7_reward_def")
-base_credits = 300
+base_credits = 310
 per_star_credits = 110
 per_kill_credits = 8
 sectors_flipped = Array[StringName]([])
@@ -97,7 +97,7 @@ interval_s = 1.5
 script = ExtResource("8_spawn_group_def")
 id = &"raid_east"
 unit = ExtResource("10_red_bomber_t2")
-count = 3
+count = 2
 spawn_marker = &"spawn_wave_east"
 ai_profile = ExtResource("11_red_bomber")
 patrol_marker = &"area_airfield"
@@ -109,7 +109,7 @@ interval_s = 16.0
 script = ExtResource("8_spawn_group_def")
 id = &"escort_east"
 unit = ExtResource("14_red_fighter_t3")
-count = 2
+count = 1
 spawn_marker = &"spawn_escort_east"
 ai_profile = ExtResource("ai_fighter_recruit")
 patrol_marker = &"area_airfield"

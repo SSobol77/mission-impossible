@@ -112,11 +112,11 @@ spawn_at_start = true
 script = ExtResource("9_spawn_group_def")
 id = &"red_wave_1"
 unit = ExtResource("12_red_fighter_t1")
-count = 2
+count = 3
 spawn_marker = &"spawn_red_wave_1"
 ai_profile = ExtResource("13_fighter_pilot")
 spawn_at_start = true
-delay_s = 60.0
+delay_s = 40.0
 interval_s = 1.5
 
 [sub_resource type="Resource" id="Group_red_wave_2"]
@@ -127,7 +127,7 @@ count = 2
 spawn_marker = &"spawn_red_wave_2"
 ai_profile = ExtResource("13_fighter_pilot")
 spawn_at_start = true
-delay_s = 150.0
+delay_s = 100.0
 interval_s = 1.5
 
 [sub_resource type="Resource" id="Act_start"]
@@ -153,7 +153,7 @@ duration_s = 4.0
 
 [sub_resource type="Resource" id="Cond_wave_1"]
 script = ExtResource("16_time_condition_def")
-after_s = 60.0
+after_s = 40.0
 
 [sub_resource type="Resource" id="Trigger_wave_1"]
 script = ExtResource("17_trigger_def")
@@ -169,7 +169,7 @@ duration_s = 4.0
 
 [sub_resource type="Resource" id="Cond_wave_2"]
 script = ExtResource("16_time_condition_def")
-after_s = 150.0
+after_s = 100.0
 
 [sub_resource type="Resource" id="Trigger_wave_2"]
 script = ExtResource("17_trigger_def")
@@ -205,7 +205,7 @@ recommended_role = 2
 player_lives = 3
 wingmen = 2
 wingman_profile = ExtResource("22_wingman")
-time_limit_s = 540.0
+time_limit_s = 330.0
 objectives = Array[ExtResource("23_objective_def")]([SubResource("Objective_bridge"), SubResource("Objective_approach_down"), SubResource("Objective_wave_down")])
 triggers = Array[ExtResource("17_trigger_def")]([SubResource("Trigger_start"), SubResource("Trigger_wave_1"), SubResource("Trigger_wave_2"), SubResource("Trigger_approach")])
 spawn_groups = Array[ExtResource("9_spawn_group_def")]([SubResource("Group_span_1"), SubResource("Group_span_2"), SubResource("Group_span_3"), SubResource("Group_aa_approach"), SubResource("Group_aa_west_bank"), SubResource("Group_aa_east_bank"), SubResource("Group_aa_depot"), SubResource("Group_red_wave_1"), SubResource("Group_red_wave_2")])

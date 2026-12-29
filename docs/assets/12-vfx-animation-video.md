@@ -30,8 +30,11 @@ pooled textured quads (decals do not render in Compatibility). Lifetime ≤ 3 s 
 | FX-HIT-METAL | Bullet hit on aircraft/vehicle | Yellow spark burst (12), tiny smoke puff |
 | FX-HIT-GROUND | Bullet hit on ground | Dust puffs coloured by terrain swatch, 3 per burst |
 | FX-HIT-WATER | Bullet hit on water | White splash columns |
-| FX-DMG-SMOKE | Damaged < 50 % | Continuous grey smoke trail from engine socket (native trail + particles) |
-| FX-DMG-FIRE | Critical < 25 % | Flame particles + black smoke, flickering orange light on HIGH |
+| FX-DMG-HAZE | Hit, < 75 % | Thin grey haze from the engine (M8-66) |
+| FX-DMG-SMOKE | Damaged < 50 % | Continuous grey smoke trail from engine socket (native trail + particles), denser with every hit |
+| FX-DMG-FIRE | Critical < 25 % | Flame particles + black smoke, flickering orange light on HIGH; below 10 % the full blaze |
+| FX-DMG-PLUME | < 75 % | One strip drawn by `src/fx/damage_plume.gdshader`: smoke 16 to 46 m long, flames from 25 % on (5 to 15 m); one draw call per damaged aircraft (M8-66) |
+| Paint | any | Never changes: the colour says which clan it is (owner decision, M8-66) |
 | FX-SHIELD-NONE | — | No sci-fi shields; damage is always physical-looking |
 
 ## 3. Explosions

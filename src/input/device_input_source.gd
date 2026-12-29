@@ -3,11 +3,11 @@
 ##
 ## Reads the InputMap actions from `InputActions`, applies a radial dead zone and a power
 ## response curve (both from Settings, `controls/gamepad_*`) to the stick vector, and to the
-## elevator axis; `ManoeuvreStick` finds the loop and the barrel roll in them, and a loop button is an
-## edge-triggered shortcut. Keyboard keys give full deflection, unaffected
+## elevator axis. With the flight assistant off (`FlightAssist`) they are ailerons and elevator, and the mouse, which
+## points where to fly, brings the assistant back while it steers. Keyboard keys give full deflection, unaffected
 ## by the curve. Gamepads are hot-pluggable: bindings use all devices, and connection changes are
 ## reported through `devices_changed` and EventLog. The lever of a flight stick and the mouse (`MouseStick`) fly while
-## keys and sticks are at rest (M8-24).
+## keys and sticks are at rest (M8-24). `StickSmoother` turns every jump of the stick into a movement (M8-72).
 class_name DeviceInputSource
 extends InputSource
 
@@ -20,15 +20,20 @@ enum Weapon { GUNS = 0, SECOND = 1, SPECIAL = 2 }
 var hold_toggle: HoldToggle = HoldToggle.new()
 ## Fed by `FlightPointer`; without it (duel lobby, tests) the mouse stays at rest.
 var mouse: MouseStick = MouseStick.new()
+## Moved by the keys + and - and by the mouse wheel.
+var lever: ThrustLever = ThrustLever.new()
+## The aircraft flown carries a recon camera, which PHOTO works (set by the owner of the source).
+var has_camera: bool = false
 var dead_zone: float = 0.15
 var armed: Weapon = Weapon.GUNS
 var response_exponent: float = 1.5
 
 var _with_lever: bool = true
-var _loop_was_pressed: bool = false
+var _assist_was_pressed: bool = false
+var _target_was_pressed: bool = false
 ## The weapon was changed with the trigger held: nothing fires before it is released.
 var _trigger_waits: bool = false
-var _manoeuvres: ManoeuvreStick = ManoeuvreStick.new()
+var _smoother: StickSmoother = StickSmoother.new()
 
 
 func _init() -> void:
@@ -76,6 +81,7 @@ func poll(_tick: int) -> ControlIntent:
 	intent.fire_secondary = Input.is_action_pressed(InputActions.FIRE_SECONDARY)
 	intent.special = Input.is_action_pressed(InputActions.SPECIAL)
 	_apply_armed(intent)
+	intent.special = intent.special or (has_camera and Input.is_action_pressed(InputActions.PHOTO))
 	hold_toggle.sync_setting()
 	hold_toggle.apply(intent)
 	var pull: float = (
@@ -83,13 +89,30 @@ func poll(_tick: int) -> ControlIntent:
 		- Input.get_action_raw_strength(InputActions.ALTITUDE_DOWN)
 	)
 	intent.pitch = shape_stick(Vector2(0.0, pull), dead_zone, response_exponent).y
-	var loop: bool = Input.is_action_pressed(InputActions.LOOP)
-	intent.loop = loop and not _loop_was_pressed
-	_loop_was_pressed = loop
-	_manoeuvres.apply(intent)
+	intent.yaw = Input.get_axis(InputActions.RUDDER_LEFT, InputActions.RUDDER_RIGHT)
+	_read_switches(intent)
 	_add_lever(intent, raw.y)
 	_add_mouse(intent)
+	_smoother.sync_setting()
+	_smoother.apply(intent)
 	return intent.sanitize()
+
+
+## Keys that count once per press.
+func _read_switches(intent: ControlIntent) -> void:
+	var assist: bool = Input.is_action_pressed(InputActions.ASSIST)
+	if assist and not _assist_was_pressed:
+		FlightAssist.toggle(is_mobile())
+	_assist_was_pressed = assist
+	intent.assist = FlightAssist.is_on(is_mobile())
+	var target: bool = Input.is_action_pressed(InputActions.NEXT_TARGET)
+	intent.next_target = target and not _target_was_pressed
+	_target_was_pressed = target
+
+
+## Phones and tablets keep the assistant when a gamepad is connected to them.
+static func is_mobile() -> bool:
+	return OS.has_feature("mobile")
 
 
 ## Chooses what FIRE_PRIMARY fires. A held trigger has to be released first, so that a change never fires by itself.
@@ -111,29 +134,37 @@ func _apply_armed(intent: ControlIntent) -> void:
 	intent.special = intent.special or (trigger and armed == Weapon.SPECIAL)
 
 
-## The throttle of a lever or the mouse wheel counts until a key or stick asks for another speed.
+## The lever of the keys and the mouse wheel counts unless it stands at cruise; then the lever of a flight stick does. A
+## spring-loaded stick or hat that asks for another speed takes over and returns to cruise.
 func _add_lever(intent: ControlIntent, throttle: float) -> void:
 	if absf(throttle) > dead_zone:
-		mouse.throttle = 0
+		lever.reset()
 		return
+	var more: int = int(Input.is_action_pressed(InputActions.THRUST_MORE))
+	var less: int = int(Input.is_action_pressed(InputActions.THRUST_LESS))
+	lever.drive(more - less, 1.0 / Engine.physics_ticks_per_second)
 	intent.steer.y = JoystickLayout.throttle() if _with_lever else 0.0
-	if mouse.throttle != 0:
-		intent.steer.y = float(mouse.throttle)
+	if not is_zero_approx(lever.value):
+		intent.steer.y = lever.value
 
 
 func _add_mouse(intent: ControlIntent) -> void:
+	mouse.wake = MouseStick.WAKE if intent.assist else MouseStick.WAKE_MANUAL
 	if intent.steer.x != 0.0 or intent.pitch != 0.0:
 		mouse.rest()
 		return
 	var pull: Vector2 = mouse.deflection()
 	intent.steer.x = pull.x
 	intent.pitch = pull.y
+	intent.assist = intent.assist or (mouse.is_active and FlightAssist.lesson != FlightAssist.Lesson.OFF)
 
 
 func reset() -> void:
-	_loop_was_pressed = false
-	_manoeuvres.reset()
+	_assist_was_pressed = false
+	_target_was_pressed = false
+	_smoother.reset()
 	hold_toggle.reset()
+	lever.reset()
 	mouse.reset()
 
 
@@ -144,7 +175,7 @@ static func connected_gamepads() -> PackedInt32Array:
 
 ## Radial dead zone with rescaling, then a power curve on the magnitude (direction preserved).
 ## Components are clamped to [-1, 1] rather than the length to 1, so two keys held together
-## (e.g. W + A, raw length 1.41) still give full turn and full throttle.
+## (e.g. left + up, raw length 1.41) still give full turn and full throttle.
 static func shape_stick(raw: Vector2, zone: float, exponent: float) -> Vector2:
 	var length: float = raw.length()
 	if length <= zone or length <= 0.0:

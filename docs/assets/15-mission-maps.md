@@ -37,7 +37,7 @@ metadata holds its `MissionBoundsDef`; `src/flight/flight_sandbox.tscn` flies it
 
 - **Terrain:** the M1 test terrain chunks and river (`tools/gen_test_map.py`), so every marker,
   lane and verified objective timing of M00–M05 stays where it was. The Border Skies farmland
-  material (field parcels, furrows, meadows, woods, river banks, cloud shade) is drawn by the shared
+  material (field parcels, furrows, hedges, tramlines, meadows, river banks) is drawn by the shared
   palette shader on the grass and field slots (M4-10 art pass). All Act I maps share one valley and
   its 4 × 4 km playable area; the per-mission sizes of the table below (3×3 / 5×5 km) are not used
   in Act I.
@@ -92,7 +92,7 @@ review sheets: `docs/assets/review/m7-01/`.
 | M00 | 3×3 km | day_clear | South airfield | Target drones circuit (C–F 3–6), one AA gun at H8 | None hostile except 1 AA | Dam |
 | M01 | 4×4 km | day_clear | South edge | 4 recon targets along the river ford line | 3 AA, 1 Watcher drone | Castle hill |
 | M02 | 4×4 km | day_clear | Centre over Blue town | Red bomber waves from north edge toward town (zone F8) | Bombers + escorts | Town church tower |
-| M03 | 5×5 km | day_clear | South-east of the ford | Capture point at the river ford (Red-owned at start); one ground lane from the Blue staging area (SE) across the ford to the Red rear (W bank). Implemented on the M1 test terrain (M4-09, `M03_MARKERS`/`LANE_FORD` in `tools/gen_test_map.py`); Border Skies art M5-11 (the second lane is not part of M5-11) | Red tanks, 2 AA (W bank, out of flak range of the ford), 1 fighter, 120 s after the AA guns fall | Ford with ruined bridge |
+| M03 | 5×5 km | day_clear | South-east of the ford | Capture point at the river ford (Red-owned at start); one ground lane from the Blue staging area (SE) across the ford to the Red rear (W bank). Implemented on the M1 test terrain (M4-09, `M03_MARKERS`/`LANE_FORD` in `tools/gen_test_map.py`); the lane crosses the river on a pontoon bridge (M8-65, landmark `env_neu_pontoon_bridge`, all Act I maps), the AA guns stand on dry land; Border Skies art M5-11 (the second lane is not part of M5-11) | Red tanks, 2 AA (W bank, out of flak range of the ford), 1 fighter, 120 s after the AA guns fall | Pontoon bridge beside the ruined bridge |
 | M04 | 4×4 km | day_overcast | South | Fuel depot cluster (5 tanks) in the north-west valley (west bank). Implemented on the M1 test terrain (M5-07, `M04_MARKERS` in `tools/gen_test_map.py`): depot at (-850, -950), tanks on a 55 m circle; Border Skies art, depot yard and gas holder M5-11 | AA ring (3 flak guns on a 600 m circle around the depot), flak line (2 guns on the east bank, covering the river route) | Depot tanks |
 | M05 | 5×5 km | dusk | Escorting 3 Blue bombers from S | Bombers path to bridgehead at north. Implemented on the M1 test terrain (M5-08, `M05_MARKERS` in `tools/gen_test_map.py`): bombers from (300, 1800) to `area_bridgehead` (-300, -1500, r 350) | Fighter waves (NE at 20 s, W at 45 s), 2 flak guns at the river crossing | Bridgehead |
 | M06 | 4×4 km (Iron Valley terrain) | day_overcast | East (1850, 560) | Convoy lanes `lane_convoy_road` / `lane_convoy_rail` from the east edge (x 1950) to the exit area at the west edge (x −1950); trucks on the road, train on the main line | 2 + 2 AA along the routes, 2 fighters at 90 s (the Hornet swarm waits for the drone roster) | Rail bridge + steel works |
@@ -199,6 +199,19 @@ How each item is checked for a map (Act I results, M5-11, 2026-12-18):
 | Landmark | `tests/tools/test_gen_border_kit.py`: from the farthest playable corner at the HIGH band (300 m) the landmark top is inside the fog range (`fog_depth_end`) and at least 8 px tall at 1080p with the 50° camera | worst 2.96–4.19 km, 12–21 px |
 | Reachability | role probes (`probe_mission_roles.tscn`: M03, M04, M05 every allowed role), route probe (M01), mission tests | all primary objectives completed |
 | Smoke | `tools/smoke_missions.tscn` | 7/7 |
+
+## Woods and trees (M8-71, M8-77)
+
+`tools/gen_woods.gd` writes `woods.tres` (`WoodsDef`) beside every `map.tscn`: patches of forest, single trees and bushes, clear of
+water, roads, lanes, buildings, props and markers, all lower than the flight floor allows. `ObstacleField` makes them solid. Border
+Skies maps have the most, the desert map only a few. Run it again after changing a map, then `gen_briefing_art.tscn` and
+`gen_map_pictures.tscn`.
+
+`MapWoods` shows them. A patch becomes 18 / 29 / 29 single trees (LOW / MEDIUM / HIGH) plus bushes at its edge; the plants that the map
+itself scatters are drawn the same way (`TreeLook` names the drawing for each model, the models stay as data for the generators). Every
+tree is one card that turns to the camera. One MultiMesh per 1 km tile holds the trees that always stand, a second one the trees that
+only show near the camera (1.1 / 1.6 / 1.6 km). Measured with `probe_map_render` on M03, M17 and Green Plateau: 45-66 draw calls,
+56-90k primitives on LOW, 67-100k on MEDIUM and HIGH, which show the same trees and differ in texture filtering.
 
 Open: the draw-call figures come from the desktop Compatibility renderer; a measurement on the
 MEDIUM phone AVD of the Android Studio emulator (`docs/09-testing-qa.md` §6) and a human art review

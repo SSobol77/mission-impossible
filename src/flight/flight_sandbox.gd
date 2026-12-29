@@ -40,12 +40,13 @@ func _ready() -> void:
 		map = map_scene.instantiate()
 		add_child(map)
 		move_child(map, 0)
+		MapWoods.add_to(map)
 		var bounds: Variant = map.get_meta(&"bounds", null)
 		if bounds is MissionBoundsDef:
 			aircraft.flight.bounds = bounds
 		var solid: CollisionMapDef = CollisionMapDef.of_map(map)
 		aircraft.flight.use_map(solid)
-		obstacles = ObstacleField.new(solid)
+		obstacles = ObstacleField.new(solid, WoodsDef.of_map(map))
 		var relief: TerrainFloorDef = TerrainFloorDef.of_map(map, &"relief")
 		projectile_pool.relief = relief
 		missile_pool.relief = relief
@@ -63,6 +64,7 @@ func _ready() -> void:
 		aircraft.primary_gun.follows_path = true
 		aircraft.primary_gun.aim_assist_enabled = Settings.get_value(&"controls", &"aim_assist")
 		aircraft.primary_gun.auto_fire_enabled = Settings.get_value(&"controls", &"auto_fire")
+	aircraft.set_piloted()
 	aircraft.place(start_position, start_heading)
 	if _requested_source != null:
 		aircraft.input_source = _requested_source

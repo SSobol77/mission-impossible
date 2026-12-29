@@ -2,6 +2,7 @@
 extends GdUnitTestSuite
 ## StrikeInputSource.wind_corrected_heading (M7-03): bomb runs crab into the wind so that the
 ## ground track passes upwind of the drop point by the bomb's own drift.
+## StrikeInputSource.guns_hurt (M8-59): which ground units the scripted pilot attacks with guns.
 
 
 func test_calm_air_keeps_the_aim() -> void:
@@ -40,3 +41,23 @@ func test_zero_airspeed_keeps_the_aim() -> void:
 	var aim: Vector2 = Vector2(100.0, 0.0)
 	var h: Vector2 = StrikeInputSource.wind_corrected_heading(aim, Vector2(5.0, 5.0), 0.5, 4.0, 0.0)
 	assert_bool(h.is_equal_approx(aim)).is_true()
+
+
+func test_guns_go_for_vehicles_they_can_stop() -> void:
+	var fighter: AircraftDef = load("res://content/aircraft/blue_fighter_t3.tres") as AircraftDef
+	var gun: WeaponDef = load(Aircraft.WEAPON_PATH % fighter.primary_weapon_id) as WeaponDef
+	var apc: GroundUnitDef = load("res://content/units/red_apc.tres") as GroundUnitDef
+	var heavy: GroundUnitDef = load("res://content/units/red_siege_tank.tres") as GroundUnitDef
+	assert_bool(StrikeInputSource.guns_hurt(gun, fighter.power_scale, apc)).is_true()
+	assert_bool(StrikeInputSource.guns_hurt(gun, fighter.power_scale, heavy)).is_false()
+	assert_bool(StrikeInputSource.guns_hurt(null, 1.0, apc)).is_false()
+
+
+func test_guns_hurt_starts_at_twice_the_minimum_damage() -> void:
+	var gun: WeaponDef = WeaponDef.new()
+	gun.damage = 6.0
+	var unit: GroundUnitDef = GroundUnitDef.new()
+	unit.armor = 4
+	assert_bool(StrikeInputSource.guns_hurt(gun, 1.0, unit)).is_true()
+	unit.armor = 5
+	assert_bool(StrikeInputSource.guns_hurt(gun, 1.0, unit)).is_false()

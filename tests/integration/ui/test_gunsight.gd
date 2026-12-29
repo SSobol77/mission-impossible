@@ -37,6 +37,9 @@ func before_test() -> void:
 
 
 func _look() -> void:
+	var aircraft: Aircraft = _sandbox.aircraft
+	if not aircraft.is_destroyed():
+		aircraft.targeting.update(0.1, false, aircraft.muzzle_now(), 1200.0, _sandbox.projectile_pool.targets())
 	_sight.advance(HudGunsight.PICK_INTERVAL_S)
 
 
@@ -58,8 +61,24 @@ func test_lined_up_target_is_ready_with_distance() -> void:
 	assert_float(_sight.pipper_point.distance_to(_sight.reticle_point)).is_less(HudGunsight.RING_RADIUS)
 
 
+## M8-79: from behind the ring stands over the place the rounds reach, so the pipper lies on a target that stands still.
+func test_from_behind_the_sight_stands_at_the_distance_of_the_target() -> void:
+	Settings.set_value(&"controls", &"flight_view", FlightView.BEHIND)
+	_sandbox.camera_rig.snap()
+	_enemy.flight.speed = 0.0
+	_enemy.place(Vector2(4.0, -350.0), 0.0)
+	_enemy.flight.speed = 0.0
+	_enemy.combat_target.velocity = Vector2.ZERO
+	for i: int in 20:
+		_look()
+	assert_bool(_sight.at_target).is_true()
+	assert_float(_sight.sight_distance).is_equal_approx(350.0, 5.0)
+	var on_screen: Vector2 = _sight.camera.unproject_position(_enemy.global_position)
+	assert_float(_sight.pipper_point.distance_to(on_screen)).is_less(12.0)
+
+
 func test_target_far_above_asks_to_climb() -> void:
-	_enemy.place(Vector2(0.0, -90.0), 0.0, AltitudeBand.Band.HIGH)
+	_enemy.place(Vector2(0.0, -250.0), 0.0, AltitudeBand.Band.HIGH)
 	_look()
 	assert_int(_sight.sight.status).is_equal(GunSight.Status.CLIMB)
 	assert_str(_sight.label_text()).is_equal("180m")
@@ -71,7 +90,7 @@ func test_in_a_dive_the_reticle_sinks_and_a_cross_marks_the_ground() -> void:
 	assert_bool(_sight.impact_point.is_finite()).is_false()
 	var dive: ControlIntent = ControlIntent.new()
 	dive.pitch = -1.0
-	for i: int in 20:
+	for i: int in 60:
 		_sandbox.aircraft.flight.step(dive, 1.0 / 60.0)
 	_sandbox.aircraft._apply_state()
 	_sandbox.aircraft.reset_physics_interpolation()
@@ -81,10 +100,10 @@ func test_in_a_dive_the_reticle_sinks_and_a_cross_marks_the_ground() -> void:
 
 
 func test_sight_is_hidden_without_aircraft_and_in_the_steep_part_of_a_loop() -> void:
-	_sandbox.aircraft.flight.loop_angle = 90.0
+	_sandbox.aircraft.flight.pitch = 85.0
 	_look()
 	assert_bool(_sight.is_active).is_false()
-	_sandbox.aircraft.flight.loop_angle = 0.0
+	_sandbox.aircraft.flight.pitch = 0.0
 	_sandbox.aircraft.health.apply_damage(DamageInfo.new(1e6))
 	_look()
 	assert_bool(_sight.is_active).is_false()

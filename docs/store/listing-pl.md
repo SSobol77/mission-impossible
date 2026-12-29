@@ -55,4 +55,4 @@ Bez reklam, bez zakupów w aplikacji, bez konta, bez zbierania danych.
 
 ## Release notes
 
-Pierwsze wydanie: pełna kampania Niebieskich w 20 misjach, 4 misje poboczne, 14 samolotów w trzech rolach, cztery regiony, adaptacyjna muzyka i cztery języki.
+Pierwsze wydanie: pełna kampania Niebieskich w 20 misjach, 4 misje poboczne, 15 samolotów w trzech rolach, cztery regiony, adaptacyjna muzyka i cztery języki.

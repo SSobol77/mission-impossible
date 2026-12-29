@@ -55,4 +55,4 @@ No ads, no in-app purchases, no account, no data collection.
 
 ## Release notes
 
-First release: the full Blue campaign of 20 missions, 4 side missions, 14 aircraft in three roles, four regions, adaptive music and four languages.
+First release: the full Blue campaign of 20 missions, 4 side missions, 15 aircraft in three roles, four regions, adaptive music and four languages.

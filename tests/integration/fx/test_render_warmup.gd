@@ -30,18 +30,13 @@ func _process_materials(root: Node) -> Dictionary[Material, bool]:
 	return found
 
 
-func test_mission_warms_up_every_effect_and_the_damage_material() -> void:
+func test_mission_warms_up_every_effect() -> void:
 	var sandbox: FlightSandbox = _open(SCENE)
 	var warmup: RenderWarmup = _warmup_of(sandbox)
 	assert_object(warmup).is_not_null()
 	var expected: Dictionary[Material, bool] = _process_materials(sandbox.combat_fx.pool)
 	assert_int(expected.size()).is_greater(10)
 	assert_array(_process_materials(warmup).keys()).contains(expected.keys())
-	var damaged: int = 0
-	for node: Node in warmup.find_children("*", "MeshInstance3D", true, false):
-		if (node as MeshInstance3D).material_override == AircraftVisual.damaged_material():
-			damaged += 1
-	assert_int(damaged).is_greater(0)
 	assert_int(warmup.find_children("*", "Trail3D", true, false).size()).is_equal(1)
 	# The pools did not notice.
 	assert_int(sandbox.combat_fx.live_particles()).is_equal(0)

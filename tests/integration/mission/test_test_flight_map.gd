@@ -51,8 +51,9 @@ func test_sandbox_flies_with_keyboard_actions() -> void:
 	event.pressed = false
 	Input.parse_input_event(event)
 	Input.flush_buffered_events()
-	# One second of full right turn at cruise speed (110 deg/s) from heading 0; the turn builds up over about 0.1 s.
-	assert_float(sandbox.aircraft.flight.heading).is_between(90.0, 110.0)
+	# With keys the flight assistant is off (M8-78): D is the right aileron, and the aircraft rolls as long as it is held.
+	var flight: FlightModel = sandbox.aircraft.flight
+	assert_float(flight.airframe.roll_rate).is_between(flight.def.roll_rate * 0.8, flight.def.roll_rate)
 
 
 func test_river_receives_shadows_without_casting_the_bed_onto_the_water() -> void:

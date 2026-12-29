@@ -37,6 +37,8 @@ const DEFAULTS: Dictionary = {
 		&"aim_assist": true,
 		## Automatic pull-up: the aircraft does not hit the ground or buildings (M8-36).
 		&"ground_assist": false,
+		## The assistant flies the turns and climbs the stick asks for (M8-78): auto (on a touch screen), on, manual.
+		&"flight_assist": &"auto",
 		&"tilt_steering": false,
 		## Camera of every flight (M8-21, M8-22): behind, above (`FlightView`).
 		&"flight_view": &"behind",
@@ -44,6 +46,8 @@ const DEFAULTS: Dictionary = {
 		&"touch_opacity": 1.0,
 		&"left_handed": false,
 		&"stick_dead_zone": 0.12,
+		## How gradually the stick of a pilot moves (M8-72, `StickSmoother`): 0 = direct, 1 = softest.
+		&"stick_smoothing": 0.6,
 		&"gamepad_dead_zone": 0.15,
 		&"gamepad_response_exponent": 1.5,
 		## Joysticks and gamepads (M8-24); layout: auto, stick, gamepad; throttle: axis_3, axis_4, off (`JoystickLayout`).

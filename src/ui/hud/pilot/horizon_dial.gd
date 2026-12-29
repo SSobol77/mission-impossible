@@ -68,7 +68,7 @@ func _process(_delta: float) -> void:
 
 func refresh() -> void:
 	var flight: FlightModel = aircraft.flight
-	var shown: Vector2 = attitude_of(flight.pitch, flight.bank + flight.roll_angle())
+	var shown: Vector2 = attitude_of(flight.pitch, flight.bank)
 	if is_equal_approx(shown.x, pitch) and is_equal_approx(shown.y, roll):
 		return
 	pitch = shown.x

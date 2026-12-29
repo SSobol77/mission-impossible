@@ -83,9 +83,11 @@ func test_rounds_leave_along_the_flight_path_in_climb_dive_loop_and_roll() -> vo
 	var dive: ControlIntent = ControlIntent.new()
 	dive.pitch = -1.0
 	var loop: ControlIntent = ControlIntent.new()
-	loop.loop = true
+	loop.assist = false
+	loop.pitch = 1.0
 	var roll: ControlIntent = ControlIntent.new()
-	roll.roll = 1
+	roll.assist = false
+	roll.steer.x = 1.0
 	for start: ControlIntent in [climb, dive, loop, roll]:
 		_aircraft.place(Vector2.ZERO, 40.0, AltitudeBand.Band.MID)
 		start.fire_primary = true
@@ -101,5 +103,3 @@ func test_rounds_leave_along_the_flight_path_in_climb_dive_loop_and_roll() -> vo
 				assert_float(rad_to_deg(shot.angle_to(path))).is_less(0.1)
 				assert_float(rad_to_deg(shot.angle_to(-_aircraft._model.global_basis.z))).is_less(1.0)
 			_pool.step(DT)
-			start.loop = false
-			start.roll = 0

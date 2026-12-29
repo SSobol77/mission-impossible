@@ -7,9 +7,15 @@ var _src: TouchInputSource
 
 
 func before_test() -> void:
+	# The raw stick; how it moves is tested in test_stick_smoother.gd.
+	Settings.set_value(&"controls", &"stick_smoothing", 0.0)
 	_layout = TouchLayout.new(Vector2(1920, 1080), Rect2(), 2.0)
 	_state = TouchState.new(_layout)
 	_src = TouchInputSource.new(_state)
+
+
+func after_test() -> void:
+	Settings.set_value(&"controls", &"stick_smoothing", 0.6)
 
 
 func _touch(index: int, pos: Vector2, pressed: bool) -> bool:
@@ -43,7 +49,7 @@ func test_three_simultaneous_touches_stick_fire_throttle() -> void:
 	assert_float(intent.pitch).is_less(-0.1)  # pushed forward = dive
 	assert_float(intent.steer.y).is_equal(1.0)
 	assert_bool(intent.fire_primary).is_true()
-	assert_bool(intent.loop).is_false()
+	assert_bool(intent.assist).is_true()
 	# Lifting the fire finger keeps the other two.
 	_touch(1, _layout.centers[TouchLayout.TouchButton.FIRE], false)
 	var after: ControlIntent = _src.poll(2)
@@ -151,36 +157,19 @@ func _hold_stick(deflection: Vector2, ticks: int) -> Array[ControlIntent]:
 	return out
 
 
-func _count(intents: Array[ControlIntent]) -> Vector2i:
-	var found: Vector2i = Vector2i.ZERO
-	for intent: ControlIntent in intents:
-		found.x += int(intent.loop)
-		found.y += intent.roll
-	return found
-
-
-func test_flick_and_second_push_fly_a_loop_or_a_barrel_roll() -> void:
-	var cases: Dictionary[Vector2, Vector2i] = {
-		Vector2.DOWN: Vector2i(1, 0),
-		Vector2.LEFT: Vector2i(0, -1),
-		Vector2.RIGHT: Vector2i(0, 1),
-		Vector2.UP: Vector2i.ZERO
-	}
-	for direction: Vector2 in cases:
+## M8-78: the stick alone flies, however it is moved; without the assistant it is ailerons and elevator.
+func test_quick_pushes_are_only_steering() -> void:
+	Settings.set_value(&"controls", &"flight_assist", FlightAssist.OFF)
+	for direction: Vector2 in [Vector2.DOWN, Vector2.LEFT]:
 		_src.reset()
-		var intents: Array[ControlIntent] = _hold_stick(direction, 6)
-		intents.append_array(_hold_stick(Vector2.ZERO, 5))
-		intents.append_array(_hold_stick(direction, 60))
-		assert_that(_count(intents)).is_equal(cases[direction])
-
-
-func test_lifting_the_finger_between_the_pushes_works_too() -> void:
-	var intents: Array[ControlIntent] = _hold_stick(Vector2.DOWN, 6)
-	_touch(0, _stick_point(), false)
-	for i: int in 6:
-		intents.append(_src.poll(i))
-	intents.append_array(_hold_stick(Vector2.DOWN, 20))
-	assert_that(_count(intents)).is_equal(Vector2i(1, 0))
+		_hold_stick(direction, 6)
+		_hold_stick(Vector2.ZERO, 5)
+		var last: ControlIntent = _hold_stick(direction, 60)[-1]
+		assert_float(last.steer.x).is_equal_approx(direction.x, 0.01)
+		assert_float(last.pitch).is_equal_approx(direction.y, 0.01)
+		assert_bool(last.assist).is_false()
+	Settings.set_value(&"controls", &"flight_assist", FlightAssist.AUTO)
+	assert_bool(_src.poll(0).assist).is_true()
 
 
 func test_there_is_no_manoeuvre_button() -> void:

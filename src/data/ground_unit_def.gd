@@ -15,6 +15,15 @@ enum Kind { AA_GUN = 0, SAM = 1, RADAR = 2, TANK = 3, TRUCK = 4, STRUCTURE = 5 }
 @export_group("Durability")
 @export_range(1, 100000) var max_hp: int = 80
 @export_range(0, 100) var armor: int = 0
+## Share of the damage of a gun round (`DamageInfo.Type.BULLET`) that gets through, after armour. 1 = a soft target;
+## concrete, steel and dug-in sites take little from guns and full damage from bombs, so that strikes need bombers.
+## Above 1 = weak from above (open-topped carriers). Ground units hit each other without this factor.
+@export_range(0.05, 2.0, 0.01) var bullet_factor: float = 1.0
+## Armour that meets the gun rounds of an aircraft (M8-75): from above a tank shows its thin roof and the engine grille.
+## -1 = the same as `armor`. Bombs, missiles and the shells of other vehicles meet `armor`.
+@export_range(-1, 100) var roof_armor: int = -1
+## Multiplies what a bomb does after armour (M8-75): one that lands on a tank destroys it.
+@export_range(0.05, 5.0, 0.05) var bomb_factor: float = 1.0
 @export_range(0.5, 200.0, 0.1, "suffix:m") var collision_radius: float = 3.0
 
 @export_group("Weapon")
@@ -61,13 +70,37 @@ enum Kind { AA_GUN = 0, SAM = 1, RADAR = 2, TANK = 3, TRUCK = 4, STRUCTURE = 5 }
 ## Visual model (glTF scene, origin on the ground, forward = -Z). Lane units are drawn from it in
 ## bulk by `GroundBattleView`; null falls back to a box hull.
 @export var model: PackedScene
-## Destroyed state of a structure (glTF scene, same origin as `model`). Used by StructureSite, whose
-## scene builds both from the definition; other ground sites carry their rubble in their own scene.
+## Further models of the same unit type (M8-65): the units of a battle take turns, so a column is not one vehicle
+## copied many times. Only the picture differs, never the values above.
+@export var more_models: Array[PackedScene] = []
+## Lighter models for a great distance, one for `model` and one for each of `more_models`; empty = none.
+@export var far_models: Array[PackedScene] = []
+## Destroyed state (glTF scene, same origin as `model`) of a unit whose scene has no rubble of its own. A vehicle of
+## assets/ground/vehicles needs none: its wreck is the same model, burnt out.
 @export var rubble_model: PackedScene
+## Rests on the water or on pillars, not on the ground below it (boats, ships, bridge spans).
+@export var floats: bool = false
 
 
 func aim_error_for(level: Difficulty.Level) -> float:
 	return aim_error_deg[level] if level < aim_error_deg.size() else aim_error_deg[aim_error_deg.size() - 1]
+
+
+## Armour against gun rounds.
+func bullet_armor() -> int:
+	return armor if roof_armor < 0 else roof_armor
+
+
+## Model number `look` (any number: the models take turns); null without a model.
+func model_of(look: int) -> PackedScene:
+	if model == null or more_models.is_empty():
+		return model
+	var place: int = look % (more_models.size() + 1)
+	return model if place == 0 else more_models[place - 1]
+
+
+func look_count() -> int:
+	return more_models.size() + 1
 
 
 func validate() -> PackedStringArray:
@@ -78,6 +111,8 @@ func validate() -> PackedStringArray:
 		errors.append("max_hp must be > 0 (got %d)" % max_hp)
 	if armor < 0:
 		errors.append("armor must be >= 0 (got %d)" % armor)
+	if not (bullet_factor > 0.0) or bullet_factor > 2.0:
+		errors.append("bullet_factor must be within (0, 2] (got %s)" % bullet_factor)
 	if not (collision_radius > 0.0):
 		errors.append("collision_radius must be > 0 (got %s)" % collision_radius)
 	if weapon_id != &"":
@@ -93,6 +128,10 @@ func validate() -> PackedStringArray:
 	if ranging_rounds < 0 or ranging_miss_m < 0.0:
 		errors.append("ranging_rounds and ranging_miss_m must be >= 0")
 	_validate_ground_battle(errors)
+	if more_models.has(null) or far_models.has(null):
+		errors.append("more_models and far_models must not have empty entries")
+	if not far_models.is_empty() and far_models.size() != look_count():
+		errors.append("far_models needs %d entries (got %d)" % [look_count(), far_models.size()])
 	if kind == Kind.SAM:
 		if weapon_id == &"":
 			errors.append("SAM needs a weapon_id (missile)")

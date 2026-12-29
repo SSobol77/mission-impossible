@@ -177,3 +177,30 @@ func test_a_new_aircraft_type_keeps_the_map_and_the_rule() -> void:
 	assert_object(aircraft.flight.ground).is_same(ground)
 	assert_bool(aircraft.flight.guard).is_false()
 	assert_object(aircraft.flight.bounds).is_not_null()
+
+
+## Owner report on M03: with the automatic pull-up on, the keys did nothing at the lowest height (M8-80).
+func test_the_keys_fly_the_aircraft_at_the_lowest_height_with_the_automatic_pull_up() -> void:
+	Settings.set_value(&"controls", &"ground_assist", true)
+	var aircraft: Aircraft = _fly_over("res://content/missions/m03/map.tscn")
+	var keys: DeviceInputSource = auto_free(DeviceInputSource.new())
+	_sandbox.set_input_source(keys)
+	aircraft.flight.reset(Vector2.ZERO, 0.0, AltitudeBand.Band.LOW)
+	_run(aircraft, 2.0)
+	# Down to the floor, as low as this setting lets the pilot fly.
+	Input.action_press(InputActions.ALTITUDE_DOWN)
+	_run(aircraft, 1.0)
+	Input.action_release(InputActions.ALTITUDE_DOWN)
+	_run(aircraft, 2.0)
+	assert_float(aircraft.flight.position.y - aircraft.flight.floor_height()).is_less(15.0)
+	var motion: FlightMotion = FlightMotion.of(aircraft.flight)
+	assert_bool(aircraft.last_intent.assist).is_false()
+	Input.action_press(InputActions.STEER_RIGHT)
+	_run(aircraft, 1.0)
+	Input.action_release(InputActions.STEER_RIGHT)
+	assert_float(absf(aircraft.flight.bank)).is_greater(40.0)
+	aircraft.flight.set_motion(motion)
+	Input.action_press(InputActions.ALTITUDE_UP)
+	_run(aircraft, 1.5)
+	Input.action_release(InputActions.ALTITUDE_UP)
+	assert_float(aircraft.flight.position.y).is_greater(motion.height + 10.0)
