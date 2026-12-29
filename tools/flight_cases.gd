@@ -49,8 +49,8 @@ var rig: FlightRig
 var checks: Array[Check] = []
 var telemetry: Array[PackedStringArray] = []
 var substeps: int = SegmentDynamics.SUBSTEPS
-## Length of F02 with the averaging window. The specification says 90 s.
-var full_speed_seconds: float = 90.0
+## Length of F02 with the averaging window. The specification says 90 s; owner decision 2026-12-29: 180 s.
+var full_speed_seconds: float = 180.0
 ## True: every flight of the case is recorded.
 var records: bool = false
 

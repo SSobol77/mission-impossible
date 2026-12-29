@@ -206,7 +206,15 @@ full version uses too).
 
 ### 6.3 Flight of the slim version (M8-83, M8-84)
 
-@@COST@@
+One `FlightModel.step()` of one aircraft in the development container (`blue_fighter_t1`, 20,000 ticks, relative numbers only):
+
+| Flight | Without help | With the assistant |
+|---|---|---|
+| M8-78 (full version, AI) | 28 us | 37 us |
+| Segments, game scale | 72 us | 69 us |
+| Segments, real scale (Simulation) | 49 us | — |
+
+Only pilots fly the segments: one aircraft, two in a duel. That is 0.05 to 0.15 ms per tick of 16.6 ms here. No old computer was measured.
 
 ## 7. Measurement procedure
 

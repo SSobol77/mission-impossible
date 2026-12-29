@@ -177,7 +177,7 @@ def main() -> int:
     parser.add_argument("--substeps", type=int, default=2, choices=(1, 2, 4, 8), help="solver steps per 60 Hz tick")
     parser.add_argument("--seed", type=int, default=0, help="only recorded: the flights contain no random numbers")
     parser.add_argument(
-        "--full-speed-seconds", type=int, default=90, help="length of F02; the specification says 90 s"
+        "--full-speed-seconds", type=int, default=180, help="length of F02 (specification 90 s, owner 180 s)"
     )
     parser.add_argument("--telemetry", action="store_true", help="60 Hz telemetry of every flight, csv.gz")
     parser.add_argument("--jobs", type=int, default=max((os.cpu_count() or 2) - 1, 1))

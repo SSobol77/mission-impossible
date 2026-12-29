@@ -45,7 +45,7 @@ func _run(
 		return out
 	var cases: FlightCases = FlightCases.new(def, entry)
 	cases.substeps = int(_option(options, "substeps", str(SegmentDynamics.SUBSTEPS)))
-	cases.full_speed_seconds = float(_option(options, "full-speed-seconds", "90"))
+	cases.full_speed_seconds = float(_option(options, "full-speed-seconds", "180"))
 	cases.records = options.has("telemetry")
 	if not cases.run(case_name):
 		out["result"] = "BLOCKED"

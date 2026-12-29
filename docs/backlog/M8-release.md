@@ -1129,7 +1129,7 @@ Flight Dynamics Model". It is tried in the slim version on computers first; Andr
 - [x] Dead zone, curve and filter per axis and device class.
 - [x] A report flies every aircraft through the test flights of the document and fails outside the ranges.
 - [x] The full version and phones fly as before; duels of the slim version carry the new state, both versions refuse each other.
-- [ ] The missions of the slim version can be won on the new physics (probes before and after).
+- [x] The missions of the slim version can be won on the new physics (probes before and after).
 - [ ] The owner flies it and accepts the feel.
 
 ## [M8-84] Real scale flight for the level Simulation

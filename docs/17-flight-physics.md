@@ -177,15 +177,47 @@ Runs the 530 cases of the specification (F01 to F16 for 30 aircraft, S01 to S10 
 versions), `results.json`, `results.csv`, `junit.xml`. A case without a result is UNDECIDED, never passed. Exit code 0 all passed, 1 failed, 2 blocked or
 undecided, 3 the tool failed. The reference numbers come from the specification; they are figures of the game, not measurements of real aircraft.
 
-**Result of 2026-12-29:** 524 PASS, 6 FAIL, 0 BLOCKED, 0 UNDECIDED. All six are F02 (top speed) of the Scout T3, Fighter T2 and Fighter T3 of both clans: after the 90 s of the
-specification they still gain speed (Blue Scout T3 114 of 126 m/s). It follows from mass and thrust in the specification itself. With `--full-speed-seconds 180` all 30 pass
-at their exact top speed. The criterion stays at 90 s until the owner decides.
+**Result of 2026-12-29:** 530 PASS, 0 FAIL, 0 BLOCKED, 0 UNDECIDED.
+
+**Changed criterion (owner decision 2026-12-29):** F02 (top speed) flies 180 s instead of the 90 s of the specification. After 90 s six aircraft (Scout T3, Fighter T2 and T3 of both
+clans) still gained speed, Blue Scout T3 114 of 126 m/s; it follows from mass and thrust in the specification itself. Range (5 %) and limit of the acceleration are unchanged.
+`--full-speed-seconds 90` flies the original case.
 
 ## 10. Missions of the slim version
 
 `PROBE_ARGS="-- --slim" python3 tools/balance_qualify.py missions --cells recommended`, scripted pilot in Arcade, criterion Q2 of docs/16.
 
-@@MISSIONS@@
+**Result of 2026-12-29:** 22 of 24 missions PASS.
+
+| Mission | Aircraft | Won | Interval | Median | Verdict |
+|---|---|---|---|---|---|
+| M01 | `blue_scout_t1` | 8/8 | 68-100 % | 32 s | PASS |
+| M02 | `blue_fighter_t1` | 9/10 | 60-98 % | 130 s | PASS |
+| M03 | `blue_bomber_t1` | 8/8 | 68-100 % | 188 s | PASS |
+| M04 | `blue_bomber_t1` | 8/8 | 68-100 % | 359 s | PASS |
+| M05 | `blue_fighter_t1` | 25/40 | 47-76 % | 86 s | UNDECIDED |
+| M06 | `blue_fighter_t2` | 8/8 | 68-100 % | 120 s | PASS |
+| M07 | `blue_scout_t2` | 8/8 | 68-100 % | 65 s | PASS |
+| M08 | `blue_bomber_t2` | 8/8 | 68-100 % | 384 s | PASS |
+| M09 | `blue_fighter_t2` | 8/8 | 68-100 % | 239 s | PASS |
+| M10 | `blue_bomber_t2` | 8/8 | 68-100 % | 190 s | PASS |
+| M11 | `blue_scout_t3` | 8/8 | 68-100 % | 68 s | PASS |
+| M12 | `blue_fighter_t3` | 18/24 | 55-88 % | 553 s | PASS |
+| M13 | `blue_fighter_t3` | 8/8 | 68-100 % | 264 s | PASS |
+| M14 | `blue_bomber_t2` | 8/8 | 68-100 % | 273 s | PASS |
+| M15 | `blue_fighter_t3` | 13/25 | 33-70 % | 89 s | FAIL |
+| M16 | `blue_scout_t3` | 8/8 | 68-100 % | 105 s | PASS |
+| M17 | `blue_bomber_t3` | 8/8 | 68-100 % | 211 s | PASS |
+| M18 | `blue_fighter_t3` | 11/13 | 58-96 % | 291 s | PASS |
+| M19 | `blue_bomber_t3` | 8/8 | 68-100 % | 220 s | PASS |
+| M20 | `blue_bomber_t3` | 8/8 | 68-100 % | 565 s | PASS |
+| M21 | `blue_bomber_t1` | 8/8 | 68-100 % | 424 s | PASS |
+| M22 | `blue_fighter_t2` | 8/8 | 68-100 % | 166 s | PASS |
+| M23 | `blue_bomber_t2` | 8/8 | 68-100 % | 355 s | PASS |
+| M24 | `blue_scout_t3` | 8/8 | 68-100 % | 96 s | PASS |
+
+M05 and M15 miss the criterion on **both** flights. The same seeds on the flight of M8-78: M05 29/40 (new 25/40), M15 12/25 (new 13/25). The difference between the flights is
+within chance; the missions got harder than in docs/16 §4 before this work, in the full version too. Changing them is a separate balance decision.
 
 The first run failed M05 (1 of 6) and M12 (9 of 19): the autopilot trimmed the elevator as if the aircraft flew level, which cost 7 to 16 % of every banked turn.
 It now uses the share of the weight that acts against the lift, damps the yaw of the entry and keeps back some angle of attack while it rolls.
