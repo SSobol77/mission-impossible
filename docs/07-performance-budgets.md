@@ -84,7 +84,7 @@ per tier) and are applied by the `Quality` autoload (M6-03):
 - **First-run detection** (`QualityDetector`) runs once per GPU adapter and is persisted with the
   adapter name (`graphics/detected_adapter`), so a run under a software rasteriser cannot pin a real
   GPU to LOW. Rules, in order:
-  1. LOW if the GPU name matches a low-end pattern (old Mali/Adreno/PowerVR, llvmpipe, SwiftShader),
+  1. LOW if the GPU name matches a low-end pattern (old Mali/Adreno/PowerVR, GeForce 8 to 300 under both Linux drivers, llvmpipe, SwiftShader),
      memory is under 3 GB, or the CPU benchmark (a fixed flight-like script workload) takes more
      than 40 ms;
   2. HIGH if the GPU name matches a high-end pattern, memory is at least 6 GB and the benchmark

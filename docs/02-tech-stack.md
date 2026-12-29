@@ -59,6 +59,7 @@ Risks accepted: x.0 release is fresh → pin 4.8.x, upgrade to the first patch r
 
 ### ADR-005 — Renderer: Mobile + Compatibility fallback
 - **Decision:** `rendering_method = mobile`; enable fallback to OpenGL ES 3 / OpenGL 3.3 for devices without usable Vulkan. All shaders and effects must work in both; anything Mobile-only is optional quality.
+- **Software Vulkan counts as no Vulkan (M8-81):** Linux distributions install Mesa's lavapipe, which the engine accepts as a device. On a GeForce G210M (Debian 12, Mesa 22.3.6, LLVM 15, CPU without AVX) the game crashed on it while the menu loaded. The game uses OpenGL there: `VK_LOADER_DRIVERS_DISABLE=*lvp*` in the desktop entry and the Flatpak launcher, `RendererFallback` when the binary is run directly.
 - **Consequences:** No SDFGI/volumetric fog; lighting = 1 directional light + baked/ambient. Validated per quality tier.
 
 ### ADR-006 — GDExtension only with evidence

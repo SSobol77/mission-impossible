@@ -39,6 +39,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [S
 - Main menu: one globe button with the language code (EN, PL, RU, ZH) replaces the row of language buttons.
 
 ### Fixed
+- Linux: the game no longer crashes after the logo on graphics cards without Vulkan (for example GeForce 200); it uses OpenGL there and starts with low graphics quality.
 - Arrow keys, D-pad and stick reach every item of every menu and go round at the edges.
 - The enlarged aircraft in the hangar is no longer cut off.
 - Hangar on phones: smaller panels, and they no longer cover the aircraft.

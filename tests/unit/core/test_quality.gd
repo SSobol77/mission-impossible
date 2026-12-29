@@ -74,6 +74,15 @@ func test_classify_low_gpu_patterns_memory_and_benchmark_mean_low() -> void:
 	)
 
 
+func test_geforce_cards_without_vulkan_are_low() -> void:
+	for adapter: String in ["NVA8", "NV92", "GeForce G210M/PCIe/SSE2", "GeForce 9600 GT/PCIe/SSE2", "GeForce GT 220"]:
+		var old: QualityDetector.DeviceInfo = _device(COMPAT, adapter, 8000, 20.0)
+		assert_int(QualityDetector.classify(old, _table)).override_failure_message(adapter).is_equal(LOW)
+	for adapter: String in ["NVIDIA GeForce GT 1030/PCIe/SSE2", "NVIDIA GeForce GTX 1060", "NV136"]:
+		var newer: QualityDetector.DeviceInfo = _device(COMPAT, adapter, 8000, 20.0)
+		assert_int(QualityDetector.classify(newer, _table)).override_failure_message(adapter).is_equal(MEDIUM)
+
+
 func test_high_needs_fast_benchmark_and_memory() -> void:
 	assert_int(QualityDetector.classify(_device(VULKAN, "Adreno (TM) 750", 4096, 8.0), _table)).is_equal(MEDIUM)
 	assert_int(QualityDetector.classify(_device(VULKAN, "Adreno (TM) 750", 12000, 25.0), _table)).is_equal(MEDIUM)

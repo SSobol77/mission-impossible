@@ -48,7 +48,7 @@ max_missile_trails = 32
 [resource]
 script = ExtResource("1_table")
 profiles = Array[ExtResource("2_profile")]([SubResource("Resource_low"), SubResource("Resource_medium"), SubResource("Resource_high")])
-low_gpu_patterns = PackedStringArray("llvmpipe", "softpipe", "swiftshader", "mali-4", "mali-t", "mali-g31", "mali-g51", "mali-g52", "adreno (tm) 3", "adreno (tm) 4", "adreno (tm) 50", "adreno (tm) 51", "powervr sgx", "powervr rogue ge", "intel(r) hd graphics 4", "intel(r) hd graphics 5")
+low_gpu_patterns = PackedStringArray("llvmpipe", "softpipe", "swiftshader", "mali-4", "mali-t", "mali-g31", "mali-g51", "mali-g52", "adreno (tm) 3", "adreno (tm) 4", "adreno (tm) 50", "adreno (tm) 51", "powervr sgx", "powervr rogue ge", "intel(r) hd graphics 4", "intel(r) hd graphics 5", "nv50", "nv8", "nv9", "nva", "geforce 8400", "geforce 8500", "geforce 8600", "geforce 8800", "geforce 9400", "geforce 9500", "geforce 9600", "geforce 9800", "geforce g1", "geforce g2", "geforce 210", "geforce 310", "geforce 315", "geforce gt 12", "geforce gt 13", "geforce gt 14", "geforce gt 2", "geforce gt 3", "geforce gts 2", "geforce gtx 2")
 high_gpu_patterns = PackedStringArray("adreno (tm) 73", "adreno (tm) 74", "adreno (tm) 75", "adreno (tm) 8", "apple", "immortalis", "mali-g710", "mali-g715", "mali-g720", "mali-g925", "xclipse", "geforce", "radeon rx", "radeon pro")
 bench_low_ms = 40.0
 bench_high_ms = 15.0

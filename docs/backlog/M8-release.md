@@ -1084,3 +1084,16 @@ kept them as long as the aircraft was within 112 m of it, also when flying away 
 - [x] At the edge of the area the autopilot turns back only when there is just enough room left, and returns the controls when the aircraft no longer flies towards the edge.
 - [x] The warning at the edge comes at least 1.5 s before that.
 - [x] The assistant switch on the computer shows when the autopilot has the controls.
+
+## [M8-81] Linux computers without Vulkan start with OpenGL
+labels: type:bug, area:platform, prio:P0, size:S
+depends: M8-02
+
+**Scope:** Owner report: on an HP all-in-one with a GeForce G210M (Debian 12, nouveau) the game shows the logo, plays the music and closes. The engine
+took Mesa's software Vulkan driver (lavapipe, LLVM 15), which crashes on a CPU without AVX, instead of the OpenGL 3.3 of the graphics card.
+
+**Acceptance criteria**
+- [x] With only a software Vulkan driver the game ends up on OpenGL and reaches the main menu, from the desktop entry and when the binary is run directly.
+- [x] A renderer chosen on the command line is kept, and a computer with a real Vulkan device starts as before.
+- [x] GeForce 8 to 300 cards are detected as low quality, under the names of nouveau and of the NVIDIA driver.
+- [ ] The owner plays a mission on the HP with the new build.
