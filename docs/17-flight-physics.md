@@ -45,7 +45,9 @@ Invariants:
 2. Dynamic pressure enters once, in the forces. The stick is not scaled with it; `_hand()` limits travel by hinge moment.
 3. The complete state is `pack()` (13 numbers) with heading, pitch and bank. Equal state and intents give equal flight, which replays and
    duels need. Gusts are a function of the place.
-4. State stays finite: `_limit_air` restarts a broken state and reports it.
+4. The flight of the full version stays identical to the bit: values shared through `AirframeDynamics` keep 64 bits (no `Vector2`). Compare the hashes of
+   `tools/smoke_missions.tscn` before and after a change of the base class.
+5. State stays finite: `_limit_air` restarts a broken state and reports it.
 
 ## 3. Airframes and sizing
 

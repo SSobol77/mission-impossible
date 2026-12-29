@@ -302,6 +302,10 @@ func air_over_ground(_flight: FlightModel) -> Vector3:
 	return Vector3(_air.x, 0.0, _air.z)
 
 
+func nose_over_ground(flight: FlightModel) -> Vector3:
+	return flight.forward() * cos(deg_to_rad(flight.pitch))
+
+
 func gun_elevation(flight: FlightModel) -> float:
 	return deg_to_rad(flight.pitch)
 
@@ -546,11 +550,11 @@ func _elevator_for(angle: float, level: float, speed: float, has_stops: bool = t
 func _fly_automatically(flight: FlightModel, turn: float, climb: float, feet: float, delta: float) -> Vector3:
 	var speed: float = flight.speed
 	var level: float = cos(deg_to_rad(path_pitch(flight)))
-	var guide: Vector2 = _guide(flight, turn, climb, delta)
+	var guide: PackedFloat64Array = _guide(flight, turn, climb, delta)
 	if is_stalled(flight):
 		var stop: float = clampf(_rates.y * 2.0, -1.0, 1.0)
 		return Vector3(0.0, _elevator_for(sizing.critical * RECOVERY_ANGLE, level, speed), stop)
-	var error: float = wrapf(guide.x - deg_to_rad(flight.bank), -PI, PI)
+	var error: float = wrapf(guide[0] - deg_to_rad(flight.bank), -PI, PI)
 	# Rolling at the critical angle stalls the wing with the lowered aileron: the harder it pulls, the gentler it rolls.
 	var strain: float = clampf(attack / sizing.critical, 0.0, 1.0)
 	var most: float = lerpf(1.0, 0.45, smoothstep(0.75, 1.0, strain))
@@ -560,7 +564,7 @@ func _fly_automatically(flight: FlightModel, turn: float, climb: float, feet: fl
 	var rolling: float = clampf(absf(_rates.z) / deg_to_rad(flight.def.roll_rate), 0.0, 1.0)
 	var highest: float = SAFE_ANGLE - ROLL_RESERVE * rolling
 	var angle: float = clampf(
-		_angle_for(guide.y, speed), sizing.critical * PUSH_ANGLE * hand * hand, sizing.critical * highest * hand * hand
+		_angle_for(guide[1], speed), sizing.critical * PUSH_ANGLE * hand * hand, sizing.critical * highest * hand * hand
 	)
 	# In a bank the weight holds less against the lift, so the nose turns faster and the tail has more to do.
 	var upright: float = _upright(level)

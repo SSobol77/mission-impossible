@@ -261,7 +261,7 @@ func velocity() -> Vector3:
 
 ## Where the nose points on the ground plane.
 func nose() -> Vector2:
-	var air: Vector3 = air_velocity() if airframe == null else forward() * cos(deg_to_rad(pitch))
+	var air: Vector3 = air_velocity() if airframe == null else airframe.nose_over_ground(self)
 	var flat: Vector2 = Vector2(air.x, air.z)
 	if flat.length_squared() > 1e-4:
 		return flat.normalized()

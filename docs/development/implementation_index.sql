@@ -45621,7 +45621,7 @@ INSERT INTO "issues" VALUES('M8-80','M8','The controls stay with the pilot','["a
 INSERT INTO "issues" VALUES('M8-81','M8','Linux computers without Vulkan start with OpenGL','["area:platform", "prio:P0", "size:S", "type:bug"]',377,'in_progress','2026-12-29T09:02:29+00:00');
 INSERT INTO "issues" VALUES('M8-82','M8','Slim version for old computers and weak phones','["area:platform", "prio:P1", "size:L", "type:feature"]',379,'in_progress','2026-12-29T09:53:36+00:00');
 INSERT INTO "issues" VALUES('M8-83','M8','Flight physics like a simulator in the slim version','["area:flight", "prio:P1", "size:L", "type:feature"]',NULL,'in_progress','2026-12-29T17:57:38+00:00');
-INSERT INTO "issues" VALUES('M8-84','M8','Real scale flight for the level Simulation','["area:flight", "prio:P1", "size:L", "type:feature"]',NULL,'in_progress','2026-12-29T19:43:37+00:00');
+INSERT INTO "issues" VALUES('M8-84','M8','Real scale flight for the level Simulation','["area:flight", "prio:P1", "size:L", "type:feature"]',NULL,'in_progress','2026-12-29T20:20:24+00:00');
 CREATE TABLE meta (
     key   TEXT PRIMARY KEY,
     value TEXT NOT NULL
@@ -45901,6 +45901,7 @@ INSERT INTO "runs" VALUES(235,'M8-81','implementation','ssobol77/project-thread-
 INSERT INTO "runs" VALUES(236,'M8-82','implementation','slim','origin/develop','9a4c8f8b90ff143bd9e26afffc80397d20de6ea2ec6781ff2a44e5e4ace8f67e',NULL,'claude','2026-12-29T09:50:58+00:00','2026-12-29T09:53:36+00:00','partial','Skies of Clans Lite: slim version (feature slim) with baked ground, simple shaders, own Linux installer and Android preset; HUD 88 draw calls instead of 288. Open: Android start on a phone, owner''s test on the HP.',NULL,NULL);
 INSERT INTO "runs" VALUES(237,'M8-83','implementation','ssobol77/project-thread-8l02zg','origin/slim','753357f9ed168160770699c0eeafd103e8f4c1f54bd022c90451d2c84504c673',NULL,'claude','2026-12-29T17:57:36+00:00','2026-12-29T17:57:38+00:00','partial','SegmentDynamics (6DoF, stall, spin, propeller, trim) for pilots of the slim version, airframes, stick curves, levels, net state, flight report. Started over the open M8-82, whose code is on the base branch; owner''s try and mission win rates are open.',NULL,NULL);
 INSERT INTO "runs" VALUES(238,'M8-84','implementation','ssobol77/project-thread-8l02zg','origin/slim','fa357e0b454852f231cc2a24ed993fde070899bc846db0b2a336319c455570af',383,'claude','2026-12-29T19:12:28+00:00','2026-12-29T19:43:37+00:00','partial','Real scale flight for Simulation: 30 profiles, 530 of 530 cases, assisted turn fixed, 24 missions measured; owner''s test flight open',1320,0);
+INSERT INTO "runs" VALUES(239,'M8-84','fix','ssobol77/project-thread-8l02zg',NULL,NULL,NULL,'claude','2026-12-29T20:20:24+00:00',NULL,NULL,'',NULL,NULL);
 CREATE TABLE symbols (
     path TEXT NOT NULL REFERENCES artifacts(path),
     name TEXT NOT NULL,
@@ -56117,5 +56118,5 @@ SELECT d.* FROM artifact_dependencies d
 LEFT JOIN artifacts a ON a.path = d.to_path AND a.status = 'active'
 WHERE a.path IS NULL;
 DELETE FROM "sqlite_sequence";
-INSERT INTO "sqlite_sequence" VALUES('runs',238);
+INSERT INTO "sqlite_sequence" VALUES('runs',239);
 COMMIT;

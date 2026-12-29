@@ -6,9 +6,9 @@
 [ext_resource type="PackedScene" path="res://assets/aircraft/red/bomber_t1/ac_red_bomber_t1_wreck.glb" id="wreck_model"]
 [ext_resource type="Resource" path="res://content/arms/red_bomber_t1.tres" id="arms"]
 [ext_resource type="Resource" path="res://content/turrets/dorsal_rear.tres" id="turret0"]
-[ext_resource type="PackedScene" path="res://assets/aircraft/red/bomber_t1/ac_red_bomber_t1_gear.glb" id="gear_model"]
 [ext_resource type="Resource" path="res://content/airframes/red_bomber_t1.tres" id="airframe"]
 [ext_resource type="Resource" path="res://content/flight/profiles/red_bomber_t1.tres" id="flight_profile"]
+[ext_resource type="PackedScene" path="res://assets/aircraft/red/bomber_t1/ac_red_bomber_t1_gear.glb" id="gear_model"]
 
 [resource]
 script = ExtResource("1_def")

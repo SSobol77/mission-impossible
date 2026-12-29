@@ -8,9 +8,9 @@
 [ext_resource type="PackedScene" path="res://assets/aircraft/blue/falcon_t1/ac_blu_falcon_t1_lod1.glb" id="lod1_model"]
 [ext_resource type="PackedScene" path="res://assets/aircraft/blue/falcon_t1/ac_blu_falcon_t1_wreck.glb" id="wreck_model"]
 [ext_resource type="Resource" path="res://content/arms/blue_falcon_t1.tres" id="arms"]
-[ext_resource type="PackedScene" path="res://assets/aircraft/blue/falcon_t1/ac_blu_falcon_t1_gear.glb" id="gear_model"]
 [ext_resource type="Resource" path="res://content/airframes/falcon_t1.tres" id="airframe"]
 [ext_resource type="Resource" path="res://content/flight/profiles/blue_falcon_t1.tres" id="flight_profile"]
+[ext_resource type="PackedScene" path="res://assets/aircraft/blue/falcon_t1/ac_blu_falcon_t1_gear.glb" id="gear_model"]
 
 [resource]
 script = ExtResource("1_def")

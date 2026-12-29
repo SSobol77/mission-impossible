@@ -144,6 +144,11 @@ func air_over_ground(flight: FlightModel) -> Vector3:
 	return flight.forward() * (flight.speed * cos(deg_to_rad(flight.pitch)))
 
 
+## Movement or direction whose part on the ground plane is where the nose points: here along the flight path.
+func nose_over_ground(flight: FlightModel) -> Vector3:
+	return air_over_ground(flight)
+
+
 ## Angle (rad) of the fixed guns above the horizon.
 func gun_elevation(flight: FlightModel) -> float:
 	return flight.path_elevation()
@@ -363,9 +368,9 @@ func _above_floor(flight: FlightModel, stick: float, limit: float, delta: float)
 	return clampf(maxf(stick, missing * CLIMB_GAIN / maxf(limit, 0.01)), -1.0, 1.0)
 
 
-## Bank (rad) and lift (m/s² along the aircraft's present "up") for a turn (rad/s) and a climb (share of the climb
-## rate).
-func _guide(flight: FlightModel, wanted_turn: float, wanted_climb: float, delta: float) -> Vector2:
+## [bank (rad), lift (m/s² along the aircraft's present "up")] for a turn (rad/s) and a climb (share of the climb rate).
+## Not a Vector2: its 32 bits would round the flight of the full version differently and change recorded flights.
+func _guide(flight: FlightModel, wanted_turn: float, wanted_climb: float, delta: float) -> PackedFloat64Array:
 	var limit: float = pull_limit(flight)
 	var speed: float = maxf(flight.speed, 1.0)
 	var spare: float = clampf((speed / flight.def.min_speed - 0.9) / 0.25, 0.0, 1.0)
@@ -385,19 +390,19 @@ func _guide(flight: FlightModel, wanted_turn: float, wanted_climb: float, delta:
 	var steep: float = deg_to_rad(STEEPEST_BANK_DEG)
 	var bank: float = clampf(atan2(sideways, maxf(upwards, GRAVITY * 0.35)), -steep, steep)
 	var now: float = deg_to_rad(flight.bank)
-	return Vector2(bank, sideways * sin(now) + upwards * cos(now))
+	return PackedFloat64Array([bank, sideways * sin(now) + upwards * cos(now)])
 
 
 ## Aileron and elevator (-1 .. 1) for a turn (rad/s) and a climb (share of the climb rate).
 func _autopilot(flight: FlightModel, wanted_turn: float, wanted_climb: float, delta: float) -> Vector2:
-	var guide: Vector2 = _guide(flight, wanted_turn, wanted_climb, delta)
+	var guide: PackedFloat64Array = _guide(flight, wanted_turn, wanted_climb, delta)
 	var limit: float = pull_limit(flight)
 	var speed: float = maxf(flight.speed, 1.0)
 	var level: float = cos(deg_to_rad(path_pitch(flight)))
-	var bank: float = guide.x
+	var bank: float = guide[0]
 	var now: float = deg_to_rad(flight.bank)
 	var aileron: float = rad_to_deg(wrapf(bank - now, -PI, PI)) * BANK_GAIN / flight.def.roll_rate
-	var pull: float = (guide.y / maxf(lift_share(flight), 0.3) - GRAVITY * level) / (speed * maxf(limit, 0.01))
+	var pull: float = (guide[1] / maxf(lift_share(flight), 0.3) - GRAVITY * level) / (speed * maxf(limit, 0.01))
 	return Vector2(clampf(aileron, -1.0, 1.0), clampf(pull if pull >= 0.0 else pull / PUSH_SHARE, -1.0, 1.0))
 
 

@@ -8,9 +8,9 @@
 [ext_resource type="PackedScene" path="res://assets/aircraft/blue/fighter_t1_la/ac_blu_fighter_t1_la_lod1.glb" id="lod1_model"]
 [ext_resource type="PackedScene" path="res://assets/aircraft/blue/fighter_t1_la/ac_blu_fighter_t1_la_wreck.glb" id="wreck_model"]
 [ext_resource type="Resource" path="res://content/arms/blue_fighter_t1_la.tres" id="arms"]
-[ext_resource type="PackedScene" path="res://assets/aircraft/blue/fighter_t1_la/ac_blu_fighter_t1_la_gear.glb" id="gear_model"]
 [ext_resource type="Resource" path="res://content/airframes/blue_fighter_t1.tres" id="airframe"]
 [ext_resource type="Resource" path="res://content/flight/profiles/blue_fighter_t1.tres" id="flight_profile"]
+[ext_resource type="PackedScene" path="res://assets/aircraft/blue/fighter_t1_la/ac_blu_fighter_t1_la_gear.glb" id="gear_model"]
 
 [resource]
 script = ExtResource("1_def")
