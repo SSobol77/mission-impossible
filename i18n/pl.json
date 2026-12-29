@@ -828,6 +828,9 @@
   "HUD_ASSIST_RESCUE": "RATUJE",
   "SET_FLIGHT_ASSIST": "Asysta lotu",
   "SET_VALUE_ON": "Włączona",
-  "SET_VALUE_MANUAL": "Wyłączona"
+  "SET_VALUE_MANUAL": "Wyłączona",
+  "SET_LEVEL_ARCADE": "Arcade",
+  "SET_LEVEL_ASSISTED": "Assisted",
+  "SET_LEVEL_SIMULATION": "Simulation"
  }
 }

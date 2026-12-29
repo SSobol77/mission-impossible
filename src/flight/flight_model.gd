@@ -126,7 +126,7 @@ func take_map(other: FlightModel) -> void:
 func set_piloted(piloted: bool) -> void:
 	if piloted == (airframe != null):
 		return
-	airframe = AirframeDynamics.new() if piloted else null
+	airframe = AirframeDynamics.create(def) if piloted else null
 	if airframe != null:
 		airframe.take_attitude(self)
 
@@ -226,7 +226,7 @@ func _step_flight(intent: ControlIntent, delta: float) -> void:
 		_advance_band_transition(delta)
 	else:
 		_fly_stick(stick, delta)
-	integrate_position(speed, delta)
+	integrate_air(forward() * speed, delta)
 
 
 ## Unit vector of the current heading on the ground plane, as a 3D direction (y = 0).
@@ -243,7 +243,7 @@ func rightward() -> Vector3:
 
 ## Movement through the air (m/s) without the climb.
 func air_velocity() -> Vector3:
-	return forward() * (speed if airframe == null else speed * cos(deg_to_rad(pitch)))
+	return forward() * speed if airframe == null else airframe.air_over_ground(self)
 
 
 ## Lowest and highest airspeed: with physics the aircraft can stall below its slowest flying speed and dive beyond its
@@ -251,7 +251,7 @@ func air_velocity() -> Vector3:
 func speed_limits() -> Vector2:
 	if airframe == null:
 		return Vector2(def.min_speed, def.max_speed)
-	return Vector2(def.min_speed * AirframeDynamics.SLOWEST, def.max_speed * AirframeDynamics.FASTEST)
+	return airframe.speed_limits(def)
 
 
 ## Ground velocity: movement through the air plus the wind; the climb is in `vertical_speed`.
@@ -259,9 +259,9 @@ func velocity() -> Vector3:
 	return air_velocity() + Vector3(wind.x, 0.0, wind.y)
 
 
-## Where the nose points on the ground plane: along the flight path.
+## Where the nose points on the ground plane.
 func nose() -> Vector2:
-	var air: Vector3 = air_velocity()
+	var air: Vector3 = air_velocity() if airframe == null else forward() * cos(deg_to_rad(pitch))
 	var flat: Vector2 = Vector2(air.x, air.z)
 	if flat.length_squared() > 1e-4:
 		return flat.normalized()
@@ -342,9 +342,9 @@ func blend_push_back(pilot_rate: float, limit: float) -> float:
 	return lerpf(pilot_rate, center_rate, factor)
 
 
-## Moves over the ground with `ground_speed` along the heading plus the wind; the height is kept.
-func integrate_position(ground_speed: float, delta: float) -> void:
-	var over_ground: Vector2 = Vector2(forward().x, forward().z) * ground_speed + wind
+## Moves over the ground with `air` (movement through the air on the ground plane) and the wind; the height is kept.
+func integrate_air(air: Vector3, delta: float) -> void:
+	var over_ground: Vector2 = Vector2(air.x, air.z) + wind
 	var p: Vector2 = Vector2(position.x, position.z) + over_ground * delta
 	if bounds != null:
 		p = bounds.clamp_point(p)

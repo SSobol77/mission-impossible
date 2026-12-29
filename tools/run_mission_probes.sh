@@ -3,6 +3,7 @@
 # Every scripted mission probe of the CI, several side by side: the simulation runs on game time (--fixed-fps), so the
 # result does not depend on the load of the machine. Prints the result line of each probe; exit 1 when one fails.
 # Usage: tools/run_mission_probes.sh [parallel runs, default 3]. GODOT_BIN names the engine (default: godot).
+# PROBE_ARGS go to the game, e.g. PROBE_ARGS="-- --slim" for the slim version with its segment physics (M8-83).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 export GODOT_BIN="${GODOT_BIN:-godot}"
@@ -44,7 +45,7 @@ probe() {
 	shift 3
 	log=$(mktemp)
 	env "PROBE_MISSION=res://content/missions/$mission/mission.tres" "$@" timeout 900 "$GODOT_BIN" --headless \
-		--fixed-fps 60 --path . "res://tools/probe_mission_$scene.tscn" >"$log" 2>&1 || status=$?
+		--fixed-fps 60 --path . "res://tools/probe_mission_$scene.tscn" ${PROBE_ARGS:-} >"$log" 2>&1 || status=$?
 	if [ "$stars" -gt 0 ] && ! grep -q "\"stars\":$stars" "$log"; then
 		status=1
 	fi

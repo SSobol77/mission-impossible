@@ -26,6 +26,8 @@ const GUN_LOOP_RATE: Dictionary[StringName, float] = {
 }
 const WIND_MIN_DB: float = -30.0
 const WIND_MAX_DB: float = -12.0
+## The separated flow drums on the airframe (M8-83).
+const BUFFET_DB: float = 12.0
 const PLAYER_GROUP: StringName = &"player_aircraft"
 
 var gun_bursts: int = 0
@@ -102,6 +104,8 @@ func update(delta: float) -> void:
 	)
 	_wind.wanted = player
 	_wind.volume_db = lerpf(WIND_MIN_DB, WIND_MAX_DB, speed_frac)
+	if player and _aircraft.flight.airframe != null:
+		_wind.volume_db += BUFFET_DB * _aircraft.flight.airframe.buffet()
 	_update_gun(delta, priority)
 
 

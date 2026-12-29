@@ -25,6 +25,9 @@ const ALTITUDE_DOWN: StringName = &"altitude_down"
 ## Rudder: nose to the left or right.
 const RUDDER_LEFT: StringName = &"rudder_left"
 const RUDDER_RIGHT: StringName = &"rudder_right"
+## Trim wheel of the elevator, for the level "Simulation" (M8-83).
+const TRIM_UP: StringName = &"trim_up"
+const TRIM_DOWN: StringName = &"trim_down"
 ## Switches the flight assistant (M8-78).
 const ASSIST: StringName = &"flight_assist"
 ## Aims at the next target (M8-79).
@@ -63,6 +66,8 @@ const KEYS: Dictionary[StringName, Array] = {
 	ALTITUDE_DOWN: [KEY_UP],
 	RUDDER_LEFT: [KEY_Z],
 	RUDDER_RIGHT: [KEY_X],
+	TRIM_UP: [KEY_PAGEDOWN],
+	TRIM_DOWN: [KEY_PAGEUP],
 	ASSIST: [KEY_E],
 	NEXT_TARGET: [KEY_TAB],
 	SPECIAL: [KEY_R],
@@ -146,6 +151,8 @@ static func all() -> Array[StringName]:
 		ALTITUDE_DOWN,
 		RUDDER_LEFT,
 		RUDDER_RIGHT,
+		TRIM_UP,
+		TRIM_DOWN,
 		ASSIST,
 		NEXT_TARGET,
 		SPECIAL,

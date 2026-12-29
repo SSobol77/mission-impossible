@@ -34,6 +34,8 @@ var _target_was_pressed: bool = false
 ## The weapon was changed with the trigger held: nothing fires before it is released.
 var _trigger_waits: bool = false
 var _smoother: StickSmoother = StickSmoother.new()
+## Axes of the segment physics (M8-83); null = the ones of the other flight.
+var _pilot: PilotStick = PilotStick.new() if SlimBuild.has_new_flight() else null
 
 
 func _init() -> void:
@@ -92,6 +94,10 @@ func poll(_tick: int) -> ControlIntent:
 	intent.yaw = Input.get_axis(InputActions.RUDDER_LEFT, InputActions.RUDDER_RIGHT)
 	_read_switches(intent)
 	_add_lever(intent, raw.y)
+	if _pilot != null:
+		_pilot.apply(intent, 1.0 / Engine.physics_ticks_per_second)
+		_add_mouse(intent)
+		return intent.sanitize()
 	_add_mouse(intent)
 	_smoother.sync_setting()
 	_smoother.apply(intent)
@@ -102,9 +108,13 @@ func poll(_tick: int) -> ControlIntent:
 func _read_switches(intent: ControlIntent) -> void:
 	var assist: bool = Input.is_action_pressed(InputActions.ASSIST)
 	if assist and not _assist_was_pressed:
-		FlightAssist.toggle(is_mobile())
+		if _pilot != null:
+			FlightAssist.next_level(is_mobile())
+		else:
+			FlightAssist.toggle(is_mobile())
 	_assist_was_pressed = assist
 	intent.assist = FlightAssist.is_on(is_mobile())
+	intent.by_hand = _pilot != null and FlightAssist.is_by_hand()
 	var target: bool = Input.is_action_pressed(InputActions.NEXT_TARGET)
 	intent.next_target = target and not _target_was_pressed
 	_target_was_pressed = target
@@ -163,6 +173,8 @@ func reset() -> void:
 	_assist_was_pressed = false
 	_target_was_pressed = false
 	_smoother.reset()
+	if _pilot != null:
+		_pilot.reset()
 	hold_toggle.reset()
 	lever.reset()
 	mouse.reset()

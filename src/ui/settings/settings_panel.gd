@@ -138,6 +138,10 @@ static func all_rows() -> Array[Array]:
 				var filled: Array = row.duplicate()
 				filled[4] = language_options()
 				out.append(filled)
+			elif row[1] == &"flight_assist" and SlimBuild.has_new_flight():
+				var levels: Array = row.duplicate()
+				levels[4] = [&"auto", FlightAssist.ON, FlightAssist.OFF, FlightAssist.BY_HAND]
+				out.append(levels)
 			else:
 				out.append(row)
 	return out
@@ -330,6 +334,8 @@ func _choice(section: StringName, key: StringName, text: String, options: Array)
 			# A language is always shown by its native name, never translated.
 			choice.add_item(Localization.display_name(tag))
 			choice.set_item_auto_translate_mode(choice.item_count - 1, Node.AUTO_TRANSLATE_MODE_DISABLED)
+		elif key == &"flight_assist" and SlimBuild.has_new_flight() and FlightAssist.LEVEL_NAMES.has(option):
+			choice.add_item(FlightAssist.LEVEL_NAMES[option])
 		else:
 			var item: String = CHOICE_TEXT.get(option, tag)
 			choice.add_item(item)

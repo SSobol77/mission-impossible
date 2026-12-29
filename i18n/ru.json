@@ -828,6 +828,9 @@
   "HUD_ASSIST_RESCUE": "СПАСАЕТ",
   "SET_FLIGHT_ASSIST": "Помощник в полёте",
   "SET_VALUE_ON": "Включён",
-  "SET_VALUE_MANUAL": "Выключен"
+  "SET_VALUE_MANUAL": "Выключен",
+  "SET_LEVEL_ARCADE": "Аркада",
+  "SET_LEVEL_ASSISTED": "С помощью",
+  "SET_LEVEL_SIMULATION": "Симуляция"
  }
 }

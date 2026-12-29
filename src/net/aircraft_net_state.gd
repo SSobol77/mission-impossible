@@ -5,6 +5,8 @@ class_name AircraftNetState
 extends RefCounted
 
 const BYTES: int = 68
+## With the segment physics (M8-83): its state and the trim take the place of the four values that follow from them.
+const SEGMENT_BYTES: int = BYTES - 16 + 36
 const STEER_SCALE: float = 127.0
 ## Sanity limits for received values; real limits are far below.
 const MAX_COORDINATE: float = 100000.0
@@ -28,6 +30,12 @@ var stick: float = 0.0
 var rudder: float = 0.0
 var is_firing: bool = false
 var has_assist: bool = true
+var is_by_hand: bool = false
+var trim: float = 0.0
+
+
+static func size() -> int:
+	return SEGMENT_BYTES if SlimBuild.has_new_flight() else BYTES
 
 
 ## State of `aircraft` after its physics tick.
@@ -44,6 +52,8 @@ static func capture(aircraft: Aircraft, life_number: int, firing: bool) -> Aircr
 	state.rudder = aircraft.last_intent.yaw
 	state.is_firing = firing
 	state.has_assist = aircraft.last_intent.assist
+	state.is_by_hand = aircraft.last_intent.by_hand
+	state.trim = aircraft.last_intent.trim
 	return state
 
 
@@ -53,14 +63,19 @@ func write(buffer: StreamPeerBuffer) -> void:
 	buffer.put_float(motion.height)
 	buffer.put_float(motion.heading)
 	buffer.put_float(motion.speed)
-	buffer.put_float(motion.turn_rate)
-	buffer.put_float(motion.vertical_speed)
+	var with_segments: bool = SlimBuild.has_new_flight()
+	if not with_segments:
+		buffer.put_float(motion.turn_rate)
+		buffer.put_float(motion.vertical_speed)
 	buffer.put_float(motion.band_transition)
 	buffer.put_float(motion.anchor_height)
 	buffer.put_float(motion.pitch)
 	buffer.put_float(motion.bank)
-	buffer.put_float(motion.roll_rate)
-	buffer.put_float(motion.pull_rate)
+	if with_segments:
+		_write_segments(buffer)
+	else:
+		buffer.put_float(motion.roll_rate)
+		buffer.put_float(motion.pull_rate)
 	buffer.put_float(hp)
 	buffer.put_u8(motion.band)
 	buffer.put_u8(motion.target_band)
@@ -72,24 +87,57 @@ func write(buffer: StreamPeerBuffer) -> void:
 	buffer.put_8(roundi(clampf(steer.y, -1.0, 1.0) * STEER_SCALE))
 	buffer.put_8(roundi(clampf(stick, -1.0, 1.0) * STEER_SCALE))
 	buffer.put_8(roundi(clampf(rudder, -1.0, 1.0) * STEER_SCALE))
-	buffer.put_u8(int(is_firing) | int(has_assist) << 1)
+	buffer.put_u8(int(is_firing) | int(has_assist) << 1 | int(with_segments and is_by_hand) << 2)
 
 
-## Reads BYTES bytes (the caller checked the length). Returns false when a value is out of range.
+## 36 bytes: velocity and rates in full, controls and power as half floats, shares and trim as bytes.
+func _write_segments(buffer: StreamPeerBuffer) -> void:
+	var s: PackedFloat32Array = motion.segments
+	if s.size() != SegmentDynamics.STATE_SIZE:
+		s = PackedFloat32Array()
+		s.resize(SegmentDynamics.STATE_SIZE)
+	for i: int in 6:
+		buffer.put_float(s[i])
+	for i: int in range(6, 10):
+		buffer.put_half(s[i])
+	for i: int in range(10, 13):
+		buffer.put_u8(roundi(clampf(s[i], 0.0, 1.0) * 255.0))
+	buffer.put_8(roundi(clampf(trim, -1.0, 1.0) * STEER_SCALE))
+
+
+func _read_segments(buffer: StreamPeerBuffer) -> void:
+	var s: PackedFloat32Array = PackedFloat32Array()
+	for i: int in 6:
+		s.append(buffer.get_float())
+	for i: int in range(6, 10):
+		s.append(buffer.get_half())
+	for i: int in range(10, 13):
+		s.append(buffer.get_u8() / 255.0)
+	motion.segments = s
+	motion.vertical_speed = s[1]
+	trim = clampf(buffer.get_8() / STEER_SCALE, -1.0, 1.0)
+
+
+## Reads size() bytes (the caller checked the length). Returns false when a value is out of range.
 func read(buffer: StreamPeerBuffer) -> bool:
 	motion.ground_pos.x = buffer.get_float()
 	motion.ground_pos.y = buffer.get_float()
 	motion.height = buffer.get_float()
 	motion.heading = buffer.get_float()
 	motion.speed = buffer.get_float()
-	motion.turn_rate = buffer.get_float()
-	motion.vertical_speed = buffer.get_float()
+	var with_segments: bool = SlimBuild.has_new_flight()
+	if not with_segments:
+		motion.turn_rate = buffer.get_float()
+		motion.vertical_speed = buffer.get_float()
 	motion.band_transition = buffer.get_float()
 	motion.anchor_height = buffer.get_float()
 	motion.pitch = buffer.get_float()
 	motion.bank = buffer.get_float()
-	motion.roll_rate = buffer.get_float()
-	motion.pull_rate = buffer.get_float()
+	if with_segments:
+		_read_segments(buffer)
+	else:
+		motion.roll_rate = buffer.get_float()
+		motion.pull_rate = buffer.get_float()
 	hp = buffer.get_float()
 	var band_raw: int = buffer.get_u8()
 	var target_raw: int = buffer.get_u8()
@@ -104,7 +152,8 @@ func read(buffer: StreamPeerBuffer) -> bool:
 	var flags: int = buffer.get_u8()
 	is_firing = (flags & 1) != 0
 	has_assist = (flags & 2) != 0
-	if band_raw >= AltitudeBand.COUNT or target_raw >= AltitudeBand.COUNT or flags > 3:
+	is_by_hand = (flags & 4) != 0
+	if band_raw >= AltitudeBand.COUNT or target_raw >= AltitudeBand.COUNT or flags > (7 if with_segments else 3):
 		return false
 	motion.band = band_raw as AltitudeBand.Band
 	motion.target_band = target_raw as AltitudeBand.Band
@@ -114,6 +163,9 @@ func read(buffer: StreamPeerBuffer) -> bool:
 
 ## True when every number is finite and in range (comparisons with NaN are false).
 func is_valid() -> bool:
+	for value: float in motion.segments:
+		if not absf(value) <= MAX_SPEED:
+			return false
 	return (
 		absf(motion.ground_pos.x) <= MAX_COORDINATE
 		and absf(motion.ground_pos.y) <= MAX_COORDINATE

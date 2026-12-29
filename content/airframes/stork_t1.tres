@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="AirframeDef" format=3]
+
+[ext_resource type="Script" path="res://src/data/airframe_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+span = 13.5
+wing_area = 28.0
+lift_max = 1.8
+stall_width_deg = 15.0
+washout_deg = 3.0
+dihedral_deg = 2.0
+span_efficiency = 0.78
+length = 9.8
+tail_arm = 5.6
+tailplane_share = 0.22
+fin_share = 0.11
+static_margin = 0.15
+engine = 0
+propeller_radius = 1.4
+propeller_rpm = 2100.0
+propeller_turn = 1
+slipstream_share = 0.7
+spool_time = 0.4
+control_rate_deg_s = 100.0

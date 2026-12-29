@@ -69,6 +69,8 @@ func correct_remote(state: AircraftNetState, ticks: int, is_new_life: bool) -> v
 	intent.pitch = state.stick
 	intent.yaw = state.rudder
 	intent.assist = state.has_assist
+	intent.by_hand = state.is_by_hand
+	intent.trim = state.trim
 	for i: int in mini(ticks, MAX_REMOTE_TICKS):
 		_shadow.step(intent, _delta())
 	_show_shadow(REMOTE_SNAP_DISTANCE, is_new_life)

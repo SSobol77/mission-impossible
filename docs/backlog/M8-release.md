@@ -1113,3 +1113,35 @@ the owner decides after trying it what happens with it.
 - [x] The computer's flight instruments need at most 100 draw calls instead of 288 and look the same.
 - [ ] Android app of the slim version is built and starts on a phone.
 - [ ] The owner plays a mission on the HP: no stutter, clean sound.
+
+## [M8-83] Flight physics like a simulator in the slim version
+labels: type:feature, area:flight, prio:P1, size:L
+depends: M8-78, M8-82
+
+**Scope:** Owner decision 2026-12-29: controls and flight should be at the level of IL-2 Sturmovik or better, following the owner's document "Advanced
+Flight Dynamics Model". It is tried in the slim version on computers first; Android and the full version keep their flight.
+
+**Acceptance criteria**
+- [x] Rigid body with six degrees of freedom; stick and assistant move control surfaces only, forces and moments of the parts move the aircraft (docs/17).
+- [x] Stall by angle of attack, each wing half by itself, with a warning; spins that can be started and ended.
+- [x] Every aircraft has an airframe in `content/airframes/`; mass, drag and power are solved from its performance sheet.
+- [x] Three levels on the same physics: Arcade, Assisted, Simulation with a trim wheel.
+- [x] Dead zone, curve and filter per axis and device class.
+- [x] A report flies every aircraft through the test flights of the document and fails outside the ranges.
+- [x] The full version and phones fly as before; duels of the slim version carry the new state, both versions refuse each other.
+- [ ] The missions of the slim version can be won on the new physics (probes before and after).
+- [ ] The owner flies it and accepts the feel.
+
+## [M8-84] Real scale flight for the level Simulation
+labels: type:feature, area:flight, prio:P1, size:L
+depends: M8-83
+
+**Scope:** Owner decision 2026-12-29 ("Implementuj") on the owner's specification "FDM 6DoF" (TDD 1.0) with its balance profiles. Its decision D-FDM-01 is taken as
+recommended there: turns that fit gravity belong to the level Simulation only, the other levels keep the turn rates of the game. Slim version on computers only.
+
+**Acceptance criteria**
+- [ ] One flight profile per crewed aircraft (30) with mass, polar, derivatives, surfaces and engine; validated, drones have none.
+- [ ] The level Simulation flies these profiles on the same solver; the slowest speed is a stall, not a limit.
+- [ ] A runner flies the cases F01-F16, S01-S10 and D01-D04 (530) and reports expectation, value and PASS, FAIL or BLOCKED; no case is skipped silently.
+- [ ] Curves per device as in the specification; the mouse and the keys have their own.
+- [ ] The owner flies it and decides whether it becomes the normal flight.

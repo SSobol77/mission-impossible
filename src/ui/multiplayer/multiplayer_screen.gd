@@ -348,7 +348,7 @@ func show_error(reason: StringName) -> void:
 	if reason == NetSession.REASON_VERSION:
 		key = &"MP_ERR_VERSION"
 		if link.last_peer_version >= 0:
-			var is_older: bool = link.last_peer_version > NetCodec.PROTOCOL_VERSION
+			var is_older: bool = link.last_peer_version > NetCodec.version()
 			key = &"MP_ERR_VERSION_OWN" if is_older else &"MP_ERR_VERSION_PEER"
 	var content: VBoxContainer = _text_page(key)
 	if OS.has_feature("ios") and reason == EnetTransport.REASON_UNREACHABLE:
@@ -565,7 +565,7 @@ func _host_text(info: LanBeacon) -> String:
 
 func _is_same_game(info: LanBeacon) -> bool:
 	return (
-		info.protocol_version == NetCodec.PROTOCOL_VERSION
+		info.protocol_version == NetCodec.version()
 		and info.build_id == link.hello.build_id
 		and info.content_hash == link.hello.content_hash
 	)

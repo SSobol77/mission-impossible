@@ -828,6 +828,9 @@
   "HUD_ASSIST_RESCUE": "TAKES OVER",
   "SET_FLIGHT_ASSIST": "Flight assistant",
   "SET_VALUE_ON": "On",
-  "SET_VALUE_MANUAL": "Off"
+  "SET_VALUE_MANUAL": "Off",
+  "SET_LEVEL_ARCADE": "Arcade",
+  "SET_LEVEL_ASSISTED": "Assisted",
+  "SET_LEVEL_SIMULATION": "Simulation"
  }
 }

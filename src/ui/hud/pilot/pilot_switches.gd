@@ -39,7 +39,7 @@ func _init() -> void:
 	add_child(assist_switch)
 	# The input source reads the key once per tick.
 	assist_switch.takes_key = false
-	assist_switch.switched.connect(func() -> void: FlightAssist.toggle(DeviceInputSource.is_mobile()))
+	assist_switch.switched.connect(_switch_assist)
 	photo_plate.visible = false
 	photo_plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	view_switch.switched.connect(_switch_view)
@@ -138,6 +138,23 @@ func switch_weapon() -> void:
 	refresh()
 
 
+func _switch_assist() -> void:
+	if SlimBuild.has_new_flight():
+		FlightAssist.next_level(DeviceInputSource.is_mobile())
+	else:
+		FlightAssist.toggle(DeviceInputSource.is_mobile())
+
+
+## Level of help of the segment physics, by hand with the position of the trim wheel.
+func _level_text() -> String:
+	var intent: ControlIntent = aircraft.last_intent
+	if intent.assist:
+		return tr(FlightAssist.LEVEL_NAMES[FlightAssist.ON])
+	if not intent.by_hand:
+		return tr(FlightAssist.LEVEL_NAMES[FlightAssist.OFF])
+	return "%s %+d" % [tr(FlightAssist.LEVEL_NAMES[FlightAssist.BY_HAND]), roundi(intent.trim * 100.0)]
+
+
 func refresh() -> void:
 	var device: DeviceInputSource = _device()
 	if device != null and not (carried(aircraft).has(device.armed) and has_ammo(aircraft, device.armed)):
@@ -151,7 +168,10 @@ func refresh() -> void:
 	var airframe: AirframeDynamics = aircraft.flight.airframe
 	var rescues: bool = not helped and airframe != null and airframe.is_automatic and not aircraft.is_destroyed()
 	var state: String = "HUD_ASSIST_RESCUE" if rescues else ("HUD_ASSIST_ON" if helped else "HUD_ASSIST_OFF")
-	assist_switch.show_choice(_picture("stick_knob"), tr(state))
+	var text: String = tr(state)
+	if SlimBuild.has_new_flight() and not rescues:
+		text = _level_text()
+	assist_switch.show_choice(_picture("stick_knob"), text)
 	assist_switch.is_lit = helped or rescues
 	var behind: bool = FlightView.chosen() == CameraRig.View.BEHIND
 	view_switch.show_choice(_picture("icon_view"), tr("HUD_VIEW_BEHIND" if behind else "HUD_VIEW_ABOVE"))

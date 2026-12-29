@@ -14,6 +14,8 @@ extends Node3D
 
 enum View { ABOVE = 0, BEHIND = 1 }
 
+## Shake while the flow separates from the wing (M8-83).
+const BUFFET_TRAUMA: float = 0.4
 const SHAKE_REDUCED_FACTOR: float = 0.25
 ## Smoothing time of the direction and rate (1/s) at which the picture levels, in the view from behind.
 const FOLLOW_S: float = 0.14
@@ -91,6 +93,14 @@ func add_shake(amount: float) -> void:
 	trauma = clampf(trauma + maxf(amount, 0.0) * _shake_scale, 0.0, 1.0)
 
 
+## Shake of an airframe close to and in the stall (M8-83).
+func _buffet() -> float:
+	var aircraft: Aircraft = target as Aircraft
+	if aircraft == null or aircraft.is_destroyed() or aircraft.flight.airframe == null:
+		return 0.0
+	return aircraft.flight.airframe.buffet() * BUFFET_TRAUMA * _shake_scale
+
+
 ## Jumps to the ideal pose without smoothing (scene start, respawn, teleport).
 func snap() -> void:
 	if target == null:
@@ -130,7 +140,7 @@ func _process(delta: float) -> void:
 	_look_velocity = lead_result[1]
 	view_blend = move_toward(view_blend, float(view), delta / view_change_time)
 	_shake_time += delta
-	trauma = maxf(trauma - shake_decay * delta, 0.0)
+	trauma = maxf(trauma - shake_decay * delta, _buffet())
 	_place(xf.origin, delta)
 
 

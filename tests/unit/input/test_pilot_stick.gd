@@ -1,0 +1,101 @@
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
+## Calibration of the stick for the segment physics (M8-83, docs/17-flight-physics.md §5).
+extends GdUnitTestSuite
+
+const DT: float = 1.0 / 60.0
+
+
+func before_test() -> void:
+	SlimBuild.forces_new_flight = true
+	InputActions.install()
+
+
+func after_test() -> void:
+	SlimBuild.forces_new_flight = false
+	for action: StringName in InputActions.all():
+		Input.action_release(action)
+
+
+func test_the_curve_of_the_specification() -> void:
+	# Dead zone 3 %, expo 35 %: half the way of the stick gives about 35.5 % command.
+	assert_float(StickCurveDef.shape(0.5, 0.03, 0.35)).is_equal_approx(0.355, 0.002)
+	assert_float(StickCurveDef.shape(-0.5, 0.03, 0.35)).is_equal_approx(-0.355, 0.002)
+	assert_float(StickCurveDef.shape(0.03, 0.03, 0.35)).is_equal(0.0)
+	assert_float(StickCurveDef.shape(1.0, 0.03, 0.35)).is_equal_approx(1.0, 0.0001)
+	assert_float(StickCurveDef.shape(-1.4, 0.03, 0.35)).is_equal_approx(-1.0, 0.0001)
+
+
+func test_the_curve_has_no_step_and_never_falls() -> void:
+	var last: float = -1.0
+	for i: int in 401:
+		var out: float = StickCurveDef.shape(i / 200.0 - 1.0, 0.04, 0.5)
+		assert_float(out - last).is_between(-0.000001, 0.015)
+		last = out
+
+
+func test_the_calibrations_are_valid() -> void:
+	assert_array(PilotStick.FLIGHT_STICK.validate()).is_empty()
+	assert_array(PilotStick.GAMEPAD.validate()).is_empty()
+	var broken: StickCurveDef = StickCurveDef.new()
+	broken.dead_zone.x = 1.0
+	broken.expo.y = -0.1
+	broken.filter_s.z = NAN
+	assert_int(broken.validate().size()).is_equal(3)
+
+
+func test_an_axis_goes_through_curve_and_filter() -> void:
+	var stick: PilotStick = PilotStick.new()
+	var intent: ControlIntent = ControlIntent.new()
+	Input.action_press(InputActions.STEER_RIGHT, 0.5)
+	stick.apply(intent, DT)
+	var first: float = intent.steer.x
+	for i: int in 60:
+		stick.apply(intent, DT)
+	var curve: StickCurveDef = PilotStick.GAMEPAD
+	assert_float(first).is_between(0.01, intent.steer.x)
+	assert_float(intent.steer.x).is_equal_approx(StickCurveDef.shape(0.5, curve.dead_zone.y, curve.expo.y), 0.01)
+
+
+func test_the_trim_wheel_stays_where_it_was_left_and_works_only_by_hand() -> void:
+	var stick: PilotStick = PilotStick.new()
+	var intent: ControlIntent = ControlIntent.new()
+	intent.by_hand = true
+	Input.action_press(InputActions.TRIM_UP)
+	for i: int in 60:
+		stick.apply(intent, DT)
+	Input.action_release(InputActions.TRIM_UP)
+	stick.apply(intent, DT)
+	assert_float(intent.trim).is_equal_approx(PilotStick.TRIM_RATE, 0.01)
+	intent.by_hand = false
+	stick.apply(intent, DT)
+	assert_float(intent.trim).is_equal(0.0)
+	stick.reset()
+	assert_float(stick.trim).is_equal(0.0)
+
+
+func test_a_record_with_trim_survives_the_replay() -> void:
+	var intent: ControlIntent = ControlIntent.from_record([0.25, -1.0, ControlIntent.BIT_BY_HAND, 0, 0.5, -0.5, 0.3])
+	assert_bool(intent.by_hand).is_true()
+	assert_float(intent.trim).is_equal_approx(0.3, 0.0001)
+	var again: ControlIntent = ControlIntent.from_record(intent.to_record())
+	assert_bool(again.by_hand).is_true()
+	assert_float(again.trim).is_equal_approx(0.3, 0.0001)
+	# Every other flight writes the record it always had.
+	assert_int(ControlIntent.new().to_record().size()).is_equal(ControlIntent.RECORD_SIZE)
+
+
+func test_the_key_goes_through_the_three_levels() -> void:
+	var before: StringName = Settings.get_value(&"controls", &"flight_assist")
+	Settings.set_value(&"controls", &"flight_assist", FlightAssist.ON)
+	var seen: Array[StringName] = []
+	for i: int in 3:
+		FlightAssist.next_level(false)
+		var level: StringName = Settings.get_value(&"controls", &"flight_assist")
+		seen.append(level)
+	assert_array(seen).is_equal([FlightAssist.OFF, FlightAssist.BY_HAND, FlightAssist.ON])
+	Settings.set_value(&"controls", &"flight_assist", FlightAssist.BY_HAND)
+	assert_bool(FlightAssist.is_by_hand()).is_true()
+	assert_bool(FlightAssist.is_on(true)).is_false()
+	SlimBuild.forces_new_flight = false
+	assert_bool(FlightAssist.is_by_hand()).is_false()
+	Settings.set_value(&"controls", &"flight_assist", before)

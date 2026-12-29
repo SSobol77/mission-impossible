@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="AircraftDef" load_steps=9 format=3]
+[gd_resource type="Resource" script_class="AircraftDef" load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://src/data/aircraft_def.gd" id="1_def"]
 [ext_resource type="Resource" path="res://content/loadouts/fighter_t1_standard.tres" id="10_lo"]
@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" path="res://assets/aircraft/blue/fighter_t1_la/ac_blu_fighter_t1_la_wreck.glb" id="wreck_model"]
 [ext_resource type="Resource" path="res://content/arms/blue_fighter_t1_la.tres" id="arms"]
 [ext_resource type="PackedScene" path="res://assets/aircraft/blue/fighter_t1_la/ac_blu_fighter_t1_la_gear.glb" id="gear_model"]
+[ext_resource type="Resource" path="res://content/airframes/blue_fighter_t1.tres" id="airframe"]
 
 [resource]
 script = ExtResource("1_def")
@@ -43,6 +44,7 @@ start_band = 1
 climb_rate = 90.0
 climb_response_time = 0.25
 roll_rate = 165.0
+airframe = ExtResource("airframe")
 max_hp = 100
 armor = 2
 collision_radius = 6.0

@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="AircraftDef" load_steps=8 format=3]
+[gd_resource type="Resource" script_class="AircraftDef" load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://src/data/aircraft_def.gd" id="1_def"]
 [ext_resource type="PackedScene" path="res://assets/aircraft/red/bomber_t1/ac_red_bomber_t1.glb" id="2_model"]
@@ -7,6 +7,7 @@
 [ext_resource type="Resource" path="res://content/arms/red_bomber_t1.tres" id="arms"]
 [ext_resource type="Resource" path="res://content/turrets/dorsal_rear.tres" id="turret0"]
 [ext_resource type="PackedScene" path="res://assets/aircraft/red/bomber_t1/ac_red_bomber_t1_gear.glb" id="gear_model"]
+[ext_resource type="Resource" path="res://content/airframes/red_bomber_t1.tres" id="airframe"]
 
 [resource]
 script = ExtResource("1_def")
@@ -41,6 +42,7 @@ start_band = 1
 climb_rate = 60.0
 climb_response_time = 0.4
 roll_rate = 75.0
+airframe = ExtResource("airframe")
 max_hp = 190
 armor = 4
 collision_radius = 11.0

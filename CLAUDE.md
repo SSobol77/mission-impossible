@@ -94,7 +94,9 @@ tools/run_mission_probes.sh [3]  # all scripted mission probes of the CI (roles,
 PROBE_MISSION=res://content/missions/m01/mission.tres godot --headless --fixed-fps 60 --path . res://tools/probe_mission_route.tscn  # scripted route through the recon targets; PROBE_BAND=0..2
 godot --headless --fixed-fps 60 --path . res://tools/probe_mission_roles.tscn  # CAS/strike/escort missions per role (StrikeInputSource, default M03); PROBE_MISSION=res://content/missions/m04/mission.tres PROBE_ROLES=scout,fighter,bomber PROBE_AIRCRAFT=blue_bomber_t2 PROBE_PRIMARY=first|last PROBE_TRACE=1 PROBE_SEED=5 (other mission seed) PROBE_PROFILE=fighter_ace (skill of the scripted pilot) PROBE_NO_WEAPONS=1 (control: no fire, no wingman orders)
 xvfb-run -a godot --rendering-driver opengl3 --resolution 2340x1080 --path . res://tools/probe_hud.tscn  # mission HUD cost (budget 1 ms on device); PROBE_SCREENSHOT=/tmp/hud.png PROBE_COLORBLIND=1 PROBE_TEXT_SCALE=1.5
-python3 tools/duel_probe.py [--limit 25] [--seed 1]   # M9-08 two headless games play a duel + rematch over ENet on 127.0.0.1; equal results, traffic budget (docs/12 §7)
+godot --headless --path . -s tools/flight_report.gd -- [--aircraft ids] [--csv DIR] [--all]  # M8-83 test flights of the segment physics (slim version) against the sheet of every aircraft (docs/17 §7); run after changing an airframe, a speed or a turn rate
+PROBE_ARGS="-- --slim" tools/run_mission_probes.sh  # the mission probes on the segment physics of the slim version
+python3 tools/duel_probe.py [--limit 25] [--seed 1] [--slim]   # M9-08 two headless games play a duel + rematch over ENet on 127.0.0.1; equal results, traffic budget (docs/12 §7)
 python3 tools/duel_probe.py --internet   # M9-09 the same duel by room code over WebRTC, with the signalling service run locally (needs `npm ci` in server/signal)
 (cd server/signal && npm ci && npm test)   # M9-09 signalling service (Cloudflare Worker) in the local runtime; deployment: server/signal/README.md
 python3 tools/patch_webrtc_entropy.py [--check]  # M9-09 Android webrtc-native libraries read /dev/urandom (the released ones freeze the game on old kernels)

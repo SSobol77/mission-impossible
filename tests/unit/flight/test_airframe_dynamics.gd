@@ -96,11 +96,11 @@ func test_a_banked_pull_turns_and_a_dive_gains_speed() -> void:
 
 func test_too_slow_stalls_until_speed_comes_back() -> void:
 	_fm.speed = _def.min_speed * 0.5
-	assert_bool(AirframeDynamics.is_stalled(_fm)).is_true()
+	assert_bool(_fm.airframe.is_stalled(_fm)).is_true()
 	_fly(_intent(0.0, 1.0), 0.7)
 	assert_float(_fm.vertical_speed).is_less(0.0)
 	_fly(_intent(0.0, 0.0, true, 1.0), 6.0)
-	assert_bool(AirframeDynamics.is_stalled(_fm)).is_false()
+	assert_bool(_fm.airframe.is_stalled(_fm)).is_false()
 
 
 func test_a_heavy_bomber_cannot_fly_a_loop() -> void:

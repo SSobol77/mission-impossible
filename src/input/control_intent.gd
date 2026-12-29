@@ -8,8 +8,10 @@
 class_name ControlIntent
 extends RefCounted
 
-## Serialized record layout used by replays: [steer_x, steer_y, buttons_bitmask, altitude_request, pitch, yaw].
+## Serialized record layout used by replays: [steer_x, steer_y, buttons_bitmask, altitude_request, pitch, yaw], and the
+## trim after that when the pilot flies entirely by hand.
 const RECORD_SIZE: int = 6
+const TRIM_RECORD_SIZE: int = 7
 ## Records written before M8-10 have no pitch, those before M8-78 no yaw.
 const OLD_RECORD_SIZE: int = 4
 const BIT_FIRE_PRIMARY: int = 1
@@ -18,6 +20,7 @@ const BIT_SPECIAL: int = 4
 ## 8, 16 and 32 were the loop and the barrel rolls of old replays.
 const BIT_MANUAL: int = 64
 const BIT_NEXT_TARGET: int = 128
+const BIT_BY_HAND: int = 256
 
 ## x: turn, without `assist` the ailerons (-1 = full left .. +1 = full right),
 ## y: throttle delta (-1 = slow down .. +1 = speed up).
@@ -29,6 +32,11 @@ var pitch: float = 0.0
 var yaw: float = 0.0
 ## The flight assistant flies the turns and climbs that the stick asks for; off = the pilot has the controls (M8-78).
 var assist: bool = true
+## Without `assist`: nothing is trimmed or coordinated for the pilot either (level "Simulation", M8-83). Only
+## `SegmentDynamics` knows the difference.
+var by_hand: bool = false
+## Trim wheel of the elevator, used with `by_hand`: +1 = nose up.
+var trim: float = 0.0
 ## Aim at the next target. Edge-triggered: set only on the tick the request is made.
 var next_target: bool = false
 var fire_primary: bool = false
@@ -51,6 +59,7 @@ func sanitize() -> ControlIntent:
 	pitch = _clamp_axis(pitch)
 	altitude_request = signi(altitude_request)
 	yaw = _clamp_axis(yaw)
+	trim = _clamp_axis(trim)
 	return self
 
 
@@ -60,6 +69,8 @@ func copy() -> ControlIntent:
 	c.pitch = pitch
 	c.yaw = yaw
 	c.assist = assist
+	c.by_hand = by_hand
+	c.trim = trim
 	c.next_target = next_target
 	c.fire_primary = fire_primary
 	c.fire_secondary = fire_secondary
@@ -76,6 +87,8 @@ func equals(other: ControlIntent) -> bool:
 		and pitch == other.pitch
 		and yaw == other.yaw
 		and assist == other.assist
+		and by_hand == other.by_hand
+		and trim == other.trim
 		and next_target == other.next_target
 		and fire_primary == other.fire_primary
 		and fire_secondary == other.fire_secondary
@@ -97,6 +110,8 @@ func to_record() -> Array:
 		buttons |= BIT_MANUAL
 	if next_target:
 		buttons |= BIT_NEXT_TARGET
+	if by_hand:
+		return [steer.x, steer.y, buttons | BIT_BY_HAND, altitude_request, pitch, yaw, trim]
 	return [steer.x, steer.y, buttons, altitude_request, pitch, yaw]
 
 
@@ -122,15 +137,18 @@ static func from_record(record: Array) -> ControlIntent:
 	c.altitude_request = alt
 	if record.size() > OLD_RECORD_SIZE:
 		c.pitch = record[4]
-	if record.size() == RECORD_SIZE:
+	if record.size() >= RECORD_SIZE:
 		c.yaw = record[5]
+	c.by_hand = (buttons & BIT_BY_HAND) != 0
+	if record.size() == TRIM_RECORD_SIZE:
+		c.trim = record[6]
 	return c.sanitize()
 
 
-## True if `record` has the layout written by `to_record()`: four to six numbers, the third and
+## True if `record` has the layout written by `to_record()`: four to seven numbers, the third and
 ## fourth integral (int or integral float, as produced by a JSON round trip).
 static func is_valid_record(record: Array) -> bool:
-	if record.size() < OLD_RECORD_SIZE or record.size() > RECORD_SIZE:
+	if record.size() < OLD_RECORD_SIZE or record.size() > TRIM_RECORD_SIZE:
 		return false
 	for i: int in record.size():
 		if typeof(record[i]) != TYPE_FLOAT and typeof(record[i]) != TYPE_INT:

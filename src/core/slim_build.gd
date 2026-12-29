@@ -23,12 +23,21 @@ const MODEL_RANGE: float = 0.3
 ## Error in pixels that the simplified forms of a model may show (Viewport.mesh_lod_threshold, usually 1).
 const MESH_LOD_PIXELS: float = 4.0
 
+## Set by tests that need the segment physics without the argument.
+static var forces_new_flight: bool = false
+
 # Keeps the changed shaders in the resource cache: every material loaded later shares them.
 static var _shaders: Array[Shader] = []
 
 
 static func is_active(args: PackedStringArray = OS.get_cmdline_user_args()) -> bool:
 	return OS.has_feature(FEATURE) or args.has(ARGUMENT)
+
+
+## Whether pilots fly the segment physics (M8-83, `SegmentDynamics`): tried out on computers with the slim version
+## first; the full version and every phone keep the flight they have.
+static func has_new_flight() -> bool:
+	return forces_new_flight or is_active() and not OS.has_feature("mobile")
 
 
 static func model_range() -> float:

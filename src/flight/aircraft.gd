@@ -251,7 +251,7 @@ func must_pull_up() -> bool:
 
 ## True when a pilot's aircraft is too slow to fly (HUD).
 func is_stalled() -> bool:
-	return not is_destroyed() and AirframeDynamics.is_stalled(flight)
+	return not is_destroyed() and flight.airframe != null and flight.airframe.is_stalled(flight)
 
 
 ## True while the special input is held on an aircraft whose ability is the recon camera.
@@ -514,7 +514,7 @@ func relief() -> TerrainFloorDef:
 ## Direction, height and climb of the fixed guns: they fire along the flight path.
 func _point_muzzle(m: MuzzleState) -> void:
 	m.forward = flight.nose()
-	m.elevation = flight.path_elevation()
+	m.elevation = flight.airframe.gun_elevation(flight) if flight.airframe != null else flight.path_elevation()
 	m.climb = flight.vertical_speed
 	m.band = flight.effective_band()
 	m.height = flight.position.y

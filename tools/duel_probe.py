@@ -87,7 +87,8 @@ def wait_for(pattern: re.Pattern[str], log: Path, process: subprocess.Popen) -> 
     return None
 
 
-def play(godot: str, folder: Path, env: dict[str, str], internet: bool, timeout: float) -> tuple[dict, list[str]]:
+def play(godot: str, folder: Path, env: dict[str, str], internet: bool, timeout: float,
+         slim: bool = False) -> tuple[dict, list[str]]:
     """Runs both games; returns their logs and what went wrong with the processes."""
     processes: dict[str, subprocess.Popen] = {}
     problems = []
@@ -102,7 +103,8 @@ def play(godot: str, folder: Path, env: dict[str, str], internet: bool, timeout:
             own_env["DUEL_ROOM"] = room
         with (folder / role).open("w", encoding="utf-8") as handle:
             processes[role] = subprocess.Popen(
-                [godot, "--headless", "--path", str(ROOT), "res://tools/duel_peer.tscn"],
+                [godot, "--headless", "--path", str(ROOT), "res://tools/duel_peer.tscn",
+                 *(["--", "--slim"] if slim else [])],
                 env=own_env, stdout=handle, stderr=subprocess.STDOUT)
     for role, process in processes.items():
         try:
@@ -117,13 +119,13 @@ def play(godot: str, folder: Path, env: dict[str, str], internet: bool, timeout:
     return logs, problems
 
 
-def run(godot: str, limit: float, seed: int, internet: bool) -> int:
+def run(godot: str, limit: float, seed: int, internet: bool, slim: bool = False) -> int:
     timeout = limit * MATCHES + 90
     env = dict(os.environ, DUEL_SEED=str(seed), DUEL_LIMIT_S=str(limit))
     with tempfile.TemporaryDirectory() as name:
         folder = Path(name)
         if not internet:
-            logs, problems = play(godot, folder, env, False, timeout)
+            logs, problems = play(godot, folder, env, False, timeout, slim)
         else:
             with (folder / "service").open("w", encoding="utf-8") as handle:
                 service = subprocess.Popen(["node", str(ROOT / "server" / "signal" / "local.js")],
@@ -135,7 +137,7 @@ def run(godot: str, limit: float, seed: int, internet: bool) -> int:
                     print("duel_probe: FAILED, the signalling service did not start", file=sys.stderr)
                     return 1
                 env.update(DUEL_INTERNET="1", SKY_CLANS_SIGNAL_URL=url)
-                logs, problems = play(godot, folder, env, True, timeout)
+                logs, problems = play(godot, folder, env, True, timeout, slim)
             finally:
                 service.terminate()
                 service.wait()
@@ -157,8 +159,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--seed", type=int, default=1)
     parser.add_argument("--godot", default=os.environ.get("GODOT_BIN", "godot"))
     parser.add_argument("--internet", action="store_true", help="room code and WebRTC instead of ENet")
+    parser.add_argument("--slim", action="store_true", help="slim version with its flight physics (M8-83)")
     args = parser.parse_args(argv)
-    return run(args.godot, args.limit, args.seed, args.internet)
+    return run(args.godot, args.limit, args.seed, args.internet, args.slim)
 
 
 if __name__ == "__main__":

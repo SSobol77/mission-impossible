@@ -9,6 +9,7 @@
   tools/balance_qualify.py duels [--fights 2400]                                     equivalence of the clans in points
 
 Common options: --jobs 4, --fresh N (skip the first N seeds), --csv FILE (one line per flight), --criteria tools/balance_criteria.json.
+PROBE_ARGS="-- --slim" in the environment flies the slim version with its own flight physics (M8-83).
 Every result is PASS, FAIL or UNDECIDED; UNDECIDED means that the data do not answer the question, not that it is fine.
 The exit code is 0 only when everything passed (the matrix has no pass mark and always exits 0).
 Matrix: effect = mean over the flights of (time of the fastest type / own time), a lost flight counts 0.
@@ -20,6 +21,7 @@ import csv
 import json
 import math
 import os
+import shlex
 import subprocess
 import sys
 import tempfile
@@ -195,7 +197,8 @@ class Runner:
     def run(self, options: Sequence[str], scene: str, env: dict[str, str], marker: str) -> dict[str, object]:
         with tempfile.TemporaryDirectory(prefix="balance_") as home:
             done = subprocess.run(
-                [GODOT, "--headless", *options, "--path", str(ROOT), f"res://tools/{scene}.tscn"],
+                [GODOT, "--headless", *options, "--path", str(ROOT), f"res://tools/{scene}.tscn"]
+                + shlex.split(os.environ.get("PROBE_ARGS", "")),
                 env={**os.environ, "XDG_DATA_HOME": home, "XDG_CONFIG_HOME": home, "XDG_CACHE_HOME": home, **env},
                 capture_output=True,
                 text=True,

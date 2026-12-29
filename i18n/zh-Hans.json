@@ -828,6 +828,9 @@
   "HUD_ASSIST_RESCUE": "自动接管",
   "SET_FLIGHT_ASSIST": "飞行辅助",
   "SET_VALUE_ON": "开",
-  "SET_VALUE_MANUAL": "关"
+  "SET_VALUE_MANUAL": "关",
+  "SET_LEVEL_ARCADE": "街机",
+  "SET_LEVEL_ASSISTED": "辅助",
+  "SET_LEVEL_SIMULATION": "模拟"
  }
 }

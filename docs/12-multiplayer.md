@@ -128,7 +128,7 @@ Determinism is still used: a recorded pair of intent streams replays a duel in t
   becomes one tick deeper; after 15 missing ticks input is neutral. A buffer that stays deeper than needed for 3 s
   drops one tick, and more than 12 spare ticks are cut to 6 at once. Button presses in dropped ticks are kept.
 - The host sends a snapshot at 20 Hz: host tick, last guest tick applied, and per aircraft position, height, heading,
-  speed, turn and climb rate, band, target band, transition, pitch, bank, roll and pull rate, HP, ammunition, flares, life number, stick positions, assistant and gun activity. A new life number is
+  speed, turn and climb rate, band, target band, transition, pitch, bank, roll and pull rate, HP, ammunition, flares, life number, stick positions, assistant and gun activity. With the flight physics of the slim version (M8-83) the state of the rigid body and the trim replace the turn, climb, roll and pull rate (88 instead of 68 bytes per aircraft, snapshot 192 bytes); the protocol version then has bit `0x80`, so that the slim and the full game refuse each other. A new life number is
   a respawn. Deaths with the new score, missile launches, flares and match end are reliable events.
 - The guest steps its own aircraft immediately. On a snapshot it restores the acknowledged state and replays its
   unacknowledged intents through `FlightModel`. Errors below 3 m are blended over 100 ms; larger ones snap.

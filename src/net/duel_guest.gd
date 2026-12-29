@@ -99,6 +99,8 @@ func _apply_snapshot(snapshot: NetMessage.Snapshot) -> void:
 	_remote_input.intent.pitch = remote_state.stick
 	_remote_input.intent.yaw = remote_state.rudder
 	_remote_input.intent.assist = remote_state.has_assist
+	_remote_input.intent.by_hand = remote_state.is_by_hand
+	_remote_input.intent.trim = remote_state.trim
 	_remote_input.intent.fire_primary = remote_state.is_firing
 
 
