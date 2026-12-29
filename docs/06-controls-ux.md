@@ -26,6 +26,7 @@
   computer. Steering with the mouse always uses it, because the pointer says where to fly. The switch at the lower right of the
   computer screen shows the state. Switched off, it takes the controls only for the moment of a turn back at the edge of the area or,
   with the automatic pull-up, of a dive into the ground; the switch then shows "TAKES OVER" (M8-80). The training is flown with it, except the loop and the roll.
+- **No helpers in the slim version on computers for now (M8-85, docs/17 §4):** the pilot has the controls alone; E does nothing.
 - **Three levels in the slim version on computers (M8-83, docs/17 §4):** E and the pause menu go through Arcade (the assistant), Assisted
   (automatic trim and feet, the wing can stall) and Simulation (trim wheel on PageUp = nose down / PageDown = nose up, own rudder).
   Keys pull to the edge of the stall; pull and rudder together stall the wing and start a spin. The aircraft shakes and the wind

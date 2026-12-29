@@ -26,6 +26,11 @@ const MESH_LOD_PIXELS: float = 4.0
 ## Set by tests that need the segment physics without the argument.
 static var forces_new_flight: bool = false
 
+## Whether the segment physics comes with its helpers (M8-85): the assistant, automatic trim and feet, the automatic
+## pull-up and the turn back at the edge of the area. Off by the owner's decision of 2026-12-29, so that the pilot feels
+## the physics alone; the helpers stay in the code and their tests turn them on.
+static var offers_flight_aids: bool = false
+
 # Keeps the changed shaders in the resource cache: every material loaded later shares them.
 static var _shaders: Array[Shader] = []
 
@@ -38,6 +43,11 @@ static func is_active(args: PackedStringArray = OS.get_cmdline_user_args()) -> b
 ## first; the full version and every phone keep the flight they have.
 static func has_new_flight() -> bool:
 	return forces_new_flight or is_active() and not OS.has_feature("mobile")
+
+
+## False: nothing but the pilot moves the controls, whatever the settings say.
+static func has_flight_aids() -> bool:
+	return offers_flight_aids or not has_new_flight()
 
 
 static func model_range() -> float:

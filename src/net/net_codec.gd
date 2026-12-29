@@ -12,11 +12,15 @@ const MAGIC: int = 0x4353  # "SC"
 const PROTOCOL_VERSION: int = 8
 ## Added while pilots fly the segment physics (M8-83): games with different physics cannot play together.
 const SEGMENT_FLIGHT: int = 0x80
+## Added while that flight has no helpers: the same stick then means something else (M8-85).
+const BY_HAND_ONLY: int = 0x40
 const HEADER_BYTES: int = 8
 
 
 static func version() -> int:
-	return PROTOCOL_VERSION | (SEGMENT_FLIGHT if SlimBuild.has_new_flight() else 0)
+	if not SlimBuild.has_new_flight():
+		return PROTOCOL_VERSION
+	return PROTOCOL_VERSION | SEGMENT_FLIGHT | (0 if SlimBuild.has_flight_aids() else BY_HAND_ONLY)
 
 
 static func encode(message: NetMessage) -> PackedByteArray:

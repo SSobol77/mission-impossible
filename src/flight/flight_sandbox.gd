@@ -93,7 +93,7 @@ func set_input_source(source: InputSource) -> void:
 
 ## A person can crash, unless the automatic pull-up is on. Called again when that setting changes.
 func update_collisions() -> void:
-	var assisted: bool = Settings.get_value(&"controls", &"ground_assist")
+	var assisted: bool = FlightAssist.pulls_up()
 	var crashes: bool = aircraft.input_source.is_human() and not assisted
 	aircraft.flight.keeps_band = not aircraft.input_source.is_human()
 	if crashes != (aircraft.crash != null):

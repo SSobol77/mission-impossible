@@ -47,6 +47,8 @@ const SAFE_ANGLE: float = 0.88
 const RECOVERY_ANGLE: float = 0.35
 ## Slack and stretch of the control cables, s; the travel per second is limited by the airframe.
 const CONTROL_LAG_S: float = 0.04
+## Room above the ceiling for a zoom climb from the highest speed, m.
+const ZOOM_ROOM: float = 700.0
 ## By hand the stick moves the elevator itself: full stick reaches this share of the critical angle at cruising speed,
 ## and the trim wheel this much elevator (rad).
 const HAND_ANGLE: float = 1.15
@@ -306,6 +308,12 @@ func nose_over_ground(flight: FlightModel) -> Vector3:
 	return flight.forward() * cos(deg_to_rad(flight.pitch))
 
 
+## With nobody but the pilot at the controls no invisible lid may push the nose down: the engine fades out above the
+## ceiling, and the aircraft falls back by its weight long before this height (M8-85).
+func room_over_ceiling() -> float:
+	return super() if SlimBuild.has_flight_aids() else ZOOM_ROOM
+
+
 func gun_elevation(flight: FlightModel) -> float:
 	return deg_to_rad(flight.pitch)
 
@@ -352,7 +360,8 @@ func step(flight: FlightModel, intent: ControlIntent, delta: float) -> void:
 	if _written != Vector4(flight.heading, flight.pitch, flight.bank, flight.speed):
 		_basis = basis_of(flight)
 		_begin(flight)
-	prepare(flight, intent.by_hand and not intent.assist)
+	# Without the helpers the hands fly the turns of the game (M8-85); with them the level Simulation has the real scale.
+	prepare(flight, intent.by_hand and not intent.assist and SlimBuild.has_flight_aids())
 	_is_fresh = false
 	_choose_band(flight, intent)
 	_feel_air(flight)
@@ -443,10 +452,14 @@ func _feel_air(flight: FlightModel) -> void:
 func _controls_for(flight: FlightModel, intent: ControlIntent, delta: float) -> Vector3:
 	var stick: Vector2 = Vector2(clampf(intent.steer.x, -1.0, 1.0), clampf(intent.pitch, -1.0, 1.0))
 	var feet: float = clampf(intent.yaw, -1.0, 1.0)
-	var is_rescue: bool = _must_pull_up(flight)
+	var is_alone: bool = intent.by_hand and not intent.assist
+	var is_rescue: bool = not is_alone and _must_pull_up(flight)
 	var limit: float = pull_limit(flight)
 	var is_idle: bool = stick.is_zero_approx() and is_zero_approx(feet)
+	# Also gives the warning, which a pilot who flies by hand gets without being turned back.
 	var turn_back: float = _turn_at_edge(flight, limit, is_idle)
+	if is_alone:
+		turn_back = INF
 	is_automatic = intent.assist or is_rescue or is_finite(turn_back)
 	if is_automatic:
 		var climb: float = 1.0 if is_rescue else (stick.y if intent.assist else 0.0)
@@ -461,7 +474,8 @@ func _controls_for(flight: FlightModel, intent: ControlIntent, delta: float) -> 
 		return _fly_automatically(flight, turn, climb, feet, delta)
 	if not flight.is_transitioning():
 		flight.anchor_height = flight.position.y
-	stick.y = _above_floor(flight, stick.y, limit, delta)
+	if not is_alone:
+		stick.y = _above_floor(flight, stick.y, limit, delta)
 	var hand: float = _hand(flight.speed)
 	var aileron: float = stick.x * hand
 	if intent.by_hand:

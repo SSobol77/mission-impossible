@@ -45460,6 +45460,7 @@ INSERT INTO "issue_dependencies" VALUES('M8-82','M8-81');
 INSERT INTO "issue_dependencies" VALUES('M8-83','M8-78');
 INSERT INTO "issue_dependencies" VALUES('M8-83','M8-82');
 INSERT INTO "issue_dependencies" VALUES('M8-84','M8-83');
+INSERT INTO "issue_dependencies" VALUES('M8-85','M8-84');
 INSERT INTO "issue_dependencies" VALUES('M9-02','M9-01');
 INSERT INTO "issue_dependencies" VALUES('M9-03','M9-02');
 INSERT INTO "issue_dependencies" VALUES('M9-04','M9-02');
@@ -45676,8 +45677,9 @@ INSERT INTO "issues" VALUES('M8-79','M8','One target for guns, sight and missile
 INSERT INTO "issues" VALUES('M8-80','M8','The controls stay with the pilot','["area:flight", "prio:P0", "size:S", "type:bug"]',374,'done','2026-12-28T22:52:44+00:00');
 INSERT INTO "issues" VALUES('M8-81','M8','Linux computers without Vulkan start with OpenGL','["area:platform", "prio:P0", "size:S", "type:bug"]',377,'in_progress','2026-12-29T09:02:29+00:00');
 INSERT INTO "issues" VALUES('M8-82','M8','Slim version for old computers and weak phones','["area:platform", "prio:P1", "size:L", "type:feature"]',379,'in_progress','2026-12-29T09:53:36+00:00');
-INSERT INTO "issues" VALUES('M8-83','M8','Flight physics like a simulator in the slim version','["area:flight", "prio:P1", "size:L", "type:feature"]',NULL,'in_progress','2026-12-29T17:57:38+00:00');
-INSERT INTO "issues" VALUES('M8-84','M8','Real scale flight for the level Simulation','["area:flight", "prio:P1", "size:L", "type:feature"]',NULL,'in_progress','2026-12-29T20:20:26+00:00');
+INSERT INTO "issues" VALUES('M8-83','M8','Flight physics like a simulator in the slim version','["area:flight", "prio:P1", "size:L", "type:feature"]',381,'in_progress','2026-12-29T17:57:38+00:00');
+INSERT INTO "issues" VALUES('M8-84','M8','Real scale flight for the level Simulation','["area:flight", "prio:P1", "size:L", "type:feature"]',382,'in_progress','2026-12-29T20:20:26+00:00');
+INSERT INTO "issues" VALUES('M8-85','M8','Slim version without flight helpers','["area:flight", "prio:P1", "size:S", "type:feature"]',NULL,'in_progress','2026-12-29T21:37:18+00:00');
 CREATE TABLE meta (
     key   TEXT PRIMARY KEY,
     value TEXT NOT NULL
@@ -45958,6 +45960,7 @@ INSERT INTO "runs" VALUES(236,'M8-82','implementation','slim','origin/develop','
 INSERT INTO "runs" VALUES(237,'M8-83','implementation','ssobol77/project-thread-8l02zg','origin/slim','753357f9ed168160770699c0eeafd103e8f4c1f54bd022c90451d2c84504c673',NULL,'claude','2026-12-29T17:57:36+00:00','2026-12-29T17:57:38+00:00','partial','SegmentDynamics (6DoF, stall, spin, propeller, trim) for pilots of the slim version, airframes, stick curves, levels, net state, flight report. Started over the open M8-82, whose code is on the base branch; owner''s try and mission win rates are open.',NULL,NULL);
 INSERT INTO "runs" VALUES(238,'M8-84','implementation','ssobol77/project-thread-8l02zg','origin/slim','fa357e0b454852f231cc2a24ed993fde070899bc846db0b2a336319c455570af',383,'claude','2026-12-29T19:12:28+00:00','2026-12-29T19:43:37+00:00','partial','Real scale flight for Simulation: 30 profiles, 530 of 530 cases, assisted turn fixed, 24 missions measured; owner''s test flight open',1320,0);
 INSERT INTO "runs" VALUES(239,'M8-84','fix','ssobol77/project-thread-8l02zg','58d490a','e9da672d7d43f1bf963ad40cde7b536581e9f696184f221678f534249d07e4dc',383,'claude','2026-12-29T20:20:24+00:00','2026-12-29T20:20:26+00:00','partial','CI fix: full version bit-identical again (27 replay hashes), aircraft files in generator order',270,0);
+INSERT INTO "runs" VALUES(240,'M8-85','implementation','ssobol77/project-thread-8l02zg',NULL,NULL,NULL,'claude','2026-12-29T21:37:18+00:00',NULL,NULL,'',NULL,NULL);
 CREATE TABLE symbols (
     path TEXT NOT NULL REFERENCES artifacts(path),
     name TEXT NOT NULL,
@@ -56176,5 +56179,5 @@ SELECT d.* FROM artifact_dependencies d
 LEFT JOIN artifacts a ON a.path = d.to_path AND a.status = 'active'
 WHERE a.path IS NULL;
 DELETE FROM "sqlite_sequence";
-INSERT INTO "sqlite_sequence" VALUES('runs',239);
+INSERT INTO "sqlite_sequence" VALUES('runs',240);
 COMMIT;

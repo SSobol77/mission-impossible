@@ -164,6 +164,11 @@ func speed_limits(def: AircraftDef) -> Vector2:
 	return Vector2(def.min_speed * SLOWEST, def.max_speed * FASTEST)
 
 
+## Metres above the ceiling at which the flight ends for good.
+func room_over_ceiling() -> float:
+	return OVER_CEILING
+
+
 ## Writes the state that only this physics has into a snapshot of the motion.
 func save_motion(motion: FlightMotion) -> void:
 	motion.roll_rate = roll_rate

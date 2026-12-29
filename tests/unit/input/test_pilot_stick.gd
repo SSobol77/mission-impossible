@@ -7,11 +7,13 @@ const DT: float = 1.0 / 60.0
 
 func before_test() -> void:
 	SlimBuild.forces_new_flight = true
+	SlimBuild.offers_flight_aids = true
 	InputActions.install()
 
 
 func after_test() -> void:
 	SlimBuild.forces_new_flight = false
+	SlimBuild.offers_flight_aids = false
 	for action: StringName in InputActions.all():
 		Input.action_release(action)
 

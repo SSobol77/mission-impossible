@@ -159,14 +159,18 @@ func _add_lever(intent: ControlIntent, throttle: float) -> void:
 
 
 func _add_mouse(intent: ControlIntent) -> void:
+	var has_aids: bool = SlimBuild.has_flight_aids()
 	mouse.wake = MouseStick.WAKE if intent.assist else MouseStick.WAKE_MANUAL
+	mouse.wakes_in_the_middle = not has_aids
 	if intent.steer.x != 0.0 or intent.pitch != 0.0:
 		mouse.rest()
 		return
 	var pull: Vector2 = mouse.deflection()
 	intent.steer.x = pull.x
 	intent.pitch = pull.y
-	intent.assist = intent.assist or (mouse.is_active and FlightAssist.lesson != FlightAssist.Lesson.OFF)
+	# The pointer is the stick itself when there are no helpers (M8-85).
+	var calls_assistant: bool = has_aids and FlightAssist.lesson != FlightAssist.Lesson.OFF
+	intent.assist = intent.assist or (mouse.is_active and calls_assistant)
 
 
 func reset() -> void:

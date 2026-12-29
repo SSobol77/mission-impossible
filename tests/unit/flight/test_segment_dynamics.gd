@@ -15,11 +15,13 @@ var _area: MissionBoundsDef = load("res://content/missions/test_flight/bounds.tr
 
 func before_test() -> void:
 	SlimBuild.forces_new_flight = true
+	SlimBuild.offers_flight_aids = true
 	_use(FIGHTER)
 
 
 func after_test() -> void:
 	SlimBuild.forces_new_flight = false
+	SlimBuild.offers_flight_aids = false
 
 
 func _use(path: String, band: AltitudeBand.Band = AltitudeBand.Band.MID) -> void:

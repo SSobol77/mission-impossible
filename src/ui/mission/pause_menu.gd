@@ -183,6 +183,8 @@ func _build_settings() -> void:
 		var toggle: SwitchButton = _toggle(section, key, text)
 		column.add_child(toggle)
 	column.move_child(_add_assist(column), 0)
+	for aid: String in ["flight_assist", "ground_assist"]:
+		(column.get_node(aid) as Control).visible = SlimBuild.has_flight_aids()
 	var volume: TickSlider = _volume_slider()
 	column.add_child(_volume_box(volume))
 	settings_back = DialogButton.make("UI_BACK", back, UiSounds.BACK, UiDialogTheme.STEEL_ROW, "back")

@@ -71,6 +71,8 @@ const TABS: Array[Array] = [
 		],
 	],
 ]
+## Rows without effect while the slim version flies without helpers (M8-85).
+const FLIGHT_AIDS: Array[StringName] = [&"flight_assist", &"ground_assist"]
 ## Display text of choice values that are not numbers (translation keys).
 const CHOICE_TEXT: Dictionary = {
 	&"auto": "SET_VALUE_AUTO",
@@ -228,9 +230,9 @@ func _build() -> void:
 		for row: Array in rows:
 			var line: Control = _row(_filled(row))
 			page.add_child(line)
-			line.visible = not (
-				(OS.has_feature("mobile") or OS.get_cmdline_user_args().has("--touch")) and row[1] in COMPUTER_ONLY
-			)
+			var is_touch: bool = OS.has_feature("mobile") or OS.get_cmdline_user_args().has("--touch")
+			var has_effect: bool = SlimBuild.has_flight_aids() or not row[1] in FLIGHT_AIDS
+			line.visible = has_effect and not (is_touch and row[1] in COMPUTER_ONLY)
 	var footer: HBoxContainer = UiKit.hbox()
 	box.add_child(footer)
 	back_button = DialogButton.make("CAMPAIGN_BACK", close, UiSounds.BACK, UiDialogTheme.PAGE_BUTTON, "back")

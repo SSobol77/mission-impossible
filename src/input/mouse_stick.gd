@@ -13,12 +13,17 @@ const WAKE: float = 0.012
 ## The same while the pilot flies without the assistant: a touch of the mouse must not level the wings.
 const WAKE_MANUAL: float = 0.1
 const FULL: float = 0.36
+## Distance from the middle within which the pointer is taken hold of with `wakes_in_the_middle`.
+const MIDDLE: float = 0.08
 ## Still middle for turn and climb: wider for the climb, so that a level turn holds the height.
 const DEAD_ZONE: Vector2 = Vector2(0.05, 0.12)
 const EXPONENT: float = 1.4
 
 var enabled: bool = true
 var wake: float = WAKE
+## The mouse takes over only while the pointer is near the middle. Without the assistant the pointer is the stick: from
+## anywhere else the first movement would throw the ailerons over (M8-85).
+var wakes_in_the_middle: bool = false
 var sensitivity: float = 1.0
 ## Pointer up dives and pointer down climbs, like a stick pulled back.
 var inverted: bool = false
@@ -37,7 +42,8 @@ func point(at: Vector2, screen: Vector2) -> void:
 	offset = (at - screen * 0.5) / screen.y
 	if not _rest_offset.is_finite():
 		_rest_offset = offset
-	if not is_active and offset.distance_to(_rest_offset) >= wake:
+	var can_wake: bool = not wakes_in_the_middle or offset.length() <= MIDDLE
+	if not is_active and can_wake and offset.distance_to(_rest_offset) >= wake:
 		is_active = true
 
 

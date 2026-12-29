@@ -1145,3 +1145,17 @@ recommended there: turns that fit gravity belong to the level Simulation only, t
 - [x] A runner flies the cases F01-F16, S01-S10 and D01-D04 (530) and reports expectation, value and PASS, FAIL or BLOCKED; no case is skipped silently.
 - [x] Curves per device as in the specification; the mouse and the keys have their own.
 - [ ] The owner flies it and decides whether it becomes the normal flight.
+
+## [M8-85] Slim version without flight helpers
+labels: type:feature, area:flight, prio:P1, size:S
+depends: M8-84
+
+**Scope:** Owner decision 2026-12-29: the helpers get in the way, and with them nobody can tell a fault of the physics from a helper. Switch all of them off
+for now and deliver a new package. Slim version on computers only; the full version and Android stay as they are.
+
+**Acceptance criteria**
+- [x] No setting, key, lesson, mouse movement or place on the map lets anything but the pilot move the controls.
+- [x] Hands off, every kind of aircraft flies on level; ailerons answer at once and the roll ends with the stick; a held key flies a loop without a stall.
+- [x] The full version flies bit for bit as before.
+- [x] One switch brings the helpers back; their tests still run.
+- [ ] The owner flies it and says what is wrong with the physics itself.

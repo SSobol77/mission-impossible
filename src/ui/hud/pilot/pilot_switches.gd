@@ -152,6 +152,9 @@ func _level_text() -> String:
 		return tr(FlightAssist.LEVEL_NAMES[FlightAssist.ON])
 	if not intent.by_hand:
 		return tr(FlightAssist.LEVEL_NAMES[FlightAssist.OFF])
+	if not SlimBuild.has_flight_aids():
+		var wheel: int = roundi(intent.trim * 100.0)
+		return tr("HUD_ASSIST_OFF") if wheel == 0 else "%s %+d" % [tr("HUD_ASSIST_OFF"), wheel]
 	return "%s %+d" % [tr(FlightAssist.LEVEL_NAMES[FlightAssist.BY_HAND]), roundi(intent.trim * 100.0)]
 
 
@@ -171,6 +174,7 @@ func refresh() -> void:
 	var text: String = tr(state)
 	if SlimBuild.has_new_flight() and not rescues:
 		text = _level_text()
+	assist_switch.has_key = SlimBuild.has_flight_aids()
 	assist_switch.show_choice(_picture("stick_knob"), text)
 	assist_switch.is_lit = helped or rescues
 	var behind: bool = FlightView.chosen() == CameraRig.View.BEHIND

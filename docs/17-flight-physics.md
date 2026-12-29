@@ -62,6 +62,22 @@ flight of the game and are **not** the masses of real aircraft.
 
 ## 4. Levels of help
 
+**Switched off for now (M8-85, owner decision 2026-12-29):** the slim version on computers flies without any helper, so that the owner can judge the
+physics alone. `SlimBuild.has_flight_aids()` is the one switch (`offers_flight_aids = false`); the full version and phones are not concerned. While it is
+off, whatever the settings, the training or the key E say:
+
+- every person flies `by_hand`: the stick moves the elevator, no automatic trim, no automatic feet, no limit of the angle of attack;
+- no automatic pull-up, no autopilot at the edge of the area: the edge only warns and is a wall; no lid that levels the nose above the ceiling
+  (`ZOOM_ROOM`), there the engine fades out and the aircraft falls back;
+- the mouse does not call the assistant. The pointer is the stick and is taken hold of near the middle of the screen; a key takes over again;
+- the turns are those of the game (§3), not the real scale of §8, so that only the helpers differ from the flight before;
+- the settings and pause menu hide the two rows without effect; duels between games with and without helpers are refused (bit `0x40`).
+
+Not a helper and still there: aim assist and automatic fire of the guns (own settings), the smoothing of keys, and that a key alone pulls 78 % of the
+elevator, short of the stall; with a rudder key it pulls all of it.
+
+The rest of this section describes the helpers for the time they are on.
+
 One physics, three levels (`controls/flight_assist`; key E, pause menu, Settings).
 
 | | Arcade (`on`) | Assisted (`manual`) | Simulation (`simulation`) |
