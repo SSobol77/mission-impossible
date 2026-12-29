@@ -7,6 +7,11 @@ const MAIN_MENU_SCENE: String = "res://src/ui/main_menu/main_menu.tscn"
 
 
 func _ready() -> void:
+	if RendererFallback.requested():
+		if RendererFallback.restart() == OK:
+			get_tree().quit()
+			return
+		push_error("Boot: cannot start again with OpenGL, staying on software Vulkan")
 	# Menus use the pause/back actions before any flight scene creates a DeviceInputSource.
 	InputActions.install()
 	# Defer so the boot scene finishes entering the tree before it is replaced.

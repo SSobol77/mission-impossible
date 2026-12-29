@@ -55,7 +55,8 @@ cp "$here/icon.svg" "$icons/$APP_ID.svg"
 record "$icons/$APP_ID.svg"
 
 # Desktop entry with the absolute path of this install (Exec must not depend on $PATH).
-sed -e "s|@EXEC@|\"$prefix/sky-clans.x86_64\"|" -e "s|@ICON@|$APP_ID|" \
+# Mesa's software Vulkan driver (lavapipe) is hidden, so a graphics card without Vulkan gets OpenGL (M8-81).
+sed -e "s|@EXEC@|env \"VK_LOADER_DRIVERS_DISABLE=*lvp*\" \"$prefix/sky-clans.x86_64\"|" -e "s|@ICON@|$APP_ID|" \
 	"$here/sky-clans.desktop" > "$apps/$APP_ID.desktop"
 chmod 644 "$apps/$APP_ID.desktop"
 record "$apps/$APP_ID.desktop"

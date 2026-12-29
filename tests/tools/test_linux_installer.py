@@ -63,7 +63,7 @@ class LinuxInstallerTest(unittest.TestCase):
         link = self.home / ".local" / "bin" / "sky-clans"
         self.assertEqual(os.readlink(link), str(prefix / "sky-clans.x86_64"))
         desktop = (share / "applications" / f"{APP_ID}.desktop").read_text()
-        self.assertIn(f'Exec="{prefix}/sky-clans.x86_64"', desktop)
+        self.assertIn(f'Exec=env "VK_LOADER_DRIVERS_DISABLE=*lvp*" "{prefix}/sky-clans.x86_64"\n', desktop)
         self.assertIn(f"Icon={APP_ID}", desktop)
         self.assertNotIn("@", desktop)
         manifest = (prefix / "installed-files.txt").read_text().splitlines()
