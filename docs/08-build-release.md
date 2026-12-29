@@ -134,6 +134,8 @@ for the keystore and the key, so the key password must equal `ANDROID_KEYSTORE_P
 | `Android` | package `com.glaeron.skyclans` (final, owner decision 2026-12-22: publisher Glaeron LLC; never changes after the first Play upload), arm64-v8a only, non-Gradle template build (debug APK for the emulator and test phones), min/target SDK = Godot 4.8 defaults (24/36), sensor landscape, immersive mode, app category Game (Android 16+ ignores the landscape lock on tablets for other categories), `version/code` = §5 formula (checked by script and `tests/tools/test_export_presets.py`) |
 | `Android Release` | M6-01: same package, name, version code and screen options as `Android`; Gradle build (`android/` template installed per build, git-ignored), export format AAB, arm64-v8a only, min SDK 24, target SDK 36 (Google Play target API requirement since 31 Aug 2026; check the Play Console policy page before each release); contract in `tests/tools/test_export_presets.py` |
 | `iOS` | M6-02: bundle ID = Android package, iPhone & iPad, minimum iOS 15.0 (Godot 4.8 default), App Store export method, export project only (Xcode project; `tools/export_ios.sh` builds it), no tracking, no encryption declaration (the owner answers it, docs/store/app-store-privacy.md), and the English `NSLocalNetworkUsageDescription` in `additional_plist_content` (docs/store/app-store-privacy.md); the export plugin `addons/ios_info_strings` adds the translations from `packaging/ios/<language>.lproj/`, and `tools/export_ios.sh` checks that they are in the app, no extra capabilities; team ID and provisioning profile stay empty in the repository and are injected per build; contract in `tests/tools/test_export_presets.py`. Landscape follows `display/window/handheld/orientation`. App icon: project icon until the store art pass |
+| `Linux Slim` | M8-82: `Linux` with the feature `slim` (docs/07 §6.2), product Skies of Clans Lite |
+| `Android Slim` | M8-82: `Android` with the feature `slim`, package `com.glaeron.skyclans.lite`, name Skies of Clans Lite; arm64-v8a only |
 
 ## 4. Linux packaging
 
@@ -167,6 +169,8 @@ for the keystore and the key, so the key password must equal `ANDROID_KEYSTORE_P
     directories it left behind. Saves and settings (`godot/app_userdata/Sky Clans`) stay unless `--purge`.
   - Contract: `python3 -m unittest tests.tools.test_linux_installer` (temp `HOME`: install + uninstall leaves the
     tree as it was apart from saves; `desktop-file-validate` when installed).
+- **Slim tar.gz** (M8-82, `tools/export_linux.sh --slim` → `build/sky-clans-lite-linux-x86_64.tar.gz`): the same package and installer with the names
+  changed by `packaging/linux/slim.sed` (folder and command `sky-clans-lite`, saves in `godot/app_userdata/Sky Clans Lite`), so it installs next to the full game.
 - Tested on Debian 13 (GNOME, Wayland) and Fedora (latest, KDE/GNOME, Wayland) + X11 session.
 
 ## 5. Versioning and release

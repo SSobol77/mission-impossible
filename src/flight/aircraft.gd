@@ -178,10 +178,11 @@ func _build_from_definition() -> void:
 	_apply_model(look.model_scene)
 	_model_rest = _model.basis
 	visual = AircraftVisual.new()
-	visual.setup(_model, look.model_lod1, look.lod1_distance)
+	var near: float = look.lod1_distance * SlimBuild.model_range()
+	visual.setup(_model, look.model_lod1, near)
 	HomeSide.paint(_model, look.team)
 	mounts = WeaponMounts.new()
-	mounts.build(_model, definition, look.arms, look.lod1_distance if look.model_lod1 != null else 0.0)
+	mounts.build(_model, definition, look.arms, near if look.model_lod1 != null else 0.0)
 
 
 ## Teleports the aircraft (mission start, respawn) without interpolating from the old pose.

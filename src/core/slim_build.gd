@@ -1,0 +1,45 @@
+# SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
+## The slim version of the game for old computers and phones (M8-82): the same game with lighter graphics, exported by
+## the presets that carry the feature `slim`. `-- --slim` turns it on in a project run, for tests and tools.
+class_name SlimBuild
+extends RefCounted
+
+const FEATURE: String = "slim"
+const ARGUMENT: String = "--slim"
+
+const SLIM_SHADER: String = "res://assets/env/slim/env_neu_slim_"
+
+## Shaders that are drawn in a cheaper way, and their replacement.
+const SHADERS: Dictionary[String, String] = {
+	"res://assets/palette/pal_neu_surface.gdshader": SLIM_SHADER + "surface.gdshader",
+	"res://assets/env/shared/terrain/env_neu_biome_ground.gdshader": SLIM_SHADER + "ground.gdshader",
+	"res://assets/env/shared/terrain/env_neu_photo_ground.gdshader": SLIM_SHADER + "photo_ground.gdshader",
+	"res://assets/env/trees/env_neu_tree.gdshader": SLIM_SHADER + "tree.gdshader",
+}
+
+## Share of the usual distance up to which an aircraft shows its detailed model.
+const MODEL_RANGE: float = 0.3
+
+## Error in pixels that the simplified forms of a model may show (Viewport.mesh_lod_threshold, usually 1).
+const MESH_LOD_PIXELS: float = 4.0
+
+# Keeps the changed shaders in the resource cache: every material loaded later shares them.
+static var _shaders: Array[Shader] = []
+
+
+static func is_active(args: PackedStringArray = OS.get_cmdline_user_args()) -> bool:
+	return OS.has_feature(FEATURE) or args.has(ARGUMENT)
+
+
+static func model_range() -> float:
+	return MODEL_RANGE if is_active() else 1.0
+
+
+## Gives the shared shaders their cheaper code; call before the first map is loaded.
+static func lighten_shaders() -> void:
+	if not _shaders.is_empty():
+		return
+	for path: String in SHADERS:
+		var shader: Shader = load(path) as Shader
+		shader.code = (load(SHADERS[path]) as Shader).code
+		_shaders.append(shader)

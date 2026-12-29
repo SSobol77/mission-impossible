@@ -15,6 +15,10 @@ const PATCH_MORE_TREES: PackedInt32Array = [9, 17, 17]
 const PATCH_BUSHES: PackedInt32Array = [0, 4, 4]
 ## Distance from the camera to the middle of a tile up to which it shows all of its trees.
 const NEAR_M: PackedFloat32Array = [1100.0, 1600.0, 1600.0]
+## The same in the slim version, at every tier (M8-82).
+const SLIM_PATCH_TREES: int = 6
+const SLIM_PATCH_MORE_TREES: int = 4
+const SLIM_NEAR_M: float = 600.0
 const MASK_SIZES: PackedInt32Array = [1024, 2048, 2048]
 const FLOATS: int = 16
 
@@ -31,6 +35,7 @@ var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
 ## Adds the plants to an instantiated map scene; returns null for a map without any.
 static func add_to(map: Node3D) -> MapWoods:
+	SlimGround.show_for(map)
 	var woods: MapWoods = MapWoods.new()
 	woods.name = NODE_NAME
 	woods._rng.seed = 76
@@ -44,7 +49,7 @@ static func add_to(map: Node3D) -> MapWoods:
 		RenderingServer.global_shader_parameter_set(&"woods_place", Vector3.ZERO)
 		return null
 	woods._show()
-	woods._set_near(NEAR_M[tier])
+	woods._set_near(_near_m(tier))
 	woods._paint_shades(MASK_SIZES[tier])
 	_shown = woods
 	map.add_child(woods)
@@ -61,7 +66,11 @@ func show_all_trees() -> void:
 
 
 func _on_tier_changed(tier: QualityProfile.Tier) -> void:
-	_set_near(NEAR_M[tier])
+	_set_near(_near_m(tier))
+
+
+static func _near_m(tier: int) -> float:
+	return SLIM_NEAR_M if SlimBuild.is_active() else NEAR_M[tier]
 
 
 func _set_near(distance: float) -> void:
@@ -119,13 +128,16 @@ func _plant(plant: StringName, foot: Vector4) -> void:
 
 ## Single trees instead of a patch: evenly spread over the disc, higher in the middle, bushes along the edge.
 func _grow_patch(kinds: Array, foot: Vector4, rise: Vector2, tier: int) -> void:
-	var trees: int = PATCH_TREES[tier] + PATCH_MORE_TREES[tier]
+	var is_slim: bool = SlimBuild.is_active()
+	var lasting: int = SLIM_PATCH_TREES if is_slim else PATCH_TREES[tier]
+	var trees: int = lasting + (SLIM_PATCH_MORE_TREES if is_slim else PATCH_MORE_TREES[tier])
+	var bushes: int = 0 if is_slim else PATCH_BUSHES[tier]
 	var radius: float = TreeLook.PATCH_WIDTH * foot.w * 0.5
 	var ground: float = foot.y + TreeLook.PATCH_SINK * foot.w
 	var turn: float = _rng.randf() * TAU
 	# Every n-th tree is one of those that stay, so the patch keeps its outline from afar.
-	var stay: float = float(PATCH_TREES[tier]) / trees
-	for i: int in trees + PATCH_BUSHES[tier]:
+	var stay: float = float(lasting) / trees
+	for i: int in trees + bushes:
 		var bush: bool = i >= trees
 		var out: float = _rng.randf_range(0.9, 1.12) if bush else sqrt((i + 0.5) / trees)
 		var angle: float = turn + i * 2.39996 + _rng.randf_range(-0.3, 0.3)

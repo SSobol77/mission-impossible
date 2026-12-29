@@ -214,7 +214,8 @@ func _draw_letters(layer: Control, first: int, font_size: int, color: Color) -> 
 			var angle: float = turn * 360.0 + i * 45.0
 			if angle < -REACH_DEG - 10.0 or angle > 370.0 + REACH_DEG:
 				continue
-			_texts.draw(layer, tr(LETTERS[i]), font_size, Vector2(angle * degree(), 0.0), color, 0.5)
+			_texts.add(tr(LETTERS[i]), font_size, Vector2(angle * degree(), 0.0), color, 0.5)
+	_texts.flush(layer)
 
 
 func _draw_marks() -> void:
@@ -245,6 +246,7 @@ func _draw_marks() -> void:
 			var is_photo: bool = mark[4]
 			_add_label(Vector2(middle + x + shift, base + 6.0), text, color, is_photo)
 	_batch.submit(_marks)
+	_texts.flush(_marks)
 	_draw_usec += Time.get_ticks_usec() - t0
 
 
@@ -262,4 +264,4 @@ func _add_label(top: Vector2, text: String, color: Color, is_photo: bool) -> voi
 	else:
 		_batch.add_polyline(diamond, 5.0, UiFlightTheme.DARK)
 		_batch.add_polygon(diamond.slice(0, 4), color)
-	_texts.draw(_marks, text, LABEL_SIZE, Vector2(left + 24.0, top.y), color)
+	_texts.add(text, LABEL_SIZE, Vector2(left + 24.0, top.y), color)

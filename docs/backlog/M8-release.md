@@ -1097,3 +1097,19 @@ took Mesa's software Vulkan driver (lavapipe, LLVM 15), which crashes on a CPU w
 - [x] A renderer chosen on the command line is kept, and a computer with a real Vulkan device starts as before.
 - [x] GeForce 8 to 300 cards are detected as low quality, under the names of nouveau and of the NVIDIA driver.
 - [ ] The owner plays a mission on the HP with the new build.
+
+## [M8-82] Slim version for old computers and weak phones
+labels: type:feature, area:platform, prio:P1, size:L
+depends: M8-81
+
+**Scope:** Owner decision 2026-12-29: the current game stays as it is. A second, slimmed game with its own installer is made in parallel for computers
+and phones below the requirements of the full version (first case: HP all-in-one, i3-550, GeForce G210M). It lives on the branch `slim`;
+the owner decides after trying it what happens with it.
+
+**Acceptance criteria**
+- [x] One code base: the export feature `slim` (or `-- --slim` in a project run) switches it on; without it the full version uses its own shaders, woods and settings.
+- [x] Own name (Skies of Clans Lite), own Linux installer and own save folder; both versions can be installed side by side.
+- [x] Ground from baked pictures, simple tree, surface and water shaders, fewer trees, simpler distant models, half the 3D resolution, 30 fps.
+- [x] The computer's flight instruments need at most 100 draw calls instead of 288 and look the same.
+- [ ] Android app of the slim version is built and starts on a phone.
+- [ ] The owner plays a mission on the HP: no stutter, clean sound.

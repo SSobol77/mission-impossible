@@ -124,9 +124,10 @@ func _draw() -> void:
 	for left: float in keys if with_keys else {}:
 		var line: Vector2 = _texts.line(keys[left], CAP_SIZE).get_size()
 		var at: Vector2 = _cap(left).get_center() - Vector2(0.0, line.y * 0.5)
-		_texts.draw(self, keys[left], CAP_SIZE, at, UiFlightTheme.WHITE, 0.5)
+		_texts.add(keys[left], CAP_SIZE, at, UiFlightTheme.WHITE, 0.5)
 	_put(thrust_text(), PAD, 0.0)
 	_put(climb_text(), size.x - PAD, 1.0)
+	_texts.flush(self)
 	_draw_usec += Time.get_ticks_usec() - t0
 
 
@@ -140,4 +141,4 @@ func _put(text: String, x: float, align: float) -> void:
 	while font_size > 12 and _texts.line(text, font_size).get_size().x > size.x * 0.5 - PAD - 6.0:
 		font_size -= 1
 	var height: float = _texts.line(text, font_size).get_size().y
-	_texts.draw(self, text, font_size, Vector2(x, TEXT_Y - height * 0.5), UiFlightTheme.WHITE, align)
+	_texts.add(text, font_size, Vector2(x, TEXT_Y - height * 0.5), UiFlightTheme.WHITE, align)

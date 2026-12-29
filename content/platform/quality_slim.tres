@@ -1,0 +1,59 @@
+[gd_resource type="Resource" script_class="QualityTable" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://src/core/quality_table.gd" id="1_table"]
+[ext_resource type="Script" path="res://src/core/quality_profile.gd" id="2_profile"]
+
+[sub_resource type="Resource" id="Resource_low"]
+script = ExtResource("2_profile")
+tier = 0
+render_scale = 0.5
+msaa = 0
+anisotropy = 0
+shadows = false
+shadow_cascades = 1
+shadow_atlas_size = 256
+p95_budget_ms = 36.7
+max_fps = 30
+max_fx_emitters = 10
+max_missile_trails = 2
+
+[sub_resource type="Resource" id="Resource_medium"]
+script = ExtResource("2_profile")
+tier = 1
+render_scale = 0.7
+msaa = 0
+anisotropy = 0
+shadows = false
+shadow_cascades = 1
+shadow_atlas_size = 256
+p95_budget_ms = 36.7
+max_fps = 30
+max_fx_emitters = 16
+max_missile_trails = 4
+
+[sub_resource type="Resource" id="Resource_high"]
+script = ExtResource("2_profile")
+tier = 2
+render_scale = 1.0
+msaa = 0
+anisotropy = 0
+shadows = false
+shadow_cascades = 1
+shadow_atlas_size = 256
+p95_budget_ms = 22.0
+max_fps = 60
+max_fx_emitters = 24
+max_missile_trails = 6
+
+[resource]
+script = ExtResource("1_table")
+profiles = Array[ExtResource("2_profile")]([SubResource("Resource_low"), SubResource("Resource_medium"), SubResource("Resource_high")])
+low_gpu_patterns = PackedStringArray("llvmpipe")
+high_gpu_patterns = PackedStringArray("no graphics card starts high here")
+bench_low_ms = 40.0
+bench_high_ms = 15.0
+low_memory_mb = 3072
+high_memory_mb = 6144
+step_down_window_s = 3.0
+step_down_warmup_s = 2.0
+step_down_windows = 2

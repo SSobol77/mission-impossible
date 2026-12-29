@@ -721,3 +721,12 @@ assets/env/trees/env_neu_tree.gdshader | written by hand
 assets/env/trees/env_neu_tree_material.tres | written by hand
 assets/env/trees/env_neu_trees_albedo.png | python3 tools/gen_trees.py
 assets/env/trees/env_neu_trees_normal.png | python3 tools/gen_trees.py
+assets/env/slim/env_neu_slim_ground.gdshader | written by hand
+assets/env/slim/env_neu_slim_ground.gdshaderinc | written by hand
+assets/env/slim/env_neu_slim_ground_ash_coast.webp | xvfb-run -a godot --rendering-driver opengl3 --resolution 640x360 --path . res://tools/bake_slim_ground.tscn
+assets/env/slim/env_neu_slim_ground_iron_valley.webp | xvfb-run -a godot --rendering-driver opengl3 --resolution 640x360 --path . res://tools/bake_slim_ground.tscn
+assets/env/slim/env_neu_slim_ground_red_citadel.webp | xvfb-run -a godot --rendering-driver opengl3 --resolution 640x360 --path . res://tools/bake_slim_ground.tscn
+assets/env/slim/env_neu_slim_ground_testmap.webp | xvfb-run -a godot --rendering-driver opengl3 --resolution 640x360 --path . res://tools/bake_slim_ground.tscn
+assets/env/slim/env_neu_slim_photo_ground.gdshader | written by hand
+assets/env/slim/env_neu_slim_surface.gdshader | written by hand
+assets/env/slim/env_neu_slim_tree.gdshader | written by hand

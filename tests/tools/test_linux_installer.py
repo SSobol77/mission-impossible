@@ -141,6 +141,37 @@ class LinuxInstallerTest(unittest.TestCase):
         result = subprocess.run(["desktop-file-validate", str(path)], capture_output=True, text=True, check=False)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
+    def test_slim_version_installs_next_to_the_full_game(self) -> None:
+        self.assertEqual(self._run("sh", str(self.pkg / "install.sh")).returncode, 0)
+        full = _tree(self.home)
+        slim = self.tmp / "slim"
+        slim.mkdir()
+        for name in ("install.sh", "uninstall.sh", "sky-clans.desktop"):
+            text = subprocess.run(
+                ["sed", "-f", str(PKG / "slim.sed"), str(PKG / name)], capture_output=True, text=True, check=True
+            ).stdout
+            target = slim / name.replace("sky-clans", "sky-clans-lite")
+            target.write_text(text)
+            target.chmod(0o755)
+        (slim / "sky-clans-lite.x86_64").write_text("#!/bin/sh\n")
+        for name in (WEBRTC_LIB, "THIRD_PARTY_LICENSES.txt", "icon.svg", "LICENSE"):
+            shutil.copy2(self.pkg / name, slim / name)
+        result = self._run("sh", str(slim / "install.sh"))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertTrue(full < _tree(self.home))
+        share = self.home / ".local" / "share"
+        desktop = (share / "applications" / f"{APP_ID}Lite.desktop").read_text()
+        self.assertIn("Name=Skies of Clans Lite\n", desktop)
+        self.assertIn("/sky-clans-lite/sky-clans-lite.x86_64", desktop)
+        for saves in ("Sky Clans", "Sky Clans Lite"):
+            (share / "godot" / "app_userdata" / saves).mkdir(parents=True)
+        result = self._run(str(share / "sky-clans-lite" / "uninstall.sh"), "--purge")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(
+            _tree(self.home) - full,
+            {".local/share/godot", ".local/share/godot/app_userdata", ".local/share/godot/app_userdata/Sky Clans"},
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

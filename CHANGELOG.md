@@ -15,6 +15,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [S
 - Permissions for playing on the local network: Android network access, the iOS Local Network prompt in four languages, Flatpak network access. The privacy policy, terms and store answers describe it.
 - Flight view behind the aircraft with the horizon, compass, thrust and climb gauge, round terrain map, pitch ladder and status panel. Used in every flight on phones, tablets and computers, duels included; the VIEW button under pause, V, a click of the right stick or Settings > Controls switches to the view from above.
 - Computers: flight with a joystick (stick, throttle lever, trigger, buttons, hat) and with the mouse (fly towards the pointer, wheel for the speed). Each has a switch in Settings > Controls.
+- Skies of Clans Lite: a separate, slimmed game for old computers and weak phones, with its own installer and save folder.
 
 ### Changed
 - Flight on phones: stick, pause and view stand at the left edge, and the texts on the screen are smaller.

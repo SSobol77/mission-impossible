@@ -155,7 +155,8 @@ func _ready() -> void:
 
 ## Line under the menu.
 static func version_text() -> String:
-	return "Skies of Clans v%s" % str(ProjectSettings.get_setting("application/config/version", "0.0.0"))
+	var title: String = "Skies of Clans Lite" if SlimBuild.is_active() else "Skies of Clans"
+	return "%s v%s" % [title, str(ProjectSettings.get_setting("application/config/version", "0.0.0"))]
 
 
 func _remember_heights(buttons: Array[Button]) -> void:
