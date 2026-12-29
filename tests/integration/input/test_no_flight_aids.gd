@@ -113,17 +113,12 @@ func test_hands_off_it_flies_straight_on() -> void:
 func test_ailerons_answer_at_once_and_the_roll_ends_with_the_stick() -> void:
 	for id: String in AIRCRAFT:
 		_use(id)
-		_fly(0.5, 1.0)
+		_fly(1.0, 1.0)
 		assert_float(_fm.airframe.roll_rate).override_failure_message("%s rolls" % id).is_greater(
 			_fm.def.roll_rate * 0.5
 		)
 		_fly(1.0)
 		assert_float(absf(_fm.airframe.roll_rate)).override_failure_message("%s stops" % id).is_less(12.0)
-
-
-func test_the_turns_are_those_of_the_game() -> void:
-	_fly(0.2)
-	assert_bool((_fm.airframe as SegmentDynamics).is_real_scale).is_false()
 
 
 func test_a_held_key_flies_a_loop_without_a_stall() -> void:
@@ -132,9 +127,10 @@ func test_a_held_key_flies_a_loop_without_a_stall() -> void:
 			continue
 		_use(id)
 		_fm.position.y = 120.0
-		_fly(4.0, 0.0, 0.0, 1.0)
-		for i: int in 600:
-			_fly(DT, 0.0, PilotStick.KEY_PULL_BY_HAND, 1.0)
+		_fm.speed = _fm.def.max_speed
+		_fly(0.5, 0.0, 0.0, 1.0)
+		for i: int in 1500:
+			_fly(DT, 0.0, ControlIntent.PULL_BY_HAND, 1.0)
 			assert_bool(_fm.airframe.is_stalled(_fm)).is_false()
 			if _fm.airframe.loops_flown > 0:
 				break
@@ -156,7 +152,7 @@ func test_no_lid_pushes_the_nose_down_in_a_steep_climb() -> void:
 
 func test_a_dive_is_not_pulled_out() -> void:
 	_fm.guard = true
-	_fly(0.6, 0.0, -1.0)
+	_fly(1.5, 0.0, -1.0)
 	var steep: float = _fm.pitch
 	assert_float(steep).is_less(-20.0)
 	_fly(0.3, 0.0, -1.0)
@@ -185,3 +181,23 @@ func test_settings_hide_what_has_no_effect() -> void:
 			line = line.get_parent() as Control
 		assert_object(line).override_failure_message("%s is shown" % key).is_not_equal(panel)
 		assert_bool(line != null and panel.is_ancestor_of(line)).is_true()
+
+
+func test_the_engine_key_switches_once_for_every_press() -> void:
+	var switched: int = 0
+	for press: int in 3:
+		Input.action_press(InputActions.ENGINE)
+		for i: int in 20:
+			switched += int(_src.poll(i).engine_switch)
+		Input.action_release(InputActions.ENGINE)
+		switched += int(_src.poll(20).engine_switch)
+	assert_int(switched).is_equal(3)
+	Input.action_press(InputActions.ENGINE)
+	SlimBuild.forces_new_flight = false
+	assert_bool(DeviceInputSource.new().poll(0).engine_switch).is_false()
+
+
+func test_a_full_pull_leaves_the_last_part_of_the_way_to_the_pedals() -> void:
+	assert_float(ControlIntent.pull_by_hand(1.0, 0.0)).is_equal(ControlIntent.PULL_BY_HAND)
+	assert_float(ControlIntent.pull_by_hand(1.0, -1.0)).is_equal(1.0)
+	assert_float(ControlIntent.pull_by_hand(-1.0, 0.0)).is_equal(-1.0)

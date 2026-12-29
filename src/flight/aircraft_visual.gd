@@ -15,6 +15,16 @@ const EXHAUST_ANIMATION: StringName = &"exhaust_pulse"
 const PROP_REVS_AT_CRUISE: float = 6.0
 ## Exhaust pulse rate multiplier at cruise speed (`exhaust_pulse` is authored at 2.5 Hz).
 const EXHAUST_RATE_AT_CRUISE: float = 1.0
+## Aircraft with a `PowerPlant` (M8-86): slow blades turn on the screen as fast as they are. Faster ones would seem to
+## stand or to run backwards between two frames, so their way is squeezed into SHOWN_REVS and a disc of blurred blades
+## appears, which gets denser with the revolutions.
+const TRUE_REVS: float = 1.5
+const FAST_REVS: float = 45.0
+const SHOWN_REVS: float = 9.0
+const BLUR_REVS: Vector2 = Vector2(6.0, 40.0)
+const BLUR_ALPHA: float = 0.3
+const BLUR_COLOR: Color = Color(0.16, 0.17, 0.18)
+const PROPELLER_NAME: String = "Propeller*"
 ## Animation of a gear scene (tools/gen_landing_gear.py), and how long the wheels stay out after the start.
 const GEAR_ANIMATION: StringName = &"gear_up"
 const GEAR_DELAY_S: float = 0.8
@@ -31,6 +41,7 @@ var gear: Node3D
 
 var _players: Array[AnimationPlayer] = []
 var _engine_rates: Array[float] = []
+var _blur: StandardMaterial3D
 
 
 ## Binds the model and, when given, instantiates `lod1_scene` under it: LOD0 meshes draw up to
@@ -91,6 +102,56 @@ static func attach_gear(
 func set_speed_ratio(speed_ratio: float) -> void:
 	for i: int in _players.size():
 		_players[i].speed_scale = _engine_rates[i] * maxf(speed_ratio, 0.0)
+
+
+## Shows engines as they turn: revolutions of the propeller, or the power of a jet as `spin` (0 .. 1).
+func show_engine(plant: PowerPlant) -> void:
+	if plant.is_jet:
+		for i: int in _players.size():
+			_players[i].speed_scale = _engine_rates[i] * plant.spin * 1.5
+		return
+	var revs: float = plant.rpm() / 60.0
+	var shown: float = shown_revs(revs)
+	for player: AnimationPlayer in _players:
+		player.speed_scale = shown
+	if _blur == null:
+		_add_blur()
+	_blur.albedo_color = Color(BLUR_COLOR, BLUR_ALPHA * clampf(inverse_lerp(BLUR_REVS.x, BLUR_REVS.y, revs), 0.0, 1.0))
+
+
+## Revolutions per second on the screen for those of the propeller; grows evenly, so faster always looks faster.
+static func shown_revs(revs: float) -> float:
+	if revs <= TRUE_REVS:
+		return maxf(revs, 0.0)
+	return lerpf(TRUE_REVS, SHOWN_REVS, (revs - TRUE_REVS) / (FAST_REVS - TRUE_REVS))
+
+
+## A disc in the plane of every propeller; it does not turn with the blades.
+func _add_blur() -> void:
+	_blur = StandardMaterial3D.new()
+	_blur.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_blur.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_blur.cull_mode = BaseMaterial3D.CULL_DISABLED
+	_blur.albedo_color = Color(BLUR_COLOR, 0.0)
+	for node: Node in model.find_children(PROPELLER_NAME, "MeshInstance3D", true, false):
+		var blades: MeshInstance3D = node as MeshInstance3D
+		var box: AABB = blades.mesh.get_aabb()
+		var radius: float = maxf(maxf(box.end.x, box.end.y), -minf(box.position.x, box.position.y))
+		var disc: MeshInstance3D = MeshInstance3D.new()
+		var shape: CylinderMesh = CylinderMesh.new()
+		shape.top_radius = radius
+		shape.bottom_radius = radius
+		shape.height = 0.01
+		shape.radial_segments = 32
+		shape.rings = 0
+		shape.cap_bottom = false
+		disc.name = "Blur"
+		disc.mesh = shape
+		disc.material_override = _blur
+		disc.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		disc.position = blades.position
+		disc.rotation.x = PI * 0.5
+		blades.get_parent().add_child(disc)
 
 
 ## Animation players that run an engine loop (tests).

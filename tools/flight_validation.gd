@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
-## Test flights of the segment physics (M8-83, docs/17-flight-physics.md §7): every aircraft flies the same steps, and
-## what the equations give is compared with its performance sheet. Used by `tools/flight_report.gd` and the unit tests.
+## Test flights of the segment physics (M8-83, M8-86, docs/17-flight-physics.md §7): all aircraft fly the same steps
+## by hand, and what the equations give is compared with what an aircraft of its kind does. Used by
+## `tools/flight_report.gd` and the unit tests.
 class_name FlightValidation
 extends RefCounted
 
@@ -36,6 +37,8 @@ const COLUMNS: PackedStringArray = [
 	"power",
 	"stall_left",
 	"stall_right",
+	"thrust",
+	"rpm",
 ]
 
 
@@ -82,31 +85,34 @@ static func _high_bands() -> AltitudeBandsDef:
 	return bands
 
 
-## All test flights. The physics is measured first without help, then with the assistant.
+## All test flights, flown by hand: nothing but the stick moves the controls.
 func run() -> Array[Finding]:
 	findings = []
 	_level()
-	_speeds()
 	_roll()
 	_pull()
 	_release()
 	_yaw()
+	_loop()
+	_engine()
+	_revolutions()
 	_stall_and_spin()
-	_by_hand()
-	_assistant()
+	_trim()
 	_loads()
 	_steps()
 	return findings
 
 
-## The aircraft in trimmed flight at cruising speed, high above the ground and without wind.
-func start(test: String) -> void:
+## The aircraft in trimmed flight at `speed` (0 = cruising speed), high above the ground and without wind.
+func start(test: String, speed: float = 0.0, height: float = START_HEIGHT) -> void:
 	_test = test
 	flight = FlightModel.new(def, _bands)
 	physics = SegmentDynamics.new(def)
 	flight.airframe = physics
+	flight.guard = false
 	flight.reset(Vector2.ZERO, 0.0)
-	_place(START_HEIGHT)
+	flight.speed = speed if speed > 0.0 else def.cruise_speed
+	_place(height)
 
 
 func _place(height: float) -> void:
@@ -116,10 +122,12 @@ func _place(height: float) -> void:
 	physics.take_attitude(flight)
 
 
-static func intent(roll: float, pitch: float, throttle: float = 0.0, yaw: float = 0.0) -> ControlIntent:
+## `lever` -1 = no power, 0 = cruising power, +1 = full power.
+static func intent(roll: float, pitch: float, lever: float = 0.0, yaw: float = 0.0) -> ControlIntent:
 	var out: ControlIntent = ControlIntent.new()
 	out.assist = false
-	out.steer = Vector2(roll, throttle)
+	out.by_hand = true
+	out.steer = Vector2(roll, lever)
 	out.pitch = pitch
 	out.yaw = yaw
 	return out
@@ -135,6 +143,18 @@ func fly(controls: ControlIntent, seconds: float, watch: Callable = Callable()) 
 			watch.call()
 
 
+## Turns the engine switch.
+func switch_engine(lever: float = 0.0) -> void:
+	var key: ControlIntent = intent(0.0, 0.0, lever)
+	key.engine_switch = true
+	fly(key, DT)
+
+
+## Heavy aircraft have neither the speed nor the strength for a loop.
+static func can_loop(aircraft: AircraftDef) -> bool:
+	return aircraft.airframe.propellers == 1 and aircraft.role != AircraftDef.Role.BOMBER
+
+
 func _add(name: String, value: float, lowest: float, highest: float) -> void:
 	findings.append(Finding.new(name, value, lowest, highest))
 
@@ -142,167 +162,199 @@ func _add(name: String, value: float, lowest: float, highest: float) -> void:
 func _level() -> void:
 	start("level")
 	fly(intent(0.0, 0.0), 20.0)
-	_add("level: height kept (m)", flight.position.y - START_HEIGHT, -4.0, 4.0)
-	_add("level: speed / cruise", flight.speed / def.cruise_speed, 0.97, 1.03)
-	_add("level: slip (deg)", absf(rad_to_deg(physics.slip)), 0.0, 0.5)
-
-
-func _speeds() -> void:
-	start("full power")
-	fly(intent(0.0, 0.0, 1.0), 60.0)
-	_add("full power: speed / top speed", flight.speed / def.max_speed, 0.95, 1.05)
-	start("slow")
-	fly(intent(0.0, 0.0, -1.0), 60.0)
-	_add("lever back: speed / slowest", flight.speed / def.min_speed, 0.9, 1.12)
-	_add("lever back: separated flow", maxf(physics.stall_left, physics.stall_right), 0.0, 0.3)
+	_add("level: height kept (m)", flight.position.y - START_HEIGHT, -30.0, 30.0)
+	_add("level: speed / cruise", flight.speed / def.cruise_speed, 0.93, 1.07)
+	_add("level: bank (deg)", absf(flight.bank), 0.0, 6.0)
 
 
 func _roll() -> void:
 	start("roll step")
-	var fastest: Array[float] = [0.0, INF]
-	var tick: Array[int] = [0]
-	fly(
-		intent(1.0, 0.0),
-		1.0,
-		func() -> void:
-			tick[0] += 1
-			fastest[0] = maxf(fastest[0], physics.roll_rate)
-			if physics.roll_rate > def.roll_rate * 0.63:
-				fastest[1] = minf(fastest[1], tick[0] * DT)
-	)
-	_add("roll: rate / sheet", fastest[0] / def.roll_rate, 0.85, 1.15)
-	_add("roll: time to 63 % (s)", fastest[1], 0.03, 0.6)
+	var fastest: Array[float] = [0.0]
+	fly(intent(1.0, 0.0), 1.0, func() -> void: fastest[0] = maxf(fastest[0], physics.roll_rate))
+	_add("roll: rate (deg/s)", fastest[0], 10.0, 130.0)
 
 
+## No aircraft of its size turns faster than its wing allows: the turns of the arcade flight must not come back.
 func _pull() -> void:
 	start("pull step")
 	var best: Array[float] = [0.0, 0.0]
 	fly(
-		intent(0.0, SegmentDynamics.BUFFET_STICK, 1.0),
+		intent(0.0, 1.0, 1.0),
 		1.5,
 		func() -> void:
-			best[0] = maxf(best[0], physics.path_turn(flight).length() * flight.speed)
+			best[0] = maxf(best[0], rad_to_deg(physics.path_turn(flight).length()))
 			best[1] = maxf(best[1], physics.load_factor)
 	)
-	var sheet: float = deg_to_rad(def.max_turn_rate) * def.cruise_speed
-	_add("pull: turn at cruise / sheet", best[0] / sheet, 0.75, 1.15)
-	_add("pull: g / limit of the wing", best[1] / physics.sizing.load_limit, 0.75, 1.1)
+	_add("pull: turn at cruise (deg/s)", best[0], 5.0, 45.0)
+	_add("pull: g / limit of the wing", best[1] / physics.sizing.load_limit, 0.6, 1.15)
 
 
 ## Stick released after a turn and a pull: the motion has to die out by itself.
 func _release() -> void:
 	start("release")
-	fly(intent(0.6, 0.6), 0.8)
+	fly(intent(0.6, 0.4), 0.8)
 	fly(intent(0.0, 0.0), 2.0)
 	var swing: Array[float] = [0.0]
 	fly(intent(0.0, 0.0), 1.0, func() -> void: swing[0] = maxf(swing[0], absf(physics.roll_rate)))
-	_add("release: rest of the roll (deg/s)", swing[0], 0.0, 6.0)
+	_add("release: rest of the roll (deg/s)", swing[0], 0.0, 10.0)
 
 
 func _yaw() -> void:
 	start("yaw step")
 	fly(intent(0.0, 0.0, 0.0, 1.0), 1.5)
-	_add("yaw: slip of full rudder (deg)", -rad_to_deg(physics.slip), 4.0, 22.0)
+	_add("yaw: slip of full rudder (deg)", -rad_to_deg(physics.slip), 3.0, 30.0)
 	_add("yaw: bank that follows (deg)", flight.bank, 0.5, 120.0)
 
 
-## Slows down, pulls over the critical angle, holds the spin and ends it with neutral stick and opposite rudder.
+## Full power, top speed, and the pull of a key held until the circle is closed. Nobody touches ailerons and pedals:
+## the loop has to stay in its plane but for the torque of the propeller.
+func _loop() -> void:
+	if not can_loop(def):
+		return
+	start("loop", def.max_speed)
+	fly(intent(0.0, 0.0, 1.0), 0.5)
+	var wing: Vector3 = physics.wing()
+	var slowest: Array[float] = [INF, 0.0, 0.0]
+	var pull: ControlIntent = intent(0.0, 0.0, 1.0)
+	var watch: Callable = func() -> void:
+		pull.pitch = lerpf(pull.pitch, ControlIntent.PULL_BY_HAND, 0.12)
+		slowest[2] = maxf(slowest[2], maxf(physics.stall_left, physics.stall_right))
+		if flight.speed < slowest[0]:
+			slowest[0] = flight.speed
+			slowest[1] = rad_to_deg(asin(clampf(physics.wing().y, -1.0, 1.0)))
+	for i: int in 25:
+		fly(pull, 1.0, watch)
+		if physics.loops_flown > 0:
+			break
+	_add("loop: circles closed", physics.loops_flown, 1.0, 1.0)
+	_add("loop: wing at the top (deg)", absf(slowest[1]), 0.0, 12.0)
+	_add("loop: axis turned by (deg)", rad_to_deg(acos(clampf(wing.dot(physics.wing()), -1.0, 1.0))), 0.0, 14.0)
+	_add("loop: separated flow", slowest[2], 0.0, 0.45)
+
+
+## Lever at zero, switch off, glide, start again.
+func _engine() -> void:
+	start("lever at zero")
+	fly(intent(0.0, 0.0, -1.0), 6.0)
+	_add("lever at zero: power (%)", physics.power * 100.0, 0.0, 1.0)
+	start("glide", 0.0, 1500.0)
+	switch_engine()
+	fly(intent(0.0, 0.0), 10.0)
+	_add("engine off: thrust (N)", physics.plant.thrust, -INF, 0.0)
+	var from: Vector3 = flight.position
+	var slow: Array[float] = [INF]
+	var gliding: ControlIntent = intent(0.0, 0.0)
+	fly(
+		gliding,
+		40.0,
+		func() -> void:
+			slow[0] = minf(slow[0], flight.speed)
+			# The pilot keeps the wings level; the fixed tabs belong to the engine at cruising power.
+			gliding.steer.x = clampf(-flight.bank * 0.03 - physics.roll_rate * 0.02, -1.0, 1.0)
+	)
+	var way: Vector3 = flight.position - from
+	_add("glide: way for each metre of height", Vector2(way.x, way.z).length() / maxf(-way.y, 0.1), 4.0, 25.0)
+	_add("glide: slowest / stalling speed", slow[0] / def.min_speed, 1.02, 3.0)
+	switch_engine()
+	var seconds: Array[float] = [0.0]
+	fly(intent(0.0, 0.0), 10.0, func() -> void: seconds[0] += DT * float(not physics.plant.is_running()))
+	_add("start: time (s)", seconds[0], 0.5, 8.0)
+	_add("start: power / cruising power", physics.power / physics.cruise_power(), 0.95, 1.05)
+
+
+## The propeller answers to the power and to the airspeed.
+func _revolutions() -> void:
+	start("idle")
+	fly(intent(0.0, 0.0, -1.0), 5.0)
+	var idle: float = physics.plant.rpm()
+	start("full")
+	fly(intent(0.0, 0.0, 1.0), 5.0)
+	_add("revolutions: full power / idle", physics.plant.rpm() / idle, 1.15, 4.0)
+	if def.airframe.propellers > 1:
+		start("feathered")
+		switch_engine()
+		fly(intent(0.0, 0.0), 12.0)
+		_add("revolutions: feathered / highest", physics.plant.spin, 0.0, 0.05)
+		return
+	var turning: Array[float] = []
+	for speed: float in [def.min_speed * 1.15, def.max_speed]:
+		start("windmill", speed)
+		switch_engine()
+		fly(intent(0.0, 0.0), 5.0)
+		turning.append(physics.plant.rpm())
+	_add("revolutions: engine off, fast / slow", turning[1] / maxf(turning[0], 1.0), 1.1, 100.0)
+
+
+## Slows down, pulls over the critical angle, holds the spin and ends it: opposite rudder until the rotation stops,
+## stick a little forward, then hands off. A heavy aircraft needs the trim wheel to get that slow, and hardly turns.
 func _stall_and_spin() -> void:
-	start("stall")
-	_place(2500.0)
-	fly(intent(0.0, 0.0, -1.0), 10.0)
+	var is_heavy: bool = def.airframe.propellers > 1 or def.role == AircraftDef.Role.BOMBER
+	start("stall", 0.0, 1500.0)
+	_slow_down(is_heavy)
 	var most: Array[float] = [0.0]
-	fly(
-		intent(0.0, 1.0, -1.0),
-		1.5,
-		func() -> void: most[0] = maxf(most[0], maxf(physics.stall_left, physics.stall_right))
-	)
-	_add("stall: separated flow", most[0], 0.45, 1.01)
-	start("spin")
-	_place(2500.0)
-	fly(intent(0.0, 0.0, -1.0), 10.0)
+	var full: ControlIntent = intent(0.0, 1.0, -1.0)
+	full.trim = float(is_heavy)
+	fly(full, 3.0, func() -> void: most[0] = maxf(most[0], maxf(physics.stall_left, physics.stall_right)))
+	_add("stall: separated flow", most[0], 0.15 if is_heavy else 0.45, 1.01)
+	start("spin", 0.0, 1500.0)
+	_slow_down(is_heavy)
 	var turned: Array[float] = [0.0]
-	var spinning: Array[float] = [0.0]
-	fly(
-		intent(0.0, 1.0, -1.0, 1.0),
-		5.0,
-		func() -> void:
-			turned[0] += physics.pack()[4] * DT
-			spinning[0] += DT if absf(physics.stall_left - physics.stall_right) > 0.3 else 0.0
-	)
-	_add("spin: asymmetric stall (s)", spinning[0], 1.5, 5.1)
-	_add("spin: yaw to the side of the rudder (rad)", -turned[0], 0.8, 40.0)
+	full.yaw = 1.0
+	fly(full, 5.0, func() -> void: turned[0] += physics.pack()[4] * DT)
+	_add("spin: yaw to the side of the rudder (rad)", -turned[0], 0.2 if is_heavy else 0.8, 40.0)
 	var height: float = flight.position.y
-	fly(intent(0.0, 0.0, 0.0, -1.0), 0.6)
-	var ended: Array[float] = [INF]
-	var tick: Array[int] = [0]
+	var ended: Array[float] = [INF, 0.0]
+	var recovery: ControlIntent = intent(0.0, -0.5, -1.0, -1.0)
 	fly(
-		intent(0.0, 0.0),
-		4.0,
+		recovery,
+		8.0,
 		func() -> void:
-			tick[0] += 1
+			ended[1] += DT
+			if physics.pack()[4] >= 0.0:
+				recovery.yaw = 0.0
+				recovery.pitch = 0.0
 			if not physics.is_stalled(flight) and absf(physics.roll_rate) < 30.0:
-				ended[0] = minf(ended[0], tick[0] * DT)
+				ended[0] = minf(ended[0], ended[1])
 	)
-	_add("spin: recovered after (s)", ended[0], 0.0, 2.5)
-	_add("spin: height for the recovery (m)", height - flight.position.y, 0.0, 500.0)
+	_add("spin: recovered after (s)", ended[0], 0.0, 5.0)
+	_add("spin: height for the recovery (m)", height - flight.position.y, -50.0, 700.0)
 
 
-## Level "Simulation": the slow pitching of the free aircraft (phugoid) must stay bounded, the trim wheel must work.
-func _by_hand() -> void:
-	start("by hand")
-	var free: ControlIntent = intent(0.0, 0.0)
-	free.by_hand = true
-	fly(free, 30.0)
-	_add("by hand: speed / cruise", flight.speed / def.cruise_speed, 0.9, 1.1)
+func _slow_down(is_heavy: bool) -> void:
+	var slowing: ControlIntent = intent(0.0, 0.3, -1.0)
+	slowing.trim = float(is_heavy)
+	fly(slowing, 5.0)
+
+
+func _trim() -> void:
 	start("trim")
 	var trimmed: ControlIntent = intent(0.0, 0.0)
-	trimmed.by_hand = true
 	trimmed.trim = 0.4
 	fly(trimmed, 3.0)
 	_add("trim: nose up (deg)", flight.pitch, 1.0, 85.0)
 
 
-func _assistant() -> void:
-	start("assistant")
-	var turn: ControlIntent = intent(1.0, 0.0)
-	turn.assist = true
-	var held: Array[float] = [0.0]
-	fly(turn, 8.0, func() -> void: held[0] = maxf(held[0], maxf(physics.stall_left, physics.stall_right)))
-	_add("assistant: separated flow in a turn", held[0], 0.0, 0.3)
-	_add("assistant: turn / sheet", flight.turn_rate / def.turn_rate_limit(flight.speed), 0.88, 1.03)
-	_add("assistant: height in a turn (m)", absf(flight.position.y - START_HEIGHT), 0.0, 25.0)
-	var level: ControlIntent = intent(0.0, 0.0)
-	level.assist = true
-	fly(level, 5.0)
-	_add("assistant: bank after it (deg)", absf(flight.bank), 0.0, 3.0)
-
-
 ## Mass, centre of gravity and air density must act through the equations: nothing in the results is written down.
 func _loads() -> void:
 	start("mass")
-	var turn: float = _hardest_turn()
+	var lift: float = _hardest_turn()
 	start("mass + 20 %")
 	physics.sizing.mass *= 1.2
 	physics.sizing.inertia *= 1.2
 	physics.take_attitude(flight)
-	_add("mass + 20 %: turn / turn before", _hardest_turn() / turn, 0.7, 0.92)
+	_add("mass + 20 %: turn / turn before", _hardest_turn() / lift, 0.55, 0.95)
 	start("balance ahead")
 	# Centre of gravity 5 % of the chord further ahead and nobody trims: the nose falls.
-	physics.prepare(flight, true)
 	var before: float = flight.pitch
 	physics.sizing.wing_ahead -= 0.05 * physics.sizing.chord
-	var free: ControlIntent = intent(0.0, 0.0)
-	free.by_hand = true
-	fly(free, 2.0)
-	_add("balance 5 % ahead: pitch change in 2 s (deg)", flight.pitch - before, -60.0, -1.0)
-	start("altitude")
-	_place(3000.0)
-	fly(intent(0.0, 0.0), 1.0)
+	fly(intent(0.0, 0.0), 2.0)
+	_add("balance 5 % ahead: pitch change in 2 s (deg)", flight.pitch - before, -60.0, -0.5)
+	start("altitude", 0.0, 1600.0)
+	fly(intent(0.0, 0.0), DT * 2.0)
 	var high: float = physics.attack
-	start("sea level")
-	fly(intent(0.0, 0.0), 1.0)
-	_add("3000 m: angle of attack / at 300 m", high / physics.attack, 1.15, 1.6)
+	start("sea level", 0.0, 50.0)
+	fly(intent(0.0, 0.0), DT * 2.0)
+	_add("1600 m: angle of attack / at 50 m", high / physics.attack, 1.08, 1.4)
 
 
 ## The same figures with twice the simulation rate: the result may not depend on the step.
@@ -317,7 +369,7 @@ func _steps() -> void:
 
 func _figures(delta: float) -> void:
 	_fly_steps(intent(0.6, 0.0), 1.0, delta)
-	_fly_steps(intent(0.0, 0.6, 1.0), 2.0, delta)
+	_fly_steps(intent(0.0, 0.4, 1.0), 2.0, delta)
 	_fly_steps(intent(0.0, 0.0, 1.0), 3.0, delta)
 
 
@@ -328,11 +380,7 @@ func _fly_steps(controls: ControlIntent, seconds: float, delta: float) -> void:
 
 func _hardest_turn() -> float:
 	var best: Array[float] = [0.0]
-	fly(
-		intent(0.0, SegmentDynamics.BUFFET_STICK),
-		1.0,
-		func() -> void: best[0] = maxf(best[0], physics.path_turn(flight).length())
-	)
+	fly(intent(0.0, 0.6), 1.0, func() -> void: best[0] = maxf(best[0], physics.path_turn(flight).length()))
 	return best[0]
 
 
@@ -368,6 +416,8 @@ func _row(controls: ControlIntent) -> PackedStringArray:
 		physics.power,
 		physics.stall_left,
 		physics.stall_right,
+		physics.plant.thrust,
+		physics.plant.rpm(),
 	]:
 		row.append("%.4f" % value)
 	return row

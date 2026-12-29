@@ -45,7 +45,7 @@ enum Status { PROPOSED = 0, CALIBRATED = 1, QUALIFIED = 2 }
 @export_range(5.0, 45.0, 0.5, "suffix:deg") var elevator_down_deg: float = 20.0
 ## Gearing between stick and elevator: 0 = proportional, 0.5 = half as fast in the middle, full travel at the stop. It
 ## lets the same elevator be gentle in cruising flight and still strong enough to stall the wing.
-@export_range(0.0, 0.8, 0.05) var elevator_gearing: float = 0.5
+@export_range(0.0, 0.8, 0.05) var elevator_gearing: float = 0.4
 @export_range(5.0, 45.0, 0.5, "suffix:deg") var rudder_deg: float = 25.0
 @export_range(10.0, 400.0, 1.0, "suffix:deg/s") var surface_rate_deg_s: float = 110.0
 

@@ -73,6 +73,8 @@ func bind(aircraft: Aircraft, contacts: HudContacts, camera: Camera3D, gunsight:
 	altimeter.refresh()
 	switches.refresh()
 	_photograph()
+	# The gauge is higher with the row of the engine.
+	_place_corner(_insets)
 
 
 ## Lays the instruments out. `insets` = safe margins (left, top, right, bottom); the compass takes the room between
@@ -117,8 +119,8 @@ func _place_corner(insets: Vector4) -> void:
 			right - CORNER_GAP - PilotStatus.WIDTH, foot - height - switches.size.y - CORNER_GAP
 		)
 	var width: float = clampf(room * 2.0, ThrustGauge.NARROWEST, ThrustGauge.WIDEST)
-	gauge.size = Vector2(width, ThrustGauge.HEIGHT)
-	gauge.position = Vector2((size.x - width) * 0.5, foot - ThrustGauge.HEIGHT)
+	gauge.size = Vector2(width, gauge.height())
+	gauge.position = Vector2((size.x - width) * 0.5, foot - gauge.size.y)
 	status.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 	status.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	status.grow_horizontal = Control.GROW_DIRECTION_BEGIN

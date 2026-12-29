@@ -1,7 +1,7 @@
 # 17 — Flight physics of the slim version
 
-Applies to M8-83 and M8-84. Pilots of **Skies of Clans Lite on a computer** fly this model. The full version, every phone and all AI
-aircraft keep the flight of M8-78 (docs/03 §4.2). The switch is `SlimBuild.has_new_flight()`; `-- --slim` turns it on in a project run.
+Applies to M8-83 to M8-86. Pilots of **Skies of Clans Lite on a computer** fly this model; AI aircraft there keep the simple flight of M8-78 within the
+limits of the same wing and engine (§10). The full version and every phone keep the flight of M8-78 unchanged (docs/03 §4.2). The switch is `SlimBuild.has_new_flight()`; `-- --slim` turns it on in a project run.
 
 ## 1. Goal and comparison
 
@@ -21,12 +21,29 @@ M. Selig, "Modeling Full-Envelope Aerodynamics of Small UAVs in Realtime", AIAA 
 | Spin | none | grows out of stall and yaw, ends with opposite rudder and released stick |
 | Warning | none | shaking and sound of the airflow from 82 % of the critical angle |
 | Controls | rates | surfaces with travel, speed of movement and hand force that limits them above the corner speed |
-| Engine | acceleration | power lag, thrust by speed, torque, slipstream, P-factor, gyroscopic moments |
+| Engine | acceleration | power from 0 %, on and off, revolutions, blades with their own angle of attack, governor, windmilling, torque, slipstream, P-factor, gyroscopic moments |
 | Trim | none | automatic within seconds, or a trim wheel |
 | Air | wind | density by height, wind, gusts, ground effect |
 
-**Not modelled:** flaps, undercarriage and brakes on the ground (the game has no take-off or landing), engine temperature, mixture and fuel mass,
-wake turbulence, icing, black-out of the pilot, loss of single parts of the wing. AI aircraft do not use the model.
+**Still simplified or missing:**
+
+- no flaps, take-off, landing, brakes; no engine temperature, mixture or fuel; no wake turbulence, icing, black-out, loss of single parts of the wing;
+- one switch for all engines of an aircraft, no failure of a single engine;
+- a propeller is one blade element at 75 % of the radius; a jet is an idle, a lag and a windmill, not a compressor map;
+- speeds are those of the game sheet and of the owner's specification: the Mustang flies 331 km/h at most, the real one about 700;
+- AI aircraft are a point mass with real limits of turn, speed and climb; the change between height bands is a curve, not a flown manoeuvre;
+- the moments of inertia come from statistics of built aircraft, not from the specification (§8).
+
+**Rework (M8-86, owner decision 2026-12-29 22:04).** The owner flew the model of M8-84 and refused it: the aircraft fell to a side at the top of a loop, the
+power did not begin at nothing, the engine could not be stopped, the propeller turned the same at every speed, and the turns of the game were still there.
+Since then there is one scale, the real one; the fast turns of the game are forbidden in this version, for opponents as well.
+
+Causes of the fall at the top of a loop, all three faults of the model and not of the pilot:
+
+1. The side force of the propeller disc (P-factor) grew without a limit with the angle of attack and turned the nose. It is capped now (`CROSS_FLOW`).
+2. The wing gave up at once and one half before the other. The flow separates over a range of angles now (`stall_width_deg`, 9 to 16 deg by type), the lift moves aft with it
+   (`STALL_SHIFT`), so that the nose drops instead of a wing.
+3. The end of the way of a key, mouse or gamepad was full elevator, deep in the stall. It is 62 % now (`ControlIntent.PULL_BY_HAND`), all of it with the pedals.
 
 ## 2. Layers
 
@@ -43,22 +60,31 @@ Invariants:
 
 1. Stick and assistant move control surfaces only. No code sets attitude, rates or path.
 2. Dynamic pressure enters once, in the forces. The stick is not scaled with it; `_hand()` limits travel by hinge moment.
-3. The complete state is `pack()` (13 numbers) with heading, pitch and bank. Equal state and intents give equal flight, which replays and
+3. The complete state is `pack()` (16 numbers, of which 5 belong to the engine) with heading, pitch and bank. Equal state and intents give equal flight, which replays and
    duels need. Gusts are a function of the place.
 4. The flight of the full version stays identical to the bit: values shared through `AirframeDynamics` keep 64 bits (no `Vector2`). Compare the hashes of
    `tools/smoke_missions.tscn` before and after a change of the base class.
 5. State stays finite: `_limit_air` restarts a broken state and reports it.
 
-## 3. Airframes and sizing
+## 3. Airframes, sizing, engine
 
 `AirframeDef` (`content/airframes/*.tres`, field `airframe` of `AircraftDef`) holds what can be measured on an aircraft: spans, areas, arms, travel of the
-surfaces, propeller. `AirframeSizing` solves mass, drag, thrust, inertia and aileron power from the performance sheet, so that the equations give the
-sheet back. A balance change of a speed or a turn rate therefore needs no change of an airframe. The results are masses that fit the slow, tight
-flight of the game and are **not** the masses of real aircraft.
+surfaces, propeller, width of the stall. `FlightProfileDef` (§8) holds mass, inertia, polar and derivatives. `AirframeSizing` joins both: power is what holds the top
+speed of the sheet against the drag. A change of a speed in the sheet therefore needs no change of an airframe, only a new run of the profiles.
 
-- Mass: the wing at its critical angle carries the hardest turn of the sheet at cruising speed.
-- Drag and power: full power holds the top speed and accelerates at cruising speed as the sheet says.
-- Ailerons: full travel at cruising speed gives the roll rate of the sheet.
+`PowerPlant` (`src/flight/power_plant.gd`) is the engine with its propeller or turbine. State: revolutions, blade angle or spin, inflow, power, ignition.
+
+| Part | Model |
+|---|---|
+| Lever | 0 to 100 % power. 0 = idle: the engine turns and gives no useful thrust |
+| Blades | lift and drag from their own angle of attack, with inflow of the disc; they stall like a wing |
+| Governor | holds the revolutions that belong to the lever by turning the blades; a fixed propeller has none |
+| Revolutions | torque of the engine minus torque of the blades and friction, over the moment of inertia of the shaft |
+| Engine off | the wind turns the propeller, faster in a dive; it brakes. With several engines the blades feather |
+| Start | about 1.6 s with the starter (jet 3.5 s), then the power of the lever |
+| Effects on the aircraft | torque on the body, gyroscopic moment, slipstream on tail and rudder, side force of the disc |
+
+Without power every aircraft glides 5.5 to 10.2 m for a metre of height.
 
 ## 4. Levels of help
 
@@ -70,11 +96,12 @@ off, whatever the settings, the training or the key E say:
 - no automatic pull-up, no autopilot at the edge of the area: the edge only warns and is a wall; no lid that levels the nose above the ceiling
   (`ZOOM_ROOM`), there the engine fades out and the aircraft falls back;
 - the mouse does not call the assistant. The pointer is the stick and is taken hold of near the middle of the screen; a key takes over again;
-- the turns are those of the game (§3), not the real scale of §8, so that only the helpers differ from the flight before;
+- the helpers come back one by one when the owner accepts the physics (decision 2026-12-29 22:04);
 - the settings and pause menu hide the two rows without effect; duels between games with and without helpers are refused (bit `0x40`).
 
-Not a helper and still there: aim assist and automatic fire of the guns (own settings), the smoothing of keys, and that a key alone pulls 78 % of the
-elevator, short of the stall; with a rudder key it pulls all of it.
+Not a helper and still there: aim assist and automatic fire of the guns (own settings), the smoothing of keys, and the rule of the pull: the end of the way of every device
+pulls 62 % of the elevator (`ControlIntent.PULL_BY_HAND`), with the pedals pressed all of it. No device pushes back as a real stick does; without the rule every loop ends in a stall.
+A pull at cruising speed can still stall the wing.
 
 The rest of this section describes the helpers for the time they are on.
 
@@ -87,7 +114,7 @@ One physics, three levels (`controls/flight_assist`; key E, pause menu, Settings
 | Feet in a turn | automatic | automatic until the pilot uses the rudder | pilot |
 | Torque of the engine | held | trimmed away in 2.5 s | tabs fit cruising power only |
 | Over the critical angle | prevented | possible | possible |
-| Scale (M8-84) | game (§3) | game (§3) | real (§8) |
+| Scale (M8-86) | real | real | real |
 
 `auto` is Arcade with touch or mouse steering and Assisted otherwise. In every level the autopilot takes over for a turn back at the edge of the area
 and, with the automatic pull-up on, to end a dive (M8-80).
@@ -109,9 +136,11 @@ The dead zone of the two axes of a stick is one circle, so that a small diagonal
 both. Damaged values (not finite) count as zero. The mouse always flies with the assistant and has its own virtual stick. Touch is not concerned.
 
 Example of the specification for a single axis:
-`d` 3 %, `e` 35 %, half way gives 35.5 %. Keys ramp up and return with the setting "smoothness of the controls". A key knows only full travel, so
-alone it pulls to the edge of the buffet; together with a rudder key it pulls all the way, which stalls the wing and starts a spin. The stick does the
-same in the last tenth of its way. A third axis is taken for the twist of a flight stick once it was seen near its middle.
+`d` 3 %, `e` 35 %, half way gives 35.5 %. Keys ramp up and return with the setting "smoothness of the controls". The end of the way pulls 62 % of
+the elevator (§4); together with the rudder it pulls all the way, which stalls the wing and starts a spin. A third axis is taken for the twist of a flight stick once it was seen near its middle.
+
+**Engine:** `+` and `-` (or the lever of a stick) set the power between 0 and 100 %, key `I` (`InputActions.ENGINE`, button 11 of a flight stick) stops and starts
+the engines. A gamepad has no button left for it.
 
 **Spin recovery:** release the stick, rudder against the rotation, pull out gently when the speed is back.
 
@@ -133,57 +162,46 @@ same in the last tenth of its way. A third axis is taken for the twist of a flig
 godot --headless --path . -s tools/flight_report.gd -- [--aircraft blue_fighter_t1,...] [--csv DIR] [--all]
 ```
 
-| Test | Requirement |
+| Test, all by hand | Requirement |
 |---|---|
-| Level flight, hands off, 20 s | height within 4 m, speed within 3 % |
-| Full power / lever back | top speed within 5 %; slowest speed 0.90 to 1.12 of the sheet, no separated flow |
-| Step of the ailerons | roll rate within 15 % of the sheet |
-| Step of the elevator | turn 0.75 to 1.15 of the sheet, load factor up to the limit of the wing |
-| Stick released | roll below 6 deg/s after 2 s |
-| Step of the rudder | slip 4 to 22 deg, bank follows |
-| Stall and spin | separated flow, one wing deeper than the other, recovery within 2.5 s and 500 m |
-| Simulation, hands off 30 s; trim | speed within 10 %; nose follows the wheel |
-| Assistant in a full turn | turn 0.88 to 1.03 of the sheet (the biplanes reach 0.89 to 0.94, limited by the safe angle; all others 0.95 or more), no separated flow, height within 25 m |
-| Mass + 20 % | turn 0.70 to 0.92 of the turn before |
-| Centre of gravity 5 % ahead | nose falls without trim |
-| 3000 m against 300 m | larger angle of attack |
+| Hands off, 20 s | height within 30 m, speed within 7 %, bank below 6 deg |
+| Ailerons, elevator, rudder | roll, turn (5 to 45 deg/s), slip and the bank that follows; load factor 0.6 to 1.15 of the limit of the wing |
+| Stick released | the roll ends |
+| Loop from top speed, stick back, feet off the pedals | the circle closes; wing at the top within 12 deg, axis turned by less than 14 deg (19 of 30 types; bombers and the other heavy or slow ones have no power for a loop) |
+| Lever at zero | 0 % power |
+| Engine off | the propeller brakes; glide 4 to 25 m for a metre of height, above the stalling speed |
+| Engine on again | runs within 8 s, power of before within 5 % |
+| Revolutions | full power above idle; without engine, faster at a higher speed |
+| Stall and spin | separated flow, rotation to the side of the rudder, recovery within 5 s and 700 m |
+| Trim wheel, mass + 20 %, balance 5 % ahead, 1600 m of height | each moves the aircraft as it should |
 | Half the time step | place after 6 s of figures within 8 m |
+
+**Result of 2026-12-29:** 856 values of 30 aircraft, 0 out of range. In a loop flown without rudder the wing tilts by up to 7 deg and the axis turns by up to 8 deg: that is the torque of the
+propeller, and the rudder corrects it.
 
 `--csv` writes telemetry of every tick (`FlightValidation.COLUMNS`: time, step, mass, place, attitude, airspeed, angles, rates, raw stick, surfaces, load, power,
 separated flow). The ranges check the model against the sheet of the game, **not** against measurements of real aircraft or of IL-2.
-Unit tests: `tests/unit/flight/test_segment_dynamics.gd`, `tests/unit/data/test_airframe_def.gd`, `tests/unit/input/test_pilot_stick.gd`.
+Unit tests: `tests/unit/flight/test_segment_dynamics.gd`, `test_power_plant.gd`, `test_flight_envelope.gd`, `test_real_scale.gd`, `tests/unit/data/test_airframe_def.gd`, `tests/unit/input/test_pilot_stick.gd`.
 
-## 8. Real scale of the level Simulation (M8-84)
+## 8. Real scale (M8-84, M8-86)
 
-Owner's specification "FDM 6DoF" (TDD 1.0) with 30 balance profiles. Its open decision **D-FDM-01** asks whether the tight turns of the game (82 deg/s
-at 64 m/s need 9.4 g) or turns that fit gravity are right. The recommendation there is taken: gravity rules in Simulation; Arcade and
-Assisted keep the game. The owner has not confirmed this reading in so many words.
+Owner's specification "FDM 6DoF" (TDD 1.0) with 30 balance profiles. Its open decision **D-FDM-01** asked whether the tight turns of the game (82 deg/s
+at 64 m/s need 9.4 g) or turns that fit gravity are right. **Decided by the owner on 2026-12-29 22:04: only realistic turns.** The game scale is gone from this version.
 
 `FlightProfileDef` (`content/flight/profiles/<aircraft>.tres`, field `flight_profile` of `AircraftDef`) holds span, aspect ratio, mass, moments of inertia, polar,
-derivatives, travel and speed of the surfaces, power lag. `AirframeSizing` sizes the same segments from it that the game scale uses, so there is one solver
-and one set of failure modes. Crewed aircraft have exactly one profile, drones have none.
+derivatives, travel and speed of the surfaces. Crewed aircraft have exactly one profile, drones have none.
 
-| | Game scale | Real scale |
-|---|---|---|
-| Sustained turn of a light fighter | about 80 deg/s | about 11 deg/s |
-| Slowest speed | held by the engine | a stall |
-| Lever | speed | idle, power for cruising, full power; speed follows |
-| Air brake, limit by hand force | yes | no |
-| Climb | climb rate of the sheet | spare power |
+A light fighter turns at about 13 deg/s at cruising speed. There is no air brake and no lowest speed that the engine holds: an aircraft that gets slow stalls.
 
 Rules that are not obvious:
 
 - **Calibration.** `tools/gen_flight_profiles.gd` takes the numbers of the specification and solves the three control derivatives from its own step cases F04 to F06, because
   the printed derivatives and the printed answers do not agree. Status `CALIBRATED`; `QUALIFIED` is left for the owner's decision. `-- --check` compares.
-- **Gearing of the elevator** 0.5: the answer to a quarter of the stick (F05) and enough elevator to stall (F03) do not fit on one straight line.
+- **Gearing of the elevator** 0.4, with six heavy types 0.5: the answer to a quarter of the stick (F05) and enough elevator to stall (F03) do not fit on one straight line.
+- **Moments of inertia** come from radii of gyration of built aircraft (Raymer), not from the specification: there the inertia in roll was 1.6 to 4 times that of a real aircraft
+  of this size, so that a roll began late and went on for long. The yaw inertia stays below the sum of the other two, as in every real body.
 - **Tabs.** Tailplane and rudder are trimmed for cruising power, so that the hands-off aircraft flies straight.
 - **Critical angle.** `lift_max` belongs to the trimmed aircraft, therefore the wing alone stalls a little earlier than `lift_max / lift_slope`.
-- **Changing the level in flight** changes mass and feel at once; speed, place and attitude stay. A new life begins at the game scale and takes the level
-  with the first tick.
-
-**Consequence for play.** AI aircraft still turn at the rates of the game. A pilot in Simulation loses every turning fight and has to use speed and
-height. The missions are balanced for Arcade and Assisted, not for Simulation.
-
 ## 9. Qualification cases
 
 ```
@@ -201,41 +219,11 @@ undecided, 3 the tool failed. The reference numbers come from the specification;
 clans) still gained speed, Blue Scout T3 114 of 126 m/s; it follows from mass and thrust in the specification itself. Range (5 %) and limit of the acceleration are unchanged.
 `--full-speed-seconds 90` flies the original case.
 
-## 10. Missions of the slim version
+## 10. Opponents and missions
 
-`PROBE_ARGS="-- --slim" python3 tools/balance_qualify.py missions --cells recommended`, scripted pilot in Arcade, criterion Q2 of docs/16.
+`FlightEnvelope` gives every AI aircraft of this version the limits of its own wing and engine: fastest turn by the lift (at most 5.5 g), change of speed by thrust minus drag
+with the drag of the turn, bank of a clean turn. A T1 fighter turns 27 deg/s at most and about 15 deg/s for long, where the sheet of the game says 82. The full version has no envelope.
 
-**Result of 2026-12-29:** 22 of 24 missions PASS.
-
-| Mission | Aircraft | Won | Interval | Median | Verdict |
-|---|---|---|---|---|---|
-| M01 | `blue_scout_t1` | 8/8 | 68-100 % | 32 s | PASS |
-| M02 | `blue_fighter_t1` | 9/10 | 60-98 % | 130 s | PASS |
-| M03 | `blue_bomber_t1` | 8/8 | 68-100 % | 188 s | PASS |
-| M04 | `blue_bomber_t1` | 8/8 | 68-100 % | 359 s | PASS |
-| M05 | `blue_fighter_t1` | 25/40 | 47-76 % | 86 s | UNDECIDED |
-| M06 | `blue_fighter_t2` | 8/8 | 68-100 % | 120 s | PASS |
-| M07 | `blue_scout_t2` | 8/8 | 68-100 % | 65 s | PASS |
-| M08 | `blue_bomber_t2` | 8/8 | 68-100 % | 384 s | PASS |
-| M09 | `blue_fighter_t2` | 8/8 | 68-100 % | 239 s | PASS |
-| M10 | `blue_bomber_t2` | 8/8 | 68-100 % | 190 s | PASS |
-| M11 | `blue_scout_t3` | 8/8 | 68-100 % | 68 s | PASS |
-| M12 | `blue_fighter_t3` | 18/24 | 55-88 % | 553 s | PASS |
-| M13 | `blue_fighter_t3` | 8/8 | 68-100 % | 264 s | PASS |
-| M14 | `blue_bomber_t2` | 8/8 | 68-100 % | 273 s | PASS |
-| M15 | `blue_fighter_t3` | 13/25 | 33-70 % | 89 s | FAIL |
-| M16 | `blue_scout_t3` | 8/8 | 68-100 % | 105 s | PASS |
-| M17 | `blue_bomber_t3` | 8/8 | 68-100 % | 211 s | PASS |
-| M18 | `blue_fighter_t3` | 11/13 | 58-96 % | 291 s | PASS |
-| M19 | `blue_bomber_t3` | 8/8 | 68-100 % | 220 s | PASS |
-| M20 | `blue_bomber_t3` | 8/8 | 68-100 % | 565 s | PASS |
-| M21 | `blue_bomber_t1` | 8/8 | 68-100 % | 424 s | PASS |
-| M22 | `blue_fighter_t2` | 8/8 | 68-100 % | 166 s | PASS |
-| M23 | `blue_bomber_t2` | 8/8 | 68-100 % | 355 s | PASS |
-| M24 | `blue_scout_t3` | 8/8 | 68-100 % | 96 s | PASS |
-
-M05 and M15 miss the criterion on **both** flights. The same seeds on the flight of M8-78: M05 29/40 (new 25/40), M15 12/25 (new 13/25). The difference between the flights is
-within chance; the missions got harder than in docs/16 §4 before this work, in the full version too. Changing them is a separate balance decision.
-
-The first run failed M05 (1 of 6) and M12 (9 of 19): the autopilot trimmed the elevator as if the aircraft flew level, which cost 7 to 16 % of every banked turn.
-It now uses the share of the weight that acts against the lift, damps the yaw of the entry and keeps back some angle of attack while it rolls.
+**The missions are not balanced for this.** `PROBE_ARGS="-- --slim" tools/run_mission_probes.sh`, 2026-12-29: the scripted pilot, made for the fast turns, wins 5 of the 23 probes that ran
+within the time (M01, M05, M07, M11, M16). Most others end at the time limit or lose what they should protect. The table of M8-84 (22 of 24 won) belonged to the fast
+turns and is void. Time limits, waves and the scripted pilot are to be set anew after the owner has accepted the physics; until then free flight, the training and Dogfight show the physics best.

@@ -6,7 +6,9 @@ extends RefCounted
 
 const BYTES: int = 68
 ## With the segment physics (M8-83): its state and the trim take the place of the four values that follow from them.
-const SEGMENT_BYTES: int = BYTES - 16 + 36
+## A pilot of the segment physics never changes the band by itself, so the progress of that needs only a half float:
+## two aircraft just fit into one packet.
+const SEGMENT_BYTES: int = BYTES - 16 - 2 + 42
 const STEER_SCALE: float = 127.0
 ## Sanity limits for received values; real limits are far below.
 const MAX_COORDINATE: float = 100000.0
@@ -67,7 +69,10 @@ func write(buffer: StreamPeerBuffer) -> void:
 	if not with_segments:
 		buffer.put_float(motion.turn_rate)
 		buffer.put_float(motion.vertical_speed)
-	buffer.put_float(motion.band_transition)
+	if with_segments:
+		buffer.put_half(motion.band_transition)
+	else:
+		buffer.put_float(motion.band_transition)
 	buffer.put_float(motion.anchor_height)
 	buffer.put_float(motion.pitch)
 	buffer.put_float(motion.bank)
@@ -90,7 +95,7 @@ func write(buffer: StreamPeerBuffer) -> void:
 	buffer.put_u8(int(is_firing) | int(has_assist) << 1 | int(with_segments and is_by_hand) << 2)
 
 
-## 36 bytes: velocity and rates in full, controls and power as half floats, shares and trim as bytes.
+## 42 bytes: velocity and rates in full, controls and engine as half floats, shares and trim as bytes.
 func _write_segments(buffer: StreamPeerBuffer) -> void:
 	var s: PackedFloat32Array = motion.segments
 	if s.size() != SegmentDynamics.STATE_SIZE:
@@ -98,9 +103,9 @@ func _write_segments(buffer: StreamPeerBuffer) -> void:
 		s.resize(SegmentDynamics.STATE_SIZE)
 	for i: int in 6:
 		buffer.put_float(s[i])
-	for i: int in range(6, 10):
+	for i: int in range(6, 13):
 		buffer.put_half(s[i])
-	for i: int in range(10, 13):
+	for i: int in range(13, 16):
 		buffer.put_u8(roundi(clampf(s[i], 0.0, 1.0) * 255.0))
 	buffer.put_8(roundi(clampf(trim, -1.0, 1.0) * STEER_SCALE))
 
@@ -109,9 +114,9 @@ func _read_segments(buffer: StreamPeerBuffer) -> void:
 	var s: PackedFloat32Array = PackedFloat32Array()
 	for i: int in 6:
 		s.append(buffer.get_float())
-	for i: int in range(6, 10):
+	for i: int in range(6, 13):
 		s.append(buffer.get_half())
-	for i: int in range(10, 13):
+	for i: int in range(13, 16):
 		s.append(buffer.get_u8() / 255.0)
 	motion.segments = s
 	motion.vertical_speed = s[1]
@@ -129,7 +134,7 @@ func read(buffer: StreamPeerBuffer) -> bool:
 	if not with_segments:
 		motion.turn_rate = buffer.get_float()
 		motion.vertical_speed = buffer.get_float()
-	motion.band_transition = buffer.get_float()
+	motion.band_transition = buffer.get_half() if with_segments else buffer.get_float()
 	motion.anchor_height = buffer.get_float()
 	motion.pitch = buffer.get_float()
 	motion.bank = buffer.get_float()

@@ -78,18 +78,19 @@ var yaw: float              # rudder: -1 = left .. +1 = right (pilots only)
 var assist: bool            # the flight assistant flies what the stick asks for; false = the stick is ailerons and elevator
 var by_hand: bool           # slim version: nothing is trimmed for the pilot either (docs/17 §4)
 var trim: float             # trim wheel, only with by_hand
+var engine_switch: bool     # slim version: stop or start the engines (edge-triggered)
 var next_target: bool       # aim at the next target (edge-triggered)
 var altitude_request: int   # AI pilots: -1 / +1 = one whole band down / up (edge-triggered)
 var special: bool           # role ability (camera / flares / bomb release)
 ```
 Produced once per physics tick by the active `InputSource` (touch, gamepad, keyboard, AI, replay).
 AI pilots and the replay system implement the **same** interface → AI and tests reuse the flight code.
-Replay record: `[steer.x, steer.y, buttons, altitude_request, pitch, yaw]`; assistant off and next target are in the buttons (bits 64 and 128; 8, 16 and 32 were the loop and the rolls before M8-78). Records of four (before M8-10) or five values still play. With `by_hand` (bit 256) a seventh value holds the trim (M8-83).
+Replay record: `[steer.x, steer.y, buttons, altitude_request, pitch, yaw]`; assistant off and next target are in the buttons (bits 64 and 128; 8, 16 and 32 were the loop and the rolls before M8-78). Records of four (before M8-10) or five values still play. With `by_hand` (bit 256) a seventh value holds the trim (M8-83); bit 512 is the switch of the engine (M8-86).
 
 ### 4.2 FlightModel
 - Inputs: `AircraftDef`, `ControlIntent`, `delta` (fixed).
 - State: `position: Vector3`, `heading: float`, `speed: float`, `bank: float`, `band: AltitudeBand`, `band_transition: float`, `vertical_speed`, `anchor_height`, with a pilot also `pitch`, `roll_rate` and `pull_rate`. `FlightMotion` holds the complete state (`FlightMotion.of(flight)`, `set_motion(motion)`): models with equal state and intents stay equal.
-- Pilots in the slim version on computers (M8-83): `SegmentDynamics`, a rigid body with six degrees of freedom, takes the place of the point mass; `FlightMotion.segments` carries its state. Contract, levels and validation: [17-flight-physics.md](17-flight-physics.md).
+- Pilots in the slim version on computers (M8-83): `SegmentDynamics`, a rigid body with six degrees of freedom, takes the place of the point mass; `FlightMotion.segments` carries its state. Engine and propeller are its `PowerPlant`; AI aircraft there get the limits of `FlightEnvelope` (M8-86). Contract, levels and validation: [17-flight-physics.md](17-flight-physics.md).
 - Invariants: `speed` inside `speed_limits()` (AI: `def.min_speed .. def.max_speed`); `|turn_rate| <= def.max_turn_rate * f(speed)`; a requested band change starts only when `band_transition == 0`; the height stays between the heights of `min_band` and `max_band` for AI; aircraft stays inside mission bounds (soft push-back + warning, then hard clamp).
 
 - Collisions (M8-36). Data: `CollisionMapDef` (`collision.tres` beside every `map.tscn`, written by `tools/gen_collision_maps.gd` from the map's meshes) holds `ground` (the surface), `flight_floor` (lowest height for guarded aircraft, clear of hills, buildings and tall trees) and the obstacles: `ObstacleShapeDef` rasters (lowest and highest solid height per cell) with their places. Run the tool again after a change to a map or a prop; CI checks it.

@@ -1159,3 +1159,20 @@ for now and deliver a new package. Slim version on computers only; the full vers
 - [x] The full version flies bit for bit as before.
 - [x] One switch brings the helpers back; their tests still run.
 - [ ] The owner flies it and says what is wrong with the physics itself.
+
+## [M8-86] Slim version: flight physics from the ground up
+labels: type:feature, area:flight, prio:P1, size:L
+depends: M8-85
+
+**Scope:** Owner decision 2026-12-29 22:04 after flying M8-85: rework the physics. A loop stays on its axis; the flight is smooth; power begins at 0, the engine
+can be stopped and the aircraft glides; the propeller turns as engine and airspeed say; the fast turns of the game are forbidden; no helpers until the owner accepts
+the physics. Slim version on computers only; the full version and Android stay as they are.
+
+**Acceptance criteria**
+- [x] A loop from top speed with the stick held back closes on the heading it began with (within 14 deg without rudder), in the test stand and in a running mission.
+- [x] Lever at zero = 0 % power. Key I stops the engines, every aircraft glides without a stall, and the engine starts again.
+- [x] Revolutions follow power and airspeed; propeller, sound and gauge show them.
+- [x] No aircraft, flown by a person or by the AI, turns faster than its wing allows.
+- [x] Every type leaves a spin with the rudder against it; 530 of 530 cases of the owner's specification pass.
+- [x] The full version flies bit for bit as before (27 mission hashes).
+- [ ] The owner flies it and accepts the physics; then the helpers come back one by one and the missions get new times.

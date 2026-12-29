@@ -288,7 +288,10 @@ func _physics_process(delta: float) -> void:
 
 
 func _process(delta: float) -> void:
-	if definition.cruise_speed > 0.0:
+	var plant: PowerPlant = flight.airframe.power_plant() if flight.airframe != null else null
+	if plant != null:
+		visual.show_engine(plant)
+	elif definition.cruise_speed > 0.0:
 		visual.set_speed_ratio(flight.speed / definition.cruise_speed)
 	mounts.set_remaining(secondary_ammo_left())
 	mounts.update(delta)

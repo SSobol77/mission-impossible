@@ -11,9 +11,8 @@ extends RefCounted
 
 const FLIGHT_STICK: StickCurveDef = preload("res://content/input/flight_stick.tres")
 const GAMEPAD: StickCurveDef = preload("res://content/input/gamepad.tres")
-## Most pull of a key, with the trim of the assistant and entirely by hand.
+## Most pull of a key with the trim of the assistant.
 const KEY_PULL: float = 0.9
-const KEY_PULL_BY_HAND: float = 0.78
 ## Way of the trim wheel per second.
 const TRIM_RATE: float = 0.4
 ## Rudder keys move the pedals this much slower than the others the stick.
@@ -54,8 +53,10 @@ func apply(intent: ControlIntent, delta: float) -> void:
 	wanted.x = raw.x if _keyed[0] else hand.x
 	wanted.y = raw.y if _keyed[1] else hand.y
 	wanted.z = raw.z if _keyed[2] else curve.shape_pedals(raw.z)
-	if _keyed[0] and wanted.z == 0.0 and not intent.assist:
-		wanted.x = minf(wanted.x, KEY_PULL_BY_HAND if intent.by_hand else KEY_PULL)
+	if intent.by_hand:
+		wanted.x = ControlIntent.pull_by_hand(wanted.x, wanted.z)
+	elif _keyed[0] and wanted.z == 0.0 and not intent.assist:
+		wanted.x = minf(wanted.x, KEY_PULL)
 	_smooth(intent, wanted, curve, delta)
 	trim = clampf(trim + _axis(InputActions.TRIM_DOWN, InputActions.TRIM_UP) * TRIM_RATE * delta, -1.0, 1.0)
 	intent.trim = trim if intent.by_hand else 0.0

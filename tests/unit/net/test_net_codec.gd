@@ -134,6 +134,12 @@ func test_segment_flight_travels_with_its_whole_state() -> void:
 	assert_float(received.blue.trim).is_equal(-1.0)
 	assert_bool(received.blue.is_by_hand).is_true()
 	assert_array(NetCodec.encode(received)).is_equal(bytes)
+	# The switch of the engine travels with the steering of its tick.
+	var input: NetMessage.InputFrame = _samples()[5] as NetMessage.InputFrame
+	input.intents[1].engine_switch = true
+	var steering: NetMessage.InputFrame = NetCodec.decode(NetCodec.encode(input)) as NetMessage.InputFrame
+	for i: int in 3:
+		assert_bool(steering.intents[i].engine_switch).is_equal(i == 1)
 	snapshot.blue.motion.segments[2] = NAN
 	assert_object(NetCodec.decode(NetCodec.encode(snapshot))).is_null()
 

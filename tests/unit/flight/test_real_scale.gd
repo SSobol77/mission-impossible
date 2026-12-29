@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
-## Real scale of the level "Simulation" (M8-84, docs/17-flight-physics.md §8). The 530 cases of the specification run in
-## `tools/flight_qualify.py`; here are the contracts and one aircraft of every engine kind.
+## Real scale of the segment physics (M8-84, M8-86, docs/17-flight-physics.md §8). The 530 cases of the specification
+## run in `tools/flight_qualify.py`; here are the contracts and one aircraft of every engine kind.
 extends GdUnitTestSuite
 
 const DT: float = 1.0 / 60.0
@@ -14,37 +14,26 @@ func _physics(flight: FlightModel) -> SegmentDynamics:
 	return flight.airframe as SegmentDynamics
 
 
-func test_only_simulation_flies_the_real_scale() -> void:
+func test_every_level_of_help_flies_the_same_real_aircraft() -> void:
 	var flight: FlightModel = _flight("blue_fighter_t1")
-	var arcade: ControlIntent = ControlIntent.new()
-	arcade.assist = true
-	var assisted: ControlIntent = ControlIntent.new()
-	assisted.assist = false
-	flight.step(arcade, DT)
-	assert_bool(_physics(flight).is_real_scale).is_false()
-	flight.step(assisted, DT)
-	assert_bool(_physics(flight).is_real_scale).is_false()
-	flight.step(FlightRig.manual(0.0, 0.0), DT)
-	assert_bool(_physics(flight).is_real_scale).is_true()
-	assert_float(_physics(flight).sizing.mass).is_equal_approx(2514.68, 0.01)
-	flight.step(arcade, DT)
-	assert_bool(_physics(flight).is_real_scale).is_false()
+	for is_assisted: bool in [true, false]:
+		var intent: ControlIntent = ControlIntent.new()
+		intent.assist = is_assisted
+		flight.step(intent, DT)
+		assert_float(_physics(flight).sizing.mass).is_equal_approx(2514.68, 0.01)
 
 
-func test_the_change_of_scale_moves_nothing() -> void:
-	var flight: FlightModel = _flight("blue_fighter_t1")
-	var arcade: ControlIntent = ControlIntent.new()
-	arcade.assist = true
-	arcade.steer.x = 0.4
-	for i: int in 120:
-		flight.step(arcade, DT)
-	var speed: float = flight.speed
-	var bank: float = flight.bank
-	var place: Vector3 = flight.position
-	flight.step(FlightRig.manual(0.4, 0.2), DT)
-	assert_float(flight.speed).is_equal_approx(speed, 0.5)
-	assert_float(flight.bank).is_equal_approx(bank, 3.0)
-	assert_float(flight.position.distance_to(place)).is_less(speed * DT * 1.1)
+func test_no_aircraft_turns_as_fast_as_the_arcade_flight() -> void:
+	for id: String in ["blue_fighter_t1", "blue_biplane_t1", "red_goshawk_t1", "red_fighter_t3"]:
+		var rig: FlightRig = FlightRig.new(FlightCases.definition(id))
+		var most: Array[float] = [0.0]
+		rig.fly(
+			FlightRig.manual(0.0, 1.0),
+			2.0,
+			func() -> void: most[0] = maxf(most[0], rad_to_deg(rig.physics.path_turn(rig.flight).length()))
+		)
+		assert_float(most[0]).is_between(5.0, 40.0)
+		assert_float(most[0]).is_less(rig.def.turn_rate_limit(rig.def.cruise_speed) * 0.5)
 
 
 func test_hands_off_it_flies_straight_and_level() -> void:
@@ -56,13 +45,14 @@ func test_hands_off_it_flies_straight_and_level() -> void:
 		assert_float(absf(rig.flight.bank)).is_less(3.0)
 
 
-func test_a_new_life_starts_in_the_scale_of_the_game() -> void:
+func test_a_new_life_starts_like_a_new_aircraft() -> void:
 	var flight: FlightModel = _flight("red_scout_t2")
-	flight.step(FlightRig.manual(0.3, 0.3), DT)
-	assert_bool(_physics(flight).is_real_scale).is_true()
+	for i: int in 60:
+		flight.step(FlightRig.manual(0.3, 0.3), DT)
 	flight.reset(Vector2(120.0, -40.0), 30.0)
-	assert_bool(_physics(flight).is_real_scale).is_false()
-	assert_bool(FlightMotion.of(flight).matches(FlightMotion.of(_flight("red_scout_t2")), 0.0)).is_true()
+	var fresh: FlightModel = _flight("red_scout_t2")
+	fresh.reset(Vector2(120.0, -40.0), 30.0)
+	assert_bool(FlightMotion.of(flight).matches(FlightMotion.of(fresh), 0.0)).is_true()
 
 
 func test_an_incomplete_state_is_recognised() -> void:

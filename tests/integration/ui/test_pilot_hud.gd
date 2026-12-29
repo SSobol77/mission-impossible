@@ -19,6 +19,7 @@ func before_test() -> void:
 
 func after_test() -> void:
 	Settings.set_value(&"controls", &"flight_view", FlightView.BEHIND)
+	SlimBuild.forces_new_flight = false
 
 
 func _open(scene: String) -> void:
@@ -207,6 +208,22 @@ func test_instruments_show_the_values_of_the_aircraft() -> void:
 	assert_float(ThrustGauge.bar_x(0.0, 400.0)).is_equal(ThrustGauge.PAD)
 	assert_float(ThrustGauge.bar_x(0.5, 400.0)).is_equal(200.0)
 	assert_float(ThrustGauge.bar_x(2.0, 400.0)).is_equal(400.0 - ThrustGauge.PAD)
+
+
+func test_power_and_engine_of_the_segment_flight() -> void:
+	SlimBuild.forces_new_flight = true
+	_open(TEST_FLIGHT)
+	var gauge: ThrustGauge = (_sandbox.get_node(^"CombatHud") as CombatHud).pilot_hud.gauge
+	var plant: PowerPlant = _sandbox.aircraft.flight.airframe.power_plant()
+	_sandbox.aircraft.set_physics_process(false)
+	gauge.refresh()
+	assert_str(gauge.thrust_text()).starts_with("POWER")
+	assert_str(ThrustGauge.state_of(plant)).starts_with(tr("HUD_ENGINE_ON"))
+	plant.toggle()
+	assert_str(ThrustGauge.state_of(plant)).starts_with(tr("HUD_ENGINE_OFF"))
+	plant.toggle()
+	assert_str(ThrustGauge.state_of(plant)).starts_with(tr("HUD_ENGINE_START"))
+	assert_float(gauge.height()).is_greater(0.0)
 
 
 func test_places_of_the_instruments_on_wide_and_narrow_screens() -> void:

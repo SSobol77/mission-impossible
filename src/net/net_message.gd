@@ -144,8 +144,8 @@ class InputFrame:
 
 	const MAX_INTENTS: int = 8
 	const INTENT_BYTES: int = 5
-	## Trim wheel, sent only with the segment physics (M8-83).
-	const TRIM_BYTES: int = 1
+	## Trim wheel and engine switch, sent only with the segment physics (M8-83, M8-86).
+	const SEGMENT_BYTES: int = 2
 	const BY_HAND: int = 8
 	const STEER_SCALE: float = 127.0
 	const ALTITUDE_SHIFT: int = 4
@@ -160,7 +160,7 @@ class InputFrame:
 		return Type.INPUT
 
 	func accepts_size(size: int, buffer: StreamPeerBuffer) -> bool:
-		var each: int = INTENT_BYTES + (TRIM_BYTES if SlimBuild.has_new_flight() else 0)
+		var each: int = INTENT_BYTES + (SEGMENT_BYTES if SlimBuild.has_new_flight() else 0)
 		if size < 5 + each:
 			return false
 		var start: int = buffer.get_position()
@@ -182,6 +182,7 @@ class InputFrame:
 			buffer.put_u8(_buttons(intent) | (intent.altitude_request + 1) << ALTITUDE_SHIFT)
 			if SlimBuild.has_new_flight():
 				buffer.put_8(roundi(intent.trim * STEER_SCALE))
+				buffer.put_u8(int(intent.engine_switch))
 
 	func read(buffer: StreamPeerBuffer) -> bool:
 		newest_tick = buffer.get_u32()
@@ -203,6 +204,10 @@ class InputFrame:
 			if SlimBuild.has_new_flight():
 				intent.by_hand = (bits & BY_HAND) != 0
 				intent.trim = buffer.get_8() / STEER_SCALE
+				var switches: int = buffer.get_u8()
+				if switches > 1:
+					return false
+				intent.engine_switch = switches == 1
 			intent.next_target = (bits & NEXT_TARGET) != 0
 			intent.altitude_request = altitude
 			intent.fire_primary = (bits & ControlIntent.BIT_FIRE_PRIMARY) != 0

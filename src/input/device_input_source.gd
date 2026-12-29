@@ -31,6 +31,7 @@ var response_exponent: float = 1.5
 var _with_lever: bool = true
 var _assist_was_pressed: bool = false
 var _target_was_pressed: bool = false
+var _engine_was_pressed: bool = false
 ## The weapon was changed with the trigger held: nothing fires before it is released.
 var _trigger_waits: bool = false
 var _smoother: StickSmoother = StickSmoother.new()
@@ -118,6 +119,9 @@ func _read_switches(intent: ControlIntent) -> void:
 	var target: bool = Input.is_action_pressed(InputActions.NEXT_TARGET)
 	intent.next_target = target and not _target_was_pressed
 	_target_was_pressed = target
+	var engine: bool = _pilot != null and Input.is_action_pressed(InputActions.ENGINE)
+	intent.engine_switch = engine and not _engine_was_pressed
+	_engine_was_pressed = engine
 
 
 ## Phones and tablets keep the assistant when a gamepad is connected to them.
@@ -167,7 +171,7 @@ func _add_mouse(intent: ControlIntent) -> void:
 		return
 	var pull: Vector2 = mouse.deflection()
 	intent.steer.x = pull.x
-	intent.pitch = pull.y
+	intent.pitch = ControlIntent.pull_by_hand(pull.y, intent.yaw) if intent.by_hand else pull.y
 	# The pointer is the stick itself when there are no helpers (M8-85).
 	var calls_assistant: bool = has_aids and FlightAssist.lesson != FlightAssist.Lesson.OFF
 	intent.assist = intent.assist or (mouse.is_active and calls_assistant)
@@ -176,6 +180,7 @@ func _add_mouse(intent: ControlIntent) -> void:
 func reset() -> void:
 	_assist_was_pressed = false
 	_target_was_pressed = false
+	_engine_was_pressed = false
 	_smoother.reset()
 	if _pilot != null:
 		_pilot.reset()

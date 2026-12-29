@@ -30,6 +30,8 @@ const TRIM_UP: StringName = &"trim_up"
 const TRIM_DOWN: StringName = &"trim_down"
 ## Switches the flight assistant (M8-78).
 const ASSIST: StringName = &"flight_assist"
+## Switches the engines off and on again (M8-86).
+const ENGINE: StringName = &"engine_switch"
 ## Aims at the next target (M8-79).
 const NEXT_TARGET: StringName = &"next_target"
 const SPECIAL: StringName = &"special"
@@ -69,6 +71,7 @@ const KEYS: Dictionary[StringName, Array] = {
 	TRIM_UP: [KEY_PAGEDOWN],
 	TRIM_DOWN: [KEY_PAGEUP],
 	ASSIST: [KEY_E],
+	ENGINE: [KEY_I],
 	NEXT_TARGET: [KEY_TAB],
 	SPECIAL: [KEY_R],
 	PHOTO: [KEY_C],
@@ -154,6 +157,7 @@ static func all() -> Array[StringName]:
 		TRIM_UP,
 		TRIM_DOWN,
 		ASSIST,
+		ENGINE,
 		NEXT_TARGET,
 		SPECIAL,
 		PHOTO,

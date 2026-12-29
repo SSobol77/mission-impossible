@@ -62,7 +62,6 @@ func _init(p_def: AircraftDef) -> void:
 func reset(height: float = HEIGHT) -> void:
 	flight = FlightModel.new(def, _high_bands())
 	physics = SegmentDynamics.new(def)
-	physics.always_real_scale = true
 	physics.has_uniform_air = true
 	physics.substeps = substeps
 	flight.airframe = physics
@@ -80,8 +79,6 @@ func settle() -> void:
 	_power_sum = 0.0
 	physics.reset()
 	physics.take_attitude(flight)
-	# The first step chooses the scale; take it now, so that the start can be read and disturbed.
-	physics.prepare(flight)
 
 
 static func _high_bands() -> AltitudeBandsDef:
@@ -174,10 +171,7 @@ func coefficients() -> Vector2:
 
 
 func full_thrust() -> float:
-	var sizing: AirframeSizing = physics.sizing
-	return (
-		sizing.top_thrust * sizing.thrust_shape(def.flight_profile.airframe(def.airframe), flight.speed, def.max_speed)
-	)
+	return physics.plant.full_thrust(flight.speed, AirframeSizing.SEA_LEVEL_DENSITY)
 
 
 ## Lever position (-1 .. 1) that gives this share of the full power.
@@ -231,8 +225,8 @@ func _row(intent: ControlIntent) -> PackedStringArray:
 		physics.load_factor,
 		air.x,
 		air.y,
-		s[11],
-		s[12],
+		s[14],
+		s[15],
 		physics.sizing.mass,
 	]:
 		row.append("%.5f" % value)

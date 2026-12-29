@@ -30,6 +30,7 @@ func test_both_layouts_bind_every_action() -> void:
 		InputActions.RUDDER_RIGHT,
 		InputActions.TRIM_UP,
 		InputActions.TRIM_DOWN,
+		InputActions.ENGINE,
 	]
 	var by_sticks: Array[StringName] = [InputActions.THROTTLE_UP, InputActions.THROTTLE_DOWN]
 	for action: StringName in InputActions.all():

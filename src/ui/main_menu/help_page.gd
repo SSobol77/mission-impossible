@@ -34,6 +34,8 @@ func _build() -> void:
 	for entry: Array in panels:
 		var icon_name: String = entry[0]
 		var key: String = entry[1]
+		if key == "HELP_KEYS" and not SlimBuild.has_flight_aids():
+			key = "HELP_KEYS_REAL"
 		add_child(_help_panel(icon_name, tr(key)))
 	_add_footer(WIDTH)
 

@@ -21,6 +21,12 @@ const BIT_SPECIAL: int = 4
 const BIT_MANUAL: int = 64
 const BIT_NEXT_TARGET: int = 128
 const BIT_BY_HAND: int = 256
+const BIT_ENGINE: int = 512
+## Entirely by hand the end of the way of key, mouse, gamepad and joystick pulls the stick this far (M8-86): none of
+## them pushes back as a real stick does, which tells a pilot by its force where the wing gives up. A loop from the top
+## speed stays below the stall, a pull at cruising speed does not. The pedals open the rest of the way, for a snap roll
+## and a spin.
+const PULL_BY_HAND: float = 0.62
 
 ## x: turn, without `assist` the ailerons (-1 = full left .. +1 = full right),
 ## y: throttle delta (-1 = slow down .. +1 = speed up).
@@ -39,6 +45,8 @@ var by_hand: bool = false
 var trim: float = 0.0
 ## Aim at the next target. Edge-triggered: set only on the tick the request is made.
 var next_target: bool = false
+## Turns the switch of the engines (M8-86). Edge-triggered like `next_target`; only the segment physics has one.
+var engine_switch: bool = false
 var fire_primary: bool = false
 var fire_secondary: bool = false
 ## One whole band down (-1) or up (+1), used by AI pilots; ignored while `pitch` is not 0.
@@ -46,6 +54,11 @@ var fire_secondary: bool = false
 var altitude_request: int = 0
 ## Role ability (recon camera / flares / bomb release).
 var special: bool = false
+
+
+## Way of the stick for this pull of the device (1 = the end of its way) and these pedals.
+static func pull_by_hand(pull: float, pedals: float) -> float:
+	return pull * lerpf(PULL_BY_HAND, 1.0, minf(absf(pedals) * 2.0, 1.0)) if pull > 0.0 else pull
 
 
 ## Neutral intent (no input), the value used when no source is active.
@@ -72,6 +85,7 @@ func copy() -> ControlIntent:
 	c.by_hand = by_hand
 	c.trim = trim
 	c.next_target = next_target
+	c.engine_switch = engine_switch
 	c.fire_primary = fire_primary
 	c.fire_secondary = fire_secondary
 	c.altitude_request = altitude_request
@@ -90,6 +104,7 @@ func equals(other: ControlIntent) -> bool:
 		and by_hand == other.by_hand
 		and trim == other.trim
 		and next_target == other.next_target
+		and engine_switch == other.engine_switch
 		and fire_primary == other.fire_primary
 		and fire_secondary == other.fire_secondary
 		and altitude_request == other.altitude_request
@@ -110,6 +125,8 @@ func to_record() -> Array:
 		buttons |= BIT_MANUAL
 	if next_target:
 		buttons |= BIT_NEXT_TARGET
+	if engine_switch:
+		buttons |= BIT_ENGINE
 	if by_hand:
 		return [steer.x, steer.y, buttons | BIT_BY_HAND, altitude_request, pitch, yaw, trim]
 	return [steer.x, steer.y, buttons, altitude_request, pitch, yaw]
@@ -134,6 +151,7 @@ static func from_record(record: Array) -> ControlIntent:
 	c.special = (buttons & BIT_SPECIAL) != 0
 	c.assist = (buttons & BIT_MANUAL) == 0
 	c.next_target = (buttons & BIT_NEXT_TARGET) != 0
+	c.engine_switch = (buttons & BIT_ENGINE) != 0
 	c.altitude_request = alt
 	if record.size() > OLD_RECORD_SIZE:
 		c.pitch = record[4]

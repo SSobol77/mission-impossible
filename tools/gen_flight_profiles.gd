@@ -13,7 +13,17 @@ const TOLERANCE: float = 0.02
 ## Full elevator has to reach the critical angle with this reserve. Where the reference pitch rate gives less, the
 ## elevator becomes stronger, at most by this share (the specification allows 30 %).
 const STALL_RESERVE: float = 1.45
-const MORE_ELEVATOR: float = 1.25
+## Radii of gyration around roll, pitch and yaw as shares of half span, half length and half the mean of both
+## (statistics of built aircraft, D. P. Raymer, "Aircraft Design", table of nondimensional radii of gyration).
+const GYRATION_SINGLE: Vector3 = Vector3(0.25, 0.38, 0.39)
+const GYRATION_HEAVY: Vector3 = Vector3(0.34, 0.29, 0.44)
+const GYRATION_JET: Vector3 = Vector3(0.23, 0.38, 0.52)
+## The yaw inertia of a flat body is the sum of the other two; an aircraft with its height stays just below. The table
+## gives jets more than that with the short, wide bodies of the game, which no real body can have.
+const FLATNESS: float = 0.97
+const WIDE_SPAN: float = 20.0
+const MORE_ELEVATOR: float = 1.28
+const STEEP_GEARING: float = 0.5
 
 
 func _initialize() -> void:
@@ -26,6 +36,13 @@ func _initialize() -> void:
 		var id: String = entry["id"]
 		var profile: FlightProfileDef = _from_seed(StringName(id), seed_data)
 		var worst: float = _calibrate(profile, seed_data)
+		if _stall_share(profile, seed_data) > MORE_ELEVATOR:
+			# A heavy aircraft with a gentle answer around the middle: the way of the elevator grows faster behind it.
+			profile.elevator_gearing = STEEP_GEARING
+			worst = _calibrate(profile, seed_data)
+		profile.pitch_by_elevator = snappedf(
+			profile.pitch_by_elevator * clampf(_stall_share(profile, seed_data), 1.0, MORE_ELEVATOR), 0.0001
+		)
 		if worst > TOLERANCE:
 			failures += 1
 			printerr("%s: step responses miss their references by %.1f %%" % [id, worst * 100.0])
@@ -50,8 +67,6 @@ func _from_seed(id: StringName, data: Dictionary) -> FlightProfileDef:
 	out.span = data["span_m"]
 	out.aspect_ratio = data["aspect_ratio_effective"]
 	out.mass = data["mass_kg_effective"]
-	var inertia: Array = data["inertia_diag_kg_m2"]
-	out.inertia = Vector3(_number(inertia[0]), _number(inertia[1]), _number(inertia[2]))
 	out.lift_zero = data["cl0"]
 	out.lift_slope = data["cl_alpha_per_rad"]
 	out.lift_max = data["cl_max"]
@@ -73,7 +88,26 @@ func _from_seed(id: StringName, data: Dictionary) -> FlightProfileDef:
 	var is_jet: bool = data["engine_kind"] == "jet"
 	out.engine = AirframeDef.EngineKind.JET if is_jet else AirframeDef.EngineKind.PROPELLER
 	out.spool_time = data["engine_lag_s"]
+	out.inertia = _inertia(out, (load("res://content/aircraft/%s.tres" % id) as AircraftDef).airframe)
 	return out
+
+
+## Moments of inertia around roll, pitch and yaw from radii of gyration that are usual for the layout. Those of the
+## specification are not used (M8-86): around the roll axis they are 1.6 to 4 times those of a real aircraft of this
+## size, and larger than around the pitch axis, so the aircraft answered to the ailerons late and rolled on for long.
+static func _inertia(profile: FlightProfileDef, shape: AirframeDef) -> Vector3:
+	var radii: Vector3 = GYRATION_SINGLE
+	if shape.span >= WIDE_SPAN or shape.propellers > 1:
+		radii = GYRATION_HEAVY
+	elif shape.engine == AirframeDef.EngineKind.JET:
+		radii = GYRATION_JET
+	# The specification gives some types another span than their model has: the length keeps the proportions.
+	var length: float = shape.length * profile.span / shape.span
+	var half: Vector3 = Vector3(profile.span, length, (profile.span + length) * 0.5) * 0.5
+	var arms: Vector3 = radii * half
+	var inertia: Vector3 = arms * arms * profile.mass
+	inertia.z = minf(inertia.z, (inertia.x + inertia.y) * FLATNESS)
+	return inertia.snappedf(1.0)
 
 
 static func _number(value: Variant) -> float:
@@ -104,12 +138,16 @@ func _calibrate(profile: FlightProfileDef, data: Dictionary) -> float:
 		profile.roll_by_aileron = snappedf(profile.roll_by_aileron * share.x, 0.0001)
 		profile.pitch_by_elevator = snappedf(profile.pitch_by_elevator * share.y, 0.0001)
 		profile.yaw_by_rudder = snappedf(profile.yaw_by_rudder * share.z, 0.0001)
+	return worst
+
+
+## Elevator that is needed to hold the critical angle with STALL_RESERVE, as a multiple of the one of the profile.
+func _stall_share(profile: FlightProfileDef, data: Dictionary) -> float:
+	var def: AircraftDef = load("res://content/aircraft/%s.tres" % profile.aircraft_id) as AircraftDef
 	var sizing: AirframeSizing = AirframeSizing.new(def, profile.airframe(def.airframe), profile)
 	var cruise_angle: float = deg_to_rad(_number(data["alpha_cruise_deg_seed"])) + sizing.incidence
 	var needed: float = -profile.pitch_by_attack * (sizing.critical - cruise_angle) * STALL_RESERVE
-	var found: float = profile.pitch_by_elevator * deg_to_rad(profile.elevator_up_deg)
-	profile.pitch_by_elevator = snappedf(profile.pitch_by_elevator * clampf(needed / found, 1.0, MORE_ELEVATOR), 0.0001)
-	return worst
+	return needed / (profile.pitch_by_elevator * deg_to_rad(profile.elevator_up_deg))
 
 
 ## The resource as text, with stable order and rounding.

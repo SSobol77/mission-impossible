@@ -43,6 +43,26 @@ func test_prop_spin_on_both_lods_follows_speed() -> void:
 		assert_float(player.speed_scale).is_equal_approx(0.5 * AircraftVisual.PROP_REVS_AT_CRUISE, 0.001)
 
 
+func test_propeller_turns_as_its_engine_does() -> void:
+	var visual: AircraftVisual = AircraftVisual.new()
+	visual.setup(_model(LOD0), load(LOD1) as PackedScene, 250.0)
+	var rig: FlightRig = FlightRig.new(FlightCases.definition("blue_scout_t1"))
+	var plant: PowerPlant = rig.physics.power_plant()
+	var player: AnimationPlayer = visual.engine_players()[0]
+	rig.fly(FlightRig.manual(0.0, 0.0, 0.0, 1.0), 6.0)
+	visual.show_engine(plant)
+	var at_full: float = player.speed_scale
+	plant.toggle()
+	rig.fly(FlightRig.manual(0.0, 0.0), 12.0)
+	visual.show_engine(plant)
+	assert_float(player.speed_scale).is_less(at_full)
+	# Slow revolutions are shown as they are, faster ones never look slower.
+	assert_float(AircraftVisual.shown_revs(0.0)).is_equal(0.0)
+	assert_float(AircraftVisual.shown_revs(1.0)).is_equal(1.0)
+	for revs: int in 60:
+		assert_float(AircraftVisual.shown_revs(revs + 1.0)).is_greater(AircraftVisual.shown_revs(revs))
+
+
 func test_model_without_engine_animation_is_accepted() -> void:
 	var visual: AircraftVisual = AircraftVisual.new()
 	visual.setup(_model(JET_LOD0), null, 250.0)

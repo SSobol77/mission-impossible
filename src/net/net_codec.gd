@@ -9,7 +9,7 @@ extends RefCounted
 
 const MAGIC: int = 0x4353  # "SC"
 ## Raise on every incompatible change of a layout or of the simulation rules.
-const PROTOCOL_VERSION: int = 8
+const PROTOCOL_VERSION: int = 9
 ## Added while pilots fly the segment physics (M8-83): games with different physics cannot play together.
 const SEGMENT_FLIGHT: int = 0x80
 ## Added while that flight has no helpers: the same stick then means something else (M8-85).

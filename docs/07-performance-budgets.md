@@ -204,15 +204,15 @@ Benchmark mission, LOW, 960x540, software rendering (relative numbers only, no o
 80k against 119k. Draw calls stay at 172 to 191, above the budget of 100; the flight instruments take 88 of them (288 before the batching, which the
 full version uses too).
 
-### 6.3 Flight of the slim version (M8-83, M8-84)
+### 6.3 Flight of the slim version (M8-83 to M8-86)
 
 One `FlightModel.step()` of one aircraft in the development container (`blue_fighter_t1`, 20,000 ticks, relative numbers only):
 
-| Flight | Without help | With the assistant |
-|---|---|---|
-| M8-78 (full version, AI) | 28 us | 37 us |
-| Segments, game scale | 72 us | 69 us |
-| Segments, real scale (Simulation) | 49 us | — |
+| Flight | Time |
+|---|---|
+| Pilot, M8-78 (full version) | 17 us |
+| AI, full version / slim version with its limits (M8-86) | 6 us / 7 us |
+| Pilot, segments with engine and propeller (M8-86) | 53 us |
 
 Only pilots fly the segments: one aircraft, two in a duel. That is 0.05 to 0.15 ms per tick of 16.6 ms here. No old computer was measured.
 

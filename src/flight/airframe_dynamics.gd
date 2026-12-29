@@ -91,7 +91,7 @@ var _was_on_back: bool = false
 
 ## Physics for a pilot of `def`: the segment model in the slim version (M8-83, tried out there first), else this one.
 static func create(def: AircraftDef) -> AirframeDynamics:
-	if def.airframe != null and SlimBuild.has_new_flight():
+	if def.airframe != null and def.flight_profile != null and SlimBuild.has_new_flight():
 		return SegmentDynamics.new(def)
 	return AirframeDynamics.new()
 
@@ -162,6 +162,11 @@ func path_pitch(flight: FlightModel) -> float:
 ## Lowest and highest airspeed, m/s.
 func speed_limits(def: AircraftDef) -> Vector2:
 	return Vector2(def.min_speed * SLOWEST, def.max_speed * FASTEST)
+
+
+## Engines with a switch and revolutions of their own; null when the thrust simply follows the throttle.
+func power_plant() -> PowerPlant:
+	return null
 
 
 ## Metres above the ceiling at which the flight ends for good.

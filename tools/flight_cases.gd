@@ -239,7 +239,8 @@ func _slow_down(p_rig: FlightRig) -> PackedFloat64Array:
 		# Power for the present drag less a gentle deceleration.
 		var drag: float = p_rig.physics.sizing.level_drag(p_rig.flight.speed)
 		var brake: float = lerpf(0.5, 1.5, near) * p_rig.physics.sizing.mass
-		var lever: float = p_rig.lever_of((drag - brake) / p_rig.full_thrust())
+		var needed: float = p_rig.physics.plant.lever_for(drag - brake, p_rig.flight.speed, 1.225)
+		var lever: float = p_rig.lever_of(needed)
 		var out_intent: ControlIntent = p_rig.hold(0.0, 0.0, 0.0, lever)
 		if since[0] > 0.0:
 			out_intent.pitch = 1.0
@@ -340,7 +341,7 @@ func _steady_turn(p_rig: FlightRig) -> PackedFloat64Array:
 
 
 func _energy() -> void:
-	rig.physics.sizing.top_thrust = 0.001
+	rig.physics.plant.toggle()
 	var begin: float = rig.energy()
 	var lowest: Array[float] = [begin, 0.0]
 	var watch: Callable = func() -> void:
@@ -504,7 +505,6 @@ func _fly_bands(is_crewed: bool) -> void:
 	var flight: FlightModel = FlightModel.new(def, bands)
 	if is_crewed:
 		var physics: SegmentDynamics = SegmentDynamics.new(def)
-		physics.always_real_scale = true
 		flight.airframe = physics
 		flight.reset(Vector2.ZERO, 0.0)
 	var changed: Array[int] = [0]

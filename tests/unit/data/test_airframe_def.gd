@@ -31,11 +31,11 @@ func test_a_broken_airframe_is_reported() -> void:
 
 func test_the_equations_give_the_sheet_back() -> void:
 	var def: AircraftDef = load(FOLDER + "blue_fighter_t1.tres") as AircraftDef
-	var sizing: AirframeSizing = AirframeSizing.new(def, def.airframe)
+	var sizing: AirframeSizing = AirframeSizing.new(def, def.flight_profile.airframe(def.airframe), def.flight_profile)
 	# Thrust and drag meet at the top speed; the wing at its critical angle carries the hardest turn at cruising speed.
 	assert_float(sizing.level_drag(def.max_speed)).is_equal_approx(sizing.top_thrust, 1.0)
 	var q: float = 0.5 * AirframeSizing.SEA_LEVEL_DENSITY * def.cruise_speed * def.cruise_speed
-	var lift: float = q * sizing.area * def.airframe.lift_max
+	var lift: float = q * sizing.area * def.flight_profile.lift_max
 	assert_float(lift / (sizing.mass * AirframeSizing.GRAVITY)).is_equal_approx(sizing.load_limit, 0.01)
 	assert_float(sizing.mass).is_greater(0.0)
 	assert_float(minf(sizing.inertia.x, minf(sizing.inertia.y, sizing.inertia.z))).is_greater(0.0)

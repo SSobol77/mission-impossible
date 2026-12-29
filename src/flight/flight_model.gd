@@ -8,7 +8,7 @@
 ##
 ## Invariants (checked by `check_invariants()`, asserted in debug builds after every step):
 ##   def.min_speed <= speed <= def.max_speed
-##   |turn_rate| <= def.turn_rate_limit(speed) (+ epsilon)
+##   |turn_rate| <= _turn_limit(speed) (+ epsilon)
 ##   position stays inside the mission bounds (hard clamp)
 ##   a band change starts only when no transition is running (band_transition == 0)
 ##   the height stays between the heights of def.min_band and def.max_band
@@ -72,6 +72,9 @@ var keeps_band: bool = true
 var impact: float = 0.0
 ## The physics of an aircraft flown by a pilot; null = the simple flight above.
 var airframe: AirframeDynamics
+## Turns and climbs that wing and engine can really give: the limit of an AI aircraft where pilots fly the segment
+## physics (M8-86, slim version on computers). null = the turn rates of the performance sheet.
+var envelope: FlightEnvelope
 
 var position: Vector3 = Vector3.ZERO
 var heading: float = 0.0
@@ -109,6 +112,8 @@ func _init(aircraft: AircraftDef, band_heights: AltitudeBandsDef, mission_bounds
 	def = aircraft
 	bands = band_heights
 	bounds = mission_bounds
+	if SlimBuild.has_new_flight():
+		envelope = FlightEnvelope.of(def)
 	reset(Vector2.ZERO, 0.0)
 
 
@@ -176,7 +181,7 @@ func set_motion(motion: FlightMotion) -> void:
 	var limits: Vector2 = speed_limits()
 	speed = clampf(motion.speed, limits.x, limits.y)
 	heading = wrapf(motion.heading, 0.0, 360.0)
-	var limit: float = def.turn_rate_limit(speed)
+	var limit: float = _turn_limit(speed)
 	turn_rate = clampf(motion.turn_rate, -limit, limit)
 	vertical_speed = clampf(motion.vertical_speed, -MAX_VERTICAL_SPEED, MAX_VERTICAL_SPEED)
 	var p: Vector2 = bounds.clamp_point(motion.ground_pos) if bounds != null else motion.ground_pos
@@ -210,6 +215,12 @@ func step(intent: ControlIntent, delta: float) -> void:
 		assert(violations.is_empty(), "FlightModel invariant violated: %s" % [violations])
 
 
+## Fastest turn at `at_speed`, deg/s.
+func _turn_limit(at_speed: float) -> float:
+	var sheet: float = def.turn_rate_limit(at_speed)
+	return sheet if envelope == null or airframe != null else minf(sheet, envelope.turn_limit(at_speed))
+
+
 func _step_flight(intent: ControlIntent, delta: float) -> void:
 	var stick: float = clampf(intent.pitch, -1.0, 1.0)
 	if stick != 0.0:
@@ -217,7 +228,7 @@ func _step_flight(intent: ControlIntent, delta: float) -> void:
 	else:
 		request_band(intent.altitude_request)
 	_integrate_speed(throttle, delta)
-	var limit: float = def.turn_rate_limit(speed)
+	var limit: float = _turn_limit(speed)
 	var rate: float = clampf(intent.steer.x, -1.0, 1.0) * limit
 	rate = blend_push_back(rate, limit)
 	turn_rate = clampf(_approach(turn_rate, rate, def.turn_response_time, delta), -limit, limit)
@@ -294,8 +305,8 @@ func check_invariants() -> PackedStringArray:
 	var limits: Vector2 = speed_limits()
 	if speed < limits.x - INVARIANT_EPSILON or speed > limits.y + INVARIANT_EPSILON:
 		errors.append("speed %s outside [%s, %s]" % [speed, limits.x, limits.y])
-	if airframe == null and absf(turn_rate) > def.turn_rate_limit(speed) + INVARIANT_EPSILON:
-		errors.append("turn rate %s exceeds limit %s" % [turn_rate, def.turn_rate_limit(speed)])
+	if airframe == null and absf(turn_rate) > _turn_limit(speed) + INVARIANT_EPSILON:
+		errors.append("turn rate %s exceeds limit %s" % [turn_rate, _turn_limit(speed)])
 	if band < def.min_band or band > def.max_band or target_band < def.min_band or target_band > def.max_band:
 		errors.append("band %s/%s outside aircraft limits" % [band, target_band])
 	if band_transition < 0.0 or band_transition >= 1.0:
@@ -309,6 +320,7 @@ func check_invariants() -> PackedStringArray:
 
 
 func _integrate_speed(throttle: float, delta: float) -> void:
+	var before: float = speed
 	var t: float = clampf(throttle, -1.0, 1.0)
 	if t > 0.0:
 		speed += t * def.acceleration * delta
@@ -316,6 +328,8 @@ func _integrate_speed(throttle: float, delta: float) -> void:
 		speed += t * def.deceleration * delta
 	else:
 		speed = move_toward(speed, def.cruise_speed, def.speed_return_rate * delta)
+	if envelope != null:
+		speed = minf(speed, before + envelope.acceleration(before, turn_rate, vertical_speed) * delta)
 	speed = clampf(speed, def.min_speed, def.max_speed)
 
 
@@ -534,7 +548,9 @@ static func _approach(current: float, wanted: float, time_constant: float, delta
 
 func _update_bank(delta: float) -> void:
 	var target: float = 0.0
-	if def.max_turn_rate > 0.0:
+	if envelope != null:
+		target = FlightEnvelope.bank(turn_rate, speed)
+	elif def.max_turn_rate > 0.0:
 		target = clampf(turn_rate / def.max_turn_rate, -1.0, 1.0) * def.max_bank_angle
 	if def.bank_response_time <= 0.0:
 		bank = target
