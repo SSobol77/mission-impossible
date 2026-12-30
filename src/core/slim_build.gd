@@ -17,6 +17,12 @@ const SHADERS: Dictionary[String, String] = {
 	"res://assets/env/trees/env_neu_tree.gdshader": SLIM_SHADER + "tree.gdshader",
 }
 
+## Shaders that stay as they are but for the shadow of the clouds (M8-99).
+const CLOUDED: PackedStringArray = [
+	"res://assets/palette/pal_neu_airframe.gdshader", "res://assets/palette/pal_neu_vehicle.gdshader"
+]
+const CLOUD_INCLUDE: String = '#include "res://assets/env/sky/env_neu_cloud_shadow.gdshaderinc"'
+
 ## Share of the usual distance up to which an aircraft shows its detailed model.
 const MODEL_RANGE: float = 0.3
 
@@ -70,3 +76,16 @@ static func lighten_shaders() -> void:
 		var shader: Shader = load(path) as Shader
 		shader.code = (load(SHADERS[path]) as Shader).code
 		_shaders.append(shader)
+	if has_new_flight():
+		for path: String in CLOUDED:
+			var shader: Shader = load(path) as Shader
+			shader.code = clouded(shader.code)
+			_shaders.append(shader)
+
+
+## The code of a surface shader with the shadow of the clouds on its colour.
+static func clouded(code: String) -> String:
+	var mode: int = code.find(";", code.find("render_mode")) + 1
+	var out: String = code.insert(mode, "\n\n" + CLOUD_INCLUDE)
+	var end: int = out.find(";", out.rfind("ALBEDO = "))
+	return out.insert(end + 1, "\n\tALBEDO *= cloud_shade((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz);")

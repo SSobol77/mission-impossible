@@ -63,6 +63,7 @@ godot --headless --path . -s tools/gen_wide_roads.gd [-- ash_coast ...] | -- --c
 python3 tools/gen_railway_models.py [--check]  # M8-97 station, platform, level crossing, signal and train models
 PROBE_OUT=/tmp/land xvfb-run -a godot --rendering-driver opengl3 --resolution 1280x720 --path . res://tools/probe_wide_land.tscn -- --slim  # M8-96 pictures and cost of the generated land; PROBE_MAP, PROBE_VIEWS="x,y,z,heading,pitch;..."
 python3 -I tools/blend_to_vehicle.py --help  # M8-67 Blender file -> .glb for gen_ground_vehicles.py (needs bpy)
+python3 tools/gen_cloud_noise.py [--check]  # M8-99 3D noise and map of the clouds of the slim version (numpy, Pillow; docs/19); CLOUDS=flat|light|full fixes the cost level of a run
 python3 tools/gen_arms_layouts.py [--check]  # M8-53 places of pylons, barrels, turrets and bomb bay on every airframe (content/arms); run after changing an airframe
 python3 tools/gen_weapon_models.py [--check]  # M4-12 WP-* weapon and munition meshes (art bible §7)
 python3 tools/gen_drone_models.py [--check]  # M4-11 Hornet, Static jammer, recon quad drone models (art bible §5)

@@ -1364,4 +1364,23 @@ test flight. Slim version on computers only; the full version, Android and duels
 - [x] The roads of the Border Fields run on into the land; none ends at the border of the map.
 - [x] A dogfight goes on beyond the map: enemies that see nobody patrol where the player is, and destroyed ones come back ahead of the player (test).
 - [x] The full version and duels keep their small maps (test).
+- [x] The owner flies it and accepts it (2026-12-30: "dobrze").
+
+## [M8-99] Slim version: volumetric clouds, a sky with depth and light from sky, clouds and ground
+labels: type:feature, area:mission, prio:P1, size:L
+depends: M8-98
+
+**Scope:** Owner 2026-12-30 20:22 with 9 reference pictures: clouds and light as there, with global illumination; chosen: own volumetric clouds on the OpenGL renderer. Clouds to fly
+through in a lower layer with gaps, a thin upper layer, dark undersides and bright rims, haze that goes blue with the distance, cloud shadows on land and aircraft, light from the sky
+above and from the ground or the sea of clouds below. Godot's own global illumination needs the Forward+ renderer and does not light clouds. Contract: docs/19-clouds-and-light.md.
+Slim version on computers only; the full version, Android and duels stay as they are. Forces of the flight physics do not change.
+
+**Acceptance criteria**
+- [x] A lower layer of volumetric clouds with gaps and a thin upper layer; an aircraft flies up through the lower one and above it.
+- [x] Clouds hide what is behind them and nothing in front of them; the round map of the cockpit stays free of them.
+- [x] Clouds are bright towards the sun, dark below, and fade into the haze; every weather has its own amount of clouds.
+- [x] Shadows of the same clouds move over the generated land, the maps and the aircraft.
+- [x] The undersides of aircraft take light from the ground, above the clouds from the clouds (test).
+- [x] Three levels of cost; graphics cards without OpenGL 4.3 and computers that fall behind get flat clouds (test).
+- [x] A mission and its replay are equal (every mission); the full version flies bit for bit as before (27 mission hashes).
 - [ ] The owner flies it and accepts it.

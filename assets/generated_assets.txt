@@ -747,3 +747,13 @@ assets/env/wide/railway/env_neu_rail_keeper_house.glb | python3 tools/gen_railwa
 assets/env/wide/railway/env_neu_rail_platform.glb | python3 tools/gen_railway_models.py
 assets/env/wide/railway/env_neu_rail_signal.glb | python3 tools/gen_railway_models.py
 assets/env/wide/railway/env_neu_rail_station_house.glb | python3 tools/gen_railway_models.py
+assets/env/sky/env_neu_cloud_field.gdshaderinc | written by hand
+assets/env/sky/env_neu_cloud_flat.gdshader | written by hand
+assets/env/sky/env_neu_cloud_keep.gdshader | written by hand
+assets/env/sky/env_neu_cloud_light.gdshaderinc | written by hand
+assets/env/sky/env_neu_cloud_march.gdshader | written by hand
+assets/env/sky/env_neu_cloud_shadow.gdshaderinc | written by hand
+assets/env/sky/env_neu_cloud_shape.png | python3 tools/gen_cloud_noise.py
+assets/env/sky/env_neu_cloud_view.gdshader | written by hand
+assets/env/sky/env_neu_cloud_weather.png | python3 tools/gen_cloud_noise.py
+assets/env/sky/env_neu_sky.gdshader | written by hand

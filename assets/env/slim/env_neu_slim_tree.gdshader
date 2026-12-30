@@ -3,6 +3,8 @@
 shader_type spatial;
 render_mode skip_vertex_transform, cull_disabled, vertex_lighting, diffuse_lambert, specular_disabled;
 
+#include "res://assets/env/sky/env_neu_cloud_shadow.gdshaderinc"
+
 uniform sampler2D albedo_atlas : source_color, filter_linear_mipmap, repeat_disable;
 uniform float brightness : hint_range(0.2, 3.0) = 1.0;
 
@@ -37,6 +39,7 @@ void vertex() {
 	leaf_tone = mix(vec3(0.78, 0.86, 0.80), vec3(1.20, 1.10, 0.98), INSTANCE_CUSTOM.y) * brightness;
 	leaf_tone = mix(leaf_tone, brightness * vec3(1.35, 0.90, 0.75), max(-INSTANCE_CUSTOM.z, 0.0));
 	leaf_tone *= 1.0 + 1.6 * max(INSTANCE_CUSTOM.z, 0.0);
+	leaf_tone *= cloud_shade(MODEL_MATRIX[3].xyz);
 }
 
 void fragment() {

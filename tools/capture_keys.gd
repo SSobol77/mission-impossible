@@ -6,7 +6,8 @@
 ## KEYS: "<second>+<key>" presses, "<second>-<key>" releases a key by its name in Godot ("Kp_4").
 ## "Up@75" waits after its second until the aircraft flies 75 m/s. KEYS_MISSION = id of the mission (m00),
 ## KEYS_AIRCRAFT = id (that of the mission), KEYS_VIEW = behind, above or pilot.
-## KEYS_START="x,z,heading" begins elsewhere, to film a place far from the map (M8-96).
+## KEYS_START="x,z,heading" or "x,z,heading,height" begins elsewhere, to film a place far from the map (M8-96) or in
+## the clouds (M8-99).
 ## KEYS_SCENE = flight (test flight) or dogfight (KEYS_MAP = id of its map, KEYS_FIGHTERS) instead of a mission (M8-98).
 extends Node
 
@@ -45,8 +46,10 @@ func _ready() -> void:
 	_sandbox = (load(SCENES[_environment("KEYS_SCENE", "mission")]) as PackedScene).instantiate()
 	add_child(_sandbox)
 	var start: PackedFloat64Array = _environment("KEYS_START", "").split_floats(",", false)
-	if start.size() == 3:
+	if start.size() >= 3:
 		_sandbox.aircraft.place(Vector2(start[0], start[1]), start[2])
+		if start.size() == 4:
+			_sandbox.aircraft.flight.position.y = start[3]
 		_sandbox.camera_rig.snap()
 		if _sandbox.wide_land != null:
 			_sandbox.wide_land.prepare(_sandbox.aircraft.flight.position)

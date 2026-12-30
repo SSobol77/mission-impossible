@@ -108,6 +108,18 @@ slim_ground={
 "type": "sampler2D",
 "value": ""
 }
+cloud_weather={
+"type": "sampler2D",
+"value": ""
+}
+cloud_shadow={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+cloud_shadow_way={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
 
 [rendering]
 

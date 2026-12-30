@@ -6,6 +6,8 @@
 shader_type spatial;
 render_mode vertex_lighting, diffuse_lambert, specular_disabled;
 
+#include "res://assets/env/sky/env_neu_cloud_shadow.gdshaderinc"
+
 global uniform sampler2D ground_detail : filter_linear_mipmap, repeat_enable;
 
 uniform sampler2D land_picture : source_color, filter_linear_mipmap, repeat_enable;
@@ -34,9 +36,11 @@ varying vec2 ground_at;
 varying vec2 chunk_uv;
 varying vec4 look;
 varying vec4 slope;
+varying vec3 world_at;
 
 void vertex() {
-	ground_at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xz;
+	world_at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	ground_at = world_at.xz;
 	chunk_uv = (VERTEX.xz / CHUNK_M * (control_side - 1.0) + 0.5) / control_side;
 	look = COLOR;
 	slope = vec4(NORMAL, VERTEX.y);
@@ -81,7 +85,14 @@ void fragment() {
 		float streak = texture(ground_detail, vec2(dot(ground_at, across) / 13.0, slope.w / 90.0 + TIME * 0.35)).r;
 		water = mix(water, vec3(0.62, 0.70, 0.74) * (0.65 + 0.7 * streak), falling);
 		colour = mix(mix(colour, bank, smoothstep(-6.0, -1.0, wet)), water, smoothstep(-0.6, 0.6, wet));
+		// The sun on the waves, where no cloud stands before it.
+		vec3 sun = normalize(vec3(cloud_shadow_way.x, 1.0, cloud_shadow_way.y));
+		vec3 eye = normalize(CAMERA_POSITION_WORLD - world_at);
+		vec3 ripple = normalize(vec3(0.05 * wave, 1.0, 0.05 * (grain - 0.5)));
+		float glint = pow(max(dot(reflect(-eye, ripple), sun), 0.0), 140.0) * step(0.001, cloud_shadow_way.w);
+		float open_sky = smoothstep(0.75, 1.0, cloud_shade(world_at).g);
+		EMISSION = vec3(1.0, 0.95, 0.85) * glint * open_sky * (1.0 - falling) * smoothstep(-0.6, 0.6, wet);
 	}
-	ALBEDO = colour;
+	ALBEDO = colour * cloud_shade(world_at);
 	ROUGHNESS = 1.0;
 }

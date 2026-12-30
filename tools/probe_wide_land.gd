@@ -97,7 +97,7 @@ func _shoot() -> void:
 		var start: int = Time.get_ticks_usec()
 		_land.prepare(_camera.position)
 		var built: float = (Time.get_ticks_usec() - start) / 1000.0
-		for i: int in 3:
+		for i: int in 14:
 			await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png("%s_%02d.png" % [OS.get_environment("PROBE_OUT"), number])
 		print(

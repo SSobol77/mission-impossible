@@ -41,6 +41,7 @@ func _ready() -> void:
 		camera.size = WIDTH_M
 		camera.near = 1.0
 		camera.far = HEIGHT_M + 500.0
+		camera.cull_mask &= ~CloudSky.LAYER
 		camera.environment = MapPhoto._daylight()
 		camera.rotation.x = -PI * 0.5
 		view.add_child(camera)

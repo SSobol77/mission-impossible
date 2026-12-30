@@ -32,6 +32,9 @@ const SOFT_MARGIN: float = 400.0
 var ground: WideGround
 var def: WideLandDef
 
+## Sky and clouds over the land; null when the map has no sun.
+var clouds: CloudSky
+
 var _tier: int = 1
 var _parts: Dictionary[Vector2i, Part] = {}
 var _jobs: Dictionary[Vector2i, Job] = {}
@@ -68,6 +71,7 @@ static func create(map: Node3D) -> WideLand:
 	if p_def == null or solid == null:
 		return null
 	var land: WideLand = WideLand.new()
+	land.clouds = CloudSky.create(map, p_def.meadow_color)
 	land.name = "WideLand"
 	land.def = p_def
 	land.ground = WideGround.new(p_def, solid.ground)
@@ -89,6 +93,8 @@ func _ready() -> void:
 	_card = QuadMesh.new()
 	_card.material = MapWoods.MATERIAL
 	_card.custom_aabb = AABB(Vector3(-0.7, -0.2, -0.7), Vector3(1.4, 1.4, 1.4))
+	if clouds != null:
+		add_child(clouds)
 	_buildings = WideBuildings.new(ground)
 	_buildings.name = "Buildings"
 	add_child(_buildings)
@@ -136,7 +142,7 @@ func _read_map(map: Node3D) -> void:
 	var air: WorldEnvironment = map.find_child("WorldEnvironment", true, false) as WorldEnvironment
 	if air != null and air.environment != null:
 		air.environment = air.environment.duplicate(true) as Environment
-		clear_air(air.environment, VIEW_M[Quality.current_tier()])
+		clear_air(air.environment, VIEW_M[Quality.current_tier()], clouds.def if clouds != null else null)
 		_materials["sky_color"] = air.environment.fog_light_color
 
 
@@ -150,7 +156,7 @@ static func _photo_material(map: Node3D) -> ShaderMaterial:
 
 ## Blue haze that begins far out and has swallowed the ground before the last chunk ends. The sky takes its colour at
 ## the horizon and below it, so nobody sees where the land stops.
-static func clear_air(air: Environment, view: float) -> void:
+static func clear_air(air: Environment, view: float, look: CloudSkyDef = null) -> void:
 	air.fog_depth_begin = view * 0.12
 	air.fog_depth_end = view - WideGround.CHUNK * 0.55
 	air.fog_depth_curve = 1.35
@@ -159,6 +165,9 @@ static func clear_air(air: Environment, view: float) -> void:
 	if sky == null:
 		return
 	var haze: Color = sky.sky_horizon_color.lerp(sky.sky_top_color, HAZE_BLUE)
+	if look != null:
+		haze = haze.lerp(look.haze_color, look.air_share)
+		sky.sky_top_color = sky.sky_top_color.lerp(look.top_color, look.air_share)
 	air.fog_light_color = haze
 	sky.sky_horizon_color = haze
 	sky.ground_horizon_color = haze
