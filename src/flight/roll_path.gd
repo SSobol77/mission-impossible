@@ -11,24 +11,24 @@ const SHARE: Vector2 = Vector2(0.15, 0.4)
 const STICK: float = 0.1
 ## Correction of the path (1/s), and the weight carried beyond a bank of 60 degrees: on edge the wing carries nothing,
 ## so it has to carry more before and after.
-const GAIN: float = 4.0
-const WEIGHT: float = 3.5
+const GAIN: float = 2.0
+const WEIGHT: float = 1.6
 ## Before the aircraft is on its back the path aims higher: share of the sink of a whole roll, and the most of it, rad.
-const RISE: Vector2 = Vector2(0.6, 0.26)
+const RISE: Vector2 = Vector2(0.25, 0.26)
 ## Cosine of the bank at which all of the rise counts, and at which it begins: a small bank does not raise the nose.
 const RISE_BANK: Vector2 = Vector2(0.65, 0.96)
 ## Time by which the elevator looks ahead (s), its answer to the angle of attack and to the pitch rate, and the most
 ## angle of attack as a share of the critical one.
-const LEAD_S: float = 0.075
-const ANGLE_GAIN: float = 1.6
-const RATE_GAIN: float = 0.6
+const LEAD_S: float = 0.12
+const ANGLE_GAIN: float = 0.3
+const RATE_GAIN: float = 2.4
 const ANGLE: float = 0.85
-## Rudder per yaw rate (s): it keeps the nose from walking around the path.
-const YAW_GAIN: float = 7.0
+## The same for the way back afterwards, 1/s.
+const OUT_GAIN: float = 1.1
 ## Time for the way back to the old path after the roll (s).
 const OUT_S: float = 3.0
 ## Cosine of the bank beyond which the roll counts as over the top, and at which the next one begins.
-const OVER: Vector2 = Vector2(-0.2, 0.95)
+const OVER: Vector2 = Vector2(-0.95, 0.95)
 
 ## How much the aircraft is rolling, 0 .. 1.
 var share: float = 0.0
@@ -72,7 +72,11 @@ func pull(air: Vector3, upright: float, roll: float, speed: float) -> Vector3:
 	var way: Vector3 = _way
 	if not _is_over:
 		var sink: float = RISE.x * AirframeSizing.GRAVITY * TAU / maxf(absf(roll), 0.3) / maxf(speed, 5.0)
-		sink = minf(sink, RISE.y) * (1.0 - smoothstep(RISE_BANK.x, RISE_BANK.y, upright))
+		sink = (
+			minf(sink, RISE.y)
+			* (1.0 - smoothstep(RISE_BANK.x, RISE_BANK.y, upright))
+			* smoothstep(OVER.x, 0.2, upright)
+		)
 		way = (way + Vector3.UP * sink).normalized()
 	var weight: float = AirframeSizing.GRAVITY * lerpf(1.0, WEIGHT, steep)
 	return Vector3.UP * weight + (way - air / maxf(air.length(), 1.0)) * speed * GAIN

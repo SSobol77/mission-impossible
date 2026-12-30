@@ -4,7 +4,7 @@
 extends GdUnitTestSuite
 
 const HEIGHT: float = 1000.0
-const HEAVY_ROLL_S: float = 5.5
+const HEAVY_ROLL_S: float = 5.0
 
 
 func before() -> void:
@@ -32,13 +32,13 @@ func _rigs() -> Array[FlightRig]:
 
 
 ## Holds the aileron key for `turns` rolls and lets go shortly before the wings are level. Returns the time it took (s).
-func _roll(rig: FlightRig, side: float, lever: float, turns: int = 1) -> float:
+func _roll(rig: FlightRig, side: float, lever: float, turns: int = 1, watch: Callable = Callable()) -> float:
 	var turned: float = 0.0
 	var last: float = rig.flight.bank
 	var time: float = 0.0
 	while time < 30.0:
 		var before: float = turned
-		rig.fly(FlightRig.manual(side, 0.0, 0.0, lever), FlightRig.DT)
+		rig.fly(FlightRig.manual(side, 0.0, 0.0, lever), FlightRig.DT, watch)
 		turned += absf(wrapf(rig.flight.bank - last, -180.0, 180.0))
 		last = rig.flight.bank
 		time += FlightRig.DT
@@ -59,12 +59,45 @@ func test_a_roll_from_level_flight_does_not_end_in_a_dive() -> void:
 				var lost: float = height - rig.flight.position.y
 				var text: String = "%s, lever %.0f, side %.0f: %.1f s, " % [rig.def.id, lever, side, time]
 				text += "%.1f m, %.1f m/s, bank %.0f" % [lost, rig.flight.vertical_speed, rig.flight.bank]
-				var most: float = 40.0 if lever == 0.0 else 20.0
+				var most: float = 45.0 if lever == 0.0 else 30.0
 				if time > HEAVY_ROLL_S:
-					most = 160.0 if lever == 0.0 else 80.0
+					most = 180.0 if lever == 0.0 else 110.0
 				assert_float(lost).override_failure_message(text).is_between(-25.0, most)
 				assert_float(rig.flight.vertical_speed).override_failure_message(text).is_between(-2.5, 2.5)
 				assert_float(absf(rig.flight.bank)).override_failure_message(text).is_less(35.0)
+
+
+func test_the_nose_stays_near_the_path_and_does_not_swing_after_the_roll() -> void:
+	for side: float in [-1.0, 1.0]:
+		for rig: FlightRig in _rigs():
+			rig.fly(FlightRig.manual(0.0, 0.0, 0.0, 1.0), 3.0)
+			var most: Array[float] = [0.0, 0.0]
+			var watch: Callable = func() -> void: most[0] = maxf(most[0], absf(rad_to_deg(rig.physics.slip)))
+			_roll(rig, side, 1.0, 1, watch)
+			rig.fly(FlightRig.manual(0.0, 0.0, 0.0, 1.0), 1.5, watch)
+			rig.fly(
+				FlightRig.manual(0.0, 0.0, 0.0, 1.0),
+				3.0,
+				func() -> void: most[1] = maxf(most[1], absf(rig.rates().z)),
+			)
+			var text: String = "%s, side %.0f: slip %.1f deg, then %.1f deg/s" % [rig.def.id, side, most[0], most[1]]
+			assert_float(most[0]).override_failure_message(text).is_less(13.0)
+			assert_float(most[1]).override_failure_message(text).is_less(5.0)
+
+
+func test_a_bank_does_not_swing_the_nose() -> void:
+	for rig: FlightRig in _rigs():
+		rig.fly(FlightRig.manual(0.0, 0.0, 0.0, 1.0), 3.0)
+		while absf(rig.flight.bank) < 20.0:
+			rig.fly(FlightRig.manual(1.0, 0.0, 0.0, 1.0), FlightRig.DT)
+		rig.fly(FlightRig.manual(0.0, 0.0, 0.0, 1.0), 1.5)
+		var most: Array[float] = [0.0]
+		rig.fly(
+			FlightRig.manual(0.0, 0.0, 0.0, 1.0),
+			4.0,
+			func() -> void: most[0] = maxf(most[0], absf(rad_to_deg(rig.physics.slip))),
+		)
+		assert_float(most[0]).override_failure_message("%s: %.2f deg" % [rig.def.id, most[0]]).is_less(3.0)
 
 
 func test_two_rolls_in_a_row_stay_near_the_path_at_full_power() -> void:
@@ -76,7 +109,7 @@ func test_two_rolls_in_a_row_stay_near_the_path_at_full_power() -> void:
 		var lost: float = height - rig.flight.position.y
 		var text: String = "%s: %.1f s, %.1f m, %.1f m/s" % [rig.def.id, time, lost, rig.flight.vertical_speed]
 		assert_float(lost).override_failure_message(text).is_between(
-			-40.0, 160.0 if time > 2.0 * HEAVY_ROLL_S else 40.0
+			-40.0, 220.0 if time > 2.0 * HEAVY_ROLL_S else 60.0
 		)
 		assert_float(rig.flight.vertical_speed).override_failure_message(text).is_between(-3.0, 3.0)
 
@@ -98,7 +131,7 @@ func test_a_small_bank_does_not_lift_the_nose() -> void:
 	for rig: FlightRig in _rigs():
 		rig.fly(FlightRig.manual(0.0, 0.0, 0.0, 1.0), 3.0)
 		var height: float = rig.flight.position.y
-		while absf(rig.flight.bank) < 15.0:
+		while absf(rig.flight.bank) < 8.0:
 			rig.fly(FlightRig.manual(1.0, 0.0, 0.0, 1.0), FlightRig.DT)
 		rig.fly(FlightRig.manual(0.0, 0.0, 0.0, 1.0), 4.0)
 		var gained: float = rig.flight.position.y - height

@@ -183,3 +183,21 @@ func test_no_gunsight_while_looking_back_and_no_message_on_the_aircraft() -> voi
 	var box: Rect2 = hud.radio_box().get_global_rect()
 	assert_float(box.end.y).is_less(hud.get_viewport().get_visible_rect().size.y * 0.42)
 	assert_bool(box.intersects(hud.objective_tracker().text_rect())).is_false()
+
+
+func test_in_a_roll_the_picture_looks_along_the_path_and_not_along_the_nose() -> void:
+	var rig: CameraRig = _open()
+	var aircraft: Aircraft = _sandbox.aircraft
+	_fly(rig, Vector3.ZERO)
+	var pitch: float = rig.camera.global_rotation_degrees.x
+	var path: Vector3 = aircraft.flight.airframe.air_over_ground(aircraft.flight)
+	var course: float = rad_to_deg(atan2(path.x, -path.z))
+	aircraft.flight.airframe.roll_rate = 130.0
+	# The nose is 10 degrees above the path and 8 degrees beside it.
+	_fly(rig, Vector3(10.0, course + 8.0, 120.0))
+	var turned: float = wrapf(-rig.camera.global_rotation_degrees.y - course, -180.0, 180.0)
+	assert_float(rig.camera.global_rotation_degrees.x).is_equal_approx(pitch, 1.0)
+	assert_float(turned).is_equal_approx(0.0, 1.0)
+	aircraft.flight.airframe.roll_rate = 0.0
+	_fly(rig, Vector3(10.0, course + 8.0, 0.0), 6.0)
+	assert_float(rig.camera.global_rotation_degrees.x).is_equal_approx(pitch + 10.0, 1.0)

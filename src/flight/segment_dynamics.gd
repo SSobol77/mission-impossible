@@ -546,8 +546,9 @@ func _controls_for(flight: FlightModel, intent: ControlIntent, delta: float) -> 
 		if held > 0.0:
 			along = lerpf(along, lerpf(_level_trim(flight), stop, way), held)
 		along -= intent.trim * TRIM_TRAVEL
-		if feet == 0.0 and absf(stick.y) <= RollPath.STICK:
-			feet = clampf(_rates.y * RollPath.YAW_GAIN, -1.0, 1.0) * _roll.share * _level_trim_share()
+		if feet == 0.0:
+			feet = LevelTrim.feet(_rates, slip, attack, _basis.x.y, flight.speed) * _level_trim_share()
+			feet *= 1.0 - smoothstep(0.0, LevelTrim.STICK, absf(stick.y))
 		return Vector3(aileron, clampf(along, _elevator_range.x, _elevator_range.y), feet * hand)
 	var level: float = cos(deg_to_rad(path_pitch(flight)))
 	var rest: float = _angle_for(level * GRAVITY, flight.speed)
@@ -589,8 +590,7 @@ func _elevator_in_roll(speed: float) -> float:
 	var lift: float = _roll.pull(_air, _basis.y.y, _rates.z, speed).dot(above)
 	var angle: float = clampf(_angle_for(lift, speed, RollPath.ANGLE), -most, most)
 	var turning: float = _rates.x - _turn_of_lift(angle, above.y, speed)
-	var found: float = _elevator_for(angle, above.y, speed)
-	return found + (attack - angle) * RollPath.ANGLE_GAIN + turning * RollPath.RATE_GAIN
+	return _elevator_for(angle, above.y, speed) + (attack - angle) * RollPath.ANGLE_GAIN + turning * RollPath.RATE_GAIN
 
 
 ## The autopilot holds its course, height and speed. At the edge of the area it turns back and goes on with the course

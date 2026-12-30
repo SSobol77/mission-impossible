@@ -41,6 +41,12 @@ const CHASE_ELEVATION_DEG: float = 11.5
 const CHASE_PITCH_DEG: float = 1.5
 const CHASE_FOLLOW_S: float = 0.25
 const SPAN_LEAST: float = 8.0
+## In a roll the nose circles around the flight path (M8-94). The picture then looks along the path, so that the
+## aircraft turns in front of a steady horizon: roll rate (deg/s) from which that begins and at which it does so
+## entirely, time to get there and the way back to the nose (s).
+const STEADY_ROLL: Vector2 = Vector2(35.0, 90.0)
+const STEADY_IN_S: float = 0.12
+const STEADY_OUT_S: float = 0.9
 ## Narrow picture for aiming: share of the usual angle (18 of 50 degrees) and how fast it closes.
 const ZOOM_SHARE: float = 0.36
 const ZOOM_S: float = 0.08
@@ -107,6 +113,8 @@ var _measured: Node3D
 var _path: Basis = Basis.IDENTITY
 ## The same with the lag and the lean of the camera behind the aircraft.
 var _frame: Basis = Basis.IDENTITY
+## Share of the flight path in the direction of the picture, 0 = along the nose.
+var _steady: float = 0.0
 var _yaw_velocity: float = 0.0
 var _look: Vector3 = Vector3.ZERO
 var _look_velocity: Vector3 = Vector3.ZERO
@@ -165,6 +173,7 @@ func snap() -> void:
 	var xf: Transform3D = target.get_global_transform_interpolated()
 	_path = upright(-xf.basis.z, Vector3.UP, _path)
 	_frame = _path
+	_steady = 0.0
 	yaw = heading_now()
 	_yaw_velocity = 0.0
 	_look = Vector3.ZERO
@@ -387,7 +396,7 @@ func _apply_shake_offset() -> void:
 
 ## Carries the "up" of the picture along the path of the aircraft `body` and levels it while the aircraft is upright.
 func _follow_path(body: Basis, delta: float) -> void:
-	var ahead: Vector3 = -body.z.normalized()
+	var ahead: Vector3 = _sight(-body.z.normalized(), delta)
 	var before: Vector3 = -_path.z
 	var up: Vector3 = _path.y
 	if before.dot(ahead) > -0.999:
@@ -401,6 +410,22 @@ func _follow_path(body: Basis, delta: float) -> void:
 	var lean: float = 0.0 if _chases() else deg_to_rad(LEAN_DEG) * body.x.dot(-_path.y)
 	var wanted: Basis = _path.rotated(ahead, lean)
 	_frame = _frame.slerp(wanted, 1.0 - exp(-delta / (CHASE_FOLLOW_S if _chases() else FOLLOW_S))).orthonormalized()
+
+
+## Direction of the picture: along the `nose`, in a roll along the flight path.
+func _sight(nose: Vector3, delta: float) -> Vector3:
+	var aircraft: Aircraft = target as Aircraft
+	if not _chases() or aircraft == null or aircraft.flight == null or aircraft.flight.airframe == null:
+		return nose
+	var flight: FlightModel = aircraft.flight
+	var wanted: float = smoothstep(STEADY_ROLL.x, STEADY_ROLL.y, absf(flight.airframe.roll_rate))
+	var time: float = STEADY_IN_S if wanted > _steady else STEADY_OUT_S
+	_steady = lerpf(_steady, wanted, 1.0 - exp(-delta / time))
+	var path: Vector3 = flight.airframe.air_over_ground(flight) + Vector3.UP * flight.vertical_speed
+	# Far apart the aircraft tumbles: there is no path to look along.
+	if path.length() < 5.0 or path.normalized().dot(nose) < 0.7:
+		return nose
+	return nose.slerp(path.normalized(), _steady).normalized()
 
 
 ## Heading (degrees) of the picture. Over the top of a loop it stays the heading of the entry.

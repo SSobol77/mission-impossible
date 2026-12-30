@@ -1283,3 +1283,18 @@ Forces and moments stay as accepted. Slim version on computers only; the full ve
 - [x] A held pull, the loop, the glide and the 530 cases of the owner's specification are unchanged.
 - [x] The full version flies bit for bit as before (27 mission hashes).
 - [ ] The owner flies it and accepts it.
+
+## [M8-94] Slim version: smooth rolls, a nose that does not swing
+labels: type:feature, area:flight, prio:P1, size:M
+depends: M8-93
+
+**Scope:** Owner report 2026-12-30 14:28: in and after a roll the whole airframe swings from side to side and the return to the course looks unreal. The movements have to be smooth.
+Slim version on computers only; the full version and Android stay as they are.
+
+**Acceptance criteria**
+- [x] In a roll at full power the nose stays within 13 deg of slip for every aircraft (fighters 5 to 9), and 1.5 s after it no aircraft turns its nose faster than 5 deg/s.
+- [x] A bank into a turn does not start a swing of the nose.
+- [x] The view from behind keeps a steady horizon during a roll and returns gently to the nose.
+- [x] A held pull, the loop, the glide and the 530 cases of the owner's specification are unchanged.
+- [x] The full version flies bit for bit as before (27 mission hashes).
+- [ ] The owner flies it and accepts it.
