@@ -128,7 +128,7 @@ Without power every aircraft glides 5.5 to 10.2 m for a metre of height.
 |---|---|
 | to 2000 m | as accepted with M8-88: density falls with a scale height of 9600 m, the engine feels it |
 | 2000 to 11 900 m | density goes on falling. The supercharger gives the engine back the power lost below (full at 4000 m); bombers have a second stage, 1.4 times the power from 8000 m on. The same pressure needs `stretch()` times the speed, 1.68 at 12 km: the controls feel as low down, the aircraft flies faster |
-| 11 900 to 11 960 m | the engine loses 85 % of its thrust, the airframe shakes with 0.3 of the hardest buffet, the speed falls and the aircraft sinks back gently |
+| 11 900 to 11 960 m | the engine loses 85 % of its thrust, the airframe shakes lightly (up to 0.8 of the stall buffet, rising evenly from 11 900 m), the speed falls and the aircraft sinks back gently |
 | 12 000 m | nobody passes; a zoom is slowed over 2.5 s, without a hit against a lid |
 
 All speeds that belong to a pressure (stiff controls, corner speed, end of a dive, speed of the autopilot) are multiplied by `stretch()`. The autopilot stores its speed without it and holds at most 11 900 m.
@@ -231,7 +231,7 @@ tipped the aircraft over within a minute. While an engine runs and nobody touche
 - small ailerons (at most 0.12) keep the wings level up to 17 deg of bank, in a climb at any height and from 700 m on also in level flight; a turn that the pilot flies stays a turn beyond 29 deg.
 
 Verification: `tools/climb_report.gd`. A pilot raises the nose with short pulls to 12 deg, lets go and stays 150 s at the ceiling. **2026-12-30, 30 of 30 aircraft:** scouts, fighters and light aircraft
-arrive after 6 to 14 min, bombers and the Condor after 18 to 24 min; slowest 1.19 times the stalling speed; no shaking below 11 900 m, 0.30 above; highest 11 999 m.
+arrive after 6 to 14 min, bombers and the Condor after 18 to 24 min; slowest 1.19 times the stalling speed; no shaking below 11 900 m, up to 0.80 of the stall buffet above; highest 11 999 m.
 
 Not a helper and still there: aim assist and automatic fire of the guns (own settings), the smoothing of keys, and the rule of the pull: the end of the way of every device
 pulls 62 % of the elevator (`ControlIntent.PULL_BY_HAND`), with the pedals pressed all of it. No device pushes back as a real stick does; without the rule every loop ends in a stall.

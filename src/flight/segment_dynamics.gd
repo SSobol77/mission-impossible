@@ -350,7 +350,7 @@ func is_stalled(_flight: FlightModel) -> bool:
 
 func buffet() -> float:
 	var warning: float = smoothstep(BUFFET_BEGIN, 1.0, absf(attack) / sizing.critical) * BUFFET_WARNING
-	return clampf(maxf(maxf(stall_left, stall_right) * 2.5, maxf(warning, _fade * HighAir.BUFFET)), 0.0, 1.0)
+	return clampf(maxf(maxf(stall_left, stall_right) * 2.5, maxf(warning, HighAir.buffet(_fade))), 0.0, 1.0)
 
 
 func air_over_ground(_flight: FlightModel) -> Vector3:

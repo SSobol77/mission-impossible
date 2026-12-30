@@ -25,8 +25,9 @@ const SPENT: float = 11960.0
 const TOP: float = 12000.0
 ## Share of the thrust that is lost there.
 const POWER_LOST: float = 0.85
-## Shaking of the airframe there, as a share of the hardest one: light.
-const BUFFET: float = 0.3
+## Shaking of the airframe there, as a share of the one in a full stall. The way of the camera grows with its square
+## (`CameraRig`): a few centimetres, light but visible. At 0.3 the picture moved less than a pixel.
+const BUFFET: float = 0.8
 ## A climb may at most need this long for the rest of the way to TOP, s; faster ones are slowed at `BRAKE` (1/s).
 const LEVEL_OFF_S: float = 2.5
 const BRAKE: float = 1.5
@@ -55,6 +56,12 @@ static func fade(height: float) -> float:
 ## Share of the thrust that is left there.
 static func thrust_left(p_fade: float) -> float:
 	return 1.0 - POWER_LOST * p_fade
+
+
+## Shaking of the airframe there. The root makes the way of the camera grow evenly with the loss of power, so that the
+## shaking is felt from FADE on.
+static func buffet(p_fade: float) -> float:
+	return BUFFET * sqrt(p_fade)
 
 
 ## Downward acceleration (m/s², >= 0) of the air that no longer carries a climb of `climb` m/s.
