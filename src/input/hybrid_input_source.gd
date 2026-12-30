@@ -43,6 +43,10 @@ func poll(tick: int) -> ControlIntent:
 	return current().poll(tick)
 
 
+func follow_lever(lever: float) -> void:
+	device.follow_lever(lever)
+
+
 func reload_settings() -> void:
 	touch.reload_settings()
 	device.reload_settings()

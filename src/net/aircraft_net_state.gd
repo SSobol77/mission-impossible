@@ -88,11 +88,22 @@ func write(buffer: StreamPeerBuffer) -> void:
 	buffer.put_u8(clampi(secondary_ammo, 0, 255))
 	buffer.put_u8(clampi(flares, 0, 255))
 	buffer.put_u8(life & 0xFF)
-	buffer.put_8(roundi(clampf(steer.x, -1.0, 1.0) * STEER_SCALE))
+	var is_held: bool = with_segments and motion.has_autopilot
+	var course: int = Autopilot.course_step(motion.held_course)
+	if is_held:
+		buffer.put_u8(course >> 8)
+	else:
+		buffer.put_8(roundi(clampf(steer.x, -1.0, 1.0) * STEER_SCALE))
 	buffer.put_8(roundi(clampf(steer.y, -1.0, 1.0) * STEER_SCALE))
-	buffer.put_8(roundi(clampf(stick, -1.0, 1.0) * STEER_SCALE))
-	buffer.put_8(roundi(clampf(rudder, -1.0, 1.0) * STEER_SCALE))
-	buffer.put_u8(int(is_firing) | int(has_assist) << 1 | int(with_segments and is_by_hand) << 2)
+	if is_held:
+		# Stick and rudder have no effect while the autopilot flies: their places carry what it holds.
+		buffer.put_u8(course & 0xFF)
+		buffer.put_u8(Autopilot.speed_step(motion.held_speed))
+	else:
+		buffer.put_8(roundi(clampf(stick, -1.0, 1.0) * STEER_SCALE))
+		buffer.put_8(roundi(clampf(rudder, -1.0, 1.0) * STEER_SCALE))
+	var by_hand: int = int(with_segments and is_by_hand) << 2
+	buffer.put_u8(int(is_firing) | int(has_assist) << 1 | by_hand | int(is_held) << 3)
 
 
 ## 42 bytes: velocity and rates in full, controls and engine as half floats, shares and trim as bytes.
@@ -127,6 +138,20 @@ func _read_segments(buffer: StreamPeerBuffer) -> void:
 	trim = clampf(buffer.get_8() / STEER_SCALE, -1.0, 1.0)
 
 
+## The places of stick and rudder from `start` on carry what the autopilot holds; goes back to the present place.
+func _read_held(buffer: StreamPeerBuffer, start: int) -> void:
+	var here: int = buffer.get_position()
+	buffer.seek(start)
+	var high: int = buffer.get_u8()
+	buffer.get_8()
+	motion.held_course = Autopilot.course_of(high << 8 | buffer.get_u8())
+	motion.held_speed = Autopilot.speed_of(buffer.get_u8())
+	buffer.seek(here)
+	steer.x = 0.0
+	stick = 0.0
+	rudder = 0.0
+
+
 ## Reads size() bytes (the caller checked the length). Returns false when a value is out of range.
 func read(buffer: StreamPeerBuffer) -> bool:
 	motion.ground_pos.x = buffer.get_float()
@@ -154,6 +179,7 @@ func read(buffer: StreamPeerBuffer) -> bool:
 	secondary_ammo = buffer.get_u8()
 	flares = buffer.get_u8()
 	life = buffer.get_u8()
+	var controls: int = buffer.get_position()
 	steer.x = clampf(buffer.get_8() / STEER_SCALE, -1.0, 1.0)
 	steer.y = clampf(buffer.get_8() / STEER_SCALE, -1.0, 1.0)
 	stick = clampf(buffer.get_8() / STEER_SCALE, -1.0, 1.0)
@@ -162,7 +188,10 @@ func read(buffer: StreamPeerBuffer) -> bool:
 	is_firing = (flags & 1) != 0
 	has_assist = (flags & 2) != 0
 	is_by_hand = (flags & 4) != 0
-	if band_raw >= AltitudeBand.COUNT or target_raw >= AltitudeBand.COUNT or flags > (7 if with_segments else 3):
+	motion.has_autopilot = with_segments and (flags & 8) != 0
+	if motion.has_autopilot:
+		_read_held(buffer, controls)
+	if band_raw >= AltitudeBand.COUNT or target_raw >= AltitudeBand.COUNT or flags > (15 if with_segments else 3):
 		return false
 	motion.band = band_raw as AltitudeBand.Band
 	motion.target_band = target_raw as AltitudeBand.Band

@@ -22,6 +22,7 @@ const BIT_MANUAL: int = 64
 const BIT_NEXT_TARGET: int = 128
 const BIT_BY_HAND: int = 256
 const BIT_ENGINE: int = 512
+const BIT_AUTOPILOT: int = 1024
 ## Entirely by hand the end of the way of key, mouse, gamepad and joystick pulls the stick this far (M8-86): none of
 ## them pushes back as a real stick does, which tells a pilot by its force where the wing gives up. A loop from the top
 ## speed stays below the stall, a pull at cruising speed does not. The pedals open the rest of the way, for a snap roll
@@ -47,6 +48,9 @@ var trim: float = 0.0
 var next_target: bool = false
 ## Turns the switch of the engines (M8-86). Edge-triggered like `next_target`; only the segment physics has one.
 var engine_switch: bool = false
+## The autopilot flies as long as this is set (M8-89); it takes over course, height and speed when it is set first. Only
+## the segment physics has one.
+var autopilot: bool = false
 var fire_primary: bool = false
 var fire_secondary: bool = false
 ## One whole band down (-1) or up (+1), used by AI pilots; ignored while `pitch` is not 0.
@@ -86,6 +90,7 @@ func copy() -> ControlIntent:
 	c.trim = trim
 	c.next_target = next_target
 	c.engine_switch = engine_switch
+	c.autopilot = autopilot
 	c.fire_primary = fire_primary
 	c.fire_secondary = fire_secondary
 	c.altitude_request = altitude_request
@@ -105,6 +110,7 @@ func equals(other: ControlIntent) -> bool:
 		and trim == other.trim
 		and next_target == other.next_target
 		and engine_switch == other.engine_switch
+		and autopilot == other.autopilot
 		and fire_primary == other.fire_primary
 		and fire_secondary == other.fire_secondary
 		and altitude_request == other.altitude_request
@@ -127,6 +133,8 @@ func to_record() -> Array:
 		buttons |= BIT_NEXT_TARGET
 	if engine_switch:
 		buttons |= BIT_ENGINE
+	if autopilot:
+		buttons |= BIT_AUTOPILOT
 	if by_hand:
 		return [steer.x, steer.y, buttons | BIT_BY_HAND, altitude_request, pitch, yaw, trim]
 	return [steer.x, steer.y, buttons, altitude_request, pitch, yaw]
@@ -152,6 +160,7 @@ static func from_record(record: Array) -> ControlIntent:
 	c.assist = (buttons & BIT_MANUAL) == 0
 	c.next_target = (buttons & BIT_NEXT_TARGET) != 0
 	c.engine_switch = (buttons & BIT_ENGINE) != 0
+	c.autopilot = (buttons & BIT_AUTOPILOT) != 0
 	c.altitude_request = alt
 	if record.size() > OLD_RECORD_SIZE:
 		c.pitch = record[4]

@@ -18,6 +18,9 @@ const BY_HAND_ONLY: int = 0x40
 const REAL_POWER: int = 0x20
 ## Added since standing blades brake, the slipstream lifts the wing and the engine starts at once (M8-88).
 const BLOWN_WING: int = 0x10
+## Added to the number itself while pilots fly the segment physics, whose bits are all in use: 1 = the autopilot
+## (M8-89).
+const SEGMENT_REVISION: int = 1
 const HEADER_BYTES: int = 8
 
 
@@ -25,7 +28,7 @@ static func version() -> int:
 	if not SlimBuild.has_new_flight():
 		return PROTOCOL_VERSION
 	var hand: int = 0 if SlimBuild.has_flight_aids() else BY_HAND_ONLY
-	return PROTOCOL_VERSION | SEGMENT_FLIGHT | REAL_POWER | BLOWN_WING | hand
+	return (PROTOCOL_VERSION + SEGMENT_REVISION) | SEGMENT_FLIGHT | REAL_POWER | BLOWN_WING | hand
 
 
 static func encode(message: NetMessage) -> PackedByteArray:

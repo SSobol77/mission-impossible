@@ -1191,7 +1191,7 @@ propeller is not seen to start or stop, and the glide at power 0 loses no speed.
 - [x] Standing blades, start, arcs and disc can be told apart from the camera behind the tail at 30 pictures a second.
 - [x] 530 of 530 cases of the owner's specification pass; the full version flies bit for bit as before (27 mission hashes).
 - [x] Films of loop, glide and propeller, flown with key events in the training mission, are part of the delivery.
-- [ ] The owner flies it and accepts the physics.
+- [x] The owner flies it and accepts the physics (2026-12-30).
 
 ## [M8-88] Slim version: a glide that slows down and an engine that is felt
 labels: type:feature, area:flight, prio:P1, size:L
@@ -1206,4 +1206,20 @@ depends: M8-87
 - [x] The slipstream lifts the wing; camera, sound and exhausts show the moment.
 - [x] The loop of the training mission still closes on its axis.
 - [x] 530 of 530 cases of the owner's specification pass; the full version flies bit for bit as before (27 mission hashes).
-- [ ] The owner flies it and accepts the physics.
+- [x] The owner flies it and accepts the physics (2026-12-30).
+
+## [M8-89] Slim version: an autopilot that the pilot switches on
+labels: type:feature, area:flight, prio:P1, size:L
+depends: M8-88
+
+**Scope:** Owner decision 2026-12-30 10:50: the physics of M8-88 is accepted; now an autopilot, not an assistant, that the player can switch on. 10:50: it takes the
+place of the switch "Assistant" on the screen. Slim version on computers only; the full version and Android stay as they are.
+
+**Acceptance criteria**
+- [x] The switch "Assistant" at the lower right is "Autopilot" (E, LB, button 4 of a flight stick, a click); lit while it flies, with the course and the height it holds.
+- [x] It holds course, height and speed with the real control surfaces and the engine lever; the physics does not change and the wing never stalls by it, for all 30 aircraft.
+- [x] Switched on in a bank, a climb or a dive it levels the aircraft; it climbs over hills in its way and turns back at the edge of the area.
+- [x] Stick, pedals and engine lever switch it off at once; the engine keeps the power it had. Weapons work while it flies.
+- [x] With the engine off it glides without a stall instead of holding the height.
+- [x] Both sides of a duel see the same flight; replays keep it; the full version flies bit for bit as before (27 mission hashes).
+- [ ] The owner flies it and accepts it.

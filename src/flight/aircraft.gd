@@ -271,6 +271,8 @@ func _physics_process(delta: float) -> void:
 	last_intent = intent
 	flight.wind = WeatherState.wind_now()
 	flight.step(intent, delta)
+	if intent.autopilot and flight.airframe != null and is_finite(flight.airframe.autopilot_lever()):
+		input_source.follow_lever(flight.airframe.autopilot_lever())
 	tick += 1
 	var ground_pos: Vector2 = Vector2(flight.position.x, flight.position.z)
 	var velocity: Vector3 = flight.velocity()

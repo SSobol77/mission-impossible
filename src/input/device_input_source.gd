@@ -24,11 +24,16 @@ var mouse: MouseStick = MouseStick.new()
 var lever: ThrustLever = ThrustLever.new()
 ## The aircraft flown carries a recon camera, which PHOTO works (set by the owner of the source).
 var has_camera: bool = false
+## Switched by the key ASSIST where there is no assistant to switch (M8-89).
+var autopilot: AutopilotSwitch = AutopilotSwitch.new()
 var dead_zone: float = 0.15
 var armed: Weapon = Weapon.GUNS
 var response_exponent: float = 1.5
 
 var _with_lever: bool = true
+## Lever as the autopilot left it, and position of the lever of a flight stick: a change is the pilot's hand.
+var _lever_seen: float = 0.0
+var _notch_seen: float = 0.0
 var _assist_was_pressed: bool = false
 var _target_was_pressed: bool = false
 var _engine_was_pressed: bool = false
@@ -99,6 +104,7 @@ func poll(_tick: int) -> ControlIntent:
 	if _pilot != null:
 		_pilot.apply(intent, 1.0 / Engine.physics_ticks_per_second)
 		_add_mouse(intent)
+		autopilot.apply(intent, _moves_lever(raw.y))
 		return intent.sanitize()
 	_add_mouse(intent)
 	_smoother.sync_setting()
@@ -110,7 +116,9 @@ func poll(_tick: int) -> ControlIntent:
 func _read_switches(intent: ControlIntent) -> void:
 	var assist: bool = Input.is_action_pressed(InputActions.ASSIST)
 	if assist and not _assist_was_pressed:
-		if _pilot != null:
+		if has_autopilot():
+			switch_autopilot()
+		elif _pilot != null:
 			FlightAssist.next_level(is_mobile())
 		else:
 			FlightAssist.toggle(is_mobile())
@@ -123,6 +131,41 @@ func _read_switches(intent: ControlIntent) -> void:
 	var engine: bool = _pilot != null and Input.is_action_pressed(InputActions.ENGINE)
 	intent.engine_switch = engine and not _engine_was_pressed
 	_engine_was_pressed = engine
+
+
+## True where the key of the assistant switches the autopilot: with the segment physics, as long as it has no helpers.
+func has_autopilot() -> bool:
+	return _pilot != null and not SlimBuild.has_flight_aids()
+
+
+func switch_autopilot() -> void:
+	autopilot.toggle()
+	# The pointer may stand anywhere; it takes hold again from the middle.
+	mouse.rest()
+	_lever_seen = lever.value
+	_notch_seen = _notch()
+
+
+func follow_lever(position: float) -> void:
+	if not autopilot.is_on or _notch() != 0.0:
+		return
+	lever.value = position
+	_lever_seen = position
+
+
+func _notch() -> float:
+	return JoystickLayout.throttle() if _with_lever else 0.0
+
+
+## True when the pilot moved an engine lever of any kind since the last tick.
+func _moves_lever(throttle: float) -> bool:
+	if not autopilot.is_on:
+		return false
+	if _notch() != _notch_seen:
+		# The real lever counts again, not the one of the keys.
+		lever.reset()
+		return true
+	return absf(throttle) > dead_zone or lever.value != _lever_seen
 
 
 ## Phones and tablets keep the assistant when a gamepad is connected to them.
@@ -186,6 +229,7 @@ func reset() -> void:
 	if _pilot != null:
 		_pilot.reset()
 	hold_toggle.reset()
+	autopilot.release()
 	lever.reset()
 	mouse.reset()
 

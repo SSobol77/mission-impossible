@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
-## The switches at the lower right of a computer screen (M8-41): the flight assistant (M8-78), the camera view, and the
+## The switches at the lower right of a computer screen (M8-41): the flight assistant (M8-78) or the autopilot in its
+## place (M8-89), the camera view, and the
 ## weapon that the fire button fires (`DeviceInputSource.armed`). The buttons of the second weapon and of the special
 ## keep working as before.
 ## A weapon that runs out hands the fire button back to the guns, and the switch skips empty ones (M8-74).
@@ -28,6 +29,7 @@ var _pictures: Dictionary[String, Texture2D] = {}
 var _since: float = 1.0
 var _plate: StyleBox
 var _texts: TextCache
+var _was_flown: bool = false
 
 
 func _init() -> void:
@@ -139,7 +141,10 @@ func switch_weapon() -> void:
 
 
 func _switch_assist() -> void:
-	if SlimBuild.has_new_flight():
+	var device: DeviceInputSource = _device()
+	if device != null and device.has_autopilot():
+		device.switch_autopilot()
+	elif SlimBuild.has_new_flight():
 		FlightAssist.next_level(DeviceInputSource.is_mobile())
 	else:
 		FlightAssist.toggle(DeviceInputSource.is_mobile())
@@ -152,10 +157,23 @@ func _level_text() -> String:
 		return tr(FlightAssist.LEVEL_NAMES[FlightAssist.ON])
 	if not intent.by_hand:
 		return tr(FlightAssist.LEVEL_NAMES[FlightAssist.OFF])
-	if not SlimBuild.has_flight_aids():
-		var wheel: int = roundi(intent.trim * 100.0)
-		return tr("HUD_ASSIST_OFF") if wheel == 0 else "%s %+d" % [tr("HUD_ASSIST_OFF"), wheel]
 	return "%s %+d" % [tr(FlightAssist.LEVEL_NAMES[FlightAssist.BY_HAND]), roundi(intent.trim * 100.0)]
+
+
+## What the autopilot holds, or that it is off, with the position of the trim wheel. Sounds when it begins or ends.
+func _autopilot_text(airframe: AirframeDynamics) -> String:
+	var held: Autopilot = airframe.held_flight() if airframe != null else null
+	var is_flown: bool = held != null and held.is_on and not aircraft.is_destroyed()
+	assist_switch.title_key = "HUD_AUTOPILOT"
+	assist_switch.is_lit = is_flown
+	if is_flown != _was_flown:
+		_was_flown = is_flown
+		UiSounds.play(UiSounds.TOGGLE if is_flown else UiSounds.BACK)
+	if is_flown:
+		var height: int = roundi(aircraft.flight.anchor_height / 10.0) * 10
+		return tr("HUD_AUTOPILOT_HOLDS") % [roundi(held.course) % 360, height]
+	var wheel: int = roundi(aircraft.last_intent.trim * 100.0)
+	return tr("HUD_AUTOPILOT_OFF") if wheel == 0 else tr("HUD_AUTOPILOT_TRIM") % wheel
 
 
 func refresh() -> void:
@@ -174,9 +192,11 @@ func refresh() -> void:
 	var text: String = tr(state)
 	if SlimBuild.has_new_flight() and not rescues:
 		text = _level_text()
-	assist_switch.has_key = SlimBuild.has_flight_aids()
-	assist_switch.show_choice(_picture("stick_knob"), text)
+	assist_switch.title_key = "HUD_ASSIST"
 	assist_switch.is_lit = helped or rescues
+	if not SlimBuild.has_flight_aids():
+		text = _autopilot_text(airframe)
+	assist_switch.show_choice(_picture("stick_knob"), text)
 	var behind: bool = FlightView.chosen() == CameraRig.View.BEHIND
 	view_switch.show_choice(_picture("icon_view"), tr("HUD_VIEW_BEHIND" if behind else "HUD_VIEW_ABOVE"))
 	# A copy: `assign` below would write into the constant.

@@ -52,6 +52,10 @@ func before_tick() -> bool:
 	tick += 1
 	var intent: ControlIntent = NetMessage.InputFrame.quantize(controls.poll(tick - 1))
 	own.remember_intent(tick, intent)
+	if intent.autopilot and own.aircraft.flight.airframe != null:
+		var lever: float = own.aircraft.flight.airframe.autopilot_lever()
+		if is_finite(lever):
+			controls.follow_lever(lever)
 	_recent.append(intent)
 	if _recent.size() > NetMessage.InputFrame.MAX_INTENTS:
 		_recent.remove_at(0)

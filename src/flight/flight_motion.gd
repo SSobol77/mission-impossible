@@ -23,6 +23,10 @@ var roll_rate: float = 0.0
 var pull_rate: float = 0.0
 ## Complete state of the segment physics (`SegmentDynamics.pack`), empty for every other flight.
 var segments: PackedFloat32Array = PackedFloat32Array()
+## Course (degrees) and speed (m/s) that the autopilot holds; its height is `anchor_height`.
+var has_autopilot: bool = false
+var held_course: float = 0.0
+var held_speed: float = 0.0
 
 
 static func of(flight: FlightModel) -> FlightMotion:
@@ -59,6 +63,9 @@ func matches(other: FlightMotion, tolerance: float) -> bool:
 		and absf(pitch - other.pitch) <= tolerance
 		and absf(wrapf(bank - other.bank, -180.0, 180.0)) <= tolerance
 		and _rates_match(other, tolerance)
+		and has_autopilot == other.has_autopilot
+		and absf(wrapf(held_course - other.held_course, -180.0, 180.0)) <= tolerance
+		and absf(held_speed - other.held_speed) <= tolerance
 	)
 
 

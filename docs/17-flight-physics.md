@@ -1,6 +1,6 @@
 # 17 — Flight physics of the slim version
 
-Applies to M8-83 to M8-88. Pilots of **Skies of Clans Lite on a computer** fly this model; AI aircraft there keep the simple flight of M8-78 within the
+Applies to M8-83 to M8-89. Pilots of **Skies of Clans Lite on a computer** fly this model; AI aircraft there keep the simple flight of M8-78 within the
 limits of the same wing and engine (§10). The full version and every phone keep the flight of M8-78 unchanged (docs/03 §4.2). The switch is `SlimBuild.has_new_flight()`; `-- --slim` turns it on in a project run.
 
 ## 1. Goal and comparison
@@ -88,9 +88,9 @@ device -> PilotStick (dead zone, curve, filter)      src/input/
 
 Invariants:
 
-1. Stick and assistant move control surfaces only. No code sets attitude, rates or path.
+1. Stick, assistant and autopilot move control surfaces and the engine lever only. No code sets attitude, rates or path.
 2. Dynamic pressure enters once, in the forces. The stick is not scaled with it; `_hand()` limits travel by hinge moment.
-3. The complete state is `pack()` (16 numbers, of which 5 belong to the engine) with heading, pitch and bank. Equal state and intents give equal flight, which replays and
+3. The complete state is `pack()` (16 numbers, of which 5 belong to the engine) with heading, pitch and bank, and what the autopilot holds. Equal state and intents give equal flight, which replays and
    duels need. Gusts are a function of the place.
 4. The flight of the full version stays identical to the bit: values shared through `AirframeDynamics` keep 64 bits (no `Vector2`). Compare the hashes of
    `tools/smoke_missions.tscn` before and after a change of the base class.
@@ -132,6 +132,29 @@ off, whatever the settings, the training or the key E say:
 - the mouse does not call the assistant. The pointer is the stick and is taken hold of near the middle of the screen; a key takes over again;
 - the helpers come back one by one when the owner accepts the physics (decision 2026-12-29 22:04);
 - the settings and pause menu hide the two rows without effect; duels between games with and without helpers are refused (bit `0x40`).
+
+### 4.1 Autopilot (M8-89, owner decision 2026-12-30 10:50)
+
+Not an assistant: it flies alone or not at all, and only the pilot switches it on. It takes the place of the switch "Assistant" (docs/06 §1).
+
+| Contract | Where |
+|---|---|
+| `intent.autopilot` is set in every tick in which it flies (record bit 1024). `AutopilotSwitch` owns the switch: key, click, and off with the first movement of stick, pedals or lever. A key still held when it is switched on does not count | `src/input/autopilot_switch.gd`, `DeviceInputSource` |
+| The first such tick takes over course (after levelling the wings), height (`anchor_height`, one second of the present climb ahead) and speed (1.2 x stalling speed to top speed) | `Autopilot.engage` |
+| Turns to the course with at most 25 deg of bank, climbs to the height with at most 5 m/s | `wanted_turn`, `wanted_climb` |
+| Flies them with aileron, elevator, rudder and lever, within the same travel and rates as the pilot, wing below the critical angle | `SegmentDynamics._hold_flight`, `_fly_automatically`, `_lever_for` |
+| Speed goes before height: without enough power, or with the engine off, it glides and does not stall | `_climb_of_autopilot` |
+| Looks up to 36 s ahead at the flight floor of the map and climbs early. Turns back at the edge of the area with at most 50 deg of bank and goes on with the new course | `lowest_ahead`, `_turn_at_edge` |
+| The lever of the pilot follows the power, so that the engine goes on evenly when the pilot takes over. The lever of a flight stick cannot be moved: there the power goes to its position | `InputSource.follow_lever` |
+
+Limits: it does not see buildings beyond the flight floor of the map, enemies or the target of the mission, and does not land. A lever at its idle stop is opened, which starts the engine; an
+engine stopped with `I` stays off.
+
+Course and speed are rounded to the steps of a snapshot (360/65536 deg, 0.6 m/s). While it flies, the three bytes of aileron, elevator and rudder in the snapshot carry
+them, so a packet keeps its 200 bytes (docs/12 §4).
+
+Verification: `tests/unit/flight/test_autopilot.gd` (all 30 aircraft: level, out of a banked climb, out of a dive, engine off; hill, edge, restored state) and
+`tests/integration/input/test_autopilot_switch.gd`.
 
 Not a helper and still there: aim assist and automatic fire of the guns (own settings), the smoothing of keys, and the rule of the pull: the end of the way of every device
 pulls 62 % of the elevator (`ControlIntent.PULL_BY_HAND`), with the pedals pressed all of it. No device pushes back as a real stick does; without the rule every loop ends in a stall.
@@ -184,7 +207,7 @@ the engines. A gamepad has no button left for it.
 |---|---|
 | Not a number in the state | restart in level flight, error in the log |
 | Damaged packet of a duel | range checks in `AircraftNetState.read`, clamps in `set_motion` |
-| Games with different physics meet | protocol version with bits `0x80`, `0x40` (no helpers) `0x20` (M8-87) and `0x10` (M8-88): they refuse each other (docs/12 §4) |
+| Games with different physics meet | protocol version with bits `0x80`, `0x40` (no helpers) `0x20` (M8-87) and `0x10` (M8-88), number 10 instead of 9 below them (M8-89): they refuse each other (docs/12 §4) |
 | Assistant stalls the wing | the angle it asks for ends at 88 % of the critical one; after a stall it lowers the nose first |
 | New aircraft without an airframe | it keeps the flight of M8-78 |
 

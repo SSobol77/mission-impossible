@@ -169,6 +169,16 @@ func power_plant() -> PowerPlant:
 	return null
 
 
+## What the autopilot holds; null without one.
+func held_flight() -> Autopilot:
+	return null
+
+
+## Engine lever (-1 .. 1) that belongs to the power the autopilot uses now; NAN while the lever is the pilot's.
+func autopilot_lever() -> float:
+	return NAN
+
+
 ## Metres above the ceiling at which the flight ends for good.
 func room_over_ceiling() -> float:
 	return OVER_CEILING

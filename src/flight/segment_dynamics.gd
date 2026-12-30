@@ -24,6 +24,8 @@
 ##               turn free of slip until the pilot uses the rudder. The wing can stall.
 ##   Arcade      `intent.assist`: the autopilot of the base class flies the turns and climbs that the stick asks for and
 ##               keeps the wing below the critical angle.
+## The `Autopilot` (`intent.autopilot`, M8-89) is none of them: it holds course, height and speed alone, with the
+## control surfaces and the engine, and the pilot's stick has no effect as long as it flies.
 ##
 ## Axes of the body: +X right, +Y up, -Z ahead; rates in rad/s around them (+X = nose up, -Y = to the right, -Z = roll
 ## to the right). The complete state is `pack()` plus heading, pitch and bank of the `FlightModel`, which here are those
@@ -113,12 +115,17 @@ const CLIMB_SHARE: float = 0.45
 ## power it uses, and climb rate for every m/s above that speed.
 const CLIMB_SPEED: float = 0.6
 const CLIMB_RESERVE: float = 0.9
+## Lowest lever of the autopilot, 0 .. 1.
+const IDLE_LEVER: float = 0.03
+## Way of its lever ahead of the engine: with the lag of the throttle about 0.4 of the whole way per second.
+const LEVER_WAY: float = 0.05
 const CLIMB_PER_SPEED: float = 0.4
 const STEEPEST_SINK: float = 0.2
 
 var sizing: AirframeSizing
 ## Engines and propellers.
 var plant: PowerPlant
+var autopilot: Autopilot = Autopilot.new()
 ## For test flights: a uniform atmosphere, and an engine that obeys the lever alone.
 var has_uniform_air: bool = false
 var has_plain_lever: bool = false
@@ -256,6 +263,7 @@ func reset() -> void:
 	stall_left = 0.0
 	stall_right = 0.0
 	_has_flown = false
+	autopilot.release()
 
 
 ## Starts in trimmed flight along the present climb of `flight`.
@@ -266,6 +274,9 @@ func take_attitude(flight: FlightModel) -> void:
 
 
 func set_motion(flight: FlightModel, motion: FlightMotion) -> void:
+	autopilot.is_on = motion.has_autopilot
+	autopilot.course = motion.held_course
+	autopilot.speed = motion.held_speed
 	if not can_restore(motion):
 		flight.pitch = clampf(motion.pitch, -90.0, 90.0)
 		flight.bank = wrapf(motion.bank, -180.0, 180.0)
@@ -302,6 +313,10 @@ static func can_restore(motion: FlightMotion) -> bool:
 func save_motion(motion: FlightMotion) -> void:
 	super(motion)
 	motion.segments = pack()
+	motion.has_autopilot = autopilot.is_on
+	if autopilot.is_on:
+		motion.held_course = autopilot.course
+		motion.held_speed = autopilot.speed
 
 
 ## Everything beside place and attitude that decides how the flight goes on.
@@ -380,6 +395,14 @@ func power_plant() -> PowerPlant:
 	return plant
 
 
+func held_flight() -> Autopilot:
+	return autopilot
+
+
+func autopilot_lever() -> float:
+	return lever_of(plant.power) if autopilot.is_on and plant.is_running() else NAN
+
+
 ## Direction of the right wing in the world, for tests and telemetry.
 func wing() -> Vector3:
 	return _basis.x
@@ -391,6 +414,11 @@ func step(flight: FlightModel, intent: ControlIntent, delta: float) -> void:
 		_begin(flight)
 	if intent.engine_switch:
 		plant.toggle()
+	if intent.autopilot != autopilot.is_on:
+		if intent.autopilot:
+			autopilot.engage(flight)
+		else:
+			autopilot.release()
 	_choose_band(flight, intent)
 	_feel_air(flight)
 	# From the state, not from the last tick: a restored flight has to steer the same way.
@@ -399,7 +427,7 @@ func step(flight: FlightModel, intent: ControlIntent, delta: float) -> void:
 	plant.measure(-flow.z, _density)
 	var wanted: Vector3 = _controls_for(flight, intent, delta)
 	var lever: float = _lever_for(flight, intent.assist)
-	if intent.by_hand and not intent.assist and not has_plain_lever:
+	if (autopilot.is_on or intent.by_hand and not intent.assist) and not has_plain_lever:
 		plant.follow_lever(lever)
 	var h: float = delta / substeps
 	var follow: float = 1.0 - exp(-h / CONTROL_LAG_S)
@@ -475,6 +503,8 @@ func _feel_air(flight: FlightModel) -> void:
 
 ## Aileron, elevator and rudder that pilot or autopilot want now.
 func _controls_for(flight: FlightModel, intent: ControlIntent, delta: float) -> Vector3:
+	if autopilot.is_on:
+		return _hold_flight(flight, delta)
 	var stick: Vector2 = Vector2(clampf(intent.steer.x, -1.0, 1.0), clampf(intent.pitch, -1.0, 1.0))
 	var feet: float = clampf(intent.yaw, -1.0, 1.0)
 	var is_alone: bool = intent.by_hand and not intent.assist
@@ -517,6 +547,18 @@ func _controls_for(flight: FlightModel, intent: ControlIntent, delta: float) -> 
 	var stop: float = _elevator_for(sizing.critical, level, maxf(flight.speed, sizing.corner_speed))
 	elevator = lerpf(elevator, minf(stop * STOP_LOAD * hand * hand, elevator), _over(stick.y))
 	return Vector3(aileron, elevator, (feet + follow) * hand)
+
+
+## The autopilot holds its course, height and speed. At the edge of the area it turns back and goes on with the course
+## that leads away from it.
+func _hold_flight(flight: FlightModel, delta: float) -> Vector3:
+	is_automatic = true
+	var turn_back: float = _turn_at_edge(flight, Autopilot.turn_with(Autopilot.EDGE_BANK_DEG, flight.speed), true)
+	var turn: float = autopilot.wanted_turn(flight)
+	if is_finite(turn_back):
+		turn = turn_back
+		autopilot.hold_course(flight.heading)
+	return _fly_automatically(flight, turn, 0.0, 0.0, delta)
 
 
 ## Travel of the controls that the hand can hold against the pressure of the air: beyond the top speed, in a dive, the
@@ -616,6 +658,8 @@ func _fly_automatically(flight: FlightModel, turn: float, climb: float, feet: fl
 ## At real scale a climb costs what the engine has left over: the autopilot takes no more, and gives height for speed
 ## when the aircraft gets slower than its climbing speed. It dives gently, because the pull-out needs much height.
 func _wanted_climb(flight: FlightModel, stick: float, delta: float) -> float:
+	if autopilot.is_on:
+		return _climb_of_autopilot(flight)
 	var climb: float = super(flight, stick, delta)
 	if climb <= 0.0:
 		return maxf(climb, -flight.speed * STEEPEST_SINK)
@@ -624,6 +668,20 @@ func _wanted_climb(flight: FlightModel, stick: float, delta: float) -> float:
 	var best: float = lerpf(flight.def.min_speed, flight.def.cruise_speed, CLIMB_SPEED)
 	var most: float = spare * speed / (sizing.mass * GRAVITY) * CLIMB_RESERVE + (speed - best) * CLIMB_PER_SPEED
 	return minf(climb, maxf(most, 0.0))
+
+
+## Speed goes before height: without the power for the climb, or with the engine off, the aircraft sinks as fast as it
+## has to and keeps its flying speed.
+func _climb_of_autopilot(flight: FlightModel) -> float:
+	var speed: float = maxf(flight.speed, 1.0)
+	var is_driven: bool = plant.is_running()
+	var push: float = plant.full_thrust(speed, _density) if is_driven else plant.thrust
+	var best: float = lerpf(flight.def.min_speed, flight.def.cruise_speed, CLIMB_SPEED)
+	if is_driven:
+		best = minf(best, autopilot.speed)
+	var most: float = (push - sizing.level_drag(speed)) * speed / (sizing.mass * GRAVITY) * CLIMB_RESERVE
+	most += (speed - best) * CLIMB_PER_SPEED
+	return maxf(minf(autopilot.wanted_climb(flight), most), -speed * STEEPEST_SINK)
 
 
 ## Share of the weight that acts against the lift: 1 in level flight, 0 on edge, negative upside down. `level` = cosine
@@ -649,20 +707,33 @@ func _turn_of_lift(angle: float, level: float, speed: float) -> float:
 ## holds the chosen speed instead, in turns and climbs too, as long as the engine has power left.
 func _lever_for(flight: FlightModel, automatic: bool) -> float:
 	var lever: float = flight.throttle
-	if not automatic or has_plain_lever:
+	if has_plain_lever or not (automatic or autopilot.is_on):
 		return lever_power(lever)
 	var def: AircraftDef = flight.def
 	var target: float = lerpf(def.cruise_speed, def.max_speed if lever > 0.0 else def.min_speed, absf(lever))
+	if autopilot.is_on:
+		target = autopilot.speed
 	var missing: float = GRAVITY * flight.vertical_speed / maxf(flight.speed, 1.0) + (target - flight.speed) * 1.5
 	var pressure: float = 0.5 * _density * flight.speed * flight.speed * sizing.area
 	var lift: float = sizing.slope * attack
 	var drag: float = pressure * (sizing.parasite + sizing.induced * lift * lift)
-	return plant.lever_for(drag + missing * sizing.mass, maxf(flight.speed, 1.0), _density)
+	var found: float = plant.lever_for(drag + missing * sizing.mass, maxf(flight.speed, 1.0), _density)
+	if not autopilot.is_on:
+		return found
+	# The idle stop would cut the engine, and nobody throws the lever about.
+	return maxf(clampf(found, plant.power - LEVER_WAY, plant.power + LEVER_WAY), IDLE_LEVER)
 
 
 ## Share of full power (0 .. 1) that belongs to a lever position (-1 .. 1).
 func lever_power(lever: float) -> float:
 	return lerpf(_cruise_power, 1.0 if lever > 0.0 else 0.0, clampf(absf(lever), 0.0, 1.0))
+
+
+## Lever position (-1 .. 1) that belongs to a share of full power: the inverse of `lever_power()`.
+func lever_of(share: float) -> float:
+	if share >= _cruise_power:
+		return clampf((share - _cruise_power) / maxf(1.0 - _cruise_power, 0.01), 0.0, 1.0)
+	return clampf(share / _cruise_power - 1.0, -1.0, 0.0)
 
 
 # ---- Forces and moments ---------------------------------------------------------------------------------------------

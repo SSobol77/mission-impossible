@@ -26,7 +26,10 @@
   computer. Steering with the mouse always uses it, because the pointer says where to fly. The switch at the lower right of the
   computer screen shows the state. Switched off, it takes the controls only for the moment of a turn back at the edge of the area or,
   with the automatic pull-up, of a dive into the ground; the switch then shows "TAKES OVER" (M8-80). The training is flown with it, except the loop and the roll.
-- **No helpers in the slim version on computers for now (M8-85, docs/17 §4):** the pilot has the controls alone; E does nothing.
+- **No helpers in the slim version on computers for now (M8-85, docs/17 §4):** the pilot has the controls alone.
+- **Autopilot in the slim version on computers (M8-89, docs/17 §4.1):** `E`, LB, button 4 of a flight stick or a click on the switch at the lower right, which says AUTOPILOT there instead of
+  ASSISTANT. It takes over the present course, height and speed and holds them; the lit switch shows course and height. The first movement of stick, pedals, mouse or engine
+  lever gives the aircraft back, with the engine at the power it had. A sound marks both moments. Weapons, targets and the camera work all the time.
 - **Engine in the slim version on computers (M8-86, docs/17 §3):** `+` / `-` = power 0 to 100 %, `I` = engine off and on (button 11 of a flight stick). The gauge shows power, state of the
   engine and revolutions. Trim wheel on PageUp = nose down / PageDown = nose up. The end of the way of any device pulls 62 % of the elevator, with Z or X (rudder) all of it: that stalls the wing.
 - **Three levels in the slim version on computers (M8-83, docs/17 §4):** E and the pause menu go through Arcade (the assistant), Assisted

@@ -29,5 +29,9 @@ func is_human() -> bool:
 	return inner.is_human()
 
 
+func follow_lever(lever: float) -> void:
+	inner.follow_lever(lever)
+
+
 func reset() -> void:
 	inner.reset()

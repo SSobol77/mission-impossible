@@ -187,7 +187,7 @@ func set_motion(motion: FlightMotion) -> void:
 	var p: Vector2 = bounds.clamp_point(motion.ground_pos) if bounds != null else motion.ground_pos
 	position = Vector3(p.x, position.y, p.y)
 	anchor_height = maxf(motion.anchor_height, bands.height_of(def.min_band) if guard else 0.0)
-	if terrain == null:
+	if terrain == null and not motion.has_autopilot:
 		# Over hills the transition may have begun above or below the ground that is here now.
 		anchor_height = minf(anchor_height, ceiling_height())
 	position.y = clampf(motion.height, floor_height(), highest_point())
