@@ -69,7 +69,7 @@ const BLOWN_WING: float = 0.7
 ## Speed of the glide with the engine off and the hands off, as a share of the cruising speed. The thrust line of the
 ## engine is set so (down thrust): without it the loss of the slipstream lets the nose fall and the aircraft gets faster
 ## than under power.
-const GLIDE_SPEED: float = 0.87
+const GLIDE_SPEED: float = 0.89
 ## Highest thrust line above the centre of gravity that an airframe can have, m.
 const HIGHEST_LINE: float = 0.8
 ## The same for a jet, whose engine lies in the fuselage.

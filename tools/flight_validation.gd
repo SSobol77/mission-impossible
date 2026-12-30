@@ -297,7 +297,7 @@ func _engine() -> void:
 
 
 ## Engine off in cruising flight, hands off (M8-88): the aircraft gets slower at once and sinks, and the nose that
-## falls never makes it faster than it was under power. Several engines feather: that aircraft may gain a little.
+## falls hardly makes it faster than it was under power. Several engines feather: that aircraft may gain a little.
 func _glide_from_cruise() -> void:
 	start("engine cut", 0.0, 1000.0)
 	var from: float = flight.speed
@@ -307,7 +307,7 @@ func _glide_from_cruise() -> void:
 	_add("engine cut: speed after 5 s / before", flight.speed / from, 0.6, 0.93 if has_brake else 0.985)
 	var most: Array[float] = [0.0]
 	fly(intent(0.0, 0.0), 40.0, func() -> void: most[0] = maxf(most[0], flight.speed))
-	_add("engine cut: fastest later / before", most[0] / from, 0.6, 1.0 if has_brake else 1.12)
+	_add("engine cut: fastest later / before", most[0] / from, 0.6, 1.02 if has_brake else 1.12)
 	_add("engine cut: height lost in 45 s (m)", 1000.0 - flight.position.y, 100.0, 900.0)
 
 

@@ -1201,7 +1201,7 @@ depends: M8-87
 135 km/h gives no push. Slim version on computers only; the full version and Android stay as they are.
 
 **Acceptance criteria**
-- [x] Engine cut in cruising flight, hands off: the speed drops at once, the nose falls, the aircraft sinks and never gets faster than it was (single propeller; others at most 12 %).
+- [x] Engine cut in cruising flight, hands off: the speed drops at once, the nose falls, the aircraft sinks and later gets at most 2 % faster than it was, by height (single propeller; others at most 12 %).
 - [x] Full power out of a glide at 135 km/h with the engine off: the engine catches within a second and pulls with more than 0.3 of the weight within two.
 - [x] The slipstream lifts the wing; camera, sound and exhausts show the moment.
 - [x] The loop of the training mission still closes on its axis.

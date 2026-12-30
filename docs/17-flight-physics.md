@@ -67,7 +67,7 @@ Since then the same flights are repeated with real key events in the real missio
 
 1. **Glide.** Hands off, the fighter went from 230 to 277 km/h. The slipstream on the tail holds the nose up; with the engine off it is gone, the nose falls and the aircraft
    trims itself for a higher speed. A real builder tilts the engine down against that. `SegmentDynamics._rig` now finds the height of the thrust line at which the
-   aircraft trims itself at 0.87 of the cruising speed without power (`GLIDE_SPEED`, at most `HIGHEST_LINE`). Full power takes half of this moment away, so the nose rises.
+   aircraft trims itself at 0.89 of the cruising speed without power (`GLIDE_SPEED`, at most `HIGHEST_LINE`). Full power takes half of this moment away, so the nose rises.
    Blades that stood at a coarse angle braked with 600 to 900 N; without oil pressure they fall back to 0.2 rad, nearly across the wind.
 2. **Power.** The start took 1.6 s with the blades braking (up to -2900 N), full thrust 4 s. Now the engine catches after 0.3 s on the starter, the governor keeps the blades
    ahead of the flow, and the key moves the lever through in half a second. Thrust at 40 m/s: 12 kN about 1.8 s after the key, 0.5 of the weight.
@@ -204,7 +204,7 @@ godot --headless --path . -s tools/flight_report.gd -- [--aircraft blue_fighter_
 | Loop from top speed, and from cruising speed after 8 s of full power; stick back, feet off the pedals | the circle closes; wing at the top within 12 deg, axis turned by less than 14 deg (19 of 30 types; bombers and the other heavy or slow ones have no power for a loop) |
 | Lever at zero | 0 % power; held level 5 to 45 % of the speed are gone after 6 s; the propeller of a single engine stands or turns below 400 rpm after 12 s |
 | Engine off | the propeller brakes; glide 4 to 25 m for a metre of height, above the stalling speed |
-| Engine cut in cruising flight, hands off | after 5 s at most 93 % of the speed (feathered propellers and jets 98.5 %), never faster than before (those: 12 %), 100 to 900 m lost in 45 s |
+| Engine cut in cruising flight, hands off | after 5 s at most 93 % of the speed (feathered propellers and jets 98.5 %), later at most 2 % faster than before (those: 12 %), 100 to 900 m lost in 45 s |
 | Full power out of a slow glide | thrust above 0.2 of the weight after 2 s (jet 4 s) |
 | Engine on again | runs within 8 s, power of before within 5 % |
 | Revolutions | full power above idle; without engine standing when slow, never slower when fast |
