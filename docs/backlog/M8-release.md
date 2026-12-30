@@ -1313,3 +1313,23 @@ sideways movement and smooth; it may change the height. Slim version on computer
 - [x] A held pull, the loop, the glide and the 530 cases of the owner's specification are unchanged.
 - [x] The full version flies bit for bit as before (27 mission hashes).
 - [ ] The owner flies it and accepts it.
+
+## [M8-96] Slim version: land that is generated around the maps
+labels: type:feature, area:mission, prio:P1, size:L
+depends: M8-95
+
+**Scope:** Owner 2026-12-30 15:38: the terrain is too small and does not generate itself; chosen: 40 x 40 km generated ahead of the aircraft, the present maps stay in the middle.
+With lakes, mountains, hills, waterfalls, bridges, buildings and military units. Draw only what the camera sees and what nothing hides. Every road leads somewhere, every bridge has
+ramps and a road, transport drives on roads only or stands in a camp. Nanite is not available in Godot: levels of detail take its place. Contract: docs/18-wide-land.md.
+Slim version on computers only; the full version and Android stay as they are.
+
+**Acceptance criteria**
+- [x] In all six biomes the land goes on for 20 km from the middle of the map, without a step or a hole at the border.
+- [x] Lakes, rivers, waterfalls, mountains, villages, towns, castles, bridges and camps stand in it and can be hit.
+- [x] No road ends in the open; every bridge has two ramps and lies in the axis of its road (tests for every terrain).
+- [x] Vehicles of the land stay on the roads or on the yard of their camp (test).
+- [x] Chunks outside the view and behind hills are not drawn.
+- [x] The round map of the cockpit shows the land wherever the aircraft flies.
+- [x] A mission and its replay are equal with the land (every mission); duels keep their arena.
+- [x] The full version flies bit for bit as before (27 mission hashes).
+- [ ] The owner flies it and accepts it.

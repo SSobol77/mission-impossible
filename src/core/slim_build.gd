@@ -31,6 +31,9 @@ static var forces_new_flight: bool = false
 ## the physics alone; the helpers stay in the code and their tests turn them on.
 static var offers_flight_aids: bool = false
 
+## Set by tests and probes that need a mission inside the borders of its map.
+static var keeps_small_maps: bool = false
+
 # Keeps the changed shaders in the resource cache: every material loaded later shares them.
 static var _shaders: Array[Shader] = []
 
@@ -43,6 +46,11 @@ static func is_active(args: PackedStringArray = OS.get_cmdline_user_args()) -> b
 ## first; the full version and every phone keep the flight they have.
 static func has_new_flight() -> bool:
 	return forces_new_flight or is_active() and not OS.has_feature("mobile")
+
+
+## Whether the land goes on around a map (M8-96, `WideLand`): where the segment physics flies, for the same reason.
+static func has_wide_land() -> bool:
+	return has_new_flight() and not keeps_small_maps
 
 
 ## False: nothing but the pilot moves the controls, whatever the settings say.

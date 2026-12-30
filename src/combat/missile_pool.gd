@@ -262,7 +262,7 @@ func step(delta: float) -> void:
 				_resolve_hit(slot, target, p0.lerp(p1, s))
 				_release(i)
 				continue
-		if relief != null and _height[slot] <= relief.height_at(p1.x, p1.y):
+		if relief != null and relief.applies_at(p1.x, p1.y) and _height[slot] <= relief.height_at(p1.x, p1.y):
 			ground_struck.emit(p1)
 			_release(i)
 			continue

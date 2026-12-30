@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="WideLandDef" format=3]
+
+[ext_resource type="Script" path="res://src/data/wide_land_def.gd" id="1_w"]
+[ext_resource type="Resource" path="res://content/terrain/rim/red_citadel.tres" id="2_w"]
+[ext_resource type="Texture2D" path="res://assets/env/wide/env_neu_wide_ground_red_citadel.webp" id="3_w"]
+[ext_resource type="PackedScene" path="res://assets/env/red_citadel/props/env_neu_citadel_barracks.glb" id="4_w"]
+[ext_resource type="PackedScene" path="res://assets/env/border_skies/props/env_neu_border_farmhouse.glb" id="5_w"]
+[ext_resource type="PackedScene" path="res://assets/env/border_skies/props/env_neu_border_barn.glb" id="6_w"]
+[ext_resource type="PackedScene" path="res://assets/env/red_citadel/props/env_neu_citadel_fuel_drums.glb" id="7_w"]
+[ext_resource type="PackedScene" path="res://assets/env/red_citadel/props/env_neu_citadel_boulder.glb" id="8_w"]
+[ext_resource type="PackedScene" path="res://assets/env/border_skies/props/env_neu_border_haystack.glb" id="9_w"]
+[ext_resource type="PackedScene" path="res://assets/env/border_skies/landmarks/env_neu_church.glb" id="10_w"]
+[ext_resource type="PackedScene" path="res://assets/env/red_citadel/props/env_neu_citadel_antenna_mast.glb" id="11_w"]
+[ext_resource type="PackedScene" path="res://assets/env/border_skies/landmarks/env_neu_castle_hill.glb" id="12_w"]
+[ext_resource type="PackedScene" path="res://assets/env/red_citadel/props/env_neu_citadel_watchtower.glb" id="13_w"]
+[ext_resource type="PackedScene" path="res://assets/env/red_citadel/props/env_neu_citadel_ammo_bunker.glb" id="14_w"]
+[ext_resource type="PackedScene" path="res://assets/env/red_citadel/props/env_neu_citadel_pillbox.glb" id="15_w"]
+[ext_resource type="PackedScene" path="res://assets/env/red_citadel/props/env_neu_citadel_radar_dome.glb" id="16_w"]
+[ext_resource type="PackedScene" path="res://assets/env/ash_coast/props/env_neu_ash_sandbags.glb" id="17_w"]
+[ext_resource type="PackedScene" path="res://assets/env/border_skies/landmarks/env_neu_gate_bridge.glb" id="18_w"]
+
+[resource]
+script = ExtResource("1_w")
+id = &"red_citadel"
+land_seed = 47
+rim = ExtResource("2_w")
+base_height = 60.0
+hill_height = 110.0
+mountain_height = 600.0
+mountain_width = 4800.0
+mountain_share = 0.62
+river_spacing = 11000.0
+river_level = 20.0
+houses = Array[PackedScene]([ExtResource("4_w"), ExtResource("5_w"), ExtResource("6_w")])
+yards = Array[PackedScene]([ExtResource("7_w"), ExtResource("8_w"), ExtResource("9_w")])
+landmarks = Array[PackedScene]([ExtResource("10_w"), ExtResource("11_w"), ExtResource("12_w")])
+camp = Array[PackedScene]([ExtResource("4_w"), ExtResource("13_w"), ExtResource("4_w"), ExtResource("14_w"), ExtResource("15_w"), ExtResource("16_w"), ExtResource("7_w"), ExtResource("17_w")])
+bridge = ExtResource("18_w")
+bridge_deck = 8.0
+road_ends = PackedVector2Array(2950, -300, -2950, -120)
+picture = ExtResource("3_w")
+wood_share = 0.42
+trees = PackedInt32Array(4, 4, 5, 5, 6)
+water_color = Color(0.1, 0.25, 0.33, 1)
+map_water_color = Color(0.1, 0.25, 0.33, 1)
+snow_height = 215.0
+basins = PackedVector3Array(-5200, -300, 3000)

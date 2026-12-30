@@ -22,6 +22,9 @@ var map: Node3D
 ## What stands on the map; the Spawner adds the ground units.
 var obstacles: ObstacleField = ObstacleField.new()
 
+## The generated land around the map (M8-96); null in the full version and on phones.
+var wide_land: WideLand
+
 ## Source handed over before `_ready` (child UI nodes become ready before their parent).
 var _requested_source: InputSource
 
@@ -48,6 +51,9 @@ func _ready() -> void:
 		aircraft.flight.use_map(solid)
 		obstacles = ObstacleField.new(solid, WoodsDef.of_map(map))
 		var relief: TerrainFloorDef = TerrainFloorDef.of_map(map, &"relief")
+		wide_land = WideLand.create(map)
+		if wide_land != null:
+			relief = _open_the_land(solid, relief)
 		projectile_pool.relief = relief
 		missile_pool.relief = relief
 		combat_fx.relief = relief
@@ -81,6 +87,24 @@ func _ready() -> void:
 	combat_session.player_respawned.connect(_on_player_respawned)
 	camera_rig.target = aircraft
 	camera_rig.snap()
+	if wide_land != null:
+		wide_land.prepare(aircraft.flight.position)
+		var forces: WideForces = WideForces.new()
+		forces.name = "WideForces"
+		add_child(forces)
+		forces.setup(wide_land.ground, self)
+
+
+## The slim version flies on over 40 x 40 km around the map (M8-96): its edge, ground and obstacles for everybody in
+## this sandbox. Returns the ground for rounds and bombs.
+func _open_the_land(solid: CollisionMapDef, relief: TerrainFloorDef) -> TerrainFloorDef:
+	add_child(wide_land)
+	aircraft.flight.bounds = WideLand.bounds()
+	aircraft.flight.ground = wide_land.ground
+	aircraft.flight.terrain = WideFloor.new(wide_land.ground, solid.flight_floor)
+	obstacles = WideObstacles.new(wide_land.ground, solid, WoodsDef.of_map(map))
+	camera_rig.set_view_distance(wide_land.view_distance())
+	return WideRelief.new(wide_land.ground, relief)
 
 
 func set_input_source(source: InputSource) -> void:

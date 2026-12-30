@@ -167,6 +167,11 @@ func _feel_engine(delta: float) -> void:
 
 
 ## Jumps to the ideal pose without smoothing (scene start, respawn, teleport).
+## Far plane, for maps whose land goes on behind the usual one (`WideLand`).
+func set_view_distance(metres: float) -> void:
+	camera.far = metres
+
+
 func snap() -> void:
 	if target == null:
 		return

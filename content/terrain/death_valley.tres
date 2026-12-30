@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="WideLandDef" format=3]
+
+[ext_resource type="Script" path="res://src/data/wide_land_def.gd" id="1_w"]
+[ext_resource type="Resource" path="res://content/terrain/rim/death_valley.tres" id="2_w"]
+[ext_resource type="Texture2D" path="res://assets/env/wide/env_neu_wide_ground_death_valley.webp" id="3_w"]
+[ext_resource type="PackedScene" path="res://assets/env/iron_valley/props/env_neu_iron_work_shed.glb" id="4_w"]
+[ext_resource type="PackedScene" path="res://assets/env/ash_coast/props/env_neu_ash_fisher_hut.glb" id="5_w"]
+[ext_resource type="PackedScene" path="res://assets/env/iron_valley/props/env_neu_iron_oil_drums.glb" id="6_w"]
+[ext_resource type="PackedScene" path="res://assets/env/iron_valley/props/env_neu_iron_pallets.glb" id="7_w"]
+[ext_resource type="PackedScene" path="res://assets/env/iron_valley/props/env_neu_iron_water_tower.glb" id="8_w"]
+[ext_resource type="PackedScene" path="res://assets/env/border_skies/landmarks/env_neu_castle_hill.glb" id="9_w"]
+[ext_resource type="PackedScene" path="res://assets/env/red_citadel/props/env_neu_citadel_barracks.glb" id="10_w"]
+[ext_resource type="PackedScene" path="res://assets/env/red_citadel/props/env_neu_citadel_watchtower.glb" id="11_w"]
+[ext_resource type="PackedScene" path="res://assets/env/red_citadel/props/env_neu_citadel_ammo_bunker.glb" id="12_w"]
+[ext_resource type="PackedScene" path="res://assets/env/red_citadel/props/env_neu_citadel_pillbox.glb" id="13_w"]
+[ext_resource type="PackedScene" path="res://assets/env/red_citadel/props/env_neu_citadel_radar_dome.glb" id="14_w"]
+[ext_resource type="PackedScene" path="res://assets/env/red_citadel/props/env_neu_citadel_fuel_drums.glb" id="15_w"]
+[ext_resource type="PackedScene" path="res://assets/env/ash_coast/props/env_neu_ash_sandbags.glb" id="16_w"]
+[ext_resource type="PackedScene" path="res://assets/env/border_skies/landmarks/env_neu_gate_bridge.glb" id="17_w"]
+
+[resource]
+script = ExtResource("1_w")
+id = &"death_valley"
+land_seed = 71
+rim = ExtResource("2_w")
+base_height = 45.0
+hill_height = 130.0
+mountain_height = 560.0
+mountain_share = 0.5
+river_spacing = 0.0
+houses = Array[PackedScene]([ExtResource("4_w"), ExtResource("5_w")])
+yards = Array[PackedScene]([ExtResource("6_w"), ExtResource("7_w"), ExtResource("8_w")])
+landmarks = Array[PackedScene]([ExtResource("8_w"), ExtResource("9_w")])
+camp = Array[PackedScene]([ExtResource("10_w"), ExtResource("11_w"), ExtResource("10_w"), ExtResource("12_w"), ExtResource("13_w"), ExtResource("14_w"), ExtResource("15_w"), ExtResource("16_w")])
+bridge = ExtResource("17_w")
+bridge_deck = 8.0
+picture = ExtResource("3_w")
+wood_share = 0.0
+trees = PackedInt32Array(10, 10, 7)
+rock_color = Color(0.43, 0.35, 0.27, 1)
+water_color = Color(0.1, 0.3, 0.33, 1)
+map_water_color = Color(0.1, 0.3, 0.33, 1)
+road_color = Color(0.5, 0.42, 0.3, 1)
+snow_height = 2000.0
+meadow_color = Color(0.4, 0.325, 0.215, 1)
+canopy_color = Color(0.2, 0.17, 0.09, 1)

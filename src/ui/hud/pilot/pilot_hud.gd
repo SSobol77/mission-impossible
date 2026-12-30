@@ -38,6 +38,7 @@ var compact: bool = false:
 		sight_label.lines_scale = COMPACT_LINES if compact else 1.0
 
 var _photo: MapPhoto
+var _moving: MovingMapPhoto
 var _insets: Vector4 = Vector4.ZERO
 
 
@@ -159,9 +160,24 @@ func take_draw_usec() -> int:
 func _photograph() -> void:
 	if _photo != null or map.photo != null or compact or not is_visible_in_tree() or gauge.aircraft == null:
 		return
+	if MovingMapPhoto.is_needed(gauge.aircraft.flight.bounds):
+		_follow_with_camera()
+		return
 	_photo = MapPhoto.start(self, gauge.aircraft.flight.bounds)
 	if _photo != null:
 		_photo.taken.connect(_on_photo_taken)
+
+
+## Over the generated land the photograph has to follow the aircraft (M8-96).
+func _follow_with_camera() -> void:
+	if _moving != null or DisplayServer.get_name() == "headless":
+		return
+	_moving = MovingMapPhoto.new()
+	_moving.name = "MovingMapPhoto"
+	_moving.aircraft = gauge.aircraft
+	_moving.range_m = map.range_m
+	_moving.taken.connect(_on_photo_taken)
+	add_child(_moving)
 
 
 func _on_photo_taken(photo: Texture2D, area: Rect2) -> void:

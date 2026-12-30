@@ -48,6 +48,11 @@ func height_at(x: float, z: float) -> float:
 	return lerpf(near, far, v - j)
 
 
+## False where rounds land at height 0 although there is a ground (`WideRelief`: the maps of the campaign).
+func applies_at(_x: float, _z: float) -> bool:
+	return true
+
+
 ## True when the ground rises above the straight line between two points. The ends themselves are not tested,
 ## so a gun does not hide behind the ground it stands on.
 func hides(from: Vector3, to: Vector3) -> bool:

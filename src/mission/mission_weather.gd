@@ -11,6 +11,8 @@ extends Node
 
 ## Before aircraft (0), ground sites (50), pools (100) and the director (200).
 const PHYSICS_PRIORITY: int = -50
+## Mark on a sky whose lower half takes the colour of the horizon too (`WideLand`, M8-96).
+const OPEN_HORIZON: StringName = &"open_horizon"
 
 var state: WeatherState
 var environment: Environment
@@ -104,6 +106,8 @@ func apply_presentation() -> void:
 		sky_material.sky_top_color = _base_sky_top.lerp(w.sky_top_color, k)
 		sky_material.sky_horizon_color = _base_sky_horizon.lerp(w.sky_horizon_color, k)
 		sky_material.ground_horizon_color = sky_material.sky_horizon_color
+		if sky_material.has_meta(OPEN_HORIZON):
+			sky_material.ground_bottom_color = sky_material.sky_horizon_color
 	if sun != null:
 		sun.light_color = _base_sun_color.lerp(w.sun_color, k)
 		sun.light_energy = lerpf(_base_sun_energy, w.sun_energy, k)

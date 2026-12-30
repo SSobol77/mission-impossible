@@ -526,7 +526,8 @@ func bomb_impact_preview() -> Vector2:
 
 ## Hills of the map (M8-32); null on flat maps.
 func relief() -> TerrainFloorDef:
-	return projectile_pool.relief if projectile_pool != null else null
+	var hills: TerrainFloorDef = projectile_pool.relief if projectile_pool != null else null
+	return hills if hills != null and hills.applies_at(flight.position.x, flight.position.z) else null
 
 
 ## Direction, height and climb of the fixed guns: they fire along the flight path.

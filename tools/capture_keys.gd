@@ -6,6 +6,7 @@
 ## KEYS: "<second>+<key>" presses, "<second>-<key>" releases a key by its name in Godot ("Kp_4").
 ## "Up@75" waits after its second until the aircraft flies 75 m/s. KEYS_MISSION = id of the mission (m00),
 ## KEYS_AIRCRAFT = id (that of the mission), KEYS_VIEW = behind, above or pilot.
+## KEYS_START="x,z,heading" begins elsewhere, to film a place far from the map (M8-96).
 extends Node
 
 const SCENE: String = "res://src/mission/mission_sandbox.tscn"
@@ -35,6 +36,12 @@ func _ready() -> void:
 		_events.append(PackedStringArray([parts[0], "+" if press else "-", key[0], key[1] if key.size() > 1 else "0"]))
 	_sandbox = (load(SCENE) as PackedScene).instantiate()
 	add_child(_sandbox)
+	var start: PackedFloat64Array = _environment("KEYS_START", "").split_floats(",", false)
+	if start.size() == 3:
+		_sandbox.aircraft.place(Vector2(start[0], start[1]), start[2])
+		_sandbox.camera_rig.snap()
+		if _sandbox.wide_land != null:
+			_sandbox.wide_land.prepare(_sandbox.aircraft.flight.position)
 
 
 func _physics_process(delta: float) -> void:
@@ -67,7 +74,7 @@ static func _press(key_name: String, is_pressed: bool) -> void:
 func _log(flight: FlightModel) -> void:
 	var physics: SegmentDynamics = flight.airframe as SegmentDynamics
 	var text: String = (
-		"%6.2f  %5.1f m/s  height %6.1f  energy %6.1f  pitch %5.1f  bank %6.1f  heading %5.1f  climb %5.1f"
+		"%6.2f  %5.1f m/s  height %6.1f  energy %6.1f  pitch %5.1f  bank %6.1f  heading %5.1f  climb %5.1f  at %5.0f %5.0f"
 		% [
 			_time,
 			flight.speed,
@@ -77,6 +84,8 @@ func _log(flight: FlightModel) -> void:
 			flight.bank,
 			flight.heading,
 			flight.vertical_speed,
+			flight.position.x,
+			flight.position.z,
 		]
 	)
 	if physics != null:

@@ -159,6 +159,12 @@ func nearest_decoy(range_m: float, weapon: WeaponDef) -> CombatTarget:
 	return best
 
 
+## True where rounds meet the hills: heights count for the aim.
+func _is_among_hills() -> bool:
+	var hills: TerrainFloorDef = projectile_pool.relief
+	return hills != null and hills.applies_at(global_position.x, global_position.z)
+
+
 ## False when a hill stands between this site and an aircraft (M8-32).
 func sees(t: CombatTarget) -> bool:
 	if projectile_pool == null or projectile_pool.relief == null or is_nan(t.height):

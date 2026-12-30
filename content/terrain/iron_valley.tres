@@ -1,0 +1,52 @@
+[gd_resource type="Resource" script_class="WideLandDef" format=3]
+
+[ext_resource type="Script" path="res://src/data/wide_land_def.gd" id="1_w"]
+[ext_resource type="Resource" path="res://content/terrain/rim/iron_valley.tres" id="2_w"]
+[ext_resource type="Texture2D" path="res://assets/env/wide/env_neu_wide_ground_iron_valley.webp" id="3_w"]
+[ext_resource type="PackedScene" path="res://assets/env/iron_valley/props/env_neu_iron_row_houses.glb" id="4_w"]
+[ext_resource type="PackedScene" path="res://assets/env/iron_valley/props/env_neu_iron_work_shed.glb" id="5_w"]
+[ext_resource type="PackedScene" path="res://assets/env/iron_valley/props/env_neu_iron_coal_heap.glb" id="6_w"]
+[ext_resource type="PackedScene" path="res://assets/env/iron_valley/props/env_neu_iron_oil_drums.glb" id="7_w"]
+[ext_resource type="PackedScene" path="res://assets/env/iron_valley/props/env_neu_iron_pallets.glb" id="8_w"]
+[ext_resource type="PackedScene" path="res://assets/env/iron_valley/props/env_neu_iron_storage_tank.glb" id="9_w"]
+[ext_resource type="PackedScene" path="res://assets/env/iron_valley/props/env_neu_iron_water_tower.glb" id="10_w"]
+[ext_resource type="PackedScene" path="res://assets/env/iron_valley/props/env_neu_iron_chimney.glb" id="11_w"]
+[ext_resource type="PackedScene" path="res://assets/env/border_skies/landmarks/env_neu_gas_holder.glb" id="12_w"]
+[ext_resource type="PackedScene" path="res://assets/env/border_skies/landmarks/env_neu_castle_hill.glb" id="13_w"]
+[ext_resource type="PackedScene" path="res://assets/env/red_citadel/props/env_neu_citadel_barracks.glb" id="14_w"]
+[ext_resource type="PackedScene" path="res://assets/env/red_citadel/props/env_neu_citadel_watchtower.glb" id="15_w"]
+[ext_resource type="PackedScene" path="res://assets/env/red_citadel/props/env_neu_citadel_ammo_bunker.glb" id="16_w"]
+[ext_resource type="PackedScene" path="res://assets/env/red_citadel/props/env_neu_citadel_pillbox.glb" id="17_w"]
+[ext_resource type="PackedScene" path="res://assets/env/red_citadel/props/env_neu_citadel_radar_dome.glb" id="18_w"]
+[ext_resource type="PackedScene" path="res://assets/env/red_citadel/props/env_neu_citadel_fuel_drums.glb" id="19_w"]
+[ext_resource type="PackedScene" path="res://assets/env/ash_coast/props/env_neu_ash_sandbags.glb" id="20_w"]
+[ext_resource type="PackedScene" path="res://assets/env/border_skies/landmarks/env_neu_gate_bridge.glb" id="21_w"]
+
+[resource]
+script = ExtResource("1_w")
+id = &"iron_valley"
+land_seed = 23
+rim = ExtResource("2_w")
+base_height = 22.0
+hill_height = 70.0
+mountain_height = 430.0
+mountain_share = 0.4
+river_spacing = 10500.0
+river_level = 2.0
+houses = Array[PackedScene]([ExtResource("4_w"), ExtResource("5_w"), ExtResource("4_w")])
+yards = Array[PackedScene]([ExtResource("6_w"), ExtResource("7_w"), ExtResource("8_w"), ExtResource("9_w"), ExtResource("10_w")])
+landmarks = Array[PackedScene]([ExtResource("11_w"), ExtResource("12_w"), ExtResource("13_w")])
+camp = Array[PackedScene]([ExtResource("14_w"), ExtResource("15_w"), ExtResource("14_w"), ExtResource("16_w"), ExtResource("17_w"), ExtResource("18_w"), ExtResource("19_w"), ExtResource("20_w")])
+bridge = ExtResource("21_w")
+bridge_deck = 8.0
+road_ends = PackedVector2Array(2950, 900, -2950, 860)
+rail_ends = PackedVector2Array(2950, 380, -2950, 380)
+canal_end = Vector2(3000, -1227)
+canal_level = 15.0
+picture = ExtResource("3_w")
+wood_share = 0.27
+trees = PackedInt32Array(2, 2, 0, 4, 7)
+rock_color = Color(0.33, 0.31, 0.29, 1)
+water_color = Color(0.1, 0.2, 0.24, 1)
+map_water_color = Color(0.1, 0.2, 0.24, 1)
+road_color = Color(0.4, 0.36, 0.3, 1)

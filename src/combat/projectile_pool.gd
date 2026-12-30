@@ -277,7 +277,7 @@ func _can_hit(slot: int, target: CombatTarget) -> bool:
 
 ## Fraction of the tick at which the round reaches the ground, INF when it stays above it.
 func _landing(slot: int, delta: float) -> float:
-	if relief != null:
+	if relief != null and relief.applies_at(_pos[slot].x, _pos[slot].y):
 		return _landing_on_relief(slot, delta)
 	var drop: float = -_climb[slot] * delta
 	if is_nan(_height[slot]) or drop <= 0.0 or drop < _height[slot]:

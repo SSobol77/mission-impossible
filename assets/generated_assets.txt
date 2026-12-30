@@ -730,3 +730,10 @@ assets/env/slim/env_neu_slim_ground_testmap.webp | xvfb-run -a godot --rendering
 assets/env/slim/env_neu_slim_photo_ground.gdshader | written by hand
 assets/env/slim/env_neu_slim_surface.gdshader | written by hand
 assets/env/slim/env_neu_slim_tree.gdshader | written by hand
+assets/env/wide/env_neu_wide_ground.gdshader | written by hand
+assets/env/wide/env_neu_wide_ground_ash_coast.webp | python3 tools/gen_wide_ground.py
+assets/env/wide/env_neu_wide_ground_border_skies.webp | python3 tools/gen_wide_ground.py
+assets/env/wide/env_neu_wide_ground_death_valley.webp | python3 tools/gen_wide_ground.py
+assets/env/wide/env_neu_wide_ground_green_plateau.webp | python3 tools/gen_wide_ground.py
+assets/env/wide/env_neu_wide_ground_iron_valley.webp | python3 tools/gen_wide_ground.py
+assets/env/wide/env_neu_wide_ground_red_citadel.webp | python3 tools/gen_wide_ground.py

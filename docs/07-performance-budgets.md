@@ -199,6 +199,7 @@ A separate product for hardware below §1, from the same code. `SlimBuild.is_act
 | Renderer, sound | Compatibility (OpenGL); 60 ms output latency | `project.godot` (`.slim` overrides) |
 
 Run `tools/bake_slim_ground.tscn` again after a change of a terrain or its ground shader. Missions are the same. Pilots on computers fly another physics (M8-83, docs/17-flight-physics.md); its cost is in §6.3.
+Around the maps the land is generated in worker threads (M8-96); its cost is in [18-wide-land.md](18-wide-land.md) §4.
 
 Benchmark mission, LOW, 960x540, software rendering (relative numbers only, no old card was measured): 43 ms per frame against 73 to 77 ms, primitives
 80k against 119k. Draw calls stay at 172 to 191, above the budget of 100; the flight instruments take 88 of them (288 before the batching, which the
