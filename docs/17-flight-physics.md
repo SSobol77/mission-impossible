@@ -170,19 +170,28 @@ right for an aircraft whose pilot never touches the trim, but nobody flies so. N
 It moves the elevator only, within its travel and rate; forces and moments are untouched. It follows from the state, so snapshots carry nothing new; duels between games with and without
 it are refused (`SEGMENT_REVISION`). The test stand measures the bare airframe (`has_fixed_trim`). Verification: `tests/unit/flight/test_level_trim.gd`, all 30 aircraft.
 
-### 4.3 Roll with the ailerons alone (M8-93, owner decision 2026-12-30 13:51)
+### 4.3 Roll with the ailerons alone (M8-93, M8-95, owner decisions 2026-12-30 13:51 and 15:06)
 
-A real pilot who rolls also works the stick: a little pull before the edge, a push on the back, a pull on the way out. With one aileron key the elevator stayed neutral, the wing pulled
-towards the ground as soon as the aircraft was on its back, and the roll ended 27 deg nose down, for a bomber in the ground. The trim of §4.2 now does this work with the same elevator
-(`RollPath` tells the way, `SegmentDynamics._elevator_in_roll` moves the elevator), as long as an engine runs and the pilot neither pulls nor pushes:
+A real pilot who rolls also works the stick and the pedals. With one aileron key they stayed neutral, the wing pulled towards the ground as soon as the aircraft was on its back, and
+the roll ended 27 deg nose down. M8-93 led the path back to its old direction. That kept the height, but it pulled the nose 4 to 25 deg to the sides, most of all in the last quarter.
+Since M8-95 nothing leads back to the old course: the aircraft turns around its own axis, may sink, and the nose does not move aside.
 
-- **When:** from 15 % of the highest roll rate, entirely from 40 %. Any pull or push beyond 10 % of the way belongs to the pilot at once, so barrel rolls and the loop are unchanged.
-- **What:** the lift that leads the path back to its direction before the roll, softly and as far as the wing can give it in this position (M8-94). On edge a wing carries
-  nothing, so it carries more before and after, and until the aircraft is on its back the path aims slightly higher. Below about 15 deg of bank nothing of this happens.
-- **Rudder:** see §4.4. **Afterwards** the trim leads back to the old climb angle within 3 s. **Let go upside down** the aircraft is carried on its back.
-- **Limit:** only the elevator and rudder move, within travel and rate. Speed and roll rate decide the result. From cruising speed (230 km/h) fighters and scouts lose at most 45 m until
-  they fly level again, at full power 30 m at most. Bombers and the Condor need 5 to 10 s for a roll and lose up to 180 m from a slow start; that is their nature, and the path still comes
-  back to level by itself.
+- **When:** from 15 % of the highest roll rate, entirely from 40 %, as long as an engine runs. Any pull or push beyond 10 % of the way belongs to the pilot at once, so barrel rolls and
+  the loop are unchanged.
+- **What:** `RollPath` remembers the direction of the nose before the roll and asks for the turn rates that keep it. `SegmentDynamics._hold_nose` measures the moment that air, engine and
+  gyroscopic effects make at this moment, and `RollPath.hold` moves elevator and rudder by what is missing to the wanted one. Both controls therefore change places without a swing.
+- **Sinking:** on its side only the rudder holds the nose up. When the path is more than 0.9 of the travel of the rudder below the nose, the nose follows it straight down.
+- **Afterwards** the trim leads back to the old climb angle within 3 s, and the feet of §4.4 take over the rudder. The aircraft goes on in the direction in which it then flies.
+- **Limit:** only elevator and rudder move, within travel and rate; forces and moments are the accepted ones. Speed and roll rate decide the height: a fighter loses about 20 m at full
+  power and 40 m from 230 km/h, light aircraft at most 90 m, bombers 90 to 210 m, the Condor up to 250 m. A bomber at 120 m has no room for a roll from its cruising speed.
+- **A bank left over** when the key is released turns the aircraft, as in any flight; it does not swing back.
+
+| Sideways movement of the nose during a roll | before (M8-94) | now |
+|---|---|---|
+| Fighter T1, 230 km/h / full power | 9.2 / 4.6 deg | 0.9 / 0.2 deg |
+| Kestrel | 16.6 / 8.1 deg | 4.0 / 2.4 deg |
+| Bomber T2 | 13.3 / 13.6 deg | 2.2 / 0.9 deg |
+| Condor | 23.5 / 25.5 deg | 1.9 / 2.2 deg |
 
 The remembered direction is no part of a snapshot: both sides of a duel compute it from the same stick. Verification: `tests/unit/flight/test_straight_roll.gd`, all 30 aircraft.
 
@@ -191,8 +200,7 @@ The remembered direction is no part of a snapshot: both sides of a duel compute 
 The roll of M8-93 worked, but it looked bad: the nose swung up to 13 deg to the sides of the path, went on swinging for 3 s, and the camera behind the tail swung with it.
 
 - **Feet:** while the pedals are free and an engine runs, the rudder follows the flight as the feet of a pilot do (`LevelTrim.feet`): it turns the nose at the rate of the path, takes away
-  the slip and damps the rest, in rolls and in turns. It fades out with a pull like the trim; pedals, the glide and a held pull are unchanged. Slip in a roll at full power 5 to 9 deg.
-- **Elevator:** gentler gains, about half the angular acceleration of the nose. The price is about 10 m more height per roll.
+  the slip and damps the rest, in turns and after rolls; during a roll §4.3 has the rudder. It fades out with a pull like the trim; pedals, the glide and a held pull are unchanged.
 - **Picture:** from 35 deg/s of roll rate the view from behind looks along the flight path instead of the nose (`CameraRig._sight`) and returns to the nose in about a second.
   The horizon stands still and only the aircraft turns.
 

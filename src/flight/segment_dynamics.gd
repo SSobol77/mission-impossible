@@ -535,7 +535,8 @@ func _controls_for(flight: FlightModel, intent: ControlIntent, delta: float) -> 
 		flight.anchor_height = flight.position.y
 	if not is_alone:
 		stick.y = _above_floor(flight, stick.y, limit, delta)
-	_roll.follow(_air, _basis.y.y, _rates.z / deg_to_rad(flight.def.roll_rate), stick.y, delta)
+	_roll.follow(_air, -_basis.z, _rates.z / deg_to_rad(flight.def.roll_rate), stick.y, delta)
+	var still: Vector2 = _hold_nose() if intent.by_hand and _roll.share > 0.0 else Vector2.ZERO
 	var hand: float = _hand(flight.speed)
 	var aileron: float = stick.x * hand
 	if intent.by_hand:
@@ -544,10 +545,11 @@ func _controls_for(flight: FlightModel, intent: ControlIntent, delta: float) -> 
 		var along: float = lerpf(_cruise_elevator, stop, way)
 		var held: float = _level_trim_share() * (1.0 - smoothstep(0.0, LevelTrim.STICK, stick.y))
 		if held > 0.0:
-			along = lerpf(along, lerpf(_level_trim(flight), stop, way), held)
+			along = lerpf(along, lerpf(lerpf(_level_trim(flight), still.x, _roll.share), stop, way), held)
 		along -= intent.trim * TRIM_TRAVEL
 		if feet == 0.0:
-			feet = LevelTrim.feet(_rates, slip, attack, _basis.x.y, flight.speed) * _level_trim_share()
+			feet = lerpf(LevelTrim.feet(_rates, slip, attack, _basis.x.y, flight.speed), still.y, _roll.share)
+			feet *= _level_trim_share()
 			feet *= 1.0 - smoothstep(0.0, LevelTrim.STICK, absf(stick.y))
 		return Vector3(aileron, clampf(along, _elevator_range.x, _elevator_range.y), feet * hand)
 	var level: float = cos(deg_to_rad(path_pitch(flight)))
@@ -578,19 +580,15 @@ func _level_trim(flight: FlightModel) -> float:
 	var upright: float = _upright(cos(path))
 	var lift: float = LevelTrim.lift(path, upright, speed, _roll)
 	var most: float = sizing.critical * LevelTrim.ANGLE
-	var elevator: float = _elevator_for(clampf(_angle_for(lift, speed), -most, most), upright, speed)
-	return lerpf(elevator, _elevator_in_roll(speed), _roll.share) if _roll.share > 0.0 else elevator
+	return _elevator_for(clampf(_angle_for(lift, speed), -most, most), upright, speed)
 
 
-## Elevator that keeps a roll on its way as well as the wing can in this position. The nose needs time to follow, so it
-## looks ahead.
-func _elevator_in_roll(speed: float) -> float:
-	var above: Vector3 = _basis.y.rotated(_basis.z, _rates.z * RollPath.LEAD_S)
-	var most: float = sizing.critical * RollPath.ANGLE
-	var lift: float = _roll.pull(_air, _basis.y.y, _rates.z, speed).dot(above)
-	var angle: float = clampf(_angle_for(lift, speed, RollPath.ANGLE), -most, most)
-	var turning: float = _rates.x - _turn_of_lift(angle, above.y, speed)
-	return _elevator_for(angle, above.y, speed) + (attack - angle) * RollPath.ANGLE_GAIN + turning * RollPath.RATE_GAIN
+## Elevator (x) and rudder (y) that keep the nose where it was while the aircraft rolls (M8-95).
+func _hold_nose() -> Vector2:
+	_sum_forces((_air - _gust) * _basis, 0.0)
+	var wash: float = maxf(-(_air * _basis).z, 5.0) + plant.slipstream() * _shape.slipstream_share
+	var tail: float = 0.5 * _density * (1.0 - 0.7 * _thin) * wash * wash * _shape.tail_arm
+	return _roll.hold(_basis, _air, _rates, attack, _moment, _controls, tail, sizing)
 
 
 ## The autopilot holds its course, height and speed. At the edge of the area it turns back and goes on with the course

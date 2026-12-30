@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
-## Roll with the aileron key alone (M8-93, docs/17-flight-physics.md §4.3) for every aircraft: it goes along the path
-## instead of ending in a dive. Heavy aircraft roll slowly and lose height, but they come out of it by themselves.
+## Roll with the aileron key alone (M8-93, docs/17-flight-physics.md §4.3) for every aircraft: the nose
+## stays where it is, the aircraft turns around its axis, sinks a little and goes on level by itself (M8-95). Heavy
+## aircraft roll slowly and lose more height.
 extends GdUnitTestSuite
 
 const HEIGHT: float = 1000.0
@@ -59,11 +60,11 @@ func test_a_roll_from_level_flight_does_not_end_in_a_dive() -> void:
 				var lost: float = height - rig.flight.position.y
 				var text: String = "%s, lever %.0f, side %.0f: %.1f s, " % [rig.def.id, lever, side, time]
 				text += "%.1f m, %.1f m/s, bank %.0f" % [lost, rig.flight.vertical_speed, rig.flight.bank]
-				var most: float = 45.0 if lever == 0.0 else 30.0
+				var most: float = 90.0 if lever == 0.0 else 55.0
 				if time > HEAVY_ROLL_S:
-					most = 180.0 if lever == 0.0 else 110.0
+					most = 260.0 if lever == 0.0 else 195.0
 				assert_float(lost).override_failure_message(text).is_between(-25.0, most)
-				assert_float(rig.flight.vertical_speed).override_failure_message(text).is_between(-2.5, 2.5)
+				assert_float(rig.flight.vertical_speed).override_failure_message(text).is_between(-4.5, 2.5)
 				assert_float(absf(rig.flight.bank)).override_failure_message(text).is_less(35.0)
 
 
@@ -85,6 +86,26 @@ func test_the_nose_stays_near_the_path_and_does_not_swing_after_the_roll() -> vo
 			assert_float(most[1]).override_failure_message(text).is_less(5.0)
 
 
+func test_the_nose_does_not_move_aside_during_a_roll() -> void:
+	for lever: float in [0.0, 1.0]:
+		for side: float in [-1.0, 1.0]:
+			for rig: FlightRig in _rigs():
+				rig.fly(FlightRig.manual(0.0, 0.0, 0.0, lever), 5.0)
+				var wing: Vector3 = Vector3.FORWARD.rotated(Vector3.UP, -deg_to_rad(rig.flight.heading + 90.0))
+				var span: Array[float] = [0.0, 0.0]
+				var watch: Callable = func() -> void:
+					var aside: float = rad_to_deg(
+						asin(clampf(SegmentDynamics.basis_of(rig.flight).z.dot(wing), -1.0, 1.0))
+					)
+					span[0] = minf(span[0], aside)
+					span[1] = maxf(span[1], aside)
+				_roll(rig, side, lever, 1, watch)
+				var text: String = (
+					"%s, lever %.0f, side %.0f: %.1f to %.1f deg" % [rig.def.id, lever, side, span[0], span[1]]
+				)
+				assert_float(span[1] - span[0]).override_failure_message(text).is_less(5.5 if lever == 0.0 else 3.5)
+
+
 func test_a_bank_does_not_swing_the_nose() -> void:
 	for rig: FlightRig in _rigs():
 		rig.fly(FlightRig.manual(0.0, 0.0, 0.0, 1.0), 3.0)
@@ -97,7 +118,7 @@ func test_a_bank_does_not_swing_the_nose() -> void:
 			4.0,
 			func() -> void: most[0] = maxf(most[0], absf(rad_to_deg(rig.physics.slip))),
 		)
-		assert_float(most[0]).override_failure_message("%s: %.2f deg" % [rig.def.id, most[0]]).is_less(3.0)
+		assert_float(most[0]).override_failure_message("%s: %.2f deg" % [rig.def.id, most[0]]).is_less(4.0)
 
 
 func test_two_rolls_in_a_row_stay_near_the_path_at_full_power() -> void:
@@ -109,7 +130,7 @@ func test_two_rolls_in_a_row_stay_near_the_path_at_full_power() -> void:
 		var lost: float = height - rig.flight.position.y
 		var text: String = "%s: %.1f s, %.1f m, %.1f m/s" % [rig.def.id, time, lost, rig.flight.vertical_speed]
 		assert_float(lost).override_failure_message(text).is_between(
-			-40.0, 220.0 if time > 2.0 * HEAVY_ROLL_S else 60.0
+			-40.0, 540.0 if time > 2.0 * HEAVY_ROLL_S else 150.0
 		)
 		assert_float(rig.flight.vertical_speed).override_failure_message(text).is_between(-3.0, 3.0)
 

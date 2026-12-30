@@ -1298,3 +1298,18 @@ Slim version on computers only; the full version and Android stay as they are.
 - [x] A held pull, the loop, the glide and the 530 cases of the owner's specification are unchanged.
 - [x] The full version flies bit for bit as before (27 mission hashes).
 - [ ] The owner flies it and accepts it.
+
+## [M8-95] Slim version: rolls around the own axis, no return to the old course
+labels: type:feature, area:flight, prio:P1, size:M
+depends: M8-94
+
+**Scope:** Owner report 2026-12-30 15:06: in the last phase of a roll the aircraft still swings right and left, because it is forced back to its previous course. The roll has to be free of
+sideways movement and smooth; it may change the height. Slim version on computers only; the full version and Android stay as they are.
+
+**Acceptance criteria**
+- [x] During a roll the nose of a fighter moves aside by less than 2 deg, of any aircraft by less than 3.5 deg at full power and 5.5 deg from 230 km/h (30 aircraft, both sides).
+- [x] Nothing leads the aircraft back to its old course; after the roll it returns smoothly to its old climb angle.
+- [x] Fighters and scouts lose at most 90 m per roll, bombers and the Condor more; every aircraft flies level again by itself.
+- [x] A held pull, the loop, the glide and the 530 cases of the owner's specification are unchanged.
+- [x] The full version flies bit for bit as before (27 mission hashes).
+- [ ] The owner flies it and accepts it.
