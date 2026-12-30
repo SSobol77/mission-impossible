@@ -136,3 +136,31 @@ func _run(plant: PowerPlant, lever: float, speed: float, seconds: float) -> void
 		plant.measure(speed, DENSITY)
 		plant.step(lever, speed, DENSITY, DT)
 	plant.measure(speed, DENSITY)
+
+
+## Out of a glide the engine has to be felt at once (M8-88): no braking blades after the start, full thrust in 2 s.
+func test_an_engine_catches_quickly_and_pulls() -> void:
+	for id: String in ["blue_biplane_t1", "blue_fighter_t1", "red_fighter_t1"]:
+		var def: AircraftDef = FlightCases.definition(id)
+		var speed: float = 37.5
+		var plant: PowerPlant = _plant(def)
+		plant.toggle()
+		_run(plant, 0.0, speed, 15.0)
+		var brake: float = plant.thrust
+		plant.toggle()
+		_run(plant, 1.0, speed, 1.0)
+		assert_bool(plant.is_running()).override_failure_message("%s runs" % id).is_true()
+		assert_float(plant.thrust).override_failure_message("%s pulls after 1 s" % id).is_greater(plant.weight() * 0.1)
+		_run(plant, 1.0, speed, 1.0)
+		assert_float(plant.thrust).override_failure_message("%s pulls after 2 s" % id).is_greater(plant.weight() * 0.3)
+		assert_float(brake).is_less(0.0)
+
+
+func test_standing_blades_lie_across_the_wind() -> void:
+	var def: AircraftDef = FlightCases.definition("blue_fighter_t1")
+	var plant: PowerPlant = _plant(def)
+	plant.toggle()
+	_run(plant, 0.0, def.cruise_speed, 15.0)
+	assert_float(plant.rpm()).is_equal(0.0)
+	assert_float(plant.blade).is_equal_approx(PowerPlant.STANDING_BLADE, 0.01)
+	assert_float(plant.thrust).is_less(-plant.weight() * 0.03)

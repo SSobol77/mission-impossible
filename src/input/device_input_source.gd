@@ -57,6 +57,7 @@ func reload_settings() -> void:
 	mouse.enabled = Settings.get_value(&"controls", &"mouse_flight")
 	mouse.sensitivity = Settings.get_value(&"controls", &"mouse_sensitivity")
 	mouse.inverted = Settings.get_value(&"controls", &"mouse_inverted")
+	lever.is_brisk = SlimBuild.has_new_flight()
 	_with_lever = Settings.get_value(&"controls", &"joystick")
 	if not mouse.enabled:
 		mouse.reset()

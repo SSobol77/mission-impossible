@@ -284,11 +284,43 @@ func _engine() -> void:
 	var way: Vector3 = flight.position - from
 	_add("glide: way for each metre of height", Vector2(way.x, way.z).length() / maxf(-way.y, 0.1), 4.0, 25.0)
 	_add("glide: slowest / stalling speed", slow[0] / def.min_speed, 1.02, 3.0)
+	_glide_from_cruise()
+	_catch()
+	start("start", 0.0, 1500.0)
+	switch_engine()
+	fly(intent(0.0, 0.0), 15.0)
 	switch_engine()
 	var seconds: Array[float] = [0.0]
 	fly(intent(0.0, 0.0), 10.0, func() -> void: seconds[0] += DT * float(not physics.plant.is_running()))
-	_add("start: time (s)", seconds[0], 0.5, 8.0)
+	_add("start: time (s)", seconds[0], 0.2, 8.0)
 	_add("start: power / cruising power", physics.power / physics.cruise_power(), 0.95, 1.05)
+
+
+## Engine off in cruising flight, hands off (M8-88): the aircraft gets slower at once and sinks, and the nose that
+## falls never makes it faster than it was under power. Several engines feather: that aircraft may gain a little.
+func _glide_from_cruise() -> void:
+	start("engine cut", 0.0, 1000.0)
+	var from: float = flight.speed
+	switch_engine()
+	fly(intent(0.0, 0.0), 5.0)
+	var has_brake: bool = def.airframe.propellers == 1 and not physics.plant.is_jet
+	_add("engine cut: speed after 5 s / before", flight.speed / from, 0.6, 0.93 if has_brake else 0.985)
+	var most: Array[float] = [0.0]
+	fly(intent(0.0, 0.0), 40.0, func() -> void: most[0] = maxf(most[0], flight.speed))
+	_add("engine cut: fastest later / before", most[0] / from, 0.6, 1.0 if has_brake else 1.12)
+	_add("engine cut: height lost in 45 s (m)", 1000.0 - flight.position.y, 100.0, 900.0)
+
+
+## Full power out of a slow glide with the engine off (M8-88).
+func _catch() -> void:
+	start("catch", def.min_speed * 1.25, 1000.0)
+	switch_engine()
+	fly(intent(0.0, 0.0), 6.0)
+	switch_engine()
+	var weight: float = physics.plant.weight()
+	var is_jet: bool = physics.plant.is_jet
+	fly(intent(0.0, 0.0, 1.0), 4.0 if is_jet else 2.0)
+	_add("full power: thrust / weight soon after", physics.plant.thrust / weight, 0.2, 2.0)
 
 
 ## The propeller answers to the power and to the airspeed.
@@ -313,7 +345,8 @@ func _revolutions() -> void:
 		fly(intent(0.0, 0.0), 5.0)
 		turning.append(physics.plant.rpm())
 	_add("revolutions: engine off, slow (rpm)", turning[0], 0.0, 100.0 if not physics.plant.is_jet else INF)
-	_add("revolutions: engine off, fast - slow (rpm)", turning[1] - turning[0], 50.0, INF)
+	# A standing propeller lies across the wind and may stay so at any speed (M8-88).
+	_add("revolutions: engine off, fast - slow (rpm)", turning[1] - turning[0], 0.0, INF)
 
 
 ## Slows down, pulls over the critical angle, holds the spin and ends it: opposite rudder until the rotation stops,

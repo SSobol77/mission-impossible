@@ -13,6 +13,8 @@ const SEA_LEVEL_DENSITY: float = 1.225
 const STATIONS: Array[float] = [0.18, 0.52, 0.84]
 const WIDTHS: Array[float] = [0.4, 0.33, 0.27]
 const FIRST_AILERON: int = 1
+## Width of the segments inside the ailerons, the ones a propeller in the middle blows at.
+const INNER_WIDTH: float = 0.4
 ## Mean of STATIONS weighted with WIDTHS: washout turns the wing around it.
 const MEAN_STATION: float = 0.4704
 ## Coefficients of the separated flow: lift ~ sin 2a, drag ~ sin² a.

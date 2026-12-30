@@ -64,6 +64,22 @@ const STALL_SHIFT: float = 0.1
 const FLAT_DAMPING: float = 0.7
 ## Largest flow across the propeller that still changes the forces of its blades, as a share of the flow through it.
 const CROSS_FLOW: float = 0.36
+## Share of the half span behind the propeller disc whose lift the slipstream raises: the fuselage hides the rest.
+const BLOWN_WING: float = 0.7
+## Speed of the glide with the engine off and the hands off, as a share of the cruising speed. The thrust line of the
+## engine is set so (down thrust): without it the loss of the slipstream lets the nose fall and the aircraft gets faster
+## than under power.
+const GLIDE_SPEED: float = 0.87
+## Highest thrust line above the centre of gravity that an airframe can have, m.
+const HIGHEST_LINE: float = 0.8
+## The same for a jet, whose engine lies in the fuselage.
+const HIGHEST_LINE_JET: float = 0.2
+## Multiple of the cruising thrust at which the propeller bends the flow so much that its lift takes away LINE_LOSS of
+## the down thrust: full power raises the nose.
+const LINE_FADE: float = 2.5
+const LINE_LOSS: float = 0.5
+## Lift in that glide as a share of the weight.
+const GLIDE_LOAD: float = 0.98
 ## Share of torque, P-factor, swirl and gyroscopic moment of the propeller that reaches the airframe. With all of it an
 ## aircraft leaves the axis of a loop by more than 90 degrees unless the pilot corrects with the rudder all the time;
 ## simulators have a switch for it. Owner's wish of 2026-12-30: a loop flown with the stick alone stays on its axis.
@@ -136,6 +152,13 @@ var _control_rate: Vector3 = Vector3.ONE
 var _elevator_range: Vector2 = Vector2(-0.5, 0.35)
 ## Lever and elevator of level flight at cruising speed: where the lever and the stick rest.
 var _cruise_power: float = 0.0
+## Share of the wing in the slipstream, height of the thrust line above the centre of gravity (m) and the thrust (N) up
+## to which it counts in full (LINE_FADE).
+var _blown: float = 0.0
+var _thrust_line: float = 0.0
+var _line_thrust: float = 0.0
+## Slipstream (m/s) in cruising flight.
+var _cruise_wash: float = 0.0
 var _cruise_elevator: float = 0.0
 # Values that stay the same within a tick.
 var _density: float = AirframeSizing.SEA_LEVEL_DENSITY
@@ -175,11 +198,18 @@ func _init(def: AircraftDef) -> void:
 ## cruising power it flies straight and level.
 func _rig(cruise: float) -> void:
 	var density: float = AirframeSizing.SEA_LEVEL_DENSITY
+	_blown = minf(_shape.propellers * 2.0 * plant.radius / _shape.span, 0.8) * BLOWN_WING
 	_cruise_power = plant.lever_for(sizing.level_drag(cruise), cruise, density)
 	plant.settle(_cruise_power, cruise, density)
-	var angle: float = _angle_for(GRAVITY, cruise)
-	sizing.tail_set = _elevator_for(angle, 1.0, cruise, false) * sizing.elevator
-	_cruise_elevator = _elevator_for(angle, 1.0, cruise)
+	_line_thrust = plant.thrust
+	_cruise_wash = plant.slipstream()
+	# The moment left in the glide grows evenly with the arm of the thrust line.
+	var glide: float = cruise * GLIDE_SPEED
+	var at_zero: float = _moment_in_glide(0.0, cruise, glide)
+	var at_one: float = _moment_in_glide(1.0, cruise, glide)
+	var highest: float = HIGHEST_LINE_JET if plant.is_jet else HIGHEST_LINE
+	_thrust_line = clampf(at_zero / (at_zero - at_one), 0.0, highest) if absf(at_zero - at_one) > 1.0 else 0.0
+	var angle: float = _trim_for_cruise(cruise)
 	if plant.turn == 0:
 		return
 	var nose: float = angle - sizing.incidence
@@ -189,6 +219,34 @@ func _rig(cruise: float) -> void:
 	sizing.rudder_tab = -_moment.y / pressure
 	sizing.aileron_tab = -_moment.z / pressure
 	_controls = Vector3.ZERO
+
+
+## Sets the tailplane for hands-off cruising flight and returns the angle of attack there.
+func _trim_for_cruise(cruise: float) -> float:
+	plant.settle(_cruise_power, cruise, _density)
+	sizing.tail_set = 0.0
+	var angle: float = _angle_for(GRAVITY, cruise)
+	sizing.tail_set = _elevator_for(angle, 1.0, cruise, false) * sizing.elevator
+	_cruise_elevator = _elevator_for(angle, 1.0, cruise)
+	return angle
+
+
+## Pitching moment (N m) that is left in a glide at `speed` without power and with the hands off, when the thrust line
+## passes `line` metres above the centre of gravity.
+func _moment_in_glide(line: float, cruise: float, speed: float) -> float:
+	_thrust_line = line
+	_trim_for_cruise(cruise)
+	plant.stand_still(speed, _density)
+	var angle: float = _angle_for(GRAVITY * GLIDE_LOAD, speed) - sizing.incidence
+	_controls = Vector3(0.0, _cruise_elevator, 0.0)
+	var flow: Vector3 = Vector3(0.0, -sin(angle), -cos(angle)) * speed
+	_measure(flow)
+	_sum_forces(flow, INF)
+	_controls = Vector3.ZERO
+	attack = 0.0
+	stall_left = 0.0
+	stall_right = 0.0
+	return _moment.x
 
 
 func reset() -> void:
@@ -488,7 +546,7 @@ static func _over(stick: float) -> float:
 func _angle_for(lift: float, speed: float) -> float:
 	var q: float = 0.5 * _density * maxf(speed * speed, 1.0) * sizing.area * (1.0 - 0.6 * _thin)
 	# The tail carries the share that balances the wing.
-	q *= 1.0 + sizing.wing_ahead / _shape.tail_arm
+	q *= (1.0 + sizing.wing_ahead / _shape.tail_arm) * _blown_lift(speed, _blown)
 	var angle: float = (lift * sizing.mass + plant.thrust * sizing.incidence) / (q * sizing.slope + plant.thrust)
 	return clampf(angle, -sizing.critical * 0.6, sizing.critical * 0.9)
 
@@ -512,8 +570,10 @@ func _elevator_for(angle: float, level: float, speed: float, has_stops: bool = t
 		* sizing.wing_ahead
 		* v
 		* v
+		* _blown_lift(v, _blown)
 		/ (sizing.tail_lift * _shape.tail_arm * tail_speed * tail_speed)
 	)
+	needed -= (_thrust_moment() / (0.5 * _density * sizing.tail_lift * _shape.tail_arm * tail_speed * tail_speed))
 	var found: float = ((angle - sizing.incidence) * v + turn * _shape.tail_arm) / tail_speed
 	found += sizing.incidence + sizing.tail_set - angle * AirframeSizing.DOWNWASH
 	var wanted: float = (needed - found) / sizing.elevator
@@ -577,7 +637,7 @@ func _upright(level: float) -> float:
 func _turn_of_lift(angle: float, level: float, speed: float) -> float:
 	var v: float = maxf(speed, 5.0)
 	var lift: float = 0.5 * _density * v * v * sizing.area * sizing.slope * angle / sizing.mass
-	lift *= 1.0 + sizing.wing_ahead / _shape.tail_arm
+	lift *= (1.0 + sizing.wing_ahead / _shape.tail_arm) * _blown_lift(v, _blown)
 	lift += plant.thrust * (angle - sizing.incidence) / sizing.mass
 	return clampf((lift - level * GRAVITY) / v, -2.0, 2.0)
 
@@ -689,6 +749,7 @@ func _sum_forces(flow: Vector3, h: float) -> void:
 	# -(rates x spin axis): a nose going up is pushed sideways and the other way round.
 	air_force = force
 	force.z -= plant.thrust * (1.0 - _thin)
+	moment.x -= _thrust_moment()
 	if plant.turn != 0:
 		var spin: float = plant.momentum() * SIDE_EFFECTS
 		var cross: float = plant.cross_moment * plant.turn * SIDE_EFFECTS
@@ -701,6 +762,19 @@ func _sum_forces(flow: Vector3, h: float) -> void:
 		moment.z += sizing.aileron_tab * pressure * speed * speed
 	_force = force
 	_moment = moment
+
+
+## Moment that lowers the nose because the engine pulls above the centre of gravity, N m.
+func _thrust_moment() -> float:
+	var lifted: float = smoothstep(_line_thrust, _line_thrust * LINE_FADE, plant.thrust)
+	return _thrust_line * minf(plant.thrust, _line_thrust) * (1.0 - LINE_LOSS * lifted)
+
+
+## Lift of a part of the wing as a multiple of that at cruising power, when `share` of it lies in the slipstream. The
+## coefficients of the profile belong to cruising power and below, so only more slipstream than that counts. The
+## faster air meets it at a smaller angle, so the lift grows with the speed and not with its square.
+func _blown_lift(speed: float, share: float) -> float:
+	return 1.0 + share * clampf((plant.slipstream() - _cruise_wash) / maxf(speed, 8.0), 0.0, 2.0)
 
 
 ## Angle of attack and slip in this flow (axes of the body).
@@ -721,6 +795,7 @@ func _wing_half(side: float, flow: Vector3, pressure: float, separated: float, h
 	var ended: float = sizing.end - shift
 	var induced: float = sizing.induced * _ground_share
 	var sum: float = 0.0
+	var inner: float = _blown_lift(ahead, minf(_blown / AirframeSizing.INNER_WIDTH, 1.0))
 	for i: int in AirframeSizing.STATIONS.size():
 		var width: float = AirframeSizing.WIDTHS[i]
 		var y: float = AirframeSizing.STATIONS[i] * reach
@@ -739,6 +814,8 @@ func _wing_half(side: float, flow: Vector3, pressure: float, separated: float, h
 		var drag: float = lerpf(induced * lift * lift, AirframeSizing.PLATE_DRAG * sin(angle) * sin(angle), loose)
 		var fast: float = sqrt(u * u + w * w)
 		var share: float = pressure * half_area * width * fast
+		if i < AirframeSizing.FIRST_AILERON:
+			lift *= inner
 		var up: float = share * (lift * u - drag * w)
 		var forth: float = share * (-lift * w - drag * u)
 		_force_up += up

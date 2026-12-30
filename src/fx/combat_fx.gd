@@ -44,6 +44,7 @@ var now: float:
 
 var _last_hit_sound: float = -1.0
 var _damage_fx: Array[DamageFx] = []
+var _starts: Array[EngineStartFx] = []
 ## Watched AA guns: [gun, last rounds counter, last shot sound time].
 var _aa_guns: Array[AaGun] = []
 var _aa_rounds: Dictionary[AaGun, int] = {}
@@ -81,6 +82,8 @@ func advance(delta: float) -> void:
 	fires.advance(delta)
 	for damage: DamageFx in _damage_fx:
 		damage.update_state()
+	for start: EngineStartFx in _starts:
+		start.advance(pool, delta)
 	_update_aa_sounds()
 
 
@@ -118,6 +121,8 @@ func watch_aircraft(aircraft: Aircraft) -> void:
 	damage.setup(aircraft, pool)
 	damage.set_process(false)
 	_damage_fx.append(damage)
+	if SlimBuild.has_new_flight():
+		_starts.append(EngineStartFx.new(aircraft))
 
 
 ## Ground explosion and scorch when an AA gun (or other ground unit) is destroyed.

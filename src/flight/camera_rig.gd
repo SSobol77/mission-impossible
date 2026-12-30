@@ -16,6 +16,11 @@ enum View { ABOVE = 0, BEHIND = 1 }
 
 ## Shake while the flow separates from the wing (M8-83).
 const BUFFET_TRAUMA: float = 0.4
+## A surge of the engine (M8-88): way the camera falls back (m), widening of the picture (degrees) for a push of one
+## weight, and the shake when an engine catches.
+const SURGE_WAY: float = 16.0
+const SURGE_FOV: float = 22.0
+const CATCH_TRAUMA: float = 0.55
 const SHAKE_REDUCED_FACTOR: float = 0.25
 ## Smoothing time of the direction and rate (1/s) at which the picture levels, in the view from behind.
 const FOLLOW_S: float = 0.14
@@ -74,6 +79,8 @@ var _shake_time: float = 0.0
 var _shake_scale: float = 1.0
 var _noise: FastNoiseLite = FastNoiseLite.new()
 var _initialized: bool = false
+var _feel: EngineFeel = EngineFeel.new()
+var _usual_fov: float = 0.0
 
 @onready var camera: Camera3D = $Camera3D
 
@@ -101,6 +108,22 @@ func _buffet() -> float:
 	return aircraft.flight.airframe.buffet() * BUFFET_TRAUMA * _shake_scale
 
 
+## Lets the camera fall back when the engine pushes the aircraft forward, and shakes it when the engine catches.
+func _feel_engine(delta: float) -> void:
+	var aircraft: Aircraft = target as Aircraft
+	if aircraft == null or aircraft.is_destroyed() or aircraft.flight.airframe == null:
+		return
+	var plant: PowerPlant = aircraft.flight.airframe.power_plant()
+	if plant == null:
+		return
+	_feel.update(plant, plant.weight(), delta)
+	if _feel.has_caught:
+		add_shake(CATCH_TRAUMA)
+	if _usual_fov == 0.0:
+		_usual_fov = camera.fov
+	camera.fov = _usual_fov + _feel.surge * SURGE_FOV * _shake_scale
+
+
 ## Jumps to the ideal pose without smoothing (scene start, respawn, teleport).
 func snap() -> void:
 	if target == null:
@@ -112,6 +135,7 @@ func snap() -> void:
 	_yaw_velocity = 0.0
 	_look = Vector3.ZERO
 	_look_velocity = Vector3.ZERO
+	_feel.reset()
 	_last_target_pos = xf.origin
 	_initialized = true
 	view_blend = float(view)
@@ -140,6 +164,7 @@ func _process(delta: float) -> void:
 	_look_velocity = lead_result[1]
 	view_blend = move_toward(view_blend, float(view), delta / view_change_time)
 	_shake_time += delta
+	_feel_engine(delta)
 	trauma = maxf(trauma - shake_decay * delta, _buffet())
 	_place(xf.origin, delta)
 
@@ -206,6 +231,7 @@ func _place(target_pos: Vector3, _delta: float) -> void:
 	var focus: Vector3 = target_pos + _look * (1.0 - share)
 	var behind: float = behind_touch_distance if has_touch_controls else behind_distance
 	var elevation: float = behind_touch_elevation_deg if has_touch_controls else behind_elevation_deg
+	behind += _feel.surge * SURGE_WAY * _shake_scale
 	var distance: float = distance_for_height(target_pos.y)
 	var yaw_rad: float = deg_to_rad(yaw)
 	var pitch_rad: float = deg_to_rad(pitch_deg)

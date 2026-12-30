@@ -1192,3 +1192,18 @@ propeller is not seen to start or stop, and the glide at power 0 loses no speed.
 - [x] 530 of 530 cases of the owner's specification pass; the full version flies bit for bit as before (27 mission hashes).
 - [x] Films of loop, glide and propeller, flown with key events in the training mission, are part of the delivery.
 - [ ] The owner flies it and accepts the physics.
+
+## [M8-88] Slim version: a glide that slows down and an engine that is felt
+labels: type:feature, area:flight, prio:P1, size:L
+depends: M8-87
+
+**Scope:** Owner decision 2026-12-30 10:42 after flying M8-87: with the engine off the speed does not drop but rises, gravity is not felt; full power out of a glide at
+135 km/h gives no push. Slim version on computers only; the full version and Android stay as they are.
+
+**Acceptance criteria**
+- [x] Engine cut in cruising flight, hands off: the speed drops at once, the nose falls, the aircraft sinks and never gets faster than it was (single propeller; others at most 12 %).
+- [x] Full power out of a glide at 135 km/h with the engine off: the engine catches within a second and pulls with more than 0.3 of the weight within two.
+- [x] The slipstream lifts the wing; camera, sound and exhausts show the moment.
+- [x] The loop of the training mission still closes on its axis.
+- [x] 530 of 530 cases of the owner's specification pass; the full version flies bit for bit as before (27 mission hashes).
+- [ ] The owner flies it and accepts the physics.

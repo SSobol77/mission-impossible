@@ -45989,6 +45989,7 @@ INSERT INTO "issue_dependencies" VALUES('M8-84','M8-83');
 INSERT INTO "issue_dependencies" VALUES('M8-85','M8-84');
 INSERT INTO "issue_dependencies" VALUES('M8-86','M8-85');
 INSERT INTO "issue_dependencies" VALUES('M8-87','M8-86');
+INSERT INTO "issue_dependencies" VALUES('M8-88','M8-87');
 INSERT INTO "issue_dependencies" VALUES('M9-02','M9-01');
 INSERT INTO "issue_dependencies" VALUES('M9-03','M9-02');
 INSERT INTO "issue_dependencies" VALUES('M9-04','M9-02');
@@ -46209,7 +46210,8 @@ INSERT INTO "issues" VALUES('M8-83','M8','Flight physics like a simulator in the
 INSERT INTO "issues" VALUES('M8-84','M8','Real scale flight for the level Simulation','["area:flight", "prio:P1", "size:L", "type:feature"]',382,'in_progress','2026-12-29T20:20:26+00:00');
 INSERT INTO "issues" VALUES('M8-85','M8','Slim version without flight helpers','["area:flight", "prio:P1", "size:S", "type:feature"]',384,'done','2026-12-29T21:46:46+00:00');
 INSERT INTO "issues" VALUES('M8-86','M8','Slim version: flight physics from the ground up','["area:flight", "prio:P1", "size:L", "type:feature"]',385,'done','2026-12-29T23:24:38+00:00');
-INSERT INTO "issues" VALUES('M8-87','M8','Slim version: loop, glide and propeller as the player flies them','["area:flight", "prio:P1", "size:L", "type:feature"]',NULL,'done','2026-12-30T00:26:46+00:00');
+INSERT INTO "issues" VALUES('M8-87','M8','Slim version: loop, glide and propeller as the player flies them','["area:flight", "prio:P1", "size:L", "type:feature"]',386,'done','2026-12-30T00:26:46+00:00');
+INSERT INTO "issues" VALUES('M8-88','M8','Slim version: a glide that slows down and an engine that is felt','["area:flight", "prio:P1", "size:L", "type:feature"]',NULL,'in_progress','2026-12-30T10:02:05+00:00');
 CREATE TABLE meta (
     key   TEXT PRIMARY KEY,
     value TEXT NOT NULL
@@ -46493,6 +46495,7 @@ INSERT INTO "runs" VALUES(239,'M8-84','fix','ssobol77/project-thread-8l02zg','58
 INSERT INTO "runs" VALUES(240,'M8-85','implementation','ssobol77/project-thread-8l02zg','80acf91','41bff229a28283217422786dbe4c10b178dc8e9a224d4a66b86c7873bb5e78e4',383,'claude','2026-12-29T21:37:18+00:00','2026-12-29T21:46:46+00:00','done','Slim version on computers flies without flight helpers: one switch, no lid over the ceiling, mouse as a stick, by hand at game scale; full version bit-identical (27 of 27 hashes)',1314,0);
 INSERT INTO "runs" VALUES(241,'M8-86','implementation','ssobol77/project-thread-8l02zg','28d3530','06d6dba2f333a207e8cdf842928ee106cc0e9db8155cfd5a1085dd5f6fbc4e21',383,'claude','2026-12-29T23:24:35+00:00','2026-12-29T23:24:38+00:00','done','Real scale only, PowerPlant with engine off/glide/restart, FlightEnvelope for AI, stall and P-factor fixes; 530/530 cases, 856 flight values, full version identical',1659,0);
 INSERT INTO "runs" VALUES(242,'M8-87','implementation','ssobol77/project-thread-8l02zg','34877b1','4857556992801b93f538bd916c86c432467949626132b16dd67ffdabe1b7b09b',383,'claude','2026-12-30T00:25:42+00:00','2026-12-30T00:26:46+00:00','done','Real engine power, damped propeller side effects, lever 0 cuts the engine, propeller drawn by revolutions, key-driven mission flights; 530/530 cases, 1007 flight values, 27 full-version hashes unchanged.',1662,0);
+INSERT INTO "runs" VALUES(243,'M8-88','implementation','ssobol77/project-thread-8l02zg',NULL,NULL,NULL,'claude','2026-12-30T10:02:05+00:00',NULL,NULL,'',NULL,NULL);
 CREATE TABLE symbols (
     path TEXT NOT NULL REFERENCES artifacts(path),
     name TEXT NOT NULL,
@@ -56906,5 +56909,5 @@ SELECT d.* FROM artifact_dependencies d
 LEFT JOIN artifacts a ON a.path = d.to_path AND a.status = 'active'
 WHERE a.path IS NULL;
 DELETE FROM "sqlite_sequence";
-INSERT INTO "sqlite_sequence" VALUES('runs',242);
+INSERT INTO "sqlite_sequence" VALUES('runs',243);
 COMMIT;

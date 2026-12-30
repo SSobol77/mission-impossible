@@ -1,6 +1,6 @@
 # 17 — Flight physics of the slim version
 
-Applies to M8-83 to M8-86. Pilots of **Skies of Clans Lite on a computer** fly this model; AI aircraft there keep the simple flight of M8-78 within the
+Applies to M8-83 to M8-88. Pilots of **Skies of Clans Lite on a computer** fly this model; AI aircraft there keep the simple flight of M8-78 within the
 limits of the same wing and engine (§10). The full version and every phone keep the flight of M8-78 unchanged (docs/03 §4.2). The switch is `SlimBuild.has_new_flight()`; `-- --slim` turns it on in a project run.
 
 ## 1. Goal and comparison
@@ -62,6 +62,19 @@ speed without power. All three were true. The tests had begun the loop at top sp
 
 Since then the same flights are repeated with real key events in the real mission: `tools/capture_keys.tscn`.
 
+**Third rework (M8-88, owner decision 2026-12-30 10:42).** The owner flew M8-87: with the engine off the speed did not drop but rose, and full power out of a glide at
+135 km/h gave no push. Both were true, measured with key events in the training mission:
+
+1. **Glide.** Hands off, the fighter went from 230 to 277 km/h. The slipstream on the tail holds the nose up; with the engine off it is gone, the nose falls and the aircraft
+   trims itself for a higher speed. A real builder tilts the engine down against that. `SegmentDynamics._rig` now finds the height of the thrust line at which the
+   aircraft trims itself at 0.87 of the cruising speed without power (`GLIDE_SPEED`, at most `HIGHEST_LINE`). Full power takes half of this moment away, so the nose rises.
+   Blades that stood at a coarse angle braked with 600 to 900 N; without oil pressure they fall back to 0.2 rad, nearly across the wind.
+2. **Power.** The start took 1.6 s with the blades braking (up to -2900 N), full thrust 4 s. Now the engine catches after 0.3 s on the starter, the governor keeps the blades
+   ahead of the flow, and the key moves the lever through in half a second. Thrust at 40 m/s: 12 kN about 1.8 s after the key, 0.5 of the weight.
+3. **Slipstream on the wing.** The part of the wing behind the disc gets more lift when there is more slipstream than in cruising flight (`_blown_lift`).
+4. **Seat.** `EngineFeel` measures the push that is new to the pilot. The camera falls back and widens with it, shakes when the engine catches, the sound swells, and
+   `EngineStartFx` throws puffs out of the exhausts. Presentation only.
+
 ## 2. Layers
 
 ```
@@ -98,9 +111,9 @@ speed of the sheet against the drag. A change of a speed in the sheet therefore 
 | Blades | lift and drag from their own angle of attack, with inflow of the disc; they stall like a wing |
 | Governor | holds the revolutions that belong to the lever by turning the blades; a fixed propeller has none |
 | Revolutions | torque of the engine minus torque of the blades and friction, over the moment of inertia of the shaft |
-| Engine off | the compression stops the propeller, which brakes across the wind; a dive turns it again. With several engines the blades feather |
-| Start | about 1.6 s with the starter (jet 3.5 s), then the power of the lever |
-| Effects on the aircraft | torque on the body, gyroscopic moment, slipstream on tail and rudder, side force of the disc |
+| Engine off | the compression stops the propeller at a coarse angle, then the blades fall back across the wind and brake; only a steep dive turns them again. With several engines the blades feather |
+| Start | 0.3 s with the starter after the first turns (jet 1 s), then the power of the lever |
+| Effects on the aircraft | torque on the body, gyroscopic moment, slipstream on tail and rudder, side force of the disc, more lift of the wing behind it, thrust line above the centre of gravity |
 
 **On the screen** (`PropellerVisual`): blades as they are up to 120 rpm, above that arcs as an open shutter sees them. Their width follows the real revolutions, their
 turning stays below 3.4 per second, so that 30 pictures a second never show it backwards. Standing blades can be seen.
@@ -171,7 +184,7 @@ the engines. A gamepad has no button left for it.
 |---|---|
 | Not a number in the state | restart in level flight, error in the log |
 | Damaged packet of a duel | range checks in `AircraftNetState.read`, clamps in `set_motion` |
-| Games with different physics meet | protocol version with bits `0x80`, `0x40` (no helpers) and `0x20` (M8-87): they refuse each other (docs/12 §4) |
+| Games with different physics meet | protocol version with bits `0x80`, `0x40` (no helpers) `0x20` (M8-87) and `0x10` (M8-88): they refuse each other (docs/12 §4) |
 | Assistant stalls the wing | the angle it asks for ends at 88 % of the critical one; after a stall it lowers the nose first |
 | New aircraft without an airframe | it keeps the flight of M8-78 |
 
@@ -191,13 +204,15 @@ godot --headless --path . -s tools/flight_report.gd -- [--aircraft blue_fighter_
 | Loop from top speed, and from cruising speed after 8 s of full power; stick back, feet off the pedals | the circle closes; wing at the top within 12 deg, axis turned by less than 14 deg (19 of 30 types; bombers and the other heavy or slow ones have no power for a loop) |
 | Lever at zero | 0 % power; held level 5 to 45 % of the speed are gone after 6 s; the propeller of a single engine stands or turns below 400 rpm after 12 s |
 | Engine off | the propeller brakes; glide 4 to 25 m for a metre of height, above the stalling speed |
+| Engine cut in cruising flight, hands off | after 5 s at most 93 % of the speed (feathered propellers and jets 98.5 %), never faster than before (those: 12 %), 100 to 900 m lost in 45 s |
+| Full power out of a slow glide | thrust above 0.2 of the weight after 2 s (jet 4 s) |
 | Engine on again | runs within 8 s, power of before within 5 % |
-| Revolutions | full power above idle; without engine standing when slow, turning in a dive |
+| Revolutions | full power above idle; without engine standing when slow, never slower when fast |
 | Stall and spin | separated flow, rotation to the side of the rudder, recovery within 5 s and 700 m |
 | Trim wheel, mass + 20 %, balance 5 % ahead, 1600 m of height | each moves the aircraft as it should |
 | Half the time step | place after 6 s of figures within 8 m |
 
-**Result of 2026-12-30:** 1007 values of 30 aircraft, 0 out of range.
+**Result of 2026-12-30:** 1127 values of 30 aircraft, 0 out of range.
 
 `--csv` writes telemetry of every tick (`FlightValidation.COLUMNS`: time, step, mass, place, attitude, airspeed, angles, rates, raw stick, surfaces, load, power,
 separated flow). The ranges check the model against the sheet of the game, **not** against measurements of real aircraft or of IL-2.

@@ -288,3 +288,23 @@ func test_the_plume_grows_with_the_damage_and_burns_below_a_quarter() -> void:
 		assert_bool(now.x >= last.x and now.y >= last.y and now.z >= last.z).is_true()
 		assert_bool(now.z > 0.0).is_equal(ratio < DamageFx.FIRE_RATIO)
 		last = now
+
+
+## Slim version (M8-88): an engine that catches throws flames and smoke out of its exhausts, a running one does not.
+func test_a_starting_engine_puffs() -> void:
+	SlimBuild.forces_new_flight = true
+	var aircraft: Aircraft = _aircraft(Vector2.ZERO)
+	aircraft.flight.airframe = SegmentDynamics.new(aircraft.definition)
+	SlimBuild.forces_new_flight = false
+	var plant: PowerPlant = aircraft.flight.airframe.power_plant()
+	aircraft.visual.show_engine(plant)
+	assert_int(EngineStartFx.new(aircraft).exhausts(plant).size()).is_equal(1)
+	var start: EngineStartFx = EngineStartFx.new(aircraft)
+	start.advance(_fx.pool, DT)
+	assert_int(_fx.live_particles()).is_equal(0)
+	plant.toggle()
+	start.advance(_fx.pool, DT)
+	assert_int(_fx.live_particles()).is_equal(0)
+	plant.settle(1.0, aircraft.definition.cruise_speed, 1.225)
+	start.advance(_fx.pool, DT)
+	assert_int(_fx.live_particles()).is_greater(0)
