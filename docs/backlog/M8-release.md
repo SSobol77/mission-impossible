@@ -1383,4 +1383,21 @@ Slim version on computers only; the full version, Android and duels stay as they
 - [x] The undersides of aircraft take light from the ground, above the clouds from the clouds (test).
 - [x] Three levels of cost; graphics cards without OpenGL 4.3 and computers that fall behind get flat clouds (test).
 - [x] A mission and its replay are equal (every mission); the full version flies bit for bit as before (27 mission hashes).
+- [x] The owner flies it and accepts it (2026-12-30: "jest Ok").
+
+## [M8-100] Slim version: clouds and land in every mode, and a service ceiling of 12 km
+labels: type:feature, area:flight, prio:P1, size:L
+depends: M8-99
+
+**Scope:** Owner 2026-12-30 22:06: clouds and light also in the campaign, multiplayer, dogfight and test flight; service ceiling 12 km; the climb to it without jerks and certain, checked;
+light shaking and loss of speed and power between 11 900 and 12 000 m. Until now a pilot reached about 2000 m and duels had neither clouds nor the generated land. Contracts:
+docs/17-flight-physics.md §3.1 and §4.5, docs/18-wide-land.md §7 and §8, docs/19-clouds-and-light.md. Slim version on computers only; the full version and Android stay as they are.
+
+**Acceptance criteria**
+- [x] Campaign, dogfight (3 maps), test flight and duels (3 maps) fly over the generated land with clouds and light; both devices of a duel have the same land (test).
+- [x] All 30 aircraft climb from 500 m to 11 900 m with the hands off (`tools/climb_report.gd`): no shaking, no change of the load above 0.12 g in half a second, never slower than 1.05 times the stalling speed.
+- [x] Between 11 900 and 12 000 m the airframe shakes lightly, the engine loses 85 % of its thrust and the speed falls; no aircraft passes 12 000 m (test).
+- [x] Below 2000 m power, density and forces are those of M8-88 (test).
+- [x] From every height up to 12 km ground, both cloud layers and a horizon in haze can be seen; what is seen from low down stays as accepted.
+- [x] A mission and its replay are equal (every mission); the full version flies bit for bit as before (27 mission hashes).
 - [ ] The owner flies it and accepts it.

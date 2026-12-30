@@ -12,9 +12,10 @@ func _def() -> CloudSkyDef:
 func test_the_definition_is_valid_and_can_be_flown_over() -> void:
 	var def: CloudSkyDef = _def()
 	assert_array(Array(def.validate())).is_empty()
-	# Below 300 m, the highest band, every mission is flown in clear air; a pilot can climb to about 2000 m.
+	# Below 300 m, the highest band, every mission is flown in clear air; a pilot can climb to 12 000 m.
 	assert_float(def.base).is_greater(600.0)
-	assert_float(def.top).is_less(SegmentDynamics.ROOM_ABOVE + 300.0 - 200.0)
+	assert_float(def.top).is_less(2000.0)
+	assert_float(def.upper_height).is_less(HighAir.FADE - 2000.0)
 
 
 func test_every_weather_has_clouds_of_its_own() -> void:

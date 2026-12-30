@@ -16,6 +16,9 @@ const DETAIL_M: Array[Vector3] = [
 ]
 ## A chunk keeps its detail and its place this much longer, so that nothing flickers at a border.
 const HYSTERESIS: float = 350.0
+## Above this height a chunk nearer than the second distance is never coarser than FAR, metres.
+const HIGH: float = 2500.0
+const HIGH_DETAIL_M: float = 13000.0
 ## What the camera looks at is made first: chunks beside and behind it wait like ones this much farther away.
 const BEHIND_M: float = 5000.0
 const MAX_JOBS: int = 3
@@ -39,13 +42,14 @@ var _tier: int = 1
 var _parts: Dictionary[Vector2i, Part] = {}
 var _jobs: Dictionary[Vector2i, Job] = {}
 var _wanted: Array[Vector2i] = []
-var _middle: Vector2i = Vector2i(9999, 9999)
+var _middle: Vector3i = Vector3i(9999, 0, 9999)
 var _materials: Dictionary[String, Variant] = {}
 var _ahead: Vector2 = Vector2.ZERO
 var _viewport: Viewport
 var _card: QuadMesh
 var _buildings: WideBuildings
 var _railway: WideRailway
+var _backdrop: WideBackdrop
 
 
 ## A chunk that is shown.
@@ -104,6 +108,9 @@ func _ready() -> void:
 	_railway = WideRailway.new(ground)
 	_railway.name = "Railway"
 	add_child(_railway)
+	_backdrop = WideBackdrop.new(ground, _tier, _materials)
+	_backdrop.name = "Backdrop"
+	add_child(_backdrop)
 	# Mountains hide what stands behind them; the camera's own frustum already leaves out what is beside it.
 	_viewport = get_viewport()
 	_viewport.use_occlusion_culling = OS.get_environment("WIDE_NO_OCCLUSION") == ""
@@ -188,6 +195,7 @@ func prepare(point: Vector3) -> void:
 	_jobs.clear()
 	_buildings.update(point, true)
 	_railway.update(point, true)
+	_backdrop.update(point, WideAir.chunks(VIEW_M[_tier], point.y), true)
 	_thin_woods(point)
 
 
@@ -197,6 +205,7 @@ func _process(_delta: float) -> void:
 		return
 	var ahead: Vector3 = -camera.global_basis.z
 	update_around(camera.global_position, Vector2(ahead.x, ahead.z).normalized())
+	camera.far = maxf(view_distance(), sight(camera.global_position.y))
 
 
 ## `ahead` = where the camera looks on the ground plane; zero = everywhere.
@@ -217,12 +226,18 @@ func update_around(point: Vector3, ahead: Vector2 = Vector2.ZERO) -> void:
 			_start(at, _detail_for(at, point, shown))
 	_buildings.update(point)
 	_railway.update(point)
+	_backdrop.update(point, WideAir.chunks(VIEW_M[_tier], point.y))
 	_thin_woods(point)
 
 
 ## Far plane of a camera that shows all of it, corners of the picture included.
 func view_distance() -> float:
 	return VIEW_M[Quality.current_tier()] * 1.25
+
+
+## Far plane for a camera at `height`: behind the end of the haze.
+func sight(height: float) -> float:
+	return VIEW_M[_tier] * 1.25 * WideAir.haze(height).y
 
 
 func chunk_count() -> int:
@@ -233,15 +248,18 @@ func pending() -> int:
 	return _jobs.size() + _wanted.size()
 
 
-## Lists what is missing, nearest first, whenever the camera has moved to another eighth of a chunk.
+## Lists what is missing, nearest first, whenever the camera has moved to another eighth of a chunk, or up as
+## far.
 func _look_around(point: Vector3) -> void:
-	var middle: Vector2i = Vector2i((Vector2(point.x, point.z) / (WideGround.CHUNK / 8.0)).floor())
+	var middle: Vector3i = Vector3i((point / (WideGround.CHUNK / 8.0)).floor())
+	middle.y = maxi(middle.y, 2)
 	if middle == _middle:
 		return
 	_middle = middle
-	var reach: int = ceili(VIEW_M[_tier] / WideGround.CHUNK) + 1
+	var range_m: float = WideAir.chunks(VIEW_M[_tier], point.y)
+	var reach: int = ceili(range_m / WideGround.CHUNK) + 1
 	var centre: Vector2i = Vector2i((Vector2(point.x, point.z) / WideGround.CHUNK).round())
-	var view: float = VIEW_M[_tier] + WideGround.CHUNK * 0.5
+	var view: float = range_m + WideGround.CHUNK * 0.5
 	_wanted.clear()
 	for j: int in range(centre.y - reach, centre.y + reach + 1):
 		for i: int in range(centre.x - reach, centre.x + reach + 1):
@@ -271,11 +289,14 @@ static func _distance(at: Vector2i, point: Vector3) -> float:
 
 ## `shown` = the chunk as it is now, or null.
 func _detail_for(at: Vector2i, point: Vector3, shown: Part) -> WideChunk.Detail:
-	var distance: float = _distance(at, point)
+	var distance: float = WideAir.way(_distance(at, point), point.y)
 	for detail: int in 3:
 		var limit: float = DETAIL_M[_tier][detail]
 		if distance < limit + (HYSTERESIS if shown != null and shown.detail <= detail else 0.0):
 			return detail as WideChunk.Detail
+	# Seen from above, the squares of the horizon would show in the mountains.
+	if point.y > HIGH and _distance(at, point) < HIGH_DETAIL_M:
+		return WideChunk.Detail.FAR
 	return WideChunk.Detail.HORIZON
 
 
@@ -358,4 +379,4 @@ func _remove(at: Vector2i) -> void:
 
 func _on_tier_changed(tier: QualityProfile.Tier) -> void:
 	_tier = tier
-	_middle = Vector2i(9999, 9999)
+	_middle = Vector3i(9999, 0, 9999)

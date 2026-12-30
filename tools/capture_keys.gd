@@ -7,7 +7,7 @@
 ## "Up@75" waits after its second until the aircraft flies 75 m/s. KEYS_MISSION = id of the mission (m00),
 ## KEYS_AIRCRAFT = id (that of the mission), KEYS_VIEW = behind, above or pilot.
 ## KEYS_START="x,z,heading" or "x,z,heading,height" begins elsewhere, to film a place far from the map (M8-96) or in
-## the clouds (M8-99).
+## the clouds (M8-99); high up the aircraft begins with the speed that thin air needs (M8-100).
 ## KEYS_SCENE = flight (test flight) or dogfight (KEYS_MAP = id of its map, KEYS_FIGHTERS) instead of a mission (M8-98).
 extends Node
 
@@ -49,10 +49,19 @@ func _ready() -> void:
 	if start.size() >= 3:
 		_sandbox.aircraft.place(Vector2(start[0], start[1]), start[2])
 		if start.size() == 4:
-			_sandbox.aircraft.flight.position.y = start[3]
+			_lift(_sandbox.aircraft.flight, start[3])
 		_sandbox.camera_rig.snap()
 		if _sandbox.wide_land != null:
 			_sandbox.wide_land.prepare(_sandbox.aircraft.flight.position)
+
+
+static func _lift(flight: FlightModel, height: float) -> void:
+	flight.position.y = height
+	if flight.airframe is SegmentDynamics:
+		var motion: FlightMotion = FlightMotion.of(flight)
+		for i: int in 3:
+			motion.segments[i] *= HighAir.stretch(height)
+		flight.set_motion(motion)
 
 
 func _physics_process(delta: float) -> void:

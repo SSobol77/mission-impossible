@@ -90,7 +90,7 @@ func update(point: Vector3, wait: bool = false) -> void:
 
 
 func _look_after(site: Site, point: Vector3, wait: bool) -> void:
-	var distance: float = site.at.distance_to(Vector2(point.x, point.z))
+	var distance: float = WideAir.way(site.at.distance_to(Vector2(point.x, point.z)), point.y)
 	if site.node == null and site.task < 0 and distance < FAR_M:
 		site.task = WorkerThreadPool.add_task(_build.bind(site), false, "wide buildings")
 	if site.task >= 0 and (wait or WorkerThreadPool.is_task_completed(site.task)):

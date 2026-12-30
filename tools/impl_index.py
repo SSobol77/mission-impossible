@@ -640,7 +640,7 @@ def cmd_status(conn: sqlite3.Connection, _: argparse.Namespace) -> None:
 
 def cmd_deps(conn: sqlite3.Connection, args: argparse.Namespace) -> None:
     target = args.target
-    if re.match(r"^M\d+-\d{2}$", target):
+    if re.match(r"^M\d+-\d{2,3}$", target):
         print(f"{target} depends on:")
         for r in conn.execute("""SELECT p.id, p.title, p.status FROM issue_dependencies d JOIN issues p
                                  ON p.id=d.depends_on_id WHERE d.issue_id=?""", (target,)):

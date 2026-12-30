@@ -117,9 +117,9 @@ void fragment() {
 			}
 			gone += step_m;
 		}
-		float cover = 1.0 - clear;
+		float cover = (1.0 - clear) * smoothstep(1.0, 0.8, from / view_m);
 		if (cover > 0.001) {
-			seen = vec4(sunlit, begin * cover / 1000.0, middle / 1000.0, cover);
+			seen = vec4(sunlit * cover / (1.0 - clear), begin * cover / 1000.0, middle / 1000.0 * cover / (1.0 - clear), cover);
 		}
 	}
 	if (keep_last > 0.0) {

@@ -4,6 +4,8 @@
 // (the radiance map): the same sky above and, from below, the light that the ground or the sea of clouds sends back.
 shader_type sky;
 
+#include "res://assets/env/sky/env_neu_cloud_upper.gdshaderinc"
+
 uniform sampler2D weather_map : filter_linear, repeat_enable;
 uniform vec3 top_color = vec3(0.09, 0.25, 0.56);
 uniform vec3 haze_color = vec3(0.6, 0.74, 0.9);
@@ -16,8 +18,6 @@ uniform float upper_height = 5200.0;
 uniform float eye_height = 200.0;
 uniform vec2 upper_drift;
 
-const float UPPER_WIDTH = 26000.0;
-
 // The OpenGL renderer takes colours of a shader as they are shown, not as light.
 vec3 as_shown(vec3 light) {
 	return mix(light * 12.92, 1.055 * pow(max(light, 0.0031308), vec3(1.0 / 2.4)) - 0.055, step(0.0031308, light));
@@ -26,13 +26,6 @@ vec3 as_shown(vec3 light) {
 float glow(float cosine, float g) {
 	float d = 1.0 + g * g - 2.0 * g * cosine;
 	return (1.0 - g * g) / (d * sqrt(d));
-}
-
-float upper_at(vec2 at) {
-	vec4 sky = texture(weather_map, (at - upper_drift) / UPPER_WIDTH);
-	float fine = texture(weather_map, (at - upper_drift) / (UPPER_WIDTH * 0.23)).a;
-	float body = clamp((sky.b - 1.0 + upper_coverage + 0.22 * (fine - 0.5)) / 0.5, 0.0, 1.0);
-	return body * (0.35 + 0.35 * sky.a + 0.3 * fine);
 }
 
 void sky() {
@@ -45,18 +38,20 @@ void sky() {
 		float height = max(up, 0.0);
 		float way = 1.0 / (height + 0.035 * exp(-9.0 * height)) - 1.0;
 		float thin = exp(-eye_height / 9000.0);
+		// High up the pale air at the horizon thins out slowly.
+		float dome = mix(1.0 - exp(-height / 0.055), smoothstep(0.0, 0.03, up), smoothstep(0.55, 0.9, thin));
 		vec3 clear = exp(-vec3(0.20, 0.130, 0.072) * way * thin);
-		vec3 colour = mix(haze_color, top_color * mix(0.8, 1.0, thin), clear * smoothstep(0.0, 0.03, up));
+		vec3 colour = mix(haze_color, top_color * mix(0.55, 1.0, thin), clear * dome);
 		float cosine = dot(EYEDIR, to_sun);
 		colour += sun_light * (0.004 * glow(cosine, 0.76) + 0.0009 * glow(cosine, 0.96)) * smoothstep(-0.05, 0.05, up);
-		if (up > 0.015) {
+		if (up > 0.0 && upper_height > eye_height) {
 			vec2 at = EYEDIR.xz / up * (upper_height - eye_height);
-			float veil = upper_at(at);
+			float veil = upper_body(weather_map, at - upper_drift, upper_coverage) * upper_apart(upper_height - eye_height);
 			if (veil > 0.002) {
-				float shade = upper_at(at + to_sun.xz / max(to_sun.y, 0.2) * 260.0);
+				float shade = upper_body(weather_map, at - upper_drift + to_sun.xz / max(to_sun.y, 0.2) * 260.0, upper_coverage);
 				float lit = 0.62 * exp(-1.5 * shade) + 0.3 + 0.022 * glow(cosine, 0.7);
 				vec3 cloud = sun_light * lit + mix(haze_color, top_color, 0.35) * 0.5;
-				float far = exp(-pow(length(at) / 30000.0, 1.4));
+				float far = exp(-pow(length(at) / 30000.0, 1.4)) * smoothstep(0.0, 0.03, up);
 				colour = mix(colour, cloud, (1.0 - exp(-1.9 * veil)) * far * 0.9);
 			}
 		}

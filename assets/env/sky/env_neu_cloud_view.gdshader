@@ -10,6 +10,8 @@ uniform sampler2D depth_texture : hint_depth_texture, filter_nearest, repeat_dis
 uniform sampler2D cloud_picture : filter_linear, repeat_disable;
 uniform float cloud_base = 700.0;
 uniform float cloud_top = 1700.0;
+uniform sampler2D weather_map : filter_linear, repeat_enable;
+uniform vec2 drift;
 
 void vertex() {
 	POSITION = vec4(VERTEX.xy, 1.0, 1.0);
@@ -17,9 +19,11 @@ void vertex() {
 
 void fragment() {
 	vec4 seen = texture(cloud_picture, SCREEN_UV);
-	if (seen.a < 0.003) {
+	bool from_above = CAMERA_POSITION_WORLD.y > upper_height;
+	if (seen.a < 0.003 && !from_above) {
 		discard;
 	}
+	seen.a = max(seen.a, 0.0001);
 	float depth = texture(depth_texture, SCREEN_UV).r;
 	vec4 point = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, depth * 2.0 - 1.0, 1.0);
 	vec3 place = point.xyz / point.w;
@@ -34,6 +38,11 @@ void fragment() {
 	vec4 far_point = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, 0.0, 1.0);
 	vec3 ray = normalize((INV_VIEW_MATRIX * vec4(normalize(far_point.xyz / far_point.w), 0.0)).xyz);
 	float high = (CAMERA_POSITION_WORLD.y + ray.y * middle - cloud_base) / (cloud_top - cloud_base);
-	ALBEDO = as_shown(cloud_in_haze(cloud_colour(seen.r / seen.a, high), middle));
-	ALPHA = clamp(seen.a * share, 0.0, 1.0);
+	vec4 cloud = vec4(cloud_in_haze(cloud_colour(seen.r / seen.a, high), middle), clamp(seen.a * share, 0.0, 1.0));
+	if (from_above) {
+		float away = open_sky ? 1000000.0 : length(place);
+		cloud = cloud_over(upper_from_above(weather_map, CAMERA_POSITION_WORLD, ray, drift, away), cloud);
+	}
+	ALBEDO = as_shown(cloud.rgb);
+	ALPHA = cloud.a;
 }

@@ -120,6 +120,21 @@ turning stays below 3.4 per second, so that 30 pictures a second never show it b
 
 Without power every aircraft glides 5.5 to 10.2 m for a metre of height.
 
+### 3.1 Air by height and the service ceiling (M8-100, owner decision 2026-12-30 22:06)
+
+`HighAir` (`src/flight/high_air.gd`) holds pure functions of the height, so replays and duels need no state for them.
+
+| Height | Air and engine |
+|---|---|
+| to 2000 m | as accepted with M8-88: density falls with a scale height of 9600 m, the engine feels it |
+| 2000 to 11 900 m | density goes on falling. The supercharger gives the engine back the power lost below (full at 4000 m); bombers have a second stage, 1.4 times the power from 8000 m on. The same pressure needs `stretch()` times the speed, 1.68 at 12 km: the controls feel as low down, the aircraft flies faster |
+| 11 900 to 11 960 m | the engine loses 85 % of its thrust, the airframe shakes with 0.3 of the hardest buffet, the speed falls and the aircraft sinks back gently |
+| 12 000 m | nobody passes; a zoom is slowed over 2.5 s, without a hit against a lid |
+
+All speeds that belong to a pressure (stiff controls, corner speed, end of a dive, speed of the autopilot) are multiplied by `stretch()`. The autopilot stores its speed without it and holds at most 11 900 m.
+
+Gusts near the ground are `Gusts` (`src/flight/gusts.gd`), a frozen field that the wind carries.
+
 ## 4. Levels of help
 
 **Switched off for now (M8-85, owner decision 2026-12-29):** the slim version on computers flies without any helper, so that the owner can judge the
@@ -206,6 +221,18 @@ The roll of M8-93 worked, but it looked bad: the nose swung up to 13 deg to the 
 
 Verification: `test_straight_roll.gd` (slip, rest of the swing, 30 aircraft), `test_chase_camera.gd`.
 
+### 4.5 The long climb (M8-100)
+
+With the first trim only 3 of 30 aircraft reached the ceiling with the hands off: it pushed flat climbs level, a nose raised too far went up and down in waves, and the torque of the engine
+tipped the aircraft over within a minute. While an engine runs and nobody touches the stick:
+
+- from 700 m on (all of it at 1500 m) the nose sinks to the steepest climb that the engine can keep up (`LevelTrim.lasting_climb`: thrust beyond the drag, and speed beyond the climbing speed). At most 0.085 of the weight does this, so
+  nobody feels a jerk. Nearer to the ground it does so only once the aircraft has become slower than its climbing speed, so a zoom stays a zoom;
+- small ailerons (at most 0.12) keep the wings level up to 17 deg of bank, in a climb at any height and from 700 m on also in level flight; a turn that the pilot flies stays a turn beyond 29 deg.
+
+Verification: `tools/climb_report.gd`. A pilot raises the nose with short pulls to 12 deg, lets go and stays 150 s at the ceiling. **2026-12-30, 30 of 30 aircraft:** scouts, fighters and light aircraft
+arrive after 6 to 14 min, bombers and the Condor after 18 to 24 min; slowest 1.19 times the stalling speed; no shaking below 11 900 m, 0.30 above; highest 11 999 m.
+
 Not a helper and still there: aim assist and automatic fire of the guns (own settings), the smoothing of keys, and the rule of the pull: the end of the way of every device
 pulls 62 % of the elevator (`ControlIntent.PULL_BY_HAND`), with the pedals pressed all of it. No device pushes back as a real stick does; without the rule every loop ends in a stall.
 A pull at cruising speed can still stall the wing.
@@ -285,7 +312,7 @@ godot --headless --path . -s tools/flight_report.gd -- [--aircraft blue_fighter_
 | Trim wheel, mass + 20 %, balance 5 % ahead, 1600 m of height | each moves the aircraft as it should |
 | Half the time step | place after 6 s of figures within 8 m |
 
-**Result of 2026-12-30:** 1127 values of 30 aircraft, 0 out of range.
+**Result of 2026-12-30 (M8-100):** 1127 values of 30 aircraft, 0 out of range.
 
 `--csv` writes telemetry of every tick (`FlightValidation.COLUMNS`: time, step, mass, place, attitude, airspeed, angles, rates, raw stick, surfaces, load, power,
 separated flow). The ranges check the model against the sheet of the game, **not** against measurements of real aircraft or of IL-2.

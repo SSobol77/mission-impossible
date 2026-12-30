@@ -22,6 +22,10 @@ const LIGHT_STEP: float = 0.015
 const HEIGHT_STEP_M: float = 60.0
 ## Haze lies low: from above the clouds the land stands out clearer (`Environment.fog_depth_curve`).
 const HAZE_CURVE: Vector2 = Vector2(1.35, 2.3)
+## High up one looks through the whole haze again, over a longer way.
+const HIGH_CURVE: float = 1.8
+## Farthest clouds for a low and for a high eye, metres.
+const CLOUD_VIEW: Vector2 = Vector2(26000.0, 75000.0)
 ## A camera that jumps farther than this in a frame begins a new picture.
 const JUMP_M: float = 120.0
 const GOLDEN: float = 0.61803398875
@@ -33,6 +37,9 @@ var cover: Vector2 = Vector2.ZERO
 var drift: Vector2 = Vector2.ZERO
 
 var _land_color: Color
+## Begin and end of the haze as map and weather want them, and as last written for the height of the eye.
+var _haze_low: Vector2
+var _haze_now: Vector2 = Vector2.INF
 var _air: WorldEnvironment
 var _bound: Environment
 ## The material of the map: its colours are read, it is no longer drawn.
@@ -180,7 +187,9 @@ func _light_scene(height: float) -> void:
 	var haze: Color = _bound.fog_light_color.srgb_to_linear()
 	var up: float = maxf(_to_sun().y, 0.0)
 	var from_below: Color = bounce(_land_color, sun, sky, up, cover.x, _above(height))
-	_bound.fog_depth_curve = lerpf(HAZE_CURVE.x, HAZE_CURVE.y, smoothstep(300.0, 1800.0, height))
+	var curve: float = lerpf(HAZE_CURVE.x, HAZE_CURVE.y, smoothstep(300.0, 1800.0, height))
+	_bound.fog_depth_curve = lerpf(curve, HIGH_CURVE, smoothstep(2500.0, 9000.0, height))
+	_open_haze(height)
 	var now: PackedVector3Array = [_vector(sun), _vector(sky), _vector(top), _vector(haze), _vector(from_below)]
 	if _draws and _view != null:
 		# A cloud mixes the light of the sun and of the whole sky: whiter than the sun on the ground.
@@ -191,7 +200,8 @@ func _light_scene(height: float) -> void:
 			&"ground_light", _vector(bounce(_land_color, sun, sky, up, cover.x, 0.0).lerp(sky, 0.3))
 		)
 		_view.set_shader_parameter(&"haze_color", _vector(haze))
-		_view.set_shader_parameter(&"haze_m", def.haze_m * _bound.fog_depth_end / 10000.0)
+		_view.set_shader_parameter(&"haze_m", _cloud_haze(height))
+		_view.set_shader_parameter(&"view_m", _cloud_view(height))
 	if not _differs(now) and absf(height - _lit_height) < HEIGHT_STEP_M:
 		return
 	_lit = now
@@ -205,6 +215,25 @@ func _light_scene(height: float) -> void:
 	_sky.set_shader_parameter(&"eye_height", height)
 	_sky.set_shader_parameter(&"upper_coverage", cover.y)
 	_sky.set_shader_parameter(&"upper_drift", drift)
+
+
+## The horizon moves away with the height. The weather may write the haze anew in every frame.
+func _open_haze(height: float) -> void:
+	var now: Vector2 = Vector2(_bound.fog_depth_begin, _bound.fog_depth_end)
+	if not now.is_equal_approx(_haze_now):
+		_haze_low = now
+	_haze_now = _haze_low * WideAir.haze(height)
+	_bound.fog_depth_begin = _haze_now.x
+	_bound.fog_depth_end = _haze_now.y
+
+
+func _cloud_haze(height: float) -> float:
+	return def.haze_m * _haze_low.y / 10000.0 * (1.0 + WideAir.CLOUD_HAZE * WideAir.open(height))
+
+
+## So far clouds are drawn.
+static func _cloud_view(height: float) -> float:
+	return lerpf(CLOUD_VIEW.x, CLOUD_VIEW.y, WideAir.open(height))
 
 
 func _differs(now: PackedVector3Array) -> bool:
@@ -277,6 +306,7 @@ func _describe_layer(material: ShaderMaterial) -> void:
 	material.set_shader_parameter(&"weather_width", def.weather_width)
 	material.set_shader_parameter(&"cloud_base", def.base)
 	material.set_shader_parameter(&"cloud_top", def.top)
+	material.set_shader_parameter(&"upper_height", def.upper_height)
 
 
 func _picture(title: String, material: ShaderMaterial) -> SubViewport:
@@ -303,6 +333,7 @@ func _draw_clouds(camera: Camera3D) -> void:
 	var eye: Vector3 = camera.global_position
 	_view.set_shader_parameter(&"drift", drift)
 	_view.set_shader_parameter(&"coverage", cover.x)
+	_view.set_shader_parameter(&"upper_coverage", cover.y)
 	_view.set_shader_parameter(&"to_sun", _to_sun())
 	if _march == null:
 		return
@@ -320,6 +351,7 @@ func _draw_clouds(camera: Camera3D) -> void:
 	_march_look.set_shader_parameter(&"view_to_world", Projection(place))
 	_march_look.set_shader_parameter(&"half_view", Vector2(1.0 / lens.x.x, 1.0 / lens.y.y))
 	_march_look.set_shader_parameter(&"eye", eye)
+	_march_look.set_shader_parameter(&"view_m", _cloud_view(eye.y))
 	_march_look.set_shader_parameter(&"to_sun", _to_sun())
 	_march_look.set_shader_parameter(&"drift", drift)
 	_march_look.set_shader_parameter(&"coverage", cover.x)

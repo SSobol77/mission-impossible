@@ -99,7 +99,7 @@ func _build_mesh() -> void:
 			var place: int = j * side + i
 			vertices[place] = Vector3(i * step, height, j * step)
 			normals[place] = normal
-			colors[place] = _look_of(_corner.x + i * step, _corner.y + j * step, height, normal.y)
+			colors[place] = look_of(_land, _corner.x + i * step, _corner.y + j * step, height, normal.y)
 	_add_skirts(vertices, normals, colors, side, step * 0.35 + 6.0)
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = vertices
@@ -153,11 +153,12 @@ func _build_occluder() -> void:
 			hidden_by_indices.append_array([a, a + 1, a + side, a + 1, a + side + 1, a + side])
 
 
-func _look_of(x: float, z: float, height: float, up: float) -> Color:
+## Rock, snow, slow change of light and dark, meadow; `up` = the upward part of the normal.
+static func look_of(land: WideGround, x: float, z: float, height: float, up: float) -> Color:
 	var rock: float = smoothstep(0.93, 0.80, up)
-	var broad: float = _land._hills.get_noise_2d(z * 0.23 + 900.0, x * 0.23)
-	rock = maxf(rock, 0.75 * smoothstep(0.72, 1.0, height / _land.def.snow_height + 0.25 * broad))
-	var snow: float = smoothstep(0.94, 1.1, height / _land.def.snow_height + 0.18 * broad) * smoothstep(0.5, 0.75, up)
+	var broad: float = land._hills.get_noise_2d(z * 0.23 + 900.0, x * 0.23)
+	rock = maxf(rock, 0.75 * smoothstep(0.72, 1.0, height / land.def.snow_height + 0.25 * broad))
+	var snow: float = smoothstep(0.94, 1.1, height / land.def.snow_height + 0.18 * broad) * smoothstep(0.5, 0.75, up)
 	var meadow: float = maxf(smoothstep(0.988, 0.955, up), smoothstep(110.0, 190.0, height + 60.0 * broad))
 	return Color(rock, snow, clampf(0.5 + 0.6 * broad, 0.0, 1.0), meadow)
 

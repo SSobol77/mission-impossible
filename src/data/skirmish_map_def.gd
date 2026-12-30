@@ -37,6 +37,6 @@ func validate() -> PackedStringArray:
 	return errors
 
 
-## The scene of a dogfight here. Duels always take `map_path`.
+## The scene of a dogfight or a duel here.
 func scene_path() -> String:
 	return wide_map_path if wide_map_path != "" and SlimBuild.has_wide_land() else map_path

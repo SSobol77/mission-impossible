@@ -145,14 +145,14 @@ func update(point: Vector3, wait: bool = false) -> void:
 	var at: Vector2 = Vector2(point.x, point.z)
 	for i: int in mini(_pieces.size(), _pieces.size() if wait else 12):
 		_next = (_next + 1) % _pieces.size()
-		_look_after(_pieces[_next], at, wait)
+		_look_after(_pieces[_next], point, wait)
 	for line: Line in _lines:
 		if not line.cars.is_empty():
 			_drive(line, at, wait)
 
 
-func _look_after(piece: Piece, at: Vector2, wait: bool) -> void:
-	var distance: float = piece.middle.distance_to(at)
+func _look_after(piece: Piece, point: Vector3, wait: bool) -> void:
+	var distance: float = WideAir.way(piece.middle.distance_to(Vector2(point.x, point.z)), point.y)
 	if piece.node == null and piece.task < 0 and distance < VIEW_M and _has_heights(piece.line, wait):
 		piece.task = WorkerThreadPool.add_task(_build.bind(piece), false, "wide railway")
 	if piece.task >= 0 and (wait or WorkerThreadPool.is_task_completed(piece.task)):

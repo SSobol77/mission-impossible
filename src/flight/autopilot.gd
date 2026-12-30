@@ -35,20 +35,21 @@ const GRAVITY: float = 9.81
 var is_on: bool = false
 ## Degrees, 0 = north, clockwise.
 var course: float = 0.0
-## m/s.
+## m/s at the height where the air begins to stretch the speeds (`HighAir.stretch`), as an airspeed indicator shows it.
 var speed: float = 0.0
 
 
-## Takes over the present course, height and speed.
-func engage(flight: FlightModel) -> void:
+## Takes over the present course, height and speed. In the last air below the ceiling it holds the height where that
+## air begins, because the engine cannot hold a higher one.
+func engage(flight: FlightModel, stretch: float = 1.0) -> void:
 	is_on = true
 	# The aircraft goes on turning until the wings are level.
 	var level_s: float = absf(flight.bank) / flight.def.roll_rate * 0.5 + ROLL_LAG_S
 	var turning: float = 0.0 if absf(flight.bank) > 90.0 else flight.turn_rate * level_s
 	hold_course(flight.heading + turning)
 	var slowest: float = flight.def.min_speed * SLOWEST
-	speed = roundf(clampf(flight.speed, slowest, flight.def.max_speed) / SPEED_STEP) * SPEED_STEP
-	flight.anchor_height = maxf(flight.position.y + flight.vertical_speed * LEVEL_S, 0.0)
+	speed = roundf(clampf(flight.speed / stretch, slowest, flight.def.max_speed) / SPEED_STEP) * SPEED_STEP
+	flight.anchor_height = clampf(flight.position.y + flight.vertical_speed * LEVEL_S, 0.0, HighAir.FADE)
 
 
 func release() -> void:

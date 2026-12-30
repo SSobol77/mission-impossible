@@ -442,7 +442,7 @@ func ceiling_height() -> float:
 
 ## Height that the aircraft never exceeds: a pilot can pull a figure above the ceiling, where the engine has no power.
 func highest_point() -> float:
-	return ceiling_height() + (0.0 if airframe == null else airframe.room_over_ceiling())
+	return ceiling_height() if airframe == null else airframe.highest_point(self)
 
 
 ## Height of the aircraft's centre when it touches the ground at this place.

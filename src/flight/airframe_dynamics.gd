@@ -179,9 +179,9 @@ func autopilot_lever() -> float:
 	return NAN
 
 
-## Metres above the ceiling at which the flight ends for good.
-func room_over_ceiling() -> float:
-	return OVER_CEILING
+## Height at which the climb ends for good.
+func highest_point(flight: FlightModel) -> float:
+	return flight.ceiling_height() + OVER_CEILING
 
 
 ## Writes the state that only this physics has into a snapshot of the motion.

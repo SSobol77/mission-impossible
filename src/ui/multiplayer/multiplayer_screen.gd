@@ -409,7 +409,7 @@ func _resume() -> void:
 ## Both sides know the map now. It loads in the background, so that the link stays alive; until then
 ## the waiting page stays.
 func _on_accepted() -> void:
-	_loading_map = def.map(link.session.map_index).map_path
+	_loading_map = def.map(link.session.map_index).scene_path()
 	if ResourceLoader.load_threaded_request(_loading_map, "PackedScene") != OK:
 		_loading_map = ""
 		link.stop()

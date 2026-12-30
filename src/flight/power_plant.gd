@@ -105,6 +105,13 @@ var air_torque: float = 0.0
 ## Yawing moment per m/s of flow across the disc, N m (P-factor).
 var cross_moment: float = 0.0
 
+## Speed of the aircraft as a multiple of the one that gives the same pressure where the supercharger begins to work
+## (`HighAir.stretch`). Inside, blades and turbine are worked out at that height; the same power then gives a thrust
+## that is smaller by this factor.
+var stretch: float = 1.0
+## Power as a multiple of the one at that height (`HighAir.power`).
+var charge: float = 1.0
+
 var is_jet: bool = false
 ## Highest revolutions, rad/s; radius (m), disc area (m²) and blade area (m²) of all propellers.
 var rated: float = 1.0
@@ -125,6 +132,8 @@ var _top_speed: float = 100.0
 var _pitch_range: Vector2 = Vector2.ZERO
 var _feathers: bool = false
 var _linkage: float = 1.0
+## Thrust before `stretch`, N.
+var _pull: float = 0.0
 
 
 func _init(shape: AirframeDef, sizing: AirframeSizing, cruise_speed: float, top_speed: float) -> void:
@@ -206,12 +215,14 @@ func rpm() -> float:
 
 
 ## Steady state of this lever position at `speed`: the start of a flight.
-func settle(lever: float, speed: float, density: float) -> void:
+func settle(lever: float, true_speed: float, true_density: float) -> void:
+	var speed: float = true_speed / stretch
+	var density: float = true_density * stretch * stretch
 	power = clampf(lever, 0.0, 1.0)
 	ignition = 1.0
 	if is_jet:
 		spin = _turbine_target(speed)
-		measure(speed, density)
+		_measure(speed, density)
 		return
 	spin = _governed(power)
 	inflow = 0.0
@@ -229,7 +240,7 @@ func settle(lever: float, speed: float, density: float) -> void:
 	var found: Vector3 = _solve(low, speed, density, spin)
 	blade = clampf(found.x, _pitch_range.x, _pitch_range.y)
 	inflow = found.z
-	measure(speed, density)
+	_measure(speed, density)
 
 
 ## The state long after the engine was switched off in flight at `speed`.
@@ -244,7 +255,10 @@ func stand_still(speed: float, density: float) -> void:
 
 
 ## Lever that gives this thrust in steady flight, 0 .. 1.
-func lever_for(wanted: float, speed: float, density: float) -> float:
+func lever_for(true_wanted: float, true_speed: float, true_density: float) -> float:
+	var wanted: float = true_wanted * stretch / charge if true_wanted > 0.0 else true_wanted
+	var speed: float = true_speed / stretch
+	var density: float = true_density * stretch * stretch
 	if is_jet:
 		var share: float = wanted / maxf(_turbine_thrust(speed, density), 1.0)
 		return pow(clampf((share - IDLE_THRUST) / (1.0 - IDLE_THRUST), 0.0, 1.0), 1.0 / _linkage)
@@ -258,15 +272,22 @@ func lever_for(wanted: float, speed: float, density: float) -> float:
 
 
 ## Thrust at full lever in steady flight, N.
-func full_thrust(speed: float, density: float) -> float:
+func full_thrust(true_speed: float, true_density: float) -> float:
+	var speed: float = true_speed / stretch
+	var density: float = true_density * stretch * stretch
 	if is_jet:
-		return _turbine_thrust(speed, density)
+		return _thrust_here(_turbine_thrust(speed, density))
 	var torque: float = full_torque * density / SEA_LEVEL_DENSITY
 	# Power by speed, with the losses of the blades: one step of Newton's method per round.
 	var found: float = _sizing.top_thrust
 	for i: int in 8:
 		found *= clampf(torque / maxf(_solve(found, speed, density, 1.0).y, 1.0), 0.4, 2.5)
-	return minf(found, _coarse_thrust(speed, density))
+	return _thrust_here(minf(found, _coarse_thrust(speed, density)))
+
+
+## Thrust at the true speed. The brake of a windmilling propeller depends on the pressure alone.
+func _thrust_here(pull: float) -> float:
+	return pull * charge / stretch if pull > 0.0 else pull
 
 
 ## Thrust with the blades at their coarse stop and the engine at its highest revolutions, N.
@@ -284,14 +305,19 @@ func _coarse_thrust(speed: float, density: float) -> float:
 
 ## Forces of the present state at airspeed `ahead` along the nose.
 func measure(ahead: float, density: float) -> void:
+	_measure(ahead / stretch, density * stretch * stretch)
+
+
+func _measure(ahead: float, density: float) -> void:
 	if is_jet:
 		var full: float = _turbine_thrust(ahead, density)
 		var share: float = ahead / _top_speed
 		if is_running():
-			thrust = full * lerpf(IDLE_THRUST, 1.0, pow(power, _linkage))
+			_pull = full * lerpf(IDLE_THRUST, 1.0, pow(power, _linkage))
 		else:
 			var drag: float = TURBINE_DRAG * _sizing.top_thrust * share * absf(share) * density / SEA_LEVEL_DENSITY
-			thrust = full * pow(power, _linkage) - drag
+			_pull = full * pow(power, _linkage) - drag
+		thrust = _thrust_here(_pull)
 		return
 	var through: float = ahead + inflow
 	var along: float = spin * rated * radius * STATION
@@ -303,22 +329,26 @@ func measure(ahead: float, density: float) -> void:
 	var lift: float = lerpf(attached, PLATE_LIFT * sin(2.0 * angle), loose)
 	var drag: float = lerpf(_blade_drag(attached), PLATE_DRAG * sin(angle) * sin(angle), loose)
 	var force: float = 0.5 * density * fast * blade_area
-	thrust = force * (lift * cos(flow) - drag * sin(flow))
+	_pull = force * (lift * cos(flow) - drag * sin(flow))
+	thrust = _thrust_here(_pull)
 	air_torque = force * (lift * sin(flow) + drag * cos(flow)) * radius * STATION
 	engine_torque = _torque_of_engine(density)
 	# The blade that goes down meets the air faster and at a larger angle than the one that goes up.
 	cross_moment = 0.5 * radius * STATION * density * blade_area
 	cross_moment *= along * lift + 0.5 * BLADE_SLOPE * maxf(through, 0.0) * (1.0 - loose)
+	cross_moment /= stretch
 
 
 ## Goes on by `h` seconds with the lever at `lever` (0 .. 1); `ahead` as in `measure()`, which has to come before.
-func step(lever: float, ahead: float, density: float, h: float) -> void:
+func step(lever: float, true_ahead: float, true_density: float, h: float) -> void:
+	var ahead: float = true_ahead / stretch
+	var density: float = true_density * stretch * stretch
 	var wanted: float = lever if is_running() else 0.0
 	power = lerpf(power, wanted, 1.0 - exp(-h / (_shape.spool_time if is_jet else THROTTLE_LAG_S)))
 	if is_jet:
 		_step_turbine(ahead, h)
 		return
-	inflow = lerpf(inflow, _steady_inflow(thrust, ahead, density), 1.0 - exp(-h / INFLOW_LAG_S))
+	inflow = lerpf(inflow, _steady_inflow(_pull, ahead, density), 1.0 - exp(-h / INFLOW_LAG_S))
 	_turn_blades(ahead, h)
 	var drive: float = engine_torque - air_torque
 	if is_starting():
@@ -424,16 +454,18 @@ func weight() -> float:
 
 ## Speed that the propeller adds to the flow at the tail, m/s.
 func slipstream() -> float:
-	return 2.0 * inflow
+	return 2.0 * inflow * stretch
 
 
 ## Angle by which the slipstream still turns behind the wing, rad, positive in the sense of `turn`.
-func swirl(ahead: float, density: float) -> float:
+func swirl(true_ahead: float, true_density: float) -> float:
 	if is_jet or turn == 0:
 		return 0.0
+	var ahead: float = true_ahead / stretch
+	var density: float = true_density * stretch * stretch
 	var through: float = maxf(ahead + inflow, 5.0)
 	var around: float = air_torque / (density * disc * through * radius * 0.7)
-	return (1.0 - WING_RECOVERY) * around / maxf(ahead + slipstream(), 5.0)
+	return (1.0 - WING_RECOVERY) * around / maxf(ahead + 2.0 * inflow, 5.0)
 
 
 ## Moment of the engine around the long axis of the airframe that is left after the wing has straightened the

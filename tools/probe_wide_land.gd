@@ -31,7 +31,6 @@ func _ready() -> void:
 	if OS.get_environment("PROBE_CHART") != "":
 		_chart(OS.get_environment("PROBE_CHART"))
 	_camera.fov = 50.0
-	_camera.far = 12000.0
 	add_child(_camera)
 	_camera.current = true
 	_cost()

@@ -1,6 +1,6 @@
 # 19. Clouds and light of the slim version (M8-99)
 
-Scope: every map with generated land (docs/18), so the slim version on computers. The full version, Android and duels do not create `CloudSky` and look as before.
+Scope: every map with generated land (docs/18), so campaign, dogfight, test flight and (M8-100) duels of the slim version on computers. The full version and Android do not create `CloudSky` and look as before.
 Everything here is presentation: no value reaches the fixed tick, so records, replays and the pilots of the computer do not know the clouds.
 
 ## 1. Why not the global illumination of Godot
@@ -22,14 +22,17 @@ sky, clouds and ground send each other. Those are worked out here for open air. 
 | `env_neu_cloud_keep.gdshader` | keeps that picture for the next frame, which moves it to its own view and mixes it in |
 | `env_neu_cloud_view.gdshader` | puts the clouds into the scene by its depth |
 | `env_neu_cloud_flat.gdshader` | the same clouds as one sheet, for old cards |
+| `env_neu_cloud_upper.gdshaderinc` | the upper layer, shared by sky and clouds |
 | `env_neu_sky.gdshader` | air, sun, upper layer; as radiance map the light of §4 |
 | `env_neu_cloud_shadow.gdshaderinc` | shadow on ground, woods, vehicles, aircraft |
 
 ## 3. Clouds
 
 - Lower layer 700 to 1700 m: flat undersides, round tops, gaps. The share of the sky with clouds is exact, because the map stores ranks: `R > 1 - share` is cloud. Missions fly below 300 m in
-  clear air; a pilot can climb through the layer (the air carries up to about 2000 m).
-- Upper layer at 5200 m: thin, part of the sky.
+  clear air; a pilot can climb through the layer and on to 12 000 m.
+- Upper layer at 5200 m: thin. From below it is part of the sky, from above the shader of the lower clouds lays it over them and the ground (`upper_from_above`). Within 700 m it fades out, so an
+  aircraft crosses it without an edge.
+- High up the sky turns dark blue, the pale air at the horizon thins out slowly, and clouds are seen up to 72 km (`WideAir`, docs/18 §8).
 - Light: Beer's law towards the sun, two lobes of scattering, three orders of multiple scattering (each weaker, less absorbed, less directed), darker thin rims away from the sun.
 - Clouds hide what is behind them. A point inside a cloud is covered by its depth in it; the own aircraft stays visible in the thickest cloud. Smoke, fire and tracers are drawn after the clouds.
 - The round map leaves the clouds out (`CloudSky.LAYER`).

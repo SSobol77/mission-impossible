@@ -65,7 +65,11 @@ void fragment() {
 	colour = mix(colour, canopy_color * (0.4 + 1.2 * coarse), smoothstep(0.35, 0.65, cover.a + 0.35 * (coarse - 0.5)));
 	float strata = texture(ground_detail, vec2((ground_at.x + ground_at.y) / 900.0, slope.w / 70.0)).r;
 	colour = mix(colour, rock_color * (0.45 + 0.6 * coarse + 0.5 * strata), smoothstep(0.3, 0.7, look.r + 0.9 * (coarse - 0.5)));
-	colour = mix(colour, vec3(0.80, 0.84, 0.90), smoothstep(0.35, 0.65, look.g + 0.5 * (grain - 0.5)));
+	// From high up the fine grain is gone: broad patches break the edge of the snow and give it relief.
+	float high = smoothstep(3000.0, 9000.0, CAMERA_POSITION_WORLD.y - world_at.y);
+	float patches = texture(ground_detail, ground_at / 1900.0).r - 0.5 + 0.6 * (texture(ground_detail, ground_at.yx / 700.0).r - 0.5);
+	float snow = look.g + 0.5 * (grain - 0.5) + high * (1.5 * patches - 0.12);
+	colour = mix(colour, vec3(0.80, 0.84, 0.90) * (1.0 - high * (0.35 - 0.5 * patches)), smoothstep(0.35, 0.65, snow));
 	colour *= 0.70 + 0.95 * grain;
 	float road = abs(cover.g * 255.0 - 128.0) + step(CHUNK_M / (control_side - 1.0), cover.b * 255.0) * 100.0;
 	colour = mix(road_color * (0.75 + 0.5 * grain), colour, smoothstep(3.2, 5.0, road));

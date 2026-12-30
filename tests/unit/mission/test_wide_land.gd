@@ -109,3 +109,45 @@ func test_the_full_version_ends_at_the_border_of_its_map() -> void:
 	assert_bool(SlimBuild.has_wide_land()).is_false()
 	var map: Node3D = auto_free((load("res://content/missions/m00/map.tscn") as PackedScene).instantiate())
 	assert_object(WideLand.create(map)).is_null()
+
+
+## Seen from high up the horizon moves away; a low flight keeps its picture (M8-100).
+func test_the_view_opens_with_the_height() -> void:
+	assert_vector(WideAir.haze(WideAir.LOW)).is_equal(Vector2.ONE)
+	assert_float(WideAir.chunks(11500.0, 300.0)).is_equal(11500.0)
+	assert_float(WideAir.way(3000.0, 300.0)).is_equal(3000.0)
+	assert_float(WideAir.haze(12000.0).y).is_greater(6.0)
+	assert_float(WideAir.chunks(11500.0, 12000.0)).is_between(23000.0, 27000.0)
+	# Straight below the ceiling the ground is as far away as a village at the horizon of a low flight.
+	assert_float(WideAir.way(0.0, 12000.0)).is_greater(11000.0)
+
+
+func test_the_land_behind_the_chunks_is_the_same_land() -> void:
+	var land: WideGround = _land("ash_coast")
+	var backdrop: WideBackdrop = auto_free(
+		(
+			WideBackdrop
+			. new(
+				land,
+				0,
+				{
+					"land_picture": null,
+					"picture_width": 3200.0,
+					"rock_color": Color.GRAY,
+					"meadow_color": Color.GREEN,
+					"canopy_color": Color.DARK_GREEN,
+					"water_color": Color.BLUE,
+				}
+			)
+		)
+	)
+	add_child(backdrop)
+	backdrop.update(Vector3(0.0, 300.0, 0.0), 11500.0, true)
+	assert_bool(backdrop.visible).is_false()
+	assert_object(backdrop.mesh).is_null()
+	backdrop.update(Vector3(0.0, 9000.0, 0.0), 20000.0, true)
+	assert_bool(backdrop.visible).is_true()
+	var vertices: PackedVector3Array = backdrop.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	assert_int(vertices.size()).is_equal(81 * 81)
+	for i: int in range(0, vertices.size(), 97):
+		assert_float(vertices[i].y).is_equal_approx(land.plain_height(vertices[i].x, vertices[i].z), 0.05)

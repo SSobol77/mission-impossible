@@ -12,6 +12,9 @@ var def: DuelDef
 var host_team: Team.Faction = Team.Faction.BLUE
 ## Map scene of the duel; null = flat ground (tests).
 var map: Node3D
+## The land that goes on around the map in the slim version (M8-100); null = the duel ends at `DuelDef.bounds`. Both
+## devices work out the same land, and `NetCodec.version()` keeps other versions away.
+var land: WideGround
 var blue: Aircraft
 var red: Aircraft
 var projectiles: ProjectilePool = ProjectilePool.new()
@@ -22,10 +25,11 @@ var obstacles: ObstacleField
 var _solid: CollisionMapDef
 
 
-func _init(p_def: DuelDef, p_host_team: Team.Faction, p_map: Node3D = null) -> void:
+func _init(p_def: DuelDef, p_host_team: Team.Faction, p_map: Node3D = null, p_land: WideGround = null) -> void:
 	def = p_def
 	host_team = p_host_team
 	map = p_map
+	land = p_land
 
 
 func _ready() -> void:
@@ -33,8 +37,12 @@ func _ready() -> void:
 	missiles.band_heights = def.band_heights
 	combat_fx.band_heights = def.band_heights
 	_solid = CollisionMapDef.of_map(map)
-	obstacles = ObstacleField.new(_solid, WoodsDef.of_map(map))
 	var relief: TerrainFloorDef = TerrainFloorDef.of_map(map, &"relief")
+	if land == null:
+		obstacles = ObstacleField.new(_solid, WoodsDef.of_map(map))
+	else:
+		obstacles = WideObstacles.new(land, _solid, WoodsDef.of_map(map))
+		relief = WideRelief.new(land, relief)
 	projectiles.relief = relief
 	missiles.relief = relief
 	combat_fx.relief = relief
@@ -81,9 +89,12 @@ func _add_aircraft(definition: AircraftDef, node_name: String) -> Aircraft:
 	aircraft.name = node_name
 	aircraft.definition = definition
 	aircraft.band_heights = def.band_heights
-	aircraft.mission_bounds = def.bounds
+	aircraft.mission_bounds = def.bounds if land == null else WideLand.bounds()
 	add_child(aircraft)
 	aircraft.flight.use_map(_solid)
+	if land != null:
+		aircraft.flight.ground = land
+		aircraft.flight.terrain = WideFloor.new(land, _solid.flight_floor)
 	aircraft.flight.keeps_band = false
 	aircraft.set_piloted()
 	aircraft.set_collisions(obstacles)

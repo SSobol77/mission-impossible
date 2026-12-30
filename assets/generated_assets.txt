@@ -731,6 +731,7 @@ assets/env/slim/env_neu_slim_photo_ground.gdshader | written by hand
 assets/env/slim/env_neu_slim_surface.gdshader | written by hand
 assets/env/slim/env_neu_slim_tree.gdshader | written by hand
 assets/env/wide/env_neu_wide_ground.gdshader | written by hand
+assets/env/wide/env_neu_wide_far.gdshader | written by hand
 assets/env/wide/env_neu_wide_ground_ash_coast.webp | python3 tools/gen_wide_ground.py
 assets/env/wide/env_neu_wide_ground_border_skies.webp | python3 tools/gen_wide_ground.py
 assets/env/wide/env_neu_wide_ground_death_valley.webp | python3 tools/gen_wide_ground.py
@@ -753,6 +754,7 @@ assets/env/sky/env_neu_cloud_keep.gdshader | written by hand
 assets/env/sky/env_neu_cloud_light.gdshaderinc | written by hand
 assets/env/sky/env_neu_cloud_march.gdshader | written by hand
 assets/env/sky/env_neu_cloud_shadow.gdshaderinc | written by hand
+assets/env/sky/env_neu_cloud_upper.gdshaderinc | written by hand
 assets/env/sky/env_neu_cloud_shape.png | python3 tools/gen_cloud_noise.py
 assets/env/sky/env_neu_cloud_view.gdshader | written by hand
 assets/env/sky/env_neu_cloud_weather.png | python3 tools/gen_cloud_noise.py

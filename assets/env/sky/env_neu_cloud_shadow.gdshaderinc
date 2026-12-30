@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 // Shadow of the lower clouds on whatever stands under them (M8-99), from the same map that places the clouds. The
-// values are global and 0 wherever no `CloudSky` runs: menus, duels, phones.
+// values are global and 0 wherever no `CloudSky` runs: menus, phones, the full version.
 
 global uniform sampler2D cloud_weather : filter_linear, repeat_enable;
 // xy = drift in metres, z = coverage, w = how much of all light a thick cloud takes.

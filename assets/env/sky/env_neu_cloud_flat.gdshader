@@ -30,28 +30,31 @@ void fragment() {
 	vec4 far_point = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, 0.0, 1.0);
 	vec3 sight = normalize(far_point.xyz / far_point.w);
 	vec3 ray = normalize((INV_VIEW_MATRIX * vec4(sight, 0.0)).xyz);
-	float sheet = mix(cloud_base, cloud_top, 0.3);
-	float over = CAMERA_POSITION_WORLD.y - sheet;
-	float away = -over / (abs(ray.y) < 0.0005 ? 0.0005 : ray.y);
-	if (away <= 0.0 || away > view_m) {
-		discard;
-	}
 	float depth = texture(depth_texture, SCREEN_UV).r;
 	vec4 point = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, depth * 2.0 - 1.0, 1.0);
 	bool open_sky = depth <= 0.0 || depth >= 1.0;
-	if (!open_sky && length(point.xyz / point.w) < away) {
+	float seen_m = open_sky ? 1000000.0 : length(point.xyz / point.w);
+	vec4 cloud = vec4(0.0);
+	float sheet = mix(cloud_base, cloud_top, 0.3);
+	float over = CAMERA_POSITION_WORLD.y - sheet;
+	float away = -over / (abs(ray.y) < 0.0005 ? 0.0005 : ray.y);
+	if (away > 0.0 && away < min(view_m, seen_m)) {
+		vec2 at = CAMERA_POSITION_WORLD.xz + ray.xz * away;
+		float cover = cover_at(at);
+		float solid = smoothstep(0.0, 0.16, cover);
+		// Thicker towards the sun means shade here.
+		float towards = cover_at(at + normalize(to_sun.xz + vec2(0.0001)) * 170.0);
+		float thick = clamp(cover * 1.6, 0.0, 1.0);
+		float lit = over > 0.0 ? clamp(0.72 + 1.6 * (cover - towards), 0.35, 1.15) : mix(0.75, 0.12, thick);
+		cloud.rgb = cloud_in_haze(cloud_colour(lit, over > 0.0 ? 0.9 : 0.35 - 0.3 * thick), away);
+		cloud.a = solid * mix(0.55, 0.96, thick) * smoothstep(20.0, 500.0, away) * smoothstep(1.0, 0.8, away / view_m);
+	}
+	if (CAMERA_POSITION_WORLD.y > upper_height) {
+		cloud = cloud_over(upper_from_above(weather_map, CAMERA_POSITION_WORLD, ray, drift, seen_m), cloud);
+	}
+	if (cloud.a < 0.004) {
 		discard;
 	}
-	vec2 at = CAMERA_POSITION_WORLD.xz + ray.xz * away;
-	float cover = cover_at(at);
-	float solid = smoothstep(0.0, 0.16, cover);
-	if (solid < 0.004) {
-		discard;
-	}
-	// Thicker towards the sun means shade here.
-	float towards = cover_at(at + normalize(to_sun.xz + vec2(0.0001)) * 170.0);
-	float thick = clamp(cover * 1.6, 0.0, 1.0);
-	float lit = over > 0.0 ? clamp(0.72 + 1.6 * (cover - towards), 0.35, 1.15) : mix(0.75, 0.12, thick);
-	ALBEDO = as_shown(cloud_in_haze(cloud_colour(lit, over > 0.0 ? 0.9 : 0.35 - 0.3 * thick), away));
-	ALPHA = solid * mix(0.55, 0.96, thick) * smoothstep(20.0, 500.0, away);
+	ALBEDO = as_shown(cloud.rgb);
+	ALPHA = cloud.a;
 }
