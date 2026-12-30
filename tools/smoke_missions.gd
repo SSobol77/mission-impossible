@@ -411,7 +411,14 @@ func _start_pass() -> void:
 		_sandbox.set_input_source(_recorder)
 	else:
 		_sandbox.set_input_source(SequentialReplaySource.new(_recorder.intents, _perturb_poll))
+		_hide_instruments()
 	_ticks = 0
+
+
+## The replay only has to end in the same state, so it does not draw the HUD that the recorded pass has just drawn.
+func _hide_instruments() -> void:
+	for node: Node in _sandbox.find_children("*", "CanvasLayer", true, false):
+		(node as CanvasLayer).visible = false
 
 
 ## Patrols over the first hostile area marker, else the map centre: the autopilot meets the enemy.

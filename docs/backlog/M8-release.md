@@ -1222,4 +1222,19 @@ place of the switch "Assistant" on the screen. Slim version on computers only; t
 - [x] Stick, pedals and engine lever switch it off at once; the engine keeps the power it had. Weapons work while it flies.
 - [x] With the engine off it glides without a stall instead of holding the height.
 - [x] Both sides of a duel see the same flight; replays keep it; the full version flies bit for bit as before (27 mission hashes).
+- [x] The owner flies it and accepts it.
+
+## [M8-90] Slim version: a camera view from just above the cockpit
+labels: type:feature, area:flight, prio:P1, size:M
+depends: M8-89
+
+**Scope:** Owner request 2026-12-30 11:52: the autopilot is accepted; next a third camera view, straight ahead from just above the pilot's cockpit. Slim version on
+computers only; the full version and Android keep their two views.
+
+**Acceptance criteria**
+- [x] V (right stick click, a click on the switch) goes through three views; the switch says "Cockpit" and Settings offer the third view.
+- [x] The camera stands just above the cockpit of each of the 30 aircraft, nothing of the aircraft covers the way ahead, and some of the nose or canopy is in the picture.
+- [x] The camera moves as one piece with the aircraft: the horizon banks and turns over in rolls and loops, without lag or automatic levelling.
+- [x] Gunsight, compass, target frames and instruments work as in the view from behind; a lost aircraft is seen from behind.
+- [x] The full version flies bit for bit as before and has no third view.
 - [ ] The owner flies it and accepts it.

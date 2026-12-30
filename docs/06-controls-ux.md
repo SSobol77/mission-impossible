@@ -14,7 +14,7 @@
 | Rudder (M8-78) | — | — | Z / X |
 | Special ability | Right ring button | A / Cross | R |
 | Pause | Top-left button | Start | Esc |
-| Flight camera: behind the aircraft / from above (M8-22) | VIEW button under pause | Right stick click | V |
+| Flight camera: behind the aircraft / from above (M8-22) / above the cockpit (slim version on computers, M8-90) | VIEW button under pause | Right stick click | V |
 | Wingman: attack my target / cover me / engage ground (M4-06) | Wingman button above SPECIAL: tap, then pick from the column beside the buttons (M8-11) | D-pad left / Y / D-pad right | 1 / 2 / 3 |
 
 - **Real flight (M8-78, owner decision 2026-12-28):** there are no scripted figures and no double taps. Without the assistant the
@@ -82,6 +82,13 @@
   stick switches it in flight and stores the choice; fingers on the other controls keep their hold. With touch controls
   the camera behind the aircraft is lower and further back, so that the aircraft stands above the status panel. The view
   changes the picture only: flight, aiming and replays are the same.
+- **View above the cockpit (M8-90):** the slim version on computers has a third view, `pilot`; the key goes behind → above → cockpit.
+  - Place: `AirframeDef.pilot_view`, a point in the space of the model at least 0.3 m above the skin; 0 to 10 degrees below the nose line are
+    free and some of the canopy or nose is in the picture. `test_pilot_view.gd` checks this for all 30 aircraft.
+  - The camera is one piece with the airframe, without lag and without levelling: the horizon banks and turns over with the aircraft. The picture
+    is 10 degrees wider; stall buffet, hits and engine surges shake it at 8 % of the way of the far views,
+    and the own muzzle flash has 20 % of its size, so that it does not hide the target.
+  - A lost aircraft is seen from behind until the next one flies. The full version and phones read `pilot` as `behind`.
 - **Flight stick and mouse on computers (M8-24):** both are switched on by default and have a switch in Settings → Controls;
   a device that is switched off neither flies nor fires (pause on a joystick always works).
 
@@ -133,11 +140,11 @@
 
 - The layout follows the owner's picture (M8-19) and is the same on phones and tablets. Low or narrow screens
   shrink all controls together (`TouchLayout.scale`, at least 60 %); `HudStatusPanel` fits between stick and buttons.
-- **Instruments of a computer (M8-21, M8-40, `PilotHud`, after `ui_neu_training_design.webp`):** in both views, instead of the
+- **Instruments of a computer (M8-21, M8-40, `PilotHud`, after `ui_neu_training_design.webp`):** in every view, instead of the
   flight controls. From above the arrows at the edges stay beside the compass. Top edge: objectives and clock on glass panels, between them the compass (`CompassBand`, 120° wide) with the
   directions of enemies and objectives and the distance to an objective. Left (M8-41): `HorizonDial` (artificial
   horizon: pitch and roll) and below it `AltimeterDial` (one turn = 1000 m). Lower edge, middle: `ThrustGauge` (airspeed that the throttle
-  asks for as a share of the top speed, climb rate in m/s). Lower right: `PilotSwitches`, the switch for the view (behind / above) and the one for
+  asks for as a share of the top speed, climb rate in m/s). Lower right: `PilotSwitches`, the switch for the view (behind / above / cockpit) and the one for
   the weapon with its ammunition; on 4:3 screens they stand above the status panel. A click works while the pointer is free
   (mouse flight off), the keys always. Right: `MapScope`, the radar with north up, a photograph of the terrain
   (`MapPhoto`, one picture per flight, none headless) and the camera's field of view. Middle: gunsight with a pitch ladder and

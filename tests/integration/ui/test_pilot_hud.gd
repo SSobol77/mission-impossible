@@ -53,16 +53,16 @@ func test_touch_missions_fly_behind_the_aircraft_and_the_view_button_switches() 
 	_open(MISSION)
 	var menu: SandboxMenu = _menu()
 	menu.enable_touch(false)
-	assert_bool(menu.is_behind()).is_true()
+	assert_bool(menu.looks_ahead()).is_true()
 	assert_bool(_mission_hud().pilot_hud.compact).is_true()
 	var state: TouchState = menu.touch_controls.state
 	_press(state, 0, state.layout.centers[TouchLayout.TouchButton.FIRE])
 	_press(state, 1, state.layout.centers[TouchLayout.TouchButton.VIEW])
-	assert_bool(menu.is_behind()).is_false()
+	assert_bool(menu.looks_ahead()).is_false()
 	# The guns keep firing while the view changes.
 	assert_bool(state.is_pressed(TouchLayout.TouchButton.FIRE)).is_true()
 	_press(state, 2, state.layout.centers[TouchLayout.TouchButton.VIEW])
-	assert_bool(menu.is_behind()).is_true()
+	assert_bool(menu.looks_ahead()).is_true()
 
 
 func test_special_button_shows_what_it_does() -> void:
@@ -124,19 +124,19 @@ func test_camera_behind_shows_the_horizon_above_the_aircraft() -> void:
 func test_key_switches_the_view_and_keeps_the_choice() -> void:
 	_open(MISSION)
 	var menu: SandboxMenu = _menu()
-	assert_bool(menu.is_behind()).is_true()
+	assert_bool(menu.looks_ahead()).is_true()
 	var press: InputEventAction = InputEventAction.new()
 	press.action = InputActions.VIEW
 	press.pressed = true
 	menu._unhandled_input(press)
-	assert_bool(menu.is_behind()).is_false()
+	assert_bool(menu.looks_ahead()).is_false()
 	var kept: StringName = Settings.get_value(&"controls", &"flight_view")
 	assert_str(kept).is_equal("above")
 	await _assert_computer_instruments()
 	# From above the compass shows little of what lies around: the arrows at the edges stay.
 	assert_bool(_mission_hud()._indicators.edge_arrows).is_true()
 	menu._unhandled_input(press)
-	assert_bool(menu.is_behind()).is_true()
+	assert_bool(menu.looks_ahead()).is_true()
 	await _assert_computer_instruments()
 
 
@@ -322,10 +322,10 @@ func test_view_key_switches_exactly_once() -> void:
 	press.action = InputActions.VIEW
 	press.pressed = true
 	get_viewport().push_input(press)
-	assert_bool(_menu().is_behind()).is_false()
+	assert_bool(_menu().looks_ahead()).is_false()
 	assert_str(_mission_hud().pilot_hud.switches.view_switch.value).is_equal("ABOVE")
 	get_viewport().push_input(press)
-	assert_bool(_menu().is_behind()).is_true()
+	assert_bool(_menu().looks_ahead()).is_true()
 
 
 func test_compass_bearings_and_marks() -> void:
@@ -401,7 +401,7 @@ func test_test_flight_shows_its_line_and_no_enemies() -> void:
 	var hud: CombatHud = _sandbox.get_node(^"CombatHud")
 	assert_array(hud.status_lines()).contains_exactly(["Free flight: practise at will"])
 	assert_array(hud.contacts.units).is_empty()
-	assert_bool(_menu().is_behind()).is_true()
+	assert_bool(_menu().looks_ahead()).is_true()
 
 
 func test_assist_switch_tells_when_the_autopilot_takes_over() -> void:

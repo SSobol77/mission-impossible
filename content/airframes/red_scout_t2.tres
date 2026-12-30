@@ -12,6 +12,7 @@ washout_deg = 2.0
 dihedral_deg = 4.0
 length = 8.5
 tail_arm = 5.0
+pilot_view = Vector3(0, 1.25, -0.6)
 engine = 0
 propellers = 2
 propeller_radius = 1.5

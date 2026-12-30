@@ -26,6 +26,9 @@ enum EngineKind { PROPELLER = 0, JET = 1 }
 ## Distance from the centre of gravity to the tail surfaces.
 @export_range(1.5, 30.0, 0.1, "suffix:m") var tail_arm: float = 4.8
 
+## Eye of the camera view PILOT (M8-90): just above the cockpit, in the space of the model (forward = -Z).
+@export var pilot_view: Vector3 = Vector3(0.0, 1.6, 0.0)
+
 @export_group("Controls")
 ## Travel of the control surfaces and the fastest they move.
 @export_range(10.0, 45.0, 0.5, "suffix:deg") var elevator_up_deg: float = 28.0
@@ -72,6 +75,8 @@ func validate() -> PackedStringArray:
 	for travel: float in [elevator_up_deg, elevator_down_deg, aileron_deg, rudder_deg, control_rate_deg_s]:
 		if not (travel > 0.0):
 			errors.append("travel and rate of the control surfaces must be > 0")
+	if pilot_view.x != 0.0 or pilot_view.y <= 0.0 or absf(pilot_view.z) > length:
+		errors.append("pilot_view must be above the middle line of the airframe (got %s)" % pilot_view)
 	if propellers < 1:
 		errors.append("propellers must be >= 1 (got %s)" % propellers)
 	if engine == EngineKind.PROPELLER and not (propeller_radius > 0.0 and propeller_rpm > 0.0):

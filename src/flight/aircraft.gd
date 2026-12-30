@@ -92,6 +92,7 @@ var _model_rest: Basis = Basis.IDENTITY
 @onready var _collision_shape: CollisionShape3D = $Hitbox/CollisionShape3D
 @onready var _muzzle_flash: MeshInstance3D = $MuzzleFlash
 @onready var _flash_rest: Vector3 = _muzzle_flash.position
+@onready var _flash_size: Vector2 = (_muzzle_flash.mesh as QuadMesh).size
 
 
 func _ready() -> void:
@@ -344,6 +345,18 @@ func _update_muzzle_flash() -> void:
 			_muzzle_flash.position = _model.basis * mounts.muzzle_of(rounds)
 		_muzzle_flash.rotation.z = fmod(rounds * MUZZLE_ROLL_STEP, TAU)
 	_flash_rounds = rounds
+
+
+## Shows the muzzle flash at `share` of its size: seen from the cockpit the full one would hide the target (M8-90).
+## The billboard ignores the scale of its node, so the aircraft takes a picture of its own.
+func set_flash_share(share: float) -> void:
+	var size: Vector2 = _flash_size * share
+	var picture: QuadMesh = _muzzle_flash.mesh as QuadMesh
+	if picture.size.is_equal_approx(size):
+		return
+	picture = picture.duplicate() as QuadMesh
+	picture.size = size
+	_muzzle_flash.mesh = picture
 
 
 ## Restores weapons and countermeasures to the definition's loadout (respawn, rearm).

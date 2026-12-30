@@ -385,7 +385,7 @@ func apply_safe_area() -> void:
 ## the compass and the ladder join them, while the camera is behind the aircraft.
 func _apply_view() -> void:
 	var menu: SandboxMenu = _sandbox_menu()
-	var behind: bool = menu != null and menu.is_behind()
+	var behind: bool = menu != null and menu.looks_ahead()
 	_pilot = menu != null and menu.touch_controls == null
 	pilot_hud.compact = not _pilot
 	pilot_hud.visible = _pilot or behind
@@ -460,7 +460,7 @@ func _place_instruments() -> void:
 	var lines: Rect2 = _objectives.text_rect()
 	var clock: Rect2 = _timer.text_rect()
 	pilot_hud.place(insets, lines.end.x, clock.position.x)
-	_indicators.edge_arrows = not (pilot_hud.has_compass() and _sandbox_menu().is_behind())
+	_indicators.edge_arrows = not (pilot_hud.has_compass() and _sandbox_menu().looks_ahead())
 
 
 func _sandbox_menu() -> SandboxMenu:

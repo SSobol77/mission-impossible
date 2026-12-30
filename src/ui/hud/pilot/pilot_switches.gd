@@ -15,6 +15,12 @@ const GAP: float = 10.0
 const ASSIST_HEIGHT: float = 62.0
 const RATE_HZ: float = 10.0
 const GUNS: Array[String] = ["icon_bullet", "HUD_GUNS"]
+## Name of every view of the camera on its switch.
+const VIEW_TEXTS: Dictionary[CameraRig.View, String] = {
+	CameraRig.View.BEHIND: "HUD_VIEW_BEHIND",
+	CameraRig.View.ABOVE: "HUD_VIEW_ABOVE",
+	CameraRig.View.PILOT: "HUD_VIEW_PILOT",
+}
 
 var aircraft: Aircraft
 var contacts: HudContacts
@@ -197,8 +203,7 @@ func refresh() -> void:
 	if not SlimBuild.has_flight_aids():
 		text = _autopilot_text(airframe)
 	assist_switch.show_choice(_picture("stick_knob"), text)
-	var behind: bool = FlightView.chosen() == CameraRig.View.BEHIND
-	view_switch.show_choice(_picture("icon_view"), tr("HUD_VIEW_BEHIND" if behind else "HUD_VIEW_ABOVE"))
+	view_switch.show_choice(_picture("icon_view"), tr(VIEW_TEXTS[FlightView.chosen()]))
 	# A copy: `assign` below would write into the constant.
 	var look: Array[String] = GUNS.duplicate()
 	var left: String = HudAmmoPanel.counts_of(aircraft)[0]

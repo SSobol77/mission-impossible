@@ -1,18 +1,23 @@
 # SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
-## Chase camera (GDD §3, docs/backlog M1-06) with two views: ABOVE, oblique with the ground filling the screen, and
-## BEHIND (M8-21), low behind the tail with the horizon in view. Switching glides from one to the other.
+## Camera of a flight (GDD §3, docs/backlog M1-06) with three views: ABOVE, oblique with the ground filling the screen,
+## BEHIND (M8-21), low behind the tail with the horizon in view, and PILOT (M8-90), just above the cockpit. Switching
+## glides from one to the other.
 ##
 ## BEHIND follows the flight path in climbs, dives, loops and rolls (M8-78): its horizon is carried along over the top
 ## of a loop and turns level again when the aircraft flies upright. ABOVE keeps a fixed pitch, with the yaw following
 ## the target heading through a critically damped spring, distance by altitude (closer at LOW), look-ahead in the
 ## flight direction and trauma-based screen shake.
+##
+## PILOT is bolted to the airframe (`AirframeDef.pilot_view`) and looks along its nose without any lag: the horizon
+## banks, a loop turns the world around. A lost aircraft is seen from behind.
+##
 ## Presentation only: runs in `_process`, reads the target's *interpolated* transform so it is
 ## smooth at any render rate with the 60 Hz physics tick, and never mutates gameplay state.
 ## The rig's own physics interpolation is off because it is moved every rendered frame.
 class_name CameraRig
 extends Node3D
 
-enum View { ABOVE = 0, BEHIND = 1 }
+enum View { ABOVE = 0, BEHIND = 1, PILOT = 2 }
 
 ## Shake while the flow separates from the wing (M8-83).
 const BUFFET_TRAUMA: float = 0.4
@@ -28,6 +33,13 @@ const LEVEL_RATE: float = 3.5
 ## Lean of the picture into a turn at a bank of 90 degrees.
 const LEAN_DEG: float = 14.0
 const GROUND_GAP: float = 1.5
+## PILOT: wider picture (degrees), share of the shake of the far views, and the way (m) that a surge of the engine
+## presses the head back.
+const PILOT_FOV: float = 10.0
+const PILOT_SHAKE: float = 0.08
+const PILOT_SURGE_WAY: float = 0.5
+## Share of the usual size of the aircraft's own muzzle flash in the PILOT view.
+const PILOT_FLASH: float = 0.2
 
 ## Node whose interpolated transform is followed (normally an `Aircraft`). Forward = -Z.
 @export var target: Node3D
@@ -66,6 +78,8 @@ var view: View = View.ABOVE
 var has_touch_controls: bool = false
 ## 0 = ABOVE, 1 = BEHIND, between them while the view changes.
 var view_blend: float = 0.0
+## 1 = PILOT, 0 = one of the views from outside.
+var pilot_blend: float = 0.0
 
 ## Flight path (-Z) and the "up" of the picture carried along with it, without lag.
 var _path: Basis = Basis.IDENTITY
@@ -88,6 +102,7 @@ var _usual_fov: float = 0.0
 func _ready() -> void:
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	camera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	_usual_fov = camera.fov
 	# Fixed seed: shake is presentation and must not consume gameplay RNG streams.
 	_noise.seed = 7
 	_noise.frequency = 0.9
@@ -108,7 +123,7 @@ func _buffet() -> float:
 	return aircraft.flight.airframe.buffet() * BUFFET_TRAUMA * _shake_scale
 
 
-## Lets the camera fall back when the engine pushes the aircraft forward, and shakes it when the engine catches.
+## Follows how the engine pushes the aircraft forward, and shakes the camera when the engine catches.
 func _feel_engine(delta: float) -> void:
 	var aircraft: Aircraft = target as Aircraft
 	if aircraft == null or aircraft.is_destroyed() or aircraft.flight.airframe == null:
@@ -119,9 +134,6 @@ func _feel_engine(delta: float) -> void:
 	_feel.update(plant, plant.weight(), delta)
 	if _feel.has_caught:
 		add_shake(CATCH_TRAUMA)
-	if _usual_fov == 0.0:
-		_usual_fov = camera.fov
-	camera.fov = _usual_fov + _feel.surge * SURGE_FOV * _shake_scale
 
 
 ## Jumps to the ideal pose without smoothing (scene start, respawn, teleport).
@@ -138,8 +150,8 @@ func snap() -> void:
 	_feel.reset()
 	_last_target_pos = xf.origin
 	_initialized = true
-	view_blend = float(view)
-	_place(xf.origin, 0.0)
+	_jump_to_view()
+	_place(xf)
 
 
 func _process(delta: float) -> void:
@@ -162,18 +174,55 @@ func _process(delta: float) -> void:
 	var lead_result: Array[Vector3] = smooth_damp_vec3(_look, lead, _look_velocity, look_ahead_smooth_time, delta)
 	_look = lead_result[0]
 	_look_velocity = lead_result[1]
-	view_blend = move_toward(view_blend, float(view), delta / view_change_time)
+	view_blend = move_toward(view_blend, _wanted_blend(), delta / view_change_time)
+	pilot_blend = move_toward(pilot_blend, _wanted_pilot(), delta / view_change_time)
 	_shake_time += delta
 	_feel_engine(delta)
 	trauma = maxf(trauma - shake_decay * delta, _buffet())
-	_place(xf.origin, delta)
+	_place(xf)
+	_fit_flash()
 
 
 ## Changes the view: glides there, or jumps with `at_once`.
 func set_view(p_view: View, at_once: bool = false) -> void:
 	view = p_view
 	if at_once:
-		view_blend = float(view)
+		_jump_to_view()
+
+
+func _jump_to_view() -> void:
+	view_blend = _wanted_blend()
+	pilot_blend = _wanted_pilot()
+
+
+func _wanted_blend() -> float:
+	return 0.0 if view == View.ABOVE else 1.0
+
+
+## Nobody looks out of an aircraft that is lost, or that has no known cockpit.
+func _wanted_pilot() -> float:
+	var aircraft: Aircraft = target as Aircraft
+	if view != View.PILOT or aircraft == null or aircraft.is_destroyed():
+		return 0.0
+	return 1.0 if _shown_airframe(aircraft) != null else 0.0
+
+
+## Airframe of the model on the screen: a Red campaign shows other aircraft than the definition names.
+static func _shown_airframe(aircraft: Aircraft) -> AirframeDef:
+	return HomeSide.look(aircraft.definition).airframe
+
+
+func _fit_flash() -> void:
+	var aircraft: Aircraft = target as Aircraft
+	if aircraft != null:
+		aircraft.set_flash_share(PILOT_FLASH if pilot_blend > 0.5 else 1.0)
+
+
+## Place and direction of the PILOT view for an aircraft drawn at `body`.
+func _pilot_pose(body: Transform3D) -> Transform3D:
+	var eye: Vector3 = _shown_airframe(target as Aircraft).pilot_view
+	eye.z += _feel.surge * PILOT_SURGE_WAY * _shake_scale
+	return Transform3D(body.basis.orthonormalized(), body * eye)
 
 
 ## Follow distance for a target at `height`: piecewise linear between the band distances, so the
@@ -226,7 +275,8 @@ static func smooth_damp_vec3(
 	return [Vector3(rx.x, ry.x, rz.x), Vector3(rx.y, ry.y, rz.y)]
 
 
-func _place(target_pos: Vector3, _delta: float) -> void:
+func _place(body: Transform3D) -> void:
+	var target_pos: Vector3 = body.origin
 	var share: float = smoothstep(0.0, 1.0, view_blend)
 	var focus: Vector3 = target_pos + _look * (1.0 - share)
 	var behind: float = behind_touch_distance if has_touch_controls else behind_distance
@@ -242,12 +292,18 @@ func _place(target_pos: Vector3, _delta: float) -> void:
 		var low: float = deg_to_rad(elevation)
 		offset = offset.lerp(_frame * Vector3(0.0, sin(low), cos(low)) * behind, share)
 		above = above.slerp(_frame * Basis(Vector3.RIGHT, -deg_to_rad(behind_pitch_deg)), share)
-	global_transform = Transform3D(above, _over_ground(focus + offset))
+	var pose: Transform3D = Transform3D(above, _over_ground(focus + offset))
+	var inside: float = smoothstep(0.0, 1.0, pilot_blend)
+	if inside > 0.0:
+		var pilot: Transform3D = _pilot_pose(body)
+		pose = Transform3D(pose.basis.slerp(pilot.basis, inside), pose.origin.lerp(pilot.origin, inside))
+	global_transform = pose
+	camera.fov = _usual_fov + _feel.surge * SURGE_FOV * _shake_scale + PILOT_FOV * inside
 	_apply_shake_offset()
 
 
 func _apply_shake_offset() -> void:
-	var strength: float = trauma * trauma
+	var strength: float = trauma * trauma * lerpf(1.0, PILOT_SHAKE, pilot_blend)
 	if strength <= 0.0:
 		camera.position = Vector3.ZERO
 		camera.rotation = Vector3.ZERO

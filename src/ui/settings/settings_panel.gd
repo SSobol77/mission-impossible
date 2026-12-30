@@ -22,7 +22,7 @@ const TABS: Array[Array] = [
 			[&"controls", &"ground_assist", "SET_GROUND_ASSIST", Kind.TOGGLE, []],
 			[&"controls", &"tilt_steering", "SET_TILT_STEERING", Kind.TOGGLE, []],
 			[&"controls", &"stick_smoothing", "SET_STICK_SMOOTHING", Kind.SLIDER, [0.0, 1.0, 0.05]],
-			[&"controls", &"flight_view", "SET_FLIGHT_VIEW", Kind.CHOICE, [&"behind", &"above"]],
+			[&"controls", &"flight_view", "SET_FLIGHT_VIEW", Kind.CHOICE, [&"behind", &"above", &"pilot"]],
 			[&"controls", &"joystick", "SET_JOYSTICK", Kind.TOGGLE, []],
 			[&"controls", &"joystick_layout", "SET_JOYSTICK_LAYOUT", Kind.CHOICE, [&"auto", &"stick", &"gamepad"]],
 			[&"controls", &"joystick_throttle", "SET_JOYSTICK_THROTTLE", Kind.CHOICE, [&"axis_3", &"axis_4", &"off"]],
@@ -81,6 +81,7 @@ const CHOICE_TEXT: Dictionary = {
 	&"high": "SET_VALUE_HIGH",
 	&"behind": "SET_VALUE_BEHIND",
 	&"above": "SET_VALUE_ABOVE",
+	&"pilot": "SET_VALUE_PILOT",
 	&"stick": "SET_VALUE_STICK",
 	&"gamepad": "SET_VALUE_GAMEPAD",
 	&"axis_3": "SET_VALUE_AXIS_3",
@@ -274,6 +275,8 @@ func _row(row: Array) -> Control:
 		Kind.SLIDER:
 			control = _slider(section, key, options)
 		_:
+			if key == &"flight_view":
+				options = options.filter(func(view: StringName) -> bool: return FlightView.offered().has(view))
 			control = _choice(section, key, text, options)
 	control.name = String(key)
 	control.custom_minimum_size.y = UiKit.TOUCH_TARGET if _compact or kind == Kind.SLIDER else ROW_HEIGHT

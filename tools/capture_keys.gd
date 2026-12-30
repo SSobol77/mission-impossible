@@ -4,7 +4,8 @@
 ##   KEYS="0+Equal 12+Up 30-Up" KEYS_SECONDS=40 xvfb-run -a godot --rendering-driver opengl3 --resolution 1280x720 \
 ##     --write-movie /tmp/loop.avi --fixed-fps 30 --path . res://tools/capture_keys.tscn -- --slim
 ## KEYS: "<second>+<key>" presses, "<second>-<key>" releases a key by its name in Godot. "Up@75" waits after its second
-## until the aircraft flies 75 m/s. KEYS_MISSION = id of the mission (m00), KEYS_AIRCRAFT = id (that of the mission).
+## until the aircraft flies 75 m/s. KEYS_MISSION = id of the mission (m00), KEYS_AIRCRAFT = id (that of the mission),
+## KEYS_VIEW = behind, above or pilot.
 extends Node
 
 const SCENE: String = "res://src/mission/mission_sandbox.tscn"
@@ -19,7 +20,7 @@ var _seconds: float = 30.0
 
 
 func _ready() -> void:
-	Settings.set_value(&"controls", &"flight_view", &"behind")
+	Settings.set_value(&"controls", &"flight_view", StringName(_environment("KEYS_VIEW", "behind")))
 	var mission: String = _environment("KEYS_MISSION", "m00")
 	var params: Dictionary = {MissionController.PARAMS_KEY: "res://content/missions/%s/mission.tres" % mission}
 	var aircraft: String = _environment("KEYS_AIRCRAFT", "")

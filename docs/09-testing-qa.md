@@ -33,7 +33,7 @@ failed assert logged during either run (captured by a `Logger`) fails the missio
 with `--fixed-fps 60`, which simulates as fast as the CPU allows without changing the physics
 step (`Engine.time_scale` would coarsen it). `SMOKE_PERTURB_POLL=<n>` inverts one replayed input
 and must make the check fail (negative test of the hash). `SMOKE_PART=1/4` takes every fourth mission; CI runs the four parts
-side by side, each within the 180 s budget.
+side by side, each within the 180 s budget. The replay hides the HUD, which the recorded pass has drawn (a fifth of the time).
 
 ## 3. Coverage targets
 

@@ -44,7 +44,7 @@ const WINGMAN_COVER: StringName = &"wingman_cover"
 const WINGMAN_GROUND: StringName = &"wingman_ground"
 ## Hangar stop at a friendly airfield (M7-05 finale): opens the aircraft swap overlay; HUD command.
 const HANGAR: StringName = &"hangar"
-## Switches between the view behind the aircraft and the view from above (M8-21); HUD command.
+## Switches to the next view of the camera (M8-21, `FlightView`); HUD command.
 const VIEW: StringName = &"flight_view"
 ## Arms the next weapon for FIRE_PRIMARY on a computer (M8-41); HUD command.
 const WEAPON: StringName = &"weapon_switch"
