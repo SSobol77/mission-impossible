@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dxh85rs7pwlt3"
-path="res://.godot/imported/env_neu_wide_ground_red_citadel.webp-fd4195cb8ac197aba0c16996da3cbe4b.ctex"
+path.s3tc="res://.godot/imported/env_neu_wide_ground_red_citadel.webp-fd4195cb8ac197aba0c16996da3cbe4b.s3tc.ctex"
+path.etc2="res://.godot/imported/env_neu_wide_ground_red_citadel.webp-fd4195cb8ac197aba0c16996da3cbe4b.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/env/wide/env_neu_wide_ground_red_citadel.webp"
-dest_files=["res://.godot/imported/env_neu_wide_ground_red_citadel.webp-fd4195cb8ac197aba0c16996da3cbe4b.ctex"]
+dest_files=["res://.godot/imported/env_neu_wide_ground_red_citadel.webp-fd4195cb8ac197aba0c16996da3cbe4b.s3tc.ctex", "res://.godot/imported/env_neu_wide_ground_red_citadel.webp-fd4195cb8ac197aba0c16996da3cbe4b.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

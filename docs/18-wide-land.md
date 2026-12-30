@@ -55,7 +55,7 @@ Measured on the build machine (4 cores, software OpenGL):
 | Main thread per frame, 60 s of flight at 73 m/s | median 0.03 ms, 99 % below 0.7 ms, at most 3.2 ms |
 | Land in one view | 24 to 75 draw calls, 16,000 to 41,000 primitives |
 | Occlusion | same pictures; saves 7 of 75 draw calls behind a mountain, nothing in open country |
-| Added to the package | pictures of six biomes, no meshes |
+| Added to the package | 9 MB: pictures of six biomes (S3TC, 2 MB each on the graphics card), no meshes |
 
 ## 5. Camps
 
