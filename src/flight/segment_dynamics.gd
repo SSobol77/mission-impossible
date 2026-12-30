@@ -58,6 +58,17 @@ const ROOM_ABOVE: float = 1700.0
 const LAST_AIR: float = 400.0
 ## Elevator that the whole way of the trim wheel moves, rad.
 const TRIM_TRAVEL: float = 0.09
+## Trim that follows the speed (M8-92): pull that leaves it behind (the end of the way of a key), and power from which
+## it works. A push starts from it, so that a light one works at any speed.
+const TRIM_STICK: float = 0.5
+const TRIM_POWER: float = 0.12
+## Climb angles (rad): up to the first the path is brought level, beyond the second it stays as it is. 1/s of that.
+const TRIM_PATH: Vector2 = Vector2(0.09, 0.18)
+const TRIM_GAIN: float = 0.5
+## Cosine of the bank with no and with all of the lift that a level path needs.
+const TRIM_BANK: Vector2 = Vector2(0.5, 0.8)
+## Most angle of attack of the trim, as a share of the critical one.
+const TRIM_ANGLE: float = 0.6
 ## Flow that has separated from a wing half stays away until the angle is this much smaller (share of the critical one).
 const HYSTERESIS: float = 0.18
 ## Way of the lift to the back in a separated flow, as a share of the chord.
@@ -129,6 +140,8 @@ var autopilot: Autopilot = Autopilot.new()
 ## For test flights: a uniform atmosphere, and an engine that obeys the lever alone.
 var has_uniform_air: bool = false
 var has_plain_lever: bool = false
+## For test flights: the bare airframe, whose tailplane stays trimmed for cruising flight.
+var has_fixed_trim: bool = false
 var substeps: int = SUBSTEPS
 ## Force of the air on the body in the last step, N (right, up, back), without the engine.
 var air_force: Vector3 = Vector3.ZERO
@@ -534,7 +547,11 @@ func _controls_for(flight: FlightModel, intent: ControlIntent, delta: float) -> 
 	if intent.by_hand:
 		var stop: float = _elevator_range.x if stick.y > 0.0 else _elevator_range.y
 		var way: float = lerpf(1.0, absf(stick.y), sizing.elevator_gearing) * absf(stick.y) * hand
-		var along: float = lerpf(_cruise_elevator, stop, way) - intent.trim * TRIM_TRAVEL
+		var along: float = lerpf(_cruise_elevator, stop, way)
+		var held: float = _level_trim_share() * (1.0 - smoothstep(0.0, TRIM_STICK, stick.y))
+		if held > 0.0:
+			along = lerpf(along, lerpf(_level_trim(flight), stop, way), held)
+		along -= intent.trim * TRIM_TRAVEL
 		return Vector3(aileron, clampf(along, _elevator_range.x, _elevator_range.y), feet * hand)
 	var level: float = cos(deg_to_rad(path_pitch(flight)))
 	var rest: float = _angle_for(level * GRAVITY, flight.speed)
@@ -547,6 +564,28 @@ func _controls_for(flight: FlightModel, intent: ControlIntent, delta: float) -> 
 	var stop: float = _elevator_for(sizing.critical, level, maxf(flight.speed, sizing.corner_speed))
 	elevator = lerpf(elevator, minf(stop * STOP_LOAD * hand * hand, elevator), _over(stick.y))
 	return Vector3(aileron, elevator, (feet + follow) * hand)
+
+
+## Share of the trim that follows the speed (M8-92): with a running engine the pilot keeps the aircraft trimmed for the
+## flight it is in. In a glide the tailplane stays where the builder has set it.
+func _level_trim_share() -> float:
+	return 0.0 if has_fixed_trim or not plant.is_running() else smoothstep(0.0, TRIM_POWER, plant.power)
+
+
+## Elevator of the aircraft that nobody pulls or pushes: it flies straight on whatever its speed and power are, and
+## level when its path is nearly level. It never asks for more than TRIM_ANGLE: too slow for level flight, the nose
+## falls. In a steep bank it carries the weight only, so a turn still needs the pull of the pilot.
+func _level_trim(flight: FlightModel) -> float:
+	var speed: float = maxf(flight.speed, 1.0)
+	var path: float = deg_to_rad(path_pitch(flight))
+	var level: float = cos(path)
+	var upright: float = _upright(level)
+	var wings: float = smoothstep(TRIM_BANK.x, TRIM_BANK.y, upright / maxf(level, 0.05))
+	var near: float = 1.0 - smoothstep(TRIM_PATH.x, TRIM_PATH.y, absf(path))
+	var straight: float = (level * GRAVITY - path * near * TRIM_GAIN * speed) / maxf(upright, TRIM_BANK.x)
+	var lift: float = lerpf(level * GRAVITY, straight, wings)
+	var angle: float = clampf(_angle_for(lift, speed), 0.0, sizing.critical * TRIM_ANGLE)
+	return _elevator_for(angle, upright, speed)
 
 
 ## The autopilot holds its course, height and speed. At the edge of the area it turns back and goes on with the course

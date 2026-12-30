@@ -112,6 +112,7 @@ func start(test: String, speed: float = 0.0, height: float = START_HEIGHT) -> vo
 	_test = test
 	flight = FlightModel.new(def, _bands)
 	physics = SegmentDynamics.new(def)
+	physics.has_fixed_trim = true
 	flight.airframe = physics
 	flight.guard = false
 	flight.reset(Vector2.ZERO, 0.0)

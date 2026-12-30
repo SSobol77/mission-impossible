@@ -44,6 +44,8 @@ var physics: SegmentDynamics
 var delta: float = DT
 ## Steps of the solver in one tick: 2 = 120 Hz, 4 = 240 Hz.
 var substeps: int = SegmentDynamics.SUBSTEPS
+## Measures the bare airframe; false = trimmed by the pilot for every speed, as in the game (M8-92). Used by `reset()`.
+var has_fixed_trim: bool = true
 var telemetry: Array[PackedStringArray] = []
 var records: bool = false
 
@@ -63,6 +65,7 @@ func reset(height: float = HEIGHT) -> void:
 	flight = FlightModel.new(def, _high_bands())
 	physics = SegmentDynamics.new(def)
 	physics.has_uniform_air = true
+	physics.has_fixed_trim = has_fixed_trim
 	physics.substeps = substeps
 	flight.airframe = physics
 	flight.reset(Vector2.ZERO, 0.0)

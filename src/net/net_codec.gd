@@ -19,8 +19,8 @@ const REAL_POWER: int = 0x20
 ## Added since standing blades brake, the slipstream lifts the wing and the engine starts at once (M8-88).
 const BLOWN_WING: int = 0x10
 ## Added to the number itself while pilots fly the segment physics, whose bits are all in use: 1 = the autopilot
-## (M8-89).
-const SEGMENT_REVISION: int = 1
+## (M8-89), 2 = the trim follows the speed (M8-92).
+const SEGMENT_REVISION: int = 2
 const HEADER_BYTES: int = 8
 
 

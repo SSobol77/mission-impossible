@@ -125,6 +125,7 @@ func test_by_hand_power_and_trim_move_the_nose() -> void:
 	_fly(cruising, 3.0)
 	assert_float(absf(_fm.bank)).is_less(absf(bank) * 0.5)
 	_use(FIGHTER)
+	_physics().has_fixed_trim = true
 	free = _intent(0.0, 0.0)
 	free.by_hand = true
 	free.trim = -0.4

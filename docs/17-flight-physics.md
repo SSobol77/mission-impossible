@@ -126,7 +126,7 @@ Without power every aircraft glides 5.5 to 10.2 m for a metre of height.
 physics alone. `SlimBuild.has_flight_aids()` is the one switch (`offers_flight_aids = false`); the full version and phones are not concerned. While it is
 off, whatever the settings, the training or the key E say:
 
-- every person flies `by_hand`: the stick moves the elevator, no automatic trim, no automatic feet, no limit of the angle of attack;
+- every person flies `by_hand`: the stick moves the elevator, the trim follows the speed since M8-92 (§4.2), no automatic feet, no limit of the angle of attack;
 - no automatic pull-up, no autopilot at the edge of the area: the edge only warns and is a wall; no lid that levels the nose above the ceiling
   (`ZOOM_ROOM`), there the engine fades out and the aircraft falls back;
 - the mouse does not call the assistant. The pointer is the stick and is taken hold of near the middle of the screen; a key takes over again;
@@ -155,6 +155,20 @@ them, so a packet keeps its 200 bytes (docs/12 §4).
 
 Verification: `tests/unit/flight/test_autopilot.gd` (all 30 aircraft: level, out of a banked climb, out of a dive, engine off; hill, edge, restored state) and
 `tests/integration/input/test_autopilot_switch.gd`.
+
+### 4.2 Trim that follows the speed (M8-92, owner decision 2026-12-30 13:18)
+
+The tailplane suits one speed and one power. With full power or above the cruising speed the aircraft raised its nose as soon as the stick was let go, up to 70 deg of climb. That is
+right for an aircraft whose pilot never touches the trim, but nobody flies so. Now the pilot keeps it trimmed while an engine runs (`SegmentDynamics._level_trim`):
+
+- **Stick in the middle:** the elevator gives the lift that keeps the path straight at the present speed and power. A path within 5 deg of level is brought level, one beyond 10 deg stays.
+- **Bank:** up to about 35 deg the height is kept, beyond 60 deg the trim carries the weight only and the turn needs the pull of the pilot. The wings stay where the pilot leaves them.
+- **Too slow:** never more than 0.6 of the critical angle. Without the power for level flight the nose falls; it does not stall.
+- **Pull:** the trim fades out until half of the way, where a held key ends. A held pull and with it the loop are those of the airframe, as accepted. A push starts from the trim.
+- **Engine off or lever at its stop:** no such trim, the accepted glide (M8-88). The trim wheel (PageUp, PageDown) adds to it.
+
+It moves the elevator only, within its travel and rate; forces and moments are untouched. It follows from the state, so snapshots carry nothing new; duels between games with and without
+it are refused (`SEGMENT_REVISION` 2). The test stand measures the bare airframe (`has_fixed_trim`). Verification: `tests/unit/flight/test_level_trim.gd`, all 30 aircraft.
 
 Not a helper and still there: aim assist and automatic fire of the guns (own settings), the smoothing of keys, and the rule of the pull: the end of the way of every device
 pulls 62 % of the elevator (`ControlIntent.PULL_BY_HAND`), with the pedals pressed all of it. No device pushes back as a real stick does; without the rule every loop ends in a stall.

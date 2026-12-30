@@ -1253,3 +1253,18 @@ Sun, clouds, light, terrain and altitude follow later as steps of their own. Sli
 - [x] Gunsight and radio messages do not cover the wrong things: no reticle while looking back, no message on the aircraft.
 - [x] The full version keeps its cameras and flies bit for bit as before.
 - [ ] The owner flies it and accepts it.
+
+## [M8-92] Slim version: straight and level with the stick let go
+labels: type:feature, area:flight, prio:P1, size:M
+depends: M8-88
+
+**Scope:** Owner report 2026-12-30 13:18 with 3 pictures (100 % power, 305 to 335 km/h): the aircraft cannot be kept parallel to the ground; levelled and with no key pressed
+it raises its nose and climbs by itself. It has to fly level. Slim version on computers only; the full version and Android stay as they are.
+
+**Acceptance criteria**
+- [x] With the stick let go every aircraft stays within 12 m of its height for 30 s, from cruising to full power, also while it speeds up.
+- [x] Levelled out of a climb at full power and let go, it stays level (all 30 aircraft; also with key events in the training mission).
+- [x] Too slow for level flight it lowers its nose and does not stall.
+- [x] The loop with a held key, the glide with the engine off and the 530 cases of the owner's specification are unchanged.
+- [x] The full version flies bit for bit as before (27 mission hashes).
+- [ ] The owner flies it and accepts it.
