@@ -46,6 +46,13 @@ const WINGMAN_GROUND: StringName = &"wingman_ground"
 const HANGAR: StringName = &"hangar"
 ## Switches to the next view of the camera (M8-21, `FlightView`); HUD command.
 const VIEW: StringName = &"flight_view"
+## Held keys of the camera (M8-91, `CameraHands`): the target closer, the mouse turns the view, and fixed directions.
+const ZOOM: StringName = &"camera_zoom"
+const LOOK: StringName = &"camera_look"
+const LOOK_LEFT: StringName = &"camera_left"
+const LOOK_RIGHT: StringName = &"camera_right"
+const LOOK_BACK: StringName = &"camera_back"
+const LOOK_UP: StringName = &"camera_up"
 ## Arms the next weapon for FIRE_PRIMARY on a computer (M8-41); HUD command.
 const WEAPON: StringName = &"weapon_switch"
 
@@ -82,6 +89,12 @@ const KEYS: Dictionary[StringName, Array] = {
 	HANGAR: [KEY_H],
 	VIEW: [KEY_V],
 	WEAPON: [KEY_Q],
+	ZOOM: [KEY_SHIFT],
+	LOOK: [KEY_CTRL],
+	LOOK_LEFT: [KEY_KP_4, KEY_KP_1],
+	LOOK_RIGHT: [KEY_KP_6, KEY_KP_3],
+	LOOK_BACK: [KEY_KP_2, KEY_KP_1, KEY_KP_3],
+	LOOK_UP: [KEY_KP_8],
 }
 ## Keys found by the sign printed on them: on some keyboards + and - are at other places.
 const LABELLED_KEYS: Dictionary[StringName, Array] = {THRUST_MORE: [KEY_PLUS], THRUST_LESS: [KEY_MINUS]}
@@ -113,6 +126,7 @@ const PAD: Dictionary[StringName, Array] = {
 	HANGAR: [JOY_BUTTON_BACK],
 	VIEW: [JOY_BUTTON_RIGHT_STICK],
 	WEAPON: [JOY_BUTTON_X],
+	ZOOM: [Vector2i(JOY_AXIS_TRIGGER_LEFT, 1)],
 }
 ## Flight stick: first two axes = stick, button 0 = trigger (printed as 1 on the device), hat = speed and wingman. The
 ## lever is read by `JoystickLayout.throttle()`, because it stays where it is.
@@ -132,6 +146,7 @@ const STICK: Dictionary[StringName, Array] = {
 	PAUSE: [6],
 	HANGAR: [7],
 	WEAPON: [8],
+	ZOOM: [11],
 	THROTTLE_UP: [JOY_BUTTON_DPAD_UP],
 	THROTTLE_DOWN: [JOY_BUTTON_DPAD_DOWN],
 	WINGMAN_ATTACK: [JOY_BUTTON_DPAD_LEFT],
@@ -168,6 +183,12 @@ static func all() -> Array[StringName]:
 		HANGAR,
 		VIEW,
 		WEAPON,
+		ZOOM,
+		LOOK,
+		LOOK_LEFT,
+		LOOK_RIGHT,
+		LOOK_BACK,
+		LOOK_UP,
 	]
 
 

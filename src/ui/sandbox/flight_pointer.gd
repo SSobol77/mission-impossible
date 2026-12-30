@@ -17,6 +17,8 @@ var source: Callable
 var is_flying: bool = true
 
 var _held: bool = false
+## The mouse turns the camera for a while (`CameraHands`).
+var _is_lent: bool = false
 
 
 func _init(p_source: Callable) -> void:
@@ -45,6 +47,7 @@ func _device() -> DeviceInputSource:
 func _process(_delta: float) -> void:
 	_hold(is_flying and not GameClock.is_paused() and stick() != null)
 	if _held:
+		_lend(CameraHands.has_mouse())
 		queue_redraw()
 
 
@@ -54,7 +57,7 @@ func _input(event: InputEvent) -> void:
 	var mouse: MouseStick = stick()
 	if mouse == null:
 		return
-	if event is InputEventMouse:
+	if event is InputEventMouse and not _is_lent:
 		mouse.point((event as InputEventMouse).position, get_viewport_rect().size)
 	var button: InputEventMouseButton = event as InputEventMouseButton
 	if button != null and button.pressed:
@@ -62,6 +65,24 @@ func _input(event: InputEvent) -> void:
 			_device().lever.nudge(1)
 		elif button.button_index == MOUSE_BUTTON_WHEEL_DOWN:
 			_device().lever.nudge(-1)
+
+
+## The stick is in the middle while the camera has the mouse, and the pointer comes back there.
+func _lend(wanted: bool) -> void:
+	if wanted == _is_lent:
+		return
+	_is_lent = wanted
+	_centre()
+
+
+func _centre() -> void:
+	var middle: Vector2 = get_viewport_rect().size * 0.5
+	var mouse: MouseStick = stick()
+	if mouse != null:
+		mouse.is_active = false
+		mouse.point(middle, get_viewport_rect().size)
+		mouse.rest()
+	get_viewport().warp_mouse(middle)
 
 
 ## Takes the pointer for the flight or gives it back. The flight begins with the pointer in the middle.
@@ -75,11 +96,8 @@ func _hold(wanted: bool) -> void:
 	if mouse != null:
 		mouse.is_active = false
 	if wanted:
-		var middle: Vector2 = get_viewport_rect().size * 0.5
-		if mouse != null:
-			mouse.point(middle, get_viewport_rect().size)
-			mouse.rest()
-		get_viewport().warp_mouse(middle)
+		_is_lent = false
+		_centre()
 
 
 func _draw() -> void:

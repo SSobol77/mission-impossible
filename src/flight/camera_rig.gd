@@ -33,6 +33,18 @@ const LEVEL_RATE: float = 3.5
 ## Lean of the picture into a turn at a bank of 90 degrees.
 const LEAN_DEG: float = 14.0
 const GROUND_GAP: float = 1.5
+## BEHIND in the slim version on computers (M8-91), measured on the owner's pictures of 2026-12-30: the camera looks
+## Held by `CameraHands` (M8-91): the picture is narrow; the view is turned by degrees to the right (x) and up (y).
+## The horizon stays level, so a bank shows on the aircraft.
+const CHASE_SPANS: float = 1.8
+const CHASE_ELEVATION_DEG: float = 11.5
+const CHASE_PITCH_DEG: float = 1.5
+const CHASE_FOLLOW_S: float = 0.25
+const SPAN_LEAST: float = 8.0
+## Narrow picture for aiming: share of the usual angle (18 of 50 degrees) and how fast it closes.
+const ZOOM_SHARE: float = 0.36
+const ZOOM_S: float = 0.08
+const LOOK_S: float = 0.1
 ## PILOT: wider picture (degrees), share of the shake of the far views, and the way (m) that a surge of the engine
 ## presses the head back.
 const PILOT_FOV: float = 10.0
@@ -81,6 +93,16 @@ var view_blend: float = 0.0
 ## 1 = PILOT, 0 = one of the views from outside.
 var pilot_blend: float = 0.0
 
+## Held by `CameraHands` (M8-91): the picture is narrow, and the view is turned by degrees to the right (x) and up (y).
+var is_zoomed: bool = false
+var look: Vector2 = Vector2.ZERO
+
+## The same as they are now: 0 .. 1, and degrees.
+var _zoom: float = 0.0
+var _turned: Vector2 = Vector2.ZERO
+## Width of the model on the screen and the model it was measured on.
+var _drawn_span: float = 0.0
+var _measured: Node3D
 ## Flight path (-Z) and the "up" of the picture carried along with it, without lag.
 var _path: Basis = Basis.IDENTITY
 ## The same with the lag and the lean of the camera behind the aircraft.
@@ -148,6 +170,8 @@ func snap() -> void:
 	_look = Vector3.ZERO
 	_look_velocity = Vector3.ZERO
 	_feel.reset()
+	_zoom = 0.0
+	_turned = Vector2.ZERO
 	_last_target_pos = xf.origin
 	_initialized = true
 	_jump_to_view()
@@ -176,6 +200,8 @@ func _process(delta: float) -> void:
 	_look_velocity = lead_result[1]
 	view_blend = move_toward(view_blend, _wanted_blend(), delta / view_change_time)
 	pilot_blend = move_toward(pilot_blend, _wanted_pilot(), delta / view_change_time)
+	_zoom = lerpf(_zoom, 1.0 if is_zoomed else 0.0, 1.0 - exp(-delta / ZOOM_S))
+	_turned = _turned.lerp(look, 1.0 - exp(-delta / LOOK_S))
 	_shake_time += delta
 	_feel_engine(delta)
 	trauma = maxf(trauma - shake_decay * delta, _buffet())
@@ -188,6 +214,12 @@ func set_view(p_view: View, at_once: bool = false) -> void:
 	view = p_view
 	if at_once:
 		_jump_to_view()
+
+
+## Nobody holds the camera any more.
+func release() -> void:
+	is_zoomed = false
+	look = Vector2.ZERO
 
 
 func _jump_to_view() -> void:
@@ -222,7 +254,7 @@ func _fit_flash() -> void:
 func _pilot_pose(body: Transform3D) -> Transform3D:
 	var eye: Vector3 = _shown_airframe(target as Aircraft).pilot_view
 	eye.z += _feel.surge * PILOT_SURGE_WAY * _shake_scale
-	return Transform3D(body.basis.orthonormalized(), body * eye)
+	return Transform3D(body.basis.orthonormalized() * _look_turn(), body * eye)
 
 
 ## Follow distance for a target at `height`: piecewise linear between the band distances, so the
@@ -281,7 +313,12 @@ func _place(body: Transform3D) -> void:
 	var focus: Vector3 = target_pos + _look * (1.0 - share)
 	var behind: float = behind_touch_distance if has_touch_controls else behind_distance
 	var elevation: float = behind_touch_elevation_deg if has_touch_controls else behind_elevation_deg
-	behind += _feel.surge * SURGE_WAY * _shake_scale
+	var tilt: float = behind_pitch_deg
+	if _chases():
+		behind = _chase_distance()
+		elevation = CHASE_ELEVATION_DEG
+		tilt = CHASE_PITCH_DEG * (1.0 - _zoom)
+	behind += _feel.surge * SURGE_WAY * _shake_scale * behind / behind_distance
 	var distance: float = distance_for_height(target_pos.y)
 	var yaw_rad: float = deg_to_rad(yaw)
 	var pitch_rad: float = deg_to_rad(pitch_deg)
@@ -290,20 +327,53 @@ func _place(body: Transform3D) -> void:
 	var above: Basis = Basis.from_euler(Vector3(-deg_to_rad(pitch_deg), -yaw_rad, 0.0))
 	if share > 0.0:
 		var low: float = deg_to_rad(elevation)
-		offset = offset.lerp(_frame * Vector3(0.0, sin(low), cos(low)) * behind, share)
-		above = above.slerp(_frame * Basis(Vector3.RIGHT, -deg_to_rad(behind_pitch_deg)), share)
+		var frame: Basis = _frame * _look_turn()
+		offset = offset.lerp(frame * Vector3(0.0, sin(low), cos(low)) * behind, share)
+		above = above.slerp(_with_horizon(frame * Basis(Vector3.RIGHT, -deg_to_rad(tilt))), share)
 	var pose: Transform3D = Transform3D(above, _over_ground(focus + offset))
 	var inside: float = smoothstep(0.0, 1.0, pilot_blend)
 	if inside > 0.0:
 		var pilot: Transform3D = _pilot_pose(body)
 		pose = Transform3D(pose.basis.slerp(pilot.basis, inside), pose.origin.lerp(pilot.origin, inside))
 	global_transform = pose
-	camera.fov = _usual_fov + _feel.surge * SURGE_FOV * _shake_scale + PILOT_FOV * inside
+	var angle: float = _usual_fov + _feel.surge * SURGE_FOV * _shake_scale + PILOT_FOV * inside
+	camera.fov = angle * _narrowing()
 	_apply_shake_offset()
 
 
+## The view from behind is the one of the owner's pictures.
+func _chases() -> bool:
+	return not has_touch_controls and SlimBuild.has_new_flight()
+
+
+func _narrowing() -> float:
+	return lerpf(1.0, ZOOM_SHARE, _zoom)
+
+
+## Turn of the view around the aircraft, or of the pilot's head.
+func _look_turn() -> Basis:
+	return Basis(Vector3.UP, -deg_to_rad(_turned.x)) * Basis(Vector3.RIGHT, deg_to_rad(_turned.y))
+
+
+## A look to the side of a climbing aircraft keeps the horizon level, unless the picture is on its head.
+func _with_horizon(sight: Basis) -> Basis:
+	var share: float = absf(sin(deg_to_rad(_turned.x))) * smoothstep(0.2, 0.7, sight.y.y)
+	return upright(-sight.z, sight.y.lerp(Vector3.UP, share), sight) if share > 0.0 else sight
+
+
+## The same picture for a small and a large aircraft. The model counts: some are drawn smaller than their airframe.
+func _chase_distance() -> float:
+	var aircraft: Aircraft = target as Aircraft
+	if aircraft == null or aircraft.visual == null:
+		return behind_distance
+	if _measured != aircraft.visual.model:
+		_measured = aircraft.visual.model
+		_drawn_span = AircraftVisual.span_of(_measured)
+	return CHASE_SPANS * maxf(_drawn_span, SPAN_LEAST)
+
+
 func _apply_shake_offset() -> void:
-	var strength: float = trauma * trauma * lerpf(1.0, PILOT_SHAKE, pilot_blend)
+	var strength: float = trauma * trauma * lerpf(1.0, PILOT_SHAKE, pilot_blend) * _narrowing()
 	if strength <= 0.0:
 		camera.position = Vector3.ZERO
 		camera.rotation = Vector3.ZERO
@@ -328,9 +398,9 @@ func _follow_path(body: Basis, delta: float) -> void:
 		var angle: float = up.signed_angle_to(level.normalized(), ahead)
 		up = up.rotated(ahead, angle * (1.0 - exp(-LEVEL_RATE * level.length() * delta)))
 	_path = upright(ahead, up, _path)
-	var lean: float = deg_to_rad(LEAN_DEG) * body.x.dot(-_path.y)
+	var lean: float = 0.0 if _chases() else deg_to_rad(LEAN_DEG) * body.x.dot(-_path.y)
 	var wanted: Basis = _path.rotated(ahead, lean)
-	_frame = _frame.slerp(wanted, 1.0 - exp(-delta / FOLLOW_S)).orthonormalized()
+	_frame = _frame.slerp(wanted, 1.0 - exp(-delta / (CHASE_FOLLOW_S if _chases() else FOLLOW_S))).orthonormalized()
 
 
 ## Heading (degrees) of the picture. Over the top of a loop it stays the heading of the entry.

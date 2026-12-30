@@ -121,6 +121,15 @@ func engine_players() -> Array[AnimationPlayer]:
 	return _players
 
 
+## Width of a model as it is drawn, or its length when that is larger.
+static func span_of(root: Node3D) -> float:
+	var into: Transform3D = root.global_transform.affine_inverse()
+	var box: AABB = AABB()
+	for mesh: MeshInstance3D in mesh_instances(root):
+		box = box.merge(into * mesh.global_transform * mesh.get_aabb())
+	return maxf(box.size.x, box.size.z)
+
+
 static func mesh_instances(root: Node) -> Array[MeshInstance3D]:
 	var out: Array[MeshInstance3D] = []
 	if root is MeshInstance3D:

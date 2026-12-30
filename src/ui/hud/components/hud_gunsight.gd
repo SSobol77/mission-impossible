@@ -126,6 +126,10 @@ func _update_state(delta: float) -> void:
 	# The interpolated transform keeps the reticle steady between physics ticks.
 	var origin: Vector3 = aircraft.get_global_transform_interpolated().origin
 	var nose: Vector3 = aircraft.shown_nose()
+	if camera.is_position_behind(origin + nose * sight_distance):
+		# The player looks back.
+		is_active = false
+		return
 	reticle_point = camera.unproject_position(origin + nose * sight_distance)
 	var flat: Vector2 = AimSolver.flat_of(nose).rotated(sight.lead_offset)
 	var elevation: float = AimSolver.elevation_of(nose) + sight.lead_elevation

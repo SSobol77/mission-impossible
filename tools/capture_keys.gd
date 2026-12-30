@@ -3,9 +3,9 @@
 ## set from outside. Prints speed, height, energy, attitude, engine and power of the flight four times a second.
 ##   KEYS="0+Equal 12+Up 30-Up" KEYS_SECONDS=40 xvfb-run -a godot --rendering-driver opengl3 --resolution 1280x720 \
 ##     --write-movie /tmp/loop.avi --fixed-fps 30 --path . res://tools/capture_keys.tscn -- --slim
-## KEYS: "<second>+<key>" presses, "<second>-<key>" releases a key by its name in Godot. "Up@75" waits after its second
-## until the aircraft flies 75 m/s. KEYS_MISSION = id of the mission (m00), KEYS_AIRCRAFT = id (that of the mission),
-## KEYS_VIEW = behind, above or pilot.
+## KEYS: "<second>+<key>" presses, "<second>-<key>" releases a key by its name in Godot ("Kp_4").
+## "Up@75" waits after its second until the aircraft flies 75 m/s. KEYS_MISSION = id of the mission (m00),
+## KEYS_AIRCRAFT = id (that of the mission), KEYS_VIEW = behind, above or pilot.
 extends Node
 
 const SCENE: String = "res://src/mission/mission_sandbox.tscn"
@@ -58,7 +58,7 @@ func _physics_process(delta: float) -> void:
 
 static func _press(key_name: String, is_pressed: bool) -> void:
 	var event: InputEventKey = InputEventKey.new()
-	event.physical_keycode = OS.find_keycode_from_string(key_name)
+	event.physical_keycode = OS.find_keycode_from_string(key_name.replace("_", " "))
 	event.keycode = event.physical_keycode
 	event.pressed = is_pressed
 	Input.parse_input_event(event)

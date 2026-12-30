@@ -32,6 +32,8 @@ func _ready() -> void:
 		enable_touch(not DisplayServer.is_touchscreen_available())
 	elif _sandbox != null:
 		add_child(FlightPointer.new(func() -> InputSource: return _sandbox.aircraft.input_source))
+	if _sandbox != null and touch_controls == null and SlimBuild.has_new_flight():
+		add_child(CameraHands.new(func() -> CameraRig: return _sandbox.camera_rig))
 
 
 ## Shows the touch controls and switches the sandbox aircraft to touch input (a gamepad takes over

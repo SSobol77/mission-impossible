@@ -1238,3 +1238,18 @@ computers only; the full version and Android keep their two views.
 - [x] Gunsight, compass, target frames and instruments work as in the view from behind; a lost aircraft is seen from behind.
 - [x] The full version flies bit for bit as before and has no third view.
 - [ ] The owner flies it and accepts it.
+
+## [M8-91] Slim version: cameras after the owner's reference pictures
+labels: type:feature, area:flight, prio:P1, size:M
+depends: M8-90
+
+**Scope:** Owner request 2026-12-30 12:35 with 11 pictures of a flight simulator: place and move the cameras in the same way, correct the present views or add new ones.
+Sun, clouds, light, terrain and altitude follow later as steps of their own. Slim version on computers only; the full version and Android keep their cameras.
+
+**Acceptance criteria**
+- [x] Behind: every aircraft is 30 to 37 % of the screen wide and stands at 0.66 to 0.72 of its height, the flight path at 0.45 to 0.50; the horizon stays level in a bank.
+- [x] Holding Shift, the left trigger or a stick button narrows the picture from 50 to 18 degrees around the gunsight, in the cockpit too.
+- [x] Numpad keys or Ctrl + mouse turn the view around the aircraft, or the pilot's head; released it returns. The flight does not feel it.
+- [x] Gunsight and radio messages do not cover the wrong things: no reticle while looking back, no message on the aircraft.
+- [x] The full version keeps its cameras and flies bit for bit as before.
+- [ ] The owner flies it and accepts it.

@@ -78,6 +78,7 @@ var _compact: bool:
 var _touch_controls: TouchControls
 ## Mouse of a flight on a computer.
 var _pointer: FlightPointer
+var _camera_hands: CameraHands
 var _root: Control
 var _host_list: VBoxContainer
 var _lobby_status: Label
@@ -481,6 +482,9 @@ func _set_controls(active: bool) -> void:
 		_pointer.queue_free()
 		_pointer.is_flying = false
 		_pointer = null
+	if _camera_hands != null:
+		_camera_hands.queue_free()
+		_camera_hands = null
 	if _controls == null:
 		return
 	_controls.enabled = active
@@ -491,6 +495,9 @@ func _set_controls(active: bool) -> void:
 		_pointer = FlightPointer.new(flown)
 		hud.pilot_hud.switches.source = flown
 		hud.add_child(_pointer)
+		if SlimBuild.has_new_flight():
+			_camera_hands = CameraHands.new(func() -> CameraRig: return game.camera_rig if game != null else null)
+			hud.add_child(_camera_hands)
 	else:
 		_touch_controls = TouchControls.new()
 		_touch_controls.aircraft = game.local_aircraft()

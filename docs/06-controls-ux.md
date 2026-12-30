@@ -83,6 +83,13 @@
   the camera behind the aircraft is lower and further back, so that the aircraft stands above the status panel. The view
   changes the picture only: flight, aiming and replays are the same.
 - **View above the cockpit (M8-90):** the slim version on computers has a third view, `pilot`; the key goes behind → above → cockpit.
+- **Cameras after the owner's pictures (M8-91):** the slim version on computers; phones and the full version keep theirs.
+  - *Behind:* the camera stands 1.8 spans of the drawn model away, 11.5° above it, and looks 1.5° below the flight path. Every aircraft fills a third of
+    the width and hangs at 0.69 of the height, the gunsight is near the middle. The horizon stays level and the bank shows on the aircraft.
+    Radio messages stand at the top.
+  - *Zoom:* held Shift, left trigger or button 12 of a flight stick narrows the picture from 50° to 18° (cockpit 60° to 22°).
+  - *Look around:* held numpad 4 / 6 / 2 / 8 (left, right, back, up; 1 and 3 back over a shoulder) or Ctrl + mouse turns the view about the aircraft,
+    or the pilot's head in the cockpit. Released, it returns. Mouse steering stands in the middle meanwhile. The view from above does not turn.
   - Place: `AirframeDef.pilot_view`, a point in the space of the model at least 0.3 m above the skin; 0 to 10 degrees below the nose line are
     free and some of the canopy or nose is in the picture. `test_pilot_view.gd` checks this for all 30 aircraft.
   - The camera is one piece with the airframe, without lag and without levelling: the horizon banks and turns over with the aircraft. The picture
