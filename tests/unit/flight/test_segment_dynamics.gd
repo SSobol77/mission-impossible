@@ -117,7 +117,8 @@ func test_by_hand_power_and_trim_move_the_nose() -> void:
 	free.by_hand = true
 	_fly(free, 3.0)
 	var bank: float = _fm.bank
-	assert_float(absf(bank)).is_greater(0.5)
+	# Hardly: the propeller's side effects are damped to SIDE_EFFECTS, so that a loop stays on its axis.
+	assert_float(absf(bank)).is_between(0.1, 2.0)
 	_use(FIGHTER)
 	var cruising: ControlIntent = _intent(0.0, 0.0)
 	cruising.by_hand = true

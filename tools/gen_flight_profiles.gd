@@ -21,6 +21,11 @@ const GYRATION_JET: Vector3 = Vector3(0.23, 0.38, 0.52)
 ## The yaw inertia of a flat body is the sum of the other two; an aircraft with its height stays just below. The table
 ## gives jets more than that with the short, wide bodies of the game, which no real body can have.
 const FLATNESS: float = 0.97
+## Power per kilogram of piston aircraft by role (scout, fighter, bomber), W/kg, and thrust of jets as a share of their
+## weight. The specification knows only the thrust at the top speed, with which no aircraft could climb over a loop or
+## gain speed in less than a minute. Real fighters of the time had 300 to 380 W/kg, bombers 150 to 220.
+const POWER_LOADINGS: Array[float] = [330.0, 330.0, 190.0]
+const THRUST_LOADINGS: Array[float] = [0.5, 0.5, 0.28]
 const WIDE_SPAN: float = 20.0
 const MORE_ELEVATOR: float = 1.28
 const STEEP_GEARING: float = 0.5
@@ -34,7 +39,7 @@ func _initialize() -> void:
 	for entry: Dictionary in aircraft:
 		var seed_data: Dictionary = entry["seed"]
 		var id: String = entry["id"]
-		var profile: FlightProfileDef = _from_seed(StringName(id), seed_data)
+		var profile: FlightProfileDef = _from_seed(StringName(id), seed_data, roundi(_number(entry["role"])))
 		var worst: float = _calibrate(profile, seed_data)
 		if _stall_share(profile, seed_data) > MORE_ELEVATOR:
 			# A heavy aircraft with a gentle answer around the middle: the way of the elevator grows faster behind it.
@@ -60,7 +65,7 @@ func _initialize() -> void:
 	quit(1 if failures > 0 else 0)
 
 
-func _from_seed(id: StringName, data: Dictionary) -> FlightProfileDef:
+func _from_seed(id: StringName, data: Dictionary, role: int) -> FlightProfileDef:
 	var out: FlightProfileDef = FlightProfileDef.new()
 	out.aircraft_id = id
 	out.status = FlightProfileDef.Status.CALIBRATED
@@ -88,6 +93,10 @@ func _from_seed(id: StringName, data: Dictionary) -> FlightProfileDef:
 	var is_jet: bool = data["engine_kind"] == "jet"
 	out.engine = AirframeDef.EngineKind.JET if is_jet else AirframeDef.EngineKind.PROPELLER
 	out.spool_time = data["engine_lag_s"]
+	# The Kestrel drops bombs, but it is a light aircraft like the scouts.
+	var kind: int = 0 if role == 2 and out.span < WIDE_SPAN else role
+	out.power_loading = POWER_LOADINGS[kind]
+	out.thrust_loading = THRUST_LOADINGS[kind]
 	out.inertia = _inertia(out, (load("res://content/aircraft/%s.tres" % id) as AircraftDef).airframe)
 	return out
 

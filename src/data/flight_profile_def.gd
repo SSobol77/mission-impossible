@@ -52,6 +52,11 @@ enum Status { PROPOSED = 0, CALIBRATED = 1, QUALIFIED = 2 }
 @export_group("Engine")
 @export var engine: AirframeDef.EngineKind = AirframeDef.EngineKind.PROPELLER
 @export_range(0.05, 8.0, 0.05, "suffix:s") var spool_time: float = 0.4
+## Power of all piston engines for every kilogram of aircraft: it decides acceleration, climb and whether a loop
+## succeeds. The top speed stays that of the sheet, because there the blades reach their coarsest angle (`PowerPlant`).
+@export_range(20.0, 600.0, 1.0, "suffix:W/kg") var power_loading: float = 250.0
+## Thrust of a turbine at take-off as a share of the weight of the aircraft.
+@export_range(0.05, 1.5, 0.01) var thrust_loading: float = 0.4
 
 
 func wing_area() -> float:
@@ -66,7 +71,18 @@ func validate() -> PackedStringArray:
 	var errors: PackedStringArray = PackedStringArray()
 	if aircraft_id == &"":
 		errors.append("aircraft_id must be set")
-	for value: float in [span, aspect_ratio, mass, inertia.x, inertia.y, inertia.z, spool_time, surface_rate_deg_s]:
+	for value: float in [
+		span,
+		aspect_ratio,
+		mass,
+		inertia.x,
+		inertia.y,
+		inertia.z,
+		spool_time,
+		surface_rate_deg_s,
+		power_loading,
+		thrust_loading
+	]:
 		if not (is_finite(value) and value > 0.0):
 			errors.append("body, engine lag and surface rate must be finite and > 0 (got %s)" % value)
 	if not (

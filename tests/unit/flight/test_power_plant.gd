@@ -45,12 +45,38 @@ func test_a_stopped_engine_only_brakes_and_starts_again() -> void:
 func test_the_wind_turns_a_dead_propeller_faster_in_a_dive() -> void:
 	var def: AircraftDef = FlightCases.definition("blue_fighter_t1")
 	var last: float = 0.0
-	for share: float in [0.6, 0.9, 1.2]:
+	# In a glide the compression holds the blades still, a dive turns them again.
+	var glide: PowerPlant = _plant(def)
+	glide.toggle()
+	_run(glide, 0.0, def.min_speed * 1.4, 20.0)
+	assert_float(glide.rpm()).is_equal(0.0)
+	for share: float in [1.1, 1.4]:
 		var plant: PowerPlant = _plant(def)
 		plant.toggle()
 		_run(plant, 0.0, def.max_speed * share, 20.0)
 		assert_float(plant.rpm()).is_greater(last)
 		last = plant.rpm()
+
+
+func test_the_idle_stop_of_the_lever_stops_the_propeller() -> void:
+	var def: AircraftDef = FlightCases.definition("blue_fighter_t1")
+	var plant: PowerPlant = _plant(def)
+	plant.follow_lever(0.3)
+	assert_bool(plant.is_running()).is_true()
+	plant.follow_lever(0.0)
+	assert_bool(plant.is_running()).is_false()
+	_run(plant, 0.0, def.cruise_speed * 0.9, 12.0)
+	assert_float(plant.rpm()).is_equal(0.0)
+	assert_float(plant.thrust).is_less(-200.0)
+	plant.follow_lever(0.5)
+	assert_bool(plant.is_starting()).is_true()
+	_run(plant, 0.5, def.cruise_speed * 0.9, 6.0)
+	assert_bool(plant.is_running()).is_true()
+	assert_float(plant.thrust).is_greater(500.0)
+	# The switch goes before the lever.
+	plant.toggle()
+	plant.follow_lever(1.0)
+	assert_bool(plant.is_starting() or plant.is_running()).is_false()
 
 
 func test_a_propeller_gives_less_thrust_the_faster_it_flies() -> void:

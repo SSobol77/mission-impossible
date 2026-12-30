@@ -70,7 +70,9 @@ func test_the_lever_sets_power_and_not_speed() -> void:
 	rig.fly(FlightRig.manual(0.0, 0.0, 0.0, -1.0), 5.0)
 	assert_float(rig.physics.power).is_less(0.01)
 	assert_float(rig.flight.speed).is_between(speed * 0.5, speed)
-	rig.fly(FlightRig.manual(0.0, 0.0, 0.0, 1.0), 6.0)
+	# The idle stop has cut the engine: the turbine has to start first.
+	assert_bool(rig.physics.power_plant().is_running()).is_false()
+	rig.fly(FlightRig.manual(0.0, 0.0, 0.0, 1.0), 14.0)
 	assert_float(rig.physics.power).is_greater(0.99)
 
 

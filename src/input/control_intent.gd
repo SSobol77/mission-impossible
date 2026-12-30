@@ -26,7 +26,7 @@ const BIT_ENGINE: int = 512
 ## them pushes back as a real stick does, which tells a pilot by its force where the wing gives up. A loop from the top
 ## speed stays below the stall, a pull at cruising speed does not. The pedals open the rest of the way, for a snap roll
 ## and a spin.
-const PULL_BY_HAND: float = 0.62
+const PULL_BY_HAND: float = 0.5
 
 ## x: turn, without `assist` the ailerons (-1 = full left .. +1 = full right),
 ## y: throttle delta (-1 = slow down .. +1 = speed up).

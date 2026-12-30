@@ -31,3 +31,5 @@ rudder_deg = 22.0
 surface_rate_deg_s = 95.0
 engine = 1
 spool_time = 0.75
+power_loading = 330.0
+thrust_loading = 0.5

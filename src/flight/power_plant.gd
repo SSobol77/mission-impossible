@@ -8,16 +8,22 @@
 ##   inflow      the air that the disc accelerates (momentum theory); fully developed it doubles at the tail.
 ##   governor    turns the blades to hold the revolutions that belong to the lever, between a fine and a coarse stop.
 ##   engine      torque by the lever and the density of the air, less friction. With the ignition off only friction and
-##               compression are left: a single propeller goes to its coarse stop, those of several engines feather.
+##               compression are left: a single propeller goes to its coarsest stop, those of several engines feather.
 ## Turbine: thrust follows the lever with the lag of the rotor; switched off it windmills slowly and costs some drag.
 ##
-## Full power is solved so that the aircraft holds its top speed in level flight. All engines of an aircraft share one
+## The power of the engines comes from the profile. Towards the top speed the blades reach their coarsest angle, the
+## propeller cannot take the power any more, the revolutions reach their limit and the thrust falls to the drag of the
+## airframe. Below it the thrust is that of the power: large when slow; it carries an aircraft over the top of a loop.
+##
+## A single propeller whose engine is off is stopped by the compression of the cylinders and stands across the wind: it
+## brakes. In a dive the wind is strong enough to turn it again. All engines of an aircraft share one
 ## lever and one switch. The state is `pack()`; everything else follows from it.
 class_name PowerPlant
 extends RefCounted
 
 ## power, spin, blade, inflow, ignition.
 const STATE_SIZE: int = 5
+const SWITCHED_OFF: float = -1.0
 ## Place of the blade element as a share of the radius.
 const STATION: float = 0.75
 const BLADE_SLOPE: float = 5.6
@@ -27,10 +33,14 @@ const BLADE_DRAG_BY_LIFT: float = 0.018
 const BLADE_STALL: Vector2 = Vector2(0.21, 0.42)
 const PLATE_LIFT: float = 1.0
 const PLATE_DRAG: float = 1.5
-## Lift coefficient of the blades at top speed: chooses their area.
-const DESIGN_LIFT: float = 0.45
+## Lift coefficient of the blades with full power at cruising speed: chooses their area.
+const DESIGN_LIFT: float = 0.65
+## The limiter takes the power away between the highest revolutions and this share above them.
+const OVERSPEED: float = 0.06
 ## The tips stay below the speed of sound, m/s.
 const FASTEST_TIP: float = 285.0
+## Guess of the efficiency that sizes the blades.
+const CLIMB_EFFICIENCY: float = 0.78
 ## Revolutions that the governor holds with the lever at idle, as a share of the highest.
 const LOWEST_GOVERNED: float = 0.62
 const GOVERNOR_GAIN: float = 2.5
@@ -38,13 +48,19 @@ const GOVERNOR_GAIN: float = 2.5
 const PITCH_RATE: float = 0.35
 const FEATHER_RATE: float = 0.45
 const FEATHERED: float = 1.5
+## Emergency stop of a single propeller, coarser than any in flight: the compression can hold the blades still.
+const STOPPED_BLADE: float = 0.9
 ## Friction and compression as a share of the highest torque, opening of the throttle at idle.
-const FRICTION: float = 0.13
-const IDLE_OPENING: float = 0.12
+const FRICTION: float = 0.05
+## Compression of an engine without fuel and with a closed throttle, as a share of the highest torque.
+const COMPRESSION: float = 0.42
+const IDLE_OPENING: float = 0.06
 const STARTER_TORQUE: float = 0.3
 ## Share of the revolutions that lights the engine, and the time the start takes at least.
 const LIGHT_SPIN: float = 0.09
 const START_S: float = 1.6
+## Way of the lever that still counts as its idle stop.
+const LEVER_STOP: float = 0.01
 ## Moment of inertia of a propeller with light blades: share of the mass of the aircraft x radius².
 const SHAFT_MASS: float = 0.0022
 const INFLOW_LAG_S: float = 0.06
@@ -68,7 +84,8 @@ var spin: float = 0.0
 var blade: float = 0.0
 ## Speed that the disc adds to the air passing through it, m/s.
 var inflow: float = 0.0
-## 0 = switched off, between = the starter turns, 1 = running.
+## 1 = running, between 0 and 1 = the starter turns, 0 = off until the lever leaves idle, SWITCHED_OFF = off until the
+## pilot uses the switch.
 var ignition: float = 1.0
 
 # Results of the last `measure()`.
@@ -108,6 +125,11 @@ func _init(shape: AirframeDef, sizing: AirframeSizing, cruise_speed: float, top_
 	_top_speed = top_speed
 	is_jet = shape.engine == AirframeDef.EngineKind.JET
 	if is_jet:
+		# Little happens in the lower half of the lever of a turbine: the thrust grows with a power of the
+		# revolutions. The specification counts the lever of a jet as the share of its thrust at top speed.
+		var share: float = sizing.level_drag(cruise_speed) / sizing.turbine_thrust(cruise_speed, top_speed)
+		var needed_share: float = clampf((share - IDLE_THRUST) / (1.0 - IDLE_THRUST), 0.01, 0.99)
+		_linkage = log(needed_share) / log(sizing.level_drag(cruise_speed) / sizing.top_thrust)
 		return
 	radius = shape.propeller_radius
 	turn = shape.propeller_turn if shape.propellers == 1 else 0
@@ -115,17 +137,19 @@ func _init(shape: AirframeDef, sizing: AirframeSizing, cruise_speed: float, top_
 	rated = minf(shape.propeller_rpm * TAU / 60.0, FASTEST_TIP / radius)
 	_feathers = shape.propellers > 1
 	shaft_inertia = SHAFT_MASS * sizing.mass * radius * radius
-	# Blades that give the thrust of the top speed at DESIGN_LIFT; then the power that turns them.
-	var needed: float = sizing.top_thrust
-	var through: float = top_speed + _steady_inflow(needed, top_speed, SEA_LEVEL_DENSITY)
+	full_power = sizing.engine_power
+	full_torque = full_power / rated
+	# Blades that give the thrust of full power in cruising flight at DESIGN_LIFT.
+	var needed: float = maxf(full_power * CLIMB_EFFICIENCY / cruise_speed, sizing.top_thrust)
+	var through: float = cruise_speed + _steady_inflow(needed, cruise_speed, SEA_LEVEL_DENSITY)
 	var along: float = rated * radius * STATION
 	var flow: float = atan2(through, along)
 	var pressure: float = 0.5 * SEA_LEVEL_DENSITY * (through * through + along * along)
 	var push: float = DESIGN_LIFT * cos(flow) - _blade_drag(DESIGN_LIFT) * sin(flow)
 	blade_area = needed / (pressure * push)
-	_pitch_range = Vector2(atan2(top_speed * 0.3, along) + 0.06, atan2(top_speed * 1.5, along * LOWEST_GOVERNED) + 0.08)
-	full_torque = _solve(needed, top_speed, SEA_LEVEL_DENSITY, 1.0).y
-	full_power = full_torque * rated
+	# At the coarse stop and with the limiter at work the propeller just holds the top speed.
+	var coarse: float = _solve(sizing.top_thrust, top_speed, SEA_LEVEL_DENSITY, 1.0 + OVERSPEED * 0.6).x
+	_pitch_range = Vector2(minf(atan2(top_speed * 0.3, along) + 0.03, coarse - 0.05), coarse)
 	# The linkage between lever and throttle: cruising flight needs the lever position of the specification.
 	var cruise: float = sizing.specified_lever(cruise_speed, top_speed)
 	var turns: float = _governed(cruise)
@@ -143,7 +167,7 @@ func restore(state: PackedFloat32Array) -> void:
 	spin = clampf(state[1], 0.0, 2.0)
 	blade = clampf(state[2], 0.0, FEATHERED)
 	inflow = clampf(state[3], -_top_speed, _top_speed)
-	ignition = clampf(state[4], 0.0, 1.0)
+	ignition = SWITCHED_OFF if state[4] < 0.0 else minf(state[4], 1.0)
 
 
 func is_running() -> bool:
@@ -156,7 +180,16 @@ func is_starting() -> bool:
 
 ## Turns the switch: a running or starting engine stops, a stopped one is started.
 func toggle() -> void:
-	ignition = 0.0 if ignition > 0.0 else 0.001
+	ignition = SWITCHED_OFF if ignition > 0.0 else 0.001
+
+
+## The lever at its idle stop cuts the fuel; as soon as it leaves the stop the starter turns the engine again. The
+## switch of the pilot goes before the lever.
+func follow_lever(lever: float) -> void:
+	if lever <= LEVER_STOP and ignition > 0.0:
+		ignition = 0.0
+	elif lever > LEVER_STOP and ignition == 0.0:
+		ignition = 0.001
 
 
 ## Revolutions per minute of propeller or turbine shaft.
@@ -195,7 +228,7 @@ func settle(lever: float, speed: float, density: float) -> void:
 func lever_for(wanted: float, speed: float, density: float) -> float:
 	if is_jet:
 		var share: float = wanted / maxf(_turbine_thrust(speed, density), 1.0)
-		return clampf((share - IDLE_THRUST) / (1.0 - IDLE_THRUST), 0.0, 1.0)
+		return pow(clampf((share - IDLE_THRUST) / (1.0 - IDLE_THRUST), 0.0, 1.0), 1.0 / _linkage)
 	var lever: float = 0.5
 	for i: int in 10:
 		var turns: float = _governed(lever)
@@ -214,7 +247,20 @@ func full_thrust(speed: float, density: float) -> float:
 	var found: float = _sizing.top_thrust
 	for i: int in 8:
 		found *= clampf(torque / maxf(_solve(found, speed, density, 1.0).y, 1.0), 0.4, 2.5)
-	return found
+	return minf(found, _coarse_thrust(speed, density))
+
+
+## Thrust with the blades at their coarse stop and the engine at its highest revolutions, N.
+func _coarse_thrust(speed: float, density: float) -> float:
+	var along: float = (1.0 + OVERSPEED * 0.6) * rated * radius * STATION
+	var out: float = _sizing.top_thrust
+	for i: int in 12:
+		var through: float = speed + _steady_inflow(out, speed, density)
+		var flow: float = atan2(through, along)
+		var lift: float = BLADE_SLOPE * minf(_pitch_range.y - flow, BLADE_STALL.x)
+		var force: float = 0.5 * density * (through * through + along * along) * blade_area
+		out = lerpf(out, force * (lift * cos(flow) - _blade_drag(lift) * sin(flow)), 0.6)
+	return out
 
 
 ## Forces of the present state at airspeed `ahead` along the nose.
@@ -223,10 +269,10 @@ func measure(ahead: float, density: float) -> void:
 		var full: float = _turbine_thrust(ahead, density)
 		var share: float = ahead / _top_speed
 		if is_running():
-			thrust = full * lerpf(IDLE_THRUST, 1.0, power)
+			thrust = full * lerpf(IDLE_THRUST, 1.0, pow(power, _linkage))
 		else:
 			var drag: float = TURBINE_DRAG * _sizing.top_thrust * share * absf(share) * density / SEA_LEVEL_DENSITY
-			thrust = full * power - drag
+			thrust = full * pow(power, _linkage) - drag
 		return
 	var through: float = ahead + inflow
 	var along: float = spin * rated * radius * STATION
@@ -261,7 +307,7 @@ func step(lever: float, ahead: float, density: float, h: float) -> void:
 		if spin >= LIGHT_SPIN:
 			ignition = minf(ignition + h / START_S, 1.0)
 	# Compression holds a stopped engine until the air is strong enough to turn it.
-	if spin <= 0.004 and drive <= full_torque * FRICTION * 0.25:
+	if spin <= 0.004 and not is_starting() and absf(air_torque) <= full_torque * COMPRESSION:
 		spin = 0.0
 		return
 	spin = clampf(spin + drive / shaft_inertia / rated * h, 0.0, 1.6)
@@ -278,7 +324,7 @@ func _turn_blades(h: float) -> void:
 	if is_starting():
 		goal = _pitch_range.x + 0.15
 	else:
-		goal = FEATHERED if _feathers else _pitch_range.y
+		goal = FEATHERED if _feathers else STOPPED_BLADE
 		rate = FEATHER_RATE
 	blade = move_toward(blade, goal, rate * h)
 
@@ -295,12 +341,12 @@ func _step_turbine(ahead: float, h: float) -> void:
 
 func _turbine_target(ahead: float) -> float:
 	if is_running():
-		return lerpf(TURBINE_IDLE, 1.0, sqrt(power))
+		return lerpf(TURBINE_IDLE, 1.0, power)
 	return TURBINE_WINDMILL * clampf(ahead / _top_speed, 0.0, 1.5)
 
 
 func _turbine_thrust(speed: float, density: float) -> float:
-	return _sizing.top_thrust * _sizing.jet_shape(speed, _top_speed) * density / SEA_LEVEL_DENSITY
+	return _sizing.turbine_thrust(speed, _top_speed) * density / SEA_LEVEL_DENSITY
 
 
 ## Revolutions that the governor holds at this lever position.
@@ -313,10 +359,11 @@ static func _friction(turns: float) -> float:
 
 
 func _torque_of_engine(density: float) -> float:
-	var out: float = -_friction(spin) if spin > 0.0 else 0.0
-	if is_running():
-		out += (1.0 + FRICTION) * lerpf(IDLE_OPENING, 1.0, pow(power, _linkage)) * density / SEA_LEVEL_DENSITY
-	return out * full_torque
+	if not is_running():
+		return -full_torque * (FRICTION if is_starting() else COMPRESSION) if spin > 0.0 else 0.0
+	var gas: float = (1.0 + FRICTION) * lerpf(IDLE_OPENING, 1.0, pow(power, _linkage)) * density / SEA_LEVEL_DENSITY
+	gas *= clampf((1.0 + OVERSPEED - spin) / OVERSPEED, 0.0, 1.0)
+	return (gas - _friction(spin)) * full_torque
 
 
 static func _blade_drag(lift: float) -> float:

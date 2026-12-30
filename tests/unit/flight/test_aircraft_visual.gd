@@ -56,11 +56,48 @@ func test_propeller_turns_as_its_engine_does() -> void:
 	rig.fly(FlightRig.manual(0.0, 0.0), 12.0)
 	visual.show_engine(plant)
 	assert_float(player.speed_scale).is_less(at_full)
-	# Slow revolutions are shown as they are, faster ones never look slower.
-	assert_float(AircraftVisual.shown_revs(0.0)).is_equal(0.0)
-	assert_float(AircraftVisual.shown_revs(1.0)).is_equal(1.0)
+	assert_float(player.speed_scale).is_equal(0.0)
+	var propeller: PropellerVisual = visual.propellers()[0]
+	assert_object(propeller.blades.mesh).is_not_null()
+	assert_bool(propeller.blades.mesh is ArrayMesh).is_true()
+
+
+func test_blades_are_solid_when_slow_and_arcs_when_fast() -> void:
+	var visual: AircraftVisual = AircraftVisual.new()
+	visual.setup(_model(LOD0), load(LOD1) as PackedScene, 250.0)
+	var rig: FlightRig = FlightRig.new(FlightCases.definition("blue_scout_t1"))
+	visual.show_engine(rig.physics.power_plant())
+	var propeller: PropellerVisual = visual.propellers()[0]
+	var hub: Mesh = propeller.blades.mesh
+	propeller.show_revs(0.0)
+	var whole: Mesh = propeller.blades.mesh
+	assert_object(whole).is_not_same(hub)
+	var kept: PackedInt32Array = hub.surface_get_arrays(0)[Mesh.ARRAY_INDEX]
+	var all: PackedInt32Array = whole.surface_get_arrays(0)[Mesh.ARRAY_INDEX]
+	assert_int(kept.size()).is_between(3, all.size() - 3)
+	propeller.show_revs(25.0)
+	assert_object(propeller.blades.mesh).is_same(hub)
+
+
+## 30 pictures a second: the step between two of them stays below half the gap between four blades, otherwise the
+## propeller seems to stand or to run backwards.
+func test_shown_revolutions_never_seem_to_run_backwards() -> void:
+	assert_float(PropellerVisual.shown_revs(0.0)).is_equal(0.0)
+	assert_float(PropellerVisual.shown_revs(1.0)).is_equal(1.0)
 	for revs: int in 60:
-		assert_float(AircraftVisual.shown_revs(revs + 1.0)).is_greater(AircraftVisual.shown_revs(revs))
+		assert_float(PropellerVisual.shown_revs(revs + 1.0)).is_greater(PropellerVisual.shown_revs(revs))
+	assert_float(PropellerVisual.shown_revs(PropellerVisual.FAST_REVS) * 360.0 / 30.0).is_less(45.0)
+
+
+func test_blades_are_counted_on_the_model() -> void:
+	var counts: Dictionary[String, int] = {
+		"blue_biplane_t1": 2, "blue_fighter_t1": 3, "blue_falcon_t1": 4, "blue_condor_t1": 3
+	}
+	for id: String in counts:
+		var root: Node3D = FlightCases.definition(id).model_scene.instantiate() as Node3D
+		auto_free(root)
+		var blades: MeshInstance3D = root.find_children("Propeller*", "MeshInstance3D", true, false)[0]
+		assert_float(PropellerVisual.blades_of(blades.mesh).x).is_equal(float(counts[id]))
 
 
 func test_model_without_engine_animation_is_accepted() -> void:

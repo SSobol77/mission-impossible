@@ -64,6 +64,10 @@ const STALL_SHIFT: float = 0.1
 const FLAT_DAMPING: float = 0.7
 ## Largest flow across the propeller that still changes the forces of its blades, as a share of the flow through it.
 const CROSS_FLOW: float = 0.36
+## Share of torque, P-factor, swirl and gyroscopic moment of the propeller that reaches the airframe. With all of it an
+## aircraft leaves the axis of a loop by more than 90 degrees unless the pilot corrects with the rudder all the time;
+## simulators have a switch for it. Owner's wish of 2026-12-30: a loop flown with the stick alone stays on its axis.
+const SIDE_EFFECTS: float = 0.04
 const SEPARATION_LAG_S: float = 0.12
 const TAIL_LIFT_MOST: float = 1.1
 ## Extra drag beyond the top speed: compressibility, so that a dive has an end.
@@ -337,6 +341,8 @@ func step(flight: FlightModel, intent: ControlIntent, delta: float) -> void:
 	plant.measure(-flow.z, _density)
 	var wanted: Vector3 = _controls_for(flight, intent, delta)
 	var lever: float = _lever_for(flight, intent.assist)
+	if intent.by_hand and not intent.assist and not has_plain_lever:
+		plant.follow_lever(lever)
 	var h: float = delta / substeps
 	var follow: float = 1.0 - exp(-h / CONTROL_LAG_S)
 	for i: int in substeps:
@@ -656,7 +662,7 @@ func _sum_forces(flow: Vector3, h: float) -> void:
 	force.y += tail_lift
 	moment.x -= tail_lift * arm
 
-	var twist: float = plant.swirl(ahead, _density) * plant.turn
+	var twist: float = plant.swirl(ahead, _density) * plant.turn * SIDE_EFFECTS
 	var fin_side: float = flow.x + _rates.y * arm
 	var fin_angle: float = atan2(fin_side, maxf(tail_ahead, 0.5)) + _controls.z * sizing.rudder - twist
 	var fin_lift: float = clampf(AirframeSizing.FIN_SLOPE * fin_angle, -TAIL_LIFT_MOST, TAIL_LIFT_MOST)
@@ -684,12 +690,13 @@ func _sum_forces(flow: Vector3, h: float) -> void:
 	air_force = force
 	force.z -= plant.thrust * (1.0 - _thin)
 	if plant.turn != 0:
-		var spin: float = plant.momentum()
+		var spin: float = plant.momentum() * SIDE_EFFECTS
+		var cross: float = plant.cross_moment * plant.turn * SIDE_EFFECTS
 		# The difference between the blades grows with the flow across the disc only as long as they do not stall.
 		var most: float = CROSS_FLOW * maxf(ahead + plant.inflow, 0.0)
-		moment.x += _rates.y * spin - plant.cross_moment * plant.turn * clampf(flow.x, -most, most)
-		moment.y += -_rates.x * spin - plant.cross_moment * plant.turn * clampf(flow.y, -most, most)
-		moment.z += plant.body_torque(separated) * plant.turn
+		moment.x += _rates.y * spin - cross * clampf(flow.x, -most, most)
+		moment.y += -_rates.x * spin - cross * clampf(flow.y, -most, most)
+		moment.z += plant.body_torque(separated) * plant.turn * SIDE_EFFECTS
 		moment.y += sizing.rudder_tab * pressure * speed * speed
 		moment.z += sizing.aileron_tab * pressure * speed * speed
 	_force = force

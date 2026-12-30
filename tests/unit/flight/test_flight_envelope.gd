@@ -33,7 +33,7 @@ func test_a_hard_turn_costs_speed_and_a_climb_too() -> void:
 	var speed: float = def.cruise_speed
 	var level: float = envelope.acceleration(speed, 0.0, 0.0)
 	assert_float(level).is_greater(0.0)
-	assert_float(envelope.acceleration(speed, envelope.turn_limit(speed), 0.0)).is_less(0.0)
+	assert_float(envelope.acceleration(speed, envelope.turn_limit(speed), 0.0)).is_less(level * 0.6)
 	assert_float(envelope.acceleration(speed, 0.0, speed * 0.5)).is_less(level)
 	assert_float(envelope.acceleration(def.max_speed, 0.0, 0.0)).is_equal_approx(0.0, 0.1)
 	assert_float(FlightEnvelope.bank(0.0, speed)).is_equal(0.0)

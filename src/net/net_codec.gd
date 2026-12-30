@@ -14,13 +14,15 @@ const PROTOCOL_VERSION: int = 9
 const SEGMENT_FLIGHT: int = 0x80
 ## Added while that flight has no helpers: the same stick then means something else (M8-85).
 const BY_HAND_ONLY: int = 0x40
+## Added since the engines have their real power and the lever cuts them off (M8-87): earlier slim versions are refused.
+const REAL_POWER: int = 0x20
 const HEADER_BYTES: int = 8
 
 
 static func version() -> int:
 	if not SlimBuild.has_new_flight():
 		return PROTOCOL_VERSION
-	return PROTOCOL_VERSION | SEGMENT_FLIGHT | (0 if SlimBuild.has_flight_aids() else BY_HAND_ONLY)
+	return PROTOCOL_VERSION | SEGMENT_FLIGHT | REAL_POWER | (0 if SlimBuild.has_flight_aids() else BY_HAND_ONLY)
 
 
 static func encode(message: NetMessage) -> PackedByteArray:

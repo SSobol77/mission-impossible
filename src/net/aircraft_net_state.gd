@@ -105,7 +105,9 @@ func _write_segments(buffer: StreamPeerBuffer) -> void:
 		buffer.put_float(s[i])
 	for i: int in range(6, 13):
 		buffer.put_half(s[i])
-	for i: int in range(13, 16):
+	# An engine that its switch has stopped is a state of its own.
+	buffer.put_u8(255 if s[13] < 0.0 else roundi(minf(s[13], 1.0) * 254.0))
+	for i: int in range(14, 16):
 		buffer.put_u8(roundi(clampf(s[i], 0.0, 1.0) * 255.0))
 	buffer.put_8(roundi(clampf(trim, -1.0, 1.0) * STEER_SCALE))
 
@@ -116,7 +118,9 @@ func _read_segments(buffer: StreamPeerBuffer) -> void:
 		s.append(buffer.get_float())
 	for i: int in range(6, 13):
 		s.append(buffer.get_half())
-	for i: int in range(13, 16):
+	var ignition: int = buffer.get_u8()
+	s.append(PowerPlant.SWITCHED_OFF if ignition == 255 else ignition / 254.0)
+	for i: int in range(14, 16):
 		s.append(buffer.get_u8() / 255.0)
 	motion.segments = s
 	motion.vertical_speed = s[1]

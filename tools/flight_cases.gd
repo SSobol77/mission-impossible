@@ -240,7 +240,8 @@ func _slow_down(p_rig: FlightRig) -> PackedFloat64Array:
 		var drag: float = p_rig.physics.sizing.level_drag(p_rig.flight.speed)
 		var brake: float = lerpf(0.5, 1.5, near) * p_rig.physics.sizing.mass
 		var needed: float = p_rig.physics.plant.lever_for(drag - brake, p_rig.flight.speed, 1.225)
-		var lever: float = p_rig.lever_of(needed)
+		# The engine keeps running: at the idle stop of the lever it would be cut off.
+		var lever: float = p_rig.lever_of(maxf(needed, PowerPlant.LEVER_STOP * 1.1))
 		var out_intent: ControlIntent = p_rig.hold(0.0, 0.0, 0.0, lever)
 		if since[0] > 0.0:
 			out_intent.pitch = 1.0
@@ -251,7 +252,8 @@ func _slow_down(p_rig: FlightRig) -> PackedFloat64Array:
 		return out_intent
 	var watch: Callable = func() -> void:
 		var lift: float = p_rig.coefficients().x
-		if lift > out[0]:
+		# The nose bobs in a held stall; four seconds after the break its later swings are no first peak any more.
+		if lift > out[0] and since[0] <= 4.0:
 			out[0] = lift
 			out[1] = p_rig.flight.speed
 			out[2] = p_rig.physics.load_factor
@@ -263,9 +265,9 @@ func _slow_down(p_rig: FlightRig) -> PackedFloat64Array:
 		out[5] = minf(out[5], p_rig.flight.speed)
 	# The start is trimmed for the nominal mass.
 	p_rig.fly(null, 5.0, Callable(), func() -> ControlIntent: return p_rig.hold(0.0, 0.0, def.cruise_speed))
-	for i: int in 180:
+	for i: int in 188:
 		p_rig.fly(null, 0.5, watch, pilot)
-		if since[0] > 4.0:
+		if since[0] > 8.0:
 			break
 	return out
 

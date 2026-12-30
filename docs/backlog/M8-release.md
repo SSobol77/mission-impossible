@@ -1176,3 +1176,19 @@ the physics. Slim version on computers only; the full version and Android stay a
 - [x] Every type leaves a spin with the rudder against it; 530 of 530 cases of the owner's specification pass.
 - [x] The full version flies bit for bit as before (27 mission hashes).
 - [ ] The owner flies it and accepts the physics; then the helpers come back one by one and the missions get new times.
+
+## [M8-87] Slim version: loop, glide and propeller as the player flies them
+labels: type:feature, area:flight, prio:P1, size:L
+depends: M8-86
+
+**Scope:** Owner decision 2026-12-30 00:40 after flying M8-86 in the training mission: the aircraft falls to a side and cannot fly a loop even at full power, the
+propeller is not seen to start or stop, and the glide at power 0 loses no speed. Slim version on computers only; the full version and Android stay as they are.
+
+**Acceptance criteria**
+- [x] In the training mission, from its start state and with key presses only, full power and the pull key close a loop on its axis.
+- [x] Every type that can fly a loop also flies it from cruising speed after a run-up; the wing stays within 12 deg at the top.
+- [x] Power 0 cuts the engine: the propeller slows down, stops and brakes; the lever starts it again. Held level the aircraft loses speed at once.
+- [x] Standing blades, start, arcs and disc can be told apart from the camera behind the tail at 30 pictures a second.
+- [x] 530 of 530 cases of the owner's specification pass; the full version flies bit for bit as before (27 mission hashes).
+- [x] Films of loop, glide and propeller, flown with key events in the training mission, are part of the delivery.
+- [ ] The owner flies it and accepts the physics.

@@ -21,6 +21,8 @@ const PLATE_DRAG: float = 1.7
 ## Downwash at the tail as a share of the angle of the wing.
 const DOWNWASH: float = 0.38
 const TAIL_SLOPE: float = 3.8
+## Share of the top speed at which the regulator of a turbine begins to take fuel away.
+const REGULATOR: float = 0.72
 const FIN_SLOPE: float = 3.0
 
 var mass: float
@@ -62,6 +64,9 @@ var body_turn: float
 var inertia: Vector3
 ## Full power as a thrust (N) at the top speed.
 var top_thrust: float
+## Power of all piston engines, W, and thrust of all turbines at low speed, N.
+var engine_power: float
+var static_thrust: float
 
 
 ## `shape` = `profile.airframe(...)`.
@@ -78,6 +83,8 @@ func _init(def: AircraftDef, shape: AirframeDef, profile: FlightProfileDef) -> v
 	corner_speed = def.cruise_speed
 	load_limit = 0.5 * SEA_LEVEL_DENSITY * corner_speed * corner_speed * area * profile.lift_max / (mass * GRAVITY)
 	top_thrust = level_drag(def.max_speed)
+	engine_power = profile.power_loading * mass
+	static_thrust = maxf(profile.thrust_loading * mass * GRAVITY, top_thrust)
 	pitch_stiffness = -profile.pitch_by_attack * area * chord
 	var arm: float = shape.tail_arm
 	tail_lift = -profile.pitch_damping * area * chord * chord / (2.0 * arm * arm)
@@ -134,6 +141,8 @@ func level_drag(speed: float) -> float:
 	return q * (parasite + induced * lift * lift)
 
 
-## Full thrust of a turbine at `speed` as a share of that at the top speed: it falls a little with the ram drag.
-func jet_shape(speed: float, top_speed: float) -> float:
-	return maxf(0.6, 1.0 - 0.08 * speed / top_speed) / 0.92
+## Full thrust of the turbines at `speed`, N. Near the top speed of the airframe the regulator takes fuel away, so that
+## the thrust there is what holds the top speed; beyond it only the ram drag is left.
+func turbine_thrust(speed: float, top_speed: float) -> float:
+	var share: float = speed / top_speed
+	return lerpf(static_thrust, top_thrust, smoothstep(REGULATOR, 1.0, share)) * clampf(2.0 - share, 0.3, 1.0)

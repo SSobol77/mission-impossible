@@ -32,7 +32,11 @@ M. Selig, "Modeling Full-Envelope Aerodynamics of Small UAVs in Realtime", AIAA 
 - a propeller is one blade element at 75 % of the radius; a jet is an idle, a lag and a windmill, not a compressor map;
 - speeds are those of the game sheet and of the owner's specification: the Mustang flies 331 km/h at most, the real one about 700;
 - AI aircraft are a point mass with real limits of turn, speed and climb; the change between height bands is a curve, not a flown manoeuvre;
-- the moments of inertia come from statistics of built aircraft, not from the specification (§8).
+- the moments of inertia come from statistics of built aircraft, not from the specification (§8);
+- torque, P-factor, swirl and gyroscopic moment of a single propeller reach the airframe with 4 % of their size (`SegmentDynamics.SIDE_EFFECTS`), so that a loop
+  flown with the stick alone stays on its axis; all of it would need the rudder all the time;
+- power by weight of the engines comes from the role of the aircraft (330 W/kg, bombers 190; jets 0.5 and 0.28 of their weight), not from the specification, which names none;
+- lever at the idle stop cuts the engine off; a real one would go on idling there.
 
 **Rework (M8-86, owner decision 2026-12-29 22:04).** The owner flew the model of M8-84 and refused it: the aircraft fell to a side at the top of a loop, the
 power did not begin at nothing, the engine could not be stopped, the propeller turned the same at every speed, and the turns of the game were still there.
@@ -43,7 +47,20 @@ Causes of the fall at the top of a loop, all three faults of the model and not o
 1. The side force of the propeller disc (P-factor) grew without a limit with the angle of attack and turned the nose. It is capped now (`CROSS_FLOW`).
 2. The wing gave up at once and one half before the other. The flow separates over a range of angles now (`stall_width_deg`, 9 to 16 deg by type), the lift moves aft with it
    (`STALL_SHIFT`), so that the nose drops instead of a wing.
-3. The end of the way of a key, mouse or gamepad was full elevator, deep in the stall. It is 62 % now (`ControlIntent.PULL_BY_HAND`), all of it with the pedals.
+3. The end of the way of a key, mouse or gamepad was full elevator, deep in the stall. It was 62 % then, 50 % since M8-87 (`ControlIntent.PULL_BY_HAND`), all of it with the pedals.
+
+**Second rework (M8-87, owner decision 2026-12-30 00:40).** The owner flew M8-86 in the training mission: no loop even at full power, no visible propeller, no loss of
+speed without power. All three were true. The tests had begun the loop at top speed; the mission begins at 230 km/h and 54 % power, and the player has only keys.
+
+1. **Thrust.** The power had been derived from the drag at top speed, about 120 W/kg. Full power brought 5 km/h in 5 s. It comes from the profile now (`power_loading`);
+   a coarse stop of the blades and a limiter of the revolutions keep the top speed. Full thrust at 240 km/h: 9.4 kN instead of 4.9 kN.
+2. **Fall to a side.** The side effects of the propeller added up over the 15 s of a slow loop to more than 90 deg. They are damped (see above), and a held key pulls 50 % instead of
+   62 % of the elevator, below the critical angle.
+3. **No power.** The propeller went on turning at 400 rpm with 120 N of drag. The lever at its stop cuts the engine now, the compression stops the blades within about 6 s, and they
+   brake with 650 to 850 N. A trimmed aircraft whose nose nobody holds lowers it and trades height for speed; held level it loses 14 % of its speed in 6 s.
+4. **Picture.** 66 deg of blade way between two pictures at 30 per second looked like a standing propeller (`PropellerVisual`, §3).
+
+Since then the same flights are repeated with real key events in the real mission: `tools/capture_keys.tscn`.
 
 ## 2. Layers
 
@@ -76,13 +93,17 @@ speed of the sheet against the drag. A change of a speed in the sheet therefore 
 
 | Part | Model |
 |---|---|
-| Lever | 0 to 100 % power. 0 = idle: the engine turns and gives no useful thrust |
+| Lever | 0 to 100 % power. At 0 the engine is cut off, off the stop the starter turns it again (`follow_lever`); key I goes before the lever |
+| Power | `power_loading`, `thrust_loading` of the profile; blades sized for cruising speed. At top speed coarse stop and limiter leave the thrust that holds it |
 | Blades | lift and drag from their own angle of attack, with inflow of the disc; they stall like a wing |
 | Governor | holds the revolutions that belong to the lever by turning the blades; a fixed propeller has none |
 | Revolutions | torque of the engine minus torque of the blades and friction, over the moment of inertia of the shaft |
-| Engine off | the wind turns the propeller, faster in a dive; it brakes. With several engines the blades feather |
+| Engine off | the compression stops the propeller, which brakes across the wind; a dive turns it again. With several engines the blades feather |
 | Start | about 1.6 s with the starter (jet 3.5 s), then the power of the lever |
 | Effects on the aircraft | torque on the body, gyroscopic moment, slipstream on tail and rudder, side force of the disc |
+
+**On the screen** (`PropellerVisual`): blades as they are up to 120 rpm, above that arcs as an open shutter sees them. Their width follows the real revolutions, their
+turning stays below 3.4 per second, so that 30 pictures a second never show it backwards. Standing blades can be seen.
 
 Without power every aircraft glides 5.5 to 10.2 m for a metre of height.
 
@@ -136,7 +157,7 @@ The dead zone of the two axes of a stick is one circle, so that a small diagonal
 both. Damaged values (not finite) count as zero. The mouse always flies with the assistant and has its own virtual stick. Touch is not concerned.
 
 Example of the specification for a single axis:
-`d` 3 %, `e` 35 %, half way gives 35.5 %. Keys ramp up and return with the setting "smoothness of the controls". The end of the way pulls 62 % of
+`d` 3 %, `e` 35 %, half way gives 35.5 %. Keys ramp up and return with the setting "smoothness of the controls". The end of the way pulls 50 % of
 the elevator (§4); together with the rudder it pulls all the way, which stalls the wing and starts a spin. A third axis is taken for the twist of a flight stick once it was seen near its middle.
 
 **Engine:** `+` and `-` (or the lever of a stick) set the power between 0 and 100 %, key `I` (`InputActions.ENGINE`, button 11 of a flight stick) stops and starts
@@ -150,7 +171,7 @@ the engines. A gamepad has no button left for it.
 |---|---|
 | Not a number in the state | restart in level flight, error in the log |
 | Damaged packet of a duel | range checks in `AircraftNetState.read`, clamps in `set_motion` |
-| Games with different physics meet | protocol version with bit `0x80`: they refuse each other (docs/12 §4) |
+| Games with different physics meet | protocol version with bits `0x80`, `0x40` (no helpers) and `0x20` (M8-87): they refuse each other (docs/12 §4) |
 | Assistant stalls the wing | the angle it asks for ends at 88 % of the critical one; after a stall it lowers the nose first |
 | New aircraft without an airframe | it keeps the flight of M8-78 |
 
@@ -167,17 +188,16 @@ godot --headless --path . -s tools/flight_report.gd -- [--aircraft blue_fighter_
 | Hands off, 20 s | height within 30 m, speed within 7 %, bank below 6 deg |
 | Ailerons, elevator, rudder | roll, turn (5 to 45 deg/s), slip and the bank that follows; load factor 0.6 to 1.15 of the limit of the wing |
 | Stick released | the roll ends |
-| Loop from top speed, stick back, feet off the pedals | the circle closes; wing at the top within 12 deg, axis turned by less than 14 deg (19 of 30 types; bombers and the other heavy or slow ones have no power for a loop) |
-| Lever at zero | 0 % power |
+| Loop from top speed, and from cruising speed after 8 s of full power; stick back, feet off the pedals | the circle closes; wing at the top within 12 deg, axis turned by less than 14 deg (19 of 30 types; bombers and the other heavy or slow ones have no power for a loop) |
+| Lever at zero | 0 % power; held level 5 to 45 % of the speed are gone after 6 s; the propeller of a single engine stands or turns below 400 rpm after 12 s |
 | Engine off | the propeller brakes; glide 4 to 25 m for a metre of height, above the stalling speed |
 | Engine on again | runs within 8 s, power of before within 5 % |
-| Revolutions | full power above idle; without engine, faster at a higher speed |
+| Revolutions | full power above idle; without engine standing when slow, turning in a dive |
 | Stall and spin | separated flow, rotation to the side of the rudder, recovery within 5 s and 700 m |
 | Trim wheel, mass + 20 %, balance 5 % ahead, 1600 m of height | each moves the aircraft as it should |
 | Half the time step | place after 6 s of figures within 8 m |
 
-**Result of 2026-12-29:** 856 values of 30 aircraft, 0 out of range. In a loop flown without rudder the wing tilts by up to 7 deg and the axis turns by up to 8 deg: that is the torque of the
-propeller, and the rudder corrects it.
+**Result of 2026-12-30:** 1007 values of 30 aircraft, 0 out of range.
 
 `--csv` writes telemetry of every tick (`FlightValidation.COLUMNS`: time, step, mass, place, attitude, airspeed, angles, rates, raw stick, surfaces, load, power,
 separated flow). The ranges check the model against the sheet of the game, **not** against measurements of real aircraft or of IL-2.
@@ -213,7 +233,8 @@ Runs the 530 cases of the specification (F01 to F16 for 30 aircraft, S01 to S10 
 versions), `results.json`, `results.csv`, `junit.xml`. A case without a result is UNDECIDED, never passed. Exit code 0 all passed, 1 failed, 2 blocked or
 undecided, 3 the tool failed. The reference numbers come from the specification; they are figures of the game, not measurements of real aircraft.
 
-**Result of 2026-12-29:** 530 PASS, 0 FAIL, 0 BLOCKED, 0 UNDECIDED.
+**Result of 2026-12-30:** 530 PASS, 0 FAIL, 0 BLOCKED, 0 UNDECIDED. Since M8-87 the test pilot of F03 and S07 keeps the engine off its idle stop and holds the stall for 8 s
+instead of 4 s; the criteria are the same.
 
 **Changed criterion (owner decision 2026-12-29):** F02 (top speed) flies 180 s instead of the 90 s of the specification. After 90 s six aircraft (Scout T3, Fighter T2 and T3 of both
 clans) still gained speed, Blue Scout T3 114 of 126 m/s; it follows from mass and thrust in the specification itself. Range (5 %) and limit of the acceleration are unchanged.
