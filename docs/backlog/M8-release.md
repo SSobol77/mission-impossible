@@ -1268,3 +1268,18 @@ it raises its nose and climbs by itself. It has to fly level. Slim version on co
 - [x] The loop with a held key, the glide with the engine off and the 530 cases of the owner's specification are unchanged.
 - [x] The full version flies bit for bit as before (27 mission hashes).
 - [ ] The owner flies it and accepts it.
+
+## [M8-93] Slim version: a roll along the path with the aileron key
+labels: type:feature, area:flight, prio:P1, size:M
+depends: M8-92
+
+**Scope:** Owner report 2026-12-30 13:51: a roll cannot be flown, the aircraft falls down although it flies straight. With the aileron key alone it has to roll along its path.
+Forces and moments stay as accepted. Slim version on computers only; the full version and Android stay as they are.
+
+**Acceptance criteria**
+- [x] With the aileron key alone every fighter and scout comes out of a full roll level, at most 40 m lower from 230 km/h and 20 m at full power, to both sides (30 aircraft).
+- [x] Bombers and the Condor lose height but come back to level flight by themselves.
+- [x] Two rolls in a row and a roll in a climb work; a small bank does not raise the nose.
+- [x] A held pull, the loop, the glide and the 530 cases of the owner's specification are unchanged.
+- [x] The full version flies bit for bit as before (27 mission hashes).
+- [ ] The owner flies it and accepts it.

@@ -168,7 +168,23 @@ right for an aircraft whose pilot never touches the trim, but nobody flies so. N
 - **Engine off or lever at its stop:** no such trim, the accepted glide (M8-88). The trim wheel (PageUp, PageDown) adds to it.
 
 It moves the elevator only, within its travel and rate; forces and moments are untouched. It follows from the state, so snapshots carry nothing new; duels between games with and without
-it are refused (`SEGMENT_REVISION` 2). The test stand measures the bare airframe (`has_fixed_trim`). Verification: `tests/unit/flight/test_level_trim.gd`, all 30 aircraft.
+it are refused (`SEGMENT_REVISION`). The test stand measures the bare airframe (`has_fixed_trim`). Verification: `tests/unit/flight/test_level_trim.gd`, all 30 aircraft.
+
+### 4.3 Roll with the ailerons alone (M8-93, owner decision 2026-12-30 13:51)
+
+A real pilot who rolls also works the stick: a little pull before the edge, a push on the back, a pull on the way out. With one aileron key the elevator stayed neutral, the wing pulled
+towards the ground as soon as the aircraft was on its back, and the roll ended 27 deg nose down, for a bomber in the ground. The trim of §4.2 now does this work with the same elevator
+(`RollPath` tells the way, `SegmentDynamics._elevator_in_roll` moves the elevator), as long as an engine runs and the pilot neither pulls nor pushes:
+
+- **When:** from 15 % of the highest roll rate, entirely from 40 %. Any pull or push beyond 10 % of the way belongs to the pilot at once, so barrel rolls and the loop are unchanged.
+- **What:** the lift that brings the path back to its direction before the roll, as far as the wing can give it in this position, at most 0.85 of the critical angle. On edge a wing carries
+  nothing, so it carries more before and after, and until the aircraft is on its back the path aims slightly higher. Below about 15 deg of bank nothing of this happens.
+- **Rudder:** without pedals pressed it only damps the yaw. **Afterwards** the trim leads back to the old climb angle within 3 s. **Let go upside down** the aircraft is carried on its back.
+- **Limit:** only the elevator and rudder move, within travel and rate. Speed and roll rate decide the result. From cruising speed (230 km/h) fighters and scouts lose at most 40 m until
+  they fly level again, at full power 20 m at most. Bombers and the Condor need 6 to 10 s for a roll and lose up to 160 m from a slow start; that is their nature, and the path still comes
+  back to level by itself.
+
+The remembered direction is no part of a snapshot: both sides of a duel compute it from the same stick. Verification: `tests/unit/flight/test_straight_roll.gd`, all 30 aircraft.
 
 Not a helper and still there: aim assist and automatic fire of the guns (own settings), the smoothing of keys, and the rule of the pull: the end of the way of every device
 pulls 62 % of the elevator (`ControlIntent.PULL_BY_HAND`), with the pedals pressed all of it. No device pushes back as a real stick does; without the rule every loop ends in a stall.
