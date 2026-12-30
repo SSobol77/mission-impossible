@@ -1350,4 +1350,18 @@ Slim version on computers only; the full version and Android stay as they are.
 - [x] Streets of villages and towns are curved, houses stand along them, no house stands on a road or on rails (test).
 - [x] Every bridge keeps its two ramps; railways have bridges of their own (test).
 - [x] A mission and its replay are equal (every mission); the full version flies bit for bit as before (27 mission hashes).
+- [x] The owner flies it and accepts it (2026-12-30: "jest dobrze").
+
+## [M8-98] Slim version: the generated land in the dogfight and in the test flight
+labels: type:feature, area:mission, prio:P1, size:M
+depends: M8-97
+
+**Scope:** Owner 2026-12-30 19:37: the land that goes on around the maps, with its roads, railway, woods, settlements and camps, also in the dogfight on each of its three maps and in the
+test flight. Slim version on computers only; the full version, Android and duels stay as they are. Contract: docs/18-wide-land.md §7.
+
+**Acceptance criteria**
+- [x] Border Fields, Green Plateau and Death Valley go on for 20 km from the middle of the map; so does the test flight (test for each).
+- [x] The roads of the Border Fields run on into the land; none ends at the border of the map.
+- [x] A dogfight goes on beyond the map: enemies that see nobody patrol where the player is, and destroyed ones come back ahead of the player (test).
+- [x] The full version and duels keep their small maps (test).
 - [ ] The owner flies it and accepts it.

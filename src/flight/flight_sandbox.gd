@@ -14,6 +14,8 @@ extends Node3D
 const DEMO_SECONDS: int = 600
 
 @export var map_scene: PackedScene
+## Taken instead of `map_scene` where the land goes on around the map (slim version, M8-98).
+@export_file("*.tscn") var wide_map_path: String = ""
 @export var start_position: Vector2 = Vector2(0.0, 1200.0)
 @export_range(0.0, 360.0) var start_heading: float = 0.0
 @export var use_device_input: bool = true
@@ -39,6 +41,8 @@ var _requested_source: InputSource
 
 
 func _ready() -> void:
+	if wide_map_path != "" and SlimBuild.has_wide_land():
+		map_scene = load(wide_map_path)
 	if map_scene != null:
 		map = map_scene.instantiate()
 		add_child(map)

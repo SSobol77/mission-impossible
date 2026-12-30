@@ -9,6 +9,7 @@ id = &"border_fields"
 name_key = "MAP_BORDER_FIELDS"
 picture = ExtResource("2_picture")
 map_path = "res://content/missions/test_flight/map.tscn"
+wide_map_path = "res://content/missions/m00/map.tscn"
 player_spawn = Vector2(0, 1200)
 player_heading = 0.0
 enemy_spawn = Vector2(0, -900)

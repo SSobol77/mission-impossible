@@ -1,4 +1,4 @@
-# 18. Generated land of the slim version (M8-96, M8-97)
+# 18. Generated land of the slim version (M8-96 to M8-98)
 
 Scope: `SlimBuild.has_wide_land()`, the slim version on computers. The full version, Android and duels keep their maps and stay bit for bit as they are.
 A mission map (6 x 6 km drawn, 4 x 4 km of missions) stands unchanged in the middle of 40 x 40 km that are worked out while the aircraft flies. What is stored: one picture per biome,
@@ -89,3 +89,12 @@ python3 tools/gen_railway_models.py [--check]                       # station, c
 PROBE_OUT=/tmp/land xvfb-run -a godot --rendering-driver opengl3 --resolution 1280x720 --path . res://tools/probe_wide_land.tscn -- --slim   # pictures and cost
 KEYS_START="-3500,-420,268" KEYS="1+Equal" ... res://tools/capture_keys.tscn -- --slim   # a flight that starts far out
 ```
+
+## 7. Dogfight and test flight
+
+Both are a `FlightSandbox`, so the land goes on around their maps as around those of the missions. Green Plateau and Death Valley are drawn from the maps of the dogfight itself. The Border
+Fields of the full version (`content/missions/test_flight/map.tscn`) have no roads that could go on: the slim version takes the map of M00 there, the same ground with the roads, farms and
+the airfield of the campaign (`SkirmishMapDef.wide_map_path`, `FlightSandbox.wide_map_path`). Duels always take `SkirmishMapDef.map_path`.
+
+A dogfight follows the player: more than 3000 m from the middle of the map the enemies patrol where the player is, and a destroyed one comes back as far ahead of the player as the two sides
+stand apart at the start (`DogfightDirector.return_place`). The camps of §5 stand in the land of both modes and shoot.

@@ -4,5 +4,6 @@
 [ext_resource type="PackedScene" path="res://src/ui/sandbox/combat_hud.tscn" id="2_hud"]
 
 [node name="TestFlight" instance=ExtResource("1_sandbox")]
+wide_map_path = "res://content/missions/m00/map.tscn"
 
 [node name="CombatHud" parent="." instance=ExtResource("2_hud")]

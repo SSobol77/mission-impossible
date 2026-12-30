@@ -7,9 +7,14 @@
 ## "Up@75" waits after its second until the aircraft flies 75 m/s. KEYS_MISSION = id of the mission (m00),
 ## KEYS_AIRCRAFT = id (that of the mission), KEYS_VIEW = behind, above or pilot.
 ## KEYS_START="x,z,heading" begins elsewhere, to film a place far from the map (M8-96).
+## KEYS_SCENE = flight (test flight) or dogfight (KEYS_MAP = id of its map, KEYS_FIGHTERS) instead of a mission (M8-98).
 extends Node
 
-const SCENE: String = "res://src/mission/mission_sandbox.tscn"
+const SCENES: Dictionary[String, String] = {
+	"mission": "res://src/mission/mission_sandbox.tscn",
+	"flight": "res://src/mission/test_flight.tscn",
+	"dogfight": "res://src/mission/dogfight_sandbox.tscn",
+}
 const START_S: float = 0.5
 const LOG_S: float = 0.25
 
@@ -27,6 +32,9 @@ func _ready() -> void:
 	var aircraft: String = _environment("KEYS_AIRCRAFT", "")
 	if aircraft != "":
 		params[MissionController.AIRCRAFT_KEY] = "res://content/aircraft/%s.tres" % aircraft
+	params[DogfightDirector.PARAMS_KEY] = {
+		"map": _environment("KEYS_MAP", ""), "fighters": _environment("KEYS_FIGHTERS", "3").to_int()
+	}
 	SceneRouter.current_params = params
 	_seconds = _environment("KEYS_SECONDS", "30").to_float()
 	for word: String in _environment("KEYS", "").split(" ", false):
@@ -34,7 +42,7 @@ func _ready() -> void:
 		var parts: PackedStringArray = word.split("+" if press else "-")
 		var key: PackedStringArray = parts[1].split("@")
 		_events.append(PackedStringArray([parts[0], "+" if press else "-", key[0], key[1] if key.size() > 1 else "0"]))
-	_sandbox = (load(SCENE) as PackedScene).instantiate()
+	_sandbox = (load(SCENES[_environment("KEYS_SCENE", "mission")]) as PackedScene).instantiate()
 	add_child(_sandbox)
 	var start: PackedFloat64Array = _environment("KEYS_START", "").split_floats(",", false)
 	if start.size() == 3:

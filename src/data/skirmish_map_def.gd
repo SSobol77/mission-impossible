@@ -10,6 +10,9 @@ extends Resource
 ## Small picture for the setup page.
 @export var picture: Texture2D
 @export_file("*.tscn") var map_path: String = ""
+## The same ground with the roads that go on beyond its border, for the slim version with its generated land (M8-98);
+## empty where `map_path` has them itself.
+@export_file("*.tscn") var wide_map_path: String = ""
 @export var player_spawn: Vector2 = Vector2(0.0, 1200.0)
 @export_range(0.0, 360.0) var player_heading: float = 0.0
 ## First enemy spawn (XZ).
@@ -29,4 +32,11 @@ func validate() -> PackedStringArray:
 		errors.append("picture is required")
 	if not ResourceLoader.exists(map_path, "PackedScene"):
 		errors.append("map_path does not name a scene: %s" % map_path)
+	if wide_map_path != "" and not ResourceLoader.exists(wide_map_path, "PackedScene"):
+		errors.append("wide_map_path does not name a scene: %s" % wide_map_path)
 	return errors
+
+
+## The scene of a dogfight here. Duels always take `map_path`.
+func scene_path() -> String:
+	return wide_map_path if wide_map_path != "" and SlimBuild.has_wide_land() else map_path
