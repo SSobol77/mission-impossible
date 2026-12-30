@@ -53,6 +53,8 @@ const PATH: String = "res://content/terrain/%s.tres"
 ## Where roads of the authored map leave it.
 @export var road_ends: PackedVector2Array = PackedVector2Array()
 @export var rail_ends: PackedVector2Array = PackedVector2Array()
+## Roads, railways and bridges of the land, planned by tools/gen_wide_roads.gd.
+@export var roads: WideRoadsDef
 
 @export_group("Look")
 @export var picture: Texture2D
@@ -86,6 +88,10 @@ func validate() -> PackedStringArray:
 		errors.append_array(rim.validate())
 	if picture == null or houses.is_empty() or camp.is_empty() or trees.is_empty():
 		errors.append("picture, houses, camp and trees are required")
+	if roads == null:
+		errors.append("roads are required (tools/gen_wide_roads.gd)")
+	else:
+		errors.append_array(roads.validate())
 	var total: float = 0.0
 	for share: float in place_shares:
 		total += share

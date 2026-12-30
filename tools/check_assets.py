@@ -45,6 +45,7 @@ TRI_BUDGETS: list[tuple[str, int]] = [
     ("ground/vehicles/", 6000),  # M8-65; far models: VEHICLE_FAR_BUDGET
     ("ground/", 1500),
     ("weapons/", 300),
+    ("env/wide/railway/", 700),  # merged into one mesh per station
     ("env/", 300),  # props; landmarks and terrain overridden below
 ]
 TRI_OVERRIDES: list[tuple[str, int]] = [("/landmarks/", 8000), ("/terrain/", 8000)]

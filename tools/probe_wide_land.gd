@@ -7,6 +7,7 @@
 extends Node3D
 
 const DEFAULT_MAP: String = "res://content/missions/m00/map.tscn"
+const CHART_M: float = 25.0
 const FLIGHT: String = "0,450,0,45,-8;2600,450,-2600,45,-8;4200,450,-4200,45,-8;9000,900,-9000,45,-12"
 
 var _land: WideLand
@@ -114,15 +115,16 @@ func _shoot() -> void:
 		number += 1
 
 
-## The whole land from above: relief shading, water, woods, roads and places, 50 m per pixel.
+## The land from above: relief shading, water, woods, roads (yellow), streets, railways (black), stations and places;
+## 25 m per pixel.
 func _chart(out: String) -> void:
-	var side: int = 880
+	var side: int = 1680
 	var image: Image = Image.create_empty(side, side, false, Image.FORMAT_RGB8)
 	var ground: WideGround = _land.ground
 	for j: int in side:
 		for i: int in side:
-			var x: float = (i - side / 2) * 50.0
-			var z: float = (j - side / 2) * 50.0
+			var x: float = (i - side / 2) * CHART_M
+			var z: float = (j - side / 2) * CHART_M
 			var near: Array[WidePlaces.Place] = ground.places.near(Rect2(x, z, 0.0, 0.0))
 			var height: float = ground.node_height(x, z, near)
 			var wet: float = ground.water(x, z, near)
@@ -133,15 +135,20 @@ func _chart(out: String) -> void:
 			tone = tone.lightened(clampf(-slope * 0.02, 0.0, 0.5)).darkened(clampf(slope * 0.02, 0.0, 0.6))
 			image.set_pixel(i, j, Color(0.1, 0.3, 0.6) if wet > 0.0 else tone)
 	for road: WidePlaces.Road in ground.places.roads:
-		for at: Vector2 in road.points:
-			_dot(image, at, Color(0.95, 0.85, 0.5), 1)
+		var ink: Color = Color.BLACK if road.kind == WidePlaces.RoadKind.RAIL else Color(1.0, 0.9, 0.4)
+		for i: int in road.points.size() - 1:
+			var steps: int = ceili(road.points[i].distance_to(road.points[i + 1]) / (CHART_M * 0.6))
+			for k: int in steps:
+				_dot(image, road.points[i].lerp(road.points[i + 1], float(k) / steps), ink, 1)
 	for place: WidePlaces.Place in ground.places.places:
 		_dot(image, place.at, Color.from_hsv(place.kind / 6.0, 0.9, 1.0), 4)
+	for station: Vector3 in ground.places.stations.values():
+		_dot(image, Vector2(station.x, station.y), Color.WHITE, 4)
 	for bridge: WidePlaces.Bridge in ground.places.bridges:
-		_dot(image, Vector2(bridge.at.x, bridge.at.z), Color.BLACK, 3)
+		_dot(image, Vector2(bridge.at.x, bridge.at.z), Color.RED, 4)
 	image.save_png(out)
 
 
 static func _dot(image: Image, at: Vector2, color: Color, size: int) -> void:
-	var middle: Vector2i = Vector2i((at / 50.0).round()) + image.get_size() / 2
+	var middle: Vector2i = Vector2i((at / CHART_M).round()) + image.get_size() / 2
 	image.fill_rect(Rect2i(middle - Vector2i.ONE * (size / 2), Vector2i.ONE * size), color)

@@ -58,7 +58,7 @@ func _init(p_def: WideLandDef, core: TerrainFloorDef) -> void:
 	heights = def.rim.heights
 	_summit = 2000.0
 	places = WidePlaces.new(self)
-	places.connect_places(self)
+	places.lay_roads(self)
 
 
 func _noise(offset: int, width: float, octaves: int) -> FastNoiseLite:
@@ -261,9 +261,19 @@ func _canal(x: float, z: float) -> float:
 	var mouth: float = def.river_spacing + _bend(def.canal_end.y + RIVER_SHIFT)
 	var at: float = clampf(x, def.canal_end.x, mouth)
 	var out: float = at - def.canal_end.x
-	var middle: float = def.canal_end.y + 90.0 * smoothstep(0.0, 900.0, out) * sin(out / 700.0)
 	# Inside the map its bed is dry: the water rises behind the border.
-	return CANAL_HALF_WIDTH * smoothstep(40.0, 600.0, out) - Vector2(x, z).distance_to(Vector2(at, middle))
+	return CANAL_HALF_WIDTH * smoothstep(40.0, 600.0, out) - Vector2(x, z).distance_to(Vector2(at, canal_middle(at)))
+
+
+func canal_middle(x: float) -> float:
+	var out: float = x - def.canal_end.x
+	return def.canal_end.y + 90.0 * smoothstep(0.0, 900.0, out) * sin(out / 700.0)
+
+
+## Middle of river `number` where it has come `along` its way, metres.
+func river_middle(number: int, along: float) -> Vector2:
+	var across: float = number * def.river_spacing + _bend(along + number * RIVER_SHIFT)
+	return Vector2(along, across) if def.river_along_x else Vector2(across, along)
 
 
 static func _bend(at: float) -> float:
@@ -328,7 +338,7 @@ static func _far_coast(z: float) -> float:
 ## Height of what wheels stand on: the deck or the ramp of a bridge, else the ground.
 func road_height(x: float, z: float) -> float:
 	for bridge: WidePlaces.Bridge in places.bridges:
-		if absf(bridge.at.x - x) < WidePlaces.RAMP_END and absf(bridge.at.z - z) < WidePlaces.RAMP_END:
+		if absf(bridge.at.x - x) < bridge.ramp_end and absf(bridge.at.z - z) < bridge.ramp_end:
 			var deck: float = bridge.height_at(Vector2(x, z))
 			if deck > -INF:
 				return deck

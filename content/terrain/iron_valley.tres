@@ -21,6 +21,7 @@
 [ext_resource type="PackedScene" path="res://assets/env/red_citadel/props/env_neu_citadel_fuel_drums.glb" id="19_w"]
 [ext_resource type="PackedScene" path="res://assets/env/ash_coast/props/env_neu_ash_sandbags.glb" id="20_w"]
 [ext_resource type="PackedScene" path="res://assets/env/border_skies/landmarks/env_neu_gate_bridge.glb" id="21_w"]
+[ext_resource type="Resource" path="res://content/terrain/roads/iron_valley.tres" id="roads"]
 
 [resource]
 script = ExtResource("1_w")
@@ -44,9 +45,10 @@ rail_ends = PackedVector2Array(2950, 380, -2950, 380)
 canal_end = Vector2(3000, -1227)
 canal_level = 15.0
 picture = ExtResource("3_w")
-wood_share = 0.27
+wood_share = 0.34
 trees = PackedInt32Array(2, 2, 0, 4, 7)
 rock_color = Color(0.33, 0.31, 0.29, 1)
 water_color = Color(0.1, 0.2, 0.24, 1)
 map_water_color = Color(0.1, 0.2, 0.24, 1)
 road_color = Color(0.4, 0.36, 0.3, 1)
+roads = ExtResource("roads")

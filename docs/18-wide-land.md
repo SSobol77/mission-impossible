@@ -1,8 +1,8 @@
-# 18. Generated land of the slim version (M8-96)
+# 18. Generated land of the slim version (M8-96, M8-97)
 
 Scope: `SlimBuild.has_wide_land()`, the slim version on computers. The full version, Android and duels keep their maps and stay bit for bit as they are.
-A mission map (6 x 6 km drawn, 4 x 4 km of missions) stands unchanged in the middle of 40 x 40 km that are worked out while the aircraft flies. Nothing of it is stored
-except one picture per biome and the heights of the map border.
+A mission map (6 x 6 km drawn, 4 x 4 km of missions) stands unchanged in the middle of 40 x 40 km that are worked out while the aircraft flies. What is stored: one picture per biome,
+the heights of the map border, and the plan of the roads and railways (0.25 to 0.5 MB of text per biome).
 
 ## 1. Invariants
 
@@ -11,10 +11,12 @@ except one picture per biome and the heights of the map border.
 | W1 | The land depends only on the terrain of the map: same map, same land, on every computer and in every replay | `test_wide_land`, record and replay in `smoke_missions -- --slim` |
 | W2 | Inside the map (+-3000 m) heights, targets, fire and spawns come from the map alone (`TerrainFloorDef.applies_at`) | `test_wide_land` |
 | W3 | At the border the land joins the map without a step: heights, roads, river, railway, canal | `test_wide_land` |
-| W4 | Every road and railway starts and ends at a settlement, a camp, a castle or a road of the map; none ends in the open | `test_wide_land` |
-| W5 | Every bridge has a ramp at both ends and lies in the axis of its road | `test_wide_land` |
+| W4 | Every road starts and ends at a settlement, a camp, a castle, a station, another road or a road of the map; every railway at a station, another railway or the railway of the map; none ends in the open | `test_wide_roads` |
+| W5 | Every bridge has a ramp at both ends and lies in the axis of its road or railway | `test_wide_roads` |
 | W6 | Vehicles of the land drive on roads only, or stand on the yard of a camp | `test_wide_forces` |
 | W7 | Only what the camera sees is drawn: chunks outside the frustum and behind hills are left out | Godot frustum and occlusion culling, §4 |
+| W9 | No road runs straight for a kilometre; roads keep to the valleys and the foot of the hills | `test_wide_roads` |
+| W10 | The stored plan belongs to this land (fingerprint of places, heights and border roads) | `test_wide_roads`, `gen_wide_roads.gd -- --check` |
 | W8 | The height that is drawn, the height that is flown into and the height under a wheel are the same function | `test_wide_land` |
 
 W6 is about the generated land. Vehicles of the missions follow the lanes of their maps (docs/05), which also lead over fields.
@@ -26,20 +28,35 @@ W6 is about the generated land. Vehicles of the missions follow the lanes of the
 | `WideLandDef`, `content/terrain/<biome>.tres` | hills, mountains, water, woods, colours; where the roads, rails and the canal of the map reach its border |
 | `content/terrain/rim/<biome>.tres` | heights of the map border, from `tools/gen_wide_rim.gd` |
 | `WideGround` | height, water and wood at any point; blends from the border over 1600 m |
-| `WidePlaces` | lakes, waterfalls, villages, towns, castles, camps on a 4 km lattice with jitter; roads, rails, bridges between them |
+| `WidePlaces` | lakes, waterfalls, villages, towns, castles, camps on a 4 km lattice with jitter; the roads, rails, bridges and stations of the plan |
+| `WideRoadsDef`, `content/terrain/roads/<biome>.tres` | the plan: lines, bridges, stations, level crossings, columns; from `tools/gen_wide_roads.gd` |
+| `tools/wide_road_graph.gd`, `tools/wide_road_planner.gd` | lattice, prices and search; what is joined with what. Tools only, not in the game |
+| `WideLayout` | what stands where: houses along the streets, camps, stations, crossings. `WideBuildings` draws it and `WideObstacles` hits it |
+| `WideRailway` | bed, sleepers, rails and sidings within 4 km; a train with an engine and 5 cars on each line. Drawing only: trains cannot be hit |
 | `WideChunk` | mesh, control picture, trees and occluder of one 2 x 2 km piece at one of four details; runs in worker threads |
 | `WideLand` | keeps the chunks around the aircraft, those in the direction of view first |
-| `WideBuildings`, `WideTracks` | houses, walls, bridges with towers; ramps, rails, the joints of the roads at the border |
+| `WideBuildings`, `WideTracks` | houses, walls, bridges with towers; ramps, the joints of the roads at the border |
 | `WideFloor`, `WideRelief`, `WideSurface`, `WideBed` | ground for flight, targets and wheels |
 | `WideObstacles` | houses, towers and bridges that an aircraft can hit |
 | `WideForces` | garrisons: 3 anti-aircraft guns, a depot, 3 parked tanks, a column of 5 between the camp and the next settlement |
 | `MovingMapPhoto` | the round map of the cockpit photographs the land around the aircraft again whenever it leaves the last picture |
 
-## 3. Roads
+## 3. Roads and railways
 
-A road is a Bezier curve between two places; bent alternatives are tried when it is steeper than 0.3 or runs through water. Where none fits, A* on a 200 m lattice looks for a way.
-A river is crossed at a right angle: 150 m of deck, 80 m of ramp on each side, 8 m above the water. A road end of the map without any neighbour gets a basin with a camp (`WideLandDef.basins`).
-Known limit: a few settlements high in the mountains have no road at all. They have no cut-off road either.
+They are planned once by a tool, not while the game loads: the search takes 30 to 180 s per biome.
+
+1. **Search.** A* on a lattice of 100 m whose points are shifted by noise, in 16 directions. Metres are the price; climbing, height above the valley and tight turns cost
+   extra, a road that exists already costs half. So a road follows the valley, goes around a hill at its foot and joins the others in a fork instead of a right angle.
+   Easy climb 10 %, dear up to 20 %. Settlements on two sides of a mountain get a pass road with serpentines when the way around is more than 2.2 times as long.
+2. **Shape.** Hermite curves through the points, then up to 62 m of wander with bends of about half a kilometre; not beside water, bridges and slopes above 22 %.
+3. **Water.** A river is crossed at a right angle: 150 m of deck, 80 m of ramp on each side (railway: 200 m), 8 m above the water.
+4. **Railway.** The same search with 4.5 % of easy climb and wide turns, between stations beside villages and towns. A track crosses a road at a wide angle on a level crossing with a keeper's
+   house. The bed evens out what is left of the climb.
+5. **Settlements.** A curved ring street and the roads that enter; houses stand along them and face them.
+6. **Avenues.** A tree every 17 m on both sides of a country road. In the woods a road needs none.
+
+A road end of the map without any neighbour gets a basin with a camp (`WideLandDef.basins`).
+Known limit: up to three stretches of 100 m per biome climb 36 to 42 %, on the only way to a lonely settlement in the mountains.
 
 ## 4. Detail and cost
 
@@ -52,8 +69,8 @@ Measured on the build machine (4 cores, software OpenGL):
 |---|---|
 | Ground and places when a mission starts | 0.2 to 0.65 s |
 | One chunk of the finest detail, worker thread | 50 to 190 ms |
-| Main thread per frame, 60 s of flight at 73 m/s | median 0.03 ms, 99 % below 0.7 ms, at most 3.2 ms |
-| Land in one view | 24 to 75 draw calls, 16,000 to 41,000 primitives |
+| Slowest frame of the main thread in each second, 50 s of flight at 73 m/s, no window | median 0.7 ms, at most 3.9 ms |
+| Land in one view | 17 to 109 draw calls, 15,000 to 104,000 primitives |
 | Occlusion | same pictures; saves 7 of 75 draw calls behind a mountain, nothing in open country |
 | Added to the package | 9 MB: pictures of six biomes (S3TC, 2 MB each on the graphics card), no meshes |
 
@@ -67,6 +84,8 @@ mission: beside the units of the mission they would rename those and break the r
 ```bash
 python3 tools/gen_wide_ground.py [--check]                          # ground pictures of the biomes
 godot --headless --path . -s tools/gen_wide_rim.gd [-- --check]     # heights of the map borders; run after changing a terrain
+godot --headless --path . -s tools/gen_wide_roads.gd [-- ash_coast ...] | -- --check   # roads and railways; run after changing a terrain, a rim or content/terrain/<biome>.tres
+python3 tools/gen_railway_models.py [--check]                       # station, crossing, train
 PROBE_OUT=/tmp/land xvfb-run -a godot --rendering-driver opengl3 --resolution 1280x720 --path . res://tools/probe_wide_land.tscn -- --slim   # pictures and cost
 KEYS_START="-3500,-420,268" KEYS="1+Equal" ... res://tools/capture_keys.tscn -- --slim   # a flight that starts far out
 ```

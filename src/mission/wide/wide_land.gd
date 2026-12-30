@@ -20,6 +20,11 @@ const HYSTERESIS: float = 350.0
 const BEHIND_M: float = 5000.0
 const MAX_JOBS: int = 3
 const TREE_VIEW_M: float = 2300.0
+## Distance between the trees of a wood, by quality tier.
+const TREE_STEP_M: PackedFloat32Array = [14.0, 10.5, 9.0]
+## Up to the first distance every tree of a tile is drawn; at the end of the view this share of them is left.
+const TREE_FULL_M: float = 800.0
+const TREE_FAR_SHARE: float = 0.45
 const HAZE_BLUE: float = 0.33
 const HALF_SIZE: float = 20000.0
 const SOFT_MARGIN: float = 400.0
@@ -37,6 +42,7 @@ var _ahead: Vector2 = Vector2.ZERO
 var _viewport: Viewport
 var _card: QuadMesh
 var _buildings: WideBuildings
+var _railway: WideRailway
 
 
 ## A chunk that is shown.
@@ -44,6 +50,7 @@ class Part:
 	extends RefCounted
 	var detail: WideChunk.Detail
 	var node: MeshInstance3D
+	var trees: Array[MultiMeshInstance3D] = []
 
 
 class Job:
@@ -88,6 +95,9 @@ func _ready() -> void:
 	var tracks: WideTracks = WideTracks.new(ground)
 	tracks.name = "Tracks"
 	add_child(tracks)
+	_railway = WideRailway.new(ground)
+	_railway.name = "Railway"
+	add_child(_railway)
 	# Mountains hide what stands behind them; the camera's own frustum already leaves out what is beside it.
 	_viewport = get_viewport()
 	_viewport.use_occlusion_culling = OS.get_environment("WIDE_NO_OCCLUSION") == ""
@@ -168,6 +178,8 @@ func prepare(point: Vector3) -> void:
 		_show(job.chunk)
 	_jobs.clear()
 	_buildings.update(point, true)
+	_railway.update(point, true)
+	_thin_woods(point)
 
 
 func _process(_delta: float) -> void:
@@ -195,6 +207,8 @@ func update_around(point: Vector3, ahead: Vector2 = Vector2.ZERO) -> void:
 			var shown: Part = _parts.get(at)
 			_start(at, _detail_for(at, point, shown))
 	_buildings.update(point)
+	_railway.update(point)
+	_thin_woods(point)
 
 
 ## Far plane of a camera that shows all of it, corners of the picture included.
@@ -258,7 +272,7 @@ func _detail_for(at: Vector2i, point: Vector3, shown: Part) -> WideChunk.Detail:
 
 func _start(at: Vector2i, detail: WideChunk.Detail) -> Job:
 	var job: Job = Job.new()
-	job.chunk = WideChunk.new(ground, at, detail)
+	job.chunk = WideChunk.new(ground, at, detail, TREE_STEP_M[_tier])
 	job.task = WorkerThreadPool.add_task(job.chunk.build, false, "wide land")
 	_jobs[at] = job
 	return job
@@ -275,14 +289,16 @@ func _show(chunk: WideChunk) -> void:
 	material.set_shader_parameter(&"control", ImageTexture.create_from_image(chunk.control))
 	material.set_shader_parameter(&"control_side", float(chunk.control.get_width()))
 	mesh.surface_set_material(0, material)
+	var part: Part = Part.new()
 	var node: MeshInstance3D = MeshInstance3D.new()
 	node.name = "Land_%d_%d" % [chunk.at.x, chunk.at.y]
 	node.mesh = mesh
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	node.position = Vector3(chunk.at.x - 0.5, 0.0, chunk.at.y - 0.5) * WideGround.CHUNK
-	for trees: PackedFloat32Array in chunk.trees:
-		if not trees.is_empty():
-			node.add_child(_trees(trees))
+	for i: int in chunk.trees.size():
+		if not chunk.trees[i].is_empty():
+			part.trees.append(_trees(chunk.trees[i], chunk.tree_middles[i]))
+			node.add_child(part.trees[-1])
 	if not chunk.hidden_by.is_empty():
 		var hills: ArrayOccluder3D = ArrayOccluder3D.new()
 		hills.set_arrays(chunk.hidden_by, chunk.hidden_by_indices)
@@ -290,7 +306,6 @@ func _show(chunk: WideChunk) -> void:
 		occluder.occluder = hills
 		node.add_child(occluder)
 	add_child(node)
-	var part: Part = Part.new()
 	part.detail = chunk.detail
 	part.node = node
 	_parts[chunk.at] = part
@@ -298,7 +313,7 @@ func _show(chunk: WideChunk) -> void:
 		ground.remember(chunk.at, chunk.nodes)
 
 
-func _trees(data: PackedFloat32Array) -> MultiMeshInstance3D:
+func _trees(data: PackedFloat32Array, middle: Vector3) -> MultiMeshInstance3D:
 	var multimesh: MultiMesh = MultiMesh.new()
 	multimesh.transform_format = MultiMesh.TRANSFORM_3D
 	multimesh.use_custom_data = true
@@ -308,8 +323,19 @@ func _trees(data: PackedFloat32Array) -> MultiMeshInstance3D:
 	var node: MultiMeshInstance3D = MultiMeshInstance3D.new()
 	node.multimesh = multimesh
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# The view range counts from here.
+	node.position = middle
 	node.visibility_range_end = TREE_VIEW_M
 	return node
+
+
+## Fewer trees in the tiles farther away, where they stand close together on the screen anyway.
+func _thin_woods(point: Vector3) -> void:
+	for part: Part in _parts.values():
+		for tile: MultiMeshInstance3D in part.trees:
+			var distance: float = point.distance_to(part.node.position + tile.position)
+			var share: float = lerpf(1.0, TREE_FAR_SHARE, smoothstep(TREE_FULL_M, TREE_VIEW_M, distance))
+			tile.multimesh.visible_instance_count = ceili(tile.multimesh.instance_count * share)
 
 
 func _remove(at: Vector2i) -> void:

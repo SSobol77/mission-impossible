@@ -195,17 +195,13 @@ func _on_ground(at: Vector2) -> Vector3:
 	return Vector3(at.x, _ground.road_height(at.x, at.y), at.y)
 
 
-## The way of the column of a camp: along the shortest of its roads to the next settlement, a turn there, and back into
-## the camp, always on the right-hand side. Empty for a camp without a road.
+## The way of the column of a camp: along its road to the next settlement, a turn there, and back into the camp, always
+## on the right-hand side. Empty for a camp without a road.
 func _patrol_of(place: WidePlaces.Place) -> PackedVector2Array:
 	var best: PackedVector2Array = PackedVector2Array()
-	for road: WidePlaces.Road in _ground.places.roads:
-		var points: PackedVector2Array = road.points.duplicate()
-		if points[points.size() - 1].distance_to(place.at) < 1.0:
-			points.reverse()
-		if points[0].distance_to(place.at) < 1.0 and not road.is_rail and not WideTracks._is_inside(points[-1]):
-			if best.is_empty() or points.size() < best.size():
-				best = points
+	for way: PackedVector2Array in _ground.def.roads.patrols if _ground.def.roads != null else []:
+		if way[0].distance_to(place.at) < 1.0:
+			best = way.duplicate()
 	var out: PackedVector2Array = PackedVector2Array()
 	for way: int in 2 if not best.is_empty() else 0:
 		for i: int in best.size():

@@ -1,16 +1,13 @@
 # SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
-## Villages, towns, castles, camps and bridges of the generated land (M8-96). All houses of a place become one mesh, so
-## a village costs one draw call; far away it is drawn from plain blocks with roofs. The layout of a place follows from
-## its seed alone: `layout_of` also tells what is solid there (`WideObstacles`).
+## Draws the villages, towns, castles, camps and bridges of the generated land (M8-96). All houses of a place become
+## one mesh, so a village costs one draw call; far away it is drawn from plain blocks with roofs. Railway stations and
+## level crossings (M8-97) are drawn the same way. `WideLayout` tells what stands where.
 class_name WideBuildings
 extends Node3D
 
 const NEAR_M: float = 1900.0
 const FAR_M: float = 6500.0
 const HYSTERESIS: float = 300.0
-const FLOATS: int = 6
-## Houses are drawn larger than life, or a village would be a few dots from the usual height.
-const HOUSE_SCALE: float = 1.45
 
 
 ## Triangles of one model, ready to be copied by a worker thread.
@@ -30,6 +27,8 @@ class Model:
 class Site:
 	extends RefCounted
 	var at: Vector2
+	## The settlement, or null when `items` are given.
+	var place: WidePlaces.Place
 	var items: PackedFloat32Array = PackedFloat32Array()
 	var node: Node3D
 	var task: int = -1
@@ -48,13 +47,19 @@ func _init(ground: WideGround) -> void:
 
 
 func _ready() -> void:
-	for scene: PackedScene in scenes_of(_ground.def):
+	for scene: PackedScene in WideLayout.scenes_of(_ground.def):
 		_models.append(_read(scene))
 	for place: WidePlaces.Place in _ground.places.places:
 		if place.is_settled():
-			_add_site(place.at, layout_of(_ground, place))
+			_add_site(place.at, PackedFloat32Array(), place)
 	for bridge: WidePlaces.Bridge in _ground.places.bridges:
-		_add_site(Vector2(bridge.at.x, bridge.at.z), bridge_item(_ground.def, bridge))
+		_add_site(Vector2(bridge.at.x, bridge.at.z), WideLayout.bridge_item(_ground.def, bridge))
+	for place: WidePlaces.Place in _ground.places.stations:
+		var station: Vector3 = _ground.places.stations[place]
+		_add_site(Vector2(station.x, station.y), WideLayout.station_items(_ground, place))
+	if _ground.def.roads != null:
+		for crossing: Vector4 in _ground.def.roads.crossings:
+			_add_site(Vector2(crossing.x, crossing.y), WideLayout.crossing_items(_ground, crossing))
 
 
 func _exit_tree() -> void:
@@ -64,114 +69,12 @@ func _exit_tree() -> void:
 			site.task = -1
 
 
-func _add_site(at: Vector2, items: PackedFloat32Array) -> void:
+func _add_site(at: Vector2, items: PackedFloat32Array, place: WidePlaces.Place = null) -> void:
 	var site: Site = Site.new()
 	site.at = at
 	site.items = items
+	site.place = place
 	_sites.append(site)
-
-
-## All models of a biome in the order of the numbers in a layout.
-static func scenes_of(def: WideLandDef) -> Array[PackedScene]:
-	var out: Array[PackedScene] = []
-	for list: Array[PackedScene] in [def.houses, def.yards, def.landmarks, def.camp]:
-		out.append_array(list)
-	if def.bridge != null:
-		out.append(def.bridge)
-	return out
-
-
-static func bridge_item(def: WideLandDef, bridge: WidePlaces.Bridge) -> PackedFloat32Array:
-	var model: int = def.houses.size() + def.yards.size() + def.landmarks.size() + def.camp.size()
-	var yaw: float = -bridge.turn + deg_to_rad(def.bridge_turn)
-	return PackedFloat32Array([model, bridge.at.x, bridge.at.y - def.bridge_deck, bridge.at.z, yaw, 1.0])
-
-
-## Buildings of a settlement: model, x, y, z, yaw, scale each.
-static func layout_of(ground: WideGround, place: WidePlaces.Place) -> PackedFloat32Array:
-	var def: WideLandDef = ground.def
-	var random: RandomNumberGenerator = RandomNumberGenerator.new()
-	random.seed = place.place_seed
-	var out: PackedFloat32Array = PackedFloat32Array()
-	var near: Array[WidePlaces.Place] = ground.places.near(Rect2(place.at, Vector2.ZERO))
-	match place.kind:
-		WidePlaces.Kind.CAMP:
-			_lay_camp(ground, place, near, random, out)
-		WidePlaces.Kind.CASTLE:
-			_put(
-				ground, near, out, def.houses.size() + def.yards.size() + def.landmarks.size() - 1, place.at, place.turn
-			)
-			_lay_street(ground, place, near, random, out, 235.0, 7)
-		WidePlaces.Kind.TOWN:
-			var centre: int = (
-				def.houses.size() + def.yards.size() + random.randi_range(0, maxi(def.landmarks.size() - 2, 0))
-			)
-			_put(ground, near, out, centre, place.at + Vector2(34.0, 30.0).rotated(place.turn), place.turn)
-			for side: float in [-190.0, -95.0, 0.0, 95.0, 190.0]:
-				_lay_street(ground, place, near, random, out, side, 12 if side == 0.0 else 9)
-		_:
-			_lay_street(ground, place, near, random, out, 0.0, 7 + random.randi_range(0, 3))
-			_lay_street(ground, place, near, random, out, 95.0 if random.randf() < 0.5 else -95.0, 5)
-	return out
-
-
-## Houses on both sides of a street, `side` metres beside the main one, with their yards behind them.
-static func _lay_street(
-	ground: WideGround,
-	place: WidePlaces.Place,
-	near: Array[WidePlaces.Place],
-	random: RandomNumberGenerator,
-	out: PackedFloat32Array,
-	side: float,
-	pairs: int
-) -> void:
-	var def: WideLandDef = ground.def
-	for i: int in pairs * 2:
-		if random.randf() < 0.12:
-			continue
-		var bank: float = 1.0 if i % 2 == 0 else -1.0
-		var along: float = (i / 2 - (pairs - 1) * 0.5) * 43.0 + random.randf_range(-4.0, 4.0)
-		var spot: Vector2 = Vector2(along, side + bank * random.randf_range(18.0, 25.0))
-		var yaw: float = place.turn + (0.0 if bank > 0.0 else PI) + random.randf_range(-0.09, 0.09)
-		var at: Vector2 = place.at + spot.rotated(place.turn)
-		if place.kind == WidePlaces.Kind.TOWN and absf(side) < 1.0 and at.distance_to(place.at) < 48.0:
-			continue
-		_put(ground, near, out, random.randi_range(0, def.houses.size() - 1), at, yaw, HOUSE_SCALE)
-		if not def.yards.is_empty() and random.randf() < 0.55:
-			var yard: Vector2 = spot + Vector2(random.randf_range(-9.0, 9.0), bank * random.randf_range(20.0, 32.0))
-			var model: int = def.houses.size() + random.randi_range(0, def.yards.size() - 1)
-			_put(ground, near, out, model, place.at + yard.rotated(place.turn), random.randf() * TAU, HOUSE_SCALE)
-
-
-## Two rows of buildings around an open yard; `WideForces` puts the vehicles and guns there.
-static func _lay_camp(
-	ground: WideGround,
-	place: WidePlaces.Place,
-	near: Array[WidePlaces.Place],
-	random: RandomNumberGenerator,
-	out: PackedFloat32Array
-) -> void:
-	var first: int = ground.def.houses.size() + ground.def.yards.size() + ground.def.landmarks.size()
-	var count: int = ground.def.camp.size()
-	for i: int in 12:
-		var bank: float = 1.0 if i % 2 == 0 else -1.0
-		var spot: Vector2 = Vector2((i / 2 - 2.5) * 31.0 + random.randf_range(-3.0, 3.0), bank * 46.0)
-		var yaw: float = place.turn + (0.0 if bank > 0.0 else PI)
-		_put(ground, near, out, first + i % count, place.at + spot.rotated(place.turn), yaw)
-
-
-static func _put(
-	ground: WideGround,
-	near: Array[WidePlaces.Place],
-	out: PackedFloat32Array,
-	model: int,
-	at: Vector2,
-	turn: float,
-	scale: float = 1.0
-) -> void:
-	if ground.water(at.x, at.y, near) > -14.0:
-		return
-	out.append_array([model, at.x, ground.drawn_height(at.x, at.y, near), at.y, -turn, scale])
 
 
 # --- Drawing -------------------------------------------------------------------------------------------------------
@@ -203,8 +106,10 @@ func _build(site: Site) -> void:
 	var middle: Vector3 = Vector3(site.at.x, 0.0, site.at.y)
 	site.close = _empty()
 	site.far = _empty()
-	for i: int in site.items.size() / FLOATS:
-		var from: int = i * FLOATS
+	if site.place != null:
+		site.items = WideLayout.layout_of(_ground, site.place)
+	for i: int in site.items.size() / WideLayout.FLOATS:
+		var from: int = i * WideLayout.FLOATS
 		var model: Model = _models[int(site.items[from])]
 		var basis: Basis = Basis(Vector3.UP, site.items[from + 4]).scaled(Vector3.ONE * site.items[from + 5])
 		var at: Vector3 = Vector3(site.items[from + 1], site.items[from + 2], site.items[from + 3]) - middle

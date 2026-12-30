@@ -63,7 +63,7 @@ void fragment() {
 	colour = mix(colour, rock_color * (0.45 + 0.6 * coarse + 0.5 * strata), smoothstep(0.3, 0.7, look.r + 0.9 * (coarse - 0.5)));
 	colour = mix(colour, vec3(0.80, 0.84, 0.90), smoothstep(0.35, 0.65, look.g + 0.5 * (grain - 0.5)));
 	colour *= 0.70 + 0.95 * grain;
-	float road = abs(cover.g * 255.0 - 128.0) + step(30.0, cover.b * 255.0) * 100.0;
+	float road = abs(cover.g * 255.0 - 128.0) + step(CHUNK_M / (control_side - 1.0), cover.b * 255.0) * 100.0;
 	colour = mix(road_color * (0.75 + 0.5 * grain), colour, smoothstep(3.2, 5.0, road));
 	float wet = cover.r * 255.0 - 128.0;
 	if (wet > -6.0) {

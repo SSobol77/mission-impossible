@@ -737,3 +737,13 @@ assets/env/wide/env_neu_wide_ground_death_valley.webp | python3 tools/gen_wide_g
 assets/env/wide/env_neu_wide_ground_green_plateau.webp | python3 tools/gen_wide_ground.py
 assets/env/wide/env_neu_wide_ground_iron_valley.webp | python3 tools/gen_wide_ground.py
 assets/env/wide/env_neu_wide_ground_red_citadel.webp | python3 tools/gen_wide_ground.py
+assets/env/wide/railway/env_neu_rail_box_wagon.glb | python3 tools/gen_railway_models.py
+assets/env/wide/railway/env_neu_rail_buffer_stop.glb | python3 tools/gen_railway_models.py
+assets/env/wide/railway/env_neu_rail_canopy.glb | python3 tools/gen_railway_models.py
+assets/env/wide/railway/env_neu_rail_coach.glb | python3 tools/gen_railway_models.py
+assets/env/wide/railway/env_neu_rail_crossing.glb | python3 tools/gen_railway_models.py
+assets/env/wide/railway/env_neu_rail_engine.glb | python3 tools/gen_railway_models.py
+assets/env/wide/railway/env_neu_rail_keeper_house.glb | python3 tools/gen_railway_models.py
+assets/env/wide/railway/env_neu_rail_platform.glb | python3 tools/gen_railway_models.py
+assets/env/wide/railway/env_neu_rail_signal.glb | python3 tools/gen_railway_models.py
+assets/env/wide/railway/env_neu_rail_station_house.glb | python3 tools/gen_railway_models.py

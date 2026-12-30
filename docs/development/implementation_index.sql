@@ -50177,6 +50177,7 @@ INSERT INTO "issue_dependencies" VALUES('M8-93','M8-92');
 INSERT INTO "issue_dependencies" VALUES('M8-94','M8-93');
 INSERT INTO "issue_dependencies" VALUES('M8-95','M8-94');
 INSERT INTO "issue_dependencies" VALUES('M8-96','M8-95');
+INSERT INTO "issue_dependencies" VALUES('M8-97','M8-96');
 INSERT INTO "issue_dependencies" VALUES('M9-02','M9-01');
 INSERT INTO "issue_dependencies" VALUES('M9-03','M9-02');
 INSERT INTO "issue_dependencies" VALUES('M9-04','M9-02');
@@ -50407,6 +50408,7 @@ INSERT INTO "issues" VALUES('M8-93','M8','Slim version: a roll along the path wi
 INSERT INTO "issues" VALUES('M8-94','M8','Slim version: smooth rolls, a nose that does not swing','["area:flight", "prio:P1", "size:M", "type:feature"]',393,'done','2026-12-30T14:51:14+00:00');
 INSERT INTO "issues" VALUES('M8-95','M8','Slim version: rolls around the own axis, no return to the old course','["area:flight", "prio:P1", "size:M", "type:feature"]',394,'done','2026-12-30T15:25:09+00:00');
 INSERT INTO "issues" VALUES('M8-96','M8','Slim version: land that is generated around the maps','["area:mission", "prio:P1", "size:L", "type:feature"]',395,'done','2026-12-30T16:59:31+00:00');
+INSERT INTO "issues" VALUES('M8-97','M8','Slim version: natural roads, a railway and denser woods on the generated land','["area:mission", "prio:P1", "size:L", "type:feature"]',NULL,'in_progress','2026-12-30T18:33:25+00:00');
 CREATE TABLE meta (
     key   TEXT PRIMARY KEY,
     value TEXT NOT NULL
@@ -50699,6 +50701,7 @@ INSERT INTO "runs" VALUES(248,'M8-93','implementation','ssobol77/project-thread-
 INSERT INTO "runs" VALUES(249,'M8-94','implementation','ssobol77/project-thread-8l02zg','origin/slim','d790c4eb1e241e32b2e6eb6d2f0d962fcc4553c2a5e930333b8c70fc3782d235',NULL,'claude','2026-12-30T14:43:56+00:00','2026-12-30T14:51:14+00:00','done','Lite: rudder follows the path in rolls and turns, softer elevator in rolls, chase camera looks along the path while rolling',NULL,NULL);
 INSERT INTO "runs" VALUES(250,'M8-95','implementation','ssobol77/project-thread-8l02zg','origin/slim','7b5bc5038c3fa7e4d41c3d5c901ebfd8a294b6af6064bd31ee2bd134270c24ee',NULL,'claude','2026-12-30T15:25:07+00:00','2026-12-30T15:25:09+00:00','done','Rolls around the own axis: elevator and rudder hold the nose, no return to the old course; slim version only',NULL,NULL);
 INSERT INTO "runs" VALUES(251,'M8-96','implementation','ssobol77/project-thread-8l02zg','origin/slim','1b3336d945abaf48d2ffdbb052919badf74e255eeac6320facdf256f792c9e57',NULL,'claude','2026-12-30T16:41:01+00:00','2026-12-30T16:59:31+00:00','done','Generated 40 x 40 km land around the mission maps of the slim version: streamed chunks with four details and occluders, roads, rails, bridges with ramps, settlements, camps with columns that keep to the roads, moving cockpit map; tests, probe, docs/18',NULL,NULL);
+INSERT INTO "runs" VALUES(252,'M8-97','implementation','ssobol77/project-thread-8l02zg',NULL,NULL,NULL,'claude','2026-12-30T18:33:25+00:00',NULL,NULL,'',NULL,NULL);
 CREATE TABLE symbols (
     path TEXT NOT NULL REFERENCES artifacts(path),
     name TEXT NOT NULL,
@@ -61747,5 +61750,5 @@ SELECT d.* FROM artifact_dependencies d
 LEFT JOIN artifacts a ON a.path = d.to_path AND a.status = 'active'
 WHERE a.path IS NULL;
 DELETE FROM "sqlite_sequence";
-INSERT INTO "sqlite_sequence" VALUES('runs',251);
+INSERT INTO "sqlite_sequence" VALUES('runs',252);
 COMMIT;

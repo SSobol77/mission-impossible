@@ -14,9 +14,13 @@ const SQUARES: PackedInt32Array = [40, 20, 10, 5]
 const TEXELS: PackedInt32Array = [129, 65, 33, 17]
 ## Distances in the control picture end here, metres.
 const RANGE: float = 127.0
-const TREE_STEP: float = 21.0
-## Tiles of trees along a side.
-const TREE_TILES: int = 2
+## Tiles of trees along a side: the camera leaves out the tiles it does not see.
+const TREE_TILES: int = 4
+const TILE_M: float = WideGround.CHUNK / TREE_TILES
+## Trees along both sides of the country roads: distance between them and from the middle of the road.
+const AVENUE_STEP: float = 17.0
+const AVENUE_ASIDE: float = 8.8
+const AVENUE_M: float = 900.0
 const TREE_FLOATS: int = 16
 ## First of the two spruces in `TreeLook.Kind`; the kinds before it have broad leaves.
 const SPRUCE: int = 4
@@ -31,18 +35,23 @@ var arrays: Array = []
 var control: Image
 ## Lattice heights with one more row around, only of near chunks.
 var nodes: PackedFloat32Array = PackedFloat32Array()
+## MultiMesh data of the trees of each tile, counted from `tree_middles`.
 var trees: Array[PackedFloat32Array] = []
+var tree_middles: PackedVector3Array = PackedVector3Array()
 ## Hills of this chunk as `OccluderInstance3D` takes them; empty where the land is flat and at the horizon.
 var hidden_by: PackedVector3Array = PackedVector3Array()
 var hidden_by_indices: PackedInt32Array = PackedInt32Array()
 
 var _land: WideGround
+## Distance between the trees of a wood.
+var _tree_step: float
 var _corner: Vector2
 var _near: Array[WidePlaces.Place] = []
 
 
-func _init(land: WideGround, p_at: Vector2i, p_detail: Detail) -> void:
+func _init(land: WideGround, p_at: Vector2i, p_detail: Detail, tree_step: float = 10.5) -> void:
 	_land = land
+	_tree_step = tree_step
 	at = p_at
 	detail = p_detail
 	_corner = (Vector2(at) - Vector2.ONE * 0.5) * WideGround.CHUNK
@@ -193,8 +202,8 @@ static func _indices(squares: int) -> PackedInt32Array:
 
 
 ## The picture that tells the shader what covers the ground: R = distance to the shore, G = distance to the middle of a
-## road with its side as the sign, B = distance to the road, A = wood. Distances instead of colours keep the edges
-## sharp between the texels.
+## road with its side as the sign, B = distance to the road, A = wood; a railway only clears the wood. Distances
+## instead of colours keep the edges sharp between the texels.
 func _build_control() -> void:
 	var side: int = TEXELS[detail]
 	var step: float = WideGround.CHUNK / (side - 1)
@@ -227,74 +236,148 @@ func _height_of(x: float, z: float) -> float:
 
 
 func _draw_road(road: WidePlaces.Road, data: PackedByteArray, side: int, step: float) -> void:
-	for k: int in road.points.size() - 1:
-		var from: Vector2 = road.points[k] - _corner
-		var along: Vector2 = road.points[k + 1] - _corner - from
-		var box: Rect2 = Rect2(from, Vector2.ZERO).expand(from + along).grow(RANGE)
-		var low: Vector2i = Vector2i((box.position / step).ceil()).clampi(0, side)
-		var high: Vector2i = Vector2i((box.end / step).floor()).clampi(-1, side - 1)
-		for j: int in range(low.y, high.y + 1):
-			for i: int in range(low.x, high.x + 1):
-				var offset: Vector2 = Vector2(i, j) * step - from
-				var share: float = clampf(offset.dot(along) / along.length_squared(), 0.0, 1.0)
-				var distance: float = offset.distance_to(along * share)
-				var to: int = (j * side + i) * 4
-				if distance < data[to + 2]:
-					var sense: float = signf(along.cross(offset))
-					data[to + 1] = 128 + int(clampf(distance * sense, -RANGE, RANGE))
-					data[to + 2] = int(distance)
-				if distance < 14.0:
-					data[to + 3] = 0
+	var area: Rect2 = Rect2(_corner, Vector2.ONE * WideGround.CHUNK).grow(RANGE)
+	for part: int in road.boxes.size():
+		if road.boxes[part].intersects(area, true):
+			for k: int in range(part * road.PART, mini((part + 1) * road.PART, road.points.size() - 1)):
+				_draw_piece(road, k, data, side, step)
 
 
-## Single trees where the picture shows a wood, a few more scattered over the open land.
+func _draw_piece(road: WidePlaces.Road, k: int, data: PackedByteArray, side: int, step: float) -> void:
+	var from: Vector2 = road.points[k] - _corner
+	var along: Vector2 = road.points[k + 1] - _corner - from
+	var box: Rect2 = Rect2(from, Vector2.ZERO).expand(from + along).grow(RANGE)
+	var low: Vector2i = Vector2i((box.position / step).ceil()).clampi(0, side)
+	var high: Vector2i = Vector2i((box.end / step).floor()).clampi(-1, side - 1)
+	for j: int in range(low.y, high.y + 1):
+		for i: int in range(low.x, high.x + 1):
+			var offset: Vector2 = Vector2(i, j) * step - from
+			var share: float = clampf(offset.dot(along) / along.length_squared(), 0.0, 1.0)
+			var distance: float = offset.distance_to(along * share)
+			var to: int = (j * side + i) * 4
+			if distance < data[to + 2] and road.kind != WidePlaces.RoadKind.RAIL:
+				var sense: float = signf(along.cross(offset))
+				data[to + 1] = 128 + int(clampf(distance * sense, -RANGE, RANGE))
+				data[to + 2] = int(distance)
+			if distance < 14.0:
+				data[to + 3] = 0
+
+
+## Single trees where the picture shows a wood, a few more scattered over the open land, and the avenues.
 func _plant() -> void:
 	var random: RandomNumberGenerator = RandomNumberGenerator.new()
 	random.seed = hash([_land.def.land_seed, at.x, at.y, 7])
 	var kinds: PackedInt32Array = _land.def.trees
-	var count: int = int(WideGround.CHUNK / TREE_STEP)
+	var count: int = int(WideGround.CHUNK / _tree_step)
+	var cover: PackedByteArray = control.get_data()
+	var side: int = control.get_width()
+	var texel: float = WideGround.CHUNK / (side - 1)
+	var tiles: Array[PackedFloat32Array] = []
 	for tile: int in TREE_TILES * TREE_TILES:
-		trees.append(PackedFloat32Array())
+		var middle: Vector2 = (Vector2(tile % TREE_TILES, tile / TREE_TILES) + Vector2.ONE * 0.5) * TILE_M
+		tree_middles.append(Vector3(middle.x, _node_height(middle.x, middle.y), middle.y))
+		tiles.append(PackedFloat32Array())
+	var avenues: Array[PackedFloat32Array] = tiles.duplicate(true)
+	for number: int in _land.places.roads.size():
+		var road: WidePlaces.Road = _land.places.roads[number]
+		if road.kind == WidePlaces.RoadKind.ROAD:
+			_plant_avenue(road, number, avenues, random)
+	# The few trees outside the woods are as many at every quality.
+	var lonely: float = 0.012 * _tree_step * _tree_step / 441.0
 	for j: int in count:
 		for i: int in count:
-			var x: float = (i + random.randf()) * TREE_STEP
-			var z: float = (j + random.randf()) * TREE_STEP
+			var x: float = minf((i + random.randf()) * _tree_step, WideGround.CHUNK - 0.1)
+			var z: float = minf((j + random.randf()) * _tree_step, WideGround.CHUNK - 0.1)
 			var chance: float = random.randf()
-			var share: float = control_at(x, z, 3)
-			if chance > maxf(share * 1.15 - 0.1, 0.012) or control_at(x, z, 0) > -0.06 or control_at(x, z, 2) < 0.07:
+			var from: int = (roundi(z / texel) * side + roundi(x / texel)) * 4
+			var share: float = cover[from + 3] / 255.0
+			# In the wood, more than 8 m from the water and 18 m from a road.
+			if chance > maxf(share * 1.3 - 0.12, lonely) or cover[from] > 120 or cover[from + 2] < 18:
 				continue
 			if _in_settlement(x + _corner.x, z + _corner.y):
 				continue
-			var kind: int = kinds[random.randi_range(0, kinds.size() - 1)]
-			var height: float = random.randf_range(11.0, 18.0)
-			var ground: float = _node_height(x, z) - 0.05 * height
-			var mirror: float = -1.0 if random.randf() < 0.5 else 1.0
-			var altitude: float = ground / _land.def.snow_height
-			# Broad leaves give way to spruces towards the snow, and only trees at the snow are white.
-			if kind < SPRUCE and random.randf() < smoothstep(0.35, 0.65, altitude):
-				kind = SPRUCE + random.randi_range(0, 1)
-			var frost: float = 0.6 * smoothstep(0.92, 1.1, altitude)
-			var tile: int = int(z / WideGround.CHUNK * TREE_TILES) * TREE_TILES + int(x / WideGround.CHUNK * TREE_TILES)
-			trees[tile].append_array(
-				[
-					height,
-					0.0,
-					0.0,
-					x,
-					0.0,
-					height,
-					0.0,
-					ground,
-					0.0,
-					0.0,
-					height,
-					z,
-					kind,
-					random.randf(),
-					frost,
-					mirror
-				]
-			)
+			# Low growth at the edge of a wood, high trees inside.
+			var height: float = random.randf_range(12.0, 20.0) * lerpf(0.5, 1.0, smoothstep(0.1, 0.8, share))
+			if share < 0.1:
+				height = random.randf_range(9.0, 16.0)
+			_add_tree(tiles, x, z, kinds[random.randi_range(0, kinds.size() - 1)], height, random)
+	for tile: PackedFloat32Array in tiles:
+		# In a mixed order any first part of the list is a thinner wood: `WideLand` draws less of it far away. The
+		# avenues stand at the front and stay whole.
+		var order: PackedInt32Array = PackedInt32Array(range(0, tile.size(), TREE_FLOATS))
+		var data: PackedFloat32Array = avenues[trees.size()]
+		for i: int in range(order.size() - 1, -1, -1):
+			var other: int = random.randi_range(0, i)
+			data.append_array(tile.slice(order[other], order[other] + TREE_FLOATS))
+			order[other] = order[i]
+		trees.append(data)
+
+
+func _add_tree(
+	tiles: Array[PackedFloat32Array], x: float, z: float, kind: int, height: float, random: RandomNumberGenerator
+) -> void:
+	var ground: float = _node_height(x, z) - 0.05 * height
+	var mirror: float = -1.0 if random.randf() < 0.5 else 1.0
+	var altitude: float = ground / _land.def.snow_height
+	# Broad leaves give way to spruces towards the snow, and only trees at the snow are white.
+	if kind < SPRUCE and random.randf() < smoothstep(0.35, 0.65, altitude):
+		kind = SPRUCE + random.randi_range(0, 1)
+	var frost: float = 0.6 * smoothstep(0.92, 1.1, altitude)
+	var tile: int = int(z / TILE_M) * TREE_TILES + int(x / TILE_M)
+	x -= tree_middles[tile].x
+	z -= tree_middles[tile].z
+	ground -= tree_middles[tile].y
+	tiles[tile].append_array(
+		[height, 0.0, 0.0, x, 0.0, height, 0.0, ground, 0.0, 0.0, height, z, kind, random.randf(), frost, mirror]
+	)
+
+
+## Trees on both sides of a road, one kind for each stretch. None in a settlement, at a bridge, on another road or on
+## rails, and none above the woods.
+func _plant_avenue(
+	road: WidePlaces.Road, number: int, tiles: Array[PackedFloat32Array], random: RandomNumberGenerator
+) -> void:
+	var area: Rect2 = Rect2(_corner, Vector2.ONE * WideGround.CHUNK)
+	if not road.box.grow(AVENUE_ASIDE * 2.0).intersects(area):
+		return
+	var kinds: PackedInt32Array = _land.def.trees
+	for part: int in road.boxes.size():
+		if not road.boxes[part].grow(AVENUE_ASIDE * 2.0).intersects(area):
+			continue
+		var others: PackedFloat32Array = _land.places.segments(
+			road.boxes[part].grow(20.0),
+			[WidePlaces.RoadKind.ROAD, WidePlaces.RoadKind.STREET, WidePlaces.RoadKind.RAIL]
+		)
+		var way: float = road.starts[part]
+		for i: int in range(part * road.PART, mini((part + 1) * road.PART, road.points.size() - 1)):
+			var along: Vector2 = road.points[i + 1] - road.points[i]
+			var length: float = along.length()
+			var next: float = ceilf(way / AVENUE_STEP) * AVENUE_STEP
+			while next < way + length:
+				var kind: int = kinds[hash([number, int(next / AVENUE_M)]) % kinds.size()]
+				for side: float in [-1.0, 1.0]:
+					var aside: Vector2 = (
+						along.orthogonal() / length * side * (AVENUE_ASIDE + random.randf_range(-0.7, 0.7))
+					)
+					var spot: Vector2 = road.points[i] + along * ((next - way) / length) + aside
+					if random.randf() > 0.06 and _is_avenue(spot, area, others):
+						var local: Vector2 = spot - _corner
+						_add_tree(tiles, local.x, local.y, kind, random.randf_range(9.5, 13.0), random)
+				next += AVENUE_STEP
+			way += length
+
+
+func _is_avenue(spot: Vector2, area: Rect2, others: PackedFloat32Array) -> bool:
+	if not area.has_point(spot) or maxf(absf(spot.x), absf(spot.y)) < WideGround.MAP_HALF + 10.0:
+		return false
+	if _in_settlement(spot.x, spot.y) or _land.water(spot.x, spot.y, _near) > -4.0:
+		return false
+	if _node_height(spot.x - _corner.x, spot.y - _corner.y) > _land.def.snow_height:
+		return false
+	for bridge: WidePlaces.Bridge in _land.places.bridges:
+		if Vector2(bridge.at.x, bridge.at.z).distance_squared_to(spot) < pow(bridge.ramp_end + 6.0, 2.0):
+			return false
+	return WidePlaces.distance_to(others, spot) > AVENUE_ASIDE - 1.2
 
 
 func _in_settlement(x: float, z: float) -> bool:

@@ -1333,3 +1333,21 @@ Slim version on computers only; the full version and Android stay as they are.
 - [x] A mission and its replay are equal with the land (every mission); duels keep their arena.
 - [x] The full version flies bit for bit as before (27 mission hashes).
 - [ ] The owner flies it and accepts it.
+
+## [M8-97] Slim version: natural roads, a railway and denser woods on the generated land
+labels: type:feature, area:mission, prio:P1, size:L
+depends: M8-96
+
+**Scope:** Owner 2026-12-30 17:43, after accepting M8-96: roads must not be straight; trees stand along both sides of a road; roads avoid hills, go around them at the foot or climb in
+serpentines, never straight over a hill; a railway with stations and level crossings; no right-angled layouts; denser woods; still draw only what is seen. Contract: docs/18-wide-land.md.
+Slim version on computers only; the full version and Android stay as they are.
+
+**Acceptance criteria**
+- [x] No road of the land runs straight for a kilometre (test for every terrain).
+- [x] Roads follow the valleys and the foot of the hills; at most 17 % of a land's roads climb more than 15 % (test).
+- [x] Trees stand on both sides of the country roads (test); the woods are denser.
+- [x] Every land has a railway with at least 6 stations and 5 level crossings; trains run on it; no track ends in the open (test).
+- [x] Streets of villages and towns are curved, houses stand along them, no house stands on a road or on rails (test).
+- [x] Every bridge keeps its two ramps; railways have bridges of their own (test).
+- [x] A mission and its replay are equal (every mission); the full version flies bit for bit as before (27 mission hashes).
+- [ ] The owner flies it and accepts it.

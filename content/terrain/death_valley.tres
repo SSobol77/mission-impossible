@@ -17,6 +17,7 @@
 [ext_resource type="PackedScene" path="res://assets/env/red_citadel/props/env_neu_citadel_fuel_drums.glb" id="15_w"]
 [ext_resource type="PackedScene" path="res://assets/env/ash_coast/props/env_neu_ash_sandbags.glb" id="16_w"]
 [ext_resource type="PackedScene" path="res://assets/env/border_skies/landmarks/env_neu_gate_bridge.glb" id="17_w"]
+[ext_resource type="Resource" path="res://content/terrain/roads/death_valley.tres" id="roads"]
 
 [resource]
 script = ExtResource("1_w")
@@ -40,7 +41,8 @@ trees = PackedInt32Array(10, 10, 7)
 rock_color = Color(0.43, 0.35, 0.27, 1)
 water_color = Color(0.1, 0.3, 0.33, 1)
 map_water_color = Color(0.1, 0.3, 0.33, 1)
-road_color = Color(0.5, 0.42, 0.3, 1)
+road_color = Color(0.68, 0.57, 0.41, 1)
 snow_height = 2000.0
 meadow_color = Color(0.4, 0.325, 0.215, 1)
 canopy_color = Color(0.2, 0.17, 0.09, 1)
+roads = ExtResource("roads")

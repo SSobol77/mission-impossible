@@ -20,6 +20,7 @@
 [ext_resource type="PackedScene" path="res://assets/env/red_citadel/props/env_neu_citadel_fuel_drums.glb" id="18_w"]
 [ext_resource type="PackedScene" path="res://assets/env/ash_coast/props/env_neu_ash_sandbags.glb" id="19_w"]
 [ext_resource type="PackedScene" path="res://assets/env/border_skies/landmarks/env_neu_gate_bridge.glb" id="20_w"]
+[ext_resource type="Resource" path="res://content/terrain/roads/ash_coast.tres" id="roads"]
 
 [resource]
 script = ExtResource("1_w")
@@ -42,8 +43,9 @@ bridge = ExtResource("20_w")
 bridge_deck = 8.0
 road_ends = PackedVector2Array(2950, -40, -461, -2950, -603.6, 2950)
 picture = ExtResource("3_w")
-wood_share = 0.3
+wood_share = 0.37
 trees = PackedInt32Array(6, 6, 1, 2)
 water_color = Color(0.09, 0.27, 0.38, 1)
 map_water_color = Color(0.09, 0.27, 0.38, 1)
 basins = PackedVector3Array(500, 5300, 3000)
+roads = ExtResource("roads")

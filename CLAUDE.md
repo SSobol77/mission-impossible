@@ -59,6 +59,8 @@ python3 tools/gen_landing_gear.py [--check]  # M8-47 folding landing gear of the
 python3 tools/gen_ground_vehicles.py --source DIR [--only TYPE] | --check  # M8-65 tanks, transports, AA tank, gun turret (near + far model) from the owner's files (numpy, scipy, Pillow, fast-simplification; --check needs nothing)
 python3 tools/gen_wide_ground.py [--check]  # M8-96 ground pictures of the generated land around the maps (slim version, docs/18)
 godot --headless --path . -s tools/gen_wide_rim.gd [-- --check]  # M8-96 heights of the map borders (content/terrain/rim); run after changing a terrain
+godot --headless --path . -s tools/gen_wide_roads.gd [-- ash_coast ...] | -- --check  # M8-97 roads and railways of the generated land (content/terrain/roads, docs/18 §3); run after changing a terrain, a rim or content/terrain/<biome>.tres
+python3 tools/gen_railway_models.py [--check]  # M8-97 station, platform, level crossing, signal and train models
 PROBE_OUT=/tmp/land xvfb-run -a godot --rendering-driver opengl3 --resolution 1280x720 --path . res://tools/probe_wide_land.tscn -- --slim  # M8-96 pictures and cost of the generated land; PROBE_MAP, PROBE_VIEWS="x,y,z,heading,pitch;..."
 python3 -I tools/blend_to_vehicle.py --help  # M8-67 Blender file -> .glb for gen_ground_vehicles.py (needs bpy)
 python3 tools/gen_arms_layouts.py [--check]  # M8-53 places of pylons, barrels, turrets and bomb bay on every airframe (content/arms); run after changing an airframe

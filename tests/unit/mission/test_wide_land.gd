@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## The generated land around the maps of the slim version (M8-96, docs/18-wide-land.md): the same everywhere and
-## always, without a step at the border of the map, and with roads and bridges that lead somewhere.
+## always and without a step at the border of the map. Its roads and railways: test_wide_roads.gd.
 extends GdUnitTestSuite
 
 const BIOMES: Array[String] = [
@@ -86,52 +86,6 @@ func test_hidden_hills_never_stand_above_the_drawn_ground() -> void:
 				assert_float(chunk.hidden_by[i].y).is_less(top.y)
 				seen += 1
 	assert_int(seen).is_greater(0)
-
-
-func test_every_road_leads_from_a_settlement_to_another_place() -> void:
-	for biome: String in BIOMES:
-		var land: WideGround = _land(biome)
-		var ends: PackedVector2Array = land.def.road_ends + land.def.rail_ends
-		assert_int(land.places.roads.size()).is_greater(20)
-		for road: WidePlaces.Road in land.places.roads:
-			for point: Vector2 in [road.points[0], road.points[-1]]:
-				var leads: bool = Array(ends).any(func(end: Vector2) -> bool: return end.distance_to(point) < 1.0)
-				for place: WidePlaces.Place in land.places.places:
-					leads = leads or place.is_settled() and place.at.distance_to(point) < 1.0
-				assert_bool(leads).is_true()
-			for i: int in road.points.size() - 1:
-				assert_float(road.points[i].distance_to(road.points[i + 1])).is_less(155.0)
-
-
-func test_every_road_of_the_map_goes_on_outside() -> void:
-	for biome: String in BIOMES:
-		var land: WideGround = _land(biome)
-		for end: Vector2 in land.def.road_ends + land.def.rail_ends:
-			assert_bool(land.places._has_road(end)).override_failure_message("%s: %s" % [biome, end]).is_true()
-
-
-func test_roads_cross_water_only_on_bridges_with_ramps_on_both_sides() -> void:
-	for biome: String in BIOMES:
-		var land: WideGround = _land(biome)
-		for road: WidePlaces.Road in land.places.roads:
-			for i: int in road.points.size() - 1:
-				for k: int in 10:
-					var at: Vector2 = road.points[i].lerp(road.points[i + 1], k / 10.0)
-					if maxf(absf(at.x), absf(at.y)) > WideGround.MAP_HALF and land.river_distance(at.x, at.y) > 0.0:
-						assert_float(land.road_height(at.x, at.y)).is_greater(land.height_at(at.x, at.y) + 5.0)
-		for bridge: WidePlaces.Bridge in land.places.bridges:
-			var axis: Vector2 = Vector2.from_angle(bridge.turn)
-			var middle: Vector2 = Vector2(bridge.at.x, bridge.at.z)
-			for side: float in [-1.0, 1.0]:
-				var foot: Vector2 = middle + axis * side * (WidePlaces.RAMP_END - 0.1)
-				var top: Vector2 = middle + axis * side * WidePlaces.BRIDGE_HALF
-				assert_float(land.road_height(foot.x, foot.y)).is_equal_approx(land.height_at(foot.x, foot.y), 0.3)
-				assert_float(land.road_height(top.x, top.y)).is_equal_approx(bridge.at.y, 0.01)
-				var joined: bool = land.places.roads.any(
-					func(road: WidePlaces.Road) -> bool:
-						return Array(road.points).any(func(at: Vector2) -> bool: return at.distance_to(foot) < 1.0)
-				)
-				assert_bool(joined).is_true()
 
 
 func test_rounds_keep_landing_at_zero_on_the_maps_of_the_campaign() -> void:
