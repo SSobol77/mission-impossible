@@ -49,13 +49,11 @@ const STRAIGHT_MOST: float = 0.45
 ## wing.
 const STRAIGHT_RELIEF: float = 0.6
 const STRAIGHT_NOSE: Vector2 = Vector2(0.12, 0.3)
+## A bank beyond the first of these leans (sine), and entirely from the second, is the pilot's: it is only taken away
+## when the nose points up or down as steeply as in a loop (sine; M8-103).
+const STRAIGHT_BANK: Vector2 = Vector2(0.14, 0.25)
+const STRAIGHT_LOOP: Vector2 = Vector2(0.55, 0.75)
 const STRAIGHT_LEAN: Vector2 = Vector2(0.7, 0.9)
-## Ailerons per bank (1/rad) that keep the wings level in that climb, the most of them, the banks (rad) between which
-## the pilot wants to fly a turn, and the climb angles (rad) between which this begins.
-const WINGS_GAIN: float = 0.6
-const WINGS_MOST: float = 0.12
-const WINGS_BANK: Vector2 = Vector2(0.3, 0.5)
-const WINGS_PATH: Vector2 = Vector2(0.01, 0.05)
 ## Cosine of the bank with no and with all of the lift that a level path needs.
 const BANK: Vector2 = Vector2(0.5, 0.8)
 ## Cosine of the bank from which the trim begins to carry the aircraft on its back, and where it does so entirely.
@@ -70,7 +68,7 @@ const YAW_GAIN: float = 11.0
 ## Acceleration (m/s²) along the axis up of the body. `path` = climb angle (rad), `upright` = share of the weight that
 ## acts against the lift. `climb` = `lasting_climb`, `high_up` = how much the rules of the long climb count
 ## (0 .. 1).
-static func lift(path: float, upright: float, speed: float, roll: RollPath, climb: Vector4, high_up: float) -> float:
+static func lift(path: float, upright: float, speed: float, climb: Vector4, high_up: float) -> float:
 	var level: float = cos(path)
 	var bank: float = upright / maxf(level, 0.05)
 	var near: Vector2 = PATH * (lerpf(1.0, CLIMB_PATH, maxf(high_up, climb.y)) if path > 0.0 else 1.0)
@@ -79,12 +77,8 @@ static func lift(path: float, upright: float, speed: float, roll: RollPath, clim
 		var steep: float = path - maxf(climb.x, near.y * 1.05)
 		var share: float = lerpf(maxf(high_up, climb.y) * CLIMB_EASE, STEEP_EASE, _urgency(steep, path, speed, climb))
 		wrong = maxf(wrong, minf(steep, share * AirframeSizing.GRAVITY / (GAIN * maxf(speed, 1.0))))
-	if roll.left > 0.0:
-		# Out of a roll back to the climb angle from which it began.
-		wrong = lerpf(wrong, path - roll.climb(), minf(roll.left, 1.0))
-	var gain: float = lerpf(GAIN, RollPath.OUT_GAIN, minf(roll.left, 1.0))
 	var weight: float = AirframeSizing.GRAVITY
-	var straight: float = (level * weight - wrong * gain * speed) / maxf(upright, BANK.x)
+	var straight: float = (level * weight - wrong * GAIN * speed) / maxf(upright, BANK.x)
 	# On its back the aircraft needs the lift the other way round.
 	var carried: float = level * weight * smoothstep(BACK.y, BACK.x, bank)
 	carried += upright * weight * smoothstep(BACK.x, BACK.y, bank)
@@ -130,7 +124,10 @@ static func pull(speed: float, path: float, up: float, is_jet: bool) -> float:
 ## alone. `basis` = axes of the body (right, up, back).
 static func straight(basis: Basis) -> float:
 	var lean: float = basis.x.y
-	var works: float = smoothstep(STRAIGHT_NOSE.x, STRAIGHT_NOSE.y, absf(basis.z.y))
+	var nose: float = absf(basis.z.y)
+	var works: float = smoothstep(STRAIGHT_NOSE.x, STRAIGHT_NOSE.y, nose)
+	var banked: float = smoothstep(STRAIGHT_BANK.x, STRAIGHT_BANK.y, absf(lean)) if basis.y.y > 0.0 else 0.0
+	works *= lerpf(1.0, smoothstep(STRAIGHT_LOOP.x, STRAIGHT_LOOP.y, nose), banked)
 	if basis.z.y > 0.0 or basis.y.y < 0.0:
 		works *= 1.0 - smoothstep(STRAIGHT_LEAN.x, STRAIGHT_LEAN.y, absf(lean))
 	# On its back the wings lean the other way round.
@@ -141,15 +138,6 @@ static func straight(basis: Basis) -> float:
 ## Share of the pull that is left while `ailerons` of `straight()` bring the wings back.
 static func eased(ailerons: float) -> float:
 	return 1.0 - STRAIGHT_RELIEF * absf(ailerons) / STRAIGHT_MOST
-
-
-## Ailerons (share, + = to the right) of a long climb with the hands off: without them the torque of the engine tips the
-## aircraft over within a minute. High up (`high_up`, as in `lift`) level flight needs them too. `bank` and `path` in
-## rad.
-static func wings(bank: float, path: float, high_up: float) -> float:
-	var works: float = maxf(smoothstep(WINGS_PATH.x, WINGS_PATH.y, path), high_up)
-	works *= 1.0 - smoothstep(WINGS_BANK.x, WINGS_BANK.y, absf(bank))
-	return clampf(-bank * WINGS_GAIN, -WINGS_MOST, WINGS_MOST) * works
 
 
 ## Rudder (share, + = nose to the right) of a pilot whose feet follow the aircraft: the nose points along the path in

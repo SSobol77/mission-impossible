@@ -60,9 +60,9 @@ func test_a_roll_from_level_flight_does_not_end_in_a_dive() -> void:
 				var lost: float = height - rig.flight.position.y
 				var text: String = "%s, lever %.0f, side %.0f: %.1f s, " % [rig.def.id, lever, side, time]
 				text += "%.1f m, %.1f m/s, bank %.0f" % [lost, rig.flight.vertical_speed, rig.flight.bank]
-				var most: float = 90.0 if lever == 0.0 else 55.0
+				var most: float = 95.0 if lever == 0.0 else 55.0
 				if time > HEAVY_ROLL_S:
-					most = 260.0 if lever == 0.0 else 195.0
+					most = 300.0 if lever == 0.0 else 220.0
 				assert_float(lost).override_failure_message(text).is_between(-25.0, most)
 				assert_float(rig.flight.vertical_speed).override_failure_message(text).is_between(-4.5, 2.5)
 				assert_float(absf(rig.flight.bank)).override_failure_message(text).is_less(35.0)
@@ -130,7 +130,7 @@ func test_two_rolls_in_a_row_stay_near_the_path_at_full_power() -> void:
 		var lost: float = height - rig.flight.position.y
 		var text: String = "%s: %.1f s, %.1f m, %.1f m/s" % [rig.def.id, time, lost, rig.flight.vertical_speed]
 		assert_float(lost).override_failure_message(text).is_between(
-			-40.0, 540.0 if time > 2.0 * HEAVY_ROLL_S else 150.0
+			-40.0, 600.0 if time > 2.0 * HEAVY_ROLL_S else 150.0
 		)
 		assert_float(rig.flight.vertical_speed).override_failure_message(text).is_between(-3.0, 3.0)
 

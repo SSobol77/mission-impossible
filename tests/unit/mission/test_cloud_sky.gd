@@ -131,3 +131,12 @@ func test_aircraft_and_vehicles_get_the_shadow_once() -> void:
 		assert_int(code.count(SlimBuild.CLOUD_INCLUDE)).is_equal(1)
 		assert_int(code.count("ALBEDO *= cloud_shade")).is_equal(1)
 		assert_int(code.find(SlimBuild.CLOUD_INCLUDE)).is_greater(code.find("render_mode"))
+
+
+## M8-103: the sky got the height of the eye only every 60 m, so its upper clouds stood still and then jumped in a
+## climb.
+func test_the_sky_follows_the_eye_in_every_frame() -> void:
+	assert_bool(ProjectSettings.has_setting("shader_globals/sky_eye")).is_true()
+	var code: String = (load("res://assets/env/sky/env_neu_sky.gdshader") as Shader).code
+	assert_str(code).contains("global uniform vec3 sky_eye;")
+	assert_str(code).not_contains("uniform float eye_height")

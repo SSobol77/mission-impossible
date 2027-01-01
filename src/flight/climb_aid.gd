@@ -13,7 +13,7 @@ extends RefCounted
 
 const GRAVITY: float = AirframeSizing.GRAVITY
 ## Climb angle (sine) that lasts with the engine just running and with full power.
-const STEEPEST: Vector2 = Vector2(0.17, 0.7)
+const STEEPEST: Vector2 = Vector2(0.3, 0.82)
 ## Multiple of the climb with the engine just running and with full power.
 const TIMES: Vector2 = Vector2(2.0, 6.0)
 ## The fastest climb in m/s is approached, never reached: twice as much climb is not twice as fast any more.
@@ -32,12 +32,14 @@ const RESERVE: float = 0.2
 ## Share of the climbing speed from which the trim has to lower the nose at once while the push works.
 const KEEPS: float = 0.88
 ## Time (s) in which the extra climb comes and goes, and the one in which it may at most need to reach the ceiling.
-const COMES_S: float = 1.6
+const COMES_S: float = 2.0
 const GOES_S: float = 0.5
+## The same while the pilot pulls in the climb: a short touch of the stick leaves no gap.
+const PULLED_S: float = 6.0
 const LEVEL_OFF_S: float = 8.0
-## Way (m) above the place where the engine begins to lose its power, up to the ceiling, on which the push ends. Any
-## earlier the nose would have to go down hard.
-const END_M: float = HighAir.FADE_BELOW
+## On this way (m) below the place where the engine begins to lose its power, and above it up to the ceiling, the
+## steepest climb becomes flat: the nose comes down evenly and the aircraft arrives level.
+const END_M: Vector2 = Vector2(500.0, HighAir.FADE_BELOW)
 
 ## Extra climb of this moment, m/s. The only state; the rest is worked out anew in every tick.
 var lift: float = 0.0
@@ -89,7 +91,7 @@ func begin(engine: float, power: float, push: float, speed: float, best: float, 
 	_push = push
 	_best = best
 	_room = room
-	_steepest = steepest(power) * engine * smoothstep(-END_M, 0.0, room)
+	_steepest = steepest(power) * engine * smoothstep(-END_M.y, END_M.x, room)
 	var lasting: Vector4 = LevelTrim.lasting_climb(maxf(push, _steepest), speed, best)
 	lasting.w *= lerpf(1.0, KEEPS, _steepest / steepest(power))
 	return lasting
@@ -109,14 +111,23 @@ func along(air: Vector3, up: float) -> float:
 
 ## Extra height (m) of a tick for an aircraft that climbs with `air`.
 func raise(air: Vector3, up: float, height: float, power: float, delta: float) -> float:
-	var works: float = _works(air.y / maxf(air.length(), 1.0), up) * smoothstep(FROM.x, FROM.y, height)
-	var wanted: float = (climb_with(maxf(air.y, 0.0), power) - maxf(air.y, 0.0)) * works
-	wanted = minf(wanted, maxf(_room, 0.0) / LEVEL_OFF_S)
-	lift = lerpf(lift, wanted, 1.0 - exp(-delta / (COMES_S if wanted > lift else GOES_S)))
+	var works: float = _climbs(air.y / maxf(air.length(), 1.0), up) * smoothstep(FROM.x, FROM.y, height)
+	var climb: float = maxf(air.y, 0.0)
+	var most: float = minf((climb_with(climb, power) - climb) * works, maxf(_room, 0.0) / LEVEL_OFF_S)
+	var wanted: float = most * share
+	if lift > most:
+		lift = lerpf(lift, most, 1.0 - exp(-delta / GOES_S))
+	else:
+		lift = lerpf(lift, wanted, 1.0 - exp(-delta / (COMES_S if wanted > lift else PULLED_S)))
 	if lift < 0.01 and wanted <= 0.0:
 		lift = 0.0
 	return lift * delta
 
 
 func _works(sine: float, up: float) -> float:
-	return share * smoothstep(PATH.x, PATH.y, sine) * smoothstep(0.0, 0.3, up)
+	return share * _climbs(sine, up)
+
+
+## How much this counts as a climb: the nose is up and the aircraft is not on its back.
+static func _climbs(sine: float, up: float) -> float:
+	return smoothstep(PATH.x, PATH.y, sine) * smoothstep(0.0, 0.3, up)

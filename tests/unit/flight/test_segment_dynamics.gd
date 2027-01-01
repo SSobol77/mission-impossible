@@ -118,10 +118,16 @@ func test_by_hand_power_and_trim_move_the_nose() -> void:
 	var free: ControlIntent = _intent(0.0, 0.0, false, 1.0)
 	free.by_hand = true
 	_fly(free, 3.0)
+	# The pilot holds the wings level (M8-103), the bare airframe does not.
+	assert_float(absf(_fm.bank)).is_less(0.01)
+	_use(FIGHTER)
+	_physics().has_fixed_trim = true
+	_fly(free, 3.0)
 	var bank: float = _fm.bank
 	# Hardly: the propeller's side effects are damped to SIDE_EFFECTS, so that a loop stays on its axis.
 	assert_float(absf(bank)).is_between(0.1, 2.0)
 	_use(FIGHTER)
+	_physics().has_fixed_trim = true
 	var cruising: ControlIntent = _intent(0.0, 0.0)
 	cruising.by_hand = true
 	_fly(cruising, 3.0)

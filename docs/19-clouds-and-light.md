@@ -30,6 +30,8 @@ sky, clouds and ground send each other. Those are worked out here for open air. 
 
 - Lower layer 700 to 1700 m: flat undersides, round tops, gaps. The share of the sky with clouds is exact, because the map stores ranks: `R > 1 - share` is cloud. Missions fly below 300 m in
   clear air; a pilot can climb through the layer and on to 12 000 m.
+- The sky gets the height of the eye and the drift in every frame as global parameter `sky_eye` (M8-103). As parameters of the material they renew the radiance map, so they were sent every 60 m only, and in a
+  climb the upper clouds stood still and jumped about once a second.
 - Upper layer at 5200 m: thin. From below it is part of the sky, from above the shader of the lower clouds lays it over them and the ground (`upper_from_above`). Within 700 m it fades out, so an
   aircraft crosses it without an edge.
 - High up the sky turns dark blue, the pale air at the horizon thins out slowly, and clouds are seen up to 72 km (`WideAir`, docs/18 §8).

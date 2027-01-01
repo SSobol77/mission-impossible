@@ -15,8 +15,9 @@ uniform vec3 ambient_light = vec3(0.4, 0.5, 0.65);
 uniform vec3 bounce_light = vec3(0.2, 0.2, 0.16);
 uniform float upper_coverage = 0.35;
 uniform float upper_height = 5200.0;
-uniform float eye_height = 200.0;
-uniform vec2 upper_drift;
+// Height of the eye (m) and way of the upper clouds (m). Global, so that they change in every frame without working out
+// the radiance map anew.
+global uniform vec3 sky_eye;
 
 // The OpenGL renderer takes colours of a shader as they are shown, not as light.
 vec3 as_shown(vec3 light) {
@@ -29,6 +30,8 @@ float glow(float cosine, float g) {
 }
 
 void sky() {
+	float eye_height = sky_eye.x;
+	vec2 upper_drift = sky_eye.yz;
 	float up = EYEDIR.y;
 	if (AT_CUBEMAP_PASS) {
 		vec3 above = ambient_light * 1.15 * mix(vec3(1.15), vec3(0.88, 0.96, 1.12), clamp(up, 0.0, 1.0));

@@ -111,7 +111,10 @@ func _process(delta: float) -> void:
 	var camera: Camera3D = get_viewport().get_camera_3d()
 	if camera == null:
 		return
-	_light_scene(camera.global_position.y)
+	var height: float = camera.global_position.y
+	# In every frame: in steps the upper clouds would jump while the aircraft climbs (M8-103).
+	RenderingServer.global_shader_parameter_set(&"sky_eye", Vector3(height, drift.x, drift.y))
+	_light_scene(height)
 	if _draws:
 		_draw_clouds(camera)
 		_watch(delta)
@@ -214,9 +217,7 @@ func _light_scene(height: float) -> void:
 	_sky.set_shader_parameter(&"haze_color", now[3])
 	_sky.set_shader_parameter(&"bounce_light", now[4])
 	_sky.set_shader_parameter(&"to_sun", _to_sun())
-	_sky.set_shader_parameter(&"eye_height", height)
 	_sky.set_shader_parameter(&"upper_coverage", cover.y)
-	_sky.set_shader_parameter(&"upper_drift", drift)
 
 
 ## The horizon moves away with the height. The weather may write the haze anew in every frame.

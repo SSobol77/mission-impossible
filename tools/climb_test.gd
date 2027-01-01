@@ -15,9 +15,12 @@ const TOUCH_S: float = 0.25
 ## Time that the steep pull may last: an aircraft that cannot raise its nose so far lets go then.
 const LONGEST_PULL_S: float = 6.0
 const RESTLESS_S: Vector2 = Vector2(1.0, 6.0)
-## Most bank of a pilot who has not touched the ailerons, and the bank left ASTRAY_S after the touch, degrees.
+## Most bank of a pilot who has not touched the ailerons, as long as the nose points up by less than STEEPEST_DEG, and
+## the most change of a bank, which has to stay as it was let go (M8-103), from CALM_S to ASTRAY_S, degrees.
 const MOST_BANK: float = 30.0
-const ASTRAY_BANK: float = 10.0
+const STEEPEST_DEG: float = 65.0
+const ASTRAY_BANK: float = 4.0
+const CALM_S: float = 9.0
 const ASTRAY_S: float = 15.0
 ## Least speed after a steep pull against the stalling speed.
 const LEAST_STEEP_SPEED: float = 1.0
@@ -63,9 +66,10 @@ var end_speed: float = 0.0
 var end_height: float = 0.0
 var end_thrust: float = 0.0
 var end_shake: float = 0.0
-## Largest bank, and the one when the touch of the ailerons is ASTRAY_S ago, degrees.
+## Largest bank, and how far it has moved by itself between CALM_S and ASTRAY_S, degrees.
 var most_bank: float = 0.0
 var late_bank: float = 0.0
+var _calm_bank: float = 0.0
 ## Stick of a key or a stick held to its stop.
 var _full_pull: float = ControlIntent.pull_by_hand(1.0, 0.0)
 var _air: HighAir
@@ -138,8 +142,8 @@ func errors() -> PackedStringArray:
 		out.append("needs %.1f minutes" % (seconds / 60.0))
 	if most_bank > MOST_BANK and pilot != Pilot.ASTRAY:
 		out.append("banks by %.0f degrees" % most_bank)
-	if late_bank > ASTRAY_BANK:
-		out.append("is still banked by %.0f degrees after a touch of the ailerons" % late_bank)
+	if late_bank > ASTRAY_BANK and pilot != Pilot.RESTLESS:
+		out.append("the bank moves by %.0f degrees with the stick free" % late_bank)
 	if slowest < (LEAST_SPEED if pilot == Pilot.GENTLE else LEAST_STEEP_SPEED):
 		out.append("gets as slow as %.2f times the stalling speed" % slowest)
 	if pilot == Pilot.GENTLE and jerk > MOST_JERK_G:
@@ -160,9 +164,12 @@ func _tick() -> void:
 	_flights.fly(_steer(flight), DT)
 	_flown += DT
 	highest = maxf(highest, flight.position.y)
-	most_bank = maxf(most_bank, absf(flight.bank))
-	if _flown > ASTRAY_S:
-		late_bank = maxf(late_bank, absf(flight.bank))
+	if absf(flight.pitch) < STEEPEST_DEG:
+		most_bank = maxf(most_bank, absf(flight.bank))
+	if _flown < CALM_S:
+		_calm_bank = flight.bank
+	elif _flown < ASTRAY_S:
+		late_bank = maxf(late_bank, absf(wrapf(flight.bank - _calm_bank, -180.0, 180.0)))
 	var every: int = 1800 if flight.position.y < _air.fade_from - 60.0 else 180
 	if traces and roundi(_flown / DT) % every == 0:
 		print(

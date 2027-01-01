@@ -178,9 +178,10 @@ Verification: `tests/unit/flight/test_autopilot.gd` (all 30 aircraft: level, out
 ### 4.2 Trim that follows the speed (M8-92, owner decision 2026-12-30 13:18)
 
 The tailplane suits one speed and one power. With full power or above the cruising speed the aircraft raised its nose as soon as the stick was let go, up to 70 deg of climb. That is
-right for an aircraft whose pilot never touches the trim, but nobody flies so. Now the pilot keeps it trimmed while an engine runs (`SegmentDynamics._level_trim`):
+right for an aircraft whose pilot never touches the trim, but nobody flies so. Now the pilot keeps it trimmed while an engine runs (`SegmentDynamics._level_trim`). Since M8-103 this trim works while a control is moved; with everything
+free §4.7 holds the attitude:
 
-- **Stick in the middle:** the elevator gives the lift that keeps the path straight at the present speed and power. A path within 5 deg of level is brought level, one beyond 10 deg stays.
+- **Stick near the middle:** the elevator gives the lift that keeps the path straight at the present speed and power. A path within 5 deg of level is brought level, one beyond 10 deg stays.
 - **Bank:** up to about 35 deg the height is kept, beyond 60 deg the trim carries the weight only and the turn needs the pull of the pilot. The wings stay where the pilot leaves them.
 - **Too slow:** never more than 0.6 of the critical angle. Without the power for level flight the nose falls; it does not stall.
 - **Pull:** the trim fades out until half of the way, where a held key ends. A held pull and with it the loop are those of the airframe, as accepted. A push starts from the trim.
@@ -200,9 +201,9 @@ Since M8-95 nothing leads back to the old course: the aircraft turns around its 
 - **What:** `RollPath` remembers the direction of the nose before the roll and asks for the turn rates that keep it. `SegmentDynamics._hold_nose` measures the moment that air, engine and
   gyroscopic effects make at this moment, and `RollPath.hold` moves elevator and rudder by what is missing to the wanted one. Both controls therefore change places without a swing.
 - **Sinking:** on its side only the rudder holds the nose up. When the path is more than 0.9 of the travel of the rudder below the nose, the nose follows it straight down.
-- **Afterwards** the trim leads back to the old climb angle within 3 s, and the feet of §4.4 take over the rudder. The aircraft goes on in the direction in which it then flies.
+- **Afterwards** §4.7 stops the rotation. A roll is no descent: who flew level before it, without pull or push during it, flies level after it, in the direction in which the aircraft then points.
 - **Limit:** only elevator and rudder move, within travel and rate; forces and moments are the accepted ones. Speed and roll rate decide the height: a fighter loses about 20 m at full
-  power and 40 m from 230 km/h, light aircraft at most 90 m, bombers 90 to 210 m, the Condor up to 250 m. A bomber at 120 m has no room for a roll from its cruising speed.
+  power and 40 m from 230 km/h, light aircraft at most 90 m, bombers 90 to 210 m, the Condor up to 290 m. A bomber at 120 m has no room for a roll from its cruising speed.
 - **A bank left over** when the key is released turns the aircraft, as in any flight; it does not swing back.
 
 | Sideways movement of the nose during a roll | before (M8-94) | now |
@@ -233,13 +234,14 @@ engine runs:
 - **A held pull asks only for what the speed can pay** (`LevelTrim.pull`). With the speed for it the aircraft loops as before. Without it (below about 1.65 times the stalling speed in level flight, less the
   steeper it already points) the pull fades between 4 and 14 deg of climb and becomes the steepest climb that lasts. On the back and beyond 80 deg the pull is the pilot's again.
 - **Wings straight** (`LevelTrim.straight`). While ailerons and pedals are free and the nose points up or down steeply, ailerons of at most 0.45 take away a lean, also in the loop; meanwhile the pull gives way by up to 60 %,
-  because an aileron at the critical angle stalls its own wing. A turn with a level nose stays the pilot's. Such a levelling roll does not count as a roll of §4.3.
+  because an aileron at the critical angle stalls its own wing. A turn with a level nose stays the pilot's, and since M8-103 every bank beyond 8 deg (entirely from 14 deg) too, as long as the nose is less than
+  33 to 49 deg up or down: a push or pull out of a banked climb does not level the wings. Such a levelling roll does not count as a roll of §4.3.
 - **Nose down in time** (`LevelTrim.lasting_climb`). With the hands off the nose sinks to the steepest climb that the engine can keep up; the steeper and the slower, the quicker (up to 0.45 of the weight), so that
   the climbing speed is left when it gets there. From 400 m on (all of it at 900 m) this counts for flat climbs too.
-- Small ailerons (at most 0.12) keep the wings level up to 17 deg of bank in a climb.
+- With everything free the wings stay as §4.7 says (M8-103, before: small ailerons took away up to 17 deg of bank).
 
 Verification: `tools/climb_report.gd --slim` flies each aircraft from 500 m to its ceiling with four pilots and then stays 150 s: `GENTLE` (taps to 12 deg), `STEEP` (holds the key until the nose is up,
-lets go), `RESTLESS` (pulls 2 of every 6 s all the way), `ASTRAY` (touches the ailerons in the pull). Limits: bank at most 30 deg, 10 deg after 15 s, never below the stalling speed, light aircraft 7 min, heavy ones 12.
+lets go), `RESTLESS` (pulls 2 of every 6 s all the way), `ASTRAY` (touches the ailerons in the pull). Limits: bank at most 30 deg, no change of its own after 9 s beyond 4 deg, never below the stalling speed, light aircraft 7 min, heavy ones 12.
 **2026-12-31: 30 of 30 aircraft without a fault with all four pilots;** gently flown they needed 3.0 to 6.9 min before §4.6. Real aircraft need two to four times as long: the owner wants the height soon.
 
 ### 4.6 Help in a climb (M8-102, owner decision 2027-01-01 18:03)
@@ -249,16 +251,42 @@ shown. No extra key: the pull raises the nose, letting go keeps the climb, and t
 
 | Part | Effect | Little power to full power |
 |---|---|---|
-| Push | an unseen force along the path keeps 98 % of the climbing speed; the trim (§4.5) takes this angle for the one that lasts | 10 to 44 deg |
+| Push | an unseen force along the path keeps 98 % of the climbing speed; the trim (§4.5) takes this angle for the one that lasts | 17 to 55 deg |
 | Lift | extra height: `n * climb / (1 + n * climb / 300)` in place of the climb of the physics | n = 2 to 6 |
 
 - **Free stick only.** Both fade out with the pull or push and need the aircraft upright, the path more than 1 deg up and an engine that runs. Level flight, turns, loops, rolls, glides and the autopilot
   are those of the physics alone (test).
-- **Near the ground a touch stays a touch:** the lift grows from 150 to 700 m of height. It comes in 1.6 s and goes in 0.5 s, and it is at most an eighth of the way to the ceiling per second. In the last 100 m
-  the push ends and §3.1 holds: shaking, loss of power and speed.
+- **Near the ground a touch stays a touch:** the lift grows from 150 to 700 m of height. It comes in 2 s and goes in 0.5 s, but only in 6 s while the pilot pulls, so that a touch of the
+  stick leaves no gap in the climb (M8-103), and it is at most an eighth of the way to the ceiling per second. In the last 500 m
+  the climb flattens, the push ends and §3.1 holds: shaking, loss of power and speed.
 - **Instruments** show speed, attitude and climb of the physics; the altimeter shows the true height and so runs faster than the climb rate says.
 - **State.** The extra climb is the 17th value of `SegmentDynamics.pack()`. In a duel it takes the byte that the target band had (both bands share one), so a packet still has 200 bytes.
 - Pilots of the computer fly their own climb (§10) without this help.
+
+### 4.7 The aircraft stays where it is let go (M8-103, owner decision 2027-01-01 19:06)
+
+Owner: every manoeuvre ended with a swing, up and down and diagonally, and the course changed a little; the aircraft has to obey the stick exactly and make no movement of its own. Measured on M8-102: at 5000 m
+the nose went 22, 1, 11, 6, 8 deg after a pull. The trim set an elevator for the lift that was wanted and nothing watched the nose; the wings levelled themselves by a fixed aileron.
+
+`AttitudeHold` works while stick and pedals are free and an engine runs, for a pilot who flies by hand. A key moves the stick back to the middle over 0.35 s; it counts as let go from a quarter of the way
+on (`is_let_go`), because the trim of §4.2 dropped the nose by 7 deg in the rest of that time. It stops the last rotation (at most 0.8 s), remembers the direction of the nose and of the top of the
+aircraft and holds them. `SegmentDynamics._hold_attitude` measures the moments of air and engine and moves the three controls by what is missing, within their travel and rate; no force is added.
+
+| Let go in | The aircraft then |
+|---|---|
+| a climb or a descent | keeps the angle of its nose. A climb steeper than the engine can keep up (§4.5, §4.6) sinks evenly to the one that lasts, one that ends goes over into level flight |
+| a path within 3 deg of level | flies level at every speed and power |
+| a bank above 8 deg | keeps the bank and turns with it, without slip; up to 2 g the nose stays on its height |
+| a bank below 8 deg | takes the rest away, so that the course stays |
+| a roll begun in level flight | flies level (§4.3) |
+
+- **Gains** follow from what a control can change in a second, so that heavy aircraft with slow rudders do not swing either. The angle has a quarter of the gain of the rate: one way, no return.
+- **Stall:** the wing stays below 0.6 of the critical angle (0.85 just after a pull, over 2 s), ailerons move less near the critical angle, and in a stall all of it fades out.
+- **Trim wheel:** moves the held attitude by up to 6 deg. **Glide** with the engine off, pulls, pushes, turns with the stick and the loop are those of §4.1 to §4.5.
+- **State:** the remembered attitude is no part of a snapshot; a restored flight remembers the attitude it has. Duels need the same build (`SEGMENT_REVISION` 9).
+
+Verification: `tests/unit/flight/test_attitude_hold.gd`: 30 aircraft after a pull, a push, a roll and both at once: nose, bank and course swing back by less than 0.7 deg, a bank stays within 1.5 deg;
+while the movement still stops, from the moment in which the key is let go, the nose comes back by less than 2 deg (3 deg out of a bank).
 
 Verification: `tools/climb_report.gd --slim`: 30 aircraft, four pilots, 120 climbs without a fault, 0.9 to 2.5 min from 500 m to the ceiling (M8-101: 3 to 12 min). The 530 cases of §9 are unchanged.
 

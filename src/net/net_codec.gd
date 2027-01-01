@@ -23,8 +23,9 @@ const BLOWN_WING: int = 0x10
 ## 4 = the rudder keeps the nose on the path (M8-94), 5 = rolls around the own axis (M8-95),
 ## 6 = thin air up to 12 km, and duels over the generated land (M8-100),
 ## 7 = every aircraft has its own ceiling and speed, and duels begin high up (M8-101),
-## 8 = the game helps in a climb, and the flying area is 120 x 120 km (M8-102).
-const SEGMENT_REVISION: int = 8
+## 8 = the game helps in a climb, and the flying area is 120 x 120 km (M8-102),
+## 9 = the aircraft stays in the attitude in which the stick is let go (M8-103).
+const SEGMENT_REVISION: int = 9
 const HEADER_BYTES: int = 8
 
 

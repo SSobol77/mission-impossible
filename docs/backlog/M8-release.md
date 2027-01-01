@@ -1437,4 +1437,20 @@ edge of the land 27.6 km from its target. Contracts: docs/17-flight-physics.md �
 - [x] Level flight, loops, rolls and glides are not changed: the 530 cases of the flight specification pass.
 - [x] The flying area is 120 x 120 km; nobody meets a wall on the way to the ceiling; no road ends in the open country.
 - [x] A mission and its replay are equal (every mission); the full version flies bit for bit as before (27 mission hashes).
+- [x] The owner flies it (2027-01-01 19:06: swings after every manoeuvre, jumps above 1500 m): see M8-103.
+
+## [M8-103] Slim version: the aircraft stays where the stick is let go, and an even climb
+labels: type:bug, area:flight, prio:P1, size:M
+depends: M8-102
+
+**Scope:** Owner 2027-01-01 19:06: every manoeuvre ends with a swing, up and down and diagonally, and the course changes a little; the aircraft has to obey the stick exactly and make no movement of its own.
+Above 1500 m it seems to climb in jumps. Contracts: docs/17-flight-physics.md §4.7, docs/19-clouds-and-light.md §3. Slim version on computers only.
+
+**Acceptance criteria**
+- [x] After a pull, a push, a roll and both at once nose, bank and course of all 30 aircraft swing back by less than 0.7 degrees (test).
+- [x] A bank that is let go stays; a rest below 8 degrees goes, and the course is kept (test).
+- [x] A roll begun in level flight ends in level flight; the loop from the start of the first mission works as before.
+- [x] In a climb the picture of the sky moves evenly in every frame, and a touch of the stick leaves no gap in the climb (test).
+- [x] All 30 aircraft reach their ceiling with four kinds of pilots without a fault (`tools/climb_report.gd`).
+- [x] The 530 cases of the flight specification pass; a mission and its replay are equal; the full version flies bit for bit as before (27 mission hashes).
 - [ ] The owner flies it and accepts it.

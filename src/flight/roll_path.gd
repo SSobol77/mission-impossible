@@ -19,43 +19,32 @@ const ABOVE: float = 0.9
 ## Most angle of attack in the roll, as a share of the critical one, and turn rate per angle beyond it (1/s).
 const ANGLE: float = 0.85
 const ANGLE_GAIN: float = 3.0
-## Time for the way back to the old climb angle after the roll (s), and how hard, 1/s.
-const OUT_S: float = 3.0
-const OUT_GAIN: float = 1.0
 
 ## How much the aircraft is rolling around its axis, 0 .. 1.
 var share: float = 0.0
-## Time in which the trim still leads back to the old climb angle (s).
-var left: float = 0.0
-## Direction of the nose and climb angle (rad) before the present roll.
+## Climb of the path before ailerons or pedals were used, rad; INF once the pilot has pulled or pushed.
+var before: float = NAN
+## Direction of the nose before the present roll.
 var _nose: Vector3 = Vector3.ZERO
-var _climb: float = 0.0
 
 
 func reset() -> void:
 	share = 0.0
-	left = 0.0
+	before = NAN
 	_nose = Vector3.ZERO
-	_climb = 0.0
 
 
-## Once per tick, before the elevator is set. `rate` = roll rate as a share of the highest, `pull` = stick along. A pull
+## Once per tick, before the elevator is set. `path` = climb (rad), `rate` = roll rate as a share of the highest,
+## `pull` = stick along. A pull
 ## or push leads the aircraft elsewhere: then the remembered direction follows it.
-func follow(air: Vector3, nose: Vector3, rate: float, pull: float, delta: float) -> void:
+func follow(nose: Vector3, path: float, rate: float, pull: float) -> void:
 	share = smoothstep(SHARE.x, SHARE.y, absf(rate))
-	left = maxf(left - delta, 0.0)
+	if absf(pull) > STICK:
+		before = INF
+	elif is_nan(before):
+		before = path
 	if absf(pull) > STICK or share <= 0.0 or _nose == Vector3.ZERO:
 		_nose = nose
-	if absf(pull) > STICK or share <= 0.0 and left <= 0.0:
-		_climb = asin(clampf(air.y / maxf(air.length(), 1.0), -1.0, 1.0))
-		left = 0.0
-	elif share > 0.0:
-		left = OUT_S
-
-
-## Climb angle before the roll, rad.
-func climb() -> float:
-	return _climb
 
 
 ## Turn rates that keep the nose where it was: up (x) and to the left (y), rad/s. When the path sinks far

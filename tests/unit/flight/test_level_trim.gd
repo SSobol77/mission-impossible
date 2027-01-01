@@ -104,12 +104,16 @@ func test_a_held_pull_becomes_a_climb_when_the_speed_for_a_loop_is_missing() -> 
 
 
 func test_the_wings_come_back_in_a_steep_climb_only_while_the_pilot_leaves_the_ailerons_alone() -> void:
-	var climbing: Basis = Basis(Vector3.RIGHT, deg_to_rad(35.0))
+	var climbing: Basis = Basis(Vector3.RIGHT, deg_to_rad(55.0))
 	assert_float(LevelTrim.straight(climbing)).is_equal_approx(0.0, 0.0001)
 	var left: float = LevelTrim.straight(climbing * Basis(Vector3.BACK, deg_to_rad(20.0)))
 	var right: float = LevelTrim.straight(climbing * Basis(Vector3.BACK, deg_to_rad(-20.0)))
 	assert_float(left).is_greater(0.2)
 	assert_float(right).is_equal_approx(-left, 0.001)
 	assert_float(LevelTrim.eased(left)).is_less(1.0)
+	# A bank in a climb that is no loop stays (M8-103), a small rest of one goes.
+	var flat: Basis = Basis(Vector3.RIGHT, deg_to_rad(17.0))
+	assert_float(LevelTrim.straight(flat * Basis(Vector3.BACK, deg_to_rad(16.0)))).is_equal(0.0)
+	assert_float(LevelTrim.straight(flat * Basis(Vector3.BACK, deg_to_rad(5.0)))).is_greater(0.02)
 	# A turn with a level nose is the pilot's.
 	assert_float(LevelTrim.straight(Basis(Vector3.BACK, deg_to_rad(40.0)))).is_equal(0.0)

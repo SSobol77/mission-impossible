@@ -44,8 +44,6 @@ const RECOVERY_ANGLE: float = 0.35
 const CONTROL_LAG_S: float = 0.04
 ## Elevator that the whole way of the trim wheel moves, rad.
 const TRIM_TRAVEL: float = 0.09
-## Flow that has separated from a wing half stays away until the angle is this much smaller (share of the critical one).
-const HYSTERESIS: float = 0.18
 ## Way of the lift to the back in a separated flow, as a share of the chord.
 const STALL_SHIFT: float = 0.1
 ## Drag of the fuselage and the fin against a yawing motion with the air from below.
@@ -72,7 +70,6 @@ const GLIDE_LOAD: float = 0.98
 ## aircraft leaves the axis of a loop by more than 90 degrees unless the pilot corrects with the rudder all the time;
 ## simulators have a switch for it. Owner's wish of 2026-12-30: a loop flown with the stick alone stays on its axis.
 const SIDE_EFFECTS: float = 0.04
-const SEPARATION_LAG_S: float = 0.12
 const TAIL_LIFT_MOST: float = 1.1
 ## Extra drag beyond the top speed: compressibility, so that a dive has an end.
 const COMPRESSIBILITY: float = 6.0
@@ -101,6 +98,8 @@ const IDLE_LEVER: float = 0.03
 const LEVER_WAY: float = 0.05
 const CLIMB_PER_SPEED: float = 0.4
 const STEEPEST_SINK: float = 0.2
+## Aileron with which its effect at this moment is measured.
+const AILERON_STEP: float = 0.05
 
 var sizing: AirframeSizing
 ## Engines and propellers.
@@ -137,6 +136,8 @@ var _written: Vector4 = Vector4(INF, INF, INF, INF)
 var _path_turn: Vector3 = Vector3.ZERO
 ## Way of a roll with the ailerons alone (M8-93).
 var _roll: RollPath = RollPath.new()
+## Attitude that stays when the stick is let go (M8-103).
+var _hold: AttitudeHold = AttitudeHold.new()
 ## Fastest change of `_controls`, 1/s, rad/s and 1/s.
 var _control_rate: Vector3 = Vector3.ONE
 ## Travel of the elevator, rad: `x` nose up (negative), `y` nose down.
@@ -167,18 +168,16 @@ var _aid: ClimbAid = ClimbAid.new()  # unseen help in a climb (M8-102)
 var _firm_speed: float = 100.0
 ## The engine has been trimmed for a flight.
 var _has_flown: bool = false
-# Force and moment on the body, and the sums of the wing halves, within a substep.
+# Force and moment on the body within a substep.
+var _wing: WingForces
 var _force: Vector3 = Vector3.ZERO
 var _moment: Vector3 = Vector3.ZERO
-var _force_up: float = 0.0
-var _force_ahead: float = 0.0
-var _roll_moment: float = 0.0
-var _yaw_moment: float = 0.0
 
 
 func _init(def: AircraftDef) -> void:
 	_shape = def.flight_profile.airframe(def.airframe)
 	sizing = AirframeSizing.new(def, _shape, def.flight_profile)
+	_wing = WingForces.new(sizing, _shape)
 	plant = PowerPlant.new(_shape, sizing, def.cruise_speed, def.max_speed)
 	_firm_speed = def.max_speed * 1.1
 	_high = HighAir.of(def)
@@ -251,6 +250,7 @@ func reset() -> void:
 	_rates = Vector3.ZERO
 	_controls = Vector3.ZERO
 	_roll.reset()
+	_hold.release()
 	_aid.lift = 0.0
 	stall_left = 0.0
 	stall_right = 0.0
@@ -282,6 +282,7 @@ func set_motion(flight: FlightModel, motion: FlightMotion) -> void:
 	_air = Vector3(s[0], s[1], s[2])
 	_rates = Vector3(s[3], s[4], s[5]).limit_length(TAU * 2.0)
 	_controls = Vector3(clampf(s[6], -1.0, 1.0), clampf(s[7], -ELEVATOR_MOST, ELEVATOR_MOST), clampf(s[8], -1.0, 1.0))
+	_hold.release()
 	plant.restore(s.slice(9, 9 + PowerPlant.STATE_SIZE))
 	stall_left = clampf(s[14], 0.0, 1.0)
 	stall_right = clampf(s[15], 0.0, 1.0)
@@ -429,6 +430,7 @@ func step(flight: FlightModel, intent: ControlIntent, delta: float) -> void:
 
 ## Trimmed flight along the nose with the present speed.
 func _begin(flight: FlightModel) -> void:
+	_hold.release()
 	_air = -_basis.z * flight.speed
 	_rates = Vector3.ZERO
 	stall_left = 0.0
@@ -485,6 +487,7 @@ func _controls_for(flight: FlightModel, intent: ControlIntent, delta: float) -> 
 	var lasting: Vector4 = _aid.measure(flight, plant, sizing, _density, _stretch, _fade, _level_trim_share(), room)
 	if autopilot.is_on:
 		_roll.reset()
+		_hold.release()
 		return _hold_flight(flight, delta)
 	var stick: Vector2 = Vector2(clampf(intent.steer.x, -1.0, 1.0), clampf(intent.pitch, -1.0, 1.0))
 	var feet: float = clampf(intent.yaw, -1.0, 1.0)
@@ -511,19 +514,24 @@ func _controls_for(flight: FlightModel, intent: ControlIntent, delta: float) -> 
 	if not is_alone:
 		stick.y = _above_floor(flight, stick.y, limit, delta)
 	var trimmed: float = _level_trim_share()
-	# Ailerons that keep a steep climb or a loop straight while the pilot leaves them alone.
+	if _hold.is_let_go(stick, feet) and intent.by_hand and trimmed > 0.0:
+		_aid.share = trimmed
+		_hold.trim = intent.trim
+		return _hold_attitude(flight, lasting, trimmed, delta)
+	_hold.release()
+	# Ailerons that keep a steep climb or a loop straight while free.
 	var wings: float = 0.0
 	if intent.by_hand and stick.x == 0.0 and feet == 0.0:
 		wings = LevelTrim.straight(_basis) * trimmed * (1.0 - maxf(stall_left, stall_right))
 	var rolling: float = _rates.z / deg_to_rad(flight.def.roll_rate) if wings == 0.0 else 0.0
-	_roll.follow(_air, -_basis.z, rolling, stick.y, delta)
+	var climb: float = deg_to_rad(path_pitch(flight))
+	_roll.follow(-_basis.z, climb, rolling, stick.y)
 	var still: Vector2 = _hold_nose() if intent.by_hand and _roll.share > 0.0 else Vector2.ZERO
 	var hand: float = _hand(flight.speed)
 	# High up the same ailerons would roll the faster aircraft faster.
 	var aileron: float = stick.x * hand / _stretch
 	if intent.by_hand:
 		var stop: float = _elevator_range.x if stick.y > 0.0 else _elevator_range.y
-		var climb: float = deg_to_rad(path_pitch(flight))
 		if stick.y > 0.0 and stick.x == 0.0 and feet == 0.0:
 			# A pull that would only cost the speed becomes the steepest climb that lasts.
 			var slowest: float = flight.def.min_speed * _stretch
@@ -537,11 +545,6 @@ func _controls_for(flight: FlightModel, intent: ControlIntent, delta: float) -> 
 			along = lerpf(along, lerpf(lerpf(_level_trim(flight, lasting), still.x, _roll.share), stop, way), held)
 		along -= intent.trim * TRIM_TRAVEL
 		if stick.x == 0.0 and feet == 0.0:
-			if intent.pitch == 0.0:
-				var level_out: float = LevelTrim.wings(
-					deg_to_rad(flight.bank), climb, LevelTrim.high(flight.position.y)
-				)
-				wings += level_out * trimmed * (1.0 - _roll.share) * (1.0 - minf(_roll.left, 1.0))
 			aileron = wings
 		if feet == 0.0:
 			feet = lerpf(LevelTrim.feet(_rates, slip, attack, _basis.x.y, flight.speed), still.y, _roll.share)
@@ -575,7 +578,7 @@ func _level_trim(flight: FlightModel, lasting: Vector4) -> float:
 	var path: float = deg_to_rad(path_pitch(flight))
 	var upright: float = _upright(cos(path))
 	var high: float = LevelTrim.high(flight.position.y)
-	var lift: float = LevelTrim.lift(path, upright, speed, _roll, lasting, high)
+	var lift: float = LevelTrim.lift(path, upright, speed, lasting, high)
 	var most: float = sizing.critical * LevelTrim.ANGLE
 	return _elevator_for(clampf(_angle_for(lift, speed), -most, most), upright, speed)
 
@@ -586,6 +589,52 @@ func _hold_nose() -> Vector2:
 	var wash: float = maxf(-(_air * _basis).z, 5.0) + plant.slipstream() * _shape.slipstream_share
 	var tail: float = 0.5 * _density * wash * wash * _shape.tail_arm
 	return _roll.hold(_basis, _air, _rates, attack, _moment, _controls, tail, sizing)
+
+
+## The controls while the pilot leaves them alone: `AttitudeHold` says how the body has to turn, the moments of air and
+## engine at this moment say what is missing for that.
+func _hold_attitude(flight: FlightModel, lasting: Vector4, trimmed: float, delta: float) -> Vector3:
+	var flow: Vector3 = (_air - _gust) * _basis
+	_sum_forces(flow, 0.0)
+	var moment: Vector3 = _moment
+	var turn: float = _air.cross(_basis.y * _force.y).y / (sizing.mass * maxf(_air.length_squared(), 25.0))
+	var speed: float = maxf(flight.speed, 1.0)
+	var path: float = deg_to_rad(path_pitch(flight))
+	var upright: float = _upright(cos(path))
+	var load: float = cos(path) / maxf(absf(upright), 0.01)
+	var lift: float = minf(load, AttitudeHold.MOST_LOAD) * signf(upright) * GRAVITY
+	var critical: float = sizing.critical * AttitudeHold.MOST_ANGLE
+	var most: float = minf(_angle_for(AttitudeHold.MOST_LOAD * GRAVITY, speed), critical)
+	var rest: float = (clampf(_angle_for(lift, speed), -most, most) - sizing.incidence) * upright
+	if not is_nan(_roll.before):
+		_hold.before = _roll.before
+		_roll.reset()
+	most = lerpf(most, sizing.critical * AttitudeHold.PULLED_ANGLE, _hold.pulled(delta))
+	# What a little more aileron does now.
+	_controls.x += AILERON_STEP
+	_sum_forces(flow, 0.0)
+	_controls.x -= AILERON_STEP
+	var wash: float = maxf(-flow.z, 5.0) + plant.slipstream() * _shape.slipstream_share
+	var tail: float = 0.5 * _density * wash * wash * _shape.tail_arm
+	# Moments of the whole way of rudder and ailerons and of 1 rad of elevator.
+	var power_of: Vector3 = Vector3(
+		tail * sizing.tail_lift * sizing.elevator, tail * sizing.fin_lift * sizing.rudder, 0.0
+	)
+	power_of.z = maxf((moment.z - _moment.z) / AILERON_STEP, 1.0)
+	var travel: Vector3 = Vector3(_control_rate.y, _control_rate.z, _control_rate.x)
+	var gain: Vector3 = AttitudeHold.gain_for(power_of / sizing.inertia * travel)
+	var wanted: Vector3 = _hold.rates_for(
+		_basis, _rates, turn, slip, Vector2(attack, most), rest, Vector2(path, lasting.x), gain, delta
+	)
+	var missing: Vector3 = (wanted - _rates) * gain * sizing.inertia
+	missing = (missing + _rates.cross(sizing.inertia * _rates) - moment) / power_of
+	var hand: float = _hand(flight.speed)
+	var flying: float = trimmed * (1.0 - maxf(stall_left, stall_right))
+	var elevator: float = _controls.y - missing.x
+	elevator = lerpf(_cruise_elevator, clampf(elevator, _elevator_range.x, _elevator_range.y), flying)
+	var rudder: float = clampf(_controls.z - missing.y, -1.0, 1.0)
+	var wide: float = hand * AttitudeHold.ailerons(absf(attack) / sizing.critical)
+	return Vector3(clampf(_controls.x - missing.z, -wide, wide) * flying, elevator, rudder * hand * flying)
 
 
 ## The autopilot holds its course, height and speed. At the edge of the area it turns back and goes on with the course
@@ -808,16 +857,14 @@ func _sum_forces(flow: Vector3, h: float) -> void:
 	var wash: float = plant.slipstream()
 
 	# Wing.
-	_force_up = 0.0
-	_force_ahead = 0.0
-	_roll_moment = 0.0
-	_yaw_moment = 0.0
-	stall_left = _wing_half(-1.0, flow, pressure, stall_left, h)
-	stall_right = _wing_half(1.0, flow, pressure, stall_right, h)
-	var force: Vector3 = Vector3(0.0, _force_up, -_force_ahead)
+	var inner: float = _blown_lift(ahead, minf(_blown / AirframeSizing.INNER_WIDTH, 1.0))
+	_wing.begin(_rates.y, _rates.z + _gust_roll, _controls.x, inner, _ground_share)
+	stall_left = _wing.add(-1.0, flow, pressure, stall_left, h)
+	stall_right = _wing.add(1.0, flow, pressure, stall_right, h)
+	var force: Vector3 = Vector3(0.0, _wing.up, -_wing.ahead)
 	# The lift of a separated flow acts near the middle of the chord: the nose falls when the wing stalls.
 	var lever: float = sizing.wing_ahead - STALL_SHIFT * sizing.chord * (stall_left + stall_right) * 0.5
-	var moment: Vector3 = Vector3(_force_up * lever, _yaw_moment, _roll_moment)
+	var moment: Vector3 = Vector3(_wing.up * lever, _wing.yaw, _wing.roll)
 
 	# Tail in the slipstream. The dead air behind a separated wing takes away part of the fin.
 	var tail_ahead: float = ahead + wash * _shape.slipstream_share
@@ -891,48 +938,6 @@ func _blown_lift(speed: float, share: float) -> float:
 func _measure(flow: Vector3) -> void:
 	attack = atan2(-flow.y, -flow.z) + sizing.incidence
 	slip = atan2(flow.x, maxf(absf(flow.z), 0.5))
-
-
-## Adds the forces of the wing on `side` (-1 left, +1 right) and returns the share of its flow that has separated.
-func _wing_half(side: float, flow: Vector3, pressure: float, separated: float, h: float) -> float:
-	var reach: float = _shape.span * 0.5 * side
-	var half_area: float = sizing.area * 0.5
-	var ahead: float = -flow.z
-	var bent: float = sizing.incidence + deg_to_rad(_shape.dihedral_deg) * side * flow.x / maxf(absf(ahead), 5.0)
-	var washout: float = deg_to_rad(_shape.washout_deg)
-	var shift: float = sizing.critical * HYSTERESIS * separated
-	var began: float = sizing.begin - shift
-	var ended: float = sizing.end - shift
-	var induced: float = sizing.induced * _ground_share
-	var sum: float = 0.0
-	var inner: float = _blown_lift(ahead, minf(_blown / AirframeSizing.INNER_WIDTH, 1.0))
-	for i: int in AirframeSizing.STATIONS.size():
-		var width: float = AirframeSizing.WIDTHS[i]
-		var y: float = AirframeSizing.STATIONS[i] * reach
-		# Velocity of this segment: that of the body plus rates x r.
-		var u: float = ahead + _rates.y * y
-		var w: float = flow.y + (_rates.z + _gust_roll) * y
-		var angle: float = atan2(-w, u) + bent - washout * (AirframeSizing.STATIONS[i] - AirframeSizing.MEAN_STATION)
-		if i >= AirframeSizing.FIRST_AILERON:
-			angle -= _controls.x * sizing.aileron * side
-		angle = wrapf(angle, -PI, PI)
-		var loose: float = smoothstep(began, ended, absf(angle))
-		sum += width * loose
-		var lift: float = lerpf(
-			sizing.slope * clampf(angle, -0.6, 0.6), AirframeSizing.PLATE_LIFT * sin(2.0 * angle), loose
-		)
-		var drag: float = lerpf(induced * lift * lift, AirframeSizing.PLATE_DRAG * sin(angle) * sin(angle), loose)
-		var fast: float = sqrt(u * u + w * w)
-		var share: float = pressure * half_area * width * fast
-		if i < AirframeSizing.FIRST_AILERON:
-			lift *= inner
-		var up: float = share * (lift * u - drag * w)
-		var forth: float = share * (-lift * w - drag * u)
-		_force_up += up
-		_force_ahead += forth
-		_roll_moment += up * y
-		_yaw_moment += forth * y
-	return lerpf(separated, sum, 1.0 - exp(-h / SEPARATION_LAG_S))
 
 
 ## Angle of the wing that still makes downwash.
