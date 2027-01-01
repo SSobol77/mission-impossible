@@ -202,7 +202,7 @@ background, so the link stays alive. After the match end both sides send `READY`
 
 **Hills** (M9-13): `DuelWorld` gives the grids of the map scene (docs/03 §4.3.4) to both aircraft and pools, and the guest's
 prediction uses the same floor, so hills need no traffic. The slim version flies duels over the generated land with clouds
-(M8-100, [18-wide-land.md](18-wide-land.md) §7): both devices work it out from the same seed.
+(M8-100, [18-wide-land.md](18-wide-land.md) §7): both devices work it out from the same seed. Since M8-101 every life there begins at 3000, 4500 or 6000 m, by map (docs/17 §10).
 
 **Collisions** (M8-36): the host decides every crash with the rules of docs/03 §4.2, and the guest learns of it as a death event. Both
 sides hold the same collision map, so the guest predicts the ground contact itself. Each player's automatic pull-up setting counts

@@ -243,7 +243,7 @@ func _on_aircraft_destroyed(_killer: Node, aircraft: Aircraft) -> void:
 	sound(SfxBank.EXP_AIR_L if big else SfxBank.EXP_AIR_M, point)
 	var pose: Transform3D = Transform3D(aircraft.global_basis, point)
 	var look: AircraftDef = HomeSide.look(aircraft.definition)
-	wrecks.spawn(look.wreck_scene, pose, aircraft.flight.forward() * aircraft.flight.speed, look.team)
+	wrecks.spawn(look.wreck_scene, pose, aircraft.flight.forward() * aircraft.flight.true_speed, look.team)
 
 
 func _on_ground_unit_destroyed(_killer: Node, unit: GroundSite) -> void:

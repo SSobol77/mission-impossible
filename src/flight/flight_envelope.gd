@@ -65,12 +65,14 @@ func turn_limit(speed: float) -> float:
 
 
 ## Fastest change of `speed` (m/s²) with full power in this turn (deg/s) and climb (m/s); negative = it gets slower.
-func acceleration(speed: float, turn_rate: float, climb: float) -> float:
+## High up (`HighFlight`) `speed` is the one that gives the same pressure near the ground, and the thrust is `pull`
+## times as large; `turn_rate` and `climb` are given for that speed too.
+func acceleration(speed: float, turn_rate: float, climb: float, pull: float = 1.0) -> float:
 	var sideways: float = deg_to_rad(turn_rate) * speed / GRAVITY
 	var pressure: float = _pressure * speed * speed
 	var coefficient: float = minf(sqrt(1.0 + sideways * sideways) * _mass * GRAVITY / pressure, _lift_max)
 	var drag: float = pressure * (_parasite + _induced * coefficient * coefficient)
-	return (_full_thrust(speed) - drag) / _mass - GRAVITY * climb / sqrt(speed * speed + climb * climb)
+	return (_full_thrust(speed) * pull - drag) / _mass - GRAVITY * climb / sqrt(speed * speed + climb * climb)
 
 
 ## Bank angle of a clean level turn, deg.

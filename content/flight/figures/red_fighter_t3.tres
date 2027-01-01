@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="AircraftFiguresDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/aircraft_figures_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+aircraft_id = &"red_fighter_t3"
+prototype = "Gloster Meteor F.8"
+top_speed_kmh = 962.0
+top_speed_height = 3000.0
+ceiling = 13100.0
+range_km = 965.0
+climb_boost = 1.25
+engines = 2
+engine = "Rolls-Royce Derwent 8"
+engine_thrust = 15.6
+front_guns = PackedVector2Array(4, 20)
+bomb_load = 907
+rockets = 16

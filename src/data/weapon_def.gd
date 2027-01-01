@@ -15,6 +15,9 @@ enum Kind { GUN = 0, MISSILE = 1, BOMB = 2, ROCKET = 3, FLAK = 4 }
 const BAND_MASK_LOW: int = 1 << AltitudeBand.Band.LOW
 const BAND_MASK_MID: int = 1 << AltitudeBand.Band.MID
 const BAND_MASK_HIGH: int = 1 << AltitudeBand.Band.HIGH
+## Share of the range that is left straight up, and height difference that never matters (that of the bands).
+const STEEP_SHARE: float = 0.6
+const BANDS_REACH_M: float = 500.0
 const BAND_MASK_ALL: int = BAND_MASK_LOW | BAND_MASK_MID | BAND_MASK_HIGH
 const ANY_BAND: int = -1
 
@@ -128,6 +131,12 @@ func can_release_from(band: AltitudeBand.Band) -> bool:
 ## unknown height; ground units stand at height 0 (`CombatTarget.aim_height`).
 func uses_height(shooter_height: float, target_height: float) -> bool:
 	return max_elevation_deg > 0.0 and not is_nan(shooter_height + target_height)
+
+
+## False for a target so far above or below that the weapon cannot get there. Only above the height bands, where the
+## bands say nothing any more (M8-101); `NAN` = unknown height.
+func reaches_up(rise: float) -> bool:
+	return is_nan(rise) or absf(rise) <= maxf(range_m * STEEP_SHARE, BANDS_REACH_M)
 
 
 ## True when the weapon may engage targets in `band` at all.

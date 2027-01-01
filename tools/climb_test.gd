@@ -1,13 +1,35 @@
 # SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
-## One climb to the service ceiling (M8-100), flown the way a person with a keyboard does it: full power, short taps on
-## the stick until the nose is up, then hands off to the end. The flight goes on for `STAY_S` after the arrival. Used
-## by `tools/climb_report.gd` and the unit tests.
+## One climb to the service ceiling (M8-100, M8-101), flown the way a person with a keyboard does it: full power, and
+## one of the `Pilot`s. The flight goes on for `STAY_S` after the arrival. For `tools/climb_report.gd` and the tests.
 class_name ClimbTest
 extends RefCounted
 
+## GENTLE = short taps until the nose is up, then hands off to the end. STEEP = the nose is pulled up by STEEP_DEG and
+## left alone. RESTLESS = a pull of a second every six seconds, all the way. ASTRAY = as STEEP, but the ailerons are
+## touched during the pull.
+enum Pilot { GENTLE = 0, STEEP = 1, RESTLESS = 2, ASTRAY = 3 }
+
 const DT: float = 1.0 / 60.0
-const HEADER: String = "aircraft              time  speed at the top  slowest   jerk   push  shake  highest  at the end"
-const LONGEST_S: float = 1800.0
+const STEEP_DEG: float = 50.0
+const TOUCH_S: float = 0.25
+## Time that the steep pull may last: an aircraft that cannot raise its nose so far lets go then.
+const LONGEST_PULL_S: float = 6.0
+const RESTLESS_S: Vector2 = Vector2(1.0, 6.0)
+## Most bank of a pilot who has not touched the ailerons, and the bank left ASTRAY_S after the touch, degrees.
+const MOST_BANK: float = 30.0
+const ASTRAY_BANK: float = 10.0
+const ASTRAY_S: float = 15.0
+## Least speed after a steep pull against the stalling speed.
+const LEAST_STEEP_SPEED: float = 1.0
+## Longest climbs from 500 m, s.
+const LONGEST_LIGHT_S: float = 420.0
+const LONGEST_HEAVY_S: float = 720.0
+## A pilot who goes on pulling needs longer: this multiple.
+const RESTLESS_TIME: float = 2.0
+const HEADER: String = (
+	"aircraft             pilot     time  speed at the top  slowest   jerk   push  shake  highest" + "  at the end"
+)
+const LONGEST_S: float = 900.0
 const STAY_S: float = 150.0
 ## A tap: length, strength, and the pause after it, s.
 const TAP_S: float = 0.15
@@ -24,6 +46,7 @@ const MOST_JERK_G: float = 0.12
 const MOST_PUSH_G: float = 0.25
 const LEAST_SPEED: float = 1.05
 
+var pilot: Pilot = Pilot.GENTLE
 var traces: bool = false
 var seconds: float = 0.0
 var has_arrived: bool = false
@@ -40,6 +63,13 @@ var end_speed: float = 0.0
 var end_height: float = 0.0
 var end_thrust: float = 0.0
 var end_shake: float = 0.0
+## Largest bank, and the one when the touch of the ailerons is ASTRAY_S ago, degrees.
+var most_bank: float = 0.0
+var late_bank: float = 0.0
+## Stick of a key or a stick held to its stop.
+var _full_pull: float = ControlIntent.pull_by_hand(1.0, 0.0)
+var _air: HighAir
+var _is_heavy: bool = false
 
 var _flights: FlightValidation
 ## Loads of the last `JERK_S`, a ring.
@@ -52,18 +82,21 @@ var _tap_left: float = 0.0
 var _rest: float = 0.0
 
 
-func _init(def: AircraftDef) -> void:
+func _init(def: AircraftDef, p_pilot: Pilot = Pilot.GENTLE) -> void:
 	_flights = FlightValidation.new(def)
+	_air = HighAir.of(def)
+	_is_heavy = def.role == AircraftDef.Role.BOMBER
+	pilot = p_pilot
 
 
 func run(from: float) -> void:
 	_flights.start("climb", 0.0, from)
 	_flights.physics.has_fixed_trim = false
-	while seconds < LONGEST_S and _flights.flight.position.y < HighAir.FADE:
+	while seconds < LONGEST_S and _flights.flight.position.y < _air.fade_from:
 		_tick()
 		seconds += DT
 		_watch_climb()
-	has_arrived = _flights.flight.position.y >= HighAir.FADE
+	has_arrived = _flights.flight.position.y >= _air.fade_from
 	arrival_speed = _flights.flight.speed
 	arrival_thrust = _flights.physics.plant.thrust
 	var stay: int = roundi(STAY_S / DT) if has_arrived else 0
@@ -76,8 +109,9 @@ func run(from: float) -> void:
 
 func line() -> String:
 	return (
-		"%5.1f min %6.0f km/h %8.2f %6.3f %6.3f %6.2f %8.0f m  %5.0f km/h %6.0f m shake %.2f"
+		"%s %5.1f min %6.0f km/h %8.2f %6.3f %6.3f %6.2f %8.0f m  %5.0f km/h %6.0f m shake %.2f bank %3.0f"
 		% [
+			str(Pilot.keys()[pilot]).rpad(8),
 			seconds / 60.0,
 			arrival_speed * 3.6,
 			slowest,
@@ -87,7 +121,8 @@ func line() -> String:
 			highest,
 			end_speed * 3.6,
 			end_height,
-			end_shake
+			end_shake,
+			most_bank,
 		]
 	)
 
@@ -95,39 +130,40 @@ func line() -> String:
 func errors() -> PackedStringArray:
 	var out: PackedStringArray = PackedStringArray()
 	if not has_arrived:
-		out.append("does not reach %d m, only %d m" % [HighAir.FADE, highest])
-	if slowest < LEAST_SPEED:
+		out.append("does not reach %d m, only %d m" % [_air.fade_from, highest])
+	if (
+		seconds
+		> (LONGEST_HEAVY_S if _is_heavy else LONGEST_LIGHT_S) * (RESTLESS_TIME if pilot == Pilot.RESTLESS else 1.0)
+	):
+		out.append("needs %.1f minutes" % (seconds / 60.0))
+	if most_bank > MOST_BANK and pilot != Pilot.ASTRAY:
+		out.append("banks by %.0f degrees" % most_bank)
+	if late_bank > ASTRAY_BANK:
+		out.append("is still banked by %.0f degrees after a touch of the ailerons" % late_bank)
+	if slowest < (LEAST_SPEED if pilot == Pilot.GENTLE else LEAST_STEEP_SPEED):
 		out.append("gets as slow as %.2f times the stalling speed" % slowest)
-	if jerk > MOST_JERK_G:
+	if pilot == Pilot.GENTLE and jerk > MOST_JERK_G:
 		out.append("jerks by %.2f g with the hands off" % jerk)
-	if push > MOST_PUSH_G:
+	if pilot == Pilot.GENTLE and push > MOST_PUSH_G:
 		out.append("is pushed by %.2f g with the hands off" % push)
-	if shake > 0.01:
-		out.append("shakes below %d m" % HighAir.FADE)
-	if highest > HighAir.TOP + 0.01:
-		out.append("passes %d m" % HighAir.TOP)
-	if has_arrived and (end_shake < 0.05 or end_shake > HighAir.BUFFET + 0.05):
+	if pilot == Pilot.GENTLE and shake > 0.01:
+		out.append("shakes below %d m" % _air.fade_from)
+	if highest > _air.top + 0.01:
+		out.append("passes %d m" % _air.top)
+	if pilot != Pilot.RESTLESS and has_arrived and (end_shake < 0.05 or end_shake > HighAir.BUFFET + 0.05):
 		out.append("the shaking below the ceiling is %.2f" % end_shake)
 	return out
 
 
 func _tick() -> void:
 	var flight: FlightModel = _flights.flight
-	_rest -= DT
-	_tap_left -= DT
-	if _tap_left <= 0.0:
-		_tap = 0.0
-	if _rest <= 0.0:
-		if not _is_climbing and _flights.physics.path_pitch(flight) < CLIMB_DEG:
-			_tap = TAP
-			_tap_left = TAP_S
-			_rest = PAUSE_S
-		else:
-			_is_climbing = true
-	_flights.fly(FlightValidation.intent(0.0, _tap, 1.0), DT)
+	_flights.fly(_steer(flight), DT)
 	_flown += DT
 	highest = maxf(highest, flight.position.y)
-	var every: int = 1800 if flight.position.y < HighAir.FADE - 60.0 else 180
+	most_bank = maxf(most_bank, absf(flight.bank))
+	if _flown > ASTRAY_S:
+		late_bank = maxf(late_bank, absf(flight.bank))
+	var every: int = 1800 if flight.position.y < _air.fade_from - 60.0 else 180
 	if traces and roundi(_flown / DT) % every == 0:
 		print(
 			(
@@ -148,10 +184,36 @@ func _tick() -> void:
 		)
 
 
+func _steer(flight: FlightModel) -> ControlIntent:
+	if pilot == Pilot.GENTLE:
+		_tap_gently(flight)
+		return FlightValidation.intent(0.0, _tap, 1.0)
+	if pilot == Pilot.RESTLESS and not has_arrived:
+		return FlightValidation.intent(0.0, _full_pull if fmod(_flown, RESTLESS_S.y) < RESTLESS_S.x else 0.0, 1.0)
+	_is_climbing = _is_climbing or flight.pitch > STEEP_DEG or _flown > LONGEST_PULL_S
+	var roll: float = 1.0 if pilot == Pilot.ASTRAY and absf(_flown - 1.0) < TOUCH_S * 0.5 else 0.0
+	return FlightValidation.intent(roll, 0.0 if _is_climbing else _full_pull, 1.0)
+
+
+func _tap_gently(flight: FlightModel) -> void:
+	_rest -= DT
+	_tap_left -= DT
+	if _tap_left <= 0.0:
+		_tap = 0.0
+	if _rest > 0.0:
+		return
+	if not _is_climbing and _flights.physics.path_pitch(flight) < CLIMB_DEG:
+		_tap = TAP
+		_tap_left = TAP_S
+		_rest = PAUSE_S
+	else:
+		_is_climbing = true
+
+
 func _watch_climb() -> void:
 	var flight: FlightModel = _flights.flight
 	# The air is thinner here than at sea level, for which the stalling speed is given.
-	var thinner: float = sqrt(AirframeSizing.SEA_LEVEL_DENSITY / HighAir.density(flight.position.y))
+	var thinner: float = sqrt(AirframeSizing.SEA_LEVEL_DENSITY / _air.density(flight.position.y))
 	slowest = minf(slowest, flight.speed / (flight.def.min_speed * thinner))
 	shake = maxf(shake, _flights.physics.buffet())
 	if _tap_left >= -AFTER_TAP_S:

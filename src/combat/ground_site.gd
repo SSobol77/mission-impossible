@@ -177,7 +177,7 @@ func is_hostile_aircraft(t: CombatTarget, weapon: WeaponDef) -> bool:
 		return false
 	if not Team.is_hostile(definition.team, t.team()):
 		return false
-	return weapon == null or weapon.can_hit_band(t.band, t.band)
+	return weapon == null or weapon.can_hit_band(t.band, t.band) and weapon.reaches_up(t.height - global_position.y)
 
 
 func _stand_at(height: float) -> void:

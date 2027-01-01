@@ -56,6 +56,7 @@ func _ready() -> void:
 		sandbox.map_scene = load(config.map().scene_path())
 		sandbox.start_position = config.map().player_spawn
 		sandbox.start_heading = config.map().player_heading
+		sandbox.start_height = config.map().start_height()
 	if sandbox.is_node_ready():
 		setup()
 	else:
@@ -101,6 +102,8 @@ func setup() -> void:
 
 func _physics_process(delta: float) -> void:
 	_tick += 1
+	if _tick % FOLLOW_PERIOD == 0:
+		_follow_height()
 	if sandbox.wide_land != null and _tick % FOLLOW_PERIOD == 0:
 		_follow_player()
 	for i: int in enemies.size():
@@ -111,6 +114,7 @@ func _physics_process(delta: float) -> void:
 			_dead_time[i] = 0.0
 			var place: Vector3 = return_place(i)
 			enemies[i].respawn(Vector2(place.x, place.y), place.z)
+			enemies[i].lift_to(_enemy_height())
 			enemy_respawns += 1
 
 
@@ -127,6 +131,20 @@ func _follow_player() -> void:
 		if pilot != null:
 			pilot.patrol_center = _arena
 			pilot.home = config.enemy_spawn_point(i) + _arena - home
+
+
+## Enemies that see nobody patrol as high as the player flies (M8-101).
+func _follow_height() -> void:
+	for enemy: Aircraft in enemies:
+		var pilot: AiInputSource = enemy.input_source as AiInputSource
+		if pilot != null:
+			pilot.home_height = sandbox.aircraft.flight.position.y
+
+
+## Height at which an enemy comes into the fight: that of the player, once the fight is above the height bands.
+func _enemy_height() -> float:
+	var height: float = sandbox.aircraft.flight.position.y
+	return height if height > sandbox.aircraft.band_heights.high_height else 0.0
 
 
 ## Where a destroyed enemy comes back (x, z, heading): at its spawn, or, when the fight has left the map, as far ahead
@@ -166,6 +184,7 @@ func _spawn_enemy(index: int, profile: AiProfileDef) -> void:
 	enemy.flight.bounds = sandbox.aircraft.flight.bounds
 	enemy.flight.terrain = sandbox.aircraft.flight.terrain
 	enemy.place(config.enemy_spawn_point(index), config.map().enemy_heading)
+	enemy.lift_to(config.map().start_height())
 	enemy.projectile_pool = sandbox.projectile_pool
 	enemy.missile_pool = sandbox.missile_pool
 	enemy.bomb_pool = sandbox.bomb_pool

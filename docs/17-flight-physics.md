@@ -120,18 +120,22 @@ turning stays below 3.4 per second, so that 30 pictures a second never show it b
 
 Without power every aircraft glides 5.5 to 10.2 m for a metre of height.
 
-### 3.1 Air by height and the service ceiling (M8-100, owner decision 2026-12-30 22:06)
+### 3.1 Air by height, top speeds and ceilings (M8-100, M8-101, owner decision 2026-12-31 06:00)
 
-`HighAir` (`src/flight/high_air.gd`) holds pure functions of the height, so replays and duels need no state for them.
+`HighAir.of(def)` (`src/flight/high_air.gd`) holds functions of the height for one type of aircraft, so replays and duels need no state for them. Every type has the top speed and the
+ceiling of its own prototype, from `content/flight/figures/<id>.tres` ([20-aircraft-figures.md](20-aircraft-figures.md)).
 
 | Height | Air and engine |
 |---|---|
-| to 2000 m | as accepted with M8-88: density falls with a scale height of 9600 m, the engine feels it |
-| 2000 to 11 900 m | density goes on falling. The supercharger gives the engine back the power lost below (full at 4000 m); bombers have a second stage, 1.4 times the power from 8000 m on. The same pressure needs `stretch()` times the speed, 1.68 at 12 km: the controls feel as low down, the aircraft flies faster |
-| 11 900 to 11 960 m | the engine loses 85 % of its thrust, the airframe shakes lightly (up to 0.8 of the stall buffet, rising evenly from 11 900 m), the speed falls and the aircraft sinks back gently |
-| 12 000 m | nobody passes; a zoom is slowed over 2.5 s, without a hit against a lid |
+| to 400 m (`LOW`) | as accepted with M8-88, bit for bit |
+| 400 to 1800 m | the thrust grows to `climb_boost` times (1.1 to 1.9, balance: time to the ceiling); the speeds begin to grow |
+| to the height of the top speed | the same pressure needs `stretch()` times the speed, quickly at first (at most 0.05 per 100 m, else a climbing jet cannot finish a loop), until the aircraft flies the top speed of its prototype at the real height of that speed; above it `stretch()` stays |
+| last 100 m to the ceiling | the engine loses 85 % of its thrust, the airframe shakes lightly (up to 0.8 of the stall buffet, rising evenly), the speed falls and the aircraft sinks back gently |
+| ceiling | nobody passes; a zoom is slowed over 2.5 s, without a hit against a lid |
 
-All speeds that belong to a pressure (stiff controls, corner speed, end of a dive, speed of the autopilot) are multiplied by `stretch()`. The autopilot stores its speed without it and holds at most 11 900 m.
+The controls feel as low down because the pressure is the same. All speeds that belong to a pressure (stiff controls, corner speed, end of a dive, speed of the autopilot) are multiplied
+by `stretch()`. The autopilot stores its speed without it and holds at most the height where the fading begins. **Near the ground the aircraft stay slower than the real ones** (La-5FN 331 km/h, not 570):
+maps and missions are made for that. Verification: `test_high_air.gd` flies all 30 aircraft at the height of the top speed at full power; measured 2026-12-31 within 1.5 % of the prototype (limit 3 %).
 
 Gusts near the ground are `Gusts` (`src/flight/gusts.gd`), a frozen field that the wind carries.
 
@@ -221,17 +225,22 @@ The roll of M8-93 worked, but it looked bad: the nose swung up to 13 deg to the 
 
 Verification: `test_straight_roll.gd` (slip, rest of the swing, 30 aircraft), `test_chase_camera.gd`.
 
-### 4.5 The long climb (M8-100)
+### 4.5 The climb (M8-100, M8-101, owner decision 2026-12-31 06:00)
 
-With the first trim only 3 of 30 aircraft reached the ceiling with the hands off: it pushed flat climbs level, a nose raised too far went up and down in waves, and the torque of the engine
-tipped the aircraft over within a minute. While an engine runs and nobody touches the stick:
+The owner's verdict on M8-100: with the nose pulled up at 1300 m the aircraft lost its speed (80 to 120 km/h), ignored the stick and fell to a side. The tests had raised the nose to 12 deg only. While an
+engine runs:
 
-- from 700 m on (all of it at 1500 m) the nose sinks to the steepest climb that the engine can keep up (`LevelTrim.lasting_climb`: thrust beyond the drag, and speed beyond the climbing speed). At most 0.085 of the weight does this, so
-  nobody feels a jerk. Nearer to the ground it does so only once the aircraft has become slower than its climbing speed, so a zoom stays a zoom;
-- small ailerons (at most 0.12) keep the wings level up to 17 deg of bank, in a climb at any height and from 700 m on also in level flight; a turn that the pilot flies stays a turn beyond 29 deg.
+- **A held pull asks only for what the speed can pay** (`LevelTrim.pull`). With the speed for it the aircraft loops as before. Without it (below about 1.65 times the stalling speed in level flight, less the
+  steeper it already points) the pull fades between 4 and 14 deg of climb and becomes the steepest climb that lasts. On the back and beyond 80 deg the pull is the pilot's again.
+- **Wings straight** (`LevelTrim.straight`). While ailerons and pedals are free and the nose points up or down steeply, ailerons of at most 0.45 take away a lean, also in the loop; meanwhile the pull gives way by up to 60 %,
+  because an aileron at the critical angle stalls its own wing. A turn with a level nose stays the pilot's. Such a levelling roll does not count as a roll of §4.3.
+- **Nose down in time** (`LevelTrim.lasting_climb`). With the hands off the nose sinks to the steepest climb that the engine can keep up; the steeper and the slower, the quicker (up to 0.45 of the weight), so that
+  the climbing speed is left when it gets there. From 400 m on (all of it at 900 m) this counts for flat climbs too.
+- Small ailerons (at most 0.12) keep the wings level up to 17 deg of bank in a climb.
 
-Verification: `tools/climb_report.gd`. A pilot raises the nose with short pulls to 12 deg, lets go and stays 150 s at the ceiling. **2026-12-30, 30 of 30 aircraft:** scouts, fighters and light aircraft
-arrive after 6 to 14 min, bombers and the Condor after 18 to 24 min; slowest 1.19 times the stalling speed; no shaking below 11 900 m, up to 0.80 of the stall buffet above; highest 11 999 m.
+Verification: `tools/climb_report.gd --slim` flies each aircraft from 500 m to its ceiling with four pilots and then stays 150 s: `GENTLE` (taps to 12 deg), `STEEP` (holds the key until the nose is up,
+lets go), `RESTLESS` (pulls 2 of every 6 s all the way), `ASTRAY` (touches the ailerons in the pull). Limits: bank at most 30 deg, 10 deg after 15 s, never below the stalling speed, light aircraft 7 min, heavy ones 12.
+**2026-12-31: 30 of 30 aircraft without a fault with all four pilots;** gently flown they need 3.0 to 6.9 min. Real aircraft need two to four times as long: the owner wants the height soon.
 
 Not a helper and still there: aim assist and automatic fire of the guns (own settings), the smoothing of keys, and the rule of the pull: the end of the way of every device
 pulls 62 % of the elevator (`ControlIntent.PULL_BY_HAND`), with the pedals pressed all of it. No device pushes back as a real stick does; without the rule every loop ends in a stall.
@@ -359,6 +368,13 @@ clans) still gained speed, Blue Scout T3 114 of 126 m/s; it follows from mass an
 
 `FlightEnvelope` gives every AI aircraft of this version the limits of its own wing and engine: fastest turn by the lift (at most 5.5 g), change of speed by thrust minus drag
 with the drag of the turn, bank of a clean turn. A T1 fighter turns 27 deg/s at most and about 15 deg/s for long, where the sheet of the game says 82. The full version has no envelope.
+
+**High up (M8-101).** Air combat of the war was fought between 1500 and 9000 m, mostly at 3000 to 7500 m, so a Dogfight and a duel begin at `SkirmishMapDef.meeting_height`: 3000 m over the Border Fields, 4500 m over the
+Green Plateau, 6000 m over the Death Valley; every later life begins there too, and a destroyed enemy comes back at the player's height. `HighFlight` lifts an AI aircraft above the height bands of the missions (up to 300 m): it goes
+on flying in its bands and adds `rise` metres and the speed of `HighAir`. Climb rate from the spare power, at most 0.6 of the speed; dive at most 0.5. An AI pilot stays as high as its enemy or leader, sees farther up there
+(`pace` squared, as the circles grow) and patrols at `home_height`. In the missions the enemies follow a player who climbs. At `rise` 0 nothing changes.
+Weapons: rounds meet heights as before; missiles above 600 m must be where the target is, climb with 0.7 of their speed and fly faster in thin air; a seeker or a gun on the ground ignores what is higher than 0.6 of its
+range (`WeaponDef.reaches_up`), so the anti-aircraft guns of a Dogfight count only once the fight has come down. Verification: `test_high_flight.gd`, `test_wide_sandbox.gd`.
 
 **The missions are not balanced for this.** `PROBE_ARGS="-- --slim" tools/run_mission_probes.sh`, 2026-12-29: the scripted pilot, made for the fast turns, wins 5 of the 23 probes that ran
 within the time (M01, M05, M07, M11, M16). Most others end at the time limit or lose what they should protect. The table of M8-84 (22 of 24 won) belonged to the fast

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="AircraftFiguresDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/aircraft_figures_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+aircraft_id = &"blue_fighter_t1"
+prototype = "Lavochkin La-5FN"
+top_speed_kmh = 648.0
+top_speed_height = 6100.0
+ceiling = 11000.0
+range_km = 1000.0
+climb_boost = 1.4
+engines = 1
+engine = "ASh-82FN"
+engine_power = 1700
+front_guns = PackedVector2Array(2, 20)
+bomb_load = 200
+rockets = 8

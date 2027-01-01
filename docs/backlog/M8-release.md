@@ -1400,4 +1400,23 @@ docs/17-flight-physics.md §3.1 and §4.5, docs/18-wide-land.md §7 and §8, doc
 - [x] Below 2000 m power, density and forces are those of M8-88 (test).
 - [x] From every height up to 12 km ground, both cloud layers and a horizon in haze can be seen; what is seen from low down stays as accepted.
 - [x] A mission and its replay are equal (every mission); the full version flies bit for bit as before (27 mission hashes).
+- [x] The owner flies it (2026-12-31 06:00: rejected; beyond 1300 m a raised nose ends in a stall to one side, the climb is too slow): see M8-101.
+
+## [M8-101] Slim version: sure steep climb, figures of real aircraft for every type, combat at height
+labels: type:feature, area:flight, prio:P1, size:L
+depends: M8-100
+
+**Scope:** Owner 2026-12-31 06:00 with a table of 21 aircraft of the Second World War: with the nose up the aircraft has to fly straight and obey the stick instead of falling to a side; it
+gains height and speed quickly; every aircraft has its own top speed and ceiling; air combat happens at 1500-9000 m, mostly at 3000-7500 m; the hangar shows concrete figures, armament
+included, in place of the vague description. Contracts: docs/17-flight-physics.md §3.1, §4.5 and §10, docs/20-aircraft-figures.md. Below 400 m power, density and forces stay as
+accepted in M8-88. Slim version on computers only; the full version and Android stay as they are.
+
+**Acceptance criteria**
+- [x] A pilot who pulls the nose up by 35-60 degrees and lets go, who taps the stick, or who holds it, keeps flying speed, stays within 30 degrees of bank and goes on climbing (test, all aircraft with `tools/climb_report.gd`).
+- [x] A short roll key during a held pull does not end in a spiral (test); the loop from the start of M00 stays as accepted.
+- [x] Every one of the 30 aircraft has a figures file with a real prototype; top speed and ceiling in flight are those of the file within 3 % (test).
+- [x] Fighters reach their ceiling within 7 minutes, bombers within 12.
+- [x] Dogfights and duels begin at the height of their map (3000, 4500 and 6000 m); enemy fighters follow the player to every height they can reach (test).
+- [x] The hangar of the slim version shows prototype, top speed with its height, ceiling, range, engines, guns by calibre and load, in 4 languages.
+- [x] A mission and its replay are equal (every mission); the full version flies bit for bit as before (27 mission hashes).
 - [ ] The owner flies it and accepts it.

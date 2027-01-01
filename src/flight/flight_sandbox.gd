@@ -18,6 +18,8 @@ const DEMO_SECONDS: int = 600
 @export_file("*.tscn") var wide_map_path: String = ""
 @export var start_position: Vector2 = Vector2(0.0, 1200.0)
 @export_range(0.0, 360.0) var start_heading: float = 0.0
+## Height of every life, m; 0 = the start band of the aircraft (M8-101).
+@export var start_height: float = 0.0
 @export var use_device_input: bool = true
 
 var map: Node3D
@@ -76,12 +78,14 @@ func _ready() -> void:
 		aircraft.primary_gun.auto_fire_enabled = Settings.get_value(&"controls", &"auto_fire")
 	aircraft.set_piloted()
 	aircraft.place(start_position, start_heading)
+	aircraft.lift_to(start_height)
 	if _requested_source != null:
 		aircraft.input_source = _requested_source
 	else:
 		aircraft.input_source = DeviceInputSource.new() if use_device_input else demo_input()
 	update_collisions()
 	combat_session.start(aircraft, start_position, start_heading)
+	combat_session.spawn_height = start_height
 	combat_fx.band_heights = aircraft.band_heights
 	combat_fx.bind_pools(projectile_pool, missile_pool)
 	combat_fx.bind_bombs(bomb_pool)

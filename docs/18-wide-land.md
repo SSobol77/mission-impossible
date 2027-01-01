@@ -101,7 +101,7 @@ stand apart at the start (`DogfightDirector.return_place`). The camps of §5 sta
 
 **Duels (M8-100)** take the same scenes, land, clouds and flying area of 40 x 40 km. `DuelGame` owns the `WideLand` and streams its chunks while the lobby waits, so that the link is never held up; `DuelWorld` gives
 its `WideGround` to both aircraft, the pools and the guest's prediction. The land follows from its seed, so nothing of it is sent. No camps shoot in a duel: they would need replicated units.
-`NetCodec.SEGMENT_REVISION` 6 refuses earlier slim versions. A duel of 5 minutes is too short for the way to 12 km.
+`NetCodec.SEGMENT_REVISION` 7 refuses earlier slim versions. Since M8-101 a duel begins at the height of its map (docs/17 §10).
 
 ## 8. View from height (M8-100)
 

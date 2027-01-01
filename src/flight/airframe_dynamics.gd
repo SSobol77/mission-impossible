@@ -179,6 +179,11 @@ func autopilot_lever() -> float:
 	return NAN
 
 
+## Speed at `height` as a multiple of the one that the same handling needs near the ground.
+func speed_share(_height: float) -> float:
+	return 1.0
+
+
 ## Height at which the climb ends for good.
 func highest_point(flight: FlightModel) -> float:
 	return flight.ceiling_height() + OVER_CEILING
@@ -292,7 +297,7 @@ func _change_speed(flight: FlightModel, limit: float, automatic: bool, delta: fl
 
 func _move(flight: FlightModel, delta: float) -> void:
 	flight.position.y += flight.vertical_speed * delta
-	var top: float = flight.highest_point()
+	var top: float = flight.highest_point
 	if flight.position.y >= top:
 		flight.position.y = top
 		_bend(flight, minf(flight.vertical_speed, 0.0))
@@ -426,6 +431,11 @@ func _autopilot(flight: FlightModel, wanted_turn: float, wanted_climb: float, de
 	return Vector2(clampf(aileron, -1.0, 1.0), clampf(pull if pull >= 0.0 else pull / PUSH_SHARE, -1.0, 1.0))
 
 
+## Greatest height that the assistant keeps by itself.
+func _assisted_ceiling(flight: FlightModel) -> float:
+	return flight.ceiling_height()
+
+
 ## Climb rate the autopilot flies: the stick, a change of the band, or back to the held height; softly limited near the
 ## lowest and the highest height.
 func _wanted_climb(flight: FlightModel, stick: float, delta: float) -> float:
@@ -443,7 +453,7 @@ func _wanted_climb(flight: FlightModel, stick: float, delta: float) -> float:
 	else:
 		# Where the climb or dive will have ended; never below the sea, which a snapshot could not carry.
 		flight.anchor_height = maxf(flight.position.y + flight.vertical_speed * LEVEL_OFF_S * 0.6, 0.0)
-	climb = minf(climb, (flight.ceiling_height() - flight.position.y) / LEVEL_OFF_S)
+	climb = minf(climb, (_assisted_ceiling(flight) - flight.position.y) / LEVEL_OFF_S)
 	if flight.guard:
 		climb = maxf(climb, (flight.floor_ahead(LEVEL_OFF_S + delta) - flight.position.y) / LEVEL_OFF_S)
 	return climb

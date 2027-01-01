@@ -141,6 +141,6 @@ func _is_valid_target(t: CombatTarget) -> bool:
 		return false
 	if not Team.is_hostile(definition.team, t.team()):
 		return false
-	if not gun.weapon.can_hit_band(t.band, t.band):
+	if not gun.weapon.can_hit_band(t.band, t.band) or not gun.weapon.reaches_up(t.height - global_position.y):
 		return false
 	return t.ground_pos.distance_to(_muzzle.origin) <= gun.weapon.range_m

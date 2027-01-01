@@ -58,6 +58,8 @@ var profile: AiProfileDef
 var aircraft: Aircraft
 var home: Vector2
 var patrol_center: Vector2
+## Height of the patrol, m. Up to the highest band the band alone decides (`HighFlight`).
+var home_height: float = 0.0
 var state: State = State.PATROL
 var target: CombatTarget
 ## Wingman mode: the aircraft to follow (null = independent pilot).
@@ -95,6 +97,7 @@ func _init(p_aircraft: Aircraft, p_profile: AiProfileDef, rng: RandomNumberGener
 	_rng = rng
 	var pos: Vector3 = aircraft.flight.position
 	home = Vector2(pos.x, pos.z)
+	home_height = pos.y
 	patrol_center = home
 	# Spread decisions of many AIs over different ticks.
 	_decision_timer = _rng.randf_range(0.0, DECISION_INTERVAL)
@@ -178,8 +181,35 @@ func poll(_tick: int) -> ControlIntent:
 			_fly_formation(intent)
 		State.GROUND_ATTACK:
 			_fly_ground_attack(intent)
+	_choose_height()
 	_secondary_was_pressed = intent.fire_secondary
 	return intent
+
+
+## Above the bands (M8-101) the pilot stays as high as its enemy or leader, and patrols at `home_height`.
+func _choose_height() -> void:
+	var high: HighFlight = aircraft.flight.high
+	if high == null:
+		return
+	match state:
+		State.INTERCEPT, State.ATTACK, State.EVADE:
+			if target != null and profile.aggression > 0.0:
+				high.follow(target.aim_height(), target.vertical_speed)
+		State.FORMATION:
+			if _is_wingman():
+				high.follow(leader.flight.position.y, leader.flight.vertical_speed)
+		State.GROUND_ATTACK:
+			high.follow(0.0, 0.0)
+		_:
+			high.follow(home_height, 0.0)
+
+
+## False when the guns cannot reach the height of the target: only possible above the bands.
+func _is_near_height(weapon: WeaponDef, dist: float) -> bool:
+	if aircraft.flight.high == null or aircraft.flight.high.rise <= 0.0:
+		return true
+	var reach: float = tan(deg_to_rad(maxf(weapon.max_elevation_deg, 1.0))) * dist + target.radius
+	return absf(target.aim_height() - aircraft.flight.position.y) <= reach
 
 
 func _count_radar_time(dt: float) -> void:
@@ -264,6 +294,9 @@ func _select_target() -> CombatTarget:
 	var me: CombatTarget = aircraft.combat_target
 	var origin: Vector2 = me.ground_pos
 	var detection: float = aircraft.definition.radar_range * profile.detection_factor * WeatherState.radar_factor()
+	if aircraft.flight.high != null:
+		# High up everybody flies faster and the same circles are wider.
+		detection *= aircraft.flight.high.pace * aircraft.flight.high.pace
 	var hunted: CombatTarget = _nearest_prey(origin, detection)
 	if hunted != null:
 		return hunted
@@ -372,7 +405,7 @@ func _set_state(new_state: State) -> void:
 
 
 func _fly_patrol(intent: ControlIntent, dt: float) -> void:
-	var speed: float = maxf(aircraft.flight.speed, 1.0)
+	var speed: float = maxf(aircraft.flight.true_speed, 1.0)
 	_patrol_angle = wrapf(_patrol_angle + speed / profile.patrol_radius * dt, 0.0, TAU)
 	var waypoint: Vector2 = patrol_center + Vector2(cos(_patrol_angle), sin(_patrol_angle)) * profile.patrol_radius
 	_steer_towards(intent, waypoint)
@@ -383,7 +416,7 @@ func _fly_intercept(intent: ControlIntent) -> void:
 	if target == null:
 		return
 	var me: Vector2 = aircraft.combat_target.ground_pos
-	var speed: float = maxf(aircraft.flight.speed, 1.0)
+	var speed: float = maxf(aircraft.flight.true_speed, 1.0)
 	var lead: Vector2 = AimSolver.lead_point(
 		me, aircraft.combat_target.velocity, target.ground_pos, target.velocity, speed
 	)
@@ -414,6 +447,7 @@ func _fly_attack(intent: ControlIntent) -> void:
 	var same_band: bool = weapon.can_hit_band(aircraft.flight.effective_band(), target.band)
 	intent.fire_primary = (
 		same_band
+		and _is_near_height(weapon, dist)
 		and _may_fire(dist)
 		and dist <= weapon.range_m
 		and off_angle <= profile.gun_fire_cone_deg
@@ -461,14 +495,14 @@ func _fly_formation(intent: ControlIntent) -> void:
 	var fwd: Vector2 = Vector2(sin(h), -cos(h))
 	var slot: Vector2 = formation_slot()
 	var me: Vector2 = aircraft.combat_target.ground_pos
-	var aim: Vector2 = slot + fwd * maxf(l.speed * FORMATION_LOOKAHEAD_S, 30.0)
+	var aim: Vector2 = slot + fwd * maxf(l.true_speed * FORMATION_LOOKAHEAD_S, 30.0)
 	_steer_towards(intent, aim)
 	var along: float = (slot - me).dot(fwd)
 	var correction: float = clampf(
 		along * profile.formation_speed_gain, -FORMATION_MAX_CORRECTION, FORMATION_MAX_CORRECTION
 	)
-	var desired_speed: float = l.speed + correction
-	intent.steer.y = clampf((desired_speed - aircraft.flight.speed) / FORMATION_THROTTLE_RANGE, -1.0, 1.0)
+	var desired_speed: float = l.true_speed + correction
+	intent.steer.y = clampf((desired_speed - aircraft.flight.true_speed) / FORMATION_THROTTLE_RANGE, -1.0, 1.0)
 	_request_band(intent, l.effective_band())
 
 
@@ -506,10 +540,12 @@ func _steer_to_heading(intent: ControlIntent, desired_heading: float) -> void:
 	intent.steer.x = clampf(err / FULL_STICK_ERROR_DEG, -1.0, 1.0) * profile.turn_effort
 
 
-## Edge-friendly band request: asks for one step toward `band` only when no transition runs.
+## Edge-friendly band request: asks for one step toward `band` only when no transition runs. Far above the bands
+## changing between them makes no sense.
 func _request_band(intent: ControlIntent, band: AltitudeBand.Band) -> void:
 	var flight: FlightModel = aircraft.flight
-	if flight.is_transitioning():
+	var top: float = flight.bands.height_of(AltitudeBand.Band.HIGH)
+	if flight.is_transitioning() or flight.airframe != null and flight.position.y > top * 2.0:
 		return
 	var current: int = flight.effective_band()
 	if band != current:

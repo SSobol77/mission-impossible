@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="AircraftFiguresDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/aircraft_figures_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+aircraft_id = &"blue_bomber_t2"
+prototype = "Junkers Ju 88 A-4"
+top_speed_kmh = 510.0
+top_speed_height = 5300.0
+ceiling = 8200.0
+range_km = 2730.0
+climb_boost = 1.6
+engines = 2
+engine = "Jumo 211"
+engine_power = 1400
+front_guns = PackedVector2Array(1, 7.92)
+turret_guns = PackedVector2Array(3, 7.92)
+bomb_load = 3000

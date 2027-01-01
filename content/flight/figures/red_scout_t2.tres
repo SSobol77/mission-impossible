@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="AircraftFiguresDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/aircraft_figures_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+aircraft_id = &"red_scout_t2"
+prototype = "Lockheed P-38L Lightning"
+top_speed_kmh = 760.0
+top_speed_height = 7600.0
+ceiling = 13410.0
+range_km = 4184.0
+climb_boost = 1.45
+engines = 2
+engine = "Allison V-1710"
+engine_power = 1600
+front_guns = PackedVector2Array(4, 12.7, 1, 20)
+bomb_load = 1451
+rockets = 10

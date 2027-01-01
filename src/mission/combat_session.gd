@@ -24,6 +24,8 @@ const KILL_FEED_SIZE: int = 5
 var player: Aircraft
 var spawn_position: Vector2 = Vector2.ZERO
 var spawn_heading: float = 0.0
+## Height of every life, m; 0 = the start band of the aircraft (M8-101).
+var spawn_height: float = 0.0
 var lives_left: int = 0
 var player_kills: int = 0
 var is_game_over: bool = false
@@ -64,6 +66,7 @@ func _physics_process(delta: float) -> void:
 	if _respawn_timer <= 0.0:
 		_respawn_timer = -1.0
 		player.respawn(spawn_position, spawn_heading)
+		player.lift_to(spawn_height)
 		player_respawned.emit(lives_left)
 
 

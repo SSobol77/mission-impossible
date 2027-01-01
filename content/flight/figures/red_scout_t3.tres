@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="AircraftFiguresDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/aircraft_figures_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+aircraft_id = &"red_scout_t3"
+prototype = "Arado Ar 234 B-1"
+top_speed_kmh = 742.0
+top_speed_height = 6000.0
+ceiling = 10000.0
+range_km = 1556.0
+climb_boost = 1.1
+engines = 2
+engine = "Jumo 004B"
+engine_thrust = 8.8

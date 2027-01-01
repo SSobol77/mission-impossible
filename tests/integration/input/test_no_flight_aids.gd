@@ -147,7 +147,7 @@ func test_no_lid_pushes_the_nose_down_in_a_steep_climb() -> void:
 			_fly(DT, 0.0, 0.0, 1.0)
 			assert_float(absf(_fm.pitch - last)).override_failure_message("%s jumps" % id).is_less(4.0)
 			last = _fm.pitch
-		assert_float(_fm.position.y).is_less(_fm.highest_point() - 100.0)
+		assert_float(_fm.position.y).is_less(_fm.highest_point - 100.0)
 
 
 func test_a_dive_is_not_pulled_out() -> void:

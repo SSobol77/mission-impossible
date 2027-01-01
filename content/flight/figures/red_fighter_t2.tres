@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="AircraftFiguresDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/aircraft_figures_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+aircraft_id = &"red_fighter_t2"
+prototype = "Messerschmitt Me 262 A"
+top_speed_kmh = 869.0
+top_speed_height = 6000.0
+ceiling = 11582.0
+range_km = 1046.0
+climb_boost = 1.1
+engines = 2
+engine = "Jumo 004B"
+engine_thrust = 8.8
+front_guns = PackedVector2Array(4, 30)
+bomb_load = 500
+rockets = 24

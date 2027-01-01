@@ -193,9 +193,20 @@ func place(ground_pos: Vector2, heading: float, start_band: int = -1) -> void:
 	tick = 0
 	if crash != null:
 		crash.reset()
-	combat_target.reset(ground_pos, flight.effective_band(), flight.position.y)
+	combat_target.reset(ground_pos, flight.shown_band, flight.position.y)
 	if targeting != null:
 		targeting.reset()
+	_apply_state()
+	reset_physics_interpolation()
+
+
+## Right after `place()` or `respawn()`: puts the aircraft at `height` with the speed that belongs there (M8-101);
+## 0 = leaves it in its band.
+func lift_to(height: float) -> void:
+	if height <= 0.0:
+		return
+	flight.start_at(height)
+	combat_target.reset(combat_target.ground_pos, flight.shown_band, flight.position.y)
 	_apply_state()
 	reset_physics_interpolation()
 
@@ -277,7 +288,7 @@ func _physics_process(delta: float) -> void:
 	tick += 1
 	var ground_pos: Vector2 = Vector2(flight.position.x, flight.position.z)
 	var velocity: Vector3 = flight.velocity()
-	combat_target.update(ground_pos, flight.effective_band(), Vector2(velocity.x, velocity.z))
+	combat_target.update(ground_pos, flight.shown_band, Vector2(velocity.x, velocity.z))
 	combat_target.update_height(flight.position.y, flight.vertical_speed)
 	if crash != null:
 		crash.update(self, delta)
@@ -295,7 +306,7 @@ func _process(delta: float) -> void:
 	if plant != null:
 		visual.show_engine(plant)
 	elif definition.cruise_speed > 0.0:
-		visual.set_speed_ratio(flight.speed / definition.cruise_speed)
+		visual.set_speed_ratio(flight.felt_speed / definition.cruise_speed)
 	mounts.set_remaining(secondary_ammo_left())
 	mounts.update(delta)
 	for i: int in turrets.size():
@@ -535,7 +546,7 @@ func _point_muzzle(m: MuzzleState) -> void:
 	m.forward = flight.nose()
 	m.elevation = flight.airframe.gun_elevation(flight) if flight.airframe != null else flight.path_elevation()
 	m.climb = flight.vertical_speed
-	m.band = flight.effective_band()
+	m.band = flight.shown_band
 	m.height = flight.position.y
 
 

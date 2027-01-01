@@ -23,6 +23,10 @@ signal ground_struck(at: Vector2)
 const PHYSICS_PRIORITY: int = 100
 ## Vertical speed used to follow a target into an adjacent band (presentation and band switch).
 const CLIMB_RATE: float = 90.0
+## Above the height bands (M8-101) a missile has to be where its target is, climbs with this share of its speed, and
+## flies faster in the thin air. The bands and their rules end far below.
+const BANDS_END_M: float = 600.0
+const STEEPEST: float = 0.7
 const BODY_LENGTH: float = 3.2
 const BODY_WIDTH: float = 0.35
 const HIDDEN: Transform3D = Transform3D(Basis(Vector3.ZERO, Vector3.ZERO, Vector3.ZERO), Vector3.ZERO)
@@ -252,8 +256,8 @@ func step(delta: float) -> void:
 		if target != null:
 			_guide(slot, target, weapon, delta)
 		var p0: Vector2 = _pos[slot]
-		var p1: Vector2 = p0 + _dir[slot] * weapon.projectile_speed * delta
-		if target != null and weapon.can_hit_band(_band[slot] as AltitudeBand.Band, target.band):
+		var p1: Vector2 = p0 + _dir[slot] * speed_at(weapon, _height[slot]) * delta
+		if target != null and _can_hit(slot, target, weapon):
 			var radius: float = target.radius + weapon.projectile_radius
 			var s: float = ProjectilePool.swept_circle_hit(
 				p0 - target.previous_ground_pos, p1 - target.ground_pos, radius
@@ -275,6 +279,19 @@ func step(delta: float) -> void:
 		i += 1
 
 
+## Speed of a missile at `height`, m/s: with the same push it is as fast as the thin air lets it be.
+static func speed_at(weapon: WeaponDef, height: float) -> float:
+	return weapon.projectile_speed if height <= BANDS_END_M else weapon.projectile_speed * HighAir.haste(height)
+
+
+func _can_hit(slot: int, target: CombatTarget, weapon: WeaponDef) -> bool:
+	if not weapon.can_hit_band(_band[slot] as AltitudeBand.Band, target.band):
+		return false
+	if is_nan(target.height) or maxf(_height[slot], target.height) <= BANDS_END_M:
+		return true
+	return absf(target.height - _height[slot]) <= target.radius + weapon.projectile_radius
+
+
 func _guide(slot: int, target: CombatTarget, weapon: WeaponDef, delta: float) -> void:
 	var los: Vector2 = target.ground_pos - _pos[slot]
 	if los == Vector2.ZERO:
@@ -290,7 +307,10 @@ func _guide(slot: int, target: CombatTarget, weapon: WeaponDef, delta: float) ->
 	_dir[slot] = _dir[slot].rotated(turn)
 	# Follow the target's band within reach (one band per CLIMB_RATE-limited transition).
 	var want: float = _height_of(target.band) if is_nan(target.height) else target.height
-	_height[slot] = move_toward(_height[slot], want, CLIMB_RATE * delta)
+	var climb: float = CLIMB_RATE
+	if maxf(_height[slot], want) > BANDS_END_M:
+		climb = speed_at(weapon, _height[slot]) * STEEPEST
+	_height[slot] = move_toward(_height[slot], want, climb * delta)
 	if target.band != _band[slot] and weapon.can_hit_band(_band[slot] as AltitudeBand.Band, target.band):
 		if absf(_height[slot] - want) <= target.radius:
 			_band[slot] = target.band

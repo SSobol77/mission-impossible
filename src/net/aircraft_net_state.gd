@@ -13,7 +13,7 @@ const STEER_SCALE: float = 127.0
 ## Sanity limits for received values; real limits are far below.
 const MAX_COORDINATE: float = 100000.0
 const MAX_SPEED: float = 5000.0
-## Pilots of the slim version climb to `HighAir.TOP`.
+## Pilots of the slim version climb to 13 400 m (`HighAir.top`).
 const MAX_HEIGHT: float = 20000.0
 const MAX_HP: float = 1000000.0
 ## Gun ammunition value for "unlimited" (GunController uses -1).

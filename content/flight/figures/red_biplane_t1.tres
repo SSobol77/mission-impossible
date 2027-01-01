@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="AircraftFiguresDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/aircraft_figures_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+aircraft_id = &"red_biplane_t1"
+prototype = "Gloster Gladiator Mk II"
+top_speed_kmh = 414.0
+top_speed_height = 4450.0
+ceiling = 10210.0
+range_km = 708.0
+climb_boost = 1.2
+engines = 1
+engine = "Bristol Mercury"
+engine_power = 840
+front_guns = PackedVector2Array(4, 7.7)

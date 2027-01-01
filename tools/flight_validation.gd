@@ -107,7 +107,8 @@ func run() -> Array[Finding]:
 	return findings
 
 
-## The aircraft in trimmed flight at `speed` (0 = cruising speed), high above the ground and without wind.
+## The aircraft in trimmed flight at `speed` (0 = cruising speed), high above the ground and without wind. `speed` is
+## the felt one, as an airspeed indicator shows it: high up the aircraft flies faster at the same pressure (`HighAir`).
 func start(test: String, speed: float = 0.0, height: float = START_HEIGHT) -> void:
 	_test = test
 	flight = FlightModel.new(def, _bands)
@@ -116,7 +117,7 @@ func start(test: String, speed: float = 0.0, height: float = START_HEIGHT) -> vo
 	flight.airframe = physics
 	flight.guard = false
 	flight.reset(Vector2.ZERO, 0.0)
-	flight.speed = speed if speed > 0.0 else def.cruise_speed
+	flight.speed = (speed if speed > 0.0 else def.cruise_speed) * physics.speed_share(height)
 	_place(height)
 
 
@@ -278,7 +279,7 @@ func _engine() -> void:
 		gliding,
 		40.0,
 		func() -> void:
-			slow[0] = minf(slow[0], flight.speed)
+			slow[0] = minf(slow[0], flight.felt_speed)
 			# The pilot keeps the wings level; the fixed tabs belong to the engine at cruising power.
 			gliding.steer.x = clampf(-flight.bank * 0.03 - physics.roll_rate * 0.02, -1.0, 1.0)
 	)
@@ -301,13 +302,13 @@ func _engine() -> void:
 ## falls hardly makes it faster than it was under power. Several engines feather: that aircraft may gain a little.
 func _glide_from_cruise() -> void:
 	start("engine cut", 0.0, 1000.0)
-	var from: float = flight.speed
+	var from: float = def.cruise_speed
 	switch_engine()
 	fly(intent(0.0, 0.0), 5.0)
 	var has_brake: bool = def.airframe.propellers == 1 and not physics.plant.is_jet
-	_add("engine cut: speed after 5 s / before", flight.speed / from, 0.6, 0.93 if has_brake else 0.985)
+	_add("engine cut: speed after 5 s / before", flight.felt_speed / from, 0.6, 0.93 if has_brake else 0.985)
 	var most: Array[float] = [0.0]
-	fly(intent(0.0, 0.0), 40.0, func() -> void: most[0] = maxf(most[0], flight.speed))
+	fly(intent(0.0, 0.0), 40.0, func() -> void: most[0] = maxf(most[0], flight.felt_speed))
 	_add("engine cut: fastest later / before", most[0] / from, 0.6, 1.02 if has_brake else 1.12)
 	_add("engine cut: height lost in 45 s (m)", 1000.0 - flight.position.y, 100.0, 900.0)
 
@@ -419,7 +420,7 @@ func _loads() -> void:
 	var high: float = physics.attack
 	start("sea level", 0.0, 50.0)
 	fly(intent(0.0, 0.0), DT * 2.0)
-	_add("1600 m: angle of attack / at 50 m", high / physics.attack, 1.08, 1.4)
+	_add("1600 m: angle of attack / at 50 m", high / physics.attack, 0.9, 1.1)
 
 
 ## The same figures with twice the simulation rate: the result may not depend on the step.

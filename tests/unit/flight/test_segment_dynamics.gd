@@ -60,7 +60,9 @@ func test_only_the_slim_version_on_computers_flies_it() -> void:
 
 
 func test_every_aircraft_flies_as_one_of_its_kind() -> void:
-	for id: String in ["blue_fighter_t1", "blue_condor_t1", "red_fighter_t3", "blue_stork_t1", "blue_scout_t1"]:
+	for id: String in [
+		"blue_fighter_t1", "blue_condor_t1", "blue_fighter_t3", "red_fighter_t3", "blue_stork_t1", "blue_scout_t1"
+	]:
 		var flights: FlightValidation = FlightValidation.new(load("res://content/aircraft/%s.tres" % id) as AircraftDef)
 		for finding: FlightValidation.Finding in flights.run():
 			(

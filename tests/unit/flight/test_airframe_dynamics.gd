@@ -167,7 +167,7 @@ func test_the_flight_path_never_jolts() -> void:
 			intent = _intent(rng.randf_range(-1.0, 1.0), rng.randf_range(-1.0, 1.0), rng.randf() < 0.5)
 		_fm.step(intent, DT)
 		# The ground and the highest point stop an aircraft at once.
-		if _fm.impact == 0.0 and _fm.position.y < _fm.highest_point():
+		if _fm.impact == 0.0 and _fm.position.y < _fm.highest_point:
 			assert_float(_path().distance_to(last)).is_less(5.0)
 		last = _path()
 

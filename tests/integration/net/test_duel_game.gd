@@ -253,7 +253,7 @@ func test_the_slim_version_flies_duels_over_the_generated_land() -> void:
 		assert_object(game.world.missiles.relief).is_instanceof(WideRelief)
 		for aircraft: Aircraft in [game.world.blue, game.world.red]:
 			assert_vector(aircraft.flight.bounds.size).is_equal(WideLand.bounds().size)
-			assert_float(aircraft.flight.highest_point()).is_equal(HighAir.TOP)
+			assert_float(aircraft.flight.highest_point).is_equal(HighAir.of(aircraft.definition).top)
 	for i: int in 50:
 		var at: Vector2 = Vector2.from_angle(i * 1.3) * (3100.0 + i * 300.0)
 		var height: float = _host.wide_land.ground.height_at(at.x, at.y)

@@ -21,8 +21,9 @@ const BLOWN_WING: int = 0x10
 ## Added to the number itself while pilots fly the segment physics, whose bits are all in use: 1 = the autopilot
 ## (M8-89), 2 = the trim follows the speed (M8-92), 3 = rolls along the path (M8-93),
 ## 4 = the rudder keeps the nose on the path (M8-94), 5 = rolls around the own axis (M8-95),
-## 6 = thin air up to 12 km, and duels over the generated land (M8-100).
-const SEGMENT_REVISION: int = 6
+## 6 = thin air up to 12 km, and duels over the generated land (M8-100),
+## 7 = every aircraft has its own ceiling and speed, and duels begin high up (M8-101).
+const SEGMENT_REVISION: int = 7
 const HEADER_BYTES: int = 8
 
 

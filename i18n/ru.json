@@ -845,6 +845,27 @@
   "SET_VALUE_MANUAL": "Выключен",
   "SET_LEVEL_ARCADE": "Аркада",
   "SET_LEVEL_ASSISTED": "С помощью",
-  "SET_LEVEL_SIMULATION": "Симуляция"
+  "SET_LEVEL_SIMULATION": "Симуляция",
+  "FIGURE_PROTOTYPE": "Прототип",
+  "FIGURE_TOP_SPEED": "Скорость",
+  "FIGURE_SPEED_AT": "%d км/ч на %s м",
+  "FIGURE_LOW_SPEED": "У земли",
+  "FIGURE_SPEED": "%d км/ч",
+  "FIGURE_CEILING": "Потолок",
+  "FIGURE_METRES": "%s м",
+  "FIGURE_RANGE": "Дальность",
+  "FIGURE_KILOMETRES": "%s км",
+  "FIGURE_ENGINE": "Двигатель",
+  "FIGURE_POWER": "%s л. с.",
+  "FIGURE_THRUST": "%s кН",
+  "FIGURE_GUNS": "Вооружение",
+  "FIGURE_GUNNERS": "Стрелки",
+  "FIGURE_GUN": "%d × %s мм",
+  "FIGURE_NONE": "нет",
+  "FIGURE_BOMBS": "Бомбы",
+  "FIGURE_KILOGRAMS": "%s кг",
+  "FIGURE_ROCKETS": "Ракеты",
+  "FIGURE_IN_GAME": "В игре стреляет",
+  "HANGAR_CONDITION": "%d ОП   ·   мощность %d%%"
  }
 }

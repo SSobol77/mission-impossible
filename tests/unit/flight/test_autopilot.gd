@@ -69,14 +69,14 @@ func _assert_holds(id: String, what: String) -> void:
 			_course_error(),
 			_fm.position.y,
 			_fm.anchor_height,
-			_fm.speed,
+			_fm.felt_speed,
 			_plane().autopilot.speed,
 			_fm.bank,
 		]
 	)
 	assert_float(_course_error()).override_failure_message(text).is_less(1.0)
 	assert_float(absf(_fm.position.y - _fm.anchor_height)).override_failure_message(text).is_less(3.0)
-	assert_float(absf(_fm.speed - _plane().autopilot.speed)).override_failure_message(text).is_less(1.5)
+	assert_float(absf(_fm.felt_speed - _plane().autopilot.speed)).override_failure_message(text).is_less(1.5)
 	assert_float(absf(_fm.bank)).override_failure_message(text).is_less(2.0)
 
 

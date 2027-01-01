@@ -15,6 +15,8 @@ var map: Node3D
 ## The land that goes on around the map in the slim version (M8-100); null = the duel ends at `DuelDef.bounds`. Both
 ## devices work out the same land, and `NetCodec.version()` keeps other versions away.
 var land: WideGround
+## Height of every life, m; 0 = the start band of the aircraft (M8-101). Set before the world enters the tree.
+var start_height: float = 0.0
 var blue: Aircraft
 var red: Aircraft
 var projectiles: ProjectilePool = ProjectilePool.new()
@@ -77,6 +79,7 @@ func respawn(team: Team.Faction) -> void:
 		blue.respawn(def.blue_spawn, def.blue_heading)
 	else:
 		red.respawn(def.red_spawn, def.red_heading)
+	aircraft_of(team).lift_to(start_height)
 
 
 ## With `assisted` the aircraft of this pilot pulls up by itself, else it can crash.

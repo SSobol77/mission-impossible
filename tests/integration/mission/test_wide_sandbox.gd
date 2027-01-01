@@ -105,3 +105,24 @@ func test_a_destroyed_enemy_comes_back_where_the_player_is() -> void:
 	assert_float(enemy.flight.position.y).is_greater(
 		sandbox.wide_land.ground.height_at(enemy.flight.position.x, enemy.flight.position.z) + 10.0
 	)
+
+
+## Both sides meet at the height of the map (M8-101), and an enemy that comes back joins the player's height.
+func test_the_dogfight_begins_high_up_and_stays_with_the_player() -> void:
+	for id: String in ["border_fields", "death_valley"]:
+		var sandbox: FlightSandbox = _load(DOGFIGHT, id)
+		var director: DogfightDirector = sandbox.get_node(^"DogfightDirector")
+		var height: float = director.config.map().start_height()
+		assert_float(height).is_greater(2000.0)
+		assert_float(sandbox.aircraft.flight.position.y).is_equal(height)
+		assert_float(sandbox.combat_session.spawn_height).is_equal(height)
+		for enemy: Aircraft in director.enemies:
+			assert_float(enemy.flight.position.y).is_equal_approx(height, 0.1)
+			assert_int(enemy.combat_target.band).is_equal(AltitudeBand.Band.HIGH)
+		for gun: AaGun in director.aa_guns:
+			assert_bool(gun.is_hostile_aircraft(sandbox.aircraft.combat_target, gun.gun.weapon)).is_false()
+		sandbox.aircraft.lift_to(4200.0)
+		director.enemies[0].health.apply_damage(DamageInfo.new(1.0e6))
+		director._dead_time[0] = director.config.enemy_respawn_delay
+		director._physics_process(1.0 / 60.0)
+		assert_float(director.enemies[0].flight.position.y).is_equal_approx(4200.0, 0.1)

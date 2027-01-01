@@ -109,12 +109,12 @@ func update(delta: float) -> void:
 	var target: float = (_aircraft.flight.throttle + 1.0) * 0.5
 	throttle_level = move_toward(throttle_level, target, THROTTLE_RATE * delta)
 	_engine.priority = priority
-	_engine.pitch_scale = engine_pitch(_aircraft.flight.speed, def.min_speed, def.max_speed, throttle_level)
+	_engine.pitch_scale = engine_pitch(_aircraft.flight.felt_speed, def.min_speed, def.max_speed, throttle_level)
 	_engine.volume_db = SfxBank.sound(SfxBank.engine_id(def)).volume_db + (throttle_level - 0.5) * ENGINE_THROTTLE_DB
 	if _aircraft.flight.airframe != null and _aircraft.flight.airframe.power_plant() != null:
 		_follow_engine(_aircraft.flight.airframe.power_plant(), SfxBank.sound(SfxBank.engine_id(def)).volume_db, delta)
 	var speed_frac: float = clampf(
-		(_aircraft.flight.speed - def.min_speed) / maxf(def.max_speed - def.min_speed, 0.001), 0.0, 1.0
+		(_aircraft.flight.felt_speed - def.min_speed) / maxf(def.max_speed - def.min_speed, 0.001), 0.0, 1.0
 	)
 	_wind.wanted = player
 	_wind.volume_db = lerpf(WIND_MIN_DB, WIND_MAX_DB, speed_frac)

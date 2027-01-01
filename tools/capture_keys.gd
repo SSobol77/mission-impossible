@@ -49,19 +49,10 @@ func _ready() -> void:
 	if start.size() >= 3:
 		_sandbox.aircraft.place(Vector2(start[0], start[1]), start[2])
 		if start.size() == 4:
-			_lift(_sandbox.aircraft.flight, start[3])
+			_sandbox.aircraft.flight.start_at(start[3])
 		_sandbox.camera_rig.snap()
 		if _sandbox.wide_land != null:
 			_sandbox.wide_land.prepare(_sandbox.aircraft.flight.position)
-
-
-static func _lift(flight: FlightModel, height: float) -> void:
-	flight.position.y = height
-	if flight.airframe is SegmentDynamics:
-		var motion: FlightMotion = FlightMotion.of(flight)
-		for i: int in 3:
-			motion.segments[i] *= HighAir.stretch(height)
-		flight.set_motion(motion)
 
 
 func _physics_process(delta: float) -> void:

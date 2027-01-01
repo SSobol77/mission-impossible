@@ -5,7 +5,7 @@ class_name CloudSkyDef
 extends Resource
 
 @export_group("Lower layer")
-## Flat undersides of the clouds and the highest tops, metres. Pilots climb to `HighAir.TOP`.
+## Flat undersides of the clouds and the highest tops, metres. Pilots climb far above them (`HighAir.top`).
 @export_range(200.0, 5000.0, 10.0) var base: float = 700.0
 @export_range(300.0, 8000.0, 10.0) var top: float = 1700.0
 ## Width after which the map of the clouds repeats, metres.

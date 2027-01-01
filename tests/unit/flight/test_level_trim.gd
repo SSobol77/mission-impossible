@@ -65,13 +65,16 @@ func test_too_slow_it_lowers_the_nose_and_does_not_stall() -> void:
 		assert_float(rig.flight.position.y).override_failure_message(str(rig.def.id)).is_less(HEIGHT)
 
 
+## With the speed for a loop the pull is that of the bare airframe. Without it the pull becomes a climb (M8-101).
 func test_a_held_pull_and_the_glide_are_those_of_the_airframe() -> void:
 	var free: Array[FlightRig] = _rigs()
 	var fixed: Array[FlightRig] = _rigs(true)
 	for i: int in free.size():
 		for rig: FlightRig in [free[i], fixed[i]]:
-			rig.fly(FlightRig.manual(0.0, 0.5, 0.0, 0.0), 3.0)
-		assert_vector(free[i].flight.position).is_equal_approx(fixed[i].flight.position, Vector3.ONE * 0.01)
+			rig.flight.speed = rig.def.min_speed * 2.6
+			rig.settle()
+			rig.fly(FlightRig.manual(0.0, 0.5, 0.0, 1.0), 2.0)
+		assert_vector(free[i].flight.position).is_equal_approx(fixed[i].flight.position, Vector3.ONE * 0.5)
 		for rig: FlightRig in [free[i], fixed[i]]:
 			rig.reset(HEIGHT)
 			rig.fly(FlightRig.manual(0.0, 0.0, 0.0, -1.0), 20.0)
@@ -87,3 +90,26 @@ func test_the_trim_wheel_still_moves_the_nose() -> void:
 			rig.fly(intent, 6.0)
 			var text: String = "%s, wheel %.0f: %.1f m/s" % [rig.def.id, wheel, rig.flight.vertical_speed]
 			assert_float(rig.flight.vertical_speed * wheel).override_failure_message(text).is_greater(1.0)
+
+
+## M8-101: the owner pulled the nose up at 1,300 m, the aircraft lost its speed and fell aside.
+func test_a_held_pull_becomes_a_climb_when_the_speed_for_a_loop_is_missing() -> void:
+	var up: float = deg_to_rad(35.0)
+	assert_float(LevelTrim.pull(1.1, up, 0.8, false)).is_equal(0.0)
+	assert_float(LevelTrim.pull(2.2, up, 0.8, false)).is_equal(1.0)
+	# Level flight, the last part before the top of a loop, and its back belong to the pilot.
+	assert_float(LevelTrim.pull(1.1, 0.0, 1.0, false)).is_equal(1.0)
+	assert_float(LevelTrim.pull(1.1, deg_to_rad(85.0), 0.1, false)).is_equal(1.0)
+	assert_float(LevelTrim.pull(1.1, up, -0.8, false)).is_equal(1.0)
+
+
+func test_the_wings_come_back_in_a_steep_climb_only_while_the_pilot_leaves_the_ailerons_alone() -> void:
+	var climbing: Basis = Basis(Vector3.RIGHT, deg_to_rad(35.0))
+	assert_float(LevelTrim.straight(climbing)).is_equal_approx(0.0, 0.0001)
+	var left: float = LevelTrim.straight(climbing * Basis(Vector3.BACK, deg_to_rad(20.0)))
+	var right: float = LevelTrim.straight(climbing * Basis(Vector3.BACK, deg_to_rad(-20.0)))
+	assert_float(left).is_greater(0.2)
+	assert_float(right).is_equal_approx(-left, 0.001)
+	assert_float(LevelTrim.eased(left)).is_less(1.0)
+	# A turn with a level nose is the pilot's.
+	assert_float(LevelTrim.straight(Basis(Vector3.BACK, deg_to_rad(40.0)))).is_equal(0.0)

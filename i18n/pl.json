@@ -845,6 +845,27 @@
   "SET_VALUE_MANUAL": "Wyłączona",
   "SET_LEVEL_ARCADE": "Arcade",
   "SET_LEVEL_ASSISTED": "Assisted",
-  "SET_LEVEL_SIMULATION": "Simulation"
+  "SET_LEVEL_SIMULATION": "Simulation",
+  "FIGURE_PROTOTYPE": "Wzorzec",
+  "FIGURE_TOP_SPEED": "Prędkość",
+  "FIGURE_SPEED_AT": "%d km/h na %s m",
+  "FIGURE_LOW_SPEED": "Przy ziemi",
+  "FIGURE_SPEED": "%d km/h",
+  "FIGURE_CEILING": "Pułap",
+  "FIGURE_METRES": "%s m",
+  "FIGURE_RANGE": "Zasięg",
+  "FIGURE_KILOMETRES": "%s km",
+  "FIGURE_ENGINE": "Silnik",
+  "FIGURE_POWER": "%s KM",
+  "FIGURE_THRUST": "%s kN",
+  "FIGURE_GUNS": "Broń",
+  "FIGURE_GUNNERS": "Strzelcy",
+  "FIGURE_GUN": "%d × %s mm",
+  "FIGURE_NONE": "brak",
+  "FIGURE_BOMBS": "Bomby",
+  "FIGURE_KILOGRAMS": "%s kg",
+  "FIGURE_ROCKETS": "Rakiety",
+  "FIGURE_IN_GAME": "W grze strzela",
+  "HANGAR_CONDITION": "%d HP   ·   moc %d%%"
  }
 }

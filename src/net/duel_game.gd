@@ -163,6 +163,7 @@ func _build_world(side: Team.Faction) -> void:
 	if _threat_audio != null:
 		_threat_audio.queue_free()
 	world = DuelWorld.new(def, side, map, wide_land.ground if wide_land != null else null)
+	world.start_height = def.map(session.map_index).start_height()
 	world.process_mode = Node.PROCESS_MODE_DISABLED
 	add_child(world)
 	var aircraft: Aircraft = local_aircraft()
