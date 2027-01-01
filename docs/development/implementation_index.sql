@@ -21139,6 +21139,7 @@ INSERT INTO "artifact_changes" VALUES(257,'tools/wide_road_graph.gd','added',NUL
 INSERT INTO "artifact_changes" VALUES(257,'tools/wide_road_graph.gd.uid','added',NULL,1,0);
 INSERT INTO "artifact_changes" VALUES(257,'tools/wide_road_planner.gd','added',NULL,659,0);
 INSERT INTO "artifact_changes" VALUES(257,'tools/wide_road_planner.gd.uid','added',NULL,1,0);
+INSERT INTO "artifact_changes" VALUES(258,'tools/gen_terrain_maps.py','modified',NULL,6,1);
 CREATE TABLE artifact_dependencies (
     from_path TEXT NOT NULL REFERENCES artifacts(path),
     to_path   TEXT NOT NULL,                       -- may point to a not-yet-indexed path
@@ -33382,7 +33383,7 @@ INSERT INTO "artifacts" VALUES('assets/ui/maps/ui_neu_map_green_plateau.jpg','as
 INSERT INTO "artifacts" VALUES('source_assets/env/env_neu_death_valley_height.png','asset','source_assets','active',171,175);
 INSERT INTO "artifacts" VALUES('source_assets/env/env_neu_green_plateau_height.png','asset','source_assets','active',171,175);
 INSERT INTO "artifacts" VALUES('source_assets/env/env_neu_tree_pack.json','asset','source_assets','active',171,175);
-INSERT INTO "artifacts" VALUES('tools/gen_terrain_maps.py','tool','tools','active',171,182);
+INSERT INTO "artifacts" VALUES('tools/gen_terrain_maps.py','tool','tools','active',171,258);
 INSERT INTO "artifacts" VALUES('assets/env/death_valley/terrain/env_neu_death_valley_ground_albedo.jpg.import','asset','env','deleted',171,175);
 INSERT INTO "artifacts" VALUES('assets/env/death_valley/terrain/env_neu_death_valley_terrain_00.glb.import','asset','env','deleted',171,175);
 INSERT INTO "artifacts" VALUES('assets/env/death_valley/terrain/env_neu_death_valley_terrain_01.glb.import','asset','env','deleted',171,175);
@@ -34382,10 +34383,10 @@ INSERT INTO "artifacts" VALUES('content/flight/figures/red_scout_t2.tres','resou
 INSERT INTO "artifacts" VALUES('content/flight/figures/red_scout_t3.tres','resource','flight','active',257,257);
 INSERT INTO "artifacts" VALUES('content/flight/figures/red_stork_t1.tres','resource','flight','active',257,257);
 INSERT INTO "artifacts" VALUES('docs/20-aircraft-figures.md','doc','docs','active',257,257);
-INSERT INTO "artifacts" VALUES('src/data/aircraft_figures_def.gd.uid','other','data','active',257,257);
-INSERT INTO "artifacts" VALUES('src/flight/high_flight.gd.uid','other','flight','active',257,257);
-INSERT INTO "artifacts" VALUES('src/ui/mission/figures_list.gd.uid','other','ui','active',257,257);
-INSERT INTO "artifacts" VALUES('tests/unit/flight/test_high_flight.gd.uid','test','unit','active',257,257);
+INSERT INTO "artifacts" VALUES('src/data/aircraft_figures_def.gd.uid','other','data','deleted',257,257);
+INSERT INTO "artifacts" VALUES('src/flight/high_flight.gd.uid','other','flight','deleted',257,257);
+INSERT INTO "artifacts" VALUES('src/ui/mission/figures_list.gd.uid','other','ui','deleted',257,257);
+INSERT INTO "artifacts" VALUES('tests/unit/flight/test_high_flight.gd.uid','test','unit','deleted',257,257);
 CREATE TABLE decisions (
     id       TEXT PRIMARY KEY,                     -- 'ADR-001', 'D-5'
     title    TEXT NOT NULL,
@@ -55346,6 +55347,7 @@ INSERT INTO "issue_artifacts" VALUES('M8-101','tools/wide_road_graph.gd',257);
 INSERT INTO "issue_artifacts" VALUES('M8-101','tools/wide_road_graph.gd.uid',257);
 INSERT INTO "issue_artifacts" VALUES('M8-101','tools/wide_road_planner.gd',257);
 INSERT INTO "issue_artifacts" VALUES('M8-101','tools/wide_road_planner.gd.uid',257);
+INSERT INTO "issue_artifacts" VALUES('M8-101','tools/gen_terrain_maps.py',258);
 CREATE TABLE issue_dependencies (
     issue_id      TEXT NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
     depends_on_id TEXT NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
@@ -55803,7 +55805,7 @@ INSERT INTO "issues" VALUES('M8-97','M8','Slim version: natural roads, a railway
 INSERT INTO "issues" VALUES('M8-98','M8','Slim version: the generated land in the dogfight and in the test flight','["area:mission", "prio:P1", "size:M", "type:feature"]',397,'done','2026-12-30T19:57:17+00:00');
 INSERT INTO "issues" VALUES('M8-99','M8','Slim version: volumetric clouds, a sky with depth and light from sky, clouds and ground','["area:mission", "prio:P1", "size:L", "type:feature"]',NULL,'done','2026-12-30T21:08:07+00:00');
 INSERT INTO "issues" VALUES('M8-100','M8','Slim version: clouds and land in every mode, and a service ceiling of 12 km','["area:flight", "prio:P1", "size:L", "type:feature"]',NULL,'done','2026-12-30T23:00:02+00:00');
-INSERT INTO "issues" VALUES('M8-101','M8','Slim version: sure steep climb, figures of real aircraft for every type, combat at height','["area:flight", "prio:P1", "size:L", "type:feature"]',NULL,'done','2027-01-01T17:12:21+00:00');
+INSERT INTO "issues" VALUES('M8-101','M8','Slim version: sure steep climb, figures of real aircraft for every type, combat at height','["area:flight", "prio:P1", "size:L", "type:feature"]',NULL,'done','2027-01-01T17:16:36+00:00');
 CREATE TABLE meta (
     key   TEXT PRIMARY KEY,
     value TEXT NOT NULL
@@ -56102,6 +56104,7 @@ INSERT INTO "runs" VALUES(254,'M8-99','implementation','ssobol77/project-thread-
 INSERT INTO "runs" VALUES(255,'M8-100','implementation','ssobol77/project-thread-8l02zg','origin/slim','d197e9cbe8338fca24d8463787bb20b91c48fcaf0ccd87be32b11d84748884ff',NULL,'claude','2026-12-30T22:33:25+00:00','2026-12-30T22:49:31+00:00','done','Service ceiling of 12 km with thin air, lasting climb trim, buffet and power loss from 11 900 m; generated land, clouds and light in duels; view opens with height',1436,0);
 INSERT INTO "runs" VALUES(256,'M8-100','implementation','ssobol77/project-thread-8l02zg','origin/slim','8075334248aed7ab2c0415ab5af07dd83de2bb15f92adb0708ac5a8d5ce38bec',NULL,'claude','2026-12-30T22:59:23+00:00','2026-12-30T23:00:02+00:00','done','Shaking at the ceiling raised to a visible, light level and measured on rendered frames; rises evenly from 11 900 m',171,0);
 INSERT INTO "runs" VALUES(257,'M8-101','implementation','ssobol77/project-thread-8l02zg','origin/slim','3fc18d7e2d2703d50c7c1c28e662e06b7b96b5068d198691ab05fe22ee6089b3',NULL,'claude','2026-12-31T06:09:22+00:00','2027-01-01T17:12:21+00:00','done','Sure steep climb (pull by speed, straight wings), prototype top speeds and ceilings for 30 aircraft, AI and weapons above the bands, combat at 3000-6000 m, hangar figures; 1452 tests, 530/530 flight cases, climb report 0 faults, full version hashes identical',1452,0);
+INSERT INTO "runs" VALUES(258,'M8-101','implementation','ssobol77/project-thread-8l02zg','03a7dfb','63a5b7e2f91271433ad0bab96e3a3c6a6fb9b371f40df70ae6e701cb1855da13',NULL,'claude','2027-01-01T17:16:34+00:00','2027-01-01T17:16:36+00:00','done','gen_terrain_maps.py writes meeting_height of the two terrain maps; all generator checks of the CI pass',NULL,NULL);
 CREATE TABLE symbols (
     path TEXT NOT NULL REFERENCES artifacts(path),
     name TEXT NOT NULL,
@@ -67035,13 +67038,13 @@ INSERT INTO "symbols" VALUES('tools/gen_terrain_maps.py','ground_material','func
 INSERT INTO "symbols" VALUES('tools/gen_terrain_maps.py','tree_material','func',430);
 INSERT INTO "symbols" VALUES('tools/gen_terrain_maps.py','ground_grid','func',439);
 INSERT INTO "symbols" VALUES('tools/gen_terrain_maps.py','height_resource','func',446);
-INSERT INTO "symbols" VALUES('tools/gen_terrain_maps.py','skirmish_resource','func',457);
-INSERT INTO "symbols" VALUES('tools/gen_terrain_maps.py','map_text','func',473);
-INSERT INTO "symbols" VALUES('tools/gen_terrain_maps.py','mission_maps','func',498);
-INSERT INTO "symbols" VALUES('tools/gen_terrain_maps.py','mission_trees','func',552);
-INSERT INTO "symbols" VALUES('tools/gen_terrain_maps.py','outputs','func',561);
-INSERT INTO "symbols" VALUES('tools/gen_terrain_maps.py','write','func',582);
-INSERT INTO "symbols" VALUES('tools/gen_terrain_maps.py','main','func',601);
+INSERT INTO "symbols" VALUES('tools/gen_terrain_maps.py','skirmish_resource','func',461);
+INSERT INTO "symbols" VALUES('tools/gen_terrain_maps.py','map_text','func',478);
+INSERT INTO "symbols" VALUES('tools/gen_terrain_maps.py','mission_maps','func',503);
+INSERT INTO "symbols" VALUES('tools/gen_terrain_maps.py','mission_trees','func',557);
+INSERT INTO "symbols" VALUES('tools/gen_terrain_maps.py','outputs','func',566);
+INSERT INTO "symbols" VALUES('tools/gen_terrain_maps.py','write','func',587);
+INSERT INTO "symbols" VALUES('tools/gen_terrain_maps.py','main','func',606);
 INSERT INTO "symbols" VALUES('tools/gen_test_map.py','smoothstep','func',58);
 INSERT INTO "symbols" VALUES('tools/gen_test_map.py','river_x','func',63);
 INSERT INTO "symbols" VALUES('tools/gen_test_map.py','height','func',67);
@@ -67671,5 +67674,5 @@ SELECT d.* FROM artifact_dependencies d
 LEFT JOIN artifacts a ON a.path = d.to_path AND a.status = 'active'
 WHERE a.path IS NULL;
 DELETE FROM "sqlite_sequence";
-INSERT INTO "sqlite_sequence" VALUES('runs',257);
+INSERT INTO "sqlite_sequence" VALUES('runs',258);
 COMMIT;
