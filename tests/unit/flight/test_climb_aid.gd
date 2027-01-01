@@ -36,14 +36,17 @@ func _climb(flights: FlightValidation, lever: float, degrees: float, seconds: fl
 
 
 func test_more_power_climbs_faster_and_little_power_climbs_too() -> void:
-	assert_float(ClimbAid.climb_with(10.0, 0.0)).is_between(18.0, 20.0)
-	assert_float(ClimbAid.climb_with(10.0, 1.0)).is_between(48.0, 60.0)
-	assert_float(ClimbAid.climb_with(0.0, 1.0)).is_equal(0.0)
+	assert_float(ClimbAid.climb_with(10.0, 1.0, 0.0)).is_equal_approx(13.0, 0.001)
+	assert_float(ClimbAid.climb_with(10.0, 1.0, 1.0)).is_equal_approx(20.0, 0.001)
+	assert_float(ClimbAid.climb_with(0.0, 1.0, 1.0)).is_equal(0.0)
+	# The steeper the nose, the faster the climb, up to the steepest one that lasts; on its back nothing is added.
 	var last: float = 0.0
-	for climb: int in range(0, 400, 5):
-		var now: float = ClimbAid.climb_with(climb, 1.0)
-		assert_float(now).is_greater_equal(last).is_greater_equal(float(climb))
+	for degrees: int in range(0, 60, 2):
+		var angle: float = deg_to_rad(degrees)
+		var now: float = ClimbAid.climb_with(90.0 * sin(angle), cos(angle), 1.0)
+		assert_float(now).is_greater_equal(last).is_greater_equal(90.0 * sin(angle))
 		last = now
+	assert_float(ClimbAid.climb_with(50.0, -0.5, 1.0)).is_equal(50.0)
 	for id: String in IDS:
 		var won: PackedFloat32Array = PackedFloat32Array()
 		for lever: float in LEVERS:
@@ -69,22 +72,65 @@ func test_the_climb_lasts_after_the_stick_is_let_go() -> void:
 		assert_float(flights.flight.speed).is_greater(speed * 0.85)
 
 
-func test_a_loop_level_flight_and_a_glide_are_left_alone() -> void:
+func test_level_flight_is_left_alone_and_a_loop_goes_over_the_top() -> void:
 	var flights: FlightValidation = _validation("blue_fighter_t1", 2000.0)
 	flights.fly(FlightValidation.intent(0.0, 0.0, 1.0), 20.0)
-	assert_float(flights.physics._aid.lift).is_less(0.5)
+	assert_float(flights.physics._aid.lift).is_less(1.0)
 	var pull: float = ControlIntent.pull_by_hand(1.0, 0.0)
 	var was_on_its_back: bool = false
 	for i: int in 60 * 20:
 		flights.fly(FlightValidation.intent(0.0, pull, 1.0), 1.0 / 60.0)
-		assert_float(flights.physics._aid.lift).is_less(0.5)
-		was_on_its_back = was_on_its_back or flights.physics._basis.y.y < -0.9
+		if flights.physics._basis.y.y < -0.9:
+			was_on_its_back = true
+			assert_float(flights.physics._aid.lift).is_less(4.0)
 	assert_bool(was_on_its_back).is_true()
-	var glider: FlightValidation = _validation("blue_fighter_t1", 2000.0)
-	glider.switch_engine()
-	_climb(glider, 0.0, 20.0, 20.0)
-	assert_float(glider.physics._aid.lift).is_equal(0.0)
-	assert_float(glider.flight.vertical_speed).is_less(0.0)
+
+
+## M8-104: with every touch of the stick the extra climb went away and came back with up to 5 g.
+func test_the_height_grows_without_jumps_whatever_the_stick_does() -> void:
+	var pull: float = ControlIntent.pull_by_hand(1.0, 0.0)
+	for id: String in IDS:
+		var flights: FlightValidation = _validation(id, 2000.0)
+		_climb(flights, 1.0, 25.0, 4.0)
+		var last: Array[float] = [flights.flight.position.y, NAN]
+		var most: Array[float] = [0.0]
+		var watch: Callable = func() -> void:
+			var climb: float = (flights.flight.position.y - last[0]) * 60.0
+			if not is_nan(last[1]):
+				most[0] = maxf(most[0], absf(climb - last[1]) * 60.0)
+			assert_float(climb).is_equal_approx(ClimbAid.shown(flights.flight), 1.5)
+			last[0] = flights.flight.position.y
+			last[1] = climb
+		for i: int in 4:
+			flights.fly(FlightValidation.intent(0.0, pull * 0.5, 1.0), 0.4, watch)
+			flights.fly(FlightValidation.intent(0.0, 0.0, 1.0), 2.0, watch)
+		assert_float(most[0]).override_failure_message("%s: %.1f m/s²" % [id, most[0]]).is_less(25.0)
+
+
+func test_a_glide_is_steady_straight_and_not_too_long() -> void:
+	for id: String in IDS:
+		var flights: FlightValidation = _validation(id, 3000.0)
+		flights.flight.bank = 4.0
+		flights.switch_engine()
+		flights.fly(FlightValidation.intent(0.0, 0.0), 45.0)
+		var flight: FlightModel = flights.flight
+		var from: Vector3 = flight.position
+		var course: float = flight.heading
+		var speeds: Vector2 = Vector2(INF, 0.0)
+		var sinks: Vector2 = Vector2(INF, 0.0)
+		for i: int in 40:
+			flights.fly(FlightValidation.intent(0.0, 0.0), 1.0)
+			speeds = Vector2(minf(speeds.x, flight.speed), maxf(speeds.y, flight.speed))
+			sinks = Vector2(minf(sinks.x, -flight.vertical_speed), maxf(sinks.y, -flight.vertical_speed))
+		var way: float = Vector2(flight.position.x - from.x, flight.position.z - from.z).length()
+		var ratio: float = way / (from.y - flight.position.y)
+		var text: String = "%s: ratio %.1f, speed %s, sink %s, bank %.2f" % [id, ratio, speeds, sinks, flight.bank]
+		assert_float(ratio).override_failure_message(text).is_between(2.5, 9.0)
+		assert_float(speeds.y - speeds.x).override_failure_message(text).is_less(20.0)
+		assert_float(sinks.y - sinks.x).override_failure_message(text).is_less(2.5)
+		assert_float(sinks.x).override_failure_message(text).is_greater(2.0)
+		assert_float(absf(flight.bank)).override_failure_message(text).is_less(0.5)
+		assert_float(absf(wrapf(flight.heading - course, -180.0, 180.0))).override_failure_message(text).is_less(1.0)
 
 
 func test_the_extra_climb_is_a_part_of_the_motion() -> void:

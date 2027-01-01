@@ -1453,4 +1453,20 @@ Above 1500 m it seems to climb in jumps. Contracts: docs/17-flight-physics.md §
 - [x] In a climb the picture of the sky moves evenly in every frame, and a touch of the stick leaves no gap in the climb (test).
 - [x] All 30 aircraft reach their ceiling with four kinds of pilots without a fault (`tools/climb_report.gd`).
 - [x] The 530 cases of the flight specification pass; a mission and its replay are equal; the full version flies bit for bit as before (27 mission hashes).
+- [x] The owner flies it (2027-01-01 21:42: height is still won in jumps, the glide is too long): see M8-104.
+
+## [M8-104] Slim version: height without jumps, and a steady, shorter glide
+labels: type:bug, area:flight, prio:P1, size:M
+depends: M8-103
+
+**Scope:** Owner 2027-01-01 21:42 with 8 pictures: with the engine off the aircraft flies too far, and height is still won in jumps. Measured: the hidden extra climb went away with every touch of the stick and
+came back with up to 5 g while the climb rate on the screen said nothing of it; in a glide a small bank turned the aircraft and speed and height swung. Contract: docs/17-flight-physics.md §4.6, §4.7. Slim version on computers only.
+
+**Acceptance criteria**
+- [x] The height follows from the path of the aircraft alone: pulls, releases and pushes leave no jump (test).
+- [x] Climb rate on the screen and altimeter agree (test).
+- [x] With a running engine every aircraft climbs with little, half and full power, faster with more power (test); all 30 reach their ceiling with four kinds of pilots without a fault.
+- [x] With the engine off all 30 aircraft glide straight, without a swing of speed or height, without a stall, and lose height 1.6 times as fast as the airframe alone (test).
+- [x] The loop from the start of the first mission works as before; nose and speed in a pull are those of the airframe (test).
+- [x] The 530 cases of the flight specification pass; a mission and its replay are equal; the full version flies bit for bit as before (27 mission hashes).
 - [ ] The owner flies it and accepts it.

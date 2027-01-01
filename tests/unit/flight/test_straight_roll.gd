@@ -167,4 +167,8 @@ func test_a_held_pull_during_a_roll_is_the_pilots() -> void:
 	for rig: FlightRig in [with_trim, fixed]:
 		rig.reset(HEIGHT)
 		rig.fly(FlightRig.manual(1.0, 1.0, 0.0, 1.0), 3.0)
-	assert_vector(with_trim.flight.position).is_equal_approx(fixed.flight.position, Vector3.ONE * 0.01)
+	# The height won is scaled (M8-104), the movement of the aircraft itself is the same.
+	var apart: Vector3 = with_trim.flight.position - fixed.flight.position
+	assert_vector(Vector3(apart.x, 0.0, apart.z)).is_equal_approx(Vector3.ZERO, Vector3.ONE * 0.01)
+	assert_vector(with_trim.physics._basis.z).is_equal_approx(fixed.physics._basis.z, Vector3.ONE * 0.001)
+	assert_vector(with_trim.physics._basis.y).is_equal_approx(fixed.physics._basis.y, Vector3.ONE * 0.001)

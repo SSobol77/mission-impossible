@@ -66,7 +66,7 @@ func test_too_slow_it_lowers_the_nose_and_does_not_stall() -> void:
 
 
 ## With the speed for a loop the pull is that of the bare airframe. Without it the pull becomes a climb (M8-101).
-func test_a_held_pull_and_the_glide_are_those_of_the_airframe() -> void:
+func test_a_held_pull_is_that_of_the_airframe() -> void:
 	var free: Array[FlightRig] = _rigs()
 	var fixed: Array[FlightRig] = _rigs(true)
 	for i: int in free.size():
@@ -74,11 +74,12 @@ func test_a_held_pull_and_the_glide_are_those_of_the_airframe() -> void:
 			rig.flight.speed = rig.def.min_speed * 2.6
 			rig.settle()
 			rig.fly(FlightRig.manual(0.0, 0.5, 0.0, 1.0), 2.0)
-		assert_vector(free[i].flight.position).is_equal_approx(fixed[i].flight.position, Vector3.ONE * 0.5)
-		for rig: FlightRig in [free[i], fixed[i]]:
-			rig.reset(HEIGHT)
-			rig.fly(FlightRig.manual(0.0, 0.0, 0.0, -1.0), 20.0)
-		assert_vector(free[i].flight.position).is_equal_approx(fixed[i].flight.position, Vector3.ONE * 5.0)
+		# The height may grow faster (M8-104), the movement of the aircraft itself is the same.
+		var id: String = str(free[i].def.id)
+		var turned: float = rad_to_deg(free[i].physics._basis.z.angle_to(fixed[i].physics._basis.z))
+		assert_float(turned).override_failure_message("%s: %.2f deg" % [id, turned]).is_less(0.5)
+		var faster: float = free[i].flight.speed - fixed[i].flight.speed
+		assert_float(absf(faster)).override_failure_message("%s: %.2f m/s" % [id, faster]).is_less(0.5)
 
 
 func test_the_trim_wheel_still_moves_the_nose() -> void:

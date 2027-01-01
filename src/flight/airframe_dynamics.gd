@@ -73,6 +73,8 @@ var roll_rate: float = 0.0
 var pull_rate: float = 0.0
 ## Lift in multiples of the weight, for instruments and sounds.
 var load_factor: float = 1.0
+## Climb beyond the one of the physics, m/s (`ClimbAid`).
+var extra_climb: float = 0.0
 ## The autopilot flew in the last step, by choice of the pilot or as a rescue.
 var is_automatic: bool = false
 ## Loops and rolls completed since the aircraft appeared (tutorial).

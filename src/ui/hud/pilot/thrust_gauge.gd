@@ -116,7 +116,7 @@ func refresh(share: float = 1.0) -> void:
 	var next: float = lerpf(thrust, wanted, share)
 	if absf(next - wanted) < 0.004:
 		next = wanted
-	var rate: float = roundf(aircraft.flight.vertical_speed)
+	var rate: float = roundf(ClimbAid.shown(aircraft.flight))
 	var less: String = KeyNames.of(InputActions.THRUST_LESS)
 	var more: String = KeyNames.of(InputActions.THRUST_MORE)
 	var is_same_engine: bool = state == engine_text and turns == rpm_text

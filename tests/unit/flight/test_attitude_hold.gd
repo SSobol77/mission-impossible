@@ -182,14 +182,16 @@ func test_a_touch_of_the_stick_leaves_no_gap_in_a_climb() -> void:
 	_fly(flights, Figure.new("pull", Vector3(0.0, pull, 0.0), 1.0), 1.0)
 	flights.fly(FlightValidation.intent(0.0, 0.0, 1.0), 8.0)
 	var before: float = flights.physics._aid.lift
-	assert_float(before).is_greater(40.0)
+	assert_float(before).is_greater(25.0)
 	_fly(flights, Figure.new("touch", Vector3(0.0, pull * 0.6, 0.0), 0.3), 1.0)
 	assert_float(flights.physics._aid.lift).is_greater(before * 0.85)
 
 
-func test_without_an_engine_nobody_holds_the_attitude() -> void:
+func test_without_an_engine_the_bank_stays_and_the_nose_comes_down_evenly() -> void:
 	var flights: FlightValidation = _flight(load(FIGHTER) as AircraftDef, 2000.0, 0.0)
 	flights.switch_engine()
-	flights.fly(FlightValidation.intent(0.0, 0.0), 12.0)
-	assert_bool(flights.physics._hold._is_held).is_false()
-	assert_float(flights.flight.vertical_speed).is_less(0.0)
+	flights.flight.bank = 25.0
+	flights.fly(FlightValidation.intent(0.0, 0.0), 20.0)
+	assert_float(flights.flight.bank).is_between(22.0, 28.0)
+	assert_float(flights.flight.vertical_speed).is_between(-16.0, -4.0)
+	assert_bool(flights.physics.is_stalled(flights.flight)).is_false()

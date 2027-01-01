@@ -252,6 +252,7 @@ func reset() -> void:
 	_roll.reset()
 	_hold.release()
 	_aid.lift = 0.0
+	extra_climb = 0.0
 	stall_left = 0.0
 	stall_right = 0.0
 	_has_flown = false
@@ -286,7 +287,7 @@ func set_motion(flight: FlightModel, motion: FlightMotion) -> void:
 	plant.restore(s.slice(9, 9 + PowerPlant.STATE_SIZE))
 	stall_left = clampf(s[14], 0.0, 1.0)
 	stall_right = clampf(s[15], 0.0, 1.0)
-	_aid.lift = clampf(s[16], 0.0, ClimbAid.MOST)
+	_aid.lift = clampf(s[16], -ClimbAid.GLIDE_MOST, ClimbAid.MOST)
 	_has_flown = true
 	_feel_air(flight)
 	_limit_air(flight)
@@ -424,6 +425,7 @@ func step(flight: FlightModel, intent: ControlIntent, delta: float) -> void:
 	_count_figures(_rates.x * delta, delta)
 	_write(flight)
 	flight.position.y += _aid.raise(_air, _basis.y.y, flight.position.y, plant.power, delta)
+	extra_climb = _aid.lift
 	_move(flight, delta)
 	_remember(flight)
 
@@ -514,21 +516,21 @@ func _controls_for(flight: FlightModel, intent: ControlIntent, delta: float) -> 
 	if not is_alone:
 		stick.y = _above_floor(flight, stick.y, limit, delta)
 	var trimmed: float = _level_trim_share()
-	if _hold.is_let_go(stick, feet) and intent.by_hand and trimmed > 0.0:
+	var hands: float = 0.0 if has_fixed_trim else 1.0  # also in a glide (M8-104)
+	_aid.follow(intent.by_hand, trimmed, not plant.is_running() and not has_fixed_trim)
+	if _hold.is_let_go(stick, feet) and intent.by_hand and hands > 0.0:
 		_aid.share = trimmed
 		_hold.trim = intent.trim
-		return _hold_attitude(flight, lasting, trimmed, delta)
+		return _hold_attitude(flight, lasting, delta)
 	_hold.release()
-	# Ailerons that keep a steep climb or a loop straight while free.
 	var wings: float = 0.0
 	if intent.by_hand and stick.x == 0.0 and feet == 0.0:
-		wings = LevelTrim.straight(_basis) * trimmed * (1.0 - maxf(stall_left, stall_right))
+		wings = LevelTrim.straight(_basis) * hands * (1.0 - maxf(stall_left, stall_right))
 	var rolling: float = _rates.z / deg_to_rad(flight.def.roll_rate) if wings == 0.0 else 0.0
 	var climb: float = deg_to_rad(path_pitch(flight))
 	_roll.follow(-_basis.z, climb, rolling, stick.y)
 	var still: Vector2 = _hold_nose() if intent.by_hand and _roll.share > 0.0 else Vector2.ZERO
 	var hand: float = _hand(flight.speed)
-	# High up the same ailerons would roll the faster aircraft faster.
 	var aileron: float = stick.x * hand / _stretch
 	if intent.by_hand:
 		var stop: float = _elevator_range.x if stick.y > 0.0 else _elevator_range.y
@@ -540,7 +542,7 @@ func _controls_for(flight: FlightModel, intent: ControlIntent, delta: float) -> 
 		_aid.share = trimmed * (1.0 - smoothstep(0.0, LevelTrim.STICK, absf(stick.y)))
 		var way: float = lerpf(1.0, absf(stick.y), sizing.elevator_gearing) * absf(stick.y) * hand
 		var along: float = lerpf(_cruise_elevator, stop, way)
-		var held: float = trimmed * (1.0 - smoothstep(0.0, LevelTrim.STICK, stick.y))
+		var held: float = hands * (1.0 - smoothstep(0.0, LevelTrim.STICK, stick.y))
 		if held > 0.0:
 			along = lerpf(along, lerpf(lerpf(_level_trim(flight, lasting), still.x, _roll.share), stop, way), held)
 		along -= intent.trim * TRIM_TRAVEL
@@ -548,8 +550,7 @@ func _controls_for(flight: FlightModel, intent: ControlIntent, delta: float) -> 
 			aileron = wings
 		if feet == 0.0:
 			feet = lerpf(LevelTrim.feet(_rates, slip, attack, _basis.x.y, flight.speed), still.y, _roll.share)
-			feet *= trimmed
-			feet *= 1.0 - smoothstep(0.0, LevelTrim.STICK, absf(stick.y))
+			feet *= hands * (1.0 - smoothstep(0.0, LevelTrim.STICK, absf(stick.y)))
 		return Vector3(aileron, clampf(along, _elevator_range.x, _elevator_range.y), feet * hand)
 	var level: float = cos(deg_to_rad(path_pitch(flight)))
 	var rest: float = _angle_for(level * GRAVITY, flight.speed)
@@ -564,8 +565,7 @@ func _controls_for(flight: FlightModel, intent: ControlIntent, delta: float) -> 
 	return Vector3(aileron, elevator, (feet + follow) * hand)
 
 
-## Share of the trim that follows the speed (M8-92): with a running engine the pilot keeps the aircraft trimmed for the
-## flight it is in. In a glide the tailplane stays where the builder has set it.
+## Share of the trim that follows the speed (M8-92), which a pilot with a running engine uses.
 func _level_trim_share() -> float:
 	return 0.0 if has_fixed_trim or not plant.is_running() else smoothstep(0.0, LevelTrim.POWER, plant.power)
 
@@ -593,7 +593,7 @@ func _hold_nose() -> Vector2:
 
 ## The controls while the pilot leaves them alone: `AttitudeHold` says how the body has to turn, the moments of air and
 ## engine at this moment say what is missing for that.
-func _hold_attitude(flight: FlightModel, lasting: Vector4, trimmed: float, delta: float) -> Vector3:
+func _hold_attitude(flight: FlightModel, lasting: Vector4, delta: float) -> Vector3:
 	var flow: Vector3 = (_air - _gust) * _basis
 	_sum_forces(flow, 0.0)
 	var moment: Vector3 = _moment
@@ -629,7 +629,7 @@ func _hold_attitude(flight: FlightModel, lasting: Vector4, trimmed: float, delta
 	var missing: Vector3 = (wanted - _rates) * gain * sizing.inertia
 	missing = (missing + _rates.cross(sizing.inertia * _rates) - moment) / power_of
 	var hand: float = _hand(flight.speed)
-	var flying: float = trimmed * (1.0 - maxf(stall_left, stall_right))
+	var flying: float = 1.0 - maxf(stall_left, stall_right)
 	var elevator: float = _controls.y - missing.x
 	elevator = lerpf(_cruise_elevator, clampf(elevator, _elevator_range.x, _elevator_range.y), flying)
 	var rudder: float = clampf(_controls.z - missing.y, -1.0, 1.0)

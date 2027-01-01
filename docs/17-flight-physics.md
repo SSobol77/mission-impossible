@@ -118,7 +118,7 @@ speed of the sheet against the drag. A change of a speed in the sheet therefore 
 **On the screen** (`PropellerVisual`): blades as they are up to 120 rpm, above that arcs as an open shutter sees them. Their width follows the real revolutions, their
 turning stays below 3.4 per second, so that 30 pictures a second never show it backwards. Standing blades can be seen.
 
-Without power every aircraft glides 5.5 to 10.2 m for a metre of height.
+Without power the airframes glide 5 to 15 m for a metre of height; a pilot by hand in the slim version 3.4 to 8.6 m (§4.6).
 
 ### 3.1 Air by height, top speeds and ceilings (M8-100, M8-101, owner decision 2026-12-31 06:00)
 
@@ -244,31 +244,39 @@ Verification: `tools/climb_report.gd --slim` flies each aircraft from 500 m to i
 lets go), `RESTLESS` (pulls 2 of every 6 s all the way), `ASTRAY` (touches the ailerons in the pull). Limits: bank at most 30 deg, no change of its own after 9 s beyond 4 deg, never below the stalling speed, light aircraft 7 min, heavy ones 12.
 **2026-12-31: 30 of 30 aircraft without a fault with all four pilots;** gently flown they needed 3.0 to 6.9 min before §4.6. Real aircraft need two to four times as long: the owner wants the height soon.
 
-### 4.6 Help in a climb (M8-102, owner decision 2027-01-01 18:03)
+### 4.6 Help in a climb (M8-102, owner decision 2027-01-01 18:03; reworked in M8-104)
 
 Owner: here the game must be playable before it is realistic. With a running engine and the nose up an aircraft always gains height, slowly at low power and quickly at high power, by a multiple that is not
 shown. No extra key: the pull raises the nose, letting go keeps the climb, and the loop begins when the aircraft goes over the vertical onto its back. `ClimbAid`, slim version on computers only:
 
 | Part | Effect | Little power to full power |
 |---|---|---|
-| Push | an unseen force along the path keeps 98 % of the climbing speed; the trim (§4.5) takes this angle for the one that lasts | 17 to 55 deg |
-| Lift | extra height: `n * climb / (1 + n * climb / 300)` in place of the climb of the physics | n = 2 to 6 |
+| Push | an unseen force along the path keeps 98 % of the climbing speed (up to 20 % more with full power); the trim (§4.5) takes this angle for the one that lasts | 17 to 55 deg |
+| Scale of the climb | the height won is `climb * (1 + (n - 1) * up)`, `up` = part of the vertical along the axis up of the body | n = 1.3 to 2 |
+| Scale of a glide | without an engine the height lost is 1.6 times that of the physics, for the first 15 m/s of sink (a dive is the pilot's) | 1.6 |
 
-- **Free stick only.** Both fade out with the pull or push and need the aircraft upright, the path more than 1 deg up and an engine that runs. Level flight, turns, loops, rolls, glides and the autopilot
-  are those of the physics alone (test).
-- **Near the ground a touch stays a touch:** the lift grows from 150 to 700 m of height. It comes in 2 s and goes in 0.5 s, but only in 6 s while the pilot pulls, so that a touch of the
-  stick leaves no gap in the climb (M8-103), and it is at most an eighth of the way to the ceiling per second. In the last 500 m
+- **The scale follows from the path of the moment alone, never from the stick.** M8-102 and M8-103 multiplied by up to 6 and switched that off with every touch of the stick: height was won at 138 m/s, went
+  down to 43 m/s with a pull and came back with up to 56 m/s² while the instruments showed 43 m/s all the time. That was the "climb in jumps". The steeper the nose, the faster the climb; it ends on the back, so a
+  loop stays round. A change of the engine is followed in 0.6 s.
+- **Push** with a free stick only: it fades out with the pull or push and needs the aircraft upright, the path more than 1 deg up and an engine that runs. Nose, speed and forces in turns, loops, rolls and
+  level flight are those of the physics alone (test).
+- **Near the ground a touch stays a touch:** the scale grows from 150 to 700 m of height, and adds at most an eighth of the way to the ceiling per second. In the last 500 m
   the climb flattens, the push ends and §3.1 holds: shaking, loss of power and speed.
-- **Instruments** show speed, attitude and climb of the physics; the altimeter shows the true height and so runs faster than the climb rate says.
-- **State.** The extra climb is the 17th value of `SegmentDynamics.pack()`. In a duel it takes the byte that the target band had (both bands share one), so a packet still has 200 bytes.
+- **Instruments** show the climb rate that is flown (`ClimbAid.shown`), so climb rate and altimeter agree.
+- **Glide:** the owner (2027-01-01 21:42) found 12 km from 2400 m too far. Real fighters with a standing propeller glide 8 to 13 m for a metre of height; ours glide 3.4 to 8.6 m, a choice for the game.
+  One number changes it (`ClimbAid.GLIDE`, 1 = the physics).
+- **State.** The extra climb is the 17th value of `SegmentDynamics.pack()`. In a duel it takes the byte that the target band had (both bands share one) in steps of 0.5 m/s, so a packet still has 200 bytes.
 - Pilots of the computer fly their own climb (§10) without this help.
+
+Verification: `tools/climb_report.gd --slim`: 30 aircraft, four pilots, 120 climbs without a fault, 1.3 to 4 min from 500 m to the ceiling, the two heaviest bombers up to 11 min.
+`tests/unit/flight/test_climb_aid.gd`: height grows without jumps through pulls and releases, and a glide is steady and straight.
 
 ### 4.7 The aircraft stays where it is let go (M8-103, owner decision 2027-01-01 19:06)
 
 Owner: every manoeuvre ended with a swing, up and down and diagonally, and the course changed a little; the aircraft has to obey the stick exactly and make no movement of its own. Measured on M8-102: at 5000 m
 the nose went 22, 1, 11, 6, 8 deg after a pull. The trim set an elevator for the lift that was wanted and nothing watched the nose; the wings levelled themselves by a fixed aileron.
 
-`AttitudeHold` works while stick and pedals are free and an engine runs, for a pilot who flies by hand. A key moves the stick back to the middle over 0.35 s; it counts as let go from a quarter of the way
+`AttitudeHold` works while stick and pedals are free, for a pilot who flies by hand, with and without a running engine (M8-104). A key moves the stick back to the middle over 0.35 s; it counts as let go from a quarter of the way
 on (`is_let_go`), because the trim of §4.2 dropped the nose by 7 deg in the rest of that time. It stops the last rotation (at most 0.8 s), remembers the direction of the nose and of the top of the
 aircraft and holds them. `SegmentDynamics._hold_attitude` measures the moments of air and engine and moves the three controls by what is missing, within their travel and rate; no force is added.
 
@@ -282,13 +290,14 @@ aircraft and holds them. `SegmentDynamics._hold_attitude` measures the moments o
 
 - **Gains** follow from what a control can change in a second, so that heavy aircraft with slow rudders do not swing either. The angle has a quarter of the gain of the rate: one way, no return.
 - **Stall:** the wing stays below 0.6 of the critical angle (0.85 just after a pull, over 2 s), ailerons move less near the critical angle, and in a stall all of it fades out.
-- **Trim wheel:** moves the held attitude by up to 6 deg. **Glide** with the engine off, pulls, pushes, turns with the stick and the loop are those of §4.1 to §4.5.
-- **State:** the remembered attitude is no part of a snapshot; a restored flight remembers the attitude it has. Duels need the same build (`SEGMENT_REVISION` 9).
+- **Trim wheel:** moves the held attitude by up to 6 deg. Pulls, pushes, turns with the stick and the loop are those of §4.1 to §4.5.
+- **Glide:** without an engine bank and course stay and the nose comes down as far as the speed needs, once, without the slow swing of speed and height (M8-104). Before, a bank of 4 deg turned the aircraft by 140 deg in 3 min.
+- **State:** the remembered attitude is no part of a snapshot; a restored flight remembers the attitude it has. Duels need the same build (`SEGMENT_REVISION` 10).
 
 Verification: `tests/unit/flight/test_attitude_hold.gd`: 30 aircraft after a pull, a push, a roll and both at once: nose, bank and course swing back by less than 0.7 deg, a bank stays within 1.5 deg;
 while the movement still stops, from the moment in which the key is let go, the nose comes back by less than 2 deg (3 deg out of a bank).
 
-Verification: `tools/climb_report.gd --slim`: 30 aircraft, four pilots, 120 climbs without a fault, 0.9 to 2.5 min from 500 m to the ceiling (M8-101: 3 to 12 min). The 530 cases of §9 are unchanged.
+The 530 cases of §9 are unchanged.
 
 Not a helper and still there: aim assist and automatic fire of the guns (own settings), the smoothing of keys, and the rule of the pull: the end of the way of every device
 pulls 62 % of the elevator (`ControlIntent.PULL_BY_HAND`), with the pedals pressed all of it. No device pushes back as a real stick does; without the rule every loop ends in a stall.

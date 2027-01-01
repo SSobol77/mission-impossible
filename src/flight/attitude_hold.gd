@@ -187,9 +187,11 @@ func _lead(along: Vector3, rest: float, climb: Vector2, delta: float) -> void:
 		_raise((trim - _wheel) * TRIM)
 		_wheel = trim
 	if _is_level:
-		var wanted: float = (rest + trim * TRIM - climb.x * LEVEL_PATH - height) * LEVEL_GAIN
+		# Without the power for level flight the path goes down as far as the speed needs it, and no further.
+		var path: float = minf(climb.y, 0.0)
+		var wanted: float = (rest + trim * TRIM + path - (climb.x - path) * LEVEL_PATH - height) * LEVEL_GAIN
 		_raise(clampf(wanted, -LEVEL_RATE, LEVEL_RATE) * delta)
-	elif climb.x > climb.y and height > 0.0:
+	elif climb.x > climb.y and (height > 0.0 or climb.y < 0.0):
 		_raise(-minf((climb.x - climb.y) * SINK_GAIN, SINK_RATE) * delta)
 
 

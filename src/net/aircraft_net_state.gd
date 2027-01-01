@@ -10,6 +10,8 @@ const BYTES: int = 68
 ## two aircraft just fit into one packet.
 const SEGMENT_BYTES: int = BYTES - 16 - 2 + 42
 const STEER_SCALE: float = 127.0
+## Range of the extra climb in a byte, m/s: steps of 0.5, from `-ClimbAid.GLIDE_MOST` on.
+const CLIMB_SPAN: float = 127.5
 ## Sanity limits for received values; real limits are far below.
 const MAX_COORDINATE: float = 100000.0
 const MAX_SPEED: float = 5000.0
@@ -84,10 +86,10 @@ func write(buffer: StreamPeerBuffer) -> void:
 		buffer.put_float(motion.pull_rate)
 	buffer.put_float(hp)
 	if with_segments:
-		# Both bands share a byte; the other one carries the extra climb (M8-102), fine for small values.
+		# Both bands share a byte; the other one carries the extra climb or sink (M8-102, M8-104).
 		buffer.put_u8(motion.band | motion.target_band << 4)
 		var climb: float = motion.segments[16] if motion.segments.size() == SegmentDynamics.STATE_SIZE else 0.0
-		buffer.put_u8(roundi(sqrt(clampf(climb / ClimbAid.MOST, 0.0, 1.0)) * 255.0))
+		buffer.put_u8(roundi(clampf(climb + ClimbAid.GLIDE_MOST, 0.0, CLIMB_SPAN) / CLIMB_SPAN * 255.0))
 	else:
 		buffer.put_u8(motion.band)
 		buffer.put_u8(motion.target_band)
@@ -185,8 +187,7 @@ func read(buffer: StreamPeerBuffer) -> bool:
 	var band_raw: int = buffer.get_u8()
 	var target_raw: int = buffer.get_u8()
 	if with_segments:
-		var share: float = target_raw / 255.0
-		motion.segments[16] = share * share * ClimbAid.MOST
+		motion.segments[16] = target_raw / 255.0 * CLIMB_SPAN - ClimbAid.GLIDE_MOST
 		target_raw = band_raw >> 4
 		band_raw &= 15
 	var ammo_raw: int = buffer.get_u16()

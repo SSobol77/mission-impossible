@@ -289,7 +289,7 @@ func _physics_process(delta: float) -> void:
 	var ground_pos: Vector2 = Vector2(flight.position.x, flight.position.z)
 	var velocity: Vector3 = flight.velocity()
 	combat_target.update(ground_pos, flight.shown_band, Vector2(velocity.x, velocity.z))
-	combat_target.update_height(flight.position.y, flight.vertical_speed)
+	combat_target.update_height(flight.position.y, ClimbAid.shown(flight))
 	if crash != null:
 		crash.update(self, delta)
 	if drone != null and projectile_pool != null:

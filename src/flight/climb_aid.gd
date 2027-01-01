@@ -4,20 +4,24 @@
 ## little power and quickly with much; the time to reach a height is shortened without showing it.
 ##
 ##   push    an unseen force along the path that keeps the climbing speed up to the climb angle of `steepest()`
-##   lift    extra height, a multiple (TIMES) of the climb of the physics; speed, attitude and instruments stay those
-##           of the physics
+##   scale   the height won is a multiple (TIMES) of the one of the physics, and a glide without an engine loses more
+##           (GLIDE). It follows from the path of this moment alone: whatever the stick does, the aircraft never
+##           rises or sinks in jumps (M8-104)
 ##
-## Neither works while the pilot pulls or pushes: a loop is flown by the physics alone and stays round.
+## The push rests while the pilot pulls or pushes: a loop is flown by the physics.
 class_name ClimbAid
 extends RefCounted
 
 const GRAVITY: float = AirframeSizing.GRAVITY
 ## Climb angle (sine) that lasts with the engine just running and with full power.
 const STEEPEST: Vector2 = Vector2(0.3, 0.82)
-## Multiple of the climb with the engine just running and with full power.
-const TIMES: Vector2 = Vector2(2.0, 6.0)
-## The fastest climb in m/s is approached, never reached: twice as much climb is not twice as fast any more.
-const MOST: float = 300.0
+## Multiple of the climb with the engine just running and with full power, and multiple of the sink without an engine.
+const TIMES: Vector2 = Vector2(1.3, 2.0)
+const GLIDE: float = 1.6
+## Most sink (m/s) that is multiplied: a dive is the pilot's.
+const GLIDE_MOST: float = 15.0
+## Most extra climb, m/s (snapshots are written for it).
+const MOST: float = 110.0
 ## Heights (m) between which the multiple grows from 1: close to the ground a light touch stays a light touch.
 const FROM: Vector2 = Vector2(150.0, 700.0)
 ## Climb (sine) between which both begin.
@@ -25,28 +29,32 @@ const PATH: Vector2 = Vector2(0.02, 0.08)
 ## Speeds, as multiples of the climbing speed, at which the push carries the aircraft entirely and not at all, and
 ## between which it also makes a slow one faster, with up to SPEED_UP of the weight.
 const CARRIES: Vector2 = Vector2(0.98, 1.1)
+## The same speeds grow by this share at full power: with more power the climb is also flown faster.
+const FASTER: float = 0.2
 const SLOW: Vector2 = Vector2(0.7, 0.9)
 const SPEED_UP: float = 0.15
 ## The push may exceed the weight along the steepest climb by this share of the weight: the drag.
 const RESERVE: float = 0.2
 ## Share of the climbing speed from which the trim has to lower the nose at once while the push works.
 const KEEPS: float = 0.88
-## Time (s) in which the extra climb comes and goes, and the one in which it may at most need to reach the ceiling.
-const COMES_S: float = 2.0
-const GOES_S: float = 0.5
-## The same while the pilot pulls in the climb: a short touch of the stick leaves no gap.
-const PULLED_S: float = 6.0
+## Time (s) in which the scale follows a change of the engine, and the one in which it may at most need to reach the
+## ceiling.
+const FOLLOW_S: float = 0.6
 const LEVEL_OFF_S: float = 8.0
 ## On this way (m) below the place where the engine begins to lose its power, and above it up to the ceiling, the
 ## steepest climb becomes flat: the nose comes down evenly and the aircraft arrives level.
 const END_M: Vector2 = Vector2(500.0, HighAir.FADE_BELOW)
 
-## Extra climb of this moment, m/s. The only state; the rest is worked out anew in every tick.
+## Extra climb (or sink) of this moment, m/s. The only state; the rest is worked out anew in every tick.
 var lift: float = 0.0
 ## How much the aid works in this tick, 0 .. 1: an engine runs and the stick is free.
 var share: float = 0.0
+## How much the scale works, 0 .. 1, whatever the stick does: with a running engine, and in a glide without one.
+var climbs: float = 0.0
+var glides: float = 0.0
 
 var _push: float = 0.0
+var _power: float = 0.0
 var _steepest: float = 0.0
 var _best: float = 1.0
 var _room: float = 0.0
@@ -57,10 +65,16 @@ static func steepest(power: float) -> float:
 	return lerpf(STEEPEST.x, STEEPEST.y, clampf(power, 0.0, 1.0))
 
 
-## Climb (m/s) that is flown in place of `climb`, the one of the physics.
-static func climb_with(climb: float, power: float) -> float:
-	var times: float = lerpf(TIMES.x, TIMES.y, clampf(power, 0.0, 1.0)) * climb
-	return maxf(times / (1.0 + times / MOST), climb)
+## Climb (m/s) that is flown in place of `climb`, the one of the physics. `up` = part of the vertical along the
+## axis up of the body: the steeper the nose, the nearer to 1, so a loop stays round and a pull always climbs faster.
+static func climb_with(climb: float, up: float, power: float) -> float:
+	var times: float = lerpf(TIMES.x, TIMES.y, clampf(power, 0.0, 1.0)) - 1.0
+	return climb * (1.0 + times * clampf(up, 0.0, 1.0))
+
+
+## Climb (m/s) of `flight` as the altimeter shows it, with the scale.
+static func shown(flight: FlightModel) -> float:
+	return flight.vertical_speed + (flight.airframe.extra_climb if flight.airframe != null else 0.0)
 
 
 ## Begins a tick of `flight` with what its airframe feels: `begin` with the thrust and the drag of level flight.
@@ -88,7 +102,10 @@ func measure(
 ## that lasts, as `LevelTrim.lasting_climb`; the push keeps the speed, so the nose need not go down for that.
 func begin(engine: float, power: float, push: float, speed: float, best: float, room: float) -> Vector4:
 	share = 0.0
+	climbs = 0.0
+	glides = 0.0
 	_push = push
+	_power = clampf(power, 0.0, 1.0)
 	_best = best
 	_room = room
 	_steepest = steepest(power) * engine * smoothstep(-END_M.y, END_M.x, room)
@@ -103,25 +120,26 @@ func along(air: Vector3, up: float) -> float:
 	if share <= 0.0 or speed < 1.0 or _steepest <= 0.0:
 		return 0.0
 	var sine: float = air.y / speed
-	var pace: float = speed / _best
+	var pace: float = speed / (_best * (1.0 + FASTER * _power))
 	var carried: float = clampf(sine - _push, 0.0, _steepest + RESERVE) * smoothstep(CARRIES.y, CARRIES.x, pace)
 	carried += SPEED_UP * smoothstep(SLOW.y, SLOW.x, pace)
 	return carried * GRAVITY * _works(sine, up)
 
 
-## Extra height (m) of a tick for an aircraft that climbs with `air`.
+## Extra height (m) of a tick for an aircraft that moves with `air`.
 func raise(air: Vector3, up: float, height: float, power: float, delta: float) -> float:
-	var works: float = _climbs(air.y / maxf(air.length(), 1.0), up) * smoothstep(FROM.x, FROM.y, height)
-	var climb: float = maxf(air.y, 0.0)
-	var most: float = minf((climb_with(climb, power) - climb) * works, maxf(_room, 0.0) / LEVEL_OFF_S)
-	var wanted: float = most * share
-	if lift > most:
-		lift = lerpf(lift, most, 1.0 - exp(-delta / GOES_S))
-	else:
-		lift = lerpf(lift, wanted, 1.0 - exp(-delta / (COMES_S if wanted > lift else PULLED_S)))
-	if lift < 0.01 and wanted <= 0.0:
-		lift = 0.0
+	var wanted: float = (climb_with(maxf(air.y, 0.0), up, power) - maxf(air.y, 0.0)) * climbs
+	wanted = minf(minf(wanted, MOST), maxf(_room, 0.0) / LEVEL_OFF_S)
+	wanted -= clampf(-air.y, 0.0, GLIDE_MOST) * (GLIDE - 1.0) * smoothstep(0.0, 0.3, up) * glides
+	wanted *= smoothstep(FROM.x, FROM.y, height)
+	lift = lerpf(lift, wanted, 1.0 - exp(-delta / FOLLOW_S))
 	return lift * delta
+
+
+## Whose flight this is: of a pilot by hand with `engine` (0 .. 1) of a running engine, or `is_gliding` without one.
+func follow(by_hand: bool, engine: float, is_gliding: bool) -> void:
+	climbs = engine if by_hand else 0.0
+	glides = 1.0 if by_hand and is_gliding else 0.0
 
 
 func _works(sine: float, up: float) -> float:
