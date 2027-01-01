@@ -23,7 +23,7 @@
 class_name SegmentDynamics
 extends AirframeDynamics
 
-const STATE_SIZE: int = 16
+const STATE_SIZE: int = 17
 const SUBSTEPS: int = 2
 ## No control surface of any aircraft moves further (rad).
 const ELEVATOR_MOST: float = 0.8
@@ -162,6 +162,7 @@ var _fade: float = 0.0
 ## Speeds, power and ceiling by height of this type.
 var _high: HighAir
 var _over_speed: float = 0.0
+var _aid: ClimbAid = ClimbAid.new()  # unseen help in a climb (M8-102)
 ## Speed up to which the hand holds full travel, m/s.
 var _firm_speed: float = 100.0
 ## The engine has been trimmed for a flight.
@@ -250,6 +251,7 @@ func reset() -> void:
 	_rates = Vector3.ZERO
 	_controls = Vector3.ZERO
 	_roll.reset()
+	_aid.lift = 0.0
 	stall_left = 0.0
 	stall_right = 0.0
 	_has_flown = false
@@ -283,6 +285,7 @@ func set_motion(flight: FlightModel, motion: FlightMotion) -> void:
 	plant.restore(s.slice(9, 9 + PowerPlant.STATE_SIZE))
 	stall_left = clampf(s[14], 0.0, 1.0)
 	stall_right = clampf(s[15], 0.0, 1.0)
+	_aid.lift = clampf(s[16], 0.0, ClimbAid.MOST)
 	_has_flown = true
 	_feel_air(flight)
 	_limit_air(flight)
@@ -315,7 +318,7 @@ func pack() -> PackedFloat32Array:
 	var body: Array[float] = [_air.x, _air.y, _air.z, _rates.x, _rates.y, _rates.z]
 	var surfaces: Array[float] = [_controls.x, _controls.y, _controls.z]
 	var engine: Array[float] = [plant.power, plant.spin, plant.blade, plant.inflow, plant.ignition]
-	return PackedFloat32Array(body + surfaces + engine + [stall_left, stall_right])
+	return PackedFloat32Array(body + surfaces + engine + [stall_left, stall_right, _aid.lift])
 
 
 func is_stalled(_flight: FlightModel) -> bool:
@@ -419,6 +422,7 @@ func step(flight: FlightModel, intent: ControlIntent, delta: float) -> void:
 	pull_rate = _rates.x
 	_count_figures(_rates.x * delta, delta)
 	_write(flight)
+	flight.position.y += _aid.raise(_air, _basis.y.y, flight.position.y, plant.power, delta)
 	_move(flight, delta)
 	_remember(flight)
 
@@ -477,6 +481,8 @@ func _assisted_ceiling(flight: FlightModel) -> float:
 
 ## Aileron, elevator and rudder that pilot or autopilot want now.
 func _controls_for(flight: FlightModel, intent: ControlIntent, delta: float) -> Vector3:
+	var room: float = _high.fade_from - flight.position.y
+	var lasting: Vector4 = _aid.measure(flight, plant, sizing, _density, _stretch, _fade, _level_trim_share(), room)
 	if autopilot.is_on:
 		_roll.reset()
 		return _hold_flight(flight, delta)
@@ -523,11 +529,12 @@ func _controls_for(flight: FlightModel, intent: ControlIntent, delta: float) -> 
 			var slowest: float = flight.def.min_speed * _stretch
 			stick.y *= lerpf(1.0, LevelTrim.pull(flight.speed / slowest, climb, _basis.y.y, plant.is_jet), trimmed)
 			stick.y *= LevelTrim.eased(wings)
+		_aid.share = trimmed * (1.0 - smoothstep(0.0, LevelTrim.STICK, absf(stick.y)))
 		var way: float = lerpf(1.0, absf(stick.y), sizing.elevator_gearing) * absf(stick.y) * hand
 		var along: float = lerpf(_cruise_elevator, stop, way)
 		var held: float = trimmed * (1.0 - smoothstep(0.0, LevelTrim.STICK, stick.y))
 		if held > 0.0:
-			along = lerpf(along, lerpf(lerpf(_level_trim(flight), still.x, _roll.share), stop, way), held)
+			along = lerpf(along, lerpf(lerpf(_level_trim(flight, lasting), still.x, _roll.share), stop, way), held)
 		along -= intent.trim * TRIM_TRAVEL
 		if stick.x == 0.0 and feet == 0.0:
 			if intent.pitch == 0.0:
@@ -563,25 +570,14 @@ func _level_trim_share() -> float:
 ## Elevator of the aircraft that nobody pulls or pushes: it flies straight on whatever its speed and power are, and
 ## level when its path is nearly level. It never asks for more than LevelTrim.ANGLE: too slow for level flight, the nose
 ## falls. In a steep bank it carries the weight only, so a turn still needs the pull of the pilot.
-func _level_trim(flight: FlightModel) -> float:
+func _level_trim(flight: FlightModel, lasting: Vector4) -> float:
 	var speed: float = maxf(flight.speed, 1.0)
 	var path: float = deg_to_rad(path_pitch(flight))
 	var upright: float = _upright(cos(path))
 	var high: float = LevelTrim.high(flight.position.y)
-	var lift: float = LevelTrim.lift(path, upright, speed, _roll, _lasting_climb(flight), high)
+	var lift: float = LevelTrim.lift(path, upright, speed, _roll, lasting, high)
 	var most: float = sizing.critical * LevelTrim.ANGLE
 	return _elevator_for(clampf(_angle_for(lift, speed), -most, most), upright, speed)
-
-
-func _lasting_climb(flight: FlightModel) -> Vector4:
-	var weight: float = sizing.mass * GRAVITY
-	var pressure: float = 0.5 * _density * flight.speed * flight.speed * sizing.area
-	var load: float = weight / maxf(pressure, 1.0)
-	var push: float = (
-		plant.thrust * HighAir.thrust_left(_fade) - pressure * (sizing.parasite + sizing.induced * load * load)
-	)
-	var best: float = lerpf(flight.def.min_speed, flight.def.cruise_speed, LevelTrim.CLIMB_SPEED) * _stretch
-	return LevelTrim.lasting_climb(push / weight, flight.speed, best)
 
 
 ## Elevator (x) and rudder (y) that keep the nose where it was while the aircraft rolls (M8-95).
@@ -798,7 +794,7 @@ func _move_body(flight: FlightModel, lever: float, h: float) -> void:
 	load_factor = _force.y / (sizing.mass * GRAVITY)
 	pull.y -= GRAVITY + _high.hold_down(flight.position.y, _air.y)
 	_path_turn = _air.cross(pull) / maxf(_air.length_squared(), 25.0)
-	_air += pull * h
+	_air += (pull + _air.normalized() * _aid.along(_air, _basis.y.y)) * h
 	var angle: float = _rates.length() * h
 	if angle > 1e-9:
 		_basis = (_basis * Basis(_rates.normalized(), angle)).orthonormalized()

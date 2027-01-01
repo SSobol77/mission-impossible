@@ -11,6 +11,8 @@ extends Node
 
 const WAKE_M: float = 4300.0
 const SLEEP_M: float = 5300.0
+## Camps stand up to this far from the middle of the map, where the roads are.
+const SETTLED_M: float = 20000.0
 const MAX_AWAKE: int = 2
 ## Ticks between two looks at the camps.
 const PERIOD: int = 30
@@ -47,7 +49,7 @@ func setup(ground: WideGround, sandbox: FlightSandbox) -> void:
 	_ground = ground
 	_player = sandbox.aircraft
 	for place: WidePlaces.Place in ground.places.places:
-		if place.kind != WidePlaces.Kind.CAMP or maxf(absf(place.at.x), absf(place.at.y)) > WideLand.HALF_SIZE:
+		if place.kind != WidePlaces.Kind.CAMP or maxf(absf(place.at.x), absf(place.at.y)) > SETTLED_M:
 			continue
 		var camp: Camp = Camp.new()
 		camp.place = place

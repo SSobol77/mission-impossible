@@ -151,3 +151,24 @@ func test_the_land_behind_the_chunks_is_the_same_land() -> void:
 	assert_int(vertices.size()).is_equal(81 * 81)
 	for i: int in range(0, vertices.size(), 97):
 		assert_float(vertices[i].y).is_equal_approx(land.plain_height(vertices[i].x, vertices[i].z), 0.05)
+	# Far out there is a new one around the aircraft (M8-102).
+	backdrop.update(Vector3(15000.0, 9000.0, 0.0), 20000.0, true)
+	assert_vector(backdrop.position).is_equal(Vector3.ZERO)
+	backdrop.update(Vector3(55000.0, 9000.0, -58000.0), 20000.0, true)
+	assert_vector(backdrop.position).is_equal(Vector3(56000.0, 0.0, -60000.0))
+	vertices = backdrop.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	for i: int in range(0, vertices.size(), 97):
+		var at: Vector3 = vertices[i] + backdrop.position
+		assert_float(at.y).is_equal_approx(land.plain_height(at.x, at.z), 0.05)
+
+
+func test_the_open_country_has_water_and_no_settlement_without_a_road() -> void:
+	for biome: String in ["border_skies", "iron_valley"]:
+		var land: WideGround = _land(biome)
+		var lakes: int = 0
+		for i: int in range(land.places.planned, land.places.places.size()):
+			var place: WidePlaces.Place = land.places.places[i]
+			assert_bool(place.is_settled()).is_false()
+			assert_float(maxf(absf(place.at.x), absf(place.at.y))).is_less(WideLand.HALF_SIZE + 12000.0)
+			lakes += 1
+		assert_int(lakes).is_greater(100)

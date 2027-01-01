@@ -83,8 +83,14 @@ func write(buffer: StreamPeerBuffer) -> void:
 		buffer.put_float(motion.roll_rate)
 		buffer.put_float(motion.pull_rate)
 	buffer.put_float(hp)
-	buffer.put_u8(motion.band)
-	buffer.put_u8(motion.target_band)
+	if with_segments:
+		# Both bands share a byte; the other one carries the extra climb (M8-102), fine for small values.
+		buffer.put_u8(motion.band | motion.target_band << 4)
+		var climb: float = motion.segments[16] if motion.segments.size() == SegmentDynamics.STATE_SIZE else 0.0
+		buffer.put_u8(roundi(sqrt(clampf(climb / ClimbAid.MOST, 0.0, 1.0)) * 255.0))
+	else:
+		buffer.put_u8(motion.band)
+		buffer.put_u8(motion.target_band)
 	buffer.put_u16(UNLIMITED_AMMO if gun_ammo < 0 else mini(gun_ammo, UNLIMITED_AMMO - 1))
 	buffer.put_u8(clampi(secondary_ammo, 0, 255))
 	buffer.put_u8(clampi(flares, 0, 255))
@@ -134,6 +140,8 @@ func _read_segments(buffer: StreamPeerBuffer) -> void:
 	s.append(PowerPlant.SWITCHED_OFF if ignition == 255 else ignition / 254.0)
 	for i: int in range(14, 16):
 		s.append(buffer.get_u8() / 255.0)
+	# The extra climb comes later, beside the bands.
+	s.append(0.0)
 	motion.segments = s
 	motion.vertical_speed = s[1]
 	trim = clampf(buffer.get_8() / STEER_SCALE, -1.0, 1.0)
@@ -176,6 +184,11 @@ func read(buffer: StreamPeerBuffer) -> bool:
 	hp = buffer.get_float()
 	var band_raw: int = buffer.get_u8()
 	var target_raw: int = buffer.get_u8()
+	if with_segments:
+		var share: float = target_raw / 255.0
+		motion.segments[16] = share * share * ClimbAid.MOST
+		target_raw = band_raw >> 4
+		band_raw &= 15
 	var ammo_raw: int = buffer.get_u16()
 	secondary_ammo = buffer.get_u8()
 	flares = buffer.get_u8()

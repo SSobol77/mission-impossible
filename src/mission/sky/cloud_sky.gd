@@ -28,6 +28,8 @@ const HIGH_CURVE: float = 1.8
 const CLOUD_VIEW: Vector2 = Vector2(26000.0, 75000.0)
 ## A camera that jumps farther than this in a frame begins a new picture.
 const JUMP_M: float = 120.0
+## Margin around the quad, which goes along with the camera.
+const NEVER_CULLED_M: float = 100.0
 const GOLDEN: float = 0.61803398875
 
 var def: CloudSkyDef
@@ -281,7 +283,7 @@ func _build() -> void:
 	_quad.material_override = _view
 	_quad.layers = LAYER
 	_quad.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_quad.extra_cull_margin = 16000.0
+	_quad.extra_cull_margin = NEVER_CULLED_M
 	_quad.ignore_occlusion_culling = true
 	add_child(_quad)
 	if flat:
@@ -331,6 +333,9 @@ func _window() -> Vector2i:
 
 func _draw_clouds(camera: Camera3D) -> void:
 	var eye: Vector3 = camera.global_position
+	# The shader fills the picture wherever the quad stands, but Godot leaves out what stands behind the camera: it goes
+	# along. At its first place the clouds vanished for everybody who flew more than 16 km away from the map (M8-102).
+	_quad.global_position = eye
 	_view.set_shader_parameter(&"drift", drift)
 	_view.set_shader_parameter(&"coverage", cover.x)
 	_view.set_shader_parameter(&"upper_coverage", cover.y)

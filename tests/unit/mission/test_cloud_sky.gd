@@ -97,6 +97,27 @@ func test_the_sky_follows_the_weather_of_the_mission() -> void:
 	SlimBuild.forces_new_flight = false
 
 
+func test_the_clouds_go_along_with_the_camera() -> void:
+	SlimBuild.forces_new_flight = true
+	var map: Node3D = auto_free((load(MAP) as PackedScene).instantiate())
+	add_child(map)
+	var clouds: CloudSky = auto_free(CloudSky.create(map, Color(0.36, 0.44, 0.2)))
+	add_child(clouds)
+	# A test without a window builds no clouds of its own.
+	clouds.level = CloudLevel.Kind.FLAT
+	clouds._draws = true
+	clouds._build()
+	var camera: Camera3D = auto_free(Camera3D.new())
+	add_child(camera)
+	camera.make_current()
+	# Far from the map and looking away from it the quad was behind the camera, and the engine left it out.
+	for spot: Vector3 in [Vector3(-19400.0, 3720.0, -19400.0), Vector3(58000.0, 9000.0, 1000.0)]:
+		camera.global_position = spot
+		clouds._process(0.1)
+		assert_vector(clouds._quad.global_position).is_equal_approx(spot, Vector3.ONE * 0.01)
+	SlimBuild.forces_new_flight = false
+
+
 func test_a_map_without_a_sky_has_no_clouds() -> void:
 	var empty: Node3D = auto_free(Node3D.new())
 	assert_object(CloudSky.create(empty, Color.WHITE)).is_null()

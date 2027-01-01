@@ -103,7 +103,7 @@ func _ready() -> void:
 		forces.setup(wide_land.ground, self)
 
 
-## The slim version flies on over 40 x 40 km around the map (M8-96): its edge, ground and obstacles for everybody in
+## The slim version flies on over 120 x 120 km around the map (M8-96): its edge, ground and obstacles for everybody in
 ## this sandbox. Returns the ground for rounds and bombs.
 func _open_the_land(solid: CollisionMapDef, relief: TerrainFloorDef) -> TerrainFloorDef:
 	add_child(wide_land)

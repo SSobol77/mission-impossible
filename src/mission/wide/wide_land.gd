@@ -29,7 +29,8 @@ const TREE_STEP_M: PackedFloat32Array = [14.0, 10.5, 9.0]
 const TREE_FULL_M: float = 800.0
 const TREE_FAR_SHARE: float = 0.45
 const HAZE_BLUE: float = 0.33
-const HALF_SIZE: float = 20000.0
+## Half of the flying area: a climb to the ceiling covers 40 to 55 km (M8-102).
+const HALF_SIZE: float = 60000.0
 const SOFT_MARGIN: float = 400.0
 
 var ground: WideGround
@@ -83,7 +84,7 @@ static func create(map: Node3D) -> WideLand:
 	return land
 
 
-## The whole flying area: 40 x 40 km.
+## The whole flying area: 120 x 120 km.
 static func bounds() -> MissionBoundsDef:
 	var area: MissionBoundsDef = MissionBoundsDef.new()
 	area.size = Vector2.ONE * HALF_SIZE * 2.0

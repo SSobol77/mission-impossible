@@ -35,6 +35,8 @@ sky, clouds and ground send each other. Those are worked out here for open air. 
 - High up the sky turns dark blue, the pale air at the horizon thins out slowly, and clouds are seen up to 72 km (`WideAir`, docs/18 §8).
 - Light: Beer's law towards the sun, two lobes of scattering, three orders of multiple scattering (each weaker, less absorbed, less directed), darker thin rims away from the sun.
 - Clouds hide what is behind them. A point inside a cloud is covered by its depth in it; the own aircraft stays visible in the thickest cloud. Smoke, fire and tracers are drawn after the clouds.
+- The sheet that carries the picture goes along with the camera (M8-102). It stood at the middle of the map before, and whoever flew more than 16 km out and looked away from the map saw no clouds: the
+  engine left the sheet out, because it was behind the camera.
 - The round map leaves the clouds out (`CloudSky.LAYER`).
 - Clouds hide aircraft from the eye only. Radar, markers and pilots of the computer see through them.
 

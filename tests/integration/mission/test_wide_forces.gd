@@ -37,7 +37,7 @@ func _camp_with_column() -> WideForces.Camp:
 
 
 func test_the_player_may_fly_on_over_the_whole_land() -> void:
-	assert_vector(_sandbox.aircraft.flight.bounds.size).is_equal(Vector2(40000.0, 40000.0))
+	assert_vector(_sandbox.aircraft.flight.bounds.size).is_equal(Vector2(120000.0, 120000.0))
 	assert_object(_sandbox.wide_land).is_not_null()
 	assert_int(_sandbox.wide_land.chunk_count()).is_greater(30)
 	assert_float(_sandbox.camera_rig.camera.far).is_greater(9000.0)

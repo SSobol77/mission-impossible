@@ -240,7 +240,27 @@ engine runs:
 
 Verification: `tools/climb_report.gd --slim` flies each aircraft from 500 m to its ceiling with four pilots and then stays 150 s: `GENTLE` (taps to 12 deg), `STEEP` (holds the key until the nose is up,
 lets go), `RESTLESS` (pulls 2 of every 6 s all the way), `ASTRAY` (touches the ailerons in the pull). Limits: bank at most 30 deg, 10 deg after 15 s, never below the stalling speed, light aircraft 7 min, heavy ones 12.
-**2026-12-31: 30 of 30 aircraft without a fault with all four pilots;** gently flown they need 3.0 to 6.9 min. Real aircraft need two to four times as long: the owner wants the height soon.
+**2026-12-31: 30 of 30 aircraft without a fault with all four pilots;** gently flown they needed 3.0 to 6.9 min before §4.6. Real aircraft need two to four times as long: the owner wants the height soon.
+
+### 4.6 Help in a climb (M8-102, owner decision 2027-01-01 18:03)
+
+Owner: here the game must be playable before it is realistic. With a running engine and the nose up an aircraft always gains height, slowly at low power and quickly at high power, by a multiple that is not
+shown. No extra key: the pull raises the nose, letting go keeps the climb, and the loop begins when the aircraft goes over the vertical onto its back. `ClimbAid`, slim version on computers only:
+
+| Part | Effect | Little power to full power |
+|---|---|---|
+| Push | an unseen force along the path keeps 98 % of the climbing speed; the trim (§4.5) takes this angle for the one that lasts | 10 to 44 deg |
+| Lift | extra height: `n * climb / (1 + n * climb / 300)` in place of the climb of the physics | n = 2 to 6 |
+
+- **Free stick only.** Both fade out with the pull or push and need the aircraft upright, the path more than 1 deg up and an engine that runs. Level flight, turns, loops, rolls, glides and the autopilot
+  are those of the physics alone (test).
+- **Near the ground a touch stays a touch:** the lift grows from 150 to 700 m of height. It comes in 1.6 s and goes in 0.5 s, and it is at most an eighth of the way to the ceiling per second. In the last 100 m
+  the push ends and §3.1 holds: shaking, loss of power and speed.
+- **Instruments** show speed, attitude and climb of the physics; the altimeter shows the true height and so runs faster than the climb rate says.
+- **State.** The extra climb is the 17th value of `SegmentDynamics.pack()`. In a duel it takes the byte that the target band had (both bands share one), so a packet still has 200 bytes.
+- Pilots of the computer fly their own climb (§10) without this help.
+
+Verification: `tools/climb_report.gd --slim`: 30 aircraft, four pilots, 120 climbs without a fault, 0.9 to 2.5 min from 500 m to the ceiling (M8-101: 3 to 12 min). The 530 cases of §9 are unchanged.
 
 Not a helper and still there: aim assist and automatic fire of the guns (own settings), the smoothing of keys, and the rule of the pull: the end of the way of every device
 pulls 62 % of the elevator (`ControlIntent.PULL_BY_HAND`), with the pedals pressed all of it. No device pushes back as a real stick does; without the rule every loop ends in a stall.

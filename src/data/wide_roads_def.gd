@@ -37,7 +37,7 @@ func validate() -> PackedStringArray:
 ## Tells whether the land has changed since its roads were planned.
 static func fingerprint_of(land: WideGround) -> int:
 	var data: PackedInt32Array = PackedInt32Array()
-	for place: WidePlaces.Place in land.places.places:
+	for place: WidePlaces.Place in land.places.places.slice(0, land.places.planned):
 		data.append_array([place.kind, roundi(place.at.x), roundi(place.at.y), roundi(place.radius)])
 	for i: int in 900:
 		var at: Vector2 = Vector2.from_angle(i * 2.4) * (3100.0 + i * 28.0)

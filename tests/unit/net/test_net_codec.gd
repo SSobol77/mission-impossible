@@ -129,7 +129,8 @@ func test_segment_flight_travels_with_its_whole_state() -> void:
 	assert_int(bytes.size()).is_less_equal(NetTransport.MAX_PACKET_BYTES)
 	var received: NetMessage.Snapshot = NetCodec.decode(bytes) as NetMessage.Snapshot
 	assert_object(received).is_not_null()
-	for i: int in SegmentDynamics.STATE_SIZE:
+	assert_float(received.blue.motion.segments[16]).is_equal_approx(0.5, 0.06)
+	for i: int in SegmentDynamics.STATE_SIZE - 1:
 		assert_float(received.blue.motion.segments[i]).is_equal_approx(snapshot.blue.motion.segments[i], 0.003)
 	assert_float(received.blue.trim).is_equal(-1.0)
 	assert_bool(received.blue.is_by_hand).is_true()

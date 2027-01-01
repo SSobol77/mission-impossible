@@ -1419,4 +1419,22 @@ accepted in M8-88. Slim version on computers only; the full version and Android 
 - [x] Dogfights and duels begin at the height of their map (3000, 4500 and 6000 m); enemy fighters follow the player to every height they can reach (test).
 - [x] The hangar of the slim version shows prototype, top speed with its height, ceiling, range, engines, guns by calibre and load, in 4 languages.
 - [x] A mission and its replay are equal (every mission); the full version flies bit for bit as before (27 mission hashes).
+- [x] The owner flies it (2027-01-01 17:55: clouds vanish, and with the stick all the way up no height is won): see M8-102.
+
+## [M8-102] Slim version: clouds that stay, and a climb that always works
+labels: type:bug, area:flight, prio:P1, size:M
+depends: M8-101
+
+**Scope:** Owner 2027-01-01 17:55 to 18:05: clouds vanish in flight; the stick cannot be held up to gain height; no extra key for the loop, which begins when the aircraft goes over the vertical
+onto its back; with a running engine the aircraft always gains height, by a hidden multiple that grows with the power; here playability goes before realism. The pictures also show an aircraft held by the
+edge of the land 27.6 km from its target. Contracts: docs/17-flight-physics.md §4.6, docs/18-wide-land.md §1 and §8, docs/19-clouds-and-light.md §3. Slim version on computers only.
+
+**Acceptance criteria**
+- [x] The clouds are there from every place of the land in every direction (test).
+- [x] After a pull the nose stays up and the aircraft goes on climbing; a pull that is held leads over the top into a loop, as before (test).
+- [x] With a running engine every aircraft climbs with little, half and full power, faster with more power (test).
+- [x] All 30 aircraft reach their ceiling in 0.9 to 2.5 minutes with four kinds of pilots, without a stall or a jerk (`tools/climb_report.gd`).
+- [x] Level flight, loops, rolls and glides are not changed: the 530 cases of the flight specification pass.
+- [x] The flying area is 120 x 120 km; nobody meets a wall on the way to the ceiling; no road ends in the open country.
+- [x] A mission and its replay are equal (every mission); the full version flies bit for bit as before (27 mission hashes).
 - [ ] The owner flies it and accepts it.

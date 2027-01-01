@@ -1,7 +1,7 @@
 # 18. Generated land of the slim version (M8-96 to M8-98)
 
 Scope: `SlimBuild.has_wide_land()`, the slim version on computers. The full version and Android keep their maps and stay bit for bit as they are.
-A mission map (6 x 6 km drawn, 4 x 4 km of missions) stands unchanged in the middle of 40 x 40 km that are worked out while the aircraft flies. What is stored: one picture per biome,
+A mission map (6 x 6 km drawn, 4 x 4 km of missions) stands unchanged in the middle of 120 x 120 km (M8-102; 40 x 40 km before) that are worked out while the aircraft flies. What is stored: one picture per biome,
 the heights of the map border, and the plan of the roads and railways (0.25 to 0.5 MB of text per biome).
 
 ## 1. Invariants
@@ -20,6 +20,9 @@ the heights of the map border, and the plan of the roads and railways (0.25 to 0
 | W8 | The height that is drawn, the height that is flown into and the height under a wheel are the same function | `test_wide_land` |
 
 W6 is about the generated land. Vehicles of the missions follow the lanes of their maps (docs/05), which also lead over fields.
+
+Settlements, roads, railways and camps lie in the inner 56 km; no road goes farther out (test). Beyond that there is open country with hills, mountains, woods, rivers, 130 to 260 lakes and waterfalls per
+biome, without a settlement, because it would have no road. At the old edge, 28 km from the middle at a corner, an invisible wall held the aircraft; a climb to the ceiling covers 40 to 55 km without the help of docs/17 §4.6.
 
 ## 2. Parts
 
@@ -99,7 +102,7 @@ the airfield of the campaign (`SkirmishMapDef.wide_map_path`, `FlightSandbox.wid
 A dogfight follows the player: more than 3000 m from the middle of the map the enemies patrol where the player is, and a destroyed one comes back as far ahead of the player as the two sides
 stand apart at the start (`DogfightDirector.return_place`). The camps of §5 stand in the land of both modes and shoot.
 
-**Duels (M8-100)** take the same scenes, land, clouds and flying area of 40 x 40 km. `DuelGame` owns the `WideLand` and streams its chunks while the lobby waits, so that the link is never held up; `DuelWorld` gives
+**Duels (M8-100)** take the same scenes, land, clouds and flying area of 120 x 120 km. `DuelGame` owns the `WideLand` and streams its chunks while the lobby waits, so that the link is never held up; `DuelWorld` gives
 its `WideGround` to both aircraft, the pools and the guest's prediction. The land follows from its seed, so nothing of it is sent. No camps shoot in a duel: they would need replicated units.
 `NetCodec.SEGMENT_REVISION` 7 refuses earlier slim versions. Since M8-101 a duel begins at the height of its map (docs/17 §10).
 
@@ -114,6 +117,6 @@ its `WideGround` to both aircraft, the pools and the guest's prediction. The lan
 | Clouds are drawn up to | 26 km | 72 km |
 
 - Detail follows the way from the eye to the chunk, not the distance on the map, so from high up nearly all chunks are FAR or HORIZON and houses, trees and rails are left out.
-- `WideBackdrop` is the land behind the last chunk: one mesh of 160 x 160 km from the same `WideGround`, worked out once in worker threads when the aircraft passes 700 m, one draw call. Around the
+- `WideBackdrop` is the land behind the last chunk: one mesh of 160 x 160 km from the same `WideGround`, worked out in worker threads when the aircraft passes 700 m, and again around the aircraft whenever that is 22 km away from its middle; one draw call. Around the
   camera it sinks below the chunks.
 - Measured from M00 at 11 900 m: 225 chunks, 7 (looking ahead) to 115 (looking down) draw calls, at most 57 000 triangles.

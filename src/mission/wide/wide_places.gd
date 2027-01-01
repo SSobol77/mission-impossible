@@ -10,8 +10,12 @@ enum Kind { VILLAGE, TOWN, LAKE, FALLS, CAMP, CASTLE }
 enum RoadKind { ROAD, RAIL, STREET }
 
 const CELL: float = 4000.0
-## Squares on each side of the middle one: places as far as somebody at the edge of the flying area can see.
+## Squares on each side of the middle one in which settlements, roads and railways lie.
 const CELLS: int = 7
+## Farther out, up to this square, there is open country without roads (M8-102): lakes and waterfalls only.
+const WILD_CELLS: int = 17
+## Shore of a lake of the open country to the nearest road, at least.
+const WILD_CLEARANCE: float = 500.0
 const JITTER: float = 650.0
 ## Distance of the first places from the middle of the map, clear of the authored terrain.
 const FIRST_RING: float = 5300.0
@@ -111,6 +115,8 @@ class Road:
 
 
 var places: Array[Place] = []
+## The first ones of `places` lie among the roads and were known when those were planned.
+var planned: int = 0
 var roads: Array[Road] = []
 var bridges: Array[Bridge] = []
 ## Middle of the platform (x, z) and direction of the rails of the settlements that have a station.
@@ -126,6 +132,7 @@ func _init(land: WideGround) -> void:
 		for i: int in range(-CELLS, CELLS + 1):
 			_found(Vector2i(i, j))
 	_land = null
+	planned = places.size()
 
 
 ## Takes the roads, railways and bridges that `tools/gen_wide_roads.gd` has planned for this land.
@@ -142,6 +149,12 @@ func lay_roads(land: WideGround) -> void:
 	for place: Place in places:
 		if place.is_settled():
 			_face_the_road(place)
+	_land = land
+	for j: int in range(-WILD_CELLS, WILD_CELLS + 1):
+		for i: int in range(-WILD_CELLS, WILD_CELLS + 1):
+			if maxi(absi(i), absi(j)) > CELLS:
+				_found(Vector2i(i, j))
+	_land = null
 
 
 ## The yard of a camp and the church of a village stand along the road that comes in.
@@ -226,6 +239,8 @@ func _found(cell: Vector2i) -> void:
 	if _land.sea_distance(place.at.x, place.at.y) > -900.0:
 		return
 	# Water falls where there is height for it; high up there are neither towns nor camps.
+	if ring > CELLS and (place.is_settled() or _has_road(place.at)):
+		return
 	var height: float = _land.plain_height(place.at.x, place.at.y)
 	var rough: float = _roughness(place.at, 350.0)
 	if rough > 90.0 and place.kind != Kind.LAKE:
@@ -256,6 +271,12 @@ func _found(cell: Vector2i) -> void:
 		place.level = maxf(place.level, _land.def.river_level + 5.0)
 	places.append(place)
 	_by_cell[cell] = place
+
+
+## True where a road or railway leads past closer than a lake of the open country may come.
+func _has_road(at: Vector2) -> bool:
+	var area: Rect2 = Rect2(at, Vector2.ZERO).grow(800.0 * 1.35 + WILD_CLEARANCE)
+	return not segments(area, [RoadKind.ROAD, RoadKind.RAIL]).is_empty()
 
 
 ## The basin of the land (`WideLandDef.basins`) whose middle lies in this square; zero without one.

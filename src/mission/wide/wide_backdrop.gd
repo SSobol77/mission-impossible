@@ -1,12 +1,16 @@
 # SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## The land behind the last chunk, as it is seen from high up (M8-100, docs/18-wide-land.md §8): one coarse mesh of
-## 160 x 160 km with hills, woods, sea and rivers of the same `WideGround`, worked out once in a worker thread and drawn
-## in one call. Around the camera it sinks below the chunks.
+## 160 x 160 km with hills, woods, sea and rivers of the same `WideGround`, worked out in a worker thread and drawn in
+## one call. Around the camera it sinks below the chunks. An aircraft that flies far out (M8-102) gets a new one around
+## itself; until that is ready the old one stays.
 class_name WideBackdrop
 extends MeshInstance3D
 
 const SHADER: Shader = preload("res://assets/env/wide/env_neu_wide_far.gdshader")
 const HALF: float = 80000.0
+## A new mesh is made this far from the middle of the last one, and its middle lies on a lattice of this many metres.
+const MOVE_M: float = 22000.0
+const MIDDLE_STEP: float = 4000.0
 ## Squares along a side of the mesh, by quality tier, and texels of the picture.
 const SQUARES: PackedInt32Array = [80, 128, 160]
 const TEXELS: int = 640
@@ -22,6 +26,8 @@ var _task: int = -1
 var _picture_task: int = -1
 var _arrays: Array = []
 var _rows: Array[PackedByteArray] = []
+## Middle of the mesh that is being made or was made last.
+var _middle: Vector2 = Vector2.ZERO
 
 
 func _init(ground: WideGround, tier: int, look: Dictionary[String, Variant]) -> void:
@@ -45,15 +51,18 @@ func update(point: Vector3, reach: float, wait: bool = false) -> void:
 	if point.y < WideAir.FAR_LAND:
 		visible = false
 		return
-	if mesh == null:
+	var away: Vector2 = (Vector2(point.x, point.z) - _middle).abs()
+	if _task < 0 and (mesh == null or maxf(away.x, away.y) > MOVE_M) or _task >= 0:
 		if _task < 0:
+			_middle = (Vector2(point.x, point.z) / MIDDLE_STEP).round() * MIDDLE_STEP
 			_rows.resize(TEXELS)
 			_task = WorkerThreadPool.add_task(_build, false, "wide backdrop")
 			_picture_task = WorkerThreadPool.add_group_task(_paint, TEXELS, 1, false, "wide backdrop picture")
-		if not wait and not _is_ready():
-			return
-		_finish()
-		_take()
+		if wait or _is_ready():
+			_finish()
+			_take()
+	if mesh == null:
+		return
 	visible = true
 	_look.set_shader_parameter(&"hole_at", Vector2(point.x, point.z))
 	_look.set_shader_parameter(&"hole_m", reach - WideGround.CHUNK * 1.2)
@@ -81,6 +90,8 @@ func _take() -> void:
 	_look.set_shader_parameter(&"cover_map", ImageTexture.create_from_image(picture))
 	_arrays = []
 	_rows = []
+	position = Vector3(_middle.x, 0.0, _middle.y)
+	_look.set_shader_parameter(&"middle", _middle)
 	mesh = land
 
 
@@ -93,14 +104,14 @@ func _build() -> void:
 	var indices: PackedInt32Array = PackedInt32Array()
 	for j: int in side:
 		for i: int in side:
-			var x: float = i * step - HALF
-			var z: float = j * step - HALF
+			var x: float = _middle.x + i * step - HALF
+			var z: float = _middle.y + j * step - HALF
 			var height: float = _ground.plain_height(x, z)
 			var fall: Vector2 = Vector2(
 				height - _ground.plain_height(x + SLOPE_M, z), height - _ground.plain_height(x, z + SLOPE_M)
 			)
 			var normal: Vector3 = Vector3(fall.x, SLOPE_M, fall.y).normalized()
-			vertices.append(Vector3(x, height, z))
+			vertices.append(Vector3(x - _middle.x, height, z - _middle.y))
 			normals.append(normal)
 			colors.append(WideChunk.look_of(_ground, x, z, height, normal.y))
 			if i < _squares and j < _squares:
@@ -117,11 +128,11 @@ func _build() -> void:
 func _paint(row: int) -> void:
 	var nowhere: Array[WidePlaces.Place] = []
 	var step: float = HALF * 2.0 / TEXELS
-	var z: float = (row + 0.5) * step - HALF
+	var z: float = _middle.y + (row + 0.5) * step - HALF
 	var bytes: PackedByteArray = PackedByteArray()
 	bytes.resize(TEXELS * 2)
 	for i: int in TEXELS:
-		var x: float = (i + 0.5) * step - HALF
+		var x: float = _middle.x + (i + 0.5) * step - HALF
 		var wet: float = _ground.water(x, z, nowhere)
 		bytes[i * 2] = 128 + int(clampf(wet / SHORE_M, -127.0, 127.0))
 		if wet < -35.0:
