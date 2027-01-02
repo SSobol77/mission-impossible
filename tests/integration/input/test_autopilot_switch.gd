@@ -114,17 +114,13 @@ func test_the_wheel_of_the_mouse_is_the_lever() -> void:
 	assert_bool(_poll().autopilot).is_false()
 
 
-func test_the_mouse_takes_hold_from_the_middle_only() -> void:
+func test_a_touch_of_the_mouse_leaves_the_autopilot_a_movement_ends_it() -> void:
 	var screen: Vector2 = Vector2(1920, 1080)
-	_src.mouse.point(screen * 0.5, screen)
-	_src.mouse.point(Vector2(1900, 540), screen)
-	assert_float(_poll().steer.x).is_equal(1.0)
 	_press()
-	_src.mouse.point(Vector2(1500, 300), screen)
+	_src.mouse.move(Vector2(40, 20), screen)
 	assert_bool(_poll(5).autopilot).is_true()
-	_src.mouse.point(screen * 0.5, screen)
-	assert_bool(_poll(5).autopilot).is_true()
-	_src.mouse.point(Vector2(1600, 700), screen)
+	_poll(60)
+	_src.mouse.move(Vector2(300, 0), screen)
 	assert_bool(_poll(5).autopilot).is_false()
 
 

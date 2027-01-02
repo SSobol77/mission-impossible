@@ -185,6 +185,28 @@ func test_pause_settings_and_quit_confirmation() -> void:
 	assert_bool(GameClock.is_paused()).is_false()
 
 
+func test_the_mouse_is_switched_in_the_pause_of_the_slim_version() -> void:
+	assert_bool(_pause_switch(false).visible).is_false()
+	var toggle: SwitchButton = _pause_switch(true)
+	assert_bool(toggle.visible).is_true()
+	assert_bool(toggle.button_pressed).is_true()
+	toggle.button_pressed = false
+	assert_bool(Settings.get_value(&"controls", &"mouse_flight")).is_false()
+	var source: DeviceInputSource = DeviceInputSource.new()
+	assert_bool(source.mouse.enabled).is_false()
+	toggle.button_pressed = true
+	assert_bool(source.mouse.enabled).is_true()
+
+
+func _pause_switch(is_slim: bool) -> SwitchButton:
+	var before: bool = SlimBuild.forces_new_flight
+	SlimBuild.forces_new_flight = is_slim
+	var menu: PauseMenu = auto_free(PauseMenu.new())
+	add_child(menu)
+	SlimBuild.forces_new_flight = before
+	return menu.find_child("mouse_flight", true, false) as SwitchButton
+
+
 func test_pause_restart_reloads_mission_scene() -> void:
 	var sandbox: FlightSandbox = _mission()
 	var pause: PauseMenu = sandbox.get_node(^"PauseMenu")

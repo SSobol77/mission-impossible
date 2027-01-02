@@ -1533,4 +1533,21 @@ instruments as they are. 02:29: clear the old flight log and write the new one i
 - [x] With little power or the engine off the aircraft sinks as before (test); the 530 cases of the flight specification pass.
 - [x] The log of the last flight lies next to the game as `flight_log.csv.gz`; a new flight clears the one before and no other file (test, start of the package).
 - [x] The full version flies bit for bit as before (27 mission hashes).
+- [x] The owner flies it (2027-01-02 11:59 local: trouble with the controls of the bomber, the mouse did not work): see M8-109.
+
+## [M8-109] Slim version: mouse as a stick with a spring, a bomber that obeys a pull with little power
+labels: type:bug, area:input, prio:P1, size:M
+depends: M8-108
+
+**Scope:** Owner 2027-01-02 11:06 with the log of a flight in the heavy bomber: the aircraft did not answer, began to roll by itself, and the mouse did not work; 11:08: the mouse shall be switched on or off in the
+options. Cause in the log: the pointer stood beside the middle of the screen and held 95 % of the ailerons for 7 s, then the mouse was dead after the next key; with 18 to 24 % power a held pull sank. Contract:
+docs/17-flight-physics.md §4.6, §5, §11. Slim version on computers only.
+
+**Acceptance criteria**
+- [x] The mouse moves the stick from any place, also after a key was used (test, real pointer movements in the packaged game).
+- [x] A mouse that lies still moves no control: the stick is back in the middle after a second (test).
+- [x] The mouse can be switched on and off in the settings and in the pause menu during a flight; off = no stick, wheel or buttons (test).
+- [x] Every aircraft climbs with a held pull at a quarter of the cruising power and does not sink (test, 15 aircraft).
+- [x] The flight log tells when the mouse holds the stick (test).
+- [x] The 530 cases of the flight specification pass; the full version flies bit for bit as before (27 mission hashes).
 - [ ] The owner flies it and accepts it.

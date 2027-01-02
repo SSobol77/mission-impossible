@@ -148,7 +148,7 @@ off, whatever the settings, the training or the key E say:
 - every person flies `by_hand`: the stick moves the elevator, the trim follows the speed since M8-92 (§4.2), no automatic feet, no limit of the angle of attack;
 - no automatic pull-up, no autopilot at the edge of the area: the edge only warns and is a wall; no lid that levels the nose above the ceiling
   (`ZOOM_ROOM`), there the engine fades out and the aircraft falls back;
-- the mouse does not call the assistant. The pointer is the stick and is taken hold of near the middle of the screen; a key takes over again;
+- the mouse does not call the assistant. It is a stick with a spring (M8-109, §5); a key takes over at once;
 - the helpers come back one by one when the owner accepts the physics (decision 2026-12-29 22:04);
 - the settings and pause menu hide the two rows without effect; duels between games with and without helpers are refused (bit `0x40`).
 
@@ -260,6 +260,9 @@ shown. No extra key: the pull raises the nose, letting go keeps the climb, and t
   loop stays round. A change of the engine is followed in 0.6 s.
 - **Push** with a free stick only: it fades out with the pull or push and needs the aircraft upright, the path more than 1 deg up and an engine that runs. Nose, speed and forces in turns, loops, rolls and
   level flight are those of the physics alone (test).
+- **A pull with little power (M8-109):** in the owner's flight of 2027-01-02 11:59 a heavy bomber at 18 and 24 % power answered a held pull by getting slower and sinking at 7 m/s: too slow to begin a climb, and the
+  push above waits for one. Now a pulled, upright aircraft with a running engine that falls below 95 % of its climbing speed is carried by up to 0.4 of its weight (all of it at 72 %), until its path
+  points up by 12 to 24 deg, where the rules above take over. Same flight at 12 % power: 30 s of pull gave -98 m before, +428 m now. Nothing changes above that speed, on the back, with a free stick or without an engine.
 - **Near the ground a touch stays a touch:** the scale grows from 150 to 700 m of height, and adds at most an eighth of the way to the ceiling per second. In the last 500 m
   the climb flattens, the push ends and §3.1 holds: shaking, loss of power and speed.
 - **Instruments** show the climb rate that is flown (`ClimbAid.shown`), so climb rate and altimeter agree.
@@ -384,7 +387,21 @@ z = sgn(u) max(0, (|u| - d) / (1 - d))        out = (1 - e) z + e z^3
 | Gamepad | 0.10 / 0.10 / 0.12 | 0.50 / 0.40 / 0.55 | 0.045 / 0.040 / 0.060 |
 
 The dead zone of the two axes of a stick is one circle, so that a small diagonal push is not bent towards an axis; the corners still give full travel on
-both. Damaged values (not finite) count as zero. The mouse always flies with the assistant and has its own virtual stick. Touch is not concerned.
+both. Damaged values (not finite) count as zero. The mouse of the full version always flies with the assistant. Touch is not concerned.
+
+**Mouse of the slim version (M8-109).** Until M8-108 the place of the pointer was the stick: it had to be taken hold of in the middle of the screen, where no pointer was to be seen, and it stayed where the hand
+left it. In the owner's flight the pointer stood near the left edge: -0.95 of the ailerons for 7 s without a key down, one barrel roll after the other; after the next key the mouse was dead until somebody
+crossed the middle by chance. Now the window holds the mouse and only movement counts (`MouseStick.springs`):
+
+| Rule | Value |
+|---|---|
+| Takes the stick from any place | after 1.2 % of the screen height; 10 % while the autopilot flies, so that a touch of the desk does not end it |
+| Full deflection | 36 % of the screen height (390 points at 1080), divided by the sensitivity; a movement back works at once |
+| Hand at rest | the stick stays 0.3 s, then returns to the middle (time constant 0.12 s), each axis for itself |
+| To hold a pull or a roll | keep moving the mouse a little that way (0.3 % of the height within 0.3 s), or use the key |
+| Off | settings (Controls) or pause menu, **Fly with the mouse**, at once: no stick, wheel or buttons, normal pointer |
+
+Invariant: a mouse that lies still moves no control of the aircraft (test).
 
 Example of the specification for a single axis:
 `d` 3 %, `e` 35 %, half way gives 35.5 %. Keys ramp up and return with the setting "smoothness of the controls". The end of the way pulls 50 % of
@@ -499,7 +516,7 @@ flights, replays and duels are the same with and without it. Nothing is sent any
 - **Only the last flight is kept:** a new flight (also a restart of the mission) deletes the logs of the one before, and those of the old place. Files with other names are never touched. `uninstall.sh` removes the logs, an upgrade keeps them.
 - **Lines:** `#` facts (version, system, graphics card, quality, aircraft), `T` every tick (stick, controls, attitude, rates, angles, stall, load, speed, height, place), `F` every frame (time of the frame, shake of the
   camera, place of the aircraft on the screen), `E` what `FlightWatch` found, `K` a key of a flight action that went
-  down or up, and the keyboard itself lost or won by the window (`focus`; M8-106, no other key is written).
+  down or up, the keyboard itself lost or won by the window (`focus`; M8-106, no other key is written), and the `mouse` that takes the stick or lets go of it (M8-109). `# mouse_flight` tells whether it was on.
 - **Found by itself:** `swing` (nose goes up and down under a stick that does not move), `no_answer` (nose goes against a held stick for 0.3 s; on its back a push does so rightly), `stall`, `hitch` (frame above 50 ms).
 - **Failure modes:** a crash leaves the plain `.csv` with at most the last second missing; a disk that cannot be written gives one warning and no log. Long parts are packed on a worker thread.
 

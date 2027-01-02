@@ -87,17 +87,21 @@ func test_games_with_and_without_helpers_refuse_each_other() -> void:
 	assert_int(alone).is_between(0, 255)
 
 
-func test_the_mouse_is_a_stick_taken_hold_of_in_the_middle() -> void:
+func test_the_mouse_is_a_stick_with_a_spring() -> void:
 	_src.mouse.reset()
 	_src.poll(0)
+	# The place of the pointer means nothing, only the movement does (M8-109).
 	_src.mouse.point(Vector2(1900, 540), SCREEN)
-	_src.mouse.point(Vector2(1500, 540), SCREEN)
 	assert_float(_src.poll(1).steer.x).is_equal(0.0)
-	_src.mouse.point(SCREEN * 0.5, SCREEN)
-	_src.mouse.point(Vector2(1900, 540), SCREEN)
+	_src.mouse.move(Vector2(-500, 0), SCREEN)
 	var intent: ControlIntent = _src.poll(2)
 	_assert_by_hand(intent)
-	assert_float(intent.steer.x).is_equal(1.0)
+	assert_float(intent.steer.x).is_equal(-1.0)
+	assert_float(intent.pitch).is_equal(0.0)
+	for tick: int in 60:
+		intent = _src.poll(3 + tick)
+	assert_float(intent.steer.x).is_equal(0.0)
+	assert_bool(_src.mouse.is_active).is_false()
 
 
 func test_hands_off_it_flies_straight_on() -> void:

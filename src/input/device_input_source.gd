@@ -4,7 +4,8 @@
 ## Reads the InputMap actions from `InputActions`, applies a radial dead zone and a power
 ## response curve (both from Settings, `controls/gamepad_*`) to the stick vector, and to the
 ## elevator axis. With the flight assistant off (`FlightAssist`) they are ailerons and elevator, and the mouse, which
-## points where to fly, brings the assistant back while it steers. Keyboard keys give full deflection, unaffected
+## points where to fly, brings the assistant back while it steers (the slim version has none: there it is a stick with a
+## spring). Keyboard keys give full deflection, unaffected
 ## by the curve. Gamepads are hot-pluggable: bindings use all devices, and connection changes are
 ## reported through `devices_changed` and EventLog. The lever of a flight stick and the mouse (`MouseStick`) fly while
 ## keys and sticks are at rest (M8-24). `StickSmoother` turns every jump of the stick into a movement (M8-72).
@@ -62,6 +63,7 @@ func reload_settings() -> void:
 	mouse.enabled = Settings.get_value(&"controls", &"mouse_flight")
 	mouse.sensitivity = Settings.get_value(&"controls", &"mouse_sensitivity")
 	mouse.inverted = Settings.get_value(&"controls", &"mouse_inverted")
+	mouse.springs = not SlimBuild.has_flight_aids()
 	lever.is_brisk = SlimBuild.has_new_flight()
 	_with_lever = Settings.get_value(&"controls", &"joystick")
 	if not mouse.enabled:
@@ -140,7 +142,6 @@ func has_autopilot() -> bool:
 
 func switch_autopilot() -> void:
 	autopilot.toggle()
-	# The pointer may stand anywhere; it takes hold again from the middle.
 	mouse.rest()
 	_lever_seen = lever.value
 	_notch_seen = _notch()
@@ -208,15 +209,17 @@ func _add_lever(intent: ControlIntent, throttle: float) -> void:
 
 func _add_mouse(intent: ControlIntent) -> void:
 	var has_aids: bool = SlimBuild.has_flight_aids()
-	mouse.wake = MouseStick.WAKE if intent.assist else MouseStick.WAKE_MANUAL
-	mouse.wakes_in_the_middle = not has_aids
+	mouse.springs = not has_aids
+	var is_light: bool = not autopilot.is_on if mouse.springs else intent.assist
+	mouse.wake = MouseStick.WAKE if is_light else MouseStick.WAKE_MANUAL
+	mouse.follow(1.0 / Engine.physics_ticks_per_second)
 	if intent.steer.x != 0.0 or intent.pitch != 0.0:
 		mouse.rest()
 		return
 	var pull: Vector2 = mouse.deflection()
 	intent.steer.x = pull.x
 	intent.pitch = ControlIntent.pull_by_hand(pull.y, intent.yaw) if intent.by_hand else pull.y
-	# The pointer is the stick itself when there are no helpers (M8-85).
+	# The mouse is the stick itself when there are no helpers (M8-85).
 	var calls_assistant: bool = has_aids and FlightAssist.lesson != FlightAssist.Lesson.OFF
 	intent.assist = intent.assist or (mouse.is_active and calls_assistant)
 

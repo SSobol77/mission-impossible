@@ -5,17 +5,19 @@
 ## Reads only; the flight does not know it.
 ##
 ## Text in lines, unpacked with gzip: `#` facts about the build, `T` a tick (TICK), `F` a frame (FRAME), `E` something
-## that `FlightWatch` found (time, what, how much), `K` a key of the flight or the keyboard itself (time, action, 1/0).
+## that `FlightWatch` found (time, what, how much), `K` a key of the flight, the keyboard itself, or MOUSE: the mouse
+## takes the stick or lets go of it (time, action, 1/0).
 class_name FlightRecorder
 extends Node
 
 ## State of flight and controls that is logged: the work item that changed them last.
-const PHYSICS: String = "M8-108"
+const PHYSICS: String = "M8-109"
 ## Name of the log; further parts of the same flight get a number. OLD_DIR = place of the logs until M8-107, and for a
 ## game whose own folder cannot be written.
 const LOG: String = "flight_log"
 const OLD_DIR: String = "user://flight_logs"
 const GROUP: StringName = &"flight_recorder"
+const MOUSE: StringName = &"mouse"
 const TICK: String = (
 	"T,time_s,stick_roll,stick_pitch,pedals,trim,lever,power,engine,autopilot,speed_kmh,height_m,climb_ms,extra_climb_ms,"
 	+ "pitch_deg,bank_deg,heading_deg,path_deg,pitch_rate,yaw_rate,roll_rate,aileron,elevator_deg,rudder,attack_deg,"
@@ -40,6 +42,7 @@ var _begun: float = 0.0
 ## Parts of this flight so far.
 var _parts: int = 0
 var _watch: FlightWatch = FlightWatch.new()
+var _has_mouse: bool = false
 ## Task that packs the part before this one, -1 = none.
 var _packing: int = -1
 
@@ -72,6 +75,7 @@ func _physics_process(delta: float) -> void:
 		_begin()
 	if _file == null:
 		return
+	_note_mouse()
 	_lines.append("T," + row(_time, aircraft, physics))
 	for found: Array in _watch.tick(_time, aircraft.last_intent, physics.pack(), physics.buffet()):
 		_note(found)
@@ -99,6 +103,15 @@ func _process(delta: float) -> void:
 func note_key(what: StringName, is_on: bool) -> void:
 	if _file != null:
 		_lines.append("K,%.3f,%s,%d" % [_time, what, int(is_on)])
+
+
+## Tells when the mouse took the stick and when it let go, so that a log shows whose hand turned the aircraft (M8-109).
+func _note_mouse() -> void:
+	var source: DeviceInputSource = aircraft.input_source as DeviceInputSource
+	var has_mouse: bool = source != null and source.mouse.is_active
+	if has_mouse != _has_mouse:
+		_has_mouse = has_mouse
+		note_key(MOUSE, has_mouse)
 
 
 ## One tick as text, in the order of TICK.
@@ -221,6 +234,7 @@ func _begin() -> void:
 	var facts: Dictionary[String, String] = Diagnostics.collect(tier)
 	facts["aircraft"] = str(aircraft.definition.id)
 	facts["physics"] = PHYSICS
+	facts["mouse_flight"] = str(Settings.get_value(&"controls", &"mouse_flight"))
 	facts["started"] = Time.get_datetime_string_from_system()
 	for key: String in facts:
 		_lines.append("# %s: %s" % [key, facts[key]])

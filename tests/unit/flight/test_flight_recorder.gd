@@ -108,3 +108,22 @@ func test_the_folder_of_the_log_can_be_written() -> void:
 	# Nothing of the trial stays, and a run from the editor does not write next to the engine.
 	assert_array(DirAccess.get_files_at(DIR)).is_empty()
 	assert_str(FlightRecorder.folder()).is_equal(ProjectSettings.globalize_path(FlightRecorder.OLD_DIR))
+
+
+func test_the_log_tells_whose_hand_holds_the_stick() -> void:
+	var source: DeviceInputSource = DeviceInputSource.new()
+	source.mouse.springs = true
+	var aircraft: Aircraft = auto_free(Aircraft.new())
+	aircraft.input_source = source
+	var recorder: FlightRecorder = auto_free(FlightRecorder.new())
+	recorder.aircraft = aircraft
+	DirAccess.make_dir_recursive_absolute(DIR)
+	recorder._file = FileAccess.open(DIR.path_join("flight_log.csv"), FileAccess.WRITE)
+	recorder._note_mouse()
+	source.mouse.move(Vector2(200, 0), Vector2(1920, 1080))
+	recorder._note_mouse()
+	recorder._note_mouse()
+	source.mouse.rest()
+	recorder._note_mouse()
+	assert_array(recorder._lines).is_equal(["K,0.000,mouse,1", "K,0.000,mouse,0"])
+	recorder._close()

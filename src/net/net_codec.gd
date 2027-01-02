@@ -26,8 +26,9 @@ const BLOWN_WING: int = 0x10
 ## 8 = the game helps in a climb, and the flying area is 120 x 120 km (M8-102),
 ## 9 = the aircraft stays in the attitude in which the stick is let go (M8-103),
 ## 10 = height follows the path alone, and glides are steady and shorter (M8-104),
-## 11 = a held pull stops before the stall and a push works at once (M8-105).
-const SEGMENT_REVISION: int = 12
+## 11 = a held pull stops before the stall and a push works at once (M8-105),
+## 12 = livelier with power (M8-108), 13 = a pull with little power climbs (M8-109).
+const SEGMENT_REVISION: int = 13
 const HEADER_BYTES: int = 8
 
 

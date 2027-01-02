@@ -8,7 +8,8 @@
 ##           (GLIDE). It follows from the path of this moment alone: whatever the stick does, the aircraft never
 ##           rises or sinks in jumps (M8-104)
 ##
-## The push rests while the pilot pulls or pushes: a loop is flown by the physics.
+## The push rests while the pilot pulls or pushes: a loop is flown by the physics. Only an aircraft that is too slow to
+## follow a pull is carried until it climbs (M8-109): a heavy bomber with little power answered a held pull by sinking.
 class_name ClimbAid
 extends RefCounted
 
@@ -35,6 +36,11 @@ const SLOW: Vector2 = Vector2(0.7, 0.9)
 const SPEED_UP: float = 0.15
 ## The push may exceed the weight along the steepest climb by this share of the weight: the drag.
 const RESERVE: float = 0.2
+## Speeds, as multiples of the climbing speed, at which a pull is carried entirely and not at all, the most of that as a
+## share of the weight, and the climbs (sine) between which it ends: from there on the rules of a climb count.
+const PULLED: Vector2 = Vector2(0.72, 0.95)
+const PULLED_MOST: float = 0.4
+const PULLED_PATH: Vector2 = Vector2(0.2, 0.4)
 ## Share of the climbing speed from which the trim has to lower the nose at once while the push works.
 const KEEPS: float = 0.88
 ## Time (s) in which the scale follows a change of the engine, and the one in which it may at most need to reach the
@@ -53,6 +59,8 @@ var share: float = 0.0
 var climbs: float = 0.0
 var glides: float = 0.0
 
+## How much the pilot pulls while an engine runs, 0 .. 1.
+var pulled: float = 0.0
 ## Further drag of this tick, N (`Vigor`).
 var loss: float = 0.0
 
@@ -107,6 +115,7 @@ func begin(engine: float, power: float, push: float, speed: float, best: float, 
 	share = 0.0
 	climbs = 0.0
 	glides = 0.0
+	pulled = 0.0
 	_push = push
 	_power = clampf(power, 0.0, 1.0)
 	_best = best
@@ -120,13 +129,13 @@ func begin(engine: float, power: float, push: float, speed: float, best: float, 
 ## Acceleration (m/s²) along the path at the velocity `air`; `up` = part of the vertical along the axis up of the body.
 func along(air: Vector3, up: float) -> float:
 	var speed: float = air.length()
-	if share <= 0.0 or speed < 1.0 or _steepest <= 0.0:
+	if share <= 0.0 and pulled <= 0.0 or speed < 1.0 or _steepest <= 0.0:
 		return 0.0
 	var sine: float = air.y / speed
 	var pace: float = speed / (_best * (1.0 + FASTER * _power))
 	var carried: float = clampf(sine - _push, 0.0, _steepest + RESERVE) * smoothstep(CARRIES.y, CARRIES.x, pace)
 	carried += SPEED_UP * smoothstep(SLOW.y, SLOW.x, pace)
-	return carried * GRAVITY * _works(sine, up)
+	return (carried * _works(sine, up) + _carry(sine, up, speed / _best)) * GRAVITY
 
 
 ## Extra height (m) of a tick for an aircraft that moves with `air`.
@@ -140,9 +149,17 @@ func raise(air: Vector3, up: float, height: float, power: float, delta: float) -
 
 
 ## Whose flight this is: of a pilot by hand with `engine` (0 .. 1) of a running engine, or `is_gliding` without one.
-func follow(by_hand: bool, engine: float, is_gliding: bool) -> void:
+## `pull` = way of the stick to the pilot.
+func follow(by_hand: bool, engine: float, is_gliding: bool, pull: float = 0.0) -> void:
 	climbs = engine if by_hand else 0.0
+	pulled = climbs * smoothstep(0.0, LevelTrim.STICK, pull)
 	glides = 1.0 if by_hand and is_gliding else 0.0
+
+
+## Acceleration, as a share of the weight, that keeps a pulled aircraft fast enough to answer.
+func _carry(sine: float, up: float, pace: float) -> float:
+	var slow: float = smoothstep(PULLED.y, PULLED.x, pace) * smoothstep(0.0, 0.3, up)
+	return pulled * slow * PULLED_MOST * (1.0 - smoothstep(PULLED_PATH.x, PULLED_PATH.y, sine))
 
 
 func _works(sine: float, up: float) -> float:

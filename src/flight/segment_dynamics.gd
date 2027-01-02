@@ -521,7 +521,7 @@ func _controls_for(flight: FlightModel, intent: ControlIntent, delta: float) -> 
 		stick.y = _above_floor(flight, stick.y, limit, delta)
 	var trimmed: float = _level_trim_share()
 	var hands: float = 0.0 if has_fixed_trim else 1.0  # also in a glide (M8-104)
-	_aid.follow(intent.by_hand, trimmed, not plant.is_running() and not has_fixed_trim)
+	_aid.follow(intent.by_hand, trimmed, not plant.is_running() and not has_fixed_trim, stick.y)
 	if _hold.is_let_go(stick, feet) and intent.by_hand and hands > 0.0:
 		_aid.share = trimmed
 		_hold.trim = intent.trim

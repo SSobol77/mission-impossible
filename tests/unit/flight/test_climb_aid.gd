@@ -148,3 +148,23 @@ func test_the_extra_climb_is_a_part_of_the_motion() -> void:
 	for flown: FlightValidation in [flights, other]:
 		flown.fly(FlightValidation.intent(0.0, 0.0, 1.0), 5.0)
 	assert_float(other.flight.position.y).is_equal_approx(flights.flight.position.y, 0.5)
+
+
+func test_a_pull_with_little_power_climbs_in_every_aircraft() -> void:
+	# The flight of 2027-01-02: a heavy bomber with the lever far back answered a held pull by sinking (M8-109).
+	for file: String in DirAccess.get_files_at("res://content/aircraft"):
+		if not file.ends_with(".tres") or not file.begins_with("blue"):
+			continue
+		var flights: FlightValidation = _validation(file.get_basename(), 1000.0)
+		flights.fly(FlightValidation.intent(0.0, 0.0, -0.75), 8.0)
+		var height: float = flights.flight.position.y
+		var pull: float = ControlIntent.pull_by_hand(1.0, 0.0)
+		var lowest: float = INF
+		for second: int in 20:
+			flights.fly(FlightValidation.intent(0.0, pull, -0.75), 1.0)
+			lowest = minf(lowest, flights.flight.position.y)
+		var won: float = flights.flight.position.y - height
+		assert_float(lowest - height).override_failure_message("%s sinks %.1f m" % [file, lowest - height]).is_greater(
+			-5.0
+		)
+		assert_float(won).override_failure_message("%s wins %.1f m" % [file, won]).is_greater(40.0)

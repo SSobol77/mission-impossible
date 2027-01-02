@@ -130,6 +130,8 @@
     connected each device has bindings of its own, so a stick and a gamepad work side by side.
   - `MouseStick` lets the aircraft turn and climb towards the pointer, harder the further it is from the middle (dead zone 5 %
     sideways, 12 % up and down). It does nothing until the mouse is moved, and keys, joystick or gamepad take over at once.
+  - **Slim version on computers (M8-109, docs/17 §5):** the mouse is a stick with a spring. Its movement pushes the stick from any place, and the stick returns to the middle when the hand rests, so a mouse
+    that lies still never turns the aircraft. The ring shows the stick. The switch is in Settings → Controls and in the settings of the pause menu.
   - `FlightPointer` draws a ring at the pointer and keeps it inside the window during flight only; in pause, results
     and every menu the normal pointer is free.
   - Not tried on real joysticks yet: axis and button numbers follow the common order of Linux joystick drivers.
