@@ -102,7 +102,7 @@ func test_every_aircraft_levels_out_of_a_banked_climb() -> void:
 		_intent.pitch = 0.4
 		_fly(1.0)
 		_engage()
-		_fly(30.0)
+		_fly(40.0)
 		_assert_holds(id, "out of a banked climb")
 
 

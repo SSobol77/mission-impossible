@@ -5,16 +5,16 @@ class_name ClimbTest
 extends RefCounted
 
 ## GENTLE = short taps until the nose is up, then hands off to the end. STEEP = the nose is pulled up by STEEP_DEG and
-## left alone. RESTLESS = a pull of a second every six seconds, all the way. ASTRAY = as STEEP, but the ailerons are
-## touched during the pull.
+## left alone. RESTLESS = a pull of RESTLESS_S all the way, as far as a pull of a second turned the nose before `Vigor`
+## (M8-108; longer ones end in a loop, as they should). ASTRAY = as STEEP, but the ailerons are touched during the pull.
 enum Pilot { GENTLE = 0, STEEP = 1, RESTLESS = 2, ASTRAY = 3 }
 
 const DT: float = 1.0 / 60.0
 const STEEP_DEG: float = 50.0
-const TOUCH_S: float = 0.25
+const TOUCH_S: float = 0.25 / Vigor.ROLL
 ## Time that the steep pull may last: an aircraft that cannot raise its nose so far lets go then.
 const LONGEST_PULL_S: float = 6.0
-const RESTLESS_S: Vector2 = Vector2(1.0, 6.0)
+const RESTLESS_S: Vector2 = Vector2(1.0 / Vigor.TIMES, 6.0)
 ## Most bank of a pilot who has not touched the ailerons, as long as the nose points up by less than STEEPEST_DEG, and
 ## the most change of a bank, which has to stay as it was let go (M8-103), from CALM_S to ASTRAY_S, degrees.
 const MOST_BANK: float = 30.0

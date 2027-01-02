@@ -52,7 +52,7 @@ func test_a_held_pull_neither_shakes_nor_swings() -> void:
 func test_every_push_after_a_climb_lowers_the_nose_at_once() -> void:
 	var pull: float = ControlIntent.pull_by_hand(1.0, 0.0)
 	for one: FlightValidation in _flights():
-		one.fly(FlightValidation.intent(0.0, pull, 1.0), 2.5)
+		one.fly(FlightValidation.intent(0.0, pull, 1.0), 2.5 / Vigor.TIMES)
 		one.fly(FlightValidation.intent(0.0, 0.0, 1.0), 4.0)
 		for push: float in [-0.8, -0.3, -0.6, -0.3]:
 			var before_it: float = one.flight.pitch

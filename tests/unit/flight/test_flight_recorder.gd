@@ -70,19 +70,41 @@ func test_every_value_of_a_tick_has_a_name() -> void:
 		assert_bool(values[i].is_valid_float()).is_true()
 
 
-func test_logs_are_packed_and_the_oldest_go() -> void:
+func _write(file_name: String, text: String) -> void:
+	var file: FileAccess = FileAccess.open(DIR.path_join(file_name), FileAccess.WRITE)
+	file.store_string(text)
+	file.close()
+
+
+func test_a_log_is_packed() -> void:
 	DirAccess.make_dir_recursive_absolute(DIR)
-	for i: int in 5:
-		var file: FileAccess = FileAccess.open("%s/flight_2027010%d.csv" % [DIR, i], FileAccess.WRITE)
-		file.store_string("T,%d\n" % i)
-		file.close()
-	FlightRecorder.tidy(DIR, 3)
-	assert_array(DirAccess.get_files_at(DIR)).is_equal(
-		PackedStringArray(["flight_20270102.csv", "flight_20270103.csv", "flight_20270104.csv"])
-	)
-	var packed: String = FlightRecorder.pack(DIR + "/flight_20270104.csv")
+	_write("flight_log.csv", "T,4\n")
+	var packed: String = FlightRecorder.pack(DIR + "/flight_log.csv")
 	assert_str(packed).ends_with(".csv.gz")
-	assert_bool(FileAccess.file_exists(DIR + "/flight_20270104.csv")).is_false()
+	assert_bool(FileAccess.file_exists(DIR + "/flight_log.csv")).is_false()
 	var bytes: PackedByteArray = FileAccess.get_file_as_bytes(packed)
 	var text: String = bytes.decompress_dynamic(-1, FileAccess.COMPRESSION_GZIP).get_string_from_utf8()
 	assert_str(text).is_equal("T,4\n")
+
+
+## M8-108: a new flight clears the logs, and nothing else of the folder of the game.
+func test_a_new_flight_clears_only_logs() -> void:
+	DirAccess.make_dir_recursive_absolute(DIR)
+	var others: PackedStringArray = ["flight_2026.csv", "flight_logbook.csv", "game.x86_64", "my_flight_log.csv"]
+	for file: String in others:
+		_write(file, "x")
+	for file: String in [
+		"flight_log.csv", "flight_log.csv.gz", "flight_log_2.csv.gz", "flight_20270102-020553_blue_fighter_t1.csv.gz"
+	]:
+		_write(file, "x")
+	FlightRecorder.clear(DIR)
+	assert_array(DirAccess.get_files_at(DIR)).is_equal(others)
+
+
+func test_the_folder_of_the_log_can_be_written() -> void:
+	DirAccess.make_dir_recursive_absolute(DIR)
+	assert_bool(FlightRecorder.can_write(ProjectSettings.globalize_path(DIR))).is_true()
+	assert_bool(FlightRecorder.can_write(ProjectSettings.globalize_path(DIR + "/missing"))).is_false()
+	# Nothing of the trial stays, and a run from the editor does not write next to the engine.
+	assert_array(DirAccess.get_files_at(DIR)).is_empty()
+	assert_str(FlightRecorder.folder()).is_equal(ProjectSettings.globalize_path(FlightRecorder.OLD_DIR))

@@ -166,6 +166,7 @@ func test_a_held_pull_during_a_roll_is_the_pilots() -> void:
 	with_trim.has_fixed_trim = false
 	for rig: FlightRig in [with_trim, fixed]:
 		rig.reset(HEIGHT)
+		rig.physics.has_vigor = false
 		rig.fly(FlightRig.manual(1.0, 0.5, 0.0, 1.0), 3.0)
 	# The height won is scaled (M8-104) and the wing is kept from the stall (M8-105);
 	# without that the nose would turn 12 degrees further in the three seconds.

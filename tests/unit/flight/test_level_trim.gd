@@ -42,7 +42,7 @@ func test_hands_off_every_aircraft_stays_level_from_cruising_to_full_power() -> 
 func test_levelled_out_of_a_climb_at_full_power_it_stays_level() -> void:
 	for rig: FlightRig in _rigs():
 		rig.fly(FlightRig.manual(0.0, 0.0, 0.0, 1.0), 10.0)
-		rig.fly(FlightRig.manual(0.0, 0.3, 0.0, 1.0), 2.0)
+		rig.fly(FlightRig.manual(0.0, 0.3, 0.0, 1.0), 2.0 / Vigor.TIMES)
 		assert_float(rig.flight.vertical_speed).override_failure_message(str(rig.def.id)).is_greater(2.0)
 		for i: int in 600:
 			if rig.flight.vertical_speed < 1.0:
@@ -76,6 +76,7 @@ func test_a_held_pull_is_that_of_the_airframe() -> void:
 	var fixed: Array[FlightRig] = _rigs(true)
 	for i: int in free.size():
 		for rig: FlightRig in [free[i], fixed[i]]:
+			rig.physics.has_vigor = false
 			rig.flight.speed = rig.def.min_speed * 2.6
 			rig.settle()
 			rig.fly(FlightRig.manual(0.0, 0.5, 0.0, 1.0), 2.0)

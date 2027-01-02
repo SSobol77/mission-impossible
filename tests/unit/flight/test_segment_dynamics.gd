@@ -110,6 +110,8 @@ func test_the_wing_stalls_at_an_angle_at_any_speed() -> void:
 
 func test_a_heavy_bomber_cannot_fly_a_loop() -> void:
 	_use(HEAVY_BOMBER)
+	# With `Vigor` it can (M8-108, owner's wish), the real one cannot.
+	_physics().has_vigor = false
 	_fly(_intent(0.0, 0.9, false, 1.0), 12.0)
 	assert_int(_fm.airframe.loops_flown).is_equal(0)
 

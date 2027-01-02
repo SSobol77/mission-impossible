@@ -1,7 +1,6 @@
 # SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Flight physics of a pilot's aircraft as a rigid body with six degrees of freedom (M8-83, docs/17-flight-physics.md).
 ## Pure logic, no scene tree. The slim version flies it (`AirframeDynamics.create`).
-##
 ## Nothing here turns the aircraft by itself. The stick moves ailerons, elevator and rudder; every part of the airframe
 ## makes the force of its own flow (own speed, own angle, from the movement and the rotation of the body), and forces
 ## and moments (r x F) move the body:
@@ -11,15 +10,13 @@
 ##   air         density by height (`HighAir`), wind, gusts near the ground, ground effect
 ##
 ## The aircraft has the scale of a real one of its size (docs/17 §8): mass, inertia and coefficients of its
-## `FlightProfileDef`. The fast turns of the arcade flight do not exist here (owner's decision of 2026-12-29, M8-86).
+## `FlightProfileDef`. With a running engine `Vigor` makes it livelier than the real one (M8-108).
 ##
 ## Levels of help (docs/17 §4): `intent.by_hand` = the stick moves the surfaces themselves, the only level while
-## `SlimBuild.has_flight_aids()` is false; neither flag = the stick asks for an angle of attack; `intent.assist` = the
-## base class flies turns and climbs. The `Autopilot` (M8-89) is none of them and flies alone.
+## `SlimBuild.has_flight_aids()` is false; neither = the stick asks for an angle of attack; `assist` = automatic.
 ##
-## Axes of the body: +X right, +Y up, -Z ahead; rates in rad/s around them (+X = nose up, -Y = to the right, -Z = roll
-## to the right). The complete state is `pack()` plus heading, pitch and bank of the `FlightModel`, which here are those
-## of the nose, not of the flight path.
+## Axes of the body: +X right, +Y up, -Z ahead; rates in rad/s around them (+X = nose up, -Y and -Z = to the right).
+## State: `pack()` plus heading, pitch and bank of the `FlightModel`, here those of the nose, not of the flight path.
 class_name SegmentDynamics
 extends AirframeDynamics
 
@@ -52,9 +49,8 @@ const FLAT_DAMPING: float = 0.7
 const CROSS_FLOW: float = 0.36
 ## Share of the half span behind the propeller disc whose lift the slipstream raises: the fuselage hides the rest.
 const BLOWN_WING: float = 0.7
-## Speed of the glide with the engine off and the hands off, as a share of the cruising speed. The thrust line of the
-## engine is set so (down thrust): without it the loss of the slipstream lets the nose fall and the aircraft gets faster
-## than under power.
+## Speed of the glide with engine and hands off, as a share of the cruising speed. The thrust line of the engine is set
+## so (down thrust): without it the loss of the slipstream lets the nose fall and the aircraft gets faster.
 const GLIDE_SPEED: float = 0.89
 ## Highest thrust line above the centre of gravity that an airframe can have, m.
 const HIGHEST_LINE: float = 0.8
@@ -67,8 +63,7 @@ const LINE_LOSS: float = 0.5
 ## Lift in that glide as a share of the weight.
 const GLIDE_LOAD: float = 0.98
 ## Share of torque, P-factor, swirl and gyroscopic moment of the propeller that reaches the airframe. With all of it an
-## aircraft leaves the axis of a loop by more than 90 degrees unless the pilot corrects with the rudder all the time;
-## simulators have a switch for it. Owner's wish of 2026-12-30: a loop flown with the stick alone stays on its axis.
+## aircraft leaves the axis of a loop by 90 degrees; owner 2026-12-30: with the stick alone it stays on its axis.
 const SIDE_EFFECTS: float = 0.04
 const TAIL_LIFT_MOST: float = 1.1
 ## Extra drag beyond the top speed: compressibility, so that a dive has an end.
@@ -108,8 +103,9 @@ var autopilot: Autopilot = Autopilot.new()
 ## For test flights: a uniform atmosphere, and an engine that obeys the lever alone.
 var has_uniform_air: bool = false
 var has_plain_lever: bool = false
-## For test flights: the bare airframe, whose tailplane stays trimmed for cruising flight.
+## For test flights: tailplane trimmed for cruising flight.
 var has_fixed_trim: bool = false
+var has_vigor: bool = true  # false = real air
 var substeps: int = SUBSTEPS
 ## Force of the air on the body in the last step, N (right, up, back), without the engine.
 var air_force: Vector3 = Vector3.ZERO
@@ -161,6 +157,7 @@ var _ground_share: float = 1.0
 var _stretch: float = 1.0
 var _fade: float = 0.0
 var _rattle: float = 0.0
+var _vigor: float = 1.0  # `Vigor.forces` of this tick
 ## Speeds, power and ceiling by height of this type.
 var _high: HighAir
 var _over_speed: float = 0.0
@@ -441,6 +438,7 @@ func _begin(flight: FlightModel) -> void:
 	_feel_air(flight)
 	if not _has_flown or is_inf(_written.x):
 		plant.settle(_cruise_power, flight.speed, _density)
+		_feel_air(flight)
 	_has_flown = true
 	plant.measure(flight.speed, _density)
 	# The nose stands above the path by the angle that carries the aircraft.
@@ -464,6 +462,9 @@ func _feel_air(flight: FlightModel) -> void:
 	var place: Vector3 = flight.position
 	_density = AirframeSizing.SEA_LEVEL_DENSITY if has_uniform_air else _high.density(place.y)
 	_stretch = 1.0 if has_uniform_air else _high.stretch(place.y)
+	_vigor = Vigor.forces(plant.power) if has_vigor and not has_fixed_trim and plant.is_running() else 1.0
+	_density *= _vigor
+	plant.load = _vigor
 	_fade = _high.fade(place.y)
 	_rattle = HighAir.buffet(_fade, flight.vertical_speed + extra_climb)
 	plant.stretch = _stretch
@@ -488,6 +489,7 @@ func _assisted_ceiling(flight: FlightModel) -> float:
 ## Aileron, elevator and rudder that pilot or autopilot want now.
 func _controls_for(flight: FlightModel, intent: ControlIntent, delta: float) -> Vector3:
 	var room: float = _high.fade_from - flight.position.y
+	_aid.loss = Vigor.loss(_vigor, flight.speed, _density, plant.thrust, sizing)
 	var lasting: Vector4 = _aid.measure(flight, plant, sizing, _density, _stretch, _fade, _level_trim_share(), room)
 	if autopilot.is_on:
 		_roll.reset()
@@ -538,7 +540,7 @@ func _controls_for(flight: FlightModel, intent: ControlIntent, delta: float) -> 
 		var stop: float = _elevator_range.x if stick.y > 0.0 else _elevator_range.y
 		if stick.y > 0.0 and stick.x == 0.0 and feet == 0.0:
 			# A pull that would only cost the speed becomes the steepest climb that lasts.
-			var slowest: float = flight.def.min_speed * _stretch
+			var slowest: float = flight.def.min_speed * _stretch / sqrt(_vigor)
 			stick.y *= lerpf(1.0, LevelTrim.pull(flight.speed / slowest, climb, _basis.y.y, plant.is_jet), trimmed)
 			stick.y *= LevelTrim.eased(wings)
 		_aid.share = trimmed * (1.0 - smoothstep(0.0, LevelTrim.STICK, absf(stick.y)))
@@ -581,9 +583,8 @@ func _level_trim(flight: FlightModel, lasting: Vector4) -> float:
 	var speed: float = maxf(flight.speed, 1.0)
 	var path: float = deg_to_rad(path_pitch(flight))
 	var upright: float = _upright(cos(path))
-	var high: float = LevelTrim.high(flight.position.y)
-	var lift: float = LevelTrim.lift(path, upright, speed, lasting, high)
-	var most: float = sizing.critical * LevelTrim.ANGLE
+	var lift: float = LevelTrim.lift(path, upright, speed, lasting, LevelTrim.high(flight.position.y))
+	var most: float = sizing.critical * LevelTrim.ANGLE / _vigor
 	return _elevator_for(clampf(_angle_for(lift, speed), -most, most), upright, speed)
 
 
@@ -614,7 +615,8 @@ func _felt(along: float, pull: float) -> float:
 	holds -= _rates.x * per_rate
 	var bend: float = (_force.y / sizing.mass - GRAVITY * _basis.y.y) / maxf(_air.length(), 5.0)
 	var level: float = _turn_to_side() * _basis.x.y
-	return HandFeel.elevator(along, pull, attack / sizing.critical, sizing.critical, bend, level, holds, per_rate)
+	var most: float = sizing.critical
+	return HandFeel.elevator(along, pull, attack / most, most, bend, level, holds, per_rate, _vigor)
 
 
 ## The controls while the pilot leaves them alone: `AttitudeHold` says how the body has to turn, the moments of air and
@@ -629,7 +631,7 @@ func _hold_attitude(flight: FlightModel, lasting: Vector4, delta: float) -> Vect
 	var upright: float = _upright(cos(path))
 	var load: float = cos(path) / maxf(absf(upright), 0.01)
 	var lift: float = minf(load, AttitudeHold.MOST_LOAD) * signf(upright) * GRAVITY
-	var critical: float = sizing.critical * AttitudeHold.MOST_ANGLE
+	var critical: float = sizing.critical * AttitudeHold.MOST_ANGLE / _vigor
 	var most: float = minf(_angle_for(AttitudeHold.MOST_LOAD * GRAVITY, speed), critical)
 	var rest: float = (clampf(_angle_for(lift, speed), -most, most) - sizing.incidence) * upright
 	if not is_nan(_roll.before):
@@ -649,7 +651,7 @@ func _hold_attitude(flight: FlightModel, lasting: Vector4, delta: float) -> Vect
 	var travel: Vector3 = Vector3(_control_rate.y, _control_rate.z, _control_rate.x)
 	var gain: Vector3 = AttitudeHold.gain_for(power_of / sizing.inertia * travel)
 	var wanted: Vector3 = _hold.rates_for(
-		_basis, _rates, turn, slip, Vector2(attack, most), rest, Vector2(path, lasting.x), gain, delta
+		_basis, _rates, turn, slip, Vector2(attack, most) * _vigor, rest, Vector2(path, lasting.x), gain, delta
 	)
 	var missing: Vector3 = (wanted - _rates) * gain * sizing.inertia
 	missing = (missing + _rates.cross(sizing.inertia * _rates) - moment) / power_of
@@ -757,12 +759,12 @@ func _fly_automatically(flight: FlightModel, turn: float, climb: float, feet: fl
 ## when the aircraft gets slower than its climbing speed. It dives gently, because the pull-out needs much height.
 func _wanted_climb(flight: FlightModel, stick: float, delta: float) -> float:
 	if autopilot.is_on:
-		return autopilot.lasting_climb(flight, plant, sizing, _density, _stretch)
+		return autopilot.lasting_climb(flight, plant, sizing, _density, _stretch, _vigor)
 	var climb: float = super(flight, stick, delta)
 	if climb <= 0.0:
 		return maxf(climb, -flight.speed * STEEPEST_SINK)
 	var speed: float = maxf(flight.speed, 1.0)
-	var spare: float = plant.full_thrust(speed, _density) - sizing.level_drag(speed / _stretch)
+	var spare: float = plant.full_thrust(speed, _density) - sizing.level_drag(speed / _stretch) * _vigor
 	var best: float = lerpf(flight.def.min_speed, flight.def.cruise_speed, CLIMB_SPEED) * _stretch
 	var most: float = spare * speed / (sizing.mass * GRAVITY) * CLIMB_RESERVE + (speed - best) * CLIMB_PER_SPEED
 	return minf(climb, maxf(most, 0.0))
@@ -802,6 +804,7 @@ func _lever_for(flight: FlightModel, automatic: bool) -> float:
 	var pressure: float = 0.5 * _density * flight.speed * flight.speed * sizing.area
 	var lift: float = sizing.slope * attack
 	var drag: float = pressure * (sizing.parasite + sizing.induced * lift * lift)
+	drag += Vigor.loss(_vigor, flight.speed, _density, INF, sizing)
 	var found: float = plant.lever_for(drag + missing * sizing.mass, maxf(flight.speed, 1.0), _density)
 	if not autopilot.is_on:
 		return found
@@ -854,7 +857,7 @@ func _sum_forces(flow: Vector3, h: float) -> void:
 
 	# Wing.
 	var inner: float = _blown_lift(ahead, minf(_blown / AirframeSizing.INNER_WIDTH, 1.0))
-	_wing.begin(_rates.y, _rates.z + _gust_roll, _controls.x, inner, _ground_share)
+	_wing.begin(_rates.y, _rates.z + _gust_roll, _controls.x * Vigor.ailerons(_vigor), inner, _ground_share)
 	stall_left = _wing.add(-1.0, flow, pressure, stall_left, h)
 	stall_right = _wing.add(1.0, flow, pressure, stall_right, h)
 	var force: Vector3 = Vector3(0.0, _wing.up, -_wing.ahead)
@@ -889,6 +892,7 @@ func _sum_forces(flow: Vector3, h: float) -> void:
 
 	# Fuselage: drag along the flow, side force and a moment that would turn it across.
 	var drag: float = pressure * sizing.area * sizing.parasite * (1.0 + COMPRESSIBILITY * _over_speed) * speed
+	drag += Vigor.loss(_vigor, speed, _density, plant.thrust, sizing) / speed
 	force -= flow * drag
 	var side: float = pressure * speed * flow.x * sizing.body_side
 	force.x -= side

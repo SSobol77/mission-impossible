@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Flight log of the slim version (M8-105, docs/17-flight-physics.md §11): what stick, controls, aircraft and picture
 ## did in every tick and frame, so that a shake or a stick without an answer can be found afterwards. Written to
-## `user://flight_logs`, nothing is sent anywhere. Reads only; the flight does not know it.
+## `folder()`, next to the game; every flight clears the log of the one before (M8-108). Nothing is sent anywhere.
+## Reads only; the flight does not know it.
 ##
 ## Text in lines, unpacked with gzip: `#` facts about the build, `T` a tick (TICK), `F` a frame (FRAME), `E` something
 ## that `FlightWatch` found (time, what, how much), `K` a key of the flight or the keyboard itself (time, action, 1/0).
@@ -9,8 +10,11 @@ class_name FlightRecorder
 extends Node
 
 ## State of flight and controls that is logged: the work item that changed them last.
-const PHYSICS: String = "M8-106"
-const DIR: String = "user://flight_logs"
+const PHYSICS: String = "M8-108"
+## Name of the log; further parts of the same flight get a number. OLD_DIR = place of the logs until M8-107, and for a
+## game whose own folder cannot be written.
+const LOG: String = "flight_log"
+const OLD_DIR: String = "user://flight_logs"
 const GROUP: StringName = &"flight_recorder"
 const TICK: String = (
 	"T,time_s,stick_roll,stick_pitch,pedals,trim,lever,power,engine,autopilot,speed_kmh,height_m,climb_ms,extra_climb_ms,"
@@ -22,8 +26,6 @@ const FRAME: String = "F,time_s,frame_ms,camera_shake,aircraft_x_px,aircraft_y_p
 ## Lines go to the disk this often, so that a crash loses little; a flight longer than PART_S goes on in a new file.
 const FLUSH_S: float = 1.0
 const PART_S: float = 600.0
-## Files that are kept, the newest ones.
-const KEPT: int = 12
 
 var aircraft: Aircraft
 var camera_rig: CameraRig
@@ -35,6 +37,8 @@ var _lines: PackedStringArray = []
 var _time: float = 0.0
 var _flushed: float = 0.0
 var _begun: float = 0.0
+## Parts of this flight so far.
+var _parts: int = 0
 var _watch: FlightWatch = FlightWatch.new()
 ## Task that packs the part before this one, -1 = none.
 var _packing: int = -1
@@ -165,23 +169,47 @@ static func pack(plain: String) -> String:
 	return packed
 
 
-## Deletes the oldest logs until `kept` are left.
-static func tidy(folder: String, kept: int) -> void:
-	var files: PackedStringArray = []
-	for file: String in DirAccess.get_files_at(folder):
-		if file.begins_with("flight_"):
-			files.append(file)
-	# The names begin with the time.
-	files.sort()
-	for i: int in files.size() - kept:
-		DirAccess.remove_absolute(folder.path_join(files[i]))
+## Folder of the game on the disk, where its installer put it; for a run from the editor, or a folder that cannot be
+## written, the one of its data.
+static func folder() -> String:
+	var own: String = OS.get_executable_path().get_base_dir()
+	if OS.has_feature("template") and can_write(own):
+		return own
+	return ProjectSettings.globalize_path(OLD_DIR)
+
+
+static func can_write(place: String) -> bool:
+	var probe: String = place.path_join(LOG + ".tmp")
+	var file: FileAccess = FileAccess.open(probe, FileAccess.WRITE)
+	if file == null:
+		return false
+	file.close()
+	DirAccess.remove_absolute(probe)
+	return true
+
+
+## Deletes the logs of earlier flights in `place`, and nothing else there.
+static func clear(place: String) -> void:
+	if not DirAccess.dir_exists_absolute(place):
+		return
+	for file: String in DirAccess.get_files_at(place):
+		if is_log(file):
+			DirAccess.remove_absolute(place.path_join(file))
+
+
+## Names of this version and those until M8-107 (flight_20270102-020553_blue_fighter_t1.csv.gz), no other file.
+static func is_log(file: String) -> bool:
+	return RegEx.create_from_string("^flight_(log(_\\d+)?|\\d{8}-\\d{6}_\\w+)\\.csv(\\.gz)?$").search(file) != null
 
 
 func _begin() -> void:
-	DirAccess.make_dir_recursive_absolute(DIR)
-	tidy(DIR, KEPT - 1)
-	var stamp: String = Time.get_datetime_string_from_system().replace("-", "").replace(":", "").replace("T", "-")
-	path = "%s/flight_%s_%s.csv" % [DIR, stamp, aircraft.definition.id]
+	var place: String = folder()
+	if _parts == 0:
+		clear(OLD_DIR)
+		clear(place)
+	DirAccess.make_dir_recursive_absolute(place)
+	_parts += 1
+	path = place.path_join(LOG + ("" if _parts == 1 else "_%d" % _parts) + ".csv")
 	_file = FileAccess.open(path, FileAccess.WRITE)
 	_begun = _time
 	if _file == null:

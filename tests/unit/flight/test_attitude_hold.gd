@@ -96,12 +96,13 @@ static func _swing(angles: PackedFloat32Array) -> float:
 
 func test_nothing_swings_after_a_manoeuvre_and_the_attitude_stays() -> void:
 	var pull: float = ControlIntent.pull_by_hand(1.0, 0.0)
+	# The way of the stick of a real aircraft: `Vigor` needs less time for it (M8-108).
 	var figures: Array[Figure] = [
-		Figure.new("pull", Vector3(0.0, pull, 0.0), 0.5),
-		Figure.new("long pull", Vector3(0.0, pull, 0.0), 0.9),
-		Figure.new("push", Vector3(0.0, -0.5, 0.0), 0.5),
-		Figure.new("roll", Vector3(0.6, 0.0, 0.0), 0.6),
-		Figure.new("roll and pull", Vector3(-1.0, pull, 0.0), 0.4),
+		Figure.new("pull", Vector3(0.0, pull, 0.0), 0.5 / Vigor.TIMES),
+		Figure.new("long pull", Vector3(0.0, pull, 0.0), 0.9 / Vigor.TIMES),
+		Figure.new("push", Vector3(0.0, -0.5, 0.0), 0.5 / Vigor.TIMES),
+		Figure.new("roll", Vector3(0.6, 0.0, 0.0), 0.6 / Vigor.ROLL),
+		Figure.new("roll and pull", Vector3(-1.0, pull, 0.0), 0.4 / Vigor.ROLL),
 	]
 	for def: AircraftDef in _aircraft():
 		for figure: Figure in figures:
@@ -158,7 +159,7 @@ func test_a_push_and_a_pull_leave_the_bank_alone() -> void:
 			flights.fly(FlightValidation.intent(0.0, 0.0, 1.0), 1.5)
 			var bank: float = flights.flight.bank
 			assert_float(bank).override_failure_message(str(def.id)).is_between(-22.0, -18.0)
-			_fly(flights, Figure.new("touch", Vector3(0.0, pull, 0.0), 0.5), 1.0)
+			_fly(flights, Figure.new("touch", Vector3(0.0, pull, 0.0), 0.5 / Vigor.TIMES), 1.0)
 			flights.fly(FlightValidation.intent(0.0, 0.0, 1.0), 2.0)
 			var text: String = "%s, %.1f: bank %.1f to %.1f" % [def.id, pull, bank, flights.flight.bank]
 			assert_float(absf(flights.flight.bank - bank)).override_failure_message(text).is_less(3.5)

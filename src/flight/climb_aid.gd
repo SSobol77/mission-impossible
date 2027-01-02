@@ -53,6 +53,9 @@ var share: float = 0.0
 var climbs: float = 0.0
 var glides: float = 0.0
 
+## Further drag of this tick, N (`Vigor`).
+var loss: float = 0.0
+
 var _push: float = 0.0
 var _power: float = 0.0
 var _steepest: float = 0.0
@@ -92,7 +95,7 @@ func measure(
 	var pressure: float = 0.5 * density * flight.speed * flight.speed * sizing.area
 	var load: float = weight / maxf(pressure, 1.0)
 	var push: float = plant.thrust * HighAir.thrust_left(fade)
-	push -= pressure * (sizing.parasite + sizing.induced * load * load)
+	push -= pressure * (sizing.parasite + sizing.induced * load * load) + loss
 	var best: float = lerpf(flight.def.min_speed, flight.def.cruise_speed, LevelTrim.CLIMB_SPEED) * stretch
 	return begin(engine, plant.power, push / weight, flight.speed, best, room)
 

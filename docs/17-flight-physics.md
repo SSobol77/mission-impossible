@@ -322,6 +322,34 @@ Owner: the aircraft shakes at some moments, and after a long climb a push is obe
 Verification: `tests/unit/flight/test_hand_feel.gd`, 30 aircraft: 12 s of held pull at full power with a shake below 0.15 and without a swing of the nose; four pushes after a climb each lower the nose within 0.3 s;
 pedals and pull still stall. 120 climbs of `tools/climb_report.gd` without a fault.
 
+### 4.9 More liveliness than the real aircraft (M8-108, owner's decision 2027-01-02 02:28)
+
+Owner, with pictures at 44 % power and 185 to 225 km/h: no roll is possible there. Measured on the same aircraft: 4 s and 45 m of height for a roll, no loop at all. Wish: medium power does what full power did,
+full power more, the speeds on the instruments stay; artificial, but a more dynamic game. This relaxes the decision of 2026-12-29 against turns faster than the real ones, for aircraft with a running engine only.
+
+`Vigor` lets wing, tail, fuselage and propeller feel a multiple of the density of the air. It follows from the power of the engine alone, never from the stick.
+
+| Part | Rule |
+|---|---|
+| Forces of the air, thrust, friction of the engine | times 1 up to 20 % power, times 2.4 from 42 % power on, smooth between |
+| Ailerons | times 1.6 (the roll rate does not depend on the density) |
+| Drag | plus the induced drag that the denser air saves in level flight, so that level speed and revolutions stay |
+| Engine too weak for level flight | the extra deceleration is taken away: it sinks as before |
+| Answer to a push and a light pull (§4.8) | times the same multiple |
+
+Hands off and full key, 1500 m (roll / loop, s):
+
+| Aircraft | 45 % before | 45 % now | 54 % now | 100 % before | 100 % now |
+|---|---|---|---|---|---|
+| Fighter T1 | 4.0 / none | 2.5 / 15.0 | 1.8 / 11.8 | 2.2 / 20.3 | 1.4 / 8.1 |
+
+- **Consequences:** a pull of the same length turns the nose 2.4 times as far; the load reaches 9 to 10 g at full power (no effect on pilot or airframe in this game); bombers can loop; engine off = the glide of §4.6.
+- **Not concerned:** the bare airframe (`has_fixed_trim`) and the 530 cases of §9, AI pilots (they fly a point mass), the full and the Android version. Duels need the same build (`SEGMENT_REVISION` 12).
+- `has_vigor = false` gives the real air for test flights.
+
+Verification: `tests/unit/flight/test_vigor.gd` (level speed within 4 %, revolutions within 3 %, roll and loop against the old full power, loop on its axis, sink at little power), all tests of §4.5 to §4.8,
+120 climbs of `tools/climb_report.gd`. Tests with a pull or a roll of fixed length use the length divided by the multiple.
+
 Not a helper and still there: aim assist and automatic fire of the guns (own settings), the smoothing of keys, and the rule of the pull: the end of the way of every device
 pulls 62 % of the elevator (`ControlIntent.PULL_BY_HAND`), with the pedals pressed all of it. No device pushes back as a real stick does; without the rule every loop ends in a stall.
 Since M8-105 the stick alone does not stall the wing (§4.8).
@@ -465,8 +493,10 @@ turns and is void. Time limits, waves and the scripted pilot are to be set anew 
 Owner 2027-01-02: a file is needed in which a fault of a flight can be found afterwards. `FlightRecorder` (child of `FlightSandbox`) writes one for every flight of the slim version on a computer; it only reads, so
 flights, replays and duels are the same with and without it. Nothing is sent anywhere.
 
-- **Place:** `user://flight_logs/flight_<date>-<time>_<aircraft>.csv.gz`, on Linux `~/.local/share/godot/app_userdata/Sky Clans Lite/flight_logs/`. Pause menu, **Flight log (folder)**: ends the file, packs it and
-  opens the folder; the flight goes on in a new file. The newest 12 files stay, a file holds at most 10 minutes. About 0.2 MB for a minute of flight.
+- **Place (M8-108):** `flight_log.csv.gz` in the folder of the game, where its binary lies: `~/.local/share/sky-clans-lite/` after `install.sh`, or the unpacked folder. When that folder cannot be written (Flatpak,
+  system folder) and in runs from the editor: `user://flight_logs`. Pause menu, **Flight log (folder)**: ends the file, packs it and opens the folder; the flight goes on in `flight_log_2.csv.gz`. A file
+  holds at most 10 minutes. About 0.2 MB for a minute of flight.
+- **Only the last flight is kept:** a new flight (also a restart of the mission) deletes the logs of the one before, and those of the old place. Files with other names are never touched. `uninstall.sh` removes the logs, an upgrade keeps them.
 - **Lines:** `#` facts (version, system, graphics card, quality, aircraft), `T` every tick (stick, controls, attitude, rates, angles, stall, load, speed, height, place), `F` every frame (time of the frame, shake of the
   camera, place of the aircraft on the screen), `E` what `FlightWatch` found, `K` a key of a flight action that went
   down or up, and the keyboard itself lost or won by the window (`focus`; M8-106, no other key is written).
@@ -474,6 +504,6 @@ flights, replays and duels are the same with and without it. Nothing is sent any
 - **Failure modes:** a crash leaves the plain `.csv` with at most the last second missing; a disk that cannot be written gives one warning and no log. Long parts are packed on a worker thread.
 
 ```
-python3 tools/flight_log.py flight_*.csv.gz                       # facts, frame times, everything found with height, speed, stick
-python3 tools/flight_log.py flight_x.csv.gz --from 170 --to 176   # the ticks of a span
+python3 tools/flight_log.py flight_log.csv.gz                     # facts, frame times, everything found with height, speed, stick
+python3 tools/flight_log.py flight_log.csv.gz --from 170 --to 176   # the ticks of a span
 ```

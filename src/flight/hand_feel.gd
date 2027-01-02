@@ -29,17 +29,26 @@ const TOUCH: float = 0.1
 ## The elevator (rad, + = nose down) in place of `along`, the one of the stick.
 ## `stick` = pull (+) or push (-), `strain` = angle of attack as a share of the critical one, `critical` in rad,
 ## `bend` = turn rate of the path and `level` = the one that keeps the nose where it is, both around the axis to the
-## right (rad/s). `holds` = elevator that leads to the turn rate 0, `per_rate` = elevator (rad) per rad/s more.
+## right (rad/s). `holds` = elevator that leads to the turn rate 0, `per_rate` = elevator (rad) per rad/s more,
+## `vigor` = `Vigor.forces`, by which the nose answers faster.
 static func elevator(
-	along: float, stick: float, strain: float, critical: float, bend: float, level: float, holds: float, per_rate: float
+	along: float,
+	stick: float,
+	strain: float,
+	critical: float,
+	bend: float,
+	level: float,
+	holds: float,
+	per_rate: float,
+	vigor: float = 1.0
 ) -> float:
 	var sure: float = smoothstep(0.0, TOUCH, absf(stick))
 	if stick < 0.0:
-		var rate: float = level + stick * absf(stick) * ANSWER
+		var rate: float = level + stick * absf(stick) * ANSWER * vigor
 		var answer: float = holds + rate * per_rate
 		along = lerpf(along, maxf(along, answer), sure * (1.0 - smoothstep(ANSWER_ENDS.x, ANSWER_ENDS.y, -strain)))
 	else:
-		along = lerpf(along, minf(along, holds + (level + stick * PULL_ANSWER) * per_rate), sure)
+		along = lerpf(along, minf(along, holds + (level + stick * PULL_ANSWER * vigor) * per_rate), sure)
 	var side: float = signf(stick)
 	var edge: float = holds + (bend + (side * EDGE - strain) * critical * EDGE_GAIN) * per_rate
 	return lerpf(along, maxf(along, edge) if stick > 0.0 else minf(along, edge), sure)

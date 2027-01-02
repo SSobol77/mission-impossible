@@ -81,8 +81,8 @@ func show_log() -> void:
 	var recorder: FlightRecorder = get_tree().get_first_node_in_group(FlightRecorder.GROUP) as FlightRecorder
 	if recorder != null:
 		recorder.finish()
-	DirAccess.make_dir_recursive_absolute(FlightRecorder.DIR)
-	OS.shell_show_in_file_manager(ProjectSettings.globalize_path(FlightRecorder.DIR), true)
+	DirAccess.make_dir_recursive_absolute(FlightRecorder.folder())
+	OS.shell_show_in_file_manager(FlightRecorder.folder(), true)
 
 
 func ask_quit() -> void:

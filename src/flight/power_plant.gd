@@ -112,6 +112,8 @@ var stretch: float = 1.0
 ## Power as a multiple of the one at that height (`HighAir.power`).
 var charge: float = 1.0
 
+## Multiple of the friction of a running engine: it grows with the density that `Vigor` adds.
+var load: float = 1.0
 var is_jet: bool = false
 ## Highest revolutions, rad/s; radius (m), disc area (m²) and blade area (m²) of all propellers.
 var rated: float = 1.0
@@ -266,7 +268,7 @@ func lever_for(true_wanted: float, true_speed: float, true_density: float) -> fl
 	for i: int in 10:
 		var turns: float = _governed(lever)
 		var torque: float = _solve(wanted, speed, density, turns).y / full_torque
-		var opening: float = (torque + _friction(turns)) / (1.0 + FRICTION) / (density / SEA_LEVEL_DENSITY)
+		var opening: float = (torque + _friction(turns) * load) / (1.0 + FRICTION) / (density / SEA_LEVEL_DENSITY)
 		lever = pow(clampf((opening - IDLE_OPENING) / (1.0 - IDLE_OPENING), 0.0, 1.0), 1.0 / _linkage)
 	return lever
 
@@ -420,7 +422,7 @@ func _torque_of_engine(density: float) -> float:
 		return -full_torque * (FRICTION if is_starting() else COMPRESSION) if spin > 0.0 else 0.0
 	var gas: float = (1.0 + FRICTION) * lerpf(IDLE_OPENING, 1.0, pow(power, _linkage)) * density / SEA_LEVEL_DENSITY
 	gas *= clampf((1.0 + OVERSPEED - spin) / OVERSPEED, 0.0, 1.0)
-	return (gas - _friction(spin)) * full_torque
+	return (gas - _friction(spin) * load) * full_torque
 
 
 static func _blade_drag(lift: float) -> float:

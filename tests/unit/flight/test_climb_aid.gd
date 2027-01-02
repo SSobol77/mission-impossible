@@ -19,6 +19,8 @@ func _validation(id: String, height: float) -> FlightValidation:
 	var flights: FlightValidation = FlightValidation.new(load("res://content/aircraft/%s.tres" % id) as AircraftDef)
 	flights.start("climb aid", 0.0, height)
 	flights.physics.has_fixed_trim = false
+	# Trimmed for the air of `Vigor` (M8-108).
+	flights._place(height)
 	return flights
 
 
@@ -82,7 +84,8 @@ func test_level_flight_is_left_alone_and_a_loop_goes_over_the_top() -> void:
 		flights.fly(FlightValidation.intent(0.0, pull, 1.0), 1.0 / 60.0)
 		if flights.physics._basis.y.y < -0.9:
 			was_on_its_back = true
-			assert_float(flights.physics._aid.lift).is_less(4.0)
+			# Ends within the time of ClimbAid.FOLLOW_S; the loop is that quick (M8-108).
+			assert_float(flights.physics._aid.lift).is_less(15.0)
 	assert_bool(was_on_its_back).is_true()
 
 
@@ -104,7 +107,9 @@ func test_the_height_grows_without_jumps_whatever_the_stick_does() -> void:
 		for i: int in 4:
 			flights.fly(FlightValidation.intent(0.0, pull * 0.5, 1.0), 0.4, watch)
 			flights.fly(FlightValidation.intent(0.0, 0.0, 1.0), 2.0, watch)
-		assert_float(most[0]).override_failure_message("%s: %.1f m/s²" % [id, most[0]]).is_less(25.0)
+		assert_float(most[0]).override_failure_message("%s: %.1f m/s²" % [id, most[0]]).is_less(
+			25.0 * sqrt(Vigor.TIMES)
+		)
 
 
 func test_a_glide_is_steady_straight_and_not_too_long() -> void:

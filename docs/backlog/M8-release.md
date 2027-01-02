@@ -1517,4 +1517,20 @@ aircraft still hung at 0.70 of the height (level 0.69). The move was small, need
 - [x] From 20° on the aircraft stands at least an eighth of the picture lower in a climb and a fifth higher in a dive; the flight path stays between compass and panels (test, film).
 - [x] The move follows the nose, not the delayed picture; a loop has no jump (test, film).
 - [x] Full version and phones keep their cameras.
+- [x] The owner flies it (2027-01-02 03:18 local: no roll possible at 44 % power and 200 km/h; wants medium power as lively as full power): see M8-108.
+
+## [M8-108] Slim version: livelier at medium and full power, flight log in the folder of the game
+labels: type:feature, area:flight, prio:P1, size:M
+depends: M8-107
+
+**Scope:** Owner 2027-01-02 02:28 with 3 pictures (44 % power, 185 to 225 km/h): no roll is possible there; medium power shall do what full power did, full power more, by hidden multiples, with the speeds of the
+instruments as they are. 02:29: clear the old flight log and write the new one into the folder of the installation. Contract: docs/17-flight-physics.md §4.9, §11. Slim version on computers only.
+
+**Acceptance criteria**
+- [x] At medium power a roll is as quick as at full power before and a loop is flown; at full power both are quicker (test, 6 aircraft).
+- [x] Level speed and revolutions stay within 4 % at medium and full power (test).
+- [x] A loop stays on its axis, nothing swings after the stick is let go, every aircraft climbs to its ceiling (tests, 120 climbs).
+- [x] With little power or the engine off the aircraft sinks as before (test); the 530 cases of the flight specification pass.
+- [x] The log of the last flight lies next to the game as `flight_log.csv.gz`; a new flight clears the one before and no other file (test, start of the package).
+- [x] The full version flies bit for bit as before (27 mission hashes).
 - [ ] The owner flies it and accepts it.
