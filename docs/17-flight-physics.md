@@ -130,7 +130,7 @@ ceiling of its own prototype, from `content/flight/figures/<id>.tres` ([20-aircr
 | to 400 m (`LOW`) | as accepted with M8-88, bit for bit |
 | 400 to 1800 m | the thrust grows to `climb_boost` times (1.1 to 1.9, balance: time to the ceiling); the speeds begin to grow |
 | to the height of the top speed | the same pressure needs `stretch()` times the speed, quickly at first (at most 0.05 per 100 m, else a climbing jet cannot finish a loop), until the aircraft flies the top speed of its prototype at the real height of that speed; above it `stretch()` stays |
-| last 100 m to the ceiling | the engine loses 85 % of its thrust, the airframe shakes lightly (up to 0.8 of the stall buffet, rising evenly), the speed falls and the aircraft sinks back gently |
+| last 100 m to the ceiling | the engine loses 85 % of its thrust, the airframe shakes lightly while it still climbs (up to 0.8 of the stall buffet from 15 m/s, nothing below 2 m/s; M8-106: a steady shake in level flight was taken for a fault), the screen says "Ceiling reached" in place of the band, the speed falls and the aircraft sinks back gently |
 | ceiling | nobody passes; a zoom is slowed over 2.5 s, without a hit against a lid |
 
 The controls feel as low down because the pressure is the same. All speeds that belong to a pressure (stiff controls, corner speed, end of a dive, speed of the autopilot) are multiplied
@@ -317,7 +317,7 @@ Owner: the aircraft shakes at some moments, and after a long climb a push is obe
 
 - **Stall, snap roll and spin** are still there: stick and pedals together switch both rules off. The bare airframe (`has_fixed_trim`) and the 530 cases do not know them.
 - **On its back** a push raises the nose towards the sky, as in every aircraft.
-- The shaking of §3.1 in the last metres below the ceiling stays.
+- The shaking of §3.1 in the last metres below the ceiling stays, but only while the aircraft climbs (M8-106).
 
 Verification: `tests/unit/flight/test_hand_feel.gd`, 30 aircraft: 12 s of held pull at full power with a shake below 0.15 and without a swing of the nose; four pushes after a climb each lower the nose within 0.3 s;
 pedals and pull still stall. 120 climbs of `tools/climb_report.gd` without a fault.
@@ -468,8 +468,9 @@ flights, replays and duels are the same with and without it. Nothing is sent any
 - **Place:** `user://flight_logs/flight_<date>-<time>_<aircraft>.csv.gz`, on Linux `~/.local/share/godot/app_userdata/Sky Clans Lite/flight_logs/`. Pause menu, **Flight log (folder)**: ends the file, packs it and
   opens the folder; the flight goes on in a new file. The newest 12 files stay, a file holds at most 10 minutes. About 0.2 MB for a minute of flight.
 - **Lines:** `#` facts (version, system, graphics card, quality, aircraft), `T` every tick (stick, controls, attitude, rates, angles, stall, load, speed, height, place), `F` every frame (time of the frame, shake of the
-  camera, place of the aircraft on the screen), `E` what `FlightWatch` found.
-- **Found by itself:** `swing` (nose goes up and down under a stick that does not move), `no_answer` (nose goes against the stick for 0.3 s; on its back a push does so rightly), `stall`, `hitch` (frame above 50 ms).
+  camera, place of the aircraft on the screen), `E` what `FlightWatch` found, `K` a key of a flight action that went
+  down or up, and the keyboard itself lost or won by the window (`focus`; M8-106, no other key is written).
+- **Found by itself:** `swing` (nose goes up and down under a stick that does not move), `no_answer` (nose goes against a held stick for 0.3 s; on its back a push does so rightly), `stall`, `hitch` (frame above 50 ms).
 - **Failure modes:** a crash leaves the plain `.csv` with at most the last second missing; a disk that cannot be written gives one warning and no log. Long parts are packed on a worker thread.
 
 ```

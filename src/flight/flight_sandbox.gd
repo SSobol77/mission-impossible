@@ -96,6 +96,11 @@ func _ready() -> void:
 	camera_rig.target = aircraft
 	camera_rig.snap()
 	var recorder: FlightRecorder = FlightRecorder.create(aircraft, camera_rig)
+	if SlimBuild.has_new_flight():
+		var keys: HeldKeys = HeldKeys.new()
+		add_child(keys)
+		if recorder != null:
+			keys.noticed.connect(recorder.note_key)
 	if recorder != null:
 		add_child(recorder)
 	if wide_land != null:

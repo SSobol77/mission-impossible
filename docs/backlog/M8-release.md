@@ -1486,4 +1486,22 @@ Contract: docs/17-flight-physics.md §4.8, §11, docs/19-clouds-and-light.md §3
 - [x] The clouds at 5200 m stay over the land and can be flown through (film, test of the place of the eye).
 - [x] Every flight writes a packed log with stick, controls, movement and frame times; it finds swings, sticks without an answer, stalls and slow frames by itself (tests); the pause menu opens its folder.
 - [x] The full version flies bit for bit as before (27 mission hashes).
+- [x] The owner flies it (2027-01-02 02:05 local: the Up arrow without effect in a climb, steady shaking at 10 980 m): see M8-106.
+
+## [M8-106] Slim version: keys that never hang, a quiet ceiling, a camera that shows sky or land
+labels: type:bug, area:flight, prio:P1, size:M
+depends: M8-105
+
+**Scope:** Owner 2027-01-02 01:18 with 12 pictures and a flight log: in a climb the Up arrow did nothing, and at 10 980 m the aircraft shook; 01:22: the camera behind the aircraft shall sink in a climb
+to show the sky above it, and rise in a dive to show the land below it. Found: the log holds a stick of exactly 0 for the last 42 s; a key released while another program (a screenshot) holds the keyboard
+stays pressed for the game, and the opposite key then cancels it (reproduced). The shaking was the steady one of the last 100 m below the ceiling.
+Contract: docs/17-flight-physics.md §3.1, §11, docs/06-controls-ux.md. Slim version on computers only.
+
+**Acceptance criteria**
+- [x] A key released while the window has no keyboard does not stay pressed, and one that is still held comes back (test, X11 experiment with a grab and a change of window).
+- [x] Of two opposite keys the later one counts (test).
+- [x] The flight log holds the keys of the flight and the loss of the keyboard; the reader shows them (test).
+- [x] Below the ceiling the aircraft shakes only while it climbs, and the screen says that the ceiling is reached (test, film).
+- [x] The camera behind the aircraft shows more sky in a climb and more land in a dive; the gunsight stays in the picture (test, film).
+- [x] The full version flies bit for bit as before (27 mission hashes).
 - [ ] The owner flies it and accepts it.

@@ -48,6 +48,10 @@ class FlightLogTest(unittest.TestCase):
         self.assertIn("highest 119 m, shaken 25.0% of the time", text)
         self.assertIn("found: 1x swing", text)
 
+    def test_keys_are_read(self) -> None:
+        log = flight_log.parse(sample() + "\nK,0.250,altitude_down,1\nK,0.400,focus,0")
+        self.assertEqual([(0.25, "altitude_down", True), (0.4, "focus", False)], log.keys)
+
     def test_span(self) -> None:
         lines = flight_log.table(flight_log.parse(sample()).ticks, 0.5, 1.0, 0.2)
         self.assertEqual(4, len(lines))

@@ -25,6 +25,8 @@ const TWIST_AXIS: JoyAxis = JOY_AXIS_RIGHT_X
 var trim: float = 0.0
 ## The last deflection of pitch, roll and yaw came from a key.
 var _keyed: Array[bool] = [true, true, true]
+## The key that was held alone last, per axis: -1, 0, 1.
+var _alone: Vector3 = Vector3.ZERO
 var _smoothers: Array[StickSmoother] = [StickSmoother.new(), StickSmoother.new()]
 var _twist_rested: bool = false
 
@@ -39,14 +41,16 @@ func apply(intent: ControlIntent, delta: float) -> void:
 		_axis(InputActions.RUDDER_LEFT, InputActions.RUDDER_RIGHT)
 	)
 	var keys: Vector3 = Vector3(
-		_key_axis(InputActions.ALTITUDE_DOWN, InputActions.ALTITUDE_UP),
-		_key_axis(InputActions.STEER_LEFT, InputActions.STEER_RIGHT),
-		_key_axis(InputActions.RUDDER_LEFT, InputActions.RUDDER_RIGHT)
+		_key_axis(0, InputActions.ALTITUDE_DOWN, InputActions.ALTITUDE_UP),
+		_key_axis(1, InputActions.STEER_LEFT, InputActions.STEER_RIGHT),
+		_key_axis(2, InputActions.RUDDER_LEFT, InputActions.RUDDER_RIGHT)
 	)
 	if raw.z == 0.0 and not sticks.is_empty():
 		raw.z = _twist(sticks[0])
 	var wanted: Vector3 = Vector3.ZERO
 	for axis: int in 3:
+		if raw[axis] == 0.0:
+			raw[axis] = keys[axis]
 		if raw[axis] != 0.0:
 			_keyed[axis] = keys[axis] != 0.0
 	var hand: Vector2 = curve.shape_stick(Vector2(0.0 if _keyed[0] else raw.x, 0.0 if _keyed[1] else raw.y))
@@ -95,8 +99,15 @@ static func _axis(less: StringName, more: StringName) -> float:
 	return Input.get_action_raw_strength(more) - Input.get_action_raw_strength(less)
 
 
-static func _key_axis(less: StringName, more: StringName) -> float:
-	return float(int(_has_key(more)) - int(_has_key(less)))
+## Position that the two keys of an axis ask for. With both down the one pressed later counts (M8-106): the finger on
+## the other one is slow, or its release got lost.
+func _key_axis(axis: int, less: StringName, more: StringName) -> float:
+	var is_less: bool = _has_key(less)
+	var is_more: bool = _has_key(more)
+	if is_less and is_more:
+		return -_alone[axis]
+	_alone[axis] = float(int(is_more) - int(is_less))
+	return _alone[axis]
 
 
 static func _has_key(action: StringName) -> bool:

@@ -720,6 +720,7 @@
   "SIGHT_MISSILES": "导弹：无目标",
   "SIGHT_MISSILES_LOCKING": "导弹：锁定中 %d%%",
   "SIGHT_MISSILES_LOCKED": "导弹：已锁定",
+  "HUD_CEILING": "已达升限",
   "HUD_WARN_BOUNDS": "返回作战区域",
   "HUD_WARN_LOW_HP": "耐久过低",
   "HUD_WARN_MISSILE": "导弹来袭",

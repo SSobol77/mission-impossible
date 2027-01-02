@@ -72,3 +72,11 @@ func test_pedals_still_lead_into_the_stall() -> void:
 		one.fly(intent, TICK_S)
 		worst = maxf(worst, maxf(one.physics.stall_left, one.physics.stall_right))
 	assert_float(worst).is_greater(0.5)
+
+
+## M8-106: below the ceiling the airframe shakes while it still climbs, and is quiet in level flight.
+func test_level_flight_at_the_ceiling_is_quiet() -> void:
+	assert_float(HighAir.buffet(1.0, 20.0)).is_equal_approx(HighAir.BUFFET, 0.0001)
+	assert_float(HighAir.buffet(1.0, 1.0)).is_equal(0.0)
+	assert_float(HighAir.buffet(0.5, -5.0)).is_equal(0.0)
+	assert_float(HighAir.buffet(0.0, 50.0)).is_equal(0.0)

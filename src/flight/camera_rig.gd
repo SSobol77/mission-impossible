@@ -34,12 +34,19 @@ const LEVEL_RATE: float = 3.5
 const LEAN_DEG: float = 14.0
 const GROUND_GAP: float = 1.5
 ## BEHIND in the slim version on computers (M8-91), measured on the owner's pictures of 2026-12-30: the camera looks
-## Held by `CameraHands` (M8-91): the picture is narrow; the view is turned by degrees to the right (x) and up (y).
-## The horizon stays level, so a bank shows on the aircraft.
+## along the flight path. The horizon stays level, so a bank shows on the aircraft.
 const CHASE_SPANS: float = 1.8
 const CHASE_ELEVATION_DEG: float = 11.5
 const CHASE_PITCH_DEG: float = 1.5
 const CHASE_FOLLOW_S: float = 0.25
+## The same two angles on a path that climbs or dives (M8-106): the camera sinks and looks up, so that the sky above the
+## aircraft fills the picture, or rises and looks down on the land below it. The flight path itself, where the guns
+## point, stays at least a quarter of the picture away from its edge. SLOPES: slope of the path (degrees) without and
+## with all of it.
+const CLIMB_ANGLES: Vector2 = Vector2(5.5, -8.0)
+const DIVE_ANGLES: Vector2 = Vector2(17.0, 12.5)
+const SLOPES: Vector2 = Vector2(4.0, 35.0)
+const SLOPE_S: float = 0.5
 const SPAN_LEAST: float = 8.0
 ## In a roll the nose circles around the flight path (M8-94). The picture then looks along the path, so that the
 ## aircraft turns in front of a steady horizon: roll rate (deg/s) from which that begins and at which it does so
@@ -115,6 +122,8 @@ var _path: Basis = Basis.IDENTITY
 var _frame: Basis = Basis.IDENTITY
 ## Share of the flight path in the direction of the picture, 0 = along the nose.
 var _steady: float = 0.0
+## 1 = the picture of a climb, -1 = of a dive.
+var _slope: float = 0.0
 var _yaw_velocity: float = 0.0
 var _look: Vector3 = Vector3.ZERO
 var _look_velocity: Vector3 = Vector3.ZERO
@@ -216,6 +225,7 @@ func _process(delta: float) -> void:
 	pilot_blend = move_toward(pilot_blend, _wanted_pilot(), delta / view_change_time)
 	_zoom = lerpf(_zoom, 1.0 if is_zoomed else 0.0, 1.0 - exp(-delta / ZOOM_S))
 	_turned = _turned.lerp(look, 1.0 - exp(-delta / LOOK_S))
+	_slope = lerpf(_slope, slope_share(-_frame.z), 1.0 - exp(-delta / SLOPE_S))
 	_shake_time += delta
 	_feel_engine(delta)
 	trauma = maxf(trauma - shake_decay * delta, _buffet())
@@ -330,8 +340,9 @@ func _place(body: Transform3D) -> void:
 	var tilt: float = behind_pitch_deg
 	if _chases():
 		behind = _chase_distance()
-		elevation = CHASE_ELEVATION_DEG
-		tilt = CHASE_PITCH_DEG * (1.0 - _zoom)
+		var angles: Vector2 = _chase_angles()
+		elevation = angles.x
+		tilt = angles.y * (1.0 - _zoom)
 	behind += _feel.surge * SURGE_WAY * _shake_scale * behind / behind_distance
 	var distance: float = distance_for_height(target_pos.y)
 	var yaw_rad: float = deg_to_rad(yaw)
@@ -358,6 +369,20 @@ func _place(body: Transform3D) -> void:
 ## The view from behind is the one of the owner's pictures.
 func _chases() -> bool:
 	return not has_touch_controls and SlimBuild.has_new_flight()
+
+
+## Angle of the camera above the flight path and angle of the picture below it. Nothing of the climb or the dive is left
+## while the pilot aims or looks around.
+func _chase_angles() -> Vector2:
+	var share: float = _slope * (1.0 - _zoom) * maxf(cos(deg_to_rad(_turned.x)), 0.0)
+	var level: Vector2 = Vector2(CHASE_ELEVATION_DEG, CHASE_PITCH_DEG)
+	return level.lerp(CLIMB_ANGLES if share > 0.0 else DIVE_ANGLES, absf(share))
+
+
+## How much a path along `ahead` counts as a climb (to 1) or a dive (to -1).
+static func slope_share(ahead: Vector3) -> float:
+	var slope: float = rad_to_deg(asin(clampf(ahead.y, -1.0, 1.0)))
+	return signf(slope) * smoothstep(SLOPES.x, SLOPES.y, absf(slope))
 
 
 func _narrowing() -> float:

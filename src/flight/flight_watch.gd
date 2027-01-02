@@ -2,7 +2,7 @@
 ## Finds in a running flight what a pilot calls a shake or a dead stick (M8-105). Pure logic for `FlightRecorder`; every
 ## answer is a list of [what, how much]:
 ##   swing      the nose went up and down by itself: SWINGS turns of the pitch rate (size in deg/s) in SWING_S seconds
-##   no_answer  the stick was pulled or pushed for ANSWER_S and the nose still goes the other way (deg/s)
+##   no_answer  the stick was held pulled or pushed for ANSWER_S and the nose still goes the other way (deg/s)
 ##   stall      the airframe shakes because the flow separates (`AirframeDynamics.buffet`)
 ##   hitch      a frame took longer than HITCH_MS
 class_name FlightWatch
@@ -47,7 +47,9 @@ func tick(time: float, intent: ControlIntent, state: PackedFloat32Array, buffet:
 			_turns.remove_at(0)
 		if _turns.size() >= SWINGS:
 			_tell(found, time, "swing", absf(rate))
-	var is_same: bool = absf(intent.pitch) > STICK and intent.pitch * _stick > 0.0
+	# A stick on its way back lets the nose come to rest.
+	var is_same: bool = absf(intent.pitch) > STICK and absf(intent.pitch) >= absf(_stick) - 0.001
+	is_same = is_same and intent.pitch * _stick > 0.0
 	_held_s = _held_s + delta if is_same else 0.0
 	_stick = intent.pitch
 	if _held_s > ANSWER_S and rate * signf(intent.pitch) < -WRONG_RATE:

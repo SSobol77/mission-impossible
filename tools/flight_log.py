@@ -28,6 +28,7 @@ class Log:
     ticks: list[dict[str, float]] = field(default_factory=list)
     frames: list[dict[str, float]] = field(default_factory=list)
     events: list[tuple[float, str, float]] = field(default_factory=list)
+    keys: list[tuple[float, str, bool]] = field(default_factory=list)
 
 
 def text_of(path: Path) -> str:
@@ -54,6 +55,8 @@ def parse(text: str) -> Log:
             names[kind] = cells[1:]
         elif kind == "E" and len(cells) == 4:
             log.events.append((float(cells[1]), cells[2], float(cells[3])))
+        elif kind == "K" and len(cells) == 4:
+            log.keys.append((float(cells[1]), cells[2], cells[3] == "1"))
         elif kind in names and len(cells) == len(names[kind]) + 1:
             row = dict(zip(names[kind], map(float, cells[1:])))
             (log.ticks if kind == "T" else log.frames).append(row)
@@ -115,6 +118,9 @@ def main(arguments: list[str] | None = None) -> int:
             print("\n".join(summary(log)))
         else:
             print("\n".join(table(log.ticks, options.begin, options.end, options.step)))
+            for time, action, is_on in log.keys:
+                if options.begin <= time <= options.end:
+                    print(f"{time:9.3f} key {action} {'down' if is_on else 'up'}")
     return 0
 
 

@@ -82,11 +82,15 @@
   stick switches it in flight and stores the choice; fingers on the other controls keep their hold. With touch controls
   the camera behind the aircraft is lower and further back, so that the aircraft stands above the status panel. The view
   changes the picture only: flight, aiming and replays are the same.
+- **Keys that hang (M8-106):** a screenshot or a window of the desktop takes the keyboard for a moment and the release of a key never arrives. The slim version on computers
+  then counts every key as released (`HeldKeys`); a key that is still down comes back with its repeat. Of two opposite keys the later one counts.
 - **View above the cockpit (M8-90):** the slim version on computers has a third view, `pilot`; the key goes behind → above → cockpit.
 - **Cameras after the owner's pictures (M8-91):** the slim version on computers; phones and the full version keep theirs.
   - *Behind:* the camera stands 1.8 spans of the drawn model away, 11.5° above it, and looks 1.5° below the flight path. Every aircraft fills a third of
     the width and hangs at 0.69 of the height, the gunsight is near the middle. The horizon stays level and the bank shows on the aircraft.
     Radio messages stand at the top.
+  - *Climb and dive (M8-106):* from a slope of 4° to one of 35° the camera sinks to 5.5° above the path and looks 8° up, so that the sky above the aircraft
+    fills the picture; in a dive it rises to 17° and looks 12.5° down on the land. It glides there in about half a second. Aiming (zoom) and looking aside take it back.
   - *Zoom:* held Shift, left trigger or button 12 of a flight stick narrows the picture from 50° to 18° (cockpit 60° to 22°).
   - *Look around:* held numpad 4 / 6 / 2 / 8 (left, right, back, up; 1 and 3 back over a shoulder) or Ctrl + mouse turns the view about the aircraft,
     or the pilot's head in the cockpit. Released, it returns. Mouse steering stands in the middle meanwhile. The view from above does not turn.

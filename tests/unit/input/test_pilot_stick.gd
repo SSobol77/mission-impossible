@@ -120,3 +120,39 @@ func test_the_key_goes_through_the_three_levels() -> void:
 	SlimBuild.forces_new_flight = false
 	assert_bool(FlightAssist.is_by_hand()).is_false()
 	Settings.set_value(&"controls", &"flight_assist", before)
+
+
+func _key(code: Key, is_pressed: bool) -> void:
+	var event: InputEventKey = InputEventKey.new()
+	event.physical_keycode = code
+	event.keycode = code
+	event.pressed = is_pressed
+	Input.parse_input_event(event)
+	Input.flush_buffered_events()
+
+
+## M8-106: a key that hangs, or a slow finger, must not make the opposite key dead.
+func test_of_two_opposite_keys_the_later_one_counts() -> void:
+	var stick: PilotStick = PilotStick.new()
+	var source: DeviceInputSource = DeviceInputSource.new()
+	source.set("_pilot", stick)
+	var intent: ControlIntent = ControlIntent.new()
+	for towards: float in [-1.0, 1.0]:
+		var first: Key = KEY_DOWN if towards < 0.0 else KEY_UP
+		var later: Key = KEY_UP if towards < 0.0 else KEY_DOWN
+		_key(first, true)
+		for i: int in 60:
+			intent = source.poll(DT)
+		assert_float(intent.pitch * towards).is_less(-0.5)
+		_key(later, true)
+		for i: int in 60:
+			intent = source.poll(DT)
+		assert_float(intent.pitch * towards).is_greater(0.5)
+		_key(later, false)
+		for i: int in 60:
+			intent = source.poll(DT)
+		assert_float(intent.pitch * towards).is_less(-0.5)
+		_key(first, false)
+		for i: int in 60:
+			intent = source.poll(DT)
+		assert_float(intent.pitch).is_equal_approx(0.0, 0.01)

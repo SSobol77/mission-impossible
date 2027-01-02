@@ -720,6 +720,7 @@
   "SIGHT_MISSILES": "РАКЕТЫ: НЕТ ЦЕЛИ",
   "SIGHT_MISSILES_LOCKING": "РАКЕТЫ: ЗАХВАТ %d%%",
   "SIGHT_MISSILES_LOCKED": "РАКЕТЫ: ЦЕЛЬ ЗАХВАЧЕНА",
+  "HUD_CEILING": "ПОТОЛОК САМОЛЁТА",
   "HUD_WARN_BOUNDS": "ВЕРНИТЕСЬ В ЗОНУ БОЯ",
   "HUD_WARN_LOW_HP": "МАЛО ПРОЧНОСТИ",
   "HUD_WARN_MISSILE": "РАКЕТА",

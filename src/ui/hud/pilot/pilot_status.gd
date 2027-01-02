@@ -82,7 +82,11 @@ func refresh() -> void:
 	if not is_equal_approx(ratio, health_bar.ratio):
 		health_bar.set_ratio(ratio)
 	var metres: float = aircraft.flight.position.y
-	_set_text(_band, tr("HUD_BAND") % HudBandGauge.band_name(aircraft.flight.effective_band()))
+	var is_at_top: bool = (
+		SlimBuild.has_new_flight() and HighAir.of(aircraft.definition).fade(aircraft.flight.position.y) > 0.0
+	)
+	var band: String = tr("HUD_BAND") % HudBandGauge.band_name(aircraft.flight.effective_band())
+	_set_text(_band, tr("HUD_CEILING") if is_at_top else band)
 	_set_text(_height, tr("HUD_HEIGHT") % (roundi(metres / 10.0) * 10))
 	_set_text(_speed, tr("HUD_SPEED") % (roundi(aircraft.flight.speed * KMH / 5.0) * 5))
 	var level: float = snappedf(HudBandGauge.level_of(metres, aircraft.flight.bands), 0.05)

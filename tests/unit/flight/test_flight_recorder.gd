@@ -42,6 +42,9 @@ func test_a_stick_without_an_answer_a_stall_and_a_slow_frame_are_found() -> void
 	var push: Callable = func(_t: float) -> float: return -0.6
 	assert_array(_found(push, func(_t: float) -> float: return 4.0, 1.0)).is_equal(["no_answer"])
 	assert_array(_found(push, func(_t: float) -> float: return -9.0, 1.0)).is_empty()
+	# A stick on its way back lets the nose come to rest (M8-106).
+	var back: Callable = func(t: float) -> float: return -maxf(1.0 - t, 0.0)
+	assert_array(_found(back, func(_t: float) -> float: return 4.0, 1.0)).is_empty()
 	var rest: Callable = func(_t: float) -> float: return 0.0
 	assert_array(_found(rest, rest, 1.0, 0.8)).is_equal(["stall"])
 	var watch: FlightWatch = FlightWatch.new()

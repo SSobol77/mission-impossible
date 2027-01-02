@@ -4,12 +4,12 @@
 ## `user://flight_logs`, nothing is sent anywhere. Reads only; the flight does not know it.
 ##
 ## Text in lines, unpacked with gzip: `#` facts about the build, `T` a tick (TICK), `F` a frame (FRAME), `E` something
-## that `FlightWatch` found (time, what, how much).
+## that `FlightWatch` found (time, what, how much), `K` a key of the flight or the keyboard itself (time, action, 1/0).
 class_name FlightRecorder
 extends Node
 
-## State of the physics that is logged: the work item that changed it last.
-const PHYSICS: String = "M8-105"
+## State of flight and controls that is logged: the work item that changed them last.
+const PHYSICS: String = "M8-106"
 const DIR: String = "user://flight_logs"
 const GROUP: StringName = &"flight_recorder"
 const TICK: String = (
@@ -17,6 +17,7 @@ const TICK: String = (
 	+ "pitch_deg,bank_deg,heading_deg,path_deg,pitch_rate,yaw_rate,roll_rate,aileron,elevator_deg,rudder,attack_deg,"
 	+ "slip_deg,stall_left,stall_right,load_g,buffet,x_m,z_m"
 )
+const KEY: String = "K,time_s,action,is_on"
 const FRAME: String = "F,time_s,frame_ms,camera_shake,aircraft_x_px,aircraft_y_px"
 ## Lines go to the disk this often, so that a crash loses little; a flight longer than PART_S goes on in a new file.
 const FLUSH_S: float = 1.0
@@ -88,6 +89,12 @@ func _process(delta: float) -> void:
 	_lines.append("F,%.3f,%.1f,%.3f,%.1f,%.1f" % [_time, delta * 1000.0, camera_rig.trauma, seen.x, seen.y])
 	for found: Array in _watch.frame(_time, delta):
 		_note(found)
+
+
+## What the keyboard did, from `HeldKeys`.
+func note_key(what: StringName, is_on: bool) -> void:
+	if _file != null:
+		_lines.append("K,%.3f,%s,%d" % [_time, what, int(is_on)])
 
 
 ## One tick as text, in the order of TICK.
@@ -191,6 +198,7 @@ func _begin() -> void:
 		_lines.append("# %s: %s" % [key, facts[key]])
 	_lines.append(TICK)
 	_lines.append(FRAME)
+	_lines.append(KEY)
 
 
 func _close() -> void:

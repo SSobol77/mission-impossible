@@ -24,6 +24,8 @@ const POWER_LOST: float = 0.85
 ## Shaking of the airframe there, as a share of the one in a full stall. The way of the camera grows with its square
 ## (`CameraRig`): a few centimetres, light but visible. At 0.3 the picture moved less than a pixel.
 const BUFFET: float = 0.8
+## Climb (m/s) without any and with all of it.
+const SHAKES: Vector2 = Vector2(2.0, 15.0)
 ## A climb may at most need this long for the rest of the way to the ceiling, s; faster ones are slowed at `BRAKE`
 ## (1/s).
 const LEVEL_OFF_S: float = 2.5
@@ -122,10 +124,11 @@ static func thrust_left(p_fade: float) -> float:
 	return 1.0 - POWER_LOST * p_fade
 
 
-## Shaking of the airframe there. The root makes the way of the camera grow evenly with the loss of power, so that the
-## shaking is felt from `fade_from` on.
-static func buffet(p_fade: float) -> float:
-	return BUFFET * sqrt(p_fade)
+## Shaking of the airframe that still climbs there with `climb` m/s: it tells the pilot that the height ends, and is
+## over as soon as the aircraft flies level (M8-106). The root makes the way of the camera grow evenly with the loss of
+## power, so that the shaking is felt from `fade_from` on.
+static func buffet(p_fade: float, climb: float) -> float:
+	return BUFFET * sqrt(p_fade) * smoothstep(SHAKES.x, SHAKES.y, climb)
 
 
 ## Downward acceleration (m/s², >= 0) of the air that no longer carries a climb of `climb` m/s.

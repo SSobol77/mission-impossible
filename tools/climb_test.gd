@@ -106,7 +106,9 @@ func run(from: float) -> void:
 	var stay: int = roundi(STAY_S / DT) if has_arrived else 0
 	for i: int in stay:
 		_tick()
-		end_shake = maxf(end_shake, _flights.physics.buffet())
+		# The shaking ends when the aircraft flies level (M8-106).
+		if i > stay / 2:
+			end_shake = maxf(end_shake, _flights.physics.buffet())
 	end_speed = _flights.flight.speed
 	end_height = _flights.flight.position.y
 
@@ -154,8 +156,8 @@ func errors() -> PackedStringArray:
 		out.append("shakes below %d m" % _air.fade_from)
 	if highest > _air.top + 0.01:
 		out.append("passes %d m" % _air.top)
-	if pilot != Pilot.RESTLESS and has_arrived and (end_shake < 0.05 or end_shake > HighAir.BUFFET + 0.05):
-		out.append("the shaking below the ceiling is %.2f" % end_shake)
+	if pilot != Pilot.RESTLESS and has_arrived and end_shake > 0.05:
+		out.append("the shaking in level flight below the ceiling is %.2f" % end_shake)
 	return out
 
 

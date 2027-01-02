@@ -160,6 +160,7 @@ var _ground_share: float = 1.0
 ## `HighAir`: how much faster the same pressure is here, and how far the climb has come to its end (0 .. 1).
 var _stretch: float = 1.0
 var _fade: float = 0.0
+var _rattle: float = 0.0
 ## Speeds, power and ceiling by height of this type.
 var _high: HighAir
 var _over_speed: float = 0.0
@@ -329,7 +330,7 @@ func is_stalled(_flight: FlightModel) -> bool:
 
 func buffet() -> float:
 	var warning: float = smoothstep(BUFFET_BEGIN, 1.0, absf(attack) / sizing.critical) * BUFFET_WARNING
-	return clampf(maxf(maxf(stall_left, stall_right) * 2.5, maxf(warning, HighAir.buffet(_fade))), 0.0, 1.0)
+	return clampf(maxf(maxf(stall_left, stall_right) * 2.5, maxf(warning, _rattle)), 0.0, 1.0)
 
 
 func air_over_ground(_flight: FlightModel) -> Vector3:
@@ -464,6 +465,7 @@ func _feel_air(flight: FlightModel) -> void:
 	_density = AirframeSizing.SEA_LEVEL_DENSITY if has_uniform_air else _high.density(place.y)
 	_stretch = 1.0 if has_uniform_air else _high.stretch(place.y)
 	_fade = _high.fade(place.y)
+	_rattle = HighAir.buffet(_fade, flight.vertical_speed + extra_climb)
 	plant.stretch = _stretch
 	plant.charge = 1.0 if has_uniform_air else _high.power(place.y)
 	var above: float = maxf(place.y - flight.surface_at(place.x, place.z) + FlightModel.BELLY, 0.5)
