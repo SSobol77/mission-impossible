@@ -39,14 +39,14 @@ const CHASE_SPANS: float = 1.8
 const CHASE_ELEVATION_DEG: float = 11.5
 const CHASE_PITCH_DEG: float = 1.5
 const CHASE_FOLLOW_S: float = 0.25
-## The same two angles on a path that climbs or dives (M8-106): the camera sinks and looks up, so that the sky above the
-## aircraft fills the picture, or rises and looks down on the land below it. The flight path itself, where the guns
-## point, stays at least a quarter of the picture away from its edge. SLOPES: slope of the path (degrees) without and
-## with all of it.
-const CLIMB_ANGLES: Vector2 = Vector2(5.5, -8.0)
-const DIVE_ANGLES: Vector2 = Vector2(17.0, 12.5)
-const SLOPES: Vector2 = Vector2(4.0, 35.0)
-const SLOPE_S: float = 0.5
+## The same two angles on a path that climbs or dives (M8-106, M8-107): the camera sinks and looks up, so that the sky
+## above the aircraft fills the picture, or rises and looks down on the land below it. The flight path itself, where the
+## guns point, stays below the compass and above the panels. SLOPES: slope of the path (degrees) without and with all of
+## it.
+const CLIMB_ANGLES: Vector2 = Vector2(4.5, -12.0)
+const DIVE_ANGLES: Vector2 = Vector2(12.5, 14.0)
+const SLOPES: Vector2 = Vector2(2.0, 20.0)
+const SLOPE_S: float = 0.3
 const SPAN_LEAST: float = 8.0
 ## In a roll the nose circles around the flight path (M8-94). The picture then looks along the path, so that the
 ## aircraft turns in front of a steady horizon: roll rate (deg/s) from which that begins and at which it does so
@@ -225,7 +225,7 @@ func _process(delta: float) -> void:
 	pilot_blend = move_toward(pilot_blend, _wanted_pilot(), delta / view_change_time)
 	_zoom = lerpf(_zoom, 1.0 if is_zoomed else 0.0, 1.0 - exp(-delta / ZOOM_S))
 	_turned = _turned.lerp(look, 1.0 - exp(-delta / LOOK_S))
-	_slope = lerpf(_slope, slope_share(-_frame.z), 1.0 - exp(-delta / SLOPE_S))
+	_slope = lerpf(_slope, slope_share(-_path.z, _path.y), 1.0 - exp(-delta / SLOPE_S))
 	_shake_time += delta
 	_feel_engine(delta)
 	trauma = maxf(trauma - shake_decay * delta, _buffet())
@@ -379,10 +379,11 @@ func _chase_angles() -> Vector2:
 	return level.lerp(CLIMB_ANGLES if share > 0.0 else DIVE_ANGLES, absf(share))
 
 
-## How much a path along `ahead` counts as a climb (to 1) or a dive (to -1).
-static func slope_share(ahead: Vector3) -> float:
+## How much a path along `ahead` counts as a climb (to 1) or a dive (to -1). Over the top of a loop, where the picture
+## with `up` at its top stands on its head, it counts as neither.
+static func slope_share(ahead: Vector3, up: Vector3) -> float:
 	var slope: float = rad_to_deg(asin(clampf(ahead.y, -1.0, 1.0)))
-	return signf(slope) * smoothstep(SLOPES.x, SLOPES.y, absf(slope))
+	return signf(slope) * smoothstep(SLOPES.x, SLOPES.y, absf(slope)) * smoothstep(-0.5, 0.5, up.y)
 
 
 func _narrowing() -> float:

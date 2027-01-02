@@ -89,8 +89,9 @@
   - *Behind:* the camera stands 1.8 spans of the drawn model away, 11.5° above it, and looks 1.5° below the flight path. Every aircraft fills a third of
     the width and hangs at 0.69 of the height, the gunsight is near the middle. The horizon stays level and the bank shows on the aircraft.
     Radio messages stand at the top.
-  - *Climb and dive (M8-106):* from a slope of 4° to one of 35° the camera sinks to 5.5° above the path and looks 8° up, so that the sky above the aircraft
-    fills the picture; in a dive it rises to 17° and looks 12.5° down on the land. It glides there in about half a second. Aiming (zoom) and looking aside take it back.
+  - *Climb and dive (M8-106, M8-107):* from a slope of 2° to one of 20° the camera sinks to 4.5° above the path and looks 12° up: the aircraft goes from 0.69 to 0.82 of the
+    height and the sky above it fills the picture. In a dive it rises to 12.5° and looks 14° down: the aircraft goes to 0.47 and the land below it shows. Time constant 0.3 s. On the back
+    (top of a loop) the usual picture stays. Aiming (zoom) and looking aside take it back.
   - *Zoom:* held Shift, left trigger or button 12 of a flight stick narrows the picture from 50° to 18° (cockpit 60° to 22°).
   - *Look around:* held numpad 4 / 6 / 2 / 8 (left, right, back, up; 1 and 3 back over a shoulder) or Ctrl + mouse turns the view about the aircraft,
     or the pilot's head in the cockpit. Released, it returns. Mouse steering stands in the middle meanwhile. The view from above does not turn.

@@ -1504,4 +1504,17 @@ Contract: docs/17-flight-physics.md §3.1, §11, docs/06-controls-ux.md. Slim ve
 - [x] Below the ceiling the aircraft shakes only while it climbs, and the screen says that the ceiling is reached (test, film).
 - [x] The camera behind the aircraft shows more sky in a climb and more land in a dive; the gunsight stays in the picture (test, film).
 - [x] The full version flies bit for bit as before (27 mission hashes).
+- [x] The owner flies it (2027-01-02 02:49 local: the camera moves too little in a dive and in a climb): see M8-107.
+
+## [M8-107] Slim version: a stronger move of the camera in a climb and a dive
+labels: type:bug, area:flight, prio:P1, size:S
+depends: M8-106
+
+**Scope:** Owner 2027-01-02 01:49 with 3 pictures: in a dive the picture is almost the one of level flight, in a climb the camera should move more too. Measured on the pictures: at 23° nose down the
+aircraft still hung at 0.70 of the height (level 0.69). The move was small, needed 35° and came late. Contract: docs/06-controls-ux.md. Slim version on computers only.
+
+**Acceptance criteria**
+- [x] From 20° on the aircraft stands at least an eighth of the picture lower in a climb and a fifth higher in a dive; the flight path stays between compass and panels (test, film).
+- [x] The move follows the nose, not the delayed picture; a loop has no jump (test, film).
+- [x] Full version and phones keep their cameras.
 - [ ] The owner flies it and accepts it.

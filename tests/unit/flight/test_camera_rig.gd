@@ -44,23 +44,46 @@ func test_distance_by_band_is_continuous() -> void:
 	assert_float(rig.distance_low).is_less(rig.distance_mid)
 
 
-## M8-106: the slope of the path moves the picture evenly and the same way up and down.
+## M8-106, M8-107: the slope of the path moves the picture evenly and the same way up and down.
 func test_the_share_of_a_climb_grows_with_the_slope() -> void:
 	var last: float = -1.0
-	for angle: int in range(-90, 91, 2):
-		var ahead: Vector3 = Vector3(0.0, sin(deg_to_rad(angle)), -cos(deg_to_rad(angle)))
-		var share: float = CameraRig.slope_share(ahead)
-		assert_float(share).is_between(last, minf(last + 0.11, 1.0))
-		assert_float(CameraRig.slope_share(Vector3(0.0, -ahead.y, ahead.z))).is_equal_approx(-share, 0.0001)
+	for angle: int in range(-60, 61):
+		var slope: float = deg_to_rad(angle)
+		var ahead: Vector3 = Vector3(0.0, sin(slope), -cos(slope))
+		var up: Vector3 = Vector3(0.0, cos(slope), sin(slope))
+		var share: float = CameraRig.slope_share(ahead, up)
+		assert_float(share).is_between(last - 0.0001, last + 0.1)
+		assert_float(CameraRig.slope_share(-ahead, up)).is_equal_approx(-share, 0.0001)
 		last = share
-	assert_float(CameraRig.slope_share(Vector3.FORWARD)).is_equal(0.0)
-	assert_float(last).is_equal(1.0)
+	assert_float(CameraRig.slope_share(Vector3.FORWARD, Vector3.UP)).is_equal(0.0)
+	assert_float(last).is_equal_approx(1.0, 0.0001)
 
 
-## The aircraft sinks in the picture of a climb and rises in the one of a dive, and the path stays visible.
+## Through a whole loop the picture has no jump, and on the back it is the usual one.
+func test_a_loop_moves_the_camera_without_a_jump() -> void:
+	var last: float = 0.0
+	for angle: int in 361:
+		var slope: float = deg_to_rad(angle)
+		var up: Vector3 = Vector3(0.0, cos(slope), sin(slope))
+		var share: float = CameraRig.slope_share(Vector3(0.0, sin(slope), -cos(slope)), up)
+		assert_float(absf(share - last)).is_less(0.1)
+		if absi(angle - 180) < 50:
+			assert_float(share).is_equal_approx(0.0, 0.0001)
+		last = share
+
+
+## Height in the picture (0 = top) of something this many degrees below its middle.
+func _height_of(angle_deg: float) -> float:
+	return 0.5 + tan(deg_to_rad(angle_deg)) / (2.0 * tan(deg_to_rad(25.0)))
+
+
+## The aircraft sinks in the picture of a climb and rises in the one of a dive by at least an eighth of its height, and
+## the flight path stays between compass and panels.
 func test_a_climb_shows_the_sky_and_a_dive_the_land() -> void:
-	var usual: float = CameraRig.CHASE_ELEVATION_DEG - CameraRig.CHASE_PITCH_DEG
-	assert_float(CameraRig.CLIMB_ANGLES.x - CameraRig.CLIMB_ANGLES.y).is_greater(usual + 2.0)
-	assert_float(CameraRig.DIVE_ANGLES.x - CameraRig.DIVE_ANGLES.y).is_less(usual - 4.0)
-	assert_float(absf(CameraRig.CLIMB_ANGLES.y)).is_less(12.6)
-	assert_float(absf(CameraRig.DIVE_ANGLES.y)).is_less(12.6)
+	var usual: float = _height_of(CameraRig.CHASE_ELEVATION_DEG - CameraRig.CHASE_PITCH_DEG)
+	var climb: float = _height_of(CameraRig.CLIMB_ANGLES.x - CameraRig.CLIMB_ANGLES.y)
+	var dive: float = _height_of(CameraRig.DIVE_ANGLES.x - CameraRig.DIVE_ANGLES.y)
+	assert_float(climb).is_between(usual + 0.125, 0.84)
+	assert_float(dive).is_less(usual - 0.2)
+	assert_float(_height_of(-CameraRig.DIVE_ANGLES.y)).is_greater(0.18)
+	assert_float(_height_of(-CameraRig.CLIMB_ANGLES.y)).is_less(0.75)

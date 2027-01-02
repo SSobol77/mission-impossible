@@ -200,4 +200,8 @@ func test_in_a_roll_the_picture_looks_along_the_path_and_not_along_the_nose() ->
 	assert_float(turned).is_equal_approx(0.0, 1.0)
 	aircraft.flight.airframe.roll_rate = 0.0
 	_fly(rig, Vector3(10.0, course + 8.0, 0.0), 6.0)
-	assert_float(rig.camera.global_rotation_degrees.x).is_equal_approx(pitch + 10.0, 1.0)
+	# In a climb the camera looks further up than the nose (M8-107).
+	var share: float = CameraRig.slope_share(Vector3.FORWARD.rotated(Vector3.RIGHT, deg_to_rad(10.0)), Vector3.UP)
+	var further: float = (CameraRig.CHASE_PITCH_DEG - CameraRig.CLIMB_ANGLES.y) * share
+	assert_float(further).is_greater(4.0)
+	assert_float(rig.camera.global_rotation_degrees.x).is_equal_approx(pitch + 10.0 + further, 1.0)
