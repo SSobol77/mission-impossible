@@ -162,7 +162,9 @@
   directions of enemies and objectives and the distance to an objective. Left (M8-41): `HorizonDial` (artificial
   horizon: pitch and roll) and below it `AltimeterDial` (one turn = 1000 m). Lower edge, middle: `ThrustGauge` (airspeed that the throttle
   asks for as a share of the top speed, climb rate in m/s). In the slim version (M8-110, asked for by the owner) a third dial at the left takes its place, `EngineDial`
-  (power 0 to 100 %, revolutions, state of the engine with its key, `-` and `+` at the ends of the scale); the climb rate stands in the altimeter, and the middle of the lower edge is free. Lower right: `PilotSwitches`, the switch for the view (behind / above / cockpit) and the one for
+  (power 0 to 100 %, revolutions, state of the engine with its key, `-` and `+` at the ends of the scale); the climb rate stands in the altimeter, and the middle of the lower edge is free. Everything else of the aircraft stands in one column under
+  the radar there (M8-111): `PilotStatus` with HP, band, height and speed, then the plate of the weapons with the armed one, its key and every count, the camera plate while photographs are missing,
+  and autopilot beside view. The radar moves up a little when the column needs its place. Full version, lower right: `PilotSwitches`, the switch for the view (behind / above / cockpit) and the one for
   the weapon with its ammunition; on 4:3 screens they stand above the status panel. A click works while the pointer is free
   (mouse flight off), the keys always. Right: `MapScope`, the radar with north up, a photograph of the terrain
   (`MapPhoto`, one picture per flight, none headless) and the camera's field of view. Middle: gunsight with a pitch ladder and

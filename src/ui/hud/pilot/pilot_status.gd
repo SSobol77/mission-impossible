@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Glass status panel at the lower edge of the view behind the aircraft (M8-21): health, altitude band and height,
-## airspeed and weapons. Reads the aircraft ten times a second; labels change only with their rounded values.
+## airspeed and weapons. In the slim version (M8-111) it stands under the radar and gives the weapons away
+## (`become_slim`).
+## Reads the aircraft ten times a second; labels change only with their rounded values.
 class_name PilotStatus
 extends PanelContainer
 
@@ -67,6 +69,15 @@ func _ready() -> void:
 	column.add_child(ammo)
 	for node: Node in find_children("*", "Control", true, false):
 		(node as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+
+## Lower panel for the column under the radar: HP beside its bar, no weapons. Returns the weapons for another panel.
+func become_slim(width: float) -> HudAmmoPanel:
+	theme_type_variation = UiFlightTheme.GLASS
+	custom_minimum_size.x = width
+	health_bar.beside = true
+	ammo.get_parent().remove_child(ammo)
+	return ammo
 
 
 func _process(delta: float) -> void:

@@ -1566,4 +1566,19 @@ Contract: docs/06-controls-ux.md, docs/assets/14-ui.md. Slim version on computer
 - [x] The sight shows pipper, blast in perspective, coming impact points, time of fall and distance; red with a target inside the blast (film).
 - [x] With bombs armed the whole blast of the heavy bomber is in the picture from 70 to 200 m (test); other weapons, views and climbs keep their picture.
 - [x] The full version keeps its instruments and its sight (test) and flies bit for bit as before (27 mission hashes).
+- [x] The owner flies it (2027-01-02 14:13 local: no complaint; the right side under the radar shall be tidied too): see M8-111.
+
+## [M8-111] Slim version: one tidy column under the radar
+labels: type:feature, area:ui, prio:P2, size:S
+depends: M8-110
+
+**Scope:** Owner 2027-01-02 13:13: tidy up the right side under the radar as well: HP, speed and height there, the weapons moved to the weapon plate, so that there is more room.
+Contract: docs/06-controls-ux.md. Slim version on computers only.
+
+**Acceptance criteria**
+- [x] HP, band, height and speed stand in one panel under the radar, as wide as the radar (test).
+- [x] The weapon plate shows the armed weapon with its key and every weapon with its count; the armed one is lit (test).
+- [x] The corner beside the bomb sight is free: nothing stands between the left dials and the column (test).
+- [x] Nothing overlaps or leaves the screen on 16:9 and 4:3 in every language, with text at 1.5 in Polish, Russian and Chinese (layout audit).
+- [x] The full version and phones keep their panels (test).
 - [ ] The owner flies it and accepts it.

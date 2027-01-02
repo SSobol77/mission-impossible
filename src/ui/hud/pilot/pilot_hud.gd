@@ -23,6 +23,10 @@ const COLUMN_TOP: float = 300.0
 const STATUS_FROM_RIGHT: float = 256.0
 const CORNER_GAP: float = 12.0
 const EDGE_GAP: float = 14.0
+## Column under the radar in the slim version (M8-111): its width, and how much of the map the letters leave empty.
+const COLUMN_WIDTH: float = 384.0
+const MAP_EMPTY: float = 6.0
+const SCALE_STEP: float = 0.05
 ## Smaller ladder and narrower compass on a phone.
 const COMPACT_LINES: float = 0.6
 const COMPACT_COMPASS: float = 300.0
@@ -47,6 +51,8 @@ var compact: bool = false:
 var _photo: MapPhoto
 var _moving: MovingMapPhoto
 var _insets: Vector4 = Vector4.ZERO
+var _left_end: float = 0.0
+var _right_start: float = 0.0
 
 
 func _init() -> void:
@@ -62,6 +68,9 @@ func _choose_engine() -> void:
 	engine.visible = has_dial and not compact
 	gauge.visible = not has_dial and not compact
 	altimeter.with_climb = has_dial
+	if has_dial and switches.arms == null and status.is_node_ready():
+		switches.hold_arms(status.become_slim(COLUMN_WIDTH))
+		status.minimum_size_changed.connect(func() -> void: _place_corner(_insets))
 
 
 func _ready() -> void:
@@ -92,13 +101,15 @@ func bind(aircraft: Aircraft, contacts: HudContacts, camera: Camera3D, gunsight:
 	engine.refresh()
 	switches.refresh()
 	_photograph()
-	_place_dials(_insets)
+	place(_insets, _left_end, _right_start)
 
 
 ## Lays the instruments out. `insets` = safe margins (left, top, right, bottom); the compass takes the room between
 ## `left_end` and `right_start`, the panels at the top edge, and is hidden when they leave too little: then the
 ## arrows at the edges of the screen show the directions (`has_compass`).
 func place(insets: Vector4, left_end: float, right_start: float) -> void:
+	_left_end = left_end
+	_right_start = right_start
 	var middle: float = size.x * 0.5
 	var room: float = (minf(middle - left_end, right_start - middle) - EDGE_GAP) * 2.0
 	var small: bool = compact and UiScreenTheme.is_compact(size)
@@ -138,6 +149,9 @@ func _place_dials(insets: Vector4) -> void:
 func _place_corner(insets: Vector4) -> void:
 	var right: float = size.x - insets.z
 	var foot: float = size.y - insets.w
+	if switches.arms != null:
+		_place_column(insets)
+		return
 	var height: float = maxf(status.get_combined_minimum_size().y, PilotSwitch.FULL.y * 2.0 + PilotSwitches.GAP)
 	var room: float = right - STATUS_FROM_RIGHT - PilotStatus.WIDTH - CORNER_GAP - size.x * 0.5
 	var is_wide: bool = room * 2.0 >= ThrustGauge.NARROWEST
@@ -161,6 +175,24 @@ func _place_corner(insets: Vector4) -> void:
 	status.offset_left = status.offset_right - PilotStatus.WIDTH
 	status.offset_bottom = -insets.w
 	status.offset_top = status.offset_bottom
+
+
+## Slim version: HP, speed and height under the radar, below them the weapons and the other switches. The radar moves up
+## when the column needs its place.
+func _place_column(insets: Vector4) -> void:
+	switches.arrange_column(COLUMN_WIDTH)
+	var left: float = size.x - insets.z - CORNER_GAP - COLUMN_WIDTH
+	switches.position = Vector2(left, size.y - insets.w - CORNER_GAP - switches.size.y)
+	# Enlarged text needs more than the width of the column. In steps, so that a changing number does not stir the panel.
+	var needed: Vector2 = status.get_combined_minimum_size()
+	var share: float = minf(floorf(COLUMN_WIDTH / needed.x / SCALE_STEP + 0.01) * SCALE_STEP, 1.0)
+	var tall: float = needed.y * share
+	status.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	status.scale = Vector2.ONE * share
+	status.size = Vector2(COLUMN_WIDTH / share, needed.y)
+	status.position = Vector2(left, switches.position.y - PilotSwitches.GAP - tall)
+	var usual: float = size.y * MAP_MIDDLE - map.size.y * 0.5
+	map.position.y = minf(usual, status.position.y + MAP_EMPTY - map.size.y)
 
 
 ## Rectangles at the edges of the screen that the arrows to targets keep clear of.

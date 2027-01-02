@@ -24,6 +24,12 @@ const TRAIL_RATE: float = 0.6
 
 ## False: no frame and a small caption, for a glass panel; set before the bar enters the tree.
 var framed: bool = true
+## The caption always stands beside the bar, which saves height (M8-111).
+var beside: bool = false:
+	set(value):
+		beside = value
+		if _bar != null:
+			_arrange()
 var ratio: float = 1.0
 ## Where the trail of the last damage ends.
 var trail: float = 1.0
@@ -56,7 +62,7 @@ func _notification(what: int) -> void:
 
 
 func _arrange() -> void:
-	vertical = Accessibility.text_scale <= 1.0
+	vertical = Accessibility.text_scale <= 1.0 and not beside
 	var height: float = BAR_SIZE.y if framed else PLAIN_HEIGHT
 	_bar.custom_minimum_size = Vector2(BAR_SIZE.x if vertical else BAR_MIN_WIDTH_ROW, height)
 

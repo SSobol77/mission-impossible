@@ -1,8 +1,7 @@
 # SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## The switches at the lower right of a computer screen (M8-41): the flight assistant (M8-78) or the autopilot in its
-## place (M8-89), the camera view, and the
-## weapon that the fire button fires (`DeviceInputSource.armed`). The buttons of the second weapon and of the special
-## keep working as before.
+## place (M8-89), the camera view, and the weapon that the fire button fires
+## (`DeviceInputSource.armed`). The buttons of the second weapon and of the special keep working as before.
 ## A weapon that runs out hands the fire button back to the guns, and the switch skips empty ones (M8-74).
 ## While the mission needs photographs a third plate above them names the key of the camera (M8-64), which is no weapon.
 class_name PilotSwitches
@@ -14,6 +13,11 @@ signal resized_by_camera
 const GAP: float = 10.0
 const ASSIST_HEIGHT: float = 62.0
 const RATE_HZ: float = 10.0
+## Under the radar of the slim version (M8-111): height of the plate of the weapons, of its row with every weapon,
+## and of the other plates.
+const ARMS_HEIGHT: float = 104.0
+const ARMS_ROW: float = 42.0
+const LOW: float = 62.0
 const GUNS: Array[String] = ["icon_bullet", "HUD_GUNS"]
 ## Name of every view of the camera on its switch.
 const VIEW_TEXTS: Dictionary[CameraRig.View, String] = {
@@ -30,6 +34,9 @@ var view_switch: PilotSwitch = PilotSwitch.new(InputActions.VIEW, "TOUCH_VIEW")
 var weapon_switch: PilotSwitch = PilotSwitch.new(InputActions.WEAPON, "HUD_WEAPON")
 var assist_switch: PilotSwitch = PilotSwitch.new(InputActions.ASSIST, "HUD_ASSIST")
 var photo_plate: PilotSwitch = PilotSwitch.new(InputActions.PHOTO, "HUD_PHOTO")
+
+## Every weapon with its count, on the plate of the armed one; null = they stand elsewhere.
+var arms: HudAmmoPanel
 
 var _pictures: Dictionary[String, Texture2D] = {}
 var _since: float = 1.0
@@ -97,6 +104,37 @@ func arrange(stacked: bool, width: float) -> void:
 	weapon_switch.position = Vector2(0.0, top)
 	view_switch.position = Vector2(0.0, top + part.y + GAP) if stacked else Vector2(half + GAP, top)
 	size = Vector2(width, top + (part.y * 2.0 + GAP if stacked else part.y))
+
+
+## Takes the row with all weapons into the plate of the armed one.
+func hold_arms(row: HudAmmoPanel) -> void:
+	arms = row
+	add_child(arms)
+	arms.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	weapon_switch.foot = ARMS_ROW
+	for part: PilotSwitch in [assist_switch, view_switch]:
+		part.has_picture = false
+
+
+## Column of the slim version, `width` units wide: weapons, the camera while it is needed, autopilot beside the view.
+func arrange_column(width: float) -> void:
+	var half: float = (width - GAP) * 0.5
+	for part: PilotSwitch in _parts():
+		part.custom_minimum_size = Vector2(half, LOW)
+	weapon_switch.position = Vector2.ZERO
+	weapon_switch.size = Vector2(width, ARMS_HEIGHT)
+	arms.position = Vector2(PilotSwitch.PAD, ARMS_HEIGHT - ARMS_ROW)
+	arms.size = Vector2(width - PilotSwitch.PAD * 2.0, ARMS_ROW - 8.0)
+	var top: float = ARMS_HEIGHT + GAP
+	photo_plate.position = Vector2(0.0, top)
+	photo_plate.size = Vector2(width, LOW)
+	if photo_plate.visible:
+		top += LOW + GAP
+	assist_switch.position = Vector2(0.0, top)
+	assist_switch.size = Vector2(half, LOW)
+	view_switch.position = Vector2(half + GAP, top)
+	view_switch.size = Vector2(half, LOW)
+	size = Vector2(width, top + LOW)
 
 
 ## Weapons the aircraft carries, in the order of the switch.
@@ -216,6 +254,20 @@ func refresh() -> void:
 			var is_flares: bool = aircraft.definition.special_ability_id == Aircraft.FLARES_ABILITY
 			left = str(aircraft.flare_charges) if is_flares else ""
 	weapon_switch.show_choice(_picture(look[0]), ("%s %s" % [tr(look[1]), left]).strip_edges(), left == "0")
+	if arms != null:
+		arms.show_armed(_armed_entry())
+
+
+## Entry of the weapon row that the fire button fires; "" when it is none of them.
+func _armed_entry() -> StringName:
+	match armed():
+		DeviceInputSource.Weapon.GUNS:
+			return &"weapon_mg"
+		DeviceInputSource.Weapon.SPECIAL:
+			return &"weapon_flares" if aircraft.definition.special_ability_id == Aircraft.FLARES_ABILITY else &""
+	if aircraft.bomb_bay != null:
+		return &"weapon_bomb"
+	return &"weapon_missile_ir" if aircraft.missile_launcher != null else &""
 
 
 ## Scouts hold the key; the camera of other aircraft works by itself, only slower.

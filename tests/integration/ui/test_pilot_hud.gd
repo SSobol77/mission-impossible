@@ -6,6 +6,7 @@ extends GdUnitTestSuite
 const MISSION: String = "res://src/mission/mission_sandbox.tscn"
 const DOGFIGHT: String = "res://src/mission/dogfight_sandbox.tscn"
 const TEST_FLIGHT: String = "res://src/mission/test_flight.tscn"
+const BOMBER: String = "res://content/aircraft/blue_bomber_t1.tres"
 const FIGHTER: String = "res://content/aircraft/blue_fighter_t1.tres"
 
 var _sandbox: FlightSandbox
@@ -89,7 +90,7 @@ func test_second_button_names_the_weapon_and_counts_it() -> void:
 	menu.enable_touch(false)
 	var controls: TouchControls = menu.touch_controls
 	var aircraft: Aircraft = _sandbox.aircraft
-	aircraft.swap_definition(load("res://content/aircraft/blue_bomber_t1.tres") as AircraftDef)
+	aircraft.swap_definition(load(BOMBER) as AircraftDef)
 	controls._process(0.1)
 	assert_str(controls.label_key(TouchLayout.TouchButton.SECONDARY)).is_equal("TOUCH_BOMBS")
 	assert_str(controls.caption(TouchLayout.TouchButton.SECONDARY)).ends_with(" %d" % aircraft.bomb_bay.ammo_left)
@@ -238,6 +239,52 @@ func test_power_and_engine_of_the_segment_flight() -> void:
 	pilot.compact = true
 	assert_bool(engine.visible).is_false()
 	assert_bool(pilot.gauge.visible).is_false()
+
+
+## M8-111: HP, speed and height stand under the radar, every weapon with its count on the plate of the armed one, and
+## the corner beside the bomb sight is free.
+func test_slim_version_has_one_column_under_the_radar() -> void:
+	SlimBuild.forces_new_flight = true
+	_open(MISSION)
+	var pilot: PilotHud = _mission_hud().pilot_hud
+	var switches: PilotSwitches = pilot.switches
+	assert_object(switches.arms).is_same(pilot.status.ammo)
+	assert_object(pilot.status.ammo.get_parent()).is_same(switches)
+	var shown: bool = switches.photo_plate.visible
+	for with_photo: bool in [false, true]:
+		switches.photo_plate.visible = with_photo
+		for screen: Vector2 in [Vector2(2520, 1080), Vector2(1920, 1080), Vector2(1728, 1080), Vector2(1440, 1080)]:
+			pilot.set_anchors_preset(Control.PRESET_TOP_LEFT)
+			pilot.size = screen
+			pilot.place(Vector4.ZERO, 600.0, screen.x - 280.0)
+			var label: String = "%s, photo %s" % [screen, with_photo]
+			var radar: Rect2 = Rect2(pilot.map.position, pilot.map.size)
+			var status: Rect2 = Rect2(pilot.status.position, pilot.status.size)
+			var below: Rect2 = Rect2(switches.position, switches.size)
+			assert_float(radar.end.y).override_failure_message(label).is_less(status.position.y + 10.0)
+			assert_float(status.end.y).override_failure_message(label).is_less(below.position.y)
+			assert_float(below.end.y).override_failure_message(label).is_less(screen.y)
+			assert_float(status.position.x).is_equal_approx(below.position.x, 0.5)
+			# The blast of a bomb is some 400 units wide in the middle.
+			assert_float(below.position.x).override_failure_message(label).is_greater(screen.x * 0.5 + 300.0)
+	switches.photo_plate.visible = shown
+
+
+func test_slim_version_lights_the_armed_weapon_in_the_row() -> void:
+	SlimBuild.forces_new_flight = true
+	_open(TEST_FLIGHT)
+	var switches: PilotSwitches = (_sandbox.get_node(^"CombatHud") as CombatHud).pilot_hud.switches
+	var device: DeviceInputSource = auto_free(DeviceInputSource.new())
+	switches.source = func() -> InputSource: return device
+	_sandbox.aircraft.swap_definition(load(BOMBER) as AircraftDef)
+	device.arm(DeviceInputSource.Weapon.SECOND)
+	switches.refresh()
+	assert_float(switches.arms._groups[3].modulate.a).is_equal(1.0)
+	assert_float(switches.arms._groups[0].modulate.a).is_less(1.0)
+	device.arm(DeviceInputSource.Weapon.GUNS)
+	switches.refresh()
+	assert_float(switches.arms._groups[0].modulate.a).is_equal(1.0)
+	assert_float(switches.arms._groups[3].modulate.a).is_less(1.0)
 
 
 func test_the_engine_dial_reads_its_scale_from_end_to_end() -> void:
