@@ -1544,7 +1544,7 @@ options. Cause in the log: the pointer stood beside the middle of the screen and
 docs/17-flight-physics.md §4.6, §5, §11. Slim version on computers only.
 
 **Acceptance criteria**
-- [x] The mouse moves the stick from any place, also after a key was used (test, real pointer movements in the packaged game).
+- [x] The mouse moves the stick from any place, also after a key was used (test, real pointer movements in the window of the game).
 - [x] A mouse that lies still moves no control: the stick is back in the middle after a second (test).
 - [x] The mouse can be switched on and off in the settings and in the pause menu during a flight; off = no stick, wheel or buttons (test).
 - [x] Every aircraft climbs with a held pull at a quarter of the cruising power and does not sink (test, 15 aircraft).
