@@ -641,6 +641,7 @@
   "PAUSE_TITLE": "Пауза",
   "PAUSE_RESUME": "Продолжить",
   "PAUSE_RESTART": "Заново",
+  "PAUSE_FLIGHT_LOG": "Журнал полёта (папка)",
   "PAUSE_QUIT": "Покинуть миссию",
   "PAUSE_VOLUME": "Общая громкость",
   "PAUSE_CONFIRM": "Покинуть миссию?\nПрогресс этой миссии будет потерян.",

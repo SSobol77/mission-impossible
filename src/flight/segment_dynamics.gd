@@ -546,6 +546,8 @@ func _controls_for(flight: FlightModel, intent: ControlIntent, delta: float) -> 
 		if held > 0.0:
 			along = lerpf(along, lerpf(lerpf(_level_trim(flight, lasting), still.x, _roll.share), stop, way), held)
 		along -= intent.trim * TRIM_TRAVEL
+		if hands > 0.0 and intent.yaw == 0.0 and intent.pitch != 0.0:
+			along = _felt(along, clampf(intent.pitch, -1.0, 1.0) if is_alone else stick.y)
 		if stick.x == 0.0 and feet == 0.0:
 			aileron = wings
 		if feet == 0.0:
@@ -554,14 +556,14 @@ func _controls_for(flight: FlightModel, intent: ControlIntent, delta: float) -> 
 		return Vector3(aileron, clampf(along, _elevator_range.x, _elevator_range.y), feet * hand)
 	var level: float = cos(deg_to_rad(path_pitch(flight)))
 	var rest: float = _angle_for(level * GRAVITY, flight.speed)
-	var angle: float = _angle_of_stick(stick.y, rest, flight.speed)
+	var angle: float = HandFeel.angle_of_stick(stick.y, rest, sizing.critical * hand * hand)
 	var follow: float = clampf(slip * SLIP_GAIN + stick.x * AILERON_TO_RUDDER, -1.0, 1.0) * (1.0 - absf(feet))
 	if is_stalled(flight):
 		follow = 0.0
 	var elevator: float = _elevator_for(angle, level, flight.speed)
 	# The last tenth of the stick moves the elevator to its stop: that holds a stall and a spin.
 	var stop: float = _elevator_for(sizing.critical, level, maxf(flight.speed, sizing.corner_speed * _stretch))
-	elevator = lerpf(elevator, minf(stop * STOP_LOAD * hand * hand, elevator), _over(stick.y))
+	elevator = lerpf(elevator, minf(stop * STOP_LOAD * hand * hand, elevator), HandFeel.over(stick.y))
 	return Vector3(aileron, elevator, (feet + follow) * hand)
 
 
@@ -586,9 +588,31 @@ func _level_trim(flight: FlightModel, lasting: Vector4) -> float:
 ## Elevator (x) and rudder (y) that keep the nose where it was while the aircraft rolls (M8-95).
 func _hold_nose() -> Vector2:
 	_sum_forces((_air - _gust) * _basis, 0.0)
+	return _roll.hold(_basis, _air, _rates, attack, _moment, _controls, _tail_power(), sizing)
+
+
+## Dynamic pressure at the tail times its arm.
+func _tail_power() -> float:
 	var wash: float = maxf(-(_air * _basis).z, 5.0) + plant.slipstream() * _shape.slipstream_share
-	var tail: float = 0.5 * _density * wash * wash * _shape.tail_arm
-	return _roll.hold(_basis, _air, _rates, attack, _moment, _controls, tail, sizing)
+	return 0.5 * _density * wash * wash * _shape.tail_arm
+
+
+## Turn of the path (rad/s, world, + = to the left) by the lift of `_sum_forces`.
+func _turn_to_side() -> float:
+	return _air.cross(_basis.y * _force.y).y / (sizing.mass * maxf(_air.length_squared(), 25.0))
+
+
+## Elevator of a stick at `pull`: `HandFeel` keeps the wing below its edge and lets a push work at once.
+func _felt(along: float, pull: float) -> float:
+	_sum_forces((_air - _gust) * _basis, 0.0)
+	var power_of: float = _tail_power() * sizing.tail_lift * sizing.elevator
+	var gain: float = AttitudeHold.gain_for(Vector3.ONE * power_of / sizing.inertia.x * _control_rate.y).x
+	var per_rate: float = -gain * sizing.inertia.x / power_of
+	var holds: float = _controls.y - (_rates.cross(sizing.inertia * _rates).x - _moment.x) / power_of
+	holds -= _rates.x * per_rate
+	var bend: float = (_force.y / sizing.mass - GRAVITY * _basis.y.y) / maxf(_air.length(), 5.0)
+	var level: float = _turn_to_side() * _basis.x.y
+	return HandFeel.elevator(along, pull, attack / sizing.critical, sizing.critical, bend, level, holds, per_rate)
 
 
 ## The controls while the pilot leaves them alone: `AttitudeHold` says how the body has to turn, the moments of air and
@@ -597,7 +621,7 @@ func _hold_attitude(flight: FlightModel, lasting: Vector4, delta: float) -> Vect
 	var flow: Vector3 = (_air - _gust) * _basis
 	_sum_forces(flow, 0.0)
 	var moment: Vector3 = _moment
-	var turn: float = _air.cross(_basis.y * _force.y).y / (sizing.mass * maxf(_air.length_squared(), 25.0))
+	var turn: float = _turn_to_side()
 	var speed: float = maxf(flight.speed, 1.0)
 	var path: float = deg_to_rad(path_pitch(flight))
 	var upright: float = _upright(cos(path))
@@ -614,8 +638,7 @@ func _hold_attitude(flight: FlightModel, lasting: Vector4, delta: float) -> Vect
 	_controls.x += AILERON_STEP
 	_sum_forces(flow, 0.0)
 	_controls.x -= AILERON_STEP
-	var wash: float = maxf(-flow.z, 5.0) + plant.slipstream() * _shape.slipstream_share
-	var tail: float = 0.5 * _density * wash * wash * _shape.tail_arm
+	var tail: float = _tail_power()
 	# Moments of the whole way of rudder and ailerons and of 1 rad of elevator.
 	var power_of: Vector3 = Vector3(
 		tail * sizing.tail_lift * sizing.elevator, tail * sizing.fin_lift * sizing.rudder, 0.0
@@ -654,21 +677,6 @@ func _hold_flight(flight: FlightModel, delta: float) -> Vector3:
 func _hand(speed: float) -> float:
 	var share: float = _firm_speed * _stretch / maxf(speed, 1.0)
 	return minf(share * share, 1.0)
-
-
-## Angle of attack (rad, from zero lift) that the stick asks for; 0 = trimmed flight.
-func _angle_of_stick(stick: float, rest: float, speed: float) -> float:
-	var hand: float = _hand(speed)
-	var critical: float = sizing.critical * hand * hand
-	var edge: float = maxf(critical * EDGE_ANGLE, rest)
-	if stick < 0.0:
-		return lerpf(rest, critical * PUSH_ANGLE, -stick)
-	return lerpf(rest, edge, minf(stick / BUFFET_STICK, 1.0))
-
-
-## Way of the stick behind the edge of the buffet, 0 .. 1.
-static func _over(stick: float) -> float:
-	return clampf((stick - BUFFET_STICK) / (1.0 - BUFFET_STICK), 0.0, 1.0)
 
 
 ## Angle that gives this lift (m/s²) at `speed`, never beyond the critical one. The raised nose lets the engine carry
@@ -747,7 +755,7 @@ func _fly_automatically(flight: FlightModel, turn: float, climb: float, feet: fl
 ## when the aircraft gets slower than its climbing speed. It dives gently, because the pull-out needs much height.
 func _wanted_climb(flight: FlightModel, stick: float, delta: float) -> float:
 	if autopilot.is_on:
-		return _climb_of_autopilot(flight)
+		return autopilot.lasting_climb(flight, plant, sizing, _density, _stretch)
 	var climb: float = super(flight, stick, delta)
 	if climb <= 0.0:
 		return maxf(climb, -flight.speed * STEEPEST_SINK)
@@ -756,20 +764,6 @@ func _wanted_climb(flight: FlightModel, stick: float, delta: float) -> float:
 	var best: float = lerpf(flight.def.min_speed, flight.def.cruise_speed, CLIMB_SPEED) * _stretch
 	var most: float = spare * speed / (sizing.mass * GRAVITY) * CLIMB_RESERVE + (speed - best) * CLIMB_PER_SPEED
 	return minf(climb, maxf(most, 0.0))
-
-
-## Speed goes before height: without the power for the climb, or with the engine off, the aircraft sinks as fast as it
-## has to and keeps its flying speed.
-func _climb_of_autopilot(flight: FlightModel) -> float:
-	var speed: float = maxf(flight.speed, 1.0)
-	var is_driven: bool = plant.is_running()
-	var push: float = plant.full_thrust(speed, _density) if is_driven else plant.thrust
-	var best: float = lerpf(flight.def.min_speed, flight.def.cruise_speed, CLIMB_SPEED) * _stretch
-	if is_driven:
-		best = minf(best, autopilot.speed * _stretch)
-	var most: float = (push - sizing.level_drag(speed / _stretch)) * speed / (sizing.mass * GRAVITY) * CLIMB_RESERVE
-	most += (speed - best) * CLIMB_PER_SPEED
-	return maxf(minf(autopilot.wanted_climb(flight), most), -speed * STEEPEST_SINK)
 
 
 ## Share of the weight that acts against the lift: 1 in level flight, 0 on edge, negative upside down. `level` = cosine

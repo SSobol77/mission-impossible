@@ -15,7 +15,7 @@ uniform vec3 ambient_light = vec3(0.4, 0.5, 0.65);
 uniform vec3 bounce_light = vec3(0.2, 0.2, 0.16);
 uniform float upper_coverage = 0.35;
 uniform float upper_height = 5200.0;
-// Height of the eye (m) and way of the upper clouds (m). Global, so that they change in every frame without working out
+// Height of the eye (m) and way of the upper clouds (m) less the place of the eye: who flies on comes closer to them. Global, so that they change in every frame without working out
 // the radiance map anew.
 global uniform vec3 sky_eye;
 

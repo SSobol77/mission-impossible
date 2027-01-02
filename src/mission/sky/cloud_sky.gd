@@ -113,11 +113,17 @@ func _process(delta: float) -> void:
 		return
 	var height: float = camera.global_position.y
 	# In every frame: in steps the upper clouds would jump while the aircraft climbs (M8-103).
-	RenderingServer.global_shader_parameter_set(&"sky_eye", Vector3(height, drift.x, drift.y))
+	RenderingServer.global_shader_parameter_set(&"sky_eye", sky_eye(camera.global_position, drift))
 	_light_scene(height)
 	if _draws:
 		_draw_clouds(camera)
 		_watch(delta)
+
+
+## Height of the eye, and the way of the upper clouds seen from it. Without its place on the ground they went along with
+## the aircraft, and nobody could ever reach them (M8-105).
+static func sky_eye(eye: Vector3, drifted: Vector2) -> Vector3:
+	return Vector3(eye.y, drifted.x - eye.x, drifted.y - eye.z)
 
 
 ## Light that the ground sends up: what sun and sky give it, less the shadows of the clouds, times its colour. Above

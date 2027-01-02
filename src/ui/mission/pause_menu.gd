@@ -23,6 +23,8 @@ var enabled: bool = true
 var resume_button: Button
 var restart_button: Button
 var settings_button: Button
+## Packs the flight log and shows its folder (M8-105); only where one is written.
+var log_button: Button
 var quit_button: Button
 var confirm_yes: Button
 var confirm_no: Button
@@ -72,6 +74,15 @@ func restart() -> void:
 func open_settings() -> void:
 	_show_panel(_settings)
 	settings_back.grab_focus(true)
+
+
+## The log up to now as one packed file, ready to be sent to whoever looks for a fault.
+func show_log() -> void:
+	var recorder: FlightRecorder = get_tree().get_first_node_in_group(FlightRecorder.GROUP) as FlightRecorder
+	if recorder != null:
+		recorder.finish()
+	DirAccess.make_dir_recursive_absolute(FlightRecorder.DIR)
+	OS.shell_show_in_file_manager(ProjectSettings.globalize_path(FlightRecorder.DIR), true)
 
 
 func ask_quit() -> void:
@@ -159,8 +170,10 @@ func _build_main() -> void:
 	resume_button = DialogButton.make("PAUSE_RESUME", resume, UiSounds.TAP, UiDialogTheme.GOLD_ROW, "play", "forward")
 	restart_button = DialogButton.make("PAUSE_RESTART", restart, UiSounds.TAP, UiDialogTheme.STEEL_ROW, "restart")
 	settings_button = DialogButton.make("MENU_SETTINGS", open_settings, UiSounds.TAP, UiDialogTheme.STEEL_ROW, "gear")
+	log_button = DialogButton.make("PAUSE_FLIGHT_LOG", show_log, UiSounds.TAP, UiDialogTheme.STEEL_ROW, "clipboard")
+	log_button.visible = SlimBuild.has_new_flight()
 	quit_button = DialogButton.make("PAUSE_QUIT", ask_quit, UiSounds.TAP, UiDialogTheme.DANGER_ROW, "leave", "warning")
-	var buttons: Array[Button] = [resume_button, restart_button, settings_button, quit_button]
+	var buttons: Array[Button] = [resume_button, restart_button, settings_button, log_button, quit_button]
 	for button: Button in buttons:
 		column.add_child(button)
 	var window: MenuWindow = _window("Main", "PAUSE_TITLE", column)

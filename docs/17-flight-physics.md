@@ -292,16 +292,39 @@ aircraft and holds them. `SegmentDynamics._hold_attitude` measures the moments o
 - **Stall:** the wing stays below 0.6 of the critical angle (0.85 just after a pull, over 2 s), ailerons move less near the critical angle, and in a stall all of it fades out.
 - **Trim wheel:** moves the held attitude by up to 6 deg. Pulls, pushes, turns with the stick and the loop are those of §4.1 to §4.5.
 - **Glide:** without an engine bank and course stay and the nose comes down as far as the speed needs, once, without the slow swing of speed and height (M8-104). Before, a bank of 4 deg turned the aircraft by 140 deg in 3 min.
-- **State:** the remembered attitude is no part of a snapshot; a restored flight remembers the attitude it has. Duels need the same build (`SEGMENT_REVISION` 10).
+- **State:** the remembered attitude is no part of a snapshot; a restored flight remembers the attitude it has. Duels need the same build (`SEGMENT_REVISION`, 11 since M8-105).
 
 Verification: `tests/unit/flight/test_attitude_hold.gd`: 30 aircraft after a pull, a push, a roll and both at once: nose, bank and course swing back by less than 0.7 deg, a bank stays within 1.5 deg;
 while the movement still stops, from the moment in which the key is let go, the nose comes back by less than 2 deg (3 deg out of a bank).
 
 The 530 cases of §9 are unchanged.
 
+### 4.8 What the hand feels (M8-105, owner report 2027-01-02 00:03)
+
+Owner: the aircraft shakes at some moments, and after a long climb a push is obeyed only at the second or third try. Both were true:
+
+- **Held pull.** The wing went over the critical angle about every 1.5 s, stalled, the nose dropped by several degrees and jumped up again, and the camera shook with the stall (80 % of the time of a held pull).
+- **Nod.** The relief of §4.5 took up to all of the pull within a second when the aircraft was short of speed: the nose dipped by 3 to 4 deg and came back. Found by the flight log (§11).
+- **Push.** The elevator that holds an attitude (§4.7) can stand further down than the one of a light push. The first push raised the nose by a degree.
+
+`HandFeel.elevator` corrects the elevator of the stick while the pedals are free, with the moments measured by `SegmentDynamics._felt`. It moves only the elevator, within its travel and rate; no force is added.
+
+| Rule | Value |
+|---|---|
+| Edge: pull and push stop before the stall | 0.84 of the critical angle |
+| Answer of a push: the nose goes down at least with | 0.5 rad/s times the square of the stick; ends between 0.35 and 0.6 of the critical angle |
+| Answer of a pull: the nose rises at least with, below the edge | 0.07 rad/s times the stick |
+
+- **Stall, snap roll and spin** are still there: stick and pedals together switch both rules off. The bare airframe (`has_fixed_trim`) and the 530 cases do not know them.
+- **On its back** a push raises the nose towards the sky, as in every aircraft.
+- The shaking of §3.1 in the last metres below the ceiling stays.
+
+Verification: `tests/unit/flight/test_hand_feel.gd`, 30 aircraft: 12 s of held pull at full power with a shake below 0.15 and without a swing of the nose; four pushes after a climb each lower the nose within 0.3 s;
+pedals and pull still stall. 120 climbs of `tools/climb_report.gd` without a fault.
+
 Not a helper and still there: aim assist and automatic fire of the guns (own settings), the smoothing of keys, and the rule of the pull: the end of the way of every device
 pulls 62 % of the elevator (`ControlIntent.PULL_BY_HAND`), with the pedals pressed all of it. No device pushes back as a real stick does; without the rule every loop ends in a stall.
-A pull at cruising speed can still stall the wing.
+Since M8-105 the stick alone does not stall the wing (§4.8).
 
 The rest of this section describes the helpers for the time they are on.
 
@@ -436,3 +459,20 @@ range (`WeaponDef.reaches_up`), so the anti-aircraft guns of a Dogfight count on
 **The missions are not balanced for this.** `PROBE_ARGS="-- --slim" tools/run_mission_probes.sh`, 2026-12-29: the scripted pilot, made for the fast turns, wins 5 of the 23 probes that ran
 within the time (M01, M05, M07, M11, M16). Most others end at the time limit or lose what they should protect. The table of M8-84 (22 of 24 won) belonged to the fast
 turns and is void. Time limits, waves and the scripted pilot are to be set anew after the owner has accepted the physics; until then free flight, the training and Dogfight show the physics best.
+
+## 11. Flight log (M8-105)
+
+Owner 2027-01-02: a file is needed in which a fault of a flight can be found afterwards. `FlightRecorder` (child of `FlightSandbox`) writes one for every flight of the slim version on a computer; it only reads, so
+flights, replays and duels are the same with and without it. Nothing is sent anywhere.
+
+- **Place:** `user://flight_logs/flight_<date>-<time>_<aircraft>.csv.gz`, on Linux `~/.local/share/godot/app_userdata/Sky Clans Lite/flight_logs/`. Pause menu, **Flight log (folder)**: ends the file, packs it and
+  opens the folder; the flight goes on in a new file. The newest 12 files stay, a file holds at most 10 minutes. About 0.2 MB for a minute of flight.
+- **Lines:** `#` facts (version, system, graphics card, quality, aircraft), `T` every tick (stick, controls, attitude, rates, angles, stall, load, speed, height, place), `F` every frame (time of the frame, shake of the
+  camera, place of the aircraft on the screen), `E` what `FlightWatch` found.
+- **Found by itself:** `swing` (nose goes up and down under a stick that does not move), `no_answer` (nose goes against the stick for 0.3 s; on its back a push does so rightly), `stall`, `hitch` (frame above 50 ms).
+- **Failure modes:** a crash leaves the plain `.csv` with at most the last second missing; a disk that cannot be written gives one warning and no log. Long parts are packed on a worker thread.
+
+```
+python3 tools/flight_log.py flight_*.csv.gz                       # facts, frame times, everything found with height, speed, stick
+python3 tools/flight_log.py flight_x.csv.gz --from 170 --to 176   # the ticks of a span
+```

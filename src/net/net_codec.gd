@@ -25,8 +25,9 @@ const BLOWN_WING: int = 0x10
 ## 7 = every aircraft has its own ceiling and speed, and duels begin high up (M8-101),
 ## 8 = the game helps in a climb, and the flying area is 120 x 120 km (M8-102),
 ## 9 = the aircraft stays in the attitude in which the stick is let go (M8-103),
-## 10 = height follows the path alone, and glides are steady and shorter (M8-104).
-const SEGMENT_REVISION: int = 10
+## 10 = height follows the path alone, and glides are steady and shorter (M8-104),
+## 11 = a held pull stops before the stall and a push works at once (M8-105).
+const SEGMENT_REVISION: int = 11
 const HEADER_BYTES: int = 8
 
 

@@ -99,3 +99,19 @@ func wanted_climb(flight: FlightModel) -> float:
 static func lowest_ahead(flight: FlightModel, seconds: float) -> float:
 	var lowest: float = flight.bands.height_of(AltitudeBand.Band.LOW) * 0.5
 	return maxf(lowest, flight.floor_ahead(seconds)) if flight.terrain != null else lowest
+
+
+## Speed goes before height: without the power for the climb, or with the engine off, the aircraft sinks as fast as it
+## has to and keeps its flying speed. Climb rate (m/s) in air of this `density`; `stretch` = `HighAir.stretch`.
+func lasting_climb(
+	flight: FlightModel, plant: PowerPlant, sizing: AirframeSizing, density: float, stretch: float
+) -> float:
+	var at: float = maxf(flight.speed, 1.0)
+	var is_driven: bool = plant.is_running()
+	var push: float = plant.full_thrust(at, density) if is_driven else plant.thrust
+	var best: float = lerpf(flight.def.min_speed, flight.def.cruise_speed, SegmentDynamics.CLIMB_SPEED) * stretch
+	if is_driven:
+		best = minf(best, speed * stretch)
+	var most: float = (push - sizing.level_drag(at / stretch)) * at / (sizing.mass * AirframeSizing.GRAVITY)
+	most = most * SegmentDynamics.CLIMB_RESERVE + (at - best) * SegmentDynamics.CLIMB_PER_SPEED
+	return maxf(minf(wanted_climb(flight), most), -at * SegmentDynamics.STEEPEST_SINK)

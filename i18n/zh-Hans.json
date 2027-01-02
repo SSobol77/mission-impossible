@@ -641,6 +641,7 @@
   "PAUSE_TITLE": "已暂停",
   "PAUSE_RESUME": "继续",
   "PAUSE_RESTART": "重新开始",
+  "PAUSE_FLIGHT_LOG": "飞行日志（文件夹）",
   "PAUSE_QUIT": "退出任务",
   "PAUSE_VOLUME": "主音量",
   "PAUSE_CONFIRM": "退出任务？\n本次任务的进度将会丢失。",

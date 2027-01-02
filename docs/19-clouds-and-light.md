@@ -32,6 +32,8 @@ sky, clouds and ground send each other. Those are worked out here for open air. 
   clear air; a pilot can climb through the layer and on to 12 000 m.
 - The sky gets the height of the eye and the drift in every frame as global parameter `sky_eye` (M8-103). As parameters of the material they renew the radiance map, so they were sent every 60 m only, and in a
   climb the upper clouds stood still and jumped about once a second.
+- **The upper layer stands over the land (M8-105).** `sky_eye` held only the height of the eye, so the pattern flew along with the aircraft and nobody could ever reach those clouds. Now it holds the place too
+  (`CloudSky.sky_eye`), and within 450 m of their height a pale mist surrounds the eye where the map has a cloud (`upper_mist`).
 - Upper layer at 5200 m: thin. From below it is part of the sky, from above the shader of the lower clouds lays it over them and the ground (`upper_from_above`). Within 700 m it fades out, so an
   aircraft crosses it without an edge.
 - High up the sky turns dark blue, the pale air at the horizon thins out slowly, and clouds are seen up to 72 km (`WideAir`, docs/18 §8).

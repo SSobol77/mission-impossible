@@ -44,6 +44,15 @@ vec4 upper_from_above(sampler2D map, vec3 eye, vec3 ray, vec2 wind, float away) 
 	return vec4(colour, (1.0 - exp(-1.9 * veil)) * 0.8 * exp(-pow(there / 45000.0, 2.0)));
 }
 
+// Inside the sheet: a mist as thick as the cloud at the place of the eye, over whatever is `away` metres off.
+const float UPPER_MIST = 450.0;
+
+vec4 upper_mist(sampler2D map, vec3 eye, vec2 wind, float away) {
+	float inside = 1.0 - smoothstep(40.0, UPPER_MIST, abs(eye.y - upper_height));
+	float veil = upper_body(map, eye.xz - wind, upper_coverage) * inside;
+	return vec4(cloud_colour(0.7, 1.0), (1.0 - exp(-2.5 * veil)) * (1.0 - exp(-away / 400.0)) * 0.95);
+}
+
 // `over` in front of `under`; both as colour and cover.
 vec4 cloud_over(vec4 over, vec4 under) {
 	float cover = over.a + under.a * (1.0 - over.a);

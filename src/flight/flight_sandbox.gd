@@ -95,6 +95,9 @@ func _ready() -> void:
 	combat_session.player_respawned.connect(_on_player_respawned)
 	camera_rig.target = aircraft
 	camera_rig.snap()
+	var recorder: FlightRecorder = FlightRecorder.create(aircraft, camera_rig)
+	if recorder != null:
+		add_child(recorder)
 	if wide_land != null:
 		wide_land.prepare(aircraft.flight.position)
 		var forces: WideForces = WideForces.new()

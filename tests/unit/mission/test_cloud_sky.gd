@@ -140,3 +140,6 @@ func test_the_sky_follows_the_eye_in_every_frame() -> void:
 	var code: String = (load("res://assets/env/sky/env_neu_sky.gdshader") as Shader).code
 	assert_str(code).contains("global uniform vec3 sky_eye;")
 	assert_str(code).not_contains("uniform float eye_height")
+	# M8-105: and its place on the ground, or the clouds would fly along with the aircraft.
+	var here: Vector3 = CloudSky.sky_eye(Vector3(100.0, 900.0, 50.0), Vector2(7.0, 3.0))
+	assert_vector(here).is_equal(Vector3(900.0, -93.0, -47.0))

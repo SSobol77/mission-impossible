@@ -106,6 +106,7 @@ DUEL_MAP=0 DUEL_SECONDS=20 xvfb-run -a godot --rendering-driver opengl3 --fixed-
 godot --headless --path . -s tools/gen_flight_profiles.gd [-- --check]  # M8-84 real scale profiles of the slim version (content/flight/profiles) from tests/fixtures/flight; run after changing an airframe or a speed
 CAPTURE_FIGURE=loop CAPTURE_EVERY=60 CAPTURE_OUT=/tmp/loop.png xvfb-run -a godot --rendering-driver opengl3 --fixed-fps 60 --resolution 1280x720 --path . res://tools/capture_aerobatics.tscn -- --slim  # M8-86 contact sheet of a loop or a glide (CAPTURE_FIGURE=glide) in a running mission
 KEYS="1+Equal 6+Down" KEYS_SECONDS=24 godot --headless --fixed-fps 60 --path . res://tools/capture_keys.tscn -- --slim  # M8-87 a mission flown by real key events ("Down@75" waits for 75 m/s; KEYS_MISSION, KEYS_AIRCRAFT), prints speed, energy, angles, engine; with xvfb-run, --rendering-driver opengl3 and --write-movie a film
+python3 tools/flight_log.py LOG.csv.gz [--from S --to S]  # M8-105 reads a flight log of the slim version (pause menu, docs/17 §11): shakes, sticks without an answer, stalls, slow frames
 python3 tools/flight_qualify.py --all-aircraft --all-cases --legacy-drones --out build/reports/fdm  # M8-84 the 530 cases of the owner's flight specification (docs/17 §9)
 PROBE_ARGS="-- --slim" tools/run_mission_probes.sh  # the mission probes on the segment physics of the slim version
 python3 tools/duel_probe.py [--limit 25] [--seed 1] [--slim]   # M9-08 two headless games play a duel + rematch over ENet on 127.0.0.1; equal results, traffic budget (docs/12 §7)

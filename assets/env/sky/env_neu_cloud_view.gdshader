@@ -19,8 +19,8 @@ void vertex() {
 
 void fragment() {
 	vec4 seen = texture(cloud_picture, SCREEN_UV);
-	bool from_above = CAMERA_POSITION_WORLD.y > upper_height;
-	if (seen.a < 0.003 && !from_above) {
+	bool is_high = CAMERA_POSITION_WORLD.y > upper_height - UPPER_MIST;
+	if (seen.a < 0.003 && !is_high) {
 		discard;
 	}
 	seen.a = max(seen.a, 0.0001);
@@ -39,9 +39,10 @@ void fragment() {
 	vec3 ray = normalize((INV_VIEW_MATRIX * vec4(normalize(far_point.xyz / far_point.w), 0.0)).xyz);
 	float high = (CAMERA_POSITION_WORLD.y + ray.y * middle - cloud_base) / (cloud_top - cloud_base);
 	vec4 cloud = vec4(cloud_in_haze(cloud_colour(seen.r / seen.a, high), middle), clamp(seen.a * share, 0.0, 1.0));
-	if (from_above) {
+	if (is_high) {
 		float away = open_sky ? 1000000.0 : length(place);
 		cloud = cloud_over(upper_from_above(weather_map, CAMERA_POSITION_WORLD, ray, drift, away), cloud);
+		cloud = cloud_over(upper_mist(weather_map, CAMERA_POSITION_WORLD, drift, away), cloud);
 	}
 	ALBEDO = as_shown(cloud.rgb);
 	ALPHA = cloud.a;

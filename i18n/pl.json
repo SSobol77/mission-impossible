@@ -641,6 +641,7 @@
   "PAUSE_TITLE": "Pauza",
   "PAUSE_RESUME": "Wznów",
   "PAUSE_RESTART": "Od nowa",
+  "PAUSE_FLIGHT_LOG": "Dziennik lotu (folder)",
   "PAUSE_QUIT": "Opuść misję",
   "PAUSE_VOLUME": "Głośność ogólna",
   "PAUSE_CONFIRM": "Opuścić misję?\nPostęp w tej misji przepadnie.",

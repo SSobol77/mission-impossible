@@ -52,7 +52,11 @@ func test_levelled_out_of_a_climb_at_full_power_it_stays_level() -> void:
 		var height: float = rig.flight.position.y
 		rig.fly(FlightRig.manual(0.0, 0.0, 0.0, 1.0), 15.0)
 		var drift: float = absf(rig.flight.position.y - height)
-		assert_float(drift).override_failure_message("%s: %.1f m" % [rig.def.id, drift]).is_less(15.0)
+		(
+			assert_float(drift)
+			. override_failure_message("%s: %.1f m, %.1f deg" % [rig.def.id, drift, rig.flight.pitch])
+			. is_less(15.0)
+		)
 
 
 func test_too_slow_it_lowers_the_nose_and_does_not_stall() -> void:
@@ -65,7 +69,8 @@ func test_too_slow_it_lowers_the_nose_and_does_not_stall() -> void:
 		assert_float(rig.flight.position.y).override_failure_message(str(rig.def.id)).is_less(HEIGHT)
 
 
-## With the speed for a loop the pull is that of the bare airframe. Without it the pull becomes a climb (M8-101).
+## With the speed for a loop a pull turns the nose nearly as the bare airframe does. Without the speed it
+## becomes a climb (M8-101), and beyond the edge the wing is kept from the stall (M8-105, test_hand_feel.gd).
 func test_a_held_pull_is_that_of_the_airframe() -> void:
 	var free: Array[FlightRig] = _rigs()
 	var fixed: Array[FlightRig] = _rigs(true)
@@ -77,9 +82,9 @@ func test_a_held_pull_is_that_of_the_airframe() -> void:
 		# The height may grow faster (M8-104), the movement of the aircraft itself is the same.
 		var id: String = str(free[i].def.id)
 		var turned: float = rad_to_deg(free[i].physics._basis.z.angle_to(fixed[i].physics._basis.z))
-		assert_float(turned).override_failure_message("%s: %.2f deg" % [id, turned]).is_less(0.5)
+		assert_float(turned).override_failure_message("%s: %.2f deg" % [id, turned]).is_less(4.0)
 		var faster: float = free[i].flight.speed - fixed[i].flight.speed
-		assert_float(absf(faster)).override_failure_message("%s: %.2f m/s" % [id, faster]).is_less(0.5)
+		assert_float(absf(faster)).override_failure_message("%s: %.2f m/s" % [id, faster]).is_less(2.0)
 
 
 func test_the_trim_wheel_still_moves_the_nose() -> void:

@@ -49,8 +49,9 @@ void fragment() {
 		cloud.rgb = cloud_in_haze(cloud_colour(lit, over > 0.0 ? 0.9 : 0.35 - 0.3 * thick), away);
 		cloud.a = solid * mix(0.55, 0.96, thick) * smoothstep(20.0, 500.0, away) * smoothstep(1.0, 0.8, away / view_m);
 	}
-	if (CAMERA_POSITION_WORLD.y > upper_height) {
+	if (CAMERA_POSITION_WORLD.y > upper_height - UPPER_MIST) {
 		cloud = cloud_over(upper_from_above(weather_map, CAMERA_POSITION_WORLD, ray, drift, seen_m), cloud);
+		cloud = cloud_over(upper_mist(weather_map, CAMERA_POSITION_WORLD, drift, seen_m), cloud);
 	}
 	if (cloud.a < 0.004) {
 		discard;

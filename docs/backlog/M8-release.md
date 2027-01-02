@@ -1469,4 +1469,21 @@ came back with up to 5 g while the climb rate on the screen said nothing of it; 
 - [x] With the engine off all 30 aircraft glide straight, without a swing of speed or height, without a stall, and lose height 1.6 times as fast as the airframe alone (test).
 - [x] The loop from the start of the first mission works as before; nose and speed in a pull are those of the airframe (test).
 - [x] The 530 cases of the flight specification pass; a mission and its replay are equal; the full version flies bit for bit as before (27 mission hashes).
+- [x] The owner flies it (2027-01-02 00:03: shaking, a push that is not obeyed at once, a cloud that cannot be reached; asks for a log): see M8-105.
+
+## [M8-105] Slim version: no shaking, a push that works at once, clouds that can be reached, a flight log
+labels: type:bug, area:flight, prio:P1, size:M
+depends: M8-104
+
+**Scope:** Owner 2027-01-02 00:03 with 5 pictures: the aircraft shakes at some moments; after a long climb a push down is not obeyed at once; one of the clouds cannot be flown through; a log file is needed to
+find such faults. Measured: a held pull stalled the wing every 1.5 s, the relief of the pull made the nose nod, the held attitude stood against a light push, and the upper clouds flew along with the aircraft.
+Contract: docs/17-flight-physics.md §4.8, §11, docs/19-clouds-and-light.md §3. Slim version on computers only.
+
+**Acceptance criteria**
+- [x] 12 s of held pull at full power: no aircraft stalls, shakes or nods (test, 30 aircraft); stick and pedals together still stall the wing (test).
+- [x] Every push after a climb lowers the nose within 0.3 s (test, 30 aircraft).
+- [x] The loop from the start of the first mission stays on its axis; 120 climbs reach the ceiling without a fault; the 530 cases of the flight specification pass.
+- [x] The clouds at 5200 m stay over the land and can be flown through (film, test of the place of the eye).
+- [x] Every flight writes a packed log with stick, controls, movement and frame times; it finds swings, sticks without an answer, stalls and slow frames by itself (tests); the pause menu opens its folder.
+- [x] The full version flies bit for bit as before (27 mission hashes).
 - [ ] The owner flies it and accepts it.

@@ -641,6 +641,7 @@
   "PAUSE_TITLE": "Paused",
   "PAUSE_RESUME": "Resume",
   "PAUSE_RESTART": "Restart",
+  "PAUSE_FLIGHT_LOG": "Flight log (folder)",
   "PAUSE_QUIT": "Quit mission",
   "PAUSE_VOLUME": "Master volume",
   "PAUSE_CONFIRM": "Quit the mission?\nProgress in this mission is lost.",
