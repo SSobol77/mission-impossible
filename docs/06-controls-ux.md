@@ -30,8 +30,8 @@
 - **Autopilot in the slim version on computers (M8-89, docs/17 §4.1):** `E`, LB, button 4 of a flight stick or a click on the switch at the lower right, which says AUTOPILOT there instead of
   ASSISTANT. It takes over the present course, height and speed and holds them; the lit switch shows course and height. The first movement of stick, pedals, mouse or engine
   lever gives the aircraft back, with the engine at the power it had. A sound marks both moments. Weapons, targets and the camera work all the time.
-- **Engine in the slim version on computers (M8-86, docs/17 §3):** `+` / `-` = power 0 to 100 %, `I` = engine off and on (button 11 of a flight stick). The gauge shows power, state of the
-  engine and revolutions. Trim wheel on PageUp = nose down / PageDown = nose up. The end of the way of any device pulls 62 % of the elevator, with Z or X (rudder) all of it: that stalls the wing.
+- **Engine in the slim version on computers (M8-86, docs/17 §3):** `+` / `-` = power 0 to 100 %, `I` = engine off and on (button 11 of a flight stick). The `EngineDial` shows power,
+  state of the engine and revolutions. Trim wheel on PageUp = nose down / PageDown = nose up. The end of the way of any device pulls 62 % of the elevator, with Z or X (rudder) all of it: that stalls the wing.
 - **Three levels in the slim version on computers (M8-83, docs/17 §4):** E and the pause menu go through Arcade (the assistant), Assisted
   (automatic trim and feet, the wing can stall) and Simulation (trim wheel on PageUp = nose down / PageDown = nose up, own rudder).
   Keys pull to the edge of the stall; pull and rudder together stall the wing and start a spin. The aircraft shakes and the wind
@@ -92,6 +92,9 @@
   - *Climb and dive (M8-106, M8-107):* from a slope of 2° to one of 20° the camera sinks to 4.5° above the path and looks 12° up: the aircraft goes from 0.69 to 0.82 of the
     height and the sky above it fills the picture. In a dive it rises to 12.5° and looks 14° down: the aircraft goes to 0.47 and the land below it shows. Time constant 0.3 s. On the back
     (top of a loop) the usual picture stays. Aiming (zoom) and looking aside take it back.
+  - *Bombs (M8-110):* while bombs are armed and may be released, the picture looks down until the whole blast of a bomb released now lies in it: up to 30° more, the camera rises by
+    0.4 of that, time constant 0.45 s. In a slow heavy bomber at 70 m the aircraft goes from 0.69 to 0.59 of the height, at 200 m to 0.4. A climb, aiming, looking aside and the other views keep their picture. The
+    gunsight and its label are hidden when they would stand over the compass or a radio message. "Drop the bomb now", "bomb away", hit and miss stand beside the pipper.
   - *Zoom:* held Shift, left trigger or button 12 of a flight stick narrows the picture from 50° to 18° (cockpit 60° to 22°).
   - *Look around:* held numpad 4 / 6 / 2 / 8 (left, right, back, up; 1 and 3 back over a shoulder) or Ctrl + mouse turns the view about the aircraft,
     or the pilot's head in the cockpit. Released, it returns. Mouse steering stands in the middle meanwhile. The view from above does not turn.
@@ -158,7 +161,8 @@
   flight controls. From above the arrows at the edges stay beside the compass. Top edge: objectives and clock on glass panels, between them the compass (`CompassBand`, 120° wide) with the
   directions of enemies and objectives and the distance to an objective. Left (M8-41): `HorizonDial` (artificial
   horizon: pitch and roll) and below it `AltimeterDial` (one turn = 1000 m). Lower edge, middle: `ThrustGauge` (airspeed that the throttle
-  asks for as a share of the top speed, climb rate in m/s). Lower right: `PilotSwitches`, the switch for the view (behind / above / cockpit) and the one for
+  asks for as a share of the top speed, climb rate in m/s). In the slim version (M8-110, asked for by the owner) a third dial at the left takes its place, `EngineDial`
+  (power 0 to 100 %, revolutions, state of the engine with its key, `-` and `+` at the ends of the scale); the climb rate stands in the altimeter, and the middle of the lower edge is free. Lower right: `PilotSwitches`, the switch for the view (behind / above / cockpit) and the one for
   the weapon with its ammunition; on 4:3 screens they stand above the status panel. A click works while the pointer is free
   (mouse flight off), the keys always. Right: `MapScope`, the radar with north up, a photograph of the terrain
   (`MapPhoto`, one picture per flight, none headless) and the camera's field of view. Middle: gunsight with a pitch ladder and

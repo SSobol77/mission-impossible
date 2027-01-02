@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Instruments of a flight on a computer (M8-21, M8-41, after the owner's pictures): compass band, artificial horizon,
-## altimeter, engine power, round map, ladder and label at the gunsight, status panel, switches for view and weapon.
+## altimeter, engine power (a third dial with segment physics, M8-110), round map, ladder and label at the gunsight,
+## status panel, switches for view and weapon.
 ## The mission HUD and the HUD of the training flights own one each and add their own texts (objectives, clock, radio)
 ## on glass panels of the same kind.
 ## With touch controls on the screen (`compact`) the stick holds the radar and the lever shows the throttle: then only
@@ -15,6 +16,10 @@ const MAP_MIDDLE: float = 0.447
 const DIAL_LEFT: float = 12.0
 const DIALS_MIDDLE: float = 0.52
 const DIAL_GAP: float = 14.0
+## The column of three dials: distance from the lower edge, gap, height that stays free above it for the objectives.
+const COLUMN_FOOT: float = 10.0
+const COLUMN_GAP: float = 8.0
+const COLUMN_TOP: float = 300.0
 const STATUS_FROM_RIGHT: float = 256.0
 const CORNER_GAP: float = 12.0
 const EDGE_GAP: float = 14.0
@@ -26,6 +31,7 @@ var compass: CompassBand = CompassBand.new()
 var gauge: ThrustGauge = ThrustGauge.new()
 var horizon: HorizonDial = HorizonDial.new()
 var altimeter: AltimeterDial = AltimeterDial.new()
+var engine: EngineDial = EngineDial.new()
 var switches: PilotSwitches = PilotSwitches.new()
 var map: MapScope = MapScope.new()
 var sight_label: SightLabel = SightLabel.new()
@@ -33,8 +39,9 @@ var status: PilotStatus = PilotStatus.new()
 var compact: bool = false:
 	set(value):
 		compact = value
-		for part: Control in [gauge, horizon, altimeter, switches, map, status]:
+		for part: Control in [horizon, altimeter, switches, map, status]:
 			part.visible = not compact
+		_choose_engine()
 		sight_label.lines_scale = COMPACT_LINES if compact else 1.0
 
 var _photo: MapPhoto
@@ -45,8 +52,16 @@ var _insets: Vector4 = Vector4.ZERO
 func _init() -> void:
 	name = "PilotHud"
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	for part: Control in [compass, horizon, altimeter, gauge, map, sight_label, status, switches]:
+	for part: Control in [compass, horizon, altimeter, engine, gauge, map, sight_label, status, switches]:
 		add_child(part)
+
+
+## The engine has a dial of its own with segment physics, and the bar at the lower edge without.
+func _choose_engine() -> void:
+	var has_dial: bool = EngineDial.plant_of(engine.aircraft) != null
+	engine.visible = has_dial and not compact
+	gauge.visible = not has_dial and not compact
+	altimeter.with_climb = has_dial
 
 
 func _ready() -> void:
@@ -60,6 +75,8 @@ func bind(aircraft: Aircraft, contacts: HudContacts, camera: Camera3D, gunsight:
 	gauge.aircraft = aircraft
 	horizon.aircraft = aircraft
 	altimeter.aircraft = aircraft
+	engine.aircraft = aircraft
+	_choose_engine()
 	switches.aircraft = aircraft
 	switches.contacts = contacts
 	sight_label.armed = switches.armed_or_none
@@ -72,10 +89,10 @@ func bind(aircraft: Aircraft, contacts: HudContacts, camera: Camera3D, gunsight:
 	status.refresh()
 	horizon.refresh()
 	altimeter.refresh()
+	engine.refresh()
 	switches.refresh()
 	_photograph()
-	# The gauge is higher with the row of the engine.
-	_place_corner(_insets)
+	_place_dials(_insets)
 
 
 ## Lays the instruments out. `insets` = safe margins (left, top, right, bottom); the compass takes the room between
@@ -91,14 +108,29 @@ func place(insets: Vector4, left_end: float, right_start: float) -> void:
 	var width: float = clampf(room, narrowest, CompassBand.WIDEST)
 	compass.size = Vector2(width, CompassBand.HEIGHT)
 	compass.position = Vector2(middle - width * 0.5, insets.y)
-	horizon.size = horizon.custom_minimum_size
-	altimeter.size = altimeter.custom_minimum_size
-	horizon.position = Vector2(insets.x + DIAL_LEFT, size.y * DIALS_MIDDLE - DIAL_GAP * 0.5 - HorizonDial.SIDE)
-	altimeter.position = horizon.position + Vector2(0.0, HorizonDial.SIDE + DIAL_GAP)
+	_place_dials(insets)
 	map.size = map.custom_minimum_size
 	map.position = Vector2(size.x - insets.z - MAP_FROM_RIGHT, size.y * MAP_MIDDLE) - map.size * 0.5
 	_insets = insets
 	_place_corner(insets)
+
+
+## Left edge: two dials around the middle, or three above the lower edge, a little smaller when the screen is low.
+func _place_dials(insets: Vector4) -> void:
+	var at: Vector2 = Vector2(insets.x + DIAL_LEFT, size.y * DIALS_MIDDLE - DIAL_GAP * 0.5 - HorizonDial.SIDE)
+	var dials: Array[Control] = [horizon, altimeter, engine]
+	var gap: float = DIAL_GAP
+	var share: float = 1.0
+	if altimeter.with_climb:
+		gap = COLUMN_GAP
+		var foot: float = size.y - insets.w - COLUMN_FOOT
+		share = clampf((foot - insets.y - COLUMN_TOP - gap * 2.0) / (HorizonDial.SIDE * 3.0), 0.5, 1.0)
+		at.y = foot - gap * 2.0 - HorizonDial.SIDE * share * 3.0
+	for dial: Control in dials:
+		dial.size = dial.custom_minimum_size
+		dial.scale = Vector2.ONE * share
+		dial.position = at
+		at.y += HorizonDial.SIDE * share + gap
 
 
 ## Lower edge: engine power in the middle, status panel and switches at the right. On a narrow screen (4:3) the
@@ -120,7 +152,7 @@ func _place_corner(insets: Vector4) -> void:
 			right - CORNER_GAP - PilotStatus.WIDTH, foot - height - switches.size.y - CORNER_GAP
 		)
 	var width: float = clampf(room * 2.0, ThrustGauge.NARROWEST, ThrustGauge.WIDEST)
-	gauge.size = Vector2(width, gauge.height())
+	gauge.size = Vector2(width, ThrustGauge.HEIGHT)
 	gauge.position = Vector2((size.x - width) * 0.5, foot - gauge.size.y)
 	status.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 	status.grow_vertical = Control.GROW_DIRECTION_BEGIN
@@ -134,7 +166,10 @@ func _place_corner(insets: Vector4) -> void:
 ## Rectangles at the edges of the screen that the arrows to targets keep clear of.
 func panel_rects() -> Array[Rect2]:
 	var corner: Rect2 = status.get_global_rect().merge(switches.get_global_rect())
-	return [horizon.get_global_rect().merge(altimeter.get_global_rect()), gauge.get_global_rect(), corner]
+	var dials: Rect2 = horizon.get_global_rect().merge(altimeter.get_global_rect())
+	if engine.visible:
+		return [dials.merge(engine.get_global_rect()), corner]
+	return [dials, gauge.get_global_rect(), corner]
 
 
 ## Free width for a text box in the middle of the screen above the lower panels, `limit` at most.
@@ -153,7 +188,8 @@ func compass_rect() -> Rect2:
 
 ## CPU time of all instruments since the last call (HUD budget accounting).
 func take_draw_usec() -> int:
-	return compass.take_draw_usec() + gauge.take_draw_usec() + map.take_draw_usec() + sight_label.take_draw_usec()
+	var power: int = gauge.take_draw_usec() + engine.take_draw_usec()
+	return compass.take_draw_usec() + power + map.take_draw_usec() + sight_label.take_draw_usec()
 
 
 ## The terrain is photographed once, when the map is first shown.

@@ -210,20 +210,59 @@ func test_instruments_show_the_values_of_the_aircraft() -> void:
 	assert_float(ThrustGauge.bar_x(2.0, 400.0)).is_equal(400.0 - ThrustGauge.PAD)
 
 
+## M8-110: with segment physics the engine has the third dial at the left, and nothing stands in the middle of the
+## lower edge, where the bombs fall.
 func test_power_and_engine_of_the_segment_flight() -> void:
 	SlimBuild.forces_new_flight = true
 	_open(TEST_FLIGHT)
-	var gauge: ThrustGauge = (_sandbox.get_node(^"CombatHud") as CombatHud).pilot_hud.gauge
-	var plant: PowerPlant = _sandbox.aircraft.flight.airframe.power_plant()
-	_sandbox.aircraft.set_physics_process(false)
-	gauge.refresh()
-	assert_str(gauge.thrust_text()).starts_with("POWER")
-	assert_str(ThrustGauge.state_of(plant)).starts_with(tr("HUD_ENGINE_ON"))
+	var pilot: PilotHud = (_sandbox.get_node(^"CombatHud") as CombatHud).pilot_hud
+	var engine: EngineDial = pilot.engine
+	var aircraft: Aircraft = _sandbox.aircraft
+	var plant: PowerPlant = aircraft.flight.airframe.power_plant()
+	aircraft.set_physics_process(false)
+	assert_bool(engine.visible).is_true()
+	assert_bool(pilot.gauge.visible).is_false()
+	plant.power = 0.5
+	engine.refresh()
+	assert_str(engine.power_text()).is_equal("50 %")
+	assert_float(engine._hand.rotation).is_equal_approx(0.0, 0.01)
+	assert_str(engine.turns_text).ends_with("RPM")
+	assert_str(engine.state_text).starts_with(tr("HUD_ENGINE_ON"))
 	plant.toggle()
-	assert_str(ThrustGauge.state_of(plant)).starts_with(tr("HUD_ENGINE_OFF"))
+	assert_str(EngineDial.state_of(plant)).starts_with(tr("HUD_ENGINE_OFF"))
+	assert_that(EngineDial.lamp_of(plant)).is_equal(UiTheme.DANGER)
 	plant.toggle()
-	assert_str(ThrustGauge.state_of(plant)).starts_with(tr("HUD_ENGINE_START"))
-	assert_float(gauge.height()).is_greater(0.0)
+	assert_str(EngineDial.state_of(plant)).starts_with(tr("HUD_ENGINE_START"))
+	pilot.altimeter.refresh()
+	assert_str(pilot.altimeter.climb_text()).starts_with("CLIMB")
+	pilot.compact = true
+	assert_bool(engine.visible).is_false()
+	assert_bool(pilot.gauge.visible).is_false()
+
+
+func test_the_engine_dial_reads_its_scale_from_end_to_end() -> void:
+	assert_float(EngineDial.hand_angle(0.0)).is_equal_approx(deg_to_rad(-135.0), 0.001)
+	assert_float(EngineDial.hand_angle(1.0)).is_equal_approx(deg_to_rad(135.0), 0.001)
+	assert_float(EngineDial.hand_angle(7.0)).is_equal_approx(deg_to_rad(135.0), 0.001)
+
+
+func test_three_dials_fit_at_the_left_edge() -> void:
+	SlimBuild.forces_new_flight = true
+	_open(MISSION)
+	var pilot: PilotHud = _mission_hud().pilot_hud
+	await await_idle_frame()
+	for screen: Vector2 in [Vector2(2520, 1080), Vector2(1920, 1080), Vector2(1728, 1080), Vector2(1440, 1080)]:
+		pilot.set_anchors_preset(Control.PRESET_TOP_LEFT)
+		pilot.size = screen
+		pilot.place(Vector4.ZERO, 600.0, screen.x - 280.0)
+		var above: float = PilotHud.COLUMN_TOP - 1.0
+		for dial: Control in [pilot.horizon, pilot.altimeter, pilot.engine]:
+			var place: Rect2 = Rect2(dial.position, dial.size * dial.scale)
+			assert_float(place.position.y).is_greater(above)
+			assert_float(place.end.x).is_less(screen.x * 0.2)
+			above = place.end.y
+		assert_float(above).is_less(screen.y)
+		assert_float(pilot.horizon.scale.x).is_greater(0.9)
 
 
 func test_places_of_the_instruments_on_wide_and_narrow_screens() -> void:

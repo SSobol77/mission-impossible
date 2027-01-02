@@ -708,7 +708,7 @@
   "HUD_ALTITUDE": "WYSOKOŚĆ (m)",
   "HUD_HORIZON_MARK": "SH",
   "HUD_THRUST": "CIĄG: %d%%",
-  "HUD_POWER": "MOC: %d%%",
+  "HUD_FALL_TIME": "%.1f s",
   "HUD_RPM": "%d OBR/MIN",
   "HUD_ENGINE_ON": "SILNIK PRACUJE",
   "HUD_ENGINE_START": "ROZRUCH",

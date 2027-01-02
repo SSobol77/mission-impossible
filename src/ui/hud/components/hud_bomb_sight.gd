@@ -5,7 +5,9 @@
 ## "Bombs: LOW/MID only" shows; a refused release flashes it in the danger colour with
 ## SFX-UI-ERROR (`flash_band_warning`). Every press has a visible answer (M8-38): the ring is red with "Drop now"
 ## while a hostile ground target is inside the blast, a release and its hit or miss are reported in the middle of the
-## screen, and so is a press with empty racks. Presentation only; redrawn every frame.
+## screen, and so is a press with empty racks. The slim version on computers draws it as a `BombReticle`, and its camera
+## behind the aircraft keeps the impact point in the picture while bombs are armed (M8-110).
+## Presentation only; redrawn every frame.
 class_name HudBombSight
 extends Control
 
@@ -15,6 +17,10 @@ const TICK: float = 10.0
 const MESSAGE_S: float = 1.6
 ## Place of the messages, share of the view height: below the gunsight.
 const MESSAGE_Y: float = 0.46
+## Distance of a message from the pipper of the slim version.
+const MESSAGE_GAP: float = 46.0
+## Opacity of the lines while another weapon is armed.
+const RESTING: float = 0.45
 
 var aircraft: Aircraft
 var camera: Camera3D
@@ -26,9 +32,12 @@ var flash_left: float = 0.0
 ## A bomb released now would hit a hostile ground target.
 var on_target: bool = false
 var message_left: float = 0.0
+## Returns the weapon that the fire button fires (`DeviceInputSource.Weapon`), -1 = each has its own button.
+var armed: Callable = func() -> int: return -1
 
 var _caption: Label
 var _message: Label
+var _reticle: BombReticle
 
 
 func _ready() -> void:
@@ -37,6 +46,8 @@ func _ready() -> void:
 	_caption = _make_label()
 	_caption.text = tr(&"HUD_BOMBS_BAND")
 	_message = _make_label()
+	if SlimBuild.has_new_flight():
+		_reticle = BombReticle.new(get_theme_font(&"font", UiFlightTheme.VALUE))
 
 
 func _make_label() -> Label:
@@ -119,12 +130,32 @@ func _active() -> bool:
 	)
 
 
+## The place of the blast that is nearest to the aircraft and so the lowest in the picture.
+func _near_edge(impact: Vector2) -> Vector3:
+	var from: Vector2 = Vector2(aircraft.flight.position.x, aircraft.flight.position.z)
+	var place: Vector2 = impact.move_toward(from, aircraft.bomb_bay.weapon.blast_radius_m)
+	return Vector3(place.x, _ground_at(place), place.y)
+
+
+## Tells the camera of the flight to keep `at` in the picture, or not to care.
+func _guide_camera(at: Vector3) -> void:
+	var rig: CameraRig = camera.get_parent() as CameraRig if is_instance_valid(camera) else null
+	if rig != null:
+		rig.bomb_point = at
+
+
+func _is_armed() -> bool:
+	var weapon: int = armed.call()
+	return weapon < 0 or weapon == DeviceInputSource.Weapon.SECOND
+
+
 func _update_state() -> void:
 	on_screen = false
 	on_target = false
 	_show_message()
 	if not _active():
 		_caption.visible = false
+		_guide_camera(Vector3.INF)
 		return
 	release_allowed = aircraft.bomb_bay.can_release(aircraft.flight.effective_band())
 	var impact: Vector2 = aircraft.bomb_impact_preview()
@@ -133,11 +164,12 @@ func _update_state() -> void:
 		_message.text = tr(&"HUD_BOMB_NOW")
 		_message.modulate = UiTheme.DANGER
 		_message.visible = true
-		_place_message()
 	var world: Vector3 = Vector3(impact.x, _ground_at(impact), impact.y)
+	_guide_camera(_near_edge(impact) if release_allowed and _is_armed() else Vector3.INF)
 	if not camera.is_position_behind(world):
 		screen_point = camera.unproject_position(world)
 		on_screen = get_viewport_rect().has_point(screen_point)
+	_place_message()
 	_caption.visible = not release_allowed or flash_left > 0.0
 	if _caption.visible:
 		var anchor: Vector2 = screen_point if on_screen else get_viewport_rect().size * 0.5
@@ -155,6 +187,9 @@ func _place_message() -> void:
 	var view: Vector2 = get_viewport_rect().size
 	_message.reset_size()
 	_message.position = Vector2((view.x - _message.size.x) * 0.5, view.y * MESSAGE_Y)
+	# Beside the pipper, across from the numbers: in the middle the aircraft of the chase camera covers it.
+	if _reticle != null and on_screen:
+		_message.position = screen_point - Vector2(_message.size.x + MESSAGE_GAP, _message.size.y * 0.5)
 
 
 func _hits_something(impact: Vector2) -> bool:
@@ -178,9 +213,14 @@ func _ground_at(point: Vector2) -> float:
 
 
 func _draw() -> void:
-	if not _active() or not on_screen:
+	if not _active() or (not on_screen and _reticle == null):
 		return
 	var impact: Vector2 = aircraft.bomb_impact_preview()
+	if _reticle != null:
+		var tint: Color = UiFlightTheme.WHITE if release_allowed else UiTheme.TEXT_DIM
+		var strength: float = 1.0 if release_allowed and _is_armed() else RESTING
+		_reticle.draw(self, camera, aircraft, impact, UiTheme.DANGER if on_target else tint, strength)
+		return
 	var edge: Vector3 = Vector3(impact.x + aircraft.bomb_bay.weapon.blast_radius_m, _ground_at(impact), impact.y)
 	var radius: float = MIN_RING
 	if not camera.is_position_behind(edge):

@@ -708,7 +708,7 @@
   "HUD_ALTITUDE": "高度（米）",
   "HUD_HORIZON_MARK": "姿态",
   "HUD_THRUST": "推力：%d%%",
-  "HUD_POWER": "功率：%d%%",
+  "HUD_FALL_TIME": "%.1f 秒",
   "HUD_RPM": "%d 转/分",
   "HUD_ENGINE_ON": "发动机运转",
   "HUD_ENGINE_START": "正在启动",

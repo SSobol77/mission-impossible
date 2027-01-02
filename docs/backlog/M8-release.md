@@ -1550,4 +1550,20 @@ docs/17-flight-physics.md §4.6, §5, §11. Slim version on computers only.
 - [x] Every aircraft climbs with a held pull at a quarter of the cruising power and does not sink (test, 15 aircraft).
 - [x] The flight log tells when the mouse holds the stick (test).
 - [x] The 530 cases of the flight specification pass; the full version flies bit for bit as before (27 mission hashes).
+- [x] The owner flies it (2027-01-02 12:49 local: no complaint about bomber or mouse; the power gauge covers the bomb sight): see M8-110.
+
+## [M8-110] Slim version: round engine dial at the left, bomb sight like a head-up display
+labels: type:feature, area:ui, prio:P1, size:M
+depends: M8-109
+
+**Scope:** Owner 2027-01-02 11:49 with 2 pictures of a level bomb run in the heavy bomber at 70 and 130 m: the gauge of power and revolutions covers the bomb sight; make it round and put it third at the left.
+11:51: a more professional sight instead of a plain yellow circle. Measured: at 70 m the middle of the circle lay on the lower edge of the picture, so half of it was off screen even without the gauge.
+Contract: docs/06-controls-ux.md, docs/assets/14-ui.md. Slim version on computers only.
+
+**Acceptance criteria**
+- [x] Power, revolutions, state of the engine and the keys `-`, `+` and `I` stand on a round dial below the altimeter, the climb rate in the altimeter; the middle of the lower edge is free (test).
+- [x] The three dials fit on 16:9, 21:9 and 4:3 screens in every language, also with larger texts (layout audit, 80 screens).
+- [x] The sight shows pipper, blast in perspective, coming impact points, time of fall and distance; red with a target inside the blast (film).
+- [x] With bombs armed the whole blast of the heavy bomber is in the picture from 70 to 200 m (test); other weapons, views and climbs keep their picture.
+- [x] The full version keeps its instruments and its sight (test) and flies bit for bit as before (27 mission hashes).
 - [ ] The owner flies it and accepts it.

@@ -5,6 +5,7 @@
 # Usage: [LOCALES="en ru zh-Hans pseudo"] tools/probe_layout.sh [OUT_DIR]
 #   (screenshots + layout.jsonl; exit 1 on any issue). LOCALES (M7-08) repeats every shape per language
 #   tag of i18n/*.json or "pseudo" (pseudolocalised English, +35 % text); default "en".
+#   SLIM=1 (M8-110) shows the computer screens of the slim version instead: its instruments differ.
 #   TEXT_SCALE=1.5 (M7-09) runs every screen with the accessibility text scale.
 set -u
 OUT="${1:-build/layout}"
@@ -37,9 +38,10 @@ for profile in "${PROFILES[@]}"; do
   if [ -n "${TEXT_SCALE:-}" ]; then label="${label}_x${TEXT_SCALE}"; fi
   cut_env=()
   if [ "$cutout" != "-" ]; then cut_env=(PROBE_CUTOUT_PX="$cutout"); fi
+  if [ -n "${SLIM:-}" ] && [[ "$label" != computer_* ]]; then continue; fi
   touch=(--touch)
   shots="${PROBE_SHOTS:-}"
-  if [[ "$label" == computer_* ]]; then touch=(); shots="${shots:-$FLIGHT_SHOTS}"; fi
+  if [[ "$label" == computer_* ]]; then touch=(${SLIM:+--slim}); shots="${shots:-$FLIGHT_SHOTS}"; fi
   if [ -n "$shots" ]; then cut_env+=(PROBE_SHOTS="$shots"); fi
   log="$OUT/$label.log"
   env PROBE_LABEL="$label" PROBE_LOCALE="$locale" PROBE_TEXT_SCALE="${TEXT_SCALE:-}" PROBE_DP_HEIGHT="$dp" PROBE_SCREENSHOT_DIR="$OUT" "${cut_env[@]}" \

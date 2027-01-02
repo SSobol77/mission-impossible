@@ -48,6 +48,13 @@ const DIVE_ANGLES: Vector2 = Vector2(12.5, 14.0)
 const SLOPES: Vector2 = Vector2(2.0, 20.0)
 const SLOPE_S: float = 0.3
 const SPAN_LEAST: float = 8.0
+## With bombs armed (M8-110) the picture looks further down until the whole blast of a bomb released now lies in it: its
+## near edge stands at this share of the way from the middle of the picture to the lower edge. At most so many degrees,
+## with the camera rising by a share of them, and the time to get there. A climb keeps its own picture.
+const BOMB_EDGE: float = 0.94
+const BOMB_TILT_MOST: float = 30.0
+const BOMB_RISE: float = 0.4
+const BOMB_S: float = 0.45
 ## In a roll the nose circles around the flight path (M8-94). The picture then looks along the path, so that the
 ## aircraft turns in front of a steady horizon: roll rate (deg/s) from which that begins and at which it does so
 ## entirely, time to get there and the way back to the nose (s).
@@ -109,6 +116,8 @@ var pilot_blend: float = 0.0
 ## Held by `CameraHands` (M8-91): the picture is narrow, and the view is turned by degrees to the right (x) and up (y).
 var is_zoomed: bool = false
 var look: Vector2 = Vector2.ZERO
+## Place on the ground that has to stay in the picture behind the aircraft (set by the bomb sight), INF = none.
+var bomb_point: Vector3 = Vector3.INF
 
 ## The same as they are now: 0 .. 1, and degrees.
 var _zoom: float = 0.0
@@ -124,6 +133,8 @@ var _frame: Basis = Basis.IDENTITY
 var _steady: float = 0.0
 ## 1 = the picture of a climb, -1 = of a dive.
 var _slope: float = 0.0
+## Degrees that the picture looks further down for the bombs.
+var _bomb_tilt: float = 0.0
 var _yaw_velocity: float = 0.0
 var _look: Vector3 = Vector3.ZERO
 var _look_velocity: Vector3 = Vector3.ZERO
@@ -195,6 +206,7 @@ func snap() -> void:
 	_feel.reset()
 	_zoom = 0.0
 	_turned = Vector2.ZERO
+	_bomb_tilt = 0.0
 	_last_target_pos = xf.origin
 	_initialized = true
 	_jump_to_view()
@@ -226,6 +238,7 @@ func _process(delta: float) -> void:
 	_zoom = lerpf(_zoom, 1.0 if is_zoomed else 0.0, 1.0 - exp(-delta / ZOOM_S))
 	_turned = _turned.lerp(look, 1.0 - exp(-delta / LOOK_S))
 	_slope = lerpf(_slope, slope_share(-_path.z, _path.y), 1.0 - exp(-delta / SLOPE_S))
+	_bomb_tilt = lerpf(_bomb_tilt, _wanted_bomb_tilt(), 1.0 - exp(-delta / BOMB_S))
 	_shake_time += delta
 	_feel_engine(delta)
 	trauma = maxf(trauma - shake_decay * delta, _buffet())
@@ -371,9 +384,25 @@ func _chases() -> bool:
 	return not has_touch_controls and SlimBuild.has_new_flight()
 
 
+## How much further down than usual the picture has to look to show `bomb_point`, measured from where the camera is.
+func _wanted_bomb_tilt() -> float:
+	if view != View.BEHIND or not _chases() or not bomb_point.is_finite():
+		return 0.0
+	var to_point: Vector3 = (bomb_point - global_position) * _frame
+	var down: float = rad_to_deg(atan2(-to_point.y, maxf(-to_point.z, 0.0)))
+	var shown: float = rad_to_deg(atan(BOMB_EDGE * tan(deg_to_rad(_usual_fov * 0.5)))) + _path_angles().y
+	var is_upright: float = smoothstep(0.5, 0.9, _path.y.y)
+	return clampf(down - shown, 0.0, BOMB_TILT_MOST) * (1.0 - maxf(_slope, 0.0)) * is_upright
+
+
+func _chase_angles() -> Vector2:
+	var bombs: float = _bomb_tilt * (1.0 - _zoom) * maxf(cos(deg_to_rad(_turned.x)), 0.0)
+	return _path_angles() + Vector2(BOMB_RISE, 1.0) * bombs
+
+
 ## Angle of the camera above the flight path and angle of the picture below it. Nothing of the climb or the dive is left
 ## while the pilot aims or looks around.
-func _chase_angles() -> Vector2:
+func _path_angles() -> Vector2:
 	var share: float = _slope * (1.0 - _zoom) * maxf(cos(deg_to_rad(_turned.x)), 0.0)
 	var level: Vector2 = Vector2(CHASE_ELEVATION_DEG, CHASE_PITCH_DEG)
 	return level.lerp(CLIMB_ANGLES if share > 0.0 else DIVE_ANGLES, absf(share))

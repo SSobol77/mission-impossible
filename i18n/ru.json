@@ -708,7 +708,7 @@
   "HUD_ALTITUDE": "ВЫСОТА (м)",
   "HUD_HORIZON_MARK": "АГ",
   "HUD_THRUST": "ТЯГА: %d%%",
-  "HUD_POWER": "МОЩН.: %d%%",
+  "HUD_FALL_TIME": "%.1f с",
   "HUD_RPM": "%d ОБ/МИН",
   "HUD_ENGINE_ON": "ДВИГАТЕЛЬ ВКЛ",
   "HUD_ENGINE_START": "ЗАПУСК",

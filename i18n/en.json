@@ -708,7 +708,7 @@
   "HUD_ALTITUDE": "ALTITUDE (m)",
   "HUD_HORIZON_MARK": "ATT",
   "HUD_THRUST": "THRUST: %d%%",
-  "HUD_POWER": "POWER: %d%%",
+  "HUD_FALL_TIME": "%.1f s",
   "HUD_RPM": "%d RPM",
   "HUD_ENGINE_ON": "ENGINE ON",
   "HUD_ENGINE_START": "STARTING",
