@@ -45,6 +45,7 @@ func _ready() -> void:
 	camera.size = area.size.y
 	camera.near = 1.0
 	camera.far = HEIGHT_M + 1000.0
+	camera.cull_mask &= ~CloudSky.LAYER
 	camera.environment = _daylight()
 	add_child(camera)
 	var middle: Vector2 = area.get_center()

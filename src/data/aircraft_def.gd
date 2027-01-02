@@ -82,6 +82,10 @@ const MAX_TURN_FACTOR: float = 1.5
 @export_group("Physics")
 ## Roll rate at full ailerons for an aircraft with a pilot (`AirframeDynamics`).
 @export_range(10.0, 400.0, 1.0, "suffix:deg/s") var roll_rate: float = 150.0
+## Shape and engine for the segment physics (`SegmentDynamics`, M8-83); null = the point mass of `AirframeDynamics`.
+@export var airframe: AirframeDef
+## Real scale data for the level "Simulation" of that physics (M8-84); null = it flies the scale of the game too.
+@export var flight_profile: FlightProfileDef
 
 @export_group("Survivability")
 @export_range(1, 10000) var max_hp: int = 100
@@ -217,6 +221,16 @@ func validate() -> PackedStringArray:
 		for error: String in turret.validate():
 			errors.append("turret %s: %s" % [turret.id, error])
 	_validate_arms(errors)
+	if airframe != null:
+		for error: String in airframe.validate():
+			errors.append("airframe: " + error)
+	if flight_profile != null:
+		if is_drone or airframe == null:
+			errors.append("a flight_profile needs an airframe and no drone")
+		if flight_profile.aircraft_id != id:
+			errors.append("flight_profile belongs to %s" % flight_profile.aircraft_id)
+		for error: String in flight_profile.validate():
+			errors.append("flight_profile: " + error)
 	var seen: Dictionary[StringName, bool] = {}
 	for loadout: LoadoutDef in loadouts:
 		if loadout == null:

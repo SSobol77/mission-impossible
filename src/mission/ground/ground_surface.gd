@@ -64,6 +64,11 @@ func is_under_water(x: float, z: float, depth: float = 0.0) -> bool:
 	return not is_nan(water) and water - height_at(x, z) > depth
 
 
+## How vehicles stand along a lane.
+func bed_along(points: PackedVector3Array) -> LaneBed:
+	return LaneBed.along(points, self)
+
+
 ## How a vehicle stands at `at`, seen from above facing `forward`: the origin on the ground, tilted with the slope
 ## under its four corners. `half` = half of its track width and half of its length. `at` unchanged off the map.
 func pose(at: Vector3, forward: Vector3, half: Vector2) -> Transform3D:

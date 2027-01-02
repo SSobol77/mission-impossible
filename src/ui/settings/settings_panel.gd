@@ -22,7 +22,7 @@ const TABS: Array[Array] = [
 			[&"controls", &"ground_assist", "SET_GROUND_ASSIST", Kind.TOGGLE, []],
 			[&"controls", &"tilt_steering", "SET_TILT_STEERING", Kind.TOGGLE, []],
 			[&"controls", &"stick_smoothing", "SET_STICK_SMOOTHING", Kind.SLIDER, [0.0, 1.0, 0.05]],
-			[&"controls", &"flight_view", "SET_FLIGHT_VIEW", Kind.CHOICE, [&"behind", &"above"]],
+			[&"controls", &"flight_view", "SET_FLIGHT_VIEW", Kind.CHOICE, [&"behind", &"above", &"pilot"]],
 			[&"controls", &"joystick", "SET_JOYSTICK", Kind.TOGGLE, []],
 			[&"controls", &"joystick_layout", "SET_JOYSTICK_LAYOUT", Kind.CHOICE, [&"auto", &"stick", &"gamepad"]],
 			[&"controls", &"joystick_throttle", "SET_JOYSTICK_THROTTLE", Kind.CHOICE, [&"axis_3", &"axis_4", &"off"]],
@@ -71,6 +71,8 @@ const TABS: Array[Array] = [
 		],
 	],
 ]
+## Rows without effect while the slim version flies without helpers (M8-85).
+const FLIGHT_AIDS: Array[StringName] = [&"flight_assist", &"ground_assist"]
 ## Display text of choice values that are not numbers (translation keys).
 const CHOICE_TEXT: Dictionary = {
 	&"auto": "SET_VALUE_AUTO",
@@ -79,6 +81,7 @@ const CHOICE_TEXT: Dictionary = {
 	&"high": "SET_VALUE_HIGH",
 	&"behind": "SET_VALUE_BEHIND",
 	&"above": "SET_VALUE_ABOVE",
+	&"pilot": "SET_VALUE_PILOT",
 	&"stick": "SET_VALUE_STICK",
 	&"gamepad": "SET_VALUE_GAMEPAD",
 	&"axis_3": "SET_VALUE_AXIS_3",
@@ -138,6 +141,10 @@ static func all_rows() -> Array[Array]:
 				var filled: Array = row.duplicate()
 				filled[4] = language_options()
 				out.append(filled)
+			elif row[1] == &"flight_assist" and SlimBuild.has_new_flight():
+				var levels: Array = row.duplicate()
+				levels[4] = [&"auto", FlightAssist.ON, FlightAssist.OFF, FlightAssist.BY_HAND]
+				out.append(levels)
 			else:
 				out.append(row)
 	return out
@@ -224,9 +231,9 @@ func _build() -> void:
 		for row: Array in rows:
 			var line: Control = _row(_filled(row))
 			page.add_child(line)
-			line.visible = not (
-				(OS.has_feature("mobile") or OS.get_cmdline_user_args().has("--touch")) and row[1] in COMPUTER_ONLY
-			)
+			var is_touch: bool = OS.has_feature("mobile") or OS.get_cmdline_user_args().has("--touch")
+			var has_effect: bool = SlimBuild.has_flight_aids() or not row[1] in FLIGHT_AIDS
+			line.visible = has_effect and not (is_touch and row[1] in COMPUTER_ONLY)
 	var footer: HBoxContainer = UiKit.hbox()
 	box.add_child(footer)
 	back_button = DialogButton.make("CAMPAIGN_BACK", close, UiSounds.BACK, UiDialogTheme.PAGE_BUTTON, "back")
@@ -268,6 +275,8 @@ func _row(row: Array) -> Control:
 		Kind.SLIDER:
 			control = _slider(section, key, options)
 		_:
+			if key == &"flight_view":
+				options = options.filter(func(view: StringName) -> bool: return FlightView.offered().has(view))
 			control = _choice(section, key, text, options)
 	control.name = String(key)
 	control.custom_minimum_size.y = UiKit.TOUCH_TARGET if _compact or kind == Kind.SLIDER else ROW_HEIGHT
@@ -330,6 +339,8 @@ func _choice(section: StringName, key: StringName, text: String, options: Array)
 			# A language is always shown by its native name, never translated.
 			choice.add_item(Localization.display_name(tag))
 			choice.set_item_auto_translate_mode(choice.item_count - 1, Node.AUTO_TRANSLATE_MODE_DISABLED)
+		elif key == &"flight_assist" and SlimBuild.has_new_flight() and FlightAssist.LEVEL_NAMES.has(option):
+			choice.add_item(FlightAssist.LEVEL_NAMES[option])
 		else:
 			var item: String = CHOICE_TEXT.get(option, tag)
 			choice.add_item(item)

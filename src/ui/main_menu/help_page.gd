@@ -13,6 +13,10 @@ const PANELS: Array[Array] = [
 ## Panels for touch screens, and for computers.
 const TOUCH_PANELS: Array[Array] = [["touch", "HELP_TOUCH"]]
 const COMPUTER_PANELS: Array[Array] = [["gamepad", "HELP_JOYSTICK"], ["info", "HELP_MOUSE"]]
+## Texts for the flight without helpers.
+const REAL_TEXTS: Dictionary[String, String] = {
+	"HELP_KEYS": "HELP_KEYS_REAL", "HELP_PAD": "HELP_PAD_REAL", "HELP_JOYSTICK": "HELP_JOYSTICK_REAL"
+}
 const SEPARATOR: String = " • "
 const ICON_WIDTH: float = 62.0
 
@@ -34,6 +38,8 @@ func _build() -> void:
 	for entry: Array in panels:
 		var icon_name: String = entry[0]
 		var key: String = entry[1]
+		if REAL_TEXTS.has(key) and not SlimBuild.has_flight_aids():
+			key = REAL_TEXTS[key]
 		add_child(_help_panel(icon_name, tr(key)))
 	_add_footer(WIDTH)
 

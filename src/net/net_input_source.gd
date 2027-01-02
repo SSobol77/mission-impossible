@@ -86,6 +86,7 @@ func _consume() -> void:
 static func _drop_edges(repeated: ControlIntent) -> void:
 	repeated.altitude_request = 0
 	repeated.next_target = false
+	repeated.engine_switch = false
 
 
 ## Consumes `count` ticks at once without losing a button press, a change of the target or an altitude request.
@@ -96,6 +97,8 @@ func _skip(count: int) -> void:
 		intent.fire_secondary = intent.fire_secondary or before.fire_secondary
 		intent.special = intent.special or before.special
 		intent.next_target = intent.next_target or before.next_target
+		# Two presses cancel each other.
+		intent.engine_switch = intent.engine_switch != before.engine_switch
 		if intent.altitude_request == 0:
 			intent.altitude_request = before.altitude_request
 	skipped_ticks += count

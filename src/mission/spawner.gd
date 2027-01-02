@@ -125,6 +125,21 @@ func set_markers(markers: Dictionary[StringName, Node]) -> void:
 	_markers = markers
 
 
+## The markers in use, to add some while the mission runs (`WideForces`).
+func markers() -> Dictionary[StringName, Node]:
+	return _markers
+
+
+## Drops what is still due of all groups whose id begins with `prefix`.
+func cancel(prefix: String) -> void:
+	_requests.assign(
+		_requests.filter(func(req: SpawnRequest) -> bool: return not String(req.group.id).begins_with(prefix))
+	)
+	for id: StringName in _beds.keys():
+		if String(id).begins_with(prefix):
+			_beds.erase(id)
+
+
 func marker(marker_id: StringName) -> Node:
 	return _markers.get(marker_id, null)
 
@@ -406,13 +421,14 @@ func _bed_of(group: SpawnGroupDef) -> LaneBed:
 	if lane == null or (group.unit as GroundUnitDef).floats:
 		return null
 	if not _beds.has(group.patrol_marker):
-		_beds[group.patrol_marker] = LaneBed.along(lane.world_points(), surface)
+		_beds[group.patrol_marker] = surface.bed_along(lane.world_points()) if surface != null else null
 	return _beds[group.patrol_marker]
 
 
 ## Units of one marker stand apart: on a map with hills each has its own ground height.
 func _ground_height(at: Node3D, ground_pos: Vector2) -> float:
-	if projectile_pool == null or projectile_pool.relief == null:
+	var hills: TerrainFloorDef = projectile_pool.relief if projectile_pool != null else null
+	if hills == null or not hills.applies_at(ground_pos.x, ground_pos.y):
 		return at.global_position.y
 	return projectile_pool.relief.height_at(ground_pos.x, ground_pos.y)
 

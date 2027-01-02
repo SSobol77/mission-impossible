@@ -78,6 +78,7 @@ var _compact: bool:
 var _touch_controls: TouchControls
 ## Mouse of a flight on a computer.
 var _pointer: FlightPointer
+var _camera_hands: CameraHands
 var _root: Control
 var _host_list: VBoxContainer
 var _lobby_status: Label
@@ -102,7 +103,7 @@ func _ready() -> void:
 		options |= NetMessage.Hello.OPTION_AIM_ASSIST
 	if Settings.get_value(&"controls", &"auto_fire"):
 		options |= NetMessage.Hello.OPTION_AUTO_FIRE
-	if Settings.get_value(&"controls", &"ground_assist"):
+	if FlightAssist.pulls_up():
 		options |= NetMessage.Hello.OPTION_GROUND_ASSIST
 	link = DuelLink.new(DuelIdentity.hello(def, DuelIdentity.random_call_sign(), options))
 	link.accepted.connect(_on_accepted)
@@ -348,7 +349,7 @@ func show_error(reason: StringName) -> void:
 	if reason == NetSession.REASON_VERSION:
 		key = &"MP_ERR_VERSION"
 		if link.last_peer_version >= 0:
-			var is_older: bool = link.last_peer_version > NetCodec.PROTOCOL_VERSION
+			var is_older: bool = link.last_peer_version > NetCodec.version()
 			key = &"MP_ERR_VERSION_OWN" if is_older else &"MP_ERR_VERSION_PEER"
 	var content: VBoxContainer = _text_page(key)
 	if OS.has_feature("ios") and reason == EnetTransport.REASON_UNREACHABLE:
@@ -408,7 +409,7 @@ func _resume() -> void:
 ## Both sides know the map now. It loads in the background, so that the link stays alive; until then
 ## the waiting page stays.
 func _on_accepted() -> void:
-	_loading_map = def.map(link.session.map_index).map_path
+	_loading_map = def.map(link.session.map_index).scene_path()
 	if ResourceLoader.load_threaded_request(_loading_map, "PackedScene") != OK:
 		_loading_map = ""
 		link.stop()
@@ -481,6 +482,9 @@ func _set_controls(active: bool) -> void:
 		_pointer.queue_free()
 		_pointer.is_flying = false
 		_pointer = null
+	if _camera_hands != null:
+		_camera_hands.queue_free()
+		_camera_hands = null
 	if _controls == null:
 		return
 	_controls.enabled = active
@@ -491,6 +495,9 @@ func _set_controls(active: bool) -> void:
 		_pointer = FlightPointer.new(flown)
 		hud.pilot_hud.switches.source = flown
 		hud.add_child(_pointer)
+		if SlimBuild.has_new_flight():
+			_camera_hands = CameraHands.new(func() -> CameraRig: return game.camera_rig if game != null else null)
+			hud.add_child(_camera_hands)
 	else:
 		_touch_controls = TouchControls.new()
 		_touch_controls.aircraft = game.local_aircraft()
@@ -565,7 +572,7 @@ func _host_text(info: LanBeacon) -> String:
 
 func _is_same_game(info: LanBeacon) -> bool:
 	return (
-		info.protocol_version == NetCodec.PROTOCOL_VERSION
+		info.protocol_version == NetCodec.version()
 		and info.build_id == link.hello.build_id
 		and info.content_hash == link.hello.content_hash
 	)

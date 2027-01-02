@@ -50,7 +50,9 @@ func setup(
 		wingman.flight.terrain = leader.flight.terrain
 		var slot: Vector2 = _slot_position(offset)
 		wingman.place(slot, leader.flight.heading, leader.flight.effective_band())
-		wingman.flight.speed = leader.flight.speed
+		if leader.flight.position.y > leader.band_heights.high_height:
+			wingman.lift_to(leader.flight.position.y)
+		wingman.flight.speed = leader.flight.felt_speed
 		if sandbox != null:
 			wingman.projectile_pool = sandbox.projectile_pool
 			wingman.missile_pool = sandbox.missile_pool

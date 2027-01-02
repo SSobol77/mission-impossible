@@ -6,6 +6,10 @@ extends GdUnitTestSuite
 const RANDOM_PACKETS: int = 4000
 
 
+func after_test() -> void:
+	SlimBuild.forces_new_flight = false
+
+
 func _state(seed_value: int) -> AircraftNetState:
 	var state: AircraftNetState = AircraftNetState.new()
 	state.motion.ground_pos = Vector2(-1234.5 - seed_value, 987.25)
@@ -112,6 +116,43 @@ func test_decoded_values_are_the_sent_ones() -> void:
 	assert_int(snapshot.red.gun_ammo).is_equal(450)
 	assert_float(snapshot.blue.hp).is_equal(63.5)
 	assert_int(snapshot.blue.motion.target_band).is_equal(AltitudeBand.Band.MID)
+
+
+func test_segment_flight_travels_with_its_whole_state() -> void:
+	SlimBuild.forces_new_flight = true
+	var snapshot: NetMessage.Snapshot = _samples()[6] as NetMessage.Snapshot
+	for i: int in SegmentDynamics.STATE_SIZE:
+		snapshot.blue.motion.segments.append(0.5 if i >= 6 else 12.25 - i)
+	snapshot.blue.trim = -1.0
+	snapshot.blue.is_by_hand = true
+	var bytes: PackedByteArray = NetCodec.encode(snapshot)
+	assert_int(bytes.size()).is_less_equal(NetTransport.MAX_PACKET_BYTES)
+	var received: NetMessage.Snapshot = NetCodec.decode(bytes) as NetMessage.Snapshot
+	assert_object(received).is_not_null()
+	assert_float(received.blue.motion.segments[16]).is_equal_approx(0.5, 0.06)
+	for i: int in SegmentDynamics.STATE_SIZE - 1:
+		assert_float(received.blue.motion.segments[i]).is_equal_approx(snapshot.blue.motion.segments[i], 0.003)
+	assert_float(received.blue.trim).is_equal(-1.0)
+	assert_bool(received.blue.is_by_hand).is_true()
+	assert_array(NetCodec.encode(received)).is_equal(bytes)
+	# The switch of the engine travels with the steering of its tick.
+	var input: NetMessage.InputFrame = _samples()[5] as NetMessage.InputFrame
+	input.intents[1].engine_switch = true
+	var steering: NetMessage.InputFrame = NetCodec.decode(NetCodec.encode(input)) as NetMessage.InputFrame
+	for i: int in 3:
+		assert_bool(steering.intents[i].engine_switch).is_equal(i == 1)
+	snapshot.blue.motion.segments[2] = NAN
+	assert_object(NetCodec.decode(NetCodec.encode(snapshot))).is_null()
+
+
+func test_both_flights_refuse_each_other() -> void:
+	var old: PackedByteArray = NetCodec.encode(_samples()[0])
+	SlimBuild.forces_new_flight = true
+	var new: PackedByteArray = NetCodec.encode(_samples()[0])
+	assert_object(NetCodec.decode(old)).is_null()
+	assert_object(NetCodec.decode(new)).is_not_null()
+	SlimBuild.forces_new_flight = false
+	assert_object(NetCodec.decode(new)).is_null()
 
 
 func test_quantized_intent_is_what_the_host_receives() -> void:

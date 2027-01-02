@@ -33,6 +33,9 @@ while IFS= read -r path; do
 done < "$manifest"
 rm -f -- "$manifest"
 
+# Flight logs that the game wrote next to its binary (M8-108); an upgrade (--quiet) keeps them.
+[ "$quiet" = 1 ] || rm -f -- "$prefix"/flight_log*.csv "$prefix"/flight_log*.csv.gz
+
 rmdir "$prefix" 2>/dev/null || true
 rmdir "$data_home/icons/hicolor/scalable/apps" "$data_home/icons/hicolor/scalable" \
 	"$data_home/icons/hicolor" "$data_home/icons" 2>/dev/null || true

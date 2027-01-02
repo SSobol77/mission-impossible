@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="AircraftDef" load_steps=7 format=3]
+[gd_resource type="Resource" script_class="AircraftDef" load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://src/data/aircraft_def.gd" id="1_def"]
 
@@ -6,6 +6,8 @@
 [ext_resource type="PackedScene" path="res://assets/aircraft/blue/goshawk_t1/ac_blu_goshawk_t1_lod1.glb" id="lod1_model"]
 [ext_resource type="PackedScene" path="res://assets/aircraft/blue/goshawk_t1/ac_blu_goshawk_t1_wreck.glb" id="wreck_model"]
 [ext_resource type="Resource" path="res://content/arms/blue_goshawk_t1.tres" id="arms"]
+[ext_resource type="Resource" path="res://content/airframes/goshawk_t1.tres" id="airframe"]
+[ext_resource type="Resource" path="res://content/flight/profiles/red_goshawk_t1.tres" id="flight_profile"]
 [ext_resource type="PackedScene" path="res://assets/aircraft/blue/goshawk_t1/ac_blu_goshawk_t1_gear.glb" id="gear_model"]
 
 [resource]
@@ -42,6 +44,8 @@ start_band = 1
 climb_rate = 100.0
 climb_response_time = 0.22
 roll_rate = 180.0
+airframe = ExtResource("airframe")
+flight_profile = ExtResource("flight_profile")
 max_hp = 90
 armor = 2
 collision_radius = 6.0

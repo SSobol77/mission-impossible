@@ -13,5 +13,6 @@ player_spawn = Vector2(0, 1200)
 player_heading = 0.0
 enemy_spawn = Vector2(0, -900)
 enemy_heading = 180.0
+meeting_height = 4500.0
 arena_center = Vector2(0, 0)
 aa_positions = PackedVector3Array(198, 114.38, -203, 652, 41.10, 386, -319, 78.25, -855, -973, 14.47, 616, -370, 85.19, 368, -926, 62.59, -276)

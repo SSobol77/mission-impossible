@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="AirframeDef" format=3]
+
+[ext_resource type="Script" path="res://src/data/airframe_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+span = 12.0
+wing_area = 18.0
+lift_max = 1.45
+stall_width_deg = 11.0
+washout_deg = 2.0
+dihedral_deg = 4.0
+length = 8.5
+tail_arm = 5.0
+pilot_view = Vector3(0, 1.25, -0.6)
+engine = 0
+propellers = 2
+propeller_radius = 1.5
+propeller_rpm = 2300.0
+propeller_turn = 0
+slipstream_share = 0.6
+spool_time = 0.45

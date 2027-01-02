@@ -26,6 +26,18 @@ const GUN_LOOP_RATE: Dictionary[StringName, float] = {
 }
 const WIND_MIN_DB: float = -30.0
 const WIND_MAX_DB: float = -12.0
+## Engines with a `PowerPlant` (M8-86): the pitch belongs to the revolutions, the loudness to the power. An engine that
+## is switched off only whispers with the wind in its propeller, and is silent when that stands still.
+const PITCH_STANDING: float = 0.45
+const WINDMILL_DB: float = -17.0
+const POWER_DB: float = 7.0
+## Loudness that a new push of one weight adds, and the bang with which an engine catches.
+const SURGE_DB: float = 14.0
+const CATCH_DB: float = 5.0
+const CATCH_S: float = 0.5
+const SILENT_SPIN: float = 0.03
+## The separated flow drums on the airframe (M8-83).
+const BUFFET_DB: float = 12.0
 const PLAYER_GROUP: StringName = &"player_aircraft"
 
 var gun_bursts: int = 0
@@ -41,6 +53,8 @@ var _gun_family: StringName = &""
 var _last_rounds: int = 0
 var _since_round: float = 0.0
 var _firing: bool = false
+var _feel: EngineFeel = EngineFeel.new()
+var _catch_left: float = 0.0
 
 
 func _ready() -> void:
@@ -95,14 +109,30 @@ func update(delta: float) -> void:
 	var target: float = (_aircraft.flight.throttle + 1.0) * 0.5
 	throttle_level = move_toward(throttle_level, target, THROTTLE_RATE * delta)
 	_engine.priority = priority
-	_engine.pitch_scale = engine_pitch(_aircraft.flight.speed, def.min_speed, def.max_speed, throttle_level)
+	_engine.pitch_scale = engine_pitch(_aircraft.flight.felt_speed, def.min_speed, def.max_speed, throttle_level)
 	_engine.volume_db = SfxBank.sound(SfxBank.engine_id(def)).volume_db + (throttle_level - 0.5) * ENGINE_THROTTLE_DB
+	if _aircraft.flight.airframe != null and _aircraft.flight.airframe.power_plant() != null:
+		_follow_engine(_aircraft.flight.airframe.power_plant(), SfxBank.sound(SfxBank.engine_id(def)).volume_db, delta)
 	var speed_frac: float = clampf(
-		(_aircraft.flight.speed - def.min_speed) / maxf(def.max_speed - def.min_speed, 0.001), 0.0, 1.0
+		(_aircraft.flight.felt_speed - def.min_speed) / maxf(def.max_speed - def.min_speed, 0.001), 0.0, 1.0
 	)
 	_wind.wanted = player
 	_wind.volume_db = lerpf(WIND_MIN_DB, WIND_MAX_DB, speed_frac)
+	if player and _aircraft.flight.airframe != null:
+		_wind.volume_db += BUFFET_DB * _aircraft.flight.airframe.buffet()
 	_update_gun(delta, priority)
+
+
+func _follow_engine(plant: PowerPlant, usual_db: float, delta: float) -> void:
+	_feel.update(plant, plant.weight(), delta)
+	_catch_left = CATCH_S if _feel.has_caught else maxf(_catch_left - delta, 0.0)
+	_engine.wanted = plant.spin > SILENT_SPIN
+	_engine.pitch_scale = lerpf(PITCH_STANDING, PITCH_MAX, clampf(plant.spin, 0.0, 1.1))
+	if plant.is_running():
+		_engine.volume_db = usual_db + (plant.power - 0.6) * POWER_DB
+		_engine.volume_db += maxf(_feel.surge, 0.0) * SURGE_DB + CATCH_DB * _catch_left / CATCH_S
+	else:
+		_engine.volume_db = usual_db + WINDMILL_DB * (1.0 - plant.ignition * 0.6)
 
 
 func _update_gun(delta: float, priority: int) -> void:

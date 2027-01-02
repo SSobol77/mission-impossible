@@ -92,6 +92,7 @@ var _model_rest: Basis = Basis.IDENTITY
 @onready var _collision_shape: CollisionShape3D = $Hitbox/CollisionShape3D
 @onready var _muzzle_flash: MeshInstance3D = $MuzzleFlash
 @onready var _flash_rest: Vector3 = _muzzle_flash.position
+@onready var _flash_size: Vector2 = (_muzzle_flash.mesh as QuadMesh).size
 
 
 func _ready() -> void:
@@ -192,9 +193,20 @@ func place(ground_pos: Vector2, heading: float, start_band: int = -1) -> void:
 	tick = 0
 	if crash != null:
 		crash.reset()
-	combat_target.reset(ground_pos, flight.effective_band(), flight.position.y)
+	combat_target.reset(ground_pos, flight.shown_band, flight.position.y)
 	if targeting != null:
 		targeting.reset()
+	_apply_state()
+	reset_physics_interpolation()
+
+
+## Right after `place()` or `respawn()`: puts the aircraft at `height` with the speed that belongs there (M8-101);
+## 0 = leaves it in its band.
+func lift_to(height: float) -> void:
+	if height <= 0.0:
+		return
+	flight.start_at(height)
+	combat_target.reset(combat_target.ground_pos, flight.shown_band, flight.position.y)
 	_apply_state()
 	reset_physics_interpolation()
 
@@ -251,7 +263,7 @@ func must_pull_up() -> bool:
 
 ## True when a pilot's aircraft is too slow to fly (HUD).
 func is_stalled() -> bool:
-	return not is_destroyed() and AirframeDynamics.is_stalled(flight)
+	return not is_destroyed() and flight.airframe != null and flight.airframe.is_stalled(flight)
 
 
 ## True while the special input is held on an aircraft whose ability is the recon camera.
@@ -271,11 +283,13 @@ func _physics_process(delta: float) -> void:
 	last_intent = intent
 	flight.wind = WeatherState.wind_now()
 	flight.step(intent, delta)
+	if intent.autopilot and flight.airframe != null and is_finite(flight.airframe.autopilot_lever()):
+		input_source.follow_lever(flight.airframe.autopilot_lever())
 	tick += 1
 	var ground_pos: Vector2 = Vector2(flight.position.x, flight.position.z)
 	var velocity: Vector3 = flight.velocity()
-	combat_target.update(ground_pos, flight.effective_band(), Vector2(velocity.x, velocity.z))
-	combat_target.update_height(flight.position.y, flight.vertical_speed)
+	combat_target.update(ground_pos, flight.shown_band, Vector2(velocity.x, velocity.z))
+	combat_target.update_height(flight.position.y, ClimbAid.shown(flight))
 	if crash != null:
 		crash.update(self, delta)
 	if drone != null and projectile_pool != null:
@@ -288,8 +302,11 @@ func _physics_process(delta: float) -> void:
 
 
 func _process(delta: float) -> void:
-	if definition.cruise_speed > 0.0:
-		visual.set_speed_ratio(flight.speed / definition.cruise_speed)
+	var plant: PowerPlant = flight.airframe.power_plant() if flight.airframe != null else null
+	if plant != null:
+		visual.show_engine(plant)
+	elif definition.cruise_speed > 0.0:
+		visual.set_speed_ratio(flight.felt_speed / definition.cruise_speed)
 	mounts.set_remaining(secondary_ammo_left())
 	mounts.update(delta)
 	for i: int in turrets.size():
@@ -339,6 +356,18 @@ func _update_muzzle_flash() -> void:
 			_muzzle_flash.position = _model.basis * mounts.muzzle_of(rounds)
 		_muzzle_flash.rotation.z = fmod(rounds * MUZZLE_ROLL_STEP, TAU)
 	_flash_rounds = rounds
+
+
+## Shows the muzzle flash at `share` of its size: seen from the cockpit the full one would hide the target (M8-90).
+## The billboard ignores the scale of its node, so the aircraft takes a picture of its own.
+func set_flash_share(share: float) -> void:
+	var size: Vector2 = _flash_size * share
+	var picture: QuadMesh = _muzzle_flash.mesh as QuadMesh
+	if picture.size.is_equal_approx(size):
+		return
+	picture = picture.duplicate() as QuadMesh
+	picture.size = size
+	_muzzle_flash.mesh = picture
 
 
 ## Restores weapons and countermeasures to the definition's loadout (respawn, rearm).
@@ -508,15 +537,16 @@ func bomb_impact_preview() -> Vector2:
 
 ## Hills of the map (M8-32); null on flat maps.
 func relief() -> TerrainFloorDef:
-	return projectile_pool.relief if projectile_pool != null else null
+	var hills: TerrainFloorDef = projectile_pool.relief if projectile_pool != null else null
+	return hills if hills != null and hills.applies_at(flight.position.x, flight.position.z) else null
 
 
 ## Direction, height and climb of the fixed guns: they fire along the flight path.
 func _point_muzzle(m: MuzzleState) -> void:
 	m.forward = flight.nose()
-	m.elevation = flight.path_elevation()
+	m.elevation = flight.airframe.gun_elevation(flight) if flight.airframe != null else flight.path_elevation()
 	m.climb = flight.vertical_speed
-	m.band = flight.effective_band()
+	m.band = flight.shown_band
 	m.height = flight.position.y
 
 

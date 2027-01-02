@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="AircraftFiguresDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/aircraft_figures_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+aircraft_id = &"blue_falcon_t1"
+prototype = "North American P-51D Mustang"
+top_speed_kmh = 703.0
+top_speed_height = 7600.0
+ceiling = 12500.0
+range_km = 1528.0
+climb_boost = 1.3
+engines = 1
+engine = "Packard V-1650 Merlin"
+engine_power = 1695
+front_guns = PackedVector2Array(6, 12.7)
+bomb_load = 907
+rockets = 10

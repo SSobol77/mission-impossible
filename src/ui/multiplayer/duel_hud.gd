@@ -78,15 +78,14 @@ func _process(delta: float) -> void:
 		_refresh()
 
 
-## Camera behind the aircraft or above it, as the player chose (M8-22).
+## Camera of the view that the player chose (M8-22).
 func _apply_view(at_once: bool) -> void:
 	var view: CameraRig.View = FlightView.chosen()
 	game.camera_rig.has_touch_controls = TouchControls.touch_mode_requested()
 	game.camera_rig.set_view(view, at_once)
 	if at_once:
 		game.camera_rig.snap()
-	var is_behind: bool = view == CameraRig.View.BEHIND
-	_gunsight.at_target = is_behind
+	_gunsight.at_target = FlightView.looks_ahead(view)
 	_place_around_touch()
 
 
@@ -181,7 +180,7 @@ func _place_instruments() -> void:
 	var insets: Vector4 = SafeArea.insets(get_viewport())
 	pilot_hud.place(insets, insets.x, pilot_hud.size.x - insets.z)
 	_top.offset_top = pilot_hud.compass_rect().end.y - _frame.global_position.y
-	_indicators.edge_arrows = not (pilot_hud.has_compass() and FlightView.chosen() == CameraRig.View.BEHIND)
+	_indicators.edge_arrows = not (pilot_hud.has_compass() and FlightView.looks_ahead(FlightView.chosen()))
 
 
 func _build() -> void:

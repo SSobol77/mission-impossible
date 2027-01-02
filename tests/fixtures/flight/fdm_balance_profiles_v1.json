@@ -1,0 +1,4846 @@
+{
+  "schema": "glaeron.flight-balance.spec.v1",
+  "status": "DRAFT_PROPOSED_NO_SIMULATION_EXECUTED",
+  "authority": {
+    "repository": "SSobol77/mission-impossible",
+    "branch": "experimental",
+    "head": "638f6b82687193f173cdd9c594dfd06853e9c837041f15e81ec4a8e084cab066",
+    "date": "2026-12-29",
+    "baseline_resource_sha_per_aircraft": true
+  },
+  "design_notes": [
+    "The old min_speed is a gameplay limit, not a measured stall speed; repurposing it as a fictitious calibration target is proposed.",
+    "Spans and all derived effective area, mass, inertia, aero derivatives, actuator and propulsion settings are design seeds, not historical or measured values.",
+    "Do not use these data for real aircraft. Do not copy into production resources until validated against asset geometry and the implemented simulator.",
+    "Legacy turn/climb rates are not forced in 6DoF. Existing mission and network regressions are mandatory before enablement.",
+    "The root manifest is a proposal; Godot .tres remains the production source of truth."
+  ],
+  "reference": {
+    "gravity_mps2": 9.81,
+    "rho_kg_m3": 1.225,
+    "world_tick_hz": 60,
+    "fdm_substeps_per_world_tick": 2,
+    "fdm_hz": 120,
+    "validation_substeps": 4
+  },
+  "aircraft": [
+    {
+      "id": "blue_scout_t1",
+      "name": "Blue Żubr-2 scout",
+      "role": 0,
+      "tier": 1,
+      "blob_sha": "9408817098471686524ac74abd22c69caa0ba5657b78b7ede1cd6798ce5bf5b8",
+      "baseline": {
+        "min_speed": 46,
+        "cruise_speed": 74,
+        "max_speed": 108,
+        "acceleration": 20,
+        "deceleration": 24,
+        "speed_return_rate": 8,
+        "max_turn_rate": 72,
+        "turn_factor_at_min_speed": 0.8,
+        "turn_factor_at_max_speed": 0.7,
+        "turn_response_time": 0.12,
+        "max_bank_angle": 60,
+        "bank_response_time": 0.15,
+        "band_change_time": 0.9,
+        "min_band": 0,
+        "max_band": 2,
+        "start_band": 1,
+        "climb_rate": 105,
+        "climb_response_time": 0.22,
+        "roll_rate": 170,
+        "collision_radius": 6
+      },
+      "design_status": "PROPOSED_NOT_FLIGHT_TESTED",
+      "family": "light_scout",
+      "seed": {
+        "geometry_source": "art-bible design span or explicit estimated span; not measured from current GLB",
+        "span_m": 18,
+        "aspect_ratio_effective": 6.0,
+        "area_m2_effective": 54.0,
+        "mean_chord_m_effective": 3.0,
+        "mass_kg_effective": 11058.04,
+        "cg_body_m": [
+          0,
+          0,
+          0
+        ],
+        "inertia_diag_kg_m2": [
+          206369.59,
+          71904.91,
+          263893.52
+        ],
+        "cl0": 0.2096,
+        "cl_alpha_per_rad": 4.8,
+        "cm0_cruise_trim": 0.0584,
+        "alpha_cruise_deg_seed": 4.6476,
+        "cl_max": 1.55,
+        "alpha_stall_deg": 16,
+        "cd0": 0.046,
+        "induced_drag_k": 0.078,
+        "poststall_excess_cd_at_90_seed": 1.2,
+        "poststall_cl_fractions_at_5_20_deg": [
+          0.8,
+          0.45
+        ],
+        "cm_alpha_per_rad": -0.72,
+        "cm_q": -8.0,
+        "cl_p": -0.55,
+        "cn_beta": 0.1,
+        "cn_r": -0.2,
+        "cl_beta": -0.075,
+        "cy_beta_per_rad": -0.65,
+        "cy_delta_rudder_per_rad": -0.12,
+        "cl_delta_aileron_per_rad": 0.3696,
+        "cm_delta_elevator_per_rad": 0.85,
+        "cn_delta_rudder_per_rad": 0.16,
+        "aileron_max_deg": 20,
+        "elevator_up_deg": 24,
+        "elevator_down_deg": 18,
+        "rudder_max_deg": 24,
+        "surface_rate_deg_s": 95,
+        "engine_kind": "prop",
+        "engine_count_provisional": 1,
+        "engine_lag_s": 0.4,
+        "total_full_thrust_at_legacy_max_n": 20125.45,
+        "prop_regularization_mps": 51.8,
+        "cruise_throttle_fraction": 0.5021,
+        "reference_bank_deg": 55,
+        "analytic_turn_throttle_fraction": 0.8894,
+        "reference_load_factor": 1.7434,
+        "reference_nstall_at_cruise": 2.5879,
+        "legacy_vmin_as_stall_target_mps": 46,
+        "level_cruise_target_mps": 74,
+        "full_level_speed_target_mps": 108,
+        "reference_roll_rate_deg_s": 110.5,
+        "reference_pitch_step_peak_deg_s": 8,
+        "reference_yaw_step_peak_deg_s": 4,
+        "reference_coordinated_turn_deg_s": 10.848,
+        "reference_turn_radius_m": 390.86
+      },
+      "acceptance_windows": {
+        "cruise_mps": [
+          70.3,
+          77.7
+        ],
+        "full_level_mps": [
+          102.6,
+          113.4
+        ],
+        "stall_mps": [
+          42.32,
+          49.68
+        ],
+        "roll_rate_deg_s": [
+          88.4,
+          132.6
+        ],
+        "pitch_peak_deg_s_at_25pct": [
+          5.6,
+          10.4
+        ],
+        "yaw_peak_deg_s_at_25pct": [
+          2.8,
+          5.2
+        ],
+        "coordinated_turn_deg_s": [
+          9.22,
+          12.475
+        ],
+        "bank_deg": [
+          52,
+          58
+        ],
+        "normal_load_factor": [
+          1.482,
+          2.005
+        ],
+        "vertical_drift_abs_mps": 1.0,
+        "reference_case": "flat isolated virtual test area; rho=1.225 kg/m3; no wind; clean default profile; no damage; trim at Vc"
+      },
+      "required_test_ids": [
+        "blue_scout_t1:F01_TRIM",
+        "blue_scout_t1:F02_FULL_SPEED",
+        "blue_scout_t1:F03_STALL",
+        "blue_scout_t1:F04_ROLL",
+        "blue_scout_t1:F05_PITCH",
+        "blue_scout_t1:F06_YAW",
+        "blue_scout_t1:F07_BANK_TURN",
+        "blue_scout_t1:F08_ENERGY",
+        "blue_scout_t1:F09_WIND",
+        "blue_scout_t1:F10_ASSIST",
+        "blue_scout_t1:F11_STATE_ROUNDTRIP",
+        "blue_scout_t1:F12_GROUND",
+        "blue_scout_t1:F13_BANDS",
+        "blue_scout_t1:F14_REPLAY",
+        "blue_scout_t1:F15_LOAD_RESET",
+        "blue_scout_t1:F16_SPAWN_SWAP",
+        "blue_scout_t1:S01_LOW_SPEED"
+      ]
+    },
+    {
+      "id": "blue_scout_t2",
+      "name": "Blue Swift scout",
+      "role": 0,
+      "tier": 2,
+      "blob_sha": "692e4f34167089f925b2ef008bcc207412ee15c289073bbc2ecb3165f9d7c0ae",
+      "baseline": {
+        "min_speed": 50,
+        "cruise_speed": 80,
+        "max_speed": 116,
+        "acceleration": 20,
+        "deceleration": 24,
+        "speed_return_rate": 8,
+        "max_turn_rate": 70.5,
+        "turn_factor_at_min_speed": 0.8,
+        "turn_factor_at_max_speed": 0.7,
+        "turn_response_time": 0.12,
+        "max_bank_angle": 60,
+        "bank_response_time": 0.15,
+        "band_change_time": 0.9,
+        "min_band": 0,
+        "max_band": 2,
+        "start_band": 1,
+        "climb_rate": 105,
+        "climb_response_time": 0.22,
+        "roll_rate": 170,
+        "collision_radius": 6
+      },
+      "design_status": "PROPOSED_NOT_FLIGHT_TESTED",
+      "family": "fast_scout",
+      "seed": {
+        "geometry_source": "art-bible design span or explicit estimated span; not measured from current GLB",
+        "span_m": 12,
+        "aspect_ratio_effective": 7.2,
+        "area_m2_effective": 20.0,
+        "mean_chord_m_effective": 1.6667,
+        "mass_kg_effective": 4526.63,
+        "cg_body_m": [
+          0,
+          0,
+          0
+        ],
+        "inertia_diag_kg_m2": [
+          37545.69,
+          9084.7,
+          44813.45
+        ],
+        "cl0": 0.2195,
+        "cl_alpha_per_rad": 4.7,
+        "cm0_cruise_trim": 0.0517,
+        "alpha_cruise_deg_seed": 4.2285,
+        "cl_max": 1.45,
+        "alpha_stall_deg": 15,
+        "cd0": 0.035,
+        "induced_drag_k": 0.06,
+        "poststall_excess_cd_at_90_seed": 1.2,
+        "poststall_cl_fractions_at_5_20_deg": [
+          0.8,
+          0.45
+        ],
+        "cm_alpha_per_rad": -0.7,
+        "cm_q": -8.0,
+        "cl_p": -0.55,
+        "cn_beta": 0.1,
+        "cn_r": -0.2,
+        "cl_beta": -0.075,
+        "cy_beta_per_rad": -0.65,
+        "cy_delta_rudder_per_rad": -0.12,
+        "cl_delta_aileron_per_rad": 0.2532,
+        "cm_delta_elevator_per_rad": 0.85,
+        "cn_delta_rudder_per_rad": 0.16,
+        "aileron_max_deg": 18,
+        "elevator_up_deg": 22,
+        "elevator_down_deg": 17,
+        "rudder_max_deg": 22,
+        "surface_rate_deg_s": 95,
+        "engine_kind": "prop",
+        "engine_count_provisional": 1,
+        "engine_lag_s": 0.4,
+        "total_full_thrust_at_legacy_max_n": 6487.03,
+        "prop_regularization_mps": 56.0,
+        "cruise_throttle_fraction": 0.497,
+        "reference_bank_deg": 54,
+        "analytic_turn_throttle_fraction": 0.8312,
+        "reference_load_factor": 1.7013,
+        "reference_nstall_at_cruise": 2.56,
+        "legacy_vmin_as_stall_target_mps": 50,
+        "level_cruise_target_mps": 80,
+        "full_level_speed_target_mps": 116,
+        "reference_roll_rate_deg_s": 110.5,
+        "reference_pitch_step_peak_deg_s": 7,
+        "reference_yaw_step_peak_deg_s": 4,
+        "reference_coordinated_turn_deg_s": 9.67,
+        "reference_turn_radius_m": 473.99
+      },
+      "acceptance_windows": {
+        "cruise_mps": [
+          76.0,
+          84.0
+        ],
+        "full_level_mps": [
+          110.2,
+          121.8
+        ],
+        "stall_mps": [
+          46.0,
+          54.0
+        ],
+        "roll_rate_deg_s": [
+          88.4,
+          132.6
+        ],
+        "pitch_peak_deg_s_at_25pct": [
+          4.9,
+          9.1
+        ],
+        "yaw_peak_deg_s_at_25pct": [
+          2.8,
+          5.2
+        ],
+        "coordinated_turn_deg_s": [
+          8.22,
+          11.121
+        ],
+        "bank_deg": [
+          51,
+          57
+        ],
+        "normal_load_factor": [
+          1.446,
+          1.956
+        ],
+        "vertical_drift_abs_mps": 1.0,
+        "reference_case": "flat isolated virtual test area; rho=1.225 kg/m3; no wind; clean default profile; no damage; trim at Vc"
+      },
+      "required_test_ids": [
+        "blue_scout_t2:F01_TRIM",
+        "blue_scout_t2:F02_FULL_SPEED",
+        "blue_scout_t2:F03_STALL",
+        "blue_scout_t2:F04_ROLL",
+        "blue_scout_t2:F05_PITCH",
+        "blue_scout_t2:F06_YAW",
+        "blue_scout_t2:F07_BANK_TURN",
+        "blue_scout_t2:F08_ENERGY",
+        "blue_scout_t2:F09_WIND",
+        "blue_scout_t2:F10_ASSIST",
+        "blue_scout_t2:F11_STATE_ROUNDTRIP",
+        "blue_scout_t2:F12_GROUND",
+        "blue_scout_t2:F13_BANDS",
+        "blue_scout_t2:F14_REPLAY",
+        "blue_scout_t2:F15_LOAD_RESET",
+        "blue_scout_t2:F16_SPAWN_SWAP",
+        "blue_scout_t2:S02_CRUISE_TIERS"
+      ]
+    },
+    {
+      "id": "blue_scout_t3",
+      "name": "Blue Kestrel scout",
+      "role": 0,
+      "tier": 3,
+      "blob_sha": "b8acbc380d238acf2b3dc10d5879576830850079135be7af3d83f1edde87970f",
+      "baseline": {
+        "min_speed": 54,
+        "cruise_speed": 86,
+        "max_speed": 126,
+        "acceleration": 20,
+        "deceleration": 24,
+        "speed_return_rate": 8,
+        "max_turn_rate": 69,
+        "turn_factor_at_min_speed": 0.8,
+        "turn_factor_at_max_speed": 0.7,
+        "turn_response_time": 0.12,
+        "max_bank_angle": 60,
+        "bank_response_time": 0.15,
+        "band_change_time": 0.9,
+        "min_band": 0,
+        "max_band": 2,
+        "start_band": 1,
+        "climb_rate": 105,
+        "climb_response_time": 0.22,
+        "roll_rate": 170,
+        "collision_radius": 6
+      },
+      "design_status": "PROPOSED_NOT_FLIGHT_TESTED",
+      "family": "fast_scout",
+      "seed": {
+        "geometry_source": "art-bible design span or explicit estimated span; not measured from current GLB",
+        "span_m": 13,
+        "aspect_ratio_effective": 6.5,
+        "area_m2_effective": 26.0,
+        "mean_chord_m_effective": 2.0,
+        "mass_kg_effective": 6437.79,
+        "cg_body_m": [
+          0,
+          0,
+          0
+        ],
+        "inertia_diag_kg_m2": [
+          62668.03,
+          18605.22,
+          77552.2
+        ],
+        "cl0": 0.1295,
+        "cl_alpha_per_rad": 4.7,
+        "cm0_cruise_trim": 0.0606,
+        "alpha_cruise_deg_seed": 4.9574,
+        "cl_max": 1.36,
+        "alpha_stall_deg": 15,
+        "cd0": 0.03,
+        "induced_drag_k": 0.07,
+        "poststall_excess_cd_at_90_seed": 1.2,
+        "poststall_cl_fractions_at_5_20_deg": [
+          0.8,
+          0.45
+        ],
+        "cm_alpha_per_rad": -0.7,
+        "cm_q": -8.0,
+        "cl_p": -0.55,
+        "cn_beta": 0.1,
+        "cn_r": -0.2,
+        "cl_beta": -0.075,
+        "cy_beta_per_rad": -0.65,
+        "cy_delta_rudder_per_rad": -0.12,
+        "cl_delta_aileron_per_rad": 0.2552,
+        "cm_delta_elevator_per_rad": 0.85,
+        "cn_delta_rudder_per_rad": 0.16,
+        "aileron_max_deg": 18,
+        "elevator_up_deg": 22,
+        "elevator_down_deg": 17,
+        "rudder_max_deg": 22,
+        "surface_rate_deg_s": 95,
+        "engine_kind": "jet",
+        "engine_count_provisional": 1,
+        "engine_lag_s": 0.75,
+        "total_full_thrust_at_legacy_max_n": 8689.06,
+        "prop_regularization_mps": null,
+        "cruise_throttle_fraction": 0.6612,
+        "reference_bank_deg": 45,
+        "analytic_turn_throttle_fraction": 0.9267,
+        "reference_load_factor": 1.4142,
+        "reference_nstall_at_cruise": 2.5364,
+        "legacy_vmin_as_stall_target_mps": 54,
+        "level_cruise_target_mps": 86,
+        "full_level_speed_target_mps": 126,
+        "reference_roll_rate_deg_s": 110.5,
+        "reference_pitch_step_peak_deg_s": 7,
+        "reference_yaw_step_peak_deg_s": 4,
+        "reference_coordinated_turn_deg_s": 6.536,
+        "reference_turn_radius_m": 753.92
+      },
+      "acceptance_windows": {
+        "cruise_mps": [
+          81.7,
+          90.3
+        ],
+        "full_level_mps": [
+          119.7,
+          132.3
+        ],
+        "stall_mps": [
+          49.68,
+          58.32
+        ],
+        "roll_rate_deg_s": [
+          88.4,
+          132.6
+        ],
+        "pitch_peak_deg_s_at_25pct": [
+          4.9,
+          9.1
+        ],
+        "yaw_peak_deg_s_at_25pct": [
+          2.8,
+          5.2
+        ],
+        "coordinated_turn_deg_s": [
+          5.555,
+          7.516
+        ],
+        "bank_deg": [
+          42,
+          48
+        ],
+        "normal_load_factor": [
+          1.202,
+          1.626
+        ],
+        "vertical_drift_abs_mps": 1.0,
+        "reference_case": "flat isolated virtual test area; rho=1.225 kg/m3; no wind; clean default profile; no damage; trim at Vc"
+      },
+      "required_test_ids": [
+        "blue_scout_t3:F01_TRIM",
+        "blue_scout_t3:F02_FULL_SPEED",
+        "blue_scout_t3:F03_STALL",
+        "blue_scout_t3:F04_ROLL",
+        "blue_scout_t3:F05_PITCH",
+        "blue_scout_t3:F06_YAW",
+        "blue_scout_t3:F07_BANK_TURN",
+        "blue_scout_t3:F08_ENERGY",
+        "blue_scout_t3:F09_WIND",
+        "blue_scout_t3:F10_ASSIST",
+        "blue_scout_t3:F11_STATE_ROUNDTRIP",
+        "blue_scout_t3:F12_GROUND",
+        "blue_scout_t3:F13_BANDS",
+        "blue_scout_t3:F14_REPLAY",
+        "blue_scout_t3:F15_LOAD_RESET",
+        "blue_scout_t3:F16_SPAWN_SWAP",
+        "blue_scout_t3:S02_CRUISE_TIERS"
+      ]
+    },
+    {
+      "id": "blue_stork_t1",
+      "name": "Blue Stork scout",
+      "role": 0,
+      "tier": 1,
+      "blob_sha": "fd217fc79456a15d6bbe2e7493077239bdeade9b2742c20da8a1186309491157",
+      "baseline": {
+        "min_speed": 32,
+        "cruise_speed": 56,
+        "max_speed": 82,
+        "acceleration": 17,
+        "deceleration": 24,
+        "speed_return_rate": 8,
+        "max_turn_rate": 88.5,
+        "turn_factor_at_min_speed": 0.8,
+        "turn_factor_at_max_speed": 0.7,
+        "turn_response_time": 0.12,
+        "max_bank_angle": 60,
+        "bank_response_time": 0.15,
+        "band_change_time": 0.9,
+        "min_band": 0,
+        "max_band": 2,
+        "start_band": 1,
+        "climb_rate": 95,
+        "climb_response_time": 0.22,
+        "roll_rate": 110,
+        "collision_radius": 6
+      },
+      "design_status": "PROPOSED_NOT_FLIGHT_TESTED",
+      "family": "utility",
+      "seed": {
+        "geometry_source": "art-bible design span or explicit estimated span; not measured from current GLB",
+        "span_m": 14,
+        "aspect_ratio_effective": 7.4,
+        "area_m2_effective": 26.4865,
+        "mean_chord_m_effective": 1.8919,
+        "mass_kg_effective": 2794.12,
+        "cg_body_m": [
+          0,
+          0,
+          0
+        ],
+        "inertia_diag_kg_m2": [
+          31544.52,
+          7225.63,
+          37325.02
+        ],
+        "cl0": 0.2258,
+        "cl_alpha_per_rad": 4.8,
+        "cm0_cruise_trim": 0.0554,
+        "alpha_cruise_deg_seed": 3.7357,
+        "cl_max": 1.65,
+        "alpha_stall_deg": 17,
+        "cd0": 0.05,
+        "induced_drag_k": 0.075,
+        "poststall_excess_cd_at_90_seed": 1.2,
+        "poststall_cl_fractions_at_5_20_deg": [
+          0.8,
+          0.45
+        ],
+        "cm_alpha_per_rad": -0.85,
+        "cm_q": -8.0,
+        "cl_p": -0.55,
+        "cn_beta": 0.1,
+        "cn_r": -0.2,
+        "cl_beta": -0.075,
+        "cy_beta_per_rad": -0.65,
+        "cy_delta_rudder_per_rad": -0.12,
+        "cl_delta_aileron_per_rad": 0.2458,
+        "cm_delta_elevator_per_rad": 0.85,
+        "cn_delta_rudder_per_rad": 0.16,
+        "aileron_max_deg": 20,
+        "elevator_up_deg": 24,
+        "elevator_down_deg": 18,
+        "rudder_max_deg": 26,
+        "surface_rate_deg_s": 70,
+        "engine_kind": "prop",
+        "engine_count_provisional": 1,
+        "engine_lag_s": 0.4,
+        "total_full_thrust_at_legacy_max_n": 5970.74,
+        "prop_regularization_mps": 39.2,
+        "cruise_throttle_fraction": 0.4599,
+        "reference_bank_deg": 50,
+        "analytic_turn_throttle_fraction": 0.6581,
+        "reference_load_factor": 1.5557,
+        "reference_nstall_at_cruise": 3.0625,
+        "legacy_vmin_as_stall_target_mps": 32,
+        "level_cruise_target_mps": 56,
+        "full_level_speed_target_mps": 82,
+        "reference_roll_rate_deg_s": 71.5,
+        "reference_pitch_step_peak_deg_s": 7,
+        "reference_yaw_step_peak_deg_s": 4,
+        "reference_coordinated_turn_deg_s": 11.962,
+        "reference_turn_radius_m": 268.24
+      },
+      "acceptance_windows": {
+        "cruise_mps": [
+          53.2,
+          58.8
+        ],
+        "full_level_mps": [
+          77.9,
+          86.1
+        ],
+        "stall_mps": [
+          29.44,
+          34.56
+        ],
+        "roll_rate_deg_s": [
+          57.2,
+          85.8
+        ],
+        "pitch_peak_deg_s_at_25pct": [
+          4.9,
+          9.1
+        ],
+        "yaw_peak_deg_s_at_25pct": [
+          2.8,
+          5.2
+        ],
+        "coordinated_turn_deg_s": [
+          10.167,
+          13.756
+        ],
+        "bank_deg": [
+          47,
+          53
+        ],
+        "normal_load_factor": [
+          1.322,
+          1.789
+        ],
+        "vertical_drift_abs_mps": 1.0,
+        "reference_case": "flat isolated virtual test area; rho=1.225 kg/m3; no wind; clean default profile; no damage; trim at Vc"
+      },
+      "required_test_ids": [
+        "blue_stork_t1:F01_TRIM",
+        "blue_stork_t1:F02_FULL_SPEED",
+        "blue_stork_t1:F03_STALL",
+        "blue_stork_t1:F04_ROLL",
+        "blue_stork_t1:F05_PITCH",
+        "blue_stork_t1:F06_YAW",
+        "blue_stork_t1:F07_BANK_TURN",
+        "blue_stork_t1:F08_ENERGY",
+        "blue_stork_t1:F09_WIND",
+        "blue_stork_t1:F10_ASSIST",
+        "blue_stork_t1:F11_STATE_ROUNDTRIP",
+        "blue_stork_t1:F12_GROUND",
+        "blue_stork_t1:F13_BANDS",
+        "blue_stork_t1:F14_REPLAY",
+        "blue_stork_t1:F15_LOAD_RESET",
+        "blue_stork_t1:F16_SPAWN_SWAP",
+        "blue_stork_t1:S03_GENTLE_ROLL"
+      ]
+    },
+    {
+      "id": "blue_fighter_t1",
+      "name": "Blue Lancer fighter",
+      "role": 1,
+      "tier": 1,
+      "blob_sha": "0d2d00e4212ebac04d85bdab1c4268b487af75272ba70b88a9b1f61dbee82294",
+      "baseline": {
+        "min_speed": 40,
+        "cruise_speed": 64,
+        "max_speed": 92,
+        "acceleration": 18,
+        "deceleration": 22,
+        "speed_return_rate": 8,
+        "max_turn_rate": 82.5,
+        "turn_factor_at_min_speed": 0.8,
+        "turn_factor_at_max_speed": 0.7,
+        "turn_response_time": 0.12,
+        "max_bank_angle": 60,
+        "bank_response_time": 0.15,
+        "band_change_time": 1.1,
+        "min_band": 0,
+        "max_band": 2,
+        "start_band": 1,
+        "climb_rate": 90,
+        "climb_response_time": 0.25,
+        "roll_rate": 165,
+        "collision_radius": 6
+      },
+      "design_status": "PROPOSED_NOT_FLIGHT_TESTED",
+      "family": "fighter",
+      "seed": {
+        "geometry_source": "art-bible design span or explicit estimated span; not measured from current GLB",
+        "span_m": 10,
+        "aspect_ratio_effective": 5.8,
+        "area_m2_effective": 17.2414,
+        "mean_chord_m_effective": 1.7241,
+        "mass_kg_effective": 2514.68,
+        "cg_body_m": [
+          0,
+          0,
+          0
+        ],
+        "inertia_diag_kg_m2": [
+          14484.53,
+          5400.87,
+          18805.23
+        ],
+        "cl0": 0.0917,
+        "cl_alpha_per_rad": 4.9,
+        "cm0_cruise_trim": 0.0703,
+        "alpha_cruise_deg_seed": 5.5969,
+        "cl_max": 1.46,
+        "alpha_stall_deg": 16,
+        "cd0": 0.036,
+        "induced_drag_k": 0.08,
+        "poststall_excess_cd_at_90_seed": 1.2,
+        "poststall_cl_fractions_at_5_20_deg": [
+          0.8,
+          0.45
+        ],
+        "cm_alpha_per_rad": -0.72,
+        "cm_q": -8.0,
+        "cl_p": -0.55,
+        "cn_beta": 0.1,
+        "cn_r": -0.2,
+        "cl_beta": -0.075,
+        "cy_beta_per_rad": -0.65,
+        "cy_delta_rudder_per_rad": -0.12,
+        "cl_delta_aileron_per_rad": 0.2095,
+        "cm_delta_elevator_per_rad": 0.85,
+        "cn_delta_rudder_per_rad": 0.16,
+        "aileron_max_deg": 22,
+        "elevator_up_deg": 25,
+        "elevator_down_deg": 20,
+        "rudder_max_deg": 25,
+        "surface_rate_deg_s": 110,
+        "engine_kind": "prop",
+        "engine_count_provisional": 1,
+        "engine_lag_s": 0.4,
+        "total_full_thrust_at_legacy_max_n": 3762.46,
+        "prop_regularization_mps": 44.8,
+        "cruise_throttle_fraction": 0.5444,
+        "reference_bank_deg": 52,
+        "analytic_turn_throttle_fraction": 0.9185,
+        "reference_load_factor": 1.6243,
+        "reference_nstall_at_cruise": 2.56,
+        "legacy_vmin_as_stall_target_mps": 40,
+        "level_cruise_target_mps": 64,
+        "full_level_speed_target_mps": 92,
+        "reference_roll_rate_deg_s": 107.25,
+        "reference_pitch_step_peak_deg_s": 9,
+        "reference_yaw_step_peak_deg_s": 5,
+        "reference_coordinated_turn_deg_s": 11.241,
+        "reference_turn_radius_m": 326.21
+      },
+      "acceptance_windows": {
+        "cruise_mps": [
+          60.8,
+          67.2
+        ],
+        "full_level_mps": [
+          87.4,
+          96.6
+        ],
+        "stall_mps": [
+          36.8,
+          43.2
+        ],
+        "roll_rate_deg_s": [
+          85.8,
+          128.7
+        ],
+        "pitch_peak_deg_s_at_25pct": [
+          6.3,
+          11.7
+        ],
+        "yaw_peak_deg_s_at_25pct": [
+          3.5,
+          6.5
+        ],
+        "coordinated_turn_deg_s": [
+          9.555,
+          12.927
+        ],
+        "bank_deg": [
+          49,
+          55
+        ],
+        "normal_load_factor": [
+          1.381,
+          1.868
+        ],
+        "vertical_drift_abs_mps": 1.0,
+        "reference_case": "flat isolated virtual test area; rho=1.225 kg/m3; no wind; clean default profile; no damage; trim at Vc"
+      },
+      "required_test_ids": [
+        "blue_fighter_t1:F01_TRIM",
+        "blue_fighter_t1:F02_FULL_SPEED",
+        "blue_fighter_t1:F03_STALL",
+        "blue_fighter_t1:F04_ROLL",
+        "blue_fighter_t1:F05_PITCH",
+        "blue_fighter_t1:F06_YAW",
+        "blue_fighter_t1:F07_BANK_TURN",
+        "blue_fighter_t1:F08_ENERGY",
+        "blue_fighter_t1:F09_WIND",
+        "blue_fighter_t1:F10_ASSIST",
+        "blue_fighter_t1:F11_STATE_ROUNDTRIP",
+        "blue_fighter_t1:F12_GROUND",
+        "blue_fighter_t1:F13_BANDS",
+        "blue_fighter_t1:F14_REPLAY",
+        "blue_fighter_t1:F15_LOAD_RESET",
+        "blue_fighter_t1:F16_SPAWN_SWAP",
+        "blue_fighter_t1:S04_AXIS_FEEL"
+      ]
+    },
+    {
+      "id": "blue_fighter_t2",
+      "name": "Blue Lancer Jet fighter",
+      "role": 1,
+      "tier": 2,
+      "blob_sha": "e14802d0fe749662e72bf4afac89bdd2616709047eadc9dd1600737da9d94ba0",
+      "baseline": {
+        "min_speed": 42,
+        "cruise_speed": 68,
+        "max_speed": 98,
+        "acceleration": 18,
+        "deceleration": 22,
+        "speed_return_rate": 8,
+        "max_turn_rate": 80.2,
+        "turn_factor_at_min_speed": 0.8,
+        "turn_factor_at_max_speed": 0.7,
+        "turn_response_time": 0.12,
+        "max_bank_angle": 60,
+        "bank_response_time": 0.15,
+        "band_change_time": 1.1,
+        "min_band": 0,
+        "max_band": 2,
+        "start_band": 1,
+        "climb_rate": 90,
+        "climb_response_time": 0.25,
+        "roll_rate": 165,
+        "collision_radius": 6
+      },
+      "design_status": "PROPOSED_NOT_FLIGHT_TESTED",
+      "family": "jet_fighter",
+      "seed": {
+        "geometry_source": "art-bible design span or explicit estimated span; not measured from current GLB",
+        "span_m": 10,
+        "aspect_ratio_effective": 5.5,
+        "area_m2_effective": 18.1818,
+        "mean_chord_m_effective": 1.8182,
+        "mass_kg_effective": 2803.5,
+        "cg_body_m": [
+          0,
+          0,
+          0
+        ],
+        "inertia_diag_kg_m2": [
+          16148.18,
+          6695.97,
+          21504.95
+        ],
+        "cl0": 0.1957,
+        "cl_alpha_per_rad": 4.6,
+        "cm0_cruise_trim": 0.0478,
+        "alpha_cruise_deg_seed": 4.2145,
+        "cl_max": 1.4,
+        "alpha_stall_deg": 15,
+        "cd0": 0.03,
+        "induced_drag_k": 0.085,
+        "poststall_excess_cd_at_90_seed": 1.2,
+        "poststall_cl_fractions_at_5_20_deg": [
+          0.8,
+          0.45
+        ],
+        "cm_alpha_per_rad": -0.65,
+        "cm_q": -8.0,
+        "cl_p": -0.55,
+        "cn_beta": 0.1,
+        "cn_r": -0.2,
+        "cl_beta": -0.075,
+        "cy_beta_per_rad": -0.65,
+        "cy_delta_rudder_per_rad": -0.12,
+        "cl_delta_aileron_per_rad": 0.2169,
+        "cm_delta_elevator_per_rad": 0.85,
+        "cn_delta_rudder_per_rad": 0.16,
+        "aileron_max_deg": 20,
+        "elevator_up_deg": 23,
+        "elevator_down_deg": 18,
+        "rudder_max_deg": 22,
+        "surface_rate_deg_s": 105,
+        "engine_kind": "jet",
+        "engine_count_provisional": 1,
+        "engine_lag_s": 0.75,
+        "total_full_thrust_at_legacy_max_n": 3809.73,
+        "prop_regularization_mps": null,
+        "cruise_throttle_fraction": 0.7142,
+        "reference_bank_deg": 39,
+        "analytic_turn_throttle_fraction": 0.9235,
+        "reference_load_factor": 1.2868,
+        "reference_nstall_at_cruise": 2.6213,
+        "legacy_vmin_as_stall_target_mps": 42,
+        "level_cruise_target_mps": 68,
+        "full_level_speed_target_mps": 98,
+        "reference_roll_rate_deg_s": 107.25,
+        "reference_pitch_step_peak_deg_s": 8,
+        "reference_yaw_step_peak_deg_s": 4,
+        "reference_coordinated_turn_deg_s": 6.693,
+        "reference_turn_radius_m": 582.08
+      },
+      "acceptance_windows": {
+        "cruise_mps": [
+          64.6,
+          71.4
+        ],
+        "full_level_mps": [
+          93.1,
+          102.9
+        ],
+        "stall_mps": [
+          38.64,
+          45.36
+        ],
+        "roll_rate_deg_s": [
+          85.8,
+          128.7
+        ],
+        "pitch_peak_deg_s_at_25pct": [
+          5.6,
+          10.4
+        ],
+        "yaw_peak_deg_s_at_25pct": [
+          2.8,
+          5.2
+        ],
+        "coordinated_turn_deg_s": [
+          5.689,
+          7.698
+        ],
+        "bank_deg": [
+          36,
+          42
+        ],
+        "normal_load_factor": [
+          1.094,
+          1.48
+        ],
+        "vertical_drift_abs_mps": 1.0,
+        "reference_case": "flat isolated virtual test area; rho=1.225 kg/m3; no wind; clean default profile; no damage; trim at Vc"
+      },
+      "required_test_ids": [
+        "blue_fighter_t2:F01_TRIM",
+        "blue_fighter_t2:F02_FULL_SPEED",
+        "blue_fighter_t2:F03_STALL",
+        "blue_fighter_t2:F04_ROLL",
+        "blue_fighter_t2:F05_PITCH",
+        "blue_fighter_t2:F06_YAW",
+        "blue_fighter_t2:F07_BANK_TURN",
+        "blue_fighter_t2:F08_ENERGY",
+        "blue_fighter_t2:F09_WIND",
+        "blue_fighter_t2:F10_ASSIST",
+        "blue_fighter_t2:F11_STATE_ROUNDTRIP",
+        "blue_fighter_t2:F12_GROUND",
+        "blue_fighter_t2:F13_BANDS",
+        "blue_fighter_t2:F14_REPLAY",
+        "blue_fighter_t2:F15_LOAD_RESET",
+        "blue_fighter_t2:F16_SPAWN_SWAP",
+        "blue_fighter_t2:S05_ENGINE_LAG"
+      ]
+    },
+    {
+      "id": "blue_fighter_t3",
+      "name": "Blue Sabrewing fighter",
+      "role": 1,
+      "tier": 3,
+      "blob_sha": "9bb95f195d1d2c9a0b77562289d0952cecb0e4ed1874ce3f2c56deee8570de15",
+      "baseline": {
+        "min_speed": 46,
+        "cruise_speed": 73,
+        "max_speed": 107,
+        "acceleration": 18,
+        "deceleration": 22,
+        "speed_return_rate": 8,
+        "max_turn_rate": 78,
+        "turn_factor_at_min_speed": 0.8,
+        "turn_factor_at_max_speed": 0.7,
+        "turn_response_time": 0.12,
+        "max_bank_angle": 60,
+        "bank_response_time": 0.15,
+        "band_change_time": 1.1,
+        "min_band": 0,
+        "max_band": 2,
+        "start_band": 1,
+        "climb_rate": 90,
+        "climb_response_time": 0.25,
+        "roll_rate": 165,
+        "collision_radius": 6
+      },
+      "design_status": "PROPOSED_NOT_FLIGHT_TESTED",
+      "family": "jet_fighter",
+      "seed": {
+        "geometry_source": "art-bible design span or explicit estimated span; not measured from current GLB",
+        "span_m": 11,
+        "aspect_ratio_effective": 4.2,
+        "area_m2_effective": 28.8095,
+        "mean_chord_m_effective": 2.619,
+        "mass_kg_effective": 4948.03,
+        "cg_body_m": [
+          0,
+          0,
+          0
+        ],
+        "inertia_diag_kg_m2": [
+          34485.78,
+          24522.05,
+          54103.42
+        ],
+        "cl0": 0.0957,
+        "cl_alpha_per_rad": 4.6,
+        "cm0_cruise_trim": 0.0594,
+        "alpha_cruise_deg_seed": 5.2372,
+        "cl_max": 1.3,
+        "alpha_stall_deg": 15,
+        "cd0": 0.031,
+        "induced_drag_k": 0.105,
+        "poststall_excess_cd_at_90_seed": 1.2,
+        "poststall_cl_fractions_at_5_20_deg": [
+          0.8,
+          0.45
+        ],
+        "cm_alpha_per_rad": -0.65,
+        "cm_q": -8.0,
+        "cl_p": -0.55,
+        "cn_beta": 0.1,
+        "cn_r": -0.2,
+        "cl_beta": -0.075,
+        "cy_beta_per_rad": -0.65,
+        "cy_delta_rudder_per_rad": -0.12,
+        "cl_delta_aileron_per_rad": 0.2222,
+        "cm_delta_elevator_per_rad": 0.85,
+        "cn_delta_rudder_per_rad": 0.16,
+        "aileron_max_deg": 20,
+        "elevator_up_deg": 23,
+        "elevator_down_deg": 18,
+        "rudder_max_deg": 22,
+        "surface_rate_deg_s": 105,
+        "engine_kind": "jet",
+        "engine_count_provisional": 1,
+        "engine_lag_s": 0.75,
+        "total_full_thrust_at_legacy_max_n": 7487.41,
+        "prop_regularization_mps": null,
+        "cruise_throttle_fraction": 0.7208,
+        "reference_bank_deg": 38,
+        "analytic_turn_throttle_fraction": 0.9295,
+        "reference_load_factor": 1.269,
+        "reference_nstall_at_cruise": 2.5184,
+        "legacy_vmin_as_stall_target_mps": 46,
+        "level_cruise_target_mps": 73,
+        "full_level_speed_target_mps": 107,
+        "reference_roll_rate_deg_s": 107.25,
+        "reference_pitch_step_peak_deg_s": 8,
+        "reference_yaw_step_peak_deg_s": 4,
+        "reference_coordinated_turn_deg_s": 6.016,
+        "reference_turn_radius_m": 695.29
+      },
+      "acceptance_windows": {
+        "cruise_mps": [
+          69.35,
+          76.65
+        ],
+        "full_level_mps": [
+          101.65,
+          112.35
+        ],
+        "stall_mps": [
+          42.32,
+          49.68
+        ],
+        "roll_rate_deg_s": [
+          85.8,
+          128.7
+        ],
+        "pitch_peak_deg_s_at_25pct": [
+          5.6,
+          10.4
+        ],
+        "yaw_peak_deg_s_at_25pct": [
+          2.8,
+          5.2
+        ],
+        "coordinated_turn_deg_s": [
+          5.113,
+          6.918
+        ],
+        "bank_deg": [
+          35,
+          41
+        ],
+        "normal_load_factor": [
+          1.079,
+          1.459
+        ],
+        "vertical_drift_abs_mps": 1.0,
+        "reference_case": "flat isolated virtual test area; rho=1.225 kg/m3; no wind; clean default profile; no damage; trim at Vc"
+      },
+      "required_test_ids": [
+        "blue_fighter_t3:F01_TRIM",
+        "blue_fighter_t3:F02_FULL_SPEED",
+        "blue_fighter_t3:F03_STALL",
+        "blue_fighter_t3:F04_ROLL",
+        "blue_fighter_t3:F05_PITCH",
+        "blue_fighter_t3:F06_YAW",
+        "blue_fighter_t3:F07_BANK_TURN",
+        "blue_fighter_t3:F08_ENERGY",
+        "blue_fighter_t3:F09_WIND",
+        "blue_fighter_t3:F10_ASSIST",
+        "blue_fighter_t3:F11_STATE_ROUNDTRIP",
+        "blue_fighter_t3:F12_GROUND",
+        "blue_fighter_t3:F13_BANDS",
+        "blue_fighter_t3:F14_REPLAY",
+        "blue_fighter_t3:F15_LOAD_RESET",
+        "blue_fighter_t3:F16_SPAWN_SWAP",
+        "blue_fighter_t3:S05_ENGINE_LAG"
+      ]
+    },
+    {
+      "id": "blue_biplane_t1",
+      "name": "Blue Skylark biplane",
+      "role": 1,
+      "tier": 1,
+      "blob_sha": "f45af53ecc392965952b75e007da623220fe0a93d80fa1ac3a0ebf4125a95e93",
+      "baseline": {
+        "min_speed": 30,
+        "cruise_speed": 53,
+        "max_speed": 76,
+        "acceleration": 18,
+        "deceleration": 22,
+        "speed_return_rate": 8,
+        "max_turn_rate": 106.5,
+        "turn_factor_at_min_speed": 0.8,
+        "turn_factor_at_max_speed": 0.7,
+        "turn_response_time": 0.1,
+        "max_bank_angle": 60,
+        "bank_response_time": 0.15,
+        "band_change_time": 1,
+        "min_band": 0,
+        "max_band": 2,
+        "start_band": 1,
+        "climb_rate": 85,
+        "climb_response_time": 0.2,
+        "roll_rate": 150,
+        "collision_radius": 5.5
+      },
+      "design_status": "PROPOSED_NOT_FLIGHT_TESTED",
+      "family": "biplane",
+      "seed": {
+        "geometry_source": "art-bible design span or explicit estimated span; not measured from current GLB",
+        "span_m": 10,
+        "aspect_ratio_effective": 5.0,
+        "area_m2_effective": 20.0,
+        "mean_chord_m_effective": 2.0,
+        "mass_kg_effective": 1910.55,
+        "cg_body_m": [
+          0,
+          0,
+          0
+        ],
+        "inertia_diag_kg_m2": [
+          11004.77,
+          5521.49,
+          15421.96
+        ],
+        "cl0": 0.2549,
+        "cl_alpha_per_rad": 4.6,
+        "cm0_cruise_trim": 0.041,
+        "alpha_cruise_deg_seed": 3.6098,
+        "cl_max": 1.7,
+        "alpha_stall_deg": 18,
+        "cd0": 0.06,
+        "induced_drag_k": 0.095,
+        "poststall_excess_cd_at_90_seed": 1.2,
+        "poststall_cl_fractions_at_5_20_deg": [
+          0.8,
+          0.45
+        ],
+        "cm_alpha_per_rad": -0.65,
+        "cm_q": -8.0,
+        "cl_p": -0.55,
+        "cn_beta": 0.1,
+        "cn_r": -0.2,
+        "cl_beta": -0.075,
+        "cy_beta_per_rad": -0.65,
+        "cy_delta_rudder_per_rad": -0.12,
+        "cl_delta_aileron_per_rad": 0.2108,
+        "cm_delta_elevator_per_rad": 0.85,
+        "cn_delta_rudder_per_rad": 0.16,
+        "aileron_max_deg": 24,
+        "elevator_up_deg": 27,
+        "elevator_down_deg": 21,
+        "rudder_max_deg": 28,
+        "surface_rate_deg_s": 105,
+        "engine_kind": "prop",
+        "engine_count_provisional": 1,
+        "engine_lag_s": 0.4,
+        "total_full_thrust_at_legacy_max_n": 4717.01,
+        "prop_regularization_mps": 37.1,
+        "cruise_throttle_fraction": 0.4921,
+        "reference_bank_deg": 59,
+        "analytic_turn_throttle_fraction": 0.9277,
+        "reference_load_factor": 1.9416,
+        "reference_nstall_at_cruise": 3.1211,
+        "legacy_vmin_as_stall_target_mps": 30,
+        "level_cruise_target_mps": 53,
+        "full_level_speed_target_mps": 76,
+        "reference_roll_rate_deg_s": 97.5,
+        "reference_pitch_step_peak_deg_s": 10,
+        "reference_yaw_step_peak_deg_s": 5,
+        "reference_coordinated_turn_deg_s": 17.65,
+        "reference_turn_radius_m": 172.05
+      },
+      "acceptance_windows": {
+        "cruise_mps": [
+          50.35,
+          55.65
+        ],
+        "full_level_mps": [
+          72.2,
+          79.8
+        ],
+        "stall_mps": [
+          27.6,
+          32.4
+        ],
+        "roll_rate_deg_s": [
+          78.0,
+          117.0
+        ],
+        "pitch_peak_deg_s_at_25pct": [
+          7.0,
+          13.0
+        ],
+        "yaw_peak_deg_s_at_25pct": [
+          3.5,
+          6.5
+        ],
+        "coordinated_turn_deg_s": [
+          15.002,
+          20.297
+        ],
+        "bank_deg": [
+          56,
+          62
+        ],
+        "normal_load_factor": [
+          1.65,
+          2.233
+        ],
+        "vertical_drift_abs_mps": 1.0,
+        "reference_case": "flat isolated virtual test area; rho=1.225 kg/m3; no wind; clean default profile; no damage; trim at Vc"
+      },
+      "required_test_ids": [
+        "blue_biplane_t1:F01_TRIM",
+        "blue_biplane_t1:F02_FULL_SPEED",
+        "blue_biplane_t1:F03_STALL",
+        "blue_biplane_t1:F04_ROLL",
+        "blue_biplane_t1:F05_PITCH",
+        "blue_biplane_t1:F06_YAW",
+        "blue_biplane_t1:F07_BANK_TURN",
+        "blue_biplane_t1:F08_ENERGY",
+        "blue_biplane_t1:F09_WIND",
+        "blue_biplane_t1:F10_ASSIST",
+        "blue_biplane_t1:F11_STATE_ROUNDTRIP",
+        "blue_biplane_t1:F12_GROUND",
+        "blue_biplane_t1:F13_BANDS",
+        "blue_biplane_t1:F14_REPLAY",
+        "blue_biplane_t1:F15_LOAD_RESET",
+        "blue_biplane_t1:F16_SPAWN_SWAP",
+        "blue_biplane_t1:S06_STALL_DRAG"
+      ]
+    },
+    {
+      "id": "blue_falcon_t1",
+      "name": "Blue Falcon fighter",
+      "role": 1,
+      "tier": 1,
+      "blob_sha": "95ff22db36fd26c4fb622d52267c3874eb0cf4c31aa92d7be4c0c1452e9dc486",
+      "baseline": {
+        "min_speed": 44,
+        "cruise_speed": 72,
+        "max_speed": 106,
+        "acceleration": 19,
+        "deceleration": 22,
+        "speed_return_rate": 8,
+        "max_turn_rate": 67.5,
+        "turn_factor_at_min_speed": 0.8,
+        "turn_factor_at_max_speed": 0.7,
+        "turn_response_time": 0.14,
+        "max_bank_angle": 60,
+        "bank_response_time": 0.15,
+        "band_change_time": 1.1,
+        "min_band": 0,
+        "max_band": 2,
+        "start_band": 1,
+        "climb_rate": 85,
+        "climb_response_time": 0.27,
+        "roll_rate": 175,
+        "collision_radius": 6
+      },
+      "design_status": "PROPOSED_NOT_FLIGHT_TESTED",
+      "family": "fighter",
+      "seed": {
+        "geometry_source": "art-bible design span or explicit estimated span; not measured from current GLB",
+        "span_m": 11,
+        "aspect_ratio_effective": 6.0,
+        "area_m2_effective": 20.1667,
+        "mean_chord_m_effective": 1.8333,
+        "mass_kg_effective": 3534.63,
+        "cg_body_m": [
+          0,
+          0,
+          0
+        ],
+        "inertia_diag_kg_m2": [
+          24634.99,
+          8583.52,
+          31501.81
+        ],
+        "cl0": 0.0817,
+        "cl_alpha_per_rad": 4.9,
+        "cm0_cruise_trim": 0.0676,
+        "alpha_cruise_deg_seed": 5.377,
+        "cl_max": 1.45,
+        "alpha_stall_deg": 16,
+        "cd0": 0.034,
+        "induced_drag_k": 0.075,
+        "poststall_excess_cd_at_90_seed": 1.2,
+        "poststall_cl_fractions_at_5_20_deg": [
+          0.8,
+          0.45
+        ],
+        "cm_alpha_per_rad": -0.72,
+        "cm_q": -8.0,
+        "cl_p": -0.55,
+        "cn_beta": 0.1,
+        "cn_r": -0.2,
+        "cl_beta": -0.075,
+        "cy_beta_per_rad": -0.65,
+        "cy_delta_rudder_per_rad": -0.12,
+        "cl_delta_aileron_per_rad": 0.2172,
+        "cm_delta_elevator_per_rad": 0.85,
+        "cn_delta_rudder_per_rad": 0.16,
+        "aileron_max_deg": 22,
+        "elevator_up_deg": 25,
+        "elevator_down_deg": 20,
+        "rudder_max_deg": 25,
+        "surface_rate_deg_s": 110,
+        "engine_kind": "prop",
+        "engine_count_provisional": 1,
+        "engine_lag_s": 0.4,
+        "total_full_thrust_at_legacy_max_n": 5368.53,
+        "prop_regularization_mps": 50.4,
+        "cruise_throttle_fraction": 0.5001,
+        "reference_bank_deg": 48,
+        "analytic_turn_throttle_fraction": 0.7424,
+        "reference_load_factor": 1.4945,
+        "reference_nstall_at_cruise": 2.6777,
+        "legacy_vmin_as_stall_target_mps": 44,
+        "level_cruise_target_mps": 72,
+        "full_level_speed_target_mps": 106,
+        "reference_roll_rate_deg_s": 113.75,
+        "reference_pitch_step_peak_deg_s": 9,
+        "reference_yaw_step_peak_deg_s": 5,
+        "reference_coordinated_turn_deg_s": 8.67,
+        "reference_turn_radius_m": 475.81
+      },
+      "acceptance_windows": {
+        "cruise_mps": [
+          68.4,
+          75.6
+        ],
+        "full_level_mps": [
+          100.7,
+          111.3
+        ],
+        "stall_mps": [
+          40.48,
+          47.52
+        ],
+        "roll_rate_deg_s": [
+          91.0,
+          136.5
+        ],
+        "pitch_peak_deg_s_at_25pct": [
+          6.3,
+          11.7
+        ],
+        "yaw_peak_deg_s_at_25pct": [
+          3.5,
+          6.5
+        ],
+        "coordinated_turn_deg_s": [
+          7.37,
+          9.971
+        ],
+        "bank_deg": [
+          45,
+          51
+        ],
+        "normal_load_factor": [
+          1.27,
+          1.719
+        ],
+        "vertical_drift_abs_mps": 1.0,
+        "reference_case": "flat isolated virtual test area; rho=1.225 kg/m3; no wind; clean default profile; no damage; trim at Vc"
+      },
+      "required_test_ids": [
+        "blue_falcon_t1:F01_TRIM",
+        "blue_falcon_t1:F02_FULL_SPEED",
+        "blue_falcon_t1:F03_STALL",
+        "blue_falcon_t1:F04_ROLL",
+        "blue_falcon_t1:F05_PITCH",
+        "blue_falcon_t1:F06_YAW",
+        "blue_falcon_t1:F07_BANK_TURN",
+        "blue_falcon_t1:F08_ENERGY",
+        "blue_falcon_t1:F09_WIND",
+        "blue_falcon_t1:F10_ASSIST",
+        "blue_falcon_t1:F11_STATE_ROUNDTRIP",
+        "blue_falcon_t1:F12_GROUND",
+        "blue_falcon_t1:F13_BANDS",
+        "blue_falcon_t1:F14_REPLAY",
+        "blue_falcon_t1:F15_LOAD_RESET",
+        "blue_falcon_t1:F16_SPAWN_SWAP",
+        "blue_falcon_t1:S04_AXIS_FEEL"
+      ]
+    },
+    {
+      "id": "blue_goshawk_t1",
+      "name": "Blue Goshawk fighter",
+      "role": 1,
+      "tier": 1,
+      "blob_sha": "401eb6d65919b9a20e14a57f5090a9a3c68a8a9b1ead81957f7dd4f92980e48e",
+      "baseline": {
+        "min_speed": 38,
+        "cruise_speed": 62,
+        "max_speed": 95,
+        "acceleration": 18,
+        "deceleration": 22,
+        "speed_return_rate": 8,
+        "max_turn_rate": 93,
+        "turn_factor_at_min_speed": 0.8,
+        "turn_factor_at_max_speed": 0.7,
+        "turn_response_time": 0.11,
+        "max_bank_angle": 60,
+        "bank_response_time": 0.15,
+        "band_change_time": 1,
+        "min_band": 0,
+        "max_band": 2,
+        "start_band": 1,
+        "climb_rate": 100,
+        "climb_response_time": 0.22,
+        "roll_rate": 180,
+        "collision_radius": 6
+      },
+      "design_status": "PROPOSED_NOT_FLIGHT_TESTED",
+      "family": "fighter",
+      "seed": {
+        "geometry_source": "art-bible design span or explicit estimated span; not measured from current GLB",
+        "span_m": 10,
+        "aspect_ratio_effective": 5.7,
+        "area_m2_effective": 17.5439,
+        "mean_chord_m_effective": 1.7544,
+        "mass_kg_effective": 2435.85,
+        "cg_body_m": [
+          0,
+          0,
+          0
+        ],
+        "inertia_diag_kg_m2": [
+          14030.48,
+          5416.74,
+          18363.88
+        ],
+        "cl0": 0.1717,
+        "cl_alpha_per_rad": 4.9,
+        "cm0_cruise_trim": 0.0598,
+        "alpha_cruise_deg_seed": 4.7572,
+        "cl_max": 1.54,
+        "alpha_stall_deg": 16,
+        "cd0": 0.038,
+        "induced_drag_k": 0.082,
+        "poststall_excess_cd_at_90_seed": 1.2,
+        "poststall_cl_fractions_at_5_20_deg": [
+          0.8,
+          0.45
+        ],
+        "cm_alpha_per_rad": -0.72,
+        "cm_q": -8.0,
+        "cl_p": -0.55,
+        "cn_beta": 0.1,
+        "cn_r": -0.2,
+        "cl_beta": -0.075,
+        "cy_beta_per_rad": -0.65,
+        "cy_delta_rudder_per_rad": -0.12,
+        "cl_delta_aileron_per_rad": 0.2359,
+        "cm_delta_elevator_per_rad": 0.85,
+        "cn_delta_rudder_per_rad": 0.16,
+        "aileron_max_deg": 22,
+        "elevator_up_deg": 25,
+        "elevator_down_deg": 20,
+        "rudder_max_deg": 25,
+        "surface_rate_deg_s": 110,
+        "engine_kind": "prop",
+        "engine_count_provisional": 1,
+        "engine_lag_s": 0.4,
+        "total_full_thrust_at_legacy_max_n": 4168.02,
+        "prop_regularization_mps": 43.4,
+        "cruise_throttle_fraction": 0.4699,
+        "reference_bank_deg": 56,
+        "analytic_turn_throttle_fraction": 0.9031,
+        "reference_load_factor": 1.7883,
+        "reference_nstall_at_cruise": 2.662,
+        "legacy_vmin_as_stall_target_mps": 38,
+        "level_cruise_target_mps": 62,
+        "full_level_speed_target_mps": 95,
+        "reference_roll_rate_deg_s": 117.0,
+        "reference_pitch_step_peak_deg_s": 9,
+        "reference_yaw_step_peak_deg_s": 5,
+        "reference_coordinated_turn_deg_s": 13.44,
+        "reference_turn_radius_m": 264.3
+      },
+      "acceptance_windows": {
+        "cruise_mps": [
+          58.9,
+          65.1
+        ],
+        "full_level_mps": [
+          90.25,
+          99.75
+        ],
+        "stall_mps": [
+          34.96,
+          41.04
+        ],
+        "roll_rate_deg_s": [
+          93.6,
+          140.4
+        ],
+        "pitch_peak_deg_s_at_25pct": [
+          6.3,
+          11.7
+        ],
+        "yaw_peak_deg_s_at_25pct": [
+          3.5,
+          6.5
+        ],
+        "coordinated_turn_deg_s": [
+          11.424,
+          15.456
+        ],
+        "bank_deg": [
+          53,
+          59
+        ],
+        "normal_load_factor": [
+          1.52,
+          2.057
+        ],
+        "vertical_drift_abs_mps": 1.0,
+        "reference_case": "flat isolated virtual test area; rho=1.225 kg/m3; no wind; clean default profile; no damage; trim at Vc"
+      },
+      "required_test_ids": [
+        "blue_goshawk_t1:F01_TRIM",
+        "blue_goshawk_t1:F02_FULL_SPEED",
+        "blue_goshawk_t1:F03_STALL",
+        "blue_goshawk_t1:F04_ROLL",
+        "blue_goshawk_t1:F05_PITCH",
+        "blue_goshawk_t1:F06_YAW",
+        "blue_goshawk_t1:F07_BANK_TURN",
+        "blue_goshawk_t1:F08_ENERGY",
+        "blue_goshawk_t1:F09_WIND",
+        "blue_goshawk_t1:F10_ASSIST",
+        "blue_goshawk_t1:F11_STATE_ROUNDTRIP",
+        "blue_goshawk_t1:F12_GROUND",
+        "blue_goshawk_t1:F13_BANDS",
+        "blue_goshawk_t1:F14_REPLAY",
+        "blue_goshawk_t1:F15_LOAD_RESET",
+        "blue_goshawk_t1:F16_SPAWN_SWAP",
+        "blue_goshawk_t1:S04_AXIS_FEEL"
+      ]
+    },
+    {
+      "id": "blue_bomber_t1",
+      "name": "Blue Pelican bomber",
+      "role": 2,
+      "tier": 1,
+      "blob_sha": "03942c2db28472a74d001eb9d1b134c4310e364fd70b976e0e5f8450d596d1d4",
+      "baseline": {
+        "min_speed": 32,
+        "cruise_speed": 48,
+        "max_speed": 66,
+        "acceleration": 10,
+        "deceleration": 12,
+        "speed_return_rate": 6,
+        "max_turn_rate": 42,
+        "turn_factor_at_min_speed": 0.8,
+        "turn_factor_at_max_speed": 0.7,
+        "turn_response_time": 0.2,
+        "max_bank_angle": 35,
+        "bank_response_time": 0.3,
+        "band_change_time": 1.6,
+        "min_band": 0,
+        "max_band": 2,
+        "start_band": 1,
+        "climb_rate": 60,
+        "climb_response_time": 0.4,
+        "roll_rate": 75,
+        "collision_radius": 11
+      },
+      "design_status": "PROPOSED_NOT_FLIGHT_TESTED",
+      "family": "medium_bomber",
+      "seed": {
+        "geometry_source": "art-bible design span or explicit estimated span; not measured from current GLB",
+        "span_m": 22,
+        "aspect_ratio_effective": 7.2,
+        "area_m2_effective": 67.2222,
+        "mean_chord_m_effective": 3.0556,
+        "mass_kg_effective": 6661.65,
+        "cg_body_m": [
+          0,
+          0,
+          0
+        ],
+        "inertia_diag_kg_m2": [
+          185716.06,
+          44936.56,
+          221665.3
+        ],
+        "cl0": 0.1537,
+        "cl_alpha_per_rad": 5.0,
+        "cm0_cruise_trim": 0.0963,
+        "alpha_cruise_deg_seed": 6.1324,
+        "cl_max": 1.55,
+        "alpha_stall_deg": 16,
+        "cd0": 0.048,
+        "induced_drag_k": 0.066,
+        "poststall_excess_cd_at_90_seed": 1.2,
+        "poststall_cl_fractions_at_5_20_deg": [
+          0.8,
+          0.45
+        ],
+        "cm_alpha_per_rad": -0.9,
+        "cm_q": -8.0,
+        "cl_p": -0.55,
+        "cn_beta": 0.1,
+        "cn_r": -0.2,
+        "cl_beta": -0.075,
+        "cy_beta_per_rad": -0.65,
+        "cy_delta_rudder_per_rad": -0.12,
+        "cl_delta_aileron_per_rad": 0.3414,
+        "cm_delta_elevator_per_rad": 0.85,
+        "cn_delta_rudder_per_rad": 0.16,
+        "aileron_max_deg": 18,
+        "elevator_up_deg": 19,
+        "elevator_down_deg": 15,
+        "rudder_max_deg": 22,
+        "surface_rate_deg_s": 55,
+        "engine_kind": "prop",
+        "engine_count_provisional": 2,
+        "engine_lag_s": 0.4,
+        "total_full_thrust_at_legacy_max_n": 10180.49,
+        "prop_regularization_mps": 33.6,
+        "cruise_throttle_fraction": 0.5848,
+        "reference_bank_deg": 35,
+        "analytic_turn_throttle_fraction": 0.698,
+        "reference_load_factor": 1.2208,
+        "reference_nstall_at_cruise": 2.25,
+        "legacy_vmin_as_stall_target_mps": 32,
+        "level_cruise_target_mps": 48,
+        "full_level_speed_target_mps": 66,
+        "reference_roll_rate_deg_s": 48.75,
+        "reference_pitch_step_peak_deg_s": 4,
+        "reference_yaw_step_peak_deg_s": 3,
+        "reference_coordinated_turn_deg_s": 8.199,
+        "reference_turn_radius_m": 335.42
+      },
+      "acceptance_windows": {
+        "cruise_mps": [
+          45.6,
+          50.4
+        ],
+        "full_level_mps": [
+          62.7,
+          69.3
+        ],
+        "stall_mps": [
+          29.44,
+          34.56
+        ],
+        "roll_rate_deg_s": [
+          39.0,
+          58.5
+        ],
+        "pitch_peak_deg_s_at_25pct": [
+          2.8,
+          5.2
+        ],
+        "yaw_peak_deg_s_at_25pct": [
+          2.1,
+          3.9
+        ],
+        "coordinated_turn_deg_s": [
+          6.969,
+          9.429
+        ],
+        "bank_deg": [
+          32,
+          38
+        ],
+        "normal_load_factor": [
+          1.038,
+          1.404
+        ],
+        "vertical_drift_abs_mps": 1.0,
+        "reference_case": "flat isolated virtual test area; rho=1.225 kg/m3; no wind; clean default profile; no damage; trim at Vc"
+      },
+      "required_test_ids": [
+        "blue_bomber_t1:F01_TRIM",
+        "blue_bomber_t1:F02_FULL_SPEED",
+        "blue_bomber_t1:F03_STALL",
+        "blue_bomber_t1:F04_ROLL",
+        "blue_bomber_t1:F05_PITCH",
+        "blue_bomber_t1:F06_YAW",
+        "blue_bomber_t1:F07_BANK_TURN",
+        "blue_bomber_t1:F08_ENERGY",
+        "blue_bomber_t1:F09_WIND",
+        "blue_bomber_t1:F10_ASSIST",
+        "blue_bomber_t1:F11_STATE_ROUNDTRIP",
+        "blue_bomber_t1:F12_GROUND",
+        "blue_bomber_t1:F13_BANDS",
+        "blue_bomber_t1:F14_REPLAY",
+        "blue_bomber_t1:F15_LOAD_RESET",
+        "blue_bomber_t1:F16_SPAWN_SWAP",
+        "blue_bomber_t1:S07_LOAD_INERTIA"
+      ]
+    },
+    {
+      "id": "blue_bomber_t2",
+      "name": "Blue Pelican II bomber",
+      "role": 2,
+      "tier": 2,
+      "blob_sha": "2f73060c686a6aa998da4109f3827818f7b00a84333761498bfe022436439465",
+      "baseline": {
+        "min_speed": 35,
+        "cruise_speed": 52,
+        "max_speed": 72,
+        "acceleration": 10,
+        "deceleration": 12,
+        "speed_return_rate": 6,
+        "max_turn_rate": 40.5,
+        "turn_factor_at_min_speed": 0.8,
+        "turn_factor_at_max_speed": 0.7,
+        "turn_response_time": 0.2,
+        "max_bank_angle": 35,
+        "bank_response_time": 0.3,
+        "band_change_time": 1.6,
+        "min_band": 0,
+        "max_band": 2,
+        "start_band": 1,
+        "climb_rate": 60,
+        "climb_response_time": 0.4,
+        "roll_rate": 75,
+        "collision_radius": 11
+      },
+      "design_status": "PROPOSED_NOT_FLIGHT_TESTED",
+      "family": "medium_bomber",
+      "seed": {
+        "geometry_source": "art-bible design span or explicit estimated span; not measured from current GLB",
+        "span_m": 24,
+        "aspect_ratio_effective": 7.6,
+        "area_m2_effective": 75.7895,
+        "mean_chord_m_effective": 3.1579,
+        "mass_kg_effective": 8695.07,
+        "cg_body_m": [
+          0,
+          0,
+          0
+        ],
+        "inertia_diag_kg_m2": [
+          288481.72,
+          62647.89,
+          338600.03
+        ],
+        "cl0": 0.1037,
+        "cl_alpha_per_rad": 5.0,
+        "cm0_cruise_trim": 0.1036,
+        "alpha_cruise_deg_seed": 6.5983,
+        "cl_max": 1.5,
+        "alpha_stall_deg": 16,
+        "cd0": 0.043,
+        "induced_drag_k": 0.063,
+        "poststall_excess_cd_at_90_seed": 1.2,
+        "poststall_cl_fractions_at_5_20_deg": [
+          0.8,
+          0.45
+        ],
+        "cm_alpha_per_rad": -0.9,
+        "cm_q": -8.0,
+        "cl_p": -0.55,
+        "cn_beta": 0.1,
+        "cn_r": -0.2,
+        "cl_beta": -0.075,
+        "cy_beta_per_rad": -0.65,
+        "cy_delta_rudder_per_rad": -0.12,
+        "cl_delta_aileron_per_rad": 0.3438,
+        "cm_delta_elevator_per_rad": 0.85,
+        "cn_delta_rudder_per_rad": 0.16,
+        "aileron_max_deg": 18,
+        "elevator_up_deg": 19,
+        "elevator_down_deg": 15,
+        "rudder_max_deg": 22,
+        "surface_rate_deg_s": 55,
+        "engine_kind": "prop",
+        "engine_count_provisional": 2,
+        "engine_lag_s": 0.4,
+        "total_full_thrust_at_legacy_max_n": 12252.59,
+        "prop_regularization_mps": 36.4,
+        "cruise_throttle_fraction": 0.5811,
+        "reference_bank_deg": 34,
+        "analytic_turn_throttle_fraction": 0.6877,
+        "reference_load_factor": 1.2062,
+        "reference_nstall_at_cruise": 2.2073,
+        "legacy_vmin_as_stall_target_mps": 35,
+        "level_cruise_target_mps": 52,
+        "full_level_speed_target_mps": 72,
+        "reference_roll_rate_deg_s": 48.75,
+        "reference_pitch_step_peak_deg_s": 4,
+        "reference_yaw_step_peak_deg_s": 3,
+        "reference_coordinated_turn_deg_s": 7.291,
+        "reference_turn_radius_m": 408.65
+      },
+      "acceptance_windows": {
+        "cruise_mps": [
+          49.4,
+          54.6
+        ],
+        "full_level_mps": [
+          68.4,
+          75.6
+        ],
+        "stall_mps": [
+          32.2,
+          37.8
+        ],
+        "roll_rate_deg_s": [
+          39.0,
+          58.5
+        ],
+        "pitch_peak_deg_s_at_25pct": [
+          2.8,
+          5.2
+        ],
+        "yaw_peak_deg_s_at_25pct": [
+          2.1,
+          3.9
+        ],
+        "coordinated_turn_deg_s": [
+          6.197,
+          8.384
+        ],
+        "bank_deg": [
+          31,
+          37
+        ],
+        "normal_load_factor": [
+          1.025,
+          1.387
+        ],
+        "vertical_drift_abs_mps": 1.0,
+        "reference_case": "flat isolated virtual test area; rho=1.225 kg/m3; no wind; clean default profile; no damage; trim at Vc"
+      },
+      "required_test_ids": [
+        "blue_bomber_t2:F01_TRIM",
+        "blue_bomber_t2:F02_FULL_SPEED",
+        "blue_bomber_t2:F03_STALL",
+        "blue_bomber_t2:F04_ROLL",
+        "blue_bomber_t2:F05_PITCH",
+        "blue_bomber_t2:F06_YAW",
+        "blue_bomber_t2:F07_BANK_TURN",
+        "blue_bomber_t2:F08_ENERGY",
+        "blue_bomber_t2:F09_WIND",
+        "blue_bomber_t2:F10_ASSIST",
+        "blue_bomber_t2:F11_STATE_ROUNDTRIP",
+        "blue_bomber_t2:F12_GROUND",
+        "blue_bomber_t2:F13_BANDS",
+        "blue_bomber_t2:F14_REPLAY",
+        "blue_bomber_t2:F15_LOAD_RESET",
+        "blue_bomber_t2:F16_SPAWN_SWAP",
+        "blue_bomber_t2:S07_LOAD_INERTIA"
+      ]
+    },
+    {
+      "id": "blue_bomber_t3",
+      "name": "Blue Albatross bomber",
+      "role": 2,
+      "tier": 3,
+      "blob_sha": "07ba3025afffbdd6ea7a77525e596a7beb9eb5457f5f028abc60bf4d1c204ffd",
+      "baseline": {
+        "min_speed": 38,
+        "cruise_speed": 57,
+        "max_speed": 80,
+        "acceleration": 10,
+        "deceleration": 12,
+        "speed_return_rate": 6,
+        "max_turn_rate": 39,
+        "turn_factor_at_min_speed": 0.8,
+        "turn_factor_at_max_speed": 0.7,
+        "turn_response_time": 0.2,
+        "max_bank_angle": 35,
+        "bank_response_time": 0.3,
+        "band_change_time": 1.6,
+        "min_band": 0,
+        "max_band": 2,
+        "start_band": 1,
+        "climb_rate": 60,
+        "climb_response_time": 0.4,
+        "roll_rate": 75,
+        "collision_radius": 11
+      },
+      "design_status": "PROPOSED_NOT_FLIGHT_TESTED",
+      "family": "heavy_bomber",
+      "seed": {
+        "geometry_source": "art-bible design span or explicit estimated span; not measured from current GLB",
+        "span_m": 28,
+        "aspect_ratio_effective": 7.8,
+        "area_m2_effective": 100.5128,
+        "mean_chord_m_effective": 3.5897,
+        "mass_kg_effective": 12868.09,
+        "cg_body_m": [
+          0,
+          0,
+          0
+        ],
+        "inertia_diag_kg_m2": [
+          581102.35,
+          119806.06,
+          676947.2
+        ],
+        "cl0": 0.0517,
+        "cl_alpha_per_rad": 4.9,
+        "cm0_cruise_trim": 0.1183,
+        "alpha_cruise_deg_seed": 6.7755,
+        "cl_max": 1.42,
+        "alpha_stall_deg": 16,
+        "cd0": 0.042,
+        "induced_drag_k": 0.061,
+        "poststall_excess_cd_at_90_seed": 1.2,
+        "poststall_cl_fractions_at_5_20_deg": [
+          0.8,
+          0.45
+        ],
+        "cm_alpha_per_rad": -1.0,
+        "cm_q": -8.0,
+        "cl_p": -0.55,
+        "cn_beta": 0.1,
+        "cn_r": -0.2,
+        "cl_beta": -0.075,
+        "cy_beta_per_rad": -0.65,
+        "cy_delta_rudder_per_rad": -0.12,
+        "cl_delta_aileron_per_rad": 0.4116,
+        "cm_delta_elevator_per_rad": 0.85,
+        "cn_delta_rudder_per_rad": 0.16,
+        "aileron_max_deg": 16,
+        "elevator_up_deg": 18,
+        "elevator_down_deg": 14,
+        "rudder_max_deg": 20,
+        "surface_rate_deg_s": 42,
+        "engine_kind": "jet",
+        "engine_count_provisional": 4,
+        "engine_lag_s": 0.75,
+        "total_full_thrust_at_legacy_max_n": 19015.54,
+        "prop_regularization_mps": null,
+        "cruise_throttle_fraction": 0.6804,
+        "reference_bank_deg": 33,
+        "analytic_turn_throttle_fraction": 0.7855,
+        "reference_load_factor": 1.1924,
+        "reference_nstall_at_cruise": 2.25,
+        "legacy_vmin_as_stall_target_mps": 38,
+        "level_cruise_target_mps": 57,
+        "full_level_speed_target_mps": 80,
+        "reference_roll_rate_deg_s": 48.75,
+        "reference_pitch_step_peak_deg_s": 3,
+        "reference_yaw_step_peak_deg_s": 2,
+        "reference_coordinated_turn_deg_s": 6.404,
+        "reference_turn_radius_m": 509.99
+      },
+      "acceptance_windows": {
+        "cruise_mps": [
+          54.15,
+          59.85
+        ],
+        "full_level_mps": [
+          76.0,
+          84.0
+        ],
+        "stall_mps": [
+          34.96,
+          41.04
+        ],
+        "roll_rate_deg_s": [
+          39.0,
+          58.5
+        ],
+        "pitch_peak_deg_s_at_25pct": [
+          2.1,
+          3.9
+        ],
+        "yaw_peak_deg_s_at_25pct": [
+          1.4,
+          2.6
+        ],
+        "coordinated_turn_deg_s": [
+          5.443,
+          7.364
+        ],
+        "bank_deg": [
+          30,
+          36
+        ],
+        "normal_load_factor": [
+          1.014,
+          1.371
+        ],
+        "vertical_drift_abs_mps": 1.0,
+        "reference_case": "flat isolated virtual test area; rho=1.225 kg/m3; no wind; clean default profile; no damage; trim at Vc"
+      },
+      "required_test_ids": [
+        "blue_bomber_t3:F01_TRIM",
+        "blue_bomber_t3:F02_FULL_SPEED",
+        "blue_bomber_t3:F03_STALL",
+        "blue_bomber_t3:F04_ROLL",
+        "blue_bomber_t3:F05_PITCH",
+        "blue_bomber_t3:F06_YAW",
+        "blue_bomber_t3:F07_BANK_TURN",
+        "blue_bomber_t3:F08_ENERGY",
+        "blue_bomber_t3:F09_WIND",
+        "blue_bomber_t3:F10_ASSIST",
+        "blue_bomber_t3:F11_STATE_ROUNDTRIP",
+        "blue_bomber_t3:F12_GROUND",
+        "blue_bomber_t3:F13_BANDS",
+        "blue_bomber_t3:F14_REPLAY",
+        "blue_bomber_t3:F15_LOAD_RESET",
+        "blue_bomber_t3:F16_SPAWN_SWAP",
+        "blue_bomber_t3:S08_SLOW_RESPONSE"
+      ]
+    },
+    {
+      "id": "blue_condor_t1",
+      "name": "Blue Condor bomber",
+      "role": 2,
+      "tier": 1,
+      "blob_sha": "f561aa7cc1ab215fee6d68951bb459dc9147cfc8b973a6e7d191a40c3c6e9b36",
+      "baseline": {
+        "min_speed": 28,
+        "cruise_speed": 43,
+        "max_speed": 58,
+        "acceleration": 8,
+        "deceleration": 10,
+        "speed_return_rate": 6,
+        "max_turn_rate": 30,
+        "turn_factor_at_min_speed": 0.8,
+        "turn_factor_at_max_speed": 0.7,
+        "turn_response_time": 0.2,
+        "max_bank_angle": 35,
+        "bank_response_time": 0.3,
+        "band_change_time": 1.6,
+        "min_band": 0,
+        "max_band": 2,
+        "start_band": 1,
+        "climb_rate": 50,
+        "climb_response_time": 0.4,
+        "roll_rate": 50,
+        "collision_radius": 12
+      },
+      "design_status": "PROPOSED_NOT_FLIGHT_TESTED",
+      "family": "heavy_bomber",
+      "seed": {
+        "geometry_source": "art-bible design span or explicit estimated span; not measured from current GLB",
+        "span_m": 32,
+        "aspect_ratio_effective": 8.0,
+        "area_m2_effective": 128.0,
+        "mean_chord_m_effective": 4.0,
+        "mass_kg_effective": 10338.25,
+        "cg_body_m": [
+          0,
+          0,
+          0
+        ],
+        "inertia_diag_kg_m2": [
+          609774.84,
+          119510.18,
+          705382.98
+        ],
+        "cl0": 0.2817,
+        "cl_alpha_per_rad": 4.9,
+        "cm0_cruise_trim": 0.0853,
+        "alpha_cruise_deg_seed": 4.8872,
+        "cl_max": 1.65,
+        "alpha_stall_deg": 16,
+        "cd0": 0.058,
+        "induced_drag_k": 0.07,
+        "poststall_excess_cd_at_90_seed": 1.2,
+        "poststall_cl_fractions_at_5_20_deg": [
+          0.8,
+          0.45
+        ],
+        "cm_alpha_per_rad": -1.0,
+        "cm_q": -8.0,
+        "cl_p": -0.55,
+        "cn_beta": 0.1,
+        "cn_r": -0.2,
+        "cl_beta": -0.075,
+        "cy_beta_per_rad": -0.65,
+        "cy_delta_rudder_per_rad": -0.12,
+        "cl_delta_aileron_per_rad": 0.4157,
+        "cm_delta_elevator_per_rad": 0.85,
+        "cn_delta_rudder_per_rad": 0.16,
+        "aileron_max_deg": 16,
+        "elevator_up_deg": 18,
+        "elevator_down_deg": 14,
+        "rudder_max_deg": 20,
+        "surface_rate_deg_s": 42,
+        "engine_kind": "prop",
+        "engine_count_provisional": 4,
+        "engine_lag_s": 0.4,
+        "total_full_thrust_at_legacy_max_n": 18026.75,
+        "prop_regularization_mps": 30.1,
+        "cruise_throttle_fraction": 0.5959,
+        "reference_bank_deg": 15,
+        "analytic_turn_throttle_fraction": 0.6118,
+        "reference_load_factor": 1.0353,
+        "reference_nstall_at_cruise": 2.3584,
+        "legacy_vmin_as_stall_target_mps": 28,
+        "level_cruise_target_mps": 43,
+        "full_level_speed_target_mps": 58,
+        "reference_roll_rate_deg_s": 32.5,
+        "reference_pitch_step_peak_deg_s": 2.5,
+        "reference_yaw_step_peak_deg_s": 1.8,
+        "reference_coordinated_turn_deg_s": 3.502,
+        "reference_turn_radius_m": 703.42
+      },
+      "acceptance_windows": {
+        "cruise_mps": [
+          40.85,
+          45.15
+        ],
+        "full_level_mps": [
+          55.1,
+          60.9
+        ],
+        "stall_mps": [
+          25.76,
+          30.24
+        ],
+        "roll_rate_deg_s": [
+          26.0,
+          39.0
+        ],
+        "pitch_peak_deg_s_at_25pct": [
+          1.75,
+          3.25
+        ],
+        "yaw_peak_deg_s_at_25pct": [
+          1.26,
+          2.34
+        ],
+        "coordinated_turn_deg_s": [
+          2.977,
+          4.028
+        ],
+        "bank_deg": [
+          12,
+          18
+        ],
+        "normal_load_factor": [
+          0.88,
+          1.191
+        ],
+        "vertical_drift_abs_mps": 1.0,
+        "reference_case": "flat isolated virtual test area; rho=1.225 kg/m3; no wind; clean default profile; no damage; trim at Vc"
+      },
+      "required_test_ids": [
+        "blue_condor_t1:F01_TRIM",
+        "blue_condor_t1:F02_FULL_SPEED",
+        "blue_condor_t1:F03_STALL",
+        "blue_condor_t1:F04_ROLL",
+        "blue_condor_t1:F05_PITCH",
+        "blue_condor_t1:F06_YAW",
+        "blue_condor_t1:F07_BANK_TURN",
+        "blue_condor_t1:F08_ENERGY",
+        "blue_condor_t1:F09_WIND",
+        "blue_condor_t1:F10_ASSIST",
+        "blue_condor_t1:F11_STATE_ROUNDTRIP",
+        "blue_condor_t1:F12_GROUND",
+        "blue_condor_t1:F13_BANDS",
+        "blue_condor_t1:F14_REPLAY",
+        "blue_condor_t1:F15_LOAD_RESET",
+        "blue_condor_t1:F16_SPAWN_SWAP",
+        "blue_condor_t1:S10_CONDOR_WIDE_TURN"
+      ]
+    },
+    {
+      "id": "blue_kestrel_t1",
+      "name": "Blue Kestrel dive bomber",
+      "role": 2,
+      "tier": 1,
+      "blob_sha": "d8e887314608596633cbfb918c29056fe5f801c3b90c9c532d7fb243dfd4a9ba",
+      "baseline": {
+        "min_speed": 32,
+        "cruise_speed": 56,
+        "max_speed": 84,
+        "acceleration": 15,
+        "deceleration": 20,
+        "speed_return_rate": 7,
+        "max_turn_rate": 73.5,
+        "turn_factor_at_min_speed": 0.8,
+        "turn_factor_at_max_speed": 0.7,
+        "turn_response_time": 0.13,
+        "max_bank_angle": 55,
+        "bank_response_time": 0.18,
+        "band_change_time": 1.1,
+        "min_band": 0,
+        "max_band": 2,
+        "start_band": 1,
+        "climb_rate": 85,
+        "climb_response_time": 0.25,
+        "roll_rate": 120,
+        "collision_radius": 5.8
+      },
+      "design_status": "PROPOSED_NOT_FLIGHT_TESTED",
+      "family": "light_bomber",
+      "seed": {
+        "geometry_source": "art-bible design span or explicit estimated span; not measured from current GLB",
+        "span_m": 10,
+        "aspect_ratio_effective": 5.0,
+        "area_m2_effective": 20.0,
+        "mean_chord_m_effective": 2.0,
+        "mass_kg_effective": 2148.21,
+        "cg_body_m": [
+          0,
+          0,
+          0
+        ],
+        "inertia_diag_kg_m2": [
+          12373.68,
+          6208.32,
+          17340.33
+        ],
+        "cl0": 0.3152,
+        "cl_alpha_per_rad": 4.6,
+        "cm0_cruise_trim": 0.0396,
+        "alpha_cruise_deg_seed": 2.9074,
+        "cl_max": 1.68,
+        "alpha_stall_deg": 17,
+        "cd0": 0.058,
+        "induced_drag_k": 0.095,
+        "poststall_excess_cd_at_90_seed": 1.2,
+        "poststall_cl_fractions_at_5_20_deg": [
+          0.8,
+          0.45
+        ],
+        "cm_alpha_per_rad": -0.78,
+        "cm_q": -8.0,
+        "cl_p": -0.55,
+        "cn_beta": 0.1,
+        "cn_r": -0.2,
+        "cl_beta": -0.075,
+        "cy_beta_per_rad": -0.65,
+        "cy_delta_rudder_per_rad": -0.12,
+        "cl_delta_aileron_per_rad": 0.1741,
+        "cm_delta_elevator_per_rad": 0.85,
+        "cn_delta_rudder_per_rad": 0.16,
+        "aileron_max_deg": 22,
+        "elevator_up_deg": 24,
+        "elevator_down_deg": 18,
+        "rudder_max_deg": 25,
+        "surface_rate_deg_s": 80,
+        "engine_kind": "prop",
+        "engine_count_provisional": 1,
+        "engine_lag_s": 0.4,
+        "total_full_thrust_at_legacy_max_n": 5501.4,
+        "prop_regularization_mps": 39.2,
+        "cruise_throttle_fraction": 0.4459,
+        "reference_bank_deg": 48,
+        "analytic_turn_throttle_fraction": 0.6275,
+        "reference_load_factor": 1.4945,
+        "reference_nstall_at_cruise": 3.0625,
+        "legacy_vmin_as_stall_target_mps": 32,
+        "level_cruise_target_mps": 56,
+        "full_level_speed_target_mps": 84,
+        "reference_roll_rate_deg_s": 78.0,
+        "reference_pitch_step_peak_deg_s": 7,
+        "reference_yaw_step_peak_deg_s": 4,
+        "reference_coordinated_turn_deg_s": 11.147,
+        "reference_turn_radius_m": 287.84
+      },
+      "acceptance_windows": {
+        "cruise_mps": [
+          53.2,
+          58.8
+        ],
+        "full_level_mps": [
+          79.8,
+          88.2
+        ],
+        "stall_mps": [
+          29.44,
+          34.56
+        ],
+        "roll_rate_deg_s": [
+          62.4,
+          93.6
+        ],
+        "pitch_peak_deg_s_at_25pct": [
+          4.9,
+          9.1
+        ],
+        "yaw_peak_deg_s_at_25pct": [
+          2.8,
+          5.2
+        ],
+        "coordinated_turn_deg_s": [
+          9.475,
+          12.819
+        ],
+        "bank_deg": [
+          45,
+          51
+        ],
+        "normal_load_factor": [
+          1.27,
+          1.719
+        ],
+        "vertical_drift_abs_mps": 1.0,
+        "reference_case": "flat isolated virtual test area; rho=1.225 kg/m3; no wind; clean default profile; no damage; trim at Vc"
+      },
+      "required_test_ids": [
+        "blue_kestrel_t1:F01_TRIM",
+        "blue_kestrel_t1:F02_FULL_SPEED",
+        "blue_kestrel_t1:F03_STALL",
+        "blue_kestrel_t1:F04_ROLL",
+        "blue_kestrel_t1:F05_PITCH",
+        "blue_kestrel_t1:F06_YAW",
+        "blue_kestrel_t1:F07_BANK_TURN",
+        "blue_kestrel_t1:F08_ENERGY",
+        "blue_kestrel_t1:F09_WIND",
+        "blue_kestrel_t1:F10_ASSIST",
+        "blue_kestrel_t1:F11_STATE_ROUNDTRIP",
+        "blue_kestrel_t1:F12_GROUND",
+        "blue_kestrel_t1:F13_BANDS",
+        "blue_kestrel_t1:F14_REPLAY",
+        "blue_kestrel_t1:F15_LOAD_RESET",
+        "blue_kestrel_t1:F16_SPAWN_SWAP",
+        "blue_kestrel_t1:S09_LIGHT_BOMBER"
+      ]
+    },
+    {
+      "id": "red_scout_t1",
+      "name": "Red Jackal scout",
+      "role": 0,
+      "tier": 1,
+      "blob_sha": "a853a32e378c586ecba153af2594d4694913bb7350912b5a745caae684b18903",
+      "baseline": {
+        "min_speed": 48,
+        "cruise_speed": 78,
+        "max_speed": 114,
+        "acceleration": 20,
+        "deceleration": 24,
+        "speed_return_rate": 8,
+        "max_turn_rate": 63,
+        "turn_factor_at_min_speed": 0.8,
+        "turn_factor_at_max_speed": 0.7,
+        "turn_response_time": 0.12,
+        "max_bank_angle": 60,
+        "bank_response_time": 0.15,
+        "band_change_time": 0.9,
+        "min_band": 0,
+        "max_band": 2,
+        "start_band": 1,
+        "climb_rate": 105,
+        "climb_response_time": 0.22,
+        "roll_rate": 170,
+        "collision_radius": 6
+      },
+      "design_status": "PROPOSED_NOT_FLIGHT_TESTED",
+      "family": "light_scout",
+      "seed": {
+        "geometry_source": "art-bible design span or explicit estimated span; not measured from current GLB",
+        "span_m": 11,
+        "aspect_ratio_effective": 6.0,
+        "area_m2_effective": 20.1667,
+        "mean_chord_m_effective": 1.8333,
+        "mass_kg_effective": 4496.61,
+        "cg_body_m": [
+          0,
+          0,
+          0
+        ],
+        "inertia_diag_kg_m2": [
+          31339.58,
+          10919.58,
+          40075.25
+        ],
+        "cl0": 0.2096,
+        "cl_alpha_per_rad": 4.8,
+        "cm0_cruise_trim": 0.0566,
+        "alpha_cruise_deg_seed": 4.5048,
+        "cl_max": 1.55,
+        "alpha_stall_deg": 16,
+        "cd0": 0.046,
+        "induced_drag_k": 0.078,
+        "poststall_excess_cd_at_90_seed": 1.2,
+        "poststall_cl_fractions_at_5_20_deg": [
+          0.8,
+          0.45
+        ],
+        "cm_alpha_per_rad": -0.72,
+        "cm_q": -8.0,
+        "cl_p": -0.55,
+        "cn_beta": 0.1,
+        "cn_r": -0.2,
+        "cl_beta": -0.075,
+        "cy_beta_per_rad": -0.65,
+        "cy_delta_rudder_per_rad": -0.12,
+        "cl_delta_aileron_per_rad": 0.2143,
+        "cm_delta_elevator_per_rad": 0.85,
+        "cn_delta_rudder_per_rad": 0.16,
+        "aileron_max_deg": 20,
+        "elevator_up_deg": 24,
+        "elevator_down_deg": 18,
+        "rudder_max_deg": 24,
+        "surface_rate_deg_s": 95,
+        "engine_kind": "prop",
+        "engine_count_provisional": 1,
+        "engine_lag_s": 0.4,
+        "total_full_thrust_at_legacy_max_n": 8329.76,
+        "prop_regularization_mps": 54.6,
+        "cruise_throttle_fraction": 0.4952,
+        "reference_bank_deg": 50,
+        "analytic_turn_throttle_fraction": 0.7546,
+        "reference_load_factor": 1.5557,
+        "reference_nstall_at_cruise": 2.6406,
+        "legacy_vmin_as_stall_target_mps": 48,
+        "level_cruise_target_mps": 78,
+        "full_level_speed_target_mps": 114,
+        "reference_roll_rate_deg_s": 110.5,
+        "reference_pitch_step_peak_deg_s": 8,
+        "reference_yaw_step_peak_deg_s": 4,
+        "reference_coordinated_turn_deg_s": 8.588,
+        "reference_turn_radius_m": 520.4
+      },
+      "acceptance_windows": {
+        "cruise_mps": [
+          74.1,
+          81.9
+        ],
+        "full_level_mps": [
+          108.3,
+          119.7
+        ],
+        "stall_mps": [
+          44.16,
+          51.84
+        ],
+        "roll_rate_deg_s": [
+          88.4,
+          132.6
+        ],
+        "pitch_peak_deg_s_at_25pct": [
+          5.6,
+          10.4
+        ],
+        "yaw_peak_deg_s_at_25pct": [
+          2.8,
+          5.2
+        ],
+        "coordinated_turn_deg_s": [
+          7.3,
+          9.876
+        ],
+        "bank_deg": [
+          47,
+          53
+        ],
+        "normal_load_factor": [
+          1.322,
+          1.789
+        ],
+        "vertical_drift_abs_mps": 1.0,
+        "reference_case": "flat isolated virtual test area; rho=1.225 kg/m3; no wind; clean default profile; no damage; trim at Vc"
+      },
+      "required_test_ids": [
+        "red_scout_t1:F01_TRIM",
+        "red_scout_t1:F02_FULL_SPEED",
+        "red_scout_t1:F03_STALL",
+        "red_scout_t1:F04_ROLL",
+        "red_scout_t1:F05_PITCH",
+        "red_scout_t1:F06_YAW",
+        "red_scout_t1:F07_BANK_TURN",
+        "red_scout_t1:F08_ENERGY",
+        "red_scout_t1:F09_WIND",
+        "red_scout_t1:F10_ASSIST",
+        "red_scout_t1:F11_STATE_ROUNDTRIP",
+        "red_scout_t1:F12_GROUND",
+        "red_scout_t1:F13_BANDS",
+        "red_scout_t1:F14_REPLAY",
+        "red_scout_t1:F15_LOAD_RESET",
+        "red_scout_t1:F16_SPAWN_SWAP",
+        "red_scout_t1:S01_LOW_SPEED"
+      ]
+    },
+    {
+      "id": "red_scout_t2",
+      "name": "Red Jackal-M scout",
+      "role": 0,
+      "tier": 2,
+      "blob_sha": "3be7df3883f08210674a5381a8815f32a03ac470d91a961708c83e80b4550b6b",
+      "baseline": {
+        "min_speed": 52,
+        "cruise_speed": 84,
+        "max_speed": 123,
+        "acceleration": 20,
+        "deceleration": 24,
+        "speed_return_rate": 8,
+        "max_turn_rate": 61.5,
+        "turn_factor_at_min_speed": 0.8,
+        "turn_factor_at_max_speed": 0.7,
+        "turn_response_time": 0.12,
+        "max_bank_angle": 60,
+        "bank_response_time": 0.15,
+        "band_change_time": 0.9,
+        "min_band": 0,
+        "max_band": 2,
+        "start_band": 1,
+        "climb_rate": 105,
+        "climb_response_time": 0.22,
+        "roll_rate": 170,
+        "collision_radius": 6
+      },
+      "design_status": "PROPOSED_NOT_FLIGHT_TESTED",
+      "family": "fast_scout",
+      "seed": {
+        "geometry_source": "art-bible design span or explicit estimated span; not measured from current GLB",
+        "span_m": 12,
+        "aspect_ratio_effective": 7.2,
+        "area_m2_effective": 20.0,
+        "mean_chord_m_effective": 1.6667,
+        "mass_kg_effective": 4896.0,
+        "cg_body_m": [
+          0,
+          0,
+          0
+        ],
+        "inertia_diag_kg_m2": [
+          40609.42,
+          9826.01,
+          48470.22
+        ],
+        "cl0": 0.2195,
+        "cl_alpha_per_rad": 4.7,
+        "cm0_cruise_trim": 0.0501,
+        "alpha_cruise_deg_seed": 4.0976,
+        "cl_max": 1.45,
+        "alpha_stall_deg": 15,
+        "cd0": 0.035,
+        "induced_drag_k": 0.06,
+        "poststall_excess_cd_at_90_seed": 1.2,
+        "poststall_cl_fractions_at_5_20_deg": [
+          0.8,
+          0.45
+        ],
+        "cm_alpha_per_rad": -0.7,
+        "cm_q": -8.0,
+        "cl_p": -0.55,
+        "cn_beta": 0.1,
+        "cn_r": -0.2,
+        "cl_beta": -0.075,
+        "cy_beta_per_rad": -0.65,
+        "cy_delta_rudder_per_rad": -0.12,
+        "cl_delta_aileron_per_rad": 0.2412,
+        "cm_delta_elevator_per_rad": 0.85,
+        "cn_delta_rudder_per_rad": 0.16,
+        "aileron_max_deg": 18,
+        "elevator_up_deg": 22,
+        "elevator_down_deg": 17,
+        "rudder_max_deg": 22,
+        "surface_rate_deg_s": 95,
+        "engine_kind": "prop",
+        "engine_count_provisional": 1,
+        "engine_lag_s": 0.4,
+        "total_full_thrust_at_legacy_max_n": 7233.4,
+        "prop_regularization_mps": 58.8,
+        "cruise_throttle_fraction": 0.4811,
+        "reference_bank_deg": 49,
+        "analytic_turn_throttle_fraction": 0.7014,
+        "reference_load_factor": 1.5243,
+        "reference_nstall_at_cruise": 2.6095,
+        "legacy_vmin_as_stall_target_mps": 52,
+        "level_cruise_target_mps": 84,
+        "full_level_speed_target_mps": 123,
+        "reference_roll_rate_deg_s": 110.5,
+        "reference_pitch_step_peak_deg_s": 7,
+        "reference_yaw_step_peak_deg_s": 4,
+        "reference_coordinated_turn_deg_s": 7.697,
+        "reference_turn_radius_m": 625.25
+      },
+      "acceptance_windows": {
+        "cruise_mps": [
+          79.8,
+          88.2
+        ],
+        "full_level_mps": [
+          116.85,
+          129.15
+        ],
+        "stall_mps": [
+          47.84,
+          56.16
+        ],
+        "roll_rate_deg_s": [
+          88.4,
+          132.6
+        ],
+        "pitch_peak_deg_s_at_25pct": [
+          4.9,
+          9.1
+        ],
+        "yaw_peak_deg_s_at_25pct": [
+          2.8,
+          5.2
+        ],
+        "coordinated_turn_deg_s": [
+          6.543,
+          8.852
+        ],
+        "bank_deg": [
+          46,
+          52
+        ],
+        "normal_load_factor": [
+          1.296,
+          1.753
+        ],
+        "vertical_drift_abs_mps": 1.0,
+        "reference_case": "flat isolated virtual test area; rho=1.225 kg/m3; no wind; clean default profile; no damage; trim at Vc"
+      },
+      "required_test_ids": [
+        "red_scout_t2:F01_TRIM",
+        "red_scout_t2:F02_FULL_SPEED",
+        "red_scout_t2:F03_STALL",
+        "red_scout_t2:F04_ROLL",
+        "red_scout_t2:F05_PITCH",
+        "red_scout_t2:F06_YAW",
+        "red_scout_t2:F07_BANK_TURN",
+        "red_scout_t2:F08_ENERGY",
+        "red_scout_t2:F09_WIND",
+        "red_scout_t2:F10_ASSIST",
+        "red_scout_t2:F11_STATE_ROUNDTRIP",
+        "red_scout_t2:F12_GROUND",
+        "red_scout_t2:F13_BANDS",
+        "red_scout_t2:F14_REPLAY",
+        "red_scout_t2:F15_LOAD_RESET",
+        "red_scout_t2:F16_SPAWN_SWAP",
+        "red_scout_t2:S02_CRUISE_TIERS"
+      ]
+    },
+    {
+      "id": "red_scout_t3",
+      "name": "Red Viper scout",
+      "role": 0,
+      "tier": 3,
+      "blob_sha": "e6202db2b034c21416c2e58c14c1f6e9c0225bd7eedc1b9316a77f6da498aaf6",
+      "baseline": {
+        "min_speed": 56,
+        "cruise_speed": 91,
+        "max_speed": 134,
+        "acceleration": 20,
+        "deceleration": 24,
+        "speed_return_rate": 8,
+        "max_turn_rate": 60,
+        "turn_factor_at_min_speed": 0.8,
+        "turn_factor_at_max_speed": 0.7,
+        "turn_response_time": 0.12,
+        "max_bank_angle": 60,
+        "bank_response_time": 0.15,
+        "band_change_time": 0.9,
+        "min_band": 0,
+        "max_band": 2,
+        "start_band": 1,
+        "climb_rate": 105,
+        "climb_response_time": 0.22,
+        "roll_rate": 170,
+        "collision_radius": 6
+      },
+      "design_status": "PROPOSED_NOT_FLIGHT_TESTED",
+      "family": "fast_scout",
+      "seed": {
+        "geometry_source": "art-bible design span or explicit estimated span; not measured from current GLB",
+        "span_m": 13,
+        "aspect_ratio_effective": 6.5,
+        "area_m2_effective": 26.0,
+        "mean_chord_m_effective": 2.0,
+        "mass_kg_effective": 6923.5,
+        "cg_body_m": [
+          0,
+          0,
+          0
+        ],
+        "inertia_diag_kg_m2": [
+          67396.07,
+          20008.9,
+          83403.19
+        ],
+        "cl0": 0.1295,
+        "cl_alpha_per_rad": 4.7,
+        "cm0_cruise_trim": 0.0574,
+        "alpha_cruise_deg_seed": 4.6993,
+        "cl_max": 1.36,
+        "alpha_stall_deg": 15,
+        "cd0": 0.03,
+        "induced_drag_k": 0.07,
+        "poststall_excess_cd_at_90_seed": 1.2,
+        "poststall_cl_fractions_at_5_20_deg": [
+          0.8,
+          0.45
+        ],
+        "cm_alpha_per_rad": -0.7,
+        "cm_q": -8.0,
+        "cl_p": -0.55,
+        "cn_beta": 0.1,
+        "cn_r": -0.2,
+        "cl_beta": -0.075,
+        "cy_beta_per_rad": -0.65,
+        "cy_delta_rudder_per_rad": -0.12,
+        "cl_delta_aileron_per_rad": 0.2412,
+        "cm_delta_elevator_per_rad": 0.85,
+        "cn_delta_rudder_per_rad": 0.16,
+        "aileron_max_deg": 18,
+        "elevator_up_deg": 22,
+        "elevator_down_deg": 17,
+        "rudder_max_deg": 22,
+        "surface_rate_deg_s": 95,
+        "engine_kind": "jet",
+        "engine_count_provisional": 1,
+        "engine_lag_s": 0.75,
+        "total_full_thrust_at_legacy_max_n": 9707.75,
+        "prop_regularization_mps": null,
+        "cruise_throttle_fraction": 0.6419,
+        "reference_bank_deg": 42,
+        "analytic_turn_throttle_fraction": 0.8408,
+        "reference_load_factor": 1.3456,
+        "reference_nstall_at_cruise": 2.6406,
+        "legacy_vmin_as_stall_target_mps": 56,
+        "level_cruise_target_mps": 91,
+        "full_level_speed_target_mps": 134,
+        "reference_roll_rate_deg_s": 110.5,
+        "reference_pitch_step_peak_deg_s": 7,
+        "reference_yaw_step_peak_deg_s": 4,
+        "reference_coordinated_turn_deg_s": 5.561,
+        "reference_turn_radius_m": 937.51
+      },
+      "acceptance_windows": {
+        "cruise_mps": [
+          86.45,
+          95.55
+        ],
+        "full_level_mps": [
+          127.3,
+          140.7
+        ],
+        "stall_mps": [
+          51.52,
+          60.48
+        ],
+        "roll_rate_deg_s": [
+          88.4,
+          132.6
+        ],
+        "pitch_peak_deg_s_at_25pct": [
+          4.9,
+          9.1
+        ],
+        "yaw_peak_deg_s_at_25pct": [
+          2.8,
+          5.2
+        ],
+        "coordinated_turn_deg_s": [
+          4.727,
+          6.396
+        ],
+        "bank_deg": [
+          39,
+          45
+        ],
+        "normal_load_factor": [
+          1.144,
+          1.547
+        ],
+        "vertical_drift_abs_mps": 1.0,
+        "reference_case": "flat isolated virtual test area; rho=1.225 kg/m3; no wind; clean default profile; no damage; trim at Vc"
+      },
+      "required_test_ids": [
+        "red_scout_t3:F01_TRIM",
+        "red_scout_t3:F02_FULL_SPEED",
+        "red_scout_t3:F03_STALL",
+        "red_scout_t3:F04_ROLL",
+        "red_scout_t3:F05_PITCH",
+        "red_scout_t3:F06_YAW",
+        "red_scout_t3:F07_BANK_TURN",
+        "red_scout_t3:F08_ENERGY",
+        "red_scout_t3:F09_WIND",
+        "red_scout_t3:F10_ASSIST",
+        "red_scout_t3:F11_STATE_ROUNDTRIP",
+        "red_scout_t3:F12_GROUND",
+        "red_scout_t3:F13_BANDS",
+        "red_scout_t3:F14_REPLAY",
+        "red_scout_t3:F15_LOAD_RESET",
+        "red_scout_t3:F16_SPAWN_SWAP",
+        "red_scout_t3:S02_CRUISE_TIERS"
+      ]
+    },
+    {
+      "id": "red_stork_t1",
+      "name": "Red Stork scout",
+      "role": 0,
+      "tier": 1,
+      "blob_sha": "db0500d257125a1233a7a1c08b801264f5461200b053b6e0ef3a5cac05c8475e",
+      "baseline": {
+        "min_speed": 32,
+        "cruise_speed": 56,
+        "max_speed": 82,
+        "acceleration": 17,
+        "deceleration": 24,
+        "speed_return_rate": 8,
+        "max_turn_rate": 88.5,
+        "turn_factor_at_min_speed": 0.8,
+        "turn_factor_at_max_speed": 0.7,
+        "turn_response_time": 0.12,
+        "max_bank_angle": 60,
+        "bank_response_time": 0.15,
+        "band_change_time": 0.9,
+        "min_band": 0,
+        "max_band": 2,
+        "start_band": 1,
+        "climb_rate": 95,
+        "climb_response_time": 0.22,
+        "roll_rate": 110,
+        "collision_radius": 6
+      },
+      "design_status": "PROPOSED_NOT_FLIGHT_TESTED",
+      "family": "utility",
+      "seed": {
+        "geometry_source": "art-bible design span or explicit estimated span; not measured from current GLB",
+        "span_m": 14,
+        "aspect_ratio_effective": 7.4,
+        "area_m2_effective": 26.4865,
+        "mean_chord_m_effective": 1.8919,
+        "mass_kg_effective": 2794.12,
+        "cg_body_m": [
+          0,
+          0,
+          0
+        ],
+        "inertia_diag_kg_m2": [
+          31544.52,
+          7225.63,
+          37325.02
+        ],
+        "cl0": 0.2258,
+        "cl_alpha_per_rad": 4.8,
+        "cm0_cruise_trim": 0.0554,
+        "alpha_cruise_deg_seed": 3.7357,
+        "cl_max": 1.65,
+        "alpha_stall_deg": 17,
+        "cd0": 0.05,
+        "induced_drag_k": 0.075,
+        "poststall_excess_cd_at_90_seed": 1.2,
+        "poststall_cl_fractions_at_5_20_deg": [
+          0.8,
+          0.45
+        ],
+        "cm_alpha_per_rad": -0.85,
+        "cm_q": -8.0,
+        "cl_p": -0.55,
+        "cn_beta": 0.1,
+        "cn_r": -0.2,
+        "cl_beta": -0.075,
+        "cy_beta_per_rad": -0.65,
+        "cy_delta_rudder_per_rad": -0.12,
+        "cl_delta_aileron_per_rad": 0.2458,
+        "cm_delta_elevator_per_rad": 0.85,
+        "cn_delta_rudder_per_rad": 0.16,
+        "aileron_max_deg": 20,
+        "elevator_up_deg": 24,
+        "elevator_down_deg": 18,
+        "rudder_max_deg": 26,
+        "surface_rate_deg_s": 70,
+        "engine_kind": "prop",
+        "engine_count_provisional": 1,
+        "engine_lag_s": 0.4,
+        "total_full_thrust_at_legacy_max_n": 5970.74,
+        "prop_regularization_mps": 39.2,
+        "cruise_throttle_fraction": 0.4599,
+        "reference_bank_deg": 50,
+        "analytic_turn_throttle_fraction": 0.6581,
+        "reference_load_factor": 1.5557,
+        "reference_nstall_at_cruise": 3.0625,
+        "legacy_vmin_as_stall_target_mps": 32,
+        "level_cruise_target_mps": 56,
+        "full_level_speed_target_mps": 82,
+        "reference_roll_rate_deg_s": 71.5,
+        "reference_pitch_step_peak_deg_s": 7,
+        "reference_yaw_step_peak_deg_s": 4,
+        "reference_coordinated_turn_deg_s": 11.962,
+        "reference_turn_radius_m": 268.24
+      },
+      "acceptance_windows": {
+        "cruise_mps": [
+          53.2,
+          58.8
+        ],
+        "full_level_mps": [
+          77.9,
+          86.1
+        ],
+        "stall_mps": [
+          29.44,
+          34.56
+        ],
+        "roll_rate_deg_s": [
+          57.2,
+          85.8
+        ],
+        "pitch_peak_deg_s_at_25pct": [
+          4.9,
+          9.1
+        ],
+        "yaw_peak_deg_s_at_25pct": [
+          2.8,
+          5.2
+        ],
+        "coordinated_turn_deg_s": [
+          10.167,
+          13.756
+        ],
+        "bank_deg": [
+          47,
+          53
+        ],
+        "normal_load_factor": [
+          1.322,
+          1.789
+        ],
+        "vertical_drift_abs_mps": 1.0,
+        "reference_case": "flat isolated virtual test area; rho=1.225 kg/m3; no wind; clean default profile; no damage; trim at Vc"
+      },
+      "required_test_ids": [
+        "red_stork_t1:F01_TRIM",
+        "red_stork_t1:F02_FULL_SPEED",
+        "red_stork_t1:F03_STALL",
+        "red_stork_t1:F04_ROLL",
+        "red_stork_t1:F05_PITCH",
+        "red_stork_t1:F06_YAW",
+        "red_stork_t1:F07_BANK_TURN",
+        "red_stork_t1:F08_ENERGY",
+        "red_stork_t1:F09_WIND",
+        "red_stork_t1:F10_ASSIST",
+        "red_stork_t1:F11_STATE_ROUNDTRIP",
+        "red_stork_t1:F12_GROUND",
+        "red_stork_t1:F13_BANDS",
+        "red_stork_t1:F14_REPLAY",
+        "red_stork_t1:F15_LOAD_RESET",
+        "red_stork_t1:F16_SPAWN_SWAP",
+        "red_stork_t1:S03_GENTLE_ROLL"
+      ]
+    },
+    {
+      "id": "red_fighter_t1",
+      "name": "Red Hammer fighter",
+      "role": 1,
+      "tier": 1,
+      "blob_sha": "6673058bbf9b4145ac48bd6746726a4cadd7f5a7ab5f5f62fb5c97e6d2cbcb7e",
+      "baseline": {
+        "min_speed": 40,
+        "cruise_speed": 67,
+        "max_speed": 99,
+        "acceleration": 18,
+        "deceleration": 22,
+        "speed_return_rate": 8,
+        "max_turn_rate": 76.9,
+        "turn_factor_at_min_speed": 0.8,
+        "turn_factor_at_max_speed": 0.7,
+        "turn_response_time": 0.12,
+        "max_bank_angle": 60,
+        "bank_response_time": 0.15,
+        "band_change_time": 1.1,
+        "min_band": 0,
+        "max_band": 2,
+        "start_band": 1,
+        "climb_rate": 90,
+        "climb_response_time": 0.25,
+        "roll_rate": 165,
+        "collision_radius": 6
+      },
+      "design_status": "PROPOSED_NOT_FLIGHT_TESTED",
+      "family": "fighter",
+      "seed": {
+        "geometry_source": "art-bible design span or explicit estimated span; not measured from current GLB",
+        "span_m": 10,
+        "aspect_ratio_effective": 5.8,
+        "area_m2_effective": 17.2414,
+        "mean_chord_m_effective": 1.7241,
+        "mass_kg_effective": 2514.68,
+        "cg_body_m": [
+          0,
+          0,
+          0
+        ],
+        "inertia_diag_kg_m2": [
+          14484.53,
+          5400.87,
+          18805.23
+        ],
+        "cl0": 0.0917,
+        "cl_alpha_per_rad": 4.9,
+        "cm0_cruise_trim": 0.063,
+        "alpha_cruise_deg_seed": 5.013,
+        "cl_max": 1.46,
+        "alpha_stall_deg": 16,
+        "cd0": 0.036,
+        "induced_drag_k": 0.08,
+        "poststall_excess_cd_at_90_seed": 1.2,
+        "poststall_cl_fractions_at_5_20_deg": [
+          0.8,
+          0.45
+        ],
+        "cm_alpha_per_rad": -0.72,
+        "cm_q": -8.0,
+        "cl_p": -0.55,
+        "cn_beta": 0.1,
+        "cn_r": -0.2,
+        "cl_beta": -0.075,
+        "cy_beta_per_rad": -0.65,
+        "cy_delta_rudder_per_rad": -0.12,
+        "cl_delta_aileron_per_rad": 0.2001,
+        "cm_delta_elevator_per_rad": 0.85,
+        "cn_delta_rudder_per_rad": 0.16,
+        "aileron_max_deg": 22,
+        "elevator_up_deg": 25,
+        "elevator_down_deg": 20,
+        "rudder_max_deg": 25,
+        "surface_rate_deg_s": 110,
+        "engine_kind": "prop",
+        "engine_count_provisional": 1,
+        "engine_lag_s": 0.4,
+        "total_full_thrust_at_legacy_max_n": 4196.44,
+        "prop_regularization_mps": 46.9,
+        "cruise_throttle_fraction": 0.4863,
+        "reference_bank_deg": 49,
+        "analytic_turn_throttle_fraction": 0.7281,
+        "reference_load_factor": 1.5243,
+        "reference_nstall_at_cruise": 2.8056,
+        "legacy_vmin_as_stall_target_mps": 40,
+        "level_cruise_target_mps": 67,
+        "full_level_speed_target_mps": 99,
+        "reference_roll_rate_deg_s": 107.25,
+        "reference_pitch_step_peak_deg_s": 9,
+        "reference_yaw_step_peak_deg_s": 5,
+        "reference_coordinated_turn_deg_s": 9.651,
+        "reference_turn_radius_m": 397.78
+      },
+      "acceptance_windows": {
+        "cruise_mps": [
+          63.65,
+          70.35
+        ],
+        "full_level_mps": [
+          94.05,
+          103.95
+        ],
+        "stall_mps": [
+          36.8,
+          43.2
+        ],
+        "roll_rate_deg_s": [
+          85.8,
+          128.7
+        ],
+        "pitch_peak_deg_s_at_25pct": [
+          6.3,
+          11.7
+        ],
+        "yaw_peak_deg_s_at_25pct": [
+          3.5,
+          6.5
+        ],
+        "coordinated_turn_deg_s": [
+          8.203,
+          11.098
+        ],
+        "bank_deg": [
+          46,
+          52
+        ],
+        "normal_load_factor": [
+          1.296,
+          1.753
+        ],
+        "vertical_drift_abs_mps": 1.0,
+        "reference_case": "flat isolated virtual test area; rho=1.225 kg/m3; no wind; clean default profile; no damage; trim at Vc"
+      },
+      "required_test_ids": [
+        "red_fighter_t1:F01_TRIM",
+        "red_fighter_t1:F02_FULL_SPEED",
+        "red_fighter_t1:F03_STALL",
+        "red_fighter_t1:F04_ROLL",
+        "red_fighter_t1:F05_PITCH",
+        "red_fighter_t1:F06_YAW",
+        "red_fighter_t1:F07_BANK_TURN",
+        "red_fighter_t1:F08_ENERGY",
+        "red_fighter_t1:F09_WIND",
+        "red_fighter_t1:F10_ASSIST",
+        "red_fighter_t1:F11_STATE_ROUNDTRIP",
+        "red_fighter_t1:F12_GROUND",
+        "red_fighter_t1:F13_BANDS",
+        "red_fighter_t1:F14_REPLAY",
+        "red_fighter_t1:F15_LOAD_RESET",
+        "red_fighter_t1:F16_SPAWN_SWAP",
+        "red_fighter_t1:S04_AXIS_FEEL"
+      ]
+    },
+    {
+      "id": "red_fighter_t2",
+      "name": "Red Hammer-J fighter",
+      "role": 1,
+      "tier": 2,
+      "blob_sha": "3ab789e9345cac5d34621004358fc31deb6389b950918455fb4a047faabea4ff",
+      "baseline": {
+        "min_speed": 43,
+        "cruise_speed": 72,
+        "max_speed": 106,
+        "acceleration": 18,
+        "deceleration": 22,
+        "speed_return_rate": 8,
+        "max_turn_rate": 76.5,
+        "turn_factor_at_min_speed": 0.8,
+        "turn_factor_at_max_speed": 0.7,
+        "turn_response_time": 0.12,
+        "max_bank_angle": 60,
+        "bank_response_time": 0.15,
+        "band_change_time": 1.1,
+        "min_band": 0,
+        "max_band": 2,
+        "start_band": 1,
+        "climb_rate": 90,
+        "climb_response_time": 0.25,
+        "roll_rate": 165,
+        "collision_radius": 6
+      },
+      "design_status": "PROPOSED_NOT_FLIGHT_TESTED",
+      "family": "jet_fighter",
+      "seed": {
+        "geometry_source": "art-bible design span or explicit estimated span; not measured from current GLB",
+        "span_m": 11,
+        "aspect_ratio_effective": 5.5,
+        "area_m2_effective": 22.0,
+        "mean_chord_m_effective": 2.0,
+        "mass_kg_effective": 3555.7,
+        "cg_body_m": [
+          0,
+          0,
+          0
+        ],
+        "inertia_diag_kg_m2": [
+          24781.78,
+          10275.96,
+          33002.55
+        ],
+        "cl0": 0.1957,
+        "cl_alpha_per_rad": 4.6,
+        "cm0_cruise_trim": 0.0429,
+        "alpha_cruise_deg_seed": 3.7818,
+        "cl_max": 1.4,
+        "alpha_stall_deg": 15,
+        "cd0": 0.03,
+        "induced_drag_k": 0.085,
+        "poststall_excess_cd_at_90_seed": 1.2,
+        "poststall_cl_fractions_at_5_20_deg": [
+          0.8,
+          0.45
+        ],
+        "cm_alpha_per_rad": -0.65,
+        "cm_q": -8.0,
+        "cl_p": -0.55,
+        "cn_beta": 0.1,
+        "cn_r": -0.2,
+        "cl_beta": -0.075,
+        "cy_beta_per_rad": -0.65,
+        "cy_delta_rudder_per_rad": -0.12,
+        "cl_delta_aileron_per_rad": 0.2253,
+        "cm_delta_elevator_per_rad": 0.85,
+        "cn_delta_rudder_per_rad": 0.16,
+        "aileron_max_deg": 20,
+        "elevator_up_deg": 23,
+        "elevator_down_deg": 18,
+        "rudder_max_deg": 22,
+        "surface_rate_deg_s": 105,
+        "engine_kind": "jet",
+        "engine_count_provisional": 1,
+        "engine_lag_s": 0.75,
+        "total_full_thrust_at_legacy_max_n": 5225.22,
+        "prop_regularization_mps": null,
+        "cruise_throttle_fraction": 0.6658,
+        "reference_bank_deg": 36,
+        "analytic_turn_throttle_fraction": 0.8113,
+        "reference_load_factor": 1.2361,
+        "reference_nstall_at_cruise": 2.8037,
+        "legacy_vmin_as_stall_target_mps": 43,
+        "level_cruise_target_mps": 72,
+        "full_level_speed_target_mps": 106,
+        "reference_roll_rate_deg_s": 107.25,
+        "reference_pitch_step_peak_deg_s": 8,
+        "reference_yaw_step_peak_deg_s": 4,
+        "reference_coordinated_turn_deg_s": 5.672,
+        "reference_turn_radius_m": 727.34
+      },
+      "acceptance_windows": {
+        "cruise_mps": [
+          68.4,
+          75.6
+        ],
+        "full_level_mps": [
+          100.7,
+          111.3
+        ],
+        "stall_mps": [
+          39.56,
+          46.44
+        ],
+        "roll_rate_deg_s": [
+          85.8,
+          128.7
+        ],
+        "pitch_peak_deg_s_at_25pct": [
+          5.6,
+          10.4
+        ],
+        "yaw_peak_deg_s_at_25pct": [
+          2.8,
+          5.2
+        ],
+        "coordinated_turn_deg_s": [
+          4.821,
+          6.523
+        ],
+        "bank_deg": [
+          33,
+          39
+        ],
+        "normal_load_factor": [
+          1.051,
+          1.421
+        ],
+        "vertical_drift_abs_mps": 1.0,
+        "reference_case": "flat isolated virtual test area; rho=1.225 kg/m3; no wind; clean default profile; no damage; trim at Vc"
+      },
+      "required_test_ids": [
+        "red_fighter_t2:F01_TRIM",
+        "red_fighter_t2:F02_FULL_SPEED",
+        "red_fighter_t2:F03_STALL",
+        "red_fighter_t2:F04_ROLL",
+        "red_fighter_t2:F05_PITCH",
+        "red_fighter_t2:F06_YAW",
+        "red_fighter_t2:F07_BANK_TURN",
+        "red_fighter_t2:F08_ENERGY",
+        "red_fighter_t2:F09_WIND",
+        "red_fighter_t2:F10_ASSIST",
+        "red_fighter_t2:F11_STATE_ROUNDTRIP",
+        "red_fighter_t2:F12_GROUND",
+        "red_fighter_t2:F13_BANDS",
+        "red_fighter_t2:F14_REPLAY",
+        "red_fighter_t2:F15_LOAD_RESET",
+        "red_fighter_t2:F16_SPAWN_SWAP",
+        "red_fighter_t2:S05_ENGINE_LAG"
+      ]
+    },
+    {
+      "id": "red_fighter_t3",
+      "name": "Red Talon fighter",
+      "role": 1,
+      "tier": 3,
+      "blob_sha": "6763eb8d23ef6864a2865c9a4bc5e62ab5dd35c3575d28968014259529811134",
+      "baseline": {
+        "min_speed": 47,
+        "cruise_speed": 78,
+        "max_speed": 116,
+        "acceleration": 18,
+        "deceleration": 22,
+        "speed_return_rate": 8,
+        "max_turn_rate": 68.2,
+        "turn_factor_at_min_speed": 0.8,
+        "turn_factor_at_max_speed": 0.7,
+        "turn_response_time": 0.12,
+        "max_bank_angle": 60,
+        "bank_response_time": 0.15,
+        "band_change_time": 1.1,
+        "min_band": 0,
+        "max_band": 2,
+        "start_band": 1,
+        "climb_rate": 90,
+        "climb_response_time": 0.25,
+        "roll_rate": 165,
+        "collision_radius": 6
+      },
+      "design_status": "PROPOSED_NOT_FLIGHT_TESTED",
+      "family": "jet_fighter",
+      "seed": {
+        "geometry_source": "art-bible design span or explicit estimated span; not measured from current GLB",
+        "span_m": 12,
+        "aspect_ratio_effective": 4.2,
+        "area_m2_effective": 34.2857,
+        "mean_chord_m_effective": 2.8571,
+        "mass_kg_effective": 6147.37,
+        "cg_body_m": [
+          0,
+          0,
+          0
+        ],
+        "inertia_diag_kg_m2": [
+          50988.75,
+          36256.94,
+          79994.3
+        ],
+        "cl0": 0.0957,
+        "cl_alpha_per_rad": 4.6,
+        "cm0_cruise_trim": 0.0532,
+        "alpha_cruise_deg_seed": 4.6869,
+        "cl_max": 1.3,
+        "alpha_stall_deg": 15,
+        "cd0": 0.031,
+        "induced_drag_k": 0.105,
+        "poststall_excess_cd_at_90_seed": 1.2,
+        "poststall_cl_fractions_at_5_20_deg": [
+          0.8,
+          0.45
+        ],
+        "cm_alpha_per_rad": -0.65,
+        "cm_q": -8.0,
+        "cl_p": -0.55,
+        "cn_beta": 0.1,
+        "cn_r": -0.2,
+        "cl_beta": -0.075,
+        "cy_beta_per_rad": -0.65,
+        "cy_delta_rudder_per_rad": -0.12,
+        "cl_delta_aileron_per_rad": 0.2269,
+        "cm_delta_elevator_per_rad": 0.85,
+        "cn_delta_rudder_per_rad": 0.16,
+        "aileron_max_deg": 20,
+        "elevator_up_deg": 23,
+        "elevator_down_deg": 18,
+        "rudder_max_deg": 22,
+        "surface_rate_deg_s": 105,
+        "engine_kind": "jet",
+        "engine_count_provisional": 1,
+        "engine_lag_s": 0.75,
+        "total_full_thrust_at_legacy_max_n": 10111.22,
+        "prop_regularization_mps": null,
+        "cruise_throttle_fraction": 0.6683,
+        "reference_bank_deg": 34,
+        "analytic_turn_throttle_fraction": 0.799,
+        "reference_load_factor": 1.2062,
+        "reference_nstall_at_cruise": 2.7542,
+        "legacy_vmin_as_stall_target_mps": 47,
+        "level_cruise_target_mps": 78,
+        "full_level_speed_target_mps": 116,
+        "reference_roll_rate_deg_s": 107.25,
+        "reference_pitch_step_peak_deg_s": 8,
+        "reference_yaw_step_peak_deg_s": 4,
+        "reference_coordinated_turn_deg_s": 4.861,
+        "reference_turn_radius_m": 919.46
+      },
+      "acceptance_windows": {
+        "cruise_mps": [
+          74.1,
+          81.9
+        ],
+        "full_level_mps": [
+          110.2,
+          121.8
+        ],
+        "stall_mps": [
+          43.24,
+          50.76
+        ],
+        "roll_rate_deg_s": [
+          85.8,
+          128.7
+        ],
+        "pitch_peak_deg_s_at_25pct": [
+          5.6,
+          10.4
+        ],
+        "yaw_peak_deg_s_at_25pct": [
+          2.8,
+          5.2
+        ],
+        "coordinated_turn_deg_s": [
+          4.131,
+          5.59
+        ],
+        "bank_deg": [
+          31,
+          37
+        ],
+        "normal_load_factor": [
+          1.025,
+          1.387
+        ],
+        "vertical_drift_abs_mps": 1.0,
+        "reference_case": "flat isolated virtual test area; rho=1.225 kg/m3; no wind; clean default profile; no damage; trim at Vc"
+      },
+      "required_test_ids": [
+        "red_fighter_t3:F01_TRIM",
+        "red_fighter_t3:F02_FULL_SPEED",
+        "red_fighter_t3:F03_STALL",
+        "red_fighter_t3:F04_ROLL",
+        "red_fighter_t3:F05_PITCH",
+        "red_fighter_t3:F06_YAW",
+        "red_fighter_t3:F07_BANK_TURN",
+        "red_fighter_t3:F08_ENERGY",
+        "red_fighter_t3:F09_WIND",
+        "red_fighter_t3:F10_ASSIST",
+        "red_fighter_t3:F11_STATE_ROUNDTRIP",
+        "red_fighter_t3:F12_GROUND",
+        "red_fighter_t3:F13_BANDS",
+        "red_fighter_t3:F14_REPLAY",
+        "red_fighter_t3:F15_LOAD_RESET",
+        "red_fighter_t3:F16_SPAWN_SWAP",
+        "red_fighter_t3:S05_ENGINE_LAG"
+      ]
+    },
+    {
+      "id": "red_biplane_t1",
+      "name": "Red Skylark biplane",
+      "role": 1,
+      "tier": 1,
+      "blob_sha": "8f07bda481d8072e5f06de1c6adf3cf5a1fa6273e5580098438d4f589379a222",
+      "baseline": {
+        "min_speed": 30,
+        "cruise_speed": 53,
+        "max_speed": 76,
+        "acceleration": 18,
+        "deceleration": 22,
+        "speed_return_rate": 8,
+        "max_turn_rate": 106.5,
+        "turn_factor_at_min_speed": 0.8,
+        "turn_factor_at_max_speed": 0.7,
+        "turn_response_time": 0.1,
+        "max_bank_angle": 60,
+        "bank_response_time": 0.15,
+        "band_change_time": 1,
+        "min_band": 0,
+        "max_band": 2,
+        "start_band": 1,
+        "climb_rate": 85,
+        "climb_response_time": 0.2,
+        "roll_rate": 150,
+        "collision_radius": 5.5
+      },
+      "design_status": "PROPOSED_NOT_FLIGHT_TESTED",
+      "family": "biplane",
+      "seed": {
+        "geometry_source": "art-bible design span or explicit estimated span; not measured from current GLB",
+        "span_m": 10,
+        "aspect_ratio_effective": 5.0,
+        "area_m2_effective": 20.0,
+        "mean_chord_m_effective": 2.0,
+        "mass_kg_effective": 1910.55,
+        "cg_body_m": [
+          0,
+          0,
+          0
+        ],
+        "inertia_diag_kg_m2": [
+          11004.77,
+          5521.49,
+          15421.96
+        ],
+        "cl0": 0.2549,
+        "cl_alpha_per_rad": 4.6,
+        "cm0_cruise_trim": 0.041,
+        "alpha_cruise_deg_seed": 3.6098,
+        "cl_max": 1.7,
+        "alpha_stall_deg": 18,
+        "cd0": 0.06,
+        "induced_drag_k": 0.095,
+        "poststall_excess_cd_at_90_seed": 1.2,
+        "poststall_cl_fractions_at_5_20_deg": [
+          0.8,
+          0.45
+        ],
+        "cm_alpha_per_rad": -0.65,
+        "cm_q": -8.0,
+        "cl_p": -0.55,
+        "cn_beta": 0.1,
+        "cn_r": -0.2,
+        "cl_beta": -0.075,
+        "cy_beta_per_rad": -0.65,
+        "cy_delta_rudder_per_rad": -0.12,
+        "cl_delta_aileron_per_rad": 0.2108,
+        "cm_delta_elevator_per_rad": 0.85,
+        "cn_delta_rudder_per_rad": 0.16,
+        "aileron_max_deg": 24,
+        "elevator_up_deg": 27,
+        "elevator_down_deg": 21,
+        "rudder_max_deg": 28,
+        "surface_rate_deg_s": 105,
+        "engine_kind": "prop",
+        "engine_count_provisional": 1,
+        "engine_lag_s": 0.4,
+        "total_full_thrust_at_legacy_max_n": 4717.01,
+        "prop_regularization_mps": 37.1,
+        "cruise_throttle_fraction": 0.4921,
+        "reference_bank_deg": 59,
+        "analytic_turn_throttle_fraction": 0.9277,
+        "reference_load_factor": 1.9416,
+        "reference_nstall_at_cruise": 3.1211,
+        "legacy_vmin_as_stall_target_mps": 30,
+        "level_cruise_target_mps": 53,
+        "full_level_speed_target_mps": 76,
+        "reference_roll_rate_deg_s": 97.5,
+        "reference_pitch_step_peak_deg_s": 10,
+        "reference_yaw_step_peak_deg_s": 5,
+        "reference_coordinated_turn_deg_s": 17.65,
+        "reference_turn_radius_m": 172.05
+      },
+      "acceptance_windows": {
+        "cruise_mps": [
+          50.35,
+          55.65
+        ],
+        "full_level_mps": [
+          72.2,
+          79.8
+        ],
+        "stall_mps": [
+          27.6,
+          32.4
+        ],
+        "roll_rate_deg_s": [
+          78.0,
+          117.0
+        ],
+        "pitch_peak_deg_s_at_25pct": [
+          7.0,
+          13.0
+        ],
+        "yaw_peak_deg_s_at_25pct": [
+          3.5,
+          6.5
+        ],
+        "coordinated_turn_deg_s": [
+          15.002,
+          20.297
+        ],
+        "bank_deg": [
+          56,
+          62
+        ],
+        "normal_load_factor": [
+          1.65,
+          2.233
+        ],
+        "vertical_drift_abs_mps": 1.0,
+        "reference_case": "flat isolated virtual test area; rho=1.225 kg/m3; no wind; clean default profile; no damage; trim at Vc"
+      },
+      "required_test_ids": [
+        "red_biplane_t1:F01_TRIM",
+        "red_biplane_t1:F02_FULL_SPEED",
+        "red_biplane_t1:F03_STALL",
+        "red_biplane_t1:F04_ROLL",
+        "red_biplane_t1:F05_PITCH",
+        "red_biplane_t1:F06_YAW",
+        "red_biplane_t1:F07_BANK_TURN",
+        "red_biplane_t1:F08_ENERGY",
+        "red_biplane_t1:F09_WIND",
+        "red_biplane_t1:F10_ASSIST",
+        "red_biplane_t1:F11_STATE_ROUNDTRIP",
+        "red_biplane_t1:F12_GROUND",
+        "red_biplane_t1:F13_BANDS",
+        "red_biplane_t1:F14_REPLAY",
+        "red_biplane_t1:F15_LOAD_RESET",
+        "red_biplane_t1:F16_SPAWN_SWAP",
+        "red_biplane_t1:S06_STALL_DRAG"
+      ]
+    },
+    {
+      "id": "red_falcon_t1",
+      "name": "Red Falcon fighter",
+      "role": 1,
+      "tier": 1,
+      "blob_sha": "65b67380d6850dad59c67a0c5da71e744e6f5f38fda8883490badeaf74380e99",
+      "baseline": {
+        "min_speed": 44,
+        "cruise_speed": 72,
+        "max_speed": 107,
+        "acceleration": 19,
+        "deceleration": 22,
+        "speed_return_rate": 8,
+        "max_turn_rate": 67.5,
+        "turn_factor_at_min_speed": 0.8,
+        "turn_factor_at_max_speed": 0.7,
+        "turn_response_time": 0.14,
+        "max_bank_angle": 60,
+        "bank_response_time": 0.15,
+        "band_change_time": 1.1,
+        "min_band": 0,
+        "max_band": 2,
+        "start_band": 1,
+        "climb_rate": 85,
+        "climb_response_time": 0.27,
+        "roll_rate": 175,
+        "collision_radius": 6
+      },
+      "design_status": "PROPOSED_NOT_FLIGHT_TESTED",
+      "family": "fighter",
+      "seed": {
+        "geometry_source": "art-bible design span or explicit estimated span; not measured from current GLB",
+        "span_m": 11,
+        "aspect_ratio_effective": 6.0,
+        "area_m2_effective": 20.1667,
+        "mean_chord_m_effective": 1.8333,
+        "mass_kg_effective": 3534.63,
+        "cg_body_m": [
+          0,
+          0,
+          0
+        ],
+        "inertia_diag_kg_m2": [
+          24634.99,
+          8583.52,
+          31501.81
+        ],
+        "cl0": 0.0817,
+        "cl_alpha_per_rad": 4.9,
+        "cm0_cruise_trim": 0.0676,
+        "alpha_cruise_deg_seed": 5.377,
+        "cl_max": 1.45,
+        "alpha_stall_deg": 16,
+        "cd0": 0.034,
+        "induced_drag_k": 0.075,
+        "poststall_excess_cd_at_90_seed": 1.2,
+        "poststall_cl_fractions_at_5_20_deg": [
+          0.8,
+          0.45
+        ],
+        "cm_alpha_per_rad": -0.72,
+        "cm_q": -8.0,
+        "cl_p": -0.55,
+        "cn_beta": 0.1,
+        "cn_r": -0.2,
+        "cl_beta": -0.075,
+        "cy_beta_per_rad": -0.65,
+        "cy_delta_rudder_per_rad": -0.12,
+        "cl_delta_aileron_per_rad": 0.2172,
+        "cm_delta_elevator_per_rad": 0.85,
+        "cn_delta_rudder_per_rad": 0.16,
+        "aileron_max_deg": 22,
+        "elevator_up_deg": 25,
+        "elevator_down_deg": 20,
+        "rudder_max_deg": 25,
+        "surface_rate_deg_s": 110,
+        "engine_kind": "prop",
+        "engine_count_provisional": 1,
+        "engine_lag_s": 0.4,
+        "total_full_thrust_at_legacy_max_n": 5445.89,
+        "prop_regularization_mps": 50.4,
+        "cruise_throttle_fraction": 0.4892,
+        "reference_bank_deg": 48,
+        "analytic_turn_throttle_fraction": 0.7262,
+        "reference_load_factor": 1.4945,
+        "reference_nstall_at_cruise": 2.6777,
+        "legacy_vmin_as_stall_target_mps": 44,
+        "level_cruise_target_mps": 72,
+        "full_level_speed_target_mps": 107,
+        "reference_roll_rate_deg_s": 113.75,
+        "reference_pitch_step_peak_deg_s": 9,
+        "reference_yaw_step_peak_deg_s": 5,
+        "reference_coordinated_turn_deg_s": 8.67,
+        "reference_turn_radius_m": 475.81
+      },
+      "acceptance_windows": {
+        "cruise_mps": [
+          68.4,
+          75.6
+        ],
+        "full_level_mps": [
+          101.65,
+          112.35
+        ],
+        "stall_mps": [
+          40.48,
+          47.52
+        ],
+        "roll_rate_deg_s": [
+          91.0,
+          136.5
+        ],
+        "pitch_peak_deg_s_at_25pct": [
+          6.3,
+          11.7
+        ],
+        "yaw_peak_deg_s_at_25pct": [
+          3.5,
+          6.5
+        ],
+        "coordinated_turn_deg_s": [
+          7.37,
+          9.971
+        ],
+        "bank_deg": [
+          45,
+          51
+        ],
+        "normal_load_factor": [
+          1.27,
+          1.719
+        ],
+        "vertical_drift_abs_mps": 1.0,
+        "reference_case": "flat isolated virtual test area; rho=1.225 kg/m3; no wind; clean default profile; no damage; trim at Vc"
+      },
+      "required_test_ids": [
+        "red_falcon_t1:F01_TRIM",
+        "red_falcon_t1:F02_FULL_SPEED",
+        "red_falcon_t1:F03_STALL",
+        "red_falcon_t1:F04_ROLL",
+        "red_falcon_t1:F05_PITCH",
+        "red_falcon_t1:F06_YAW",
+        "red_falcon_t1:F07_BANK_TURN",
+        "red_falcon_t1:F08_ENERGY",
+        "red_falcon_t1:F09_WIND",
+        "red_falcon_t1:F10_ASSIST",
+        "red_falcon_t1:F11_STATE_ROUNDTRIP",
+        "red_falcon_t1:F12_GROUND",
+        "red_falcon_t1:F13_BANDS",
+        "red_falcon_t1:F14_REPLAY",
+        "red_falcon_t1:F15_LOAD_RESET",
+        "red_falcon_t1:F16_SPAWN_SWAP",
+        "red_falcon_t1:S04_AXIS_FEEL"
+      ]
+    },
+    {
+      "id": "red_goshawk_t1",
+      "name": "Red Goshawk fighter",
+      "role": 1,
+      "tier": 1,
+      "blob_sha": "ec4ccac2b658913600414014b25cd482165bec962841914e270c9a824e862caa",
+      "baseline": {
+        "min_speed": 38,
+        "cruise_speed": 62,
+        "max_speed": 95,
+        "acceleration": 18,
+        "deceleration": 22,
+        "speed_return_rate": 8,
+        "max_turn_rate": 93,
+        "turn_factor_at_min_speed": 0.8,
+        "turn_factor_at_max_speed": 0.7,
+        "turn_response_time": 0.11,
+        "max_bank_angle": 60,
+        "bank_response_time": 0.15,
+        "band_change_time": 1,
+        "min_band": 0,
+        "max_band": 2,
+        "start_band": 1,
+        "climb_rate": 100,
+        "climb_response_time": 0.22,
+        "roll_rate": 180,
+        "collision_radius": 6
+      },
+      "design_status": "PROPOSED_NOT_FLIGHT_TESTED",
+      "family": "fighter",
+      "seed": {
+        "geometry_source": "art-bible design span or explicit estimated span; not measured from current GLB",
+        "span_m": 10,
+        "aspect_ratio_effective": 5.7,
+        "area_m2_effective": 17.5439,
+        "mean_chord_m_effective": 1.7544,
+        "mass_kg_effective": 2435.85,
+        "cg_body_m": [
+          0,
+          0,
+          0
+        ],
+        "inertia_diag_kg_m2": [
+          14030.48,
+          5416.74,
+          18363.88
+        ],
+        "cl0": 0.1717,
+        "cl_alpha_per_rad": 4.9,
+        "cm0_cruise_trim": 0.0598,
+        "alpha_cruise_deg_seed": 4.7572,
+        "cl_max": 1.54,
+        "alpha_stall_deg": 16,
+        "cd0": 0.038,
+        "induced_drag_k": 0.082,
+        "poststall_excess_cd_at_90_seed": 1.2,
+        "poststall_cl_fractions_at_5_20_deg": [
+          0.8,
+          0.45
+        ],
+        "cm_alpha_per_rad": -0.72,
+        "cm_q": -8.0,
+        "cl_p": -0.55,
+        "cn_beta": 0.1,
+        "cn_r": -0.2,
+        "cl_beta": -0.075,
+        "cy_beta_per_rad": -0.65,
+        "cy_delta_rudder_per_rad": -0.12,
+        "cl_delta_aileron_per_rad": 0.2359,
+        "cm_delta_elevator_per_rad": 0.85,
+        "cn_delta_rudder_per_rad": 0.16,
+        "aileron_max_deg": 22,
+        "elevator_up_deg": 25,
+        "elevator_down_deg": 20,
+        "rudder_max_deg": 25,
+        "surface_rate_deg_s": 110,
+        "engine_kind": "prop",
+        "engine_count_provisional": 1,
+        "engine_lag_s": 0.4,
+        "total_full_thrust_at_legacy_max_n": 4168.02,
+        "prop_regularization_mps": 43.4,
+        "cruise_throttle_fraction": 0.4699,
+        "reference_bank_deg": 56,
+        "analytic_turn_throttle_fraction": 0.9031,
+        "reference_load_factor": 1.7883,
+        "reference_nstall_at_cruise": 2.662,
+        "legacy_vmin_as_stall_target_mps": 38,
+        "level_cruise_target_mps": 62,
+        "full_level_speed_target_mps": 95,
+        "reference_roll_rate_deg_s": 117.0,
+        "reference_pitch_step_peak_deg_s": 9,
+        "reference_yaw_step_peak_deg_s": 5,
+        "reference_coordinated_turn_deg_s": 13.44,
+        "reference_turn_radius_m": 264.3
+      },
+      "acceptance_windows": {
+        "cruise_mps": [
+          58.9,
+          65.1
+        ],
+        "full_level_mps": [
+          90.25,
+          99.75
+        ],
+        "stall_mps": [
+          34.96,
+          41.04
+        ],
+        "roll_rate_deg_s": [
+          93.6,
+          140.4
+        ],
+        "pitch_peak_deg_s_at_25pct": [
+          6.3,
+          11.7
+        ],
+        "yaw_peak_deg_s_at_25pct": [
+          3.5,
+          6.5
+        ],
+        "coordinated_turn_deg_s": [
+          11.424,
+          15.456
+        ],
+        "bank_deg": [
+          53,
+          59
+        ],
+        "normal_load_factor": [
+          1.52,
+          2.057
+        ],
+        "vertical_drift_abs_mps": 1.0,
+        "reference_case": "flat isolated virtual test area; rho=1.225 kg/m3; no wind; clean default profile; no damage; trim at Vc"
+      },
+      "required_test_ids": [
+        "red_goshawk_t1:F01_TRIM",
+        "red_goshawk_t1:F02_FULL_SPEED",
+        "red_goshawk_t1:F03_STALL",
+        "red_goshawk_t1:F04_ROLL",
+        "red_goshawk_t1:F05_PITCH",
+        "red_goshawk_t1:F06_YAW",
+        "red_goshawk_t1:F07_BANK_TURN",
+        "red_goshawk_t1:F08_ENERGY",
+        "red_goshawk_t1:F09_WIND",
+        "red_goshawk_t1:F10_ASSIST",
+        "red_goshawk_t1:F11_STATE_ROUNDTRIP",
+        "red_goshawk_t1:F12_GROUND",
+        "red_goshawk_t1:F13_BANDS",
+        "red_goshawk_t1:F14_REPLAY",
+        "red_goshawk_t1:F15_LOAD_RESET",
+        "red_goshawk_t1:F16_SPAWN_SWAP",
+        "red_goshawk_t1:S04_AXIS_FEEL"
+      ]
+    },
+    {
+      "id": "red_bomber_t1",
+      "name": "Red Bison bomber",
+      "role": 2,
+      "tier": 1,
+      "blob_sha": "ab33a55ff931b13c8331c3a65fde86dbcdfd5d887c20667d3ab8526e61d88a33",
+      "baseline": {
+        "min_speed": 35,
+        "cruise_speed": 51,
+        "max_speed": 70,
+        "acceleration": 10,
+        "deceleration": 12,
+        "speed_return_rate": 6,
+        "max_turn_rate": 38.2,
+        "turn_factor_at_min_speed": 0.8,
+        "turn_factor_at_max_speed": 0.7,
+        "turn_response_time": 0.2,
+        "max_bank_angle": 35,
+        "bank_response_time": 0.3,
+        "band_change_time": 1.6,
+        "min_band": 0,
+        "max_band": 1,
+        "start_band": 1,
+        "climb_rate": 60,
+        "climb_response_time": 0.4,
+        "roll_rate": 75,
+        "collision_radius": 11
+      },
+      "design_status": "PROPOSED_NOT_FLIGHT_TESTED",
+      "family": "medium_bomber",
+      "seed": {
+        "geometry_source": "art-bible design span or explicit estimated span; not measured from current GLB",
+        "span_m": 24,
+        "aspect_ratio_effective": 7.2,
+        "area_m2_effective": 80.0,
+        "mean_chord_m_effective": 3.3333,
+        "mass_kg_effective": 9484.07,
+        "cg_body_m": [
+          0,
+          0,
+          0
+        ],
+        "inertia_diag_kg_m2": [
+          314658.76,
+          76136.03,
+          375567.58
+        ],
+        "cl0": 0.1537,
+        "cl_alpha_per_rad": 5.0,
+        "cm0_cruise_trim": 0.1037,
+        "alpha_cruise_deg_seed": 6.6036,
+        "cl_max": 1.55,
+        "alpha_stall_deg": 16,
+        "cd0": 0.048,
+        "induced_drag_k": 0.066,
+        "poststall_excess_cd_at_90_seed": 1.2,
+        "poststall_cl_fractions_at_5_20_deg": [
+          0.8,
+          0.45
+        ],
+        "cm_alpha_per_rad": -0.9,
+        "cm_q": -8.0,
+        "cl_p": -0.55,
+        "cn_beta": 0.1,
+        "cn_r": -0.2,
+        "cl_beta": -0.075,
+        "cy_beta_per_rad": -0.65,
+        "cy_delta_rudder_per_rad": -0.12,
+        "cl_delta_aileron_per_rad": 0.3505,
+        "cm_delta_elevator_per_rad": 0.85,
+        "cn_delta_rudder_per_rad": 0.16,
+        "aileron_max_deg": 18,
+        "elevator_up_deg": 19,
+        "elevator_down_deg": 15,
+        "rudder_max_deg": 22,
+        "surface_rate_deg_s": 55,
+        "engine_kind": "prop",
+        "engine_count_provisional": 2,
+        "engine_lag_s": 0.4,
+        "total_full_thrust_at_legacy_max_n": 13904.27,
+        "prop_regularization_mps": 35.7,
+        "cruise_throttle_fraction": 0.604,
+        "reference_bank_deg": 32,
+        "analytic_turn_throttle_fraction": 0.7037,
+        "reference_load_factor": 1.1792,
+        "reference_nstall_at_cruise": 2.1233,
+        "legacy_vmin_as_stall_target_mps": 35,
+        "level_cruise_target_mps": 51,
+        "full_level_speed_target_mps": 70,
+        "reference_roll_rate_deg_s": 48.75,
+        "reference_pitch_step_peak_deg_s": 4,
+        "reference_yaw_step_peak_deg_s": 3,
+        "reference_coordinated_turn_deg_s": 6.887,
+        "reference_turn_radius_m": 424.31
+      },
+      "acceptance_windows": {
+        "cruise_mps": [
+          48.45,
+          53.55
+        ],
+        "full_level_mps": [
+          66.5,
+          73.5
+        ],
+        "stall_mps": [
+          32.2,
+          37.8
+        ],
+        "roll_rate_deg_s": [
+          39.0,
+          58.5
+        ],
+        "pitch_peak_deg_s_at_25pct": [
+          2.8,
+          5.2
+        ],
+        "yaw_peak_deg_s_at_25pct": [
+          2.1,
+          3.9
+        ],
+        "coordinated_turn_deg_s": [
+          5.854,
+          7.92
+        ],
+        "bank_deg": [
+          29,
+          35
+        ],
+        "normal_load_factor": [
+          1.002,
+          1.356
+        ],
+        "vertical_drift_abs_mps": 1.0,
+        "reference_case": "flat isolated virtual test area; rho=1.225 kg/m3; no wind; clean default profile; no damage; trim at Vc"
+      },
+      "required_test_ids": [
+        "red_bomber_t1:F01_TRIM",
+        "red_bomber_t1:F02_FULL_SPEED",
+        "red_bomber_t1:F03_STALL",
+        "red_bomber_t1:F04_ROLL",
+        "red_bomber_t1:F05_PITCH",
+        "red_bomber_t1:F06_YAW",
+        "red_bomber_t1:F07_BANK_TURN",
+        "red_bomber_t1:F08_ENERGY",
+        "red_bomber_t1:F09_WIND",
+        "red_bomber_t1:F10_ASSIST",
+        "red_bomber_t1:F11_STATE_ROUNDTRIP",
+        "red_bomber_t1:F12_GROUND",
+        "red_bomber_t1:F13_BANDS",
+        "red_bomber_t1:F14_REPLAY",
+        "red_bomber_t1:F15_LOAD_RESET",
+        "red_bomber_t1:F16_SPAWN_SWAP",
+        "red_bomber_t1:S07_LOAD_INERTIA"
+      ]
+    },
+    {
+      "id": "red_bomber_t2",
+      "name": "Red Bison-B bomber",
+      "role": 2,
+      "tier": 2,
+      "blob_sha": "d72a538ae4ba4e7ffffacab9e05126f000f60e86d4e62ff1e59fd9759c7f5def",
+      "baseline": {
+        "min_speed": 38,
+        "cruise_speed": 55,
+        "max_speed": 77,
+        "acceleration": 10,
+        "deceleration": 12,
+        "speed_return_rate": 6,
+        "max_turn_rate": 36.8,
+        "turn_factor_at_min_speed": 0.8,
+        "turn_factor_at_max_speed": 0.7,
+        "turn_response_time": 0.2,
+        "max_bank_angle": 35,
+        "bank_response_time": 0.3,
+        "band_change_time": 1.6,
+        "min_band": 0,
+        "max_band": 1,
+        "start_band": 1,
+        "climb_rate": 60,
+        "climb_response_time": 0.4,
+        "roll_rate": 75,
+        "collision_radius": 11
+      },
+      "design_status": "PROPOSED_NOT_FLIGHT_TESTED",
+      "family": "medium_bomber",
+      "seed": {
+        "geometry_source": "art-bible design span or explicit estimated span; not measured from current GLB",
+        "span_m": 26,
+        "aspect_ratio_effective": 7.6,
+        "area_m2_effective": 88.9474,
+        "mean_chord_m_effective": 3.4211,
+        "mass_kg_effective": 12028.98,
+        "cg_body_m": [
+          0,
+          0,
+          0
+        ],
+        "inertia_diag_kg_m2": [
+          468379.44,
+          101715.23,
+          549751.63
+        ],
+        "cl0": 0.1037,
+        "cl_alpha_per_rad": 5.0,
+        "cm0_cruise_trim": 0.1102,
+        "alpha_cruise_deg_seed": 7.0164,
+        "cl_max": 1.5,
+        "alpha_stall_deg": 16,
+        "cd0": 0.043,
+        "induced_drag_k": 0.063,
+        "poststall_excess_cd_at_90_seed": 1.2,
+        "poststall_cl_fractions_at_5_20_deg": [
+          0.8,
+          0.45
+        ],
+        "cm_alpha_per_rad": -0.9,
+        "cm_q": -8.0,
+        "cl_p": -0.55,
+        "cn_beta": 0.1,
+        "cn_r": -0.2,
+        "cl_beta": -0.075,
+        "cy_beta_per_rad": -0.65,
+        "cy_delta_rudder_per_rad": -0.12,
+        "cl_delta_aileron_per_rad": 0.3521,
+        "cm_delta_elevator_per_rad": 0.85,
+        "cn_delta_rudder_per_rad": 0.16,
+        "aileron_max_deg": 18,
+        "elevator_up_deg": 19,
+        "elevator_down_deg": 15,
+        "rudder_max_deg": 22,
+        "surface_rate_deg_s": 55,
+        "engine_kind": "prop",
+        "engine_count_provisional": 2,
+        "engine_lag_s": 0.4,
+        "total_full_thrust_at_legacy_max_n": 16605.49,
+        "prop_regularization_mps": 38.5,
+        "cruise_throttle_fraction": 0.5828,
+        "reference_bank_deg": 31,
+        "analytic_turn_throttle_fraction": 0.6731,
+        "reference_load_factor": 1.1666,
+        "reference_nstall_at_cruise": 2.0949,
+        "legacy_vmin_as_stall_target_mps": 38,
+        "level_cruise_target_mps": 55,
+        "full_level_speed_target_mps": 77,
+        "reference_roll_rate_deg_s": 48.75,
+        "reference_pitch_step_peak_deg_s": 4,
+        "reference_yaw_step_peak_deg_s": 3,
+        "reference_coordinated_turn_deg_s": 6.14,
+        "reference_turn_radius_m": 513.2
+      },
+      "acceptance_windows": {
+        "cruise_mps": [
+          52.25,
+          57.75
+        ],
+        "full_level_mps": [
+          73.15,
+          80.85
+        ],
+        "stall_mps": [
+          34.96,
+          41.04
+        ],
+        "roll_rate_deg_s": [
+          39.0,
+          58.5
+        ],
+        "pitch_peak_deg_s_at_25pct": [
+          2.8,
+          5.2
+        ],
+        "yaw_peak_deg_s_at_25pct": [
+          2.1,
+          3.9
+        ],
+        "coordinated_turn_deg_s": [
+          5.219,
+          7.062
+        ],
+        "bank_deg": [
+          28,
+          34
+        ],
+        "normal_load_factor": [
+          0.992,
+          1.342
+        ],
+        "vertical_drift_abs_mps": 1.0,
+        "reference_case": "flat isolated virtual test area; rho=1.225 kg/m3; no wind; clean default profile; no damage; trim at Vc"
+      },
+      "required_test_ids": [
+        "red_bomber_t2:F01_TRIM",
+        "red_bomber_t2:F02_FULL_SPEED",
+        "red_bomber_t2:F03_STALL",
+        "red_bomber_t2:F04_ROLL",
+        "red_bomber_t2:F05_PITCH",
+        "red_bomber_t2:F06_YAW",
+        "red_bomber_t2:F07_BANK_TURN",
+        "red_bomber_t2:F08_ENERGY",
+        "red_bomber_t2:F09_WIND",
+        "red_bomber_t2:F10_ASSIST",
+        "red_bomber_t2:F11_STATE_ROUNDTRIP",
+        "red_bomber_t2:F12_GROUND",
+        "red_bomber_t2:F13_BANDS",
+        "red_bomber_t2:F14_REPLAY",
+        "red_bomber_t2:F15_LOAD_RESET",
+        "red_bomber_t2:F16_SPAWN_SWAP",
+        "red_bomber_t2:S07_LOAD_INERTIA"
+      ]
+    },
+    {
+      "id": "red_bomber_t3",
+      "name": "Red Mammoth bomber",
+      "role": 2,
+      "tier": 3,
+      "blob_sha": "725bdeb35033e7e98ae158553b06003bc03c7f9e85ce959692e3c3e02acdcfa1",
+      "baseline": {
+        "min_speed": 41,
+        "cruise_speed": 61,
+        "max_speed": 85,
+        "acceleration": 10,
+        "deceleration": 12,
+        "speed_return_rate": 6,
+        "max_turn_rate": 35.2,
+        "turn_factor_at_min_speed": 0.8,
+        "turn_factor_at_max_speed": 0.7,
+        "turn_response_time": 0.2,
+        "max_bank_angle": 35,
+        "bank_response_time": 0.3,
+        "band_change_time": 1.6,
+        "min_band": 0,
+        "max_band": 1,
+        "start_band": 1,
+        "climb_rate": 60,
+        "climb_response_time": 0.4,
+        "roll_rate": 75,
+        "collision_radius": 11
+      },
+      "design_status": "PROPOSED_NOT_FLIGHT_TESTED",
+      "family": "heavy_bomber",
+      "seed": {
+        "geometry_source": "art-bible design span or explicit estimated span; not measured from current GLB",
+        "span_m": 32,
+        "aspect_ratio_effective": 7.8,
+        "area_m2_effective": 131.2821,
+        "mean_chord_m_effective": 4.1026,
+        "mass_kg_effective": 19565.84,
+        "cg_body_m": [
+          0,
+          0,
+          0
+        ],
+        "inertia_diag_kg_m2": [
+          1154040.2,
+          237928.85,
+          1344383.28
+        ],
+        "cl0": 0.0517,
+        "cl_alpha_per_rad": 4.9,
+        "cm0_cruise_trim": 0.1204,
+        "alpha_cruise_deg_seed": 6.897,
+        "cl_max": 1.42,
+        "alpha_stall_deg": 16,
+        "cd0": 0.042,
+        "induced_drag_k": 0.061,
+        "poststall_excess_cd_at_90_seed": 1.2,
+        "poststall_cl_fractions_at_5_20_deg": [
+          0.8,
+          0.45
+        ],
+        "cm_alpha_per_rad": -1.0,
+        "cm_q": -8.0,
+        "cl_p": -0.55,
+        "cn_beta": 0.1,
+        "cn_r": -0.2,
+        "cl_beta": -0.075,
+        "cy_beta_per_rad": -0.65,
+        "cy_delta_rudder_per_rad": -0.12,
+        "cl_delta_aileron_per_rad": 0.4395,
+        "cm_delta_elevator_per_rad": 0.85,
+        "cn_delta_rudder_per_rad": 0.16,
+        "aileron_max_deg": 16,
+        "elevator_up_deg": 18,
+        "elevator_down_deg": 14,
+        "rudder_max_deg": 20,
+        "surface_rate_deg_s": 42,
+        "engine_kind": "jet",
+        "engine_count_provisional": 4,
+        "engine_lag_s": 0.75,
+        "total_full_thrust_at_legacy_max_n": 28268.75,
+        "prop_regularization_mps": null,
+        "cruise_throttle_fraction": 0.6932,
+        "reference_bank_deg": 30,
+        "analytic_turn_throttle_fraction": 0.7797,
+        "reference_load_factor": 1.1547,
+        "reference_nstall_at_cruise": 2.2136,
+        "legacy_vmin_as_stall_target_mps": 41,
+        "level_cruise_target_mps": 61,
+        "full_level_speed_target_mps": 85,
+        "reference_roll_rate_deg_s": 48.75,
+        "reference_pitch_step_peak_deg_s": 3,
+        "reference_yaw_step_peak_deg_s": 2,
+        "reference_coordinated_turn_deg_s": 5.32,
+        "reference_turn_radius_m": 656.98
+      },
+      "acceptance_windows": {
+        "cruise_mps": [
+          57.95,
+          64.05
+        ],
+        "full_level_mps": [
+          80.75,
+          89.25
+        ],
+        "stall_mps": [
+          37.72,
+          44.28
+        ],
+        "roll_rate_deg_s": [
+          39.0,
+          58.5
+        ],
+        "pitch_peak_deg_s_at_25pct": [
+          2.1,
+          3.9
+        ],
+        "yaw_peak_deg_s_at_25pct": [
+          1.4,
+          2.6
+        ],
+        "coordinated_turn_deg_s": [
+          4.522,
+          6.118
+        ],
+        "bank_deg": [
+          27,
+          33
+        ],
+        "normal_load_factor": [
+          0.981,
+          1.328
+        ],
+        "vertical_drift_abs_mps": 1.0,
+        "reference_case": "flat isolated virtual test area; rho=1.225 kg/m3; no wind; clean default profile; no damage; trim at Vc"
+      },
+      "required_test_ids": [
+        "red_bomber_t3:F01_TRIM",
+        "red_bomber_t3:F02_FULL_SPEED",
+        "red_bomber_t3:F03_STALL",
+        "red_bomber_t3:F04_ROLL",
+        "red_bomber_t3:F05_PITCH",
+        "red_bomber_t3:F06_YAW",
+        "red_bomber_t3:F07_BANK_TURN",
+        "red_bomber_t3:F08_ENERGY",
+        "red_bomber_t3:F09_WIND",
+        "red_bomber_t3:F10_ASSIST",
+        "red_bomber_t3:F11_STATE_ROUNDTRIP",
+        "red_bomber_t3:F12_GROUND",
+        "red_bomber_t3:F13_BANDS",
+        "red_bomber_t3:F14_REPLAY",
+        "red_bomber_t3:F15_LOAD_RESET",
+        "red_bomber_t3:F16_SPAWN_SWAP",
+        "red_bomber_t3:S08_SLOW_RESPONSE"
+      ]
+    },
+    {
+      "id": "red_condor_t1",
+      "name": "Red Condor bomber",
+      "role": 2,
+      "tier": 1,
+      "blob_sha": "a7dc2e44220c91dd7f036585b28193c3940d3931b1aae5fb268d82c0355d2801",
+      "baseline": {
+        "min_speed": 28,
+        "cruise_speed": 43,
+        "max_speed": 58,
+        "acceleration": 8,
+        "deceleration": 10,
+        "speed_return_rate": 6,
+        "max_turn_rate": 30,
+        "turn_factor_at_min_speed": 0.8,
+        "turn_factor_at_max_speed": 0.7,
+        "turn_response_time": 0.2,
+        "max_bank_angle": 35,
+        "bank_response_time": 0.3,
+        "band_change_time": 1.6,
+        "min_band": 0,
+        "max_band": 2,
+        "start_band": 1,
+        "climb_rate": 50,
+        "climb_response_time": 0.4,
+        "roll_rate": 50,
+        "collision_radius": 12
+      },
+      "design_status": "PROPOSED_NOT_FLIGHT_TESTED",
+      "family": "heavy_bomber",
+      "seed": {
+        "geometry_source": "art-bible design span or explicit estimated span; not measured from current GLB",
+        "span_m": 32,
+        "aspect_ratio_effective": 8.0,
+        "area_m2_effective": 128.0,
+        "mean_chord_m_effective": 4.0,
+        "mass_kg_effective": 10338.25,
+        "cg_body_m": [
+          0,
+          0,
+          0
+        ],
+        "inertia_diag_kg_m2": [
+          609774.84,
+          119510.18,
+          705382.98
+        ],
+        "cl0": 0.2817,
+        "cl_alpha_per_rad": 4.9,
+        "cm0_cruise_trim": 0.0853,
+        "alpha_cruise_deg_seed": 4.8872,
+        "cl_max": 1.65,
+        "alpha_stall_deg": 16,
+        "cd0": 0.058,
+        "induced_drag_k": 0.07,
+        "poststall_excess_cd_at_90_seed": 1.2,
+        "poststall_cl_fractions_at_5_20_deg": [
+          0.8,
+          0.45
+        ],
+        "cm_alpha_per_rad": -1.0,
+        "cm_q": -8.0,
+        "cl_p": -0.55,
+        "cn_beta": 0.1,
+        "cn_r": -0.2,
+        "cl_beta": -0.075,
+        "cy_beta_per_rad": -0.65,
+        "cy_delta_rudder_per_rad": -0.12,
+        "cl_delta_aileron_per_rad": 0.4157,
+        "cm_delta_elevator_per_rad": 0.85,
+        "cn_delta_rudder_per_rad": 0.16,
+        "aileron_max_deg": 16,
+        "elevator_up_deg": 18,
+        "elevator_down_deg": 14,
+        "rudder_max_deg": 20,
+        "surface_rate_deg_s": 42,
+        "engine_kind": "prop",
+        "engine_count_provisional": 4,
+        "engine_lag_s": 0.4,
+        "total_full_thrust_at_legacy_max_n": 18026.75,
+        "prop_regularization_mps": 30.1,
+        "cruise_throttle_fraction": 0.5959,
+        "reference_bank_deg": 15,
+        "analytic_turn_throttle_fraction": 0.6118,
+        "reference_load_factor": 1.0353,
+        "reference_nstall_at_cruise": 2.3584,
+        "legacy_vmin_as_stall_target_mps": 28,
+        "level_cruise_target_mps": 43,
+        "full_level_speed_target_mps": 58,
+        "reference_roll_rate_deg_s": 32.5,
+        "reference_pitch_step_peak_deg_s": 2.5,
+        "reference_yaw_step_peak_deg_s": 1.8,
+        "reference_coordinated_turn_deg_s": 3.502,
+        "reference_turn_radius_m": 703.42
+      },
+      "acceptance_windows": {
+        "cruise_mps": [
+          40.85,
+          45.15
+        ],
+        "full_level_mps": [
+          55.1,
+          60.9
+        ],
+        "stall_mps": [
+          25.76,
+          30.24
+        ],
+        "roll_rate_deg_s": [
+          26.0,
+          39.0
+        ],
+        "pitch_peak_deg_s_at_25pct": [
+          1.75,
+          3.25
+        ],
+        "yaw_peak_deg_s_at_25pct": [
+          1.26,
+          2.34
+        ],
+        "coordinated_turn_deg_s": [
+          2.977,
+          4.028
+        ],
+        "bank_deg": [
+          12,
+          18
+        ],
+        "normal_load_factor": [
+          0.88,
+          1.191
+        ],
+        "vertical_drift_abs_mps": 1.0,
+        "reference_case": "flat isolated virtual test area; rho=1.225 kg/m3; no wind; clean default profile; no damage; trim at Vc"
+      },
+      "required_test_ids": [
+        "red_condor_t1:F01_TRIM",
+        "red_condor_t1:F02_FULL_SPEED",
+        "red_condor_t1:F03_STALL",
+        "red_condor_t1:F04_ROLL",
+        "red_condor_t1:F05_PITCH",
+        "red_condor_t1:F06_YAW",
+        "red_condor_t1:F07_BANK_TURN",
+        "red_condor_t1:F08_ENERGY",
+        "red_condor_t1:F09_WIND",
+        "red_condor_t1:F10_ASSIST",
+        "red_condor_t1:F11_STATE_ROUNDTRIP",
+        "red_condor_t1:F12_GROUND",
+        "red_condor_t1:F13_BANDS",
+        "red_condor_t1:F14_REPLAY",
+        "red_condor_t1:F15_LOAD_RESET",
+        "red_condor_t1:F16_SPAWN_SWAP",
+        "red_condor_t1:S10_CONDOR_WIDE_TURN"
+      ]
+    },
+    {
+      "id": "red_kestrel_t1",
+      "name": "Red Kestrel dive bomber",
+      "role": 2,
+      "tier": 1,
+      "blob_sha": "fd21eb2b3e0b69ab720293ee283fec46af4b10f5eb118ae8b987edfcc5a5a4ea",
+      "baseline": {
+        "min_speed": 32,
+        "cruise_speed": 56,
+        "max_speed": 84,
+        "acceleration": 15,
+        "deceleration": 20,
+        "speed_return_rate": 7,
+        "max_turn_rate": 73.5,
+        "turn_factor_at_min_speed": 0.8,
+        "turn_factor_at_max_speed": 0.7,
+        "turn_response_time": 0.13,
+        "max_bank_angle": 55,
+        "bank_response_time": 0.18,
+        "band_change_time": 1.1,
+        "min_band": 0,
+        "max_band": 2,
+        "start_band": 1,
+        "climb_rate": 85,
+        "climb_response_time": 0.25,
+        "roll_rate": 120,
+        "collision_radius": 5.8
+      },
+      "design_status": "PROPOSED_NOT_FLIGHT_TESTED",
+      "family": "light_bomber",
+      "seed": {
+        "geometry_source": "art-bible design span or explicit estimated span; not measured from current GLB",
+        "span_m": 10,
+        "aspect_ratio_effective": 5.0,
+        "area_m2_effective": 20.0,
+        "mean_chord_m_effective": 2.0,
+        "mass_kg_effective": 2148.21,
+        "cg_body_m": [
+          0,
+          0,
+          0
+        ],
+        "inertia_diag_kg_m2": [
+          12373.68,
+          6208.32,
+          17340.33
+        ],
+        "cl0": 0.3152,
+        "cl_alpha_per_rad": 4.6,
+        "cm0_cruise_trim": 0.0396,
+        "alpha_cruise_deg_seed": 2.9074,
+        "cl_max": 1.68,
+        "alpha_stall_deg": 17,
+        "cd0": 0.058,
+        "induced_drag_k": 0.095,
+        "poststall_excess_cd_at_90_seed": 1.2,
+        "poststall_cl_fractions_at_5_20_deg": [
+          0.8,
+          0.45
+        ],
+        "cm_alpha_per_rad": -0.78,
+        "cm_q": -8.0,
+        "cl_p": -0.55,
+        "cn_beta": 0.1,
+        "cn_r": -0.2,
+        "cl_beta": -0.075,
+        "cy_beta_per_rad": -0.65,
+        "cy_delta_rudder_per_rad": -0.12,
+        "cl_delta_aileron_per_rad": 0.1741,
+        "cm_delta_elevator_per_rad": 0.85,
+        "cn_delta_rudder_per_rad": 0.16,
+        "aileron_max_deg": 22,
+        "elevator_up_deg": 24,
+        "elevator_down_deg": 18,
+        "rudder_max_deg": 25,
+        "surface_rate_deg_s": 80,
+        "engine_kind": "prop",
+        "engine_count_provisional": 1,
+        "engine_lag_s": 0.4,
+        "total_full_thrust_at_legacy_max_n": 5501.4,
+        "prop_regularization_mps": 39.2,
+        "cruise_throttle_fraction": 0.4459,
+        "reference_bank_deg": 48,
+        "analytic_turn_throttle_fraction": 0.6275,
+        "reference_load_factor": 1.4945,
+        "reference_nstall_at_cruise": 3.0625,
+        "legacy_vmin_as_stall_target_mps": 32,
+        "level_cruise_target_mps": 56,
+        "full_level_speed_target_mps": 84,
+        "reference_roll_rate_deg_s": 78.0,
+        "reference_pitch_step_peak_deg_s": 7,
+        "reference_yaw_step_peak_deg_s": 4,
+        "reference_coordinated_turn_deg_s": 11.147,
+        "reference_turn_radius_m": 287.84
+      },
+      "acceptance_windows": {
+        "cruise_mps": [
+          53.2,
+          58.8
+        ],
+        "full_level_mps": [
+          79.8,
+          88.2
+        ],
+        "stall_mps": [
+          29.44,
+          34.56
+        ],
+        "roll_rate_deg_s": [
+          62.4,
+          93.6
+        ],
+        "pitch_peak_deg_s_at_25pct": [
+          4.9,
+          9.1
+        ],
+        "yaw_peak_deg_s_at_25pct": [
+          2.8,
+          5.2
+        ],
+        "coordinated_turn_deg_s": [
+          9.475,
+          12.819
+        ],
+        "bank_deg": [
+          45,
+          51
+        ],
+        "normal_load_factor": [
+          1.27,
+          1.719
+        ],
+        "vertical_drift_abs_mps": 1.0,
+        "reference_case": "flat isolated virtual test area; rho=1.225 kg/m3; no wind; clean default profile; no damage; trim at Vc"
+      },
+      "required_test_ids": [
+        "red_kestrel_t1:F01_TRIM",
+        "red_kestrel_t1:F02_FULL_SPEED",
+        "red_kestrel_t1:F03_STALL",
+        "red_kestrel_t1:F04_ROLL",
+        "red_kestrel_t1:F05_PITCH",
+        "red_kestrel_t1:F06_YAW",
+        "red_kestrel_t1:F07_BANK_TURN",
+        "red_kestrel_t1:F08_ENERGY",
+        "red_kestrel_t1:F09_WIND",
+        "red_kestrel_t1:F10_ASSIST",
+        "red_kestrel_t1:F11_STATE_ROUNDTRIP",
+        "red_kestrel_t1:F12_GROUND",
+        "red_kestrel_t1:F13_BANDS",
+        "red_kestrel_t1:F14_REPLAY",
+        "red_kestrel_t1:F15_LOAD_RESET",
+        "red_kestrel_t1:F16_SPAWN_SWAP",
+        "red_kestrel_t1:S09_LIGHT_BOMBER"
+      ]
+    }
+  ],
+  "drones": [
+    {
+      "id": "red_hornet",
+      "name": "Red Hornet kamikaze drone",
+      "role": 3,
+      "tier": 1,
+      "blob_sha": "4daba53f63f9014ab4a726c5e67cfc4f215e6103ecc7d3dc887d3a5a352d6bac",
+      "baseline": {
+        "min_speed": 52,
+        "cruise_speed": 68,
+        "max_speed": 76,
+        "acceleration": 20,
+        "deceleration": 20,
+        "speed_return_rate": 4,
+        "max_turn_rate": 70,
+        "turn_factor_at_min_speed": 1,
+        "turn_factor_at_max_speed": 1,
+        "max_bank_angle": 55,
+        "bank_response_time": 0.3,
+        "band_change_time": 1,
+        "min_band": 0,
+        "max_band": 1,
+        "start_band": 1,
+        "collision_radius": 3
+      },
+      "design_status": "LEGACY_COMPATIBILITY_ONLY",
+      "required_test_ids": [
+        "red_hornet:D01_RESOURCE",
+        "red_hornet:D02_LEGACY_MOTION",
+        "red_hornet:D03_BAND",
+        "red_hornet:D04_POOL_REPLAY"
+      ]
+    },
+    {
+      "id": "red_static",
+      "name": "Red Static jammer drone",
+      "role": 3,
+      "tier": 1,
+      "blob_sha": "6d55f4b99fbf3ca0044d05c9a665fd92d56d0e4edcd7d7f3bd5f75d5c75d5850",
+      "baseline": {
+        "min_speed": 26,
+        "cruise_speed": 30,
+        "max_speed": 34,
+        "acceleration": 6,
+        "deceleration": 6,
+        "speed_return_rate": 4,
+        "max_turn_rate": 25,
+        "turn_factor_at_min_speed": 1,
+        "turn_factor_at_max_speed": 1,
+        "max_bank_angle": 30,
+        "bank_response_time": 0.3,
+        "band_change_time": 1.5,
+        "min_band": 1,
+        "max_band": 1,
+        "start_band": 1,
+        "collision_radius": 4
+      },
+      "design_status": "LEGACY_COMPATIBILITY_ONLY",
+      "required_test_ids": [
+        "red_static:D01_RESOURCE",
+        "red_static:D02_LEGACY_MOTION",
+        "red_static:D03_BAND",
+        "red_static:D04_POOL_REPLAY"
+      ]
+    },
+    {
+      "id": "red_watcher",
+      "name": "Red Watcher drone",
+      "role": 3,
+      "tier": 1,
+      "blob_sha": "024ffd46c5a3681dbd855501b525da9cb58139025b6611c37c200ba106844677",
+      "baseline": {
+        "min_speed": 38,
+        "cruise_speed": 42,
+        "max_speed": 46,
+        "acceleration": 6,
+        "deceleration": 6,
+        "speed_return_rate": 4,
+        "max_turn_rate": 35,
+        "turn_factor_at_min_speed": 1,
+        "turn_factor_at_max_speed": 1,
+        "max_bank_angle": 30,
+        "bank_response_time": 0.3,
+        "band_change_time": 1.5,
+        "min_band": 2,
+        "max_band": 2,
+        "start_band": 2,
+        "collision_radius": 5
+      },
+      "design_status": "LEGACY_COMPATIBILITY_ONLY",
+      "required_test_ids": [
+        "red_watcher:D01_RESOURCE",
+        "red_watcher:D02_LEGACY_MOTION",
+        "red_watcher:D03_BAND",
+        "red_watcher:D04_POOL_REPLAY"
+      ]
+    },
+    {
+      "id": "target_drone",
+      "name": "Target drone",
+      "role": 3,
+      "tier": 1,
+      "blob_sha": "74322a949d3dab930929a8ff8cccb33d00dd31a0d00225b224bb317caa4e57a9",
+      "baseline": {
+        "min_speed": 32,
+        "cruise_speed": 36,
+        "max_speed": 40,
+        "acceleration": 6,
+        "deceleration": 6,
+        "speed_return_rate": 4,
+        "max_turn_rate": 12,
+        "turn_factor_at_min_speed": 1,
+        "turn_factor_at_max_speed": 1,
+        "max_bank_angle": 30,
+        "bank_response_time": 0.3,
+        "band_change_time": 1.5,
+        "min_band": 1,
+        "max_band": 1,
+        "start_band": 1,
+        "collision_radius": 9
+      },
+      "design_status": "LEGACY_COMPATIBILITY_ONLY",
+      "required_test_ids": [
+        "target_drone:D01_RESOURCE",
+        "target_drone:D02_LEGACY_MOTION",
+        "target_drone:D03_BAND",
+        "target_drone:D04_POOL_REPLAY"
+      ]
+    },
+    {
+      "id": "blue_recon_quad",
+      "name": "Blue recon quadcopter",
+      "role": 3,
+      "tier": 1,
+      "blob_sha": "0a4738cf9127e444db44ac94182dc79a8827ff8fde8fece9b9c4da0abf4c8504",
+      "baseline": {
+        "min_speed": 20,
+        "cruise_speed": 25,
+        "max_speed": 30,
+        "acceleration": 6,
+        "deceleration": 6,
+        "speed_return_rate": 4,
+        "max_turn_rate": 40,
+        "turn_factor_at_min_speed": 1,
+        "turn_factor_at_max_speed": 1,
+        "max_bank_angle": 30,
+        "bank_response_time": 0.3,
+        "band_change_time": 1.5,
+        "min_band": 0,
+        "max_band": 0,
+        "start_band": 0,
+        "collision_radius": 3
+      },
+      "design_status": "LEGACY_COMPATIBILITY_ONLY",
+      "required_test_ids": [
+        "blue_recon_quad:D01_RESOURCE",
+        "blue_recon_quad:D02_LEGACY_MOTION",
+        "blue_recon_quad:D03_BAND",
+        "blue_recon_quad:D04_POOL_REPLAY"
+      ]
+    }
+  ],
+  "test_totals": {
+    "fixed_wing": 30,
+    "fixed_wing_cases": 510,
+    "drones": 5,
+    "drone_cases": 20
+  }
+}

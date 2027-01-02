@@ -76,17 +76,23 @@ var fire_secondary: bool
 var pitch: float            # elevator: +1 = stick back (climb) .. -1 = stick forward (dive), 0 = hold the height
 var yaw: float              # rudder: -1 = left .. +1 = right (pilots only)
 var assist: bool            # the flight assistant flies what the stick asks for; false = the stick is ailerons and elevator
+var by_hand: bool           # slim version: nothing is trimmed for the pilot either (docs/17 §4)
+var trim: float             # trim wheel, only with by_hand
+var engine_switch: bool     # slim version: stop or start the engines (edge-triggered)
 var next_target: bool       # aim at the next target (edge-triggered)
 var altitude_request: int   # AI pilots: -1 / +1 = one whole band down / up (edge-triggered)
 var special: bool           # role ability (camera / flares / bomb release)
 ```
 Produced once per physics tick by the active `InputSource` (touch, gamepad, keyboard, AI, replay).
 AI pilots and the replay system implement the **same** interface → AI and tests reuse the flight code.
-Replay record: `[steer.x, steer.y, buttons, altitude_request, pitch, yaw]`; assistant off and next target are in the buttons (bits 64 and 128; 8, 16 and 32 were the loop and the rolls before M8-78). Records of four (before M8-10) or five values still play.
+Replay record: `[steer.x, steer.y, buttons, altitude_request, pitch, yaw]`; assistant off and next target are in the buttons (bits 64 and 128; 8, 16 and 32 were the loop and the rolls before M8-78). Records of four (before M8-10) or five values still play. With `by_hand` (bit 256) a seventh value holds the trim (M8-83); bit 512 is the switch of the engine (M8-86).
 
 ### 4.2 FlightModel
 - Inputs: `AircraftDef`, `ControlIntent`, `delta` (fixed).
 - State: `position: Vector3`, `heading: float`, `speed: float`, `bank: float`, `band: AltitudeBand`, `band_transition: float`, `vertical_speed`, `anchor_height`, with a pilot also `pitch`, `roll_rate` and `pull_rate`. `FlightMotion` holds the complete state (`FlightMotion.of(flight)`, `set_motion(motion)`): models with equal state and intents stay equal.
+- Pilots in the slim version on computers (M8-83): `SegmentDynamics`, a rigid body with six degrees of freedom, takes the place of the point mass; `FlightMotion.segments` carries its state. Engine and propeller are its `PowerPlant`; AI aircraft there get the limits of `FlightEnvelope` (M8-86). Contract, levels and validation: [17-flight-physics.md](17-flight-physics.md).
+- The slim version on computers puts 120 x 120 km of generated land around every mission map (M8-96): `src/mission/wide/`, contract [18-wide-land.md](18-wide-land.md). `TerrainFloorDef.applies_at` keeps it out of the rules inside the map.
+- `CloudSky` (`src/mission/sky/`, M8-99) draws sky and clouds over that land and lights it, contract [19-clouds-and-light.md](19-clouds-and-light.md). Presentation only.
 - Invariants: `speed` inside `speed_limits()` (AI: `def.min_speed .. def.max_speed`); `|turn_rate| <= def.max_turn_rate * f(speed)`; a requested band change starts only when `band_transition == 0`; the height stays between the heights of `min_band` and `max_band` for AI; aircraft stays inside mission bounds (soft push-back + warning, then hard clamp).
 
 - Collisions (M8-36). Data: `CollisionMapDef` (`collision.tres` beside every `map.tscn`, written by `tools/gen_collision_maps.gd` from the map's meshes) holds `ground` (the surface), `flight_floor` (lowest height for guarded aircraft, clear of hills, buildings and tall trees) and the obstacles: `ObstacleShapeDef` rasters (lowest and highest solid height per cell) with their places. Run the tool again after a change to a map or a prop; CI checks it.
@@ -162,6 +168,7 @@ Replay record: `[steer.x, steer.y, buttons, altitude_request, pitch, yaw]`; assi
 - `DogfightDirector` spawns everything at load (registers targets, `CombatSession`, `CombatFx`), difficulty selects the AI profile and the AA aim error; destroyed enemy fighters re-enter after the delay. AA guns do not respawn.
 - `AircraftDef.model_scene` selects the airframe model. Red T1 aircraft (Hammer, Jackal, Bison) have their own placeholder models since M4-07; `GroundUnitDef.model` is the ground unit visual (origin on the ground, `Turret` yaw pivot), baked into one mesh per `GroundBattleView` layer.
 - `CombatHud` (M8-21, dogfight and `test_flight.tscn`): enemies, guns, lives and kills on the objective panel, flight time, kill feed, shot-down/game-over banner, and the shared `PilotHud`, gunsight and `OffscreenIndicators`; with touch controls also radar and status panel. `ThreatMarkers.place()` puts a unit's marker at its ground position at the player's height (aircraft in HIGH are above the camera from above).
+- `FlightRecorder` (M8-105, slim version on computers, not headless) is a child of `FlightSandbox`, runs after everything else in tick and frame, reads only, and writes `flight_log*.csv.gz` into the folder of the game, or `user://flight_logs` when that cannot be written (docs/17 §11).
 - `CameraRig` (M8-21) has two views, `ABOVE` (fixed-pitch chase camera) and `BEHIND` (tail camera with the horizon); `set_view()` blends between them. `SandboxMenu` and `DuelHud` take the view from `FlightView.chosen()` (M8-22: behind unless the player chose otherwise, on every device); `SandboxMenu` reports a change with `view_changed`. The simulation never reads it.
 
 ### 4.4 Mission system

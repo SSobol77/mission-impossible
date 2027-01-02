@@ -4,7 +4,8 @@
 ## Reads the InputMap actions from `InputActions`, applies a radial dead zone and a power
 ## response curve (both from Settings, `controls/gamepad_*`) to the stick vector, and to the
 ## elevator axis. With the flight assistant off (`FlightAssist`) they are ailerons and elevator, and the mouse, which
-## points where to fly, brings the assistant back while it steers. Keyboard keys give full deflection, unaffected
+## points where to fly, brings the assistant back while it steers (the slim version has none: there it is a stick with a
+## spring). Keyboard keys give full deflection, unaffected
 ## by the curve. Gamepads are hot-pluggable: bindings use all devices, and connection changes are
 ## reported through `devices_changed` and EventLog. The lever of a flight stick and the mouse (`MouseStick`) fly while
 ## keys and sticks are at rest (M8-24). `StickSmoother` turns every jump of the stick into a movement (M8-72).
@@ -24,16 +25,24 @@ var mouse: MouseStick = MouseStick.new()
 var lever: ThrustLever = ThrustLever.new()
 ## The aircraft flown carries a recon camera, which PHOTO works (set by the owner of the source).
 var has_camera: bool = false
+## Switched by the key ASSIST where there is no assistant to switch (M8-89).
+var autopilot: AutopilotSwitch = AutopilotSwitch.new()
 var dead_zone: float = 0.15
 var armed: Weapon = Weapon.GUNS
 var response_exponent: float = 1.5
 
 var _with_lever: bool = true
+## Lever as the autopilot left it, and position of the lever of a flight stick: a change is the pilot's hand.
+var _lever_seen: float = 0.0
+var _notch_seen: float = 0.0
 var _assist_was_pressed: bool = false
 var _target_was_pressed: bool = false
+var _engine_was_pressed: bool = false
 ## The weapon was changed with the trigger held: nothing fires before it is released.
 var _trigger_waits: bool = false
 var _smoother: StickSmoother = StickSmoother.new()
+## Axes of the segment physics (M8-83); null = the ones of the other flight.
+var _pilot: PilotStick = PilotStick.new() if SlimBuild.has_new_flight() else null
 
 
 func _init() -> void:
@@ -54,6 +63,8 @@ func reload_settings() -> void:
 	mouse.enabled = Settings.get_value(&"controls", &"mouse_flight")
 	mouse.sensitivity = Settings.get_value(&"controls", &"mouse_sensitivity")
 	mouse.inverted = Settings.get_value(&"controls", &"mouse_inverted")
+	mouse.springs = not SlimBuild.has_flight_aids()
+	lever.is_brisk = SlimBuild.has_new_flight()
 	_with_lever = Settings.get_value(&"controls", &"joystick")
 	if not mouse.enabled:
 		mouse.reset()
@@ -92,6 +103,11 @@ func poll(_tick: int) -> ControlIntent:
 	intent.yaw = Input.get_axis(InputActions.RUDDER_LEFT, InputActions.RUDDER_RIGHT)
 	_read_switches(intent)
 	_add_lever(intent, raw.y)
+	if _pilot != null:
+		_pilot.apply(intent, 1.0 / Engine.physics_ticks_per_second)
+		_add_mouse(intent)
+		autopilot.apply(intent, _moves_lever(raw.y))
+		return intent.sanitize()
 	_add_mouse(intent)
 	_smoother.sync_setting()
 	_smoother.apply(intent)
@@ -102,12 +118,55 @@ func poll(_tick: int) -> ControlIntent:
 func _read_switches(intent: ControlIntent) -> void:
 	var assist: bool = Input.is_action_pressed(InputActions.ASSIST)
 	if assist and not _assist_was_pressed:
-		FlightAssist.toggle(is_mobile())
+		if has_autopilot():
+			switch_autopilot()
+		elif _pilot != null:
+			FlightAssist.next_level(is_mobile())
+		else:
+			FlightAssist.toggle(is_mobile())
 	_assist_was_pressed = assist
 	intent.assist = FlightAssist.is_on(is_mobile())
+	intent.by_hand = _pilot != null and FlightAssist.is_by_hand()
 	var target: bool = Input.is_action_pressed(InputActions.NEXT_TARGET)
 	intent.next_target = target and not _target_was_pressed
 	_target_was_pressed = target
+	var engine: bool = _pilot != null and Input.is_action_pressed(InputActions.ENGINE)
+	intent.engine_switch = engine and not _engine_was_pressed
+	_engine_was_pressed = engine
+
+
+## True where the key of the assistant switches the autopilot: with the segment physics, as long as it has no helpers.
+func has_autopilot() -> bool:
+	return _pilot != null and not SlimBuild.has_flight_aids()
+
+
+func switch_autopilot() -> void:
+	autopilot.toggle()
+	mouse.rest()
+	_lever_seen = lever.value
+	_notch_seen = _notch()
+
+
+func follow_lever(position: float) -> void:
+	if not autopilot.is_on or _notch() != 0.0:
+		return
+	lever.value = position
+	_lever_seen = position
+
+
+func _notch() -> float:
+	return JoystickLayout.throttle() if _with_lever else 0.0
+
+
+## True when the pilot moved an engine lever of any kind since the last tick.
+func _moves_lever(throttle: float) -> bool:
+	if not autopilot.is_on:
+		return false
+	if _notch() != _notch_seen:
+		# The real lever counts again, not the one of the keys.
+		lever.reset()
+		return true
+	return absf(throttle) > dead_zone or lever.value != _lever_seen
 
 
 ## Phones and tablets keep the assistant when a gamepad is connected to them.
@@ -149,21 +208,31 @@ func _add_lever(intent: ControlIntent, throttle: float) -> void:
 
 
 func _add_mouse(intent: ControlIntent) -> void:
-	mouse.wake = MouseStick.WAKE if intent.assist else MouseStick.WAKE_MANUAL
+	var has_aids: bool = SlimBuild.has_flight_aids()
+	mouse.springs = not has_aids
+	var is_light: bool = not autopilot.is_on if mouse.springs else intent.assist
+	mouse.wake = MouseStick.WAKE if is_light else MouseStick.WAKE_MANUAL
+	mouse.follow(1.0 / Engine.physics_ticks_per_second)
 	if intent.steer.x != 0.0 or intent.pitch != 0.0:
 		mouse.rest()
 		return
 	var pull: Vector2 = mouse.deflection()
 	intent.steer.x = pull.x
-	intent.pitch = pull.y
-	intent.assist = intent.assist or (mouse.is_active and FlightAssist.lesson != FlightAssist.Lesson.OFF)
+	intent.pitch = ControlIntent.pull_by_hand(pull.y, intent.yaw) if intent.by_hand else pull.y
+	# The mouse is the stick itself when there are no helpers (M8-85).
+	var calls_assistant: bool = has_aids and FlightAssist.lesson != FlightAssist.Lesson.OFF
+	intent.assist = intent.assist or (mouse.is_active and calls_assistant)
 
 
 func reset() -> void:
 	_assist_was_pressed = false
 	_target_was_pressed = false
+	_engine_was_pressed = false
 	_smoother.reset()
+	if _pilot != null:
+		_pilot.reset()
 	hold_toggle.reset()
+	autopilot.release()
 	lever.reset()
 	mouse.reset()
 

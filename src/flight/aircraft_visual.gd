@@ -15,6 +15,7 @@ const EXHAUST_ANIMATION: StringName = &"exhaust_pulse"
 const PROP_REVS_AT_CRUISE: float = 6.0
 ## Exhaust pulse rate multiplier at cruise speed (`exhaust_pulse` is authored at 2.5 Hz).
 const EXHAUST_RATE_AT_CRUISE: float = 1.0
+const PROPELLER_NAME: String = "Propeller*"
 ## Animation of a gear scene (tools/gen_landing_gear.py), and how long the wheels stay out after the start.
 const GEAR_ANIMATION: StringName = &"gear_up"
 const GEAR_DELAY_S: float = 0.8
@@ -31,6 +32,7 @@ var gear: Node3D
 
 var _players: Array[AnimationPlayer] = []
 var _engine_rates: Array[float] = []
+var _propellers: Array[PropellerVisual] = []
 
 
 ## Binds the model and, when given, instantiates `lod1_scene` under it: LOD0 meshes draw up to
@@ -93,9 +95,39 @@ func set_speed_ratio(speed_ratio: float) -> void:
 		_players[i].speed_scale = _engine_rates[i] * maxf(speed_ratio, 0.0)
 
 
+## Shows engines as they turn: revolutions of the propeller, or the power of a jet as `spin` (0 .. 1).
+func show_engine(plant: PowerPlant) -> void:
+	if plant.is_jet:
+		for i: int in _players.size():
+			_players[i].speed_scale = _engine_rates[i] * plant.spin * 1.5
+		return
+	var revs: float = plant.rpm() / 60.0
+	for player: AnimationPlayer in _players:
+		player.speed_scale = PropellerVisual.shown_revs(revs)
+	if _propellers.is_empty():
+		for node: Node in model.find_children(PROPELLER_NAME, "MeshInstance3D", true, false):
+			_propellers.append(PropellerVisual.new(node as MeshInstance3D))
+	for propeller: PropellerVisual in _propellers:
+		propeller.show_revs(revs)
+
+
+## Propellers drawn by their real revolutions; empty before `show_engine` (tests).
+func propellers() -> Array[PropellerVisual]:
+	return _propellers
+
+
 ## Animation players that run an engine loop (tests).
 func engine_players() -> Array[AnimationPlayer]:
 	return _players
+
+
+## Width of a model as it is drawn, or its length when that is larger.
+static func span_of(root: Node3D) -> float:
+	var into: Transform3D = root.global_transform.affine_inverse()
+	var box: AABB = AABB()
+	for mesh: MeshInstance3D in mesh_instances(root):
+		box = box.merge(into * mesh.global_transform * mesh.get_aabb())
+	return maxf(box.size.x, box.size.z)
 
 
 static func mesh_instances(root: Node) -> Array[MeshInstance3D]:

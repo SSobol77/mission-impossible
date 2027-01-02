@@ -39,6 +39,8 @@ var def: DuelDef
 var controls: InputSource
 ## The host's choice, known on both sides after the handshake.
 var map: Node3D
+## The land around the map in the slim version (M8-100); null elsewhere. It serves all matches.
+var wide_land: WideLand
 var world: DuelWorld
 var camera_rig: CameraRig
 var host: DuelHost
@@ -57,12 +59,17 @@ func _init(p_session: NetSession, p_def: DuelDef, p_controls: InputSource) -> vo
 
 
 func _ready() -> void:
-	map = (load(def.map(session.map_index).map_path) as PackedScene).instantiate()
+	map = (load(def.map(session.map_index).scene_path()) as PackedScene).instantiate()
 	add_child(map)
 	MapWoods.add_to(map)
 	camera_rig = CAMERA_SCENE.instantiate()
 	camera_rig.band_heights = def.band_heights
 	add_child(camera_rig)
+	wide_land = WideLand.create(map)
+	if wide_land != null:
+		# Its chunks appear while the lobby waits: working them out here would hold up the link.
+		add_child(wide_land)
+		camera_rig.set_view_distance(wide_land.view_distance())
 	var tick_end: TickEnd = TickEnd.new()
 	tick_end.reached.connect(_after_tick)
 	add_child(tick_end)
@@ -155,14 +162,15 @@ func _build_world(side: Team.Faction) -> void:
 		world.queue_free()
 	if _threat_audio != null:
 		_threat_audio.queue_free()
-	world = DuelWorld.new(def, side, map)
+	world = DuelWorld.new(def, side, map, wide_land.ground if wide_land != null else null)
+	world.start_height = def.map(session.map_index).start_height()
 	world.process_mode = Node.PROCESS_MODE_DISABLED
 	add_child(world)
 	var aircraft: Aircraft = local_aircraft()
 	if aircraft.primary_gun != null:
 		aircraft.primary_gun.aim_assist_enabled = Settings.get_value(&"controls", &"aim_assist")
 		aircraft.primary_gun.auto_fire_enabled = Settings.get_value(&"controls", &"auto_fire")
-	var assisted: bool = Settings.get_value(&"controls", &"ground_assist")
+	var assisted: bool = FlightAssist.pulls_up()
 	world.set_ground_assist(aircraft, assisted)
 	_threat_audio = ThreatAudio.new()
 	_threat_audio.bind(aircraft)

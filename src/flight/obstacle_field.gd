@@ -97,6 +97,12 @@ func add_site(unit: GroundSite) -> void:
 
 ## True when something solid is at `point` or at most `margin` (< REACH) above, below or beside it.
 func hits(point: Vector3, margin: float) -> bool:
+	if maxf(absf(point.x), absf(point.z)) < BUCKET * (ROW / 2 - 1) and _hits_map(point, margin):
+		return true
+	return _hits_site(point, margin)
+
+
+func _hits_map(point: Vector3, margin: float) -> bool:
 	var key: int = _bucket(point.z) * ROW + _bucket(point.x)
 	if _buckets.has(key):
 		for at: int in _buckets[key]:
@@ -107,6 +113,10 @@ func hits(point: Vector3, margin: float) -> bool:
 			for tree: Vector4 in _trees[key * MAX_KINDS + kind]:
 				if _hits_tree(tree, _crowns[kind], point, margin):
 					return true
+	return false
+
+
+func _hits_site(point: Vector3, margin: float) -> bool:
 	for site: Site in _sites:
 		var offset: Vector3 = point - site.unit.global_position
 		if absf(offset.x) > site.reach + margin or absf(offset.z) > site.reach + margin or not site.unit.is_standing():

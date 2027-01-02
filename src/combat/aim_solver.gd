@@ -113,7 +113,7 @@ static func in_vertical_reach(
 	weapon: WeaponDef, muzzle: MuzzleState, target: CombatTarget, direction: Vector3, base: float, limit: float
 ) -> bool:
 	if not weapon.uses_height(muzzle.height, target.aim_height()):
-		return weapon.can_hit_band(muzzle.band, target.band)
+		return weapon.can_hit_band(muzzle.band, target.band) and weapon.reaches_up(target.aim_height() - muzzle.height)
 	if not weapon.targets_band(target.band):
 		return false
 	var miss: float = absf(elevation_of(direction) - base) - limit

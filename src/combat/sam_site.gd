@@ -96,7 +96,7 @@ func _launch(target: CombatTarget, to_target: Vector2) -> void:
 	# Missiles fly at the target's band; band rules still apply on every hit test.
 	_muzzle.band = target.band
 	_muzzle.height = target.height
-	if projectile_pool.relief != null and not is_nan(target.height):
+	if _is_among_hills() and not is_nan(target.height):
 		_muzzle.height = maxf(target.height, global_position.y + SIGHT_HEIGHT)
 	if missile_pool.fire(weapon, _muzzle, target) < 0:
 		return

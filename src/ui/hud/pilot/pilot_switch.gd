@@ -29,6 +29,10 @@ var is_spent: bool = false
 var takes_key: bool = true
 ## False: no key is shown, because the thing works by itself.
 var has_key: bool = true
+## False on a narrow plate: only texts and key.
+var has_picture: bool = true
+## Height at the lower end of the plate that something else fills.
+var foot: float = 0.0
 ## Bright frame: the key does something useful right now.
 var is_lit: bool = false:
 	set(on):
@@ -88,16 +92,16 @@ func add_shapes(batch: TriangleBatch, texts: TextCache) -> void:
 
 
 func draw_picture(item: CanvasItem) -> void:
-	if picture == null:
+	if picture == null or not has_picture:
 		return
 	var extent: Vector2 = picture.get_size() * (ICON / maxf(picture.get_width(), picture.get_height()))
-	var middle: Vector2 = position + Vector2(PAD + ICON * 0.5, size.y * 0.5)
+	var middle: Vector2 = position + Vector2(PAD + ICON * 0.5, (size.y - foot) * 0.5)
 	item.draw_texture_rect(picture, Rect2(middle - extent * 0.5, extent), false, _face())
 
 
 func add_texts(texts: TextCache) -> void:
-	var middle: float = position.y + size.y * 0.5
-	var left: float = position.x + PAD + ICON + 12.0
+	var middle: float = position.y + (size.y - foot) * 0.5
+	var left: float = position.x + PAD + (ICON + 12.0 if has_picture else 0.0)
 	var right: float = position.x + size.x - PAD
 	if _key != "":
 		var cap: Rect2 = _cap(texts)
@@ -114,7 +118,7 @@ func _face() -> Color:
 
 func _cap(texts: TextCache) -> Rect2:
 	var wide: float = maxf(CAP, texts.line(_key, KEY_SIZE).get_size().x + 12.0)
-	return Rect2(position + Vector2(size.x - PAD - wide, (size.y - CAP) * 0.5), Vector2(wide, CAP))
+	return Rect2(position + Vector2(size.x - PAD - wide, (size.y - foot - CAP) * 0.5), Vector2(wide, CAP))
 
 
 static func _put(texts: TextCache, text: String, font_size: int, at: Vector2, room: float, color: Color) -> void:

@@ -162,7 +162,7 @@ func _on_packet(_channel: NetTransport.Channel, bytes: PackedByteArray) -> void:
 	if state == State.ENDED or state == State.CONNECTING:
 		return
 	var version: int = NetCodec.peek_version(bytes)
-	if version >= 0 and version != NetCodec.PROTOCOL_VERSION:
+	if version >= 0 and version != NetCodec.version():
 		peer_version = version
 		if is_host:
 			_reject(NetMessage.Reject.Reason.VERSION, REASON_VERSION)

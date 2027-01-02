@@ -26,6 +26,7 @@ func before_test() -> void:
 
 
 func after_test() -> void:
+	SlimBuild.forces_new_flight = false
 	for health: Health in _healths:
 		health.free()
 	_healths.clear()
@@ -316,3 +317,56 @@ func test_every_press_of_the_bomb_button_is_answered() -> void:
 	sight.advance(HudBombSight.MESSAGE_S + DT)
 	assert_str(sight.message_text()).is_empty()
 	assert_bool(sight.on_target).is_false()
+
+
+## M8-110: the sight of the slim version, and its camera that keeps the whole blast in the picture.
+func test_the_camera_shows_the_whole_blast_while_bombs_are_armed() -> void:
+	SlimBuild.forces_new_flight = true
+	var sandbox: FlightSandbox = (load("res://src/mission/mission_sandbox.tscn") as PackedScene).instantiate()
+	sandbox.use_device_input = false
+	add_child(sandbox)
+	auto_free(sandbox)
+	await await_idle_frame()
+	var aircraft: Aircraft = sandbox.aircraft
+	aircraft.swap_definition(load("res://content/aircraft/blue_condor_t1.tres") as AircraftDef)
+	aircraft.set_physics_process(false)
+	var hud: MissionHud = sandbox.get_node(^"MissionHud")
+	var sight: HudBombSight = hud.bomb_sight
+	var rig: CameraRig = sandbox.camera_rig
+	var weapon: Array[int] = [DeviceInputSource.Weapon.GUNS]
+	sight.armed = func() -> int: return weapon[0]
+	assert_object(sight._reticle).is_not_null()
+	var tall: float = rig.camera.get_viewport().get_visible_rect().size.y
+	for height: float in [70.0, 130.0, 200.0]:
+		aircraft.flight.position = Vector3(0.0, height, 0.0)
+		aircraft.flight.speed = 53.0
+		aircraft.global_position = aircraft.flight.position
+		aircraft.reset_physics_interpolation()
+		rig.set_view(CameraRig.View.BEHIND, true)
+		weapon[0] = DeviceInputSource.Weapon.GUNS
+		rig.snap()
+		_watch(rig, sight)
+		assert_float(rig._bomb_tilt).is_equal_approx(0.0, 0.01)
+		weapon[0] = DeviceInputSource.Weapon.SECOND
+		_watch(rig, sight)
+		assert_bool(rig.bomb_point.is_finite()).is_true()
+		var lowest: float = rig.camera.unproject_position(rig.bomb_point).y
+		var label: String = "%.0f m: %.2f of the height" % [height, lowest / tall]
+		assert_float(lowest).override_failure_message(label).is_less(tall)
+		assert_bool(sight.on_screen).is_true()
+	# Without bombs the picture goes back.
+	aircraft.bomb_bay.ammo_left = 0
+	_watch(rig, sight)
+	assert_float(rig._bomb_tilt).is_equal_approx(0.0, 0.01)
+
+
+func _watch(rig: CameraRig, sight: HudBombSight) -> void:
+	for i: int in 240:
+		rig._process(DT)
+		sight.advance(DT)
+
+
+func test_full_version_keeps_the_ring_of_the_bomb_sight() -> void:
+	var sight: HudBombSight = auto_free((load(SIGHT) as PackedScene).instantiate())
+	add_child(sight)
+	assert_object(sight._reticle).is_null()

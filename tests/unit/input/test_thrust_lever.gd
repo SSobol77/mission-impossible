@@ -40,3 +40,10 @@ func test_the_wheel_moves_it_in_steps() -> void:
 	for i: int in 5:
 		_lever.nudge(-1)
 	assert_float(_lever.value).is_equal_approx(0.0, 1e-5)
+
+
+func test_a_brisk_lever_is_pushed_through_in_half_a_second() -> void:
+	_lever.is_brisk = true
+	_lever.value = -1.0
+	_hold(1, 0.65)
+	assert_float(_lever.value).is_equal(1.0)

@@ -454,6 +454,10 @@ def height_resource(floor: np.ndarray, cell: float) -> str:
     )
 
 
+# Height (m) at which a fight begins in the slim version (M8-101, docs/17-flight-physics.md §10).
+MEETING_HEIGHTS: dict[str, float] = {"green_plateau": 4500.0, "death_valley": 6000.0}
+
+
 def skirmish_resource(spec: TerrainMap) -> str:
     """SkirmishMapDef: the opening positions of the test flight map, AA guns on level ground."""
     sites = ", ".join(f"{x:g}, {float(bilinear(spec.grid, np.array([x]), np.array([z]), HALF)[0]):.2f}, {z:g}"
@@ -465,7 +469,8 @@ def skirmish_resource(spec: TerrainMap) -> str:
         f'script = ExtResource("1_def")\nid = &"{spec.key}"\nname_key = "MAP_{spec.key.upper()}"\n'
         'picture = ExtResource("2_picture")\n'
         f'map_path = "res://content/maps/{spec.key}/map.tscn"\nplayer_spawn = Vector2(0, 1200)\nplayer_heading = 0.0\n'
-        "enemy_spawn = Vector2(0, -900)\nenemy_heading = 180.0\narena_center = Vector2(0, 0)\n"
+        "enemy_spawn = Vector2(0, -900)\nenemy_heading = 180.0\n"
+        f"meeting_height = {MEETING_HEIGHTS[spec.key]:.1f}\narena_center = Vector2(0, 0)\n"
         f"aa_positions = PackedVector3Array({sites})\n"
     )
 

@@ -8,6 +8,8 @@ extends HBoxContainer
 
 const ICON_SIZE: Vector2 = Vector2(36, 36)
 const ENTRIES: Array[StringName] = [&"weapon_mg", &"weapon_missile_ir", &"weapon_flares", &"weapon_bomb"]
+## Opacity of a weapon that is not armed.
+const RESTING: float = 0.55
 
 ## Look of the entries; set before the panel enters the tree.
 var icon_size: Vector2 = ICON_SIZE
@@ -51,6 +53,12 @@ func set_counts(gun: String, missiles: String, flares: String, bombs: String = "
 		_groups[i].visible = values[i] != ""
 		if _labels[i].text != values[i]:
 			_labels[i].text = values[i]
+
+
+## Lights the entry of the weapon that the fire button fires and dims the others; "" lights all.
+func show_armed(entry: StringName) -> void:
+	for i: int in ENTRIES.size():
+		_groups[i].modulate.a = 1.0 if entry == &"" or ENTRIES[i] == entry else RESTING
 
 
 ## Mark cooldown: hidden when the aircraft has no Mark; `ratio` 0 = just used .. 1 = ready.

@@ -46,6 +46,8 @@ var at_target: bool = false:
 var sight_distance: float = SIGHT_DISTANCE
 ## A label beside the sight already names the target with its distance (`SightLabel`).
 var has_label: bool = false
+## The sight is hidden above this row of the screen, where the compass stands.
+var top_edge: float = -INF
 var aircraft: Aircraft
 var camera: Camera3D
 var sight: GunSight = GunSight.new()
@@ -126,7 +128,14 @@ func _update_state(delta: float) -> void:
 	# The interpolated transform keeps the reticle steady between physics ticks.
 	var origin: Vector3 = aircraft.get_global_transform_interpolated().origin
 	var nose: Vector3 = aircraft.shown_nose()
+	if camera.is_position_behind(origin + nose * sight_distance):
+		# The player looks back.
+		is_active = false
+		return
 	reticle_point = camera.unproject_position(origin + nose * sight_distance)
+	if reticle_point.y < top_edge:
+		is_active = false
+		return
 	var flat: Vector2 = AimSolver.flat_of(nose).rotated(sight.lead_offset)
 	var elevation: float = AimSolver.elevation_of(nose) + sight.lead_elevation
 	var lead: Vector3 = Vector3(flat.x * cos(elevation), sin(elevation), flat.y * cos(elevation))

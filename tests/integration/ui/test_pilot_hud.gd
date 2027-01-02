@@ -6,6 +6,7 @@ extends GdUnitTestSuite
 const MISSION: String = "res://src/mission/mission_sandbox.tscn"
 const DOGFIGHT: String = "res://src/mission/dogfight_sandbox.tscn"
 const TEST_FLIGHT: String = "res://src/mission/test_flight.tscn"
+const BOMBER: String = "res://content/aircraft/blue_bomber_t1.tres"
 const FIGHTER: String = "res://content/aircraft/blue_fighter_t1.tres"
 
 var _sandbox: FlightSandbox
@@ -19,6 +20,7 @@ func before_test() -> void:
 
 func after_test() -> void:
 	Settings.set_value(&"controls", &"flight_view", FlightView.BEHIND)
+	SlimBuild.forces_new_flight = false
 
 
 func _open(scene: String) -> void:
@@ -52,16 +54,16 @@ func test_touch_missions_fly_behind_the_aircraft_and_the_view_button_switches() 
 	_open(MISSION)
 	var menu: SandboxMenu = _menu()
 	menu.enable_touch(false)
-	assert_bool(menu.is_behind()).is_true()
+	assert_bool(menu.looks_ahead()).is_true()
 	assert_bool(_mission_hud().pilot_hud.compact).is_true()
 	var state: TouchState = menu.touch_controls.state
 	_press(state, 0, state.layout.centers[TouchLayout.TouchButton.FIRE])
 	_press(state, 1, state.layout.centers[TouchLayout.TouchButton.VIEW])
-	assert_bool(menu.is_behind()).is_false()
+	assert_bool(menu.looks_ahead()).is_false()
 	# The guns keep firing while the view changes.
 	assert_bool(state.is_pressed(TouchLayout.TouchButton.FIRE)).is_true()
 	_press(state, 2, state.layout.centers[TouchLayout.TouchButton.VIEW])
-	assert_bool(menu.is_behind()).is_true()
+	assert_bool(menu.looks_ahead()).is_true()
 
 
 func test_special_button_shows_what_it_does() -> void:
@@ -88,7 +90,7 @@ func test_second_button_names_the_weapon_and_counts_it() -> void:
 	menu.enable_touch(false)
 	var controls: TouchControls = menu.touch_controls
 	var aircraft: Aircraft = _sandbox.aircraft
-	aircraft.swap_definition(load("res://content/aircraft/blue_bomber_t1.tres") as AircraftDef)
+	aircraft.swap_definition(load(BOMBER) as AircraftDef)
 	controls._process(0.1)
 	assert_str(controls.label_key(TouchLayout.TouchButton.SECONDARY)).is_equal("TOUCH_BOMBS")
 	assert_str(controls.caption(TouchLayout.TouchButton.SECONDARY)).ends_with(" %d" % aircraft.bomb_bay.ammo_left)
@@ -123,19 +125,19 @@ func test_camera_behind_shows_the_horizon_above_the_aircraft() -> void:
 func test_key_switches_the_view_and_keeps_the_choice() -> void:
 	_open(MISSION)
 	var menu: SandboxMenu = _menu()
-	assert_bool(menu.is_behind()).is_true()
+	assert_bool(menu.looks_ahead()).is_true()
 	var press: InputEventAction = InputEventAction.new()
 	press.action = InputActions.VIEW
 	press.pressed = true
 	menu._unhandled_input(press)
-	assert_bool(menu.is_behind()).is_false()
+	assert_bool(menu.looks_ahead()).is_false()
 	var kept: StringName = Settings.get_value(&"controls", &"flight_view")
 	assert_str(kept).is_equal("above")
 	await _assert_computer_instruments()
 	# From above the compass shows little of what lies around: the arrows at the edges stay.
 	assert_bool(_mission_hud()._indicators.edge_arrows).is_true()
 	menu._unhandled_input(press)
-	assert_bool(menu.is_behind()).is_true()
+	assert_bool(menu.looks_ahead()).is_true()
 	await _assert_computer_instruments()
 
 
@@ -207,6 +209,107 @@ func test_instruments_show_the_values_of_the_aircraft() -> void:
 	assert_float(ThrustGauge.bar_x(0.0, 400.0)).is_equal(ThrustGauge.PAD)
 	assert_float(ThrustGauge.bar_x(0.5, 400.0)).is_equal(200.0)
 	assert_float(ThrustGauge.bar_x(2.0, 400.0)).is_equal(400.0 - ThrustGauge.PAD)
+
+
+## M8-110: with segment physics the engine has the third dial at the left, and nothing stands in the middle of the
+## lower edge, where the bombs fall.
+func test_power_and_engine_of_the_segment_flight() -> void:
+	SlimBuild.forces_new_flight = true
+	_open(TEST_FLIGHT)
+	var pilot: PilotHud = (_sandbox.get_node(^"CombatHud") as CombatHud).pilot_hud
+	var engine: EngineDial = pilot.engine
+	var aircraft: Aircraft = _sandbox.aircraft
+	var plant: PowerPlant = aircraft.flight.airframe.power_plant()
+	aircraft.set_physics_process(false)
+	assert_bool(engine.visible).is_true()
+	assert_bool(pilot.gauge.visible).is_false()
+	plant.power = 0.5
+	engine.refresh()
+	assert_str(engine.power_text()).is_equal("50 %")
+	assert_float(engine._hand.rotation).is_equal_approx(0.0, 0.01)
+	assert_str(engine.turns_text).ends_with("RPM")
+	assert_str(engine.state_text).starts_with(tr("HUD_ENGINE_ON"))
+	plant.toggle()
+	assert_str(EngineDial.state_of(plant)).starts_with(tr("HUD_ENGINE_OFF"))
+	assert_that(EngineDial.lamp_of(plant)).is_equal(UiTheme.DANGER)
+	plant.toggle()
+	assert_str(EngineDial.state_of(plant)).starts_with(tr("HUD_ENGINE_START"))
+	pilot.altimeter.refresh()
+	assert_str(pilot.altimeter.climb_text()).starts_with("CLIMB")
+	pilot.compact = true
+	assert_bool(engine.visible).is_false()
+	assert_bool(pilot.gauge.visible).is_false()
+
+
+## M8-111: HP, speed and height stand under the radar, every weapon with its count on the plate of the armed one, and
+## the corner beside the bomb sight is free.
+func test_slim_version_has_one_column_under_the_radar() -> void:
+	SlimBuild.forces_new_flight = true
+	_open(MISSION)
+	var pilot: PilotHud = _mission_hud().pilot_hud
+	var switches: PilotSwitches = pilot.switches
+	assert_object(switches.arms).is_same(pilot.status.ammo)
+	assert_object(pilot.status.ammo.get_parent()).is_same(switches)
+	var shown: bool = switches.photo_plate.visible
+	for with_photo: bool in [false, true]:
+		switches.photo_plate.visible = with_photo
+		for screen: Vector2 in [Vector2(2520, 1080), Vector2(1920, 1080), Vector2(1728, 1080), Vector2(1440, 1080)]:
+			pilot.set_anchors_preset(Control.PRESET_TOP_LEFT)
+			pilot.size = screen
+			pilot.place(Vector4.ZERO, 600.0, screen.x - 280.0)
+			var label: String = "%s, photo %s" % [screen, with_photo]
+			var radar: Rect2 = Rect2(pilot.map.position, pilot.map.size)
+			var status: Rect2 = Rect2(pilot.status.position, pilot.status.size)
+			var below: Rect2 = Rect2(switches.position, switches.size)
+			assert_float(radar.end.y).override_failure_message(label).is_less(status.position.y + 10.0)
+			assert_float(status.end.y).override_failure_message(label).is_less(below.position.y)
+			assert_float(below.end.y).override_failure_message(label).is_less(screen.y)
+			assert_float(status.position.x).is_equal_approx(below.position.x, 0.5)
+			# The blast of a bomb is some 400 units wide in the middle.
+			assert_float(below.position.x).override_failure_message(label).is_greater(screen.x * 0.5 + 300.0)
+	switches.photo_plate.visible = shown
+
+
+func test_slim_version_lights_the_armed_weapon_in_the_row() -> void:
+	SlimBuild.forces_new_flight = true
+	_open(TEST_FLIGHT)
+	var switches: PilotSwitches = (_sandbox.get_node(^"CombatHud") as CombatHud).pilot_hud.switches
+	var device: DeviceInputSource = auto_free(DeviceInputSource.new())
+	switches.source = func() -> InputSource: return device
+	_sandbox.aircraft.swap_definition(load(BOMBER) as AircraftDef)
+	device.arm(DeviceInputSource.Weapon.SECOND)
+	switches.refresh()
+	assert_float(switches.arms._groups[3].modulate.a).is_equal(1.0)
+	assert_float(switches.arms._groups[0].modulate.a).is_less(1.0)
+	device.arm(DeviceInputSource.Weapon.GUNS)
+	switches.refresh()
+	assert_float(switches.arms._groups[0].modulate.a).is_equal(1.0)
+	assert_float(switches.arms._groups[3].modulate.a).is_less(1.0)
+
+
+func test_the_engine_dial_reads_its_scale_from_end_to_end() -> void:
+	assert_float(EngineDial.hand_angle(0.0)).is_equal_approx(deg_to_rad(-135.0), 0.001)
+	assert_float(EngineDial.hand_angle(1.0)).is_equal_approx(deg_to_rad(135.0), 0.001)
+	assert_float(EngineDial.hand_angle(7.0)).is_equal_approx(deg_to_rad(135.0), 0.001)
+
+
+func test_three_dials_fit_at_the_left_edge() -> void:
+	SlimBuild.forces_new_flight = true
+	_open(MISSION)
+	var pilot: PilotHud = _mission_hud().pilot_hud
+	await await_idle_frame()
+	for screen: Vector2 in [Vector2(2520, 1080), Vector2(1920, 1080), Vector2(1728, 1080), Vector2(1440, 1080)]:
+		pilot.set_anchors_preset(Control.PRESET_TOP_LEFT)
+		pilot.size = screen
+		pilot.place(Vector4.ZERO, 600.0, screen.x - 280.0)
+		var above: float = PilotHud.COLUMN_TOP - 1.0
+		for dial: Control in [pilot.horizon, pilot.altimeter, pilot.engine]:
+			var place: Rect2 = Rect2(dial.position, dial.size * dial.scale)
+			assert_float(place.position.y).is_greater(above)
+			assert_float(place.end.x).is_less(screen.x * 0.2)
+			above = place.end.y
+		assert_float(above).is_less(screen.y)
+		assert_float(pilot.horizon.scale.x).is_greater(0.9)
 
 
 func test_places_of_the_instruments_on_wide_and_narrow_screens() -> void:
@@ -305,10 +408,10 @@ func test_view_key_switches_exactly_once() -> void:
 	press.action = InputActions.VIEW
 	press.pressed = true
 	get_viewport().push_input(press)
-	assert_bool(_menu().is_behind()).is_false()
+	assert_bool(_menu().looks_ahead()).is_false()
 	assert_str(_mission_hud().pilot_hud.switches.view_switch.value).is_equal("ABOVE")
 	get_viewport().push_input(press)
-	assert_bool(_menu().is_behind()).is_true()
+	assert_bool(_menu().looks_ahead()).is_true()
 
 
 func test_compass_bearings_and_marks() -> void:
@@ -384,7 +487,7 @@ func test_test_flight_shows_its_line_and_no_enemies() -> void:
 	var hud: CombatHud = _sandbox.get_node(^"CombatHud")
 	assert_array(hud.status_lines()).contains_exactly(["Free flight: practise at will"])
 	assert_array(hud.contacts.units).is_empty()
-	assert_bool(_menu().is_behind()).is_true()
+	assert_bool(_menu().looks_ahead()).is_true()
 
 
 func test_assist_switch_tells_when_the_autopilot_takes_over() -> void:

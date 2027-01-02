@@ -14,7 +14,7 @@
 | Rudder (M8-78) | — | — | Z / X |
 | Special ability | Right ring button | A / Cross | R |
 | Pause | Top-left button | Start | Esc |
-| Flight camera: behind the aircraft / from above (M8-22) | VIEW button under pause | Right stick click | V |
+| Flight camera: behind the aircraft / from above (M8-22) / above the cockpit (slim version on computers, M8-90) | VIEW button under pause | Right stick click | V |
 | Wingman: attack my target / cover me / engage ground (M4-06) | Wingman button above SPECIAL: tap, then pick from the column beside the buttons (M8-11) | D-pad left / Y / D-pad right | 1 / 2 / 3 |
 
 - **Real flight (M8-78, owner decision 2026-12-28):** there are no scripted figures and no double taps. Without the assistant the
@@ -26,6 +26,18 @@
   computer. Steering with the mouse always uses it, because the pointer says where to fly. The switch at the lower right of the
   computer screen shows the state. Switched off, it takes the controls only for the moment of a turn back at the edge of the area or,
   with the automatic pull-up, of a dive into the ground; the switch then shows "TAKES OVER" (M8-80). The training is flown with it, except the loop and the roll.
+- **No helpers in the slim version on computers for now (M8-85, docs/17 §4):** the pilot has the controls alone.
+- **Autopilot in the slim version on computers (M8-89, docs/17 §4.1):** `E`, LB, button 4 of a flight stick or a click on the switch at the lower right, which says AUTOPILOT there instead of
+  ASSISTANT. It takes over the present course, height and speed and holds them; the lit switch shows course and height. The first movement of stick, pedals, mouse or engine
+  lever gives the aircraft back, with the engine at the power it had. A sound marks both moments. Weapons, targets and the camera work all the time.
+- **Engine in the slim version on computers (M8-86, docs/17 §3):** `+` / `-` = power 0 to 100 %, `I` = engine off and on (button 11 of a flight stick). The `EngineDial` shows power,
+  state of the engine and revolutions. Trim wheel on PageUp = nose down / PageDown = nose up. The end of the way of any device pulls 62 % of the elevator, with Z or X (rudder) all of it: that stalls the wing.
+- **Three levels in the slim version on computers (M8-83, docs/17 §4):** E and the pause menu go through Arcade (the assistant), Assisted
+  (automatic trim and feet, the wing can stall) and Simulation (trim wheel on PageUp = nose down / PageDown = nose up, own rudder).
+  Keys pull to the edge of the stall; pull and rudder together stall the wing and start a spin. The aircraft shakes and the wind
+  roars before a stall. A spin ends with released stick and rudder against it. The twist of a flight stick is the rudder.
+  Every level has the real scale (M8-86, docs/17 §8): turns of about 13 deg/s, the lever is engine power, and the aircraft stalls when it gets slow.
+  In all three levels flight sticks and gamepads use the curves of `content/input/` instead of the settings below.
 - **Smooth stick (M8-72, `StickSmoother`):** turn and climb of a pilot follow the key, stick, finger or mouse like a critically damped
   spring: soft start, no overshoot, 65 % of the time on the way back. A held key reaches 90 % of the turn after about 0.6 s, a tap of a
   tenth of a second stays below a third. Settings → Controls → "Smoothness of the controls" (`controls/stick_smoothing`, 0 = direct, 1 =
@@ -70,6 +82,28 @@
   stick switches it in flight and stores the choice; fingers on the other controls keep their hold. With touch controls
   the camera behind the aircraft is lower and further back, so that the aircraft stands above the status panel. The view
   changes the picture only: flight, aiming and replays are the same.
+- **Keys that hang (M8-106):** a screenshot or a window of the desktop takes the keyboard for a moment and the release of a key never arrives. The slim version on computers
+  then counts every key as released (`HeldKeys`); a key that is still down comes back with its repeat. Of two opposite keys the later one counts.
+- **View above the cockpit (M8-90):** the slim version on computers has a third view, `pilot`; the key goes behind → above → cockpit.
+- **Cameras after the owner's pictures (M8-91):** the slim version on computers; phones and the full version keep theirs.
+  - *Behind:* the camera stands 1.8 spans of the drawn model away, 11.5° above it, and looks 1.5° below the flight path. Every aircraft fills a third of
+    the width and hangs at 0.69 of the height, the gunsight is near the middle. The horizon stays level and the bank shows on the aircraft.
+    Radio messages stand at the top.
+  - *Climb and dive (M8-106, M8-107):* from a slope of 2° to one of 20° the camera sinks to 4.5° above the path and looks 12° up: the aircraft goes from 0.69 to 0.82 of the
+    height and the sky above it fills the picture. In a dive it rises to 12.5° and looks 14° down: the aircraft goes to 0.47 and the land below it shows. Time constant 0.3 s. On the back
+    (top of a loop) the usual picture stays. Aiming (zoom) and looking aside take it back.
+  - *Bombs (M8-110):* while bombs are armed and may be released, the picture looks down until the whole blast of a bomb released now lies in it: up to 30° more, the camera rises by
+    0.4 of that, time constant 0.45 s. In a slow heavy bomber at 70 m the aircraft goes from 0.69 to 0.59 of the height, at 200 m to 0.4. A climb, aiming, looking aside and the other views keep their picture. The
+    gunsight and its label are hidden when they would stand over the compass or a radio message. "Drop the bomb now", "bomb away", hit and miss stand beside the pipper.
+  - *Zoom:* held Shift, left trigger or button 12 of a flight stick narrows the picture from 50° to 18° (cockpit 60° to 22°).
+  - *Look around:* held numpad 4 / 6 / 2 / 8 (left, right, back, up; 1 and 3 back over a shoulder) or Ctrl + mouse turns the view about the aircraft,
+    or the pilot's head in the cockpit. Released, it returns. Mouse steering stands in the middle meanwhile. The view from above does not turn.
+  - Place: `AirframeDef.pilot_view`, a point in the space of the model at least 0.3 m above the skin; 0 to 10 degrees below the nose line are
+    free and some of the canopy or nose is in the picture. `test_pilot_view.gd` checks this for all 30 aircraft.
+  - The camera is one piece with the airframe, without lag and without levelling: the horizon banks and turns over with the aircraft. The picture
+    is 10 degrees wider; stall buffet, hits and engine surges shake it at 8 % of the way of the far views,
+    and the own muzzle flash has 20 % of its size, so that it does not hide the target.
+  - A lost aircraft is seen from behind until the next one flies. The full version and phones read `pilot` as `behind`.
 - **Flight stick and mouse on computers (M8-24):** both are switched on by default and have a switch in Settings → Controls;
   a device that is switched off neither flies nor fires (pause on a joystick always works).
 
@@ -99,6 +133,8 @@
     connected each device has bindings of its own, so a stick and a gamepad work side by side.
   - `MouseStick` lets the aircraft turn and climb towards the pointer, harder the further it is from the middle (dead zone 5 %
     sideways, 12 % up and down). It does nothing until the mouse is moved, and keys, joystick or gamepad take over at once.
+  - **Slim version on computers (M8-109, docs/17 §5):** the mouse is a stick with a spring. Its movement pushes the stick from any place, and the stick returns to the middle when the hand rests, so a mouse
+    that lies still never turns the aircraft. The ring shows the stick. The switch is in Settings → Controls and in the settings of the pause menu.
   - `FlightPointer` draws a ring at the pointer and keeps it inside the window during flight only; in pause, results
     and every menu the normal pointer is free.
   - Not tried on real joysticks yet: axis and button numbers follow the common order of Linux joystick drivers.
@@ -121,11 +157,14 @@
 
 - The layout follows the owner's picture (M8-19) and is the same on phones and tablets. Low or narrow screens
   shrink all controls together (`TouchLayout.scale`, at least 60 %); `HudStatusPanel` fits between stick and buttons.
-- **Instruments of a computer (M8-21, M8-40, `PilotHud`, after `ui_neu_training_design.webp`):** in both views, instead of the
+- **Instruments of a computer (M8-21, M8-40, `PilotHud`, after `ui_neu_training_design.webp`):** in every view, instead of the
   flight controls. From above the arrows at the edges stay beside the compass. Top edge: objectives and clock on glass panels, between them the compass (`CompassBand`, 120° wide) with the
   directions of enemies and objectives and the distance to an objective. Left (M8-41): `HorizonDial` (artificial
   horizon: pitch and roll) and below it `AltimeterDial` (one turn = 1000 m). Lower edge, middle: `ThrustGauge` (airspeed that the throttle
-  asks for as a share of the top speed, climb rate in m/s). Lower right: `PilotSwitches`, the switch for the view (behind / above) and the one for
+  asks for as a share of the top speed, climb rate in m/s). In the slim version (M8-110, asked for by the owner) a third dial at the left takes its place, `EngineDial`
+  (power 0 to 100 %, revolutions, state of the engine with its key, `-` and `+` at the ends of the scale); the climb rate stands in the altimeter, and the middle of the lower edge is free. Everything else of the aircraft stands in one column under
+  the radar there (M8-111): `PilotStatus` with HP, band, height and speed, then the plate of the weapons with the armed one, its key and every count, the camera plate while photographs are missing,
+  and autopilot beside view. The radar moves up a little when the column needs its place. Full version, lower right: `PilotSwitches`, the switch for the view (behind / above / cockpit) and the one for
   the weapon with its ammunition; on 4:3 screens they stand above the status panel. A click works while the pointer is free
   (mouse flight off), the keys always. Right: `MapScope`, the radar with north up, a photograph of the terrain
   (`MapPhoto`, one picture per flight, none headless) and the camera's field of view. Middle: gunsight with a pitch ladder and

@@ -57,7 +57,13 @@ python3 tools/balance_qualify.py missions|roles|duels|difficulty [--only m05,m15
 python3 tools/gen_aircraft_lods.py [--check]  # aircraft LOD1 + wreck chunks from each LOD0 (M4-10)
 python3 tools/gen_landing_gear.py [--check]  # M8-47 folding landing gear of the aircraft + gear_scene/parked_pitch_deg in content/aircraft; run after changing an airframe
 python3 tools/gen_ground_vehicles.py --source DIR [--only TYPE] | --check  # M8-65 tanks, transports, AA tank, gun turret (near + far model) from the owner's files (numpy, scipy, Pillow, fast-simplification; --check needs nothing)
+python3 tools/gen_wide_ground.py [--check]  # M8-96 ground pictures of the generated land around the maps (slim version, docs/18)
+godot --headless --path . -s tools/gen_wide_rim.gd [-- --check]  # M8-96 heights of the map borders (content/terrain/rim); run after changing a terrain
+godot --headless --path . -s tools/gen_wide_roads.gd [-- ash_coast ...] | -- --check  # M8-97 roads and railways of the generated land (content/terrain/roads, docs/18 §3); run after changing a terrain, a rim or content/terrain/<biome>.tres
+python3 tools/gen_railway_models.py [--check]  # M8-97 station, platform, level crossing, signal and train models
+PROBE_OUT=/tmp/land xvfb-run -a godot --rendering-driver opengl3 --resolution 1280x720 --path . res://tools/probe_wide_land.tscn -- --slim  # M8-96 pictures and cost of the generated land; PROBE_MAP, PROBE_VIEWS="x,y,z,heading,pitch;..."
 python3 -I tools/blend_to_vehicle.py --help  # M8-67 Blender file -> .glb for gen_ground_vehicles.py (needs bpy)
+python3 tools/gen_cloud_noise.py [--check]  # M8-99 3D noise and map of the clouds of the slim version (numpy, Pillow; docs/19); CLOUDS=flat|light|full fixes the cost level of a run
 python3 tools/gen_arms_layouts.py [--check]  # M8-53 places of pylons, barrels, turrets and bomb bay on every airframe (content/arms); run after changing an airframe
 python3 tools/gen_weapon_models.py [--check]  # M4-12 WP-* weapon and munition meshes (art bible §7)
 python3 tools/gen_drone_models.py [--check]  # M4-11 Hornet, Static jammer, recon quad drone models (art bible §5)
@@ -94,7 +100,16 @@ tools/run_mission_probes.sh [3]  # all scripted mission probes of the CI (roles,
 PROBE_MISSION=res://content/missions/m01/mission.tres godot --headless --fixed-fps 60 --path . res://tools/probe_mission_route.tscn  # scripted route through the recon targets; PROBE_BAND=0..2
 godot --headless --fixed-fps 60 --path . res://tools/probe_mission_roles.tscn  # CAS/strike/escort missions per role (StrikeInputSource, default M03); PROBE_MISSION=res://content/missions/m04/mission.tres PROBE_ROLES=scout,fighter,bomber PROBE_AIRCRAFT=blue_bomber_t2 PROBE_PRIMARY=first|last PROBE_TRACE=1 PROBE_SEED=5 (other mission seed) PROBE_PROFILE=fighter_ace (skill of the scripted pilot) PROBE_NO_WEAPONS=1 (control: no fire, no wingman orders)
 xvfb-run -a godot --rendering-driver opengl3 --resolution 2340x1080 --path . res://tools/probe_hud.tscn  # mission HUD cost (budget 1 ms on device); PROBE_SCREENSHOT=/tmp/hud.png PROBE_COLORBLIND=1 PROBE_TEXT_SCALE=1.5
-python3 tools/duel_probe.py [--limit 25] [--seed 1]   # M9-08 two headless games play a duel + rematch over ENet on 127.0.0.1; equal results, traffic budget (docs/12 §7)
+godot --headless --path . -s tools/flight_report.gd -- [--aircraft ids] [--csv DIR] [--all]  # M8-83 test flights of the segment physics (slim version): controls, loop, engine off, glide, restart, stall, spin (docs/17 §7); run after changing an airframe, a speed or a turn rate
+godot --headless --path . -s tools/climb_report.gd -- --slim [--aircraft ids] [--pilots gentle,steep,restless,astray] [--trace]  # M8-101 every aircraft climbs to its own ceiling (docs/20) after a gentle, a hard, a repeated pull and a touch of the ailerons: time, bank, speed, shaking (docs/17 §4.5); run after changing trim, engine or airframe
+DUEL_MAP=0 DUEL_SECONDS=20 xvfb-run -a godot --rendering-driver opengl3 --fixed-fps 30 --resolution 1280x720 --write-movie /tmp/duel.avi --path . res://tools/capture_duel.tscn -- --slim  # M8-100 film of a duel of two AI pilots in one process
+godot --headless --path . -s tools/gen_flight_profiles.gd [-- --check]  # M8-84 real scale profiles of the slim version (content/flight/profiles) from tests/fixtures/flight; run after changing an airframe or a speed
+CAPTURE_FIGURE=loop CAPTURE_EVERY=60 CAPTURE_OUT=/tmp/loop.png xvfb-run -a godot --rendering-driver opengl3 --fixed-fps 60 --resolution 1280x720 --path . res://tools/capture_aerobatics.tscn -- --slim  # M8-86 contact sheet of a loop or a glide (CAPTURE_FIGURE=glide) in a running mission
+KEYS="1+Equal 6+Down" KEYS_SECONDS=24 godot --headless --fixed-fps 60 --path . res://tools/capture_keys.tscn -- --slim  # M8-87 a mission flown by real key events ("Down@75" waits for 75 m/s; KEYS_MISSION, KEYS_AIRCRAFT), prints speed, energy, angles, engine; with xvfb-run, --rendering-driver opengl3 and --write-movie a film
+python3 tools/flight_log.py LOG.csv.gz [--from S --to S]  # M8-105 reads a flight log of the slim version (pause menu, docs/17 §11): shakes, sticks without an answer, stalls, slow frames
+python3 tools/flight_qualify.py --all-aircraft --all-cases --legacy-drones --out build/reports/fdm  # M8-84 the 530 cases of the owner's flight specification (docs/17 §9)
+PROBE_ARGS="-- --slim" tools/run_mission_probes.sh  # the mission probes on the segment physics of the slim version
+python3 tools/duel_probe.py [--limit 25] [--seed 1] [--slim]   # M9-08 two headless games play a duel + rematch over ENet on 127.0.0.1; equal results, traffic budget (docs/12 §7)
 python3 tools/duel_probe.py --internet   # M9-09 the same duel by room code over WebRTC, with the signalling service run locally (needs `npm ci` in server/signal)
 (cd server/signal && npm ci && npm test)   # M9-09 signalling service (Cloudflare Worker) in the local runtime; deployment: server/signal/README.md
 python3 tools/patch_webrtc_entropy.py [--check]  # M9-09 Android webrtc-native libraries read /dev/urandom (the released ones freeze the game on old kernels)

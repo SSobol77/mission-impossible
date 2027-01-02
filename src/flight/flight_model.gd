@@ -8,7 +8,7 @@
 ##
 ## Invariants (checked by `check_invariants()`, asserted in debug builds after every step):
 ##   def.min_speed <= speed <= def.max_speed
-##   |turn_rate| <= def.turn_rate_limit(speed) (+ epsilon)
+##   |turn_rate| <= _turn_limit(speed) (+ epsilon)
 ##   position stays inside the mission bounds (hard clamp)
 ##   a band change starts only when no transition is running (band_transition == 0)
 ##   the height stays between the heights of def.min_band and def.max_band
@@ -72,10 +72,23 @@ var keeps_band: bool = true
 var impact: float = 0.0
 ## The physics of an aircraft flown by a pilot; null = the simple flight above.
 var airframe: AirframeDynamics
+## Turns and climbs that wing and engine can really give: the limit of an AI aircraft where pilots fly the segment
+## physics (M8-86, slim version on computers). null = the turn rates of the performance sheet.
+var envelope: FlightEnvelope
+## Lifts an AI aircraft above the height bands; goes with `envelope`.
+var high: HighFlight
 
 var position: Vector3 = Vector3.ZERO
 var heading: float = 0.0
 var speed: float = 0.0
+## Speed through the air, m/s.
+var true_speed: float:
+	get:
+		return speed if airframe != null or high == null else speed * high.pace
+## Speed as the wing feels it: that of the same flight near the ground, m/s.
+var felt_speed: float:
+	get:
+		return speed if airframe == null else speed / airframe.speed_share(position.y)
 ## Bank angle in degrees, positive = right wing down. Without an `airframe` only for show, derived from the turn rate.
 var bank: float = 0.0
 ## Turn rate applied in the last step (deg/s), positive = right.
@@ -84,12 +97,22 @@ var turn_rate: float = 0.0
 var band: AltitudeBand.Band = AltitudeBand.Band.MID
 ## Destination band; equals `band` when not transitioning.
 var target_band: AltitudeBand.Band = AltitudeBand.Band.MID
+## Band for others who aim at this aircraft: the highest one while `high` lifts it above all bands (M8-101).
+var shown_band: AltitudeBand.Band:
+	get:
+		return AltitudeBand.Band.HIGH if high != null and high.rise > 0.0 else effective_band()
 ## Progress of an altitude band transition in [0, 1); 0 = not transitioning.
 var band_transition: float = 0.0
 ## Height above the ground at which the running transition began.
 var anchor_height: float = 0.0
 ## Climb (+) or dive (-) rate in m/s, also during transitions.
 var vertical_speed: float = 0.0
+## Height that the aircraft never exceeds: a pilot can pull a figure above the ceiling, where the engine has no power.
+var highest_point: float:
+	get:
+		if airframe != null:
+			return airframe.highest_point(self)
+		return ceiling_height() + (high.rise if high != null else 0.0)
 ## Pitch in degrees, positive = nose up: angle of the flight path, -90 to 90.
 var pitch: float = 0.0
 ## The edge of the mission area is near.
@@ -109,6 +132,10 @@ func _init(aircraft: AircraftDef, band_heights: AltitudeBandsDef, mission_bounds
 	def = aircraft
 	bands = band_heights
 	bounds = mission_bounds
+	if SlimBuild.has_new_flight():
+		envelope = FlightEnvelope.of(def)
+	if envelope != null:
+		high = HighFlight.new(def, bands)
 	reset(Vector2.ZERO, 0.0)
 
 
@@ -126,7 +153,7 @@ func take_map(other: FlightModel) -> void:
 func set_piloted(piloted: bool) -> void:
 	if piloted == (airframe != null):
 		return
-	airframe = AirframeDynamics.new() if piloted else null
+	airframe = AirframeDynamics.create(def) if piloted else null
 	if airframe != null:
 		airframe.take_attitude(self)
 
@@ -162,9 +189,25 @@ func reset(ground_pos: Vector2, start_heading: float, start_band: int = -1) -> v
 		position.y = maxf(position.y, terrain.height_at(p.x, p.y))
 	_clear_terrain()
 	impact = 0.0
+	if high != null:
+		high.reset()
 	if airframe != null:
 		airframe.reset()
 		airframe.take_attitude(self)
+
+
+## Puts the aircraft at `height` with the speed that belongs there; before that it was placed with `reset()`. High up
+## the segment physics flies faster (M8-101).
+func start_at(height: float) -> void:
+	if airframe == null:
+		position.y = high.start_at(height, bands.height_of(band)) if high != null else position.y
+		return
+	position.y = clampf(height, floor_height(), highest_point)
+	anchor_height = position.y
+	_follow_height()
+	speed = def.cruise_speed * airframe.speed_share(position.y)
+	airframe.reset()
+	airframe.take_attitude(self)
 
 
 ## Replaces the motion state without emitting signals (network reconciliation, docs/12 §3.1).
@@ -176,16 +219,16 @@ func set_motion(motion: FlightMotion) -> void:
 	var limits: Vector2 = speed_limits()
 	speed = clampf(motion.speed, limits.x, limits.y)
 	heading = wrapf(motion.heading, 0.0, 360.0)
-	var limit: float = def.turn_rate_limit(speed)
+	var limit: float = _turn_limit(speed)
 	turn_rate = clampf(motion.turn_rate, -limit, limit)
 	vertical_speed = clampf(motion.vertical_speed, -MAX_VERTICAL_SPEED, MAX_VERTICAL_SPEED)
 	var p: Vector2 = bounds.clamp_point(motion.ground_pos) if bounds != null else motion.ground_pos
 	position = Vector3(p.x, position.y, p.y)
 	anchor_height = maxf(motion.anchor_height, bands.height_of(def.min_band) if guard else 0.0)
-	if terrain == null:
+	if terrain == null and not motion.has_autopilot:
 		# Over hills the transition may have begun above or below the ground that is here now.
 		anchor_height = minf(anchor_height, ceiling_height())
-	position.y = clampf(motion.height, floor_height(), highest_point())
+	position.y = clampf(motion.height, floor_height(), highest_point)
 	if airframe != null:
 		airframe.set_motion(self, motion)
 		return
@@ -201,13 +244,25 @@ func step(intent: ControlIntent, delta: float) -> void:
 	if airframe != null:
 		airframe.step(self, intent, delta)
 	else:
+		if high != null:
+			high.lower(self)
 		_step_flight(intent, delta)
+		if high != null:
+			high.raise(self, delta)
 		pitch = rad_to_deg(path_elevation())
 		_update_bank(delta)
 	ticks += 1
 	if OS.is_debug_build():
 		var violations: PackedStringArray = check_invariants()
 		assert(violations.is_empty(), "FlightModel invariant violated: %s" % [violations])
+
+
+## Fastest turn at `at_speed`, deg/s.
+func _turn_limit(at_speed: float) -> float:
+	var sheet: float = def.turn_rate_limit(at_speed)
+	if envelope == null or airframe != null:
+		return sheet
+	return minf(sheet, envelope.turn_limit(at_speed)) / high.pace
 
 
 func _step_flight(intent: ControlIntent, delta: float) -> void:
@@ -217,7 +272,7 @@ func _step_flight(intent: ControlIntent, delta: float) -> void:
 	else:
 		request_band(intent.altitude_request)
 	_integrate_speed(throttle, delta)
-	var limit: float = def.turn_rate_limit(speed)
+	var limit: float = _turn_limit(speed)
 	var rate: float = clampf(intent.steer.x, -1.0, 1.0) * limit
 	rate = blend_push_back(rate, limit)
 	turn_rate = clampf(_approach(turn_rate, rate, def.turn_response_time, delta), -limit, limit)
@@ -226,7 +281,7 @@ func _step_flight(intent: ControlIntent, delta: float) -> void:
 		_advance_band_transition(delta)
 	else:
 		_fly_stick(stick, delta)
-	integrate_position(speed, delta)
+	integrate_air(forward() * true_speed, delta)
 
 
 ## Unit vector of the current heading on the ground plane, as a 3D direction (y = 0).
@@ -243,7 +298,7 @@ func rightward() -> Vector3:
 
 ## Movement through the air (m/s) without the climb.
 func air_velocity() -> Vector3:
-	return forward() * (speed if airframe == null else speed * cos(deg_to_rad(pitch)))
+	return forward() * true_speed if airframe == null else airframe.air_over_ground(self)
 
 
 ## Lowest and highest airspeed: with physics the aircraft can stall below its slowest flying speed and dive beyond its
@@ -251,7 +306,7 @@ func air_velocity() -> Vector3:
 func speed_limits() -> Vector2:
 	if airframe == null:
 		return Vector2(def.min_speed, def.max_speed)
-	return Vector2(def.min_speed * AirframeDynamics.SLOWEST, def.max_speed * AirframeDynamics.FASTEST)
+	return airframe.speed_limits(def)
 
 
 ## Ground velocity: movement through the air plus the wind; the climb is in `vertical_speed`.
@@ -259,9 +314,9 @@ func velocity() -> Vector3:
 	return air_velocity() + Vector3(wind.x, 0.0, wind.y)
 
 
-## Where the nose points on the ground plane: along the flight path.
+## Where the nose points on the ground plane.
 func nose() -> Vector2:
-	var air: Vector3 = air_velocity()
+	var air: Vector3 = air_velocity() if airframe == null else airframe.nose_over_ground(self)
 	var flat: Vector2 = Vector2(air.x, air.z)
 	if flat.length_squared() > 1e-4:
 		return flat.normalized()
@@ -294,21 +349,22 @@ func check_invariants() -> PackedStringArray:
 	var limits: Vector2 = speed_limits()
 	if speed < limits.x - INVARIANT_EPSILON or speed > limits.y + INVARIANT_EPSILON:
 		errors.append("speed %s outside [%s, %s]" % [speed, limits.x, limits.y])
-	if airframe == null and absf(turn_rate) > def.turn_rate_limit(speed) + INVARIANT_EPSILON:
-		errors.append("turn rate %s exceeds limit %s" % [turn_rate, def.turn_rate_limit(speed)])
+	if airframe == null and absf(turn_rate) > _turn_limit(speed) + INVARIANT_EPSILON:
+		errors.append("turn rate %s exceeds limit %s" % [turn_rate, _turn_limit(speed)])
 	if band < def.min_band or band > def.max_band or target_band < def.min_band or target_band > def.max_band:
 		errors.append("band %s/%s outside aircraft limits" % [band, target_band])
 	if band_transition < 0.0 or band_transition >= 1.0:
 		errors.append("band_transition %s outside [0, 1)" % band_transition)
 	var low: float = floor_height() - INVARIANT_EPSILON
-	if position.y < low or position.y > highest_point() + INVARIANT_EPSILON:
-		errors.append("height %s outside [%s, %s]" % [position.y, floor_height(), highest_point()])
+	if position.y < low or position.y > highest_point + INVARIANT_EPSILON:
+		errors.append("height %s outside [%s, %s]" % [position.y, floor_height(), highest_point])
 	if bounds != null and bounds.edge_distance(Vector2(position.x, position.z)) < -INVARIANT_EPSILON:
 		errors.append("position %s outside mission bounds" % position)
 	return errors
 
 
 func _integrate_speed(throttle: float, delta: float) -> void:
+	var before: float = speed
 	var t: float = clampf(throttle, -1.0, 1.0)
 	if t > 0.0:
 		speed += t * def.acceleration * delta
@@ -316,6 +372,12 @@ func _integrate_speed(throttle: float, delta: float) -> void:
 		speed += t * def.deceleration * delta
 	else:
 		speed = move_toward(speed, def.cruise_speed, def.speed_return_rate * delta)
+	if envelope != null:
+		var pace: float = high.pace
+		var gain: float = envelope.acceleration(
+			before, turn_rate * pace, (vertical_speed + high.rate) / pace, high.pull
+		)
+		speed = minf(speed, before + gain / pace * delta)
 	speed = clampf(speed, def.min_speed, def.max_speed)
 
 
@@ -342,9 +404,9 @@ func blend_push_back(pilot_rate: float, limit: float) -> float:
 	return lerpf(pilot_rate, center_rate, factor)
 
 
-## Moves over the ground with `ground_speed` along the heading plus the wind; the height is kept.
-func integrate_position(ground_speed: float, delta: float) -> void:
-	var over_ground: Vector2 = Vector2(forward().x, forward().z) * ground_speed + wind
+## Moves over the ground with `air` (movement through the air on the ground plane) and the wind; the height is kept.
+func integrate_air(air: Vector3, delta: float) -> void:
+	var over_ground: Vector2 = Vector2(air.x, air.z) + wind
 	var p: Vector2 = Vector2(position.x, position.z) + over_ground * delta
 	if bounds != null:
 		p = bounds.clamp_point(p)
@@ -426,11 +488,6 @@ func ceiling_height() -> float:
 	return highest if terrain == null else maxf(highest, terrain.height_at(position.x, position.z))
 
 
-## Height that the aircraft never exceeds: a pilot can pull a figure above the ceiling, where the engine has no power.
-func highest_point() -> float:
-	return ceiling_height() + (0.0 if airframe == null else AirframeDynamics.OVER_CEILING)
-
-
 ## Height of the aircraft's centre when it touches the ground at this place.
 func surface_at(x: float, z: float) -> float:
 	return BELLY if ground == null else ground.height_at(x, z) + BELLY
@@ -448,7 +505,7 @@ func floor_ahead(seconds: float) -> float:
 func _clear_terrain() -> void:
 	if terrain == null and guard:
 		return
-	var highest: float = minf(position.y, highest_point())
+	var highest: float = minf(position.y, highest_point)
 	var lowest: float = floor_height()
 	position.y = maxf(highest, lowest)
 	if not guard and highest < lowest:
@@ -534,7 +591,9 @@ static func _approach(current: float, wanted: float, time_constant: float, delta
 
 func _update_bank(delta: float) -> void:
 	var target: float = 0.0
-	if def.max_turn_rate > 0.0:
+	if envelope != null:
+		target = FlightEnvelope.bank(turn_rate, true_speed)
+	elif def.max_turn_rate > 0.0:
 		target = clampf(turn_rate / def.max_turn_rate, -1.0, 1.0) * def.max_bank_angle
 	if def.bank_response_time <= 0.0:
 		bank = target

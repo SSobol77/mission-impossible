@@ -21,6 +21,12 @@ var bank: float = 0.0
 ## State of its controls (AirframeDynamics): deg/s and rad/s.
 var roll_rate: float = 0.0
 var pull_rate: float = 0.0
+## Complete state of the segment physics (`SegmentDynamics.pack`), empty for every other flight.
+var segments: PackedFloat32Array = PackedFloat32Array()
+## Course (degrees) and speed (m/s) that the autopilot holds; its height is `anchor_height`.
+var has_autopilot: bool = false
+var held_course: float = 0.0
+var held_speed: float = 0.0
 
 
 static func of(flight: FlightModel) -> FlightMotion:
@@ -38,8 +44,7 @@ static func of(flight: FlightModel) -> FlightMotion:
 	if flight.airframe != null:
 		motion.pitch = flight.pitch
 		motion.bank = flight.bank
-		motion.roll_rate = flight.airframe.roll_rate
-		motion.pull_rate = flight.airframe.pull_rate
+		flight.airframe.save_motion(motion)
 	return motion
 
 
@@ -50,7 +55,6 @@ func matches(other: FlightMotion, tolerance: float) -> bool:
 		and absf(height - other.height) <= tolerance
 		and absf(wrapf(heading - other.heading, -180.0, 180.0)) <= tolerance
 		and absf(speed - other.speed) <= tolerance
-		and absf(turn_rate - other.turn_rate) <= tolerance
 		and absf(vertical_speed - other.vertical_speed) <= tolerance
 		and band == other.band
 		and target_band == other.target_band
@@ -58,6 +62,24 @@ func matches(other: FlightMotion, tolerance: float) -> bool:
 		and absf(anchor_height - other.anchor_height) <= tolerance
 		and absf(pitch - other.pitch) <= tolerance
 		and absf(wrapf(bank - other.bank, -180.0, 180.0)) <= tolerance
-		and absf(roll_rate - other.roll_rate) <= tolerance
-		and absf(pull_rate - other.pull_rate) <= tolerance
+		and _rates_match(other, tolerance)
+		and has_autopilot == other.has_autopilot
+		and absf(wrapf(held_course - other.held_course, -180.0, 180.0)) <= tolerance
+		and absf(held_speed - other.held_speed) <= tolerance
 	)
+
+
+## The segment state contains the rates.
+func _rates_match(other: FlightMotion, tolerance: float) -> bool:
+	if segments.size() != other.segments.size():
+		return false
+	if segments.is_empty():
+		return (
+			absf(turn_rate - other.turn_rate) <= tolerance
+			and absf(roll_rate - other.roll_rate) <= tolerance
+			and absf(pull_rate - other.pull_rate) <= tolerance
+		)
+	for i: int in segments.size():
+		if absf(segments[i] - other.segments[i]) > tolerance:
+			return false
+	return true

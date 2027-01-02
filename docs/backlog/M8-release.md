@@ -1113,3 +1113,472 @@ the owner decides after trying it what happens with it.
 - [x] The computer's flight instruments need at most 100 draw calls instead of 288 and look the same.
 - [ ] Android app of the slim version is built and starts on a phone.
 - [ ] The owner plays a mission on the HP: no stutter, clean sound.
+
+## [M8-83] Flight physics like a simulator in the slim version
+labels: type:feature, area:flight, prio:P1, size:L
+depends: M8-78, M8-82
+
+**Scope:** Owner decision 2026-12-29: controls and flight should be at the level of IL-2 Sturmovik or better, following the owner's document "Advanced
+Flight Dynamics Model". It is tried in the slim version on computers first; Android and the full version keep their flight.
+
+**Acceptance criteria**
+- [x] Rigid body with six degrees of freedom; stick and assistant move control surfaces only, forces and moments of the parts move the aircraft (docs/17).
+- [x] Stall by angle of attack, each wing half by itself, with a warning; spins that can be started and ended.
+- [x] Every aircraft has an airframe in `content/airframes/`; mass, drag and power are solved from its performance sheet.
+- [x] Three levels on the same physics: Arcade, Assisted, Simulation with a trim wheel.
+- [x] Dead zone, curve and filter per axis and device class.
+- [x] A report flies every aircraft through the test flights of the document and fails outside the ranges.
+- [x] The full version and phones fly as before; duels of the slim version carry the new state, both versions refuse each other.
+- [x] The missions of the slim version can be won on the new physics (probes before and after).
+- [ ] The owner flies it and accepts the feel.
+
+## [M8-84] Real scale flight for the level Simulation
+labels: type:feature, area:flight, prio:P1, size:L
+depends: M8-83
+
+**Scope:** Owner decision 2026-12-29 ("Implementuj") on the owner's specification "FDM 6DoF" (TDD 1.0) with its balance profiles. Its decision D-FDM-01 is taken as
+recommended there: turns that fit gravity belong to the level Simulation only, the other levels keep the turn rates of the game. Slim version on computers only.
+
+**Acceptance criteria**
+- [x] One flight profile per crewed aircraft (30) with mass, polar, derivatives, surfaces and engine; validated, drones have none.
+- [x] The level Simulation flies these profiles on the same solver; the slowest speed is a stall, not a limit.
+- [x] A runner flies the cases F01-F16, S01-S10 and D01-D04 (530) and reports expectation, value and PASS, FAIL or BLOCKED; no case is skipped silently.
+- [x] Curves per device as in the specification; the mouse and the keys have their own.
+- [ ] The owner flies it and decides whether it becomes the normal flight.
+
+## [M8-85] Slim version without flight helpers
+labels: type:feature, area:flight, prio:P1, size:S
+depends: M8-84
+
+**Scope:** Owner decision 2026-12-29: the helpers get in the way, and with them nobody can tell a fault of the physics from a helper. Switch all of them off
+for now and deliver a new package. Slim version on computers only; the full version and Android stay as they are.
+
+**Acceptance criteria**
+- [x] No setting, key, lesson, mouse movement or place on the map lets anything but the pilot move the controls.
+- [x] Hands off, every kind of aircraft flies on level; ailerons answer at once and the roll ends with the stick; a held key flies a loop without a stall.
+- [x] The full version flies bit for bit as before.
+- [x] One switch brings the helpers back; their tests still run.
+- [ ] The owner flies it and says what is wrong with the physics itself.
+
+## [M8-86] Slim version: flight physics from the ground up
+labels: type:feature, area:flight, prio:P1, size:L
+depends: M8-85
+
+**Scope:** Owner decision 2026-12-29 22:04 after flying M8-85: rework the physics. A loop stays on its axis; the flight is smooth; power begins at 0, the engine
+can be stopped and the aircraft glides; the propeller turns as engine and airspeed say; the fast turns of the game are forbidden; no helpers until the owner accepts
+the physics. Slim version on computers only; the full version and Android stay as they are.
+
+**Acceptance criteria**
+- [x] A loop from top speed with the stick held back closes on the heading it began with (within 14 deg without rudder), in the test stand and in a running mission.
+- [x] Lever at zero = 0 % power. Key I stops the engines, every aircraft glides without a stall, and the engine starts again.
+- [x] Revolutions follow power and airspeed; propeller, sound and gauge show them.
+- [x] No aircraft, flown by a person or by the AI, turns faster than its wing allows.
+- [x] Every type leaves a spin with the rudder against it; 530 of 530 cases of the owner's specification pass.
+- [x] The full version flies bit for bit as before (27 mission hashes).
+- [ ] The owner flies it and accepts the physics; then the helpers come back one by one and the missions get new times.
+
+## [M8-87] Slim version: loop, glide and propeller as the player flies them
+labels: type:feature, area:flight, prio:P1, size:L
+depends: M8-86
+
+**Scope:** Owner decision 2026-12-30 00:40 after flying M8-86 in the training mission: the aircraft falls to a side and cannot fly a loop even at full power, the
+propeller is not seen to start or stop, and the glide at power 0 loses no speed. Slim version on computers only; the full version and Android stay as they are.
+
+**Acceptance criteria**
+- [x] In the training mission, from its start state and with key presses only, full power and the pull key close a loop on its axis.
+- [x] Every type that can fly a loop also flies it from cruising speed after a run-up; the wing stays within 12 deg at the top.
+- [x] Power 0 cuts the engine: the propeller slows down, stops and brakes; the lever starts it again. Held level the aircraft loses speed at once.
+- [x] Standing blades, start, arcs and disc can be told apart from the camera behind the tail at 30 pictures a second.
+- [x] 530 of 530 cases of the owner's specification pass; the full version flies bit for bit as before (27 mission hashes).
+- [x] Films of loop, glide and propeller, flown with key events in the training mission, are part of the delivery.
+- [x] The owner flies it and accepts the physics (2026-12-30).
+
+## [M8-88] Slim version: a glide that slows down and an engine that is felt
+labels: type:feature, area:flight, prio:P1, size:L
+depends: M8-87
+
+**Scope:** Owner decision 2026-12-30 10:42 after flying M8-87: with the engine off the speed does not drop but rises, gravity is not felt; full power out of a glide at
+135 km/h gives no push. Slim version on computers only; the full version and Android stay as they are.
+
+**Acceptance criteria**
+- [x] Engine cut in cruising flight, hands off: the speed drops at once, the nose falls, the aircraft sinks and later gets at most 2 % faster than it was, by height (single propeller; others at most 12 %).
+- [x] Full power out of a glide at 135 km/h with the engine off: the engine catches within a second and pulls with more than 0.3 of the weight within two.
+- [x] The slipstream lifts the wing; camera, sound and exhausts show the moment.
+- [x] The loop of the training mission still closes on its axis.
+- [x] 530 of 530 cases of the owner's specification pass; the full version flies bit for bit as before (27 mission hashes).
+- [x] The owner flies it and accepts the physics (2026-12-30).
+
+## [M8-89] Slim version: an autopilot that the pilot switches on
+labels: type:feature, area:flight, prio:P1, size:L
+depends: M8-88
+
+**Scope:** Owner decision 2026-12-30 10:50: the physics of M8-88 is accepted; now an autopilot, not an assistant, that the player can switch on. 10:50: it takes the
+place of the switch "Assistant" on the screen. Slim version on computers only; the full version and Android stay as they are.
+
+**Acceptance criteria**
+- [x] The switch "Assistant" at the lower right is "Autopilot" (E, LB, button 4 of a flight stick, a click); lit while it flies, with the course and the height it holds.
+- [x] It holds course, height and speed with the real control surfaces and the engine lever; the physics does not change and the wing never stalls by it, for all 30 aircraft.
+- [x] Switched on in a bank, a climb or a dive it levels the aircraft; it climbs over hills in its way and turns back at the edge of the area.
+- [x] Stick, pedals and engine lever switch it off at once; the engine keeps the power it had. Weapons work while it flies.
+- [x] With the engine off it glides without a stall instead of holding the height.
+- [x] Both sides of a duel see the same flight; replays keep it; the full version flies bit for bit as before (27 mission hashes).
+- [x] The owner flies it and accepts it.
+
+## [M8-90] Slim version: a camera view from just above the cockpit
+labels: type:feature, area:flight, prio:P1, size:M
+depends: M8-89
+
+**Scope:** Owner request 2026-12-30 11:52: the autopilot is accepted; next a third camera view, straight ahead from just above the pilot's cockpit. Slim version on
+computers only; the full version and Android keep their two views.
+
+**Acceptance criteria**
+- [x] V (right stick click, a click on the switch) goes through three views; the switch says "Cockpit" and Settings offer the third view.
+- [x] The camera stands just above the cockpit of each of the 30 aircraft, nothing of the aircraft covers the way ahead, and some of the nose or canopy is in the picture.
+- [x] The camera moves as one piece with the aircraft: the horizon banks and turns over in rolls and loops, without lag or automatic levelling.
+- [x] Gunsight, compass, target frames and instruments work as in the view from behind; a lost aircraft is seen from behind.
+- [x] The full version flies bit for bit as before and has no third view.
+- [ ] The owner flies it and accepts it.
+
+## [M8-91] Slim version: cameras after the owner's reference pictures
+labels: type:feature, area:flight, prio:P1, size:M
+depends: M8-90
+
+**Scope:** Owner request 2026-12-30 12:35 with 11 pictures of a flight simulator: place and move the cameras in the same way, correct the present views or add new ones.
+Sun, clouds, light, terrain and altitude follow later as steps of their own. Slim version on computers only; the full version and Android keep their cameras.
+
+**Acceptance criteria**
+- [x] Behind: every aircraft is 30 to 37 % of the screen wide and stands at 0.66 to 0.72 of its height, the flight path at 0.45 to 0.50; the horizon stays level in a bank.
+- [x] Holding Shift, the left trigger or a stick button narrows the picture from 50 to 18 degrees around the gunsight, in the cockpit too.
+- [x] Numpad keys or Ctrl + mouse turn the view around the aircraft, or the pilot's head; released it returns. The flight does not feel it.
+- [x] Gunsight and radio messages do not cover the wrong things: no reticle while looking back, no message on the aircraft.
+- [x] The full version keeps its cameras and flies bit for bit as before.
+- [ ] The owner flies it and accepts it.
+
+## [M8-92] Slim version: straight and level with the stick let go
+labels: type:feature, area:flight, prio:P1, size:M
+depends: M8-88
+
+**Scope:** Owner report 2026-12-30 13:18 with 3 pictures (100 % power, 305 to 335 km/h): the aircraft cannot be kept parallel to the ground; levelled and with no key pressed
+it raises its nose and climbs by itself. It has to fly level. Slim version on computers only; the full version and Android stay as they are.
+
+**Acceptance criteria**
+- [x] With the stick let go every aircraft stays within 12 m of its height for 30 s, from cruising to full power, also while it speeds up.
+- [x] Levelled out of a climb at full power and let go, it stays level (all 30 aircraft; also with key events in the training mission).
+- [x] Too slow for level flight it lowers its nose and does not stall.
+- [x] The loop with a held key, the glide with the engine off and the 530 cases of the owner's specification are unchanged.
+- [x] The full version flies bit for bit as before (27 mission hashes).
+- [ ] The owner flies it and accepts it.
+
+## [M8-93] Slim version: a roll along the path with the aileron key
+labels: type:feature, area:flight, prio:P1, size:M
+depends: M8-92
+
+**Scope:** Owner report 2026-12-30 13:51: a roll cannot be flown, the aircraft falls down although it flies straight. With the aileron key alone it has to roll along its path.
+Forces and moments stay as accepted. Slim version on computers only; the full version and Android stay as they are.
+
+**Acceptance criteria**
+- [x] With the aileron key alone every fighter and scout comes out of a full roll level, at most 40 m lower from 230 km/h and 20 m at full power, to both sides (30 aircraft).
+- [x] Bombers and the Condor lose height but come back to level flight by themselves.
+- [x] Two rolls in a row and a roll in a climb work; a small bank does not raise the nose.
+- [x] A held pull, the loop, the glide and the 530 cases of the owner's specification are unchanged.
+- [x] The full version flies bit for bit as before (27 mission hashes).
+- [ ] The owner flies it and accepts it.
+
+## [M8-94] Slim version: smooth rolls, a nose that does not swing
+labels: type:feature, area:flight, prio:P1, size:M
+depends: M8-93
+
+**Scope:** Owner report 2026-12-30 14:28: in and after a roll the whole airframe swings from side to side and the return to the course looks unreal. The movements have to be smooth.
+Slim version on computers only; the full version and Android stay as they are.
+
+**Acceptance criteria**
+- [x] In a roll at full power the nose stays within 13 deg of slip for every aircraft (fighters 5 to 9), and 1.5 s after it no aircraft turns its nose faster than 5 deg/s.
+- [x] A bank into a turn does not start a swing of the nose.
+- [x] The view from behind keeps a steady horizon during a roll and returns gently to the nose.
+- [x] A held pull, the loop, the glide and the 530 cases of the owner's specification are unchanged.
+- [x] The full version flies bit for bit as before (27 mission hashes).
+- [ ] The owner flies it and accepts it.
+
+## [M8-95] Slim version: rolls around the own axis, no return to the old course
+labels: type:feature, area:flight, prio:P1, size:M
+depends: M8-94
+
+**Scope:** Owner report 2026-12-30 15:06: in the last phase of a roll the aircraft still swings right and left, because it is forced back to its previous course. The roll has to be free of
+sideways movement and smooth; it may change the height. Slim version on computers only; the full version and Android stay as they are.
+
+**Acceptance criteria**
+- [x] During a roll the nose of a fighter moves aside by less than 2 deg, of any aircraft by less than 3.5 deg at full power and 5.5 deg from 230 km/h (30 aircraft, both sides).
+- [x] Nothing leads the aircraft back to its old course; after the roll it returns smoothly to its old climb angle.
+- [x] Fighters and scouts lose at most 90 m per roll, bombers and the Condor more; every aircraft flies level again by itself.
+- [x] A held pull, the loop, the glide and the 530 cases of the owner's specification are unchanged.
+- [x] The full version flies bit for bit as before (27 mission hashes).
+- [ ] The owner flies it and accepts it.
+
+## [M8-96] Slim version: land that is generated around the maps
+labels: type:feature, area:mission, prio:P1, size:L
+depends: M8-95
+
+**Scope:** Owner 2026-12-30 15:38: the terrain is too small and does not generate itself; chosen: 40 x 40 km generated ahead of the aircraft, the present maps stay in the middle.
+With lakes, mountains, hills, waterfalls, bridges, buildings and military units. Draw only what the camera sees and what nothing hides. Every road leads somewhere, every bridge has
+ramps and a road, transport drives on roads only or stands in a camp. Nanite is not available in Godot: levels of detail take its place. Contract: docs/18-wide-land.md.
+Slim version on computers only; the full version and Android stay as they are.
+
+**Acceptance criteria**
+- [x] In all six biomes the land goes on for 20 km from the middle of the map, without a step or a hole at the border.
+- [x] Lakes, rivers, waterfalls, mountains, villages, towns, castles, bridges and camps stand in it and can be hit.
+- [x] No road ends in the open; every bridge has two ramps and lies in the axis of its road (tests for every terrain).
+- [x] Vehicles of the land stay on the roads or on the yard of their camp (test).
+- [x] Chunks outside the view and behind hills are not drawn.
+- [x] The round map of the cockpit shows the land wherever the aircraft flies.
+- [x] A mission and its replay are equal with the land (every mission); duels keep their arena.
+- [x] The full version flies bit for bit as before (27 mission hashes).
+- [ ] The owner flies it and accepts it.
+
+## [M8-97] Slim version: natural roads, a railway and denser woods on the generated land
+labels: type:feature, area:mission, prio:P1, size:L
+depends: M8-96
+
+**Scope:** Owner 2026-12-30 17:43, after accepting M8-96: roads must not be straight; trees stand along both sides of a road; roads avoid hills, go around them at the foot or climb in
+serpentines, never straight over a hill; a railway with stations and level crossings; no right-angled layouts; denser woods; still draw only what is seen. Contract: docs/18-wide-land.md.
+Slim version on computers only; the full version and Android stay as they are.
+
+**Acceptance criteria**
+- [x] No road of the land runs straight for a kilometre (test for every terrain).
+- [x] Roads follow the valleys and the foot of the hills; at most 17 % of a land's roads climb more than 15 % (test).
+- [x] Trees stand on both sides of the country roads (test); the woods are denser.
+- [x] Every land has a railway with at least 6 stations and 5 level crossings; trains run on it; no track ends in the open (test).
+- [x] Streets of villages and towns are curved, houses stand along them, no house stands on a road or on rails (test).
+- [x] Every bridge keeps its two ramps; railways have bridges of their own (test).
+- [x] A mission and its replay are equal (every mission); the full version flies bit for bit as before (27 mission hashes).
+- [x] The owner flies it and accepts it (2026-12-30: "jest dobrze").
+
+## [M8-98] Slim version: the generated land in the dogfight and in the test flight
+labels: type:feature, area:mission, prio:P1, size:M
+depends: M8-97
+
+**Scope:** Owner 2026-12-30 19:37: the land that goes on around the maps, with its roads, railway, woods, settlements and camps, also in the dogfight on each of its three maps and in the
+test flight. Slim version on computers only; the full version, Android and duels stay as they are. Contract: docs/18-wide-land.md §7.
+
+**Acceptance criteria**
+- [x] Border Fields, Green Plateau and Death Valley go on for 20 km from the middle of the map; so does the test flight (test for each).
+- [x] The roads of the Border Fields run on into the land; none ends at the border of the map.
+- [x] A dogfight goes on beyond the map: enemies that see nobody patrol where the player is, and destroyed ones come back ahead of the player (test).
+- [x] The full version and duels keep their small maps (test).
+- [x] The owner flies it and accepts it (2026-12-30: "dobrze").
+
+## [M8-99] Slim version: volumetric clouds, a sky with depth and light from sky, clouds and ground
+labels: type:feature, area:mission, prio:P1, size:L
+depends: M8-98
+
+**Scope:** Owner 2026-12-30 20:22 with 9 reference pictures: clouds and light as there, with global illumination; chosen: own volumetric clouds on the OpenGL renderer. Clouds to fly
+through in a lower layer with gaps, a thin upper layer, dark undersides and bright rims, haze that goes blue with the distance, cloud shadows on land and aircraft, light from the sky
+above and from the ground or the sea of clouds below. Godot's own global illumination needs the Forward+ renderer and does not light clouds. Contract: docs/19-clouds-and-light.md.
+Slim version on computers only; the full version, Android and duels stay as they are. Forces of the flight physics do not change.
+
+**Acceptance criteria**
+- [x] A lower layer of volumetric clouds with gaps and a thin upper layer; an aircraft flies up through the lower one and above it.
+- [x] Clouds hide what is behind them and nothing in front of them; the round map of the cockpit stays free of them.
+- [x] Clouds are bright towards the sun, dark below, and fade into the haze; every weather has its own amount of clouds.
+- [x] Shadows of the same clouds move over the generated land, the maps and the aircraft.
+- [x] The undersides of aircraft take light from the ground, above the clouds from the clouds (test).
+- [x] Three levels of cost; graphics cards without OpenGL 4.3 and computers that fall behind get flat clouds (test).
+- [x] A mission and its replay are equal (every mission); the full version flies bit for bit as before (27 mission hashes).
+- [x] The owner flies it and accepts it (2026-12-30: "jest Ok").
+
+## [M8-100] Slim version: clouds and land in every mode, and a service ceiling of 12 km
+labels: type:feature, area:flight, prio:P1, size:L
+depends: M8-99
+
+**Scope:** Owner 2026-12-30 22:06: clouds and light also in the campaign, multiplayer, dogfight and test flight; service ceiling 12 km; the climb to it without jerks and certain, checked;
+light shaking and loss of speed and power between 11 900 and 12 000 m. Until now a pilot reached about 2000 m and duels had neither clouds nor the generated land. Contracts:
+docs/17-flight-physics.md §3.1 and §4.5, docs/18-wide-land.md §7 and §8, docs/19-clouds-and-light.md. Slim version on computers only; the full version and Android stay as they are.
+
+**Acceptance criteria**
+- [x] Campaign, dogfight (3 maps), test flight and duels (3 maps) fly over the generated land with clouds and light; both devices of a duel have the same land (test).
+- [x] All 30 aircraft climb from 500 m to 11 900 m with the hands off (`tools/climb_report.gd`): no shaking, no change of the load above 0.12 g in half a second, never slower than 1.05 times the stalling speed.
+- [x] Between 11 900 and 12 000 m the airframe shakes lightly, the engine loses 85 % of its thrust and the speed falls; no aircraft passes 12 000 m (test).
+- [x] Below 2000 m power, density and forces are those of M8-88 (test).
+- [x] From every height up to 12 km ground, both cloud layers and a horizon in haze can be seen; what is seen from low down stays as accepted.
+- [x] A mission and its replay are equal (every mission); the full version flies bit for bit as before (27 mission hashes).
+- [x] The owner flies it (2026-12-31 06:00: rejected; beyond 1300 m a raised nose ends in a stall to one side, the climb is too slow): see M8-101.
+
+## [M8-101] Slim version: sure steep climb, figures of real aircraft for every type, combat at height
+labels: type:feature, area:flight, prio:P1, size:L
+depends: M8-100
+
+**Scope:** Owner 2026-12-31 06:00 with a table of 21 aircraft of the Second World War: with the nose up the aircraft has to fly straight and obey the stick instead of falling to a side; it
+gains height and speed quickly; every aircraft has its own top speed and ceiling; air combat happens at 1500-9000 m, mostly at 3000-7500 m; the hangar shows concrete figures, armament
+included, in place of the vague description. Contracts: docs/17-flight-physics.md §3.1, §4.5 and §10, docs/20-aircraft-figures.md. Below 400 m power, density and forces stay as
+accepted in M8-88. Slim version on computers only; the full version and Android stay as they are.
+
+**Acceptance criteria**
+- [x] A pilot who pulls the nose up by 35-60 degrees and lets go, who taps the stick, or who holds it, keeps flying speed, stays within 30 degrees of bank and goes on climbing (test, all aircraft with `tools/climb_report.gd`).
+- [x] A short roll key during a held pull does not end in a spiral (test); the loop from the start of M00 stays as accepted.
+- [x] Every one of the 30 aircraft has a figures file with a real prototype; top speed and ceiling in flight are those of the file within 3 % (test).
+- [x] Fighters reach their ceiling within 7 minutes, bombers within 12.
+- [x] Dogfights and duels begin at the height of their map (3000, 4500 and 6000 m); enemy fighters follow the player to every height they can reach (test).
+- [x] The hangar of the slim version shows prototype, top speed with its height, ceiling, range, engines, guns by calibre and load, in 4 languages.
+- [x] A mission and its replay are equal (every mission); the full version flies bit for bit as before (27 mission hashes).
+- [x] The owner flies it (2027-01-01 17:55: clouds vanish, and with the stick all the way up no height is won): see M8-102.
+
+## [M8-102] Slim version: clouds that stay, and a climb that always works
+labels: type:bug, area:flight, prio:P1, size:M
+depends: M8-101
+
+**Scope:** Owner 2027-01-01 17:55 to 18:05: clouds vanish in flight; the stick cannot be held up to gain height; no extra key for the loop, which begins when the aircraft goes over the vertical
+onto its back; with a running engine the aircraft always gains height, by a hidden multiple that grows with the power; here playability goes before realism. The pictures also show an aircraft held by the
+edge of the land 27.6 km from its target. Contracts: docs/17-flight-physics.md §4.6, docs/18-wide-land.md §1 and §8, docs/19-clouds-and-light.md §3. Slim version on computers only.
+
+**Acceptance criteria**
+- [x] The clouds are there from every place of the land in every direction (test).
+- [x] After a pull the nose stays up and the aircraft goes on climbing; a pull that is held leads over the top into a loop, as before (test).
+- [x] With a running engine every aircraft climbs with little, half and full power, faster with more power (test).
+- [x] All 30 aircraft reach their ceiling in 0.9 to 2.5 minutes with four kinds of pilots, without a stall or a jerk (`tools/climb_report.gd`).
+- [x] Level flight, loops, rolls and glides are not changed: the 530 cases of the flight specification pass.
+- [x] The flying area is 120 x 120 km; nobody meets a wall on the way to the ceiling; no road ends in the open country.
+- [x] A mission and its replay are equal (every mission); the full version flies bit for bit as before (27 mission hashes).
+- [x] The owner flies it (2027-01-01 19:06: swings after every manoeuvre, jumps above 1500 m): see M8-103.
+
+## [M8-103] Slim version: the aircraft stays where the stick is let go, and an even climb
+labels: type:bug, area:flight, prio:P1, size:M
+depends: M8-102
+
+**Scope:** Owner 2027-01-01 19:06: every manoeuvre ends with a swing, up and down and diagonally, and the course changes a little; the aircraft has to obey the stick exactly and make no movement of its own.
+Above 1500 m it seems to climb in jumps. Contracts: docs/17-flight-physics.md §4.7, docs/19-clouds-and-light.md §3. Slim version on computers only.
+
+**Acceptance criteria**
+- [x] After a pull, a push, a roll and both at once nose, bank and course of all 30 aircraft swing back by less than 0.7 degrees (test).
+- [x] A bank that is let go stays; a rest below 8 degrees goes, and the course is kept (test).
+- [x] A roll begun in level flight ends in level flight; the loop from the start of the first mission works as before.
+- [x] In a climb the picture of the sky moves evenly in every frame, and a touch of the stick leaves no gap in the climb (test).
+- [x] All 30 aircraft reach their ceiling with four kinds of pilots without a fault (`tools/climb_report.gd`).
+- [x] The 530 cases of the flight specification pass; a mission and its replay are equal; the full version flies bit for bit as before (27 mission hashes).
+- [x] The owner flies it (2027-01-01 21:42: height is still won in jumps, the glide is too long): see M8-104.
+
+## [M8-104] Slim version: height without jumps, and a steady, shorter glide
+labels: type:bug, area:flight, prio:P1, size:M
+depends: M8-103
+
+**Scope:** Owner 2027-01-01 21:42 with 8 pictures: with the engine off the aircraft flies too far, and height is still won in jumps. Measured: the hidden extra climb went away with every touch of the stick and
+came back with up to 5 g while the climb rate on the screen said nothing of it; in a glide a small bank turned the aircraft and speed and height swung. Contract: docs/17-flight-physics.md §4.6, §4.7. Slim version on computers only.
+
+**Acceptance criteria**
+- [x] The height follows from the path of the aircraft alone: pulls, releases and pushes leave no jump (test).
+- [x] Climb rate on the screen and altimeter agree (test).
+- [x] With a running engine every aircraft climbs with little, half and full power, faster with more power (test); all 30 reach their ceiling with four kinds of pilots without a fault.
+- [x] With the engine off all 30 aircraft glide straight, without a swing of speed or height, without a stall, and lose height 1.6 times as fast as the airframe alone (test).
+- [x] The loop from the start of the first mission works as before; nose and speed in a pull are those of the airframe (test).
+- [x] The 530 cases of the flight specification pass; a mission and its replay are equal; the full version flies bit for bit as before (27 mission hashes).
+- [x] The owner flies it (2027-01-02 00:03: shaking, a push that is not obeyed at once, a cloud that cannot be reached; asks for a log): see M8-105.
+
+## [M8-105] Slim version: no shaking, a push that works at once, clouds that can be reached, a flight log
+labels: type:bug, area:flight, prio:P1, size:M
+depends: M8-104
+
+**Scope:** Owner 2027-01-02 00:03 with 5 pictures: the aircraft shakes at some moments; after a long climb a push down is not obeyed at once; one of the clouds cannot be flown through; a log file is needed to
+find such faults. Measured: a held pull stalled the wing every 1.5 s, the relief of the pull made the nose nod, the held attitude stood against a light push, and the upper clouds flew along with the aircraft.
+Contract: docs/17-flight-physics.md §4.8, §11, docs/19-clouds-and-light.md §3. Slim version on computers only.
+
+**Acceptance criteria**
+- [x] 12 s of held pull at full power: no aircraft stalls, shakes or nods (test, 30 aircraft); stick and pedals together still stall the wing (test).
+- [x] Every push after a climb lowers the nose within 0.3 s (test, 30 aircraft).
+- [x] The loop from the start of the first mission stays on its axis; 120 climbs reach the ceiling without a fault; the 530 cases of the flight specification pass.
+- [x] The clouds at 5200 m stay over the land and can be flown through (film, test of the place of the eye).
+- [x] Every flight writes a packed log with stick, controls, movement and frame times; it finds swings, sticks without an answer, stalls and slow frames by itself (tests); the pause menu opens its folder.
+- [x] The full version flies bit for bit as before (27 mission hashes).
+- [x] The owner flies it (2027-01-02 02:05 local: the Up arrow without effect in a climb, steady shaking at 10 980 m): see M8-106.
+
+## [M8-106] Slim version: keys that never hang, a quiet ceiling, a camera that shows sky or land
+labels: type:bug, area:flight, prio:P1, size:M
+depends: M8-105
+
+**Scope:** Owner 2027-01-02 01:18 with 12 pictures and a flight log: in a climb the Up arrow did nothing, and at 10 980 m the aircraft shook; 01:22: the camera behind the aircraft shall sink in a climb
+to show the sky above it, and rise in a dive to show the land below it. Found: the log holds a stick of exactly 0 for the last 42 s; a key released while another program (a screenshot) holds the keyboard
+stays pressed for the game, and the opposite key then cancels it (reproduced). The shaking was the steady one of the last 100 m below the ceiling.
+Contract: docs/17-flight-physics.md §3.1, §11, docs/06-controls-ux.md. Slim version on computers only.
+
+**Acceptance criteria**
+- [x] A key released while the window has no keyboard does not stay pressed, and one that is still held comes back (test, X11 experiment with a grab and a change of window).
+- [x] Of two opposite keys the later one counts (test).
+- [x] The flight log holds the keys of the flight and the loss of the keyboard; the reader shows them (test).
+- [x] Below the ceiling the aircraft shakes only while it climbs, and the screen says that the ceiling is reached (test, film).
+- [x] The camera behind the aircraft shows more sky in a climb and more land in a dive; the gunsight stays in the picture (test, film).
+- [x] The full version flies bit for bit as before (27 mission hashes).
+- [x] The owner flies it (2027-01-02 02:49 local: the camera moves too little in a dive and in a climb): see M8-107.
+
+## [M8-107] Slim version: a stronger move of the camera in a climb and a dive
+labels: type:bug, area:flight, prio:P1, size:S
+depends: M8-106
+
+**Scope:** Owner 2027-01-02 01:49 with 3 pictures: in a dive the picture is almost the one of level flight, in a climb the camera should move more too. Measured on the pictures: at 23° nose down the
+aircraft still hung at 0.70 of the height (level 0.69). The move was small, needed 35° and came late. Contract: docs/06-controls-ux.md. Slim version on computers only.
+
+**Acceptance criteria**
+- [x] From 20° on the aircraft stands at least an eighth of the picture lower in a climb and a fifth higher in a dive; the flight path stays between compass and panels (test, film).
+- [x] The move follows the nose, not the delayed picture; a loop has no jump (test, film).
+- [x] Full version and phones keep their cameras.
+- [x] The owner flies it (2027-01-02 03:18 local: no roll possible at 44 % power and 200 km/h; wants medium power as lively as full power): see M8-108.
+
+## [M8-108] Slim version: livelier at medium and full power, flight log in the folder of the game
+labels: type:feature, area:flight, prio:P1, size:M
+depends: M8-107
+
+**Scope:** Owner 2027-01-02 02:28 with 3 pictures (44 % power, 185 to 225 km/h): no roll is possible there; medium power shall do what full power did, full power more, by hidden multiples, with the speeds of the
+instruments as they are. 02:29: clear the old flight log and write the new one into the folder of the installation. Contract: docs/17-flight-physics.md §4.9, §11. Slim version on computers only.
+
+**Acceptance criteria**
+- [x] At medium power a roll is as quick as at full power before and a loop is flown; at full power both are quicker (test, 6 aircraft).
+- [x] Level speed and revolutions stay within 4 % at medium and full power (test).
+- [x] A loop stays on its axis, nothing swings after the stick is let go, every aircraft climbs to its ceiling (tests, 120 climbs).
+- [x] With little power or the engine off the aircraft sinks as before (test); the 530 cases of the flight specification pass.
+- [x] The log of the last flight lies next to the game as `flight_log.csv.gz`; a new flight clears the one before and no other file (test, start of the package).
+- [x] The full version flies bit for bit as before (27 mission hashes).
+- [x] The owner flies it (2027-01-02 11:59 local: trouble with the controls of the bomber, the mouse did not work): see M8-109.
+
+## [M8-109] Slim version: mouse as a stick with a spring, a bomber that obeys a pull with little power
+labels: type:bug, area:input, prio:P1, size:M
+depends: M8-108
+
+**Scope:** Owner 2027-01-02 11:06 with the log of a flight in the heavy bomber: the aircraft did not answer, began to roll by itself, and the mouse did not work; 11:08: the mouse shall be switched on or off in the
+options. Cause in the log: the pointer stood beside the middle of the screen and held 95 % of the ailerons for 7 s, then the mouse was dead after the next key; with 18 to 24 % power a held pull sank. Contract:
+docs/17-flight-physics.md §4.6, §5, §11. Slim version on computers only.
+
+**Acceptance criteria**
+- [x] The mouse moves the stick from any place, also after a key was used (test, real pointer movements in the window of the game).
+- [x] A mouse that lies still moves no control: the stick is back in the middle after a second (test).
+- [x] The mouse can be switched on and off in the settings and in the pause menu during a flight; off = no stick, wheel or buttons (test).
+- [x] Every aircraft climbs with a held pull at a quarter of the cruising power and does not sink (test, 15 aircraft).
+- [x] The flight log tells when the mouse holds the stick (test).
+- [x] The 530 cases of the flight specification pass; the full version flies bit for bit as before (27 mission hashes).
+- [x] The owner flies it (2027-01-02 12:49 local: no complaint about bomber or mouse; the power gauge covers the bomb sight): see M8-110.
+
+## [M8-110] Slim version: round engine dial at the left, bomb sight like a head-up display
+labels: type:feature, area:ui, prio:P1, size:M
+depends: M8-109
+
+**Scope:** Owner 2027-01-02 11:49 with 2 pictures of a level bomb run in the heavy bomber at 70 and 130 m: the gauge of power and revolutions covers the bomb sight; make it round and put it third at the left.
+11:51: a more professional sight instead of a plain yellow circle. Measured: at 70 m the middle of the circle lay on the lower edge of the picture, so half of it was off screen even without the gauge.
+Contract: docs/06-controls-ux.md, docs/assets/14-ui.md. Slim version on computers only.
+
+**Acceptance criteria**
+- [x] Power, revolutions, state of the engine and the keys `-`, `+` and `I` stand on a round dial below the altimeter, the climb rate in the altimeter; the middle of the lower edge is free (test).
+- [x] The three dials fit on 16:9, 21:9 and 4:3 screens in every language, also with larger texts (layout audit, 80 screens).
+- [x] The sight shows pipper, blast in perspective, coming impact points, time of fall and distance; red with a target inside the blast (film).
+- [x] With bombs armed the whole blast of the heavy bomber is in the picture from 70 to 200 m (test); other weapons, views and climbs keep their picture.
+- [x] The full version keeps its instruments and its sight (test) and flies bit for bit as before (27 mission hashes).
+- [x] The owner flies it (2027-01-02 14:13 local: no complaint; the right side under the radar shall be tidied too): see M8-111.
+
+## [M8-111] Slim version: one tidy column under the radar
+labels: type:feature, area:ui, prio:P2, size:S
+depends: M8-110
+
+**Scope:** Owner 2027-01-02 13:13: tidy up the right side under the radar as well: HP, speed and height there, the weapons moved to the weapon plate, so that there is more room.
+Contract: docs/06-controls-ux.md. Slim version on computers only.
+
+**Acceptance criteria**
+- [x] HP, band, height and speed stand in one panel under the radar, as wide as the radar (test).
+- [x] The weapon plate shows the armed weapon with its key and every weapon with its count; the armed one is lit (test).
+- [x] The corner beside the bomb sight is free: nothing stands between the left dials and the column (test).
+- [x] Nothing overlaps or leaves the screen on 16:9 and 4:3 in every language, with text at 1.5 in Polish, Russian and Chinese (layout audit).
+- [x] The full version and phones keep their panels (test).
+- [ ] The owner flies it and accepts it.

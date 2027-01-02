@@ -32,6 +32,8 @@ func _ready() -> void:
 		enable_touch(not DisplayServer.is_touchscreen_available())
 	elif _sandbox != null:
 		add_child(FlightPointer.new(func() -> InputSource: return _sandbox.aircraft.input_source))
+	if _sandbox != null and touch_controls == null and SlimBuild.has_new_flight():
+		add_child(CameraHands.new(func() -> CameraRig: return _sandbox.camera_rig))
 
 
 ## Shows the touch controls and switches the sandbox aircraft to touch input (a gamepad takes over
@@ -53,9 +55,9 @@ func enable_touch(emulate_with_mouse: bool) -> void:
 	controls_changed.emit()
 
 
-## The camera flies behind the aircraft (else it looks from above).
-func is_behind() -> bool:
-	return _sandbox != null and _sandbox.is_node_ready() and _sandbox.camera_rig.view == CameraRig.View.BEHIND
+## The camera looks along the flight, from behind or above the cockpit (else it looks from above).
+func looks_ahead() -> bool:
+	return _sandbox != null and _sandbox.is_node_ready() and FlightView.looks_ahead(_sandbox.camera_rig.view)
 
 
 ## Hides the key hint of the free flight, where a HUD stands in its place.

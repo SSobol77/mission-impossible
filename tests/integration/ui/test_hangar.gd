@@ -272,3 +272,33 @@ func test_bomber_takes_front_guns_against_aircraft() -> void:
 	var strike: HangarScreen = _hangar({HangarScreen.PARAMS_KEY: "res://content/missions/m04/mission.tres"})
 	assert_bool(strike.select_aircraft(&"blue_bomber_t1")).is_true()
 	assert_str(String(strike.selected_loadout)).is_equal("bomber_t1_standard")
+
+
+## The slim version tells figures of the prototype and what fires, instead of the short line (M8-101).
+func test_the_slim_version_shows_the_figures_of_the_aircraft() -> void:
+	SlimBuild.forces_new_flight = true
+	var screen: HangarScreen = _hangar({HangarScreen.PARAMS_KEY: _mission()})
+	assert_bool(screen.select_aircraft(&"blue_goshawk_t1")).is_true()
+	var figures: FiguresList = screen.find_child("Figures", true, false)
+	var texts: PackedStringArray = PackedStringArray()
+	for child: Node in figures.get_children():
+		texts.append((child as Label).text)
+	for part: String in [
+		"Supermarine Spitfire Mk IX",
+		"670 km/h at 7000 m",
+		"13\u00a0000 m",
+		"700 km",
+		"2 × 20 mm + 2 × 12.7 mm",
+		"454 kg"
+	]:
+		assert_bool(texts.has(part)).override_failure_message("%s in %s" % [part, texts]).is_true()
+	assert_str(texts[texts.size() - 1]).contains(tr("WEAPON_TWIN_CANNON"))
+	TranslationServer.set_locale("pl")
+	assert_str(FiguresList.guns_text(PackedVector2Array([Vector2(2.0, 12.7)]))).is_equal("2 × 12,7 mm")
+	SlimBuild.forces_new_flight = false
+
+
+func test_the_full_version_keeps_the_short_line() -> void:
+	var screen: HangarScreen = _hangar({HangarScreen.PARAMS_KEY: _mission()})
+	assert_object(screen.find_child("Figures", true, false)).is_null()
+	assert_str(screen.weapons_text()).is_not_empty()

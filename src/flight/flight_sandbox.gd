@@ -14,13 +14,20 @@ extends Node3D
 const DEMO_SECONDS: int = 600
 
 @export var map_scene: PackedScene
+## Taken instead of `map_scene` where the land goes on around the map (slim version, M8-98).
+@export_file("*.tscn") var wide_map_path: String = ""
 @export var start_position: Vector2 = Vector2(0.0, 1200.0)
 @export_range(0.0, 360.0) var start_heading: float = 0.0
+## Height of every life, m; 0 = the start band of the aircraft (M8-101).
+@export var start_height: float = 0.0
 @export var use_device_input: bool = true
 
 var map: Node3D
 ## What stands on the map; the Spawner adds the ground units.
 var obstacles: ObstacleField = ObstacleField.new()
+
+## The generated land around the map (M8-96); null in the full version and on phones.
+var wide_land: WideLand
 
 ## Source handed over before `_ready` (child UI nodes become ready before their parent).
 var _requested_source: InputSource
@@ -36,6 +43,8 @@ var _requested_source: InputSource
 
 
 func _ready() -> void:
+	if wide_map_path != "" and SlimBuild.has_wide_land():
+		map_scene = load(wide_map_path)
 	if map_scene != null:
 		map = map_scene.instantiate()
 		add_child(map)
@@ -48,6 +57,9 @@ func _ready() -> void:
 		aircraft.flight.use_map(solid)
 		obstacles = ObstacleField.new(solid, WoodsDef.of_map(map))
 		var relief: TerrainFloorDef = TerrainFloorDef.of_map(map, &"relief")
+		wide_land = WideLand.create(map)
+		if wide_land != null:
+			relief = _open_the_land(solid, relief)
 		projectile_pool.relief = relief
 		missile_pool.relief = relief
 		combat_fx.relief = relief
@@ -66,12 +78,14 @@ func _ready() -> void:
 		aircraft.primary_gun.auto_fire_enabled = Settings.get_value(&"controls", &"auto_fire")
 	aircraft.set_piloted()
 	aircraft.place(start_position, start_heading)
+	aircraft.lift_to(start_height)
 	if _requested_source != null:
 		aircraft.input_source = _requested_source
 	else:
 		aircraft.input_source = DeviceInputSource.new() if use_device_input else demo_input()
 	update_collisions()
 	combat_session.start(aircraft, start_position, start_heading)
+	combat_session.spawn_height = start_height
 	combat_fx.band_heights = aircraft.band_heights
 	combat_fx.bind_pools(projectile_pool, missile_pool)
 	combat_fx.bind_bombs(bomb_pool)
@@ -81,6 +95,32 @@ func _ready() -> void:
 	combat_session.player_respawned.connect(_on_player_respawned)
 	camera_rig.target = aircraft
 	camera_rig.snap()
+	var recorder: FlightRecorder = FlightRecorder.create(aircraft, camera_rig)
+	if SlimBuild.has_new_flight():
+		var keys: HeldKeys = HeldKeys.new()
+		add_child(keys)
+		if recorder != null:
+			keys.noticed.connect(recorder.note_key)
+	if recorder != null:
+		add_child(recorder)
+	if wide_land != null:
+		wide_land.prepare(aircraft.flight.position)
+		var forces: WideForces = WideForces.new()
+		forces.name = "WideForces"
+		add_child(forces)
+		forces.setup(wide_land.ground, self)
+
+
+## The slim version flies on over 120 x 120 km around the map (M8-96): its edge, ground and obstacles for everybody in
+## this sandbox. Returns the ground for rounds and bombs.
+func _open_the_land(solid: CollisionMapDef, relief: TerrainFloorDef) -> TerrainFloorDef:
+	add_child(wide_land)
+	aircraft.flight.bounds = WideLand.bounds()
+	aircraft.flight.ground = wide_land.ground
+	aircraft.flight.terrain = WideFloor.new(wide_land.ground, solid.flight_floor)
+	obstacles = WideObstacles.new(wide_land.ground, solid, WoodsDef.of_map(map))
+	camera_rig.set_view_distance(wide_land.view_distance())
+	return WideRelief.new(wide_land.ground, relief)
 
 
 func set_input_source(source: InputSource) -> void:
@@ -93,7 +133,7 @@ func set_input_source(source: InputSource) -> void:
 
 ## A person can crash, unless the automatic pull-up is on. Called again when that setting changes.
 func update_collisions() -> void:
-	var assisted: bool = Settings.get_value(&"controls", &"ground_assist")
+	var assisted: bool = FlightAssist.pulls_up()
 	var crashes: bool = aircraft.input_source.is_human() and not assisted
 	aircraft.flight.keeps_band = not aircraft.input_source.is_human()
 	if crashes != (aircraft.crash != null):

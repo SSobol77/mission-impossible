@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="AircraftDef" load_steps=7 format=3]
+[gd_resource type="Resource" script_class="AircraftDef" load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://src/data/aircraft_def.gd" id="1_def"]
 
@@ -6,6 +6,8 @@
 [ext_resource type="PackedScene" path="res://assets/aircraft/blue/fighter_t3/ac_blu_fighter_t3_lod1.glb" id="lod1_model"]
 [ext_resource type="PackedScene" path="res://assets/aircraft/blue/fighter_t3/ac_blu_fighter_t3_wreck.glb" id="wreck_model"]
 [ext_resource type="Resource" path="res://content/arms/blue_fighter_t3.tres" id="arms"]
+[ext_resource type="Resource" path="res://content/airframes/blue_fighter_t3.tres" id="airframe"]
+[ext_resource type="Resource" path="res://content/flight/profiles/blue_fighter_t3.tres" id="flight_profile"]
 [ext_resource type="PackedScene" path="res://assets/aircraft/blue/fighter_t3/ac_blu_fighter_t3_gear.glb" id="gear_model"]
 
 [resource]
@@ -40,6 +42,8 @@ start_band = 1
 climb_rate = 90.0
 climb_response_time = 0.25
 roll_rate = 165.0
+airframe = ExtResource("airframe")
+flight_profile = ExtResource("flight_profile")
 max_hp = 135
 armor = 3
 collision_radius = 6.0

@@ -14,6 +14,10 @@ signal setup_done
 const AIRCRAFT_SCENE: PackedScene = preload("res://src/flight/aircraft.tscn")
 const RED_AA_SCENE: PackedScene = preload("res://src/combat/aa_gun.tscn")
 const BLUE_AA_SCENE: PackedScene = preload("res://src/combat/aa_gun_blue.tscn")
+## On the generated land (M8-98) the fight follows a player who flies farther than this from the middle of the map.
+const ARENA_RADIUS_M: float = 3000.0
+## Ticks between two looks at where the player is.
+const FOLLOW_PERIOD: int = 60
 const PARAMS_KEY: String = "dogfight"
 
 @export var config: DogfightConfig
@@ -25,6 +29,9 @@ var enemy_respawns: int = 0
 
 ## Drivable ground of the map (M8-65).
 var _surface: GroundSurface
+## Where the enemies patrol and return, moved with the player beyond the map.
+var _arena: Vector2 = Vector2.ZERO
+var _tick: int = 0
 var _dead_time: PackedFloat32Array = PackedFloat32Array()
 
 
@@ -46,9 +53,10 @@ func _ready() -> void:
 		return
 	# The sandbox (parent) becomes ready after its children, so it still loads the map chosen here.
 	if not sandbox.is_node_ready() and config.validate().is_empty():
-		sandbox.map_scene = load(config.map().map_path)
+		sandbox.map_scene = load(config.map().scene_path())
 		sandbox.start_position = config.map().player_spawn
 		sandbox.start_heading = config.map().player_heading
+		sandbox.start_height = config.map().start_height()
 	if sandbox.is_node_ready():
 		setup()
 	else:
@@ -61,6 +69,7 @@ func setup() -> void:
 		push_error("DogfightDirector: invalid config: %s" % ", ".join(errors))
 		return
 	var profile: AiProfileDef = config.profile()
+	_arena = config.map().arena_center
 	for i: int in config.enemy_fighters:
 		_spawn_enemy(i, profile)
 	for i: int in config.aa_guns:
@@ -92,14 +101,63 @@ func setup() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	_tick += 1
+	if _tick % FOLLOW_PERIOD == 0:
+		_follow_height()
+	if sandbox.wide_land != null and _tick % FOLLOW_PERIOD == 0:
+		_follow_player()
 	for i: int in enemies.size():
 		if not enemies[i].is_destroyed():
 			continue
 		_dead_time[i] += delta
 		if config.enemy_respawn_delay > 0.0 and _dead_time[i] >= config.enemy_respawn_delay:
 			_dead_time[i] = 0.0
-			enemies[i].respawn(config.enemy_spawn_point(i), config.map().enemy_heading)
+			var place: Vector3 = return_place(i)
+			enemies[i].respawn(Vector2(place.x, place.y), place.z)
+			enemies[i].lift_to(_enemy_height())
 			enemy_respawns += 1
+
+
+## The fight is where the player is: enemies that see nobody patrol there, and destroyed ones come back there.
+func _follow_player() -> void:
+	var at: Vector2 = sandbox.aircraft.combat_target.ground_pos
+	var home: Vector2 = config.map().arena_center
+	var next: Vector2 = home if at.distance_to(home) < ARENA_RADIUS_M else at
+	if next == _arena:
+		return
+	_arena = next
+	for i: int in enemies.size():
+		var pilot: AiInputSource = enemies[i].input_source as AiInputSource
+		if pilot != null:
+			pilot.patrol_center = _arena
+			pilot.home = config.enemy_spawn_point(i) + _arena - home
+
+
+## Enemies that see nobody patrol as high as the player flies (M8-101).
+func _follow_height() -> void:
+	for enemy: Aircraft in enemies:
+		var pilot: AiInputSource = enemy.input_source as AiInputSource
+		if pilot != null:
+			pilot.home_height = sandbox.aircraft.flight.position.y
+
+
+## Height at which an enemy comes into the fight: that of the player, once the fight is above the height bands.
+func _enemy_height() -> float:
+	var height: float = sandbox.aircraft.flight.position.y
+	return height if height > sandbox.aircraft.band_heights.high_height else 0.0
+
+
+## Where a destroyed enemy comes back (x, z, heading): at its spawn, or, when the fight has left the map, as far ahead
+## of the player as the two sides stand apart at the start, nose to nose.
+func return_place(index: int) -> Vector3:
+	var map: SkirmishMapDef = config.map()
+	var spawn: Vector2 = config.enemy_spawn_point(index)
+	if _arena == map.arena_center:
+		return Vector3(spawn.x, spawn.y, map.enemy_heading)
+	var heading: float = sandbox.aircraft.flight.heading
+	var aside: Vector2 = Vector2(spawn.x - map.enemy_spawn.x, -map.enemy_spawn.distance_to(map.player_spawn))
+	var at: Vector2 = sandbox.aircraft.combat_target.ground_pos + aside.rotated(deg_to_rad(heading))
+	return Vector3(at.x, at.y, wrapf(heading + 180.0, 0.0, 360.0))
 
 
 func enemies_alive() -> int:
@@ -126,6 +184,7 @@ func _spawn_enemy(index: int, profile: AiProfileDef) -> void:
 	enemy.flight.bounds = sandbox.aircraft.flight.bounds
 	enemy.flight.terrain = sandbox.aircraft.flight.terrain
 	enemy.place(config.enemy_spawn_point(index), config.map().enemy_heading)
+	enemy.lift_to(config.map().start_height())
 	enemy.projectile_pool = sandbox.projectile_pool
 	enemy.missile_pool = sandbox.missile_pool
 	enemy.bomb_pool = sandbox.bomb_pool

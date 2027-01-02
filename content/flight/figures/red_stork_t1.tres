@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="AircraftFiguresDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/aircraft_figures_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+aircraft_id = &"red_stork_t1"
+prototype = "Westland Lysander Mk III"
+top_speed_kmh = 341.0
+top_speed_height = 1525.0
+ceiling = 6550.0
+range_km = 966.0
+climb_boost = 1.2
+engines = 1
+engine = "Bristol Mercury"
+engine_power = 870
+front_guns = PackedVector2Array(2, 7.7)
+turret_guns = PackedVector2Array(2, 7.7)
+bomb_load = 227

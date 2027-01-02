@@ -82,10 +82,14 @@ class LinuxInstallerTest(unittest.TestCase):
     def test_reinstall_upgrades_in_place_and_purge_removes_saves(self) -> None:
         self.assertEqual(self._run("sh", str(self.pkg / "install.sh")).returncode, 0)
         (self.pkg / "README.txt").unlink()
+        # The flight log of the game (M8-108) outlives an upgrade and goes with the uninstall.
+        log = self.home / ".local" / "share" / "sky-clans" / "flight_log.csv.gz"
+        log.write_text("T")
         result = self._run("sh", str(self.pkg / "install.sh"))
         self.assertEqual(result.returncode, 0, result.stderr)
         prefix = self.home / ".local" / "share" / "sky-clans"
         self.assertFalse((prefix / "README.txt").exists())
+        self.assertTrue(log.is_file())
         saves = self.home / ".local" / "share" / "godot" / "app_userdata" / "Sky Clans"
         saves.mkdir(parents=True)
         result = self._run(str(prefix / "uninstall.sh"), "--purge")

@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="WideLandDef" format=3]
+
+[ext_resource type="Script" path="res://src/data/wide_land_def.gd" id="1_w"]
+[ext_resource type="Resource" path="res://content/terrain/rim/green_plateau.tres" id="2_w"]
+[ext_resource type="Texture2D" path="res://assets/env/wide/env_neu_wide_ground_green_plateau.webp" id="3_w"]
+[ext_resource type="PackedScene" path="res://assets/env/border_skies/props/env_neu_border_farmhouse.glb" id="4_w"]
+[ext_resource type="PackedScene" path="res://assets/env/border_skies/props/env_neu_border_barn.glb" id="5_w"]
+[ext_resource type="PackedScene" path="res://assets/env/border_skies/props/env_neu_border_haystack.glb" id="6_w"]
+[ext_resource type="PackedScene" path="res://assets/env/border_skies/props/env_neu_border_silo.glb" id="7_w"]
+[ext_resource type="PackedScene" path="res://assets/env/border_skies/props/env_neu_border_well.glb" id="8_w"]
+[ext_resource type="PackedScene" path="res://assets/env/border_skies/props/env_neu_border_cart.glb" id="9_w"]
+[ext_resource type="PackedScene" path="res://assets/env/border_skies/props/env_neu_border_hay_bale.glb" id="10_w"]
+[ext_resource type="PackedScene" path="res://assets/env/border_skies/props/env_neu_border_crates.glb" id="11_w"]
+[ext_resource type="PackedScene" path="res://assets/env/border_skies/landmarks/env_neu_church.glb" id="12_w"]
+[ext_resource type="PackedScene" path="res://assets/env/border_skies/props/env_neu_border_windmill.glb" id="13_w"]
+[ext_resource type="PackedScene" path="res://assets/env/border_skies/landmarks/env_neu_castle_hill.glb" id="14_w"]
+[ext_resource type="PackedScene" path="res://assets/env/red_citadel/props/env_neu_citadel_barracks.glb" id="15_w"]
+[ext_resource type="PackedScene" path="res://assets/env/red_citadel/props/env_neu_citadel_watchtower.glb" id="16_w"]
+[ext_resource type="PackedScene" path="res://assets/env/red_citadel/props/env_neu_citadel_ammo_bunker.glb" id="17_w"]
+[ext_resource type="PackedScene" path="res://assets/env/red_citadel/props/env_neu_citadel_pillbox.glb" id="18_w"]
+[ext_resource type="PackedScene" path="res://assets/env/red_citadel/props/env_neu_citadel_radar_dome.glb" id="19_w"]
+[ext_resource type="PackedScene" path="res://assets/env/red_citadel/props/env_neu_citadel_fuel_drums.glb" id="20_w"]
+[ext_resource type="PackedScene" path="res://assets/env/ash_coast/props/env_neu_ash_sandbags.glb" id="21_w"]
+[ext_resource type="PackedScene" path="res://assets/env/border_skies/landmarks/env_neu_gate_bridge.glb" id="22_w"]
+[ext_resource type="Resource" path="res://content/terrain/roads/green_plateau.tres" id="roads"]
+
+[resource]
+script = ExtResource("1_w")
+id = &"green_plateau"
+land_seed = 59
+rim = ExtResource("2_w")
+base_height = 60.0
+hill_height = 120.0
+mountain_height = 560.0
+mountain_share = 0.45
+river_spacing = 9500.0
+river_level = 12.0
+houses = Array[PackedScene]([ExtResource("4_w"), ExtResource("4_w"), ExtResource("5_w"), ExtResource("4_w")])
+yards = Array[PackedScene]([ExtResource("6_w"), ExtResource("7_w"), ExtResource("8_w"), ExtResource("9_w"), ExtResource("10_w"), ExtResource("11_w")])
+landmarks = Array[PackedScene]([ExtResource("12_w"), ExtResource("13_w"), ExtResource("14_w")])
+camp = Array[PackedScene]([ExtResource("15_w"), ExtResource("16_w"), ExtResource("15_w"), ExtResource("17_w"), ExtResource("18_w"), ExtResource("19_w"), ExtResource("20_w"), ExtResource("21_w")])
+bridge = ExtResource("22_w")
+bridge_deck = 8.0
+picture = ExtResource("3_w")
+wood_share = 0.46
+trees = PackedInt32Array(0, 1, 2, 4)
+rock_color = Color(0.33, 0.33, 0.33, 1)
+map_water_color = Color(0.1, 0.24, 0.31, 1)
+snow_height = 520.0
+meadow_color = Color(0.22, 0.29, 0.14, 1)
+roads = ExtResource("roads")

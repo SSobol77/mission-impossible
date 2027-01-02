@@ -73,17 +73,29 @@ var roll_rate: float = 0.0
 var pull_rate: float = 0.0
 ## Lift in multiples of the weight, for instruments and sounds.
 var load_factor: float = 1.0
+## Climb beyond the one of the physics, m/s (`ClimbAid`).
+var extra_climb: float = 0.0
 ## The autopilot flew in the last step, by choice of the pilot or as a rescue.
 var is_automatic: bool = false
 ## Loops and rolls completed since the aircraft appeared (tutorial).
 var loops_flown: int = 0
 var rolls_flown: int = 0
 
+## How fast the autopilot corrects the climb angle, 1/s.
+var climb_gain: float = CLIMB_GAIN
+
 var _basis: Basis = Basis.IDENTITY
 ## Angles flown so far in the present pull and in the present roll (rad), and whether the pull went over the back.
 var _pulled: float = 0.0
 var _rolled: float = 0.0
 var _was_on_back: bool = false
+
+
+## Physics for a pilot of `def`: the segment model in the slim version (M8-83, tried out there first), else this one.
+static func create(def: AircraftDef) -> AirframeDynamics:
+	if def.airframe != null and def.flight_profile != null and SlimBuild.has_new_flight():
+		return SegmentDynamics.new(def)
+	return AirframeDynamics.new()
 
 
 func reset() -> void:
@@ -120,12 +132,73 @@ static func lift_share(flight: FlightModel) -> float:
 	return minf(share * share, 1.0) * (1.0 - 0.6 * thin)
 
 
-static func is_stalled(flight: FlightModel) -> bool:
-	return flight.airframe != null and flight.speed < flight.def.min_speed * 0.97
+func is_stalled(flight: FlightModel) -> bool:
+	return flight.speed < flight.def.min_speed * 0.97
+
+
+## How much the airframe shakes because the flow separates, 0 .. 1.
+func buffet() -> float:
+	return 0.0
+
+
+## Movement through the air on the ground plane, m/s.
+func air_over_ground(flight: FlightModel) -> Vector3:
+	return flight.forward() * (flight.speed * cos(deg_to_rad(flight.pitch)))
+
+
+## Movement or direction whose part on the ground plane is where the nose points: here along the flight path.
+func nose_over_ground(flight: FlightModel) -> Vector3:
+	return air_over_ground(flight)
+
+
+## Angle (rad) of the fixed guns above the horizon.
+func gun_elevation(flight: FlightModel) -> float:
+	return flight.path_elevation()
+
+
+## Climb angle of the flight path, degrees.
+func path_pitch(flight: FlightModel) -> float:
+	return flight.pitch
+
+
+## Lowest and highest airspeed, m/s.
+func speed_limits(def: AircraftDef) -> Vector2:
+	return Vector2(def.min_speed * SLOWEST, def.max_speed * FASTEST)
+
+
+## Engines with a switch and revolutions of their own; null when the thrust simply follows the throttle.
+func power_plant() -> PowerPlant:
+	return null
+
+
+## What the autopilot holds; null without one.
+func held_flight() -> Autopilot:
+	return null
+
+
+## Engine lever (-1 .. 1) that belongs to the power the autopilot uses now; NAN while the lever is the pilot's.
+func autopilot_lever() -> float:
+	return NAN
+
+
+## Speed at `height` as a multiple of the one that the same handling needs near the ground.
+func speed_share(_height: float) -> float:
+	return 1.0
+
+
+## Height at which the climb ends for good.
+func highest_point(flight: FlightModel) -> float:
+	return flight.ceiling_height() + OVER_CEILING
+
+
+## Writes the state that only this physics has into a snapshot of the motion.
+func save_motion(motion: FlightMotion) -> void:
+	motion.roll_rate = roll_rate
+	motion.pull_rate = pull_rate
 
 
 ## Largest pitch rate of full elevator, rad/s.
-static func pull_limit(flight: FlightModel) -> float:
+func pull_limit(flight: FlightModel) -> float:
 	return deg_to_rad(flight.def.turn_rate_limit(flight.speed)) * PULL_SHARE
 
 
@@ -226,7 +299,7 @@ func _change_speed(flight: FlightModel, limit: float, automatic: bool, delta: fl
 
 func _move(flight: FlightModel, delta: float) -> void:
 	flight.position.y += flight.vertical_speed * delta
-	var top: float = flight.highest_point()
+	var top: float = flight.highest_point
 	if flight.position.y >= top:
 		flight.position.y = top
 		_bend(flight, minf(flight.vertical_speed, 0.0))
@@ -234,7 +307,7 @@ func _move(flight: FlightModel, delta: float) -> void:
 		flight.position.y = flight.floor_height()
 		_bend(flight, maxf(flight.vertical_speed, 0.0))
 	var before: float = flight.position.y
-	flight.integrate_position(flight.speed * cos(deg_to_rad(flight.pitch)), delta)
+	flight.integrate_air(air_over_ground(flight), delta)
 	if flight.impact > 0.0:
 		_bend(flight, flight.vertical_speed)
 	elif flight.position.y > before + 1e-4:
@@ -322,30 +395,47 @@ func _above_floor(flight: FlightModel, stick: float, limit: float, delta: float)
 	return clampf(maxf(stick, missing * CLIMB_GAIN / maxf(limit, 0.01)), -1.0, 1.0)
 
 
-## Aileron and elevator (-1 .. 1) for a turn (rad/s) and a climb (share of the climb rate).
-func _autopilot(flight: FlightModel, wanted_turn: float, wanted_climb: float, delta: float) -> Vector2:
+## [bank (rad), lift (m/s² along the aircraft's present "up")] for a turn (rad/s) and a climb (share of the climb rate).
+## Not a Vector2: its 32 bits would round the flight of the full version differently and change recorded flights.
+func _guide(flight: FlightModel, wanted_turn: float, wanted_climb: float, delta: float) -> PackedFloat64Array:
 	var limit: float = pull_limit(flight)
 	var speed: float = maxf(flight.speed, 1.0)
 	var spare: float = clampf((speed / flight.def.min_speed - 0.9) / 0.25, 0.0, 1.0)
 	var turn: float = wanted_turn * spare
-	var level: float = cos(deg_to_rad(flight.pitch))
+	var path: float = deg_to_rad(path_pitch(flight))
+	var level: float = cos(path)
 	var steepest: float = sin(deg_to_rad(STEEPEST_CLIMB_DEG))
 	var climb: float = _wanted_climb(flight, wanted_climb, delta)
 	# A climb takes speed: below the cruising speed the assistant lowers the nose instead of hanging on the propeller.
 	var brisk: float = clampf((speed / flight.def.cruise_speed - CLIMB_SLOWEST) / (1.0 - CLIMB_SLOWEST), 0.0, 1.0)
 	var highest: float = minf(lerpf(-0.2, 1.0, spare), lerpf(SHALLOW_CLIMB, 1.0, brisk))
 	var slope: float = clampf(climb / speed, -steepest, steepest * highest)
-	var bend: float = clampf((asin(slope) - deg_to_rad(flight.pitch)) * CLIMB_GAIN, -limit, limit)
+	var bend: float = clampf((asin(slope) - path) * climb_gain, -limit, limit)
 	# Lift that turns the path sideways and up; the wings are banked so that it points there.
 	var sideways: float = turn * speed * level
 	var upwards: float = GRAVITY * level + bend * speed
 	var steep: float = deg_to_rad(STEEPEST_BANK_DEG)
 	var bank: float = clampf(atan2(sideways, maxf(upwards, GRAVITY * 0.35)), -steep, steep)
 	var now: float = deg_to_rad(flight.bank)
+	return PackedFloat64Array([bank, sideways * sin(now) + upwards * cos(now)])
+
+
+## Aileron and elevator (-1 .. 1) for a turn (rad/s) and a climb (share of the climb rate).
+func _autopilot(flight: FlightModel, wanted_turn: float, wanted_climb: float, delta: float) -> Vector2:
+	var guide: PackedFloat64Array = _guide(flight, wanted_turn, wanted_climb, delta)
+	var limit: float = pull_limit(flight)
+	var speed: float = maxf(flight.speed, 1.0)
+	var level: float = cos(deg_to_rad(path_pitch(flight)))
+	var bank: float = guide[0]
+	var now: float = deg_to_rad(flight.bank)
 	var aileron: float = rad_to_deg(wrapf(bank - now, -PI, PI)) * BANK_GAIN / flight.def.roll_rate
-	var lift: float = sideways * sin(now) + upwards * cos(now)
-	var pull: float = (lift / maxf(lift_share(flight), 0.3) - GRAVITY * level) / (speed * maxf(limit, 0.01))
+	var pull: float = (guide[1] / maxf(lift_share(flight), 0.3) - GRAVITY * level) / (speed * maxf(limit, 0.01))
 	return Vector2(clampf(aileron, -1.0, 1.0), clampf(pull if pull >= 0.0 else pull / PUSH_SHARE, -1.0, 1.0))
+
+
+## Greatest height that the assistant keeps by itself.
+func _assisted_ceiling(flight: FlightModel) -> float:
+	return flight.ceiling_height()
 
 
 ## Climb rate the autopilot flies: the stick, a change of the band, or back to the held height; softly limited near the
@@ -365,7 +455,7 @@ func _wanted_climb(flight: FlightModel, stick: float, delta: float) -> float:
 	else:
 		# Where the climb or dive will have ended; never below the sea, which a snapshot could not carry.
 		flight.anchor_height = maxf(flight.position.y + flight.vertical_speed * LEVEL_OFF_S * 0.6, 0.0)
-	climb = minf(climb, (flight.ceiling_height() - flight.position.y) / LEVEL_OFF_S)
+	climb = minf(climb, (_assisted_ceiling(flight) - flight.position.y) / LEVEL_OFF_S)
 	if flight.guard:
 		climb = maxf(climb, (flight.floor_ahead(LEVEL_OFF_S + delta) - flight.position.y) / LEVEL_OFF_S)
 	return climb
@@ -376,7 +466,7 @@ func _wanted_climb(flight: FlightModel, stick: float, delta: float) -> float:
 func _must_pull_up(flight: FlightModel) -> bool:
 	if not flight.guard or flight.vertical_speed >= -RESCUE_SINK:
 		return false
-	var dive: float = minf(deg_to_rad(flight.pitch), 0.0)
+	var dive: float = minf(deg_to_rad(path_pitch(flight)), 0.0)
 	var radius: float = flight.speed / maxf(pull_limit(flight), 0.01)
 	var upright: float = absf(flight.bank) / flight.def.roll_rate
 	var needed: float = radius * (1.0 - cos(dive)) - flight.vertical_speed * minf(upright, 1.0) + GROUND_MARGIN

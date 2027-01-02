@@ -22,6 +22,11 @@ func is_human() -> bool:
 	return false
 
 
+## The autopilot moved the engine lever to `lever` (-1 .. 1): when the pilot takes over, the engine keeps its power.
+func follow_lever(_lever: float) -> void:
+	pass
+
+
 ## Called when the source becomes inactive (e.g. pause, device switch). Default: nothing.
 func reset() -> void:
 	pass

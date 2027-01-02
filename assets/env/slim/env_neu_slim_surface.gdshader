@@ -9,14 +9,17 @@ uniform float autumn_paint : hint_range(0.0, 1.0) = 0.0;
 uniform float winter_paint : hint_range(0.0, 1.0) = 0.0;
 
 #include "res://assets/palette/pal_neu_paint.gdshaderinc"
+#include "res://assets/env/sky/env_neu_cloud_shadow.gdshaderinc"
 #include "res://assets/env/slim/env_neu_slim_ground.gdshaderinc"
 
 varying vec3 rest_position;
 varying vec3 rest_normal;
+varying vec3 cloud_tone;
 
 void vertex() {
 	rest_position = VERTEX;
 	rest_normal = NORMAL;
+	cloud_tone = cloud_shade((MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz);
 }
 
 void fragment() {
@@ -43,6 +46,6 @@ void fragment() {
 			colour = mix(colour, paint_shown(vec3(0.700, 0.750, 0.800)), winter_paint);
 		}
 	}
-	ALBEDO = colour;
+	ALBEDO = colour * cloud_tone;
 	ROUGHNESS = 0.9;
 }

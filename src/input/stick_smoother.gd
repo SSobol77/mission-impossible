@@ -38,6 +38,15 @@ func apply(intent: ControlIntent) -> void:
 	intent.pitch = _value.y
 
 
+## Two axes with response times of their own (`PilotStick`).
+func follow(wanted: Vector2, times: Vector2, delta: float) -> Vector2:
+	var first: Vector2 = _follow_in(_value.x, _speed.x, wanted.x, times.x, delta)
+	var second: Vector2 = _follow_in(_value.y, _speed.y, wanted.y, times.y, delta)
+	_value = Vector2(first.x, second.x)
+	_speed = Vector2(first.y, second.y)
+	return _value
+
+
 func reset() -> void:
 	_value = Vector2.ZERO
 	_speed = Vector2.ZERO
@@ -45,7 +54,10 @@ func reset() -> void:
 
 ## One tick of the spring from `value` moving at `speed` towards `wanted`: [new value, new speed] as x and y.
 func _follow(value: float, speed: float, wanted: float, delta: float) -> Vector2:
-	var time: float = SLOWEST_S * amount
+	return _follow_in(value, speed, wanted, SLOWEST_S * amount, delta)
+
+
+func _follow_in(value: float, speed: float, wanted: float, time: float, delta: float) -> Vector2:
 	if absf(wanted) < absf(value) or wanted * value < 0.0:
 		time *= RETURN_SHARE
 	if time < delta:

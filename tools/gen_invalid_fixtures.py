@@ -66,6 +66,8 @@ def fixtures() -> dict[str, str]:
     out["rule5_missing_translation/mission.tres"] = _mission_id(text, "rule5")
     # AircraftDef.validate(): cruise speed above max speed.
     text = _replace(fighter, 'id = &"red_fighter_t1"', 'id = &"fixture_bad_fighter"')
+    # The flight profile names its aircraft; a second defect would hide the first one.
+    text = _replace(text, 'flight_profile = ExtResource("flight_profile")\n', "")
     out["aircraft_invalid/aircraft.tres"] = re.sub(r"(?m)^cruise_speed = .*$", "cruise_speed = 999.0", text, count=1)
     return out
 

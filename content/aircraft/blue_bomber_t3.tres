@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="AircraftDef" load_steps=11 format=3]
+[gd_resource type="Resource" script_class="AircraftDef" load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://src/data/aircraft_def.gd" id="1_def"]
 [ext_resource type="PackedScene" path="res://assets/aircraft/blue/bomber_t3/ac_blu_bomber_t3.glb" id="2_model"]
@@ -9,6 +9,8 @@
 [ext_resource type="Resource" path="res://content/arms/blue_bomber_t3.tres" id="arms"]
 [ext_resource type="Resource" path="res://content/turrets/dorsal_rear.tres" id="turret0"]
 [ext_resource type="Resource" path="res://content/turrets/ventral_rear.tres" id="turret1"]
+[ext_resource type="Resource" path="res://content/airframes/blue_bomber_t3.tres" id="airframe"]
+[ext_resource type="Resource" path="res://content/flight/profiles/blue_bomber_t3.tres" id="flight_profile"]
 [ext_resource type="PackedScene" path="res://assets/aircraft/blue/bomber_t3/ac_blu_bomber_t3_gear.glb" id="gear_model"]
 
 [resource]
@@ -43,6 +45,8 @@ start_band = 1
 climb_rate = 60.0
 climb_response_time = 0.4
 roll_rate = 75.0
+airframe = ExtResource("airframe")
+flight_profile = ExtResource("flight_profile")
 max_hp = 285
 armor = 5
 collision_radius = 11.0

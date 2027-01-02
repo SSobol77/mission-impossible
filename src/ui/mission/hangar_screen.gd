@@ -87,6 +87,8 @@ var _performance: Label
 var _name: Label
 var _role: Label
 var _weapons: Label
+## Takes the place of `_weapons` in the slim version (M8-101); null elsewhere.
+var _figures: FiguresList
 var _bars: Dictionary[StringName, ProgressBar] = {}
 var _loadout_box: VBoxContainer
 var _loadout_group: ButtonGroup
@@ -185,6 +187,11 @@ static func performance_text(def: AircraftDef) -> String:
 		TranslationServer.translate("HANGAR_PERFORMANCE")
 		% [roundi(def.max_speed * PilotStatus.KMH), def.max_hp, roundi(def.power_scale * 100)]
 	)
+
+
+## The same without the speed, which the list of figures tells.
+static func condition_text(def: AircraftDef) -> String:
+	return TranslationServer.translate("HANGAR_CONDITION") % [def.max_hp, roundi(def.power_scale * 100)]
 
 
 static func _weapon(weapon_id: StringName) -> WeaponDef:
@@ -295,7 +302,7 @@ func _refresh_details() -> void:
 	if campaign != null:
 		var state: CampaignState = campaign.snapshot()
 		_balance.text = tr("CAMPAIGN_CREDITS") % state.credits
-		_performance.text = performance_text(def)
+		_performance.text = performance_text(def) if _figures == null else condition_text(def)
 		for track: String in upgrade_buttons:
 			var price: int = CampaignService.ECONOMY.price(state, def.upgrade_id(), track)
 			var level: int = CampaignService.ECONOMY.level(state, def.upgrade_id(), track)
@@ -312,6 +319,8 @@ func _refresh_details() -> void:
 	_weapons.text = weapons_line(def)
 	if mission.needs_camera() and def.special_ability_id != Aircraft.RECON_CAMERA_ABILITY:
 		_weapons.text += "   " + tr(&"HANGAR_CAMERA_POD")
+	if _figures != null:
+		_weapons.visible = not _figures.show_aircraft(def)
 	var values: Dictionary[StringName, float] = stat_values(def)
 	for stat: StringName in STATS:
 		_bars[stat].value = values[stat] * 100.0
@@ -698,6 +707,9 @@ func _build_details() -> VBoxContainer:
 	box.add_child(_role)
 	_weapons = _label("", UiScreenTheme.STAT)
 	box.add_child(_weapons)
+	if SlimBuild.has_new_flight():
+		_figures = FiguresList.new(compact)
+		box.add_child(_figures)
 	if not compact:
 		box.add_child(_label(tr(&"HANGAR_LOADOUT"), UiScreenTheme.NAME))
 		box.add_child(HSeparator.new())

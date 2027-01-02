@@ -2,6 +2,7 @@
 ## Engine power at the middle of the lower edge of a computer screen (M8-21, moved there by M8-41): the bar and the
 ## left text show the thrust set by the throttle as a share of full thrust, the right text the climb rate in m/s.
 ## The keys that move the engine lever stand at the ends of the bar (M8-64). Redrawn only when a shown value changes.
+## With segment physics the round `EngineDial` takes its place (M8-110).
 class_name ThrustGauge
 extends Control
 
@@ -71,7 +72,7 @@ func take_draw_usec() -> int:
 
 func _process(delta: float) -> void:
 	_since += delta
-	if aircraft == null or _since < 1.0 / RATE_HZ:
+	if aircraft == null or not is_visible_in_tree() or _since < 1.0 / RATE_HZ:
 		return
 	_since = 0.0
 	refresh(EASE)
@@ -83,10 +84,11 @@ func refresh(share: float = 1.0) -> void:
 	var next: float = lerpf(thrust, wanted, share)
 	if absf(next - wanted) < 0.004:
 		next = wanted
-	var rate: float = roundf(aircraft.flight.vertical_speed)
+	var rate: float = roundf(ClimbAid.shown(aircraft.flight))
 	var less: String = KeyNames.of(InputActions.THRUST_LESS)
 	var more: String = KeyNames.of(InputActions.THRUST_MORE)
-	if is_equal_approx(next, thrust) and is_equal_approx(rate, climb) and less == less_key and more == more_key:
+	var is_same: bool = is_equal_approx(next, thrust) and is_equal_approx(rate, climb)
+	if is_same and less == less_key and more == more_key:
 		return
 	less_key = less
 	more_key = more

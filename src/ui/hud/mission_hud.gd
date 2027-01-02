@@ -154,6 +154,7 @@ func bind(p_controller: MissionController) -> void:
 	_indicators.contacts = contacts
 	_indicators.camera = controller.sandbox.camera_rig.camera
 	bomb_sight.bind(player, controller.sandbox.camera_rig.camera, controller.sandbox.bomb_pool)
+	bomb_sight.armed = pilot_hud.switches.armed_or_none
 	gunsight.bind(player, controller.sandbox.camera_rig.camera)
 	pilot_hud.bind(player, contacts, controller.sandbox.camera_rig.camera, gunsight)
 	pilot_hud.sight_label.marks = _indicators.target_marks()
@@ -385,7 +386,7 @@ func apply_safe_area() -> void:
 ## the compass and the ladder join them, while the camera is behind the aircraft.
 func _apply_view() -> void:
 	var menu: SandboxMenu = _sandbox_menu()
-	var behind: bool = menu != null and menu.is_behind()
+	var behind: bool = menu != null and menu.looks_ahead()
 	_pilot = menu != null and menu.touch_controls == null
 	pilot_hud.compact = not _pilot
 	pilot_hud.visible = _pilot or behind
@@ -448,6 +449,7 @@ func _place_pilot() -> void:
 	_fit_prompt()
 	_prompt.offset_top = view.y * PILOT_PROMPT_TOP - origin.y
 	_prompt.offset_bottom = _prompt.offset_top + 60.0
+	_lift_radio()
 	var wing: Vector2 = Vector2(_frame.size.x - HudWingmanRadial.BUTTON_SIZE.x * 0.5, PILOT_WING_TOP - origin.y)
 	wingman_radial.place_beside(wing, wing - Vector2(HudWingmanRadial.OPTION_OFFSETS[2].x, 0.0))
 	_place_instruments()
@@ -460,7 +462,7 @@ func _place_instruments() -> void:
 	var lines: Rect2 = _objectives.text_rect()
 	var clock: Rect2 = _timer.text_rect()
 	pilot_hud.place(insets, lines.end.x, clock.position.x)
-	_indicators.edge_arrows = not (pilot_hud.has_compass() and _sandbox_menu().is_behind())
+	_indicators.edge_arrows = not (pilot_hud.has_compass() and _sandbox_menu().looks_ahead())
 
 
 func _sandbox_menu() -> SandboxMenu:
@@ -588,6 +590,20 @@ func _fit_prompt() -> void:
 	(_prompt.material as ShaderMaterial).set_shader_parameter(&"line_height", float(_prompt.get_line_height()))
 
 
+## Slim version on computers (M8-91): the aircraft stands where the radio was, so the box goes to the top, below the
+## warnings and what is written there.
+func _raise_radio() -> void:
+	var top: float = _warning.offset_bottom + EDGE_PAD
+	if _prompt.visible:
+		top = maxf(top, _prompt.position.y + _prompt.get_minimum_size().y + EDGE_PAD)
+	top = maxf(top, _objectives.text_rect().end.y - _frame.global_position.y + EDGE_PAD)
+	if _radio.anchor_top == 0.0 and is_equal_approx(top, _radio.offset_top):
+		return
+	var half: float = pilot_hud.middle_width(PILOT_RADIO.x) * 0.5
+	_anchor(_radio, Control.PRESET_CENTER_TOP, Vector2(-half, top), Vector2(half, top + 10.0))
+	_radio.grow_vertical = Control.GROW_DIRECTION_END
+
+
 ## Lowest bottom edge of the radio box on touch screens (frame units): above the player's aircraft.
 func _radio_limit() -> float:
 	return _safe.get_viewport_rect().size.y * RADIO_TOUCH_LIMIT - _frame.global_position.y
@@ -596,6 +612,9 @@ func _radio_limit() -> float:
 ## Touch layout: moves a tall radio box up so that it ends above the aircraft, but not into the
 ## objectives or the tutorial prompt; enlarged text shrinks when that is not enough.
 func _lift_radio() -> void:
+	if _pilot and SlimBuild.has_new_flight():
+		_raise_radio()
+		return
 	if _radio_top <= 0.0:
 		return
 	var limit: float = _radio_limit()
@@ -664,10 +683,20 @@ func _refresh_status() -> void:
 	_indicators.avoid.append_array(_control_rects)
 	if _pilot:
 		_indicators.avoid.append_array(pilot_hud.panel_rects())
+		if SlimBuild.has_new_flight():
+			gunsight.top_edge = _sight_top()
 	else:
 		_indicators.avoid.append(_status.get_global_rect())
 	if wingman_radial != null and wingman_radial.visible:
 		_indicators.avoid.append(wingman_radial.get_global_rect())
+
+
+## Row above which the gunsight would stand behind the compass or, with the picture tilted for the bombs, the radio.
+func _sight_top() -> float:
+	var edge: float = pilot_hud.compass_rect().end.y
+	if _radio.visible and controller.sandbox.camera_rig.bomb_point.is_finite():
+		edge = maxf(edge, _radio.get_global_rect().end.y)
+	return edge + HudGunsight.LOCK_RADIUS
 
 
 ## Canvas rectangles of the text at the top of the screen, which the edge arrows keep clear of.

@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: LicenseRef-Glaeron-Proprietary
 ## Glass status panel at the lower edge of the view behind the aircraft (M8-21): health, altitude band and height,
-## airspeed and weapons. Reads the aircraft ten times a second; labels change only with their rounded values.
+## airspeed and weapons. In the slim version (M8-111) it stands under the radar and gives the weapons away
+## (`become_slim`).
+## Reads the aircraft ten times a second; labels change only with their rounded values.
 class_name PilotStatus
 extends PanelContainer
 
@@ -69,6 +71,15 @@ func _ready() -> void:
 		(node as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
+## Lower panel for the column under the radar: HP beside its bar, no weapons. Returns the weapons for another panel.
+func become_slim(width: float) -> HudAmmoPanel:
+	theme_type_variation = UiFlightTheme.GLASS
+	custom_minimum_size.x = width
+	health_bar.beside = true
+	ammo.get_parent().remove_child(ammo)
+	return ammo
+
+
 func _process(delta: float) -> void:
 	_since += delta
 	if aircraft == null or _since < 1.0 / RATE_HZ:
@@ -82,7 +93,11 @@ func refresh() -> void:
 	if not is_equal_approx(ratio, health_bar.ratio):
 		health_bar.set_ratio(ratio)
 	var metres: float = aircraft.flight.position.y
-	_set_text(_band, tr("HUD_BAND") % HudBandGauge.band_name(aircraft.flight.effective_band()))
+	var is_at_top: bool = (
+		SlimBuild.has_new_flight() and HighAir.of(aircraft.definition).fade(aircraft.flight.position.y) > 0.0
+	)
+	var band: String = tr("HUD_BAND") % HudBandGauge.band_name(aircraft.flight.effective_band())
+	_set_text(_band, tr("HUD_CEILING") if is_at_top else band)
 	_set_text(_height, tr("HUD_HEIGHT") % (roundi(metres / 10.0) * 10))
 	_set_text(_speed, tr("HUD_SPEED") % (roundi(aircraft.flight.speed * KMH / 5.0) * 5))
 	var level: float = snappedf(HudBandGauge.level_of(metres, aircraft.flight.bands), 0.05)

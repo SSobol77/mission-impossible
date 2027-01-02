@@ -86,7 +86,7 @@ func _physics_process(delta: float) -> void:
 	_muzzle.band = target.band
 	_muzzle.height = target.height
 	_muzzle.climb = 0.0
-	if projectile_pool.relief != null and not is_nan(target.height):
+	if _is_among_hills() and not is_nan(target.height):
 		_rise_to(target)
 	gun.weapon = _ranging_weapon if _ranging_left > 0 else _live_weapon
 	var fired: int = gun.update(delta, aligned, _muzzle, _no_assist_targets, projectile_pool, Rng.stream(&"weapons"))
@@ -141,6 +141,6 @@ func _is_valid_target(t: CombatTarget) -> bool:
 		return false
 	if not Team.is_hostile(definition.team, t.team()):
 		return false
-	if not gun.weapon.can_hit_band(t.band, t.band):
+	if not gun.weapon.can_hit_band(t.band, t.band) or not gun.weapon.reaches_up(t.height - global_position.y):
 		return false
 	return t.ground_pos.distance_to(_muzzle.origin) <= gun.weapon.range_m

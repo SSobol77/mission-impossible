@@ -21,6 +21,8 @@ private storage:
 
 - campaign saves (three slots: missions, stars, credits, upgrades),
 - settings (controls, graphics, audio, language, accessibility),
+- in the Lite version on a computer, a log of the last flight (`flight_log.csv.gz` in the folder of the game): time, aircraft,
+  stick, movement in the game, frame times, system and graphics card. It never leaves your device by itself,
 - a technical log (`user://logs/godot.log`, the last five sessions) with errors and warnings,
   used only for the diagnostic report described below.
 
@@ -109,6 +111,8 @@ połączenia.**
 
 - zapisy kampanii (trzy sloty: misje, gwiazdki, kredyty, ulepszenia),
 - ustawienia (sterowanie, grafika, dźwięk, język, dostępność),
+- w wersji Lite na komputerze dziennik ostatniego lotu (`flight_log.csv.gz` w katalogu gry): czas, samolot, ruchy steru,
+  ruch w grze, czasy klatek, system i karta graficzna. Sam nigdy nie opuszcza Twojego urządzenia,
 - dziennik techniczny (`user://logs/godot.log`, ostatnie pięć sesji) z błędami i ostrzeżeniami,
   używany tylko w raporcie diagnostycznym opisanym niżej.
 

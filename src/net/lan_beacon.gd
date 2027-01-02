@@ -11,7 +11,7 @@ const MAGIC: int = 0x4453  # "SD"
 const DISCOVERY_PORT: int = 47619
 
 var kind: Kind = Kind.PROBE
-var protocol_version: int = NetCodec.PROTOCOL_VERSION
+var protocol_version: int = NetCodec.version()
 ## Random number of the search; the reply repeats it, so unrelated or forged replies are ignored.
 var nonce: int = 0
 var build_id: int = 0

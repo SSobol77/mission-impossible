@@ -18,6 +18,7 @@ func before_test() -> void:
 
 
 func after_test() -> void:
+	SlimBuild.forces_new_flight = false
 	Settings.set_value(&"controls", &"ground_assist", false)
 
 
@@ -238,3 +239,29 @@ func _saves_digest() -> String:
 		for file: String in DirAccess.get_files_at(dir):
 			parts.append(file + FileAccess.get_md5(dir.path_join(file)))
 	return "|".join(parts).md5_text()
+
+
+## In the slim version a duel has the same land, sky and flying area as every other mode (M8-100), on both devices
+## alike.
+func test_the_slim_version_flies_duels_over_the_generated_land() -> void:
+	SlimBuild.forces_new_flight = true
+	_start(_rules(1, 300.0))
+	for game: DuelGame in [_host, _guest]:
+		assert_str(game.map.scene_file_path).is_equal(DUEL.maps[0].wide_map_path)
+		assert_object(game.wide_land.clouds).is_not_null()
+		assert_object(game.world.obstacles).is_instanceof(WideObstacles)
+		assert_object(game.world.missiles.relief).is_instanceof(WideRelief)
+		for aircraft: Aircraft in [game.world.blue, game.world.red]:
+			assert_vector(aircraft.flight.bounds.size).is_equal(WideLand.bounds().size)
+			assert_float(aircraft.flight.highest_point).is_equal(HighAir.of(aircraft.definition).top)
+	for i: int in 50:
+		var at: Vector2 = Vector2.from_angle(i * 1.3) * (3100.0 + i * 300.0)
+		var height: float = _host.wide_land.ground.height_at(at.x, at.y)
+		assert_float(_guest.wide_land.ground.height_at(at.x, at.y)).is_equal(height)
+
+
+func test_the_full_version_keeps_the_small_arena() -> void:
+	_start(_rules(1, 300.0))
+	assert_object(_host.wide_land).is_null()
+	assert_str(_host.map.scene_file_path).is_equal(DUEL.maps[0].map_path)
+	assert_vector(_host.world.blue.flight.bounds.size).is_equal(DUEL.bounds.size)

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="AircraftFiguresDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/aircraft_figures_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+aircraft_id = &"blue_scout_t2"
+prototype = "Republic P-47D Thunderbolt"
+top_speed_kmh = 704.0
+top_speed_height = 9100.0
+ceiling = 12801.0
+range_km = 1488.0
+climb_boost = 1.2
+engines = 1
+engine = "Pratt & Whitney R-2800"
+engine_power = 2430
+front_guns = PackedVector2Array(8, 12.7)
+bomb_load = 680
+rockets = 10

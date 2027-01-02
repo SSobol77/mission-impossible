@@ -227,7 +227,7 @@ func _place() -> void:
 	if _sandbox == null or not _sandbox.is_node_ready():
 		return
 	var touch: TouchControls = _menu.touch_controls if _menu != null else null
-	var behind: bool = _menu != null and _menu.is_behind()
+	var behind: bool = _menu != null and _menu.looks_ahead()
 	pilot_hud.compact = touch != null
 	pilot_hud.visible = touch == null or behind
 	_gunsight.at_target = behind
@@ -289,7 +289,7 @@ func _place_compass() -> void:
 	var clock: Rect2 = _timer.text_rect()
 	pilot_hud.place(insets, lines.end.x, clock.position.x)
 	# From above most of what the compass shows lies off the screen: the arrows help there.
-	_indicators.edge_arrows = not (pilot_hud.has_compass() and _menu != null and _menu.is_behind())
+	_indicators.edge_arrows = not (pilot_hud.has_compass() and _menu != null and _menu.looks_ahead())
 
 
 func _on_player_died(_lives_left: int) -> void:

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="AircraftFiguresDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/aircraft_figures_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+aircraft_id = &"blue_condor_t1"
+prototype = "Boeing B-17G Flying Fortress"
+top_speed_kmh = 523.0
+top_speed_height = 7600.0
+ceiling = 11430.0
+range_km = 5470.0
+climb_boost = 1.9
+engines = 4
+engine = "Wright R-1820"
+engine_power = 1200
+front_guns = PackedVector2Array(4, 12.7)
+turret_guns = PackedVector2Array(9, 12.7)
+bomb_load = 3629

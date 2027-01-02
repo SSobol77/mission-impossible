@@ -144,6 +144,9 @@ class InputFrame:
 
 	const MAX_INTENTS: int = 8
 	const INTENT_BYTES: int = 5
+	## Trim wheel and engine switch, sent only with the segment physics (M8-83, M8-86).
+	const SEGMENT_BYTES: int = 2
+	const BY_HAND: int = 8
 	const STEER_SCALE: float = 127.0
 	const ALTITUDE_SHIFT: int = 4
 	const BUTTON_MASK: int = 7
@@ -157,13 +160,14 @@ class InputFrame:
 		return Type.INPUT
 
 	func accepts_size(size: int, buffer: StreamPeerBuffer) -> bool:
-		if size < 5 + INTENT_BYTES:
+		var each: int = INTENT_BYTES + (SEGMENT_BYTES if SlimBuild.has_new_flight() else 0)
+		if size < 5 + each:
 			return false
 		var start: int = buffer.get_position()
 		buffer.seek(start + 4)
 		var count: int = buffer.get_u8()
 		buffer.seek(start)
-		return count >= 1 and count <= MAX_INTENTS and size == 5 + count * INTENT_BYTES
+		return count >= 1 and count <= MAX_INTENTS and size == 5 + count * each
 
 	func write(buffer: StreamPeerBuffer) -> void:
 		var count: int = mini(intents.size(), MAX_INTENTS)
@@ -176,6 +180,9 @@ class InputFrame:
 			buffer.put_8(roundi(intent.pitch * STEER_SCALE))
 			buffer.put_8(roundi(intent.yaw * STEER_SCALE))
 			buffer.put_u8(_buttons(intent) | (intent.altitude_request + 1) << ALTITUDE_SHIFT)
+			if SlimBuild.has_new_flight():
+				buffer.put_8(roundi(intent.trim * STEER_SCALE))
+				buffer.put_u8(int(intent.engine_switch) | int(intent.autopilot) << 1)
 
 	func read(buffer: StreamPeerBuffer) -> bool:
 		newest_tick = buffer.get_u32()
@@ -194,6 +201,14 @@ class InputFrame:
 			if altitude > 1:
 				return false
 			intent.assist = (bits & MANUAL) == 0
+			if SlimBuild.has_new_flight():
+				intent.by_hand = (bits & BY_HAND) != 0
+				intent.trim = buffer.get_8() / STEER_SCALE
+				var switches: int = buffer.get_u8()
+				if switches > 3:
+					return false
+				intent.engine_switch = (switches & 1) != 0
+				intent.autopilot = (switches & 2) != 0
 			intent.next_target = (bits & NEXT_TARGET) != 0
 			intent.altitude_request = altitude
 			intent.fire_primary = (bits & ControlIntent.BIT_FIRE_PRIMARY) != 0
@@ -210,12 +225,14 @@ class InputFrame:
 		out.steer.y = roundi(out.steer.y * STEER_SCALE) / STEER_SCALE
 		out.pitch = roundi(out.pitch * STEER_SCALE) / STEER_SCALE
 		out.yaw = roundi(out.yaw * STEER_SCALE) / STEER_SCALE
+		out.trim = roundi(out.trim * STEER_SCALE) / STEER_SCALE
 		return out
 
 	static func _buttons(intent: ControlIntent) -> int:
 		var record: Array = intent.to_record()
 		var buttons: int = record[2]
-		return buttons & BUTTON_MASK | (0 if intent.assist else MANUAL) | (NEXT_TARGET if intent.next_target else 0)
+		buttons = buttons & BUTTON_MASK | (0 if intent.assist else MANUAL) | (NEXT_TARGET if intent.next_target else 0)
+		return buttons | (BY_HAND if intent.by_hand and SlimBuild.has_new_flight() else 0)
 
 
 ## Host -> guest: authoritative state after `host_tick`.
@@ -231,7 +248,7 @@ class Snapshot:
 		return Type.SNAPSHOT
 
 	func accepts_size(size: int, _buffer: StreamPeerBuffer) -> bool:
-		return size == 8 + 2 * AircraftNetState.BYTES
+		return size == 8 + 2 * AircraftNetState.size()
 
 	func write(buffer: StreamPeerBuffer) -> void:
 		buffer.put_u32(host_tick)
