@@ -21723,6 +21723,11 @@ INSERT INTO "artifact_changes" VALUES(263,'tests/unit/input/test_held_keys.gd.ui
 INSERT INTO "artifact_changes" VALUES(263,'tests/unit/input/test_pilot_stick.gd','modified',NULL,36,0);
 INSERT INTO "artifact_changes" VALUES(263,'tools/climb_test.gd','modified',NULL,5,3);
 INSERT INTO "artifact_changes" VALUES(263,'tools/flight_log.py','modified',NULL,6,0);
+INSERT INTO "artifact_changes" VALUES(264,'docs/06-controls-ux.md','modified',NULL,3,2);
+INSERT INTO "artifact_changes" VALUES(264,'docs/backlog/M8-release.md','modified',NULL,13,0);
+INSERT INTO "artifact_changes" VALUES(264,'src/flight/camera_rig.gd','modified',NULL,13,12);
+INSERT INTO "artifact_changes" VALUES(264,'tests/integration/flight/test_chase_camera.gd','modified',NULL,5,1);
+INSERT INTO "artifact_changes" VALUES(264,'tests/unit/flight/test_camera_rig.gd','modified',NULL,37,14);
 CREATE TABLE artifact_dependencies (
     from_path TEXT NOT NULL REFERENCES artifacts(path),
     to_path   TEXT NOT NULL,                       -- may point to a not-yet-indexed path
@@ -29990,7 +29995,7 @@ INSERT INTO "artifacts" VALUES('docs/02-tech-stack.md','doc','docs','active',1,2
 INSERT INTO "artifacts" VALUES('docs/03-architecture.md','doc','docs','active',1,262);
 INSERT INTO "artifacts" VALUES('docs/04-aircraft-units.md','doc','docs','active',1,232);
 INSERT INTO "artifacts" VALUES('docs/05-campaign-missions.md','doc','docs','active',1,232);
-INSERT INTO "artifacts" VALUES('docs/06-controls-ux.md','doc','docs','active',1,263);
+INSERT INTO "artifacts" VALUES('docs/06-controls-ux.md','doc','docs','active',1,264);
 INSERT INTO "artifacts" VALUES('docs/07-performance-budgets.md','doc','docs','active',1,259);
 INSERT INTO "artifacts" VALUES('docs/08-build-release.md','doc','docs','active',1,236);
 INSERT INTO "artifacts" VALUES('docs/09-testing-qa.md','doc','docs','active',1,259);
@@ -30003,7 +30008,7 @@ INSERT INTO "artifacts" VALUES('docs/backlog/M4-roles-ground.md','doc','docs','a
 INSERT INTO "artifacts" VALUES('docs/backlog/M5-campaign.md','doc','docs','active',1,81);
 INSERT INTO "artifacts" VALUES('docs/backlog/M6-mobile-perf.md','doc','docs','active',1,81);
 INSERT INTO "artifacts" VALUES('docs/backlog/M7-content.md','doc','docs','active',1,115);
-INSERT INTO "artifacts" VALUES('docs/backlog/M8-release.md','doc','docs','active',1,263);
+INSERT INTO "artifacts" VALUES('docs/backlog/M8-release.md','doc','docs','active',1,264);
 INSERT INTO "artifacts" VALUES('docs/development/README.md','doc','docs','active',1,65);
 INSERT INTO "artifacts" VALUES('docs/development/implementation_index.sqlite3-journal','doc','docs','active',1,1);
 INSERT INTO "artifacts" VALUES('.github/pull_request_template.md','config','ci','active',1,1);
@@ -31224,10 +31229,10 @@ INSERT INTO "artifacts" VALUES('tools/gen_placeholder_models.py','tool','tools',
 INSERT INTO "artifacts" VALUES('assets/aircraft/blue/fighter_t1/ac_blu_fighter_t1.glb.import','asset','aircraft','deleted',18,18);
 INSERT INTO "artifacts" VALUES('src/flight/aircraft.gd.uid','other','flight','deleted',18,18);
 INSERT INTO "artifacts" VALUES('tests/integration/flight/test_aircraft_scene.gd.uid','test','integration','deleted',18,18);
-INSERT INTO "artifacts" VALUES('src/flight/camera_rig.gd','script','flight','active',19,263);
+INSERT INTO "artifacts" VALUES('src/flight/camera_rig.gd','script','flight','active',19,264);
 INSERT INTO "artifacts" VALUES('src/flight/camera_rig.tscn','scene','flight','active',19,19);
 INSERT INTO "artifacts" VALUES('tests/integration/flight/test_camera_rig_scene.gd','test','integration','active',19,157);
-INSERT INTO "artifacts" VALUES('tests/unit/flight/test_camera_rig.gd','test','unit','active',19,263);
+INSERT INTO "artifacts" VALUES('tests/unit/flight/test_camera_rig.gd','test','unit','active',19,264);
 INSERT INTO "artifacts" VALUES('tools/probe_camera_jitter.gd','tool','tools','active',19,157);
 INSERT INTO "artifacts" VALUES('tools/probe_camera_jitter.tscn','tool','tools','active',19,19);
 INSERT INTO "artifacts" VALUES('src/flight/camera_rig.gd.uid','other','flight','deleted',19,19);
@@ -34856,7 +34861,7 @@ INSERT INTO "artifacts" VALUES('tests/unit/flight/test_autopilot.gd.uid','test',
 INSERT INTO "artifacts" VALUES('tests/integration/flight/test_pilot_view.gd','test','integration','active',245,259);
 INSERT INTO "artifacts" VALUES('tests/integration/flight/test_pilot_view.gd.uid','test','integration','deleted',245,259);
 INSERT INTO "artifacts" VALUES('src/ui/sandbox/camera_hands.gd','script','ui','active',246,259);
-INSERT INTO "artifacts" VALUES('tests/integration/flight/test_chase_camera.gd','test','integration','active',246,259);
+INSERT INTO "artifacts" VALUES('tests/integration/flight/test_chase_camera.gd','test','integration','active',246,264);
 INSERT INTO "artifacts" VALUES('src/ui/sandbox/camera_hands.gd.uid','other','ui','deleted',246,259);
 INSERT INTO "artifacts" VALUES('tests/integration/flight/test_chase_camera.gd.uid','test','integration','deleted',246,259);
 INSERT INTO "artifacts" VALUES('tests/unit/flight/test_level_trim.gd','test','unit','active',247,262);
@@ -35091,8 +35096,8 @@ INSERT INTO "artifacts" VALUES('tests/unit/flight/test_flight_recorder.gd.uid','
 INSERT INTO "artifacts" VALUES('tests/unit/flight/test_hand_feel.gd.uid','test','unit','deleted',262,262);
 INSERT INTO "artifacts" VALUES('src/input/held_keys.gd','script','input','active',263,263);
 INSERT INTO "artifacts" VALUES('tests/unit/input/test_held_keys.gd','test','unit','active',263,263);
-INSERT INTO "artifacts" VALUES('src/input/held_keys.gd.uid','other','input','active',263,263);
-INSERT INTO "artifacts" VALUES('tests/unit/input/test_held_keys.gd.uid','test','unit','active',263,263);
+INSERT INTO "artifacts" VALUES('src/input/held_keys.gd.uid','other','input','deleted',263,263);
+INSERT INTO "artifacts" VALUES('tests/unit/input/test_held_keys.gd.uid','test','unit','deleted',263,263);
 CREATE TABLE decisions (
     id       TEXT PRIMARY KEY,                     -- 'ADR-001', 'D-5'
     title    TEXT NOT NULL,
@@ -56637,6 +56642,11 @@ INSERT INTO "issue_artifacts" VALUES('M8-106','tests/unit/input/test_held_keys.g
 INSERT INTO "issue_artifacts" VALUES('M8-106','tests/unit/input/test_pilot_stick.gd',263);
 INSERT INTO "issue_artifacts" VALUES('M8-106','tools/climb_test.gd',263);
 INSERT INTO "issue_artifacts" VALUES('M8-106','tools/flight_log.py',263);
+INSERT INTO "issue_artifacts" VALUES('M8-107','docs/06-controls-ux.md',264);
+INSERT INTO "issue_artifacts" VALUES('M8-107','docs/backlog/M8-release.md',264);
+INSERT INTO "issue_artifacts" VALUES('M8-107','src/flight/camera_rig.gd',264);
+INSERT INTO "issue_artifacts" VALUES('M8-107','tests/integration/flight/test_chase_camera.gd',264);
+INSERT INTO "issue_artifacts" VALUES('M8-107','tests/unit/flight/test_camera_rig.gd',264);
 CREATE TABLE issue_dependencies (
     issue_id      TEXT NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
     depends_on_id TEXT NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
@@ -56865,6 +56875,7 @@ INSERT INTO "issue_dependencies" VALUES('M8-103','M8-102');
 INSERT INTO "issue_dependencies" VALUES('M8-104','M8-103');
 INSERT INTO "issue_dependencies" VALUES('M8-105','M8-104');
 INSERT INTO "issue_dependencies" VALUES('M8-106','M8-105');
+INSERT INTO "issue_dependencies" VALUES('M8-107','M8-106');
 INSERT INTO "issue_dependencies" VALUES('M9-02','M9-01');
 INSERT INTO "issue_dependencies" VALUES('M9-03','M9-02');
 INSERT INTO "issue_dependencies" VALUES('M9-04','M9-02');
@@ -57105,6 +57116,7 @@ INSERT INTO "issues" VALUES('M8-103','M8','Slim version: the aircraft stays wher
 INSERT INTO "issues" VALUES('M8-104','M8','Slim version: height without jumps, and a steady, shorter glide','["area:flight", "prio:P1", "size:M", "type:bug"]',NULL,'done','2027-01-01T22:13:59+00:00');
 INSERT INTO "issues" VALUES('M8-105','M8','Slim version: no shaking, a push that works at once, clouds that can be reached, a flight log','["area:flight", "prio:P1", "size:M", "type:bug"]',NULL,'done','2027-01-02T00:52:10+00:00');
 INSERT INTO "issues" VALUES('M8-106','M8','Slim version: keys that never hang, a quiet ceiling, a camera that shows sky or land','["area:flight", "prio:P1", "size:M", "type:bug"]',NULL,'done','2027-01-02T01:40:07+00:00');
+INSERT INTO "issues" VALUES('M8-107','M8','Slim version: a stronger move of the camera in a climb and a dive','["area:flight", "prio:P1", "size:S", "type:bug"]',NULL,'done','2027-01-02T01:57:51+00:00');
 CREATE TABLE meta (
     key   TEXT PRIMARY KEY,
     value TEXT NOT NULL
@@ -57409,6 +57421,7 @@ INSERT INTO "runs" VALUES(260,'M8-103','implementation','ssobol77/project-thread
 INSERT INTO "runs" VALUES(261,'M8-104','implementation','ssobol77/project-thread-8l02zg','HEAD~1','8a5addf5a6b06b35c3ab98079fe71bc49623662d5b16fe55b80744d363d16ccc',NULL,'claude','2027-01-01T22:13:57+00:00','2027-01-01T22:13:59+00:00','done','Climb scale follows the path alone, HUD climb rate equals the altimeter, attitude hold and scaled sink in a glide without an engine',1466,0);
 INSERT INTO "runs" VALUES(262,'M8-105','implementation','ssobol77/project-thread-8l02zg','HEAD~1','fea32b63ade49082d171c32d2b438e7dd040019a5e0c5a06e9314b5926c731a3',NULL,'claude','2027-01-02T00:52:06+00:00','2027-01-02T00:52:10+00:00','done','HandFeel: edge of a held pull, answers of push and pull; upper clouds over the land with mist; FlightRecorder, FlightWatch, pause menu button, tools/flight_log.py; docs/17 4.8 and 11; physics revision 11',1473,0);
 INSERT INTO "runs" VALUES(263,'M8-106','implementation','ssobol77/project-thread-8l02zg','HEAD~1','c786cfdfb533f68df8926d8e06e7b800b4ef5313394cd2761178b9780131221d',NULL,'claude','2027-01-02T01:39:59+00:00','2027-01-02T01:40:07+00:00','done','Keys released on a lost keyboard, later of two opposite keys wins, keys in the flight log, ceiling shake only while climbing with HUD text, chase camera follows the slope',1480,0);
+INSERT INTO "runs" VALUES(264,'M8-107','implementation','ssobol77/project-thread-8l02zg','HEAD~1','5567dd3726e44437e63903285750be979ec9d5f15516a3aef3b99bf24298c6d3',NULL,'claude','2027-01-02T01:57:50+00:00','2027-01-02T01:57:51+00:00','done','Chase camera: larger and faster move with the slope of the path, neutral on the back',1481,0);
 CREATE TABLE symbols (
     path TEXT NOT NULL REFERENCES artifacts(path),
     name TEXT NOT NULL,
@@ -59623,19 +59636,19 @@ INSERT INTO "symbols" VALUES('src/flight/camera_rig.gd','smooth_damp_vec3','func
 INSERT INTO "symbols" VALUES('src/flight/camera_rig.gd','_place','func',332);
 INSERT INTO "symbols" VALUES('src/flight/camera_rig.gd','_chases','func',370);
 INSERT INTO "symbols" VALUES('src/flight/camera_rig.gd','_chase_angles','func',376);
-INSERT INTO "symbols" VALUES('src/flight/camera_rig.gd','slope_share','func',383);
-INSERT INTO "symbols" VALUES('src/flight/camera_rig.gd','_narrowing','func',386);
-INSERT INTO "symbols" VALUES('src/flight/camera_rig.gd','_look_turn','func',393);
-INSERT INTO "symbols" VALUES('src/flight/camera_rig.gd','_with_horizon','func',398);
-INSERT INTO "symbols" VALUES('src/flight/camera_rig.gd','_chase_distance','func',404);
-INSERT INTO "symbols" VALUES('src/flight/camera_rig.gd','_apply_shake_offset','func',412);
-INSERT INTO "symbols" VALUES('src/flight/camera_rig.gd','_follow_path','func',428);
-INSERT INTO "symbols" VALUES('src/flight/camera_rig.gd','_sight','func',446);
-INSERT INTO "symbols" VALUES('src/flight/camera_rig.gd','heading_now','func',462);
-INSERT INTO "symbols" VALUES('src/flight/camera_rig.gd','upright','func',470);
-INSERT INTO "symbols" VALUES('src/flight/camera_rig.gd','_over_ground','func',479);
-INSERT INTO "symbols" VALUES('src/flight/camera_rig.gd','_apply_shake_setting','func',484);
-INSERT INTO "symbols" VALUES('src/flight/camera_rig.gd','_on_settings_changed','func',489);
+INSERT INTO "symbols" VALUES('src/flight/camera_rig.gd','slope_share','func',384);
+INSERT INTO "symbols" VALUES('src/flight/camera_rig.gd','_narrowing','func',387);
+INSERT INTO "symbols" VALUES('src/flight/camera_rig.gd','_look_turn','func',394);
+INSERT INTO "symbols" VALUES('src/flight/camera_rig.gd','_with_horizon','func',399);
+INSERT INTO "symbols" VALUES('src/flight/camera_rig.gd','_chase_distance','func',405);
+INSERT INTO "symbols" VALUES('src/flight/camera_rig.gd','_apply_shake_offset','func',413);
+INSERT INTO "symbols" VALUES('src/flight/camera_rig.gd','_follow_path','func',429);
+INSERT INTO "symbols" VALUES('src/flight/camera_rig.gd','_sight','func',447);
+INSERT INTO "symbols" VALUES('src/flight/camera_rig.gd','heading_now','func',463);
+INSERT INTO "symbols" VALUES('src/flight/camera_rig.gd','upright','func',471);
+INSERT INTO "symbols" VALUES('src/flight/camera_rig.gd','_over_ground','func',480);
+INSERT INTO "symbols" VALUES('src/flight/camera_rig.gd','_apply_shake_setting','func',485);
+INSERT INTO "symbols" VALUES('src/flight/camera_rig.gd','_on_settings_changed','func',490);
 INSERT INTO "symbols" VALUES('src/flight/camera_rig.gd','BUFFET_TRAUMA','const',23);
 INSERT INTO "symbols" VALUES('src/flight/camera_rig.gd','SURGE_WAY','const',26);
 INSERT INTO "symbols" VALUES('src/flight/camera_rig.gd','SURGE_FOV','const',27);
@@ -66655,7 +66668,9 @@ INSERT INTO "symbols" VALUES('tests/unit/flight/test_camera_rig.gd','test_smooth
 INSERT INTO "symbols" VALUES('tests/unit/flight/test_camera_rig.gd','test_smooth_damp_angle_takes_shortest_arc','func',31);
 INSERT INTO "symbols" VALUES('tests/unit/flight/test_camera_rig.gd','test_distance_by_band_is_continuous','func',36);
 INSERT INTO "symbols" VALUES('tests/unit/flight/test_camera_rig.gd','test_the_share_of_a_climb_grows_with_the_slope','func',48);
-INSERT INTO "symbols" VALUES('tests/unit/flight/test_camera_rig.gd','test_a_climb_shows_the_sky_and_a_dive_the_land','func',61);
+INSERT INTO "symbols" VALUES('tests/unit/flight/test_camera_rig.gd','test_a_loop_moves_the_camera_without_a_jump','func',63);
+INSERT INTO "symbols" VALUES('tests/unit/flight/test_camera_rig.gd','_height_of','func',76);
+INSERT INTO "symbols" VALUES('tests/unit/flight/test_camera_rig.gd','test_a_climb_shows_the_sky_and_a_dive_the_land','func',82);
 INSERT INTO "symbols" VALUES('tests/unit/flight/test_climb_aid.gd','before','func',8);
 INSERT INTO "symbols" VALUES('tests/unit/flight/test_climb_aid.gd','after','func',12);
 INSERT INTO "symbols" VALUES('tests/unit/flight/test_climb_aid.gd','_validation','func',16);
@@ -69189,5 +69204,5 @@ SELECT d.* FROM artifact_dependencies d
 LEFT JOIN artifacts a ON a.path = d.to_path AND a.status = 'active'
 WHERE a.path IS NULL;
 DELETE FROM "sqlite_sequence";
-INSERT INTO "sqlite_sequence" VALUES('runs',263);
+INSERT INTO "sqlite_sequence" VALUES('runs',264);
 COMMIT;
